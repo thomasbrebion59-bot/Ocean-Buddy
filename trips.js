@@ -242,9 +242,9 @@
     };
   }
   function editor(existing=null,idea=null,spotId=null){
-    /* Une idée propose son nom et sa destination dans la langue de l’app (la valeur d’un champ n’est pas traduite par la page). */
+    /* Une idée (son nom et sa destination) ou le spot de départ (son lieu) se proposent dans la langue de l’app : la valeur d’un champ n’est pas traduite par la page. */
     const said=v=>(v&&typeof obT==='function'?obT(v):v)||'';
-    const fields=existing||{name:said(idea?.name),destination:said(idea?.destination)||(spotId?spot(spotId)?.loc:'')||'',start:'',end:''};
+    const fields=existing||{name:said(idea?.name),destination:said(idea?.destination)||(spotId?said(spot(spotId)?.loc):'')||'',start:'',end:''};
     openDialog(`<h2>${existing?'Les détails du voyage':'Nouveau voyage'}</h2><form id="tripEditForm"><label for="tripNameInput">Nom du voyage</label><input id="tripNameInput" name="name" value="${esc(fields.name)}" maxlength="70" placeholder="Mon été sur la côte basque" required><label for="tripDestinationInput">Destination</label><input id="tripDestinationInput" name="destination" value="${esc(fields.destination)}" maxlength="100" placeholder="Une région, un pays, un horizon…"><div class="trip-date-fields"><label>Départ<input name="start" type="date" value="${esc(fields.start)}"></label><label>Retour<input name="end" type="date" value="${esc(fields.end)}"></label></div><p class="trip-form-error" role="alert"></p><button class="trip-primary" type="submit">${existing?'Enregistrer les modifications':'Créer mon voyage'}</button></form>`);
     $('#tripEditForm').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{
       let next=existing?M.edit(existing,f):M.create(f,spotId?[spotId]:(idea?.spots||[]),{sport:sportFor(spotId||idea?.spots?.[0])});

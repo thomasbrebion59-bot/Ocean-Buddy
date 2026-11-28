@@ -10,7 +10,7 @@
   /* Culture locale sourcée, par zone (scripts/build-culture-zones.cjs) : chargée à l’ouverture d’une fiche, jamais au démarrage. */
   const ZONES_URL='assets/data/culture-zones.js?v=85a2b2a35343';
   /* Traductions des faits de culture locale (titre, texte, nom de zone) : une par langue, chargée avec la zone. */
-  const ZONES_URL_I18N={en:'assets/data/culture-zones.en.js?v=f2068d31fa96',es:'assets/data/culture-zones.es.js?v=d84de3809433'};
+  const ZONES_URL_I18N={en:'assets/data/culture-zones.en.js?v=2b9abb579859',es:'assets/data/culture-zones.es.js?v=d84de3809433'};
   /* Lieux autour du spot (OpenStreetMap) et niveau des prix par pays (Banque mondiale) : scripts/build-spot-extras.cjs,
      chargés à l’ouverture d’une fiche, jamais au démarrage. */
   const EXTRAS_URL='assets/data/spot-extras.js?v=57b11b70ee03';
@@ -204,6 +204,8 @@
      les spots, puis nos estimations) et des raccourcis qui sont de vrais liens. Aucun chiffre sans donnée : une tuile ou
      une ligne sans valeur n’apparaît pas. Pas de prix d’hôtel ni de restaurant : nous n’en avons pas de sourcé. */
   const ILLU=k=>`<img class="gl-illu" src="assets/fiche/${k}.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false">`;
+  /* Le mot du coin entre guillemets de la langue de l’app : « » espacés en français, «» collés en espagnol, “ ” en anglais. */
+  const quoted=s=>{const l=LG();return l==='en'?`“${esc(s)}”`:l==='es'?`«${esc(s)}»`:`«&nbsp;${esc(s)}&nbsp;»`;};
   /* Grande image en tête d’une carte de culture (23 nov.) : l’illustration propre au fait, 1080 × 810 (4:3), assez nette
      pour la largeur de la carte sur un écran ×3. Les illustrations de genre (420 px) restent en vignette. */
   const HERO=k=>`<img class="gl-hero" src="assets/fiche/${k}.webp" alt="" width="1080" height="810" loading="lazy" decoding="async" draggable="false">`;
@@ -370,7 +372,7 @@
       cards.push(`<li class="gl-card gl-fact${big?' gl-big-card':''}" data-kind="${esc(kind)}" style="--i:${cards.length}">${big?HERO('faits/'+own):PICTO(kind)}<span class="fx-label">${ZONE_LABEL[kind]||''}</span><b${NT}>${esc(title)}</b><small${NT}>${esc(text)}</small>${when?`<small class="gl-when"><span>Souvent en</span> <span${NT}>${esc(when)}</span></small>`:''}<a class="gl-fact-src" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Source :</span> <span${srcL.fixed?NT:''}>${esc(srcL.text)}</span></a></li>`);
     }
     const hello=has('mot')?'':c.hello?.[0]||'',helloMore=typeof c.hello?.[1]==='string'?c.hello[1]:'',food=has('gout')?'':c.food?.[0]||'',foodMore=typeof c.food?.[1]==='string'?c.food[1]:'';
-    if(hello)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('panneau')}<span class="fx-label">Le mot du coin</span><b${NT}>«&nbsp;${esc(hello)}&nbsp;»</b>${helloMore?`<small${NT}>${esc(helloMore)}</small>`:''}</li>`);
+    if(hello)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('panneau')}<span class="fx-label">Le mot du coin</span><b${NT}>${quoted(hello)}</b>${helloMore?`<small${NT}>${esc(helloMore)}</small>`:''}</li>`);
     if(food)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('table')}<span class="fx-label">À goûter</span><b${NT}>${esc(food)}</b>${foodMore?`<small${NT}>${esc(foodMore)}</small>`:''}</li>`);
     if(typeof OceanCultures!=='undefined'&&ctry)cards.push(`<li class="gl-card gl-card-go" style="--i:${cards.length}"><button type="button" data-cult-open="${esc(ctry)}" data-cult-from="spot">${ILLU('accueil')}<span class="fx-label">Culture du pays</span><b${NT}>${esc(OceanCultures.discover(ctry))}</b><small>Mots, fêtes et usages</small></button></li>`);
     const vibe=c.vibe?`<p class="fx-text gl-vibe"${NT}>${esc(c.vibe)}</p>`:'';
@@ -513,7 +515,7 @@
     if(!s||s.custom)return '—';
     if(!data)return '<span class="guide-compare-wait">Chargement…</span>';
     const c=culture(s);
-    return `<span class="guide-compare-spirit">${c.hello?`<b${NT}>« ${esc(c.hello[0])} »</b>`:''}${c.food?`<small><span>À goûter</span> <span${NT}>${esc(c.food[0])}</span></small>`:''}</span>`;
+    return `<span class="guide-compare-spirit">${c.hello?`<b${NT}>${quoted(c.hello[0])}</b>`:''}${c.food?`<small><span>À goûter</span> <span${NT}>${esc(c.food[0])}</span></small>`:''}</span>`;
   }
 
   /* ---------- Voyages ---------- */
