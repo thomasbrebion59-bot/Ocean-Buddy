@@ -11,7 +11,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/build-cultures.cjs. */
-  const V='4f7b3e4e24f7';
+  const V='5bbe5162263a';
   const api=window.OceanCultures={};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lang=()=>(window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'fr';
@@ -33,6 +33,43 @@
     if(lg==='en')return 'Discover '+(EN_THE.has(name)?'the ':'')+nm;
     if(lg==='es')return 'Descubre '+(ES_ART[name]||'')+nm;
     return 'Découvrir '+(ART.get(name)||'')+nm;
+  }
+
+  /* ---------- Guide des pays : « Le guide de l’Inde », « Le surf en Inde » ----------
+     Pays du catalogue sans article (vérifiés un à un) : « de Cuba », « d’Oman », « à Madagascar ». Un pays qui n’est
+     ni dans FR_ART ni ici (ajouté plus tard au catalogue) prend une tournure sans article : « Guide du pays : X ». */
+  const NO_ART=new Set(['Aruba','Bonaire','Chypre','Cuba','Curaçao','Djibouti','Hong Kong','Israël','La Réunion','Madagascar','Malte','Maurice','Mayotte','Oman','Porto Rico','Saint-Barthélemy','Saint-Martin','Saint-Vincent-et-les-Grenadines','Sainte-Lucie','Taïwan','Tonga','Wallis-et-Futuna']);
+  const FR_DE={'le ':'du ','la ':'de la ','l’':'de l’','les ':'des '},FR_EN={'le ':'au ','la ':'en ','l’':'en ','les ':'aux '};
+  const VOWEL=/^[AEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜ]/;
+  /* « de l’Inde », « du Maroc », « d’Oman » ; null si le pays n’est pas connu. */
+  function frDe(name,nm){const a=ART.get(name);if(a)return FR_DE[a]+nm;if(NO_ART.has(name))return (VOWEL.test(nm)?'d’':'de ')+nm;return null;}
+  /* « en Inde », « au Maroc », « aux Philippines », « à Madagascar », « en Israël » ; null si le pays n’est pas connu. */
+  function frIn(name,nm){const a=ART.get(name);if(a)return FR_EN[a]+nm;if(name==='Israël')return 'en '+nm;if(NO_ART.has(name))return 'à '+nm;return null;}
+  const esArt=name=>ES_ART[name]||'';
+  /* Lien de la fiche (bas de « Le coin ») : « Le guide de l’Inde », « Guide to India », « Guía de India ». */
+  function guideLink(name,lg=lang(),local){
+    const nm=local||(lg==='fr'?name:(window.obT?obT(name):name));
+    if(lg==='en')return 'Guide to '+(EN_THE.has(name)?'the ':'')+nm;
+    if(lg==='es'){const a=esArt(name);return 'Guía '+(a==='el '?'del ':'de '+a)+nm;}
+    const de=frDe(name,nm);return de?'Le guide '+de:'Guide du pays : '+nm;
+  }
+  /* Titre d’une famille de sports, selon les sports présents dans les spots du pays (sports : liste d’identifiants).
+     « Le surf en Inde », « Le kite et la planche à voile en Égypte », « La plongée et le snorkeling en Indonésie ». */
+  const SPORT_TITLE={
+    fr:{surf:'Le surf',bodyboard:'Le bodyboard',vent:'Le kite et la planche à voile',kitesurf:'Le kite',windsurf:'La planche à voile',sousleau:'La plongée et le snorkeling',plongee:'La plongée',snorkeling:'Le snorkeling'},
+    en:{surf:'Surfing',bodyboard:'Bodyboarding',vent:'Kitesurfing and windsurfing',kitesurf:'Kitesurfing',windsurf:'Windsurfing',sousleau:'Diving and snorkelling',plongee:'Diving',snorkeling:'Snorkelling'},
+    es:{surf:'El surf',bodyboard:'El bodyboard',vent:'El kitesurf y el windsurf',kitesurf:'El kitesurf',windsurf:'El windsurf',sousleau:'El buceo y el snorkel',plongee:'El buceo',snorkeling:'El snorkel'}
+  };
+  const FAMILY_SPORTS={surf:['surf','bodyboard'],vent:['kitesurf','windsurf'],sousleau:['plongee','snorkeling']};
+  function sportTitle(family,sports,name,lg=lang(),local){
+    const T=SPORT_TITLE[lg]||SPORT_TITLE.en,nm=local||(lg==='fr'?name:(window.obT?obT(name):name));
+    const has=(FAMILY_SPORTS[family]||[]).filter(a=>(sports||[]).includes(a));
+    /* Surf : « Le surf » dès qu’un spot surfe (le bodyboard y est compris) ; les autres : les deux sports, ou le seul présent. */
+    const key=family==='surf'?(has.includes('surf')||!has.length?'surf':'bodyboard'):has.length===1?has[0]:family;
+    const label=T[key]||T[family];
+    if(lg==='en')return label+' in '+(EN_THE.has(name)?'the ':'')+nm;
+    if(lg==='es')return label+' en '+esArt(name)+nm;
+    const where=frIn(name,nm);return where?label+' '+where:label+' : '+nm;
   }
 
   /* ---------- Rangée de l’accueil : le mot de chaque carte entier, jamais coupé au milieu ni par « … » ----------
@@ -205,7 +242,7 @@
   };
   if(window.OceanBoot&&OceanBoot.after)OceanBoot.after(later);else if(document.readyState==='complete')setTimeout(later,0);else addEventListener('load',later,{once:true});
 
-  Object.assign(api,{V,discover,wordFit,nameFit,homeHTML,homePicks,ensure,offline,whenOnline,
+  Object.assign(api,{V,discover,guideLink,sportTitle,wordFit,nameFit,homeHTML,homePicks,ensure,offline,whenOnline,
     open:(name,o)=>ensure().then(v=>v.open(name,o||{})),
     openIndex:()=>ensure().then(v=>v.openIndex())});
 })();

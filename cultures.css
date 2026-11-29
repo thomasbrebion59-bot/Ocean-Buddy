@@ -159,7 +159,10 @@ html.cult-open{overflow:hidden}
   box-shadow:0 14px 30px -24px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
 .cult-word{padding:14px 14px 12px}
 .cult-label,.cult-word small{display:block;font:800 11px/1.2 var(--body);letter-spacing:1.1px;text-transform:uppercase;color:var(--t-ink2)}
-.cult-word b{display:block;margin:8px 0 6px;font:800 28px/1 var(--as-condensed);letter-spacing:-.2px;color:var(--t-main);overflow-wrap:anywhere}
+/* Le mot et ses guillemets restent ensemble (espaces insécables) : jamais de coupure n’importe où, qui envoyait le
+   « » » de « Dhanyavād » seul à la ligne ; un mot trop long prend un corps plus petit (cultures.js, fitWords). */
+.cult-word b{display:block;margin:8px 0 6px;font:800 28px/1 var(--as-condensed);letter-spacing:-.2px;color:var(--t-main);overflow-wrap:normal;word-break:normal;hyphens:none}
+.cult-word b[data-fit="1"]{font-size:24.5px}.cult-word b[data-fit="2"]{font-size:21.5px}.cult-word b[data-fit="3"]{font-size:19px;overflow-wrap:anywhere}
 .cult-word p{margin:0;font:500 13.5px/1.4 var(--body);color:var(--t-ink2)}
 .cult-word.is-thanks b{color:var(--t-deep)}
 .cult-src{display:inline-block;padding:12px 0;margin:-6px 0 -12px;font:600 12.5px/1.25 var(--body);color:var(--t-ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere}
@@ -271,8 +274,101 @@ html.cult-open{overflow:hidden}
 .guide-cult b{font:800 21px/1.05 var(--as-condensed);text-transform:uppercase;overflow-wrap:anywhere}
 .guide-cult:focus-visible,.cult-ex:focus-visible,.cult-next:focus-visible,.cult-ix:focus-visible,.cult-spot:focus-visible,.cult-pp-go:focus-visible,.cult-pp-stamp:focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
 
+/* ---------- Guide des pays : « En bref » et sports du pays (page du pays) ---------- */
+.cg-brief,.cg-sport{box-sizing:border-box;min-width:0;border-radius:var(--as-r-l,22px);background:var(--t-card);border:1px solid color-mix(in srgb,var(--t-line) 55%,transparent);
+  box-shadow:0 14px 30px -24px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
+.cg-brief{position:relative;z-index:1;padding:16px 16px 6px}
+.cg-brief:first-child{margin-top:-30px}
+.cg-h{margin:0;font:800 22px/1.15 var(--body);letter-spacing:-.4px;color:var(--t-ink);text-transform:none;text-wrap:balance}
+.cg-facts{display:grid;margin:8px 0 0;padding:0}
+.cg-fact{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:11px 0 12px;border-top:1px solid color-mix(in srgb,var(--t-line) 45%,transparent)}
+.cg-fact:first-child{border-top:0}
+.cg-ic{width:22px;height:22px;margin-top:1px;color:var(--t-main)}
+.cg-fact dt{font:700 13px/1.3 var(--body);color:var(--t-ink2)}
+.cg-fact dd{margin:2px 0 0;font:600 16px/1.35 var(--body);color:var(--t-ink)}
+.cg-fact .cult-src{margin:-6px 0 -10px}
+.cg-sport{display:grid;gap:10px;padding:18px 16px 14px}
+.cg-sport-head{display:grid;gap:10px}
+.cg-marks{display:flex;gap:6px}
+.cg-mark{display:block;width:30px;height:30px;background:var(--t-main);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.cg-story{margin:0;font:500 15.5px/1.5 var(--body);color:var(--t-ink)}
+.cg-sub{margin:6px 0 0;font:750 15px/1.3 var(--body);color:var(--t-ink);text-transform:none;letter-spacing:0}
+.cg-tips{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.cg-tips li{position:relative;padding-left:22px;font:500 15px/1.45 var(--body);color:var(--t-ink)}
+.cg-tips li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--t-sun)}
+/* Meilleurs mois : hauteur fixe (rien ne bouge quand les normales arrivent). */
+.cg-months{display:grid;gap:6px;margin:6px 0 2px;padding:12px 12px 10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--t-line) 60%,transparent);background:color-mix(in srgb,var(--t-tint) 45%,var(--t-card))}
+.cg-months-head{margin:0;font:750 15px/1.3 var(--body);color:var(--t-ink)}
+.cg-months-head small{font:600 13px/1.3 var(--body);color:var(--t-ink2)}
+.cg-months-val{display:flex;align-items:center;min-height:22px;margin:0;font:700 16px/1.35 var(--body);color:var(--t-deep)}
+.cg-months-val .cult-skel{width:58%;height:16px;background:color-mix(in srgb,var(--t-ink) 10%,transparent)}
+.cg-months.is-none .cg-months-val{font-weight:600;font-size:14px;color:var(--t-ink2)}
+/* Douze mois : les meilleurs (même calcul que « Quand partir » de la fiche), puis bons aussi, puis moins favorables. */
+.cg-strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:2px}
+.cg-strip>span{display:grid;gap:3px;justify-items:center}
+.cg-strip i,.cg-legend i{display:block;width:100%;height:10px;border-radius:3px;background:color-mix(in srgb,var(--t-ink) 7%,transparent)}
+.cg-strip small{font:700 11px/1 var(--body);color:var(--t-ink2)}
+.cg-strip .is-low i,.cg-legend .is-low{background:color-mix(in srgb,var(--t-ink) 14%,transparent)}
+.cg-strip .is-good i,.cg-legend .is-good{background:var(--g-soft)}
+.cg-strip .is-best i,.cg-legend .is-best{background:var(--g-main)}
+.cg-strip .is-best small{color:var(--t-ink)}
+.cg-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 0;font:600 12px/1.2 var(--body);color:var(--t-ink2)}
+.cg-legend span{display:inline-flex;align-items:center;gap:5px}
+.cg-legend i{display:inline-block;width:12px;height:8px;border-radius:2px}
+.cg-months.is-none .cg-legend{visibility:hidden}
+.cg-spots .cult-spots-rail{margin-top:8px}
+.cg-spots .cult-spot b{font-size:18px}
+.cg-sources{margin:2px 0 0;font:600 12.5px/1.5 var(--body);color:var(--t-ink2)}
+.cg-sources a{display:inline-block;padding:6px 0;color:var(--t-ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.cg-sources a:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:4px}
+
+/* ---------- Fiche spot : « Le guide de l’Inde » en bas de la page Le coin ---------- */
+.cg-link{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:10px 0 0;padding:10px 14px 10px 10px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--t-line) 60%,transparent);border-radius:20px;cursor:pointer;text-align:left;font:inherit;order:99;
+  background:var(--t-card);color:var(--t-ink);box-shadow:0 14px 30px -24px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
+.cg-link[hidden]{display:none}
+.cg-link>span{display:grid;gap:3px;flex:1;min-width:0}
+.cg-link b{font:800 18px/1.2 var(--body);letter-spacing:-.2px;color:var(--t-ink)}
+.cg-link small{font:600 13px/1.3 var(--body);color:var(--t-ink2)}
+.cg-link>svg{flex:none;width:22px;height:22px;color:var(--t-ink2)}
+.cg-link>svg.cg-link-globe{width:48px;height:48px;padding:11px;box-sizing:border-box;border-radius:50%;background:var(--t-tint);color:var(--t-main)}
+.cg-link:active{transform:scale(.98)}
+.cg-link:focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
+/* Toujours en dernier dans la page Le coin (après « J'ai surfé ici », ordre 95 de replis.css). */
+.ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#dCountryGuide{order:99}
+.cg-link:active{transform:scale(.98)}
+.cg-link:focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
+
+/* ---------- Explorer, vue « Pays » ---------- */
+.cty-view{display:grid;gap:12px;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.cty-count{margin:0 4px;font:600 15px/1.2 var(--body);color:var(--t-ink2)}
+.cty-sec{display:grid;gap:8px}
+.cty-sec[hidden]{display:none}
+.cty-sec h2{margin:10px 4px 0;font:800 22px/1.15 var(--body);letter-spacing:-.4px;color:var(--t-ink);text-transform:none}
+.cty-sec h2 small{font:600 15px var(--body);color:var(--t-ink2)}
+.cty-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.cty-row{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:84px;margin:0;padding:8px 12px 8px 8px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--t-line) 55%,transparent);border-radius:20px;
+  background:var(--t-card);color:var(--t-ink);text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cty-row[hidden]{display:none}
+.cty-row:active{transform:scale(.985)}
+.cty-row:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
+.cty-ph{flex:none;width:68px;height:68px;overflow:hidden;border-radius:14px;background:color-mix(in srgb,var(--t-ink) 8%,transparent)}
+.cty-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.cty-tx{display:grid;gap:3px;flex:1;min-width:0}
+.cty-tx b{font:800 18px/1.15 var(--body);letter-spacing:-.2px;color:var(--t-ink);overflow-wrap:normal;text-wrap:balance}
+.cty-tx small{font:600 13.5px/1.2 var(--body);color:var(--t-ink2)}
+.cty-sports{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.cty-sports .cg-mark{width:18px;height:18px;background:var(--t-main)}
+.cty-go{flex:none;display:grid;place-items:center;width:30px;height:30px;color:var(--t-ink2)}
+.cty-go svg{width:20px;height:20px}
+.cty-row .cult-stamp{--sf:8px;flex:none;width:54px;height:54px;color:var(--t-sun);border-radius:50%;background:color-mix(in srgb,var(--t-deep) 88%,transparent)}
+.cty-empty{display:grid;justify-items:center;gap:8px;padding:26px 16px;text-align:center}
+.cty-empty[hidden]{display:none}
+.cty-off{margin:24px 8px;font:600 15px/1.45 var(--body);color:var(--t-ink2)}
+
 /* ---------- Mouvement réduit ---------- */
 @media(prefers-reduced-motion:reduce){
   .cult-card,.cult-choice,.cult-sheet.is-in,.cult-stamp.is-fresh,.cult-choice.is-wrong,.cult-icon{animation:none;transition:none}
 }
 .reduce-motion .cult-card,.reduce-motion .cult-choice,.reduce-motion .cult-sheet.is-in,.reduce-motion .cult-stamp.is-fresh,.reduce-motion .cult-choice.is-wrong,.reduce-motion .cult-icon{animation:none;transition:none}
+@media(prefers-reduced-motion:reduce){.cty-row:active,.cg-link:active{transform:none}}
+.reduce-motion .cty-row:active,.reduce-motion .cg-link:active{transform:none}

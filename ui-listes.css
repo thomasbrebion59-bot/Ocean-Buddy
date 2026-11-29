@@ -29,13 +29,18 @@
 @media(max-width:959px){body.has-app-back .exl-bar{padding-left:46px}}
 .exl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* Sélecteur Liste / Carte : deux segments, le mode actif en plein. */
-.ocean-v2 .exl-seg{position:relative;isolation:isolate;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;flex:none;padding:3px;border-radius:999px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair)}
-/* Le mode actif est un curseur plein qui glisse d'un segment à l'autre (data-view posé par explore-list.js). */
-.ocean-v2 .exl-seg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--exl-on);transition:transform .34s cubic-bezier(.3,1.25,.4,1)}
-.ocean-v2 .exl-seg[data-view=map]::before{transform:translateX(100%)}
-.ocean-v2 .exl-seg button{min-width:70px;height:38px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--t-ink);font:600 15px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,color .18s ease}
+/* Sélecteur Liste / Carte / Pays : trois segments à la largeur de leur libellé, le mode actif en plein. */
+.ocean-v2 .exl-seg{position:relative;isolation:isolate;display:inline-grid;grid-auto-flow:column;grid-auto-columns:auto;flex:none;padding:3px;border-radius:999px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair)}
+/* Le mode actif est un curseur plein qui glisse d'un segment à l'autre : position et largeur du segment actif mesurées
+   par explore-list.js (placeSeg : --seg-x, --seg-w ; data-view posé aussi). Seul transform glisse (la largeur se pose,
+   jamais de transition sur une propriété de mise en page). La première pose ne glisse pas. */
+.ocean-v2 .exl-seg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:0;width:var(--seg-w,calc((100% - 6px) / 3));border-radius:999px;background:var(--exl-on);transform:translateX(var(--seg-x,3px));transition:transform .34s cubic-bezier(.3,1.25,.4,1)}
+.ocean-v2 .exl-seg:not([data-placed])::before{transition:none}
+.ocean-v2 .exl-seg button{min-width:0;height:38px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--t-ink);font:600 15px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,color .18s ease}
 .ocean-v2 .exl-seg button[aria-pressed=true]{color:var(--exl-on-ink);font-weight:700}
+
+/* Vue Pays : ni recherche des spots, ni filtres, ni nombre de spots (la vue a sa propre recherche, cultures.js). */
+.ocean-v2 #spots.countries-mode .exl-head>:not(.exl-bar){display:none}
 
 /* Recherche : « Spot, pays, île ». 16 px dans le champ : iOS ne zoome pas. */
 .ocean-v2 .exl-search{display:flex;align-items:center;gap:10px;height:48px;margin:0;padding:0 6px 0 16px;border-radius:999px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink);cursor:text}

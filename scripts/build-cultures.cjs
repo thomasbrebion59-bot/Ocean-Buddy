@@ -106,6 +106,9 @@ function build(root,{skipInvalid=false,checkOnly=false,log=console.log}={}){
   const known=new Set(catalog.map(s=>s.country).filter(Boolean));
   const res=collect(path.join(root,'data/cultures-src'),known,{skipInvalid});
   if(res.errors.length){const err=new Error(`Fiches culturelles invalides (${res.errors.length}) :\n  - `+res.errors.join('\n  - ')+'\nCorrige ces fiches dans data/cultures-src/ (ou relance avec --ignorer-invalides pour retirer les blocs fautifs).');err.list=res.errors;throw err;}
+  /* Guide des pays (facultatif) : validé avant toute écriture. */
+  const guideFile=path.join(root,'data/country-guide.json'),guide=fs.existsSync(guideFile)?readJSON(guideFile):null;
+  if(guide){const bad=M.validateGuide(guide,catalog);if(bad.length){const err=new Error(`Guide des pays invalide (${bad.length}) :\n  - `+bad.join('\n  - '));err.list=bad;throw err;}}
   const merged={};for(const name of Object.keys(res.countries).sort((a,b)=>a.localeCompare(b,'fr'))){const e=res.countries[name],o={};for(const k of [...FIELDS,'reviewed'])if(e[k]!==undefined)o[k]=e[k];merged[name]=o;}
   const stats={files:res.files.length,countries:Object.keys(merged).length,sea:0,fete:0,thanks:0,base:0,catalog:known.size};
   for(const e of Object.values(merged))for(const k of FIELDS)if(e[k])stats[k]++;
@@ -121,7 +124,13 @@ function build(root,{skipInvalid=false,checkOnly=false,log=console.log}={}){
     reviewed:dates.at(-1)||null,files:res.files,countries:merged},null,1)+'\n');
   const bodies=[];
   for(const l of LANGS){const data=runtime(l,{catalog,guides,names,merged});data.reviewed=dates.at(-1)||null;bodies.push(write(`assets/data/cultures.${l}.json`,JSON.stringify(data)+'\n'));}
-  /* Empreinte des fichiers chargés à la demande (cultures-boot.js les demande avec ?v=…). */
+  /* Guide des pays (data/country-guide.json, scripts/assemble-country-guide.cjs) : un fichier par langue, chargé à
+     l’ouverture d’une page de pays. Validé ici aussi : un guide invalide arrête tout. */
+  if(guide){
+    for(const l of LANGS)bodies.push(write(`assets/data/country-guide.${l}.json`,JSON.stringify(M.guideRuntime(guide,l,v=>typo(v,l)))+'\n'));
+  }
+  /* Empreinte des fichiers chargés à la demande (cultures-boot.js les demande avec ?v=…) : cultures-model.js, cultures.js,
+     puis cultures.<fr|en|es>.json et, s’il existe, country-guide.<fr|en|es>.json (même ordre que scripts/version-assets.py). */
   const h=crypto.createHash('sha256');
   for(const f of ['cultures-model.js','cultures.js']){const p=path.join(root,f);if(fs.existsSync(p)){h.update(f);h.update(fs.readFileSync(p));}}
   for(const b of bodies)h.update(b);

@@ -1,0 +1,823 @@
+{
+ "about": "Guide des pays : en bref et sports, chaque phrase sourcée. Assemblé par scripts/assemble-country-guide.cjs depuis les fiches relues ; ne pas modifier à la main.",
+ "countries": {
+  "Brésil": {
+   "reviewed": "2026-11-29",
+   "brief": {
+    "currency": {
+     "fr": "Real (BRL), émis par la Banque centrale du Brésil",
+     "en": "Real (BRL), issued by the Central Bank of Brazil",
+     "es": "Real (BRL), emitido por el Banco Central de Brasil",
+     "src": {
+      "label": "Wikipedia, Brazilian real",
+      "url": "https://en.wikipedia.org/wiki/Brazilian_real"
+     }
+    },
+    "plugs": {
+     "fr": "Prises de types C et N, 60 Hz, 127 V ou 220 V selon les endroits",
+     "en": "Type C and N sockets, 60 Hz, 127 V or 220 V depending on the place",
+     "es": "Enchufes de tipos C y N, 60 Hz, 127 V o 220 V según el lugar",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "190 (police), 192 (ambulance), 193 (pompiers)",
+     "en": "190 (police), 192 (ambulance), 193 (fire)",
+     "es": "190 (policía), 192 (ambulancia), 193 (bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Gabriel Medina devient en 2014 le premier Brésilien champion du monde de surf. Il gagne d'autres titres en 2018 et 2021. Le Brésil est devenu une grande puissance du surf, ce qu'on a surnommé la Brazilian Storm. Saquarema est connue comme la capitale brésilienne du surf et a rejoint le circuit mondial en 2017.",
+      "en": "Gabriel Medina became the first Brazilian surfing world champion in 2014. He won further titles in 2018 and 2021. Brazil has become a major power in surfing, which has been nicknamed the Brazilian Storm. Saquarema is known as the Brazilian capital of surfing and joined the world tour in 2017.",
+      "es": "Gabriel Medina se convierte en 2014 en el primer brasileño campeón del mundo de surf. Gana otros títulos en 2018 y 2021. Brasil se ha convertido en una gran potencia del surf, lo que se ha apodado la Brazilian Storm. Saquarema es conocida como la capital brasileña del surf y entró en el circuito mundial en 2017."
+     },
+     "tips": [
+      {
+       "fr": "À Arpoador, à Rio, la zone de départ est très petite et la foule dans l'eau est dense et compétitive.",
+       "en": "At Arpoador in Rio, the take-off zone is very small and the crowd in the water is fierce and competitive.",
+       "es": "En Arpoador, en Río, la zona de salida es muy pequeña y la gente en el agua es numerosa y competitiva."
+      },
+      {
+       "fr": "Si un courant te pousse au large, ne lutte pas contre lui. Nage parallèlement à la plage jusqu'à en sortir, puis reviens en biais.",
+       "en": "If a current pushes you out, do not fight it. Swim parallel to the beach until you are free of it, then angle back in.",
+       "es": "Si una corriente te empuja mar adentro, no luches contra ella. Nada en paralelo a la playa hasta salir de ella y vuelve en diagonal."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Gabriel Medina",
+       "url": "https://en.wikipedia.org/wiki/Gabriel_Medina"
+      },
+      {
+       "label": "Wikipedia, Surfing in Brazil",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Brazil"
+      },
+      {
+       "label": "Wikipedia, Saquarema",
+       "url": "https://en.wikipedia.org/wiki/Saquarema"
+      },
+      {
+       "label": "Wikipedia, Arpoador",
+       "url": "https://en.wikipedia.org/wiki/Arpoador"
+      },
+      {
+       "label": "Wikipedia, Rip current",
+       "url": "https://en.wikipedia.org/wiki/Rip_current"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "La plage de Cumbuco, près de Fortaleza, est considérée comme l'un des meilleurs endroits du monde pour le kitesurf. Le parc national de Jericoacoara, balayé par le vent, propose kite et planche à voile. Fortaleza accueille des compétitions mondiales de surf, de planche à voile et de kitesurf.",
+      "en": "Cumbuco beach, near Fortaleza, is considered one of the best places in the world for kitesurfing. The windswept Jericoacoara National Park offers kite and windsurfing. Fortaleza hosts world competitions in surfing, windsurfing and kitesurfing.",
+      "es": "La playa de Cumbuco, cerca de Fortaleza, se considera uno de los mejores lugares del mundo para el kitesurf. El parque nacional de Jericoacoara, azotado por el viento, ofrece kite y windsurf. Fortaleza acoge competiciones mundiales de surf, windsurf y kitesurf."
+     },
+     "tips": [
+      {
+       "fr": "À Cumbuco, les alizés de sud-est soufflent fort et régulièrement de juillet à janvier.",
+       "en": "At Cumbuco, the south-east trade winds blow strong and steady from July to January.",
+       "es": "En Cumbuco, los alisios del sureste soplan fuertes y constantes de julio a enero."
+      },
+      {
+       "fr": "Les dunes derrière le village renforcent le vent par effet thermique.",
+       "en": "The dunes behind the village boost the wind through a thermal effect.",
+       "es": "Las dunas detrás del pueblo refuerzan el viento por efecto térmico."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Cumbuco",
+       "url": "https://en.wikipedia.org/wiki/Cumbuco"
+      },
+      {
+       "label": "Wikipedia, Ceará",
+       "url": "https://en.wikipedia.org/wiki/Cear%C3%A1"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "À Fernando de Noronha, 70 % de la surface de l'archipel est parc marin national depuis 1988. L'UNESCO inscrit les îles au patrimoine mondial en 2001. Le parc marin des Abrolhos est créé le 6 avril 1983. Arraial do Cabo est connue comme la capitale de la plongée.",
+      "en": "At Fernando de Noronha, 70% of the archipelago's area has been a national marine park since 1988. UNESCO listed the islands as a World Heritage Site in 2001. The Abrolhos Marine National Park was established on 6 April 1983. Arraial do Cabo is known as the dive capital.",
+      "es": "En Fernando de Noronha, el 70 % del archipiélago es parque marino nacional desde 1988. La UNESCO inscribe las islas en el patrimonio mundial en 2001. El parque marino de Abrolhos se crea el 6 de abril de 1983. Arraial do Cabo es conocida como la capital del buceo."
+     },
+     "tips": [
+      {
+       "fr": "Aux Abrolhos, sur les cinq îles de l'archipel, seule Siriba est ouverte aux visiteurs.",
+       "en": "At Abrolhos, of the five islands in the archipelago, only Siriba is open to visitors.",
+       "es": "En Abrolhos, de las cinco islas del archipiélago, solo Siriba está abierta a los visitantes."
+      },
+      {
+       "fr": "À Bonito, presque toutes les excursions se réservent dans une agence officielle et exigent un guide agréé.",
+       "en": "At Bonito, nearly all tours are booked through an official agency and require an accredited guide.",
+       "es": "En Bonito, casi todas las excursiones se reservan en una agencia oficial y exigen un guía acreditado."
+      },
+      {
+       "fr": "À Arraial do Cabo, le plan de gestion de la réserve extractiviste marine, créée en 1997, cite la plongée et le snorkeling parmi les activités pratiquées.",
+       "en": "At Arraial do Cabo, the management plan of the marine extractive reserve, created in 1997, lists diving and snorkelling among the activities practised there.",
+       "es": "En Arraial do Cabo, el plan de gestión de la reserva extractivista marina, creada en 1997, cita el buceo y el snorkel entre las actividades que se practican."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Fernando de Noronha",
+       "url": "https://en.wikipedia.org/wiki/Fernando_de_Noronha"
+      },
+      {
+       "label": "Wikipedia, Abrolhos Marine National Park",
+       "url": "https://en.wikipedia.org/wiki/Abrolhos_Marine_National_Park"
+      },
+      {
+       "label": "Wikipedia, Arraial do Cabo",
+       "url": "https://en.wikipedia.org/wiki/Arraial_do_Cabo"
+      },
+      {
+       "label": "Wikipedia, Bonito",
+       "url": "https://en.wikipedia.org/wiki/Bonito,_Mato_Grosso_do_Sul"
+      }
+     ]
+    }
+   }
+  },
+  "Égypte": {
+   "reviewed": "2026-11-29",
+   "brief": {
+    "currency": {
+     "fr": "Livre égyptienne (EGP)",
+     "en": "Egyptian pound (EGP)",
+     "es": "Libra egipcia (EGP)",
+     "src": {
+      "label": "Wikipedia, Egyptian pound",
+      "url": "https://en.wikipedia.org/wiki/Egyptian_pound"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 220 V, 50 Hz",
+     "en": "Types C and F, 220 V, 50 Hz",
+     "es": "Tipos C y F, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 122 (ou 112), ambulance 123, pompiers 180",
+     "en": "Police 122 (or 112), ambulance 123, fire 180",
+     "es": "Policía 122 (o 112), ambulancia 123, bomberos 180",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Dahab est réputée dans le monde entier pour le windsurf. El Gouna, créée en 1990, se spécialise dans les sports nautiques. À Soma Bay, les vents dominants font du kitesurf et du windsurf des activités populaires.",
+      "en": "Dahab is world-renowned for its windsurfing. El Gouna, created in 1990, specialises in watersports. At Soma Bay, prevailing winds make kitesurfing and windsurfing popular.",
+      "es": "Dahab es famosa en el mundo por el windsurf. El Gouna, creada en 1990, se especializa en deportes acuáticos. En Soma Bay, los vientos dominantes hacen populares el kitesurf y el windsurf."
+     },
+     "tips": [
+      {
+       "fr": "À Hurghada, les hôtels et résidences proposent des installations pour le windsurf et le kitesurf.",
+       "en": "In Hurghada, holiday resorts and hotels provide facilities for windsurfing and kitesurfing.",
+       "es": "En Hurghada, los complejos y hoteles ofrecen instalaciones para windsurf y kitesurf."
+      },
+      {
+       "fr": "Marsa Alam est aussi connue comme destination de kitesurf.",
+       "en": "Marsa Alam is also known as a kitesurfing destination.",
+       "es": "Marsa Alam también es conocida como destino de kitesurf."
+      },
+      {
+       "fr": "La mer Rouge est connue pour ses vents forts et ses courants locaux imprévisibles.",
+       "en": "The Red Sea is known for its strong winds and unpredictable local currents.",
+       "es": "El mar Rojo es conocido por sus vientos fuertes y sus corrientes locales imprevisibles."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Dahab",
+       "url": "https://en.wikipedia.org/wiki/Dahab"
+      },
+      {
+       "label": "Wikipedia, El Gouna",
+       "url": "https://en.wikipedia.org/wiki/El_Gouna"
+      },
+      {
+       "label": "Wikipedia, Soma Bay",
+       "url": "https://en.wikipedia.org/wiki/Soma_Bay"
+      },
+      {
+       "label": "Wikipedia, Hurghada",
+       "url": "https://en.wikipedia.org/wiki/Hurghada"
+      },
+      {
+       "label": "Wikipedia, Marsa Alam",
+       "url": "https://en.wikipedia.org/wiki/Marsa_Alam"
+      },
+      {
+       "label": "Wikipedia, Red Sea",
+       "url": "https://en.wikipedia.org/wiki/Red_Sea"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Jacques Cousteau a trouvé l'épave du Thistlegorm au début des années 1950 grâce aux informations de pêcheurs locaux. Hurghada attire les plongeurs depuis le début des années 1980. À Charm el-Cheikh, les complexes sont passés de trois en 1982 à quatre-vingt-onze en 2000.",
+      "en": "Jacques Cousteau found the Thistlegorm wreck in the early 1950s using information from local fishermen. Hurghada has attracted divers since the early 1980s. In Sharm El Sheikh, resorts grew from three in 1982 to ninety-one in 2000.",
+      "es": "Jacques Cousteau encontró el pecio del Thistlegorm a principios de los años 50 gracias a información de pescadores locales. Hurghada atrae a buceadores desde principios de los años 80. En Sharm el Sheij, los complejos pasaron de tres en 1982 a noventa y uno en 2000."
+     },
+     "tips": [
+      {
+       "fr": "Ne touche pas le corail, ne le casse pas, ne te tiens pas et ne marche pas dessus, et ne nourris pas les poissons ; entre dans l'eau par les pontons et utilise les bouées d'amarrage.",
+       "en": "Do not touch or break coral, do not stand or walk on it and do not feed the fish; enter the water from the jetties and use the mooring buoys.",
+       "es": "No toques ni rompas el coral, no te apoyes ni camines sobre él y no alimentes a los peces; entra al agua por los pontones y usa las boyas de amarre."
+      },
+      {
+       "fr": "Aux îles Giftun, le nombre de bateaux est limité et, depuis 2000, des droits sont perçus auprès des plongeurs et des adeptes du snorkeling via les opérateurs de bateaux.",
+       "en": "At the Giftun Islands, the number of boats is restricted and, since 2000, fees have been collected from divers and snorkellers through boat operators.",
+       "es": "En las islas Giftun, el número de barcos está limitado y, desde 2000, se cobran tasas a buceadores y practicantes de snorkel a través de los operadores de barcos."
+      },
+      {
+       "fr": "Au Blue Hole de Dahab, l'Arche, dont le plafond est à 55 m, demande une formation technique : les opérateurs locaux exigent au moins le niveau Tech 60.",
+       "en": "At the Blue Hole in Dahab, the Arch, whose ceiling is at 55 m, needs technical training: local operators require at least a Tech 60 qualification.",
+       "es": "En el Blue Hole de Dahab, el Arco, cuyo techo está a 55 m, exige formación técnica: los operadores locales piden como mínimo el nivel Tech 60."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, SS Thistlegorm",
+       "url": "https://en.wikipedia.org/wiki/SS_Thistlegorm"
+      },
+      {
+       "label": "Wikipedia, Red Sea Governorate",
+       "url": "https://en.wikipedia.org/wiki/Red_Sea_Governorate"
+      },
+      {
+       "label": "Wikipedia, Sharm El Sheikh",
+       "url": "https://en.wikipedia.org/wiki/Sharm_El_Sheikh"
+      },
+      {
+       "label": "Dive the World, Egypt Red Sea protectorates",
+       "url": "https://www.dive-the-world.com/reefs-and-parks-egypt-red-sea-protectorates.php"
+      },
+      {
+       "label": "Wikipedia, Blue Hole (Red Sea)",
+       "url": "https://en.wikipedia.org/wiki/Blue_Hole_(Red_Sea)"
+      }
+     ]
+    }
+   }
+  },
+  "France": {
+   "reviewed": "2026-11-29",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Prises de types C et E, 230 V, 50 Hz",
+     "en": "Type C and E sockets, 230 V, 50 Hz",
+     "es": "Enchufes de tipos C y E, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112, ou 15 (ambulance), 17 (police), 18 (pompiers), 196 (sauvetage en mer)",
+     "en": "112, or 15 (ambulance), 17 (police), 18 (fire), 196 (sea rescue)",
+     "es": "112, o 15 (ambulancia), 17 (policía), 18 (bomberos), 196 (rescate en el mar)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf arrive en Europe à Biarritz en 1957 : un ami californien de Peter Viertel, venu le voir pendant le tournage du film Le soleil se lève aussi, y sort une planche, et c'est reconnu comme la première pratique du surf en Europe. À Hossegor, la Fédération française de surf a son siège depuis 1984. À partir de 1987, Hossegor accueille une étape du circuit mondial, fin septembre selon la météo.",
+      "en": "Surfing reached Europe at Biarritz in 1957: a Californian friend of Peter Viertel, visiting him during the filming of The Sun Also Rises, took a surfboard out there, which is recognised as the first time surfing was practised in Europe. The French Surf Federation has been based in Hossegor since 1984. From 1987, Hossegor hosted a stage of the world tour, at the end of September depending on the weather.",
+      "es": "El surf llega a Europa en Biarritz en 1957: un amigo californiano de Peter Viertel, que lo visita durante el rodaje de la película Fiesta, saca allí una tabla, y se reconoce como la primera vez que se practica el surf en Europa. En Hossegor, la Federación Francesa de Surf tiene su sede desde 1984. A partir de 1987, Hossegor acoge una etapa del circuito mundial, a finales de septiembre según el tiempo."
+     },
+     "tips": [
+      {
+       "fr": "Sur la côte aquitaine, les baïnes sont des bassins qui créent un courant sortant. Il est le plus fort dans les dernières heures avant la marée basse et les premières heures après.",
+       "en": "On the Aquitaine coast, baïnes are pools that create an outflowing current. It is strongest in the last hours before low tide and the first hours after it.",
+       "es": "En la costa de Aquitania, las baïnes son pozas que crean una corriente hacia el mar. Es más fuerte en las últimas horas antes de la marea baja y en las primeras horas después."
+      },
+      {
+       "fr": "Si un courant t'emporte, ne lutte pas contre lui. Nage parallèlement à la plage jusqu'à en sortir, puis reviens en biais.",
+       "en": "If a current pulls you out, do not fight it. Swim parallel to the beach until you are free of it, then angle back in.",
+       "es": "Si una corriente te arrastra, no luches contra ella. Nada en paralelo a la playa hasta salir de ella y vuelve en diagonal."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Biarritz",
+       "url": "https://en.wikipedia.org/wiki/Biarritz"
+      },
+      {
+       "label": "Wikipédia, Le soleil se lève aussi (film, 1957)",
+       "url": "https://fr.wikipedia.org/wiki/Le_soleil_se_l%C3%A8ve_aussi_(film,_1957)"
+      },
+      {
+       "label": "Wikipedia (es), The Sun Also Rises (película de 1957)",
+       "url": "https://es.wikipedia.org/wiki/The_Sun_Also_Rises_(pel%C3%ADcula_de_1957)"
+      },
+      {
+       "label": "Wikipedia, Hossegor",
+       "url": "https://en.wikipedia.org/wiki/Hossegor"
+      },
+      {
+       "label": "Wikipedia, Baïne",
+       "url": "https://en.wikipedia.org/wiki/Baïne"
+      },
+      {
+       "label": "Wikipedia, Rip current",
+       "url": "https://en.wikipedia.org/wiki/Rip_current"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Les frères Dominique et Bruno Legaignoux, de Quimper, déposent le brevet de l'aile courbe à structure gonflable le 16 novembre 1984. La pointe de la Torche accueille la coupe du monde de funboard en 1986. Le premier championnat de France de kitesurf, en freestyle, a lieu en 2001.",
+      "en": "Brothers Dominique and Bruno Legaignoux, from Quimper, filed the patent for the curved inflatable kite on 16 November 1984. La Torche hosted the funboard World Cup in 1986. The first French kitesurf championship, in freestyle, took place in 2001.",
+      "es": "Los hermanos Dominique y Bruno Legaignoux, de Quimper, registran la patente del ala curva hinchable el 16 de noviembre de 1984. La punta de la Torche acoge la copa del mundo de funboard en 1986. El primer campeonato de Francia de kitesurf, en freestyle, tiene lugar en 2001."
+     },
+     "tips": [
+      {
+       "fr": "Le kitesurf est interdit sur de nombreuses plages en période de forte fréquentation. Vérifie les règles locales avant de gonfler ton aile.",
+       "en": "Kitesurfing is banned on many beaches during busy periods. Check the local rules before you inflate your kite.",
+       "es": "El kitesurf está prohibido en muchas playas en los periodos de gran afluencia. Consulta la normativa local antes de hinchar el ala."
+      },
+      {
+       "fr": "La norme française, publiée par l'Afnor en 2005, demande un premier largueur de barre qui neutralise l'aile, puis un second largueur en cas extrême.",
+       "en": "The French standard, published by Afnor in 2005, requires a first bar release that depowers the kite, then a second release for extreme cases.",
+       "es": "La norma francesa, publicada por Afnor en 2005, exige un primer sistema de liberación de la barra que neutraliza el ala, y un segundo para casos extremos."
+      },
+      {
+       "fr": "La norme prévoit que la planche ne soit pas reliée à toi par un leash : après un saut raté, elle pourrait revenir te heurter au visage.",
+       "en": "The standard says the board should not be attached to you by a leash: after a failed jump, it could snap back and hit you in the face.",
+       "es": "La norma prevé que la tabla no esté unida a ti con un leash: tras un salto fallido, podría volver y golpearte en la cara."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipédia, Kitesurf",
+       "url": "https://fr.wikipedia.org/wiki/Kitesurf"
+      },
+      {
+       "label": "Wikipédia, Pointe de la Torche",
+       "url": "https://fr.wikipedia.org/wiki/Pointe_de_la_Torche"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le parc national de Port-Cros est créé le 14 décembre 1963. C'est à Port-Cros que naît le premier sentier sous-marin de Méditerranée visitable en snorkeling. Celui de la baie de la Palud compte 6 étapes balisées. Le parc national des Calanques est créé par décret le 18 avril 2012.",
+      "en": "Port-Cros National Park was created on 14 December 1963. Port-Cros is where the first underwater trail in the Mediterranean that can be done by snorkelling was born. The one in the bay of La Palud has 6 marked stops. Calanques National Park was created by decree on 18 April 2012.",
+      "es": "El parque nacional de Port-Cros se crea el 14 de diciembre de 1963. En Port-Cros nace el primer sendero submarino del Mediterráneo que se puede recorrer con snorkel. El de la bahía de la Palud tiene 6 paradas señalizadas. El parque nacional de las Calanques se crea por decreto el 18 de abril de 2012."
+     },
+     "tips": [
+      {
+       "fr": "À Port-Cros, l'île de Bagaud et l'îlot de la Gabinière sont des réserves intégrales dont l'accès est interdit.",
+       "en": "At Port-Cros, Bagaud island and the Gabinière islet are strict nature reserves. Access is forbidden.",
+       "es": "En Port-Cros, la isla de Bagaud y el islote de la Gabinière son reservas integrales. El acceso está prohibido."
+      },
+      {
+       "fr": "Aux calanques de Sugiton et des Pierres-Tombées, le parc a mis en place à partir du 26 juin 2022 un quota de visiteurs en été, avec réservation en ligne, renouvelable d'une année sur l'autre.",
+       "en": "At the Sugiton and Pierres-Tombées calanques, the park introduced a summer visitor quota with online booking from 26 June 2022, renewable from one year to the next.",
+       "es": "En las calas de Sugiton y Pierres-Tombées, el parque implantó a partir del 26 de junio de 2022 un cupo de visitantes en verano, con reserva en línea, renovable de un año a otro."
+      },
+      {
+       "fr": "L'entrée immergée de la grotte Cosquer, à 37 m de fond, est interdite aux plongeurs depuis un accident mortel.",
+       "en": "The submerged entrance of the Cosquer cave, 37 m down, has been closed to divers since a fatal accident.",
+       "es": "La entrada sumergida de la cueva Cosquer, a 37 m de profundidad, está prohibida a los buceadores desde un accidente mortal."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipédia, Parc national de Port-Cros",
+       "url": "https://fr.wikipedia.org/wiki/Parc_national_de_Port-Cros"
+      },
+      {
+       "label": "Wikipédia, Parc national des Calanques",
+       "url": "https://fr.wikipedia.org/wiki/Parc_national_des_Calanques"
+      }
+     ]
+    }
+   }
+  },
+  "Inde": {
+   "reviewed": "2026-11-29",
+   "brief": {
+    "currency": {
+     "fr": "Roupie indienne (INR)",
+     "en": "Indian rupee (INR)",
+     "es": "Rupia india (INR)",
+     "src": {
+      "label": "Indian rupee (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Indian_rupee"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, D et M, 230 V",
+     "en": "Types C, D and M, 230 V",
+     "es": "Tipos C, D y M, 230 V",
+     "src": {
+      "label": "Mains electricity by country (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Left- and right-hand traffic (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 (numéro d'urgence général)",
+     "en": "112 (general emergency number)",
+     "es": "112 (número de emergencias general)",
+     "src": {
+      "label": "List of emergency telephone numbers (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le club Mantra Surf Club est fondé en 2004 à Mulki, au Karnataka, par deux surfeurs américains, à l'embouchure de la rivière Shambhavi. La Surfing Federation of India, instance nationale du surf, a organisé en mai 2013 la première compétition internationale de surf et de paddle du pays à Kovalam, au Kerala.",
+      "en": "The Mantra Surf Club was founded in 2004 in Mulki, Karnataka, by two American surfers, at the mouth of the Shambhavi river. The Surfing Federation of India, the national governing body, organised the country's first international surf and SUP competition at Kovalam, Kerala, in May 2013.",
+      "es": "El Mantra Surf Club fue fundado en 2004 en Mulki, en Karnataka, por dos surfistas estadounidenses, en la desembocadura del río Shambhavi. La Surfing Federation of India, el organismo nacional del surf, organizó en mayo de 2013 la primera competición internacional de surf y paddle del país en Kovalam, en Kerala."
+     },
+     "tips": [
+      {
+       "fr": "Les plus grosses vagues arrivent en général de mai à septembre, avant et pendant la mousson.",
+       "en": "The biggest waves usually come between May and September, before and during the monsoon.",
+       "es": "Las olas más grandes suelen llegar de mayo a septiembre, antes y durante el monzón."
+      },
+      {
+       "fr": "Au Shaka Surf Club de Kodi Bengre, au Karnataka, la saison des cours va d'octobre à fin avril : renseigne-toi auprès de l'école avant de venir.",
+       "en": "At the Shaka Surf Club in Kodi Bengre, Karnataka, the lesson season runs from October to the end of April, so check with the school before you come.",
+       "es": "En el Shaka Surf Club de Kodi Bengre, en Karnataka, la temporada de clases va de octubre a finales de abril: consulta con la escuela antes de ir."
+      },
+      {
+       "fr": "À Varkala, la mousson dure de juin à août.",
+       "en": "In Varkala, the monsoon lasts from June to August.",
+       "es": "En Varkala, el monzón dura de junio a agosto."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Surfing in India (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_India"
+      },
+      {
+       "label": "Surfing Federation of India (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Surfing_Federation_of_India"
+      },
+      {
+       "label": "The Caravan, High Tide",
+       "url": "https://caravanmagazine.in/lede/rising-aspirations-india-first-surfing-hotspot"
+      },
+      {
+       "label": "Varkala (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Varkala"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "L'île de Swaraj Dweep, ex-Havelock, a été rebaptisée en 2018 en hommage à Subhas Chandra Bose. Elle compte de nombreuses écoles de plongée certifiées PADI et SSI, et des sorties à la journée vont faire du snorkeling à Elephant Beach. Au large du Karnataka, l'île de Netrani se plonge depuis un bateau ancré près d'elle.",
+      "en": "Swaraj Dweep, formerly Havelock, was renamed in 2018 as a tribute to Subhas Chandra Bose. It has many PADI and SSI certified dive schools, and day trips go snorkelling at Elephant Beach. Off Karnataka, Netrani Island is dived from a boat anchored close to it.",
+      "es": "Swaraj Dweep, antes Havelock, fue rebautizada en 2018 en homenaje a Subhas Chandra Bose. Tiene muchas escuelas de buceo certificadas PADI y SSI, y hay excursiones de un día para hacer snorkel en Elephant Beach. Frente a Karnataka, la isla de Netrani se bucea desde un barco anclado cerca de ella."
+     },
+     "tips": [
+      {
+       "fr": "Aux Andaman, un centre de plongée doit être enregistré auprès de la Direction du tourisme : choisis un centre enregistré.",
+       "en": "In the Andamans, a dive centre must be registered with the Directorate of Tourism, so pick a registered centre.",
+       "es": "En las Andamán, un centro de buceo debe estar registrado en la Dirección de Turismo: elige un centro registrado."
+      },
+      {
+       "fr": "À Netrani, les falaises abruptes et les roches coupantes découragent de grimper sur l'île : tout se passe depuis le bateau et dans l'eau.",
+       "en": "At Netrani, steep cliffs and sharp rocks discourage climbing onto the island, so everything happens from the boat and in the water.",
+       "es": "En Netrani, los acantilados escarpados y las rocas afiladas desaconsejan subir a la isla: todo se hace desde el barco y en el agua."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Havelock Island (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Havelock_Island"
+      },
+      {
+       "label": "Netrani Island (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Netrani_Island"
+      },
+      {
+       "label": "Andaman and Nicobar Tourism, Amendment of Scuba Diving Guidelines",
+       "url": "https://tourism.andamannicobar.gov.in/userpages/admin/docuploads/1760358111_Amendment of Scuba Diving Guidelines.pdf"
+      }
+     ]
+    }
+   }
+  },
+  "Indonésie": {
+   "reviewed": "2026-11-29",
+   "brief": {
+    "currency": {
+     "fr": "Roupie indonésienne (IDR)",
+     "en": "Indonesian rupiah (IDR)",
+     "es": "Rupia indonesia (IDR)",
+     "src": {
+      "label": "Indonesian rupiah (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Indonesian_rupiah"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V",
+     "en": "Types C and F, 230 V",
+     "es": "Tipos C y F, 230 V",
+     "src": {
+      "label": "Mains electricity by country (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Left- and right-hand traffic (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 (numéro d'urgence général)",
+     "en": "112 (general emergency number)",
+     "es": "112 (número de emergencias general)",
+     "src": {
+      "label": "List of emergency telephone numbers (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le premier surfeur d'Indonésie est l'Américain Bob Koke, à Kuta Beach, à Bali, dans les années 1930. Le film australien Morning of the Earth (1972) a montré des plages de surf indonésiennes, et des surfeurs étrangers ont commencé à venir à Bali. Le surf s'est ensuite étendu à Nias, à G-Land sur l'île de Java, et aux îles Mentawai.",
+      "en": "The first surfer in Indonesia was the American Bob Koke, at Kuta Beach in Bali, in the 1930s. The Australian film Morning of the Earth (1972) featured Indonesian surf beaches, and foreign surfers started coming to Bali. Surfing then spread to Nias, G-Land in Java and the Mentawai Islands.",
+      "es": "El primer surfista de Indonesia fue el estadounidense Bob Koke, en Kuta Beach, en Bali, en los años treinta. La película australiana Morning of the Earth (1972) mostró playas de surf de Indonesia, y surfistas extranjeros empezaron a llegar a Bali. Después el surf se extendió a Nias, a G-Land en la isla de Java y a las islas Mentawai."
+     },
+     "tips": [
+      {
+       "fr": "À G-Land, les vents offshore soufflent d'avril à septembre, la période où les houles sont les plus grosses.",
+       "en": "At G-Land, offshore winds blow between April and September, the same period when the swells are largest.",
+       "es": "En G-Land, los vientos terrales soplan de abril a septiembre, el mismo periodo en que los oleajes son más grandes."
+      },
+      {
+       "fr": "G-Land se trouve dans le parc national d'Alas Purwo ; on y va le plus souvent en bateau depuis Bali.",
+       "en": "G-Land lies inside Alas Purwo National Park, and it is most commonly reached by boat charter from Bali.",
+       "es": "G-Land está dentro del Parque Nacional de Alas Purwo, y lo más habitual es llegar en barco desde Bali."
+      },
+      {
+       "fr": "À Uluwatu, la saison principale du spot Bombie va de mai à octobre, en saison sèche.",
+       "en": "At Uluwatu, the main season for the Bombie is May to October, in the dry season.",
+       "es": "En Uluwatu, la temporada principal del spot Bombie va de mayo a octubre, en la estación seca."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Surfing in Indonesia (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Indonesia"
+      },
+      {
+       "label": "G-Land (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/G-Land"
+      },
+      {
+       "label": "Uluwatu, Bali (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Uluwatu,_Bali"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "L'épave de l'USAT Liberty, torpillée en janvier 1942 puis échouée à Bali, repose à environ 40 m de la plage de Tulamben. Le parc national de Bunaken, créé en 1991, est l'un des premiers parcs marins d'Indonésie. À Raja Ampat, on compte plus de 600 espèces de coraux durs, soit environ 75 % des espèces connues dans le monde.",
+      "en": "The USAT Liberty, torpedoed in January 1942 and beached on Bali, rests about 40 metres from the beach at Tulamben. Bunaken National Park, established in 1991, is among the first marine parks in Indonesia. Raja Ampat holds more than 600 species of hard coral, about 75% of the world's known species.",
+      "es": "El USAT Liberty, torpedeado en enero de 1942 y varado en Bali, descansa a unos 40 m de la playa de Tulamben. El Parque Nacional de Bunaken, creado en 1991, es uno de los primeros parques marinos de Indonesia. En Raja Ampat hay más de 600 especies de corales duros, cerca del 75 % de las especies conocidas en el mundo."
+     },
+     "tips": [
+      {
+       "fr": "À Raja Ampat, l'entrée dans les aires marines protégées passe par un ticket touristique, vendu sur le site officiel du parc.",
+       "en": "In Raja Ampat, entry to the marine protected areas is by a tourist ticket, sold on the park's official website.",
+       "es": "En Raja Ampat, la entrada a las áreas marinas protegidas se hace con un billete turístico, que se vende en la web oficial del parque."
+      },
+      {
+       "fr": "Autour de Komodo, les courants de marée comptent parmi les plus forts du monde ; le long de la côte est de Komodo, vers Labuan Bajo, ils peuvent être très dangereux avec des guides peu expérimentés.",
+       "en": "Around Komodo, the tidal currents are among the strongest in the world, and along the east coast of Komodo towards Labuan Bajo they can be extremely dangerous with inexperienced guides.",
+       "es": "Alrededor de Komodo, las corrientes de marea están entre las más fuertes del mundo, y a lo largo de la costa este de Komodo, hacia Labuan Bajo, pueden ser muy peligrosas con guías poco experimentados."
+      },
+      {
+       "fr": "Sur l'épave du Liberty, le point le plus haut est à environ 5 m et le plus bas à environ 30 m : choisis ta profondeur selon ton niveau.",
+       "en": "On the Liberty wreck, the highest point is about 5 m deep and the lowest about 30 m, so pick your depth to suit your level.",
+       "es": "En el pecio del Liberty, el punto más alto está a unos 5 m y el más bajo a unos 30 m: elige tu profundidad según tu nivel."
+      }
+     ],
+     "sources": [
+      {
+       "label": "USAT Liberty (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/USAT_Liberty"
+      },
+      {
+       "label": "Bunaken National Park (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Bunaken_National_Park"
+      },
+      {
+       "label": "Raja Ampat Islands (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Raja_Ampat_Islands"
+      },
+      {
+       "label": "Raja Ampat Marine Park Fee, official service",
+       "url": "https://kkprajaampat.id/en/layanan/marine-park-fee/"
+      },
+      {
+       "label": "Komodo National Park (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Komodo_National_Park"
+      }
+     ]
+    }
+   }
+  },
+  "Maroc": {
+   "reviewed": "2026-11-29",
+   "brief": {
+    "currency": {
+     "fr": "Dirham marocain (MAD)",
+     "en": "Moroccan dirham (MAD)",
+     "es": "Dirham marroquí (MAD)",
+     "src": {
+      "label": "Wikipedia, Moroccan dirham",
+      "url": "https://en.wikipedia.org/wiki/Moroccan_dirham"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 220 V, 50 Hz",
+     "en": "Types C and E, 220 V, 50 Hz",
+     "es": "Tipos C y E, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 19, ambulance et pompiers 15, gendarmerie royale 177",
+     "en": "Police 19, ambulance and fire 15, Royal Gendarmerie 177",
+     "es": "Policía 19, ambulancia y bomberos 15, Gendarmería Real 177",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf arrive dans les années 1960 avec des expatriés européens et américains, notamment à Taghazout Bay. Des militaires américains basés à Kénitra auraient aussi introduit des planches dès le début des années 1960, surtout à la plage de Mehdia. Anchor Point est devenu le centre de cette nouvelle scène surf.",
+      "en": "Surfing arrived in the 1960s with European and American expatriates, notably at Taghazout Bay. American servicemen stationed at Kenitra are also said to have introduced surfboards as early as the early 1960s, particularly at Mehdia Beach. Anchor Point became the centre of this new surf scene.",
+      "es": "El surf llegó en los años 60 con expatriados europeos y estadounidenses, sobre todo en Taghazout Bay. Militares estadounidenses destinados en Kenitra también habrían introducido tablas ya a principios de los años 60, sobre todo en la playa de Mehdia. Anchor Point se convirtió en el centro de esta nueva escena surf."
+     },
+     "tips": [
+      {
+       "fr": "L'hiver est en général la haute saison du tourisme surf au Maroc.",
+       "en": "Winter is generally the high season for surf tourism in Morocco.",
+       "es": "El invierno suele ser la temporada alta del turismo de surf en Marruecos."
+      },
+      {
+       "fr": "À Moulay Bouzerktoun, les vagues sont dites exceptionnelles du printemps à l'automne.",
+       "en": "At Moulay Bouzerktoun, the waves are said to be exceptional from spring to autumn.",
+       "es": "En Moulay Bouzerktoun, se dice que las olas son excepcionales de primavera a otoño."
+      },
+      {
+       "fr": "Dans la culture marocaine, le surf est en général vu comme un sport masculin, et les surfeuses bousculent les normes culturelles en le pratiquant.",
+       "en": "In Moroccan culture, surfing is generally seen as a masculine sport, and women surfers challenge cultural norms by taking part.",
+       "es": "En la cultura marroquí, el surf se ve en general como un deporte masculino, y las surfistas desafían las normas culturales al practicarlo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Morocco",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Morocco"
+      },
+      {
+       "label": "Wikipedia, Moulay Bouzarqtoune",
+       "url": "https://en.wikipedia.org/wiki/Moulay_Bouzarqtoune"
+      },
+      {
+       "label": "Stab Mag, Morocco surf history",
+       "url": "https://stabmag.com/elsewhere/how-world-war-2-hashish-and-the-hippie-trail-changed-morocco-forever/"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Dakhla est connue comme un centre de sports nautiques, dont le kitesurf et le windsurf. Le premier camp touristique de la lagune a ouvert au début des années 2000, à l'époque d'un seul vol par semaine. En 2019, Dakhla a accueilli les championnats du monde de kiteboarding.",
+      "en": "Dakhla is known as a centre for water sports, including kitesurfing and windsurfing. The lagoon's first tourist camp opened in the early 2000s, when only one flight a week landed. In 2019, Dakhla hosted the World Kiteboarding Championships.",
+      "es": "Dakhla es conocida como centro de deportes acuáticos, entre ellos el kitesurf y el windsurf. El primer campamento turístico de la laguna abrió a principios de los 2000, cuando aterrizaba un solo vuelo por semana. En 2019, Dakhla acogió los campeonatos del mundo de kiteboarding."
+     },
+     "tips": [
+      {
+       "fr": "À Moulay Bouzerktoun, le Charki, un alizé du nord-est, souffle toute l'année et forcit de la mi-mars à la mi-septembre, parfois jusqu'à force 7.",
+       "en": "At Moulay Bouzerktoun, the Charki, a north-east trade wind, blows all year and strengthens from mid-March to mid-September, sometimes reaching force 7.",
+       "es": "En Moulay Bouzerktoun, el Charki, un alisio del noreste, sopla todo el año y se intensifica de mediados de marzo a mediados de septiembre, a veces hasta fuerza 7."
+      },
+      {
+       "fr": "Le vent y est moins régulier en hiver.",
+       "en": "The wind there is less consistent in winter.",
+       "es": "El viento allí es menos constante en invierno."
+      },
+      {
+       "fr": "La baie d'Essaouira est en partie abritée par l'île de Mogador, ce qui en fait un port paisible, protégé des forts vents marins.",
+       "en": "Essaouira's bay is partly sheltered by Mogador island, making it a peaceful harbour protected against strong sea winds.",
+       "es": "La bahía de Esauira está en parte protegida por la isla de Mogador, lo que la convierte en un puerto tranquilo, resguardado de los fuertes vientos marinos."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Dakhla",
+       "url": "https://en.wikipedia.org/wiki/Dakhla,_Western_Sahara"
+      },
+      {
+       "label": "AFP via Club of Mozambique, Dakhla kitesurfing",
+       "url": "https://clubofmozambique.com/news/disputed-western-sahara-becomes-kitesurfing-hotspot/"
+      },
+      {
+       "label": "Wikipedia, Moulay Bouzarqtoune",
+       "url": "https://en.wikipedia.org/wiki/Moulay_Bouzarqtoune"
+      },
+      {
+       "label": "Wikipedia, Essaouira",
+       "url": "https://en.wikipedia.org/wiki/Essaouira"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

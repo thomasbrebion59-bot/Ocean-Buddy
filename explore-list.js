@@ -107,7 +107,8 @@
     country: () => (typeof spotCountry !== 'undefined' ? spotCountry : null),
     plan: () => (window.OceanPlan?.active?.() ? window.OceanPlan.state : null),
     parts: () => (window.SpotRank ? SpotRank.parseFilter(A.filter()) : { levels: [], season: false, fresh: false }),
-    mapShown: () => $('#mapView')?.style.display !== 'none'
+    mapShown: () => $('#mapView')?.style.display !== 'none',
+    countriesShown: () => !!$('#countryView') && $('#countryView').style.display !== 'none'
   };
   const LEVELS = ['debutant', 'intermediaire', 'expert', 'variable'];
   const levelName = l => (typeof lvlLabel !== 'undefined' && lvlLabel[l]) || l;
@@ -118,11 +119,15 @@
   const extraCount = () => { const p = A.parts(); return (p.season ? 1 : 0) + (p.fresh ? 1 : 0) + (A.fav() ? 1 : 0) + (A.near() ? 1 : 0) + (scopeName() ? 1 : 0); };
 
   /* ---------- En-tête ---------- */
+  /* Vue « Pays » (guide des pays) : « Pays » se traduit « Country » au singulier dans le dictionnaire de l’interface ; le
+     libellé du sélecteur est donc écrit ici dans chaque langue. */
+  const COUNTRIES_LABEL = { fr: 'Pays', en: 'Countries', es: 'Países' };
+  const lang = () => { const l = (window.OB_I18N && OB_I18N.lang) || document.documentElement.lang || 'fr'; return COUNTRIES_LABEL[l] ? l : 'en'; };
   let head = null, input = null, pills = null, count = null, countShown = null, seg = null, list = null, empty = null, tick = null, searchTimer = 0;
   function build() {
     if (head) return;
     head = document.createElement('header'); head.className = 'exl-head';
-    head.innerHTML = `<div class="exl-bar"><h1 class="exl-title">Explorer</h1><div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="list" aria-pressed="true">Liste</button><button type="button" data-exl-view="map" aria-pressed="false">Carte</button></div></div>
+    head.innerHTML = `<div class="exl-bar"><h1 class="exl-title">Explorer</h1><div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="list" aria-pressed="true">Liste</button><button type="button" data-exl-view="map" aria-pressed="false">Carte</button><button type="button" data-exl-view="countries" aria-pressed="false" translate="no" data-no-i18n>${esc(COUNTRIES_LABEL[lang()] || COUNTRIES_LABEL.fr)}</button></div></div>
       <label class="exl-search">${ic(I.search)}<span class="exl-sr">Rechercher un spot, un pays</span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Spot, pays, île"><button type="button" data-exl="clear" aria-label="Effacer la recherche" hidden>${ic(I.close)}</button></label>
       <div class="exl-pills" role="group" aria-label="Filtres"></div>
       <div class="exl-meta"><p class="exl-count"><span class="exl-count-n" translate="no" data-no-i18n aria-hidden="true"></span><span class="exl-sr" translate="no" data-no-i18n aria-live="polite"></span></p><span class="exl-legend" role="img" aria-label="Points de danger : estimation Ocean Buddy d’après les dangers listés" title="Points de danger : estimation Ocean Buddy d’après les dangers listés"><i class="ui-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></i><span>Danger estimé</span></span></div>`;
@@ -139,6 +144,8 @@
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); send(input.value); input.blur(); } });
     clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; clearTimeout(searchTimer); send(''); input.focus(); });
     seg.addEventListener('click', e => { const b = e.target.closest('[data-exl-view]'); if (b && typeof window.setView === 'function') window.setView(b.dataset.exlView); });
+    /* Le curseur suit la largeur réelle du segment actif (libellés de longueurs différentes selon la langue). */
+    if ('ResizeObserver' in window) new ResizeObserver(placeSeg).observe(seg);
     pills.addEventListener('click', e => {
       const b = e.target.closest('[data-exl]'); if (!b) return;
       if (b.dataset.exl === 'scope') { if (typeof openWorld === 'function') openWorld('all'); return; }
@@ -178,9 +185,18 @@
   }
   function paintSeg() {
     if (!seg) return;
-    const map = A.mapShown() && !!A.world();
-    seg.dataset.view = map ? 'map' : 'list';
-    seg.querySelectorAll('[data-exl-view]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.exlView === 'map') === map)));
+    const view = A.countriesShown() && !!A.world() ? 'countries' : A.mapShown() && !!A.world() ? 'map' : 'list';
+    seg.dataset.view = view;
+    seg.querySelectorAll('[data-exl-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.exlView === view)));
+    placeSeg();
+  }
+  /* Curseur du sélecteur : position et largeur du segment actif (--seg-x, --seg-w). La première pose ne glisse pas. */
+  function placeSeg() {
+    if (!seg) return;
+    const b = seg.querySelector('[aria-pressed="true"]');
+    if (!b || !b.offsetWidth) return;
+    seg.style.setProperty('--seg-x', b.offsetLeft + 'px'); seg.style.setProperty('--seg-w', b.offsetWidth + 'px');
+    if (!seg.hasAttribute('data-placed')) requestAnimationFrame(() => seg.setAttribute('data-placed', ''));
   }
 
   /* Écran et liste affichés, sans rien mesurer (aucune lecture de mise en page). */

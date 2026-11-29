@@ -607,15 +607,32 @@ function syncViewBtn(v){
   b.setAttribute('title', onMap ? 'Liste' : 'Carte');
   b.classList.toggle('on', onMap);
 }
+/* Bas de la page « Le coin » : « Le guide de l’Inde » ouvre la page du pays (cultures-boot.js, data-cult-open). Le nom du
+   pays et son article viennent d’OceanCultures.guideLink, dans la langue de l’interface (« Guide to India »). */
+function renderCountryGuideLink(country){
+  const page=document.querySelector('#detail .dcat[data-cat="infos"]');if(!page)return;
+  let a=document.getElementById('dCountryGuide');
+  if(!country||!window.OceanCultures||typeof OceanCultures.guideLink!=='function'){if(a)a.hidden=true;return;}
+  if(!a){a=document.createElement('button');a.type='button';a.id='dCountryGuide';a.className='cg-link';a.dataset.cultFrom='fiche-coin';}
+  if(a.parentNode!==page||a.nextElementSibling)page.append(a);
+  a.dataset.cultOpen=country;a.hidden=false;
+  a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="cg-link-globe"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 3 4 5.9 4 9s-1.4 6-4 9c-2.6-3-4-5.9-4-9s1.4-6 4-9z"/></svg><span><b translate="no" data-no-i18n>'+esc(OceanCultures.guideLink(country))+'</b><small>Culture, sports et spots du pays</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+}
+/* Trois vues dans Explorer : Liste, Carte et Pays (guide des pays, 29 nov. 2026 : #countryView, rempli par cultures.js). */
 function setView(v){
+  if(v!=='map'&&v!=='countries')v='list';
+  const cv=document.getElementById('countryView');
   document.getElementById('spots').classList.toggle('map-mode',v==='map'&&!!spotWorld);
-  if(!spotWorld){document.getElementById('listView').style.display='none';document.getElementById('mapView').style.display='none';return;}
+  document.getElementById('spots').classList.toggle('countries-mode',v==='countries'&&!!spotWorld);
+  if(!spotWorld){document.getElementById('listView').style.display='none';document.getElementById('mapView').style.display='none';if(cv)cv.style.display='none';return;}
   syncViewBtn(v);
   if(v!=='map'&&typeof setMapFull==='function')setMapFull(false);
   const list=document.getElementById('listView'),map=document.getElementById('mapView');
   document.getElementById('vtList').classList.toggle('active',v==='list');
   document.getElementById('vtMap').classList.toggle('active',v==='map');
   list.style.display=v==='list'?'':'none';map.style.display=v==='map'?'':'none';
+  if(cv){cv.style.display=v==='countries'?'':'none';
+    if(v==='countries'&&window.OceanCultures)OceanCultures.ensure().then(x=>x.renderCountries(cv)).catch(()=>{cv.innerHTML='<p class="cty-off">La liste des pays n’a pas pu s’ouvrir. Vérifie ta connexion puis réessaie.</p>';});}
   if(v==='map'){mScale=1;mX=0;mY=0;renderMap(true);
     /* on recadre a CHAQUE ouverture, pas seulement a la premiere :
        sinon on retombe sur la vue calculee quand le conteneur n'avait
@@ -1380,6 +1397,7 @@ function openSpot(id){
   /* Le lieu (« Kerala, Inde ») ouvre la page du pays (cultures-boot.js, data-cult-open) ; un spot personnel garde le texte seul. */
   var _cty=!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'';
   document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span></button>':uic('pin')+' '+esc(s.loc);
+  renderCountryGuideLink(_cty);
   var _eb=document.getElementById('dEyebrow');
   if(_eb)_eb.textContent=worldLab(s.id);
   document.getElementById('detailHero').querySelectorAll('svg.scene').forEach(e=>e.remove());

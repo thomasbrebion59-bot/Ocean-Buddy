@@ -18,7 +18,7 @@
       else if(focus.matches('#worldGrid button'))focusSelector='#worldGrid .'+[...focus.classList].find(c=>c.startsWith('world-'));
       else if(focus.id)focusSelector='#'+CSS.escape(focus.id);
     }
-    return {screen:document.body.dataset.screen||'home',world:spotWorld,country:spotCountry,sport:activeSport,filter:currentFilter,search:currentSearch,favorites:favOnly,near:nearMode,shown:spotShown,view:$('#mapView').style.display==='none'?'list':'map',mapFull,spot:currentSpot,detailSport,detailTab:$('#dTabs .dtab.active')?.dataset.cat||'meteo',page:(document.body.dataset.screen==='detail'&&$('#detail')?.dataset.page)||'',homeTab:$('#homeTabs .htab.active')?.dataset.hcat||'jour',trip:window.OceanTrips.route(),scroll:wrap.scrollTop,focusSelector};
+    return {screen:document.body.dataset.screen||'home',world:spotWorld,country:spotCountry,sport:activeSport,filter:currentFilter,search:currentSearch,favorites:favOnly,near:nearMode,shown:spotShown,view:$('#countryView')&&$('#countryView').style.display!=='none'?'countries':$('#mapView').style.display==='none'?'list':'map',mapFull,spot:currentSpot,detailSport,detailTab:$('#dTabs .dtab.active')?.dataset.cat||'meteo',page:(document.body.dataset.screen==='detail'&&$('#detail')?.dataset.page)||'',homeTab:$('#homeTabs .htab.active')?.dataset.hcat||'jour',trip:window.OceanTrips.route(),scroll:wrap.scrollTop,focusSelector};
   }
   function routeKey(r){return JSON.stringify([r.screen,!!r.mapFull,r.screen==='spots'?[r.world,r.country,r.sport]:r.screen==='detail'?[r.spot,r.page||'']:r.screen==='trips'?r.trip?.selected:null]);}
   function label(r){
@@ -130,7 +130,7 @@
        vers l’accueil refaisait l’Explorer, l’accueil et les voyages : ~180 ms à x4, dont 135 ms de mise en page forcée). */
     const full=!booted,exploreChanged=full||exploreKey(before)!==exploreKey(after),homeChanged=full||homeKey(before)!==homeKey(after);
     if(exploreChanged){renderSportFilters();if(spotCountry&&spotWorld&&spotWorld!=='all')renderCountries();else renderWorlds();syncWorldUI();renderSpots(currentFilter,true);}
-    if(spotWorld)setView(route.view==='map'&&route.screen==='spots'?'map':'list'); /* pas de globe WebGL caché pendant le démarrage d’un autre écran */
+    if(spotWorld)setView(route.view==='map'&&route.screen==='spots'?'map':route.view==='countries'?'countries':'list'); /* pas de globe WebGL caché pendant le démarrage d’un autre écran ; la vue Pays revient telle quelle */
     setMapFull(!!route.mapFull&&route.screen==='spots'&&route.view==='map',true);
     if(homeChanged){showHomeCat(['jour','explorer','progres'].includes(route.homeTab)?route.homeTab:'jour');renderHome();}
     window.OceanTrips.restoreRoute(route.trip);

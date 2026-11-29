@@ -5,8 +5,14 @@
    - Accueil : remplit sur place, sans changer leur hauteur, les mots des cartes et le jeu « Le mot du jour ».
    - Profil : bloc « Cultures découvertes X / N » (tampons, localStorage oceanbuddy_cultures_v1 ; copiés sur le compte
      si la sauvegarde est activée, voir account-sync-model.js).
-   - Explorer : un bandeau « Découvrir <pays> » quand la recherche ou la destination nomme un pays.
-   Données : assets/data/cultures.<langue>.json (scripts/build-cultures.cjs), demandées une seule fois. */
+   - Explorer : un bandeau « Découvrir <pays> » quand la recherche ou la destination nomme un pays ; la vue « Pays »
+     (à côté de Liste et Carte) : les pays par continent, avec recherche, photo, nombre de spots, sports et tampon.
+   - Guide des pays (29 nov. 2026) : pour les pays de assets/data/country-guide.<langue>.json, la page ajoute « En bref »
+     (langues, monnaie, prises, conduite, urgence, chaque fait avec sa source) et une section par famille de sports
+     présente dans les spots du pays (histoire, conseils, meilleurs mois d’après nos spots, spots, sources). Un pays sans
+     entrée garde exactement sa page.
+   Données : assets/data/cultures.<langue>.json et country-guide.<langue>.json (scripts/build-cultures.cjs), demandées
+   une seule fois. */
 (() => {
   'use strict';
   const api=window.OceanCultures,M=window.CulturesModel;if(!api||!M||api._view)return;
@@ -26,6 +32,14 @@
     if(!loading)loading=fetch(`assets/data/cultures.${LG()}.json?v=${api.V}`).then(r=>{if(!r.ok)throw Error('cultures '+r.status);return r.json();})
       .then(d=>{data=d&&d.countries||{};api.reviewed=d&&d.reviewed||null;return data;}).catch(e=>{loading=null;throw e;});
     return loading;
+  }
+  /* Guide des pays : chargé avec la première page de pays ; hors connexion, la page s’ouvre sans lui. */
+  let guide=null,guideLoading=null;
+  function loadGuide(){
+    if(guide)return Promise.resolve(guide);
+    if(!guideLoading)guideLoading=fetch(`assets/data/country-guide.${LG()}.json?v=${api.V}`).then(r=>{if(!r.ok)throw Error('guide '+r.status);return r.json();})
+      .then(d=>{guide=d&&d.countries||{};return guide;}).catch(e=>{guideLoading=null;throw e;});
+    return guideLoading;
   }
   const names=()=>data?Object.keys(data):[...new Set(SPOT_LIST().filter(s=>s.country&&!s.custom).map(s=>s.country))];
   const local=c=>data?.[c]?.name||(window.obT?obT(c):c);
@@ -81,7 +95,7 @@
   }
   function syncStamps(){
     document.querySelectorAll('.cult-card[data-cult-open]').forEach(card=>card.classList.toggle('is-stamped',stamped(card.dataset.cultOpen)));
-    syncQuizStamp();syncMeta();renderPassport();syncBanner();
+    syncQuizStamp();syncMeta();renderPassport();syncBanner();syncCountries();
   }
   /* Mauvaise réponse au mot du jour, puis tampon gagné en ouvrant la page du pays : le résultat montrait encore le rond « ? »
      et « Ouvre sa page pour gagner son tampon. ». Seul le bloc du tampon est remplacé, sur place (même hauteur ; le bouton
@@ -240,10 +254,99 @@
     if(!Array.isArray(src)||!src[1])return '';
     return `<a class="cult-src" href="${esc(src[1])}" target="_blank" rel="noopener"><span>Source :</span> <span${NT}>${esc(src[0])}</span></a>`;
   }
-  function spotCard(x){
-    const s=x.s,sports=(s.sports||[]).slice(0,2).map(id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||'').filter(Boolean).join(', ');
+  function spotCard(x,only){
+    const s=x.s,sports=(s.sports||[]).filter(id=>!Array.isArray(only)||only.includes(id)).slice(0,2).map(id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||'').filter(Boolean).join(', ');
     return `<button type="button" class="cult-spot" data-cult-spot="${esc(s.id)}">${x.p?`<img src="${esc(x.p.thumb)}"${window.OceanPhotos?.sharp?.(x.p,'344px')||''} alt="" loading="lazy" decoding="async">`:''}<span><b${NT}>${esc(shortName(s))}</b>${sports?`<small>${esc(sports)}</small>`:''}</span></button>`;
   }
+  /* ---------- Guide des pays : « En bref » et une section par famille de sports ---------- */
+  const cg=(d,cls='')=>`<svg class="cg-ic${cls?' '+cls:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const CG={
+    talk:'<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6v2M12 16v2"/>',
+    plug:'<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0V8z"/><path d="M12 17v4"/>',
+    car:'<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3.5 16h17v3h-17z"/><circle cx="7.5" cy="16" r="1.2"/><circle cx="16.5" cy="16" r="1.2"/>',
+    phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'
+  };
+  /* Rangées de « En bref » : langues (déjà dans la page du pays), puis les faits sourcés du guide. */
+  const BRIEF_ROWS=[['currency','Monnaie',CG.coin],['plugs','Prises électriques',CG.plug],['driving','Conduite',CG.car],['emergency','Urgence',CG.phone]];
+  function briefHTML(c){
+    const b=guide?.[c]?.brief;if(!b)return '';
+    const e=data?.[c]||{},row=(label,icon,text,src)=>`<div class="cg-fact">${cg(icon)}<div><dt>${esc(label)}</dt><dd${NT}>${esc(text)}</dd>${srcLink(src)}</div></div>`;
+    const rows=[];
+    if(e.langs)rows.push(row('Langues',CG.talk,e.langs,e.baseSrc));
+    for(const [k,label,icon] of BRIEF_ROWS)if(b[k])rows.push(row(label,icon,b[k].t,b[k].src));
+    return `<section class="cg-brief" aria-labelledby="cgBriefTitle"><h2 class="cg-h" id="cgBriefTitle">En bref</h2><dl class="cg-facts">${rows.join('')}</dl></section>`;
+  }
+  /* Silhouette du sport (masque teinté par la couleur du texte), comme dans Explorer. */
+  const sportMark=id=>`<i class="cg-mark" style="--m:url('${esc(window.PoulpyIcons?PoulpyIcons.mono(id):'')}')" aria-hidden="true"></i>`;
+  const sportName=id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id;
+  /* Sports pratiqués dans les spots du pays, dans l’ordre de l’app. */
+  function sportsIn(c){
+    const set=new Set();for(const s of SPOT_LIST())if(s.country===c&&!s.custom)for(const a of s.sports||[])set.add(a);
+    const order=typeof SPORTS!=='undefined'?SPORTS.map(x=>x.id):[...set];
+    return order.filter(a=>set.has(a));
+  }
+  const monthLetter=m=>{try{return new Intl.DateTimeFormat(LG(),{month:'narrow'}).format(new Date(2026,m,15));}catch(_){return '';}};
+  const monthLong=m=>{try{return new Intl.DateTimeFormat(LG(),{month:'long'}).format(new Date(2026,m,15));}catch(_){return '';}};
+  /* Meilleurs mois : place réservée (douze cases et une ligne de texte) remplie quand les normales sont là (fillMonths). */
+  function monthsHTML(f){
+    return `<div class="cg-months is-wait" data-cg-months="${esc(f)}">
+      <p class="cg-months-head"><b>Les meilleurs mois</b> <small>d’après nos spots</small></p>
+      <p class="cg-months-val" data-cg-val${NT}><i class="cult-skel"></i></p>
+      <div class="cg-strip" aria-hidden="true"${NT}>${Array.from({length:12},(_,m)=>`<span><i></i><small>${esc(monthLetter(m))}</small></span>`).join('')}</div>
+      <p class="cg-legend" aria-hidden="true"><span><i class="is-best"></i>Les meilleurs</span><span><i class="is-good"></i>Bons aussi</span><span><i class="is-low"></i>Moins bons</span></p>
+    </div>`;
+  }
+  function familyHTML(c,f,x){
+    const sports=M.FAMILIES[f],list=spotsOf(c).filter(y=>(y.s.sports||[]).some(a=>sports.includes(a)));
+    const present=sportsIn(c).filter(a=>sports.includes(a)),title=api.sportTitle(f,present,c,LG(),local(c));
+    return `<section class="cg-sport" data-cg-family="${esc(f)}" aria-labelledby="cgTitle-${esc(f)}">
+      <header class="cg-sport-head"><span class="cg-marks">${present.map(sportMark).join('')}</span><h2 class="cg-h" id="cgTitle-${esc(f)}"${NT}>${esc(title)}</h2></header>
+      <p class="cg-story"${NT}>${esc(x.story)}</p>
+      ${x.tips.length?`<h3 class="cg-sub">Bon à savoir</h3><ul class="cg-tips">${x.tips.map(t=>`<li${NT}>${esc(t)}</li>`).join('')}</ul>`:''}
+      ${monthsHTML(f)}
+      ${list.length?`<div class="cg-spots"><h3 class="cg-sub">Nos spots</h3><div class="cult-spots-rail">${list.slice(0,10).map(y=>spotCard(y,sports)).join('')}</div></div>`:''}
+      <p class="cg-sources"><span>Sources :</span> ${x.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener"${NT}>${esc(label)}</a>`).join('<span aria-hidden="true">, </span>')}</p>
+    </section>`;
+  }
+  /* Une section par famille du guide présente dans les spots du pays (jamais de section vide). */
+  function sportsHTML(c){
+    const g=guide?.[c]?.sports;if(!g)return '';
+    const fams=M.familiesOf(SPOT_LIST(),c);
+    return M.FAMILY_ORDER.filter(f=>g[f]&&fams.includes(f)).map(f=>familyHTML(c,f,g[f])).join('');
+  }
+  /* Meilleurs mois : normales climatiques des spots (OceanSpotData, chargées à la demande comme pour le chapitre Saisons). */
+  function fillMonths(c){
+    const box=dlg&&$('[data-cult-scroll]',dlg),slots=box?[...box.querySelectorAll('[data-cg-months].is-wait')]:[];if(!slots.length)return;
+    const SDM=window.SpotDataModel,SD=window.OceanSpotData;
+    /* Message en français, traduit par le traducteur de page (l’emplacement perd son « ne pas traduire »). */
+    const put=(el,t,own)=>{const v=el.querySelector('[data-cg-val]');if(!v)return;if(own){v.setAttribute('translate','no');v.setAttribute('data-no-i18n','');}else{v.removeAttribute('translate');v.removeAttribute('data-no-i18n');}v.textContent=t;};
+    const say=(el,t)=>{el.classList.remove('is-wait');el.classList.add('is-none');put(el,t,false);};
+    if(!SDM||!SD?.load){slots.forEach(el=>say(el,'Repère indisponible pour le moment.'));return;}
+    SD.load('climate').then(C=>{
+      if(current!==c)return;
+      for(const el of slots){
+        const f=el.dataset.cgMonths,r=M.bestMonths(M.familySpots(SPOT_LIST(),c,f),f,C&&C.spots,SDM);
+        if(!r){say(el,'Pas encore de repère pour ces spots.');continue;}
+        el.classList.remove('is-wait');
+        const t=r.ranges.length?SDM.periodText(r.ranges,monthLong,LG()):'';
+        if(t)put(el,t.charAt(0).toUpperCase()+t.slice(1),true);else put(el,'Aucun mois ne se détache.',false);
+        /* Meilleurs mois (SpotDataModel.best : à moins de 0,08 de la meilleure note), puis « bons aussi » (note bonne ou
+           top), puis le reste ; sans note, la case reste neutre. */
+        const best=new Set();for(const [a,z] of r.ranges)for(let m=a;;m=(m+1)%12){best.add(m);if(m===z)break;}
+        el.querySelectorAll('.cg-strip>span').forEach((cell,m)=>{const lv=r.levels[m];cell.className=lv==null?'':best.has(m)?'is-best':lv>=2?'is-good':'is-low';});
+      }
+    }).catch(()=>{if(current===c)slots.forEach(el=>say(el,'Repère indisponible hors connexion.'));});
+  }
+  /* « Pour saluer » et « Pour dire merci » : le mot et ses guillemets se lisent ensemble (espaces insécables, jamais un
+     « » » seul à la ligne) ; un mot trop long pour la carte passe à un corps plus petit (data-fit 1 à 3, cultures.css). */
+  function fitWords(){
+    const run=()=>{try{document.querySelectorAll('.cult-word>b').forEach(b=>{b.removeAttribute('data-fit');for(let i=1;i<=3&&b.scrollWidth>b.clientWidth+1;i++)b.dataset.fit=String(i);});}catch(e){}};
+    const next=f=>typeof requestAnimationFrame==='function'?requestAnimationFrame(f):setTimeout(f,0);
+    next(run);
+    try{document.fonts&&document.fonts.ready.then(()=>next(run));}catch(e){}
+  }
+
   function pageHTML(c,{fresh=false}={}){
     const e=data?.[c]||{},cv=cover(c),s=read(),list=spotsOf(c),name=local(c);
     const words=[];
@@ -263,6 +366,7 @@
         ${s.stamps[c]?stampHTML(c,s.stamps[c],{big:true,fresh}):''}
       </header>
       <div class="cult-body">
+        ${briefHTML(c)}
         ${words.length?`<section class="cult-words${words.length===1?' is-one':''}" aria-label="Les mots pour commencer">${words.join('')}</section>`:''}
         ${e.baseSrc&&(e.hello||e.langs)?`<p class="cult-base-src">${srcLink(e.baseSrc)}</p>`:''}
         ${e.sea?`<section class="cult-block cult-sea">${pic('pictos/bateau')}<div><small class="cult-label">La mer et ses traditions</small><h2${NT}>${esc(e.sea.title)}</h2><p${NT}>${esc(e.sea.text)}</p>${srcLink(e.sea.src)}</div></section>`:''}
@@ -271,19 +375,21 @@
           ${e.food?`<article class="cult-tile">${pic('guide/g-food')}<div><small class="cult-label">À goûter sur place</small><b${NT}>${esc(e.food[0])}</b>${e.food[1]?`<p${NT}>${esc(e.food[1])}</p>`:''}</div></article>`:''}
           ${e.respect?`<article class="cult-tile">${pic('guide/g-respect')}<div><small class="cult-label">Le bon geste</small><p${NT}>${esc(e.respect)}</p></div></article>`:''}
         </section>`:''}
+        ${sportsHTML(c)}
         ${list.length?`<section class="cult-spots" aria-label="Les spots du pays"><div class="cult-spots-head"><h2>Les spots du pays</h2>${list.length>1?`<button type="button" data-cult-all="${esc(c)}">${list.length} spots</button>`:''}</div>
           <div class="cult-spots-rail">${list.slice(0,10).map(spotCard).join('')}</div></section>`:''}
         ${next?`<button type="button" class="cult-next" data-cult-open="${esc(next)}" data-cult-from="next">${nv?`<img src="${esc(nv.p.thumb)}" alt="" loading="lazy" decoding="async">`:''}<span><small>Prochaine escale</small><b${NT}>${esc(local(next))}</b>${word(next)?`<em${NT}>${qw(word(next))}</em>`:''}</span></button>`:''}
         ${api.reviewed&&(e.sea||e.fete||e.thanks||e.baseSrc)?`<p class="cult-foot">Faits culturels relus le <span${NT}>${esc(new Date(api.reviewed+'T12:00:00').toLocaleDateString(LG(),{day:'numeric',month:'long',year:'numeric'}))}</span> sur les pages citées. Le bonjour, le plat et le bon geste viennent du carnet de voyage Ocean Buddy.</p>`:''}
+        ${guide?.[c]?.reviewed&&(guide[c].brief||guide[c].sports)?`<p class="cult-foot">Guide du pays relu le <span${NT}>${esc(new Date(guide[c].reviewed+'T12:00:00').toLocaleDateString(LG(),{day:'numeric',month:'long',year:'numeric'}))}</span> sur les pages citées. Les meilleurs mois sont calculés d’après les moyennes climatiques de nos spots, jamais une prévision.</p>`:''}
       </div>`;
   }
   function open(c,{from='',opener:o=null}={}){
-    return load().then(()=>{
+    return Promise.all([load(),loadGuide().catch(()=>null)]).then(()=>{
       /* Pays connu seulement (propriété propre) : un lien #culture=constructor ouvrait une page « Object ». */
       if(typeof c!=='string'||!Object.prototype.hasOwnProperty.call(data,c))return;
       const isNew=addStamp(c);
       if(o&&!(dlg&&dlg.contains(o)))opener=o;else if(!dlg?.open)opener=document.activeElement;
-      current=c;show(pageHTML(c,{fresh:isNew}));
+      current=c;show(pageHTML(c,{fresh:isNew}));fitWords();fillMonths(c);
       if(isNew){buzz([10,40,18]);const n=M.count(read(),names());say(`Nouveau tampon : ${local(c)} (${n}/${names().length})`);}
       void from;
     });
@@ -331,6 +437,67 @@
       if(navigator.share){await navigator.share({title:e.name,text,url});return;}
       await navigator.clipboard.writeText(text+' '+url);say('Lien du pays copié !');
     }catch(err){if(err?.name!=='AbortError')say('Partage impossible sur cet appareil.');}
+  }
+
+  /* ---------- Explorer, vue « Pays » : les pays par continent, avec recherche ----------
+     Chaque ligne : la plus belle photo du pays (même choix que la page du pays), son nom, le nombre de spots, les
+     pictogrammes des sports présents et le tampon du passeport s’il est déjà visité. Toucher une ligne ouvre la page. */
+  let cHost=null,cQuery='';
+  const searchKey=c=>M.norm([local(c),c,...(window.obT?[obT(c)]:[])].join(' '));
+  /* Recherche : le début d’un mot du nom (« In » trouve Inde et Indonésie, pas Chine). */
+  const matches=(key,q)=>!q||(' '+key).includes(' '+q);
+  function rowHTML(c,s){
+    const cv=cover(c),n=spotsOf(c).length,sp=sportsIn(c),on=!!s.stamps[c];
+    return `<button type="button" class="cty-row${on?' is-on':''}" data-cult-open="${esc(c)}" data-cult-from="explore" data-cty-key="${esc(searchKey(c))}">
+      <span class="cty-ph">${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,'96px')||''} alt="" loading="lazy" decoding="async">`:''}</span>
+      <span class="cty-tx"><b${NT}>${esc(local(c))}</b><small>${n===1?'1 spot':`${n} spots`}</small><span class="cty-sports" role="img" aria-label="${esc(sp.map(sportName).join(', '))}">${sp.map(sportMark).join('')}</span></span>
+      ${on?stampHTML(c,s.stamps[c]):'<span class="cty-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>'}
+    </button>`;
+  }
+  function countriesHTML(){
+    const s=read(),all=names(),by=new Map(WORLDS.map(([k])=>[k,[]]));
+    for(const c of all.sort((a,b)=>local(a).localeCompare(local(b),LG()))){const w=data?.[c]?.w==='fr'?'eu':data?.[c]?.w||'eu';(by.get(w)||by.get('eu')).push(c);}
+    const total=all.length;
+    return `<label class="exl-search cty-search">${'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'}<span class="exl-sr">Rechercher un pays</span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher un pays" data-cty-q><button type="button" data-cty-clear aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+      <p class="cty-count" data-cty-count aria-live="polite">${total} pays</p>
+      ${WORLDS.map(([k,label])=>{const l=by.get(k);if(!l?.length)return '';return `<section class="cty-sec" data-cty-sec><h2>${esc(label)} <small${NT}>${l.length}</small></h2><div class="cty-list">${l.map(c=>rowHTML(c,s)).join('')}</div></section>`;}).join('')}
+      <div class="cty-empty" data-cty-empty hidden><img src="assets/poulpy/scenes/travel-v2.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="ui-text" data-cty-empty-tx></p></div>`;
+  }
+  function filterCountries(){
+    if(!cHost)return;
+    const q=M.norm(cQuery);let shown=0;
+    cHost.querySelectorAll('[data-cty-sec]').forEach(sec=>{
+      let n=0;sec.querySelectorAll('.cty-row').forEach(r=>{const ok=matches(r.dataset.ctyKey,q);r.hidden=!ok;if(ok)n++;});
+      sec.hidden=!n;const sm=sec.querySelector('h2>small');if(sm)sm.textContent=String(n);shown+=n;
+    });
+    const count=cHost.querySelector('[data-cty-count]');if(count)count.textContent=shown===1?'1 pays':`${shown} pays`;
+    const empty=cHost.querySelector('[data-cty-empty]');
+    if(empty){empty.hidden=shown>0;if(!shown)empty.querySelector('[data-cty-empty-tx]').textContent=`Aucun pays ne correspond à « ${cQuery.trim()} ».`;}
+  }
+  /* Appelé par setView('countries') (app.js) : la liste est refaite à chaque ouverture (tampons à jour), la recherche
+     reste. host : #countryView. */
+  function renderCountries(host){
+    return load().then(()=>{
+      if(!host)return;
+      if(cHost!==host){
+        cHost=host;
+        host.addEventListener('input',e=>{const t=e.target.closest?.('[data-cty-q]');if(!t)return;cQuery=t.value;host.querySelector('[data-cty-clear]').hidden=!t.value;filterCountries();});
+        host.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('[data-cty-q]')){e.preventDefault();e.target.blur();}});
+        host.addEventListener('click',e=>{if(!e.target.closest('[data-cty-clear]'))return;const i=host.querySelector('[data-cty-q]');cQuery='';if(i){i.value='';i.focus();}e.target.closest('[data-cty-clear]').hidden=true;filterCountries();});
+      }
+      host.innerHTML=`<div class="cty-view">${countriesHTML()}</div>`;
+      const i=host.querySelector('[data-cty-q]');if(i&&cQuery){i.value=cQuery;host.querySelector('[data-cty-clear]').hidden=false;}
+      filterCountries();
+    });
+  }
+  /* Tampon gagné pendant que la vue est ouverte (page du pays, mot du jour) : la ligne prend son tampon. */
+  function syncCountries(){
+    if(!cHost||!cHost.isConnected||cHost.style.display==='none')return;
+    const s=read();
+    cHost.querySelectorAll('.cty-row').forEach(r=>{
+      const c=r.dataset.cultOpen,on=!!s.stamps[c];if(on===r.classList.contains('is-on'))return;
+      const t=document.createElement('div');t.innerHTML=rowHTML(c,s);const n=t.firstElementChild;n.hidden=r.hidden;r.replaceWith(n);if(opener===r)opener=n;
+    });
   }
 
   /* ---------- Profil : « Cultures découvertes » ---------- */
@@ -397,6 +564,6 @@
 
   window.addEventListener('resize',()=>{if(document.querySelector('.cult-quiz-go,.cult-choice'))fitDone();});
   window.addEventListener('resize',()=>{if(document.querySelector('dialog.cult-sheet[open] .cult-ix'))fitIndex();});
-  api._view={word,stamped,fillHome,quizHTML,choose,open,openIndex,start,load,renderPassport,fitDone};
+  api._view={word,stamped,fillHome,quizHTML,choose,open,openIndex,start,load,loadGuide,renderPassport,fitDone,renderCountries,pageHTML};
   start();
 })();

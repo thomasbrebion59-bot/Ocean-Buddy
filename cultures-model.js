@@ -205,6 +205,105 @@
     return order.find(n=>!stamped(state,n))||order[0];
   }
 
+  /* ---------- guide des pays (data/country-guide.json) ----------
+     En bref (monnaie, prises, conduite, urgence) et une section par famille de sports, chaque phrase en fr, en, es,
+     chaque section avec au moins une source https. Une famille n’existe pour un pays que si au moins un de ses spots
+     (data/catalog.json, champ country) pratique un de ses sports. Baignade, kayak et paddle n’ont pas de famille. */
+  const FAMILIES={surf:['surf','bodyboard'],vent:['kitesurf','windsurf'],sousleau:['plongee','snorkeling']};
+  const FAMILY_ORDER=['surf','vent','sousleau'];
+  const BRIEF=['currency','plugs','driving','emergency'];
+  /* Tiret long, tiret moyen, point médian, flèches décoratives : jamais dans le contenu du guide. */
+  const GUIDE_FORBIDDEN=/[—–·•→←↗↘⟶➜➔]/;
+  /* Familles présentes dans les spots d’un pays (ordre fixe : surf, vent, sous l’eau). */
+  function familiesOf(spots,country){
+    const sp=new Set();
+    for(const s of spots||[])if(s&&s.country===country&&!s.custom)for(const a of s.sports||[])sp.add(a);
+    return FAMILY_ORDER.filter(f=>FAMILIES[f].some(a=>sp.has(a)));
+  }
+  /* Spots d’un pays qui pratiquent au moins un sport de la famille. */
+  const familySpots=(spots,country,family)=>(spots||[]).filter(s=>s&&s.country===country&&!s.custom&&(s.sports||[]).some(a=>FAMILIES[family].includes(a)));
+  function validateGuide(guide,catalog){
+    const errs=[],countries=isObj(guide)&&isObj(guide.countries)?guide.countries:null;
+    if(!countries)return ['country-guide : objet {countries: {Pays: …}} attendu'];
+    const known=new Set((catalog||[]).map(s=>s&&s.country).filter(Boolean));
+    const text=(where,v)=>{
+      if(!isObj(v)){errs.push(`${where} : objet {fr, en, es} attendu`);return;}
+      for(const l of LANGS){
+        const t=v[l];
+        if(!str(t)){errs.push(`${where}.${l} : texte manquant`);continue;}
+        if(t!==t.trim())errs.push(`${where}.${l} : espaces au début ou à la fin`);
+        if(GUIDE_FORBIDDEN.test(t))errs.push(`${where}.${l} : tiret long, point médian ou flèche interdits`);
+        if(/<[a-z/]/i.test(t))errs.push(`${where}.${l} : balise HTML interdite`);
+      }
+    };
+    const source=(where,s)=>{
+      if(!isObj(s)){errs.push(`${where} : source {label, url} attendue`);return;}
+      if(!str(s.label))errs.push(`${where}.label : texte manquant`);
+      else if(GUIDE_FORBIDDEN.test(s.label))errs.push(`${where}.label : tiret long, point médian ou flèche interdits`);
+      if(!HTTPS(s.url))errs.push(`${where}.url : adresse https:// valide attendue (reçu ${JSON.stringify(s.url)})`);
+    };
+    for(const [name,e] of Object.entries(countries)){
+      if(!known.has(name)){errs.push(`${name} : pays inconnu du catalogue`);continue;}
+      if(!isObj(e)){errs.push(`${name} : objet attendu`);continue;}
+      only(errs,name,e,['reviewed','brief','sports']);
+      if(!DATE.test(String(e.reviewed||'')))errs.push(`${name}.reviewed : date AAAA-MM-JJ attendue`);
+      if(e.brief!==undefined){
+        if(!isObj(e.brief))errs.push(`${name}.brief : objet attendu`);
+        else{only(errs,name+'.brief',e.brief,BRIEF);for(const k of Object.keys(e.brief)){if(!BRIEF.includes(k))continue;const b=e.brief[k];text(`${name}.brief.${k}`,b);source(`${name}.brief.${k}.src`,b&&b.src);}}
+      }
+      const fams=familiesOf(catalog,name);
+      if(e.sports!==undefined){
+        if(!isObj(e.sports)){errs.push(`${name}.sports : objet attendu`);continue;}
+        for(const [f,s] of Object.entries(e.sports)){
+          const at=`${name}.sports.${f}`;
+          if(!FAMILIES[f]){errs.push(`${at} : famille inconnue (surf, vent ou sousleau)`);continue;}
+          if(!fams.includes(f))errs.push(`${at} : aucun spot du pays ne pratique ${FAMILIES[f].join(' ni ')}`);
+          if(!isObj(s)){errs.push(`${at} : objet attendu`);continue;}
+          only(errs,at,s,['story','tips','sources']);
+          text(at+'.story',s.story);
+          if(!Array.isArray(s.tips)||!s.tips.length)errs.push(`${at}.tips : au moins un conseil attendu`);
+          else s.tips.forEach((t,i)=>text(`${at}.tips[${i}]`,t));
+          if(!Array.isArray(s.sources)||!s.sources.length)errs.push(`${at}.sources : au moins une source attendue`);
+          else s.sources.forEach((x,i)=>source(`${at}.sources[${i}]`,x));
+        }
+      }
+      if(!e.brief&&!(e.sports&&Object.keys(e.sports).length))errs.push(`${name} : ni « brief » ni « sports »`);
+    }
+    return errs;
+  }
+  /* Adresse propre : espaces et lettres accentuées encodées (une adresse déjà encodée ne change pas). */
+  const cleanUrl=u=>{try{return new URL(u).href;}catch(_){return u;}};
+  /* Fichier de l’app pour une langue (assets/data/country-guide.<langue>.json) : textes de la langue, sources [nom, adresse]. */
+  function guideRuntime(guide,lang,typo=v=>v){
+    const out={};
+    for(const [name,e] of Object.entries(guide&&guide.countries||{})){
+      const c={reviewed:e.reviewed};
+      if(isObj(e.brief)){c.brief={};for(const k of BRIEF){const b=e.brief[k];if(b)c.brief[k]={t:typo(b[lang]),src:[b.src.label,cleanUrl(b.src.url)]};}}
+      if(isObj(e.sports)){c.sports={};for(const f of FAMILY_ORDER){const s=e.sports[f];if(!s)continue;
+        c.sports[f]={story:typo(s.story[lang]),tips:s.tips.map(t=>typo(t[lang])),sources:s.sources.map(x=>[x.label,cleanUrl(x.url)])};}}
+      out[name]=c;
+    }
+    return {lang,countries:out};
+  }
+  /* Meilleurs mois d’une famille, d’après nos spots du pays : pour chaque spot, la meilleure note mensuelle de ses sports
+     de la famille (SpotDataModel.year, mêmes calculs que le chapitre Saisons de la fiche) ; puis la moyenne des spots
+     mois par mois. Renvoie {scores, levels, ranges, spots} ou null si aucun spot n’a de normales. */
+  function bestMonths(spots,family,climate,SDM){
+    if(!SDM||!climate||!FAMILIES[family])return null;
+    const sum=Array(12).fill(0),n=Array(12).fill(0);let used=0;
+    for(const s of spots||[]){
+      const c=climate[s.id];if(!c)continue;
+      const acts=(s.sports||[]).filter(a=>FAMILIES[family].includes(a));if(!acts.length)continue;
+      const years=acts.map(a=>SDM.year(c,a,s.level));let any=false;
+      for(let m=0;m<12;m++){const v=years.map(y=>y[m]).filter(x=>x!=null&&Number.isFinite(x));if(!v.length)continue;sum[m]+=Math.max(...v);n[m]++;any=true;}
+      if(any)used++;
+    }
+    if(!used)return null;
+    const scores=sum.map((v,m)=>n[m]?Math.round(v/n[m]*100)/100:null),b=SDM.best(scores);
+    return {scores,levels:scores.map(SDM.level),ranges:b.ranges,spots:used};
+  }
+
   return {LANGS,LIMITS,STORE,norm,dayKey,dayNumber,shuffle,validateEntry,emptyState,readState,writeState,stamp,stamped,count,recent,
-    quizItems,quiz,answer,answered,streak,matchCountry,nextCountry};
+    quizItems,quiz,answer,answered,streak,matchCountry,nextCountry,
+    FAMILIES,FAMILY_ORDER,BRIEF,GUIDE_FORBIDDEN,familiesOf,familySpots,validateGuide,guideRuntime,bestMonths};
 });

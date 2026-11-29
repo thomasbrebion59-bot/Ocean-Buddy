@@ -41,10 +41,12 @@ if boot.exists():
         f = root / name
         if f.exists():
             h.update(name.encode()); h.update(f.read_bytes())
-    for lang in ('fr', 'en', 'es'):
-        f = root / 'assets' / 'data' / f'cultures.{lang}.json'
-        if f.exists():
-            h.update(f.read_bytes())
+    # Puis le guide des pays (assets/data/country-guide.<fr|en|es>.json), s'il existe.
+    for stem in ('cultures', 'country-guide'):
+        for lang in ('fr', 'en', 'es'):
+            f = root / 'assets' / 'data' / f'{stem}.{lang}.json'
+            if f.exists():
+                h.update(f.read_bytes())
     code = boot.read_text(encoding='utf-8')
     stamped = re.sub(r"const V='[^']*';", f"const V='{h.hexdigest()[:12]}';", code, count=1)
     if stamped != code:

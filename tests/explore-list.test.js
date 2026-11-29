@@ -210,10 +210,15 @@ test('commandes actives de l’en-tête : le bleu pétrole de la maquette, pas l
   assert.ok(ratio >= 4.5, 'contraste ' + ratio.toFixed(2));
 });
 
-test('sélecteur Liste / Carte : un curseur qui glisse ; nombre de résultats qui défile sans bavarder au lecteur d’écran', () => {
-  assert.match(src, /seg\.dataset\.view = map \? 'map' : 'list';/);
+test('sélecteur Liste / Carte / Pays : un curseur qui glisse ; nombre de résultats qui défile sans bavarder au lecteur d’écran', () => {
+  /* Trois segments (guide des pays, 29 nov. 2026) à la largeur de leur libellé : le curseur prend la place et la largeur
+     mesurées du segment actif, et glisse en transform seulement. */
+  assert.match(src, /const view = A\.countriesShown\(\) && !!A\.world\(\) \? 'countries' : A\.mapShown\(\) && !!A\.world\(\) \? 'map' : 'list';\s*seg\.dataset\.view = view;/);
+  assert.match(src, /seg\.style\.setProperty\('--seg-x', b\.offsetLeft \+ 'px'\); seg\.style\.setProperty\('--seg-w', b\.offsetWidth \+ 'px'\);/);
+  assert.match(src, /<button type="button" data-exl-view="countries" aria-pressed="false" translate="no" data-no-i18n>/);
   assert.match(css, /\.ocean-v2 \.exl-seg::before\{[^}]*transition:transform \.34s/);
-  assert.match(css, /\.ocean-v2 \.exl-seg\[data-view=map\]::before\{transform:translateX\(100%\)\}/);
+  assert.match(css, /\.ocean-v2 \.exl-seg::before\{[^}]*width:var\(--seg-w,[^}]*transform:translateX\(var\(--seg-x,3px\)\)/);
+  assert.doesNotMatch(css.match(/\.ocean-v2 \.exl-seg::before\{[^}]*\}/)[0], /transition:[^}]*width/, 'la largeur ne s’anime pas');
   /* Le nombre affiché défile ; le texte annoncé (aria-live) ne reçoit que la valeur finale. */
   assert.match(src, /<p class="exl-count"><span class="exl-count-n" translate="no" data-no-i18n aria-hidden="true"><\/span><span class="exl-sr" translate="no" data-no-i18n aria-live="polite"><\/span><\/p>/);
   assert.match(src, /count = \$\('\.exl-count \.exl-sr', head\); countShown = \$\('\.exl-count-n', head\);/);
