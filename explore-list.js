@@ -1,8 +1,9 @@
 /* Explorer v2 (interface v2, 20 novembre 2026). Maquette validée : orga-docs/interface-v2/maquette-3-explorer.png.
    Depuis le 23 novembre 2026, Explorer s’ouvre sur la planète 3D (globeFirst, plus bas) ; la liste est à un toucher.
-   En haut : « Explorer » et le sélecteur Liste / Carte, la recherche, trois filtres en pastilles (sport, niveau, mois) et un
-   bouton rond pour les autres filtres, puis le nombre de résultats. Dessous : des lignes .ui-spot (ui-v2.css), avec la photo,
-   le nom, le pays, les points de danger connus, les conditions et le verdict « pour toi ».
+   En-tête (maquette du 29 novembre 2026, sobre-29-nov/explorer-planete.png) : « Explorer », la recherche « Un spot, un pays »
+   et le bouton rond des autres filtres (niveau, saison, favoris, région…), le sélecteur Planète / Liste / Pays, puis les
+   tuiles des sports et « Quand ? » ; en vue Liste, le nombre de résultats. Dessous : des lignes .ui-spot (ui-v2.css), avec
+   la photo, le nom, le pays, les points de danger connus, les conditions et le verdict « pour toi ».
 
    - Aucun état propre : la liste lit les filtres d’app.js (activeSport, currentFilter, currentSearch, favOnly, nearMode,
      spotWorld, OceanPlan) et les change par ses fonctions (filterSpots, searchSpots, openWorld…). La carte lit les mêmes :
@@ -91,7 +92,8 @@
     spark: '<path d="M12 3.5 14 10l6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z"/>',
     heart: '<path d="M12 20.4S3.8 14.900 3.8 9.400A4.600 4.600 0 0 1 12 6.600a4.600 4.600 0 0 1 8.200 2.800c0 5.500-8.200 11-8.200 11z"/>',
     pin: '<path d="M12 21s-6.500-6-6.500-11A6.500 6.500 0 0 1 18.500 10c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
-    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.600 3 4 5.900 4 9s-1.400 6-4 9c-2.600-3-4-5.900-4-9s1.400-6 4-9z"/>'
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.600 3 4 5.900 4 9s-1.400 6-4 9c-2.600-3-4-5.900-4-9s1.400-6 4-9z"/>',
+    layers: '<path d="m12 3.5 8.500 4.500-8.500 4.500-8.500-4.500z"/><path d="m3.500 12 8.500 4.500 8.500-4.500"/><path d="m3.500 16 8.500 4.500 8.500-4.500"/>'
   };
   /* Silhouette du sport (masque teinté par la couleur du texte), comme dans la barre d’onglets. */
   const sportMark = id => `<i class="exl-mark" style="--m:url('${esc(window.PoulpyIcons ? PoulpyIcons.mono(id || 'all') : '')}')" aria-hidden="true"></i>`;
@@ -115,38 +117,57 @@
   const monthName = m => { const t = new Intl.DateTimeFormat(window.OB_LOCALE || 'fr-FR', { month: 'long' }).format(new Date(2026, m, 15)); return t.charAt(0).toUpperCase() + t.slice(1); };
   const monthShort = m => { const t = new Intl.DateTimeFormat(window.OB_LOCALE || 'fr-FR', { month: 'short' }).format(new Date(2026, m, 15)); return t.charAt(0).toUpperCase() + t.slice(1); };
   const scopeName = () => { const c = A.country(), w = A.world(); if (c) return c; if (w && w !== 'all' && typeof worldOf === 'function') return worldOf(w)?.lab || ''; return ''; };
-  /* Autres filtres actifs (bouton rond) : saison, nouveautés, favoris, près de moi, région. */
-  const extraCount = () => { const p = A.parts(); return (p.season ? 1 : 0) + (p.fresh ? 1 : 0) + (A.fav() ? 1 : 0) + (A.near() ? 1 : 0) + (scopeName() ? 1 : 0); };
+  /* Autres filtres actifs (bouton rond) : niveau, saison, nouveautés, favoris, près de moi, région. */
+  const extraCount = () => { const p = A.parts(); return (p.levels.length ? 1 : 0) + (p.season ? 1 : 0) + (p.fresh ? 1 : 0) + (A.fav() ? 1 : 0) + (A.near() ? 1 : 0) + (scopeName() ? 1 : 0); };
 
-  /* ---------- En-tête ---------- */
-  /* Vue « Pays » (guide des pays) : « Pays » se traduit « Country » au singulier dans le dictionnaire de l’interface ; le
-     libellé du sélecteur est donc écrit ici dans chaque langue. */
+  /* ---------- En-tête ----------
+     Maquette validée le 29 nov. 2026 (orga-docs/prochaine-version/maquettes/sobre-29-nov/explorer-planete.png) : le titre,
+     la recherche « Un spot, un pays » (avec le bouton rond des autres filtres), le sélecteur Planète / Liste / Pays, puis
+     une rangée de tuiles : « Tout », les sports (pictogramme et nom) et « Quand ? ». Le même en-tête sert aux trois vues ;
+     sur téléphone, la planète passe en plein écran sous lui (app-shell.css, explore-immersive). Dans la vue Pays, la
+     recherche filtre les pays (cultures.js, queryCountries) et les tuiles laissent la place à la liste. */
+  /* « Pays » se traduit « Country » au singulier dans le dictionnaire de l’interface : le libellé du sélecteur est écrit
+     ici dans chaque langue. « Planète » aussi, pour la même raison (mot court, sens propre au sélecteur). */
   const COUNTRIES_LABEL = { fr: 'Pays', en: 'Countries', es: 'Países' };
+  const PLANET_LABEL = { fr: 'Planète', en: 'Planet', es: 'Planeta' };
   const lang = () => { const l = (window.OB_I18N && OB_I18N.lang) || document.documentElement.lang || 'fr'; return COUNTRIES_LABEL[l] ? l : 'en'; };
   let head = null, input = null, pills = null, count = null, countShown = null, seg = null, list = null, empty = null, tick = null, searchTimer = 0;
+  /* Vue choisie au sélecteur pendant la session (jamais enregistrée) : entrer de nouveau dans Explorer la retrouve ;
+     l’ouverture de l’app repart de la planète. */
+  let chosenView = null;
   function build() {
     if (head) return;
     head = document.createElement('header'); head.className = 'exl-head';
-    head.innerHTML = `<div class="exl-bar"><h1 class="exl-title">Explorer</h1><div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="list" aria-pressed="true">Liste</button><button type="button" data-exl-view="map" aria-pressed="false">Carte</button><button type="button" data-exl-view="countries" aria-pressed="false" translate="no" data-no-i18n>${esc(COUNTRIES_LABEL[lang()] || COUNTRIES_LABEL.fr)}</button></div></div>
-      <label class="exl-search">${ic(I.search)}<span class="exl-sr">Rechercher un spot, un pays</span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Spot, pays, île"><button type="button" data-exl="clear" aria-label="Effacer la recherche" hidden>${ic(I.close)}</button></label>
+    head.innerHTML = `<div class="exl-bar"><h1 class="exl-title">Explorer</h1></div>
+      <div class="exl-find"><label class="exl-search">${ic(I.search)}<span class="exl-sr">Rechercher un spot, un pays</span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Un spot, un pays"><button type="button" data-exl="clear" aria-label="Effacer la recherche" hidden>${ic(I.close)}</button></label><button type="button" class="exl-more" data-exl="more" aria-haspopup="dialog" aria-label="Autres filtres">${ic(I.more)}</button></div>
+      <div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>${esc(PLANET_LABEL[lang()] || PLANET_LABEL.fr)}</button><button type="button" data-exl-view="list" aria-pressed="false">Liste</button><button type="button" data-exl-view="countries" aria-pressed="false" translate="no" data-no-i18n>${esc(COUNTRIES_LABEL[lang()] || COUNTRIES_LABEL.fr)}</button></div>
       <div class="exl-pills" role="group" aria-label="Filtres"></div>
       <div class="exl-meta"><p class="exl-count"><span class="exl-count-n" translate="no" data-no-i18n aria-hidden="true"></span><span class="exl-sr" translate="no" data-no-i18n aria-live="polite"></span></p><span class="exl-legend" role="img" aria-label="Points de danger : estimation Ocean Buddy d’après les dangers listés" title="Points de danger : estimation Ocean Buddy d’après les dangers listés"><i class="ui-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></i><span>Danger estimé</span></span></div>`;
     screen.prepend(head);
     input = $('input', head); pills = $('.exl-pills', head); count = $('.exl-count .exl-sr', head); countShown = $('.exl-count-n', head); seg = $('.exl-seg', head);
+    /* Hauteur de l’en-tête, lue par la planète en plein écran (marge du globe, commandes) : --exl-head-h sur <body>. */
+    if ('ResizeObserver' in window) new ResizeObserver(headSize).observe(head);
     host.textContent = ''; host.classList.add('exl-host');
     empty = document.createElement('div'); empty.className = 'exl-empty'; empty.hidden = true;
     list = document.createElement('div'); list.className = 'exl-list'; list.setAttribute('role', 'list');
     host.append(empty, list);
 
     const clear = $('[data-exl=clear]', head);
-    const send = v => { const s = $('#spotSearch'); if (s) s.value = v; if (typeof searchSpots === 'function') searchSpots(v); };
+    /* Vue Pays : la même recherche filtre les pays (cultures.js) ; ailleurs, les spots. */
+    const send = v => {
+      if (A.countriesShown() && A.world()) { window.OceanCultures?._view?.queryCountries?.(v); return; }
+      const s = $('#spotSearch'); if (s) s.value = v; if (typeof searchSpots === 'function') searchSpots(v);
+    };
     input.addEventListener('input', () => { clear.hidden = !input.value; clearTimeout(searchTimer); searchTimer = setTimeout(() => send(input.value), 180); });
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); send(input.value); input.blur(); } });
     clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; clearTimeout(searchTimer); send(''); input.focus(); });
-    seg.addEventListener('click', e => { const b = e.target.closest('[data-exl-view]'); if (b && typeof window.setView === 'function') window.setView(b.dataset.exlView); });
+    seg.addEventListener('click', e => { const b = e.target.closest('[data-exl-view]'); if (!b) return; chosenView = b.dataset.exlView; if (typeof window.setView === 'function') window.setView(b.dataset.exlView); });
+    head.querySelector('[data-exl=more]').addEventListener('click', e => openSheet('more', e.currentTarget));
     /* Le curseur suit la largeur réelle du segment actif (libellés de longueurs différentes selon la langue). */
     if ('ResizeObserver' in window) new ResizeObserver(placeSeg).observe(seg);
     pills.addEventListener('click', e => {
+      const t = e.target.closest('[data-exl-sport]');
+      if (t) { if (!t.disabled && (t.dataset.exlSport || null) !== A.sport()) chooseSport(t.dataset.exlSport || null); return; }
       const b = e.target.closest('[data-exl]'); if (!b) return;
       if (b.dataset.exl === 'scope') { if (typeof openWorld === 'function') openWorld('all'); return; }
       openSheet(b.dataset.exl, b);
@@ -167,28 +188,66 @@
       else if (t.closest('[data-exl=archived]') && typeof go === 'function') go('profile');
     });
   }
+  /* Sports dans l’ordre du catalogue le plus fourni d’abord (surf, kite, plongée…), calculé une fois : les tuiles ne
+     changent pas de place quand un filtre change. */
+  let sportOrder = null;
+  function sportsByCount() {
+    if (sportOrder) return sportOrder;
+    const all = typeof SPORTS !== 'undefined' ? SPORTS.map(x => x.id) : [], n = {};
+    (typeof SPOTS !== 'undefined' ? SPOTS : []).forEach(s => { if (!s.custom) spotSports(s).forEach(a => { n[a] = (n[a] || 0) + 1; }); });
+    sportOrder = all.slice().sort((a, b) => (n[b] || 0) - (n[a] || 0) || all.indexOf(a) - all.indexOf(b));
+    return sportOrder;
+  }
   function paintHead(n) {
-    const sp = A.sport(), p = A.parts(), plan = A.plan(), scope = scopeName(), extra = extraCount();
-    const lv = p.levels.length === 1 ? levelName(p.levels[0]) : p.levels.length ? `${p.levels.length} niveaux` : 'Niveau';
-    const sportLabel = sp && typeof SPORTMAP !== 'undefined' && SPORTMAP[sp] ? SPORTMAP[sp].label : 'Sport';
-    /* Les libellés sont écrits dans la langue de l’app dès l’insertion (obT), pas après coup par le traducteur de page :
-       les pastilles sont mesurées aussitôt (fitPills), et une traduction plus longue ou plus courte fausserait la mesure. */
+    const sp = A.sport(), plan = A.plan(), scope = scopeName(), extra = extraCount();
+    /* Les libellés sont écrits dans la langue de l’app dès l’insertion (obT), pas après coup par le traducteur de page. */
     const said = t => esc(typeof obT === 'function' ? obT(t) : t), own = ' translate="no" data-no-i18n';
-    /* Pastille du mois : aucun <span> dedans. spot-plan.js (apply) réécrit le premier <span> de tout bouton [data-map-plan]
-       avec son propre libellé (« nov. · Belles vagues ») ; le mois long et le mois court sont donc des <bdi>. */
-    pills.innerHTML = `<div class="exl-scroll">${scope ? `<button type="button" class="exl-pill is-on" data-exl="scope" aria-label="Retirer le filtre ${esc(scope)}">${ic(I.globe)}<b${own}>${said(scope)}</b>${ic(I.close, 'exl-x')}</button>` : ''}<button type="button" class="exl-pill${sp ? ' is-on' : ''}" data-exl="sport" aria-haspopup="dialog">${sp ? sportMark(sp) : ic(I.wave)}<b${own}>${said(sportLabel)}</b></button><button type="button" class="exl-pill${p.levels.length ? ' is-on' : ''}" data-exl="level" aria-haspopup="dialog">${ic(I.level, 'exl-bars')}<b${own}>${said(lv)}</b></button><button type="button" class="exl-pill${plan ? ' is-on' : ''}" data-map-plan aria-haspopup="dialog">${ic(I.cal)}${plan ? `<b translate="no" data-no-i18n><bdi class="exl-long">${esc(monthName(plan.m))}</bdi><bdi class="exl-short">${esc(monthShort(plan.m))}</bdi></b>` : `<b${own}>${said('Quand ?')}</b>`}</button></div><button type="button" class="exl-more${extra ? ' is-on' : ''}" data-exl="more" aria-haspopup="dialog" aria-label="Autres filtres">${ic(I.more)}${extra ? `<i translate="no">${extra}</i>` : ''}</button>`;
-    fitPills(); popPills();
+    /* Tuiles des sports : « Tout », puis chaque sport (pictogramme et nom) ; un sport sans spot avec ces filtres est grisé. */
+    const base = pool({ sport: null }), many = id => (id ? base.filter(s => spotSports(s).includes(id)).length : base.length);
+    const tile = (id, label) => { const on = (sp || '') === id, c = many(id); return `<button type="button" class="exl-tile${on ? ' is-on' : ''}" data-exl-sport="${esc(id)}" aria-pressed="${on}"${c || !id ? '' : ' disabled'}>${id ? sportMark(id) : ic(I.layers)}<b${own}>${said(label)}</b></button>`; };
+    const tiles = [tile('', 'Tout')].concat(sportsByCount().map(id => (typeof SPORTMAP !== 'undefined' && SPORTMAP[id] ? tile(id, SPORTMAP[id].label) : ''))).join('');
+    /* Tuile du mois : aucun <span> dedans. spot-plan.js (apply) réécrit le premier <span> de tout bouton [data-map-plan]
+       avec son propre libellé ; le mois choisi est un <bdi>, abrégé par la langue. */
+    const when = `<button type="button" class="exl-tile exl-when${plan ? ' is-on' : ''}" data-map-plan aria-haspopup="dialog">${ic(I.cal)}${plan ? `<b translate="no" data-no-i18n><bdi>${esc(monthShort(plan.m))}</bdi></b>` : `<b${own}>${said('Quand ?')}</b>`}</button>`;
+    pills.innerHTML = `<div class="exl-scroll" role="group" aria-label="Sport">${scope ? `<button type="button" class="exl-tile exl-scope is-on" data-exl="scope" aria-label="Retirer le filtre ${esc(scope)}">${ic(I.globe)}<b${own}>${said(scope)}</b>${ic(I.close, 'exl-x')}</button>` : ''}${tiles}</div>${when}`;
+    /* Bouton rond des autres filtres (niveau, saison, favoris, région…), à côté de la recherche : le nombre de filtres actifs. */
+    const more = $('[data-exl=more]', head);
+    if (more) { more.classList.toggle('is-on', !!extra); more.innerHTML = ic(I.more) + (extra ? `<i translate="no">${extra}</i>` : ''); }
+    showActive(); popPills();
     paintCount(n);
     const q = A.search();
-    if (document.activeElement !== input && input.value.trim().toLowerCase() !== q) { input.value = q; $('[data-exl=clear]', head).hidden = !q; }
+    if (!A.countriesShown() && document.activeElement !== input && input.value.trim().toLowerCase() !== q) { input.value = q; $('[data-exl=clear]', head).hidden = !q; }
     paintSeg();
   }
+  /* La tuile du sport choisi reste dans le champ de la rangée (rangée qui défile sur un téléphone). */
+  function showActive() {
+    const row = pills && pills.firstElementChild, on = row && row.querySelector('.exl-tile.is-on[data-exl-sport]');
+    if (!row || !on || !row.clientWidth) return;
+    const x0 = on.offsetLeft - row.offsetLeft, x1 = x0 + on.offsetWidth;
+    if (x0 < row.scrollLeft + 16 || x1 > row.scrollLeft + row.clientWidth - 24) row.scrollLeft = Math.max(0, x0 - 16);
+  }
+  let segView = null;
   function paintSeg() {
     if (!seg) return;
     const view = A.countriesShown() && !!A.world() ? 'countries' : A.mapShown() && !!A.world() ? 'map' : 'list';
     seg.dataset.view = view;
     seg.querySelectorAll('[data-exl-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.exlView === view)));
+    head.dataset.view = view;
+    /* Changement de vue : la recherche reprend ce qu’elle cherche dans cette vue (les pays, ou les spots). */
+    if (view !== segView) {
+      const was = segView; segView = view;
+      if (was && (was === 'countries') !== (view === 'countries') && input) {
+        const q = view === 'countries' ? (window.OceanCultures?._view?.countryQuery?.() || '') : A.search();
+        input.value = q; $('[data-exl=clear]', head).hidden = !q;
+      }
+    }
     placeSeg();
+  }
+  /* Hauteur de l’en-tête pour la planète en plein écran (marge haute du globe, place des commandes). */
+  function headSize() {
+    if (!head) return;
+    const h = Math.round(head.getBoundingClientRect().bottom);
+    if (h > 0 && body.style.getPropertyValue('--exl-head-h') !== h + 'px') { body.style.setProperty('--exl-head-h', h + 'px'); window.OceanMap?.repad?.(); }
   }
   /* Curseur du sélecteur : position et largeur du segment actif (--seg-x, --seg-w). La première pose ne glisse pas. */
   function placeSeg() {
@@ -201,28 +260,14 @@
 
   /* Écran et liste affichés, sans rien mesurer (aucune lecture de mise en page). */
   const onScreen = () => body.dataset.screen === 'spots' && listView.style.display !== 'none';
-  /* Pastilles sur un écran étroit : jamais coupées au bord. data-fit sur la rangée : 0 = taille normale ; 1 = compactes ;
-     2 = mois abrégé (« Nov. ») ; 3 = sans les pictogrammes du niveau et du mois ; s = trop de pastilles (une région en
-     plus…) : la rangée garde sa forme la plus courte et défile, fondue au bord. La mesure n’a lieu qu’une fois par jeu de libellés et par largeur d’écran
-     (résultat gardé), et seulement quand la liste est à l’écran ; sinon elle attend le retour sur l’écran (sync). */
-  const fits = new Map(); let fitDue = false;
-  function fitPills() {
-    const row = pills && pills.firstElementChild; if (!row) return;
-    const base = innerWidth < 400 ? 1 : 0, key = innerWidth + '|' + row.textContent, known = fits.get(key);
-    if (known != null) { pills.dataset.fit = known; fitDue = false; return; }
-    if (!onScreen() || !row.clientWidth) { pills.dataset.fit = String(base); fitDue = true; return; }
-    let fit = 's';
-    for (let f = base; f <= 3; f++) { pills.dataset.fit = String(f); if (row.scrollWidth <= row.clientWidth + 1) { fit = String(f); break; } }
-    pills.dataset.fit = fit; fits.set(key, fit); fitDue = false;
-  }
   /* Une pastille dont le libellé ou l’état vient de changer se pose en douceur (jamais au premier affichage). */
   let pillSig = null;
   function popPills() {
-    const all = [...pills.querySelectorAll('.exl-pill,.exl-more')], sig = {};
-    const keyOf = b => b.dataset.exl || 'plan';
+    const all = [...pills.querySelectorAll('.exl-tile'), ...head.querySelectorAll('.exl-more')], sig = {};
+    const keyOf = b => (b.dataset.exlSport != null ? 's:' + b.dataset.exlSport : b.dataset.exl || 'plan');
     all.forEach(b => { sig[keyOf(b)] = b.className + '|' + b.textContent; });
     const prev = pillSig; pillSig = sig;
-    if (!prev || calm() || !onScreen()) return;
+    if (!prev || calm() || body.dataset.screen !== 'spots') return;
     all.forEach(b => { if (prev[keyOf(b)] !== sig[keyOf(b)]) b.animate([{ opacity: .35, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 280, easing: EASE() }); });
   }
   /* Nombre de résultats : il défile de l’ancienne valeur à la nouvelle (une fois, 420 ms). Le texte lu par les lecteurs
@@ -266,8 +311,10 @@
     const p = A.parts(), w = A.world() || 'all';
     const tog = (key, on, icon, label) => `<button type="button" class="exl-opt" data-exl-toggle="${key}" aria-pressed="${on}">${ic(icon)}<b>${label}</b></button>`;
     const worlds = [['all', 'Monde']].concat((typeof WORLDS !== 'undefined' ? WORLDS : []).map(x => [x.id, x.lab]));
+    /* Le niveau (pastille à part avant le 29 nov. 2026) est ici : la rangée de l’en-tête est celle des sports. */
+    const lvl = `<h4 class="exl-sub">Niveau</h4><div class="exl-chips" role="group" aria-label="Niveau"><button type="button" data-exl-level="" aria-pressed="${!p.levels.length}">Tous les niveaux</button>${LEVELS.map(l => `<button type="button" data-exl-level="${l}" aria-pressed="${p.levels.includes(l)}">${esc(levelName(l))}</button>`).join('')}</div>`;
     return `<div class="exl-opts" role="group" aria-label="Filtres">${tog('season', p.season, I.sun, 'En saison')}${tog('new', p.fresh, I.spark, 'Nouveautés')}${tog('fav', A.fav(), I.heart, 'Favoris')}${tog('near', A.near(), I.pin, 'Près de moi')}</div>
-      <h4 class="exl-sub">Région</h4><div class="exl-chips" role="group" aria-label="Région">${worlds.map(([id, lab]) => `<button type="button" data-exl-world="${esc(id)}" aria-pressed="${id === w}">${esc(lab)}</button>`).join('')}</div>${foot}`;
+      ${lvl}<h4 class="exl-sub">Région</h4><div class="exl-chips" role="group" aria-label="Région">${worlds.map(([id, lab]) => `<button type="button" data-exl-world="${esc(id)}" aria-pressed="${id === w}">${esc(lab)}</button>`).join('')}</div>${foot}`;
   }
   function paintSheet() {
     if (!sheet) return;
@@ -295,7 +342,7 @@
     s.back.classList.remove('in'); s.el.classList.remove('in');
     setTimeout(() => { s.back.remove(); s.el.remove(); }, 320);
     /* Le bouton d’origine a pu être redessiné : on rend le focus à la pastille du même nom. */
-    (pills?.querySelector(`[data-exl="${s.kind}"]`) || s.from)?.focus?.({ preventScroll: true });
+    (head?.querySelector(`[data-exl="${s.kind}"]`) || s.from)?.focus?.({ preventScroll: true });
   }
   function applyFilter(f) {
     window.OceanNavigation?.begin();
@@ -627,14 +674,13 @@
   /* La liste redevient visible (onglet Explorer, retour de la carte) : rendu en attente, puis fenêtre à jour. */
   function sync() {
     if (!head) return;
-    paintSeg();
+    paintSeg(); showActive(); headSize();
     if (!visible()) return;
-    if (fitDue) fitPills();
     if (S.pending) apply(); else if (S.grid) { if (Math.abs(list.clientWidth - S.width) > 1) relayout(); else update(); }
   }
   function relayout() {
+    headSize();
     if (!S.grid || !visible()) return;
-    fitPills();
     measure(); list.style.height = S.grid.height + 'px'; lastRange = '';
     S.mounted.forEach(it => { const i = S.index.get(it.id); if (i == null) return; it.x = S.grid.x(i); it.y = S.grid.y(i); it.el.style.transform = at(it.x, it.y); });
     update();
@@ -670,6 +716,8 @@
      - Les liens qui veulent la liste (favoris, recherche de l’accueil) appellent setView('list') juste après go('spots') :
        ils gardent la main, puisque ce choix passe avant le leur.
      - « Tous les continents » ramène à la planète entière.
+     - 29 nov. 2026 : une vue choisie au sélecteur (Liste, Pays) revient quand on rentre dans Explorer pendant la même
+       session ; l’ouverture de l’app (chosenView remis à zéro) retombe sur la planète.
      app-shell.js (chargé en dernier) enveloppe déjà go et backToWorlds ; ces enveloppes-ci sont posées une fois tous les
      scripts lus (DOMContentLoaded), donc par-dessus, sans toucher à app-shell.js. */
   function globeFirst() {
@@ -680,6 +728,8 @@
     };
     const restoring = () => window.OceanNavigation?.restoreScroll?.() != null;
     const toMap = () => { if (typeof setView === 'function' && typeof spotWorld !== 'undefined' && spotWorld) setView('map'); };
+    /* Entrée dans Explorer : la vue choisie au sélecteur pendant la session (Liste ou Pays), sinon la planète. */
+    const toChosen = () => { if (chosenView && chosenView !== 'map' && typeof setView === 'function' && typeof spotWorld !== 'undefined' && spotWorld) setView(chosenView); else toMap(); };
     /* Entrée dans Explorer : lue sur l’évènement « ocean:navigate », émis par go() lui-même, et non en enveloppant go.
        Dans l’app iPhone, les scripts sont chargés un à un après DOMContentLoaded : ce fichier passe avant app.js, go
        n’existait pas encore et l’enveloppe n’était jamais posée (Explorer s’ouvrait sur la liste ; simulateur, 23 nov.).
@@ -688,7 +738,7 @@
     window.addEventListener('ocean:navigate', e => {
       const ctx = { from, s: e.detail, restoring: restoring() }; from = e.detail;
       if (ctx.s !== 'spots' || ctx.restoring || ctx.from === 'spots' || ctx.from === 'detail') return;
-      queueMicrotask(toMap);
+      queueMicrotask(toChosen);
     });
     /* backToWorlds n’existe qu’une fois app.js chargé : enveloppé dès qu’il existe (au plus tard à la première navigation). */
     const wrapBack = () => wrapAfter('backToWorlds', null, () => { if (body.dataset.screen === 'spots') { toMap(); setTimeout(() => window.OceanMap?.overview?.(), 60); } });

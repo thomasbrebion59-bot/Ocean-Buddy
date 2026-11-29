@@ -1155,6 +1155,23 @@ function detailShowPage(page,o){
     if(act&&bar.scrollTo&&bar.getClientRects().length)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:'auto'});
   }
   function told(){try{window.dispatchEvent(new CustomEvent('ocean:fiche-page',{detail:page}));}catch(e){}}
+  /* Lecteurs d'écran (revue du 29 nov. 2026) : la page d'un sujet est une région nommée par son titre (#dPageTitle, lu
+     mais caché à l'écran : la barre du haut l'affiche déjà) ; à l'ouverture, le focus va sur ce titre ; au retour à
+     l'accueil de la fiche, il revient sur le médaillon d'origine. Sans effet à l'ouverture d'un spot (o.noFocus) ou si
+     le toucher vient de la rangée des sujets (le focus y reste). */
+  function named(){
+    var h=document.getElementById('dPageTitle');
+    if(h)h.textContent=page?(DETAIL_CHAPTER_TITLES[page]||''):'';
+    if(page){pages.setAttribute('role','region');pages.setAttribute('aria-labelledby','dPageTitle');}
+    else{pages.removeAttribute('role');pages.removeAttribute('aria-labelledby');}
+  }
+  function focusAfter(){
+    if(o.noFocus||document.body.dataset.screen!=='detail')return;
+    try{
+      if(page){var ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#dTabs'))return;var h=document.getElementById('dPageTitle');if(h)h.focus({preventScroll:true});}
+      else if(from){var m=document.querySelector('#dStart .px-med[data-fx-tab="'+from+'"]');if(m)m.focus({preventScroll:true});}
+    }catch(e){}
+  }
   if(from===page){
     if(page&&live&&!o.target)wrap.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
     if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
@@ -1162,8 +1179,9 @@ function detailShowPage(page,o){
   }
   /* L'accueil quitté garde sa position pour le retour. */
   if(!from)detail.dataset.homeY=String(Math.round(wrap.scrollTop));
+  named();
   if(!live){
-    apply();told();
+    apply();told();focusAfter();
     if(document.body.dataset.screen==='detail'&&detail.classList.contains('active'))wrap.scrollTop=page?0:(o.restoreY!=null?o.restoreY:(+detail.dataset.homeY||0));
     if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
     return;
@@ -1173,7 +1191,7 @@ function detailShowPage(page,o){
   var OM=window.OceanMotion||{},snap=OM.snap||'cubic-bezier(.2,.9,.25,1)',easeOut=OM.easeOut||'cubic-bezier(.22,.8,.3,1)';
   /* D'une page à une autre (rangée des sujets, liens entre sujets) : la page arrive du côté du sujet choisi. */
   if(from&&page){
-    apply();told();wrap.scrollTop=0;
+    apply();told();wrap.scrollTop=0;focusAfter();
     var dir=DETAIL_CHAPTERS.indexOf(page)>=DETAIL_CHAPTERS.indexOf(from)?1:-1,shown=pages.querySelectorAll('.dcat[data-cat="'+page+'"]'+(page==='faune'?',.dcat[data-cat="preserver"]':''));
     shown.forEach(function(el){run(el,reduce?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translate3d('+(dir*28)+'px,0,0)'},{opacity:1,transform:'none'}],reduce?DETAIL_PAGE_CALM_MS:DETAIL_SWAP_MS,easeOut);});
     var endSwap=function(){if(ended)return;ended=true;clearTimeout(timer);anims.forEach(function(a){try{a.cancel();}catch(e){}});if(detailAnim&&detailAnim.end===endSwap)detailAnim=null;};
@@ -1188,6 +1206,7 @@ function detailShowPage(page,o){
   else restY=pages.getBoundingClientRect().top;
   var y0=opening?(+detail.dataset.homeY||0):(o.restoreY!=null?o.restoreY:(+detail.dataset.homeY||0));
   if(!opening)apply();
+  focusAfter();
   detail.classList.add('fx-anim',opening?'fx-push':'fx-pop');
   pages.style.minHeight=vh+'px';
   wrap.scrollTop=y0;
@@ -1396,7 +1415,7 @@ function openSpot(id){
   if(window.SpotName)SpotName.set(document.getElementById('dName'),s.name);else document.getElementById('dName').textContent=s.name;
   /* Le lieu (« Kerala, Inde ») ouvre la page du pays (cultures-boot.js, data-cult-open) ; un spot personnel garde le texte seul. */
   var _cty=!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'';
-  document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span></button>':uic('pin')+' '+esc(s.loc);
+  document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span>'+(window.OceanCultures&&OceanCultures.guideLink?'<span class="sr-only" translate="no" data-no-i18n>, '+esc(OceanCultures.guideLink(_cty))+'</span>':'')+'</button>':uic('pin')+' '+esc(s.loc);
   renderCountryGuideLink(_cty);
   var _eb=document.getElementById('dEyebrow');
   if(_eb)_eb.textContent=worldLab(s.id);
@@ -1469,7 +1488,7 @@ function openSpot(id){
   document.getElementById('dDangers').innerHTML=ownDangers.map(dangerRow).join('')||(carnetDangers.length?carnetTag()+carnetDangers.map(dangerRow).join(''):'')||'<p data-unrated><b>Danger non évalué</b></p><p>Vérifie les consignes locales avant ta sortie.</p>';
   /* La fiche s'ouvre sur son accueil (photo, chiffres, médaillons) ; les prévisions détaillées repartent fermées. */
   document.querySelector('#detail .dcat[data-cat="meteo"]')?.removeAttribute('data-forecast');
-  detailShowPage('',{instant:true});
+  detailShowPage('',{instant:true,noFocus:true});
   /* Les modules annexes (communauté, guide, carte) ne doivent jamais bloquer l’ouverture de la fiche. */
   try{window.OceanCommunity?.mountSpot(id);}catch(e){console.warn('community',e);}
   try{window.OceanSpotGuide?.update(s);}catch(e){console.warn('guide',e);}

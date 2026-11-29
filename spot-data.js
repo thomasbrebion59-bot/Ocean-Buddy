@@ -127,9 +127,9 @@
     const head = Array.from({ length: 12 }, (_, m) => `<span class="sd-cal-m${m === new Date().getMonth() ? ' now' : ''}" aria-hidden="true">${esc(monthLetter(m))}</span>`).join('');
     const rows = acts.map(a => {
       /* La période affichée sous le sport = les mois de la meilleure case de la bande (même couleur, même coche), pour que
-         le libellé et les cases disent la même chose (douze mois « Top » : « toute l’année »). */
-      const y = M.year(c, a, s.level), lv = y.map(M.level), topL = Math.max(-1, ...lv.filter(v => v != null));
-      const b = {ranges: topL >= 1 ? M.ranges(lv.map((L, m) => (L === topL ? m : -1)).filter(m => m >= 0)) : []};
+         le libellé et les cases disent la même chose (douze mois « Top » : « toute l’année »). Règle partagée avec le guide
+         des pays : SpotDataModel.topMonths. */
+      const y = M.year(c, a, s.level), b = M.topMonths(y);
       const cells = y.map((v, m) => {
         const L = M.level(v);
         return `<button type="button" class="sd-cell l${L ?? 'x'}${m === selMonth && a === (selAct || curAct(s)) ? ' sel' : ''}" data-sd-month="${m}" data-sd-act="${a}" aria-label="${esc(monthName(m))} : ${esc(L == null ? 'donnée indisponible' : LEVEL_TXT[L])}">${L === 3 ? '<i aria-hidden="true">✓</i>' : ''}</button>`;

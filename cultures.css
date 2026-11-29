@@ -372,3 +372,107 @@ html.cult-open{overflow:hidden}
 .reduce-motion .cult-card,.reduce-motion .cult-choice,.reduce-motion .cult-sheet.is-in,.reduce-motion .cult-stamp.is-fresh,.reduce-motion .cult-choice.is-wrong,.reduce-motion .cult-icon{animation:none;transition:none}
 @media(prefers-reduced-motion:reduce){.cty-row:active,.cg-link:active{transform:none}}
 .reduce-motion .cty-row:active,.reduce-motion .cg-link:active{transform:none}
+
+/* ================= Page d’un pays en images (maquette sobre-29-nov/pays-inde.png, 29 nov. 2026) =================
+   Même direction que l’app : crème et pétrole, police de l’app (pas de capitales condensées ici), photos réelles et
+   illustrations peintes de assets/fiche/. Une phrase courte au plus par bloc ; le détail s’ouvre au toucher (.cg-subpage). */
+.cult-hero{min-height:min(40vh,340px)}
+.cult-hero.no-photo{min-height:260px}
+.cult-hero::after{background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 40%,transparent) 0%,transparent 28%,transparent 40%,color-mix(in srgb,var(--t-scrim) 82%,transparent) 100%)}
+.cult-hero-tx{padding:0 20px 30px}
+.cult-hero h1{margin:0 0 8px;font:800 44px/1 var(--body);letter-spacing:-1.2px;text-transform:none;text-wrap:balance;overflow-wrap:normal}
+.cult-count{display:flex;align-items:center;gap:6px;margin:0 0 4px;font:750 18px/1.2 var(--body);color:var(--t-on-main)}
+.cult-count .cg-ic{width:19px;height:19px;margin:0;color:var(--t-on-main)}
+.cult-langs{font:600 14.5px/1.35 var(--body)}
+/* Crédit de la photo : discret, en bas à droite de la photo (il ouvre la fiche du spot). */
+.cult-hero .cult-photo-of{position:absolute;z-index:1;right:12px;bottom:4px;min-height:32px;margin:0;font:600 11.5px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 80%,transparent)}
+.cult-hero .cult-stamp.is-big{--sf:11px;width:76px;height:76px;top:calc(env(safe-area-inset-top,0px) + 64px);right:16px}
+/* Barre Fermer / Partager une fois la photo passée : une bande pleine derrière elle, les titres ne passent plus sous
+   les boutons (revue du 29 nov., défaut 12). */
+.cult-bar.is-solid::before{content:"";position:absolute;z-index:-1;left:-14px;right:-14px;top:calc(-10px - env(safe-area-inset-top,0px));height:calc(env(safe-area-inset-top,0px) + 64px);background:var(--t-page);box-shadow:0 10px 16px -14px color-mix(in srgb,var(--t-shadow) 40%,transparent);pointer-events:none}
+.cult-bar.is-solid{isolation:isolate}
+.cult-body{gap:26px}
+.cult-body>:first-child{margin-top:20px}
+.cg-sec{display:grid;gap:12px;min-width:0}
+.cg-sec>.cg-h,.cult-spots-head h2{font:800 24px/1.15 var(--body);letter-spacing:-.5px}
+.cult-spots-head{margin:0 2px}
+/* En bref : quatre tuiles (pictogramme, nom du fait, un ou deux mots). */
+.cg-tiles{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px}
+.cg-tile{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:96px;margin:0;padding:12px 4px 10px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--t-line) 55%,transparent);border-radius:18px;background:var(--t-card);color:var(--t-ink);text-align:center;cursor:pointer;
+  box-shadow:0 10px 22px -20px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
+.cg-tile .cg-ic{width:27px;height:27px;margin:0 0 4px;color:var(--t-ink)}
+.cg-tile b{font:650 13px/1.15 var(--body);color:var(--t-ink2)}
+.cg-tile span{font:800 15px/1.15 var(--body);color:var(--t-ink);overflow-wrap:anywhere;text-wrap:balance}
+/* Les sports : grandes cartes photo, deux côte à côte (une seule : pleine largeur ; trois : la troisième au bord). */
+.cg-cards{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 12px) / 2);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scroll-padding-inline:16px;scrollbar-width:none}
+.cg-cards::-webkit-scrollbar{display:none}
+.cg-cards.is-one{grid-auto-columns:100%}
+.cg-cards.is-many{grid-auto-columns:44%}
+.cg-card{display:grid;grid-template-rows:auto 1fr;min-width:0;margin:0;padding:0;scroll-snap-align:start;overflow:hidden;border:1px solid color-mix(in srgb,var(--t-line) 55%,transparent);border-radius:20px;background:var(--t-card);color:var(--t-ink);text-align:left;cursor:pointer;
+  box-shadow:0 14px 28px -24px color-mix(in srgb,var(--t-shadow) 75%,transparent)}
+.cg-card-ph{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;background:color-mix(in srgb,var(--t-tint) 70%,var(--t-card))}
+.cg-cards.is-one .cg-card-ph{aspect-ratio:16/9}
+.cg-card-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.cg-card-ph .cg-mark{width:44px;height:44px}
+.cg-card-tx{display:grid;align-content:start;gap:3px;padding:10px 12px 12px}
+.cg-card-tx b{font:800 16.5px/1.2 var(--body);letter-spacing:-.2px;color:var(--t-ink);text-wrap:balance}
+.cg-card-tx small{font:600 13px/1.3 var(--body);color:var(--t-ink2)}
+.cg-card-tx small.cg-when{min-height:1.3em}
+/* La culture : cartes illustrées (peintures sobres de la fiche), un mot dessous. */
+.cg-cults{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 20px) / 3.15);gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scroll-padding-inline:16px;scrollbar-width:none}
+.cg-cults::-webkit-scrollbar{display:none}
+.cg-cult{display:grid;align-content:start;gap:8px;min-width:0;margin:0;padding:6px 6px 10px;scroll-snap-align:start;border:1px solid color-mix(in srgb,var(--t-line) 55%,transparent);border-radius:18px;background:var(--t-card);color:var(--t-ink);text-align:center;cursor:pointer}
+.cg-cult-art{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border-radius:13px;background:color-mix(in srgb,var(--t-tint) 60%,var(--t-card))}
+.cg-cult-art img{display:block;width:100%;height:100%;object-fit:cover}
+.cg-cult.no-art .cg-cult-art b{padding:6px;font:800 19px/1.1 var(--body);color:var(--t-main);overflow-wrap:normal;text-wrap:balance}
+.cg-cult-word{font:750 13.5px/1.2 var(--body);color:var(--t-ink);text-wrap:balance;overflow-wrap:normal;hyphens:none}
+.cg-cult.no-art .cg-cult-word{color:var(--t-ink2);font-weight:650}
+.cult-spots-rail .cult-spot b{font:800 17px/1.1 var(--body);text-transform:none}
+.cult-next b{font:800 22px/1.1 var(--body);text-transform:none}
+/* Sources et relecture : repliées en bas de page. */
+.cult-sources{margin:0 2px;font:600 13px/1.4 var(--body);color:var(--t-ink2)}
+.cult-sources summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--t-ink2);text-decoration:underline;text-underline-offset:3px}
+.cult-sources .cult-foot{margin:0 0 8px}
+:is(.cg-tile,.cg-card,.cg-cult):active{transform:scale(.98)}
+:is(.cg-tile,.cg-card,.cg-cult,.cult-sources summary):focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
+
+/* ---------- Page de détail : glisse depuis la droite par-dessus la page du pays ---------- */
+.cg-subpage{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--t-page);color:var(--t-ink)}
+.cg-subpage[hidden]{display:none}
+.cg-subpage.is-in{animation:cg-sub-in .32s cubic-bezier(.2,.9,.25,1)}
+@keyframes cg-sub-in{from{transform:translate3d(100%,0,0)}to{transform:none}}
+.cg-subbar{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:14px}
+.cg-subbar .cg-back{background:var(--t-card);color:var(--t-ink);box-shadow:0 0 0 1px var(--t-line),0 8px 18px -10px color-mix(in srgb,var(--t-shadow) 55%,transparent)}
+.cg-subbar .cg-back .cg-ic{width:22px;height:22px;margin:0;color:inherit}
+.cg-subscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 68px) 16px calc(32px + env(safe-area-inset-bottom,0px))}
+.cg-subscroll>*{max-width:688px;margin-inline:auto}
+.cg-sub-title{font:800 28px/1.12 var(--body);letter-spacing:-.6px}
+.cg-sub-title:focus{outline:none}
+.cg-sub-title:focus-visible{outline:3px solid var(--t-main);outline-offset:3px;border-radius:6px}
+.cg-subpage .cg-sport,.cg-subpage .cg-brief{border:0;background:none;box-shadow:none;padding:0;margin:0}
+.cg-subpage .cg-sport{gap:14px}
+.cg-sub-photo{margin:calc(-68px - env(safe-area-inset-top,0px)) -16px 4px;height:min(36vh,280px);overflow:hidden;background:var(--t-deep)}
+.cg-subscroll>.cg-sport{max-width:none}
+.cg-sub-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.cg-sport-meta{display:flex;align-items:center;gap:10px;margin:6px 0 0;font:650 14px/1.2 var(--body);color:var(--t-ink2)}
+.cg-sport-meta .cg-mark{width:24px;height:24px}
+.cg-fact.is-on{margin:0 -10px;padding-inline:10px;border-radius:14px;background:color-mix(in srgb,var(--t-tint) 55%,transparent)}
+.cg-cultpage{display:grid;justify-items:start;gap:10px}
+.cg-sub-art{width:min(62vw,240px);aspect-ratio:1;overflow:hidden;border-radius:24px;background:color-mix(in srgb,var(--t-tint) 60%,var(--t-card))}
+.cg-sub-art img{display:block;width:100%;height:100%;object-fit:cover}
+.cg-sub-text{margin:0;font:500 16px/1.5 var(--body);color:var(--t-ink)}
+.cg-when-big{display:flex;align-items:center;gap:8px;margin:0;font:750 16px/1.3 var(--body);color:var(--t-ink)}
+.cg-when-big .cg-ic{margin:0}
+/* Pays sans photo dans la liste : fond clair et pictogramme du sport, jamais une case grise vide (revue, défaut 13). */
+.cty-ph.no-photo{display:grid;place-items:center;background:color-mix(in srgb,var(--t-tint) 70%,var(--t-card))}
+.cty-ph.no-photo .cg-mark{width:34px;height:34px}
+@media(prefers-reduced-motion:reduce){.cg-subpage.is-in{animation:none}:is(.cg-tile,.cg-card,.cg-cult):active{transform:none}}
+.reduce-motion .cg-subpage.is-in{animation:none}
+.reduce-motion :is(.cg-tile,.cg-card,.cg-cult):active{transform:none}
+.cg-subbar.is-solid{isolation:isolate}
+.cg-subbar.is-solid::before{content:"";position:absolute;z-index:-1;left:-14px;width:100vw;top:calc(-10px - env(safe-area-inset-top,0px));height:calc(env(safe-area-inset-top,0px) + 64px);background:var(--t-page);box-shadow:0 10px 16px -14px color-mix(in srgb,var(--t-shadow) 40%,transparent);pointer-events:none}
+:is(.cg-cult,.cg-sub-art).is-picto img{width:62%;height:62%;object-fit:contain}
+.cg-cult.is-picto .cg-cult-art,.cg-sub-art.is-picto{display:grid;place-items:center}
+/* Pas de sur-titre en capitales sur la page d’un pays. */
+.cg-cultpage .cult-label,.cult-next small{text-transform:none;letter-spacing:0;font:700 14px/1.2 var(--body)}
+.cty-view{margin-top:6px}

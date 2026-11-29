@@ -90,30 +90,58 @@ test('les familles correspondent aux sports du catalogue (surf + bodyboard, kite
   assert.match(errs, /Maroc\.sports\.vent\.story\.es : tiret long, point médian ou flèche interdits/);
 });
 
-test('meilleurs mois : les meilleurs mois de la fiche (chapitre Saisons) de chaque spot, puis la part des spots mois par mois', () => {
-  /* Le vrai SpotDataModel (year, best, ranges) sur des normales d’essai. */
+/* Revue du 29 nov. 2026, défaut 2 : le guide suit EXACTEMENT la règle du calendrier Saisons de la fiche
+   (SpotDataModel.topMonths, la même fonction que spot-data.js), ligne par ligne (un spot, un sport de la famille). */
+test('meilleurs mois : la règle du calendrier Saisons de la fiche, mois « Top » pour tous nos spots (sinon « surtout »)', () => {
   const vmCtx = { window: {} }; vmCtx.window = vmCtx; vm.createContext(vmCtx); vm.runInContext(read('spot-data-model.js'), vmCtx);
   const real = vmCtx.SpotDataModel;
   const row = v => Array.from({ length: 12 }, (_, m) => v(m));
-  const notes = { a: { surf: row(m => m < 4 ? .9 : .3), bodyboard: row(m => m === 11 ? .95 : .2) }, b: { surf: row(m => m < 2 || m === 6 ? .8 : .4) }, c: { kitesurf: row(() => .9) }, d: { surf: row(m => m === 8 ? .9 : .5) } };
-  const SDM = { year: (c, a) => c[a], best: real.best, ranges: real.ranges };
+  /* Niveaux : .8 = Top, .6 = Bon, .45 = Possible, .2 = Peu favorable. */
+  const notes = { a: { surf: row(m => m < 5 || m > 8 ? .8 : .45), bodyboard: row(m => m < 6 || m > 9 ? .8 : .6) }, b: { surf: row(m => m < 10 ? .8 : .6) }, c: { kitesurf: row(() => .9) }, d: { surf: row(m => m === 8 ? .45 : .8) } };
+  const SDM = { year: (c, a) => c[a], topMonths: real.topMonths, ranges: real.ranges };
   const spots = [{ id: 'a', sports: ['surf', 'bodyboard'] }, { id: 'b', sports: ['surf'] }, { id: 'c', sports: ['kitesurf'] }, { id: 'd', sports: ['surf'] }, { id: 'z', sports: ['surf'] }];
   const r = M.bestMonths(spots, 'surf', notes, SDM);
+  assert.equal(r.rows, 4, 'une ligne par spot et par sport de la famille, comme le calendrier de la fiche');
   assert.equal(r.spots, 3, 'seuls les spots de la famille qui ont des normales');
-  /* a : janvier à avril et décembre (bodyboard) ; b : janvier, février, juillet ; d : septembre. */
-  assert.deepEqual(r.votes, [2, 2, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1]);
-  assert.deepEqual(r.months, [0, 1], 'au moins la moitié des spots');
-  assert.deepEqual(JSON.parse(JSON.stringify(r.ranges)), [[0, 1]], 'plages de SpotDataModel.ranges');
-  assert.deepEqual(r.levels, ['best', 'best', 'good', 'good', 'low', 'low', 'good', 'low', 'good', 'low', 'low', 'good']);
+  /* a (surf) : top hors juin à septembre ; a (bodyboard) : hors juillet à octobre ; b : de janvier à octobre ; d : sauf septembre. */
+  assert.deepEqual(r.votes, [4, 4, 4, 4, 4, 3, 2, 2, 1, 3, 3, 3]);
+  assert.deepEqual(r.months, [0, 1, 2, 3, 4], 'les mois « Top » pour toutes les lignes');
+  assert.equal(r.mostly, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.ranges)), [[0, 4]]);
+  assert.deepEqual(r.levels, ['best', 'best', 'best', 'best', 'best', 'good', 'good', 'good', 'low', 'good', 'good', 'good']);
   assert.equal(M.bestMonths(spots, 'sousleau', notes, SDM), null);
-  /* Aucun mois ne réunit la moitié des spots : les mois les plus cités. */
-  const few = M.bestMonths([{ id: 'x', sports: ['surf'] }, { id: 'y', sports: ['surf'] }, { id: 'w', sports: ['surf'] }], 'surf', { x: { surf: row(m => m === 3 ? .9 : .2) }, y: { surf: row(m => m === 5 ? .9 : .2) }, w: { surf: row(m => m === 3 || m === 9 ? .9 : .2) } }, SDM);
-  assert.deepEqual(few.months, [3]);
-  /* La page appelle bien les normales du chapitre Saisons (OceanSpotData.load('climate'), SpotDataModel). */
+  /* Aucun mois commun : les mois « Top » pour la moitié des lignes ou plus, dits « surtout ». */
+  const few = M.bestMonths([{ id: 'x', sports: ['surf'] }, { id: 'y', sports: ['surf'] }], 'surf', { x: { surf: row(m => m < 3 ? .8 : .3) }, y: { surf: row(m => m > 8 ? .8 : .3) } }, SDM);
+  assert.deepEqual(few.all, []); assert.equal(few.mostly, true); assert.deepEqual(few.months, [0, 1, 2, 9, 10, 11]);
+  /* « Toute l’année » seulement si les douze mois sont « Top » partout. */
+  const year = M.bestMonths([{ id: 'x', sports: ['surf'] }, { id: 'y', sports: ['surf'] }], 'surf', { x: { surf: row(() => .8) }, y: { surf: row(() => .6) } }, SDM);
+  assert.deepEqual(JSON.parse(JSON.stringify(year.ranges)), [[0, 11]], 'chaque ligne a ses douze mois au plus haut niveau atteint');
+  /* La page appelle les normales du chapitre Saisons et la même fonction que la fiche. */
   const js = read('cultures.js');
   assert.match(js, /SD\.load\('climate'\)\.then\(C=>\{/);
   assert.match(js, /M\.bestMonths\(M\.familySpots\(SPOT_LIST\(\),c,f\),f,C&&C\.spots,SDM\)/);
   assert.match(js, /<b>Les meilleurs mois<\/b> <small>d’après nos spots<\/small>/);
+  assert.match(read('cultures-model.js'), /for\(const m of SDM\.topMonths\(y\)\.months\)votes\[m\]\+\+;/);
+  assert.match(read('spot-data.js'), /b = M\.topMonths\(y\);/);
+  /* Une période « surtout » de douze mois n’est jamais écrite « toute l’année » (cultures.js, monthsText). */
+  assert.match(js, /if\(r\.mostly&&r\.months\.length===12\)return '';/);
+});
+
+test('meilleurs mois sur les vraies normales : l’Inde n’a jamais le surf « top » pendant la mousson, Varkala d’accord avec sa fiche', () => {
+  const ctxC = { window: {} }; vm.createContext(ctxC); vm.runInContext(read('assets/data/spot-climate.js'), ctxC);
+  const C = ctxC.window.OCEAN_CLIMATE.spots, SDM = require('../spot-data-model.js');
+  const r = M.bestMonths(M.familySpots(catalog, 'Inde', 'surf'), 'surf', C, SDM);
+  for (const m of [5, 6, 7, 8]) assert.ok(!r.months.includes(m), 'mousson (juin à septembre) : ' + m);
+  assert.notDeepEqual(JSON.parse(JSON.stringify(r.ranges)), [[0, 11]], 'jamais « toute l’année »');
+  assert.equal(r.mostly, false);
+  /* Chaque meilleur mois du pays est un mois « Top » du calendrier de la fiche de Varkala. */
+  const varkala = catalog.find(s => s.id === 'varkala'), top = SDM.topMonths(SDM.year(C.varkala, 'surf', varkala.level)).months;
+  for (const m of r.months) assert.ok(top.includes(m), 'Varkala, mois ' + m);
+  /* Aucune ligne ne dit « toute l’année » sans que toutes les fiches le disent : vérifié pour les six pays pilotes. */
+  for (const c of ['Inde', 'Indonésie', 'Maroc', 'France', 'Égypte', 'Brésil']) for (const f of M.familiesOf(catalog, c)) {
+    const x = M.bestMonths(M.familySpots(catalog, c, f), f, C, SDM); if (!x || x.mostly || x.all.length < 12) continue;
+    for (const s of M.familySpots(catalog, c, f)) for (const a of s.sports.filter(a => M.FAMILIES[f].includes(a))) if (C[s.id]) assert.equal(SDM.topMonths(SDM.year(C[s.id], a, s.level)).months.length, 12, `${c} ${f} ${s.id}`);
+  }
 });
 
 /* ---------- La page du pays dans un contexte vm (vrai cultures-boot.js et vrai cultures.js) ---------- */
@@ -141,39 +169,69 @@ async function view(lang, withGuide) {
   return v;
 }
 
-test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « En bref » et ses sections de sports', async () => {
+test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « En bref » et « Les sports », le détail au toucher', async () => {
   const withG = await view('fr', true), without = await view('fr', false);
   const noGuide = [...new Set(catalog.map(s => s.country))].filter(c => !guide.countries[c]);
   assert.ok(noGuide.includes('Tanzanie'));
   for (const c of noGuide.slice(0, 40).concat('Tanzanie')) {
     const page = withG.pageHTML(c);
     assert.equal(page, without.pageHTML(c), c + ' : page identique avec ou sans guide');
-    assert.doesNotMatch(page, /cg-brief|cg-sport|cg-months|Guide du pays relu/, c + ' : aucune section du guide');
+    assert.doesNotMatch(page, /cg-brief|cg-tile|cg-card|cg-months|Guide du pays relu|Les sports/, c + ' : aucune section du guide, aucune section vide');
   }
   const inde = withG.pageHTML('Inde');
-  assert.match(inde, /<section class="cg-brief"[^>]*><h2 class="cg-h" id="cgBriefTitle">En bref<\/h2>/);
-  for (const k of ['Langues', 'Monnaie', 'Prises électriques', 'Conduite', 'Urgence']) assert.match(inde, new RegExp(`<dt>${k}</dt>`), k);
-  assert.equal((inde.match(/class="cg-sport"/g) || []).length, 2);
-  assert.match(inde, /id="cgTitle-surf" translate="no" data-no-i18n>Le surf en Inde<\/h2>/);
-  assert.match(inde, /id="cgTitle-sousleau" translate="no" data-no-i18n>La plongée et le snorkeling en Inde<\/h2>/);
-  assert.doesNotMatch(inde, /data-cg-family="vent"/, 'pas de section vide');
-  /* Ordre : haut, En bref, cartes de culture, sports, spots du pays, pays suivant. */
+  /* Haut : grande photo, nom, nombre de spots, langues ; plus de sur-titre en capitales. */
+  assert.match(inde, /<h1 id="cultTitle" translate="no" data-no-i18n>Inde<\/h1>\s*<p class="cult-count">.*<span>8 spots<\/span><\/p>\s*<p class="cult-langs"/);
+  assert.doesNotMatch(inde, /cult-kicker|Tour du monde des cultures/);
+  /* En bref : quatre tuiles, un ou deux mots tirés du fait sourcé ; le fait entier et sa source au toucher. */
+  assert.match(inde, /<h2 class="cg-h" id="cgBriefTitle">En bref<\/h2><div class="cg-tiles" style="--n:4">/);
+  for (const [k, short] of [['currency', 'INR'], ['plugs', 'C, D, M'], ['driving', 'À gauche'], ['emergency', '112']]) assert.match(inde, new RegExp(`data-cg-open="brief:${k}"[^>]*>.*?<span>${short}</span></button>`), k);
+  assert.equal(withG.briefShort('emergency', 'Police 122 (ou 112), ambulance 123, pompiers 180'), 'Plusieurs numéros', 'jamais un seul numéro de police donné pour « Urgence »');
+  assert.equal(withG.briefShort('emergency', '112, ou 15 (ambulance), 17 (police)'), '112');
+  assert.equal(withG.briefShort('plugs', 'Prises de types C et N, 60 Hz, 127 V ou 220 V selon les endroits'), 'C, N');
+  const brief = withG.briefPage('Inde');
+  for (const k of ['Langues', 'Monnaie', 'Prises électriques', 'Conduite', 'Urgence']) assert.match(brief, new RegExp(`<dt>${k}</dt>`), k);
+  assert.ok((brief.match(/<a class="cult-src" href="https:/g) || []).length >= 4);
+  /* Les sports : une carte photo par famille présente (jamais vide), le détail dans sa page. */
+  assert.equal((inde.match(/class="cg-card" data-cg-open="sport:/g) || []).length, 2);
+  assert.match(inde, /data-cg-open="sport:surf">.*?<b translate="no" data-no-i18n>Le surf en Inde<\/b><small>3 spots<\/small><small class="cg-when" data-cg-when="surf"/);
+  assert.doesNotMatch(inde, /sport:vent/, 'pas de carte vide');
+  assert.doesNotMatch(inde, /class="cg-story"|class="cg-tips"/, 'histoire et conseils derrière un geste');
+  const surf = withG.sportPage('Inde', 'surf');
+  assert.match(surf, /id="cgTitle-surf" tabindex="-1" translate="no" data-no-i18n>Le surf en Inde<\/h2>/);
+  assert.ok(surf.indexOf('data-cg-months="surf"') < surf.indexOf('class="cg-story"'), 'les mois (visuels) avant le texte');
+  assert.match(surf, /<p class="cg-sources"><span>Sources :<\/span> <a href="https:/);
+  assert.equal(withG.sportPage('Inde', 'vent'), '');
+  /* La culture : cartes illustrées, un mot ; le texte au toucher. */
+  for (const k of ['hello', 'thanks', 'food', 'fete', 'sea', 'respect']) assert.match(inde, new RegExp(`data-cg-open="cult:${k}"`), k);
+  assert.match(inde, /data-cg-open="cult:hello"[^>]*><span class="cg-cult-art" aria-hidden="true"><img src="assets\/fiche\/accueil\.webp"/);
+  assert.match(withG.culturePage('Inde', 'sea'), /Le kettuvallam du Kerala<\/h2><p class="cg-sub-text"[^>]*>Coque en bois/);
+  /* Ordre : haut, En bref, Les sports, La culture, spots du pays, pays suivant, sources repliées. */
   const at = s => inde.indexOf(s);
-  assert.ok(at('cult-hero') < at('cg-brief') && at('cg-brief') < at('cult-words') && at('cult-words') < at('cult-sea') && at('cult-sea') < at('data-cg-family="surf"')
-    && at('data-cg-family="surf"') < at('data-cg-family="sousleau"') && at('data-cg-family="sousleau"') < at('class="cult-spots"') && at('class="cult-spots"') < at('cult-next'));
-  /* Chaque fait d’« En bref » et chaque section a son lien de source. */
-  assert.equal((inde.match(/<a class="cult-src" href="https:/g) || []).length >= 4 + 1, true);
-  assert.equal((inde.match(/<p class="cg-sources"><span>Sources :<\/span> <a href="https:/g) || []).length, 2);
-  /* Sans le guide (hors connexion), l’Inde garde sa page d’avant. */
-  assert.doesNotMatch(without.pageHTML('Inde'), /cg-/);
+  assert.ok(at('cult-hero') < at('cgBriefTitle') && at('cgBriefTitle') < at('cgSportsTitle') && at('cgSportsTitle') < at('cgCultTitle') && at('cgCultTitle') < at('class="cult-spots"') && at('class="cult-spots"') < at('cult-next') && at('cult-next') < at('cult-sources'));
+  /* Sans le guide (hors connexion), l’Inde garde une page propre : ni En bref ni Les sports. */
+  assert.doesNotMatch(without.pageHTML('Inde'), /cg-tile|cg-card|cgBriefTitle|cgSportsTitle/);
   assert.match(withG.pageHTML('Égypte'), />Le kite et la planche à voile en Égypte</);
+});
+
+/* Pages de détail : focus sur leur titre, retour à la carte d’origine, Échap et Retour de l’app les ferment d’abord. */
+test('page de détail d’un pays : région nommée, focus au titre puis à la carte d’origine, fermée avant la feuille', () => {
+  const js = read('cultures.js');
+  assert.match(js, /<section class="cg-subpage" data-cg-sub role="region" aria-labelledby="cgSubTitle" hidden><\/section>/);
+  assert.match(js, /\(t\|\|\$\('\[data-cg-back\]',sub\)\)\?\.focus\(\{preventScroll:true\}\);/);
+  assert.match(js, /const f=subFrom;subFrom=null;if\(!silent&&f\?\.isConnected\)try\{f\.focus\(\{preventScroll:true\}\);\}catch\(_\)\{\}/);
+  assert.match(js, /box\.inert=true;box\.setAttribute\('aria-hidden','true'\);/, 'la page du pays dessous est inerte');
+  assert.match(js, /dlg\.addEventListener\('cancel',e=>\{if\(closeSub\(\)\)e\.preventDefault\(\);\}\);/);
+  assert.match(read('app-shell.js'), /if\(window\.OceanCultures\?\._view\?\.closeSub\?\.\(\)\)return true;\n\s*const dlg=/);
+  assert.match(read('cultures.css'), /@keyframes cg-sub-in\{from\{transform:translate3d\(100%,0,0\)\}to\{transform:none\}\}/);
+  assert.match(read('cultures.css'), /@media\(prefers-reduced-motion:reduce\)\{\.cg-subpage\.is-in\{animation:none\}/);
 });
 
 test('titres et lien du guide dans les trois langues (articles corrects, tournure sûre pour un pays inconnu)', async () => {
   const fr = await view('fr', true), en = await view('en', true), es = await view('es', true);
   assert.match(en.pageHTML('Indonésie'), />Diving and snorkelling in Indonesia</);
   assert.match(es.pageHTML('Indonésie'), />El buceo y el snorkel en Indonesia</);
-  assert.match(en.pageHTML('Inde'), /<p class="cg-story" translate="no" data-no-i18n>The Mantra Surf Club was founded in 2004/);
+  assert.match(en.sportPage('Inde', 'surf'), /<p class="cg-story" translate="no" data-no-i18n>The Mantra Surf Club was founded in 2004/);
+  assert.match(fr.sportPage('Inde', 'surf'), /<p class="cg-story" translate="no" data-no-i18n>Le Mantra Surf Club a été fondé en 2004/, 'revue, défaut 14');
   assert.match(es.pageHTML('Maroc'), />El kitesurf y el windsurf en Marruecos</);
   void fr;
   const ctx = { document: { addEventListener() {}, querySelector: () => null }, addEventListener() {}, location: { hash: '' }, setTimeout, console };
@@ -194,7 +252,7 @@ test('titres et lien du guide dans les trois langues (articles corrects, tournur
 
 test('Explorer : une vue « Pays » à côté de Liste et Carte, et le lien du guide en bas de Le coin', () => {
   const ex = read('explore-list.js'), app = read('app.js'), nav = read('navigation.js'), js = read('cultures.js'), css = read('cultures.css');
-  assert.match(ex, /data-exl-view="list" aria-pressed="true">Liste<\/button><button type="button" data-exl-view="map" aria-pressed="false">Carte<\/button><button type="button" data-exl-view="countries"/);
+  assert.match(ex, /data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>[^<]*<\/button><button type="button" data-exl-view="list" aria-pressed="false">Liste<\/button><button type="button" data-exl-view="countries"/);
   assert.match(ex, /const COUNTRIES_LABEL = \{ fr: 'Pays', en: 'Countries', es: 'Países' \};/);
   assert.match(read('index.html'), /<div id="countryView" style="display:none"><\/div>/);
   assert.match(app, /if\(v==='countries'&&window\.OceanCultures\)OceanCultures\.ensure\(\)\.then\(x=>x\.renderCountries\(cv\)\)/);
@@ -202,7 +260,12 @@ test('Explorer : une vue « Pays » à côté de Liste et Carte, et le lien du g
   /* Liste : continents, recherche, photo, nombre de spots, sports, tampon ; une ligne ouvre la page du pays. */
   assert.match(js, /data-cult-open="\$\{esc\(c\)\}" data-cult-from="explore"/);
   assert.match(js, /\$\{on\?stampHTML\(c,s\.stamps\[c\]\):/);
-  assert.match(js, /placeholder="Rechercher un pays" data-cty-q/);
+  /* La recherche de l’en-tête d’Explorer filtre les pays dans cette vue (plus de second champ). */
+  assert.match(js, /function queryCountries\(q\)\{cQuery=String\(q\|\|''\);filterCountries\(\);\}/);
+  assert.match(ex, /if \(A\.countriesShown\(\) && A\.world\(\)\) \{ window\.OceanCultures\?\._view\?\.queryCountries\?\.\(v\); return; \}/);
+  /* Revue, défaut 3 : sports lus par VoiceOver dans la langue de l’app (pas une liste française jointe). */
+  assert.match(js, /const sportLabel=id=>\{const l=\(typeof SPORTMAP!=='undefined'&&SPORTMAP\[id\]\?\.label\)\|\|id;return window\.obT\?obT\(l\):l;\};/);
+  assert.match(js, /<span class="cty-sports" role="img" aria-label="\$\{esc\(sp\.map\(sportName\)\.join\(', '\)\)\}"\$\{NT\}>/);
   assert.match(js, /const matches=\(key,q\)=>!q\|\|\(' '\+key\)\.includes\(' '\+q\);/);
   /* Lien de la fiche : dernier élément de Le coin (après « J'ai surfé ici »). */
   assert.match(app, /renderCountryGuideLink\(_cty\);/);

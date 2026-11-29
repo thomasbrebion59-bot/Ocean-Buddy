@@ -94,6 +94,14 @@
     const months = scores.map((s, m) => (has(s) && s >= top - .08 && s >= LEVELS[0]) ? m : -1).filter(m => m >= 0);
     return { months, ranges: ranges(months), top };
   }
+  /* Meilleurs mois du calendrier Saisons de la fiche (spot-data.js, calendar) : les mois au niveau le plus haut atteint
+     dans l’année, si ce niveau est au moins « possible ». Douze mois à ce niveau : « toute l’année ». La même règle sert
+     au guide des pays (cultures-model.js, bestMonths) : le guide ne peut pas dire autre chose que les fiches. */
+  function topMonths(scores) {
+    const lv = (scores || []).map(level), top = Math.max(-1, ...lv.filter(v => v != null));
+    const months = top >= 1 ? lv.map((L, m) => (L === top ? m : -1)).filter(m => m >= 0) : [];
+    return { level: top, months, ranges: ranges(months) };
+  }
   /* Périodes en toutes lettres, dans la langue de l’app, sans point médian ni tiret : « en mars, en mai et de juillet à
      septembre », « in March, in May and from July to September », « en marzo, en mayo y de julio a septiembre ».
      ranges : [[début, fin]] (mois de 0 à 11, plage circulaire permise) ; name(m) : le nom du mois dans la langue. */
@@ -469,7 +477,7 @@
 
   const coachApi = { coach, coachKind, ripSafety, parseLive, windSide, windBand, swellBand, periodBand, COACH_LEVELS };
 
-  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, best, ranges, LEVELS, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
+  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, best, topMonths, ranges, LEVELS, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SpotDataModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

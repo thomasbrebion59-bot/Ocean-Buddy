@@ -10,7 +10,11 @@ test('Explorer : entrée sur la planète, sauf retour de fiche ou de l’histori
   assert.match(src, /function globeFirst\(\)/);
   /* Lu sur l’évènement de navigation : dans l’app iPhone, go n’existe pas encore quand ce fichier est chargé. */
   assert.match(src, /window\.addEventListener\('ocean:navigate', e => \{\n\s+const ctx = \{ from, s: e\.detail, restoring: restoring\(\) \}; from = e\.detail;/);
-  assert.match(src, /queueMicrotask\(toMap\)/);
+  /* 29 nov. 2026 : une vue choisie au sélecteur pendant la session revient ; sinon (ouverture de l’app) la planète. */
+  assert.match(src, /queueMicrotask\(toChosen\)/);
+  assert.match(src, /const toChosen = \(\) => \{ if \(chosenView && chosenView !== 'map' && [^}]*setView\(chosenView\); else toMap\(\); \};/);
+  assert.match(src, /let chosenView = null;/, 'jamais lu dans un stockage : l’ouverture de l’app repart de la planète');
+  assert.match(src, /chosenView = b\.dataset\.exlView;/, 'seul le sélecteur choisit la vue gardée');
   assert.doesNotMatch(src, /wrapAfter\('go'/, 'plus d’enveloppe de go, absente au chargement dans l’app');
   assert.match(src, /ctx\.restoring \|\| ctx\.from === 'spots' \|\| ctx\.from === 'detail'/);
   assert.match(src, /setView\('map'\)/);

@@ -30,18 +30,21 @@ test('fiche en pages : six sujets dans la rangée, « Conditions » en premier ;
   assert.ok(html.indexOf('id="dStart"') < html.indexOf('id="dTabs"'), 'le sommaire précède la barre');
   /* Le panneau des conditions est le premier chapitre ; la fiche s’ouvre dessus, prévisions détaillées refermées. */
   assert.match(html, /<div class="dcat" data-cat="meteo" data-view="now">/);
-  assert.match(app, /removeAttribute\('data-forecast'\);\n  detailShowPage\('',\{instant:true\}\);\n  \/\* Les modules annexes/, 'openSpot ouvre la fiche sur son accueil');
+  assert.match(app, /removeAttribute\('data-forecast'\);\n  detailShowPage\('',\{instant:true,noFocus:true\}\);\n  \/\* Les modules annexes/, 'openSpot ouvre la fiche sur son accueil (sans déplacer le focus vers un médaillon)');
   const nav = read('navigation.js');
   assert.match(nav, /detailTab:\$\('#dTabs \.dtab\.active'\)\?\.dataset\.cat\|\|'meteo',page:\(document\.body\.dataset\.screen==='detail'&&\$\('#detail'\)\?\.dataset\.page\)\|\|''/);
   assert.match(nav, /r\.screen==='detail'\?\[r\.spot,r\.page\|\|''\]/, 'une page de sujet est une entrée d’historique à part');
   assert.match(nav, /if\(typeof detailShowPage==='function'\)detailShowPage\(route\.page\|\|'',\{instant:true\}\);/, 'page rendue au Retour par la même fonction');
   /* Une page à la fois : l’accueil ou la page d’un sujet ; dans une page, son seul panneau (Nature porte aussi « Préserver »). */
-  assert.match(html, /<\/nav>\n\s*<div class="fx-pages" id="dPages">\n\s*<div class="dtabs" id="dTabs">/, 'les pages suivent le sommaire');
+  assert.match(html, /<\/nav>\n\s*<div class="fx-pages" id="dPages">\n\s*<!--[^>]*-->\n\s*<h2 class="sr-only" id="dPageTitle" tabindex="-1"><\/h2>\n\s*<div class="dtabs" id="dTabs">/, 'les pages suivent le sommaire ; leur titre lu par VoiceOver vient en premier');
   assert.match(css, /#detail\[data-page\]:not\(\.fx-anim\) :is\(#detailHero,#dStart\)\{display:none!important\}/);
   assert.match(css, /#detail:not\(\[data-page\]\):not\(\.fx-anim\) #dPages\{display:none!important\}/);
   for (const c of ['meteo', 'infos', 'securite', 'saisons', 'activites']) assert.ok(css.includes(`#detail:not([data-page="${c}"]) #dPages>.dcat[data-cat="${c}"]`), c);
   assert.ok(css.includes('#detail:not([data-page="faune"]) #dPages>:is(.dcat[data-cat="faune"],.dcat[data-cat="preserver"])'), 'les gestes suivent la faune');
   assert.match(css, /#detail \.fx-pages>\.fx-notes\{order:9\}/, '« Sources et précisions » ferme la page');
+  /* Revue du 29 nov. 2026, défaut 7 : intention retrouvée, les prévisions détaillées restent masquées tant qu’on ne les a
+     pas demandées (« Toutes les prévisions » pose data-forecast="open"). */
+  assert.ok(css.includes('#detail .dcat[data-cat="meteo"][data-view="now"]:not([data-forecast="open"]) [data-fx-view="forecast"]'));
 });
 
 /* showDetailCat exécuté avec de faux panneaux, hors de l’écran de la fiche (bascule sans glissé). */
@@ -54,14 +57,18 @@ function tabWorld() {
   const bodyCls = new Set(), detail = { dataset: {}, classList: { contains: () => false, add() {}, remove() {} } }, scrolled = [], navCalls = [], events = [];
   const meteo = panels.find(p => p.dataset.cat === 'meteo');
   const el = id => ({ id, getBoundingClientRect: () => ({ top: 500 }), isConnected: true });
+  const focused = [], focusable = name => ({ name, textContent: '', focus() { focused.push(name); } });
+  const pageTitle = focusable('dPageTitle'), meds = {};
+  const pagesEl = { style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; } };
   const wrap = { scrollTop: 0, scrollHeight: 4000, clientHeight: 800, classList: { contains: () => false }, getBoundingClientRect: () => ({ top: 0 }), scrollTo: o => scrolled.push(o), addEventListener() {}, removeEventListener() {} };
   const ctx = {
     Date, CustomEvent: function (n, o) { this.type = n; this.detail = o && o.detail; },
     document: {
       addEventListener() {}, removeEventListener() {},
       querySelectorAll: s => (s === '#detail .dcat' ? panels : s === '#dTabs .dtab' ? btns : []),
-      querySelector: s => (s === '#detail .dcat[data-cat="meteo"]' ? meteo : s === '#dTabs .dtab.active' ? (btns.find(b => b.cls.has('active')) || null) : s === '#spotWeek .wx-week' ? el('week') : null),
-      getElementById: id => (id === 'detail' ? detail : id === 'dPreserve' ? el('dPreserve') : id === 'screenWrap' ? wrap : id === 'dPages' ? { style: {} } : null),
+      activeElement: null,
+      querySelector: s => (/^#dStart \.px-med\[data-fx-tab="/.test(s) ? (meds[s] || (meds[s] = focusable('med:' + s.match(/"(\w+)"/)[1]))) : s === '#detail .dcat[data-cat="meteo"]' ? meteo : s === '#dTabs .dtab.active' ? (btns.find(b => b.cls.has('active')) || null) : s === '#spotWeek .wx-week' ? el('week') : null),
+      getElementById: id => (id === 'detail' ? detail : id === 'dPreserve' ? el('dPreserve') : id === 'screenWrap' ? wrap : id === 'dPages' ? pagesEl : id === 'dPageTitle' ? pageTitle : null),
       body: { classList: { contains: n => bodyCls.has(n), toggle: (n, on) => (on ? bodyCls.add(n) : bodyCls.delete(n)) }, dataset: { screen: 'detail' } }
     },
     getComputedStyle: () => ({ paddingTop: '8px', top: '44px' }),
@@ -76,7 +83,7 @@ function tabWorld() {
   vm.runInContext(src.replace('var window=this.window;', ''), ctx);
   const shown = () => panels.filter(p => p.style.display === '').map(p => p.dataset.cat);
   const active = () => btns.filter(b => b.cls.has('active')).map(b => b.dataset.cat);
-  return { ctx, panels, shown, active, detail, scrolled, meteo, bodyCls, navCalls, events, wrap };
+  return { ctx, panels, shown, active, detail, scrolled, meteo, bodyCls, navCalls, events, wrap, focused, pageTitle, pagesEl };
 }
 
 test('ouvrir un sujet : sa page seule, l’historique ajoute l’entrée depuis l’accueil, les anciens noms d’onglets marchent toujours', () => {
@@ -110,6 +117,23 @@ test('ouvrir un sujet : sa page seule, l’historique ajoute l’entrée depuis 
   assert.match(app, /if\(window\.OceanShell\?\.closeTopOverlay\?\.\(\)\)return;\n  e\.preventDefault\(\);\n  window\.OceanNavigation\?\.back\?\.\(\);/);
   /* Le Retour de l’app depuis une page sans son accueil juste avant (lien direct) : l’accueil de la fiche, sur place. */
   assert.match(read('navigation.js'), /if\(cur\.screen==='detail'&&cur\.page&&typeof detailShowPage==='function'&&entry\.fromKey!==routeKey\(\{\.\.\.cur,page:''\}\)\)\{/);
+});
+
+/* Revue du 29 nov. 2026, défaut 1 : focus et titre lisible par VoiceOver à l’ouverture et à la fermeture d’une page. */
+test('page d’un sujet : région nommée par son titre, focus sur le titre à l’ouverture, retour du focus sur le médaillon', () => {
+  const w = tabWorld();
+  w.ctx.showDetailCat('securite');
+  assert.equal(w.pageTitle.textContent, 'Sécurité', 'le titre de la page, traduit comme tout texte');
+  assert.deepEqual(w.pagesEl.attrs, { role: 'region', 'aria-labelledby': 'dPageTitle' });
+  assert.deepEqual(w.focused, ['dPageTitle'], 'le focus va sur le titre de la page ouverte');
+  w.ctx.detailShowPage('', { instant: true });
+  assert.deepEqual(w.focused, ['dPageTitle', 'med:securite'], 'retour : le focus revient sur le médaillon d’origine');
+  assert.deepEqual(w.pagesEl.attrs, {}, 'accueil de la fiche : plus de région de page');
+  assert.equal(w.pageTitle.textContent, '');
+  /* Ouverture d’un spot : la fiche repart de son accueil sans voler le focus. */
+  w.ctx.showDetailCat('saisons'); w.ctx.detailShowPage('', { instant: true, noFocus: true });
+  assert.equal(w.focused[w.focused.length - 1], 'dPageTitle');
+  assert.match(html, /<h2 class="sr-only" id="dPageTitle" tabindex="-1"><\/h2>/);
 });
 
 test('ouverture : trois chiffres du moment sur la photo, la motion d’arrivée et la parallaxe s’effacent en mouvement réduit', () => {
@@ -394,9 +418,14 @@ test('Saisons : un titre sans sur-titre, relevés du mois en composant de la fic
 test('Saisons : période sous le sport = mois de la meilleure case, « Bon » d’une teinte à lui, insécables, sous-titre sans houle', () => {
   const js = read('spot-data.js'), cal = js.slice(js.indexOf('function calendar'), js.indexOf('function calendar') + 2000);
   /* Libellé et cases disent la même chose : les mois au meilleur niveau atteint (douze « Top » : « toute l’année »). */
-  assert.match(cal, /lv = y\.map\(M\.level\), topL = Math\.max\(-1, \.\.\.lv\.filter\(v => v != null\)\)/);
-  assert.match(cal, /const b = \{ranges: topL >= 1 \? M\.ranges\(lv\.map\(\(L, m\) => \(L === topL \? m : -1\)\)\.filter\(m => m >= 0\)\) : \[\]\};/);
+  /* Règle partagée avec le guide des pays depuis le 29 nov. 2026 : SpotDataModel.topMonths. */
+  assert.match(cal, /const y = M\.year\(c, a, s\.level\), b = M\.topMonths\(y\);/);
   const M = require('../spot-data-model.js');
+  /* Niveaux 3 3 3 3 3 1 1 2 2 3 3 3 (Varkala) : les mois « Top », d’octobre à mai. */
+  const lv = [.8, .8, .8, .8, .8, .4, .4, .6, .6, .8, .8, .8];
+  assert.deepEqual(M.topMonths(lv).months, [0, 1, 2, 3, 4, 9, 10, 11]); assert.deepEqual(M.topMonths(lv).ranges, [[9, 4]]);
+  assert.deepEqual(M.topMonths([.3, .3, .2, null, .3, .3, .3, .3, .3, .3, .3, .3]).months, [], 'meilleur niveau « peu favorable » : pas de période nette');
+  assert.deepEqual(M.topMonths(Array(12).fill(.6)).ranges, [[0, 11]], 'douze mois au même niveau : toute l’année');
   assert.deepEqual(M.ranges([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), [[0, 11]], 'douze mois → une seule plage, « toute l’année »');
   /* « Bon » (l2) entre « Possible » (l1) et « Top » (l3), dans la section Saisons. */
   const sec = css.slice(css.indexOf('ONGLET SAISONS'), css.indexOf('fin de la section Saisons'));

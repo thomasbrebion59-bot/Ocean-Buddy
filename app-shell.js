@@ -243,6 +243,8 @@
     const newsEl=$('.as-news');if(newsEl){newsEl.querySelector('.as-news-later')?.click();return true;}
     const cele=$('.tb-cele');if(visible(cele)){(cele.querySelector('[data-tb-c=next]')||cele.querySelector('button:last-of-type'))?.click();return true;}
     const sheet=$('.tb-sheet-wrap');if(visible(sheet)){window.OceanBadges?.close?.();return true;}
+    /* Page d’un pays : la page de détail qui glisse (un sport, un fait, une carte de culture) se ferme d’abord. */
+    if(window.OceanCultures?._view?.closeSub?.())return true;
     const dlg=[...document.querySelectorAll('dialog[open]')].pop();if(dlg){dlg.close();return true;}
     if($('#chatSheet.open')&&typeof closeChat==='function'){closeChat();return true;}
     if($('#quizModal.open')&&typeof closeQuiz==='function'){closeQuiz();return true;}

@@ -55,10 +55,17 @@ test('branchement : chargé avant app.js, renderSpots lui confie la liste, Explo
   assert.match(shell, /data-ex="list" aria-label="Voir les spots en liste">.*<span>Liste<\/span><\/button>/, 'mode Carte : retour à la liste écrit en clair');
 });
 
-test('en-tête : Explorer, Liste / Carte, recherche, trois pastilles, autres filtres, nombre de résultats', () => {
-  assert.match(src, /<h1 class="exl-title">Explorer<\/h1><div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="list" aria-pressed="true">Liste<\/button><button type="button" data-exl-view="map" aria-pressed="false">Carte<\/button>/);
-  assert.match(src, /placeholder="Spot, pays, île"/);
-  for (const k of ['data-exl="sport"', 'data-exl="level"', 'data-map-plan', 'data-exl="more"']) assert.ok(src.includes(k), k);
+/* Maquette du 29 nov. 2026 (sobre-29-nov/explorer-planete.png) : titre, recherche « Un spot, un pays » et bouton rond des
+   autres filtres, sélecteur Planète / Liste / Pays (planète d’abord), tuiles des sports puis « Quand ? ». */
+test('en-tête : Explorer, recherche, Planète / Liste / Pays, tuiles des sports et « Quand ? », autres filtres, nombre de résultats', () => {
+  assert.match(src, /<h1 class="exl-title">Explorer<\/h1><\/div>\s*<div class="exl-find"><label class="exl-search">/);
+  assert.match(src, /<div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>\$\{esc\(PLANET_LABEL\[lang\(\)\] \|\| PLANET_LABEL\.fr\)\}<\/button><button type="button" data-exl-view="list" aria-pressed="false">Liste<\/button><button type="button" data-exl-view="countries"/);
+  assert.match(src, /const PLANET_LABEL = \{ fr: 'Planète', en: 'Planet', es: 'Planeta' \};/);
+  assert.match(src, /placeholder="Un spot, un pays"/);
+  for (const k of ['data-exl-sport="${esc(id)}"', "tile('', 'Tout')", 'data-map-plan', 'data-exl="more"']) assert.ok(src.includes(k), k);
+  /* Le niveau a quitté la rangée (celle des sports) : il est dans la feuille des autres filtres, et compte dans son badge. */
+  assert.match(src, /<h4 class="exl-sub">Niveau<\/h4><div class="exl-chips" role="group" aria-label="Niveau"><button type="button" data-exl-level="" aria-pressed="\$\{!p\.levels\.length\}">Tous les niveaux<\/button>/);
+  assert.match(src, /const extraCount = \(\) => \{ const p = A\.parts\(\); return \(p\.levels\.length \? 1 : 0\) \+/);
   assert.match(src, /const countLabel = v => \{ const t = v === 1 \? `\$\{v\} spot` : `\$\{v\} spots`; return typeof obT === 'function' \? obT\(t\) : t; \};/);
   assert.match(src, /const last = countLabel\(n\);\s*count\.textContent = last;/);
   assert.match(src, /window\.setView\(b\.dataset\.exlView\)/, 'le sélecteur passe par setView : la carte reste celle d’avant');
@@ -125,8 +132,8 @@ test('vie et mouvement réduit : transform et opacity seulement, rien si l’uti
   const props = [...src.matchAll(/\.animate\(\[([^\]]+)\]/g)].flatMap(m => [...m[1].matchAll(/(\w+):/g)].map(x => x[1]));
   for (const p of new Set(props)) assert.ok(['transform', 'opacity'].includes(p), 'propriété animée : ' + p);
   assert.ok(!/setInterval|iterations|infinite/.test(src) && !/infinite/.test(css), 'aucune boucle permanente');
-  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.ocean-v2 :is\(\.exl-pill,\.exl-more,\.exl-seg button\)\{transition:none\}/);
-  assert.match(css, /\.ocean-v2\.reduce-motion :is\(\.exl-pill,\.exl-more,\.exl-seg button\)\{transition:none\}/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.ocean-v2 :is\(\.exl-tile,\.exl-more,\.exl-seg button\)\{transition:none\}/);
+  assert.match(css, /\.ocean-v2\.reduce-motion :is\(\.exl-tile,\.exl-more,\.exl-seg button\)\{transition:none\}/);
 });
 
 test('liste vide et repère de niveau : des actions utiles, « Au-dessus de ton niveau » toujours dit', () => {
@@ -150,43 +157,35 @@ test('anciens blocs d’Explorer masqués (ils restent dans la page pour navigat
 
 test('textes nouveaux d’Explorer : dans la chaîne de traduction, en anglais et en espagnol', () => {
   const fr = JSON.parse(read('locales/source/fr.json')), en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
-  for (const k of ['Spot, pays, île', 'Liste', 'Carte', 'Sport', 'Niveau', 'Quand ?', 'Filtres', 'Autres filtres', 'Affichage des spots', 'Danger estimé', '{0} niveaux', '{0} spots', '{0} spot', 'En saison', 'Nouveautés', 'Favoris', 'Près de moi', 'Région', 'Monde', 'Voir les spots', 'Effacer les filtres', 'Voir tous les spots', 'Retirer le filtre {0}', 'Aucun spot ici.', 'Tous les sports', 'Tous les niveaux']) {
+  for (const k of ['Un spot, un pays', 'Planète', 'Liste', 'Tout', 'Sport', 'Niveau', 'Quand ?', 'Filtres', 'Autres filtres', 'Affichage des spots', 'Danger estimé', '{0} spots', '{0} spot', 'En saison', 'Nouveautés', 'Favoris', 'Près de moi', 'Région', 'Monde', 'Voir les spots', 'Effacer les filtres', 'Voir tous les spots', 'Retirer le filtre {0}', 'Aucun spot ici.', 'Tous les sports', 'Tous les niveaux']) {
     assert.ok(fr.includes(k), 'source FR : ' + k);
     assert.ok(typeof en[k] === 'string' && en[k].trim(), 'EN : ' + k); assert.ok(typeof es[k] === 'string' && es[k].trim(), 'ES : ' + k);
   }
   const t = i18nContext('en');
-  assert.equal(t.obT('36 spots'), '36 spots'); assert.equal(t.obT('2 niveaux'), '2 levels'); assert.equal(t.obT('Spot, pays, île'), 'Spot, country, island');
+  assert.equal(t.obT('36 spots'), '36 spots'); assert.equal(t.obT('Un spot, un pays'), 'A spot, a country'); assert.equal(i18nContext('es').obT('Un spot, un pays'), 'Un spot, un país');
   assert.equal(i18nContext('es').obT('Danger estimé'), 'Peligro estimado');
   /* Aucune chaîne technique (classes, tailles d’image) ne part à la traduction. */
   for (const k of fr) assert.ok(!/exl-|ui-ic|sd-sheet|\(min-width/.test(k), 'clé technique extraite : ' + k);
 });
 
 /* ---------- Passe du 23 novembre 2026 ---------- */
-test('pastilles sur écran étroit : jamais coupées (compactes, puis mois abrégé, puis sans pictogramme, sinon défilement)', () => {
-  /* Le mois porte ses deux libellés ; la feuille de style choisit selon data-fit. */
-  assert.match(src, /<b translate="no" data-no-i18n><bdi class="exl-long">\$\{esc\(monthName\(plan\.m\)\)\}<\/bdi><bdi class="exl-short">\$\{esc\(monthShort\(plan\.m\)\)\}<\/bdi><\/b>/);
-  /* Aucun <span> dans la pastille du mois : spot-plan.js réécrit le premier <span> de tout bouton [data-map-plan]. */
-  const planPill = src.slice(src.indexOf('data-map-plan aria-haspopup="dialog">'), src.indexOf("`<b${own}>${said('Quand ?')}</b>`}</button>"));
-  assert.ok(planPill.length > 50 && !/<span/.test(planPill), 'pastille du mois sans <span>');
+test('tuiles sur écran étroit : jamais coupées (la rangée des sports défile et se fond au bord, « Quand ? » reste visible)', () => {
+  /* Aucun <span> dans la tuile du mois : spot-plan.js réécrit le premier <span> de tout bouton [data-map-plan]. */
+  const when = src.slice(src.indexOf('const when = '), src.indexOf("pills.innerHTML = "));
+  assert.ok(when.length > 50 && !/<span/.test(when), 'tuile du mois sans <span>');
+  assert.match(when, /data-map-plan aria-haspopup="dialog">\$\{ic\(I\.cal\)\}\$\{plan \? `<b translate="no" data-no-i18n><bdi>\$\{esc\(monthShort\(plan\.m\)\)\}<\/bdi><\/b>` : `<b\$\{own\}>\$\{said\('Quand \?'\)\}<\/b>`\}/);
   assert.match(read('spot-plan.js'), /document\.querySelectorAll\('\[data-map-plan\]'\)\.forEach\(b => \{ b\.classList\.toggle\('on', active\(\)\); const sp = b\.querySelector\('span'\); if \(sp\) sp\.innerHTML = labelHtml\(\); \}\);/);
-  assert.match(src, /: `<b\$\{own\}>\$\{said\('Quand \?'\)\}<\/b>`\}/, 'sans mois choisi : « Quand ? » (comportement gardé, question posée au fondateur)');
-  /* Les libellés sont écrits dans la langue de l’app avant la mesure : la largeur mesurée est celle qui s’affiche. */
+  /* Les libellés sont écrits dans la langue de l’app à l’insertion. */
   assert.match(src, /const said = t => esc\(typeof obT === 'function' \? obT\(t\) : t\), own = ' translate="no" data-no-i18n';/);
-  for (const k of ['said(scope)', 'said(sportLabel)', 'said(lv)']) assert.ok(src.includes('<b${own}>${' + k + '}</b>'), k);
-  const es = i18nContext('es'); assert.equal(es.obT('Quand ?'), '¿Cuándo?'); assert.equal(es.obT('Intermédiaire'), 'Intermedio'); assert.equal(i18nContext('en').obT('Niveau'), 'Level');
-  assert.match(src, /const base = innerWidth < 400 \? 1 : 0, key = innerWidth \+ '\|' \+ row\.textContent, known = fits\.get\(key\);/);
-  assert.match(src, /for \(let f = base; f <= 3; f\+\+\) \{ pills\.dataset\.fit = String\(f\); if \(row\.scrollWidth <= row\.clientWidth \+ 1\) \{ fit = String\(f\); break; \} \}/);
-  /* Une seule mesure par jeu de libellés et par largeur ; rien n’est mesuré quand la liste n’est pas à l’écran. */
-  assert.match(src, /if \(known != null\) \{ pills\.dataset\.fit = known; fitDue = false; return; \}/);
-  assert.match(src, /if \(!onScreen\(\) \|\| !row\.clientWidth\) \{ pills\.dataset\.fit = String\(base\); fitDue = true; return; \}/);
-  assert.match(src, /const onScreen = \(\) => body\.dataset\.screen === 'spots' && listView\.style\.display !== 'none';/);
-  assert.match(css, /\.ocean-v2 \.exl-short\{display:none\}/);
-  assert.match(css, /\.ocean-v2 \.exl-pills:is\(\[data-fit="2"\],\[data-fit="3"\],\[data-fit=s\]\) \.exl-long\{display:none\}/);
-  assert.match(css, /\.ocean-v2 \.exl-pills:is\(\[data-fit="2"\],\[data-fit="3"\],\[data-fit=s\]\) \.exl-short\{display:inline\}/);
-  assert.match(css, /\.ocean-v2 \.exl-pills:is\(\[data-fit="1"\],\[data-fit="2"\],\[data-fit="3"\]\) \.exl-scroll\{padding-right:2px;-webkit-mask-image:none;mask-image:none\}/, 'sans débordement, pas de fondu au bord');
-  assert.match(css, /\.ocean-v2 \.exl-pills:is\(\[data-fit="3"\],\[data-fit=s\]\) \.exl-pill:is\(\[data-exl=level\],\[data-map-plan\]\)>\.ui-ic\{display:none\}/, 'le sport garde toujours son pictogramme');
+  const es = i18nContext('es'); assert.equal(es.obT('Quand ?'), '¿Cuándo?'); assert.equal(es.obT('Tout'), 'Todo'); assert.equal(i18nContext('en').obT('Niveau'), 'Level');
+  /* La rangée des sports défile (fondu au bord), la tuile « Quand ? » est hors de la rangée : toujours entière. */
+  assert.ok(src.includes('pills.innerHTML = `<div class="exl-scroll" role="group" aria-label="Sport">') && src.includes('${tiles}</div>${when}`;'));
+  assert.match(css, /\.ocean-v2 \.exl-scroll\{[^}]*overflow-x:auto[^}]*mask-image:linear-gradient\(90deg,#000 calc\(100% - 18px\),transparent\)\}/);
+  assert.match(css, /\.ocean-v2 \.exl-tile\{[^}]*flex:none;[^}]*white-space:nowrap/);
+  assert.doesNotMatch(css.match(/\.ocean-v2 \.exl-tile\{[^}]*\}/)[0], /ellipsis|overflow:hidden/, 'un libellé n’est jamais coupé');
+  /* La tuile du sport choisi est ramenée dans le champ de la rangée. */
+  assert.match(src, /function showActive\(\) \{/);
   /* Mois abrégés par la langue : jamais une liste écrite à la main. */
-  /* Contexte neuf : i18n.js, chargé par d’autres tests, fait écrire les dates « fr-FR » dans la langue choisie. */
   const short = m => require('node:vm').runInNewContext(`(()=>{const t=new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,${m},15));return t.charAt(0).toUpperCase()+t.slice(1)})()`);
   assert.equal(short(10), 'Nov.'); assert.equal(short(4), 'Mai'); assert.equal(short(8), 'Sept.');
   assert.match(src, /const monthShort = m => \{ const t = new Intl\.DateTimeFormat\(window\.OB_LOCALE \|\| 'fr-FR', \{ month: 'short' \}\)/);
@@ -194,7 +193,7 @@ test('pastilles sur écran étroit : jamais coupées (compactes, puis mois abré
 
 test('commandes actives de l’en-tête : le bleu pétrole de la maquette, pas la couleur du sport', () => {
   assert.match(css, /\.ocean-v2 \.exl-head\{[^}]*--exl-on:color-mix\(in srgb,var\(--t-petrol\) 62%,var\(--a-baignade\)\);--exl-on-ink:var\(--t-cream\)\}/);
-  assert.match(css, /\.ocean-v2 \.exl-pill\.is-on\{background:var\(--exl-on\);color:var\(--exl-on-ink\)\}/);
+  assert.match(css, /\.ocean-v2 \.exl-tile:is\(\.is-on,\.on\)\{background:var\(--exl-on\);box-shadow:none;color:var\(--exl-on-ink\)\}/);
   assert.match(css, /\.ocean-v2 \.exl-more\.is-on\{background:var\(--exl-on\);box-shadow:none;color:var\(--exl-on-ink\)\}/);
   assert.match(css, /\.ocean-v2 \.exl-seg::before\{[^}]*background:var\(--exl-on\)/);
   /* Les deux couleurs mélangées sont des constantes de marque, hors des palettes par sport. */

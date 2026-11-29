@@ -311,6 +311,8 @@
     /* Éclairage : « studio » (le soleil suit la caméra, en haut à gauche) ou « réel » (soleil du moment). */
     /* Nuages masqués par défaut : les continents restent bien visibles (réglage dans les commandes du globe). */
     let lighting=opts.lighting==='live'?'live':'studio',cloudsOn=opts.clouds===true;
+    /* Ciel étoilé derrière la Terre (vrai par défaut) ; Explorer sur fond crème le retire (setSpace). */
+    let spaceOn=opts.space!==false;
     const sunDir=new T.Vector3(),studioSun=new T.Vector3(-.38,.36,.85).normalize();
     const uniEarth={
       uDay:{value:null},uNorm:{value:null},uSky:{value:null},uSun:{value:sunDir},uCam:{value:new T.Vector3()},
@@ -571,7 +573,7 @@
       if(levels.length){const lv=M.levelFor(k);if(lv!==level)applyLevel(lv);}
       layoutOverlay();
       const rip=ripStart?(performance.now()-ripStart)/900:-1;pinU.uRip.value=rip>=0&&rip<2?rip%1:-1;
-      renderer.clear();renderer.render(heavens,skyCam);renderer.render(scene,camera);renderer.render(overlay,ortho);
+      renderer.clear();if(spaceOn)renderer.render(heavens,skyCam);renderer.render(scene,camera);renderer.render(overlay,ortho);
     }
 
     /* ---------- Repères (groupes, étiquettes, spot choisi, position) ----------
@@ -1166,12 +1168,16 @@
     const api={
       setSpots,setSelected,
       setUser(pos){user=pos?{v:M.vec(pos.lat,pos.lon)}:null;invalidate();},
-      setPadding(p){pad={...pad,...p};view.dist=clampDist(view.dist);invalidate();scheduleLabels();},
+      /* Marges changées (en-tête d’Explorer mesuré après coup, tiroir) : une Terre vue en entier, encore jamais touchée, garde
+         sa vue d’ensemble à la nouvelle taille au lieu de déborder sous l’en-tête ou le tiroir. */
+      setPadding(p){pad={...pad,...p};view.dist=clampDist(overviewOn||!touched?maxDist():view.dist);invalidate();scheduleLabels();},
       view:getView,flyTo,zoomIn,zoomOut,resize,
       /* Éclairage « studio » ou « live » (jour et nuit réels) ; nuages visibles ou non. */
       setLighting(m){lighting=m==='live'?'live':'studio';uniEarth.uStudio.value=lighting==='studio'?1:0;needSky();invalidate();return lighting;},
       get lighting(){return lighting;},
       setClouds(on){cloudsOn=!!on;clouds.visible=cloudsOn;needSky();invalidate();return cloudsOn;},
+      /* Ciel étoilé : retiré quand la planète est posée sur le fond crème de l’app (Explorer sur téléphone). */
+      setSpace(on){spaceOn=on!==false;invalidate();return spaceOn;},
       /* Couche « température de l’eau » (normales mensuelles NOAA) : apparition en fondu, mois interpolés. */
       setSst(on,month){
         if(on&&!uniEarth.uSst.value){

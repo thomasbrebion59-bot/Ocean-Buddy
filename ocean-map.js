@@ -218,11 +218,13 @@
       if(k==='locate')locate();
     });
     card.addEventListener('click',onCardClick);
+    /* Tiroir posé ou redimensionné (plein écran sur téléphone) : la planète recalcule sa marge basse. */
+    if('ResizeObserver' in window)new ResizeObserver(()=>{if(immersive())repad();}).observe(panel);
     /* Un geste sur la planète ou la carte interrompt une plongée en cours. */
     const cut=e=>{if(flight&&e.target.closest?.('.omap-globe,#spotMap'))endFlight(true);};
     stage.addEventListener('pointerdown',cut,true);stage.addEventListener('wheel',cut,{capture:true,passive:true});
     wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden&&!terrainOverlay){e.stopPropagation();closeCard();}});
-    addEventListener('resize',()=>{if(!mapVisible())return;syncMode();size();planet?.setPadding(planetPad());map?.resize();updateMinZoom();revealActivity();});
+    addEventListener('resize',()=>{if(!mapVisible())return;syncMode();size();cream();planet?.setPadding(planetPad());map?.resize();updateMinZoom();revealActivity();});
     return true;
   }
   function syncMode(){
@@ -394,14 +396,19 @@
   let topProbe=null;
   const safeTop=()=>{if(!topProbe){topProbe=document.createElement('div');topProbe.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.append(topProbe);}return topProbe.offsetHeight||0;};
   /* Paysage téléphone : les marges verticales fixes ne doivent jamais manger plus de 55 % de la hauteur. */
-  function capV(top,bottom){const h=stage?.clientHeight||innerHeight,max=Math.round(h*.55),t=Math.min(top,max);return {top:t,bottom:Math.min(bottom,max-t)};}
+  /* Téléphone en hauteur (en-tête d’Explorer en haut, tiroir en bas, 29 nov. 2026) : jusqu’à 72 %. */
+  function capV(top,bottom){const h=stage?.clientHeight||innerHeight,w=stage?.clientWidth||innerWidth,max=Math.round(h*(h>w*1.4?.72:.55)),t=Math.min(top,max);return {top:t,bottom:Math.min(bottom,max-t)};}
   function pad(){
-    if(immersive()){const card2=card&&!card.hidden?card.offsetHeight+20:0;return {...capV(safeTop()+120,Math.max(card2,150)+90),left:24,right:64};}
+    if(immersive()){const card2=card&&!card.hidden?card.offsetHeight+20:0;return {...capV(headBottom()+10,Math.max(card2,150)+90),left:24,right:64};}
     const m=mobile(),w=stage?.clientWidth||0,top=m?(filters?.offsetHeight||40)+26:30;
     return {top:Math.min(top,120),bottom:m?(card&&!card.hidden?card.offsetHeight+80:80):(card&&!card.hidden?40:30),left:m?24:(card&&!card.hidden&&w>900?440:48),right:m?60:84};
   }
   /* Marges du globe : sur mobile, filtres en haut et tiroir de liste en bas. */
-  function planetPad(){if(immersive())return {...capV(safeTop()+110,200),left:0,right:0};return mobile()?{top:Math.min((filters?.offsetHeight||40)+18,110),bottom:64,left:0,right:0}:{top:0,bottom:0,left:0,right:0};}
+  /* Plein écran : le haut libre commence sous l’en-tête d’Explorer (explore-list.js, --exl-head-h sur <body>) ; le bas, au
+     tiroir des continents. */
+  const headBottom=()=>{const v=parseFloat(document.body.style.getPropertyValue('--exl-head-h'));return v>0?v+6:safeTop()+110;};
+  const panelTop=()=>{const h=stage?.clientHeight||innerHeight;if(!panel||!panel.offsetHeight||wrap?.classList.contains('has-card'))return 200;const r=panel.getBoundingClientRect(),s=stage.getBoundingClientRect();return Math.max(160,Math.round(s.top+h-r.top+12));};
+  function planetPad(){if(immersive())return {...capV(headBottom(),panelTop()),left:0,right:0};return mobile()?{top:Math.min((filters?.offsetHeight||40)+18,110),bottom:64,left:0,right:0}:{top:0,bottom:0,left:0,right:0};}
   /* Petit côté de la zone utile : la même mesure relie les km du globe et le zoom de la carte. */
   function side(){const p=planetPad(),w=stage?.clientWidth||innerWidth,h=stage?.clientHeight||innerHeight;return Math.max(1,Math.min(w-p.left-p.right,h-p.top-p.bottom));}
   const clampLat=lat=>Math.max(-70,Math.min(70,lat));
@@ -429,7 +436,7 @@
       /* Emblème d’un pays : on vole vers ses spots. */
       onCountry:name=>{const pts=rows.filter(s=>s.country===name).map(s=>COORDS[s.id]);if(pts.length&&planet){deselect();planet.fit(pts,{minWidthKm:planet.minWidthKm,maxWidthKm:WORLD_KM*.8});}}
     }).then(p=>{
-      planet=made=p;planet.setPadding(planetPad());
+      planet=made=p;planet.setPadding(planetPad());cream();requestAnimationFrame(()=>requestAnimationFrame(repad));
       wrap.classList.toggle('is-planet',mode==='globe');
       /* La carte détaillée se prépare en arrière-plan : la première plongée est plus rapide. */
       if(!host.dataset.watched){host.dataset.watched='1';watchGestures(host);}
@@ -1269,5 +1276,9 @@
       get map(){return m;}
     };
   }
-  window.OceanMap={dive:id=>select(id),rise:()=>ascend(),get flying(){return !!flight;},get lastFlight(){return lastFlight;},render,fit,mini,color,revealActivity,startTerrain,closeTerrain,showUser,select,overview:()=>overview(true),region:zoomRegion,count:()=>rows.length,get map(){return map;},get globe(){return planet;}};
+  /* Planète sur le fond crème de l’app (plein écran, téléphone) : sans ciel étoilé ; ailleurs, le ciel d’origine. */
+  function cream(){try{planet?.setSpace?.(!immersive());}catch(_){}}
+  /* En-tête d’Explorer redimensionné (polices, rotation, filtre ajouté) : la planète recalcule ses marges. */
+  function repad(){if(!planet||!mapVisible())return;cream();planet.setPadding(planetPad());}
+  window.OceanMap={repad,dive:id=>select(id),rise:()=>ascend(),get flying(){return !!flight;},get lastFlight(){return lastFlight;},render,fit,mini,color,revealActivity,startTerrain,closeTerrain,showUser,select,overview:()=>overview(true),region:zoomRegion,count:()=>rows.length,get map(){return map;},get globe(){return planet;}};
 })();

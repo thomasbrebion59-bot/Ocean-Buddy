@@ -285,28 +285,31 @@
     }
     return {lang,countries:out};
   }
-  /* Meilleurs mois d’une famille, d’après nos spots du pays. Pour chaque spot : ses meilleurs mois tels que la fiche les
-     montre au chapitre Saisons (SpotDataModel.year puis best, note du mois = la meilleure de ses sports de la famille).
-     Puis, mois par mois, la part de nos spots qui y sont à leur meilleur. Les meilleurs mois du pays : ceux où c’est le
-     cas d’au moins la moitié des spots (sinon les mois où cette part est la plus forte). Bande des douze mois :
-     « best » (la moitié ou plus), « good » (un quart ou plus), « low » (moins). Renvoie null si aucun spot n’a de normales. */
+  /* Meilleurs mois d’une famille, d’après nos spots du pays, avec la règle EXACTE du calendrier Saisons de la fiche
+     (SpotDataModel.topMonths : les mois au plus haut niveau de l’année, au moins « possible »). Chaque ligne du calendrier
+     d’une fiche compte : un spot, un sport de la famille, avec des normales.
+     - all : les mois « Top » pour toutes ces lignes. C’est ce que le guide appelle les meilleurs mois du pays ; « toute
+       l’année » seulement si les douze mois le sont partout.
+     - most : faute de mois commun, les mois « Top » pour la moitié des lignes ou plus (dit « surtout »).
+     Bande des douze mois : « best » (toutes les lignes), « good » (la moitié ou plus), « low ». Ainsi un mois de mousson,
+     « Top » à Kovalam mais pas à Varkala, n’est jamais donné comme meilleur mois de l’Inde. null si aucune normale. */
   function bestMonths(spots,family,climate,SDM){
-    if(!SDM||!climate||!FAMILIES[family])return null;
-    const votes=Array(12).fill(0);let used=0;
+    if(!SDM||!climate||!FAMILIES[family]||typeof SDM.topMonths!=='function')return null;
+    const votes=Array(12).fill(0);let rows=0;const ids=new Set();
     for(const s of spots||[]){
       const c=climate[s.id];if(!c)continue;
-      const acts=(s.sports||[]).filter(a=>FAMILIES[family].includes(a));if(!acts.length)continue;
-      const years=acts.map(a=>SDM.year(c,a,s.level));
-      const y=Array.from({length:12},(_,m)=>{const v=years.map(z=>z[m]).filter(x=>x!=null&&Number.isFinite(x));return v.length?Math.max(...v):null;});
-      if(!y.some(v=>v!=null))continue;
-      used++;for(const m of SDM.best(y).months)votes[m]++;
+      for(const a of (s.sports||[]).filter(a=>FAMILIES[family].includes(a))){
+        const y=SDM.year(c,a,s.level);if(!y.some(v=>v!=null&&Number.isFinite(v)))continue;
+        rows++;ids.add(s.id);for(const m of SDM.topMonths(y).months)votes[m]++;
+      }
     }
-    if(!used)return null;
-    const share=votes.map(v=>v/used),top=Math.max(...votes);
-    let months=share.map((v,m)=>v>=.5?m:-1).filter(m=>m>=0);
-    if(!months.length&&top>0)months=votes.map((v,m)=>v===top?m:-1).filter(m=>m>=0);
-    const set=new Set(months);
-    return {votes,share,months,ranges:SDM.ranges(months),levels:share.map((v,m)=>set.has(m)?'best':v>=.25?'good':'low'),spots:used};
+    if(!rows)return null;
+    const share=votes.map(v=>v/rows);
+    const all=votes.map((v,m)=>v===rows?m:-1).filter(m=>m>=0);
+    const most=all.length?[]:share.map((v,m)=>v>=.5?m:-1).filter(m=>m>=0);
+    const months=all.length?all:most;
+    return {votes,share,rows,spots:ids.size,all,most,months,mostly:!all.length&&most.length>0,
+      ranges:SDM.ranges(months),levels:votes.map((v,m)=>v===rows?'best':share[m]>=.5?'good':'low')};
   }
 
   return {LANGS,LIMITS,STORE,norm,dayKey,dayNumber,shuffle,validateEntry,emptyState,readState,writeState,stamp,stamped,count,recent,
