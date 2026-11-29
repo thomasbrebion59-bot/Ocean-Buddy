@@ -294,7 +294,7 @@
       <p class="cg-months-head"><b>Les meilleurs mois</b> <small>d’après nos spots</small></p>
       <p class="cg-months-val" data-cg-val${NT}><i class="cult-skel"></i></p>
       <div class="cg-strip" aria-hidden="true"${NT}>${Array.from({length:12},(_,m)=>`<span><i></i><small>${esc(monthLetter(m))}</small></span>`).join('')}</div>
-      <p class="cg-legend" aria-hidden="true"><span><i class="is-best"></i>Les meilleurs</span><span><i class="is-good"></i>Bons aussi</span><span><i class="is-low"></i>Moins bons</span></p>
+      <p class="cg-legend" aria-hidden="true"><span><i class="is-best"></i>Top pour la moitié de nos spots ou plus</span><span><i class="is-good"></i>Top pour un quart ou plus</span></p>
     </div>`;
   }
   function familyHTML(c,f,x){
@@ -331,10 +331,8 @@
         el.classList.remove('is-wait');
         const t=r.ranges.length?SDM.periodText(r.ranges,monthLong,LG()):'';
         if(t)put(el,t.charAt(0).toUpperCase()+t.slice(1),true);else put(el,'Aucun mois ne se détache.',false);
-        /* Meilleurs mois (SpotDataModel.best : à moins de 0,08 de la meilleure note), puis « bons aussi » (note bonne ou
-           top), puis le reste ; sans note, la case reste neutre. */
-        const best=new Set();for(const [a,z] of r.ranges)for(let m=a;;m=(m+1)%12){best.add(m);if(m===z)break;}
-        el.querySelectorAll('.cg-strip>span').forEach((cell,m)=>{const lv=r.levels[m];cell.className=lv==null?'':best.has(m)?'is-best':lv>=2?'is-good':'is-low';});
+        /* Part de nos spots à leur meilleur, mois par mois (cultures-model.js, bestMonths). */
+        el.querySelectorAll('.cg-strip>span').forEach((cell,m)=>{cell.className='is-'+r.levels[m];});
       }
     }).catch(()=>{if(current===c)slots.forEach(el=>say(el,'Repère indisponible hors connexion.'));});
   }

@@ -11611,7 +11611,6 @@
  "Aucun pays ne correspond à « {0} ».": "No country matches “{0}”.",
  "Bodyboarding": "Bodyboarding",
  "Bon à savoir": "Good to know",
- "Bons aussi": "Also good",
  "Conduite": "Driving",
  "Countries": "Countries",
  "Culture, sports et spots du pays": "Culture, sports and spots of the country",
@@ -11646,9 +11645,7 @@
  "Le kite et la planche à voile": "Kitesurfing and windsurfing",
  "Le snorkeling": "Snorkelling",
  "Le surf": "Surfing",
- "Les meilleurs": "The best",
  "Les meilleurs mois": "The best months",
- "Moins bons": "Less good",
  "Nos spots": "Our spots",
  "Países": "Countries",
  "Pas encore de repère pour ces spots.": "No guide yet for these spots.",
@@ -11661,5 +11658,7 @@
  "sur les pages citées. Les meilleurs mois sont calculés d’après les moyennes climatiques de nos spots, jamais une prévision.": "against the pages cited. The best months are worked out from our spots’ climate averages, never a forecast.",
  "Surfing": "Surfing",
  "Urgence": "Emergency",
- "Windsurfing": "Windsurfing"
+ "Windsurfing": "Windsurfing",
+ "Top pour la moitié de nos spots ou plus": "Top for half our spots or more",
+ "Top pour un quart ou plus": "Top for a quarter or more"
 }

@@ -11611,7 +11611,6 @@
  "Aucun pays ne correspond à « {0} ».": "Ningún país coincide con «{0}».",
  "Bodyboarding": "Bodyboard",
  "Bon à savoir": "Conviene saber",
- "Bons aussi": "También buenos",
  "Conduite": "Conducción",
  "Countries": "Países",
  "Culture, sports et spots du pays": "Cultura, deportes y spots del país",
@@ -11646,9 +11645,7 @@
  "Le kite et la planche à voile": "El kitesurf y el windsurf",
  "Le snorkeling": "El snorkel",
  "Le surf": "El surf",
- "Les meilleurs": "Los mejores",
  "Les meilleurs mois": "Los mejores meses",
- "Moins bons": "Menos buenos",
  "Nos spots": "Nuestros spots",
  "Países": "Países",
  "Pas encore de repère pour ces spots.": "Todavía no hay referencia para estos spots.",
@@ -11661,5 +11658,7 @@
  "sur les pages citées. Les meilleurs mois sont calculés d’après les moyennes climatiques de nos spots, jamais une prévision.": "en las páginas citadas. Los mejores meses se calculan a partir de las medias climáticas de nuestros spots, nunca son una previsión.",
  "Surfing": "Surf",
  "Urgence": "Emergencias",
- "Windsurfing": "Windsurf"
+ "Windsurfing": "Windsurf",
+ "Top pour la moitié de nos spots ou plus": "Top para la mitad de nuestros spots o más",
+ "Top pour un quart ou plus": "Top para una cuarta parte o más"
 }

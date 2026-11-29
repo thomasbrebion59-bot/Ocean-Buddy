@@ -90,17 +90,25 @@ test('les familles correspondent aux sports du catalogue (surf + bodyboard, kite
   assert.match(errs, /Maroc\.sports\.vent\.story\.es : tiret long, point médian ou flèche interdits/);
 });
 
-test('meilleurs mois : moyenne des spots de la famille, avec les calculs du chapitre Saisons', () => {
-  const SDM = { year: (c, a) => c[a], best: s => { const ok = s.filter(v => v != null), top = Math.max(...ok); const months = s.map((v, m) => v != null && v >= top - .08 && v >= .38 ? m : -1).filter(m => m >= 0); return { months, ranges: months.length ? [[months[0], months.at(-1)]] : [] }; }, level: s => s == null ? null : s >= .72 ? 3 : s >= .55 ? 2 : s >= .38 ? 1 : 0 };
+test('meilleurs mois : les meilleurs mois de la fiche (chapitre Saisons) de chaque spot, puis la part des spots mois par mois', () => {
+  /* Le vrai SpotDataModel (year, best, ranges) sur des normales d’essai. */
+  const vmCtx = { window: {} }; vmCtx.window = vmCtx; vm.createContext(vmCtx); vm.runInContext(read('spot-data-model.js'), vmCtx);
+  const real = vmCtx.SpotDataModel;
   const row = v => Array.from({ length: 12 }, (_, m) => v(m));
-  const climate = { a: { surf: row(m => m < 6 ? .9 : .2), bodyboard: row(() => .5) }, b: { kitesurf: row(() => .99) }, c: { surf: row(m => m < 6 ? .7 : .4) } };
-  const spots = [{ id: 'a', sports: ['surf', 'bodyboard'] }, { id: 'b', sports: ['kitesurf'] }, { id: 'c', sports: ['surf'] }, { id: 'z', sports: ['surf'] }];
-  const r = M.bestMonths(spots, 'surf', climate, SDM);
-  assert.equal(r.spots, 2, 'seuls les spots de la famille qui ont des normales');
-  assert.deepEqual(r.scores.slice(0, 2), [.8, .8], 'meilleur sport de chaque spot, puis moyenne');
-  assert.deepEqual(r.scores.slice(6, 8), [.45, .45]);
-  assert.deepEqual(r.ranges, [[0, 5]]);
-  assert.equal(M.bestMonths(spots, 'sousleau', climate, SDM), null);
+  const notes = { a: { surf: row(m => m < 4 ? .9 : .3), bodyboard: row(m => m === 11 ? .95 : .2) }, b: { surf: row(m => m < 2 || m === 6 ? .8 : .4) }, c: { kitesurf: row(() => .9) }, d: { surf: row(m => m === 8 ? .9 : .5) } };
+  const SDM = { year: (c, a) => c[a], best: real.best, ranges: real.ranges };
+  const spots = [{ id: 'a', sports: ['surf', 'bodyboard'] }, { id: 'b', sports: ['surf'] }, { id: 'c', sports: ['kitesurf'] }, { id: 'd', sports: ['surf'] }, { id: 'z', sports: ['surf'] }];
+  const r = M.bestMonths(spots, 'surf', notes, SDM);
+  assert.equal(r.spots, 3, 'seuls les spots de la famille qui ont des normales');
+  /* a : janvier à avril et décembre (bodyboard) ; b : janvier, février, juillet ; d : septembre. */
+  assert.deepEqual(r.votes, [2, 2, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1]);
+  assert.deepEqual(r.months, [0, 1], 'au moins la moitié des spots');
+  assert.deepEqual(JSON.parse(JSON.stringify(r.ranges)), [[0, 1]], 'plages de SpotDataModel.ranges');
+  assert.deepEqual(r.levels, ['best', 'best', 'good', 'good', 'low', 'low', 'good', 'low', 'good', 'low', 'low', 'good']);
+  assert.equal(M.bestMonths(spots, 'sousleau', notes, SDM), null);
+  /* Aucun mois ne réunit la moitié des spots : les mois les plus cités. */
+  const few = M.bestMonths([{ id: 'x', sports: ['surf'] }, { id: 'y', sports: ['surf'] }, { id: 'w', sports: ['surf'] }], 'surf', { x: { surf: row(m => m === 3 ? .9 : .2) }, y: { surf: row(m => m === 5 ? .9 : .2) }, w: { surf: row(m => m === 3 || m === 9 ? .9 : .2) } }, SDM);
+  assert.deepEqual(few.months, [3]);
   /* La page appelle bien les normales du chapitre Saisons (OceanSpotData.load('climate'), SpotDataModel). */
   const js = read('cultures.js');
   assert.match(js, /SD\.load\('climate'\)\.then\(C=>\{/);

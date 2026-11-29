@@ -285,22 +285,28 @@
     }
     return {lang,countries:out};
   }
-  /* Meilleurs mois d’une famille, d’après nos spots du pays : pour chaque spot, la meilleure note mensuelle de ses sports
-     de la famille (SpotDataModel.year, mêmes calculs que le chapitre Saisons de la fiche) ; puis la moyenne des spots
-     mois par mois. Renvoie {scores, levels, ranges, spots} ou null si aucun spot n’a de normales. */
+  /* Meilleurs mois d’une famille, d’après nos spots du pays. Pour chaque spot : ses meilleurs mois tels que la fiche les
+     montre au chapitre Saisons (SpotDataModel.year puis best, note du mois = la meilleure de ses sports de la famille).
+     Puis, mois par mois, la part de nos spots qui y sont à leur meilleur. Les meilleurs mois du pays : ceux où c’est le
+     cas d’au moins la moitié des spots (sinon les mois où cette part est la plus forte). Bande des douze mois :
+     « best » (la moitié ou plus), « good » (un quart ou plus), « low » (moins). Renvoie null si aucun spot n’a de normales. */
   function bestMonths(spots,family,climate,SDM){
     if(!SDM||!climate||!FAMILIES[family])return null;
-    const sum=Array(12).fill(0),n=Array(12).fill(0);let used=0;
+    const votes=Array(12).fill(0);let used=0;
     for(const s of spots||[]){
       const c=climate[s.id];if(!c)continue;
       const acts=(s.sports||[]).filter(a=>FAMILIES[family].includes(a));if(!acts.length)continue;
-      const years=acts.map(a=>SDM.year(c,a,s.level));let any=false;
-      for(let m=0;m<12;m++){const v=years.map(y=>y[m]).filter(x=>x!=null&&Number.isFinite(x));if(!v.length)continue;sum[m]+=Math.max(...v);n[m]++;any=true;}
-      if(any)used++;
+      const years=acts.map(a=>SDM.year(c,a,s.level));
+      const y=Array.from({length:12},(_,m)=>{const v=years.map(z=>z[m]).filter(x=>x!=null&&Number.isFinite(x));return v.length?Math.max(...v):null;});
+      if(!y.some(v=>v!=null))continue;
+      used++;for(const m of SDM.best(y).months)votes[m]++;
     }
     if(!used)return null;
-    const scores=sum.map((v,m)=>n[m]?Math.round(v/n[m]*100)/100:null),b=SDM.best(scores);
-    return {scores,levels:scores.map(SDM.level),ranges:b.ranges,spots:used};
+    const share=votes.map(v=>v/used),top=Math.max(...votes);
+    let months=share.map((v,m)=>v>=.5?m:-1).filter(m=>m>=0);
+    if(!months.length&&top>0)months=votes.map((v,m)=>v===top?m:-1).filter(m=>m>=0);
+    const set=new Set(months);
+    return {votes,share,months,ranges:SDM.ranges(months),levels:share.map((v,m)=>set.has(m)?'best':v>=.25?'good':'low'),spots:used};
   }
 
   return {LANGS,LIMITS,STORE,norm,dayKey,dayNumber,shuffle,validateEntry,emptyState,readState,writeState,stamp,stamped,count,recent,
