@@ -11597,5 +11597,11 @@
  "Repère indiqué pour ce secteur": "Referencia indicada para esta zona",
  "Repères de sécurité, RNLI": "Consejos de seguridad, RNLI",
  "Sur l’eau. Sous l’eau. Avec toi.": "Sobre el agua. Bajo el agua. Contigo.",
- "Un rivage qui change": "Una costa cambiante"
+ "Un rivage qui change": "Una costa cambiante",
+ "\" data-cult-from=\"fiche\">": "\" data-cult-from=\"fiche\">",
+ "<button type=\"button\" class=\"loc-link\" data-cult-open=\"": "<button type=\"button\" class=\"loc-link\" data-cult-open=\"",
+ "Jorge Láscar": "Jorge Láscar",
+ "Top en {0}": "Top en {0}",
+ "px-hint px-hint-dots": "px-hint px-hint-dots",
+ "px-hint px-hint-season l{0}": "px-hint px-hint-season l{0}"
 }

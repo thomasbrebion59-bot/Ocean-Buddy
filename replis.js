@@ -75,7 +75,8 @@
   function reveal(el) {
     const panel = el && el.closest('#detail .dcat'); if (!panel) return;
     const cat = panel.dataset.cat, top = el.closest('#detail .dcat > *');
-    try { if (panel.style.display === 'none' && typeof showDetailCat === 'function') showDetailCat(cat, false); } catch (_) {}
+    /* Fiche en pages : la page du sujet s’ouvre si elle n’est pas déjà affichée (sans glissé : l’appelant fait défiler). */
+    try { if ((panel.style.display === 'none' || !panel.getClientRects().length) && typeof showDetailCat === 'function') showDetailCat(cat === 'preserver' ? 'faune' : cat, false); } catch (_) {}
     if (!top) return;
     if (cat === 'infos') { const g = GROUPS.find(x => x.members.some(s => top.matches(s))); if (g) setGroup(g.id, true); return; }
     const g = (TAB_GROUPS[cat] || []).find(x => x.members.some(s => top.matches(s) || el.closest(s))); if (g) setTabGroup(cat, g.id, true);
@@ -177,13 +178,14 @@
   }
   const notesBox = $('#dNotes'), notesHead = $('#dNotesHead'), notesZone = $('#dNotesZone');
   const gone = (e, root) => { for (let n = e; n && n !== root; n = n.parentElement) if (n.hidden || n.style.display === 'none' || n.hasAttribute('data-obf-shut')) return true; return false; };
-  /* Les précisions de tout le parcours (20 nov. : la fiche se lit d’un seul défilement, tous les chapitres sont affichés).
+  /* Les précisions de la page ouverte (fiche en pages, 29 nov. : une page par sujet ; Nature porte aussi « Préserver »).
      Celles des prévisions détaillées ne comptent que si « Toutes les prévisions » est ouvert. */
   const NOTE_CATS = ['meteo', 'infos', 'faune', 'preserver', 'securite', 'saisons', 'activites'];
+  const pageCats = () => { const p = $('#detail')?.dataset.page || ''; return !p ? [] : p === 'faune' ? ['faune', 'preserver'] : [p]; };
   function noteNodes() {
     const forecast = tabOf('meteo')?.dataset.forecast === 'open';
-    const seen = new Set();
-    return NOTE_CATS.flatMap(c => { const p = tabOf(c); return p ? [...p.querySelectorAll('[data-fx-note]')].filter(e => !gone(e, p)) : []; })
+    const seen = new Set(), cats = pageCats();
+    return NOTE_CATS.filter(c => cats.includes(c)).flatMap(c => { const p = tabOf(c); return p ? [...p.querySelectorAll('[data-fx-note]')].filter(e => !gone(e, p)) : []; })
       .filter(e => { const v = e.closest('[data-fx-view]'); if (v && v.dataset.fxView === 'forecast' && !forecast) return false;
         const k = e.textContent.replace(/\s+/g, ' ').trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; });
   }
@@ -210,6 +212,8 @@
   if (notesHead) notesHead.addEventListener('click', () => setNotes(notesHead.getAttribute('aria-expanded') !== 'true'));
   /* Prévisions détaillées ouvertes ou refermées (app.js pose data-forecast) : la liste des précisions suit. */
   if (notesBox && 'MutationObserver' in window && tabOf('meteo')) new MutationObserver(() => syncNotes()).observe(tabOf('meteo'), { attributes: true, attributeFilter: ['data-forecast'] });
+  /* Autre page ouverte : la ligne « Sources et précisions » se referme et ne compte que les précisions de cette page. */
+  window.addEventListener('ocean:fiche-page', () => { setNotes(false); syncNotes(); });
   /* Révéler d’un toucher, une fois : [data-fx-reveal] donne le sélecteur du bloc qui reçoit .is-detail (le détail des
      étapes d’une liste, le pourquoi d’un geste). Le bouton s’efface ensuite. */
   document.addEventListener('click', e => {

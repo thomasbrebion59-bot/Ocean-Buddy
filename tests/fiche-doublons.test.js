@@ -5,9 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-test('« Ajouter à un voyage » et ♥ : seulement dans la barre du bas', () => {
+test('« Ajouter à un voyage » et ♥ : une seule entrée à l’écran (sous les médaillons sur l’accueil, barre du bas dans les pages)', () => {
   assert.ok(!/trip-add-from-spot/.test(read('trips.js')));
   assert.match(read('ocean-hub.js'), /spot-bar-trip/);
+  assert.match(read('ocean-hub.js'), /bar\.classList\.toggle\('show',onDetail&&!!detail\.dataset\.page\)/, 'la barre ne monte que dans une page');
+  assert.match(read('fiche.css'), /#detail\[data-page\]:not\(\.fx-anim\) :is\(#detailHero,#dStart\)\{display:none!important\}/, 'et l’accueil (avec ses actions) n’est plus affiché dans une page');
   assert.match(read('spot-before.css'), /#detail #dFav\{display:none!important\}/);
 });
 

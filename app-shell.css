@@ -260,7 +260,7 @@ body.explore-immersive .ex-regions{display:flex}
   body[data-screen=detail] .app-chrome .mobile-search{display:none!important}
   body[data-screen=detail] .ocean-v2 .detail-hero,body.ocean-v2[data-screen=detail] .detail-hero{margin:calc(-8px - var(--as-top)) calc(-1 * var(--as-gutter)) 0!important;width:calc(100% + 2 * var(--as-gutter))!important;
     padding-top:calc(54px + var(--as-top))!important;border-radius:0 0 var(--as-r-xl) var(--as-r-xl)!important}
-  body[data-screen=detail]:not(.is-scrolled) .app-back{background:var(--as-dark-glass)!important;border-color:var(--as-dark-border)!important;color:var(--t-on-main)!important}
+  body[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .app-back{background:var(--as-dark-glass)!important;border-color:var(--as-dark-border)!important;color:var(--t-on-main)!important}
   body[data-screen=detail] #detailHero .fav,body[data-screen=detail] #detailHero .hero-share{top:calc(var(--as-top) + 6px)!important;width:40px!important;height:40px!important;border-radius:50%!important;
     background:var(--as-dark-glass)!important;border:.5px solid var(--as-dark-border)!important;color:var(--t-on-main)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}
   body[data-screen=detail] #detailHero .fav{right:12px!important}

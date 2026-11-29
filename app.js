@@ -1037,27 +1037,32 @@ function showHomeCat(cat){
    son propre onglet. Un ancien nom (« preserver ») mène à l'onglet qui porte ce contenu aujourd'hui. */
 const DETAIL_TABS=['meteo','previsions','securite','infos','saisons','activites','faune'];
 function detailTabOf(cat){return cat==='preserver'?'faune':DETAIL_TABS.indexOf(cat)>=0?cat:'meteo';}
-/* Parcours en chapitres (20 nov. 2026, proposition approuvée par le fondateur) : la fiche n'a plus sept onglets, elle se
-   lit d'un seul défilement. Les panneaux .dcat gardent leurs nœuds et leurs id (les modules y écrivent toujours) ; ils
-   sont tous affichés, dans l'ordre posé par fiche.css. La rangée #dTabs devient la barre de progression collée en haut.
-   showDetailCat(cat) reste le point d'entrée de tous les appelants : il mène au chapitre. « previsions » ouvre les 7 jours
-   et l'heure par heure dans le chapitre Conditions ; « preserver » mène aux gestes, sous la faune. */
+/* La fiche en pages (29 nov. 2026, demande du fondateur : « dès qu'on clique sur une icône, il faut que ça ouvre
+   directement une fiche spéciale que sur ça »). L'accueil de la fiche (photo, nom, niveau et sport, trois chiffres,
+   « Ton voyage commence ici », six médaillons, puis « Ajouter à un voyage » et ♥) tient en un écran. Chaque médaillon
+   ouvre la page de son seul sujet (#detail[data-page], #dPages) : elle glisse depuis la droite (320 ms ; mouvement réduit :
+   fondu de 160 ms) et commence en haut. La barre de l'app y porte le retour (vers l'accueil de la fiche), le nom du sujet
+   et celui du spot en petit (navigation.js) ; juste dessous, la rangée #dTabs des six sujets. Les panneaux .dcat gardent
+   leurs nœuds et leurs id : les modules y écrivent toujours, même quand leur page est fermée (la sécurité n'attend rien).
+   showDetailCat(cat) reste le point d'entrée de tous les appelants : il ouvre la page du sujet. « previsions » ouvre les
+   7 jours et l'heure par heure dans Conditions ; « preserver » mène aux gestes, dans Nature.
+   Historique : ouvrir une page depuis l'accueil ajoute une entrée (Retour, Échap et le retour d'Android ramènent à
+   l'accueil de la fiche) ; passer d'une page à l'autre remplace l'entrée. */
 const DETAIL_CHAPTERS=['meteo','infos','faune','securite','saisons','activites'];
 const DETAIL_CHAPTER_TITLES={meteo:'Conditions',infos:'Le coin',faune:'Nature',securite:'Sécurité',saisons:'Saisons',activites:'Préparer'};
-var detailSpyLock=0,detailJump=0;
+/* Durées : glissé d'une page (320 ms), fondu en mouvement réduit (160 ms), passage d'une page à sa voisine (220 ms). */
+const DETAIL_PAGE_MS=320,DETAIL_PAGE_CALM_MS=160,DETAIL_SWAP_MS=220;
+var detailJump=0,detailAnim=null;
 function detailChapterOf(cat){var t=detailTabOf(cat);return t==='previsions'?'meteo':t;}
 function detailReduced(){return document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
-/* Tous les panneaux affichés, chacun avec son titre de chapitre (posé une fois, traduit par i18n.js comme tout texte). */
-function detailChaptersMount(){
+/* Page ouverte ('' = l'accueil de la fiche). */
+function detailPage(){var d=document.getElementById('detail');return d&&d.dataset.page||'';}
+/* Les panneaux portent display:none dans index.html (ancienne fiche à onglets) : retiré une fois, l'affichage d'une page
+   passe ensuite par fiche.css (#detail[data-page]). */
+function detailPanelsMount(){
   document.querySelectorAll('#detail .dcat').forEach(function(d){
-    var c=d.dataset.cat;
     if(d.style.display==='none')d.style.display='';
-    if(c==='meteo'&&d.dataset.view!=='now')d.dataset.view='now';
-    /* Le titre est posé devant son panneau (même rang d'ordre, fiche.css), pas dedans : les modules réécrivent ou
-       réordonnent le contenu des panneaux, jamais ce qui les entoure. */
-    if(DETAIL_CHAPTER_TITLES[c]&&!document.getElementById('dChapter-'+c)){
-      var h=document.createElement('h2');h.className='fx-chapter';h.id='dChapter-'+c;h.dataset.chapter=c;h.textContent=DETAIL_CHAPTER_TITLES[c];d.before(h);
-    }
+    if(d.dataset.cat==='meteo'&&d.dataset.view!=='now')d.dataset.view='now';
   });
 }
 function detailMarkChapter(chap){
@@ -1065,31 +1070,30 @@ function detailMarkChapter(chap){
   if(detail.dataset.tab===chap&&document.querySelector('#dTabs .dtab.active')?.dataset.cat===chap)return;
   detail.dataset.tab=chap;
   var bar=document.getElementById('dTabs');
-  document.querySelectorAll('#dTabs .dtab').forEach(function(b){var on=b.dataset.cat===chap;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'true':'false');});
-  /* six étiquettes ne tiennent pas toujours dans 375 px : l'étiquette du chapitre lu reste dans le champ. */
+  document.querySelectorAll('#dTabs .dtab').forEach(function(b){var on=b.dataset.cat===chap;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false');});
+  /* six étiquettes ne tiennent pas toujours dans 375 px : l'étiquette du sujet ouvert reste dans le champ. */
   var act=bar&&bar.querySelector('.dtab.active');
-  if(bar&&act&&bar.scrollTo)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:detailReduced()?'auto':'smooth'});
+  if(bar&&act&&bar.scrollTo&&bar.getClientRects().length)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:detailReduced()?'auto':'smooth'});
 }
-/* Hauteur prise en haut de la zone qui défile par la barre collée (elle se mesure depuis le bord intérieur de la zone). */
+/* Hauteur prise en haut de la zone qui défile par la rangée des sujets, collée (elle se mesure depuis le bord intérieur de la zone). */
 function detailBarOffset(){
   var wrap=document.getElementById('screenWrap'),bar=document.getElementById('dTabs');if(!wrap||!bar)return 0;
   return (parseFloat(getComputedStyle(wrap).paddingTop)||0)+(parseFloat(getComputedStyle(bar).top)||0)+bar.offsetHeight;
 }
+/* Saut vers un bloc d'une page (« Toutes les prévisions », gestes de « Préserver »), sous la rangée des sujets. */
 function detailScrollTo(el){
   var wrap=document.getElementById('screenWrap');if(!wrap||!el)return;
   var top=wrap.scrollTop+el.getBoundingClientRect().top-wrap.getBoundingClientRect().top-detailBarOffset()-10;
   var jump=++detailJump,t0=Date.now(),lastY=null;
-  detailSpyLock=t0+2500;
   wrap.scrollTo({top:Math.max(0,top),behavior:detailReduced()?'auto':'smooth'});
-  /* Des images et des blocs arrivent pendant et après le défilement et déplacent le chapitre (mesuré : 20 à 60 px, parfois
-     bien plus juste après l'ouverture). Pendant 2,4 s, dès que la page est immobile, le titre est recalé sous la barre,
+  /* Des images et des blocs arrivent pendant et après le défilement et déplacent la cible (mesuré : 20 à 60 px, parfois
+     bien plus juste après l'ouverture). Pendant 2,4 s, dès que la page est immobile, la cible est recalée sous la rangée,
      sans animation. Tout s'arrête au premier geste (toucher, molette, clavier) ou au saut suivant. Pas de boucle par
      image : une vérification toutes les 120 ms, vingt au plus. */
   function done(){
     if(jump!==detailJump)return;
-    detailJump++;detailSpyLock=0;
+    detailJump++;
     wrap.removeEventListener('touchstart',done);wrap.removeEventListener('wheel',done);document.removeEventListener('keydown',done);
-    if(typeof window.detailSpyMeasure==='function')try{window.detailSpyMeasure();}catch(e){}
   }
   function check(){
     if(jump!==detailJump)return;
@@ -1097,7 +1101,7 @@ function detailScrollTo(el){
     var y=wrap.scrollTop;
     if(lastY!==null&&Math.abs(y-lastY)<.5){
       var off=el.getBoundingClientRect().top-wrap.getBoundingClientRect().top-detailBarOffset()-10;
-      /* En bas de page, le titre ne peut pas toujours monter jusqu'à la barre : on ne force rien. */
+      /* En bas de page, la cible ne peut pas toujours monter jusqu'à la rangée : on ne force rien. */
       var room=off>0?wrap.scrollHeight-wrap.clientHeight-y:y;
       if(Math.abs(off)>1.5&&room>1){wrap.scrollTo({top:Math.max(0,y+off),behavior:'auto'});y=wrap.scrollTop;}
     }
@@ -1107,54 +1111,129 @@ function detailScrollTo(el){
   wrap.addEventListener('touchstart',done,{passive:true});wrap.addEventListener('wheel',done,{passive:true});document.addEventListener('keydown',done);
   setTimeout(check,120);
 }
+/* Fin immédiate d'un passage en cours (nouveau toucher, autre spot, autre écran) : chaque élément retrouve sa place. */
+function detailFinish(){var a=detailAnim;detailAnim=null;if(a)a.end();}
+/* Ouvre une page ('' = l'accueil de la fiche).
+   o.instant : sans mouvement (ouverture d'un spot, retour restauré, appelant qui fait lui-même défiler) ;
+   o.target  : bloc à montrer une fois la page posée ; o.restoreY : position de l'accueil retrouvée au retour.
+   Pendant le glissé, la page qui arrive (ou qui part) passe au-dessus de l'accueil, en position absolue, là où elle
+   s'affichera (ou s'affichait) : l'accueil reste en place dessous, jamais d'écran vide. Seuls transform et opacity
+   bougent (Web Animations, compositeur) ; à la fin, une seule bascule, sans saut. */
+function detailShowPage(page,o){
+  o=o||{};
+  var detail=document.getElementById('detail'),wrap=document.getElementById('screenWrap'),pages=document.getElementById('dPages');
+  if(!detail||!wrap||!pages)return;
+  page=DETAIL_CHAPTERS.indexOf(page)>=0?page:'';
+  detailFinish();
+  detailPanelsMount();
+  var from=detail.dataset.page||'';
+  if(page)detailMarkChapter(page);
+  var live=!o.instant&&document.body.dataset.screen==='detail'&&detail.classList.contains('active')&&!wrap.classList.contains('transitioning');
+  var reduce=detailReduced(),hero=document.getElementById('detailHero'),start=document.getElementById('dStart');
+  function apply(){
+    if(page)detail.dataset.page=page;else delete detail.dataset.page;
+    document.body.classList.toggle('fx-paged',!!page);
+    /* La rangée des sujets était cachée (accueil) : l'étiquette du sujet ouvert est ramenée dans le champ, sans glissé. */
+    var bar=page&&document.getElementById('dTabs'),act=bar&&bar.querySelector('.dtab.active');
+    if(act&&bar.scrollTo&&bar.getClientRects().length)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:'auto'});
+  }
+  function told(){try{window.dispatchEvent(new CustomEvent('ocean:fiche-page',{detail:page}));}catch(e){}}
+  if(from===page){
+    if(page&&live&&!o.target)wrap.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+    if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
+    return;
+  }
+  /* L'accueil quitté garde sa position pour le retour. */
+  if(!from)detail.dataset.homeY=String(Math.round(wrap.scrollTop));
+  if(!live){
+    apply();told();
+    if(document.body.dataset.screen==='detail'&&detail.classList.contains('active'))wrap.scrollTop=page?0:(o.restoreY!=null?o.restoreY:(+detail.dataset.homeY||0));
+    if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
+    return;
+  }
+  var anims=[],timer=0,ended=false;
+  var run=function(el,frames,ms,easing){if(!el||typeof el.animate!=='function')return;try{anims.push(el.animate(frames,{duration:ms,easing:easing,fill:'both'}));}catch(e){}};
+  var OM=window.OceanMotion||{},snap=OM.snap||'cubic-bezier(.2,.9,.25,1)',easeOut=OM.easeOut||'cubic-bezier(.22,.8,.3,1)';
+  /* D'une page à une autre (rangée des sujets, liens entre sujets) : la page arrive du côté du sujet choisi. */
+  if(from&&page){
+    apply();told();wrap.scrollTop=0;
+    var dir=DETAIL_CHAPTERS.indexOf(page)>=DETAIL_CHAPTERS.indexOf(from)?1:-1,shown=pages.querySelectorAll('.dcat[data-cat="'+page+'"]'+(page==='faune'?',.dcat[data-cat="preserver"]':''));
+    shown.forEach(function(el){run(el,reduce?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translate3d('+(dir*28)+'px,0,0)'},{opacity:1,transform:'none'}],reduce?DETAIL_PAGE_CALM_MS:DETAIL_SWAP_MS,easeOut);});
+    var endSwap=function(){if(ended)return;ended=true;clearTimeout(timer);anims.forEach(function(a){try{a.cancel();}catch(e){}});if(detailAnim&&detailAnim.end===endSwap)detailAnim=null;};
+    detailAnim={end:endSwap};timer=setTimeout(endSwap,(reduce?DETAIL_PAGE_CALM_MS:DETAIL_SWAP_MS)+60);
+    if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
+    return;
+  }
+  var opening=!!page,ms=reduce?DETAIL_PAGE_CALM_MS:DETAIL_PAGE_MS,vh=wrap.clientHeight;
+  /* Où la page s'affiche au repos (ouverture) ou s'affichait (retour), en coordonnées de l'écran. */
+  var restY;
+  if(opening){apply();wrap.scrollTop=0;restY=pages.getBoundingClientRect().top;}
+  else restY=pages.getBoundingClientRect().top;
+  var y0=opening?(+detail.dataset.homeY||0):(o.restoreY!=null?o.restoreY:(+detail.dataset.homeY||0));
+  if(!opening)apply();
+  detail.classList.add('fx-anim',opening?'fx-push':'fx-pop');
+  pages.style.minHeight=vh+'px';
+  wrap.scrollTop=y0;
+  pages.style.top=Math.round(restY-detail.getBoundingClientRect().top)+'px';
+  told();
+  var home=[hero,start],off='translate3d(-22%,0,0)';
+  if(reduce){
+    run(pages,opening?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],ms,'linear');
+  }else{
+    run(pages,opening?[{transform:'translate3d(100%,0,0)'},{transform:'none'}]:[{transform:'none'},{transform:'translate3d(100%,0,0)'}],ms,opening?snap:easeOut);
+    home.forEach(function(el){run(el,opening?[{transform:'none',opacity:1},{transform:off,opacity:.55}]:[{transform:off,opacity:.55},{transform:'none',opacity:1}],ms,opening?snap:easeOut);});
+  }
+  var target=o.target||null;
+  var end=function(){
+    if(ended)return;ended=true;clearTimeout(timer);
+    if(detailAnim&&detailAnim.end===end)detailAnim=null;
+    detail.classList.remove('fx-anim','fx-push','fx-pop');
+    pages.style.top='';pages.style.minHeight='';
+    anims.forEach(function(a){try{a.cancel();}catch(e){}});
+    if(opening&&document.body.dataset.screen==='detail')wrap.scrollTop=0;
+    if(target)requestAnimationFrame(function(){try{detailScrollTo(target);}catch(e){}});
+  };
+  detailAnim={end:end};
+  timer=setTimeout(end,ms+40);
+}
+/* Ouvre la page d'un sujet depuis un toucher : depuis l'accueil, une entrée d'historique ; d'une page à l'autre, la même entrée. */
+function detailOpenPage(chap,o){
+  var from=detailPage(),nav=window.OceanNavigation,onDetail=document.body.dataset.screen==='detail';
+  if(!from&&onDetail&&nav&&nav.begin)nav.begin();
+  detailShowPage(chap,o);
+  if(from&&from!==chap&&onDetail&&nav&&nav.replace)nav.replace();
+}
 function showDetailCat(cat,shouldScroll=true){
   var tab=detailTabOf(cat),chap=detailChapterOf(cat);
-  detailChaptersMount();
+  detailPanelsMount();
   var meteo=document.querySelector('#detail .dcat[data-cat="meteo"]');
-  /* « Toutes les prévisions » : les 7 jours et l'heure par heure s'ouvrent dans le chapitre Conditions, et y restent. */
+  /* « Toutes les prévisions » : les 7 jours et l'heure par heure s'ouvrent dans la page Conditions, et y restent. */
   if(tab==='previsions'&&meteo)meteo.dataset.forecast='open';
   detailMarkChapter(chap);
-  if(!shouldScroll)return;
-  var target=tab==='previsions'?document.querySelector('#spotWeek .wx-week'):cat==='preserver'?document.getElementById('dPreserve'):null;
-  target=target||document.getElementById('dChapter-'+chap)||document.querySelector('#detail .dcat[data-cat="'+chap+'"]');
-  /* Après la mise en page (les blocs de prévision viennent d'apparaître). */
-  requestAnimationFrame(function(){try{detailScrollTo(target);}catch(e){}});
+  var target=!shouldScroll?null:tab==='previsions'?document.querySelector('#spotWeek .wx-week'):cat==='preserver'?document.getElementById('dPreserve'):null;
+  /* Sans défilement demandé (révéler un bloc, puis l'appelant y fait défiler) : la page s'ouvre sans glissé. */
+  detailOpenPage(chap,{instant:!shouldScroll,target:target});
 }
-/* Chapitre lu : calculé au défilement, écoute passive, au plus une mesure tous les 120 ms et une dernière à l'arrêt.
-   La barre n'apparaît qu'une fois le sommaire d'ouverture passé (#detail.is-past). */
+/* Échap (clavier, iPad) : depuis une page, retour à l'accueil de la fiche. Une fenêtre ouverte se ferme d'abord (elle
+   arrête l'événement elle-même, ou le Retour de l'app la referme : app-shell.js). */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||e.defaultPrevented||document.body.dataset.screen!=='detail'||!detailPage())return;
+  var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable],dialog'))return;
+  if(document.querySelector('dialog[open]'))return;
+  if(window.OceanShell?.closeTopOverlay?.())return;
+  e.preventDefault();
+  window.OceanNavigation?.back?.();
+});
 (function(){
   var wrap=document.getElementById('screenWrap');if(!wrap)return;
-  var last=0,timer=0;
-  function measure(){
-    timer=0;last=Date.now();
-    if(document.body.dataset.screen!=='detail')return;
-    var detail=document.getElementById('detail'),start=document.getElementById('dStart'),bar=document.getElementById('dTabs');if(!detail||!bar)return;
-    var wtop=wrap.getBoundingClientRect().top,line=wtop+detailBarOffset()+Math.min(160,wrap.clientHeight*.22);
-    var past=start?start.getBoundingClientRect().bottom<=wtop+detailBarOffset()-bar.offsetHeight+4:wrap.scrollTop>240;
-    if(detail.classList.contains('is-past')!==past)detail.classList.toggle('is-past',past);
-    if(Date.now()<detailSpyLock)return;
-    var cur=DETAIL_CHAPTERS[0];
-    for(var i=0;i<DETAIL_CHAPTERS.length;i++){
-      var d=document.getElementById('dChapter-'+DETAIL_CHAPTERS[i]);
-      if(!d||!d.getClientRects().length)continue;
-      if(d.getBoundingClientRect().top<=line)cur=DETAIL_CHAPTERS[i];
-    }
-    detailMarkChapter(cur);
-  }
-  function onScroll(){
-    if(timer)return;
-    var wait=Math.max(0,120-(Date.now()-last));
-    timer=setTimeout(measure,wait);
-  }
-  wrap.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('ocean:navigate',function(e){if(e.detail==='detail')setTimeout(measure,60);});
-  window.detailSpyMeasure=measure;
+  /* Un autre écran ou un autre spot : un passage en cours se termine tout de suite. */
+  window.addEventListener('ocean:navigate',function(e){if(e.detail!=='detail')detailFinish();});
   /* Parallaxe légère de la photo : transform seulement, une écriture par image au plus, tant que la photo est à l'écran.
      Aucune en mouvement réduit. */
   var raf=0,photo=null;
   function parallax(){
     raf=0;
-    if(document.body.dataset.screen!=='detail')return;
+    if(document.body.dataset.screen!=='detail'||detailPage())return;
     photo=photo||document.getElementById('dHeroPhoto');if(!photo)return;
     var y=wrap.scrollTop,hero=photo.parentElement,h=hero?hero.offsetHeight:0;
     if(detailReduced()||y<=0){if(photo.style.transform)photo.style.transform='';return;}
@@ -1298,7 +1377,9 @@ function openSpot(id){
   var _df=document.getElementById('dFav');_df.innerHTML=favs.has(id)?FAV_ON:FAV_OFF;_df.classList.toggle('on',favs.has(id));
   /* Nom sur deux lignes (nom, puis précision en plus petit), sans le tiret décoratif : spot-name.js. */
   if(window.SpotName)SpotName.set(document.getElementById('dName'),s.name);else document.getElementById('dName').textContent=s.name;
-  document.getElementById('dLoc').innerHTML=uic('pin')+' '+esc(s.loc);
+  /* Le lieu (« Kerala, Inde ») ouvre la page du pays (cultures-boot.js, data-cult-open) ; un spot personnel garde le texte seul. */
+  var _cty=!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'';
+  document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span></button>':uic('pin')+' '+esc(s.loc);
   var _eb=document.getElementById('dEyebrow');
   if(_eb)_eb.textContent=worldLab(s.id);
   document.getElementById('detailHero').querySelectorAll('svg.scene').forEach(e=>e.remove());
@@ -1368,9 +1449,9 @@ function openSpot(id){
   const ownDangers=(Array.isArray(s.dangers)?s.dangers:[]).filter(d=>Array.isArray(d)&&d[1]);
   const carnetDangers=!ownDangers.length&&s.carnet&&Array.isArray(s.carnet.dangers)?s.carnet.dangers.filter(d=>Array.isArray(d)&&d[1]):[];
   document.getElementById('dDangers').innerHTML=ownDangers.map(dangerRow).join('')||(carnetDangers.length?carnetTag()+carnetDangers.map(dangerRow).join(''):'')||'<p data-unrated><b>Danger non évalué</b></p><p>Vérifie les consignes locales avant ta sortie.</p>';
-  /* Parcours : la fiche s'ouvre en haut, sur son premier chapitre ; les prévisions détaillées repartent fermées. */
+  /* La fiche s'ouvre sur son accueil (photo, chiffres, médaillons) ; les prévisions détaillées repartent fermées. */
   document.querySelector('#detail .dcat[data-cat="meteo"]')?.removeAttribute('data-forecast');
-  showDetailCat('meteo',false);
+  detailShowPage('',{instant:true});
   /* Les modules annexes (communauté, guide, carte) ne doivent jamais bloquer l’ouverture de la fiche. */
   try{window.OceanCommunity?.mountSpot(id);}catch(e){console.warn('community',e);}
   try{window.OceanSpotGuide?.update(s);}catch(e){console.warn('guide',e);}

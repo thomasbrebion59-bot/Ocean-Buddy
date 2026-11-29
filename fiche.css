@@ -88,7 +88,7 @@ html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head[aria-expanded="true"] .obf
 /* Environ un tiers de l’écran : la rangée d’onglets et les relevés se lisent sans défiler. Le nom, le lieu, les pastilles
    niveau et sport, le crédit de la photo (obligatoire, petit). La température de l’eau du mois se lit dans Saisons. */
 @media(max-width:700px){
-  html .ocean-v2 #detail #detailHero{min-height:clamp(400px,62dvh,600px);height:auto}
+  html .ocean-v2 #detail #detailHero{height:auto}
   html .ocean-v2 #detail #detailHero .htxt{padding:16px 20px 6px}
   html .ocean-v2 #detail #detailHero h2{font-size:clamp(34px,10vw,46px);line-height:1}
   html .ocean-v2 #detail #detailHero .eyebrow{display:none}
@@ -976,29 +976,49 @@ body.reduce-motion #detail .gl-place{transition:none}
 
 
 /* =====================================================================================================
-   PARCOURS EN CHAPITRES (20 nov. 2026 : « une vraie expérience, pas juste une fiche avec des chiffres »)
-   La fiche se lit d’un seul défilement : ouverture (grande photo, trois chiffres, sommaire), puis Conditions, Le coin,
-   Nature, Sécurité, Saisons, Préparer. Les panneaux .dcat gardent leurs nœuds ; l’ordre est posé ici.
+   FICHE EN PAGES (29 nov. 2026 : « dès qu’on clique sur une icône, ça ouvre une fiche spéciale que sur ça »)
+   L’accueil de la fiche (photo, trois chiffres, sommaire en médaillons, « Ajouter à un voyage » et ♥) tient en un écran.
+   Chaque médaillon ouvre la page de son sujet (#detail[data-page], app.js detailShowPage) : seuls la rangée des sujets
+   (#dTabs), le panneau du sujet et ses « Sources et précisions » y sont affichés. Les panneaux .dcat gardent leurs nœuds.
    ===================================================================================================== */
-.ocean-v2 #detail .detail-body{display:flex;flex-direction:column}
-.ocean-v2 #detail .detail-body>*{min-width:0}
-#detail .detail-body>:is(.dcat[data-cat="meteo"],[data-chapter="meteo"]){order:1}
-#detail .detail-body>:is(.dcat[data-cat="infos"],[data-chapter="infos"]){order:2}
-#detail .detail-body>:is(.dcat[data-cat="faune"],[data-chapter="faune"]){order:3}
-#detail .detail-body>.dcat[data-cat="preserver"]{order:4}
-#detail .detail-body>:is(.dcat[data-cat="securite"],[data-chapter="securite"]){order:5}
-#detail .detail-body>:is(.dcat[data-cat="saisons"],[data-chapter="saisons"]){order:6}
-#detail .detail-body>:is(.dcat[data-cat="activites"],[data-chapter="activites"]){order:7}
-#detail .detail-body>.fx-notes{order:9}
-/* De l’air entre deux chapitres ; « Préserver » suit la faune dans le même chapitre. */
-html .ocean-v2 #detail .detail-body>.dcat{margin:0 0 52px}
-html .ocean-v2 #detail .detail-body>.dcat[data-cat="faune"]{margin-bottom:var(--fiche-gap)}
-/* Titre de chapitre : la même lettre que le nom du spot, sous un filet. Posé devant son panneau (app.js). */
-html .ocean-v2 #detail .fx-chapter{margin:0 0 18px;padding:22px 0 0;border-top:1px solid var(--fiche-hair);font:800 38px/1 var(--as-condensed,'Barlow Condensed','Arial Narrow',sans-serif);letter-spacing:0;color:var(--t-ink)}
-/* Le premier titre garde, au-dessus de lui, la place de la barre collée (50 px) et son écart de 10 px : après un saut vers
-   « Conditions », la barre se pose au-dessus du titre et ne le recouvre plus. Le sommaire rend ces 60 px (pas de marge basse). */
-html .ocean-v2 #detail .fx-chapter[data-chapter="meteo"]{border-top:0;padding-top:0;margin-top:60px}
-/* Préparer : le budget et ses prix sont dans « Budget sur place » (Le coin) ; « Dormir » garde ses recherches. */
+.ocean-v2 #detail .detail-body,.ocean-v2 #detail .fx-pages{display:flex;flex-direction:column}
+.ocean-v2 #detail .detail-body>*,.ocean-v2 #detail .fx-pages>*{min-width:0}
+/* Accueil ou page : l’un ou l’autre (les deux pendant le glissé, .fx-anim). */
+#detail[data-page]:not(.fx-anim) :is(#detailHero,#dStart){display:none!important}
+#detail:not([data-page]):not(.fx-anim) #dPages{display:none!important}
+/* Dans une page, son seul panneau (Nature porte aussi « Préserver ») ; les avis de la communauté se lisent dans Le coin. */
+#detail:not([data-page="meteo"]) #dPages>.dcat[data-cat="meteo"],
+#detail:not([data-page="infos"]) #dPages>.dcat[data-cat="infos"],
+#detail:not([data-page="faune"]) #dPages>:is(.dcat[data-cat="faune"],.dcat[data-cat="preserver"]),
+#detail:not([data-page="securite"]) #dPages>.dcat[data-cat="securite"],
+#detail:not([data-page="saisons"]) #dPages>.dcat[data-cat="saisons"],
+#detail:not([data-page="activites"]) #dPages>.dcat[data-cat="activites"],
+#detail:not([data-page="infos"]) #dPages>#spotFeedback{display:none!important}
+#detail .fx-pages>.dtabs{order:0}
+#detail .fx-pages>.dcat{order:1}
+#detail .fx-pages>.dcat[data-cat="preserver"]{order:2}
+#detail .fx-pages>#spotFeedback{order:3}
+#detail .fx-pages>.fx-notes{order:9}
+html .ocean-v2 #detail .fx-pages>.dcat{margin:0 0 28px}
+html .ocean-v2 #detail .fx-pages>.dcat[data-cat="faune"]{margin-bottom:var(--fiche-gap)}
+/* « Préserver » n’a pas toujours de gestes (zone sans fiche) : sans eux, pas d’espace vide sous la faune. */
+html .ocean-v2 #detail .fx-pages>.dcat[data-cat="preserver"]{margin:0}
+html .ocean-v2 #detail #dPreserve:not([hidden]){margin-bottom:28px}
+/* Téléphone : la page commence sous la barre de l’app (52 px, dont 8 déjà pris par la marge de la zone qui défile). */
+@media(max-width:959px){html .ocean-v2 #detail .fx-pages{padding-top:44px}}
+/* Glissé d’une page (app.js) : la page passe au-dessus de l’accueil, en absolu, sur toute la largeur, fond opaque. */
+#detail.fx-anim{position:relative}
+#detail.fx-anim #detailHero{isolation:isolate}
+#detail.fx-anim #dPages{position:absolute;z-index:20;left:calc(-1 * var(--as-gutter,16px));right:calc(-1 * var(--as-gutter,16px));padding-inline:var(--as-gutter,16px);
+  box-sizing:border-box;background:var(--t-page);box-shadow:-14px 0 28px -20px color-mix(in srgb,var(--t-shadow) 55%,transparent);will-change:transform;transition:none!important}
+#detail.fx-anim :is(#detailHero,#dStart){will-change:transform,opacity;pointer-events:none}
+
+/* ---------- Barre de l’app dans une page : opaque, retour, nom du sujet et nom du spot en petit ---------- */
+body.fx-paged[data-screen=detail] .app-chrome::before{opacity:1}
+body.fx-paged[data-screen=detail] .app-page-title{opacity:1;transform:none}
+.app-page-title.is-page{display:grid!important;justify-items:center;gap:1px;line-height:1.1}
+.app-page-title.is-page .apt-main{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px/1.1 var(--body)}
+.app-page-title.is-page .apt-sub{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.2 var(--body);color:var(--t-ink2)}
 
 /* ---------- Ouverture : trois chiffres du moment sur la photo, sur un voile sombre (pas de flou de verre : règle des jetons crème) ---------- */
 html .ocean-v2 #detail #detailHero{flex-wrap:wrap;align-content:flex-end}
@@ -1040,13 +1060,57 @@ html .ocean-v2 #detail #detailHero>.htxt,html .ocean-v2 #detail #detailHero>.dfa
 #detail .px-med img{transition:transform .18s ease}
 #detail .px-med:focus-visible{outline:2px solid var(--t-main);outline-offset:4px;border-radius:12px}
 @media(min-width:701px){#detail .px-meds{grid-template-columns:repeat(6,minmax(0,110px));gap:18px}#detail .px-med img{max-width:92px}#detail .px-med{font-size:var(--fiche-label)}}
+/* Indices sur les médaillons (spot-before.js) : points de danger sur Sécurité ; « Top en novembre », « Bon », « Possible »
+   ou « Peu favorable » sur Saisons, pour le sport choisi, seulement quand les normales existent. Une pastille posée sur le
+   bas de l’image : aucune hauteur en plus, rien ne bouge quand elle arrive. */
+#detail .px-med>img{grid-row:1;grid-column:1}
+#detail .px-med>span:not(.px-hint){grid-row:2;grid-column:1}
+#detail .px-med>.px-hint{grid-row:1;grid-column:1;align-self:end;justify-self:center;transform:translateY(16%);display:inline-flex;align-items:center;gap:4px;
+  max-width:none;min-height:22px;padding:3px 8px;box-sizing:border-box;border-radius:999px;background:var(--t-card);color:var(--t-ink);font:700 12px/1.15 var(--body);
+  white-space:nowrap;box-shadow:0 2px 8px -3px color-mix(in srgb,var(--t-shadow) 45%,transparent);pointer-events:none}
+#detail .px-med>.px-hint[hidden]{display:none}
+#detail .px-hint .fx-dots{gap:3px}
+#detail .px-hint .fx-dots i{width:8px;height:8px}
+#detail .px-hint-season.l3{background:var(--t-acc);color:var(--t-deep)}
+#detail .px-hint-season.l0{color:var(--t-ink2)}
+/* « Ajouter à un voyage » et ♥, posés dans la page sous les médaillons, à gauche : la place de Poulpy reste libre à droite. */
+#detail .px-actions{display:flex;align-items:center;gap:8px;margin:18px 0 0;max-width:calc(100% - var(--as-tab-h,62px) - 10px)}
+#detail .px-actions>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:44px;margin:0;padding:0;border:0;border-radius:13px;
+  font:800 14px/1.1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s ease}
+#detail .px-actions>button:active{transform:scale(.95)}
+#detail .px-actions svg{flex:none;width:19px;height:19px}
+#detail .px-fav{flex:none;width:44px;background:var(--t-tint);color:var(--t-ink2)}
+#detail .px-fav.on{color:var(--t-danger)}
+#detail .px-fav.on svg{fill:currentColor}
+#detail .px-trip{padding:0 16px!important;background:var(--ob-cobalt,var(--t-main));color:var(--t-on-main)}
+#detail .px-trip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#detail .px-actions>button:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#detail .px-actions>button{transition:none}}
+body.reduce-motion #detail .px-actions>button{transition:none}
+/* Le lieu sous le nom ouvre la page du pays (app.js, data-cult-open). */
+#detail .htxt .loc-link{display:inline-flex;align-items:center;margin:0;padding:3px 0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#detail .htxt .loc-link>span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#detail .htxt .loc-link:focus-visible{outline:2px solid var(--t-on-main);outline-offset:2px;border-radius:6px}
+/* L’accueil de la fiche tient en un écran, Poulpy compris (29 nov.) : la photo prend la hauteur que laissent le sommaire
+   (--px-below : du bas de la photo au bas des médaillons) et la place de Poulpy en bas d’écran. Écrans courts (SE) :
+   médaillons un peu plus petits. La photo ne descend jamais sous la hauteur de son contenu (nom, lieu, chiffres). */
+@media(max-width:700px){
+  .ocean-v2 #detail{--px-below:300px}
+  html .ocean-v2 #detail #detailHero{min-height:clamp(300px,calc(100dvh - var(--px-below) - var(--as-tab-h,62px) - var(--as-tab-bottom,14px) - 12px),600px)}
+}
+@media(max-width:700px) and (max-height:740px){
+  .ocean-v2 #detail{--px-below:246px}
+  #detail .px-start{padding-top:14px}
+  #detail .px-start>.fx-title{margin-bottom:10px}
+  #detail .px-meds{gap:10px 8px}
+  #detail .px-med{gap:6px}
+  #detail .px-med img{max-width:70px}
+  #detail .px-actions{margin-top:14px}
+}
 
-/* ---------- Barre de progression : la rangée des chapitres, collée en haut une fois le sommaire passé ---------- */
-/* Elle ne prend pas de place dans la page (marge négative) : elle se pose sur le haut du chapitre lu. */
+/* ---------- Rangée des six sujets, collée en haut de chaque page ---------- */
 @media(max-width:959px){html .ocean-v2 #detail .dtabs{margin-inline:calc(-1 * var(--as-gutter,16px));padding-inline:var(--as-gutter,16px)}}
-html .ocean-v2 #detail .dtabs{margin-top:0;margin-bottom:-50px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
-html .ocean-v2 #detail.is-past .dtabs{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease}
-.reduce-motion #detail .dtabs{transition:none!important}
+html .ocean-v2 #detail .dtabs{margin-top:0;margin-bottom:18px}
 /* Collée, elle cache vraiment ce qui défile dessous (simulateur, 20 nov. : la scène de Conditions se voyait par transparence
    et un bord arrondi pâle dépassait à droite) : fond opaque du thème, pleine largeur, sans fondu de bord ni coins arrondis. */
 html .ocean-v2 #detail .dtabs{background:var(--t-page);border-radius:0;-webkit-mask-image:none;mask-image:none;box-shadow:none}

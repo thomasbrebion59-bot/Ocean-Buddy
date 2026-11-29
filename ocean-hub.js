@@ -120,8 +120,9 @@
     document.body.appendChild(layer);setTimeout(()=>layer.remove(),1900);
   }
 
-  /* Fiche spot : la barre d’action du bas, seule place du ♥ et de « Ajouter à un voyage » (sans doublon dans la fiche).
-     Elle monte une fois le sommaire passé, puis reste sur la suite de la fiche ; la barre d’onglets se range pendant ce temps (app-shell.css). */
+  /* Fiche spot (fiche en pages, 29 nov. 2026) : ♥ et « Ajouter à un voyage » sont posés dans l’accueil de la fiche, sous les
+     médaillons (#dStartFav, #dStartTrip) ; la barre d’action flottante n’apparaît que dans les pages des sujets. Jamais les
+     deux à la fois : une seule entrée par action à l’écran. La barre d’onglets reste rangée sur la fiche (app-shell.css). */
   function mountSpotBar(){
     const detail=$('#detail'),hero=$('#detailHero'),wrap=$('#screenWrap');if(!detail||!hero||!wrap)return;
     const bar=document.createElement('div');bar.className='spot-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Actions du spot');
@@ -129,15 +130,18 @@
     detail.appendChild(bar);
     /* Barre cachée (opacité 0) : retirée du clavier et de VoiceOver tant qu’elle n’est pas montée (inert). */
     bar.inert=true;
-    const sync=()=>{const on=favs.has(currentSpot);bar.querySelector('.spot-bar-fav').classList.toggle('on',on);bar.querySelector('.spot-bar-fav').setAttribute('aria-pressed',String(on));const s=spot(currentSpot);bar.querySelector('.spot-bar-name').textContent=s?s.name.split(' — ')[0]:'';};
+    const homeFav=$('#dStartFav'),homeTrip=$('#dStartTrip');
+    const sync=()=>{const on=favs.has(currentSpot);[bar.querySelector('.spot-bar-fav'),homeFav].forEach(b=>{if(!b)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});const s=spot(currentSpot);bar.querySelector('.spot-bar-name').textContent=s?s.name.split(' — ')[0]:'';};
     bar.querySelector('.spot-bar-fav').onclick=e=>{toggleFav(currentSpot,e);sync();};
     bar.querySelector('.spot-bar-trip').onclick=()=>window.OceanTrips?.fromSpot(currentSpot);
+    if(homeFav)homeFav.onclick=e=>{toggleFav(currentSpot,e);sync();};
+    if(homeTrip)homeTrip.onclick=()=>window.OceanTrips?.fromSpot(currentSpot);
     let ticking=false;
-    /* La barre ne monte qu’une fois le sommaire d’ouverture passé (#detail.is-past, posé par app.js au défilement) : à
-       l’ouverture, elle ne couvre plus les six médaillons. */
-    const check=()=>{ticking=false;const onDetail=document.body.dataset.screen==='detail';if(onDetail)sync();bar.classList.toggle('show',onDetail&&detail.classList.contains('is-past'));bar.inert=!bar.classList.contains('show');};
+    /* La barre ne monte que dans une page de sujet (#detail[data-page], app.js) : sur l’accueil de la fiche, elle ne couvre
+       jamais les six médaillons. */
+    const check=()=>{ticking=false;const onDetail=document.body.dataset.screen==='detail';if(onDetail)sync();bar.classList.toggle('show',onDetail&&!!detail.dataset.page);bar.inert=!bar.classList.contains('show');};
     wrap.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(check);}},{passive:true});
-    try{new MutationObserver(()=>requestAnimationFrame(check)).observe(detail,{attributes:true,attributeFilter:['class']});}catch(_){}
+    try{new MutationObserver(()=>requestAnimationFrame(check)).observe(detail,{attributes:true,attributeFilter:['class','data-page']});}catch(_){}
     window.addEventListener('ocean:navigate',e=>{if(e.detail!=='detail'){bar.classList.remove('show');bar.inert=true;}setTimeout(check,90);});
     document.getElementById('dFav')?.addEventListener('click',()=>setTimeout(sync,0));
   }

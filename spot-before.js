@@ -151,15 +151,32 @@
     if (typeof COORDS !== 'undefined' && !COORDS[s.id]) { setRow('live', '<p class="fx-reading-note">Position non vérifiée : pas de prévision pour ce spot.</p>'); setRow('slot', '<span class="db-muted">Indisponible</span>'); }
     renderHead(s);
     tabDots(s);
+    /* Nouveau spot : l’indice de saison du précédent s’efface jusqu’à l’arrivée des normales de celui-ci. */
+    const sh = medHint('saisons'); if (sh) { sh.hint.hidden = true; sh.hint.textContent = ''; }
   }
 
-  /* Onglet Sécurité : points de danger posés sur l’onglet lui-même, lus aussi par les lecteurs d’écran. */
+  /* Onglet et médaillon Sécurité : points de danger posés sur eux, lus aussi par les lecteurs d’écran. Le médaillon les
+     porte dans une pastille posée sur le bas de son image (aucune hauteur en plus : rien ne bouge sur l’accueil). */
   function tabDots(s) {
-    const tab = $('#dTabs .dtab[data-cat="securite"]'), slot = $('#dTabDanger'); if (!tab || !slot) return;
     const g = gaugeOf(s);
-    slot.innerHTML = g.n == null ? '' : dotsInner(g.n);
-    slot.hidden = g.n == null;
-    if (g.n == null) tab.removeAttribute('aria-label'); else tab.setAttribute('aria-label', `Sécurité, danger ${g.n} sur 4`);
+    const tab = $('#dTabs .dtab[data-cat="securite"]'), slot = $('#dTabDanger');
+    if (tab && slot) {
+      slot.innerHTML = g.n == null ? '' : dotsInner(g.n);
+      slot.hidden = g.n == null;
+      if (g.n == null) tab.removeAttribute('aria-label'); else tab.setAttribute('aria-label', `Sécurité, danger ${g.n} sur 4`);
+    }
+    const med = medHint('securite'); if (!med) return;
+    med.hint.className = 'px-hint px-hint-dots';
+    med.hint.innerHTML = g.n == null ? '' : dots(g.n);
+    med.hint.hidden = g.n == null;
+    if (g.n == null) med.btn.removeAttribute('aria-label'); else med.btn.setAttribute('aria-label', `Sécurité, danger ${g.n} sur 4`);
+  }
+  /* Pastille d’indice d’un médaillon de l’accueil de la fiche (créée une fois, dans le bouton). */
+  function medHint(cat) {
+    const btn = $(`#dStart .px-med[data-fx-tab="${cat}"]`); if (!btn) return null;
+    let hint = btn.querySelector('.px-hint');
+    if (!hint) { hint = document.createElement('span'); hint.className = 'px-hint'; hint.hidden = true; btn.append(hint); }
+    return {btn, hint};
   }
 
   function renderHead(s) {
@@ -242,8 +259,18 @@
     put('temp', normals.sea); put('wave', normals.swell);
   }
 
-  /* Saison du mois : elle se lit dans l’onglet Saisons (spot-data.js). Gardé pour les appelants, sans affichage ici. */
-  function season() {}
+  /* Indice du mois sur le médaillon Saisons, pour le sport choisi sur la fiche (spot-data.js, renderTeaser) : « Top en
+     novembre », « Bon », « Possible » ou « Peu favorable », d’après les normales du spot. Rien quand la donnée manque
+     (lv null : pas de normales, hors connexion, sport sans note). */
+  const SEASON_TXT = ['Peu favorable', 'Possible', 'Bon'];
+  const monthName = m => { try { return new Intl.DateTimeFormat((window.OB_I18N && window.OB_I18N.lang) || 'fr', {month: 'long'}).format(new Date(2026, m, 15)); } catch (e) { return ''; } };
+  function season(s, text, lv) {
+    const med = medHint('saisons'); if (!med) return;
+    if (!s || !spot || s.id !== spot.id || lv == null || !(lv >= 0 && lv <= 3)) { med.hint.hidden = true; med.hint.textContent = ''; return; }
+    med.hint.className = `px-hint px-hint-season l${lv}`;
+    med.hint.textContent = lv === 3 ? `Top en ${monthName(new Date().getMonth())}` : SEASON_TXT[lv];
+    med.hint.hidden = false;
+  }
 
   /* Créneau d’aujourd’hui, calculé par spot-experience.js (rule = SpotWeatherModel.rule, today = bestSlot du jour).
      caution : l’avertissement de vent de terre du créneau, repris en entier quand il s’applique (jamais coupé). */

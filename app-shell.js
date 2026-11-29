@@ -225,7 +225,7 @@
   let bar='';
   function statusbar(){
     const onb=$('#onb'),onbOn=onb&&!onb.classList.contains('hide')&&onb.style.display!=='none';
-    const dark=onbOn||body.classList.contains('explore-immersive')||(body.dataset.screen==='detail'&&!body.classList.contains('is-scrolled'));
+    const dark=onbOn||body.classList.contains('explore-immersive')||(body.dataset.screen==='detail'&&!body.classList.contains('is-scrolled')&&!body.classList.contains('fx-paged'));
     const next=dark?'dark':'light';if(next===bar)return;bar=next;
     window.dispatchEvent(new CustomEvent('ocean:statusbar',{detail:next}));
   }

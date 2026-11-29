@@ -142,13 +142,20 @@ test('0.7 feuille de région : trois pictogrammes de sport, lus par une étiquet
 });
 
 /* ---------- 0.8 : barre « Ajouter à un voyage » ---------- */
-test('0.8 la barre d’action de la fiche ne monte qu’une fois le sommaire passé (#detail.is-past)', () => {
+test('0.8 la barre d’action de la fiche ne monte que dans les pages des sujets ; sur l’accueil, ♥ et voyage sont posés sous les médaillons', () => {
   const src = read('ocean-hub.js');
-  assert.match(src, /bar\.classList\.toggle\('show',onDetail&&detail\.classList\.contains\('is-past'\)\)/);
-  assert.match(src, /new MutationObserver\(\(\)=>requestAnimationFrame\(check\)\)\.observe\(detail,\{attributes:true,attributeFilter:\['class'\]\}\)/);
-  assert.match(read('app.js'), /detail\.classList\.toggle\('is-past',past\)/);  /* Relecture : cachée, la barre n’est ni atteignable au clavier ni lue par VoiceOver. */
+  /* Fiche en pages (29 nov.) : la barre flottante n’apparaît que dans une page de sujet, jamais sur l’accueil de la fiche. */
+  assert.match(src, /bar\.classList\.toggle\('show',onDetail&&!!detail\.dataset\.page\)/);
+  assert.match(src, /new MutationObserver\(\(\)=>requestAnimationFrame\(check\)\)\.observe\(detail,\{attributes:true,attributeFilter:\['class','data-page'\]\}\)/);
+  /* Relecture : cachée, la barre n’est ni atteignable au clavier ni lue par VoiceOver. */
   assert.match(src, /bar\.inert=true;/);
   assert.match(src, /bar\.inert=!bar\.classList\.contains\('show'\);/);
+  /* Sur l’accueil : les mêmes actions, dans la page, sous les médaillons. */
+  const html = read('index.html');
+  assert.match(html, /<div class="px-actions" role="group" aria-label="Actions du spot"><button type="button" class="px-fav" id="dStartFav" aria-pressed="false" aria-label="Ajouter aux favoris">/);
+  assert.match(html, /id="dStartTrip">[\s\S]{0,200}<span>Ajouter à un voyage<\/span><\/button><\/div>\n\s*<\/nav>/);
+  assert.match(src, /if\(homeFav\)homeFav\.onclick=e=>\{toggleFav\(currentSpot,e\);sync\(\);\};/);
+  assert.match(src, /if\(homeTrip\)homeTrip\.onclick=\(\)=>window\.OceanTrips\?\.fromSpot\(currentSpot\);/);
 });
 
 /* ---------- 0.9, 0.10, 0.11 ---------- */

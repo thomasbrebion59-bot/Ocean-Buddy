@@ -17,7 +17,7 @@
     fr: 'Français', en: 'English', es: 'Español'
   };
   var RTL = { ar: 1, he: 1, ur: 1 };
-  var VERSIONS = /*VERSIONS*/{"en":"9d2ba83c23","es":"d7a0c80875"}/*/VERSIONS*/;
+  var VERSIONS = /*VERSIONS*/{"en":"005ab8525a","es":"e9ff0f4260"}/*/VERSIONS*/;
   var STORE_KEY = 'oceanbuddy_lang';
 
   function resolve(tag) {

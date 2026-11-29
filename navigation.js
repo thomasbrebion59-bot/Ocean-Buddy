@@ -18,9 +18,9 @@
       else if(focus.matches('#worldGrid button'))focusSelector='#worldGrid .'+[...focus.classList].find(c=>c.startsWith('world-'));
       else if(focus.id)focusSelector='#'+CSS.escape(focus.id);
     }
-    return {screen:document.body.dataset.screen||'home',world:spotWorld,country:spotCountry,sport:activeSport,filter:currentFilter,search:currentSearch,favorites:favOnly,near:nearMode,shown:spotShown,view:$('#mapView').style.display==='none'?'list':'map',mapFull,spot:currentSpot,detailSport,detailTab:$('#dTabs .dtab.active')?.dataset.cat||'meteo',homeTab:$('#homeTabs .htab.active')?.dataset.hcat||'jour',trip:window.OceanTrips.route(),scroll:wrap.scrollTop,focusSelector};
+    return {screen:document.body.dataset.screen||'home',world:spotWorld,country:spotCountry,sport:activeSport,filter:currentFilter,search:currentSearch,favorites:favOnly,near:nearMode,shown:spotShown,view:$('#mapView').style.display==='none'?'list':'map',mapFull,spot:currentSpot,detailSport,detailTab:$('#dTabs .dtab.active')?.dataset.cat||'meteo',page:(document.body.dataset.screen==='detail'&&$('#detail')?.dataset.page)||'',homeTab:$('#homeTabs .htab.active')?.dataset.hcat||'jour',trip:window.OceanTrips.route(),scroll:wrap.scrollTop,focusSelector};
   }
-  function routeKey(r){return JSON.stringify([r.screen,!!r.mapFull,r.screen==='spots'?[r.world,r.country,r.sport]:r.screen==='detail'?r.spot:r.screen==='trips'?r.trip?.selected:null]);}
+  function routeKey(r){return JSON.stringify([r.screen,!!r.mapFull,r.screen==='spots'?[r.world,r.country,r.sport]:r.screen==='detail'?[r.spot,r.page||'']:r.screen==='trips'?r.trip?.selected:null]);}
   function label(r){
     if(r.screen==='spots')return r.country|| (r.world?(worldOf(r.world)?.lab||'les spots'):'les continents');
     if(r.screen==='detail')return SPOTS.find(s=>s.id===r.spot)?.name||'la fiche du spot';
@@ -34,16 +34,32 @@
     /* Les écrans racines ont la barre d'onglets : un « Retour » y ressemblait à un bug. */
     const scr=document.body.dataset.screen||'home';
     const isRoot=['home','challenges','community','profile','surf'].includes(scr)||(scr==='spots'&&(!spotWorld||spotWorld==='all'&&!spotCountry))||(scr==="trips"&&!window.OceanTrips?.route?.()?.selected);
-    const hasBack=entry.index>0&&!isRoot;
+    /* Page d’un sujet de la fiche : le retour mène toujours à l’accueil de la fiche (back), même ouverte par un lien. */
+    const page=scr==='detail'?($('#detail')?.dataset.page||''):'';
+    const hasBack=(entry.index>0&&!isRoot)||!!page;
     backButton.hidden=!hasBack;document.body.classList.toggle('has-app-back',hasBack);
     const backLabel='Retour vers '+(entry.from||'l’accueil');backButton.setAttribute('aria-label',backLabel);backButton.title=backLabel;
     $('#detail .back-btn').setAttribute('aria-label',backLabel);
     /* Fiche : la barre porte le nom du spot (« Hossegor »), pas « Le spot », qui est aussi le nom d’un onglet. Le nom est
        déjà dans la langue choisie (spot-name.js) : le traducteur de page n’y touche pas. */
     const spotTitle=scr==='detail'&&window.SpotName?SpotName.parts(SPOTS.find(s=>s.id===currentSpot)?.name).main:'';
-    if(spotTitle){mobileTitle.setAttribute('data-no-i18n','');mobileTitle.setAttribute('translate','no');}
-    else {mobileTitle.removeAttribute('data-no-i18n');mobileTitle.removeAttribute('translate');}
-    mobileTitle.textContent=spotTitle||{home:'Accueil',spots:'Explorer',detail:'Le spot',trips:'Voyages',surf:'Jeu',challenges:'Défis',community:'Communauté',profile:'Profil'}[scr];
+    /* Page d’un sujet : son nom en titre (traduit comme tout texte), le nom du spot en petit dessous (jamais traduit). */
+    const pageTitle=page&&typeof DETAIL_CHAPTER_TITLES!=='undefined'?DETAIL_CHAPTER_TITLES[page]:'';
+    mobileTitle.classList.toggle('is-page',!!pageTitle);
+    if(pageTitle){
+      mobileTitle.removeAttribute('data-no-i18n');mobileTitle.removeAttribute('translate');
+      if(mobileTitle.dataset.page!==page+'|'+spotTitle){
+        mobileTitle.dataset.page=page+'|'+spotTitle;
+        const main=document.createElement('span');main.className='apt-main';main.textContent=pageTitle;
+        const sub=document.createElement('small');sub.className='apt-sub';sub.setAttribute('translate','no');sub.setAttribute('data-no-i18n','');sub.textContent=spotTitle;
+        mobileTitle.replaceChildren(main,sub);
+      }
+    }else{
+      delete mobileTitle.dataset.page;
+      if(spotTitle){mobileTitle.setAttribute('data-no-i18n','');mobileTitle.setAttribute('translate','no');}
+      else {mobileTitle.removeAttribute('data-no-i18n');mobileTitle.removeAttribute('translate');}
+      mobileTitle.textContent=spotTitle||{home:'Accueil',spots:'Explorer',detail:'Le spot',trips:'Voyages',surf:'Jeu',challenges:'Défis',community:'Communauté',profile:'Profil'}[scr];
+    }
     const world=worldOf(spotWorld),sportName=activeSport?SPORTMAP[activeSport].label:'Toutes les activités';
     $('#exploreSportLabel').textContent=sportName;
     $('#exploreActivity').setAttribute('aria-label','Changer d’activité : '+sportName);
@@ -66,7 +82,7 @@
       const next=capture();
       if(routeKey(from)!==routeKey(next)){
         entry={...entry,route:from};write();
-        entry={owner:marker,index:entry.index+1,from:label(from),route:next};history.pushState(entry,'');
+        entry={owner:marker,index:entry.index+1,from:label(from),fromKey:routeKey(from),route:next};history.pushState(entry,'');
       }else {entry={...entry,route:next};write();}
       update();
     });
@@ -119,16 +135,32 @@
     if(homeChanged){showHomeCat(['jour','explorer','progres'].includes(route.homeTab)?route.homeTab:'jour');renderHome();}
     window.OceanTrips.restoreRoute(route.trip);
     if(route.screen==='detail'&&SPOTS.some(s=>s.id===route.spot)){
+      /* Même fiche (d’une page de sujet à l’accueil de la fiche, ou l’inverse) : rien n’est reconstruit, la page change
+         seulement ; le retour vers l’accueil glisse (app.js, detailShowPage), la position est rendue par settled(). */
+      if(booted&&document.body.dataset.screen==='detail'&&currentSpot===route.spot&&typeof detailShowPage==='function'){
+        if(route.detailSport&&route.detailSport!==detailSport)setDetailSport(route.detailSport);
+        detailShowPage(route.page||'',{instant:!!route.page,restoreY:Math.max(0,Number(route.scroll)||0)});
+        applying=false;update();settled();return;
+      }
       openSpot(route.spot);
       if(route.detailSport)setDetailSport(route.detailSport);
-      /* Onglet retrouvé au Retour (fiche v2 : showDetailCat connaît les sept onglets et les anciens noms ; sans défilement,
-         la position de la page est rendue plus bas). */
-      showDetailCat(route.detailTab||'meteo',false);
+      /* Page de sujet retrouvée au Retour (accueil de la fiche sinon), sans glissé ; la position est rendue plus bas. */
+      if(typeof detailShowPage==='function')detailShowPage(route.page||'',{instant:true});
     }else { if(route.screen==='community')window.OceanCommunity?.render(); go(route.screen==='detail'?'home':route.screen); }
     applying=false;update();
   }
+  /* Passage d’une page de la fiche à une autre : la même entrée d’historique, mise à jour (app.js, detailOpenPage). */
+  function replace(){
+    if(restoring||pending)return;
+    entry={...entry,route:capture()};write();update();
+  }
   function back(){
     if(restoring)return;
+    /* Page d’un sujet ouverte sans son accueil juste avant (lien direct, relance de l’app) : retour à l’accueil de la fiche, sur place. */
+    const cur=capture();
+    if(cur.screen==='detail'&&cur.page&&typeof detailShowPage==='function'&&entry.fromKey!==routeKey({...cur,page:''})){
+      detailShowPage('');entry={...entry,route:capture()};write();update();return;
+    }
     if(entry.index>0){entry={...entry,route:capture()};write();history.back();}
     else go('home');
   }
@@ -146,7 +178,7 @@
   window.addEventListener('pagehide',()=>{if(!restoring){entry={...entry,route:capture()};write();}});
   /* restoreScroll : pendant un Retour ou un Avancer, la position de défilement de l’écran retrouvé (sinon null).
      go() la pose dès le début de la transition : l’écran revient déjà à sa place, sans saut à la fin. */
-  window.OceanNavigation={begin,settled,back,index:()=>entry.index,restoreScroll:()=>restoring&&restoreTarget?Math.max(0,Number(restoreTarget.scroll)||0):null};
+  window.OceanNavigation={begin,replace,settled,back,index:()=>entry.index,restoreScroll:()=>restoring&&restoreTarget?Math.max(0,Number(restoreTarget.scroll)||0):null};
   history.scrollRestoration='manual';
   /* Relance du WebView (mise à jour appliquée, sauvegarde restaurée) : l’écran revient, mais l’accueil repart en haut,
      sans défilement pendant le démarrage. */

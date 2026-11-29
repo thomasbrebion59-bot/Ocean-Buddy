@@ -11597,5 +11597,11 @@
  "Repère indiqué pour ce secteur": "Marker shown for this area",
  "Repères de sécurité, RNLI": "Safety guidance, RNLI",
  "Sur l’eau. Sous l’eau. Avec toi.": "On the water. Under the water. With you.",
- "Un rivage qui change": "A changing shoreline"
+ "Un rivage qui change": "A changing shoreline",
+ "\" data-cult-from=\"fiche\">": "\" data-cult-from=\"fiche\">",
+ "<button type=\"button\" class=\"loc-link\" data-cult-open=\"": "<button type=\"button\" class=\"loc-link\" data-cult-open=\"",
+ "Jorge Láscar": "Jorge Láscar",
+ "Top en {0}": "Top in {0}",
+ "px-hint px-hint-dots": "px-hint px-hint-dots",
+ "px-hint px-hint-season l{0}": "px-hint px-hint-season l{0}"
 }

@@ -7,13 +7,13 @@ const vm = require('node:vm');
 const { read, fnSource } = require('./src-extract.cjs');
 const html = read('index.html'), app = read('app.js'), before = read('spot-before.js'), css = read('fiche.css'), exp = read('spot-experience.js');
 
-/* 20 nov. 2026 : la fiche est un parcours en chapitres (proposition approuvée par le fondateur). La rangée #dTabs est la
-   barre de progression ; un sommaire en médaillons ouvre le parcours. */
+/* 29 nov. 2026 : la fiche en pages (demande du fondateur). Un accueil (photo, chiffres, sommaire en médaillons) ; chaque
+   médaillon ouvre la page de son seul sujet. La rangée #dTabs est la rangée des six sujets en haut de chaque page. */
 const tabsHtml = html.slice(html.indexOf('<div class="dtabs" id="dTabs">'), html.indexOf('<div class="dcat" data-cat="infos"'));
 const tabs = [...tabsHtml.matchAll(/<button type="button" class="dtab( active)?" data-cat="(\w+)" onclick="showDetailCat\('(\w+)'\)">([\s\S]*?)<\/button>/g)];
 const CHAPTERS = ['meteo', 'infos', 'faune', 'securite', 'saisons', 'activites'];
 
-test('parcours : six chapitres dans la barre, « Conditions » en premier ; un sommaire en médaillons ouvre la fiche', () => {
+test('fiche en pages : six sujets dans la rangée, « Conditions » en premier ; un sommaire en médaillons ouvre la fiche', () => {
   assert.deepEqual(tabs.map(t => t[2]), CHAPTERS);
   assert.deepEqual(tabs.map(t => t[4].replace(/<span class="dtab-dots"[^>]*><\/span>/, '').replace(/<[^>]+>/g, '').trim()), ['Conditions', 'Le coin', 'Nature', 'Sécurité', 'Saisons', 'Préparer']);
   assert.deepEqual(tabs.map(t => !!t[1]), [true, false, false, false, false, false]);
@@ -30,75 +30,86 @@ test('parcours : six chapitres dans la barre, « Conditions » en premier ; un s
   assert.ok(html.indexOf('id="dStart"') < html.indexOf('id="dTabs"'), 'le sommaire précède la barre');
   /* Le panneau des conditions est le premier chapitre ; la fiche s’ouvre dessus, prévisions détaillées refermées. */
   assert.match(html, /<div class="dcat" data-cat="meteo" data-view="now">/);
-  assert.match(app, /removeAttribute\('data-forecast'\);\n  showDetailCat\('meteo',false\);\n  \/\* Les modules annexes/, 'openSpot ouvre la fiche en haut du parcours');
-  assert.match(read('navigation.js'), /detailTab:\$\('#dTabs \.dtab\.active'\)\?\.dataset\.cat\|\|'meteo'/);
-  assert.match(read('navigation.js'), /showDetailCat\(route\.detailTab\|\|'meteo',false\);/, 'chapitre rendu au Retour par la même fonction');
-  /* Ordre des chapitres posé par la feuille, les panneaux gardent leur place dans la page. */
-  CHAPTERS.forEach((c, i) => assert.match(css, new RegExp(`#detail \\.detail-body>:is\\(\\.dcat\\[data-cat="${c}"\\],\\[data-chapter="${c}"\\]\\)\\{order:${[1, 2, 3, 5, 6, 7][i]}\\}`), c));
-  assert.match(css, /#detail \.detail-body>\.dcat\[data-cat="preserver"\]\{order:4\}/, 'les gestes suivent la faune');
-  assert.match(css, /#detail \.detail-body>\.fx-notes\{order:9\}/, '« Sources et précisions » ferme le parcours');
+  assert.match(app, /removeAttribute\('data-forecast'\);\n  detailShowPage\('',\{instant:true\}\);\n  \/\* Les modules annexes/, 'openSpot ouvre la fiche sur son accueil');
+  const nav = read('navigation.js');
+  assert.match(nav, /detailTab:\$\('#dTabs \.dtab\.active'\)\?\.dataset\.cat\|\|'meteo',page:\(document\.body\.dataset\.screen==='detail'&&\$\('#detail'\)\?\.dataset\.page\)\|\|''/);
+  assert.match(nav, /r\.screen==='detail'\?\[r\.spot,r\.page\|\|''\]/, 'une page de sujet est une entrée d’historique à part');
+  assert.match(nav, /if\(typeof detailShowPage==='function'\)detailShowPage\(route\.page\|\|'',\{instant:true\}\);/, 'page rendue au Retour par la même fonction');
+  /* Une page à la fois : l’accueil ou la page d’un sujet ; dans une page, son seul panneau (Nature porte aussi « Préserver »). */
+  assert.match(html, /<\/nav>\n\s*<div class="fx-pages" id="dPages">\n\s*<div class="dtabs" id="dTabs">/, 'les pages suivent le sommaire');
+  assert.match(css, /#detail\[data-page\]:not\(\.fx-anim\) :is\(#detailHero,#dStart\)\{display:none!important\}/);
+  assert.match(css, /#detail:not\(\[data-page\]\):not\(\.fx-anim\) #dPages\{display:none!important\}/);
+  for (const c of ['meteo', 'infos', 'securite', 'saisons', 'activites']) assert.ok(css.includes(`#detail:not([data-page="${c}"]) #dPages>.dcat[data-cat="${c}"]`), c);
+  assert.ok(css.includes('#detail:not([data-page="faune"]) #dPages>:is(.dcat[data-cat="faune"],.dcat[data-cat="preserver"])'), 'les gestes suivent la faune');
+  assert.match(css, /#detail \.fx-pages>\.fx-notes\{order:9\}/, '« Sources et précisions » ferme la page');
 });
 
-/* showDetailCat exécuté avec de faux panneaux. */
+/* showDetailCat exécuté avec de faux panneaux, hors de l’écran de la fiche (bascule sans glissé). */
 function tabWorld() {
   const cats = ['infos', 'saisons', 'meteo', 'activites', 'faune', 'preserver', 'securite'];
-  const made = {};
-  const panels = cats.map(c => ({ dataset: { cat: c }, style: { display: 'none' }, removed: [], before(h) { made[h.id] = h; } }));
+  const panels = cats.map(c => ({ dataset: { cat: c }, style: { display: 'none' } }));
   if (panels[2]) panels[2].dataset.view = 'forecast';
   const btns = CHAPTERS.map(c => ({ dataset: { cat: c }, cls: new Set(), attrs: {}, classList: { toggle(n, on) { on ? this.o.cls.add(n) : this.o.cls.delete(n); } }, setAttribute(k, v) { this.attrs[k] = v; } }));
   btns.forEach(b => { b.classList.o = b; });
-  const detail = { dataset: {} }, scrolled = [];
+  const bodyCls = new Set(), detail = { dataset: {}, classList: { contains: () => false, add() {}, remove() {} } }, scrolled = [], navCalls = [], events = [];
   const meteo = panels.find(p => p.dataset.cat === 'meteo');
   const el = id => ({ id, getBoundingClientRect: () => ({ top: 500 }), isConnected: true });
+  const wrap = { scrollTop: 0, scrollHeight: 4000, clientHeight: 800, classList: { contains: () => false }, getBoundingClientRect: () => ({ top: 0 }), scrollTo: o => scrolled.push(o), addEventListener() {}, removeEventListener() {} };
   const ctx = {
-    window: {}, Date,
+    Date, CustomEvent: function (n, o) { this.type = n; this.detail = o && o.detail; },
     document: {
       addEventListener() {}, removeEventListener() {},
       querySelectorAll: s => (s === '#detail .dcat' ? panels : s === '#dTabs .dtab' ? btns : []),
-      querySelector: s => (s === '#detail .dcat[data-cat="meteo"]' ? meteo : s === '#dTabs .dtab.active' ? (btns.find(b => b.cls.has('active')) || null) : s === '#spotWeek .wx-week' ? el('week') : /^#detail \.dcat\[data-cat="(\w+)"\]$/.test(s) ? panels.find(p => p.dataset.cat === RegExp.$1) : null),
-      getElementById: id => (id === 'detail' ? detail : id === 'dPreserve' ? el('dPreserve') : id === 'screenWrap' ? { scrollTop: 0, getBoundingClientRect: () => ({ top: 0 }), scrollTo: o => scrolled.push(o), addEventListener() {}, removeEventListener() {} } : made[id] || null),
-      createElement: () => ({ dataset: {}, isConnected: true, getBoundingClientRect: () => ({ top: 500 }) }),
-      body: { classList: { contains: () => false }, dataset: { screen: 'detail' } }
+      querySelector: s => (s === '#detail .dcat[data-cat="meteo"]' ? meteo : s === '#dTabs .dtab.active' ? (btns.find(b => b.cls.has('active')) || null) : s === '#spotWeek .wx-week' ? el('week') : null),
+      getElementById: id => (id === 'detail' ? detail : id === 'dPreserve' ? el('dPreserve') : id === 'screenWrap' ? wrap : id === 'dPages' ? { style: {} } : null),
+      body: { classList: { contains: n => bodyCls.has(n), toggle: (n, on) => (on ? bodyCls.add(n) : bodyCls.delete(n)) }, dataset: { screen: 'detail' } }
     },
     getComputedStyle: () => ({ paddingTop: '8px', top: '44px' }),
-    setTimeout: () => 0, requestAnimationFrame: f => f()
+    setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: f => f()
   };
+  ctx.window = { OceanNavigation: { begin: () => navCalls.push('begin'), replace: () => navCalls.push('replace') }, dispatchEvent: e => events.push(e.detail) };
   vm.createContext(ctx);
   const src = ['DETAIL_TABS', 'DETAIL_CHAPTERS'].map(n => app.match(new RegExp(`const ${n}=\\[[^\\]]+\\];`))[0].replace('const ', 'var ')).join('')
-    + app.match(/const DETAIL_CHAPTER_TITLES=\{[^}]+\};/)[0].replace('const ', 'var ') + 'var detailSpyLock=0,detailJump=0;'
-    + ['detailTabOf', 'detailChapterOf', 'detailReduced', 'detailChaptersMount', 'detailMarkChapter', 'detailBarOffset', 'detailScrollTo', 'showDetailCat'].map(n => fnSource(app, n)).join('');
-  vm.runInContext(src, ctx);
+    + app.match(/const DETAIL_CHAPTER_TITLES=\{[^}]+\};/)[0].replace('const ', 'var ') + app.match(/const DETAIL_PAGE_MS=[^;]+;/)[0].replace('const ', 'var ') + 'var detailJump=0,detailAnim=null;'
+    + ['detailTabOf', 'detailChapterOf', 'detailReduced', 'detailPage', 'detailPanelsMount', 'detailMarkChapter', 'detailBarOffset', 'detailScrollTo', 'detailFinish', 'detailShowPage', 'detailOpenPage', 'showDetailCat'].map(n => fnSource(app, n)).join('')
+    + 'var window=this.window;';
+  vm.runInContext(src.replace('var window=this.window;', ''), ctx);
   const shown = () => panels.filter(p => p.style.display === '').map(p => p.dataset.cat);
   const active = () => btns.filter(b => b.cls.has('active')).map(b => b.dataset.cat);
-  return { ctx, panels, shown, active, detail, scrolled, made, meteo };
+  return { ctx, panels, shown, active, detail, scrolled, meteo, bodyCls, navCalls, events, wrap };
 }
 
-test('aller à un chapitre : tous les panneaux restent affichés, la barre marque le chapitre, les anciens noms d’onglets marchent toujours', () => {
-  const w = tabWorld(), go = (c, scroll = false) => w.ctx.showDetailCat(c, scroll);
-  go('meteo');
-  assert.deepEqual(w.shown().sort(), ['activites', 'faune', 'infos', 'meteo', 'preserver', 'saisons', 'securite'], 'aucun panneau masqué');
-  assert.equal(w.meteo.dataset.view, 'now', 'le chapitre Conditions montre le moment présent');
-  assert.deepEqual(w.active(), ['meteo']);
-  /* Un titre par chapitre, posé devant son panneau (jamais dedans : les modules réécrivent le contenu des panneaux). */
-  assert.deepEqual(Object.keys(w.made).sort(), CHAPTERS.map(c => 'dChapter-' + c).sort());
-  assert.deepEqual(CHAPTERS.map(c => w.made['dChapter-' + c].textContent), ['Conditions', 'Le coin', 'Nature', 'Sécurité', 'Saisons', 'Préparer']);
-  for (const c of ['securite', 'infos', 'saisons', 'activites', 'faune']) { go(c); assert.deepEqual(w.active(), [c]); assert.equal(w.detail.dataset.tab, c); assert.equal(w.shown().length, 7); }
-  /* « previsions » : les 7 jours et l’heure par heure s’ouvrent dans Conditions. « preserver » : les gestes, chapitre Nature. */
+test('ouvrir un sujet : sa page seule, l’historique ajoute l’entrée depuis l’accueil, les anciens noms d’onglets marchent toujours', () => {
+  const w = tabWorld(), go = (c, scroll = true) => w.ctx.showDetailCat(c, scroll);
+  assert.equal(w.detail.dataset.page, undefined, 'la fiche s’ouvre sur son accueil');
+  go('securite');
+  assert.equal(w.detail.dataset.page, 'securite'); assert.deepEqual(w.active(), ['securite']); assert.ok(w.bodyCls.has('fx-paged'));
+  assert.deepEqual(w.navCalls, ['begin'], 'depuis l’accueil : une entrée d’historique (Retour, Échap, retour d’Android ramènent à l’accueil)');
+  assert.deepEqual(w.shown().sort(), ['activites', 'faune', 'infos', 'meteo', 'preserver', 'saisons', 'securite'], 'le style en ligne des panneaux est retiré : fiche.css choisit la page');
+  assert.equal(w.meteo.dataset.view, 'now', 'la page Conditions montre le moment présent');
+  for (const c of ['infos', 'saisons', 'activites', 'faune', 'meteo']) { go(c); assert.equal(w.detail.dataset.page, c); assert.deepEqual(w.active(), [c]); assert.equal(w.detail.dataset.tab, c); }
+  assert.deepEqual(w.navCalls.slice(1), ['replace', 'replace', 'replace', 'replace', 'replace'], 'd’une page à l’autre : la même entrée');
+  /* « previsions » : les 7 jours et l’heure par heure s’ouvrent dans Conditions. « preserver » : les gestes, page Nature. */
   assert.equal(w.meteo.dataset.forecast, undefined);
-  go('previsions'); assert.equal(w.meteo.dataset.forecast, 'open'); assert.deepEqual(w.active(), ['meteo']); assert.equal(w.meteo.dataset.view, 'now');
-  go('preserver'); assert.deepEqual(w.active(), ['faune']);
-  go('nimportequoi'); assert.deepEqual(w.active(), ['meteo']);
-  /* Sans défilement demandé (ouverture, Retour), la page ne bouge pas ; avec, elle va au chapitre, sous la barre. */
-  assert.equal(w.scrolled.length, 0);
-  go('securite', true); assert.equal(w.scrolled.length, 1); assert.equal(w.scrolled[0].behavior, 'smooth');
-  assert.equal(w.scrolled[0].top, 500 - 0 - 10, 'au titre du chapitre, moins la hauteur de la barre collée (absente de ce faux monde)');
-  assert.match(fnSource(app, 'detailBarOffset'), /return \(parseFloat\(getComputedStyle\(wrap\)\.paddingTop\)\|\|0\)\+\(parseFloat\(getComputedStyle\(bar\)\.top\)\|\|0\)\+bar\.offsetHeight;/);
-  /* Les prévisions détaillées ne sont masquées que tant qu’on ne les a pas demandées. */
-  assert.match(css, /\[data-view="now"\]:not\(\[data-forecast="open"\]\) \[data-fx-view="forecast"\],/);
-  /* Chapitre lu : écoute passive, au plus une mesure tous les 120 ms. */
-  assert.match(app, /wrap\.addEventListener\('scroll',onScroll,\{passive:true\}\);/);
-  assert.match(app, /var wait=Math\.max\(0,120-\(Date\.now\(\)-last\)\);/);
-  assert.doesNotMatch(app.slice(app.indexOf('const DETAIL_CHAPTERS'), app.indexOf('function worldLab')), /scroll-snap|setInterval/);
+  go('previsions'); assert.equal(w.meteo.dataset.forecast, 'open'); assert.equal(w.detail.dataset.page, 'meteo'); assert.equal(w.meteo.dataset.view, 'now');
+  go('preserver'); assert.equal(w.detail.dataset.page, 'faune');
+  go('nimportequoi'); assert.equal(w.detail.dataset.page, 'meteo');
+  assert.ok(w.events.includes('faune') && w.events.includes('securite'), 'ocean:fiche-page annonce la page ouverte');
+  /* Chaque page commence en haut. */
+  assert.equal(w.wrap.scrollTop, 0);
+  /* Retour à l’accueil de la fiche. */
+  w.ctx.detailShowPage('', { instant: true });
+  assert.equal(w.detail.dataset.page, undefined); assert.ok(!w.bodyCls.has('fx-paged'));
+  /* Glissé : 320 ms, fondu de 160 ms en mouvement réduit ; transform et opacity seulement. */
+  assert.match(app, /const DETAIL_PAGE_MS=320,DETAIL_PAGE_CALM_MS=160,DETAIL_SWAP_MS=220;/);
+  const show = fnSource(app, 'detailShowPage');
+  assert.match(show, /translate3d\(100%,0,0\)/); assert.match(show, /\[\{opacity:0\},\{opacity:1\}\]/);
+  assert.doesNotMatch(show, /setInterval|scroll-snap|height:|width:/);
+  /* Échap ramène à l’accueil de la fiche depuis une page (une fenêtre ouverte passe d’abord). */
+  assert.match(app, /if\(e\.key!=='Escape'\|\|e\.defaultPrevented\|\|document\.body\.dataset\.screen!=='detail'\|\|!detailPage\(\)\)return;/);
+  assert.match(app, /if\(window\.OceanShell\?\.closeTopOverlay\?\.\(\)\)return;\n  e\.preventDefault\(\);\n  window\.OceanNavigation\?\.back\?\.\(\);/);
+  /* Le Retour de l’app depuis une page sans son accueil juste avant (lien direct) : l’accueil de la fiche, sur place. */
+  assert.match(read('navigation.js'), /if\(cur\.screen==='detail'&&cur\.page&&typeof detailShowPage==='function'&&entry\.fromKey!==routeKey\(\{\.\.\.cur,page:''\}\)\)\{/);
 });
 
 test('ouverture : trois chiffres du moment sur la photo, la motion d’arrivée et la parallaxe s’effacent en mouvement réduit', () => {
@@ -118,11 +129,11 @@ test('ouverture : trois chiffres du moment sur la photo, la motion d’arrivée 
   assert.match(hero, /class="hx-chip hx-danger" data-hx="danger" data-fx-tab="securite"/, 'le danger mène à la sécurité');
   assert.match(hero, /ready \? \(sw \? num\(sw\) : '—'\) : hxWait/, 'la case garde sa place pendant le chargement');
   assert.match(before, /hero\(s, L && L\.live \? L : null\);/); assert.match(fnSource(before, 'live'), /hero\(s, l\);/);
-  /* Photo : environ 62 % de l’écran sur téléphone (proposition approuvée ; 42 % au temps des onglets). */
-  assert.match(css, /html \.ocean-v2 #detail #detailHero\{min-height:clamp\(400px,62dvh,600px\);height:auto\}/);
+  /* Photo : la hauteur que laissent le sommaire et la place de Poulpy (fiche en pages : l’accueil tient en un écran). */
+  assert.match(css, /html \.ocean-v2 #detail #detailHero\{min-height:clamp\(300px,calc\(100dvh - var\(--px-below\) - var\(--as-tab-h,62px\) - var\(--as-tab-bottom,14px\) - 12px\),600px\)\}/);
   /* Motion : une fois par ouverture, rien en boucle, rien en mouvement réduit ; parallaxe en transform, une écriture par image. */
   /* (La scène de Conditions, plus bas dans fiche.css, a sa propre règle : boucle douce seulement à l’écran.) */
-  const px = css.slice(css.indexOf('PARCOURS EN CHAPITRES'), css.indexOf('SCÈNE ILLUSTRÉE DE CONDITIONS'));
+  const px = css.slice(css.indexOf('FICHE EN PAGES (29 nov. 2026'), css.indexOf('SCÈNE ILLUSTRÉE DE CONDITIONS'));
   assert.doesNotMatch(px, /infinite/);
   assert.match(px, /@media \(prefers-reduced-motion:reduce\)\{#detail\.px-in \.hero-photo,[^}]*\{animation:none!important\}#detail \.hero-photo\{transform:none!important\}\}/);
   assert.match(px, /body\.reduce-motion #detail \.hero-photo\{transform:none!important\}/);
@@ -315,7 +326,7 @@ test('Sécurité : son onglet, rien de replié ; en-tête compact et rangée d�
   /* 19 nov. (« trop de texte ») : dans Sécurité, seule la valeur de modèle des courants s’ouvre d’un toucher. */
   assert.match(read('replis.js'), /securite: \[\n\s+\{ id: 'courants', title: 'Courants & dangers à vérifier', sub: 'Valeurs de modèle, à vérifier sur place', members: \['#spotSafetyLive'\] \}\n\s+\]/, 'un seul repli dans Sécurité : la valeur de modèle des courants');
   assert.match(read('field-guide.js'), /fieldAction==='emergency'\)\{showDetailCat\('securite',false\);/);
-  assert.match(css, /html \.ocean-v2 #detail #detailHero\{min-height:clamp\(400px,62dvh,600px\);height:auto\}/, 'photo : environ 62 % de l’écran à l’ouverture du parcours');
+  assert.match(css, /html \.ocean-v2 #detail #detailHero\{min-height:clamp\(300px,calc\(100dvh - var\(--px-below\)/, 'photo : l’accueil de la fiche tient en un écran');
   assert.match(css, /#detail \.detail-hero \.dfact-sea\{display:none\}/);
   assert.match(read('base.css'), /\.dtabs\{[^}]*position:sticky;top:0/);
 });
@@ -437,7 +448,7 @@ test('photo d’ouverture : les points de danger, allumés jusqu’au niveau seu
   assert.match(hero, /dots\(g\.n\)/);
 });
 
-test('saut vers un chapitre : le titre est recalé sous la barre tant que la page bouge, et s’arrête au premier geste', () => {
+test('saut vers un bloc d’une page : la cible est recalée sous la rangée tant que la page bouge, et s’arrête au premier geste', () => {
   /* Faux monde avec une horloge à la main : le chapitre descend de 30 px après le départ (des images arrivent). */
   const timers = []; let now = 1000;
   const listeners = {}, scrolled = [];
@@ -446,32 +457,30 @@ test('saut vers un chapitre : le titre est recalé sous la barre tant que la pag
     addEventListener(n, f) { listeners[n] = f; }, removeEventListener(n) { delete listeners[n]; } };
   let docTop = 2000;
   const el = { isConnected: true, getBoundingClientRect: () => ({ top: docTop - wrap.scrollTop }) };
-  let measured = 0;
-  const ctx = { window: { detailSpyMeasure: () => { measured++; } }, Date: { now: () => now },
+  const ctx = { window: {}, Date: { now: () => now },
     document: { getElementById: id => (id === 'screenWrap' ? wrap : null), body: { classList: { contains: () => false }, dataset: { screen: 'detail' } }, addEventListener(n, f) { listeners['doc-' + n] = f; }, removeEventListener(n) { delete listeners['doc-' + n]; } },
     getComputedStyle: () => ({ paddingTop: '0', top: '0' }), setTimeout: (f, ms) => { timers.push({ f, at: now + ms }); return timers.length; } };
   ctx.window.matchMedia = () => ({ matches: false });
   vm.createContext(ctx);
-  vm.runInContext('var detailSpyLock=0,detailJump=0;' + ['detailReduced', 'detailBarOffset', 'detailScrollTo'].map(n => fnSource(app, n)).join(''), ctx);
+  vm.runInContext('var detailJump=0;' + ['detailReduced', 'detailBarOffset', 'detailScrollTo'].map(n => fnSource(app, n)).join(''), ctx);
   const tick = ms => { now += ms; for (const t of timers.splice(0).sort((a, b) => a.at - b.at)) { if (t.at <= now) t.f(); else timers.push(t); } };
   ctx.detailScrollTo(el);
   assert.equal(scrolled[0].top, 1990); assert.equal(scrolled[0].behavior, 'smooth');
-  assert.ok(vm.runInContext('detailSpyLock', ctx) > now, 'le chapitre lu ne change pas pendant le saut');
   tick(120); assert.equal(scrolled.length, 1, 'première mesure : on attend que la page soit immobile');
   docTop = 2030; tick(120);
   assert.equal(scrolled.length, 2); assert.deepEqual({ ...scrolled[1] }, { top: 2020, behavior: 'auto' }, 'recalé sans animation, à 10 px sous la barre');
   tick(120); assert.equal(scrolled.length, 2, 'en place : plus rien');
   docTop = 2055; tick(120); assert.equal(scrolled[2].top, 2045, 'une image arrivée plus tard est rattrapée aussi');
-  /* Premier geste : tout s’arrête, le suivi du chapitre lu reprend. */
-  listeners.touchstart(); assert.equal(vm.runInContext('detailSpyLock', ctx), 0); assert.equal(measured, 1);
+  /* Premier geste : tout s’arrête. */
+  listeners.touchstart();
   docTop = 2100; tick(120); tick(120); assert.equal(scrolled.length, 3, 'plus aucun recalage après un geste');
   assert.equal(Object.keys(listeners).length, 0, 'écoutes retirées');
   /* Sans geste : fin au bout de 2,4 s. En bas de page, on ne force rien. */
   const src = fnSource(app, 'detailScrollTo');
   assert.match(src, /Date\.now\(\)-t0>2400/); assert.match(src, /setTimeout\(check,120\)/); assert.doesNotMatch(src, /requestAnimationFrame|setInterval/);
   assert.match(src, /var room=off>0\?wrap\.scrollHeight-wrap\.clientHeight-y:y;/);
-  /* « Conditions » garde la place de la barre au-dessus de son titre : elle ne le recouvre pas après un saut. */
-  assert.match(css, /\.fx-chapter\[data-chapter="meteo"\]\{border-top:0;padding-top:0;margin-top:60px\}/);
+  /* La page commence sous la barre de l’app (52 px, dont 8 pris par la marge de la zone qui défile). */
+  assert.match(css, /@media\(max-width:959px\)\{html \.ocean-v2 #detail \.fx-pages\{padding-top:44px\}\}/);
   assert.match(css, /#detail \.px-start\{margin:0;padding:22px 0 0\}/);
 });
 
