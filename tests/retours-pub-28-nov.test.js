@@ -44,3 +44,20 @@ test('Cartes de mois : « max / min du jour » est une valeur quotidienne type, 
   assert.equal(es, 'máx. / mín. diarias');
   assert.doesNotMatch(en, /today/i);
 });
+
+test('Carte et planète : l’étiquette dessinée d’un spot est son nom court traduit (« Mnemba Atoll », pas « Atoll de Mnemba »)', () => {
+  const vm = require('node:vm');
+  for (const [lang, want] of [['en', 'Mnemba Atoll'], ['es', 'Atolón de Mnemba'], ['fr', 'Atoll de Mnemba']]) {
+    const ctx = i18nContext(lang, {});
+    const win = { obT: s => ctx.OB_I18N.t(s) };
+    vm.runInNewContext(read('spot-name.js'), { window: win });
+    assert.equal(win.SpotName.label('Atoll de Mnemba'), want);
+    assert.equal(win.SpotName.label('Hossegor — La Gravière'), 'Hossegor');
+  }
+  const map = read('ocean-map.js');
+  /* Le fichier doit rester compilable : un nom déjà pris (labelName existe pour la couche des pays) casse toute la carte. */
+  for (const f of ['ocean-map.js', 'cultures.js', 'spot-name.js']) assert.doesNotThrow(() => new vm.Script(read(f), { filename: f }), f);
+  for (const hit of ['name:spotLabel(s),act:', 'n:spotLabel(s),k:', 'marker.textContent=spotLabel(s)', 'n:spotLabel(s)}', '${esc(spotLabel(focus))}'])
+    assert.ok(map.includes(hit), `carte : ${hit}`);
+  assert.match(read('cultures.js'), /const shortName=s=>window\.SpotName\?\.label\?SpotName\.label\(s\.name\)/);
+});

@@ -54,6 +54,8 @@
 
   function candidates(){const found=typeof exploreSpots==='function'?exploreSpots(currentFilter,{sport:null}):SPOTS.filter(s=>inWorld(s));return found.filter(s=>COORDS[s.id]&&Number.isFinite(COORDS[s.id].lat)&&Number.isFinite(COORDS[s.id].lon));}
   const shortName=s=>window.SpotName?SpotName.short(s.name):String(s.name||'').split(' — ')[0];
+  /* Les étiquettes dessinées par la carte et la planète échappent au traducteur de page : le nom court y est déjà traduit. */
+  const spotLabel=s=>window.SpotName?.label?SpotName.label(s.name):shortName(s);
   /* Nom sur deux lignes, sans le tiret long (spot-name.js) ; les sports de la feuille de région : trois pictogrammes
      au lieu des mots (« Plongée, Snorkeling, Surf » était coupé par « … »), les noms restent lus par l’étiquette. */
   const nameHtml=s=>window.SpotName?SpotName.html(s.name):esc(s.name);
@@ -908,13 +910,13 @@
     const seasons=window.OCEAN_SEASONS||null,month=new Date().getMonth(),pKey=key+'|'+(seasons?month:'');
     if(planet&&pKey!==planetData){
       planetData=pKey;
-      planet.setSpots(rows.map(s=>{const c=COORDS[s.id];return {id:s.id,lat:c.lat,lon:c.lon,name:shortName(s),act:primary(s)||'surf',country:s.country,season:!!seasons?.[s.id]?.includes(month)};}));
+      planet.setSpots(rows.map(s=>{const c=COORDS[s.id];return {id:s.id,lat:c.lat,lon:c.lon,name:spotLabel(s),act:primary(s)||'surf',country:s.country,season:!!seasons?.[s.id]?.includes(month)};}));
       if(selected)planet.setSelected(selected);
     }
     if(styled()&&map.getSource('spots')&&key!==lastData){
       lastData=key;hovered=null;
       /* k : ordre d’affichage — le spot le plus au sud passe devant, comme une vue en perspective. */
-      const feats=rows.map(s=>{const c=COORDS[s.id],a=primary(s)||'surf';return {type:'Feature',geometry:{type:'Point',coordinates:[c.lon,c.lat]},properties:{id:s.id,a,c:color(a),n:shortName(s),k:-c.lat}};});
+      const feats=rows.map(s=>{const c=COORDS[s.id],a=primary(s)||'surf';return {type:'Feature',geometry:{type:'Point',coordinates:[c.lon,c.lat]},properties:{id:s.id,a,c:color(a),n:spotLabel(s),k:-c.lat}};});
       map.getSource('spots').setData({type:'FeatureCollection',features:feats});
     }
     worldState(true);
@@ -1150,7 +1152,7 @@
         const nearby=rows.filter(s=>distance(COORDS[s.id],point)<55).sort((a,b)=>distance(COORDS[a.id],point)-distance(COORDS[b.id],point)).slice(0,20);
         if(!nearby.some(s=>s.id===chosen.id))nearby.unshift(chosen);
         nearby.forEach(s=>{
-          const marker=document.createElement('button');marker.type='button';marker.className='terrain-spot-pin';marker.textContent=shortName(s);marker.setAttribute('aria-label',`Ouvrir la fiche de ${s.name}`);
+          const marker=document.createElement('button');marker.type='button';marker.className='terrain-spot-pin';marker.textContent=spotLabel(s);marker.setAttribute('aria-label',`Ouvrir la fiche de ${s.name}`);
           marker.onclick=()=>{closeTerrain('',false);if(mapFull)setMapFull(false,true);openSpot(s.id);};
           new maplibre.Marker({element:marker,anchor:'bottom'}).setLngLat([COORDS[s.id].lon,COORDS[s.id].lat]).addTo(tmap);
         });
@@ -1221,7 +1223,7 @@
       const focus=cfg.focus&&SPOTS.find(s=>s.id===cfg.focus),steps=(cfg.steps||[]).filter(x=>COORDS[x.id]);
       const hide=new Set([cfg.focus,...steps.map(x=>x.id)]);
       const others=cfg.others===false?[]:SPOTS.filter(s=>!hide.has(s.id)&&COORDS[s.id]);
-      m.getSource('others').setData({type:'FeatureCollection',features:others.map(s=>{const c=COORDS[s.id],a=spotSports(s)[0];return {type:'Feature',geometry:{type:'Point',coordinates:[c.lon,c.lat]},properties:{id:s.id,c:color(a),n:shortName(s)}};})});
+      m.getSource('others').setData({type:'FeatureCollection',features:others.map(s=>{const c=COORDS[s.id],a=spotSports(s)[0];return {type:'Feature',geometry:{type:'Point',coordinates:[c.lon,c.lat]},properties:{id:s.id,c:color(a),n:spotLabel(s)}};})});
       const legs=[];for(let i=1;i<steps.length;i++)if(steps[i].i===steps[i-1].i+1)legs.push([steps[i-1],steps[i]]);
       m.getSource('route').setData({type:'FeatureCollection',features:legs.map(([a,b])=>({type:'Feature',geometry:{type:'LineString',coordinates:[[COORDS[a.id].lon,COORDS[a.id].lat],[COORDS[b.id].lon,COORDS[b.id].lat]]},properties:{}}))});
       for(const p of cfg.places||[]){
@@ -1236,7 +1238,7 @@
         marker(el,[COORDS[x.id].lon,COORDS[x.id].lat]);
       });
       if(focus){
-        const c=COORDS[focus.id],el=document.createElement('div');el.className='omap-selected omini-focus';el.style.setProperty('--c',color(spotSports(focus)[0]));el.innerHTML=`<span></span><b>${esc(shortName(focus))}</b>`;
+        const c=COORDS[focus.id],el=document.createElement('div');el.className='omap-selected omini-focus';el.style.setProperty('--c',color(spotSports(focus)[0]));el.innerHTML=`<span></span><b>${esc(spotLabel(focus))}</b>`;
         marker(el,[c.lon,c.lat],'bottom');
       }
       frame(false);

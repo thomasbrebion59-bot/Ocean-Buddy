@@ -54,7 +54,8 @@
       .sort((a,b)=>b.k-a.k||(a.s.id<b.s.id?-1:1));
   }
   const cover=c=>spotsOf(c).find(x=>x.p)||null;
-  const shortName=s=>String(s.name).split(' — ')[0];
+  /* Nom court du spot déjà traduit : il s’affiche dans des balises que le traducteur de page saute. */
+  const shortName=s=>window.SpotName?.label?SpotName.label(s.name):String(s.name).split(' — ')[0];
 
   /* ---------- Accueil : mots des cartes et mot du jour (sur place, hauteur inchangée) ---------- */
   function fillHome(){
