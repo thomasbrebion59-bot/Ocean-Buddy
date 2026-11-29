@@ -191,8 +191,45 @@
     /* Onglet Sécurité : un bouton court (pastille), pas le grand cadre des Conditions. Même action (data-open-level). */
     else if (!r || r.kind === 'nolevel') fit = '<p class="fx-fit"><button type="button" class="db-level sx-level" data-open-level>Choisis ton niveau</button></p>';
     el.innerHTML = `<div class="fx-danger-head"><h3 class="fx-title" id="dDangerTitle">${title}</h3>${g.n == null ? '' : dots(g.n)}</div>${text}${fit}`
-      + (g.n == null ? '' : '<small class="fx-note">Points de danger : estimation Ocean Buddy d’après les dangers listés.</small>');
+      + (g.n == null ? '' : '<small class="fx-note">Points de danger : estimation Ocean Buddy d’après les dangers listés.</small>')
+      /* Maquette « sécurité » du 29 nov. : la carte du danger porte une peinture à droite (le médaillon Sécurité en
+         attendant la sienne, ILLUSTRATIONS-A-FAIRE.md). Décorative : le texte garde toute sa place à gauche. */
+      + `<img class="fx-danger-art" src="${DANGER_CARD_ART}" alt="" width="420" height="420" decoding="async" draggable="false">`;
   }
+
+  /* Tuiles « À surveiller » (maquette « sécurité » du 29 nov.) : chaque danger du spot devient une tuile, image et deux
+     ou trois mots ; sa phrase entière se lit d’un toucher (la tuile s’ouvre sur toute la largeur) et reste toujours lue
+     par les lecteurs d’écran. Les mots sont le nom de la famille du danger, celle que app.js lui donne déjà
+     (dangerTraitKey) : rien de nouveau n’est affirmé. Image : la peinture de la famille quand elle existe (DANGER_ART,
+     chemins prévus dans ILLUSTRATIONS-A-FAIRE.md, ajoutés à DANGER_ART_READY une fois déposés), sinon son pictogramme. */
+  const DANGER_LABEL = {
+    wave: 'Vagues', eclair: 'Vagues puissantes', spirale: 'Courants', rocher: 'Rochers', corail: 'Récif', fond: 'Plage et fonds',
+    vent: 'Vent', neige: 'Eau froide', soleil: 'Soleil', pluie: 'Pluie', orage_pluie: 'Orages', cyclone_typhon: 'Cyclones',
+    surveillance: 'Surveillance', drapeau_attention: 'Drapeaux', affluence: 'Affluence', bateau: 'Bateaux', interdit: 'Interdictions',
+    secours_eloignes: 'Secours éloignés', marche: 'Accès à pied', grotte: 'Grottes', profondeur: 'Profondeur', epave_penetration: 'Épaves',
+    visibilite: 'De nuit', requin: 'Requins', meduse: 'Méduses', oursin: 'Oursins', poisson: 'Poissons', tortue: 'Tortues',
+    mammifere: 'Faune sauvage', dauphin: 'Faune marine', oiseau: 'Oiseaux', reptile: 'Reptiles', invertebre: 'Faune fragile',
+    animal_a_risque: 'Faune à risque', moustique: 'Moustiques', feuille: 'Fonds fragiles', algue: 'Algues', flamme: 'Feu et lave',
+    sante_maladie: 'Santé', temperature: 'Température', vigilance: 'À savoir', repli_attention: 'À savoir'
+  };
+  const DANGER_ART = k => `assets/fiche/dangers/${k}.webp`;
+  const DANGER_ART_READY = new Set([]);
+  const DANGER_CARD_ART = 'assets/fiche/bouee.webp';
+  function dangerTile(key, text, main) {
+    const k = Object.prototype.hasOwnProperty.call(DANGER_LABEL, key) ? key : 'vigilance';
+    const art = DANGER_ART_READY.has(k) ? `<img class="sx-tile-art" src="${DANGER_ART(k)}" alt="" width="420" height="315" loading="lazy" decoding="async" draggable="false">`
+      : `<img class="sx-tile-picto" src="assets/pictos/pictos/${k}.webp" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false">`;
+    return `<button type="button" class="danger-item sx-tile${art.includes('sx-tile-art') ? ' has-art' : ''}"${main ? ' data-main' : ''} data-danger-tile aria-expanded="false">`
+      + `<span class="di" aria-hidden="true">${art}</span><b class="sx-tile-k">${esc(DANGER_LABEL[k])}</b><span class="sx-tile-tx sr-only">${esc(text)}</span></button>`;
+  }
+  /* Toucher une tuile : elle s’ouvre (phrase entière, sur toute la largeur) ; la retoucher la referme. Une seule ouverte. */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#dDangers [data-danger-tile]'); if (!t) return;
+    const open = t.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('#dDangers [data-danger-tile][aria-expanded="true"]').forEach(o => { o.setAttribute('aria-expanded', 'false'); o.querySelector('.sx-tile-tx')?.classList.add('sr-only'); });
+    t.setAttribute('aria-expanded', String(open));
+    t.querySelector('.sx-tile-tx')?.classList.toggle('sr-only', !open);
+  });
 
   function setRow(key, html) {
     if (!host) return;
@@ -334,5 +371,5 @@
     try { if (typeof showDetailCat === 'function') showDetailCat(go.dataset.fxTab); } catch (err) {}
   });
 
-  window.OceanBefore = {update, live, normal, stamp, season, slot, cardPill, openSafety, levelButton, retry, wait, oneRetry};
+  window.OceanBefore = {update, live, normal, stamp, season, slot, cardPill, openSafety, levelButton, retry, wait, oneRetry, dangerTile};
 })();

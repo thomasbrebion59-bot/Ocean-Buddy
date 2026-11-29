@@ -70,7 +70,15 @@ test('Sécurité : ordre danger, urgences, À surveiller, baïnes, courants du m
 test('À surveiller : le danger principal, déjà en tête de l’onglet, n’est pas répété ; les autres lignes restent entières', () => {
   assert.match(app, /const dangerRow=\(d,i\)=>[^\n]*<div class="danger-item"\$\{i===0\?' data-main':''\}>/);
   assert.match(app, /ownDangers\.map\(dangerRow\)/);
-  assert.match(secu, /#detail \.sx-watch #dDangers>\.danger-item\[data-main\]\{display:none\}/);
+  /* Maquette du 29 nov. 2026 : une tuile par danger (image et deux ou trois mots). La phrase de chaque danger n’est écrite
+     qu’une fois à l’écran : celle du danger principal en tête de l’onglet, les autres d’un toucher sur leur tuile, sur
+     toute la largeur ; repliée, la phrase reste lue par les lecteurs d’écran (sr-only, jamais display:none). */
+  assert.match(app, /const dangerRow=\(d,i\)=>window\.OceanBefore&&OceanBefore\.dangerTile\?OceanBefore\.dangerTile\(dangerTraitKey\(d\[0\],d\[1\]\),d\[1\],i===0\)/);
+  const before = read('spot-before.js');
+  assert.match(before, /<b class="sx-tile-k">\$\{esc\(DANGER_LABEL\[k\]\)\}<\/b><span class="sx-tile-tx sr-only">\$\{esc\(text\)\}<\/span><\/button>/);
+  assert.match(before, /t\.querySelector\('\.sx-tile-tx'\)\?\.classList\.toggle\('sr-only', !open\);/);
+  assert.match(secu, /\.sx-tile\[aria-expanded="true"\]\{grid-column:1 \/ -1;/);
+  assert.doesNotMatch(noComments(secu), /sx-tile-tx[^{]*\{[^}]*display:none/);
   /* Même règle que la tête de l’onglet (SpotFitModel.mainDanger) : premier danger du catalogue, sinon du carnet. */
   const F = require('../spot-fit-model.js');
   assert.equal(F.mainDanger({ dangers: [['🌊', 'Vagues puissantes.'], ['🌀', 'Baïnes.']] }).text, 'Vagues puissantes.');

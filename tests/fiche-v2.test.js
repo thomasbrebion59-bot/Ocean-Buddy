@@ -392,10 +392,14 @@ test('fiche.css, Prévisions et Saisons : corps par les variables, ni capitales 
 
 test('Saisons : un titre sans sur-titre, relevés du mois en composant de la fiche, plus de point médian ni de mois répété', () => {
   const js = read('spot-data.js'), seasons = js.slice(js.indexOf('function calendar'), js.indexOf('/* Aperçu dans « Le spot »'));
-  assert.match(seasons, /<header class="sd-head"><h3 class="fx-title">Quand partir<\/h3><p class="sd-calc">\$\{CALC_NOTE\}<\/p>/);
+  /* Maquette du 29 nov. 2026 : le titre est lu par les lecteurs d’écran (la barre de l’app dit « Saisons ») et le rappel
+     « jamais une prévision » reste visible, juste sous la frise des mois. */
+  assert.match(seasons, /<header class="sd-head"><h3 class="fx-title sr-only">Quand partir<\/h3>/);
+  assert.match(seasons, /\$\{calendar\(s, c\)\}<p class="sd-calc">\$\{CALC_NOTE\}<\/p>/);
   assert.match(js, /const CALC_NOTE = 'Calculé d’après les moyennes de plusieurs années\. Ce n’est jamais une prévision\.';/);
   assert.doesNotMatch(seasons, /sd-kicker|L’année à|Mois par mois, ce que la mer/);
-  assert.match(seasons, /<div class="fx-reading sd-reading k-\$\{key\}">\$\{icon\(I\[ic\], 'fx-ic'\)\}<span class="fx-label">/);
+  /* La tuile peut porter une petite bande peinte (has-art, maquette du 29 nov.) : le composant reste celui de la fiche. */
+  assert.match(seasons, /<div class="fx-reading sd-reading k-\$\{key\}\$\{art \? ' has-art' : ''\}">\$\{icon\(I\[ic\], 'fx-ic'\)\}<span class="fx-label">/);
   assert.match(seasons, /<div class="fx-readings sd-readings">\$\{tiles\.join\(''\)\}<\/div>/);
   assert.doesNotMatch(seasons, /sd-tiles|sd-tile /);
   /* Aucune chaîne à point médian dans l’onglet (l’aperçu de l’onglet Le spot garde le sien). */

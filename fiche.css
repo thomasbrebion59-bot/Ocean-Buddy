@@ -308,10 +308,8 @@ html .ocean-v2 #detail .sx-urg #dRescue{grid-column:1 / -1;grid-row:5;justify-se
 html .ocean-v2 #detail .sx-urg #dRescue .uic{width:20px;height:20px;flex:none;padding:0;background:none;color:currentColor}
 html .ocean-v2 #detail .sx-urg #dEmergChecked{grid-column:1 / -1;grid-row:6;margin:0;font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
 
-/* À surveiller : une ligne par danger, pictogramme et phrase entière. Le danger principal (première ligne, data-main)
-   est déjà écrit en tête de l’onglet : il n’est pas répété. Sans autre danger, le bloc ne s’affiche pas. */
-#detail .sx-watch #dDangers>.danger-item[data-main]{display:none}
-html .ocean-v2 #detail .dcat[data-cat="securite"]>.sx-watch:has(#dDangers>.danger-item[data-main]):not(:has(#dDangers>.danger-item:not([data-main]))){display:none}
+/* À surveiller : une ligne par danger, pictogramme et phrase entière (repli de app.js quand spot-before.js manque ;
+   les tuiles du 29 nov. sont plus bas). */
 html .ocean-v2 #detail .sx-watch .danger-item{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:14px;align-items:start;margin:0;padding:9px 0;border:0;background:none;
   font:400 var(--fiche-text)/1.45 var(--body);color:var(--t-ink)}
 /* Pictogramme en trait (dangerTrait, app.js), couleur du texte, aligné sur la première ligne de la phrase. */
@@ -364,6 +362,69 @@ html .ocean-v2 #detail .sx-foot .flags{margin:0 0 14px}
 html .ocean-v2 #detail .sx-foot .fl-title{display:block;margin:0 0 8px}
 html .ocean-v2 #detail .sx-foot .field-flags-note{margin:0;font:400 var(--fiche-text)/1.45 var(--body);color:var(--t-ink)}
 html .ocean-v2 #detail .sx-foot .safety-note{margin:0;padding:0;border:0;border-radius:0;background:none;font:400 var(--fiche-note)/1.45 var(--body);color:var(--fiche-soft)}
+
+/* Maquette « sécurité » du 29 nov. 2026 : la carte du danger en grand (niveau, points, danger principal, peinture à
+   droite) ; les urgences : le poste de secours en carte, puis le grand bouton rouge avec le vrai numéro du pays ; les
+   dangers du spot en tuiles (image et deux ou trois mots, phrase entière d’un toucher, toujours lue par les lecteurs
+   d’écran) ; « Si tu es emporté » en schémas numérotés. Rien n’est coupé : chaque carte grandit avec son texte. */
+html .ocean-v2 #detail .dcat[data-cat="securite"]>#dDanger{position:relative;margin:0 0 14px;padding:16px 16px 14px;border-radius:var(--fiche-radius);background:color-mix(in srgb,var(--t-danger) 8%,var(--t-card))}
+#detail #dDanger>:not(.fx-danger-art){position:relative;z-index:1;max-width:60%}
+#detail #dDanger .fx-danger-head{flex-direction:column;align-items:flex-start;gap:10px;margin:0 0 8px}
+#detail #dDanger .fx-danger-head .fx-title{margin:0;font-size:calc(var(--fiche-title) * 1.12);line-height:1.05;text-wrap:balance}
+#detail #dDanger .fx-danger-head .fx-dots{gap:7px}
+#detail #dDanger .fx-danger-head .fx-dots i{width:15px;height:15px}
+#detail #dDanger .fx-danger-text{margin:0 0 6px;font-weight:600}
+#detail #dDanger .fx-fit{margin:6px 0 0}
+#detail #dDanger .fx-danger-art{position:absolute;z-index:0;top:0;right:0;bottom:0;width:44%;height:100%;border-radius:0 var(--fiche-radius) var(--fiche-radius) 0;object-fit:cover;object-position:60% 50%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%);pointer-events:none;-webkit-user-select:none;user-select:none}
+/* Urgences : plus de grande carte ; le poste de secours en carte basse, le bouton rouge sur toute la largeur. Sans numéro
+   composable (« À confirmer »), le libellé et le numéro écrit reviennent à la place du bouton. */
+html .ocean-v2 #detail .dcat[data-cat="securite"]>.safety-block{grid-template-columns:minmax(0,1fr);row-gap:0;margin:0 0 18px;padding:0;background:none!important}
+html .ocean-v2 #detail .sx-urg:has(#dCall:not([hidden])) :is(.sc-lab,.sc-num){display:none}
+html .ocean-v2 #detail .sx-urg #dRescue{grid-row:1;justify-self:stretch;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:60px;margin:0 0 10px;padding:8px 14px 8px 10px;border-radius:var(--fiche-radius);background:var(--fiche-wash);color:var(--t-ink);font:700 var(--fiche-text)/1.25 var(--body)}
+html .ocean-v2 #detail .sx-urg #dRescue>img{display:block;width:44px;height:44px;object-fit:contain}
+html .ocean-v2 #detail .sx-urg #dRescue::after{content:"";width:8px;height:8px;margin-inline-end:4px;border-top:2px solid var(--t-main);border-right:2px solid var(--t-main);transform:rotate(45deg)}
+html .ocean-v2 #detail .sx-urg .sc-lab{grid-row:2}
+html .ocean-v2 #detail .dcat[data-cat="securite"] .sx-urg .sc-num{grid-row:3}
+html .ocean-v2 #detail .sx-urg #dCall{grid-column:1 / -1;grid-row:4;min-height:58px;gap:12px;font-size:calc(var(--fiche-text) * 1.22);font-weight:800}
+html .ocean-v2 #detail .sx-urg #dCall .uic{width:22px;height:22px}
+html .ocean-v2 #detail .sx-urg #dSea{grid-row:5;margin-top:10px;font-size:var(--fiche-label)}
+html .ocean-v2 #detail .sx-urg #dEmergMore{grid-row:6;font-size:var(--fiche-label)}
+html .ocean-v2 #detail .sx-urg #dEmergChecked{grid-row:7;margin-top:4px}
+/* Les dangers du spot en tuiles : trois par rangée ; une tuile touchée s’ouvre sur toute la largeur, phrase entière. */
+html .ocean-v2 #detail .dcat[data-cat="securite"]>.sx-watch{margin-bottom:22px}
+html .ocean-v2 #detail .sx-watch #dDangers:has(>.sx-tile){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+html .ocean-v2 #detail .sx-watch #dDangers>:not(.sx-tile){grid-column:1 / -1}
+html .ocean-v2 #detail .sx-watch .danger-item.sx-tile{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:7px;min-width:0;margin:0;padding:8px 6px 10px;border:0;border-radius:var(--fiche-radius);
+  background:var(--t-card);box-shadow:0 1px 0 var(--fiche-hair),0 6px 16px -12px color-mix(in srgb,var(--t-shadow) 60%,transparent);color:var(--t-ink);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html .ocean-v2 #detail .sx-watch .sx-tile .di{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:3 / 2;margin:0;border-radius:12px;background:var(--fiche-wash)!important}
+html .ocean-v2 #detail .sx-watch .sx-tile .sx-tile-picto{display:block;width:62%;max-width:80px;height:auto;aspect-ratio:1}
+html .ocean-v2 #detail .sx-watch .sx-tile .sx-tile-art{display:block;width:100%;height:100%;border-radius:12px;object-fit:cover}
+html .ocean-v2 #detail .sx-watch .sx-tile-k{font:700 var(--fiche-label)/1.2 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+html .ocean-v2 #detail .sx-watch .sx-tile[aria-expanded="true"]{grid-column:1 / -1;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;justify-items:start;align-items:start;column-gap:12px;row-gap:4px;padding:10px 12px 12px 10px;text-align:start;box-shadow:inset 0 0 0 1.5px var(--t-main)}
+html .ocean-v2 #detail .sx-watch .sx-tile[aria-expanded="true"] .di{grid-row:1 / span 2}
+html .ocean-v2 #detail .sx-watch .sx-tile[aria-expanded="true"] .sx-tile-tx{font:400 var(--fiche-text)/1.45 var(--body);color:var(--t-ink)}
+html .ocean-v2 #detail .sx-watch .sx-tile:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+/* Si tu es emporté : les étapes en schémas numérotés côte à côte ; « Lire le détail » les remet en liste, phrases entières. */
+html .ocean-v2 #detail .dcat[data-cat="securite"]>#sdRip{display:flex;flex-direction:column}
+html .ocean-v2 #detail #sdRip>.sd-rip-part[data-rip="rip-out"]{order:-1;margin:0 0 var(--fiche-gap);padding:14px 12px 6px;border-radius:var(--fiche-radius);background:var(--fiche-wash)}
+html .ocean-v2 #detail #sdRip>.sd-rip-part[data-rip="rip-out"]+.sd-rip-part{margin-top:0}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"] h4{text-align:center}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-steps{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:4px;text-align:center}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step-tx b{font-size:var(--fiche-note);line-height:1.25}
+html .ocean-v2 #detail #sdRip .sx-step-art{display:none;width:100%;max-width:72px;height:auto;color:var(--t-main)}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step-art{display:block}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step-n{width:22px;height:22px}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-steps-more{justify-self:center;margin:4px auto 0}
+html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]{display:grid}
+
+/* Ordinateur : tuiles à leur taille de lecture, peinture de la carte du danger plafonnée. */
+@media(min-width:701px){
+  html .ocean-v2 #detail .sx-watch #dDangers:has(>.sx-tile){grid-template-columns:repeat(auto-fill,minmax(140px,180px))}
+  #detail #dDanger .fx-danger-art{width:min(44%,320px)}
+  #detail #dDanger>:not(.fx-danger-art){max-width:calc(100% - min(44%,320px))}
+}
 
 /* fin de la section Sécurité (ne rien écrire entre ces deux lignes de séparation)
    ----------------------------------------------------------------------------------------------------- */
@@ -533,6 +594,70 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail #dSeasons .sd-table tbody th{background:var(--fiche-wash)}
 /* Sources des normales : visibles, en note. */
 #detail #dSeasons>.sd-src{margin:16px 0 0;font:400 var(--fiche-note)/1.5 var(--body);color:var(--fiche-soft)}
+
+/* Maquette « saisons » du 29 nov. 2026 (spot-data.js, calendar et monthCard) : un sport à la fois, ses douze mois en
+   barres (hauteur et teinte = qualité, mois choisi entouré), la légende ; « En novembre » entre ses deux flèches, six
+   tuiles chiffrées avec leur pictogramme et, quand le médaillon existe, une petite bande peinte ; la combinaison. */
+#detail #dSeasons .sd-head{margin:0}
+#detail #dSeasons .sd-head:not(:has(.sd-gap)){display:none}
+#detail #dSeasons .sd-head p.sd-gap{margin:0 0 14px}
+#detail #dSeasons .sd-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+#detail #dSeasons .sd-act{display:inline-flex;align-items:center;gap:7px;min-height:40px;margin:0;padding:0 16px 0 7px;border:0;border-radius:999px;background:var(--fiche-wash);color:var(--t-ink);font:600 var(--fiche-label)/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#detail #dSeasons .sd-act[aria-pressed="true"]{background:var(--t-main);color:var(--t-on-main)}
+#detail #dSeasons .sd-act.is-only{cursor:default}
+#detail #dSeasons .sd-act :is(img,svg){flex:none;width:26px!important;height:26px!important;margin:0;border-radius:50%}
+#detail #dSeasons .sd-act:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail #dSeasons .sd-cal{margin:0 0 6px}
+#detail #dSeasons .sd-year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end}
+#detail #dSeasons .sd-cell.sd-mbar{display:grid;grid-template-rows:96px auto;align-items:end;justify-items:center;gap:5px;height:auto;min-width:0;margin:0;padding:4px 1px 5px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--fiche-soft);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:none}
+/* Teintes de la frise et de sa légende : le pétrole de l’app, du plus franc (Top) au plus pâle (Peu favorable). */
+#detail #dSeasons .sd-cal{--sd-b3:var(--t-main);--sd-b2:color-mix(in srgb,var(--t-main) 62%,var(--t-card));--sd-b1:color-mix(in srgb,var(--t-main) 32%,var(--t-card));--sd-b0:color-mix(in srgb,var(--t-main) 13%,var(--t-card))}
+#detail #dSeasons .sd-mbar>i{display:block;width:100%;max-width:26px;border-radius:7px 7px 4px 4px;background:var(--sd-b0)}
+#detail #dSeasons .sd-mbar.l3>i{height:100%;background:var(--sd-b3)}
+#detail #dSeasons .sd-mbar.l2>i{height:78%;background:var(--sd-b2)}
+#detail #dSeasons .sd-mbar.l1>i{height:56%;background:var(--sd-b1)}
+#detail #dSeasons .sd-mbar.l0>i{height:34%}
+#detail #dSeasons .sd-mbar.lx>i{height:18%;background:repeating-linear-gradient(45deg,var(--t-tint) 0 3px,var(--g-pale) 3px 6px)}
+#detail #dSeasons .sd-mbar>span{max-width:100%;overflow:hidden;font:500 calc(var(--fiche-note) * .81)/1.15 var(--body);letter-spacing:-.01em;white-space:nowrap}
+#detail #dSeasons .sd-mbar.now>span{font-weight:800;color:var(--t-ink)}
+#detail #dSeasons .sd-cell.sd-mbar.sel{box-shadow:inset 0 0 0 1.5px var(--t-ink)}
+#detail #dSeasons .sd-mbar.sel>span{color:var(--t-ink);font-weight:700}
+#detail #dSeasons .sd-mbar:focus-visible{outline:2px solid var(--t-main);outline-offset:1px}
+@media (hover:hover){#detail #dSeasons .sd-mbar:hover>i{filter:brightness(1.06)}}
+#detail #dSeasons .sd-cal .sd-legend{justify-content:center;gap:6px 18px;margin:10px 0 0;padding:0}
+#detail #dSeasons .sd-cal .sd-legend i{width:11px;height:11px;border-radius:50%;background:var(--sd-b0)}
+#detail #dSeasons .sd-cal .sd-legend i.l1{background:var(--sd-b1)}
+#detail #dSeasons .sd-cal .sd-legend i.l2{background:var(--sd-b2)}
+#detail #dSeasons .sd-cal .sd-legend i.l3{background:var(--sd-b3)}
+#detail #dSeasons .sd-cal .sd-cal-when{display:block;margin:8px 0 0;padding:0;text-align:center;font:600 var(--fiche-label)/1.3 var(--body);color:var(--t-ink)}
+#detail #dSeasons>p.sd-calc{margin:2px 0 18px;text-align:center;font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
+#detail #dSeasons .sd-month-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+#detail #dSeasons .sd-month-head>.sd-mpick{display:contents}
+#detail #dSeasons .sd-month-head>.fx-title{grid-column:2;grid-row:1;text-align:center;font-size:calc(var(--fiche-title) * .96)}
+#detail #dSeasons .sd-mpick>button:first-child{grid-column:1;grid-row:1}
+#detail #dSeasons .sd-mpick>button:last-child{grid-column:3;grid-row:1}
+#detail #dSeasons .sd-verdict{margin:8px 0 12px!important;text-align:center;font-size:var(--fiche-note)!important;line-height:1.45!important;color:var(--fiche-soft)!important}
+#detail #dSeasons .sd-readings{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+#detail #dSeasons .sd-reading{grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:6px;row-gap:3px;padding:9px 9px 10px;border-radius:14px;background:var(--fiche-wash);overflow:hidden}
+#detail #dSeasons .sd-reading>.fx-ic{grid-row:1;width:20px;height:20px;margin:0}
+#detail #dSeasons .sd-reading>.fx-label{grid-column:2;align-self:center;font-size:calc(var(--fiche-label) * .86);line-height:1.15}
+#detail #dSeasons .sd-reading>:is(.fx-value,.fx-sub){grid-column:1 / -1}
+#detail #dSeasons .sd-readings .fx-num{font-size:calc(var(--fiche-num) * .6)}
+#detail #dSeasons .sd-readings .fx-unit{font-size:calc(var(--fiche-note) * .92)}
+#detail #dSeasons .sd-readings .fx-value{column-gap:4px}
+#detail #dSeasons .sd-reading>.fx-sub{align-self:start;font-size:calc(var(--fiche-note) * .885);line-height:1.25}
+#detail #dSeasons .sd-reading.has-art{padding-bottom:0}
+#detail #dSeasons .sd-reading>.sd-art{grid-column:1 / -1;align-self:end;display:block;width:calc(100% + 18px);height:42px;margin:6px -9px 0;object-fit:cover;object-position:50% 78%;transform:scale(1.28);transform-origin:50% 72%;pointer-events:none;-webkit-user-select:none;user-select:none}
+#detail #dSeasons .sd-month>.sd-suit{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:var(--fiche-wash)}
+#detail #dSeasons .sd-suit>:is(.sd-suit-ic,.sd-suit-art){grid-row:1 / span 2;width:46px;height:46px;padding:9px;box-sizing:border-box;border-radius:50%;background:var(--t-card);color:var(--t-main)}
+#detail #dSeasons .sd-suit>.sd-suit-art{padding:0;object-fit:cover}
+#detail #dSeasons .sd-month>.sd-suit b{font:600 var(--fiche-text)/1.3 var(--body)}
+
+@media(min-width:701px){
+  #detail #dSeasons .sd-year{max-width:640px;margin:0 auto}
+  #detail #dSeasons>p.sd-calc{max-width:none;margin-inline:auto}
+  #detail #dSeasons .sd-readings,#detail #dSeasons .sd-month>.sd-suit,#detail #dSeasons .sd-month-head{max-width:720px;margin-inline:auto}
+}
 
 /* fin de la section Saisons (ne rien écrire entre ces deux lignes de séparation)
    ----------------------------------------------------------------------------------------------------- */
@@ -1363,3 +1488,98 @@ body.reduce-motion #detail .gl-ptile{transition:none}
    La case de la marée devient un conteneur : le mot garde sa taille quand il tient, et rapetisse seulement s'il le faut. */
 #detail .fx-reading[data-reading="tide"]{container-type:inline-size}
 #detail .fx-reading[data-reading="tide"] .fx-word{font-size:min(calc(var(--fiche-num) * .52),5.6vw,calc((100cqi - 37px) / 5.9))}
+
+/* =====================================================================================================
+   MAQUETTES DU 29 NOV. 2026, PREMIÈRE MOITIÉ DE LA FICHE (accueil, Conditions ; Saisons et Sécurité dans leurs sections)
+   Direction validée : la DA actuelle (crème et pétrole, police de l’app), plus d’images, moins de texte. Téléphone
+   seulement : l’ordinateur garde sa mise en page.
+   ===================================================================================================== */
+@media(max-width:700px){
+  /* Accueil : photo un peu moins haute, pastilles et trois chiffres plus compacts, plus d’air autour des médaillons. */
+  .ocean-v2 #detail{--px-below:324px}
+  html .ocean-v2 #detail #detailHero .htxt{padding:12px 20px 4px}
+  html .ocean-v2 #detail #detailHero h2{font-size:clamp(32px,9.4vw,42px)}
+  html .ocean-v2 #detail #detailHero .hero-credit{margin-top:2px;font-size:11px}
+  html .ocean-v2 #detail #detailHero .dfacts{gap:6px;padding:4px 20px 12px}
+  html .ocean-v2 #detail #detailHero .dfacts .dfact{min-height:30px;padding:3px 11px 3px 4px;gap:6px;font-size:12px;line-height:1.2}
+  html .ocean-v2 #detail #detailHero .dfacts .dfact img{width:24px!important;height:24px!important}
+  #detail .hx-now{gap:7px;padding:0 16px 16px}
+  #detail .hx-chip{min-height:50px;padding:7px 10px;gap:7px;border-radius:14px}
+  #detail .hx-chip>.fx-ic{width:21px;height:21px}
+  #detail .hx-val{font-size:20px}
+  #detail .hx-val small{font-size:12px}
+  #detail .hx-lab{font-size:12px}
+  #detail .px-start{padding-top:22px}
+  #detail .px-start>.fx-title{margin:0 0 16px;font-size:21px}
+  #detail .px-meds{gap:22px 12px}
+  #detail .px-med{gap:7px}
+  #detail .px-med img{max-width:80px}
+  #detail .px-actions{margin-top:20px}
+}
+@media(max-width:700px) and (max-height:740px){
+  .ocean-v2 #detail{--px-below:252px}
+  html .ocean-v2 #detail #detailHero h2{font-size:clamp(30px,8.6vw,38px)}
+  #detail .px-start{padding-top:14px}
+  #detail .px-start>.fx-title{margin-bottom:10px;font-size:19px}
+  #detail .px-meds{gap:12px 8px}
+  #detail .px-med{gap:5px}
+  #detail .px-med img{max-width:66px}
+  #detail .px-actions{margin-top:14px}
+}
+
+/* Conditions (maquette 2-page-conditions) : sur un téléphone de 390 × 844, le sport, l’alerte, la scène « Maintenant »,
+   l’eau et la marée côte à côte, ton créneau en pastille et la rangée des prochains jours tiennent sans défiler. Le reste
+   (sept jours, heure par heure, explications) suit dessous ou reste replié. */
+@media(max-width:959px){
+  html .ocean-v2 #detail .dtabs{margin-bottom:10px}
+  #detail .dcat[data-cat="meteo"]{container-type:inline-size}
+  #detail .dcat[data-cat="meteo"]>#immersionContext{margin:0 0 10px}
+  #detail #immersionContext .im-activity-choices button{min-height:38px;padding:0 13px 0 6px}
+  #detail .dcat[data-cat="meteo"] .fx-alert{gap:2px;margin:0 0 8px;padding:8px 12px 9px;border-radius:14px}
+  #detail .dcat[data-cat="meteo"] .fx-alert-tx{font-size:var(--fiche-label);line-height:1.35}
+  #detail .dcat[data-cat="meteo"] #dNow>.fx-head{margin:0 0 4px;min-height:16px}
+  #detail .dcat[data-cat="meteo"] #dNow>.fx-head .fx-stamp{font-size:12px;line-height:16px}
+  /* La scène : le texte sur le ciel, la mer et la vague dessous ; le haut du ciel (uni) est rogné. La hauteur suit la
+     largeur (29 % : la mer et le sable du dessin), plus la place des chiffres. */
+  #detail .dcat[data-cat="meteo"] #spotWeek>.fx-scene-wrap>.fx-scene{aspect-ratio:auto;height:calc(29cqw + 94px);margin:0 0 8px}
+  #detail .dcat[data-cat="meteo"] .spot-week-loading:not(.is-failed){aspect-ratio:auto;height:calc(29cqw + 94px);margin:0 0 8px}
+  #detail .fx-scene .sc-now{padding:10px 14px;column-gap:12px}
+  #detail .fx-scene .sc-day{margin:0 0 2px;font-size:13px}
+  #detail .fx-scene .sc-lab{font-size:12.5px;line-height:1.2}
+  #detail .fx-scene .sc-val .fx-num{font-size:34px}
+  #detail .fx-scene .sc-val .fx-unit{font-size:13px}
+  #detail .fx-scene .sc-sub{font-size:12px;line-height:1.25}
+  /* « Jusqu’à … aujourd’hui » : le même maximum est écrit sur la carte « Aujourd’hui » des prochains jours. */
+  #detail .fx-scene .sc-max{display:none}
+  /* Eau et marée : deux tuiles basses, le pictogramme à côté du libellé. */
+  #detail .dcat[data-cat="meteo"] #dNow>.fx-row{margin:0 0 10px}
+  #detail .dcat[data-cat="meteo"]:not(:has(.spot-week-empty,.spot-week-loading.is-failed)) .fx-readings{gap:8px;min-height:0}
+  #detail .dcat[data-cat="meteo"]:not(:has(.spot-week-empty,.spot-week-loading.is-failed)) .fx-readings>:is([data-reading="temp"],[data-reading="tide"]){grid-template-columns:20px minmax(0,1fr);column-gap:7px;padding:8px 11px 9px;border-radius:14px}
+  #detail .dcat[data-cat="meteo"] .fx-readings>.fx-reading>.fx-ic{grid-row:1;width:20px;height:20px;margin-top:-1px}
+  #detail .dcat[data-cat="meteo"] .fx-readings>.fx-reading>:is(.fx-value,.fx-sub){grid-column:1 / -1}
+  #detail .dcat[data-cat="meteo"] .fx-readings>.fx-reading>.fx-label{font-size:13px}
+  #detail .dcat[data-cat="meteo"] .fx-readings .fx-num{font-size:32px}
+  #detail .dcat[data-cat="meteo"] .fx-readings>.fx-reading>.fx-value{min-height:0}
+  #detail .dcat[data-cat="meteo"] .fx-readings>.fx-reading>.fx-sub{font-size:12px;line-height:1.25;min-height:0}
+  #detail .dcat[data-cat="meteo"] .fx-reading[data-reading="tide"] .fx-word{font-size:min(21px,calc((100cqi - 4px) / 5.9))}
+  #detail .dcat[data-cat="meteo"] .fx-tide{max-width:84px;margin-top:2px}
+  /* Ton créneau : le libellé, puis la pastille du créneau. */
+  #detail .dcat[data-cat="meteo"] #dNow>.fx-slot{margin:0 0 12px;padding:8px 0 0;column-gap:8px;grid-template-columns:22px auto minmax(0,1fr);align-items:center}
+  #detail .dcat[data-cat="meteo"] .fx-slot>.fx-ic{width:22px;height:22px;margin:0}
+  #detail .dcat[data-cat="meteo"] .fx-slot-k{grid-column:2;font-size:13px;white-space:nowrap}
+  #detail .dcat[data-cat="meteo"] .fx-slot>.db-v{grid-column:3;align-items:center;gap:4px 8px;min-height:30px;font-size:var(--fiche-label)}
+  #detail .dcat[data-cat="meteo"] .fx-slot>.db-v>span:first-child:not(.db-muted):not(.db-q){display:inline-block;padding:5px 12px;line-height:20px;border-radius:999px;background:color-mix(in srgb,var(--t-sun) 26%,var(--t-card))}
+  #detail .dcat[data-cat="meteo"] .fx-slot>.db-v>.db-muted{display:inline-block;padding:5px 12px;line-height:20px;border-radius:999px;background:var(--fiche-wash)}
+  html .ocean-v2 #detail .dcat[data-cat="meteo"] .fx-slot .db-level{min-height:40px;margin:0;padding:8px 16px}
+  /* Les prochains jours : la rangée d’abord, la note dessous. */
+  #detail .dcat[data-cat="meteo"] #spotWeek>.fx-next{display:flex;flex-direction:column;margin:0 0 var(--fiche-gap)}
+  #detail .dcat[data-cat="meteo"] .fx-next>.fx-title{order:0;margin:0 0 8px;font-size:17px}
+  #detail .dcat[data-cat="meteo"] .fx-next>.fx-days{order:1}
+  #detail .dcat[data-cat="meteo"] .fx-next>.fx-days-note{order:2;margin:8px 0 0}
+  #detail .dcat[data-cat="meteo"] .fx-next>.fx-more{order:3;align-self:flex-start}
+  #detail .dcat[data-cat="meteo"] .fx-day{gap:4px;padding:8px 10px 9px;border-radius:14px}
+  #detail .dcat[data-cat="meteo"] .fx-day>b{font-size:13px}
+  #detail .dcat[data-cat="meteo"] .fx-day-row{font-size:12.5px}
+  #detail .dcat[data-cat="meteo"] .fx-day-row:first-of-type{font-size:13.5px}
+  #detail .dcat[data-cat="meteo"] .fx-day-row .fx-ic{width:16px;height:16px}
+}

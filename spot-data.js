@@ -49,7 +49,10 @@
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     cal: '<path d="M4 6h16v14H4zM8 3v5M16 3v5M4 10h16"/>',
     fish: '<ellipse cx="10.5" cy="12" rx="7.5" ry="4.6"/><path d="M18 12 22 8.6v6.8z"/><circle cx="6.5" cy="11.2" r=".9" fill="currentColor"/>',
-    table: '<path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/>'
+    table: '<path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/>',
+    water: '<path d="M2.5 8c2 0 2.5-1.5 4.75-1.5S10 8 12 8s2.5-1.5 4.75-1.5S19.5 8 21.5 8M2.5 13c2 0 2.5-1.5 4.75-1.5S10 13 12 13s2.5-1.5 4.75-1.5S19.5 13 21.5 13M2.5 18c2 0 2.5-1.5 4.75-1.5S10 18 12 18s2.5-1.5 4.75-1.5S19.5 18 21.5 18"/>',
+    /* Combinaison courte, en trait (le dessin peint viendra : MONTH_ART.suit). */
+    suit: '<path d="M9 3.5h6l4.5 3.2-1.9 3.6-1.9-1v6.2l1 6h-4.1L12 16.8l-.6 4.7H7.3l1-6V9.3l-1.9 1-1.9-3.6z"/><path d="M12 3.6v8.6"/>'
   };
 
   /* ---------------- Chargement ---------------- */
@@ -102,7 +105,8 @@
   function suitLine(act, d) {
     if (!M.SUIT_ACTS.includes(act) || d.sea == null) return '';
     const txt = SUIT_TXT[M.wetsuit(d.sea).join(',')];
-    return txt ? `<div class="sd-suit"><b>Combinaison (repère) : ${esc(txt)}</b><small>Repère selon la température moyenne de l’eau (NOAA).</small></div>` : '';
+    const art = artOf('suit'), pic = art ? `<img class="sd-suit-art" src="${art}" alt="" width="420" height="420" loading="lazy" decoding="async">` : icon(I.suit, 'sd-suit-ic');
+    return txt ? '<div class="sd-suit">' + pic + `<b>Combinaison (repère) : ${esc(txt)}</b><small>Repère selon la température moyenne de l’eau (NOAA).</small></div>` : '';
   }
   /* Le carnet donne une saison mais aucun mois ne ressort des carnets et des moyennes climatiques à la fois. */
   function seasonsGap(s) {
@@ -121,24 +125,31 @@
   /* Faune et calendrier des Saisons : la période s’écrit en toutes lettres, dans la langue de l’app (SpotDataModel.periodText). */
   const uiLang = () => (window.OB_I18N && OB_I18N.lang) || 'fr';
   const periodText = (ranges, mostly) => M.periodText(ranges, m => monthName(m), uiLang(), mostly);
+  /* Maquette « saisons » du 29 nov. 2026 : un sport à la fois (pastilles au-dessus quand le spot en a plusieurs), ses
+     douze mois en barres dont la hauteur et la teinte disent la qualité, le mois choisi entouré ; la légende, puis la
+     période en toutes lettres. Les barres restent des boutons (data-sd-month) : toucher un mois le choisit. */
+  const monthShort = m => monthName(m, 'short');
   function calendar(s, c) {
     const acts = (typeof spotSports === 'function' ? spotSports(s) : s.sports).filter(a => M.year(c, a, s.level).some(v => v != null));
     if (!acts.length) return '';
-    const head = Array.from({ length: 12 }, (_, m) => `<span class="sd-cal-m${m === new Date().getMonth() ? ' now' : ''}" aria-hidden="true">${esc(monthLetter(m))}</span>`).join('');
-    const rows = acts.map(a => {
-      /* La période affichée sous le sport = les mois de la meilleure case de la bande (même couleur, même coche), pour que
-         le libellé et les cases disent la même chose (douze mois « Top » : « toute l’année »). Règle partagée avec le guide
-         des pays : SpotDataModel.topMonths. */
-      const y = M.year(c, a, s.level), b = M.topMonths(y);
-      const cells = y.map((v, m) => {
-        const L = M.level(v);
-        return `<button type="button" class="sd-cell l${L ?? 'x'}${m === selMonth && a === (selAct || curAct(s)) ? ' sel' : ''}" data-sd-month="${m}" data-sd-act="${a}" aria-label="${esc(monthName(m))} : ${esc(L == null ? 'donnée indisponible' : LEVEL_TXT[L])}">${L === 3 ? '<i aria-hidden="true">✓</i>' : ''}</button>`;
-      }).join('');
-      return `<div class="sd-cal-row"><div class="sd-cal-act">${typeof sportIcon === 'function' ? sportIcon(a) : ''}<span><b>${esc(sportLabel(a))}</b></span></div><div class="sd-cal-cells">${cells}</div>${b.ranges.length ? `<small class="sd-cal-when" translate="no" data-no-i18n>${esc(periodText(b.ranges))}</small>` : '<small class="sd-cal-when">Pas de période nette</small>'}</div>`;
+    const want = selAct || curAct(s), a = acts.includes(want) ? want : acts[0], now = new Date().getMonth();
+    const chip = x => `${typeof sportIcon === 'function' ? sportIcon(x) : ''}<span>${esc(sportLabel(x))}</span>`;
+    const pick = acts.length > 1
+      ? `<div class="sd-acts" role="group" aria-label="Choisir le sport">${acts.map(x => `<button type="button" class="sd-act" data-sd-pick="${x}" aria-pressed="${x === a}">${chip(x)}</button>`).join('')}</div>`
+      : `<div class="sd-acts"><span class="sd-act is-only">${chip(a)}</span></div>`;
+    /* La période affichée sous les barres = les mois de la meilleure barre, pour que le libellé et les barres disent la
+       même chose (douze mois « Top » : « toute l’année »). Règle partagée avec le guide des pays : SpotDataModel.topMonths. */
+    const y = M.year(c, a, s.level), b = M.topMonths(y);
+    const bars = y.map((v, m) => {
+      const L = M.level(v);
+      return `<button type="button" class="sd-cell sd-mbar l${L ?? 'x'}${m === selMonth ? ' sel' : ''}${m === now ? ' now' : ''}" data-sd-month="${m}" data-sd-act="${a}" aria-pressed="${m === selMonth}" aria-label="${esc(monthName(m))} : ${esc(L == null ? 'donnée indisponible' : LEVEL_TXT[L])}"><i aria-hidden="true"></i><span aria-hidden="true"${NT}>${esc(monthShort(m))}</span></button>`;
     }).join('');
-    return `<div class="sd-cal" role="group" aria-label="Calendrier des activités">
-      <div class="sd-cal-row sd-cal-head"><div class="sd-cal-act"></div><div class="sd-cal-cells">${head}</div></div>${rows}
-      <div class="sd-legend" aria-hidden="true"><span><i class="l0"></i>Peu favorable</span><span><i class="l1"></i>Possible</span><span><i class="l2"></i>Bon</span><span><i class="l3"></i>Top</span></div>
+    const seen = new Set(y.map(v => M.level(v)));
+    const legend = [3, 2, 1, 0].filter(L => L > 0 || seen.has(0)).map(L => `<span><i class="l${L}"></i>${esc(LEVEL_TXT[L])}</span>`).join('');
+    return `<div class="sd-cal" role="group" aria-label="Calendrier des activités">${pick}
+      <div class="sd-year">${bars}</div>
+      <div class="sd-legend" aria-hidden="true">${legend}</div>
+      ${b.ranges.length ? `<small class="sd-cal-when" translate="no" data-no-i18n>${esc(periodText(b.ranges))}</small>` : '<small class="sd-cal-when">Pas de période nette</small>'}
     </div>`;
   }
 
@@ -151,19 +162,29 @@
       if (n && u) return [n, u]; } catch (e) {}
     return [num(v), ''];
   };
+  /* Petite bande peinte au pied d’une tuile du mois (maquette « saisons ») : les médaillons de la fiche quand ils montrent
+     la même chose. Les autres chemins sont prévus (ILLUSTRATIONS-A-FAIRE.md) et ne sont demandés qu’une fois l’image
+     déposée et ajoutée à ART_READY : sans elle, la tuile garde son pictogramme, sans bande. */
+  const MONTH_ART = { sea: 'assets/fiche/eau.webp', sunh: 'assets/fiche/soleil.webp', wave: 'assets/fiche/houle.webp',
+    air: 'assets/fiche/saisons/air.webp', rain: 'assets/fiche/saisons/pluie.webp', wind: 'assets/fiche/saisons/vent.webp', suit: 'assets/fiche/saisons/combinaison.webp' };
+  const ART_READY = new Set(['assets/fiche/eau.webp', 'assets/fiche/soleil.webp', 'assets/fiche/houle.webp']);
+  const artOf = key => (ART_READY.has(MONTH_ART[key]) ? MONTH_ART[key] : '');
   function reading(ic, label, n, unit, sub, key) {
-    return `<div class="fx-reading sd-reading k-${key}">${icon(I[ic], 'fx-ic')}<span class="fx-label">${esc(label)}</span><span class="fx-value"><span class="fx-num">${esc(n)}</span>${unit ? `<span class="fx-unit">${esc(unit)}</span>` : ''}</span><span class="fx-sub">${esc(sub)}</span></div>`;
+    const art = artOf(key);
+    return `<div class="fx-reading sd-reading k-${key}${art ? ' has-art' : ''}">${icon(I[ic], 'fx-ic')}<span class="fx-label">${esc(label)}</span><span class="fx-value"><span class="fx-num">${esc(n)}</span>${unit ? `<span class="fx-unit">${esc(unit)}</span>` : ''}</span><span class="fx-sub">${esc(sub)}</span>${art ? `<img class="sd-art" src="${art}" alt="" width="420" height="420" loading="lazy" decoding="async" draggable="false">` : ''}</div>`;
   }
   function monthCard(s, c) {
     const d = M.month(c, selMonth), act = selAct || curAct(s), sc = M.score(act, d, s.level), L = M.level(sc);
     const tiles = [];
-    if (d.sea != null) { const c = uConv('temp', d.sea); tiles.push(reading('temp', 'Eau', num(c.v, c.d), c.unit, 'moyenne de surface', 'sea')); }
-    if (d.tx != null) tiles.push(reading('sun', 'Air', `${num(uConv('temp', d.tx).v)}°`, `/ ${num(uConv('temp', d.tn).v)}°`, 'max / min du jour', 'air'));
+    if (d.sea != null) { const c = uConv('temp', d.sea); tiles.push(reading('water', 'Eau', num(c.v, c.d), c.unit, 'moyenne de surface', 'sea')); }
+    if (d.tx != null) tiles.push(reading('temp', 'Air', `${num(uConv('temp', d.tx).v)}°`, `/ ${num(uConv('temp', d.tn).v)}°`, 'max / min du jour', 'air'));
     if (d.sun != null) tiles.push(reading('sun', 'Soleil', `≈ ${num(d.sun)}`, 'h', 'par jour, estimé', 'sunh'));
     if (d.wet != null) { const [n, u] = unitParts(d.wet); tiles.push(reading('rain', 'Pluie', n, u, `${num(d.rain)} mm dans le mois`, 'rain')); }
     /* Houle : la période à côté de la hauteur, comme dans Conditions (« m (12 s) ») ; la direction en sous-ligne. */
     if (d.waves) { const c = uConv('length', d.hs); tiles.push(reading('wave', 'Houle au large', num(c.v, c.d), `${c.unit} (${num(d.tp)} s)`, M.DIR_FROM[d.dir] ? `venue ${M.DIR_FROM[d.dir]}` : '', 'wave')); }
     if (d.wind != null) { const c = uConv('wind', d.wind); tiles.push(reading('wind', 'Vent', num(c.v, c.d), c.unit, d.kite != null ? `${num(d.kite)} % de jours ≥ ${uShow('wind', 25).replace(' ', ' ')}` : '', 'wind')); }
+    /* Les tuiles qui ont leur bande peinte d’abord : chaque rangée de trois garde la même hauteur. */
+    tiles.sort((x, y) => (y.includes(' has-art') ? 1 : 0) - (x.includes(' has-art') ? 1 : 0));
     /* Verdict : une pastille à elle seule (gabarit « <b>{0} : {1}</b> », traduit d’un bloc par i18n.js, ponctuation de la
        langue) ; le titre « En novembre » dit déjà le mois, le verdict ne le répète plus. Puis les raisons (verdictWhy). */
     const head = L == null ? '' : `<b>${esc(sportLabel(act))} : ${esc(LEVEL_TXT[L].toLowerCase())}</b>`;
@@ -171,8 +192,9 @@
     const verdict = L == null ? '' : `<p class="sd-verdict l${L}"><span class="sd-vmain">${head}</span>${why ? ' ' + why : ''}</p>`;
     return `<div class="sd-month" aria-live="polite">
       <div class="sd-month-head"><h4 class="fx-title fx-title-s">En ${esc(monthName(selMonth))}</h4>${monthPicker()}</div>
-      ${verdict}${suitLine(act, d)}
+      ${verdict}
       <div class="fx-readings sd-readings">${tiles.join('')}</div>
+      ${suitLine(act, d)}
     </div>`;
   }
   function verdictWhy(act, d) {
@@ -286,9 +308,11 @@
     if (!c) { host.innerHTML = '<p class="sd-empty">Les normales climatiques de ce spot ne sont pas encore disponibles.</p>'; return; }
     const acts = typeof spotSports === 'function' ? spotSports(s) : s.sports;
     if (!selAct || !acts.includes(selAct)) selAct = curAct(s);
-    /* Fiche v2 : un titre, puis le rappel « moyennes de plusieurs années, jamais une prévision » (toujours visible). */
-    host.innerHTML = `<header class="sd-head"><h3 class="fx-title">Quand partir</h3><p class="sd-calc">${CALC_NOTE}</p>${seasonsGap(s) ? `<p class="sd-gap">${GAP_NOTE}</p>` : ''}</header>
-      ${calendar(s, c)}${monthCard(s, c)}${charts(c)}${rose(c)}${table(c)}${sources(c)}`;
+    /* Maquette du 29 nov. : le titre « Quand partir » est lu par les lecteurs d’écran (la barre de l’app dit « Saisons ») ;
+       le désaccord carnet / moyennes reste en tête ; le rappel « moyennes de plusieurs années, jamais une prévision »
+       reste visible, en note, sous la frise des mois. */
+    host.innerHTML = `<header class="sd-head"><h3 class="fx-title sr-only">Quand partir</h3>${seasonsGap(s) ? `<p class="sd-gap">${GAP_NOTE}</p>` : ''}</header>
+      ${calendar(s, c)}<p class="sd-calc">${CALC_NOTE}</p>${monthCard(s, c)}${charts(c)}${rose(c)}${table(c)}${sources(c)}`;
   }
 
   /* Aperçu dans « Le spot » et repère dans l’en-tête */
@@ -450,6 +474,8 @@
   document.addEventListener('click', e => {
     const wm = e.target.closest('#dWild [data-wild-month]');
     if (wm) { wildMonth = +wm.dataset.wildMonth; paintWildMonth(); return; }
+    const pk = e.target.closest('[data-sd-pick]');
+    if (pk && $('#dSeasons')?.contains(pk)) { if (pk.dataset.sdPick !== selAct) { selAct = pk.dataset.sdPick; refresh(false, true); } return; }
     const m = e.target.closest('[data-sd-month]');
     if (m && $('#dSeasons')?.contains(m)) { selMonth = +m.dataset.sdMonth; if (m.dataset.sdAct) selAct = m.dataset.sdAct; refresh(); return; }
     const st = e.target.closest('[data-sd-step]');
@@ -462,14 +488,16 @@
     const m = e.target.closest?.('.sd-hit');
     if (m && +m.dataset.sdMonth !== selMonth) { selMonth = +m.dataset.sdMonth; refresh(true); }
   });
-  function refresh(keepFocus) {
+  function refresh(keepFocus, sportChanged) {
     if (!cur || !window.OCEAN_CLIMATE) return;
     const c = OCEAN_CLIMATE.spots[cur.id];
     const host = $('#dSeasons'); if (!host || !c) return;
     const open = host.querySelector('.sd-table')?.open;
+    /* Autre sport : sa frise remplace la précédente, le focus reste sur la pastille touchée. */
+    if (sportChanged) { host.querySelector('.sd-cal')?.replaceWith(htmlNode(calendar(cur, c))); host.querySelector(`[data-sd-pick="${selAct}"]`)?.focus({ preventScroll: true }); }
     host.querySelector('.sd-month')?.replaceWith(htmlNode(monthCard(cur, c)));
     host.querySelector('.sd-charts')?.replaceWith(htmlNode(charts(c)));
-    host.querySelectorAll('.sd-cell').forEach(b => b.classList.toggle('sel', +b.dataset.sdMonth === selMonth && b.dataset.sdAct === (selAct || curAct(cur))));
+    host.querySelectorAll('.sd-cell').forEach(b => { const on = +b.dataset.sdMonth === selMonth && b.dataset.sdAct === (selAct || curAct(cur)); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); });
     if (open) host.querySelector('.sd-table').open = true;
     void keepFocus;
   }
@@ -587,10 +615,20 @@
   }
   /* Étapes : un titre de quelques mots toujours affiché ; le détail suit d’un toucher (.is-detail, replis.js). « Si tu es
      emporté » est une suite d’actions, donc numérotée ; les signes d’un courant ne le sont pas. */
+  /* Maquette « sécurité » du 29 nov. : « Si tu es emporté » en schémas numérotés, un petit dessin en trait par étape
+     (ripSafety, même ordre : reste calme, garde ta planche, lève un bras et appelle, sors par le côté). */
+  const WATER = '<path d="M3 31c4.6 0 4.6-2.6 9.2-2.6s4.6 2.6 9.2 2.6 4.6-2.6 9.2-2.6 4.6 2.6 9.2 2.6 4.6-2.6 9.2-2.6 4.6 2.6 9.2 2.6"/>';
+  const RIP_ART = [
+    WATER + '<circle cx="32" cy="20" r="4.6"/><path d="M24.5 30.5c1.2-3.6 4.2-5 7.5-5s6.3 1.4 7.5 5"/>',
+    WATER + '<rect x="9" y="24" width="45" height="5.5" rx="2.75"/><circle cx="45" cy="17.5" r="3.8"/><path d="M41.5 21.5 20 22.5M36 22l-5.5-6.5"/>',
+    WATER + '<circle cx="27" cy="21" r="4.6"/><path d="M20 30.5c1-3.2 3.8-4.6 7-4.6 2.2 0 4 .6 5.3 1.8M31 24.5 37 9.5"/><path d="M41.5 9.5a6 6 0 0 1 0 7.5M45 6.5a10.5 10.5 0 0 1 0 13.5"/>',
+    '<path d="M3 40h58"/><path d="M14 36V12" stroke-dasharray="3 3.5"/><path d="m10.5 15.5 3.5-4 3.5 4"/><path d="M20 15h21"/><path d="m37.5 11.5 4 3.5-4 3.5"/><path d="m45 18 6.5 15"/><path d="m47.2 31.8 4.3 1.8 1.4-4.5"/>'
+  ];
+  const ripArt = i => (RIP_ART[i] ? `<svg class="sx-step-art" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${RIP_ART[i]}</svg>` : '');
   function ripSteps(b) {
     const ordered = b.id === 'rip-out', tag = ordered ? 'ol' : 'ul';
     const step = (ln, i) => { const [lead, more] = Array.isArray(ln) ? ln : [ln, ''];
-      return `<li class="sx-step">${ordered ? `<span class="sx-step-n" aria-hidden="true">${i + 1}</span>` : '<span class="sx-step-dot" aria-hidden="true"></span>'}<span class="sx-step-tx"><b>${esc(lead)}</b>${more ? `<span class="sx-step-more">${esc(more)}</span>` : ''}</span></li>`; };
+      return `<li class="sx-step">${ordered ? `<span class="sx-step-n" aria-hidden="true">${i + 1}</span>${ripArt(i)}` : '<span class="sx-step-dot" aria-hidden="true"></span>'}<span class="sx-step-tx"><b>${esc(lead)}</b>${more ? `<span class="sx-step-more">${esc(more)}</span>` : ''}</span></li>`; };
     return `<${tag} class="sx-steps">${b.lines.map(step).join('')}</${tag}>`;
   }
   function renderRip(s) {

@@ -1482,7 +1482,9 @@ function openSpot(id){
   /* La première ligne est le danger principal, déjà écrit en entier en tête de l'onglet Sécurité (data-main : elle n'est
      pas répétée dans « À surveiller », fiche.css). Sans danger listé, « Danger non évalué » est déjà le titre de l’onglet :
      data-unrated ne le répète pas, la consigne reste. */
-  const dangerRow=(d,i)=>`<div class="danger-item"${i===0?' data-main':''}><span class="di">${dangerTrait(dangerTraitKey(d[0],d[1]))}</span><span>${esc(d[1])}</span></div>`;
+  /* Maquette « sécurité » du 29 nov. : une tuile par danger (image et deux ou trois mots, phrase entière d'un toucher,
+     spot-before.js dangerTile) ; la ligne d'avant reste le repli si ce module manque. */
+  const dangerRow=(d,i)=>window.OceanBefore&&OceanBefore.dangerTile?OceanBefore.dangerTile(dangerTraitKey(d[0],d[1]),d[1],i===0):`<div class="danger-item"${i===0?' data-main':''}><span class="di">${dangerTrait(dangerTraitKey(d[0],d[1]))}</span><span>${esc(d[1])}</span></div>`;
   const ownDangers=(Array.isArray(s.dangers)?s.dangers:[]).filter(d=>Array.isArray(d)&&d[1]);
   const carnetDangers=!ownDangers.length&&s.carnet&&Array.isArray(s.carnet.dangers)?s.carnet.dangers.filter(d=>Array.isArray(d)&&d[1]):[];
   document.getElementById('dDangers').innerHTML=ownDangers.map(dangerRow).join('')||(carnetDangers.length?carnetTag()+carnetDangers.map(dangerRow).join(''):'')||'<p data-unrated><b>Danger non évalué</b></p><p>Vérifie les consignes locales avant ta sortie.</p>';
