@@ -15,11 +15,11 @@
    de l’écran. Étirée à la largeur de la colonne, elle revient à la ligne ; la rangée de pastilles défile.) */
 /* « Le spot en détail » (29 nov.) : description, repères pratiques, conseil et bon geste, repliés ensemble, en tête des replis. */
 .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>.obf-head[data-obf-group="spot"]{order:11}
-.ocean-v2 #detail .dcat[data-cat="infos"].field-overview>:is(.field-visit,.field-tip,#guideSpirit){order:11}
+.ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#guideSpirit{order:11}
+/* Repères pratiques et conseil de Poulpy : toujours en vue, juste avant les replis (revue du 30 nov.). */
+.ocean-v2 #detail .dcat[data-cat="infos"].field-overview>:is(.field-visit,.field-tip){order:10}
 .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>.obf-head[data-obf-group="anecdote"]{order:12}
 .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>.anec-block{order:12}
-.ocean-v2 #detail .dcat[data-cat="infos"].field-overview>.field-visit{order:13}
-.ocean-v2 #detail .dcat[data-cat="infos"].field-overview>.field-tip{order:14}
 .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#guideSpirit{order:15}
 .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>.field-reference{order:16}
 .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>.obf-head[data-obf-group="images"]{order:40}
@@ -32,12 +32,12 @@
 .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#dLogBtn{order:95}
 
 /* Sections fermées : leurs membres ne sont pas rendus (display, jamais retirés du DOM). */
-#detail .dcat[data-cat="infos"]:not([data-open~="spot"])>:is(.field-story,.field-visit,.field-tip,#guideSpirit),
+#detail .dcat[data-cat="infos"]:not([data-open~="spot"])>:is(.field-story,#guideSpirit),
 #detail .dcat[data-cat="infos"]:not([data-open~="anecdote"])>:is(.anec-block),
 #detail .dcat[data-cat="infos"]:not([data-open~="reperes"])>:is(#spotImmersion),
 #detail .dcat[data-cat="infos"]:not([data-open~="images"])>:is(#spotPhotoStrip,#obVoyageBanner,#spotVideoPanel,#spotAreaMap){display:none!important}
 /* Section ouverte : fondu montant (opacité et transform), une fois à l’ouverture. */
-#detail .dcat[data-cat="infos"][data-open~="spot"]>:is(.field-story,.field-visit,.field-tip,#guideSpirit),
+#detail .dcat[data-cat="infos"][data-open~="spot"]>:is(.field-story,#guideSpirit),
 #detail .dcat[data-cat="infos"][data-open~="anecdote"]>:is(.anec-block),
 #detail .dcat[data-cat="infos"][data-open~="reperes"]>:is(#spotImmersion),
 #detail .dcat[data-cat="infos"][data-open~="images"]>:is(#spotPhotoStrip,#obVoyageBanner,#spotVideoPanel,#spotAreaMap){animation:obFoldIn var(--ob-t-sheet,.34s) var(--ob-snap,ease) backwards}

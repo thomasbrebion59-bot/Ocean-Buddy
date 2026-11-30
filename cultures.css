@@ -473,6 +473,8 @@ html.cult-open{overflow:hidden}
 .cg-subbar.is-solid::before{content:"";position:absolute;z-index:-1;left:-14px;width:100vw;top:calc(-10px - env(safe-area-inset-top,0px));height:calc(env(safe-area-inset-top,0px) + 64px);background:var(--t-page);box-shadow:0 10px 16px -14px color-mix(in srgb,var(--t-shadow) 40%,transparent);pointer-events:none}
 :is(.cg-cult,.cg-sub-art).is-picto img{width:62%;height:62%;object-fit:contain}
 .cg-cult.is-picto .cg-cult-art,.cg-sub-art.is-picto{display:grid;place-items:center}
+/* Pictogramme neutre en trait (saluer, merci) en attendant leur peinture : couleur de l’app, au centre de la case. */
+.cg-cult.is-line .cg-cult-art .cg-ic{width:44%;height:44%;color:var(--t-main)}
 /* Pas de sur-titre en capitales sur la page d’un pays. */
 .cg-cultpage .cult-label,.cult-next small{text-transform:none;letter-spacing:0;font:700 14px/1.2 var(--body)}
 .cty-view{margin-top:6px}

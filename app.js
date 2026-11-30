@@ -937,10 +937,12 @@ function presScroll(){
 /* Préserver (maquette « nature » du 29 nov. 2026) : un pictogramme et deux ou trois mots par geste, dans l'ordre des
    gestes de la zone (PRESERVE). Ces mots résument le geste écrit dans PRESERVE, sans rien ajouter ; le geste entier, son
    explication et « Je l'ai fait » (+15 XP, carnet écolo) s'ouvrent d'un toucher sur la tuile. Un geste absent d'ici garde
-   son titre entier sur la tuile. Pictogrammes : assets/pictos/pictos/. */
+   son titre entier sur la tuile. Pictogrammes : assets/pictos/pictos/. Revue du 30 nov. : deux gestes voisins n'ont jamais
+   le même pictogramme, un libellé court garde son verbe (sinon le geste entier), et VoiceOver lit le geste entier sur la
+   tuile fermée (aria-label). */
 var PRES_SHORT={
   manche_bzh:[['Laisse de mer intacte','algue'],['Repose les blocs','rocher'],['Loin des phoques','mammifere'],['Cordages et filets','recycle']],
-  atl_iber:[['Accès aménagés','pin'],['Zéro mégot','interdit'],['Pas de véhicule','interdit'],['Signale un échouage','dauphin']],
+  atl_iber:[['Accès aménagés','pin'],['Zéro mégot','recycle'],['Pas de véhicule','interdit'],['Signale un échouage','dauphin']],
   medit:[['Pas d’ancre','algue'],['Garde les banquettes','feuille'],['Nacre intacte','invertebre'],['Sans nourrir','poisson']],
   macaro:[['Vérifie la zone','pin'],['Laisse les tortues','tortue'],['Rien ne se prend','interdit']],
   atl_nord:[['Ramasse les déchets','recycle'],['Oiseaux de loin','oiseau'],['Rince ton matériel','materiel']],
@@ -955,7 +957,7 @@ var PRES_SHORT={
   humboldt:[['Colonies en paix','oiseau'],['Filins et hameçons','recycle'],['Laisse les coquillages','invertebre']],
   benguela:[['Kelp intact','algue'],['Laisse venir les otaries','mammifere'],['Remporte le plastique','bouteille']],
   cal_kelp:[['Kelp intact','algue'],['Laisse les oursins','oursin'],['Réserves marines','pin']],
-  aus_nz:[['Rince ton matériel','materiel'],['Dragons de mer','poisson'],['Zones interdites','interdit']],
+  aus_nz:[['Rince ton matériel','materiel'],['Ne touche pas les dragons de mer','poisson'],['Zones interdites','interdit']],
   japon:[['Rien ne se prend','interdit'],['Remporte tes déchets','recycle'],['Garde tes distances','observer']],
   atl_sud:[['Loin des baleines','mammifere'],['Contourne les colonies','oiseau'],['Remporte tout','recycle']],
   lac_alpin:[['Roselière intacte','feuille'],['Matériel sec','materiel'],['Aucun lâcher','poisson']],
@@ -968,7 +970,7 @@ function presGeste(g,i,z){
   var k='z:'+z+':'+i, fait=(typeof ecoHas==='function')&&ecoHas(k);
   var sh=(PRES_SHORT[z]||[])[i]||[g[0],'feuille'];
   return '<li class="pres-g">'
-       + '<button type="button" class="pres-tile" aria-expanded="false" aria-controls="presTx'+i+'">'
+       + '<button type="button" class="pres-tile" aria-expanded="false" aria-controls="presTx'+i+'" aria-label="'+String(g[0]).replace(/"/g,'&quot;')+'">'
        + '<img class="pres-pic" src="assets/pictos/pictos/'+sh[1]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false">'
        + '<span class="pres-k">'+sh[0]+'</span></button>'
        + '<div class="pres-tx" id="presTx'+i+'"><b>'+g[0]+'</b><p class="fx-note">'+g[1]+'</p>'
@@ -1032,7 +1034,7 @@ function renderFaune(s){
        +'<span class="bio-chip">'+species.length+' espèces typiques</span><a class="bio-chip act" href="#" onclick="return presScroll()">Préserver ce spot</a></div>';
 
   /* Les espèces à connaître avant d'entrer (piqûres, morsures) passent juste après la zone, toujours visibles ;
-     « À observer » et « Flore & fonds » sont regroupés (#bioObserve, #bioFlore) pour être repliés par replis.js. */
+     « À observer » (faune, flore et fonds, #bioObserve) est replié par replis.js quand le spot a des relevés. */
   if(warn.length){
     h+=bioSec('À connaître avant de te mettre à l\'eau')+'<div class="bio-warn">'
      + warn.map(function(sp){
@@ -1040,18 +1042,10 @@ function renderFaune(s){
               + '<div class="bio-sci">'+sp[1]+'</div><div class="bio-t">'+sp[4]+'</div></div></div>';
        }).join('')+'</div>';
   }
-  if(faune.length){
-    var hero=faune.shift();
-    h+='<div id="bioObserve" class="bio-part">'+bioSec('À observer')
-     /* Fiche v2 : l'espèce mise en avant a le même dessin que la grille (nom et nom savant sous la photo, pas dessus). */
-     + '<div class="bio-hero" tabindex="0" aria-expanded="false">'
-     + bioPh(hero)
-     + '<div class="bio-in"><div class="bio-n">'+hero[0]+'</div><div class="bio-sci">'+hero[1]+'</div>'
-     + '<p class="bio-t">'+hero[4]+'</p></div></div>';
-    if(faune.length) h+=bioGridMore(faune);
-    h+='</div>';
-  }
-  if(flore.length) h+='<div id="bioFlore" class="bio-part">'+bioSec('Flore &amp; fonds')+bioGrid(flore,'')+'</div>';
+  /* Revue du 30 nov. (page Nature sans relevés plus longue qu'avant) : plus d'espèce mise en avant en grand ; faune puis
+     flore et fonds en une bande de cartes à faire glisser (photo et nom ; la phrase d'un toucher, fiche.css). */
+  var typ=faune.concat(flore);
+  if(typ.length) h+='<div id="bioObserve" class="bio-part">'+bioSec('À observer')+bioGrid(typ,' aria-label="Espèces typiques de la zone"')+'</div>';
   h+='<p class="bio-note"><b>Espèces typiques de cette zone, pas une liste garantie sur cette plage.</b> '
    + 'La faune change avec la saison, l\'heure et la météo. Observe sans toucher ni nourrir. '
    + 'Photos : Wikimedia Commons.</p>';
@@ -1060,20 +1054,9 @@ function renderFaune(s){
   var hp=document.getElementById('dPreserve');
   if(hp) hp.innerHTML=renderPreserve(s);
 }
-/* L'onglet faisait 2,7 écrans de haut. Quatre espèces, le reste à la demande. */
-function bioGridMore(list){
-  if(list.length<=4) return bioGrid(list,' style="margin-top:10px"');
-  var rest=list.slice(4);
-  return bioGrid(list.slice(0,4),' style="margin-top:10px"')
-    + '<button class="bio-more" onclick="bioMore(this)">'+`Voir les ${rest.length} autres espèces`+'</button>'
-    + '<div style="display:none">'+bioGrid(rest,' style="margin-top:10px"')+'</div>';
-}
-function bioMore(b){
-  var d=b.nextElementSibling; if(d) d.style.display='';
-  b.parentNode.removeChild(b);
-}
-/* Espèces typiques (Nature, maquette du 29 nov. 2026) : la carte montre la photo et le nom, une phrase sur deux lignes ;
-   un toucher (ou Entrée) l'ouvre en entier avec le nom savant, un second la referme. Le texte reste lu par VoiceOver. */
+/* Espèces typiques (Nature, maquette du 29 nov. 2026) : la carte montre la photo et le nom ; un toucher (ou Entrée)
+   l'ouvre avec sa phrase et le nom savant, un second la referme (30 nov. : la phrase aussi d'un toucher). Le texte reste
+   lu par VoiceOver. */
 function bioCardToggle(c){
   var open=c.getAttribute('aria-expanded')!=='true';
   c.setAttribute('aria-expanded',String(open)); c.classList.toggle('is-open',open);
@@ -1092,7 +1075,7 @@ function bioGrid(list,attr){
        + list.map(function(sp){ return bioCard(sp,one); }).join('') + '</div>';
 }
 function bioCard(sp,wide){
-  return '<div tabindex="0" aria-expanded="false" class="bio-c'+(wide?' wide':'')+'">'+bioPh(sp)+'<div class="bio-in"><div class="bio-n">'+sp[0]+'</div>'
+  return '<div role="button" tabindex="0" aria-expanded="false" class="bio-c'+(wide?' wide':'')+'">'+bioPh(sp)+'<div class="bio-in"><div class="bio-n">'+sp[0]+'</div>'
        + '<div class="bio-sci">'+sp[1]+'</div><div class="bio-t">'+sp[4]+'</div></div></div>';
 }
 /* ================= ONGLETS DE L'ACCUEIL ================= */
@@ -1539,11 +1522,12 @@ function openSpot(id){
   /* La première ligne est le danger principal, déjà écrit en entier en tête de l'onglet Sécurité (data-main : elle n'est
      pas répétée dans « À surveiller », fiche.css). Sans danger listé, « Danger non évalué » est déjà le titre de l’onglet :
      data-unrated ne le répète pas, la consigne reste. */
-  /* Maquette « sécurité » du 29 nov. : une tuile par danger (image et deux ou trois mots, phrase entière d'un toucher,
-     spot-before.js dangerTile) ; la ligne d'avant reste le repli si ce module manque. */
-  const dangerRow=(d,i)=>window.OceanBefore&&OceanBefore.dangerTile?OceanBefore.dangerTile(dangerTraitKey(d[0],d[1]),d[1],i===0):`<div class="danger-item"${i===0?' data-main':''}><span class="di">${dangerTrait(dangerTraitKey(d[0],d[1]))}</span><span>${esc(d[1])}</span></div>`;
-  const ownDangers=(Array.isArray(s.dangers)?s.dangers:[]).filter(d=>Array.isArray(d)&&d[1]);
-  const carnetDangers=!ownDangers.length&&s.carnet&&Array.isArray(s.carnet.dangers)?s.carnet.dangers.filter(d=>Array.isArray(d)&&d[1]):[];
+  /* 30 nov. : une ligne par danger, pictogramme et couleur de sa famille à gauche, phrase entière à droite, jamais
+     repliée (dangerLine). Les tuiles d'un mot du 29 nov. cachaient la phrase et la rangeaient parfois sous un faux nom. */
+  const dangerOk=d=>Array.isArray(d)&&typeof d[1]==='string'&&d[1].trim()!=='';
+  const dangerRow=(d,i)=>dangerLine(d[0],d[1],i===0);
+  const ownDangers=(Array.isArray(s.dangers)?s.dangers:[]).filter(dangerOk);
+  const carnetDangers=!ownDangers.length&&s.carnet&&Array.isArray(s.carnet.dangers)?s.carnet.dangers.filter(dangerOk):[];
   document.getElementById('dDangers').innerHTML=ownDangers.map(dangerRow).join('')||(carnetDangers.length?carnetTag()+carnetDangers.map(dangerRow).join(''):'')||'<p data-unrated><b>Danger non évalué</b></p><p>Vérifie les consignes locales avant ta sortie.</p>';
   /* La fiche s'ouvre sur son accueil (photo, chiffres, médaillons) ; les prévisions détaillées repartent fermées. */
   document.querySelector('#detail .dcat[data-cat="meteo"]')?.removeAttribute('data-forecast');
@@ -2923,6 +2907,53 @@ function dangerTraitKey(emoji,text){
 function dangerTrait(key){
   var k=Object.prototype.hasOwnProperty.call(DANGER_TRAIT,key)?key:DANGER_TRAIT_ALIAS[key];
   return '<svg class="fx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(DANGER_TRAIT[k]||DANGER_TRAIT.vigilance)+'</svg>';
+}
+/* Sécurité, « À surveiller » (correction du 30 nov. 2026) : chaque danger est une ligne, pictogramme et couleur de sa
+   famille à gauche, phrase entière à droite, toujours visible. La famille n'est retenue que si la phrase la confirme :
+   l'emoji du catalogue seul ne suffit pas (« 🌊 » pour une alerte tsunami, « ⚡ » pour des vagues puissantes). Mots de la
+   phrase : DANGER_WORDS, plus quelques mots qui confirment une famille sans la décider ailleurs (DANGER_CONFIRM). Si
+   l'emoji est parmi les familles de la phrase, il départage ; une seule famille dans la phrase, c'est elle ; sinon
+   (aucune, ou plusieurs sans l'emoji) : pictogramme neutre, aucune famille affirmée. Jamais de libellé de famille. */
+var DANGER_CONFIRM=[
+  [/\b(?:vagues?|houles?|shore[ -]?break|deferlantes?|clapot)\b/,'wave'],
+  [/\b(?:contre-courants?|rips?)\b/,'spirale'],
+  [/\b(?:roches?|rocs?|blocs?|eboulements?)\b/,'rocher'],
+  [/\b(?:alizes?|thermiques?|bise|meltem|meltemi|onshore|offshore)\b/,'vent'],
+  [/\b(?:du monde|convoite|convoitee|disputes?|dispute|bondee?s?)\b/,'affluence'],
+  [/\b(?:sable|sableux|bancs?|fonds?|hauts?-fonds?)\b/,'fond'],
+  [/\b(?:sauveteurs?|maitres?[ -]nageurs?|surveillent|poste de secours)\b/,'surveillance'],
+  [/\b(?:morsures?|squales?)\b/,'requin'],
+  [/\b(?:grottes?|cavernes?|cavites?|cenotes?)\b/,'grotte'],
+  [/\b(?:escaliers?|sentiers?|chemins?|descentes?|pistes?|randonnee)\b/,'marche'],
+  [/\b(?:incendies?|feux|volcans?|volcanique|eruptions?)\b/,'flamme'],
+  [/\b(?:chaudes?|chauds?|brulures?|brulantes?)\b/,'temperature'],
+  [/\breefs\b/,'corail'],
+  /* Mots sans famille ici : ils empêchent une autre famille de la phrase de passer pour le sujet (« tsunami… ton bateau »). */
+  [/\b(?:tsunamis?|raz-de-maree)\b/,'_sans_famille']
+];
+var DANGER_EMOJI_EXTRA={'\u{1F6DF}':'surveillance'}; /* 🛟 bouée : la plage surveillée (ou non), jamais une autre famille */
+var DANGER_KEY_BG=(function(){
+  var m={};
+  Object.keys(DANGER_MAP).forEach(function(e){if(!m[DANGER_MAP[e][0]])m[DANGER_MAP[e][0]]=DANGER_MAP[e][1];});
+  DANGER_WORDS.forEach(function(w){if(!m[w[1]])m[w[1]]=DANGER_FAMILY[w[2]][0];});
+  return m;
+})();
+function dangerSureKey(emoji,text){
+  var t=String(text==null?'':text).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’‘`]/g,"'");
+  var keys=[];
+  DANGER_WORDS.concat(DANGER_CONFIRM).forEach(function(w){if(w[0].test(t)&&keys.indexOf(w[1])<0)keys.push(w[1]);});
+  var e=String(emoji==null?'':emoji).replace(/️/g,'').trim();
+  var ek=Object.prototype.hasOwnProperty.call(DANGER_MAP,e)?DANGER_MAP[e][0]:(DANGER_EMOJI_EXTRA[e]||null);
+  var k=ek&&keys.indexOf(ek)>=0?ek:keys.length===1?keys[0]:null;
+  return k&&DANGER_KEY_BG[k]?k:null;
+}
+/* Une ligne de danger : picto (peint, assets/pictos) sur la couleur de sa famille, phrase entière. Le pictogramme est
+   décoratif (aria-hidden) : la phrase seule est lue. */
+function dangerLine(emoji,text,main){
+  var k=dangerSureKey(emoji,text),bg=k&&DANGER_KEY_BG[k]?DANGER_KEY_BG[k]:'var(--fiche-wash)';
+  return '<div class="danger-item sx-row"'+(main?' data-main':'')+(k?' data-family="'+k+'"':' data-family="neutre"')+'>'
+    +'<span class="di sx-row-ic" style="--sx-bg:'+bg+'" aria-hidden="true"><img src="assets/pictos/pictos/'+(k||'repli_attention')+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false"></span>'
+    +'<span class="sx-row-tx">'+esc(text)+'</span></div>';
 }
 function spotTokens(s){const t=[s.id];s.name.split('—')[0].toLowerCase().split(/[^a-zà-ÿ0-9]+/).forEach(function(w){if(w.length>=5)t.push(w);});(ALIAS[s.id]||[]).forEach(function(a){t.push(a);});return t;}
 function findSpotInQuery(q){for(const s of SPOTS){const tk=spotTokens(s);for(const k of tk){if(k.length>=4&&q.indexOf(k)>=0)return s;}}return null;}

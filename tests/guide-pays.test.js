@@ -203,7 +203,13 @@ test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « E
   assert.equal(withG.sportPage('Inde', 'vent'), '');
   /* La culture : cartes illustrées, un mot ; le texte au toucher. */
   for (const k of ['hello', 'thanks', 'food', 'fete', 'sea', 'respect']) assert.match(inde, new RegExp(`data-cg-open="cult:${k}"`), k);
-  assert.match(inde, /data-cg-open="cult:hello"[^>]*><span class="cg-cult-art" aria-hidden="true"><img src="assets\/fiche\/accueil\.webp"/);
+  /* Revue du 30 nov. : plus de poignée de main pour « Pour saluer » (contre-sens pour Namaste) ni de pictogramme de l’app
+     pour « Pour dire merci » : un pictogramme neutre en trait, en attendant saluer.webp et merci.webp. */
+  assert.match(inde, /class="cg-cult is-line" data-cg-open="cult:hello"[^>]*><span class="cg-cult-art" aria-hidden="true"><svg class="cg-ic"/);
+  assert.match(inde, /class="cg-cult is-line" data-cg-open="cult:thanks"[^>]*><span class="cg-cult-art" aria-hidden="true"><svg class="cg-ic"/);
+  assert.doesNotMatch(inde, /accueil\.webp|g-speech\.webp/);
+  /* Monnaie : des billets en trait, jamais un « $ » sur la roupie. */
+  assert.match(inde, /data-cg-open="brief:currency"[^>]*><svg class="cg-ic"[^>]*><rect x="2\.5" y="6" width="19" height="12" rx="2"\/>/);
   assert.match(withG.culturePage('Inde', 'sea'), /Le kettuvallam du Kerala<\/h2><p class="cg-sub-text"[^>]*>Coque en bois/);
   /* Ordre : haut, En bref, Les sports, La culture, spots du pays, pays suivant, sources repliées. */
   const at = s => inde.indexOf(s);

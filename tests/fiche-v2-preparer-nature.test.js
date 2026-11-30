@@ -33,8 +33,9 @@ test('Préparer : sections à titre simple, dans l’ordre de la maquette du 29 
   /* L’ordre vient du CSS (les modules gardent leurs nœuds et leurs id). */
   /* La règle qui compte est la dernière de la feuille (section du 29 nov.). */
   const order = id => +[...css.matchAll(new RegExp('\\[data-cat="activites"\\]>' + id.replace(/[.#]/g, m => '\\' + m) + '\\{order:(\\d+)\\}', 'g'))].pop()[1];
-  const seq = ['#fieldSac', '#guideCost', '#dGo', '#guidePrep', '#fieldNearbyBlock', '#guideAround'].map(order);
-  assert.deepEqual(seq, [...seq].sort((a, b) => a - b), 'Dans ton sac, Coût, Y aller, Sur place, Dans les environs, Autour');
+  /* Revue du 30 nov. : « Dans les environs » rejoint les replis, après « Autour ». */
+  const seq = ['#fieldSac', '#guideCost', '#dGo', '#guidePrep', '#guideAround', '#fieldNearbyBlock'].map(order);
+  assert.deepEqual(seq, [...seq].sort((a, b) => a - b), 'Dans ton sac, Coût, Y aller, Sur place, Autour, Dans les environs');
   assert.match(prep, /\.field-checklist>\.field-check\{order:2\}[\s\S]*#dGuide>\.field-notebook\{order:4\}/, 'la liste, puis le carnet');
 });
 
@@ -77,12 +78,18 @@ test('Préparer : chaque fait garde sa source à côté (aéroports, lieux autou
   assert.doesNotMatch(fnSource(guide, 'practicalHTML'), /M\.euros\(|La nuit, dès/, 'pas de prix de nuit dans « Dormir, manger, louer »');
 });
 
-test('Préparer : Dans ton sac, Y aller, Sur place, Dans les environs et « Avant de partir » restent en vue ; le reste est replié', () => {
+test('Préparer : Dans ton sac, Coût, Y aller et Sur place restent en vue ; le reste est replié, sans perdre de consigne de sécurité', () => {
+  /* Revue du 30 nov. 2026 : la page était plus longue qu’avant le chantier (Varkala 2 078 puis 2 392 px). « Avant de partir »,
+     « Ton carnet » et « Dans les environs » s’ouvrent d’un toucher. Le numéro d’urgence reste écrit en entier dans la
+     page Sécurité ; la tête de « Avant de partir » le nomme ; une liste qui porte une consigne de sécurité sourcée (gilet
+     de flottabilité) reste ouverte. */
   const g = tabGroups('activites');
-  assert.deepEqual(g.map(x => x.id), ['adresses', 'zones', 'autour', 'depart', 'surplace']);
+  assert.deepEqual(g.map(x => x.id), ['adresses', 'partir', 'carnet', 'zones', 'autour', 'environs', 'depart', 'surplace']);
   const folded = g.map(x => x.members).join(' ');
-  for (const s of ['fieldSac', 'guideCost', 'sd-airports', 'guidePrep\'', '#fieldNearbyBlock', 'field-preparation', 'field-checklist', 'field-notebook'])
+  for (const s of ['fieldSac', 'guideCost', 'sd-airports', 'guidePrep\''])
     assert.ok(!folded.includes(s), 'jamais replié : ' + s);
+  assert.match(replis, /\{ id: 'partir', title: 'Avant de partir', sub: 'Prévenir un proche, numéro d’urgence', members: \['\.field-preparation>#dSports', '#dGuide>\.field-checklist'\], always: tab => !!tab\.querySelector\('#dGuide \.field-check\[data-safety\]'\) \}/);
+  assert.match(field, /<label class="field-check"\$\{item\.sourceRef===VEST\.sourceRef\?' data-safety':''\}>/);
   /* La note de l’utilisateur garde son champ, sa clé et sa limite. */
   assert.match(notebook, /<textarea id="spotPersonalNote" data-note-spot="\$\{s\.id\}" maxlength="\$\{M\.NOTE_LIMIT\}"/);
 });
@@ -124,16 +131,22 @@ test('Nature, Préserver : un pictogramme et deux ou trois mots par geste ; le g
   for (const z in P) {
     assert.equal(S[z]?.length, P[z].g.length, z);
     for (const [, pic] of S[z]) assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', 'assets/pictos/pictos', pic + '.webp')), pic);
+    /* Revue du 30 nov. : deux gestes d’une même zone n’ont jamais le même pictogramme. */
+    assert.equal(new Set(S[z].map(x => x[1])).size, S[z].length, 'pictogrammes distincts : ' + z);
   }
+  assert.equal(S.aus_nz[1][0], 'Ne touche pas les dragons de mer', 'le libellé court garde son verbe');
+  /* Tuile fermée : VoiceOver lit le geste entier. */
+  assert.match(h, /class="pres-tile" aria-expanded="false" aria-controls="presTx0" aria-label="Passe par les accès">/);
 });
 
 test('Nature, espèces typiques (29 nov., suite) : cartes à toucher, texte jamais retiré pour VoiceOver ; avec des relevés, « À connaître » reste en vue au-dessus du repli', () => {
   /* Chaque carte s’ouvre d’un toucher ou au clavier. */
-  assert.match(fnSource(app, 'bioCard'), /tabindex="0" aria-expanded="false"/);
-  assert.match(app, /'<div class="bio-hero" tabindex="0" aria-expanded="false">'/);
+  assert.match(fnSource(app, 'bioCard'), /role="button" tabindex="0" aria-expanded="false"/);
+  assert.doesNotMatch(app, /class="bio-hero"/, '30 nov. : plus d’espèce mise en avant en grand');
   assert.match(fnSource(app, 'bioCardToggle'), /c\.setAttribute\('aria-expanded',String\(open\)\); c\.classList\.toggle\('is-open',open\);/);
-  /* Fermée : le nom savant est masqué visuellement (jamais display:none) et la phrase coupée à deux lignes. */
+  /* Fermée : le nom savant et la phrase (30 nov. : d’un toucher) sont masqués visuellement, jamais display:none. */
   assert.match(css, /#dFaune :is\(\.bio-hero,\.bio-c\):not\(\.is-open\) \.bio-sci\{position:absolute;width:1px;height:1px;[^}]*clip:rect\(0 0 0 0\)/);
+  assert.match(css, /#dFaune :is\(\.bio-hero,\.bio-c\):not\(\.is-open\) \.bio-t\{position:absolute;width:1px;height:1px;[^}]*clip:rect\(0 0 0 0\)/);
   assert.doesNotMatch(css, /#dFaune[^{]*\.bio-(sci|t)\{[^}]*display:none/);
   /* Le nom de la zone se replie avec les espèces typiques ; l’avertissement, jamais. */
   const typ = tabGroups('faune').find(g => g.id === 'typiques');
@@ -171,10 +184,13 @@ test('Préparer et Nature : les phrases des blocs gardent la taille de note de l
   assert.match(nature, /\.block p\.bio-t\{font-size:var\(--fiche-note\)!important;line-height:1\.4!important\}/, 'phrase de l’espèce mise en avant');
 });
 
-test('Nature : l’espèce mise en avant a le dessin de la grille (rien d’écrit sur la photo), pastille et nom savant à la taille d’une note', () => {
+test('Nature : espèces typiques en une bande de cartes (rien d’écrit sur la photo), pastille et nom savant à la taille d’une note', () => {
   const fn = fnSource(app, 'renderFaune');
   assert.doesNotMatch(fn, /bio-cap/, 'plus de nom posé sur la photo');
-  assert.match(fn, /bioPh\(hero\)\s*\+ '<div class="bio-in"><div class="bio-n">'\+hero\[0\]\+'<\/div><div class="bio-sci">'\+hero\[1\]\+'<\/div>'/);
+  /* Revue du 30 nov. : faune puis flore et fonds dans une seule bande à faire glisser (Nature à Annecy était passée de
+     976 à 1 913 px). */
+  assert.match(fn, /var typ=faune\.concat\(flore\);/);
+  assert.match(css, /#dFaune #bioObserve>\.bio-grid:not\(\.one\)\{display:grid;grid-auto-flow:column;[^}]*overflow-x:auto/);
   assert.match(nature, /:is\(\.bio-hero,\.bio-c\) \.bio-sci\{[^}]*var\(--fiche-note\)/);
   assert.match(nature, /\.bio-badge\{[^}]*font:600 var\(--fiche-note\)/);
 });

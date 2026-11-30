@@ -391,20 +391,17 @@ html .ocean-v2 #detail .sx-urg #dCall .uic{width:22px;height:22px}
 html .ocean-v2 #detail .sx-urg #dSea{grid-row:5;margin-top:10px;font-size:var(--fiche-label)}
 html .ocean-v2 #detail .sx-urg #dEmergMore{grid-row:6;font-size:var(--fiche-label)}
 html .ocean-v2 #detail .sx-urg #dEmergChecked{grid-row:7;margin-top:4px}
-/* Les dangers du spot en tuiles : trois par rangée ; une tuile touchée s’ouvre sur toute la largeur, phrase entière. */
+/* À surveiller (30 nov.) : une ligne par danger, jamais repliée. À gauche, le pictogramme peint sur la couleur de sa
+   famille (neutre quand la phrase ne dit pas sûrement la famille, app.js dangerSureKey) ; à droite, la phrase entière.
+   Le danger principal est déjà écrit en entier en tête de l’onglet : il n’est pas répété tant que cette tête l’affiche. */
 html .ocean-v2 #detail .dcat[data-cat="securite"]>.sx-watch{margin-bottom:22px}
-html .ocean-v2 #detail .sx-watch #dDangers:has(>.sx-tile){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
-html .ocean-v2 #detail .sx-watch #dDangers>:not(.sx-tile){grid-column:1 / -1}
-html .ocean-v2 #detail .sx-watch .danger-item.sx-tile{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:7px;min-width:0;margin:0;padding:8px 6px 10px;border:0;border-radius:var(--fiche-radius);
-  background:var(--t-card);box-shadow:0 1px 0 var(--fiche-hair),0 6px 16px -12px color-mix(in srgb,var(--t-shadow) 60%,transparent);color:var(--t-ink);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html .ocean-v2 #detail .sx-watch .sx-tile .di{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:3 / 2;margin:0;border-radius:12px;background:var(--fiche-wash)!important}
-html .ocean-v2 #detail .sx-watch .sx-tile .sx-tile-picto{display:block;width:62%;max-width:80px;height:auto;aspect-ratio:1}
-html .ocean-v2 #detail .sx-watch .sx-tile .sx-tile-art{display:block;width:100%;height:100%;border-radius:12px;object-fit:cover}
-html .ocean-v2 #detail .sx-watch .sx-tile-k{font:700 var(--fiche-label)/1.2 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
-html .ocean-v2 #detail .sx-watch .sx-tile[aria-expanded="true"]{grid-column:1 / -1;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto 1fr;justify-items:start;align-items:start;column-gap:12px;row-gap:4px;padding:10px 12px 12px 10px;text-align:start;box-shadow:inset 0 0 0 1.5px var(--t-main)}
-html .ocean-v2 #detail .sx-watch .sx-tile[aria-expanded="true"] .di{grid-row:1 / span 2}
-html .ocean-v2 #detail .sx-watch .sx-tile[aria-expanded="true"] .sx-tile-tx{font:400 var(--fiche-text)/1.45 var(--body);color:var(--t-ink)}
-html .ocean-v2 #detail .sx-watch .sx-tile:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+html .ocean-v2 #detail .sx-watch #dDangers{display:grid;gap:8px}
+html .ocean-v2 #detail .sx-watch .danger-item.sx-row{grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;padding:0}
+html .ocean-v2 #detail .sx-watch .sx-row .di.sx-row-ic{display:grid;place-items:center;width:44px;height:44px;margin:0;border-radius:12px;background:var(--sx-bg,var(--fiche-wash))!important}
+html .ocean-v2 #detail .sx-watch .sx-row .sx-row-ic img{display:block;width:30px;height:30px}
+html .ocean-v2 #detail .sx-watch .sx-row .sx-row-tx{font:400 var(--fiche-text)/1.4 var(--body);color:var(--t-ink)}
+#detail .dcat[data-cat="securite"]:has(#dDanger .fx-danger-text) .sx-watch #dDangers>.danger-item[data-main]{display:none}
+html .ocean-v2 #detail .dcat[data-cat="securite"]:has(#dDanger .fx-danger-text)>.sx-watch:has(#dDangers>.danger-item[data-main]):not(:has(#dDangers>.danger-item:not([data-main]))){display:none}
 /* Si tu es emporté : les étapes en schémas numérotés côte à côte ; « Lire le détail » les remet en liste, phrases entières. */
 html .ocean-v2 #detail .dcat[data-cat="securite"]>#sdRip{display:flex;flex-direction:column}
 html .ocean-v2 #detail #sdRip>.sd-rip-part[data-rip="rip-out"]{order:-1;margin:0 0 var(--fiche-gap);padding:14px 12px 6px;border-radius:var(--fiche-radius);background:var(--fiche-wash)}
@@ -421,7 +418,6 @@ html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]{display:grid}
 
 /* Ordinateur : tuiles à leur taille de lecture, peinture de la carte du danger plafonnée. */
 @media(min-width:701px){
-  html .ocean-v2 #detail .sx-watch #dDangers:has(>.sx-tile){grid-template-columns:repeat(auto-fill,minmax(140px,180px))}
   #detail #dDanger .fx-danger-art{width:min(44%,320px)}
   #detail #dDanger>:not(.fx-danger-art){max-width:calc(100% - min(44%,320px))}
 }
@@ -479,8 +475,9 @@ html .ocean-v2 #detail .dcat[data-cat="infos"] .field-tip .carnet-unverified{fon
 
 /* Le bon geste, puis une ligne vers la page culture du pays (le mot du coin et le plat à goûter dessous). */
 #detail .sg-geste{margin:0 0 18px}
-/* Bon geste qui reprend le conseil de Poulpy et le prolonge : le conseil n’est pas répété au-dessus (spot-guide.js). */
-html .ocean-v2 #detail .dcat[data-cat="infos"]>.field-tip[data-in-geste]{display:none!important}
+/* Bon geste qui reprend le conseil de Poulpy et le prolonge : le conseil n’est pas répété (spot-guide.js), mais
+   seulement quand « Le spot en détail » est ouvert ; replié, le conseil reste lisible (revue du 30 nov.). */
+html .ocean-v2 #detail .dcat[data-cat="infos"][data-open~="spot"]>.field-tip[data-in-geste]{display:none!important}
 #detail .sg-cult{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;min-height:56px;margin:0;padding:12px 16px 12px 14px;box-sizing:border-box;
   border:0;border-radius:var(--fiche-radius);background:var(--fiche-wash);color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #detail .sg-cult::after{content:"";width:8px;height:8px;margin-inline-end:4px;border-top:2px solid var(--t-main);border-right:2px solid var(--t-main);transform:rotate(45deg)}
@@ -928,6 +925,8 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>.obf-head[data-obf-group="anecdot
 /* Sources et précisions : marquées par replis.js (NOTES), masquées dans la page, montrées en pied de fiche (#dNotes). */
 #detail .dcat [data-fx-note]{display:none!important}
 html .ocean-v2 #detail .fx-notes{margin:var(--fiche-gap) 0 0;padding-top:4px;border-top:1px solid var(--fiche-hair)}
+/* Revue du 30 nov. (grands blancs) : la dernière section garde sa marge ; le pied ne double pas l’écart. */
+html .ocean-v2 #detail .fx-pages>.fx-notes{margin-top:0}
 html .ocean-v2 #detail .fx-notes[hidden],#detail .fx-notes-zone[hidden]{display:none}
 #detail .fx-notes-zone{display:grid;gap:10px;padding:4px 0 8px}
 #detail .fx-notes-item,#detail .fx-notes-item *{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important;max-width:none!important;
@@ -1124,11 +1123,13 @@ body.reduce-motion #detail .gl-place{transition:none}
 #detail .fx-pages>.dcat[data-cat="preserver"]{order:2}
 #detail .fx-pages>#spotFeedback{order:3}
 #detail .fx-pages>.fx-notes{order:9}
-html .ocean-v2 #detail .fx-pages>.dcat{margin:0 0 28px}
+/* Revue du 30 nov. (grands blancs) : la dernière section de la page porte déjà sa marge ; la page n’en ajoute pas une
+   seconde avant « Sources et précisions ». */
+html .ocean-v2 #detail .fx-pages>.dcat{margin:0}
 html .ocean-v2 #detail .fx-pages>.dcat[data-cat="faune"]{margin-bottom:var(--fiche-gap)}
 /* « Préserver » n’a pas toujours de gestes (zone sans fiche) : sans eux, pas d’espace vide sous la faune. */
 html .ocean-v2 #detail .fx-pages>.dcat[data-cat="preserver"]{margin:0}
-html .ocean-v2 #detail #dPreserve:not([hidden]){margin-bottom:28px}
+html .ocean-v2 #detail #dPreserve:not([hidden]){margin-bottom:0}
 /* Téléphone : la page commence sous la barre de l’app (52 px, dont 8 déjà pris par la marge de la zone qui défile). */
 @media(max-width:959px){html .ocean-v2 #detail .fx-pages{padding-top:44px}}
 /* Glissé d’une page (app.js) : la page passe au-dessus de l’accueil, en absolu, sur toute la largeur, fond opaque. */
@@ -1639,10 +1640,16 @@ html .ocean-v2 #detail .dcat[data-cat="activites"]>#fieldSac{order:0}
 html .ocean-v2 #detail .dcat[data-cat="activites"]>#guideCost{order:1}
 html .ocean-v2 #detail .dcat[data-cat="activites"]>#dGo{order:2}
 html .ocean-v2 #detail .dcat[data-cat="activites"]>#guidePrep{order:3}
-html .ocean-v2 #detail .dcat[data-cat="activites"]>#fieldNearbyBlock{order:4}
 html .ocean-v2 #detail .dcat[data-cat="activites"]>.field-preparation{order:5}
 html .ocean-v2 #detail .dcat[data-cat="activites"]>.obf-head[data-obf-group="zones"],html .ocean-v2 #detail .dcat[data-cat="activites"]>#dZonesBlock{order:6}
 html .ocean-v2 #detail .dcat[data-cat="activites"]>.obf-head[data-obf-group="autour"],html .ocean-v2 #detail .dcat[data-cat="activites"]>#guideAround{order:7}
+/* Revue du 30 nov. : « Avant de partir », « Ton carnet » et « Dans les environs » repliés (replis.js) ; leur tête porte
+   déjà le titre, le titre intérieur n’est pas répété. */
+html .ocean-v2 #detail .dcat[data-cat="activites"]>.obf-head[data-obf-group="environs"],html .ocean-v2 #detail .dcat[data-cat="activites"]>#fieldNearbyBlock{order:8}
+#detail .dcat[data-cat="activites"] .field-preparation .obf-head[data-obf-group="partir"]{order:-1}
+#detail .dcat[data-cat="activites"] #dGuide>.obf-head[data-obf-group="carnet"]{order:4}
+#detail .dcat[data-cat="activites"] .field-preparation:has(.obf-head[data-obf-group="partir"]:not([hidden])) .field-list-head .fx-title,#detail .dcat[data-cat="activites"] .field-notebook>.notebook-heading,#detail .dcat[data-cat="activites"] #fieldNearbyBlock>.field-section-heading{display:none}
+#detail .dcat[data-cat="activites"] .field-list-head{justify-content:flex-start}
 html .ocean-v2 #detail .dcat[data-cat="activites"]>:is(#fieldSac,#guideCost,#guidePrep)[hidden]{display:none}
 #detail .fx-sac{margin:0 0 20px}
 #detail .fx-sac>.fx-title{margin:0 0 12px}
@@ -1751,10 +1758,18 @@ html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-c.wide .bio-in{paddi
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-n{font-weight:700}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):not(.is-open) .bio-sci{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-t{margin-top:2px;color:var(--fiche-soft)}
-html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):not(.is-open) .bio-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* 30 nov. : fermée, la carte ne montre que la photo et le nom ; sa phrase reste lue par VoiceOver. */
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):not(.is-open) .bio-t{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c).is-open .bio-t{color:var(--t-ink)}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-grid{gap:10px}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-grid.one{grid-template-columns:minmax(0,1fr)}
+/* Espèces typiques (30 nov.) : une bande à faire glisser au lieu d’une grille qui allongeait la page ; le titre de la page
+   (ou de son repli) dit déjà de quoi il s’agit, « À observer » n’est pas répété. */
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune #bioObserve>.bio-sec{display:none}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune #bioObserve>.bio-grid:not(.one){display:grid;grid-auto-flow:column;grid-auto-columns:min(42%,190px);grid-template-columns:none;gap:10px;align-items:start;margin:12px -16px 0;padding:2px 16px 8px;
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune #bioObserve>.bio-grid::-webkit-scrollbar{display:none}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune #bioObserve>.bio-grid>.bio-c{scroll-snap-align:start}
 /* Avec des relevés près du spot : « À connaître avant de te mettre à l’eau » d’abord (jamais replié), puis le repli des
    espèces typiques, qui porte aussi le nom de la zone et sa phrase. */
 html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune{display:flex;flex-direction:column}

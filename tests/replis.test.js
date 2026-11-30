@@ -28,8 +28,20 @@ test('fiche v2, onglet « Le spot » : trois sections repliées, chaque membre r
 
 test('fiche : Le coin ne replie jamais la sécurité, qui a son onglet ; « Ici, on vit comme ça » et la carte du pays restent en vue', () => {
   const folded = groups.flatMap(g => g.members).join(' ');
-  /* 29 nov. : description, repères pratiques et conseil passent dans « Le spot en détail » (maquette « le coin »). */
+  /* 29 nov. : la description et le bon geste passent dans « Le spot en détail » (maquette « le coin »). */
   for (const s of ['#dBefore', '#dNow', '#dDanger', '#dDangers', '#dEmerg', '#dCall', 'securite', '#spotSafetyLive', '#dLogBtn', '#guideLive', '#dCountryGuide']) assert.ok(!folded.includes(s), 'jamais replié : ' + s);
+});
+
+test('fiche v2 : le conseil de Poulpy et les repères pratiques se lisent sans repli (règles locales, à éviter, sauveteurs)', () => {
+  /* Revue du 30 nov. 2026 : à Capbreton, l’interdiction de se baigner près des blockhaus n’était plus lue nulle part.
+     Les repères pratiques et le conseil de Poulpy disent souvent une consigne de sécurité : jamais repliés. */
+  const folded = groups.flatMap(g => g.members).join(' ');
+  for (const s of ['.field-tip', '#fieldVisit', '.field-visit', '#dTip']) assert.ok(!folded.includes(s), 'jamais replié : ' + s);
+  assert.doesNotMatch(css, /:not\(\[data-open~="\w+"\]\)>:is\([^)]*(field-visit|field-tip)/);
+  /* Le conseil ne s’efface derrière le bon geste (qui le reprend et le prolonge) que si ce bon geste est ouvert. */
+  const fiche = read('fiche.css');
+  assert.match(fiche, /\.dcat\[data-cat="infos"\]\[data-open~="spot"\]>\.field-tip\[data-in-geste\]\{display:none!important\}/);
+  assert.doesNotMatch(fiche.replace(/\/\*[\s\S]*?\*\//g, ''), /\.dcat\[data-cat="infos"\]>\.field-tip\[data-in-geste\]\{display:none/);
   /* Le danger principal se lit dans l’onglet Sécurité : son doublon de l’onglet « Le spot » n’est plus affiché. */
   assert.match(css, /dcat\[data-cat="infos"\]\.field-overview>#dSeasonTeaser,\n[^{]*dcat\[data-cat="infos"\]\.field-overview>#fieldMainDanger\{display:none!important\}/);
   assert.match(html, /<div class="dcat" data-cat="saisons"[^>]*><div id="dSeasons"/, 'l’onglet Saisons garde le détail');
@@ -106,7 +118,8 @@ test('onglets : Saisons, Conditions, Préparer et Nature ont leurs sections repl
   /* Fiche v2 : Préparer ne replie plus que le détail du pays et le point de départ (Dormir, Autour, Matériel et cours et
      le carnet se lisent directement). */
   /* 29 nov. (maquette « préparer ») : adresses et réservations, zones du spot et « Autour » s’ouvrent aussi d’un toucher. */
-  assert.deepEqual(tabGroups.activites.map(g => g.id), ['adresses', 'zones', 'autour', 'depart', 'surplace']);
+  /* 30 nov. (revue : page plus longue qu’avant) : « Avant de partir », « Ton carnet » et « Dans les environs » aussi. */
+  assert.deepEqual(tabGroups.activites.map(g => g.id), ['adresses', 'partir', 'carnet', 'zones', 'autour', 'environs', 'depart', 'surplace']);
   /* 29 nov. : « Qui vit ici » se voit d’emblée ; chiffres et mois d’un toucher ; espèces typiques de la zone repliées. */
   assert.deepEqual(tabGroups.faune.map(g => g.id), ['chiffres', 'typiques']);
   /* Un seul système : mêmes têtes (.obf-head, aria-expanded, aria-controls), repli par attribut, jamais retiré du DOM. */
@@ -124,15 +137,19 @@ test('onglets : dangers, secours, urgence et avertissements ne sont jamais repli
   const folded = Object.values(tabGroups).flat().flatMap(g => g.members).join(' ');
   /* 29 nov. : les chiffres et « Quand les voir ? » de Nature (#dWild>.nx-stats, .nx-when) sont un toucher sous « Qui vit
      ici » : ce ne sont ni des dangers ni des avertissements. Tout le reste de la liste ne se replie jamais. */
-  for (const s of ['#dDangers', '#dDanger', '#sdRip', 'safety', '#dEmerg', '#dCall', '#dRescue', '#dSafeNote', 'flags', 'bio-warn', '.wx-slots', '#dWeather', '#sdVsNormal', '.wx-week', 'sd-cal', 'sd-month', 'field-checklist', 'field-preparation', 'sd-airports'])
+  /* 30 nov. : la liste « Avant de partir » (Préparer) se replie, sauf quand elle porte une consigne de sécurité sourcée
+     (gilet) ; le numéro d’urgence reste écrit en entier dans la page Sécurité, jamais repliée. */
+  for (const s of ['#dDangers', '#dDanger', '#sdRip', 'safety', '#dEmerg', '#dCall', '#dRescue', '#dSafeNote', 'flags', 'bio-warn', '.wx-slots', '#dWeather', '#sdVsNormal', '.wx-week', 'sd-cal', 'sd-month', 'sd-airports'])
     assert.ok(!folded.includes(s), 'jamais replié : ' + s);
+  assert.match(js, /always: tab => !!tab\.querySelector\('#dGuide \.field-check\[data-safety\]'\)/);
   /* Conditions : la lecture de la mer passe sous la semaine ; le bloc Sécurité (onglet voisin) reste entier et visible. */
   const page = read('fiches-organisation.css');
   assert.match(page, /\.dcat\[data-cat="meteo"\]>:is\(\.obf-head\[data-obf-group="lire"\],#sdCoach,#imWeatherHelp\)\{order:2\}/);
   /* Faune : les espèces « À connaître avant de te mettre à l’eau » sont rendues avant les listes repliables. */
-  const app = read('app.js'), fauneFn = app.slice(app.indexOf('function renderFaune'), app.indexOf('function bioGridMore'));
+  const app = read('app.js'), fauneFn = app.slice(app.indexOf('function renderFaune'), app.indexOf('function bioCardToggle'));
   assert.ok(fauneFn.indexOf("À connaître avant de te mettre à l") < fauneFn.indexOf('id="bioObserve"'), 'danger avant « À observer »');
-  assert.ok(fauneFn.indexOf('id="bioObserve"') < fauneFn.indexOf('id="bioFlore"'));
+  /* 30 nov. : faune puis flore et fonds dans la même bande (#bioObserve). */
+  assert.ok(!fauneFn.includes('id="bioFlore"'));
   /* Sources : chacune reste dans sa section (normales, observations, aéroports visibles). */
   assert.deepEqual(tabGroups.saisons[0].members, ['#dSeasons>.sd-charts', '#dSeasons>.sd-rose', '#dSeasons>.sd-table']);
   /* 19 nov. (« il y a trop de texte ») : les sources et précisions de méthode ne sont plus sous chaque bloc ni dans un

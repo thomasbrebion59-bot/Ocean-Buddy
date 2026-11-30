@@ -275,7 +275,8 @@
   const cg=(d,cls='')=>`<svg class="cg-ic${cls?' '+cls:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const CG={
     talk:'<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/>',
-    coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6v2M12 16v2"/>',
+    /* Billets en trait, sans symbole de monnaie (un « $ » se lisait comme dollar sur la roupie, revue du 30 nov.). */
+    coin:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
     plug:'<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0V8z"/><path d="M12 17v4"/>',
     car:'<path d="M5 16V12l2-5h10l2 5v4"/><path d="M3.5 16h17v3h-17z"/><circle cx="7.5" cy="16" r="1.2"/><circle cx="16.5" cy="16" r="1.2"/>',
     phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
@@ -369,10 +370,13 @@
      dessous ; le texte, la langue et la source s’ouvrent au toucher. Illustrations peintes de assets/fiche/ ; celles qui
      manquent encore (ILLUSTRATIONS-A-FAIRE.md, assets/guide-pays/) ont leur chemin prévu dans ART et un repli. */
   const ART_READY=new Set([]);
-  const ART={hello:['assets/guide-pays/saluer.webp','assets/fiche/accueil.webp'],thanks:['assets/guide-pays/merci.webp','assets/pictos/guide/g-speech.webp'],food:['assets/guide-pays/plat.webp','assets/fiche/table.webp'],fete:['assets/guide-pays/fete.webp','assets/fiche/fete.webp'],sea:['assets/guide-pays/mer.webp','assets/fiche/houle.webp'],respect:['assets/guide-pays/geste.webp','assets/fiche/coutume.webp']};
+  /* Revue du 30 nov. : « Pour saluer » n’a plus la poignée de main (contre-sens pour Namaste, mains jointes) ni « Pour dire
+     merci » le pictogramme de l’app ; en attendant saluer.webp et merci.webp, un pictogramme neutre en trait (LINE_ART). */
+  const ART={hello:['assets/guide-pays/saluer.webp',null],thanks:['assets/guide-pays/merci.webp',null],food:['assets/guide-pays/plat.webp','assets/fiche/table.webp'],fete:['assets/guide-pays/fete.webp','assets/fiche/fete.webp'],sea:['assets/guide-pays/mer.webp','assets/fiche/houle.webp'],respect:['assets/guide-pays/geste.webp','assets/fiche/coutume.webp']};
   const artOf=k=>{const [want,fallback]=ART[k]||[];return want&&ART_READY.has(want)?want:fallback;};
   /* Repli en pictogramme plat (pas une peinture) : posé plus petit, au centre de la case. */
   const artCls=k=>{const a=artOf(k);return a&&a.includes('/pictos/')?' is-picto':'';};
+  const LINE_ART={hello:CG.talk,thanks:CG.talk};
   const CULT_LABEL={hello:'Pour saluer',thanks:'Pour dire merci',food:'À goûter sur place',fete:'Une fête à vivre',sea:'La mer et ses traditions',respect:'Le bon geste'};
   function cultureItems(c){
     const e=data?.[c]||{},out=[];
@@ -387,7 +391,8 @@
   function cultureCards(c){
     const items=cultureItems(c);if(!items.length)return '';
     const card=([k,word,isWord])=>{const art=artOf(k),label=window.obT?obT(CULT_LABEL[k]):CULT_LABEL[k];
-      return `<button type="button" class="cg-cult${art?artCls(k):' no-art'}" data-cg-open="cult:${k}" aria-label="${esc(label)} : ${esc(word)}"${NT}><span class="cg-cult-art" aria-hidden="true">${art?`<img src="${esc(art)}" alt="" width="210" height="210" loading="lazy" decoding="async">`:`<b>${esc(word)}</b>`}</span><span class="cg-cult-word${isWord?' is-word':''}">${esc(word)}</span></button>`;};
+      const line=!art&&LINE_ART[k];
+      return `<button type="button" class="cg-cult${art?artCls(k):line?' is-line':' no-art'}" data-cg-open="cult:${k}" aria-label="${esc(label)} : ${esc(word)}"${NT}><span class="cg-cult-art" aria-hidden="true">${art?`<img src="${esc(art)}" alt="" width="210" height="210" loading="lazy" decoding="async">`:line?cg(line):`<b>${esc(word)}</b>`}</span><span class="cg-cult-word${isWord?' is-word':''}">${esc(word)}</span></button>`;};
     return `<section class="cg-sec" aria-labelledby="cgCultTitle"><h2 class="cg-h" id="cgCultTitle">La culture</h2><div class="cg-cults">${items.map(card).join('')}</div></section>`;
   }
   /* Détail d’une carte de culture (page qui glisse). */

@@ -384,6 +384,9 @@ body.explore-immersive .ex-regions{display:flex}
      « Ajouter à un voyage » (revue du 29 nov. 2026, défaut 4). */
   body.ocean-v2[data-screen=detail]:not(.fx-paged) .screen-wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
   body.ocean-v2[data-screen=detail]:not(.fx-paged) #detail{padding-bottom:0}
+  /* Pages de la fiche (Sécurité, Préparer…) : #detail réserve déjà la place de la barre du spot (spot-before.css) ; la
+     marge de la zone de défilement s’y ajoutait, d’où ~200 px de vide sous « Sources et précisions » (revue du 30 nov.). */
+  body.ocean-v2.fx-paged[data-screen=detail] .screen-wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
 }
 /* Plein écran (galerie, choix d’activité) : les boutons ne passent plus sous la barre d’état. */
 .spot-gallery header{padding-top:calc(22px + env(safe-area-inset-top,0px))!important}

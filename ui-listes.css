@@ -59,7 +59,7 @@
 
 /* Tuiles : « Tout », les sports (pictogramme au-dessus du nom) qui défilent, puis « Quand ? » toujours visible. */
 .ocean-v2 .exl-pills{display:flex;align-items:stretch;gap:8px;min-width:0}
-.ocean-v2 .exl-scroll{display:flex;flex:1;gap:8px;min-width:0;margin:-4px 0 -4px -16px;padding:4px 14px 4px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+.ocean-v2 .exl-scroll{display:flex;flex:1;gap:8px;min-width:0;margin:-4px 0 -4px -16px;padding:4px 14px 4px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent)}
 .ocean-v2 .exl-scroll::-webkit-scrollbar{display:none}
 .ocean-v2 .exl-tile{display:inline-grid;justify-items:center;align-content:center;gap:5px;flex:none;min-width:62px;height:60px;padding:0 10px;border:0;border-radius:16px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink);font:700 12.5px/1 var(--body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1),background-color .18s ease,color .18s ease}
 .ocean-v2 .exl-tile b{font-weight:inherit}
@@ -70,6 +70,10 @@
 .ocean-v2 .exl-tile.exl-scope{grid-auto-flow:column;gap:6px;height:60px}
 .ocean-v2 .exl-tile .exl-x{width:14px;height:14px;opacity:.85}
 .ocean-v2 .exl-when{flex:none}
+/* Revue du 30 nov. : la tuile qui passe sous « Quand ? » se lisait coupée (« Baignac ») ; le fondu est plus long et un filet
+   sépare « Quand ? » de la rangée qui défile. */
+.ocean-v2 .exl-pills>.exl-when{position:relative;margin-left:4px}
+.ocean-v2 .exl-pills>.exl-when::before{content:"";position:absolute;left:-7px;top:10px;bottom:10px;width:1px;background:var(--ui-hair)}
 .ocean-v2 .ui-ic.exl-bars{stroke-width:3}
 .exl-mark{display:block;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .ocean-v2 .exl-more{position:relative;display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1)}

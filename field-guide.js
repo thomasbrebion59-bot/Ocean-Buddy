@@ -126,7 +126,7 @@
     const key=preparationKey(s,act,i);
     const go=item.action==='emergency'?'<button type="button" class="field-check-go" data-field-action="emergency">Voir le numéro d’urgence</button>':'';
     const cites=item.src?`<span class="field-visit-cites">${item.src.map(visitCite).join('')}</span>`:'';
-    return `<label class="field-check"><input type="checkbox" data-visit-check="${esc(key)}" ${completed[key]?'checked':''}><span><b>${esc(item.label)}</b><small>${esc(item.copy)}</small>${go}${cites}</span></label>`;
+    return `<label class="field-check"${item.sourceRef===VEST.sourceRef?' data-safety':''}><input type="checkbox" data-visit-check="${esc(key)}" ${completed[key]?'checked':''}><span><b>${esc(item.label)}</b><small>${esc(item.copy)}</small>${go}${cites}</span></label>`;
   }
   function render(s,act){
     const items=checklist(s,act);

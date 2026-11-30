@@ -180,7 +180,9 @@ test('tuiles sur écran étroit : jamais coupées (la rangée des sports défile
   const es = i18nContext('es'); assert.equal(es.obT('Quand ?'), '¿Cuándo?'); assert.equal(es.obT('Tout'), 'Todo'); assert.equal(i18nContext('en').obT('Niveau'), 'Level');
   /* La rangée des sports défile (fondu au bord), la tuile « Quand ? » est hors de la rangée : toujours entière. */
   assert.ok(src.includes('pills.innerHTML = `<div class="exl-scroll" role="group" aria-label="Sport">') && src.includes('${tiles}</div>${when}`;'));
-  assert.match(css, /\.ocean-v2 \.exl-scroll\{[^}]*overflow-x:auto[^}]*mask-image:linear-gradient\(90deg,#000 calc\(100% - 18px\),transparent\)\}/);
+  assert.match(css, /\.ocean-v2 \.exl-scroll\{[^}]*overflow-x:auto[^}]*mask-image:linear-gradient\(90deg,#000 calc\(100% - 46px\),transparent\)\}/);
+  /* 30 nov. : fondu plus long et filet avant « Quand ? » (la tuile du bord se lisait coupée, « Baignac »). */
+  assert.match(css, /\.exl-pills>\.exl-when::before\{content:"";/);
   assert.match(css, /\.ocean-v2 \.exl-tile\{[^}]*flex:none;[^}]*white-space:nowrap/);
   assert.doesNotMatch(css.match(/\.ocean-v2 \.exl-tile\{[^}]*\}/)[0], /ellipsis|overflow:hidden/, 'un libellé n’est jamais coupé');
   /* La tuile du sport choisi est ramenée dans le champ de la rangée. */

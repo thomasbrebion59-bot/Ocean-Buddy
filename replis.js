@@ -17,8 +17,10 @@
   /* ---------- Fiche spot, onglet « Le spot » : deux sections repliées ---------- */
   const GROUPS = [
     /* Le coin (29 nov. 2026, maquette « le coin ») : la photo, la culture du coin et la carte du pays d’abord ; la
-       description, les repères pratiques, le conseil de Poulpy et le bon geste se lisent d’un toucher. */
-    { id: 'spot', title: 'Le spot en détail', sub: 'Description, repères pratiques et conseils', members: ['.field-story', '.field-visit', '.field-tip', '#guideSpirit'] },
+       description et le bon geste se lisent d’un toucher. Revue du 30 nov. : les repères pratiques (règles locales, à
+       éviter, horaires des sauveteurs) et le conseil de Poulpy ne se replient jamais, ils disent souvent une consigne de
+       sécurité (« reste loin des blockhaus »). */
+    { id: 'spot', title: 'Le spot en détail', sub: 'Description et bon geste', members: ['.field-story', '#guideSpirit'] },
     { id: 'anecdote', title: 'Le savais-tu ?', sub: 'Une anecdote sur ce spot', members: ['.anec-block'] },
     { id: 'reperes', title: 'Comprendre le spot', sub: 'Vent, houle, marée et niveau expliqués', members: ['#spotImmersion'] },
     { id: 'images', title: 'Photos et carte', sub: 'Photos, vidéos et carte du secteur', members: ['#spotPhotoStrip', '#obVoyageBanner', '#spotVideoPanel', '#spotAreaMap'] }
@@ -114,10 +116,17 @@
     /* Préparer (29 nov. 2026, maquette « préparer ») : Dans ton sac, Coût sur place, Y aller, Sur place, Dans les
        environs et « Avant de partir » (la liste garde « Prévenir un proche » et le numéro d’urgence en vue) ; les adresses
        et réservations, les zones du spot et les lieux à voir autour s’ouvrent d’un toucher. */
+    /* Revue du 30 nov. : la page était plus longue qu’avant le chantier. « Avant de partir », « Ton carnet » et « Dans les
+       environs » s’ouvrent aussi d’un toucher. Le numéro d’urgence reste écrit en entier dans la page Sécurité ; la tête
+       de « Avant de partir » le nomme. Quand la liste porte une consigne de sécurité sourcée (gilet de flottabilité),
+       elle reste ouverte. */
     activites: [
       { id: 'adresses', title: 'Adresses et réservations', sub: 'Restaurants, écoles, hébergements', members: ['#glMore'] },
+      { id: 'partir', title: 'Avant de partir', sub: 'Prévenir un proche, numéro d’urgence', members: ['.field-preparation>#dSports', '#dGuide>.field-checklist'], always: tab => !!tab.querySelector('#dGuide .field-check[data-safety]') },
+      { id: 'carnet', title: 'Ton carnet', sub: 'Tes idées, un contact, un rendez-vous', members: ['#dGuide>.field-notebook'] },
       { id: 'zones', title: 'Pics et niveaux', sub: 'Les zones du spot, une à une', members: ['#dZonesBlock'] },
       { id: 'autour', title: 'Autour', sub: 'Des lieux à voir à moins de 30 km', members: ['#guideAround'] },
+      { id: 'environs', title: 'Dans les environs', sub: 'Même activité, dans un rayon de 200 km', members: ['#fieldNearbyBlock'] },
       { id: 'depart', title: 'Ton point de départ', sub: 'Situer le lieu sur la carte', members: ['#dGuide>.field-address'] },
       { id: 'surplace', title: 'Heure, soleil, monnaie et langue', sub: 'Ce qui change sur place', members: ['#dGo>.sd-facts'] }
     ],
@@ -129,7 +138,7 @@
       /* Sans relevés près du spot, les espèces typiques de la zone sont la réponse de la page : ouvertes d’emblée. Avec
          des relevés, le nom de la zone et sa phrase (.bio-head) se replient avec elles ; « À connaître avant de te mettre
          à l’eau » reste en vue, au-dessus (fiche.css). */
-      { id: 'typiques', title: 'Les espèces typiques de la zone', sub: 'À observer, flore et fonds', members: ['#bioObserve', '#bioFlore', '#dFaune>.bio-head'], always: tab => !tab.classList.contains('sd-has-wild') }
+      { id: 'typiques', title: 'Les espèces typiques de la zone', sub: 'À observer, flore et fonds', members: ['#bioObserve', '#dFaune>.bio-head'], always: tab => !tab.classList.contains('sd-has-wild') }
     ],
     /* Sécurité : le niveau de danger, les numéros d’urgence, les dangers du spot et les consignes en étapes restent
        toujours visibles. Seule la valeur de modèle des courants (avec son avertissement) s’ouvre d’un toucher. */

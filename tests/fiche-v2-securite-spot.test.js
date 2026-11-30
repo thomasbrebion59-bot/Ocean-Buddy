@@ -68,21 +68,69 @@ test('Sécurité : ordre danger, urgences, À surveiller, baïnes, courants du m
 });
 
 test('À surveiller : le danger principal, déjà en tête de l’onglet, n’est pas répété ; les autres lignes restent entières', () => {
-  assert.match(app, /const dangerRow=\(d,i\)=>[^\n]*<div class="danger-item"\$\{i===0\?' data-main':''\}>/);
+  /* Règle de sécurité (revue du 30 nov. 2026) : la page Sécurité n’est jamais repliée. Chaque danger est une ligne,
+     pictogramme et couleur de sa famille à gauche, phrase entière à droite, visible sans toucher. Aucune tuile, aucun
+     libellé de famille, aucune phrase en sr-only ni derrière un geste. */
+  assert.match(app, /const dangerRow=\(d,i\)=>dangerLine\(d\[0\],d\[1\],i===0\);/);
   assert.match(app, /ownDangers\.map\(dangerRow\)/);
-  /* Maquette du 29 nov. 2026 : une tuile par danger (image et deux ou trois mots). La phrase de chaque danger n’est écrite
-     qu’une fois à l’écran : celle du danger principal en tête de l’onglet, les autres d’un toucher sur leur tuile, sur
-     toute la largeur ; repliée, la phrase reste lue par les lecteurs d’écran (sr-only, jamais display:none). */
-  assert.match(app, /const dangerRow=\(d,i\)=>window\.OceanBefore&&OceanBefore\.dangerTile\?OceanBefore\.dangerTile\(dangerTraitKey\(d\[0\],d\[1\]\),d\[1\],i===0\)/);
-  const before = read('spot-before.js');
-  assert.match(before, /<b class="sx-tile-k">\$\{esc\(DANGER_LABEL\[k\]\)\}<\/b><span class="sx-tile-tx sr-only">\$\{esc\(text\)\}<\/span><\/button>/);
-  assert.match(before, /t\.querySelector\('\.sx-tile-tx'\)\?\.classList\.toggle\('sr-only', !open\);/);
-  assert.match(secu, /\.sx-tile\[aria-expanded="true"\]\{grid-column:1 \/ -1;/);
-  assert.doesNotMatch(noComments(secu), /sx-tile-tx[^{]*\{[^}]*display:none/);
+  assert.match(app, /'<span class="sx-row-tx">'\+esc\(text\)\+'<\/span><\/div>'/);
+  assert.doesNotMatch(app + read('spot-before.js'), /dangerTile|DANGER_LABEL|sx-tile|data-danger-tile/);
+  const body = noComments(secu);
+  assert.doesNotMatch(body, /sx-tile|sx-row-tx[^{]*\{[^}]*(display:none|visibility:hidden|width:1px|height:1px|clip)/);
+  /* Le danger principal n’est caché que si la tête de l’onglet l’écrit déjà en entier. */
+  assert.match(secu, /#detail \.dcat\[data-cat="securite"\]:has\(#dDanger \.fx-danger-text\) \.sx-watch #dDangers>\.danger-item\[data-main\]\{display:none\}/);
+  assert.match(read('spot-before.js'), /const text = d \? `<p class="fx-danger-text">\$\{esc\(d\.text\)\}<\/p>/);
   /* Même règle que la tête de l’onglet (SpotFitModel.mainDanger) : premier danger du catalogue, sinon du carnet. */
   const F = require('../spot-fit-model.js');
   assert.equal(F.mainDanger({ dangers: [['🌊', 'Vagues puissantes.'], ['🌀', 'Baïnes.']] }).text, 'Vagues puissantes.');
   assert.equal(F.mainDanger({ dangers: [], carnet: { dangers: [['🌀', 'Courants.']] } }).text, 'Courants.');
+});
+
+test('À surveiller, sur les 774 vrais spots : chaque phrase de danger est lisible à l’écran, et aucune famille n’est inventée', () => {
+  const vm = require('node:vm');
+  const start = app.indexOf('var DANGER_FAMILY'), end = app.indexOf('function spotTokens');
+  const ctx = { window: {} };
+  vm.runInNewContext(read('poulpy-icons.js'), ctx);
+  vm.runInNewContext(read('app.js').slice(app.indexOf('function esc('), app.indexOf('\n', app.indexOf('function esc('))) + app.slice(start, end) + ';this.line=dangerLine;this.K=dangerSureKey;', ctx);
+  const F = require('../spot-fit-model.js');
+  const catalog = JSON.parse(read('data/catalog.json'));
+  assert.equal(catalog.length, 774);
+  /* Classes qui cachent un texte (design.css .sr-only, attributs) : jamais sur une phrase de danger. */
+  const hides = /\b(sr-only|visually-hidden)\b|\shidden[\s>=]|aria-hidden="true"[^>]*>[^<]*$|display:none|width:1px|height:1px/;
+  const allCss = noComments(css + read('design.css') + read('polish.css') + read('replis.css'));
+  for (const sel of ['.sx-row-tx', '.sx-row']) assert.doesNotMatch(allCss.split('}').filter(r => r.includes(sel)).join('}'), /display:none(?!.*data-main)|visibility:hidden|width:1px|height:1px|clip:rect|opacity:0/, sel);
+  let n = 0;
+  for (const s of catalog) {
+    const ok = d => Array.isArray(d) && typeof d[1] === 'string' && d[1].trim() !== '';
+    const own = (s.dangers || []).filter(ok), list = own.length ? own : ((s.carnet && s.carnet.dangers) || []).filter(ok);
+    list.forEach((d, i) => {
+      n++;
+      const html = ctx.line(d[0], d[1], i === 0);
+      /* La phrase est dans .sx-row-tx, seul texte de la ligne, hors de tout élément caché. */
+      const m = html.match(/<span class="sx-row-tx">([^<]*)<\/span><\/div>$/);
+      assert.ok(m, `${s.id} : ${d[1]}`);
+      const unesc = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+      assert.equal(unesc(m[1]), d[1], `${s.id} : phrase entière`);
+      assert.doesNotMatch(html.slice(0, html.indexOf('<span class="sx-row-tx">')), /sr-only|<b|hidden(?!=)/, `${s.id} : aucun libellé, rien de caché`);
+      assert.doesNotMatch(html.replace(/<span class="di sx-row-ic"[^>]*aria-hidden="true">.*?<\/span>/, ''), hides, `${s.id} : ${d[1]}`);
+      /* Le danger principal, caché dans la liste, est écrit en entier en tête de l’onglet. */
+      if (i === 0) assert.equal(F.mainDanger(s).text, d[1].trim(), s.id);
+      /* Famille affirmée seulement si la phrase la confirme. */
+      const k = ctx.K(d[0], d[1]);
+      if (k) assert.match(html, new RegExp(`data-family="${k}"`)); else assert.match(html, /data-family="neutre"[\s\S]*repli_attention\.webp/);
+    });
+  }
+  assert.ok(n > 1500, String(n));
+  /* Cas relevés par la revue : aucune fausse famille. */
+  const fam = (e, t) => ctx.K(e, t);
+  assert.equal(fam('🌊', 'En Indonésie, un tsunami peut arriver en quelques minutes : demande à ton camp ou à ton bateau la marche à suivre en cas d’alerte.'), null);
+  assert.equal(fam('🌊', 'Courants sous les arches.'), 'spirale');
+  assert.equal(fam('⚡', 'Vagues puissantes et rapides, réservées aux surfeurs confirmés.'), 'wave');
+  assert.equal(fam('🚫', 'Baignade et activités nautiques interdites aux abords immédiats des blockhaus ; parapente interdit.'), 'interdit');
+  assert.equal(fam('🧊', 'Le parc limite la plongée à 18 m et interdit d’entrer seul.'), 'interdit');
+  assert.equal(fam('⚠️', 'Pas de maîtres nageurs : baigne-toi à tes risques.'), 'surveillance');
+  assert.equal(fam('🦈', 'Morsures fréquentes près de l’embouchure : ne surfe pas dans l’eau trouble.'), 'requin');
+  assert.equal(fam('⚠️', 'Le vide donne le vertige : surveille ton profondimètre.'), null);
 });
 
 test('Courants à vérifier : titre en casse de phrase, aucune chaîne reliée par des points médians dans les relevés', () => {
@@ -140,8 +188,9 @@ test('À surveiller : un pictogramme en trait par ligne de danger, pour toutes l
   /* Les familles fréquentes ont leur dessin propre (pas le triangle de repli). */
   for (const k of ['spirale', 'wave', 'rocher', 'bateau', 'vent', 'corail', 'requin', 'meduse', 'surveillance', 'secours_eloignes', 'cyclone_typhon']) assert.notEqual(ctx.dangerTrait(k), vigil, k);
   assert.equal(ctx.dangerTrait('clé inconnue'), vigil);
-  /* La ligne de danger n’a plus de pastille colorée ni de picto illustré. */
-  assert.match(app, /<span class="di">\$\{dangerTrait\(dangerTraitKey\(d\[0\],d\[1\]\)\)\}<\/span><span>\$\{esc\(d\[1\]\)\}<\/span>/);
+  /* 30 nov. : la ligne de danger porte le pictogramme peint de sa famille sur sa couleur (dangerLine) ; dangerTrait reste
+     le dessin en trait des autres écrans. */
+  assert.match(app, /<img src="assets\/pictos\/pictos\/'\+\(k\|\|'repli_attention'\)\+'\.webp" alt=""/);
   /* Emoji d’animal, phrase sur autre chose : la phrase choisit (« 🐠 Forte affluence. ») ; sinon l’emoji reste. */
   vm.runInNewContext('this.K=dangerTraitKey;', ctx);
   assert.equal(ctx.K('🐠', 'Forte affluence.'), 'affluence');
