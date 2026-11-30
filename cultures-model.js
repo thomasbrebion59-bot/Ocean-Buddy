@@ -278,9 +278,9 @@
     const out={};
     for(const [name,e] of Object.entries(guide&&guide.countries||{})){
       const c={reviewed:e.reviewed};
-      if(isObj(e.brief)){c.brief={};for(const k of BRIEF){const b=e.brief[k];if(b)c.brief[k]={t:typo(b[lang]),src:[b.src.label,cleanUrl(b.src.url)]};}}
+      if(isObj(e.brief)){c.brief={};for(const k of BRIEF){const b=e.brief[k];if(b)c.brief[k]={t:typo(b[lang]),src:[typo(b.src.label),cleanUrl(b.src.url)]};}}
       if(isObj(e.sports)){c.sports={};for(const f of FAMILY_ORDER){const s=e.sports[f];if(!s)continue;
-        c.sports[f]={story:typo(s.story[lang]),tips:s.tips.map(t=>typo(t[lang])),sources:s.sources.map(x=>[x.label,cleanUrl(x.url)])};}}
+        c.sports[f]={story:typo(s.story[lang]),tips:s.tips.map(t=>typo(t[lang])),sources:s.sources.map(x=>[typo(x.label),cleanUrl(x.url)])};}}
       out[name]=c;
     }
     return {lang,countries:out};

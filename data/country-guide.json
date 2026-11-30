@@ -449,6 +449,117 @@
     }
    }
   },
+  "Canada": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Dollar canadien (CAD)",
+     "en": "Canadian dollar (CAD)",
+     "es": "Dólar canadiense (CAD)",
+     "src": {
+      "label": "Wikipedia, Canadian dollar",
+      "url": "https://en.wikipedia.org/wiki/Canadian_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 (police, ambulance et pompiers)",
+     "en": "911 (police, ambulance and fire)",
+     "es": "911 (policía, ambulancia y bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "La côte pacifique, à l'ouest, abrite la scène surf la plus active du pays, et Tofino, en Colombie-Britannique, est la capitale officieuse du surf au Canada. La route ouverte en 1959 vers le reste de l'île de Vancouver a fait naître à Tofino une culture surf locale à partir du milieu des années 1960. La côte atlantique, à l'est, voit aussi grandir sa scène surf.",
+      "en": "The Pacific coast in the west has the most active surf scene in the country, and Tofino, British Columbia, is the unofficial surf capital of Canada. The road to the rest of Vancouver Island, opened in 1959, gave rise to a local surfing culture in Tofino from the mid-1960s onward. The Atlantic coast in the east also has a growing surfing scene.",
+      "es": "La costa del Pacífico, en el oeste, tiene la escena de surf más activa del país, y Tofino, en Columbia Británica, es la capital no oficial del surf en Canadá. La carretera hacia el resto de la isla de Vancouver, abierta en 1959, hizo surgir en Tofino una cultura local de surf a partir de mediados de los años 60. La costa atlántica, en el este, también tiene una escena de surf en crecimiento."
+     },
+     "tips": [
+      {
+       "fr": "La côte ouest du Canada offre des vagues surfables toute l'année.",
+       "en": "Canada's west coast has surfable waves year-round.",
+       "es": "La costa oeste de Canadá tiene olas surfeables durante todo el año."
+      },
+      {
+       "fr": "À Tofino, la température de l'eau est stable toute l'année, en moyenne entre 8 et 12 degrés Celsius.",
+       "en": "In Tofino, ocean water temperatures are consistent year-round, averaging 8 to 12 degrees Celsius.",
+       "es": "En Tofino, la temperatura del agua es constante durante todo el año, con una media de entre 8 y 12 grados Celsius."
+      },
+      {
+       "fr": "À Tofino, on attribue aussi aux progrès des combinaisons le fait de pouvoir surfer toute l'année avec confort et en sécurité.",
+       "en": "In Tofino, advancements in wetsuit technologies are also credited with making year-round surfing comfortable and safe.",
+       "es": "En Tofino, también se atribuye a los avances en los trajes de neopreno que surfear todo el año sea cómodo y seguro."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Canada",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Canada"
+      },
+      {
+       "label": "Wikipedia, Tofino",
+       "url": "https://en.wikipedia.org/wiki/Tofino"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Squamish, en Colombie-Britannique, est connue pour le VTT, la randonnée, l'escalade et le kiteboarding. Le kiteboarding et la planche à voile y sont des sports nautiques populaires en été. Le vent prévisible les jours chauds et ensoleillés fait du Squamish Spit l'un des meilleurs spots de kiteboarding de l'ouest du Canada.",
+      "en": "Squamish, British Columbia, is known for mountain biking, hiking, climbing and kiteboarding. Kiteboarding and windsurfing are popular water sports there during the summer. Predictable wind on warm sunny days makes the Squamish Spit a top kiteboarding location in western Canada.",
+      "es": "Squamish, en Columbia Británica, es conocida por el ciclismo de montaña, el senderismo, la escalada y el kiteboarding. El kiteboarding y el windsurf son deportes acuáticos populares allí durante el verano. El viento previsible en los días cálidos y soleados hace del Squamish Spit uno de los mejores lugares de kiteboarding del oeste de Canadá."
+     },
+     "tips": [
+      {
+       "fr": "Pour rejoindre la zone de départ, la Squamish Windsports Society propose une navette en bateau vers « Spit Island » ; toute personne qui va sur l'île doit avoir une adhésion valide, à prendre en ligne à l'avance.",
+       "en": "To reach the launch area, the Squamish Windsports Society offers a boat shuttle to \"Spit Island\"; everyone accessing the island must have a valid membership, bought online in advance.",
+       "es": "Para llegar a la zona de salida, la Squamish Windsports Society ofrece un traslado en barco a «Spit Island»; todas las personas que acceden a la isla deben tener una membresía válida, que se adquiere en línea con antelación."
+      },
+      {
+       "fr": "Une combinaison, humide ou étanche, est indispensable.",
+       "en": "A wetsuit or drysuit is essential.",
+       "es": "Un traje de neopreno o un traje seco es imprescindible."
+      },
+      {
+       "fr": "Les conditions et l'accès changent souvent : renseigne-toi et vérifie la météo avant d'aller sur l'eau.",
+       "en": "Conditions and access change regularly: check the latest information and the forecast before heading out on the water.",
+       "es": "Las condiciones y el acceso cambian a menudo: infórmate y consulta la previsión antes de salir al agua."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Squamish, British Columbia",
+       "url": "https://en.wikipedia.org/wiki/Squamish,_British_Columbia"
+      },
+      {
+       "label": "Tourism Squamish, wind and kite surfing",
+       "url": "https://www.exploresquamish.com/things-to-do/activities-adventures/wind-kite-surfing/"
+      }
+     ]
+    }
+   }
+  },
   "Chili": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -1164,6 +1275,116 @@
     }
    }
   },
+  "Fidji": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Dollar fidjien (FJD)",
+     "en": "Fijian dollar (FJD)",
+     "es": "Dólar fiyiano (FJD)",
+     "src": {
+      "label": "Wikipedia, Fijian dollar",
+      "url": "https://en.wikipedia.org/wiki/Fijian_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Type I, 240 V, 50 Hz",
+     "en": "Type I, 240 V, 50 Hz",
+     "es": "Tipo I, 240 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers, police 917, pompiers 910",
+     "en": "911 for police, ambulance and fire, police 917, fire 910",
+     "es": "911 para policía, ambulancia y bomberos, policía 917, bomberos 910",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Cloudbreak, dans les îles Mamanuca juste au large de la côte ouest de Nadi, est une longue gauche de récif qui déroule, et elle accueille le Fiji Pro du circuit WSL. Tavarua compte sept spots de surf principaux : Cloudbreak, Restaurants, Tavarua Rights, Swimming Pools, Namotu Left, Wilkes Pass et Desperations. L'office du tourisme des Fidji range Cloudbreak, avec Pipeline et Teahupoʻo, parmi les vagues les plus vénérées de la Terre.",
+      "en": "Cloudbreak, in the Mamanuca Islands just off the western coast of Nadi, is a long, peeling left-hand reef break, and it hosts the Fiji Pro on the WSL tour. Tavarua has seven main surfing breaks: Cloudbreak, Restaurants, Tavarua Rights, Swimming Pools, Namotu Left, Wilkes Pass and Desperations. Tourism Fiji ranks Cloudbreak, along with Pipeline and Teahupoʻo, among the most revered waves on Earth.",
+      "es": "Cloudbreak, en las islas Mamanuca, justo frente a la costa oeste de Nadi, es una larga izquierda de arrecife que rompe de forma progresiva, y acoge el Fiji Pro del circuito WSL. Tavarua tiene siete spots de surf principales: Cloudbreak, Restaurants, Tavarua Rights, Swimming Pools, Namotu Left, Wilkes Pass y Desperations. La oficina de turismo de Fiyi sitúa Cloudbreak, junto con Pipeline y Teahupoʻo, entre las olas más veneradas de la Tierra."
+     },
+     "tips": [
+      {
+       "fr": "On ne peut pas ramer jusqu'à Cloudbreak, où que tu dormes : il faut réserver un bateau de surf. Tavarua et Namotu en incluent un dans leurs forfaits, et ailleurs il faut passer par une société de charter sérieuse.",
+       "en": "You cannot paddle out to Cloudbreak, wherever you are staying, so arrange a surf boat. Tavarua and Namotu include surf boats in their packages, and guests at other resorts must book a reputable charter company.",
+       "es": "No se puede llegar remando a Cloudbreak, te alojes donde te alojes, así que hay que organizar un barco de surf. Tavarua y Namotu lo incluyen en sus paquetes, y en otros resorts hay que reservar una empresa de charter de confianza."
+      },
+      {
+       "fr": "La meilleure période pour surfer Cloudbreak est l'hiver fidjien, d'avril à octobre, avec des houles de sud-ouest régulières. Attends-toi aussi à des spots chargés, surtout pendant ces mois-là.",
+       "en": "The best time to surf Cloudbreak is the Fijian winter, between April and October, with consistent south-westerly swells. Be prepared for busy breaks too, especially during those months.",
+       "es": "La mejor época para surfear Cloudbreak es el invierno fiyiano, entre abril y octubre, con marejadas regulares del suroeste. Prepárate también para spots concurridos, sobre todo en esos meses."
+      },
+      {
+       "fr": "Cloudbreak est connu pour casser les planches, et les Fidji ont peu de surf shops. Emporte une planche de rechange et tout ton matériel.",
+       "en": "Cloudbreak is notorious for breaking boards, and Fiji does not have many surf shops. Bring a spare board and pack everything you need.",
+       "es": "Cloudbreak es famoso por romper tablas, y en Fiyi hay pocas tiendas de surf. Lleva una tabla de repuesto y todo el material que necesites."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Tourism Fiji, A First-Timer's Guide to Surfing Cloudbreak",
+       "url": "https://fiji.travel/things-to-do/surfing/beginners-guide-to-surfing-cloudbreak"
+      },
+      {
+       "label": "Tourism Fiji, Mamanuca Surf Guide",
+       "url": "https://www.fiji.travel/things-to-do/surfing/mamanuca-surf-guide"
+      },
+      {
+       "label": "Wikipedia, Tavarua",
+       "url": "https://en.wikipedia.org/wiki/Tavarua"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le Rainbow Reef, dans le détroit de Somosomo entre Taveuni et Vanua Levu, est l'un des sites de plongée les plus célèbres du Pacifique Sud. Son Great White Wall doit son nom au corail blanc qui y vit entre 15 et 65 m de profondeur. La Great Astrolabe Reef, qui entoure l'île de Kadavu, compte parmi les plus grandes barrières de corail du monde, et Buliya est célèbre pour son snorkeling avec les raies manta.",
+      "en": "Rainbow Reef, in the Somosomo Strait between Taveuni and Vanua Levu, is one of the most famous dive sites in the South Pacific. Its Great White Wall is named after the white coral living there at depths between 15 and 65 m. The Great Astrolabe Reef, which surrounds Kadavu Island, is one of the largest barrier reefs in the world, and Buliya is famous for its manta ray snorkelling.",
+      "es": "Rainbow Reef, en el estrecho de Somosomo entre Taveuni y Vanua Levu, es uno de los sitios de buceo más famosos del Pacífico Sur. Su Great White Wall debe su nombre al coral blanco que vive allí a profundidades de entre 15 y 65 m. El Great Astrolabe Reef, que rodea la isla de Kadavu, es una de las mayores barreras de coral del mundo, y Buliya tiene fama por su snorkel con mantarrayas."
+     },
+     "tips": [
+      {
+       "fr": "Dans la Great Astrolabe Reef, l'eau varie de 25 à 32 °C, ce qui est idéal pour le snorkeling et la plongée.",
+       "en": "At the Great Astrolabe Reef, the water temperature varies from 25 to 32 degrees Celsius, which is ideal for snorkelling and scuba diving.",
+       "es": "En el Great Astrolabe Reef, la temperatura del agua varía de 25 a 32 grados Celsius, lo que es ideal para hacer snorkel y buceo."
+      },
+      {
+       "fr": "Dans la Great Astrolabe Reef, la visibilité moyenne sous l'eau est de 25 m, et elle peut monter jusqu'à 40 m par jour clair et sans vent.",
+       "en": "At the Great Astrolabe Reef, the average visibility underwater is 25 metres, rising to up to 40 metres on clear, windless days.",
+       "es": "En el Great Astrolabe Reef, la visibilidad media bajo el agua es de 25 metros, y puede llegar a 40 metros en días despejados y sin viento."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Rainbow Reef",
+       "url": "https://en.wikipedia.org/wiki/Rainbow_Reef"
+      },
+      {
+       "label": "Wikipedia, Great Astrolabe Reef",
+       "url": "https://en.wikipedia.org/wiki/Great_Astrolabe_Reef"
+      }
+     ]
+    }
+   }
+  },
   "France": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -1451,6 +1672,167 @@
     }
    }
   },
+  "Guadeloupe": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Guadeloupe",
+      "url": "https://en.wikipedia.org/wiki/Guadeloupe"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 230 V, 50 Hz",
+     "en": "Types C and E, 230 V, 50 Hz",
+     "es": "Tipos C y E, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 (ambulance, pompiers, police), ou 15 (ambulance), 17 (police), 18 (pompiers), 196 (détresse en mer)",
+     "en": "112 (ambulance, fire, police), or 15 (ambulance), 17 (police), 18 (fire), 196 (distress at sea)",
+     "es": "112 (ambulancia, bomberos, policía), o 15 (ambulancia), 17 (policía), 18 (bomberos), 196 (socorro en el mar)",
+     "src": {
+      "label": "GOV.UK, Guadeloupe travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/guadeloupe/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Au Moule, le spot de Damencourt est l'un des espaces de glisse les plus renommés de l'archipel guadeloupéen. La ville a accueilli les championnats de France de surf en 1993, puis les championnats du monde de bodyboard et de surf en 1997. Depuis 2023, Le Moule est la première ville des Caraïbes certifiée « Surf City ».",
+      "en": "In Le Moule, the Damencourt spot is one of the most renowned board-sport areas in the Guadeloupe archipelago. The town hosted the French surfing championships in 1993, then the world bodyboarding and surfing championships in 1997. Since 2023, Le Moule has been the first Caribbean city certified as a ‘Surf City’.",
+      "es": "En Le Moule, el spot de Damencourt es una de las zonas de deslizamiento más renombradas del archipiélago de Guadalupe. La ciudad acogió los campeonatos de Francia de surf en 1993 y después los campeonatos del mundo de bodyboard y de surf en 1997. Desde 2023, Le Moule es la primera ciudad del Caribe certificada como «Surf City»."
+     },
+     "tips": [
+      {
+       "fr": "Pour le surf, les meilleures vagues se trouvent en général entre octobre et mai.",
+       "en": "For surfing, the best waves are usually found between October and May.",
+       "es": "Para el surf, las mejores olas suelen encontrarse entre octubre y mayo."
+      },
+      {
+       "fr": "Le Moule est un spot pour surfeurs confirmés, tandis que Petit-Havre et Saint-François conviennent aux débutants.",
+       "en": "Le Moule is a spot for advanced surfers, while Petit-Havre and Saint-François suit beginners.",
+       "es": "Le Moule es un spot para surfistas avanzados, mientras que Petit-Havre y Saint-François son aptos para principiantes."
+      },
+      {
+       "fr": "À la plage de Gros Sable, spot de surf de Sainte-Anne, la houle est forte et la baignade n'est pas surveillée.",
+       "en": "At Gros Sable beach, a surf spot in Sainte-Anne, the swell is strong and swimming is unsupervised.",
+       "es": "En la playa de Gros Sable, spot de surf de Sainte-Anne, el oleaje es fuerte y el baño no está vigilado."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipédia, Le Moule",
+       "url": "https://fr.wikipedia.org/wiki/Le_Moule"
+      },
+      {
+       "label": "Les Îles de Guadeloupe, office de tourisme, activités nautiques",
+       "url": "https://lesilesdeguadeloupe.com/tourism/en-gb/activities/5641-authentic-excursion---kite-surf-court"
+      },
+      {
+       "label": "Les Îles de Guadeloupe, office de tourisme, sports de glisse",
+       "url": "https://www.lesilesdeguadeloupe.com/en/experiences/nautical-activities-in-guadeloupe/watersports-in-guadeloupe/"
+      },
+      {
+       "label": "Wikipédia, Sainte-Anne (Guadeloupe)",
+       "url": "https://fr.wikipedia.org/wiki/Sainte-Anne_(Guadeloupe)"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Grâce aux alizés réguliers, la Guadeloupe, surtout Grande-Terre, est un terrain de jeu idéal pour le windsurf, le kitesurf, le surf et le wingfoil. À la plage de la Caravelle, à Sainte-Anne, la première partie, très ventée, est le domaine des véliplanchistes, et la seconde est protégée des vents. En kitesurf, Bois Jolan, à Sainte-Anne, convient aux débutants, et Le Moule aux riders de niveau intermédiaire et avancé.",
+      "en": "Thanks to the steady trade winds, Guadeloupe, especially Grande-Terre, is an ideal playground for windsurfing, kitesurfing, surfing and wingfoiling. At La Caravelle beach in Sainte-Anne, the first stretch, which is very windy, is the windsurfers' domain, while the second is sheltered from the wind. For kitesurfing, Bois Jolan in Sainte-Anne suits beginners, and Le Moule suits intermediate and advanced riders.",
+      "es": "Gracias a los alisios constantes, Guadalupe, sobre todo Grande-Terre, es un terreno de juego ideal para el windsurf, el kitesurf, el surf y el wingfoil. En la playa de la Caravelle, en Sainte-Anne, el primer tramo, muy ventoso, es el dominio de los windsurfistas, y el segundo está protegido del viento. En kitesurf, Bois Jolan, en Sainte-Anne, es apto para principiantes, y Le Moule para riders de nivel intermedio y avanzado."
+     },
+     "tips": [
+      {
+       "fr": "La saison idéale va de novembre à juillet, quand les alizés sont réguliers pour le kitesurf, le windsurf et le wingfoil.",
+       "en": "The ideal season runs from November to July, when the trade winds are steady for kitesurfing, windsurfing and wingfoiling.",
+       "es": "La temporada ideal va de noviembre a julio, cuando los alisios son constantes para el kitesurf, el windsurf y el wingfoil."
+      },
+      {
+       "fr": "Pour débuter, le windsurf est idéal, car il demande des conditions météo moins particulières et permet de progresser vite.",
+       "en": "For beginners, windsurfing is ideal, as it needs less specific weather conditions and allows fast progress.",
+       "es": "Para empezar, el windsurf es ideal, porque requiere condiciones meteorológicas menos específicas y permite progresar rápido."
+      },
+      {
+       "fr": "Sans expérience, il est recommandé de suivre au moins 3 à 5 séances de kitesurf pour apprendre les règles de sécurité de base, le maniement de l'aile, le water start et tes premiers bords.",
+       "en": "With no previous experience, it is recommended to take at least 3 to 5 kitesurfing sessions to learn the basic safety rules, kite handling, the water start and your first rides.",
+       "es": "Sin experiencia previa, se recomienda hacer al menos de 3 a 5 sesiones de kitesurf para aprender las normas básicas de seguridad, el manejo de la cometa, el waterstart y tus primeros recorridos."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Les Îles de Guadeloupe, office de tourisme, activités nautiques",
+       "url": "https://lesilesdeguadeloupe.com/tourism/en-gb/activities/5641-authentic-excursion---kite-surf-court"
+      },
+      {
+       "label": "Wikipédia, Plage de la Caravelle",
+       "url": "https://fr.wikipedia.org/wiki/Plage_de_la_Caravelle"
+      },
+      {
+       "label": "Les Îles de Guadeloupe, office de tourisme, sports de glisse",
+       "url": "https://www.lesilesdeguadeloupe.com/en/experiences/nautical-activities-in-guadeloupe/watersports-in-guadeloupe/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "La réserve Cousteau se trouve autour des îlets Pigeon, à l'ouest de la Basse-Terre, sur la côte sous le vent. Les formations coralliennes des îlets réunissent 64 espèces de coraux, 155 espèces de poissons et près de 70 espèces d'éponges. Les îles de la Petite-Terre, à environ 10 km au sud-est de Grande-Terre, sont classées en réserve naturelle depuis septembre 1998.",
+      "en": "The Cousteau Reserve lies around the Pigeon islets, west of Basse-Terre, on the leeward coast. The islets' coral formations bring together 64 species of coral, 155 species of fish and nearly 70 species of sponge. The Petite Terre islands, about 10 km south-east of Grande-Terre, have been classified as a nature reserve since September 1998.",
+      "es": "La reserva Cousteau se encuentra alrededor de los islotes Pigeon, al oeste de Basse-Terre, en la costa de sotavento. Las formaciones coralinas de los islotes reúnen 64 especies de corales, 155 especies de peces y cerca de 70 especies de esponjas. Las islas de Petite-Terre, a unos 10 km al sureste de Grande-Terre, están clasificadas como reserva natural desde septiembre de 1998."
+     },
+     "tips": [
+      {
+       "fr": "Avec palmes, masque et tuba, la réserve Cousteau et la plage de Malendure sont parfaites pour une immersion tout en douceur.",
+       "en": "With fins, mask and snorkel, the Cousteau Reserve and Malendure beach are perfect for a gentle immersion.",
+       "es": "Con aletas, máscara y tubo, la reserva Cousteau y la playa de Malendure son perfectas para una inmersión suave."
+      },
+      {
+       "fr": "Autour des îlets Pigeon, les bouées de mouillage doivent obligatoirement être utilisées, par les professionnels comme par les plaisanciers.",
+       "en": "Around the Pigeon islets, the mooring buoys must be used, by professionals and leisure boaters alike.",
+       "es": "Alrededor de los islotes Pigeon, es obligatorio usar las boyas de fondeo, tanto los profesionales como los navegantes de recreo."
+      },
+      {
+       "fr": "À Petite-Terre, le lagon et le récif corallien protègent de la houle une grande variété d'espèces de poissons et de larves.",
+       "en": "At Petite Terre, the lagoon and the coral reef shelter a great variety of fish species and larvae from the swell.",
+       "es": "En Petite-Terre, la laguna y el arrecife de coral protegen del oleaje a una gran variedad de especies de peces y de larvas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipédia, Parc national de la Guadeloupe",
+       "url": "https://fr.wikipedia.org/wiki/Parc_national_de_la_Guadeloupe"
+      },
+      {
+       "label": "Wikipedia, Petite Terre Islands",
+       "url": "https://en.wikipedia.org/wiki/Petite_Terre_Islands"
+      },
+      {
+       "label": "Les Îles de Guadeloupe, office de tourisme, activités nautiques",
+       "url": "https://lesilesdeguadeloupe.com/tourism/en-gb/activities/5641-authentic-excursion---kite-surf-court"
+      }
+     ]
+    }
+   }
+  },
   "Inde": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -1696,6 +2078,87 @@
     }
    }
   },
+  "Irlande": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 230 V, 50 Hz",
+     "en": "Type G, 230 V, 50 Hz",
+     "es": "Tipo G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 ou 999 (police, ambulance et pompiers)",
+     "en": "112 or 999 (police, ambulance and fire)",
+     "es": "112 o 999 (policía, ambulancia y bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf est documenté en Irlande dès 1949, mais ce n'est qu'en 1964 que le Bray Island Surf Club a été fondé. L'Irlande a été représentée pour la première fois aux championnats du monde de surf en 1966. L'Irish Surfing Association a vu le jour en 1970.",
+      "en": "Surfing has been documented in Ireland as early as 1949, but it was not until 1964 that the Bray Island Surf Club was founded. Ireland was first represented at the World Surfing Championship in 1966. The Irish Surfing Association was founded in 1970.",
+      "es": "El surf está documentado en Irlanda desde 1949, pero el Bray Island Surf Club no se fundó hasta 1964. Irlanda estuvo representada por primera vez en el Campeonato del Mundo de Surf en 1966. La Irish Surfing Association se fundó en 1970."
+     },
+     "tips": [
+      {
+       "fr": "Grâce aux courants chauds de la dérive nord-atlantique, les températures de l'eau restent clémentes toute l'année : au minimum 10 °C en hiver et au maximum 21 °C en été.",
+       "en": "Thanks to the warm ocean currents of the North Atlantic drift, water temperatures stay mild throughout the year, with a minimum of 10 °C in winter and a maximum of 21 °C in summer.",
+       "es": "Gracias a las corrientes cálidas de la deriva del Atlántico Norte, la temperatura del agua se mantiene templada todo el año, con un mínimo de 10 °C en invierno y un máximo de 21 °C en verano."
+      },
+      {
+       "fr": "À Bundoran, les vagues conviennent aux débutants, aux surfeurs intermédiaires et aux professionnels.",
+       "en": "Surf breaks in Bundoran are suitable for beginners, intermediate surfers and professionals.",
+       "es": "Las olas de Bundoran son aptas para principiantes, intermedios y profesionales."
+      },
+      {
+       "fr": "À Lahinch, Lahinch Sea Rescue, un service de sauvetage en mer indépendant, protège les usagers de l'eau.",
+       "en": "At Lahinch, Lahinch Sea Rescue, an independent lifeboat service, provides protection for water-users.",
+       "es": "En Lahinch, Lahinch Sea Rescue, un servicio de salvamento marítimo independiente, protege a quienes usan el agua."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Ireland",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Ireland"
+      },
+      {
+       "label": "Wikipedia, Bundoran",
+       "url": "https://en.wikipedia.org/wiki/Bundoran"
+      },
+      {
+       "label": "Wikipedia, Lahinch",
+       "url": "https://en.wikipedia.org/wiki/Lahinch"
+      }
+     ]
+    }
+   }
+  },
   "Italie": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -1844,6 +2307,129 @@
     }
    }
   },
+  "Japon": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Yen japonais (JPY)",
+     "en": "Japanese yen (JPY)",
+     "es": "Yen japonés (JPY)",
+     "src": {
+      "label": "Wikipedia, Japanese yen",
+      "url": "https://en.wikipedia.org/wiki/Japanese_yen"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 100 V, 50 Hz à l'est et 60 Hz à l'ouest",
+     "en": "Types A and B, 100 V, 50 Hz in the east and 60 Hz in the west",
+     "es": "Tipos A y B, 100 V, 50 Hz en el este y 60 Hz en el oeste",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 110, ambulance et pompiers 119, garde côtière 118",
+     "en": "Police 110, ambulance and fire 119, coast guard 118",
+     "es": "Policía 110, ambulancia y bomberos 119, guardia costera 118",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Miyazaki est l'une des destinations de surf les plus réputées du Japon. Kisakihama, sa plage la plus connue, accueille de nombreux concours et a reçu les ISA World Surfing Games en 2019. Le surf a fait ses débuts olympiques aux Jeux de Tokyo 2020, sur la plage de Tsurigasaki, à Ichinomiya, dans la préfecture de Chiba, à environ 64 km de Tokyo.",
+      "en": "Miyazaki is one of Japan's most renowned surf destinations. Kisakihama, its best-known beach, hosts many contests and held the ISA World Surfing Games in 2019. Surfing made its Olympic debut at the Tokyo 2020 Games, at Tsurigasaki Beach in Ichinomiya, Chiba Prefecture, about 64 km outside Tokyo.",
+      "es": "Miyazaki es uno de los destinos de surf más reconocidos de Japón. Kisakihama, su playa más conocida, acoge muchos campeonatos y fue sede de los ISA World Surfing Games en 2019. El surf debutó en los Juegos Olímpicos de Tokio 2020, en la playa de Tsurigasaki, en Ichinomiya, en la prefectura de Chiba, a unos 64 km de Tokio."
+     },
+     "tips": [
+      {
+       "fr": "À Miyazaki, c'est surtout pendant la saison des typhons que l'on trouve des vagues de classe mondiale.",
+       "en": "In Miyazaki, it is during typhoon season especially that you can find world-class waves.",
+       "es": "En Miyazaki, es sobre todo durante la temporada de tifones cuando se encuentran olas de clase mundial."
+      },
+      {
+       "fr": "À Miyazaki, Ibii est une excellente plage pour débuter, car ses vagues sont très faciles à gérer.",
+       "en": "In Miyazaki, Ibii is an excellent beach for those just starting to surf because the waves are very manageable.",
+       "es": "En Miyazaki, Ibii es una playa excelente para quien empieza a surfear, porque las olas son muy manejables."
+      },
+      {
+       "fr": "À Niijima, les vagues de la plage de Habushiura, sur la côte est de l'île, figurent chaque année au calendrier du surf professionnel.",
+       "en": "On Niijima, the waves at Habushiura Beach, on the east coast of the island, feature on the professional surf calendar every year.",
+       "es": "En Niijima, las olas de la playa de Habushiura, en la costa este de la isla, figuran cada año en el calendario del surf profesional."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Japan National Tourism Organization, Miyazaki surf sports",
+       "url": "https://www.japan.travel/en/destinations/kyushu/miyazaki/miyazaki-surf-sports/"
+      },
+      {
+       "label": "Japan National Tourism Organization, Niijima",
+       "url": "https://www.japan.travel/spot/1619"
+      },
+      {
+       "label": "Wikipedia, Surfing at the 2020 Summer Olympics",
+       "url": "https://en.wikipedia.org/wiki/Surfing_at_the_2020_Summer_Olympics"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Dans la baie de Kabira, sur l'île d'Ishigaki, les raies mantas se rassemblent en été et au début de l'automne pour se nourrir de plancton, sur le site appelé Manta Scramble. Les îles Kerama comptent deux récifs classés sites Ramsar en novembre 2005, qui abritent 248 espèces de coraux. Au large de Yonaguni, la plongée est populaire en hiver grâce à une importante population de requins marteaux.",
+      "en": "In Kabira Bay, on Ishigaki Island, manta rays gather in summer and early autumn to feed on plankton, at the site known as Manta Scramble. The Kerama Islands have two reefs designated as Ramsar sites in November 2005, which are home to 248 coral species. The sea off Yonaguni is a popular diving location in winter thanks to a large population of hammerhead sharks.",
+      "es": "En la bahía de Kabira, en la isla de Ishigaki, las mantarrayas se congregan en verano y a principios de otoño para alimentarse de plancton, en el sitio llamado Manta Scramble. Las islas Kerama tienen dos arrecifes designados sitios Ramsar en noviembre de 2005, que albergan 248 especies de coral. El mar frente a Yonaguni es un lugar de buceo popular en invierno gracias a su gran población de tiburones martillo."
+     },
+     "tips": [
+      {
+       "fr": "À Ishigaki, les meilleurs mois pour la plongée vont de mars à octobre, et l'eau peut être un peu agitée en hiver.",
+       "en": "At Ishigaki, the best months for diving are between March and October, and the water can get a little rough in winter.",
+       "es": "En Ishigaki, los mejores meses para bucear van de marzo a octubre, y el agua puede estar algo agitada en invierno."
+      },
+      {
+       "fr": "Le monument sous-marin de Yonaguni est devenu une attraction assez populaire auprès des plongeurs, malgré de forts courants océaniques.",
+       "en": "The Yonaguni underwater monument has become a relatively popular attraction for divers, despite strong ocean currents.",
+       "es": "El monumento submarino de Yonaguni se ha convertido en una atracción relativamente popular entre los buceadores, pese a las fuertes corrientes oceánicas."
+      },
+      {
+       "fr": "À la Grotte bleue, près d'Onna, tu peux plonger ou faire du snorkeling toute l'année, mais la meilleure période va de mai à octobre.",
+       "en": "At the Blue Cave, near Onna, you can dive or snorkel all year round, but the best time to go is between May and October.",
+       "es": "En la Cueva Azul, cerca de Onna, puedes bucear o hacer snorkel todo el año, pero la mejor época va de mayo a octubre."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Japan National Tourism Organization, Ishigaki and the Manta Scramble",
+       "url": "https://www.japan.travel/en/spot/572/"
+      },
+      {
+       "label": "Wikipedia, Kerama Islands",
+       "url": "https://en.wikipedia.org/wiki/Kerama_Islands"
+      },
+      {
+       "label": "Wikipedia, Yonaguni Monument",
+       "url": "https://en.wikipedia.org/wiki/Yonaguni_Monument"
+      },
+      {
+       "label": "Japan National Tourism Organization, Blue Cave",
+       "url": "https://www.japan.travel/en/spot/592/"
+      }
+     ]
+    }
+   }
+  },
   "Maroc": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -1962,6 +2548,299 @@
       {
        "label": "Wikipedia, Essaouira",
        "url": "https://en.wikipedia.org/wiki/Essaouira"
+      }
+     ]
+    }
+   }
+  },
+  "Martinique": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Martinique",
+      "url": "https://en.wikipedia.org/wiki/Martinique"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 230 V, 50 Hz",
+     "en": "Types C and E, 230 V, 50 Hz",
+     "es": "Tipos C y E, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipédia, Sens de circulation (route)",
+      "url": "https://fr.wikipedia.org/wiki/Sens_de_circulation_(route)"
+     }
+    },
+    "emergency": {
+     "fr": "112 (ambulance, pompiers, police), ou 15 (ambulance), 17 (police), 18 (pompiers)",
+     "en": "112 (ambulance, fire, police), or 15 (ambulance), 17 (police), 18 (fire)",
+     "es": "112 (ambulancia, bomberos, policía), o 15 (ambulancia), 17 (policía), 18 (bomberos)",
+     "src": {
+      "label": "GOV.UK, Martinique travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/martinique/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le Martinique Surf Pro se tient chaque année en avril à Basse-Pointe. Créé en 2015, c'est la seule compétition des Caraïbes de la World Surf League, et il fait partie du calendrier des World Qualifying Series. Le spot de Tartane, sur la presqu'île de la Caravelle, est l'un des meilleurs endroits de Martinique pour s'essayer au surf.",
+      "en": "The Martinique Surf Pro is held every year in April at Basse-Pointe. Created in 2015, it is the only Caribbean competition in the World Surf League, and it is part of the World Qualifying Series calendar. The Tartane spot, on the Caravelle peninsula, is one of the best places in Martinique to try your hand at surfing.",
+      "es": "El Martinique Surf Pro se celebra cada año en abril en Basse-Pointe. Creado en 2015, es la única competición del Caribe en la World Surf League y forma parte del calendario de las World Qualifying Series. El spot de Tartane, en la península de la Caravelle, es uno de los mejores lugares de Martinica para probar el surf."
+     },
+     "tips": [
+      {
+       "fr": "Tu peux surfer toute l'année : l'été, les vagues sont un peu moins régulières et moins agressives, et les débutants en profitent.",
+       "en": "You can surf all year round: in summer the waves are a little less regular and less aggressive, and beginners make the most of it.",
+       "es": "Puedes surfear todo el año: en verano las olas son algo menos regulares y menos agresivas, y los principiantes lo aprovechan."
+      },
+      {
+       "fr": "Les meilleures houles viennent du nord à nord-est, avec un vent de sud-est, et ont tendance à arriver d'octobre à novembre.",
+       "en": "The best swells come from the north to north-east, with a south-east wind, and tend to arrive from October to November.",
+       "es": "Las mejores marejadas llegan del norte al noreste, con viento del sureste, y suelen aparecer de octubre a noviembre."
+      },
+      {
+       "fr": "À Tartane aussi, certains spots ne sont pas conseillés aux débutants : il y a peu de fond, le récif se voit et il y a beaucoup de houle.",
+       "en": "In Tartane too, some spots are not recommended for beginners: the water is shallow, you can see the reef and there is a lot of swell.",
+       "es": "También en Tartane hay spots que no se recomiendan a principiantes: hay poco fondo, se ve el arrecife y hay mucho oleaje."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Martinique",
+       "url": "https://en.wikipedia.org/wiki/Martinique"
+      },
+      {
+       "label": "Office de tourisme de la Martinique, sensations fortes",
+       "url": "https://www.martinique.org/en/blog/activities-sports/top-thrills-martinique"
+      },
+      {
+       "label": "Surf Report, destination la Martinique",
+       "url": "https://www.surf-report.com/news/voyages/martinique-destination-caraibes-pascal-bilon-surf-voyage-trip-guide-227237236.html"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "La plage de Pointe Faula, au Vauclin, est devenue l'un des spots majeurs de kitesurf de l'île. Elle offre des conditions idéales pour le kitesurf : vent important, peu de vagues, eau chaude et peu profonde. Le Festival international des sports extrêmes s'y est tenu pour la première fois en 2014.",
+      "en": "Pointe Faula beach, in Le Vauclin, has become one of the island's major kitesurfing spots. It offers ideal kitesurfing conditions: strong wind, few waves, and warm, shallow water. The International Extreme Sports Festival was held there for the first time in 2014.",
+      "es": "La playa de Pointe Faula, en Le Vauclin, se ha convertido en uno de los principales spots de kitesurf de la isla. Ofrece condiciones ideales para el kitesurf: mucho viento, pocas olas y agua cálida y poco profunda. El Festival Internacional de Deportes Extremos se celebró allí por primera vez en 2014."
+     },
+     "tips": [
+      {
+       "fr": "Avec ses vents constants et son lagon peu profond, Pointe Faula est parfaite pour débuter comme pour perfectionner tes figures, et des écoles de kitesurf sont installées au Vauclin.",
+       "en": "With its constant winds and shallow lagoon, Pointe Faula is perfect for beginners and for perfecting your tricks, and there are kitesurfing schools in Le Vauclin.",
+       "es": "Con sus vientos constantes y su laguna poco profunda, Pointe Faula es perfecta para empezar o para perfeccionar tus trucos, y hay escuelas de kitesurf en Le Vauclin."
+      },
+      {
+       "fr": "Une zone spéciale, au sud de la plage, est dédiée au kitesurf.",
+       "en": "A special area in the south of the beach is set aside for kitesurfing.",
+       "es": "Una zona especial, al sur de la playa, está dedicada al kitesurf."
+      },
+      {
+       "fr": "Le week-end, on y croise facilement plus d'une cinquantaine de kiters sur la plage et dans l'eau.",
+       "en": "At weekends, you can easily come across more than fifty kiters on the beach and in the water.",
+       "es": "Los fines de semana es fácil encontrar a más de cincuenta kiters en la playa y en el agua."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipédia, Pointe Faula",
+       "url": "https://fr.wikipedia.org/wiki/Pointe_Faula"
+      },
+      {
+       "label": "Wikipédia, Le Vauclin",
+       "url": "https://fr.wikipedia.org/wiki/Le_Vauclin"
+      },
+      {
+       "label": "Office de tourisme de la Martinique, sensations fortes",
+       "url": "https://www.martinique.org/en/blog/activities-sports/top-thrills-martinique"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Sur la côte ouest, l'Anse Dufour est particulièrement adaptée aux débutants : ses eaux calmes et transparentes abritent une grande variété de coraux, d'éponges, d'étoiles de mer et de poissons tropicaux. Tu peux y observer des tortues au milieu de la baie, dans les herbiers. Le rocher du Diamant, au large de la côte sud, est un spot de plongée incontournable.",
+      "en": "On the west coast, Anse Dufour is particularly suited to beginners: its calm, clear waters are home to a wide variety of corals, sponges, starfish and tropical fish. You can watch turtles in the middle of the bay, in the seagrass beds. Diamond Rock, off the south coast, is a must-see dive spot.",
+      "es": "En la costa oeste, Anse Dufour es especialmente adecuada para principiantes: sus aguas tranquilas y transparentes albergan una gran variedad de corales, esponjas, estrellas de mar y peces tropicales. Puedes observar tortugas en el centro de la bahía, entre las praderas marinas. El Rocher du Diamant, frente a la costa sur, es un spot de buceo imprescindible."
+     },
+     "tips": [
+      {
+       "fr": "Le rocher du Bourg des Anses d'Arlet, à quelques mètres de la plage, est accessible à tous avec palmes, masque et tuba.",
+       "en": "The rock off the village of Les Anses d'Arlet, a few metres from the beach, is accessible to everyone with fins, mask and snorkel.",
+       "es": "El peñón del pueblo de Les Anses-d'Arlet, a pocos metros de la playa, está al alcance de todos con aletas, máscara y tubo."
+      },
+      {
+       "fr": "Les tortues vertes et les tortues imbriquées sont communes en Martinique, et elles se montrent souvent à l'Anse Dufour et à l'Anse Noire, dans le sud caraïbe.",
+       "en": "Green and hawksbill turtles are common in Martinique, and they often show up at Anse Dufour and Anse Noire, on the southern Caribbean coast.",
+       "es": "Las tortugas verdes y las tortugas carey son comunes en Martinica, y suelen dejarse ver en Anse Dufour y Anse Noire, en el sur caribeño."
+      },
+      {
+       "fr": "Au rocher du Diamant, les plongeurs aguerris peuvent explorer des tombants vertigineux.",
+       "en": "At Diamond Rock, experienced divers can explore dizzying drop-offs.",
+       "es": "En el Rocher du Diamant, los buceadores experimentados pueden explorar paredes vertiginosas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Office de tourisme de la Martinique, plongée",
+       "url": "https://www.martinique.org/fr/que-faire/sports-activites-nautiques/plongee"
+      }
+     ]
+    }
+   }
+  },
+  "Maurice": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Roupie mauricienne (MUR)",
+     "en": "Mauritian rupee (MUR)",
+     "es": "Rupia mauriciana (MUR)",
+     "src": {
+      "label": "Wikipedia, Mauritian rupee",
+      "url": "https://en.wikipedia.org/wiki/Mauritian_rupee"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, E et G, 230 V, 50 Hz",
+     "en": "Types C, E and G, 230 V, 50 Hz",
+     "es": "Tipos C, E y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 999 ou 112, aide médicale 114, pompiers 995 ou 115",
+     "en": "Police 999 or 112, medical assistance 114, fire 995 or 115",
+     "es": "Policía 999 o 112, asistencia médica 114, bomberos 995 o 115",
+     "src": {
+      "label": "Government of Canada, Mauritius travel advice",
+      "url": "https://travel.gc.ca/destinations/mauritius"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "La baie de Tamarin, sur la côte ouest, s'appelait autrefois la baie de Santosha. Elle a été révélée à un public plus large par le documentaire de surf « Forgotten Island of Santosha », sorti en 1974. Tamarin compte deux spots de surf de renommée mondiale : Dal et Black Stone.",
+      "en": "Tamarin Bay, on the west coast, was once known as Santosha Bay. It reached a wider audience through the surf documentary ‘Forgotten Island of Santosha’, released in 1974. Tamarin has two world-renowned surfing spots: Dal and Black Stone.",
+      "es": "La bahía de Tamarin, en la costa oeste, se llamaba antes bahía de Santosha. Llegó a un público más amplio gracias al documental de surf «Forgotten Island of Santosha», estrenado en 1974. Tamarin cuenta con dos spots de surf de fama mundial: Dal y Black Stone."
+     },
+     "tips": [
+      {
+       "fr": "Dal se trouve à gauche de la baie, au sud, et Black Stone à droite, au nord.",
+       "en": "Dal is on the left of the bay, to the south, and Black Stone is on the right, to the north.",
+       "es": "Dal está a la izquierda de la bahía, al sur, y Black Stone a la derecha, al norte."
+      },
+      {
+       "fr": "Tôt le matin, on voit habituellement des dauphins à long bec et des grands dauphins jouer dans la baie, avant qu'ils ne repartent au large.",
+       "en": "Early in the morning, spinner and bottlenose dolphins are usually seen playing in the bay before heading back out to the open sea.",
+       "es": "A primera hora de la mañana se suelen ver delfines de hocico largo y delfines mulares jugando en la bahía, antes de volver a mar abierto."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Tamarin, Mauritius",
+       "url": "https://en.wikipedia.org/wiki/Tamarin,_Mauritius"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Le Morne est une péninsule à l'extrême sud-ouest de l'île Maurice, en grande partie entourée d'un lagon. Ce lagon offre des conditions d'eau plate idéales pour tous les niveaux, avec, dans la majeure partie du lagon, une eau le plus souvent plate et à hauteur de taille. Le meilleur vent y souffle de mai à octobre, c'est-à-dire en hiver à Maurice.",
+      "en": "Le Morne is a peninsula at the extreme south-western tip of Mauritius, largely surrounded by a lagoon. The lagoon has ideal flat-water conditions for all levels, with water that is mostly flat and waist deep throughout most of it. The best wind there is from May to October, which is winter in Mauritius.",
+      "es": "Le Morne es una península en el extremo suroeste de Mauricio, en gran parte rodeada por una laguna. La laguna ofrece condiciones de agua plana ideales para todos los niveles, con agua en su mayor parte plana y a la altura de la cintura en casi toda su extensión. El mejor viento sopla de mayo a octubre, es decir, en invierno en Mauricio."
+     },
+     "tips": [
+      {
+       "fr": "Le vent souffle la plupart des jours, avec une vitesse de 15 à 35 nœuds.",
+       "en": "The wind blows most days, with speeds of 15 to 35 knots.",
+       "es": "El viento sopla casi todos los días, con velocidades de 15 a 35 nudos."
+      },
+      {
+       "fr": "Pour apprendre dans le lagon, les seuls inconvénients sont le vent onshore et le corail coupant sous l'eau, et les moniteurs aident les débutants à remonter leur matériel au vent et leur fournissent des chaussons pour protéger les pieds.",
+       "en": "For lessons in the lagoon, the only downsides are the onshore wind and sharp coral underwater, and instructors help beginners get their gear upwind and provide booties to protect their feet.",
+       "es": "Para aprender en la laguna, los únicos inconvenientes son el viento hacia tierra y el coral cortante bajo el agua, y los instructores ayudan a los principiantes a llevar su equipo contra el viento y les dan escarpines para proteger los pies."
+      },
+      {
+       "fr": "Plus loin sous le vent, Chameau et One Eye sont recommandés aux riders avancés et pros uniquement : des vagues incroyables, mais impitoyables.",
+       "en": "Further downwind, Chameau and One Eye are recommended for advanced and pro riders only: the waves are incredible but ruthless.",
+       "es": "Más lejos a sotavento, Chameau y One Eye se recomiendan solo a riders avanzados y profesionales: olas increíbles, pero despiadadas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Le Morne Brabant",
+       "url": "https://en.wikipedia.org/wiki/Le_Morne_Brabant"
+      },
+      {
+       "label": "MACkite, guide de voyage kitesurf, Le Morne",
+       "url": "https://www.mackiteboarding.com/news/kiteboarding-travel-guide-mauritius-le-morne-destinations-ep-15-/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le Blue Bay Marine Park, au sud-est de l'île Maurice, est une réserve marine de 353 hectares. Il a été déclaré parc national en octobre 1997, puis a obtenu le statut de parc marin en juin 2000. Le 31 janvier 2008, il a été désigné zone humide d'importance internationale au titre de la convention de Ramsar.",
+      "en": "Blue Bay Marine Park, in the south-east of Mauritius, is a 353-hectare marine reserve. It was declared a national park in October 1997, then granted Marine Park status in June 2000. On 31 January 2008, it was designated a Wetland of International Importance under the Ramsar Convention.",
+      "es": "El Blue Bay Marine Park, en el sureste de Mauricio, es una reserva marina de 353 hectáreas. Fue declarado parque nacional en octubre de 1997 y obtuvo el estatus de parque marino en junio de 2000. El 31 de enero de 2008 fue designado humedal de importancia internacional en virtud del Convenio de Ramsar."
+     },
+     "tips": [
+      {
+       "fr": "À Flic en Flac, le lagon est protégé par les récifs coralliens qui l'entourent.",
+       "en": "At Flic en Flac, the lagoon is protected by the surrounding coral reefs.",
+       "es": "En Flic en Flac, la laguna está protegida por los arrecifes de coral que la rodean."
+      },
+      {
+       "fr": "Les plages de Flic en Flac ont une eau tiède toute l'année, et le site est réputé pour la plongée, avec de nombreuses grottes et épaves.",
+       "en": "The beaches at Flic en Flac have warm water all year, and the area is renowned for diving, with many caves and wrecks.",
+       "es": "Las playas de Flic en Flac tienen agua templada todo el año, y la zona es famosa por el buceo, con numerosas cuevas y pecios."
+      },
+      {
+       "fr": "Trou-aux-Biches a une plage de sable blanc de deux kilomètres et des récifs où faire du snorkeling.",
+       "en": "Trou-aux-Biches has a two-kilometre white sand beach and snorkelling reefs.",
+       "es": "Trou-aux-Biches tiene una playa de arena blanca de dos kilómetros y arrecifes para hacer snorkel."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Blue Bay Marine Park",
+       "url": "https://en.wikipedia.org/wiki/Blue_Bay_Marine_Park"
+      },
+      {
+       "label": "Wikipedia, Flic-en-Flac",
+       "url": "https://en.wikipedia.org/wiki/Flic-en-Flac"
+      },
+      {
+       "label": "Wikipédia, Flic en Flac",
+       "url": "https://fr.wikipedia.org/wiki/Flic_en_Flac"
+      },
+      {
+       "label": "Wikipedia, Trou-aux-Biches",
+       "url": "https://en.wikipedia.org/wiki/Trou-aux-Biches"
       }
      ]
     }
@@ -2107,6 +2986,117 @@
       {
        "label": "Wikipedia, Isla Holbox",
        "url": "https://en.wikipedia.org/wiki/Isla_Holbox"
+      }
+     ]
+    }
+   }
+  },
+  "Nouvelle-Calédonie": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Franc Pacifique (XPF), aussi appelé franc CFP",
+     "en": "Pacific franc (XPF), also known as the CFP franc",
+     "es": "Franco del Pacífico (XPF), también llamado franco CFP",
+     "src": {
+      "label": "New Caledonia Tourism, Plan your trip from A to Z",
+      "url": "https://www.newcaledonia.travel/travel-guide/plan-your-trip-from-a-to-z/"
+     }
+    },
+    "plugs": {
+     "fr": "Prises européennes de type E/F, 220 à 240 V, 50 Hz",
+     "en": "European-style type E/F sockets, 220 to 240 V, 50 Hz",
+     "es": "Enchufes europeos de tipo E/F, de 220 a 240 V, 50 Hz",
+     "src": {
+      "label": "New Caledonia Tourism, Plan your trip from A to Z",
+      "url": "https://www.newcaledonia.travel/travel-guide/plan-your-trip-from-a-to-z/"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Urgences médicales 15, secours en mer 16, police 17, pompiers 18",
+     "en": "Medical emergencies 15, sea rescue 16, police 17, fire brigade 18",
+     "es": "Urgencias médicas 15, salvamento marítimo 16, policía 17, bomberos 18",
+     "src": {
+      "label": "New Caledonia Tourism, Useful contacts",
+      "url": "https://www.newcaledonia.travel/travel-guide/useful-contacts/"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Selon l'office du tourisme, la plage d'Anse-Vata, en plein cœur de Nouméa, est le spot de planche à voile et de paddle de la Nouvelle-Calédonie. Le territoire offre des conditions idéales pour les sports nautiques toute l'année, grâce à des températures agréables et à la présence des alizés. Pour le kitesurf, l'îlot Maître convient à tous les niveaux, débutants compris, et Poé est un spot idéal pour débuter.",
+      "en": "According to the tourist office, Anse-Vata beach, right in the heart of Nouméa, is the windsurfing and SUP spot in New Caledonia. The territory offers ideal conditions for water sports year-round, thanks to consistently pleasant temperatures and the presence of the trade winds. For kitesurfing, Îlot Maître suits all skill levels, including beginners, and Poé is a perfect spot for beginners.",
+      "es": "Según la oficina de turismo, la playa de Anse-Vata, en pleno corazón de Numea, es el spot de windsurf y paddle de Nueva Caledonia. El territorio ofrece condiciones ideales para los deportes acuáticos durante todo el año, gracias a unas temperaturas siempre agradables y a la presencia de los alisios. Para el kitesurf, Îlot Maître es apto para todos los niveles, principiantes incluidos, y Poé es un spot perfecto para empezar."
+     },
+     "tips": [
+      {
+       "fr": "Une simple combinaison suffit pour naviguer sur le lagon, à n'importe quelle période de l'année.",
+       "en": "All you need is a simple wetsuit to glide across the lagoon any time of the year.",
+       "es": "Basta con un simple traje de neopreno para deslizarte por la laguna en cualquier época del año."
+      },
+      {
+       "fr": "Regarde les tables de marées, surtout sur les îlots : à marée basse, il n'y a presque pas d'eau.",
+       "en": "Check the tide tables, especially when visiting the islets: at low tide, there is hardly any water.",
+       "es": "Consulta las tablas de mareas, sobre todo en los islotes: con marea baja casi no hay agua."
+      },
+      {
+       "fr": "Des loueurs proposent du matériel sur les principales plages de Nouvelle-Calédonie.",
+       "en": "Rental companies offer equipment rental on New Caledonia's main beaches.",
+       "es": "Hay empresas que alquilan material en las principales playas de Nueva Caledonia."
+      }
+     ],
+     "sources": [
+      {
+       "label": "New Caledonia Tourism, Windsurfing, SUP and wakeboarding",
+       "url": "https://www.newcaledonia.travel/activities/heavenly-lagoon/boardsports/windsurfing-sup-and-wakeboarding/"
+      },
+      {
+       "label": "New Caledonia Tourism, Kitesurfing",
+       "url": "https://www.newcaledonia.travel/activities/heavenly-lagoon/boardsports/kitesurfing/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "La barrière de corail de Nouvelle-Calédonie est la plus longue barrière de corail continue du monde, et elle a été inscrite avec son lagon au patrimoine mondial de l'UNESCO en 2008. On y a observé 2 328 espèces de poissons, et elle abrite la troisième plus grande population au monde de dugongs, une espèce menacée. Près de l'îlot Amédée, le site de Boulari offre des rencontres avec des raies manta toute l'année, et l'épave de la Dieppoise repose à 26 m de profondeur.",
+      "en": "New Caledonia's barrier reef is the longest continuous barrier reef in the world, and in 2008 it was inscribed, together with its lagoon, on the UNESCO World Heritage List. A total of 2,328 fish species have been observed on the reef, and it is home to the third-largest population of endangered dugongs on Earth. Near Amédée islet, the Boulari site offers year-round encounters with manta rays, and the wreck of the Dieppoise rests at a depth of 26 metres.",
+      "es": "La barrera de coral de Nueva Caledonia es la barrera de coral continua más larga del mundo, y en 2008 fue inscrita, junto con su laguna, en la Lista del Patrimonio Mundial de la UNESCO. Se han observado en ella 2328 especies de peces, y alberga la tercera mayor población del mundo de dugongos, una especie amenazada. Cerca del islote Amédée, el sitio de Boulari ofrece encuentros con mantarrayas durante todo el año, y el pecio de la Dieppoise reposa a 26 metros de profundidad."
+     },
+     "tips": [
+      {
+       "fr": "Aux passes de Boulari et de Dumbéa, ce sont des plongées dérivantes : selon les marées, la vie marine s'y concentre (requins, raies manta, dauphins, dugongs).",
+       "en": "The Boulari and Dumbéa passes are drift dives: depending on the tides, you can witness a concentration of marine life (sharks, manta rays, dolphins and dugongs).",
+       "es": "Los pasos de Boulari y Dumbéa son inmersiones de deriva: según las mareas, se puede ver una concentración de vida marina (tiburones, mantarrayas, delfines y dugongos)."
+      },
+      {
+       "fr": "La passe de Green Island est à 20 minutes de bateau de Bourail, hors du lagon, et le récif la protège bien des alizés.",
+       "en": "The Green Island pass is a 20-minute boat ride from Bourail, outside the lagoon, and is well protected from the trade winds by the coral reef.",
+       "es": "El paso de Green Island está a 20 minutos en barco desde Bourail, fuera de la laguna, y el arrecife lo protege bien de los alisios."
+      },
+      {
+       "fr": "Pour la passe de Deverd, à Koumac, prends une lampe : c'est un vrai labyrinthe de grottes et de cavités.",
+       "en": "For the Deverd pass in Koumac, take a torch: it is a true maze of caves and cavities.",
+       "es": "Para el paso de Deverd, en Koumac, lleva una linterna: es un auténtico laberinto de cuevas y cavidades."
+      }
+     ],
+     "sources": [
+      {
+       "label": "New Caledonia Tourism, Diving in New Caledonia",
+       "url": "https://www.newcaledonia.travel/activities/heavenly-lagoon/diving/"
+      },
+      {
+       "label": "Wikipedia, New Caledonian barrier reef",
+       "url": "https://en.wikipedia.org/wiki/New_Caledonian_barrier_reef"
       }
      ]
     }
@@ -2368,6 +3358,129 @@
     }
    }
   },
+  "Polynésie française": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Franc Pacifique (XPF ou CFP)",
+     "en": "Pacific franc (XPF or CFP)",
+     "es": "Franco del Pacífico (XPF o CFP)",
+     "src": {
+      "label": "Tahiti Tourisme, Exchange and Currency",
+      "url": "https://www.tahititourisme.com/preparing-you-trip/exchange-currency/"
+     }
+    },
+    "plugs": {
+     "fr": "Courant de 110 V et 220 V dans les hôtels, pense à prendre ton adaptateur",
+     "en": "110 V and 220 V current in hotels, remember to bring your adaptor",
+     "es": "Corriente de 110 V y 220 V en los hoteles, acuérdate de llevar tu adaptador",
+     "src": {
+      "label": "Tahiti Tourisme, FAQ",
+      "url": "https://www.tahititourisme.com/frequently-asked-questions-faq/"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Urgences médicales (SAMU) 15, secours en mer 16, police 17, pompiers 18",
+     "en": "Medical emergencies (SAMU) 15, sea rescue 16, police 17, fire service 18",
+     "es": "Urgencias médicas (SAMU) 15, salvamento marítimo 16, policía 17, bomberos 18",
+     "src": {
+      "label": "Tahiti Tourisme, FAQ",
+      "url": "https://www.tahititourisme.com/frequently-asked-questions-faq/"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Teahupoʻo, sur la côte sud-est de Tahiti, est connu pour ses grosses vagues régulières qui déferlent au large du village. Un récif de corail extrêmement peu profond, jusqu'à 51 cm sous la surface, y donne une vague très creuse. Teahupoʻo a accueilli les épreuves de surf des Jeux olympiques d'été de 2024.",
+      "en": "Teahupoʻo, on the south-eastern coast of Tahiti, is known for the large, consistent surf that breaks off its shore. An extremely shallow coral reef, up to 51 cm beneath the water's surface, gives it a very hollow wave. Teahupoʻo hosted the surfing competition at the 2024 Summer Olympics.",
+      "es": "Teahupoʻo, en la costa sureste de Tahití, es conocido por sus olas grandes y constantes que rompen frente al pueblo. Un arrecife de coral extremadamente poco profundo, hasta 51 cm bajo la superficie, da lugar a una ola muy hueca. Teahupoʻo acogió la competición de surf de los Juegos Olímpicos de Verano de 2024."
+     },
+     "tips": [
+      {
+       "fr": "L'hiver est la meilleure période pour surfer à Teahupoʻo. Le vent idéal vient du nord-nord-est, et la meilleure houle vient du sud.",
+       "en": "Winter is the optimum time of year for surfing at Teahupoʻo. The best wind direction is from the north-north-east, and the best swell direction is from the south.",
+       "es": "El invierno es la mejor época del año para surfear en Teahupoʻo. La mejor dirección de viento es del nornordeste, y la mejor dirección de marejada es del sur."
+      },
+      {
+       "fr": "C'est une gauche de récif qui marche à tous les stades de la marée, mais elle est souvent bondée.",
+       "en": "It is a left-hand reef break with good surf at all stages of the tide, but it is often crowded.",
+       "es": "Es una izquierda de arrecife con buen surf en todas las fases de la marea, pero a menudo está llena de gente."
+      },
+      {
+       "fr": "Fais attention aux rochers, aux oursins et aux requins.",
+       "en": "Watch out for rocks, urchins and sharks.",
+       "es": "Ten cuidado con las rocas, los erizos y los tiburones."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Teahupoʻo",
+       "url": "https://en.wikipedia.org/wiki/Teahupo%CA%BBo"
+      },
+      {
+       "label": "Surf-Forecast, Teahupo'o Surf Guide",
+       "url": "https://www.surf-forecast.com/breaks/Teahupoo"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "La Polynésie française est connue dans le monde entier pour la plongée, et Rangiroa et Fakarava, aux Tuamotu, en sont les spots les plus célèbres. À la passe de Tiputa, à Rangiroa, des grands requins-marteaux et des raies manta sont présents pendant l'été austral, de décembre à mars. À Fakarava, la passe sud est protégée depuis 2008 et abrite la plus forte concentration de requins gris de récif au monde, environ 700.",
+      "en": "French Polynesia is internationally known for diving, and Rangiroa and Fakarava in the Tuamotus are the most famous spots in the area. At Tiputa Pass in Rangiroa, great hammerhead sharks and manta rays are present during the austral summer, from December to March. At Fakarava, the south pass has been protected since 2008 and is home to the highest concentration of grey reef sharks in the world, an estimated 700.",
+      "es": "La Polinesia Francesa es conocida internacionalmente por el buceo, y Rangiroa y Fakarava, en las Tuamotu, son los spots más famosos de la zona. En el paso de Tiputa, en Rangiroa, hay grandes tiburones martillo y mantarrayas durante el verano austral, de diciembre a marzo. En Fakarava, el paso sur está protegido desde 2008 y alberga la mayor concentración de tiburones grises de arrecife del mundo, unos 700."
+     },
+     "tips": [
+      {
+       "fr": "Dans les passes des Tuamotu, les plongées se planifient avec soin selon les marées : il faut assez de courant pour concentrer la vie marine, mais pas au point d'être difficile à gérer pour les plongeurs.",
+       "en": "In the Tuamotus, dives in the passes are carefully planned around the tides, with enough flow to concentrate the marine life but not so much that it is hard for divers to manage.",
+       "es": "En las Tuamotu, las inmersiones en los pasos se planifican con cuidado según las mareas, con la corriente justa para concentrar la vida marina pero sin que resulte difícil de manejar para los buceadores."
+      },
+      {
+       "fr": "À la passe sud de Fakarava (Tumakohua), l'idéal est de plonger sur une marée montante légère.",
+       "en": "At Fakarava's south pass (Tumakohua), the dive is ideally done on a light incoming tide.",
+       "es": "En el paso sur de Fakarava (Tumakohua), lo ideal es bucear con marea entrante suave."
+      },
+      {
+       "fr": "La saison fraîche, de mai à octobre, est une excellente période pour plonger à la passe de Tiputa.",
+       "en": "The cool season, from May to October, is an excellent time to dive at Tiputa Pass.",
+       "es": "La temporada fresca, de mayo a octubre, es una época excelente para bucear en el paso de Tiputa."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, French Polynesia",
+       "url": "https://en.wikipedia.org/wiki/French_Polynesia"
+      },
+      {
+       "label": "Wikipedia, Tiputa Pass",
+       "url": "https://en.wikipedia.org/wiki/Tiputa_Pass"
+      },
+      {
+       "label": "Wikipedia, Fakarava",
+       "url": "https://en.wikipedia.org/wiki/Fakarava"
+      },
+      {
+       "label": "Divers Alert Network, French Polynesia's Tuamotus",
+       "url": "https://dan.org/alert-diver/article/french-polynesias-tuamotus/"
+      },
+      {
+       "label": "SSI, Tiputa Pass diving",
+       "url": "https://www.divessi.com/fr/blog/diving-tiputa-dive-bucket-list-798"
+      }
+     ]
+    }
+   }
+  },
   "Portugal": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -2510,6 +3623,396 @@
       {
        "label": "Wikipedia, Peniche, Portugal",
        "url": "https://en.wikipedia.org/wiki/Peniche,_Portugal"
+      }
+     ]
+    }
+   }
+  },
+  "Royaume-Uni": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Livre sterling (GBP)",
+     "en": "Pound sterling (GBP)",
+     "es": "Libra esterlina (GBP)",
+     "src": {
+      "label": "Wikipedia, Pound sterling",
+      "url": "https://en.wikipedia.org/wiki/Pound_sterling"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 230 V, 50 Hz",
+     "en": "Type G, 230 V, 50 Hz",
+     "es": "Tipo G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "999 ou 112 (police, ambulance et pompiers)",
+     "en": "999 or 112 (police, ambulance and fire)",
+     "es": "999 o 112 (policía, ambulancia y bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf est arrivé au Royaume-Uni en 1890 et y est devenu un loisir populaire, surtout en Cornouailles, dans le nord du Devon et dans le sud du Pays de Galles. On trouve des vagues à surfer partout au Royaume-Uni, de Sennen Cove, en Cornouailles, au sud, jusqu'à Thurso, sur la côte nord de l'Écosse. Fistral Beach, sur la côte nord des Cornouailles, est surtout connue pour le surf.",
+      "en": "Surfing arrived in the United Kingdom in 1890 and has become a popular pastime, particularly in Cornwall, North Devon and South Wales. There are surfing waves all over the United Kingdom, from Sennen Cove in Cornwall in the south right up to Thurso on the north coast of Scotland. Fistral Beach, on the north coast of Cornwall, is best known for surfing.",
+      "es": "El surf llegó al Reino Unido en 1890 y se ha convertido en una afición popular, sobre todo en Cornualles, el norte de Devon y el sur de Gales. Hay olas para surfear por todo el Reino Unido, desde Sennen Cove, en Cornualles, al sur, hasta Thurso, en la costa norte de Escocia. Fistral Beach, en la costa norte de Cornualles, es conocida sobre todo por el surf."
+     },
+     "tips": [
+      {
+       "fr": "Le spot de Fistral est considéré comme l'un des plus réguliers du Royaume-Uni : les houles de fond d'ouest et de nord-ouest y forment des vagues de beach break puissantes, adaptées aux surfeurs de niveau intermédiaire à avancé.",
+       "en": "Fistral is considered one of the most consistent surf breaks in the UK, with westerly and north-westerly groundswells producing powerful beach break waves suitable for intermediate to advanced surfers.",
+       "es": "Fistral se considera uno de los spots más constantes del Reino Unido: las mares de fondo del oeste y del noroeste forman olas de beach break potentes, aptas para surfistas de nivel intermedio a avanzado."
+      },
+      {
+       "fr": "À Fistral, le Cribbar, un récif au nord de la plage, fait déferler les vagues quand la houle est forte.",
+       "en": "At Fistral, the Cribbar, a reef at the north end of the beach, causes waves to break when the swell is high.",
+       "es": "En Fistral, el Cribbar, un arrecife en el extremo norte de la playa, hace romper las olas cuando el oleaje es grande."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in the United Kingdom",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_the_United_Kingdom"
+      },
+      {
+       "label": "Wikipedia, Fistral Beach",
+       "url": "https://en.wikipedia.org/wiki/Fistral_Beach"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Tiree, île des Hébrides intérieures, est un spot de planche à voile réputé, parfois surnommé « l'Hawaï du nord ». L'île accueille régulièrement la Tiree Wave Classic. Elle a aussi accueilli les finales de la Coupe du monde PWA en 2007.",
+      "en": "Tiree, an island in the Inner Hebrides, is a popular windsurfing venue, sometimes referred to as the \"Hawaii of the north\". The island regularly hosts the Tiree Wave Classic. It was also the venue for the PWA World Cup Finals in 2007.",
+      "es": "Tiree, una isla de las Hébridas Interiores, es un conocido lugar de windsurf, a veces llamado «el Hawái del norte». La isla acoge con regularidad la Tiree Wave Classic. También fue sede de las finales de la Copa del Mundo de la PWA en 2007."
+     },
+     "tips": [
+      {
+       "fr": "La Tiree Wave Classic était programmée du 12 au 18 octobre en 2024 et du 10 au 16 octobre en 2026.",
+       "en": "The Tiree Wave Classic was scheduled for 12 to 18 October in 2024 and 10 to 16 October in 2026.",
+       "es": "La Tiree Wave Classic estaba programada del 12 al 18 de octubre en 2024 y del 10 al 16 de octubre en 2026."
+      },
+      {
+       "fr": "Tiree bénéficie d'un nombre d'heures d'ensoleillement relativement élevé à la fin du printemps et au début de l'été, par rapport à la moyenne du Royaume-Uni.",
+       "en": "Tiree enjoys a relatively high number of total hours of sunshine during the late spring and early summer compared to the UK average.",
+       "es": "Tiree disfruta de un número de horas de sol relativamente alto a finales de primavera y principios de verano, en comparación con la media del Reino Unido."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Tiree",
+       "url": "https://en.wikipedia.org/wiki/Tiree"
+      },
+      {
+       "label": "Tiree Wave Classic",
+       "url": "https://www.tireewaveclassic.co.uk/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Kynance Cove, en Cornouailles, est devenue un lieu très apprécié des amateurs de snorkeling. La crique et la côte voisine appartiennent au National Trust, qui les gère. Les îlots et rochers de la crique sont en serpentine.",
+      "en": "Kynance Cove, in Cornwall, has become a keen favourite for snorkellers. The cove and the surrounding coast are owned and managed by the National Trust. The islands and stacks within the cove are made of serpentine.",
+      "es": "Kynance Cove, en Cornualles, se ha convertido en un lugar muy apreciado por los aficionados al snorkel. La cala y la costa circundante pertenecen al National Trust, que las gestiona. Las islas y los farallones de la cala son de serpentina."
+     },
+     "tips": [
+      {
+       "fr": "Une combinaison peut t'aider à faire du snorkeling plus longtemps, car elle maintient ta température corporelle.",
+       "en": "A wetsuit may help you to snorkel for longer as it keeps your body temperature up.",
+       "es": "Un traje de neopreno puede ayudarte a hacer snorkel durante más tiempo, porque mantiene tu temperatura corporal."
+      },
+      {
+       "fr": "Aucun maître-nageur n'est en service à Kynance Cove.",
+       "en": "There are no lifeguards operating at Kynance Cove.",
+       "es": "No hay socorristas en servicio en Kynance Cove."
+      },
+      {
+       "fr": "À marée basse, tu peux explorer grottes et îlots, mais attention au risque de te retrouver bloqué par la marée.",
+       "en": "At low tide you can explore caves and islands, but be aware of the risk of being cut off by the tide.",
+       "es": "Con la marea baja puedes explorar cuevas e islotes, pero ten presente el riesgo de quedar aislado por la marea."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Kynance Cove",
+       "url": "https://en.wikipedia.org/wiki/Kynance_Cove"
+      },
+      {
+       "label": "Cornish Secrets, snorkelling in Cornwall",
+       "url": "https://www.cornishsecrets.co.uk/guide/snorkelling-in-cornwall/"
+      },
+      {
+       "label": "National Trust, Kynance Cove",
+       "url": "https://www.nationaltrust.org.uk/visit/cornwall/kynance-cove"
+      }
+     ]
+    }
+   }
+  },
+  "Sri Lanka": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Roupie srilankaise (LKR)",
+     "en": "Sri Lankan rupee (LKR)",
+     "es": "Rupia esrilanquesa (LKR)",
+     "src": {
+      "label": "Wikipedia, Sri Lankan rupee",
+      "url": "https://en.wikipedia.org/wiki/Sri_Lankan_rupee"
+     }
+    },
+    "plugs": {
+     "fr": "Types D, G et M, 230 V, 50 Hz",
+     "en": "Types D, G and M, 230 V, 50 Hz",
+     "es": "Tipos D, G y M, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 119, ambulance 1990, pompiers et secours 110, garde côtière 106",
+     "en": "Police 119, ambulance 1990, fire and rescue 110, coast guard 106",
+     "es": "Policía 119, ambulancia 1990, bomberos y rescate 110, guardia costera 106",
+     "src": {
+      "label": "Wikipedia, Telephone numbers in Sri Lanka",
+      "url": "https://en.wikipedia.org/wiki/Telephone_numbers_in_Sri_Lanka"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf est arrivé au Sri Lanka vers les années 1960, quand le surfeur américain Rusty Miller et trois de ses amis proches sont venus en vacances pour goûter aux vagues du pays. Arugam Bay est le spot de surf le plus populaire et a accueilli la plupart des compétitions internationales de surf du pays depuis 2004. En 2019, Arugam Bay a accueilli le So Sri Lanka Pro, première grande compétition internationale organisée au Sri Lanka depuis les attentats du dimanche de Pâques.",
+      "en": "Surfing came to Sri Lanka around the 1960s, when the American surfer Rusty Miller and three of his close friends came on a holiday trip to experience the waves on Sri Lankan shores. Arugam Bay is the most popular surf spot and has hosted most of the country's international surfing competitions since 2004. In 2019, Arugam Bay hosted the So Sri Lanka Pro, the first major international competition held in Sri Lanka since the Easter Sunday bombings.",
+      "es": "El surf llegó a Sri Lanka hacia los años 60, cuando el surfista estadounidense Rusty Miller y tres de sus amigos cercanos fueron de vacaciones para probar las olas de las costas del país. Arugam Bay es el spot de surf más popular y ha acogido la mayoría de las competiciones internacionales de surf del país desde 2004. En 2019, Arugam Bay acogió el So Sri Lanka Pro, la primera gran competición internacional celebrada en Sri Lanka desde los atentados del Domingo de Pascua."
+     },
+     "tips": [
+      {
+       "fr": "À Hikkaduwa, la saison de surf attire des milliers de personnes de novembre à mars, avec un mélange de shore breaks et de récifs pour tous les niveaux.",
+       "en": "At Hikkaduwa, the surf season attracts thousands between November and March, with a mix of shore breaks and reefs for all levels.",
+       "es": "En Hikkaduwa, la temporada de surf atrae a miles de personas entre noviembre y marzo, con una mezcla de shore breaks y arrecifes para todos los niveles."
+      },
+      {
+       "fr": "Sur les quelque 1 000 mètres de côte de Hikkaduwa, les vagues varient, et en général, plus on va vers le nord, plus les choses se compliquent.",
+       "en": "Along the roughly 1,000 metres of shoreline at Hikkaduwa, the breaks vary, and generally speaking, going north makes things trickier.",
+       "es": "A lo largo de los unos 1000 metros de costa de Hikkaduwa, las olas varían, y en general, ir hacia el norte lo vuelve más complicado."
+      },
+      {
+       "fr": "Dans la zone de Mirissa, Kabalana, Midigama, Weligama, Ahangama et Matara sont des spots de surf notables.",
+       "en": "In the Mirissa area, Kabalana, Midigama, Weligama, Ahangama and Matara are notable surf spots.",
+       "es": "En la zona de Mirissa, Kabalana, Midigama, Weligama, Ahangama y Matara son spots de surf destacados."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Sri Lanka",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Sri_Lanka"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Kalpitiya est connue comme le meilleur site de kitesurf du pays. La saison d'été de kitesurf va de mai à octobre, pendant la mousson du sud-ouest, et la saison d'hiver de la mi-décembre à la mi-février, pendant la mousson du nord-est. Kiteboard Tour Asia y a tenu une étape en septembre 2017.",
+      "en": "Kalpitiya is known as the best location for kitesurfing in the country. The summer kitesurfing season runs from May to October during the south-west monsoon, while the winter season runs from mid-December to mid-February during the north-east monsoon. Kiteboard Tour Asia held a tour event there in September 2017.",
+      "es": "Kalpitiya es conocida como el mejor lugar para el kitesurf del país. La temporada de verano de kitesurf va de mayo a octubre, durante el monzón del suroeste, y la de invierno, de mediados de diciembre a mediados de febrero, durante el monzón del noreste. El Kiteboard Tour Asia celebró allí una etapa en septiembre de 2017."
+     },
+     "tips": [
+      {
+       "fr": "À Kalpitiya, de mai à septembre, il y a plus de vent, ce qui est surtout apprécié des kitesurfeurs.",
+       "en": "In Kalpitiya, from May to September there is more wind, which is mostly appreciated by kitesurfers.",
+       "es": "En Kalpitiya, de mayo a septiembre hay más viento, que aprecian sobre todo los kitesurfistas."
+      },
+      {
+       "fr": "À Kalpitiya, de décembre à avril, l'océan est calme et les vagues sont les plus petites de l'année.",
+       "en": "In Kalpitiya, from December to April, the ocean is calm and the waves are at their smallest.",
+       "es": "En Kalpitiya, de diciembre a abril, el océano está en calma y las olas son las más pequeñas del año."
+      },
+      {
+       "fr": "À Kalpitiya, novembre est généralement le seul mois pluvieux.",
+       "en": "In Kalpitiya, November is usually the only rainy month.",
+       "es": "En Kalpitiya, noviembre suele ser el único mes lluvioso."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Kalpitiya",
+       "url": "https://en.wikipedia.org/wiki/Kalpitiya"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le parc national de Hikkaduwa a été le premier sanctuaire marin créé au Sri Lanka, avec environ soixante-dix variétés de coraux multicolores. Le parc national de Pigeon Island, à 1 km de la côte de Nilaveli, abrite certains des plus beaux récifs coralliens qui subsistent au Sri Lanka. Au large d'Unawatuna se trouvent des récifs coralliens, des épaves et une grande variété de poissons et de tortues.",
+      "en": "Hikkaduwa National Park was the first marine sanctuary to be established in Sri Lanka, with approximately seventy varieties of multi-coloured corals. Pigeon Island National Park, 1 km off the coast of Nilaveli, contains some of the best remaining coral reefs of Sri Lanka. Off the coast of Unawatuna lie coral reefs, shipwrecks and a great variety of fish and turtles.",
+      "es": "El parque nacional de Hikkaduwa fue el primer santuario marino establecido en Sri Lanka, con unas setenta variedades de corales multicolores. El parque nacional de Pigeon Island, a 1 km de la costa de Nilaveli, alberga algunos de los mejores arrecifes de coral que quedan en Sri Lanka. Frente a la costa de Unawatuna hay arrecifes de coral, naufragios y una gran variedad de peces y tortugas."
+     },
+     "tips": [
+      {
+       "fr": "À Hikkaduwa, toucher les coraux est désormais strictement interdit.",
+       "en": "At Hikkaduwa, touching corals is now strictly prohibited.",
+       "es": "En Hikkaduwa, tocar los corales está ahora estrictamente prohibido."
+      },
+      {
+       "fr": "À Pigeon Island, on voit des requins de récif à pointes noires, jeunes et adultes, autour des zones de corail peu profondes.",
+       "en": "At Pigeon Island, juvenile and adult blacktip reef sharks are seen around the shallow coral areas.",
+       "es": "En Pigeon Island se ven tiburones de arrecife de punta negra, jóvenes y adultos, alrededor de las zonas coralinas poco profundas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Hikkaduwa",
+       "url": "https://en.wikipedia.org/wiki/Hikkaduwa"
+      },
+      {
+       "label": "Wikipedia, Pigeon Island National Park",
+       "url": "https://en.wikipedia.org/wiki/Pigeon_Island_National_Park"
+      },
+      {
+       "label": "Wikipedia, Unawatuna",
+       "url": "https://en.wikipedia.org/wiki/Unawatuna"
+      }
+     ]
+    }
+   }
+  },
+  "Thaïlande": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Baht thaïlandais (THB)",
+     "en": "Thai baht (THB)",
+     "es": "Baht tailandés (THB)",
+     "src": {
+      "label": "Wikipedia, Thai baht",
+      "url": "https://en.wikipedia.org/wiki/Thai_baht"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B, C et O, 230 V, 50 Hz",
+     "en": "Types A, B, C and O, 230 V, 50 Hz",
+     "es": "Tipos A, B, C y O, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 191, ambulance 1669, pompiers 199",
+     "en": "Police 191, ambulance 1669, fire 199",
+     "es": "Policía 191, ambulancia 1669, bomberos 199",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "À Phuket, la plupart des plages de la côte ouest se surfent pendant la saison de la mousson. Kata Beach, orientée sud-ouest, est considérée par beaucoup comme le spot le plus populaire de l'île, car ses vagues sont puissantes, rapides et souvent plus grosses. C'est aussi l'un des rares endroits de Phuket où louer une planche ou prendre des cours de surf.",
+      "en": "In Phuket, most of the west coast beaches are surfed during the monsoon season. Kata Beach, which faces south-west, is considered by many to be the island's most popular spot because the waves are punchy, fast and often bigger. It is also one of the relatively few places in Phuket to rent boards or take surfing lessons.",
+      "es": "En Phuket, la mayoría de las playas de la costa oeste se surfean durante la temporada del monzón. Kata Beach, orientada al suroeste, es considerada por muchos el spot más popular de la isla, porque las olas son potentes, rápidas y a menudo más grandes. También es uno de los pocos lugares de Phuket donde alquilar una tabla o tomar clases de surf."
+     },
+     "tips": [
+      {
+       "fr": "Quand le surf est bon, Kata est plutôt fréquentée pour Phuket, mais sur ses 1,5 km de plage, il y a en général assez de bonnes vagues pour tout le monde.",
+       "en": "When the surf is good, Kata is comparatively crowded by Phuket standards, but along its 1.5 km of beach there are usually enough good waves to go around.",
+       "es": "Cuando el surf es bueno, Kata está relativamente concurrida para lo que es Phuket, pero a lo largo de sus 1,5 km de playa suele haber suficientes olas buenas para todos."
+      },
+      {
+       "fr": "Mieux vaut éviter Kata après de fortes pluies, car l'eau y devient polluée.",
+       "en": "It is best to avoid Kata after heavy rain, as the water gets polluted.",
+       "es": "Es mejor evitar Kata después de lluvias fuertes, porque el agua se contamina."
+      },
+      {
+       "fr": "À Phuket, en dehors de la courte saison de houle, la mer peut être plate comme un lac.",
+       "en": "In Phuket, outside the short swell season, the sea can be flat and lake-like.",
+       "es": "En Phuket, fuera de la corta temporada de oleaje, el mar puede estar plano como un lago."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Tourism Authority of Thailand, Phuket and Khao Lak surf spots",
+       "url": "https://www.tatnews.org/2018/08/phuket-and-khao-lak-surf-spots-offer-visitors-uncrowded-friendly-waves-and-warm-azure-waters/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Richelieu Rock est considéré comme l'un des sites de plongée les plus emblématiques de Thaïlande, connu pour ses coraux violets et sa vie marine variée, des petits poissons aux grands pélagiques comme le requin baleine et la raie manta. À Ko Tao, la plongée est extrêmement populaire grâce à la bonne visibilité, à l'eau chaude et à la variété de la faune marine. L'eau calme et claire de Ko Lipe en fait un lieu idéal pour le snorkeling.",
+      "en": "Richelieu Rock is considered one of Thailand's most iconic dive sites, known for its purple corals and diverse marine life, from small fish to large pelagics such as whale sharks and manta rays. On Ko Tao, scuba diving is extremely popular thanks to the clear visibility, warm water and the range of sealife. The calm, clear water of Ko Lipe makes it ideal for snorkelling.",
+      "es": "Richelieu Rock se considera uno de los sitios de buceo más emblemáticos de Tailandia, conocido por sus corales morados y su vida marina variada, desde pequeños peces hasta grandes pelágicos como el tiburón ballena y la manta raya. En Ko Tao, el buceo es extremadamente popular gracias a la buena visibilidad, el agua cálida y la variedad de vida marina. El agua tranquila y clara de Ko Lipe la hace ideal para el snorkel."
+     },
+     "tips": [
+      {
+       "fr": "Le parc national de Mu Ko Surin, dont fait partie Richelieu Rock, est ouvert du 15 octobre au 15 mai et peut fermer plus tôt selon la météo.",
+       "en": "Mu Ko Surin National Park, which includes Richelieu Rock, is open from 15 October to 15 May and may close earlier depending on weather conditions.",
+       "es": "El parque nacional de Mu Ko Surin, del que forma parte Richelieu Rock, está abierto del 15 de octubre al 15 de mayo y puede cerrar antes según el tiempo."
+      },
+      {
+       "fr": "Aux îles Similan, le parc est fermé pendant la saison des pluies, du 16 mai au 15 octobre.",
+       "en": "At the Similan Islands, the park is closed during the rainy season, from 16 May to 15 October.",
+       "es": "En las islas Similan, el parque está cerrado durante la temporada de lluvias, del 16 de mayo al 15 de octubre."
+      },
+      {
+       "fr": "À Richelieu Rock, les observations sont rares, mais février à avril est la meilleure période pour repérer de grands pélagiques comme les raies mantas et les requins baleines.",
+       "en": "At Richelieu Rock, sightings are rare, but February to April is the best time to spot large pelagic species such as manta rays and whale sharks.",
+       "es": "En Richelieu Rock, los avistamientos son raros, pero de febrero a abril es la mejor época para ver grandes especies pelágicas como mantarrayas y tiburones ballena."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Richelieu Rock",
+       "url": "https://en.wikipedia.org/wiki/Richelieu_Rock"
+      },
+      {
+       "label": "Wikipedia, Similan Islands",
+       "url": "https://en.wikipedia.org/wiki/Similan_Islands"
+      },
+      {
+       "label": "Wikipedia, Ko Tao",
+       "url": "https://en.wikipedia.org/wiki/Ko_Tao"
+      },
+      {
+       "label": "Wikipedia, Ko Lipe",
+       "url": "https://en.wikipedia.org/wiki/Ko_Lipe"
       }
      ]
     }
