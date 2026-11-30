@@ -373,7 +373,10 @@
   /* Revue du 30 nov. : « Pour saluer » n’a plus la poignée de main (contre-sens pour Namaste, mains jointes) ni « Pour dire
      merci » le pictogramme de l’app ; en attendant saluer.webp et merci.webp, un pictogramme neutre en trait (LINE_ART). */
   const ART={hello:['assets/guide-pays/saluer.webp',null],thanks:['assets/guide-pays/merci.webp',null],food:['assets/guide-pays/plat.webp','assets/fiche/table.webp'],fete:['assets/guide-pays/fete.webp','assets/fiche/fete.webp'],sea:['assets/guide-pays/mer.webp','assets/fiche/houle.webp'],respect:['assets/guide-pays/geste.webp','assets/fiche/coutume.webp']};
-  const artOf=k=>{const [want,fallback]=ART[k]||[];return want&&ART_READY.has(want)?want:fallback;};
+  /* La main ouverte de saluer.webp contredirait un salut « mains jointes » (Namaste, wai, Ayubowan…) : ces pays gardent
+     le pictogramme neutre en trait tant qu’une peinture des mains jointes n’existe pas. */
+  const joinedHands=c=>/mains jointes|palms pressed together|manos juntas/i.test(((data?.[c]||{}).hello||[])[1]||'');
+  const artOf=(k,c)=>{if(k==='hello'&&c&&joinedHands(c))return null;const [want,fallback]=ART[k]||[];return want&&ART_READY.has(want)?want:fallback;};
   /* Repli en pictogramme plat (pas une peinture) : posé plus petit, au centre de la case. */
   const artCls=k=>{const a=artOf(k);return a&&a.includes('/pictos/')?' is-picto':'';};
   const LINE_ART={hello:CG.talk,thanks:CG.talk};
@@ -390,14 +393,14 @@
   }
   function cultureCards(c){
     const items=cultureItems(c);if(!items.length)return '';
-    const card=([k,word,isWord])=>{const art=artOf(k),label=window.obT?obT(CULT_LABEL[k]):CULT_LABEL[k];
+    const card=([k,word,isWord])=>{const art=artOf(k,c),label=window.obT?obT(CULT_LABEL[k]):CULT_LABEL[k];
       const line=!art&&LINE_ART[k];
       return `<button type="button" class="cg-cult${art?artCls(k):line?' is-line':' no-art'}" data-cg-open="cult:${k}" aria-label="${esc(label)} : ${esc(word)}"${NT}><span class="cg-cult-art" aria-hidden="true">${art?`<img src="${esc(art)}" alt="" width="210" height="210" loading="lazy" decoding="async">`:line?cg(line):`<b>${esc(word)}</b>`}</span><span class="cg-cult-word${isWord?' is-word':''}">${esc(word)}</span></button>`;};
     return `<section class="cg-sec" aria-labelledby="cgCultTitle"><h2 class="cg-h" id="cgCultTitle">La culture</h2><div class="cg-cults">${items.map(card).join('')}</div></section>`;
   }
   /* Détail d’une carte de culture (page qui glisse). */
   function cultureHTML(c,k){
-    const e=data?.[c]||{},art=artOf(k),pic=art?`<div class="cg-sub-art${artCls(k)}"><img src="${esc(art)}" alt="" width="210" height="210" decoding="async"></div>`:'';
+    const e=data?.[c]||{},art=artOf(k,c),pic=art?`<div class="cg-sub-art${artCls(k)}"><img src="${esc(art)}" alt="" width="210" height="210" decoding="async"></div>`:'';
     const head=t=>`<small class="cult-label">${esc(CULT_LABEL[k])}</small><h2 class="cg-h cg-sub-title" id="cgSubTitle" tabindex="-1"${NT}>${t}</h2>`;
     if(k==='hello'&&e.hello)return `${pic}${head(qw(e.hello[0]))}${e.hello[1]?`<p class="cg-sub-text"${NT}>${esc(e.hello[1])}</p>`:''}${e.baseSrc?srcLink(e.baseSrc):''}`;
     if(k==='thanks'&&e.thanks)return `${pic}${head(qw(e.thanks.word))}<p class="cg-sub-text"${NT}>${esc(e.thanks.lang)}</p>${srcLink(e.thanks.src)}`;
