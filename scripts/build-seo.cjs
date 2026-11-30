@@ -149,7 +149,10 @@ function main() {
       `<article class="seo-spot">`,
       `<h1>${esc(name)}</h1>`,
       `<p class="seo-sub">${esc(clean(s.loc))}${sports.length ? ' · ' + esc(sports.join(', ')) : ''}</p>`,
-      img ? `<figure class="seo-photo"><img src="${imgRel}" alt="${esc(name + ', ' + clean(s.loc))}" loading="eager" decoding="async"><figcaption>${esc([img.author && 'Photo : ' + clean(img.author), img.license].filter(Boolean).join(' · '))}${img.source ? ` · <a href="${esc(img.source)}" rel="noopener nofollow">source</a>` : ''}</figcaption></figure>` : '',
+      img ? `<figure class="seo-photo"><img src="${imgRel}" alt="${esc(name + ', ' + clean(s.loc))}" loading="eager" decoding="async"><figcaption>${img.label === 'Illustration'
+        // Illustration (pas une photo du lieu) : une seule mention, sans « Photo : ».
+        ? `${esc(clean(img.author || 'Illustration Ocean Buddy'))}, ce n’est pas une photo du lieu${img.source ? ` (<a href="${esc(img.source)}" rel="noopener nofollow">crédits</a>)` : ''}`
+        : `${esc([img.author && 'Photo : ' + clean(img.author), img.license].filter(Boolean).join(' · '))}${img.source ? ` · <a href="${esc(img.source)}" rel="noopener nofollow">source</a>` : ''}`}</figcaption></figure>` : '',
       `<p class="seo-lead">${esc(clean(s.desc))}</p>`,
       `<dl class="seo-facts">${rows.map((r) => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`,
       dl.length ? `<section><h2>Dangers à connaître</h2><ul class="seo-list">${dl.map((d) => `<li>${esc(clean(d[1]))}</li>`).join('')}</ul></section>` : '',
