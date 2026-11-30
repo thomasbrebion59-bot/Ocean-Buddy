@@ -376,12 +376,13 @@
     let cur = '', lng = '';
     try { cur = (ci.cur || []).map(k => `${new Intl.DisplayNames([lang()], { type: 'currency' }).of(k)} (${k})`).join(', '); } catch (e) { cur = (ci.cur || []).join(', '); }
     try { lng = (ci.lang || []).map(k => new Intl.DisplayNames([lang()], { type: 'language' }).of(k)).join(', '); } catch (e) { lng = ''; }
-    const ap = (a.ap || []).slice(0, 3).map((p, i) => `<li class="${i === 0 ? 'first' : ''}"><span class="sd-iata"${NT}>${esc(p[0])}</span><span class="sd-ap"><b${NT}>${esc(p[1])}</b><small${NT}>${esc(p[2] || '')}</small></span><span class="sd-km">${num(p[3])} km${p[4] ? '<em>international</em>' : ''}</span></li>`).join('');
-    const flights = a.ap && a.ap[0] ? `<a class="sd-link fx-more" href="https://www.google.com/travel/flights?q=${encodeURIComponent('Flights to ' + a.ap[0][0])}" target="_blank" rel="noopener noreferrer">Chercher un vol vers ${esc(a.ap[0][0])}</a>` : '';
-    /* Fiche v2 (onglet Préparer) : un titre simple, les aéroports en lignes alignées (code, nom, distance), leur source
-       juste dessous ; le détail du pays (heure, soleil, monnaie, langue) vient après, replié par replis.js. */
+    /* Y aller (maquette du 29 nov. 2026) : une ligne par aéroport, pictogramme d’avion, nom et distance ; la ligne entière
+       ouvre la recherche de vols vers ce code. Code et mention « international » restent sous le nom, en petit. */
+    const plane = '<svg class="sd-go-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>';
+    const chev = '<svg class="sd-go-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    const ap = (a.ap || []).slice(0, 3).map((p, i) => `<li class="${i === 0 ? 'first' : ''}"><a class="sd-go-row" href="https://www.google.com/travel/flights?q=${encodeURIComponent('Flights to ' + p[0])}" target="_blank" rel="noopener noreferrer">${plane}<span class="sd-ap"><span class="sr-only">Chercher un vol vers</span> <b${NT}>${esc(p[1])}</b><small><span${NT}>${esc(p[0])}</span>${p[4] ? ', <span>international</span>' : ''}</small></span><span class="sd-km">${num(p[3])} km</span>${chev}</a></li>`).join('');
     host.innerHTML = `<h3 class="fx-title">Y aller</h3>
-      ${ap ? `<ul class="sd-airports" aria-label="Aéroports les plus proches">${ap}</ul>${flights}` : ''}
+      ${ap ? `<ul class="sd-airports sd-go-list" aria-label="Aéroports les plus proches">${ap}</ul>` : ''}
       <p class="sd-src fx-note">Distances à vol d’oiseau depuis le secteur du spot. Aéroports avec vols réguliers : OurAirports (domaine public). Vérifie les liaisons et les formalités d’entrée avant de réserver.</p>
       <div class="sd-facts">
         ${local ? `<div>${icon(I.clock)}<small>Heure locale</small><b>${esc(local)}</b><span>${esc(diffTxt)}</span></div>` : ''}
@@ -416,29 +417,40 @@
     const more = `https://www.inaturalist.org/observations?lat=${c.lat}&lng=${c.lon}&radius=${w.r}&quality_grade=research&subview=grid`;
     // Les noms et crédits des relevés arrivent parfois déjà encodés (« Jan Ebr &amp; Ivana Ebrová ») : on décode avant d’échapper, sinon le « & » s’affiche en toutes lettres.
     const txt = v => esc(M.decodeEntities(v));
-    const card = o => {
-      const st = IUCN[o.t.i];
+    /* Une ligne sous le nom (maquette « nature » du 29 nov.) : la période où l’espèce a surtout été photographiée autour du
+       spot, seulement quand les relevés mensuels sont assez nombreux pour le dire ; sinon rien. Crédit de la photo sur l’image. */
+    const when = o => {
+      if (!Array.isArray(o.h) || !o.h.some(v => v > 0) || M.fewObs(o.c)) return '';
+      const max = Math.max(...o.h, 1), peak = o.h.indexOf(max);
+      const rng = M.ranges(o.h.map((v, m) => v / max >= .5 ? m : -1).filter(m => m >= 0));
+      return periodText(rng.length ? rng : [[peak, peak]], true);
+    };
+    const card = (o, i) => {
+      const st = IUCN[o.t.i], line = when(o);
       const seen = Array.isArray(o.h) && o.h.some(v => v > 0) ? o.h.map(v => (v > 0 ? 1 : 0)).join('') : '';
-      return `<li class="sd-sp"${seen ? ` data-wild-seen="${seen}"` : ''}><figure><img src="${esc(o.t.p[0])}" alt="${txt(spName(o.t))}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${st ? `<span class="sd-iucn i-${o.t.i}">${esc(st)}</span>` : ''}</figure>
-        <div><b${isFr() ? '' : NT}>${txt(spName(o.t))}</b><i${NT}>${txt(o.t.s)}</i><small>${num(o.c)} observation${o.c > 1 ? 's' : ''}</small></div>
-        <span class="sd-credit"${NT}>${txt(o.t.p[1] || '')}</span></li>`;
+      return `<li class="sd-sp nx-sp${i >= 4 ? ' nx-extra' : ''}"${seen ? ` data-wild-seen="${seen}"` : ''}><figure><img src="${esc(o.t.p[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${st ? `<span class="sd-iucn i-${o.t.i}">${esc(st)}</span>` : ''}${o.t.p[1] ? `<span class="sd-credit"${NT}>${txt(o.t.p[1])}</span>` : ''}</figure>
+        <b${isFr() ? '' : NT}>${txt(spName(o.t))}</b>${line ? `<small translate="no" data-no-i18n>${esc(line)}</small>` : ''}<i class="sr-only"${NT}>${txt(o.t.s)}</i></li>`;
     };
     const flagRow = o => {
-      const max = Math.max(...o.h, 1), b = M.best(o.h.map(v => v / max)), peak = o.h.indexOf(max);
+      const max = Math.max(...o.h, 1), peak = o.h.indexOf(max);
       const months = o.h.map(v => v / max >= .5 ? 1 : 0), rng = M.ranges(months.map((v, m) => v ? m : -1).filter(m => m >= 0));
-      void b;
       // Sous 8 relevés, « surtout en juillet » ne repose que sur quelques photos : on le dit sous la ligne. La mention vient en dernier pour ne pas décaler les {n} des gabarits traduits au-dessus.
       const fewTxt = o.c > 1 ? `${num(o.c)} observations seulement` : `${num(o.c)} observation seulement`;
       const few = M.fewObs(o.c) ? `<small class="sd-few">${fewTxt}</small>` : '';
       return `<li class="sd-flag"><span class="sd-flag-name"><b${isFr() ? '' : NT}>${txt(spName(o.t))}</b><small translate="no" data-no-i18n>${esc(periodText(rng.length ? rng : [[peak, peak]], true))}</small></span>
         <span class="sd-spark" role="img" aria-label="Observations par mois, pic en ${esc(monthName(peak))}">${o.h.map((v, m) => `<i style="height:${Math.max(6, Math.round(100 * v / max))}%" class="${m === peak ? 'pk' : ''}"></i>`).join('')}</span>${few}</li>`;
     };
-    /* Fiche v2 (onglet Nature) : titre simple, les deux chiffres en relevés posés sur le fond (grand chiffre, phrase dessous). */
-    host.innerHTML = `<h3 class="fx-title">La vraie faune du coin</h3><p class="fx-text nx-intro">Des espèces photographiées et identifiées par des plongeurs, nageurs et naturalistes autour du spot.</p>
+    /* Nature (maquette du 29 nov. 2026) : « Qui vit ici », les espèces photographiées autour du spot en grille de cartes
+       (photo, nom, période quand elle est sûre), quatre d’abord, les autres d’un toucher. Les chiffres, « Quand les voir ? »
+       et la frise des mois sont un toucher plus bas (« Mois par mois et chiffres », replis.js). */
+    const rest = shown.length - 4;
+    host.classList.remove('nx-open');
+    host.innerHTML = `<h3 class="fx-title">Qui vit ici</h3><p class="fx-text nx-intro">Des espèces photographiées et identifiées par des plongeurs, nageurs et naturalistes autour du spot.</p>
+      <ul class="sd-species nx-grid">${shown.map(card).join('')}</ul>
+      ${rest > 0 ? `<button type="button" class="fx-more nx-all">${rest > 1 ? `Voir les ${num(rest)} autres espèces` : 'Voir l’autre espèce'}</button>` : ''}
       <div class="sd-stats nx-stats"><div class="nx-stat"><b class="fx-num">${num(w.n)}</b><small class="fx-note">espèces aquatiques observées à moins de ${num(w.r)} km</small></div>${w.o ? `<div class="nx-stat"><b class="fx-num">${num(w.o)}</b><small class="fx-note">espèces marines recensées par les scientifiques (OBIS)</small></div>` : ''}</div>
       ${flags.length ? `<div class="sd-flags nx-when"><h4 class="fx-title fx-title-s">Quand les voir ?</h4><ul>${flags.map(flagRow).join('')}</ul></div>` : ''}
       ${wildMonths(list)}
-      <ul class="sd-species">${shown.map(card).join('')}</ul>
       <a class="sd-link fx-more" href="${esc(more)}" target="_blank" rel="noopener noreferrer">Toutes les observations sur iNaturalist</a>
       <p class="sd-src fx-note">Observations « niveau recherche » d’iNaturalist (identifications confirmées par la communauté) et Ocean Biodiversity Information System. Ce qu’on y a vu, pas une promesse de rencontre : la faune bouge avec la saison et la météo. Photos sous licence libre, crédits sur chaque image.</p>`;
     paintWildMonth();
@@ -473,7 +485,9 @@
   /* ---------------- Interactions ---------------- */
   document.addEventListener('click', e => {
     const wm = e.target.closest('#dWild [data-wild-month]');
-    if (wm) { wildMonth = +wm.dataset.wildMonth; paintWildMonth(); return; }
+    if (wm) { wildMonth = +wm.dataset.wildMonth; $('#dWild')?.classList.add('nx-open'); paintWildMonth(); return; }
+    const all = e.target.closest('#dWild .nx-all');
+    if (all) { all.closest('#dWild').classList.add('nx-open'); all.hidden = true; return; }
     const pk = e.target.closest('[data-sd-pick]');
     if (pk && $('#dSeasons')?.contains(pk)) { if (pk.dataset.sdPick !== selAct) { selAct = pk.dataset.sdPick; refresh(false, true); } return; }
     const m = e.target.closest('[data-sd-month]');

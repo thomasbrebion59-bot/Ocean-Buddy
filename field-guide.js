@@ -171,8 +171,66 @@
     $('#fieldNearby').innerHTML=near.map(x=>`<button class="field-nearby-card" data-field-spot="${esc(x.id)}"><img src="${esc(spotPhotoUrl(x.id,480)||WORLD_PHOTOS[SPOT_WORLD[x.id]].src)}" alt="" loading="lazy"><span><small>${esc(x.loc)}</small><b>${esc(x.name.split(' — ')[0])}</b></span></button>`).join('');
     $('#fieldNearbyBlock').hidden=!near.length;
     $('#dDangers').closest('.block').hidden=false;
+    try{renderSac(s,act);}catch(_){}
   }
-  window.OceanFieldGuide={facts,render,update,visitRows,visitGuide,checklist,medium,levelNote};
+  /* « Dans ton sac » (Préparer, maquette du 29 nov. 2026) : les objets que l’app conseille déjà d’emporter, rien d’autre.
+     Matériel du sport : la case « matériel » de la liste d’un voyage (trip-model.js, EQUIPMENT) découpée en objets ;
+     gourde et crème solaire : sa case « Emporter gourde et protection solaire ». Chaque objet se coche d’un toucher,
+     mémorisé sur cet appareil pour ce spot (oceanbuddy_sac_v1). Peinture d’un objet : assets/fiche/sac/<clé>.webp, branchée
+     dans SAC_ART_READY une fois peinte ; sans elle, le pictogramme fin au trait ci-dessous. */
+  const SAC={surf:['planche','leash','combinaison'],bodyboard:['bodyboard','palmes','leash'],plongee:['plongee'],snorkeling:['masque','tuba','palmes'],
+    paddle:['paddle','pagaie','gilet'],kayak:['kayak','pagaie','gilet'],baignade:['maillot','serviette'],kitesurf:['aile','lignes','securite'],windsurf:['planche','greement']};
+  const SAC_ALL=['gourde','creme'];
+  const SAC_LABEL={planche:'Planche',leash:'Leash',combinaison:'Combinaison',bodyboard:'Bodyboard',palmes:'Palmes',plongee:'Matériel de plongée',masque:'Masque',tuba:'Tuba',
+    paddle:'Paddle',pagaie:'Pagaie',gilet:'Aide à la flottabilité',kayak:'Kayak',maillot:'Maillot',serviette:'Serviette',aile:'Aile',lignes:'Lignes',securite:'Systèmes de sécurité',greement:'Gréement',gourde:'Gourde',creme:'Protection solaire'};
+  const SAC_SVG={
+    planche:'<path d="M24 4c7 8 9 18 9 26s-4 14-9 14-9-6-9-14 2-18 9-26z"/><path d="M24 11v29"/>',
+    leash:'<path d="M9 33a6 6 0 1 0 12 0 6 6 0 1 0-12 0z"/><path d="M21 31c5-2 7-6 5-9s-7-1-6 3 8 4 11-1 2-11-3-15"/><path d="M28 9l7-4"/>',
+    combinaison:'<path d="M18 7h12l9 6.4-3.8 7.2-3.8-2v12.4l2 12h-8.2L24 33.6l-1.2 9.4h-8.2l2-12V18.6l-3.8 2L9 13.4z"/><path d="M24 7.2v17.2"/>',
+    bodyboard:'<rect x="14" y="5" width="20" height="38" rx="8"/><path d="M14 33h20"/>',
+    palmes:'<path d="M12 6h8l1 8 5 22c1 5-14 5-14 0l1-22z"/><path d="M28 10h8l1 8 3 18c1 4-12 4-12 0z"/>',
+    plongee:'<rect x="17" y="13" width="14" height="30" rx="7"/><path d="M21 13V8h6v5M27 9h6v5"/>',
+    masque:'<path d="M6 19c0-3 2-5 5-5h26c3 0 5 2 5 5v6c0 4-3 7-7 7h-6l-3-4-3 4h-6c-4 0-7-3-7-7z"/><path d="M24 15v10"/>',
+    tuba:'<path d="M30 5v27a8 8 0 0 1-16 0v-2"/><path d="M11 30h7"/>',
+    paddle:'<path d="M24 3c5 6 6 14 6 22s-1 15-6 20c-5-5-6-12-6-20s1-16 6-22z"/><path d="M20 22h8"/>',
+    pagaie:'<path d="M24 4v30"/><path d="M20 4h8"/><path d="M19 34h10l-1 10h-8z"/>',
+    gilet:'<path d="M17 6l-7 6v29h12V21l2-4 2 4v20h12V12l-7-6-4 7h-6z"/><path d="M10 27h12M26 27h12"/>',
+    kayak:'<path d="M4 26c10-7 30-7 40 0-10 7-30 7-40 0z"/><path d="M19 26a5 2 0 1 0 10 0 5 2 0 1 0-10 0z"/>',
+    maillot:'<path d="M10 10h28l2 28H28l-4-14-4 14H8z"/><path d="M10 15h28"/>',
+    serviette:'<rect x="8" y="15" width="32" height="20" rx="10"/><path d="M13 25a5 5 0 1 0 10 0 5 5 0 1 0-10 0z"/>',
+    aile:'<path d="M4 22C10 9 38 9 44 22l-6 3C32 17 16 17 10 25z"/><path d="M10 25l14 19 14-19"/>',
+    lignes:'<path d="M10 6l14 30M38 6L24 36M18 6l6 30M30 6l-6 30"/><path d="M14 40h20"/>',
+    securite:'<path d="M24 5v12"/><path d="M18 23a6 6 0 1 0 12 0 6 6 0 1 0-12 0z"/><path d="M24 29v6c0 4 4 6 8 4"/>',
+    greement:'<path d="M20 4v36"/><path d="M20 6c11 6 17 18 15 32H20"/><path d="M12 42h26"/>',
+    gourde:'<rect x="15" y="14" width="18" height="30" rx="5"/><path d="M19 14V8h10v6M18 8h12"/><path d="M15 24h18"/>',
+    creme:'<path d="M16 6h16l-2 33H18z"/><path d="M18 39h12v4H18z"/><path d="M20 19a4 4 0 1 0 8 0 4 4 0 1 0-8 0z"/>'
+  };
+  const SAC_ART_READY=[];
+  const sacKey='oceanbuddy_sac_v1';
+  let sacDone={};try{const v=JSON.parse(localStorage.getItem(sacKey)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))sacDone=v;}catch(_){}
+  const sacItems=act=>[...(SAC[act]||[]),...SAC_ALL];
+  function sacArt(k){
+    if(SAC_ART_READY.includes(k))return `<img src="assets/fiche/sac/${k}.webp" alt="" width="420" height="420" loading="lazy" decoding="async" draggable="false">`;
+    return `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${SAC_SVG[k]||SAC_SVG.gourde}</svg>`;
+  }
+  function renderSac(s,act){
+    const page=$('#detail .dcat[data-cat="activites"]');if(!page)return;
+    let host=$('#fieldSac');
+    if(!host){host=document.createElement('section');host.id='fieldSac';host.className='fx-sac';host.setAttribute('aria-labelledby','fieldSacTitle');page.prepend(host);}
+    if(!s){host.hidden=true;return;}
+    host.hidden=false;host.dataset.spot=s.id;
+    const done=new Set(Array.isArray(sacDone[s.id])?sacDone[s.id]:[]);
+    host.innerHTML=`<h3 class="fx-title" id="fieldSacTitle">Dans ton sac</h3><div class="sac-row" role="group" aria-labelledby="fieldSacTitle">${sacItems(act).map(k=>`<button type="button" class="sac-it" data-sac="${k}" aria-pressed="${done.has(k)}"><span class="sac-art">${sacArt(k)}</span><span class="sac-k">${esc(SAC_LABEL[k])}</span><span class="sac-ck" aria-hidden="true"></span></button>`).join('')}</div>`;
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('#fieldSac [data-sac]');if(!b)return;
+    const id=b.closest('#fieldSac').dataset.spot;if(!id)return;
+    const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+    const list=new Set(Array.isArray(sacDone[id])?sacDone[id]:[]);if(on)list.add(b.dataset.sac);else list.delete(b.dataset.sac);
+    if(list.size)sacDone[id]=[...list];else delete sacDone[id];
+    try{localStorage.setItem(sacKey,JSON.stringify(sacDone));}catch(_){}
+  });
+  window.OceanFieldGuide={facts,render,update,visitRows,visitGuide,checklist,medium,levelNote,sacItems};
   // Keep the existing render targets while replacing the ornamental wrappers.
   const infos=$('#detail .dcat[data-cat="infos"]');infos.classList.add('field-overview');
   const intro=$('#dDesc').closest('.block');intro.className='block field-story';

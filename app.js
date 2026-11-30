@@ -616,7 +616,10 @@ function renderCountryGuideLink(country){
   if(!a){a=document.createElement('button');a.type='button';a.id='dCountryGuide';a.className='cg-link';a.dataset.cultFrom='fiche-coin';}
   if(a.parentNode!==page||a.nextElementSibling)page.append(a);
   a.dataset.cultOpen=country;a.hidden=false;
-  a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="cg-link-globe"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 3 4 5.9 4 9s-1.4 6-4 9c-2.6-3-4-5.9-4-9s1.4-6 4-9z"/></svg><span><b translate="no" data-no-i18n>'+esc(OceanCultures.guideLink(country))+'</b><small>Culture, sports et spots du pays</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  /* Carte du guide (maquette « le coin », 29 nov.) : la photo d'un autre spot du pays, sinon celle du spot ; sans photo, le globe. */
+  var other=SPOTS.find(function(x){return x.id!==currentSpot&&x.country===country&&spotPhotoUrl(x.id,480);});
+  var ph=spotPhotoUrl(other?other.id:currentSpot,480);
+  a.innerHTML=(ph?'<img class="cg-link-img" src="'+esc(ph)+'" alt="" width="224" height="168" loading="lazy" decoding="async" draggable="false">':'')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="cg-link-globe'+(ph?' cg-link-globe-off':'')+'"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 3 4 5.9 4 9s-1.4 6-4 9c-2.6-3-4-5.9-4-9s1.4-6 4-9z"/></svg><span><b translate="no" data-no-i18n>'+esc(OceanCultures.guideLink(country))+'</b><small>Culture, sports et spots du pays</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 }
 /* Trois vues dans Explorer : Liste, Carte et Pays (guide des pays, 29 nov. 2026 : #countryView, rempli par cultures.js). */
 function setView(v){
@@ -931,13 +934,44 @@ function presScroll(){
   try{ showDetailCat('preserver'); }catch(e){}
   return false;
 }
+/* Préserver (maquette « nature » du 29 nov. 2026) : un pictogramme et deux ou trois mots par geste, dans l'ordre des
+   gestes de la zone (PRESERVE). Ces mots résument le geste écrit dans PRESERVE, sans rien ajouter ; le geste entier, son
+   explication et « Je l'ai fait » (+15 XP, carnet écolo) s'ouvrent d'un toucher sur la tuile. Un geste absent d'ici garde
+   son titre entier sur la tuile. Pictogrammes : assets/pictos/pictos/. */
+var PRES_SHORT={
+  manche_bzh:[['Laisse de mer intacte','algue'],['Repose les blocs','rocher'],['Loin des phoques','mammifere'],['Cordages et filets','recycle']],
+  atl_iber:[['Accès aménagés','pin'],['Zéro mégot','interdit'],['Pas de véhicule','interdit'],['Signale un échouage','dauphin']],
+  medit:[['Pas d’ancre','algue'],['Garde les banquettes','feuille'],['Nacre intacte','invertebre'],['Sans nourrir','poisson']],
+  macaro:[['Vérifie la zone','pin'],['Laisse les tortues','tortue'],['Rien ne se prend','interdit']],
+  atl_nord:[['Ramasse les déchets','recycle'],['Oiseaux de loin','oiseau'],['Rince ton matériel','materiel']],
+  redsea:[['Pied hors du corail','corail'],['Crème minérale','soleil'],['Sans toucher','observer'],['Garde tes distances','requin']],
+  carib:[['Corail intact','corail'],['Palme haut','algue'],['Laisse les conques','invertebre'],['Crème minérale','soleil']],
+  bresil:[['Mangrove intacte','feuille'],['Zéro plastique','bouteille'],['Zones de ponte','tortue']],
+  pac_trop:[['Pied hors du récif','corail'],['Crème minérale','soleil'],['Sans nourrir','poisson'],['Ancre sur le sable','fond']],
+  indo_pac:[['Sans toucher','observer'],['Zéro plastique','bouteille'],['Flottabilité maîtrisée','profondeur'],['Aucun souvenir','invertebre']],
+  oc_indien:[['Le récif protège','corail'],['Garde tes distances','requin'],['Palme au-dessus','fond'],['Remporte tes déchets','recycle']],
+  pac_est:[['Sans encercler','observer'],['Bons opérateurs','bateau'],['Rien ne se prend','interdit']],
+  galapagos:[['Garde tes distances','reptile'],['N’apporte rien','interdit'],['Sentiers et guides','pin']],
+  humboldt:[['Colonies en paix','oiseau'],['Filins et hameçons','recycle'],['Laisse les coquillages','invertebre']],
+  benguela:[['Kelp intact','algue'],['Laisse venir les otaries','mammifere'],['Remporte le plastique','bouteille']],
+  cal_kelp:[['Kelp intact','algue'],['Laisse les oursins','oursin'],['Réserves marines','pin']],
+  aus_nz:[['Rince ton matériel','materiel'],['Dragons de mer','poisson'],['Zones interdites','interdit']],
+  japon:[['Rien ne se prend','interdit'],['Remporte tes déchets','recycle'],['Garde tes distances','observer']],
+  atl_sud:[['Loin des baleines','mammifere'],['Contourne les colonies','oiseau'],['Remporte tout','recycle']],
+  lac_alpin:[['Roselière intacte','feuille'],['Matériel sec','materiel'],['Aucun lâcher','poisson']],
+  cenote:[['Douche avant','plan_eau'],['Sans toucher','grotte'],['Sédiment calme','fond']],
+  riviere:[['Rien à l’eau','recycle'],['Rince ton matériel','materiel'],['Évite les frayères','poisson']]
+};
 function presGeste(g,i,z){
   /* le geste n'est plus seulement lu : on peut le cocher, il part dans le
      carnet écolo avec le nom du spot, et il rapporte 15 XP. */
   var k='z:'+z+':'+i, fait=(typeof ecoHas==='function')&&ecoHas(k);
-  /* Fiche v2 : une liste simple, sans numéro (ce n'est pas une séquence) ; le bouton dit le geste, l'XP à côté. */
+  var sh=(PRES_SHORT[z]||[])[i]||[g[0],'feuille'];
   return '<li class="pres-g">'
-       + '<div class="pres-tx"><b>'+g[0]+'</b><p class="fx-note">'+g[1]+'</p>'
+       + '<button type="button" class="pres-tile" aria-expanded="false" aria-controls="presTx'+i+'">'
+       + '<img class="pres-pic" src="assets/pictos/pictos/'+sh[1]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false">'
+       + '<span class="pres-k">'+sh[0]+'</span></button>'
+       + '<div class="pres-tx" id="presTx'+i+'"><b>'+g[0]+'</b><p class="fx-note">'+g[1]+'</p>'
        + '<button class="pres-do fx-pill'+(fait?' done':'')+'" data-k="'+k+'" '
        + 'onclick="presDone(this,\''+k+'\','+i+',\''+z+'\')"'+(fait?' disabled':'')+'>'
        + (fait?'✓ Fait ici':'Je l\'ai fait<span class="nx-xp">+15 XP</span>')+'</button>'
@@ -954,14 +988,21 @@ function presDone(btn,k,i,z){
 function renderPreserve(s){
   var p=PRESERVE[SPOT_ZONE[s.id]]; if(!p) return '';
   var z=SPOT_ZONE[s.id];
-  /* Fiche v2 (onglet Nature) : l'enjeu en une phrase, puis les gestes en liste simple. */
+  /* Tuiles des gestes, puis l'enjeu de la zone d'un toucher (« Pourquoi ces gestes ? »). */
   var h='<div class="pres nx-pres" id="presBlock">'
-   + '<h3 class="fx-title">Préserver ce spot</h3><p class="fx-text nx-pres-e">'+p.e+'</p>'
-   + '<ul class="pres-l">'
+   + '<h3 class="fx-title">Préserver</h3>'
+   + '<ul class="pres-l pres-tiles" style="--n:'+Math.min(4,p.g.length)+'">'
    + p.g.map(function(g,i){ return presGeste(g,i,z); }).join('')
-   + '</ul><button type="button" class="fx-more pres-more" data-fx-reveal="#presBlock">Pourquoi ces gestes ?</button></div>';
+   + '</ul><p class="fx-text nx-pres-e">'+p.e+'</p><button type="button" class="fx-more pres-more" data-fx-reveal="#presBlock">Pourquoi ces gestes ?</button></div>';
   return h;
 }
+/* Une tuile touchée s'ouvre sur toute la largeur (geste entier, explication, « Je l'ai fait ») ; une seule à la fois. */
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('#presBlock .pres-tile'); if(!t)return;
+  var open=t.getAttribute('aria-expanded')!=='true';
+  document.querySelectorAll('#presBlock .pres-tile[aria-expanded="true"]').forEach(function(x){x.setAttribute('aria-expanded','false');x.parentNode.classList.remove('is-open');});
+  t.setAttribute('aria-expanded',String(open)); t.parentNode.classList.toggle('is-open',open);
+});
 function preserveTab(on){
   /* Fiche v2 : « Préserver » n'est plus un onglet, ses gestes suivent la faune dans « Nature ». Sans gestes pour la zone
      du spot, son panneau reste vide (renderPreserve), rien d'autre à masquer. */
@@ -985,7 +1026,9 @@ function renderFaune(s){
   function bioRank(c){ var r=BIO_ORDER[c]; return (r===undefined)?9:r; }
   faune.sort(function(a,b){ return bioRank(a[2])-bioRank(b[2]); });
 
-  var h='<div class="bio-head"><h5>'+uic('bpoisson')+' '+z.l+'</h5><p>'+z.s+'</p>'
+  /* « Qui vit ici » : titre de la page quand il n'y a pas de relevés près du spot (#dWild absent, fiche.css) ; la zone et
+     ses espèces typiques s'ouvrent alors d'emblée (replis.js). */
+  var h='<h3 class="fx-title nx-zone-title">Qui vit ici</h3><div class="bio-head"><h5>'+uic('bpoisson')+' '+z.l+'</h5><p>'+z.s+'</p>'
        +'<span class="bio-chip">'+species.length+' espèces typiques</span><a class="bio-chip act" href="#" onclick="return presScroll()">Préserver ce spot</a></div>';
 
   /* Les espèces à connaître avant d'entrer (piqûres, morsures) passent juste après la zone, toujours visibles ;
@@ -1001,7 +1044,7 @@ function renderFaune(s){
     var hero=faune.shift();
     h+='<div id="bioObserve" class="bio-part">'+bioSec('À observer')
      /* Fiche v2 : l'espèce mise en avant a le même dessin que la grille (nom et nom savant sous la photo, pas dessus). */
-     + '<div class="bio-hero">'
+     + '<div class="bio-hero" tabindex="0" aria-expanded="false">'
      + bioPh(hero)
      + '<div class="bio-in"><div class="bio-n">'+hero[0]+'</div><div class="bio-sci">'+hero[1]+'</div>'
      + '<p class="bio-t">'+hero[4]+'</p></div></div>';
@@ -1029,13 +1072,27 @@ function bioMore(b){
   var d=b.nextElementSibling; if(d) d.style.display='';
   b.parentNode.removeChild(b);
 }
+/* Espèces typiques (Nature, maquette du 29 nov. 2026) : la carte montre la photo et le nom, une phrase sur deux lignes ;
+   un toucher (ou Entrée) l'ouvre en entier avec le nom savant, un second la referme. Le texte reste lu par VoiceOver. */
+function bioCardToggle(c){
+  var open=c.getAttribute('aria-expanded')!=='true';
+  c.setAttribute('aria-expanded',String(open)); c.classList.toggle('is-open',open);
+}
+document.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('#dFaune :is(.bio-hero,.bio-c)'); if(c) bioCardToggle(c);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  var c=e.target.closest&&e.target.closest('#dFaune :is(.bio-hero,.bio-c)'); if(!c||c!==e.target)return;
+  e.preventDefault(); bioCardToggle(c);
+});
 function bioGrid(list,attr){
   var one = list.length===1;
   return '<div class="bio-grid'+(one?' one':'')+'"'+attr+'>'
        + list.map(function(sp){ return bioCard(sp,one); }).join('') + '</div>';
 }
 function bioCard(sp,wide){
-  return '<div class="bio-c'+(wide?' wide':'')+'">'+bioPh(sp)+'<div class="bio-in"><div class="bio-n">'+sp[0]+'</div>'
+  return '<div tabindex="0" aria-expanded="false" class="bio-c'+(wide?' wide':'')+'">'+bioPh(sp)+'<div class="bio-in"><div class="bio-n">'+sp[0]+'</div>'
        + '<div class="bio-sci">'+sp[1]+'</div><div class="bio-t">'+sp[4]+'</div></div></div>';
 }
 /* ================= ONGLETS DE L'ACCUEIL ================= */

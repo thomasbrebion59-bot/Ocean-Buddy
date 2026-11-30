@@ -1583,3 +1583,199 @@ body.reduce-motion #detail .gl-ptile{transition:none}
   #detail .dcat[data-cat="meteo"] .fx-day-row:first-of-type{font-size:13.5px}
   #detail .dcat[data-cat="meteo"] .fx-day-row .fx-ic{width:16px;height:16px}
 }
+
+/* =====================================================================================================
+   MAQUETTES DU 29 NOV. 2026, SECONDE MOITIÉ DE LA FICHE (Nature, Préparer, Le coin)
+   Direction validée : la DA actuelle (crème et pétrole, police de l’app), plus d’images, une phrase courte au plus par
+   bloc, le reste d’un toucher. Peintures à venir : ILLUSTRATIONS-A-FAIRE.md ; sans elles, les repli ci-dessous.
+   ===================================================================================================== */
+
+/* ---------- Nature : « Qui vit ici » en grille de cartes, « Préserver » en tuiles à pictogramme ---------- */
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild{display:flex;flex-direction:column}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild>*{order:5;min-width:0}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild>.fx-title{order:0;margin:0 0 12px}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild>.nx-grid{order:1}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild>.nx-all{order:2;align-self:flex-start;margin:0 0 14px}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild>.obf-head{order:3}
+html .ocean-v2 #detail .dcat[data-cat="faune"] .sd-species.nx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:0;overflow:visible;list-style:none}
+html .ocean-v2 #detail .dcat[data-cat="faune"] .nx-grid>.sd-sp{display:grid;grid-template-rows:auto auto 1fr;align-content:start;gap:2px;max-width:none;min-width:0;padding:0 0 11px;border-radius:var(--fiche-radius);background:var(--t-card);
+  box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent);overflow:hidden}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild:not(.nx-open) .nx-grid>.nx-extra{display:none}
+html .ocean-v2 #detail .dcat[data-cat="faune"] .nx-grid .sd-sp figure{position:relative;margin:0 0 8px;aspect-ratio:4 / 3;border-radius:0;background:var(--fiche-wash);overflow:hidden}
+html .ocean-v2 #detail .dcat[data-cat="faune"] .nx-grid .sd-sp figure img{width:100%;height:100%;object-fit:cover;display:block}
+html .ocean-v2 #detail .dcat[data-cat="faune"] .nx-grid .sd-sp>b{padding:0 11px;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+html .ocean-v2 #detail .dcat[data-cat="faune"] .nx-grid .sd-sp>small{display:block;padding:0 11px;margin:0;font:500 var(--fiche-note)/1.3 var(--body);color:var(--fiche-soft)}
+html .ocean-v2 #detail .dcat[data-cat="faune"] .nx-grid .sd-credit{position:absolute;right:0;bottom:0;max-width:100%;box-sizing:border-box;padding:2px 6px;border-radius:8px 0 0 0;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);
+  font:400 9.5px/1.25 var(--body);color:var(--t-on-main);overflow-wrap:anywhere}
+/* Repli « Mois par mois et chiffres » : ses blocs gardent leur dessin. */
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dWild>.sd-link{align-self:flex-start}
+/* Sans relevés près du spot, la zone porte « Qui vit ici » ; avec, son titre s’efface. */
+#detail .dcat[data-cat="faune"] .nx-zone-title{margin:0 0 12px}
+#detail .dcat[data-cat="faune"].sd-has-wild .nx-zone-title{display:none}
+
+/* Préserver : trois tuiles par rangée ; une tuile touchée s’ouvre sur toute la largeur. */
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock{display:flex;flex-direction:column}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock>.fx-title{margin:0 0 12px}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-l.pres-tiles{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:0;margin:0 0 10px;padding:6px 0;border-radius:var(--fiche-radius);background:var(--t-card);
+  box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent);list-style:none}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g{display:block;min-width:0;padding:0;border:0}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g+.pres-g:not(.is-open){box-shadow:inset 1px 0 0 var(--fiche-hair)}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tile{display:grid;justify-items:center;align-content:start;gap:6px;width:100%;min-height:104px;margin:0;padding:10px 6px;border:0;background:none;color:var(--t-ink);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-pic{display:block;width:44px;height:44px;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-k{font:700 var(--fiche-note)/1.25 var(--body);color:var(--t-ink);overflow-wrap:anywhere;text-wrap:balance}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tile:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px;border-radius:14px}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles .pres-tx{display:none}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g.is-open{grid-column:1 / -1;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;column-gap:10px;margin:4px 6px;padding:4px 10px 10px 0;border-radius:14px;background:var(--fiche-wash)}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g.is-open .pres-tx{display:grid;gap:6px;padding:10px 0 0;justify-items:start}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g.is-open .pres-tx p{display:block;margin:0;grid-column:auto;grid-row:auto}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles .pres-do{grid-column:auto;grid-row:auto;margin:2px 0 0}
+/* L’enjeu de la zone d’un toucher (« Pourquoi ces gestes ? »). */
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock:not(.is-detail)>.nx-pres-e{display:none}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock>.nx-pres-e{margin:4px 0 10px}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock>.pres-more{align-self:flex-start}
+
+/* ---------- Préparer : Dans ton sac, Coût sur place, Y aller, Sur place, puis les replis ---------- */
+html .ocean-v2 #detail .dcat[data-cat="activites"]>#fieldSac{order:0}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>#guideCost{order:1}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>#dGo{order:2}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>#guidePrep{order:3}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>#fieldNearbyBlock{order:4}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>.field-preparation{order:5}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>.obf-head[data-obf-group="zones"],html .ocean-v2 #detail .dcat[data-cat="activites"]>#dZonesBlock{order:6}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>.obf-head[data-obf-group="autour"],html .ocean-v2 #detail .dcat[data-cat="activites"]>#guideAround{order:7}
+html .ocean-v2 #detail .dcat[data-cat="activites"]>:is(#fieldSac,#guideCost,#guidePrep)[hidden]{display:none}
+#detail .fx-sac{margin:0 0 20px}
+#detail .fx-sac>.fx-title{margin:0 0 12px}
+#detail .sac-row{display:flex;gap:6px;margin:0 -16px;padding:2px 16px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+#detail .sac-row::-webkit-scrollbar{display:none}
+#detail .sac-it{position:relative;flex:1 0 64px;max-width:96px;display:grid;justify-items:center;align-content:start;gap:6px;min-height:104px;margin:0;padding:10px 1px 9px;border:0;border-radius:16px;background:var(--t-card);color:var(--t-ink);
+  box-shadow:0 1px 0 var(--fiche-hair),0 6px 16px -12px color-mix(in srgb,var(--t-shadow) 60%,transparent);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .2s ease}
+#detail .sac-it:active{transform:scale(.96)}
+#detail .sac-it:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .sac-art{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--fiche-wash);color:var(--t-main)}
+#detail .sac-art svg{width:36px;height:36px}
+#detail .sac-art img{width:52px;height:52px;border-radius:14px;object-fit:cover}
+#detail .sac-k{font:600 calc(var(--fiche-note) * .86)/1.2 var(--body);letter-spacing:-.01em;color:var(--t-ink);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;text-wrap:balance}
+#detail .sac-ck{position:absolute;top:6px;right:6px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--t-ink) 35%,transparent);background:var(--t-card)}
+#detail .sac-it[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--t-main)}
+#detail .sac-it[aria-pressed="true"] .sac-ck{border-color:var(--t-main);background:var(--t-main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.2 8.3 2.4 2.4 5-5.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat}
+@media (prefers-reduced-motion:reduce){#detail .sac-it{transition:none}}
+body.reduce-motion #detail .sac-it{transition:none}
+/* Coût sur place : libellé à gauche, chiffre et jauge fine à droite. */
+#detail .guide-cost{margin:0 0 20px!important}
+#detail .gl-cost{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;padding:14px 16px;border-radius:var(--fiche-radius);background:var(--t-card);box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
+#detail .gl-cost-k{max-width:6.5em;margin:0;padding:0 14px 0 0;border-right:1px solid var(--fiche-hair);font:800 var(--fiche-text)/1.15 var(--body);color:var(--t-ink)}
+#detail .gl-cost-v{display:grid;gap:7px;min-width:0}
+#detail .gl-cost-n{margin:0;font:600 var(--fiche-label)/1.25 var(--body);color:var(--t-ink)}
+#detail .gl-cost-n .fx-num{font-size:calc(var(--fiche-num) * .52);white-space:nowrap}
+#detail .gl-cost .gl-track{height:6px;background:color-mix(in srgb,var(--t-main) 14%,var(--t-card))}
+#detail .gl-cost .gl-pin{width:12px;height:12px;border-width:2px;background:var(--t-main)}
+#detail .gl-cost .gl-rank{margin:0;font-size:calc(var(--fiche-note) * .92)}
+#detail .gl-cost>.gl-pli-src{grid-column:1 / -1}
+/* Y aller : une ligne par aéroport, pictogramme, nom, distance, chevron. */
+html .ocean-v2 #detail .dcat[data-cat="activites"] #dGo>.fx-title{margin:0 0 8px}
+html .ocean-v2 #detail .dcat[data-cat="activites"] .sd-go-list{display:grid;gap:0;margin:0 0 8px;padding:2px 14px;border-radius:var(--fiche-radius);background:var(--t-card);box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent);list-style:none}
+html .ocean-v2 #detail .dcat[data-cat="activites"] .sd-go-list>li{display:block;min-height:0;padding:0;border:0;border-bottom:1px solid var(--fiche-hair)}
+html .ocean-v2 #detail .dcat[data-cat="activites"] .sd-go-list>li:last-child{border-bottom:0}
+#detail .sd-go-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 16px;align-items:center;column-gap:12px;min-height:56px;padding:6px 0;color:var(--t-ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#detail .sd-go-row:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:8px}
+#detail .sd-go-ic{width:24px;height:24px;color:var(--t-main)}
+#detail .sd-go-row .sd-ap{display:grid;gap:1px;min-width:0}
+#detail .sd-go-row .sd-ap b{font:600 var(--fiche-label)/1.25 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+#detail .sd-go-row .sd-ap small{font:400 var(--fiche-note)/1.25 var(--body);color:var(--fiche-soft)}
+#detail .sd-go-row .sd-km{font:700 var(--fiche-label)/1.2 var(--body);color:var(--t-ink);white-space:nowrap}
+#detail .sd-go-chev{width:16px;height:16px;color:var(--fiche-soft)}
+/* Sur place : quatre tuiles illustrées sur une rangée ; adresses et réservations un toucher plus bas. */
+html .ocean-v2 #detail #guidePrep .gl-pratique>.fx-title{margin:0 0 10px}
+html .ocean-v2 #detail .gl-ptiles.gl-p4{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+html .ocean-v2 #detail .gl-p4 .gl-ptile{gap:0;padding:0 0 9px;border:0;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 var(--fiche-hair),0 6px 16px -12px color-mix(in srgb,var(--t-shadow) 60%,transparent);text-align:center}
+html .ocean-v2 #detail .gl-p4 .gl-pimg{aspect-ratio:1;border-radius:0;margin:0 0 7px}
+html .ocean-v2 #detail .gl-p4 .gl-ptile>b{padding:0 3px;font:600 var(--fiche-note)/1.2 var(--body);color:var(--t-ink)}
+html .ocean-v2 #detail .dcat[data-cat="activites"] #guidePrep .gl-pratique>.obf-head{margin-top:4px}
+html .ocean-v2 #detail #glMore .gl-psearch{margin:0 0 14px}
+
+/* ---------- Le coin : grande photo et une phrase, cartes de la culture, carte du guide du pays ---------- */
+html .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#dCountryGuide{order:10}
+#detail .gl-life>.gl-coin{position:relative;margin:0 0 12px;border-radius:var(--fiche-radius);background:var(--t-card);overflow:hidden;box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
+#detail .gl-coin-img{display:block;width:100%;height:auto;aspect-ratio:16 / 10;object-fit:cover;background:var(--fiche-wash);pointer-events:none;-webkit-user-select:none;user-select:none}
+#detail .gl-coin-cred{position:absolute;top:8px;right:8px;max-width:70%;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);font:400 10px/1.3 var(--body);color:var(--t-on-main)}
+#detail .gl-coin-tx{display:grid;justify-items:start;gap:4px;padding:12px 14px 14px}
+#detail .gl-coin-tx>.fx-title{margin:0}
+#detail .gl-coin-tx>.gl-zone{margin:0}
+#detail .gl-coin-tx>.gl-vibe{margin:2px 0 0;font-size:calc(var(--fiche-text) * .94);line-height:1.45}
+#detail .gl-vibe.gl-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#detail .gl-more{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:0;border:0;background:none;color:var(--t-main);font:700 var(--fiche-note)/1.2 var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+#detail .gl-more:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:6px}
+/* Cartes de la culture : image en tête, genre, titre ; le texte et la source d’un toucher. */
+html .ocean-v2 #detail #guideLive .gl-rail{gap:10px;align-items:stretch;margin-bottom:0}
+html .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#guideLive{margin-bottom:14px}
+html .ocean-v2 #detail #guideLive .gl-life{margin-bottom:0}
+html .ocean-v2 #detail #guideLive .gl-card{flex:0 0 min(200px,56%);align-content:start;grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:3px;padding:0 12px 10px;border-radius:var(--fiche-radius);background:var(--t-card);
+  box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
+html .ocean-v2 #detail #guideLive .gl-card>:is(.gl-illu,.gl-hero){grid-column:1;grid-row:auto;display:block;width:calc(100% + 24px);max-width:none;height:auto;aspect-ratio:16 / 10;margin:0 -12px 8px;border-radius:0;object-fit:cover}
+html .ocean-v2 #detail #guideLive .gl-card>.gl-picto{display:grid}
+html .ocean-v2 #detail #guideLive .gl-card>.gl-picto svg{width:34%}
+html .ocean-v2 #detail #guideLive .gl-card>:is(.fx-label,b,small,a,.gl-more,.gl-more-tx){grid-column:1;grid-row:auto;align-self:start}
+html .ocean-v2 #detail #guideLive .gl-card>b{font:700 var(--fiche-label)/1.25 var(--body)}
+html .ocean-v2 #detail #guideLive .gl-card>.gl-more{justify-self:start}
+html .ocean-v2 #detail #guideLive .gl-card .gl-more-tx:not([hidden]){display:grid;gap:4px}
+html .ocean-v2 #detail #guideLive .gl-card .gl-fact-src{min-height:36px;padding:8px 0 0}
+/* Le guide du pays : carte pétrole, photo à gauche. */
+html .ocean-v2 #detail #dCountryGuide.cg-link{min-height:84px;margin:0 0 var(--fiche-gap);padding:0 14px 0 0;border:0;border-radius:var(--fiche-radius);background:var(--t-main);color:var(--t-on-main);overflow:hidden}
+html .ocean-v2 #detail #dCountryGuide .cg-link-img{flex:none;align-self:stretch;width:112px;height:auto;min-height:84px;max-height:none;aspect-ratio:auto;object-fit:cover;pointer-events:none}
+html .ocean-v2 #detail #dCountryGuide{align-items:center;height:auto}
+html .ocean-v2 #detail #dCountryGuide b{color:var(--t-on-main)}
+html .ocean-v2 #detail #dCountryGuide small{color:color-mix(in srgb,var(--t-on-main) 82%,transparent)}
+html .ocean-v2 #detail #dCountryGuide>svg:not(.cg-link-globe){color:var(--t-on-main)}
+html .ocean-v2 #detail #dCountryGuide>svg.cg-link-globe{margin-left:14px;background:color-mix(in srgb,var(--t-on-main) 18%,transparent);color:var(--t-on-main)}
+@media(min-width:701px){
+  html .ocean-v2 #detail .dcat[data-cat="faune"] .sd-species.nx-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-l.pres-tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  html .ocean-v2 #detail .gl-ptiles.gl-p4{max-width:720px}
+  #detail .gl-life>.gl-coin{max-width:720px}
+  #detail .gl-coin-img{aspect-ratio:21 / 9}
+}
+html .ocean-v2 #detail #dCountryGuide>svg.cg-link-globe-off{display:none}
+
+/* Nature, espèces typiques de la zone (29 nov., suite) : en cartes comme « Qui vit ici » (photo, nom, une phrase sur deux
+   lignes) ; un toucher ouvre la carte en entier avec le nom savant (app.js, bioCardToggle). Le nom savant fermé reste lu par
+   VoiceOver (masqué visuellement, jamais display:none). L’espèce mise en avant garde la largeur entière. */
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c){display:block;border-radius:var(--fiche-radius);background:var(--t-card);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-ph{width:100%;height:auto;aspect-ratio:4 / 3;border-radius:0}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-hero .bio-ph{aspect-ratio:16 / 9}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-ph img{width:100%;height:100%;object-fit:cover}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-in{padding:9px 11px 11px}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-c.wide .bio-in{padding:9px 11px 11px}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-n{font-weight:700}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):not(.is-open) .bio-sci{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-t{margin-top:2px;color:var(--fiche-soft)}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):not(.is-open) .bio-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c).is-open .bio-t{color:var(--t-ink)}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-grid{gap:10px}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-grid.one{grid-template-columns:minmax(0,1fr)}
+/* Avec des relevés près du spot : « À connaître avant de te mettre à l’eau » d’abord (jamais replié), puis le repli des
+   espèces typiques, qui porte aussi le nom de la zone et sa phrase. */
+html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune{display:flex;flex-direction:column}
+html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune>*{order:6;min-width:0}
+html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune>.bio-sec{order:1}
+html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune>.bio-warn{order:2}
+html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune>.obf-head{order:3}
+html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune>.bio-head{order:4;margin-top:6px}
+html .ocean-v2 #detail .dcat[data-cat="faune"].sd-has-wild #dFaune>.bio-note{order:9}
+/* Préparer : « Sur place » sans marge propre en plus de celle de sa section. */
+html .ocean-v2 #detail .dcat[data-cat="activites"] #guidePrep>.gl-pratique{margin:0}
+/* Préserver, tuile ouverte : le geste entier, son explication puis « Je l’ai fait », l’un sous l’autre (les règles de la
+   liste d’avant, plus précises, mettaient le bouton à côté et cachaient l’explication). */
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock .pres-tiles>.pres-g.is-open .pres-tx{grid-template-columns:minmax(0,1fr);align-items:start}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock .pres-tiles>.pres-g.is-open .pres-tx p{display:block}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock .pres-tiles>.pres-g.is-open .pres-do:not(.done){background:var(--t-card)}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock .pres-tiles:has(>.is-open)>.pres-g{box-shadow:none}
+/* Dans ton sac : les libellés ne se coupent pas en milieu de mot (« Protection », « Combinaison ») ; un peu plus serrés. */
+#detail .sac-row{gap:5px}
+#detail .sac-it{padding-left:0;padding-right:0}
+#detail .sac-k{-webkit-hyphens:manual;hyphens:manual;font-size:calc(var(--fiche-note) * .86);letter-spacing:-.02em}
+/* Le coin : « Le spot en détail », « Le savais-tu ? », « Photos et carte » et « Comprendre le spot » forment une seule liste
+   de replis, sans trou après l’anecdote fermée. */
+html .ocean-v2 #detail .dcat[data-cat="infos"]>.obf-head[data-obf-group="anecdote"][aria-expanded="false"]{margin-bottom:0}

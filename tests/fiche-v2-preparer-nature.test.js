@@ -12,23 +12,44 @@ const prep = section('PRÉPARER', 'Préparer'), nature = section('NATURE', 'Natu
 const tabGroups = cat => {
   const src = replis.slice(replis.indexOf('const TAB_GROUPS = {'), replis.indexOf('const tabOf = '));
   const m = new RegExp(cat + ': \\[([\\s\\S]*?)\\n    \\]').exec(src);
-  return [...m[1].matchAll(/\{ id: '(\w+)', title: '([^']+)', sub: '([^']+)', members: \[([^\]]+)\] \}/g)].map(x => ({ id: x[1], members: x[4] }));
+  return [...m[1].matchAll(/\{ id: '(\w+)', title: '([^']+)', sub: '([^']+)', members: \[([^\]]+)\][^}]*\}/g)].map(x => ({ id: x[1], members: x[4] }));
 };
 
-test('Préparer : sections à titre simple, dans l’ordre du brief (Y aller, Autour, Avant de partir, Ton carnet) ; Dormir et Matériel et cours sont fondus dans « Dormir, manger, louer » (Le coin)', () => {
+/* 29 nov. 2026 (maquette « préparer ») : Dans ton sac, Coût sur place, Y aller, Sur place (Dormir, Manger, École,
+   Location), Dans les environs ; puis, repliés, la préparation de la sortie (étapes, zones, carnet) et Autour. Le bloc
+   pratique a quitté Le coin pour Préparer : aucun doublon entre les deux pages. */
+test('Préparer : sections à titre simple, dans l’ordre de la maquette du 29 nov. ; « Sur place » réunit dormir, manger, école et location', () => {
   assert.match(data, /host\.innerHTML = `<h3 class="fx-title">Y aller<\/h3>/);
-  assert.match(fnSource(guide, 'practicalHTML'), /<h3 class="fx-title">Dormir, manger, louer<\/h3>/);
+  assert.match(fnSource(guide, 'practicalHTML'), /<h3 class="fx-title">Sur place<\/h3>/);
+  assert.match(fnSource(guide, 'costHTML'), /<h3 class="gl-cost-k">Coût sur place<\/h3>/);
+  assert.match(field, /<h3 class="fx-title" id="fieldSacTitle">Dans ton sac<\/h3>/);
   assert.doesNotMatch(guide, /function sleepHTML/, 'plus de bloc « Dormir » en double dans Préparer');
-  assert.match(css, /\.ocean-v2 #detail \.dcat\[data-cat="activites"\]>\.field-local\{display:none\}/, '« Matériel et cours » ne double plus les écoles et locations du Coin');
+  assert.doesNotMatch(fnSource(guide, 'liveHTML'), /practicalHTML|Dormir, manger, louer/, 'Le coin ne double plus « Sur place »');
+  assert.match(css, /\.ocean-v2 #detail \.dcat\[data-cat="activites"\]>\.field-local\{display:none\}/, '« Matériel et cours » ne double plus les écoles et locations');
   assert.match(fnSource(guide, 'aroundHTML'), /<h3 class="fx-title">Autour<\/h3>/);
   assert.match(field, /<h3 class="fx-title">Matériel et cours<\/h3>/);
   assert.match(field, /<h3 class="fx-title">Avant de partir<\/h3>/);
   assert.match(notebook, /<h3 class="fx-title">Ton carnet<\/h3>/);
   /* L’ordre vient du CSS (les modules gardent leurs nœuds et leurs id). */
-  const order = id => +new RegExp('\\[data-cat="activites"\\]>' + id.replace(/[.#]/g, m => '\\' + m) + '\\{order:(\\d+)\\}').exec(prep)[1];
-  const seq = ['#dGo', '#guideSleep', '#guideAround', '#fieldNearbyBlock', '.field-local', '#dZonesBlock', '.field-preparation'].map(order);
-  assert.deepEqual(seq, [...seq].sort((a, b) => a - b), 'Y aller, Dormir, Autour, Dans les environs, Matériel et cours, zones, Avant de partir');
+  /* La règle qui compte est la dernière de la feuille (section du 29 nov.). */
+  const order = id => +[...css.matchAll(new RegExp('\\[data-cat="activites"\\]>' + id.replace(/[.#]/g, m => '\\' + m) + '\\{order:(\\d+)\\}', 'g'))].pop()[1];
+  const seq = ['#fieldSac', '#guideCost', '#dGo', '#guidePrep', '#fieldNearbyBlock', '#guideAround'].map(order);
+  assert.deepEqual(seq, [...seq].sort((a, b) => a - b), 'Dans ton sac, Coût, Y aller, Sur place, Dans les environs, Autour');
   assert.match(prep, /\.field-checklist>\.field-check\{order:2\}[\s\S]*#dGuide>\.field-notebook\{order:4\}/, 'la liste, puis le carnet');
+});
+
+test('Préparer, Dans ton sac : seulement les objets que l’app conseille déjà, cochés et gardés par spot sur l’appareil', () => {
+  const tm = read('trip-model.js');
+  /* Les objets viennent de la case matériel d’un voyage (EQUIPMENT) et de « gourde et protection solaire ». */
+  assert.match(tm, /surf:'Préparer planche, leash et combinaison'/);
+  assert.match(field, /surf:\['planche','leash','combinaison'\]/);
+  assert.match(tm, /'Emporter gourde et protection solaire'/);
+  assert.match(field, /const SAC_ALL=\['gourde','creme'\];/);
+  assert.match(field, /const sacKey='oceanbuddy_sac_v1';/);
+  assert.match(field, /try\{localStorage\.setItem\(sacKey,JSON\.stringify\(sacDone\)\);\}catch\(_\)\{\}/);
+  assert.match(field, /aria-pressed="\$\{done\.has\(k\)\}"/);
+  /* Peinture d’un objet seulement une fois livrée : aucune requête vers une image absente. */
+  assert.match(field, /const SAC_ART_READY=\[\];/);
 });
 
 test('Préparer : plus de sur-titres en capitales, de numéros de chapitre, de schéma radar ni de jauge de classement', () => {
@@ -46,7 +67,9 @@ test('Préparer : plus de sur-titres en capitales, de numéros de chapitre, de s
 test('Préparer : chaque fait garde sa source à côté (aéroports, lieux autour, nuit la moins chère)', () => {
   /* La source des aéroports suit le lien de vol, avant le détail du pays replié. */
   const goTpl = data.slice(data.indexOf('<h3 class="fx-title">Y aller</h3>'), data.indexOf('</div>`;', data.indexOf('<h3 class="fx-title">Y aller</h3>')));
-  assert.ok(goTpl.indexOf('OurAirports') > goTpl.indexOf('${flights}') && goTpl.indexOf('OurAirports') < goTpl.indexOf('<div class="sd-facts">'));
+  assert.ok(goTpl.indexOf('OurAirports') > goTpl.indexOf('sd-go-list') && goTpl.indexOf('OurAirports') < goTpl.indexOf('<div class="sd-facts">'));
+  /* Chaque aéroport ouvre la recherche de vols vers son code (29 nov.). */
+  assert.match(data, /href="https:\/\/www\.google\.com\/travel\/flights\?q=\$\{encodeURIComponent\('Flights to ' \+ p\[0\]\)\}"/);
   assert.match(fnSource(guide, 'aroundHTML'), /Lieux sélectionnés par Ocean Buddy et situés grâce aux coordonnées de Wikipédia/);
   assert.match(fnSource(guide, 'aroundHTML'), /wikiUrl\(lang,x\.title\)/, 'chaque lieu garde son lien Wikipédia');
   assert.match(fnSource(guide, 'practicalHTML'), /Recherches publiques, sans lien sponsorisé/);
@@ -54,11 +77,11 @@ test('Préparer : chaque fait garde sa source à côté (aéroports, lieux autou
   assert.doesNotMatch(fnSource(guide, 'practicalHTML'), /M\.euros\(|La nuit, dès/, 'pas de prix de nuit dans « Dormir, manger, louer »');
 });
 
-test('Préparer : seuls le détail du pays et le point de départ sont repliés ; la liste et le carnet restent en vue', () => {
+test('Préparer : Dans ton sac, Y aller, Sur place, Dans les environs et « Avant de partir » restent en vue ; le reste est replié', () => {
   const g = tabGroups('activites');
-  assert.deepEqual(g.map(x => x.id), ['depart', 'surplace']);
+  assert.deepEqual(g.map(x => x.id), ['adresses', 'zones', 'autour', 'depart', 'surplace']);
   const folded = g.map(x => x.members).join(' ');
-  for (const s of ['field-notebook', 'field-checklist', 'sd-airports', '#guideSleep', '#guideAround', '#fieldNearbyBlock', '.field-local'])
+  for (const s of ['fieldSac', 'guideCost', 'sd-airports', 'guidePrep\'', '#fieldNearbyBlock', 'field-preparation', 'field-checklist', 'field-notebook'])
     assert.ok(!folded.includes(s), 'jamais replié : ' + s);
   /* La note de l’utilisateur garde son champ, sa clé et sa limite. */
   assert.match(notebook, /<textarea id="spotPersonalNote" data-note-spot="\$\{s\.id\}" maxlength="\$\{M\.NOTE_LIMIT\}"/);
@@ -71,29 +94,59 @@ test('Nature : les deux chiffres en relevés de la fiche, « Quand les voir », 
   assert.match(nature, /\.nx-stats>\.nx-stat\{[^}]*background:none/, 'plus de tuiles sombres');
   /* Les sources restent visibles sous leur repli. */
   const g = tabGroups('faune');
-  /* 19 nov. : les photos des espèces observées se voient d’emblée. */
-  assert.deepEqual(g.map(x => x.id), ['typiques']);
+  /* 29 nov. : « Qui vit ici », les photos des espèces observées, se voit d’emblée ; chiffres et mois d’un toucher. */
+  assert.deepEqual(g.map(x => x.id), ['chiffres', 'typiques']);
+  assert.match(data, /<h3 class="fx-title">Qui vit ici<\/h3>/);
+  /* Une période sous le nom seulement si les relevés mensuels suffisent : jamais sur quelques photos. */
+  assert.match(data, /if \(!Array\.isArray\(o\.h\) \|\| !o\.h\.some\(v => v > 0\) \|\| M\.fewObs\(o\.c\)\) return '';/);
   const folded = g.map(x => x.members).join(' ');
   assert.ok(!folded.includes('sd-src') && !folded.includes('bio-note') && !folded.includes('bio-warn'));
   assert.match(data, /Photos sous licence libre, crédits sur chaque image\./);
 });
 
-test('Nature, Préserver : l’enjeu en une phrase, puis les gestes en liste simple, sans pastilles numérotées', () => {
-  const ctx = { PRESERVE: { z1: { e: 'La dune tient la plage.', g: [['Passe par les accès', 'Pourquoi.'], ['Remporte tes mégots', 'Pourquoi.']] } }, SPOT_ZONE: { s1: 'z1' }, ecoHas: k => k === 'z:z1:1', uic: () => '<svg></svg>' };
+test('Nature, Préserver : un pictogramme et deux ou trois mots par geste ; le geste entier, son explication et « Je l’ai fait » d’un toucher', () => {
+  const ctx = { PRESERVE: { z1: { e: 'La dune tient la plage.', g: [['Passe par les accès', 'Pourquoi.'], ['Remporte tes mégots', 'Pourquoi.']] } }, SPOT_ZONE: { s1: 'z1' }, ecoHas: k => k === 'z:z1:1', uic: () => '<svg></svg>', PRES_SHORT: {} };
   vm.createContext(ctx);
   vm.runInContext(fnSource(app, 'presGeste') + fnSource(app, 'renderPreserve'), ctx);
   const h = ctx.renderPreserve({ id: 's1' });
-  assert.match(h, /<h3 class="fx-title">Préserver ce spot<\/h3><p class="fx-text nx-pres-e">La dune tient la plage\.<\/p><ul class="pres-l"><li class="pres-g">/);
+  assert.match(h, /<h3 class="fx-title">Préserver<\/h3><ul class="pres-l pres-tiles" style="--n:2"><li class="pres-g"><button type="button" class="pres-tile" aria-expanded="false"/);
   assert.equal((h.match(/<li class="pres-g">/g) || []).length, 2);
   assert.doesNotMatch(h, /pres-n|pres-lab|Ce que tu peux faire ici/);
+  /* Sans mots courts pour la zone, la tuile garde le titre entier du geste (rien d’inventé). */
+  assert.match(h, /<span class="pres-k">Passe par les accès<\/span>/);
+  assert.match(h, /<b>Passe par les accès<\/b><p class="fx-note">Pourquoi\.<\/p>/);
   assert.match(h, /Je l'ai fait<span class="nx-xp">\+15 XP<\/span><\/button>/);
   assert.match(h, /class="pres-do fx-pill done"[^>]*disabled>✓ Fait ici/, 'un geste déjà fait reste coché');
+  assert.match(h, /<p class="fx-text nx-pres-e">La dune tient la plage\.<\/p><button type="button" class="fx-more pres-more" data-fx-reveal="#presBlock">Pourquoi ces gestes \?<\/button>/);
+  /* Chaque zone a autant de mots courts que de gestes, et chaque pictogramme existe. */
+  const P = JSON.parse(/var PRESERVE=(\{.*?\});\n/.exec(app)[1]);
+  const S = new Function('return ' + /var PRES_SHORT=(\{[\s\S]*?\n\});/.exec(app)[1])();
+  for (const z in P) {
+    assert.equal(S[z]?.length, P[z].g.length, z);
+    for (const [, pic] of S[z]) assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', 'assets/pictos/pictos', pic + '.webp')), pic);
+  }
+});
+
+test('Nature, espèces typiques (29 nov., suite) : cartes à toucher, texte jamais retiré pour VoiceOver ; avec des relevés, « À connaître » reste en vue au-dessus du repli', () => {
+  /* Chaque carte s’ouvre d’un toucher ou au clavier. */
+  assert.match(fnSource(app, 'bioCard'), /tabindex="0" aria-expanded="false"/);
+  assert.match(app, /'<div class="bio-hero" tabindex="0" aria-expanded="false">'/);
+  assert.match(fnSource(app, 'bioCardToggle'), /c\.setAttribute\('aria-expanded',String\(open\)\); c\.classList\.toggle\('is-open',open\);/);
+  /* Fermée : le nom savant est masqué visuellement (jamais display:none) et la phrase coupée à deux lignes. */
+  assert.match(css, /#dFaune :is\(\.bio-hero,\.bio-c\):not\(\.is-open\) \.bio-sci\{position:absolute;width:1px;height:1px;[^}]*clip:rect\(0 0 0 0\)/);
+  assert.doesNotMatch(css, /#dFaune[^{]*\.bio-(sci|t)\{[^}]*display:none/);
+  /* Le nom de la zone se replie avec les espèces typiques ; l’avertissement, jamais. */
+  const typ = tabGroups('faune').find(g => g.id === 'typiques');
+  assert.match(typ.members, /'#dFaune>\.bio-head'/);
+  assert.doesNotMatch(typ.members, /bio-warn|bio-sec/);
+  const ord = sel => +new RegExp('\\.sd-has-wild #dFaune>' + sel.replace(/[.]/g, '\\.') + '\\{order:(\\d+)').exec(css)[1];
+  assert.ok(ord('.bio-warn') < ord('.obf-head') && ord('.obf-head') < ord('.bio-head'), 'À connaître, puis le repli, puis la zone');
 });
 
 test('Préparer et Nature : les nouveaux textes sont traduits en anglais et en espagnol', () => {
   const src = new Set(JSON.parse(read('locales/source/fr.json')));
-  const keys = ['Y aller', 'Dormir, manger, louer', 'Autour', 'Matériel et cours', 'Ton carnet', 'Ton point de départ', 'Même activité, dans un rayon de 200 km',
-    'Chercher un vol vers {1}', 'Je l\'ai fait', 'Préserver ce spot', 'Quand les voir ?', 'Voir le détail des étapes', 'Pourquoi ces gestes ?', 'Sources et précisions'];
+  const keys = ['Y aller', 'Autour', 'Matériel et cours', 'Ton carnet', 'Ton point de départ', 'Même activité, dans un rayon de 200 km',
+    'Chercher un vol vers', 'Je l\'ai fait', 'Préserver', 'Qui vit ici', 'Dans ton sac', 'Coût sur place', 'Sur place', 'Quand les voir ?', 'Voir le détail des étapes', 'Pourquoi ces gestes ?', 'Sources et précisions'];
   for (const l of ['en', 'es']) {
     const tr = JSON.parse(read(`locales/translations/${l}.json`));
     for (const k of keys) {

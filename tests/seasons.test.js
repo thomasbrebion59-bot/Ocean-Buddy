@@ -145,8 +145,9 @@ function spirit(culture,cultures){
   vm.runInContext(src.slice(i,j)+';this.spiritHTML=spiritHTML;',ctx);
   return ctx.spiritHTML({id:'x'});
 }
-/* « Le spot, en vie » (20 nov.) : le bloc de tête de l’onglet, rendu par liveHTML avec des données factices. */
-function liveBlock(culture,cultures,over={}){
+/* « Le spot, en vie » (20 nov.), repris le 29 nov. (maquettes « le coin » et « préparer ») : Le coin (liveHTML), le coût sur
+   place (costHTML) et « Sur place » de Préparer (practicalHTML), rendus avec des données factices. */
+function guideBlocks(culture,cultures,over={}){
   const src=text('spot-guide.js'),i=src.indexOf('  const ILLU=k=>'),j=src.indexOf('  /* Les chiffres comptent jusqu’à leur valeur');
   assert.ok(i>0&&j>i,'liveHTML introuvable');
   const est={type:'camping',label:'Camping',lo:12,hi:25,peakLo:16,peakHi:30,peak:[7,8],alt:{label:'Auberge de jeunesse',lo:25,hi:40},town:''};
@@ -154,71 +155,67 @@ function liveBlock(culture,cultures,over={}){
     estimate:()=>('est' in over?over.est:est),allSpots:()=>[{id:'a'},{id:'b'},{id:'c'},{id:'d',custom:true}],coordsOf:()=>({lat:43.66,lon:-1.44}),place:()=>'Hossegor, France',tripDates:()=>null,
     M:{monthName:()=>'novembre',monthsLabel:()=>'juillet et août',euros:r=>r.lo===r.hi?`${r.lo} €`:`${r.lo}–${r.hi} €`,cheaperThan:(v,all)=>Math.round(all.filter(x=>x>v).length/all.length*100),EDITION:'septembre 2026',
       searchQueries:(lang,sport)=>({hotels:'hôtels pas chers',school:('école '+sport).trim(),rental:('location matériel '+sport).trim(),restaurants:'restaurants'}),
-      searchLinks:()=>({booking:'https://www.booking.com/searchresults.html?ss=Hossegor',camping:'https://www.google.com/maps/search/camping'})},
-    window:{OCEAN_CLIMATE_LITE:'lite' in over?over.lite:{x:[[13,12,12,14,16,19,21,22,21,18,16,14],[],[],[],[],[23,26,23,17,14,12,13,13,15,18,24,25],[]]},OB_LOCALE:'fr-FR',OCEAN_SPOT_EXTRAS:over.extras},
+      searchLinks:()=>({booking:'https://www.booking.com/searchresults.html?ss=Hossegor',camping:'https://www.google.com/maps/search/camping',google:'https://www.google.com/travel/search?q=h%C3%B4tels'})},
+    window:{OB_LOCALE:'fr-FR',OCEAN_SPOT_EXTRAS:over.extras},
     OceanCultures:cultures,Date,Number,Math,encodeURIComponent,SPORTMAP:{surf:{label:'Surf'}},spotSports:()=>['surf']});
-  vm.runInContext(src.slice(i,j)+';this.liveHTML=liveHTML;',ctx);
-  return ctx.liveHTML({id:over.id||'x',waterType:over.water||'sea',sports:['surf']});
+  vm.runInContext(src.slice(i,j)+';this.liveHTML=liveHTML;this.practicalHTML=practicalHTML;this.costHTML=costHTML;',ctx);
+  const s={id:over.id||'x',waterType:over.water||'sea',sports:['surf']},e='est' in over?over.est:est;
+  return {live:ctx.liveHTML(s),prep:ctx.practicalHTML(s,e,over.country||'France'),cost:ctx.costHTML(over.country||'France')};
 }
-test('« Le spot » : la saison se lit dans l’onglet Saisons ; le mot du coin, le plat et la page du pays sont dans « Ici, on vit comme ça »',()=>{
+const liveBlock=(c,cu,over)=>guideBlocks(c,cu,over).live;
+test('Le coin : la saison se lit dans Saisons ; « Ici, on vit comme ça » porte la phrase du carnet, le mot du coin et le plat ; la page du pays est la carte du guide',()=>{
   const full={season:'De mai à octobre : test',respect:'Sois discret.',food:['Plat','Description'],hello:['Bonjour','pour saluer'],vibe:'Ambiance.',grounded:true};
   const html=spirit(full,{discover:c=>'Découvrir la '+c});
   /* L’esprit du lieu ne garde que le bon geste : ni saison, ni photo, ni ligne de culture en double. */
   assert.doesNotMatch(html,/La bonne saison|De mai à octobre|Repère indicatif|<img|Ambiance|guide-chapter|01|sg-cult|<button /);
   assert.match(html,/<h3 class="fx-title fx-title-s">Le bon geste<\/h3><p class="fx-text" translate="no" data-no-i18n>Sois discret\.<\/p>/);
-  /* Ici, on vit comme ça : seulement ce que le carnet contient, et un seul bouton vers la page culture du pays. */
+  /* Ici, on vit comme ça : seulement ce que le carnet contient. */
   const live=liveBlock(full,{discover:c=>'Découvrir la '+c});
-  assert.match(live,/<h3 class="fx-title">Ici, on vit comme ça<\/h3><p class="fx-text gl-vibe" translate="no" data-no-i18n>Ambiance\.<\/p>/);
+  assert.match(live,/<h3 class="fx-title">Ici, on vit comme ça<\/h3><p class="fx-text gl-vibe" id="glVibe" translate="no" data-no-i18n>Ambiance\.<\/p>/);
   assert.match(live,/<span class="fx-label">Le mot du coin<\/span><b translate="no" data-no-i18n>«&nbsp;Bonjour&nbsp;»<\/b><small translate="no" data-no-i18n>pour saluer<\/small>/);
-  assert.match(live,/<span class="fx-label">À goûter<\/span><b translate="no" data-no-i18n>Plat<\/b><small translate="no" data-no-i18n>Description<\/small>/);
-  assert.equal((live.match(/data-cult-open=/g)||[]).length,1);
-  assert.match(live,/<button type="button" data-cult-open="France" data-cult-from="spot">/);
-  assert.match(live,/<b translate="no" data-no-i18n>Découvrir la France<\/b>/);
+  /* Le plat : son nom en vue, sa description d’un toucher. */
+  assert.match(live,/<span class="fx-label">À goûter<\/span><b translate="no" data-no-i18n>Plat<\/b><button type="button" class="gl-more" aria-expanded="false" aria-controls="glfood">Lire la suite<\/button><span class="gl-more-tx" id="glfood" hidden><small translate="no" data-no-i18n>Description<\/small><\/span>/);
+  /* Plus de carte « Culture du pays » en double : la carte « Le guide de … » (app.js) ouvre la page du pays. */
+  assert.doesNotMatch(live,/data-cult-open=/);
+  assert.match(text('app.js'),/a\.dataset\.cultOpen=country;/);
   assert.doesNotMatch(live.replace(/<[^>]+>/g,' '),/·/,'aucune chaîne reliée par des points médians');
   assert.doesNotMatch(live,/La fête|Festival/i,'aucune fête inventée : le carnet n’en contient pas');
-  /* Sans module culture : pas de bouton ; repères généraux du pays : la note le dit. */
+  /* Phrase longue : trois lignes, puis « Lire la suite ». */
+  const long=liveBlock({...full,vibe:'x'.repeat(200)},undefined);
+  assert.match(long,/<p class="fx-text gl-vibe gl-clamp" id="glVibe"[^>]*>x+<\/p><button type="button" class="gl-more gl-vibe-more" aria-expanded="false" aria-controls="glVibe">Lire la suite<\/button>/);
+  /* Repères généraux du pays : la note le dit. */
   const plain=liveBlock({...full,grounded:false},undefined);
-  assert.doesNotMatch(plain,/data-cult-open/);
   assert.match(plain,/Repères culturels généraux du pays\. La fiche détaillée de ce spot arrive bientôt\./);
+  /* L’eau et la houle du mois ne sont plus dans Le coin : la page Saisons les porte. */
+  assert.doesNotMatch(live,/Eau en|Houle en|gl-tiles|data-gl-go/);
+  /* Rien du carnet : pas de bloc du tout. */
+  assert.equal(liveBlock({grounded:true},undefined),'');
 });
-test('« Le spot, en vie » : grands chiffres seulement s’il y a une donnée, aucune fourchette de nuit sans source, bloc unique « Dormir, manger, louer » aux liens de recherche',()=>{
+test('Préparer, « Sur place » : quatre tuiles illustrées (Dormir, Manger, École, Location) aux liens de recherche, aucune fourchette de nuit sans source ; adresses et réservations un toucher plus bas',()=>{
   const c={hello:['Bonjour'],food:['Plat'],grounded:true};
-  const html=liveBlock(c,undefined);
-  /* Normales du mois en cours (fichier léger) : eau, houle ; prix de la nuit la moins chère. */
-  const m=new Date().getMonth(),sea=[13,12,12,14,16,19,21,22,21,18,16,14][m],hs=[23,26,23,17,14,12,13,13,15,18,24,25][m]/10;
-  assert.match(html,new RegExp(`data-gl-go="saisons"[^>]*>.*?<span>Eau en</span> <span translate="no" data-no-i18n>novembre</span>.*?data-gl-count="${sea}" data-gl-dec="0"`));
-  assert.match(html,new RegExp(`<span>Houle en</span>.*?data-gl-count="${hs}" data-gl-dec="1"`));
-  /* Lot 4 : plus de grand chiffre « La nuit, dès » (fourchette sans source). */
-  assert.doesNotMatch(html,/La nuit, dès|data-gl-go="dormir"/);
-  assert.match(html,/class="gl-tiles gl-n2"/);
-  /* Plan d’eau intérieur : pas de houle. Sans normales : aucune tuile de chiffre. */
-  assert.doesNotMatch(liveBlock(c,undefined,{water:'lake'}),/Houle en/);
-  const bare=liveBlock(c,undefined,{lite:{}});
-  assert.doesNotMatch(bare,/Eau en|Houle en|gl-tiles/);
-  /* Sans indice de prix du pays (données pas encore chargées, ou pays sans valeur), ni échelle ni pourcentage. Jamais de
-     fourchette de nuit : le bloc unique ne montre que l’indice sourcé, quatre tuiles et des recherches publiques. */
-  assert.match(html,/<h3 class="fx-title">Dormir, manger, louer<\/h3>/);
-  assert.doesNotMatch(html,/gl-scale|gl-pin|gl-pli|des spots du guide|Budget sur place|12–25|16–30|25–40|Estimation indicative|par nuit/);
+  const {prep:html,live}=guideBlocks(c,undefined);
+  assert.match(html,/<h3 class="fx-title">Sur place<\/h3><div class="gl-ptiles gl-p4">/);
+  assert.doesNotMatch(live,/Sur place|Booking|gl-ptile/,'Le coin ne double plus « Sur place »');
+  assert.doesNotMatch(html,/La nuit, dès|12–25|16–30|25–40|Estimation indicative|par nuit/);
   assert.equal((html.match(/Booking\.com/g)||[]).length,1,'Booking une seule fois');
-  for(const t of ['Camping','Hôtel','Manger','Apprendre et louer'])assert.match(html,new RegExp('<b>'+t+'</b>'));
-  /* Sans lieu OpenStreetMap, les tuiles sont de vrais liens soulignés (recherche sur la carte autour du spot). */
-  assert.match(html,/<a class="gl-ptile" href="https:\/\/www\.google\.com\/maps\/search\/camping"[^>]*>.*?<span class="gl-psub gl-psub-link">Trouver un camping<\/span>/);
-  assert.match(html,/href="https:\/\/www\.google\.com\/maps\/search\/restaurants\/@43\.6600,-1\.4400,13z"[^>]*>.*?<b>Manger<\/b><span class="gl-psub gl-psub-link">Trouver un restaurant/);
-  assert.match(html,/maps\/search\/%C3%A9cole%20Surf\/@43\.6600,-1\.4400,13z/);
+  for(const t of ['Dormir','Manger','École','Location'])assert.match(html,new RegExp('<b>'+t+'</b>'));
+  /* Chaque tuile est un vrai lien : hôtels, puis la carte autour du spot (restaurants, école et location du sport). */
+  assert.match(html,/<a class="gl-ptile" href="https:\/\/www\.google\.com\/travel\/search\?q=h%C3%B4tels"[^>]*><img [^>]*src="assets\/fiche\/cabane\.webp"[^>]*><b>Dormir<\/b><\/a>/);
+  assert.match(html,/href="https:\/\/www\.google\.com\/maps\/search\/restaurants\/@43\.6600,-1\.4400,13z"[^>]*><img [^>]*><b>Manger<\/b>/);
+  assert.match(html,/maps\/search\/%C3%A9cole%20Surf\/@43\.6600,-1\.4400,13z"[^>]*><img [^>]*src="assets\/ui\/sports\/surf\.webp"[^>]*><b>École<\/b>/);
+  assert.match(html,/maps\/search\/location%20mat%C3%A9riel%20Surf\/@43\.6600,-1\.4400,13z"[^>]*><img [^>]*><b>Location<\/b>/);
+  /* Adresses et réservations (replis.js, #glMore) : Booking, Hostelworld, Airbnb, la carte du spot, Comparer. */
+  assert.match(html,/<div class="gl-more-zone" id="glMore">/);
   assert.match(html,/<a class="fx-pill" href="https:\/\/www\.booking\.com\/searchresults\.html\?ss=Hossegor" target="_blank" rel="noopener"><span translate="no" data-no-i18n>Booking\.com<\/span><\/a>/);
-  /* Finitions du lot 4 : la pastille n’est plus une seconde recherche d’hôtels (la tuile Hôtel s’en charge) mais la carte du spot. */
   assert.match(html,/<a class="fx-pill" href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=43\.6600,-1\.4400"[^>]*><span>Carte du spot<\/span><\/a>/);
   assert.doesNotMatch(html,/Google Maps|hôtels pas chers/);
-  /* Tuile Camping seulement pour une estimation de type camping ; sinon trois tuiles, la dernière sur toute la largeur. */
-  assert.match(html,/<div class="gl-ptiles">/);
-  const noCamp=liveBlock(c,undefined,{est:{type:'hotel',label:'Hôtel',lo:60,hi:120,peak:[]}});
-  assert.match(noCamp,/<div class="gl-ptiles gl-p3">/);
-  assert.doesNotMatch(noCamp,/<b>Camping<\/b>/);
-  for(const t of ['Hôtel','Manger','Apprendre et louer'])assert.match(noCamp,new RegExp('<b>'+t+'</b>'));
-  assert.match(text('fiche.css'),/#detail \.gl-ptiles\.gl-p3 \.gl-ptile:last-child\{grid-column:1 \/ -1/);
+  /* Camping seulement pour une estimation de type camping, en pastille. */
+  assert.match(html,/<a class="fx-pill" href="https:\/\/www\.google\.com\/maps\/search\/camping"[^>]*><span>Camping<\/span><\/a>/);
+  const noCamp=guideBlocks(c,undefined,{est:{type:'hotel',label:'Hôtel',lo:60,hi:120,peak:[]}}).prep;
+  assert.doesNotMatch(noCamp,/Camping/);
   assert.match(html,/<p class="fx-note gl-links-src">Recherches publiques, sans lien sponsorisé\.<\/p>/);
   /* Sans estimation : le bloc reste (il ne montre aucun prix de nuit). */
-  const none=liveBlock(c,undefined,{est:null});
+  const none=guideBlocks(c,undefined,{est:null}).prep;
   assert.doesNotMatch(none,/La nuit, dès/); assert.match(none,/Booking\.com/);
   /* Motion : une fois par spot, jamais en mouvement réduit ; précisions rangées en pied de fiche. */
   const src=text('spot-guide.js'),css=text('fiche.css');
@@ -226,13 +223,10 @@ test('« Le spot, en vie » : grands chiffres seulement s’il y a une donnée, 
   assert.match(src,/const still=document\.body\.classList\.contains\('reduce-motion'\)\|\|\(window\.matchMedia&&matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\)/);
   assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{#detail #guideLive :is\(\.gl-tile,\.gl-card,\.gl-pin\)\{animation:none!important\}/);
   assert.match(css,/body\.reduce-motion #detail #guideLive :is\(\.gl-tile,\.gl-card,\.gl-pin\)\{animation:none!important\}/);
-  /* Section « Le spot, en vie » seulement (la scène de Conditions, plus bas, a sa propre règle : boucle douce à l’écran). */
+  assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{#detail \.sac-it\{transition:none\}\}/);
   assert.doesNotMatch(css.slice(css.indexOf('LE SPOT, EN VIE'), css.indexOf('SCÈNE ILLUSTRÉE DE CONDITIONS')), /animation:[^;}]*infinite/);
-  /* 20 nov. : les prix sont des barèmes par pays sans source ; leur mention d’estimation reste à côté des prix. */
   assert.match(text('replis.js'),/'#guideLive \.guide-note'/);
   assert.doesNotMatch(text('replis.js'),/'#guideLive \.gl-src'/,'l’estimation des prix n’est jamais rangée dans « Sources et précisions »');
-  /* La houle du mois : seulement pour les sports de vague ou de vent (pas sur un spot de plongée ou un lac). */
-  assert.match(text('spot-guide.js'),/swellSport=sportsOf\.some\(a=>\['surf','bodyboard','kitesurf','windsurf','wingfoil','foil'\]\.includes\(a\)\);\n\s+if\(n&&n\.hs!=null&&swellSport\)tiles\.push/);
   for(const f of ['eau','houle','cabane','table','sac','panneau','accueil','fete','coutume','marche'])assert.ok(fs.existsSync(path.join(__dirname,'..','assets/fiche',f+'.webp')),f);
 });
 
@@ -240,27 +234,22 @@ test('« Le spot, en vie » : grands chiffres seulement s’il y a une donnée, 
 const EXTRAS={osm:{extracted:'2026-11-20',license:"Données © les contributeurs d'OpenStreetMap, sous licence ODbL",source:'https://www.openstreetmap.org/copyright'},
   places:{hossegor:{R:[['Makai',270,'','node/1'],['Le Napoli',276,'pizza;regional','node/2']],E:[['Prévent Surf Cool',1145,'surfing','node/3']],r:3000},teahupoo:{R:[['Snack',5400,'','way/4']],r:8000}},
   prix:{meta:{name:'Banque mondiale, WDI',url:'https://data.worldbank.org/indicator/PA.NUS.PRVT.PLI',license:'CC BY 4.0',consulted:'2026-11-20'},c:{France:[82.8,2025,'FR'],Suisse:[128.2,2025,'CH'],Indonésie:[30.7,2025,'ID'],Portugal:[64.9,2025,'PT']}}};
-test('« Sur place » : niveau des prix du pays sourcé, échelle parmi les pays du guide, lieux OpenStreetMap sans note ni prix',()=>{
+test('Préparer, « Coût sur place » et adresses : niveau des prix du pays sourcé, jauge au rang parmi les pays du guide, lieux OpenStreetMap sans note ni prix',()=>{
   const c={hello:['Bonjour'],food:['Plat'],grounded:true};
-  const html=liveBlock(c,undefined,{extras:EXTRAS,id:'hossegor'});
+  const {cost,prep:html}=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor'});
   /* France 82,8 : deux pays moins chers sur quatre (50 %), un plus cher (25 %). */
-  assert.match(html,/<div class="gl-pli"><b class="fx-num" translate="no" data-no-i18n>83&nbsp;%<\/b><span class="gl-pli-tx"><span>du coût de la vie aux États-Unis<\/span><small><span>France<\/span>, <span>Banque mondiale<\/span> <span translate="no" data-no-i18n>2025<\/span><\/small><\/span><\/div>/);
+  assert.match(cost,/<h3 class="gl-cost-k">Coût sur place<\/h3><div class="gl-cost-v"><p class="gl-cost-n"><b class="fx-num" translate="no" data-no-i18n>83&nbsp;%<\/b> <span>des États-Unis<\/span><\/p>/);
   /* Le curseur est au rang du pays, comme la phrase qui suit : « plus cher que 50 % » = curseur à 50 %. */
-  assert.match(html,/<i class="gl-pin" style="--p:50\.0%"><\/i>/);
-  /* Indonésie 30,7 : moins chère que 75 % des pays, donc plus chère que 25 % : curseur à 25 %. */
-  const low=liveBlock(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Indonésie'});
+  assert.match(cost,/<i class="gl-pin" style="--p:50\.0%"><\/i>/);
+  const low=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Indonésie'}).cost;
   assert.match(low,/<i class="gl-pin" style="--p:25\.0%"><\/i>/);
   assert.match(low,/<span>Moins cher que<\/span> <b translate="no" data-no-i18n>75&nbsp;%<\/b>/);
-  assert.match(html,/<span>Plus cher que<\/span> <b translate="no" data-no-i18n>50&nbsp;%<\/b> <span>des pays du guide<\/span>/);
-  assert.match(html,/<p class="fx-note gl-pli-src">.*href="https:\/\/data\.worldbank\.org\/indicator\/PA\.NUS\.PRVT\.PLI".*licence CC BY 4\.0, consultée le<\/span> <span translate="no" data-no-i18n>20\/11\/2026<\/span>/);
-  /* Aucune estimation de nuit dans le bloc. */
-  assert.doesNotMatch(html,/gl-src|gl-prices|Estimation indicative/);
-  /* Lieux : par catégorie présente, nom hors traduction, étiquette connue, distance « à environ », lien OSM. */
+  assert.match(cost,/<span>Plus cher que<\/span> <b translate="no" data-no-i18n>50&nbsp;%<\/b> <span>des pays du guide<\/span>/);
+  assert.match(cost,/<p class="fx-note gl-pli-src">.*<span>France<\/span>.*href="https:\/\/data\.worldbank\.org\/indicator\/PA\.NUS\.PRVT\.PLI".*<span translate="no" data-no-i18n>2025<\/span>.*licence CC BY 4\.0, consultée le<\/span> <span translate="no" data-no-i18n>20\/11\/2026<\/span>/);
+  assert.doesNotMatch(cost+html,/gl-src|gl-prices|Estimation indicative/);
+  /* Lieux (dans « Adresses et réservations ») : par catégorie présente, nom hors traduction, étiquette connue, distance « à environ », lien OSM. */
   assert.match(html,/<b>Autour du spot<\/b><a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>Données OpenStreetMap<\/a>/);
   assert.match(html,/<p class="fx-note gl-around-sub">Dans un rayon de 3 km<\/p>/);
-  /* Tuiles chiffrées : texte simple (non souligné, pas un lien), qui mène à la liste ; « les plus proches » seulement à 5 lieux. */
-  assert.match(html,/<button type="button" class="gl-ptile" data-gl-around>.*?<b>Manger<\/b><span class="gl-psub">2 adresses à environ 300 m<\/span>/);
-  assert.match(html,/<b>Apprendre et louer<\/b><span class="gl-psub"><span>1 école ou club<\/span><\/span>/);
   assert.match(html,/<h4 class="fx-label gl-around-h">Pour manger<\/h4>/);
   assert.match(html,/<h4 class="fx-label gl-around-h">Écoles et clubs<\/h4>/);
   assert.doesNotMatch(html,/Location et boutiques/,'catégorie vide : rien');
@@ -268,31 +257,22 @@ test('« Sur place » : niveau des prix du pays sourcé, échelle parmi les pays
   assert.match(html,/<b translate="no" data-no-i18n>Prévent Surf Cool<\/b><small>Surf<\/small><small class="gl-place-d">à environ 1 km<\/small>/);
   assert.match(html,/Lieux : © les contributeurs d’OpenStreetMap, sous licence ODbL, extraction du<\/span> <span translate="no" data-no-i18n>20\/11\/2026<\/span>/);
   assert.doesNotMatch(html.replace(/<[^>]+>/g,' '),/\b(note|étoiles?|avis|horaires?)\b|\d\s?€.*Makai/i);
-  /* Rayon élargi : dit tel quel ; distance en kilomètres avec une décimale. */
-  const far=liveBlock(c,undefined,{extras:EXTRAS,id:'teahupoo'});
+  const far=guideBlocks(c,undefined,{extras:EXTRAS,id:'teahupoo'}).prep;
   assert.match(far,/Dans un rayon de 8 km/); assert.match(far,/à environ 5,5 km/);
-  /* Spot sans entrée : pas de carte ; spot dans le fichier mais sans aucun lieu : état « aucune adresse », sans liste. */
-  const none=liveBlock(c,undefined,{extras:{...EXTRAS,prix:{...EXTRAS.prix,c:{Suisse:[128.2,2025,'CH']}}},id:'tikehau'});
-  assert.doesNotMatch(none,/Autour du spot|gl-pli|gl-scale|des pays du guide/);
-  assert.match(none,/Dormir, manger, louer/);
-  const empty=liveBlock(c,undefined,{extras:{...EXTRAS,places:{...EXTRAS.places,whitehaven:{r:8000}}},id:'whitehaven'});
+  /* Pays sans indice : ni jauge ni pourcentage ; spot sans entrée : pas de liste ; les tuiles restent des liens. */
+  const noneB=guideBlocks(c,undefined,{extras:{...EXTRAS,prix:{...EXTRAS.prix,c:{Suisse:[128.2,2025,'CH']}}},id:'tikehau'});
+  assert.equal(noneB.cost,'');
+  assert.doesNotMatch(noneB.prep,/Autour du spot|gl-pin|des pays du guide/);
+  assert.match(noneB.prep,/<b>Location<\/b>/);
+  const empty=guideBlocks(c,undefined,{extras:{...EXTRAS,places:{...EXTRAS.places,whitehaven:{r:8000}}},id:'whitehaven'}).prep;
   assert.match(empty,/<b>Autour du spot<\/b>/); assert.match(empty,/Aucune adresse trouvée sur OpenStreetMap autour de ce spot/);
-  assert.doesNotMatch(empty,/gl-places|Pour manger<\/h4>|gl-psub">\d/);
-  assert.match(empty,/Trouver un restaurant/,'sans adresse : la tuile ouvre la carte');
-  /* Relecture du lot 4 : les listes s’arrêtent à 5 lieux et manquent souvent d’écoles ; la carte autour du spot reste à un
-     geste (restaurants, école, location), avec ou sans adresse. Plus de « recherches ci-dessous » qui ne montraient que l’hébergement. */
-  assert.match(html,/<h4 class="fx-label gl-around-h">Sur la carte<\/h4><div class="px-pills gl-around-more"><a class="fx-pill" href="https:\/\/www\.google\.com\/maps\/search\/restaurants\/@[^"]+"[^>]*><span>Restaurants<\/span><\/a><a [^>]*><span>École<\/span><\/a><a class="fx-pill" href="https:\/\/www\.google\.com\/maps\/search\/location%20mat%C3%A9riel[^"]*"[^>]*><span>Location<\/span><\/a><\/div>/);
-  /* Sans adresse, les tuiles Manger et Apprendre ouvrent déjà la carte : seule la location s’ajoute (aucun doublon). */
-  assert.match(empty,/<div class="px-pills gl-around-more"><a [^>]*><span>Location<\/span><\/a><\/div>/);
-  assert.doesNotMatch(empty,/ci-dessous/);
-  /* Spot sans entrée dans le fichier (hors des 74) : pas de carte « Autour du spot », mais la location reste cherchable. */
-  assert.doesNotMatch(none,/Autour du spot/); assert.match(none,/gl-around-more"><a [^>]*><span>Location<\/span>/);
+  assert.doesNotMatch(empty,/gl-places|Pour manger<\/h4>/);
   /* Chargement à l’ouverture d’une fiche, jamais au démarrage ; sources rangées dans « Sources et précisions ». */
   const g=text('spot-guide.js');
   assert.match(g,/if\(!window\.OCEAN_SPOT_EXTRAS\)loadExtras\(\)\.then\(\(\)=>\{if\(current===s\.id\)paintLive\(s,false\);\}\);/);
   assert.match(g,/const EXTRAS_URL='assets\/data\/spot-extras\.js\?v=[0-9a-f]{12}';/);
   assert.doesNotMatch(text('index.html'),/spot-extras\.js/,'jamais chargé au démarrage');
-  assert.match(text('replis.js'),/'#guideLive \.gl-pli-src', '#guideLive \.gl-osm-src'/);
+  assert.match(text('replis.js'),/'#guideCost \.gl-pli-src', '#guidePrep \.gl-osm-src'/);
 });
 
 test('build-spot-extras : « locations ou boutiques » triées (hors-sujet écarté, école reclassée, un lieu dans une seule catégorie)',()=>{

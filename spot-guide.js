@@ -257,48 +257,34 @@
     const date=frDate(d.osm?.extracted);
     return `<div class="gl-around" id="glAround">${head}<p class="fx-note gl-around-sub">${radius}</p>${rows.join('')}${more}<p class="fx-note gl-osm-src"><span>Lieux : © les contributeurs d’OpenStreetMap, sous licence ODbL, extraction du</span> <span${NT}>${esc(date)}</span>. <span>Les distances sont approximatives.</span></p></div>`;
   }
-  /* « Dormir, manger, louer » : tout le pratique au même endroit. */
+  /* Préparer (maquette du 29 nov. 2026) : « Coût sur place » en jauge fine, puis « Sur place » en quatre tuiles illustrées
+     (Dormir, Manger, École, Location), chacune une recherche publique sur la carte autour du spot. Les adresses
+     OpenStreetMap, le camping, Booking.com, Hostelworld, Airbnb, la carte du spot et Comparer restent un toucher plus bas
+     (« Adresses et réservations », replis.js). Ce bloc n’est plus dans Le coin : aucun doublon entre les deux pages. */
+  function costHTML(ctry){
+    const pl0=priceLevel(ctry);if(!pl0)return '';
+    /* Curseur au rang du pays parmi les pays du guide, comme la phrase qui le suit. */
+    const pos=Math.max(3,Math.min(97,pl0.pricier>=50?100-pl0.pricier:pl0.cheaper));
+    const rank=pl0.pricier>=50?`<p class="gl-rank"><span>Moins cher que</span> <b${NT}>${pl0.pricier}&nbsp;%</b> <span>des pays du guide</span></p>`:`<p class="gl-rank"><span>Plus cher que</span> <b${NT}>${pl0.cheaper}&nbsp;%</b> <span>des pays du guide</span></p>`;
+    return `<div class="gl-cost"><h3 class="gl-cost-k">Coût sur place</h3><div class="gl-cost-v"><p class="gl-cost-n"><b class="fx-num"${NT}>${nf(Math.round(pl0.index))}&nbsp;%</b> <span>des États-Unis</span></p><i class="gl-track" aria-hidden="true"><i class="gl-pin" style="--p:${pos.toFixed(1)}%"></i></i>${rank}</div>
+      <p class="fx-note gl-pli-src"><span>Niveau des prix de la consommation des ménages, États-Unis = 100 :</span> <span>${esc(ctry)}</span>, <a href="${esc(pl0.meta.url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(pl0.meta.name)}</a> <span${NT}>${pl0.year}</span>, <span>licence CC BY 4.0, consultée le</span> <span${NT}>${esc(frDate(pl0.meta.consulted))}</span>.</p></div>`;
+  }
   function practicalHTML(s,e,ctry){
     const lg=LG(),pl=place(s,e),dates=tripDates(s),links=M.searchLinks(pl,{checkin:dates?.checkin,checkout:dates?.checkout,coords:coordsOf(s.id),lang:lg});
     const act=(typeof detailAct==='function'?detailAct(s):null)||(typeof spotSports==='function'?spotSports(s)[0]:(s.sports||[])[0])||'',sportName=(typeof SPORTMAP!=='undefined'&&SPORTMAP[act]?.label)||'';
     const qs=M.searchQueries(LG(),lg==='fr'||typeof window.obT!=='function'?sportName:window.obT(sportName));
-    const ex=window.OCEAN_SPOT_EXTRAS,p=!s.custom&&ex?.places?.[s.id]||null,has=k=>!!p&&Array.isArray(p[k])&&p[k].length>0;
-    /* Niveau des prix du pays (Banque mondiale) : le grand chiffre, puis la jauge dont le curseur est au rang du pays, comme la
-       phrase qui la suit (« plus cher que 72 % des pays du guide » : curseur à 72 %). */
-    let level='';
-    const pl0=priceLevel(ctry);
-    if(pl0){
-      const pos=Math.max(3,Math.min(97,pl0.pricier>=50?100-pl0.pricier:pl0.cheaper));
-      const rank=pl0.pricier>=50?`<p class="gl-rank"><span>Moins cher que</span> <b${NT}>${pl0.pricier}&nbsp;%</b> <span>des pays du guide</span></p>`:`<p class="gl-rank"><span>Plus cher que</span> <b${NT}>${pl0.cheaper}&nbsp;%</b> <span>des pays du guide</span></p>`;
-      level=`<div class="gl-pli"><b class="fx-num"${NT}>${nf(Math.round(pl0.index))}&nbsp;%</b><span class="gl-pli-tx"><span>du coût de la vie aux États-Unis</span><small><span>${esc(ctry)}</span>, <span>Banque mondiale</span> <span${NT}>${pl0.year}</span></small></span></div>
-      <div class="gl-scale" aria-hidden="true"><span>moins cher</span><i class="gl-track"><i class="gl-pin" style="--p:${pos.toFixed(1)}%"></i></i><span>plus cher</span></div>${rank}
-      <p class="fx-note gl-pli-src"><span>Niveau des prix de la consommation des ménages, États-Unis = 100 :</span> <a href="${esc(pl0.meta.url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(pl0.meta.name)}</a>, <span>licence CC BY 4.0, consultée le</span> <span${NT}>${esc(frDate(pl0.meta.consulted))}</span>.</p>`;
-    }
-    const linkTile=(h,img,title,sub)=>`<a class="gl-ptile" href="${esc(h)}" target="_blank" rel="noopener">${img}<b>${title}</b><span class="gl-psub gl-psub-link">${sub}</span></a>`;
-    const goTile=(img,title,sub)=>`<button type="button" class="gl-ptile" data-gl-around>${img}<b>${title}</b>${plain(sub)}</button>`;
+    const tile=(h,img,title)=>`<a class="gl-ptile" href="${esc(h)}" target="_blank" rel="noopener">${img}<b>${title}</b></a>`;
     const sportImg=TILE_IMG('assets/ui/sports/'+(SPORT_ILLU.includes(act)?act:'baignade')+'.webp');
-    const eat=has('R')?goTile(ILLU_P('table'),'Manger',countText('R',p.R)):linkTile(mapsNear(s,qs.restaurants),ILLU_P('table'),'Manger','Trouver un restaurant');
-    const learnParts=[has('E')?countText('E',p.E):'',has('L')?countText('L',p.L):''].filter(Boolean);
-    const learn=learnParts.length?goTile(sportImg,'Apprendre et louer',learnParts.map(t=>`<span>${t}</span>`).join(', ')):linkTile(mapsNear(s,qs.school),sportImg,'Apprendre et louer','Trouver une école');
-    /* Tuile Camping seulement là où le camping a du sens (estimation du spot de type camping, comme le lien « Campings » d’avant
-       le lot 4) ; ailleurs, trois tuiles (Hôtel, Manger, Apprendre et louer), la dernière sur toute la largeur. */
-    const camp=e&&e.type==='camping'?linkTile(links.camping,ILLU_P('sac'),'Camping','Trouver un camping'):'';
-    const tiles=`<div class="gl-ptiles${camp?'':' gl-p3'}">${camp}${linkTile(links.google,ILLU_P('cabane'),'Hôtel','Trouver un hôtel')}${eat}${learn}</div>`;
+    /* Peintures à venir (ILLUSTRATIONS-A-FAIRE.md) : assets/fiche/sur-place/location.webp ; en attendant, le sac du médaillon Préparer. */
+    const tiles=`<div class="gl-ptiles gl-p4">${tile(links.google,ILLU_P('cabane'),'Dormir')}${tile(mapsNear(s,qs.restaurants),ILLU_P('table'),'Manger')}${tile(mapsNear(s,qs.school),sportImg,'École')}${tile(mapsNear(s,qs.rental),ILLU_P(SUR_PLACE_ART.location||'sac'),'Location')}</div>`;
     const pill=(h,label)=>`<a class="fx-pill" href="${esc(h)}" target="_blank" rel="noopener"><span${NT}>${label}</span></a>`;
-    /* Les listes OpenStreetMap s’arrêtent à 5 lieux et manquent souvent d’écoles : la carte autour du spot reste à un geste
-       (restaurants, école et location du sport, comme les anciens raccourcis du Coin et « Matériel et cours » de Préparer). */
     const mapPill=(h,label)=>`<a class="fx-pill" href="${esc(h)}" target="_blank" rel="noopener"><span>${label}</span></a>`;
-    /* Une tuile qui ouvre déjà la carte (aucune adresse dans sa catégorie) n’est pas répétée ici. */
-    const more=`<h4 class="fx-label gl-around-h">Sur la carte</h4><div class="px-pills gl-around-more">${has('R')?mapPill(mapsNear(s,qs.restaurants),'Restaurants'):''}${learnParts.length?mapPill(mapsNear(s,qs.school),'École'):''}${mapPill(mapsNear(s,qs.rental),'Location')}</div>`;
-    const search=`<div class="gl-psearch px-search">${dates?`<p class="fx-note">Dates de ton voyage « ${esc(dates.name)} » : du ${esc(fmtDate(dates.checkin))} au ${esc(fmtDate(dates.checkout))}.</p>`:''}<div class="px-pills">${pill(links.booking,'Booking.com')}${pill(links.hostelworld,'Hostelworld')}${pill(links.airbnb,'Airbnb')}${mapPill(mapOpen(s),'Carte du spot')}${window.OceanNotebook?.button(s.id)||''}</div><p class="fx-note gl-links-src">Recherches publiques, sans lien sponsorisé.</p></div>`;
-    return `<div class="gl-block gl-pratique" id="glPratique"><h3 class="fx-title">Dormir, manger, louer</h3>${level}${tiles}${placesHTML(s,more)||`<div class="gl-around">${more}</div>`}${search}</div>`;
+    const camp=e&&e.type==='camping'?mapPill(links.camping,'Camping'):'';
+    const search=`<div class="gl-psearch px-search">${dates?`<p class="fx-note">Dates de ton voyage « ${esc(dates.name)} » : du ${esc(fmtDate(dates.checkin))} au ${esc(fmtDate(dates.checkout))}.</p>`:''}<div class="px-pills">${pill(links.booking,'Booking.com')}${pill(links.hostelworld,'Hostelworld')}${pill(links.airbnb,'Airbnb')}${camp}${mapPill(mapOpen(s),'Carte du spot')}${window.OceanNotebook?.button(s.id)||''}</div><p class="fx-note gl-links-src">Recherches publiques, sans lien sponsorisé.</p></div>`;
+    return `<div class="gl-block gl-pratique" id="glPratique"><h3 class="fx-title">Sur place</h3>${tiles}<div class="gl-more-zone" id="glMore">${search}${placesHTML(s)}</div></div>`;
   }
-  /* Normales du mois en cours : fichier léger déjà utilisé par l’accueil ([eau, …, houle ×10, …], spot-data.js). */
-  function monthNormals(s){
-    const row=window.OCEAN_CLIMATE_LITE?.[s.id],m=new Date().getMonth();if(!Array.isArray(row))return null;
-    const sea=Number(row[0]?.[m]),hs=Number(row[5]?.[m])/10,inland=typeof isInland==='function'?isInland(s):['lake','inland'].includes(s.waterType);
-    return {sea:Number.isFinite(sea)&&row[0]?.[m]!=null?sea:null,hs:!inland&&Number.isFinite(hs)&&row[5]?.[m]!=null&&hs>0?hs:null};
-  }
+  /* Peintures de « Sur place » une fois faites : nom du fichier de assets/fiche/ (ex. location:'sur-place/location'). */
+  const SUR_PLACE_ART={};
   /* La carte du spot elle-même (épingle sur ses coordonnées), pas une recherche d’hôtels : la tuile Hôtel s’en charge. */
   function mapOpen(s){
     const c=coordsOf(s.id)||s.coords,ok=c&&Number.isFinite(+c.lat)&&Number.isFinite(+c.lon);
@@ -346,43 +332,42 @@
     if(window.OCEAN_SPOT_EXTRAS)return Promise.resolve();
     return extrasLoading||(extrasLoading=inject(EXTRAS_URL).catch(()=>{extrasLoading=null;}));
   }
+  /* Le coin (maquette du 29 nov. 2026) : une grande photo du spot avec « Ici, on vit comme ça » et la phrase du carnet
+     (au-delà de trois lignes, « Lire la suite »), puis les faits du coin en cartes illustrées (mot du coin, plat, fête…),
+     le texte et la source de chaque fait d’un toucher. L’eau et la houle du mois ne sont plus ici (page Saisons) ; dormir,
+     manger et louer sont dans Préparer ; la page du pays est la carte « Le guide de … » (app.js, renderCountryGuideLink). */
+  const VIBE_CLAMP=130;
+  function heroPhoto(s){
+    const act=(typeof detailAct==='function'?detailAct(s):null)||'';
+    const list=window.OceanPhotos?.list?.(s.id,act)||[];
+    return list[1]||list[0]||null;
+  }
   function liveHTML(s){
-    const e=estimate(s),c=culture(s),n=monthNormals(s),ctry=country(s),month=esc(M.monthName(new Date().getMonth()+1,LG()));
-    /* 1. Grands chiffres. Le mois s’écrit déjà dans la langue de l’app, hors traduction. */
-    const tile=(go,label,value,dec,unit,illu,i)=>`<button type="button" class="gl-tile" data-gl-go="${go}" style="--i:${i}"><span class="gl-tile-tx"><span class="fx-label"><span>${label}</span> <span${NT}>${month}</span></span><span class="gl-big"><b class="fx-num" data-gl-count="${value}" data-gl-dec="${dec}"${NT}>${nf(value,dec)}</b><span class="fx-unit"${NT}>${unit}</span></span></span>${ILLU(illu)}</button>`;
-    const tiles=[];
-    /* Unités choisies (Réglages : °F, pieds ; units-model.js) : la normale reste métrique, seul l’affichage convertit. */
-    const mt=(kind,v,dec,unit)=>{const c=window.OceanUnits&&OceanUnits.showConvert(kind,v);return c?[c.v,c.d,c.unit]:[v,dec,unit];};
-    if(n&&n.sea!=null)tiles.push(tile('saisons','Eau en',...mt('temp',n.sea,0,'°C'),'eau',tiles.length));
-    /* La houle du mois ne parle qu’à ceux qui cherchent la vague ou le vent : pas de tuile sur un spot de plongée ou un lac. */
-    const sportsOf=typeof spotSports==='function'?spotSports(s):(s.sports||[]),swellSport=sportsOf.some(a=>['surf','bodyboard','kitesurf','windsurf','wingfoil','foil'].includes(a));
-    if(n&&n.hs!=null&&swellSport)tiles.push(tile('saisons','Houle en',...mt('length',n.hs,1,'m'),'houle',tiles.length));
-    /* Pas de grand chiffre « La nuit, dès » : une fourchette de nuit sans source ne s’affiche pas en grand (lot 4). */
-    /* 2. Ici, on vit comme ça : seulement ce que le carnet contient (mot du coin, à goûter), puis la page du pays. */
+    const c=culture(s);
     const cards=[];
+    const more=(id,body)=>`<button type="button" class="gl-more" aria-expanded="false" aria-controls="${id}">Lire la suite</button><span class="gl-more-tx" id="${id}" hidden>${body}</span>`;
     /* Les mois d’une fête sont ceux d’une édition constatée, pas une date garantie : « Souvent en mai », jamais de jour.
-       Culture locale de la zone : des faits sourcés, un par carte, chacun avec sa source d’un toucher. Les repères du
-       carnet (mot du coin, à goûter), sans source par fait, ne s’affichent plus quand la zone donne le même genre. */
+       Culture locale de la zone : des faits sourcés, un par carte. Les repères du carnet (mot du coin, à goûter), sans
+       source par fait, ne s’affichent plus quand la zone donne le même genre. */
     const zone=zoneOf(s),has=k=>!!zone&&zone.f.some(f=>f[0]===k);
     if(zone)for(const f of zone.f){
-      /* Mois : seulement pour une fête (le mois d’une édition constatée, jamais une date). Illustration propre au fait
-         (assets/fiche/faits/) quand elle existe, sinon celle du genre. */
       const [kind,title,text,months,url,publisher,,own]=f,when=kind==='fete'&&Array.isArray(months)&&months.length?M.monthsLabel(months,LG()):'';
       const big=!!own&&/^[a-z0-9-]+$/.test(own),srcL=M.sourceLabel(publisher,url,window.OB_I18N?.lang);
-      cards.push(`<li class="gl-card gl-fact${big?' gl-big-card':''}" data-kind="${esc(kind)}" style="--i:${cards.length}">${big?HERO('faits/'+own):PICTO(kind)}<span class="fx-label">${ZONE_LABEL[kind]||''}</span><b${NT}>${esc(title)}</b><small${NT}>${esc(text)}</small>${when?`<small class="gl-when"><span>Souvent en</span> <span${NT}>${esc(when)}</span></small>`:''}<a class="gl-fact-src" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Source :</span> <span${srcL.fixed?NT:''}>${esc(srcL.text)}</span></a></li>`);
+      cards.push(`<li class="gl-card gl-fact${big?' gl-big-card':''}" data-kind="${esc(kind)}" style="--i:${cards.length}">${big?HERO('faits/'+own):PICTO(kind)}<span class="fx-label">${ZONE_LABEL[kind]||''}</span><b${NT}>${esc(title)}</b>${when?`<small class="gl-when"><span>Souvent en</span> <span${NT}>${esc(when)}</span></small>`:''}${more('glf'+cards.length,`<small${NT}>${esc(text)}</small><a class="gl-fact-src" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Source :</span> <span${srcL.fixed?NT:''}>${esc(srcL.text)}</span></a>`)}</li>`);
     }
     const hello=has('mot')?'':c.hello?.[0]||'',helloMore=typeof c.hello?.[1]==='string'?c.hello[1]:'',food=has('gout')?'':c.food?.[0]||'',foodMore=typeof c.food?.[1]==='string'?c.food[1]:'';
-    if(hello)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('panneau')}<span class="fx-label">Le mot du coin</span><b${NT}>${quoted(hello)}</b>${helloMore?`<small${NT}>${esc(helloMore)}</small>`:''}</li>`);
-    if(food)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('table')}<span class="fx-label">À goûter</span><b${NT}>${esc(food)}</b>${foodMore?`<small${NT}>${esc(foodMore)}</small>`:''}</li>`);
-    if(typeof OceanCultures!=='undefined'&&ctry)cards.push(`<li class="gl-card gl-card-go" style="--i:${cards.length}"><button type="button" data-cult-open="${esc(ctry)}" data-cult-from="spot">${ILLU('accueil')}<span class="fx-label">Culture du pays</span><b${NT}>${esc(OceanCultures.discover(ctry))}</b><small>Mots, fêtes et usages</small></button></li>`);
-    const vibe=c.vibe?`<p class="fx-text gl-vibe"${NT}>${esc(c.vibe)}</p>`:'';
-    /* Le nom de la zone dit d’où viennent ces faits ; la liste des sources (adresse et date) part dans « Sources et précisions ». */
+    /* Le mot du coin garde son sens sous le mot (une ligne) ; le plat garde son nom, sa description vient d’un toucher. */
+    if(hello)cards.push(`<li class="gl-card gl-word" style="--i:${cards.length}">${ILLU('panneau')}<span class="fx-label">Le mot du coin</span><b${NT}>${quoted(hello)}</b>${helloMore?`<small${NT}>${esc(helloMore)}</small>`:''}</li>`);
+    if(food)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('table')}<span class="fx-label">À goûter</span><b${NT}>${esc(food)}</b>${foodMore?more('glfood',`<small${NT}>${esc(foodMore)}</small>`):''}</li>`);
+    const vibeTx=c.vibe||'',long=vibeTx.length>VIBE_CLAMP;
+    const vibe=vibeTx?`<p class="fx-text gl-vibe${long?' gl-clamp':''}" id="glVibe"${NT}>${esc(vibeTx)}</p>${long?'<button type="button" class="gl-more gl-vibe-more" aria-expanded="false" aria-controls="glVibe">Lire la suite</button>':''}`:'';
     const zoneName=zone?`<p class="fx-label gl-zone"${NT}>${esc(zone.n)}</p>`:'';
     const zoneSrc=zone?`<ul class="fx-note gl-zone-src">${zone.f.map(f=>`<li><span${NT}>${esc(f[1])}</span> : <a href="${esc(f[4])}" target="_blank" rel="noopener noreferrer"${NT}>${esc(f[5])}</a>, <span>consultée le</span> <span${NT}>${esc(frDate(f[6]))}</span></li>`).join('')}</ul>`:'';
-    const life=cards.length||vibe?`<div class="gl-block gl-life"><h3 class="fx-title">Ici, on vit comme ça</h3>${zoneName}${vibe}${cards.length?`<ul class="gl-rail">${cards.join('')}</ul>`:''}${zoneSrc}${c.grounded||zone?'':'<p class="fx-note guide-note">Repères culturels généraux du pays. La fiche détaillée de ce spot arrive bientôt.</p>'}</div>`:'';
-    /* 3. Un seul bloc « Dormir, manger, louer » (lot 4, maquette M3) : l’indice de la Banque mondiale en grand avec sa
-       jauge, quatre tuiles, « Autour du spot » et les recherches publiques. Aucune fourchette de nuit sans source. */
-    return `${tiles.length?`<div class="gl-tiles gl-n${tiles.length}">${tiles.join('')}</div>`:''}${life}${practicalHTML(s,e,ctry)}`;
+    if(!cards.length&&!vibe)return '';
+    const p=heroPhoto(s),sharp=p&&window.OceanPhotos?.sharp?OceanPhotos.sharp(p,'(max-width:700px) 100vw, 720px'):'';
+    const img=p?`<img class="gl-coin-img" src="${esc(p.thumb||p.src)}"${sharp} alt="" width="${Number(p.width)||1280}" height="${Number(p.height)||720}" loading="lazy" decoding="async" draggable="false">${p.author?`<span class="gl-coin-cred"><span>Photographie :</span> <span${NT}>${esc(p.author)}</span></span>`:''}`:'';
+    const hero=`<div class="gl-coin${img?'':' gl-coin-plain'}">${img}<div class="gl-coin-tx"><h3 class="fx-title">Ici, on vit comme ça</h3>${zoneName}${vibe}</div></div>`;
+    return `<div class="gl-block gl-life">${hero}${cards.length?`<ul class="gl-rail">${cards.join('')}</ul>`:''}${zoneSrc}${c.grounded||zone?'':'<p class="fx-note guide-note">Repères culturels généraux du pays. La fiche détaillée de ce spot arrive bientôt.</p>'}</div>`;
   }
   /* Les chiffres comptent jusqu’à leur valeur, une fois, à l’ouverture ; jamais en mouvement réduit. */
   function countUp(root){
@@ -398,11 +383,13 @@
   function paintLive(s,animate){
     if(!section?.live)return;
     section.live.innerHTML=liveHTML(s);
+    section.live.hidden=!section.live.firstElementChild;
+    /* Préparer : coût sur place et « Sur place », mêmes données (niveau des prix, lieux) que la culture du coin. */
+    if(section.cost){const ctry=country(s),h=costHTML(ctry);section.cost.innerHTML=h;section.cost.hidden=!h;}
+    if(section.prep)section.prep.innerHTML=practicalHTML(s,estimate(s),country(s));
     window.OceanNotebook?.sync?.();
     if(animate){section.live.classList.remove('gl-in');void section.live.offsetWidth;section.live.classList.add('gl-in');countUp(section.live);}
   }
-  /* Réglage « Unités » changé : les tuiles du Coin sont repeintes sur place, sans rejouer l’entrée en scène. */
-  document.addEventListener('ocean:units',()=>{try{const sp=current&&typeof spotById==='function'?spotById(current):null;if(sp)paintLive(sp,false);}catch(_){}});
 
   /* ---------- Aperçu en tête de fiche ---------- */
   function glanceHTML(s){
@@ -428,7 +415,11 @@
     ($('#fieldAtAGlance')||story.lastElementChild)?.after(glance);
     const live=document.createElement('section');live.id='guideLive';live.className='guide-section';live.classList.add('guide-live');live.setAttribute('aria-label','Le spot en un coup d’œil');
     story.before(live);
-    section={spirit,around,sleep,glance,live};
+    /* Préparer (29 nov.) : « Coût sur place » et « Sur place » ; l’ordre de la page vient de fiche.css. */
+    const prepPage=$('#detail .dcat[data-cat="activites"]');
+    let cost=null,prep=null;
+    if(prepPage){cost=document.createElement('section');cost.id='guideCost';cost.className='guide-section guide-cost';cost.hidden=true;prep=document.createElement('section');prep.id='guidePrep';prep.className='guide-section guide-prep';prepPage.append(cost,prep);}
+    section={spirit,around,sleep,glance,live,cost,prep};
     return true;
   }
   let lastLive=null;
@@ -436,6 +427,7 @@
     if(!section||!s||current!==s.id)return;
     const custom=!!s.custom;
     section.spirit.hidden=custom;section.around.hidden=custom;section.sleep.hidden=custom;section.glance.hidden=custom;section.live.hidden=custom;
+    if(section.cost)section.cost.hidden=custom;if(section.prep)section.prep.hidden=custom;
     if(custom)return;
     section.spirit.innerHTML=spiritHTML(s);
     section.around.innerHTML=aroundHTML(s);
@@ -444,7 +436,6 @@
     section.glance.innerHTML=glanceHTML(s);
     /* L’entrée en scène ne joue qu’à l’ouverture d’un autre spot ; les normales arrivent sans rejouer l’animation. */
     paintLive(s,lastLive!==s.id);lastLive=s.id;
-    if(!window.OCEAN_CLIMATE_LITE)window.OceanSpotData?.load?.('lite').then(()=>{if(current===s.id)paintLive(s,false);}).catch(()=>{});
     /* La culture locale de la zone arrive à son tour, sans rejouer l’entrée en scène. */
     if(!window.OCEAN_CULTURE_ZONES||(zoneLang()!=='fr'&&!window['OCEAN_CULTURE_ZONES_'+zoneLang().toUpperCase()]))loadZones().then(()=>{if(current===s.id&&zoneOf(s))paintLive(s,false);});
     /* Lieux et niveau des prix : chargés à la première fiche ouverte, repeints sans rejouer l’entrée en scène. */
@@ -485,11 +476,14 @@
   }
   const tripDialog=$('#tripDialog');if(tripDialog)new MutationObserver(badgePicker).observe(tripDialog,{childList:true,subtree:true});
   document.addEventListener('click',e=>{
-    const toAround=e.target.closest('#guideLive [data-gl-around]');
-    if(toAround){document.getElementById('glAround')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}
-    const tile=e.target.closest('#guideLive [data-gl-go]');
-    if(tile&&typeof showDetailCat==='function'){
-      showDetailCat(tile.dataset.glGo);
+    /* « Lire la suite » (Le coin) : la phrase entière du carnet, ou le texte et la source d’un fait ; un second toucher replie. */
+    const more=e.target.closest('#guideLive .gl-more');
+    if(more){
+      const box=document.getElementById(more.getAttribute('aria-controls')||'');if(!box)return;
+      const open=more.getAttribute('aria-expanded')!=='true';more.setAttribute('aria-expanded',String(open));
+      if(box.classList.contains('gl-vibe'))box.classList.toggle('gl-clamp',!open);else box.hidden=!open;
+      more.textContent=open?'Replier':'Lire la suite';
+      more.closest('.gl-card')?.classList.toggle('is-open',open);
       return;
     }
     const jump=e.target.closest('[data-guide-jump]');

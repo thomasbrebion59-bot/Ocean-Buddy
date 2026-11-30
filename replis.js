@@ -16,6 +16,9 @@
 
   /* ---------- Fiche spot, onglet « Le spot » : deux sections repliées ---------- */
   const GROUPS = [
+    /* Le coin (29 nov. 2026, maquette « le coin ») : la photo, la culture du coin et la carte du pays d’abord ; la
+       description, les repères pratiques, le conseil de Poulpy et le bon geste se lisent d’un toucher. */
+    { id: 'spot', title: 'Le spot en détail', sub: 'Description, repères pratiques et conseils', members: ['.field-story', '.field-visit', '.field-tip', '#guideSpirit'] },
     { id: 'anecdote', title: 'Le savais-tu ?', sub: 'Une anecdote sur ce spot', members: ['.anec-block'] },
     { id: 'reperes', title: 'Comprendre le spot', sub: 'Vent, houle, marée et niveau expliqués', members: ['#spotImmersion'] },
     { id: 'images', title: 'Photos et carte', sub: 'Photos, vidéos et carte du secteur', members: ['#spotPhotoStrip', '#obVoyageBanner', '#spotVideoPanel', '#spotAreaMap'] }
@@ -108,14 +111,25 @@
     ],
     /* Préparer (fiche v2) : « Y aller », « Dormir », « Autour », « Matériel et cours », « Avant de partir » et « Ton carnet »
        se lisent sans repli ; seuls le détail du pays (heure, soleil, monnaie, langue) et le point de départ restent repliés. */
+    /* Préparer (29 nov. 2026, maquette « préparer ») : Dans ton sac, Coût sur place, Y aller, Sur place, Dans les
+       environs et « Avant de partir » (la liste garde « Prévenir un proche » et le numéro d’urgence en vue) ; les adresses
+       et réservations, les zones du spot et les lieux à voir autour s’ouvrent d’un toucher. */
     activites: [
+      { id: 'adresses', title: 'Adresses et réservations', sub: 'Restaurants, écoles, hébergements', members: ['#glMore'] },
+      { id: 'zones', title: 'Pics et niveaux', sub: 'Les zones du spot, une à une', members: ['#dZonesBlock'] },
+      { id: 'autour', title: 'Autour', sub: 'Des lieux à voir à moins de 30 km', members: ['#guideAround'] },
       { id: 'depart', title: 'Ton point de départ', sub: 'Situer le lieu sur la carte', members: ['#dGuide>.field-address'] },
       { id: 'surplace', title: 'Heure, soleil, monnaie et langue', sub: 'Ce qui change sur place', members: ['#dGo>.sd-facts'] }
     ],
     /* Nature (19 nov., « trop de texte ») : les photos des espèces observées se voient d’emblée, en bande à faire glisser
        (fiche.css) ; seules les espèces typiques de la zone restent repliées. Sources et crédits de méthode : NOTES. */
     faune: [
-      { id: 'typiques', title: 'Les espèces typiques de la zone', sub: 'À observer, flore et fonds', members: ['#bioObserve', '#bioFlore'] }
+      /* « Qui vit ici » (29 nov.) : les chiffres, « Quand les voir ? », la frise des mois et le lien iNaturalist d’un toucher. */
+      { id: 'chiffres', title: 'Mois par mois et chiffres', sub: 'Quand les voir, relevés et observations', members: ['#dWild>.nx-stats', '#dWild>.nx-when', '#dWild>.nx-months', '#dWild>.sd-link'] },
+      /* Sans relevés près du spot, les espèces typiques de la zone sont la réponse de la page : ouvertes d’emblée. Avec
+         des relevés, le nom de la zone et sa phrase (.bio-head) se replient avec elles ; « À connaître avant de te mettre
+         à l’eau » reste en vue, au-dessus (fiche.css). */
+      { id: 'typiques', title: 'Les espèces typiques de la zone', sub: 'À observer, flore et fonds', members: ['#bioObserve', '#bioFlore', '#dFaune>.bio-head'], always: tab => !tab.classList.contains('sd-has-wild') }
     ],
     /* Sécurité : le niveau de danger, les numéros d’urgence, les dangers du spot et les consignes en étapes restent
        toujours visibles. Seule la valeur de modèle des courants (avec son avertissement) s’ouvre d’un toucher. */
@@ -133,7 +147,7 @@
     /* L’estimation des prix (#guideLive .gl-src) reste à côté des prix : ce sont des barèmes par pays, à dire sur place. */
     infos: ['#dSource', '.field-visit-cites', '.field-visit-caution', '.field-reference', '#guideLive .guide-note', '#guideLive .gl-zone-src', '#guideLive .gl-pli-src', '#guideLive .gl-osm-src'],
     saisons: ['#dSeasons .sd-suit>small', '#dSeasons>.sd-src'],
-    activites: ['#dGo>.sd-src', '.field-preparation>.g-note', '.field-local>.fx-note', '#guideAround>.px-lead', '#guideAround>.px-src'],
+    activites: ['#guideCost .gl-pli-src', '#guidePrep .gl-osm-src', '#dGo>.sd-src', '.field-preparation>.g-note', '.field-local>.fx-note', '#guideAround>.px-lead', '#guideAround>.px-src'],
     faune: ['#dWild>.nx-intro', '#dWild>.sd-src', '#dFaune>.bio-note']
   };
   const tabOf = cat => $(`#detail .dcat[data-cat="${cat}"]`);
@@ -155,14 +169,15 @@
       if (!head && !first) continue;
       if (!head) head = makeHead(g);
       if (first && first.previousElementSibling !== head) first.before(head);
-      const on = open.has(g.id);
+      const forced = !!(g.always && g.always(tab));
+      const on = forced || open.has(g.id);
       els.forEach((e, i) => {
         if (on) e.removeAttribute('data-obf-shut'); else if (!e.hasAttribute('data-obf-shut')) e.setAttribute('data-obf-shut', '');
         if (!e.id) e.id = `obf-${g.id}-${i}`;
       });
       if (head.getAttribute('aria-expanded') !== String(on)) head.setAttribute('aria-expanded', String(on));
       head.setAttribute('aria-controls', els.map(e => e.id).join(' '));
-      head.hidden = !shown.length;
+      head.hidden = !shown.length || forced;
     }
   }
   function setTabGroup(cat, id, open) {
