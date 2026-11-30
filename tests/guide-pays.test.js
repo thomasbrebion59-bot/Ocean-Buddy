@@ -188,6 +188,9 @@ test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « E
   assert.equal(withG.briefShort('emergency', 'Police 122 (ou 112), ambulance 123, pompiers 180'), 'Plusieurs numéros', 'jamais un seul numéro de police donné pour « Urgence »');
   assert.equal(withG.briefShort('emergency', '112, ou 15 (ambulance), 17 (police)'), '112');
   assert.equal(withG.briefShort('plugs', 'Prises de types C et N, 60 Hz, 127 V ou 220 V selon les endroits'), 'C, N');
+  /* Vague 2 : « (XPF ou CFP) » donne le code, et une source sans type de prise donne les tensions, jamais la phrase entière. */
+  assert.equal(withG.briefShort('currency', 'Franc Pacifique (XPF ou CFP)'), 'XPF');
+  assert.equal(withG.briefShort('plugs', 'Courant de 110 V et 220 V dans les hôtels, pense à prendre ton adaptateur'), '110 / 220 V');
   const brief = withG.briefPage('Inde');
   for (const k of ['Langues', 'Monnaie', 'Prises électriques', 'Conduite', 'Urgence']) assert.match(brief, new RegExp(`<dt>${k}</dt>`), k);
   assert.ok((brief.match(/<a class="cult-src" href="https:/g) || []).length >= 4);

@@ -300,8 +300,10 @@
   const TILE_LABEL={currency:'Monnaie',plugs:'Prises',driving:'Conduite',emergency:'Urgence'};
   function briefShort(k,t){
     t=String(t||'');
-    if(k==='currency'){const m=/\(([A-Z]{3})\)/.exec(t);return m?m[1]:t;}
-    if(k==='plugs'){const l=[...new Set([...t.matchAll(/\b([A-O])\b/g)].map(x=>x[1]))];return l.length?l.join(', '):t;}
+    if(k==='currency'){const m=/\(([A-Z]{3})\b/.exec(t);return m?m[1]:t;}
+    /* Prises : les types (« C, E ») ; sans type dans la source (Polynésie : « 110 V et 220 V »), les tensions seules. */
+    if(k==='plugs'){const l=[...new Set([...t.matchAll(/\b([A-O])\b/g)].map(x=>x[1]))];if(l.length)return l.join(', ');
+      const v=[...new Set([...t.matchAll(/\b(\d{2,3})\s?V\b/g)].map(x=>x[1]))];return v.length?v.join(' / ')+' V':t;}
     if(k==='emergency'){const n=t.match(/\b\d{2,4}\b/g)||[];if(n.length===1||n[0]==='112')return n[0];return n.length?(window.obT?obT('Plusieurs numéros'):'Plusieurs numéros'):t;}
     return t;
   }
