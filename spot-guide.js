@@ -284,7 +284,7 @@
     return `<div class="gl-block gl-pratique" id="glPratique"><h3 class="fx-title">Sur place</h3>${tiles}<div class="gl-more-zone" id="glMore">${search}${placesHTML(s)}</div></div>`;
   }
   /* Peintures de « Sur place » une fois faites : nom du fichier de assets/fiche/ (ex. location:'sur-place/location'). */
-  const SUR_PLACE_ART={};
+  const SUR_PLACE_ART={location:'sur-place/location'};
   /* La carte du spot elle-même (épingle sur ses coordonnées), pas une recherche d’hôtels : la tuile Hôtel s’en charge. */
   function mapOpen(s){
     const c=coordsOf(s.id)||s.coords,ok=c&&Number.isFinite(+c.lat)&&Number.isFinite(+c.lon);

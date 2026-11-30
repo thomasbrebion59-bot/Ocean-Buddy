@@ -205,12 +205,12 @@
     gourde:'<rect x="15" y="14" width="18" height="30" rx="5"/><path d="M19 14V8h10v6M18 8h12"/><path d="M15 24h18"/>',
     creme:'<path d="M16 6h16l-2 33H18z"/><path d="M18 39h12v4H18z"/><path d="M20 19a4 4 0 1 0 8 0 4 4 0 1 0-8 0z"/>'
   };
-  const SAC_ART_READY=[];
+  const SAC_ART_READY=['planche','leash','combinaison','bodyboard','palmes','plongee','masque','tuba','paddle','pagaie','gilet','kayak','maillot','serviette','aile','lignes','securite','greement','gourde','creme'];
   const sacKey='oceanbuddy_sac_v1';
   let sacDone={};try{const v=JSON.parse(localStorage.getItem(sacKey)||'{}');if(v&&typeof v==='object'&&!Array.isArray(v))sacDone=v;}catch(_){}
   const sacItems=act=>[...(SAC[act]||[]),...SAC_ALL];
   function sacArt(k){
-    if(SAC_ART_READY.includes(k))return `<img src="assets/fiche/sac/${k}.webp" alt="" width="420" height="420" loading="lazy" decoding="async" draggable="false">`;
+    if(SAC_ART_READY.includes(k))return `<img src="assets/fiche/sac/${k}.webp" alt="" width="372" height="372" loading="lazy" decoding="async" draggable="false">`;
     return `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${SAC_SVG[k]||SAC_SVG.gourde}</svg>`;
   }
   function renderSac(s,act){

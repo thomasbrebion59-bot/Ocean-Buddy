@@ -104,8 +104,9 @@
   };
   function suitLine(act, d) {
     if (!M.SUIT_ACTS.includes(act) || d.sea == null) return '';
-    const txt = SUIT_TXT[M.wetsuit(d.sea).join(',')];
-    const art = artOf('suit'), pic = art ? `<img class="sd-suit-art" src="${art}" alt="" width="420" height="420" loading="lazy" decoding="async">` : icon(I.suit, 'sd-suit-ic');
+    const rep = M.wetsuit(d.sea), txt = SUIT_TXT[rep.join(',')];
+    /* La peinture doit dire la même chose que le texte : shorty pour « lycra », combinaison longue pour 3/2, 4/3 et 5/4. */
+    const art = artOf(rep[0] === 'lycra' ? 'suit' : 'suitLong'), pic = art ? `<img class="sd-suit-art" src="${art}" alt="" width="420" height="420" loading="lazy" decoding="async">` : icon(I.suit, 'sd-suit-ic');
     return txt ? '<div class="sd-suit">' + pic + `<b>Combinaison (repère) : ${esc(txt)}</b><small>Repère selon la température moyenne de l’eau (NOAA).</small></div>` : '';
   }
   /* Le carnet donne une saison mais aucun mois ne ressort des carnets et des moyennes climatiques à la fois. */
@@ -166,8 +167,9 @@
      la même chose. Les autres chemins sont prévus (ILLUSTRATIONS-A-FAIRE.md) et ne sont demandés qu’une fois l’image
      déposée et ajoutée à ART_READY : sans elle, la tuile garde son pictogramme, sans bande. */
   const MONTH_ART = { sea: 'assets/fiche/eau.webp', sunh: 'assets/fiche/soleil.webp', wave: 'assets/fiche/houle.webp',
-    air: 'assets/fiche/saisons/air.webp', rain: 'assets/fiche/saisons/pluie.webp', wind: 'assets/fiche/saisons/vent.webp', suit: 'assets/fiche/saisons/combinaison.webp' };
-  const ART_READY = new Set(['assets/fiche/eau.webp', 'assets/fiche/soleil.webp', 'assets/fiche/houle.webp']);
+    air: 'assets/fiche/saisons/air.webp', rain: 'assets/fiche/saisons/pluie.webp', wind: 'assets/fiche/saisons/vent.webp', suit: 'assets/fiche/saisons/combinaison.webp', suitLong: 'assets/fiche/saisons/combinaison-longue.webp' };
+  const ART_READY = new Set(['assets/fiche/eau.webp', 'assets/fiche/soleil.webp', 'assets/fiche/houle.webp',
+    'assets/fiche/saisons/air.webp', 'assets/fiche/saisons/pluie.webp', 'assets/fiche/saisons/vent.webp', 'assets/fiche/saisons/combinaison.webp', 'assets/fiche/saisons/combinaison-longue.webp']);
   const artOf = key => (ART_READY.has(MONTH_ART[key]) ? MONTH_ART[key] : '');
   function reading(ic, label, n, unit, sub, key) {
     const art = artOf(key);

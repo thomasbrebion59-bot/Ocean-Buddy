@@ -205,8 +205,8 @@ test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « E
   for (const k of ['hello', 'thanks', 'food', 'fete', 'sea', 'respect']) assert.match(inde, new RegExp(`data-cg-open="cult:${k}"`), k);
   /* Revue du 30 nov. : plus de poignée de main pour « Pour saluer » (contre-sens pour Namaste) ni de pictogramme de l’app
      pour « Pour dire merci » : un pictogramme neutre en trait, en attendant saluer.webp et merci.webp. */
-  assert.match(inde, /class="cg-cult is-line" data-cg-open="cult:hello"[^>]*><span class="cg-cult-art" aria-hidden="true"><svg class="cg-ic"/);
-  assert.match(inde, /class="cg-cult is-line" data-cg-open="cult:thanks"[^>]*><span class="cg-cult-art" aria-hidden="true"><svg class="cg-ic"/);
+  assert.match(inde, /data-cg-open="cult:hello"[^>]*><span class="cg-cult-art" aria-hidden="true"><img src="assets\/guide-pays\/saluer\.webp"/);
+  assert.match(inde, /data-cg-open="cult:thanks"[^>]*><span class="cg-cult-art" aria-hidden="true"><img src="assets\/guide-pays\/merci\.webp"/);
   assert.doesNotMatch(inde, /accueil\.webp|g-speech\.webp/);
   /* Monnaie : des billets en trait, jamais un « $ » sur la roupie. */
   assert.match(inde, /data-cg-open="brief:currency"[^>]*><svg class="cg-ic"[^>]*><rect x="2\.5" y="6" width="19" height="12" rx="2"\/>/);

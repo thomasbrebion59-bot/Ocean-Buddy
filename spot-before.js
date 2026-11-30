@@ -198,7 +198,7 @@
   }
 
   /* Les dangers « À surveiller » sont écrits par app.js (dangerLine) : une ligne par danger, phrase entière (30 nov.). */
-  const DANGER_CARD_ART = 'assets/fiche/bouee.webp';
+  const DANGER_CARD_ART = 'assets/fiche/securite/danger.webp';
 
   function setRow(key, html) {
     if (!host) return;

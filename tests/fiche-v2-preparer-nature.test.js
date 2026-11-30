@@ -50,7 +50,8 @@ test('Préparer, Dans ton sac : seulement les objets que l’app conseille déj�
   assert.match(field, /try\{localStorage\.setItem\(sacKey,JSON\.stringify\(sacDone\)\);\}catch\(_\)\{\}/);
   assert.match(field, /aria-pressed="\$\{done\.has\(k\)\}"/);
   /* Peinture d’un objet seulement une fois livrée : aucune requête vers une image absente. */
-  assert.match(field, /const SAC_ART_READY=\[\];/);
+  assert.match(field, /const SAC_ART_READY=\['planche','leash'/);
+  for (const k of ['planche','leash','combinaison','bodyboard','palmes','plongee','masque','tuba','paddle','pagaie','gilet','kayak','maillot','serviette','aile','lignes','securite','greement','gourde','creme']) assert.ok(require('node:fs').existsSync(`assets/fiche/sac/${k}.webp`), k);
 });
 
 test('Préparer : plus de sur-titres en capitales, de numéros de chapitre, de schéma radar ni de jauge de classement', () => {
