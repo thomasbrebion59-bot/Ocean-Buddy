@@ -1,6 +1,299 @@
 {
  "about": "Guide des pays : en bref et sports, chaque phrase sourcée. Assemblé par scripts/assemble-country-guide.cjs depuis les fiches relues ; ne pas modifier à la main.",
  "countries": {
+  "Afrique du Sud": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Rand sud-africain (ZAR)",
+     "en": "South African rand (ZAR)",
+     "es": "Rand sudafricano (ZAR)",
+     "src": {
+      "label": "Wikipedia, South African rand",
+      "url": "https://en.wikipedia.org/wiki/South_African_rand"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, M et N, 230 V, 50 Hz",
+     "en": "Types C, M and N, 230 V, 50 Hz",
+     "es": "Tipos C, M y N, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 10 111, ambulance et pompiers 10 177, urgences au Cap 107, depuis un mobile 112",
+     "en": "Police 10 111, ambulance and fire 10 177, emergencies in Cape Town 107, from a mobile phone 112",
+     "es": "Policía 10 111, ambulancia y bomberos 10 177, emergencias en Ciudad del Cabo 107, desde un móvil 112",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf en Afrique du Sud a commencé à Durban dans les années 1940. Dès 1965, la South African Surfing Association était formée. Jeffreys Bay est l'une des cinq destinations de surf les plus célèbres au monde.",
+      "en": "Surfing in South Africa began in Durban in the 1940s. By 1965, the South African Surfing Association had been formed. Jeffreys Bay is one of the five most famous surfing destinations in the world.",
+      "es": "El surf en Sudáfrica comenzó en Durban en los años 40. En 1965 ya se había formado la South African Surfing Association. Jeffreys Bay es uno de los cinco destinos de surf más famosos del mundo."
+     },
+     "tips": [
+      {
+       "fr": "Muizenberg est considéré comme le principal spot de surf du Cap, avec une communauté de surfeurs centrée sur Surfer's Corner.",
+       "en": "Muizenberg is considered the main surfing spot in Cape Town, with a surfing community centred on Surfer's Corner.",
+       "es": "Muizenberg se considera el principal spot de surf de Ciudad del Cabo, con una comunidad de surfistas centrada en Surfer's Corner."
+      },
+      {
+       "fr": "À Muizenberg, un service de surveillance des requins donne l'alerte quand des requins s'approchent des baigneurs de la plage principale et des surfeurs de Surfer's Corner.",
+       "en": "At Muizenberg, a shark watch service signals alerts when sharks come close to bathers at the main beach and surfers at Surfer's Corner.",
+       "es": "En Muizenberg, un servicio de vigilancia de tiburones da la alerta cuando los tiburones se acercan a los bañistas de la playa principal y a los surfistas de Surfer's Corner."
+      },
+      {
+       "fr": "À Jeffreys Bay, Supertubes est considérée comme la meilleure partie de la vague, et elle déroule à elle seule sur environ 300 m ou plus.",
+       "en": "At Jeffreys Bay, Supertubes is regarded as the best part of the wave, and on its own it breaks for about 300 m or more.",
+       "es": "En Jeffreys Bay, Supertubes se considera la mejor parte de la ola, y por sí sola rompe a lo largo de unos 300 m o más."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in South Africa",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_South_Africa"
+      },
+      {
+       "label": "Wikipedia, Jeffreys Bay",
+       "url": "https://en.wikipedia.org/wiki/Jeffreys_Bay"
+      },
+      {
+       "label": "Wikipedia, Muizenberg",
+       "url": "https://en.wikipedia.org/wiki/Muizenberg"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Bloubergstrand, près du Cap, est l'une des meilleures destinations de kitesurf du monde. À l'ouest de Bloubergstrand, la baie de Big Bay est devenue un spot très prisé de planche à voile et de kitesurf. Le climat doux et les eaux abritées de la lagune font aussi de Langebaan un lieu apprécié pour le kitesurf.",
+      "en": "Bloubergstrand, near Cape Town, is one of the world's top kitesurf destinations. On the west side of Bloubergstrand, the bay known as Big Bay has become a very popular windsurfing and kitesurfing spot. The mild climate and protected waters of the lagoon also make Langebaan popular for kitesurfing.",
+      "es": "Bloubergstrand, cerca de Ciudad del Cabo, es uno de los mejores destinos de kitesurf del mundo. Al oeste de Bloubergstrand, la bahía de Big Bay se ha convertido en un spot muy popular de windsurf y kitesurf. El clima suave y las aguas resguardadas de la laguna también hacen de Langebaan un lugar apreciado para el kitesurf."
+     },
+     "tips": [
+      {
+       "fr": "À Big Bay, des alizés constants apportent des vagues de 1 à 3 m la majeure partie de l'année.",
+       "en": "At Big Bay, constant trade winds bring 1 to 3 m surf for most of the year.",
+       "es": "En Big Bay, unos alisios constantes traen olas de 1 a 3 m durante la mayor parte del año."
+      },
+      {
+       "fr": "À Bloubergstrand, l'eau est froide à cause du courant de Benguela.",
+       "en": "At Bloubergstrand, the water is cold because of the Benguela current.",
+       "es": "En Bloubergstrand, el agua es fría por la corriente de Benguela."
+      },
+      {
+       "fr": "La lagune de Langebaan, longue de 17 km, est une zone marine protégée depuis 2000.",
+       "en": "Langebaan Lagoon, 17 km long, has been a marine protected area since 2000.",
+       "es": "La laguna de Langebaan, de 17 km de largo, es una zona marina protegida desde 2000."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Bloubergstrand",
+       "url": "https://en.wikipedia.org/wiki/Bloubergstrand"
+      },
+      {
+       "label": "Wikipedia, Langebaan",
+       "url": "https://en.wikipedia.org/wiki/Langebaan"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Sodwana Bay se trouve dans l'aire marine protégée du Maputaland et est classée parmi les meilleurs sites de plongée du monde. Le parc accueille environ 35 000 plongeurs par an. L'Aliwal Shoal, un récif rocheux au large du KwaZulu-Natal, est surtout connu pour l'abondance de ses requins-taureaux, appelés « raggies » sur place, de juillet à novembre.",
+      "en": "Sodwana Bay lies within the Maputaland Marine Protected Area and is classed as one of the top dive sites in the world. The park is visited by some 35,000 scuba divers a year. Aliwal Shoal, a rocky reef off KwaZulu-Natal, is known especially for its abundance of grey nurse sharks, known locally as \"raggies\", from July to November.",
+      "es": "Sodwana Bay se encuentra en el Área Marina Protegida de Maputaland y está clasificada como uno de los mejores sitios de buceo del mundo. El parque recibe unos 35 000 buceadores al año. Aliwal Shoal, un arrecife rocoso frente a KwaZulu-Natal, es conocido sobre todo por la abundancia de tiburones toro, llamados «raggies» en la zona, de julio a noviembre."
+     },
+     "tips": [
+      {
+       "fr": "Un permis est requis pour plonger en bouteille dans toute aire marine protégée d'Afrique du Sud, y compris sur les sites de plongée de loisir d'iSimangaliso. Des permis temporaires, valables un mois, peuvent être proposés par les centres de plongée ou les bateaux de plongée de l'aire protégée.",
+       "en": "A permit is required to scuba dive in any marine protected area in South Africa, including the recreational dive sites of iSimangaliso. Temporary permits, valid for a month, may be available at dive shops or from dive boat operators in the protected area.",
+       "es": "Se necesita un permiso para bucear con botella en cualquier área marina protegida de Sudáfrica, incluidos los sitios de buceo recreativo de iSimangaliso. Los centros de buceo o los barcos de buceo del área protegida pueden ofrecer permisos temporales, válidos un mes."
+      },
+      {
+       "fr": "À Sodwana, les conditions de plongée sont en général bonnes toute l'année, mais la meilleure visibilité, jusqu'à 30 m, se rencontre le plus souvent d'avril à septembre.",
+       "en": "At Sodwana, diving conditions are generally good all year round, but the best visibility, up to 30 metres, is most likely from April to September.",
+       "es": "En Sodwana, las condiciones de buceo suelen ser buenas todo el año, pero la mejor visibilidad, de hasta 30 metros, es más probable de abril a septiembre."
+      },
+      {
+       "fr": "Sodwana propose aussi plusieurs spots de snorkeling.",
+       "en": "Sodwana also has several snorkelling spots.",
+       "es": "Sodwana también tiene varios spots de snorkel."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Sodwana Bay",
+       "url": "https://en.wikipedia.org/wiki/Sodwana_Bay"
+      },
+      {
+       "label": "Wikipedia, Aliwal Shoal",
+       "url": "https://en.wikipedia.org/wiki/Aliwal_Shoal"
+      }
+     ]
+    }
+   }
+  },
+  "Australie": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Dollar australien (AUD)",
+     "en": "Australian dollar (AUD)",
+     "es": "Dólar australiano (AUD)",
+     "src": {
+      "label": "Wikipedia, Australian dollar",
+      "url": "https://en.wikipedia.org/wiki/Australian_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Type I, 230 V (240 V en Australie-Occidentale), 50 Hz",
+     "en": "Type I, 230 V (240 V in Western Australia), 50 Hz",
+     "es": "Tipo I, 230 V (240 V en Australia Occidental), 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "000 pour la police, l'ambulance et les pompiers (sur mobile, 112 ou 000)",
+     "en": "000 for police, ambulance and fire (on mobile phones, 112 or 000)",
+     "es": "000 para la policía, la ambulancia y los bomberos (en móvil, 112 o 000)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf a été apporté en Australie en 1915 par le Hawaïen Duke Kahanamoku, qui a fait une démonstration de cette ancienne technique hawaïenne de glisse sur planche à Freshwater (ou Harbord), à Sydney. En 1956, une équipe de maîtres nageurs américains a introduit les planches Malibu en Australie. Dans les années 1960, le concepteur australien Bob McTavish a inventé la planche à fond en V, considérée comme essentielle au développement du shortboard.",
+      "en": "Surfing was brought to Australia in 1915 by the Hawaiian Duke Kahanamoku, who demonstrated this ancient Hawaiian board-riding technique at Freshwater (or Harbord) in Sydney. In 1956, a team of lifeguards from the US introduced Malibu boards to Australia. In the 1960s, the Australian surfboard designer Bob McTavish invented the V-bottom surfboard, which is considered instrumental to the development of shortboard surfing.",
+      "es": "El surf llegó a Australia en 1915 de la mano del hawaiano Duke Kahanamoku, que hizo una demostración de esta antigua técnica hawaiana de deslizarse sobre una tabla en Freshwater (o Harbord), en Sídney. En 1956, un equipo de socorristas de Estados Unidos introdujo las tablas Malibu en Australia. En los años 60, el diseñador australiano de tablas Bob McTavish inventó la tabla de fondo en V, considerada fundamental para el desarrollo del surf con shortboard."
+     },
+     "tips": [
+      {
+       "fr": "Dans de nombreuses zones du nord de l'Australie, on ne peut pas surfer, car les récifs coralliens atténuent les vagues.",
+       "en": "In many parts of northern Australia you cannot surf, because coral reefs subdue the waves.",
+       "es": "En muchas zonas del norte de Australia no se puede surfear, porque los arrecifes de coral atenúan las olas."
+      },
+      {
+       "fr": "La World Surf League compte trois grandes épreuves en Australie : sur la Gold Coast (Queensland), à Bells Beach (Victoria) et à Margaret River (Australie-Occidentale).",
+       "en": "The World Surf League includes three major championship events held in Australia: on the Gold Coast (Queensland), at Bells Beach (Victoria) and at Margaret River (Western Australia).",
+       "es": "La World Surf League cuenta con tres grandes pruebas en Australia: en la Gold Coast (Queensland), en Bells Beach (Victoria) y en Margaret River (Australia Occidental)."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Australia",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Australia"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "À Lancelin, petite ville de pêche et de tourisme à 127 km au nord de Perth, le kitesurf et le windsurf sont populaires en mer, devant la ville. À Geraldton, The Bluff, avec ses fortes brises marines, ses sauts spectaculaires et ses vagues faciles à surfer, est connue comme la capitale du windsurf d'Australie-Occidentale.",
+      "en": "At Lancelin, a small fishing and tourist town 127 km north of Perth, kitesurfing and windsurfing are popular in the ocean off the town. At Geraldton, The Bluff, with strong sea breezes, thrilling jumps and easy wave riding, is known as Western Australia's windsurfing capital.",
+      "es": "En Lancelin, un pequeño pueblo pesquero y turístico a 127 km al norte de Perth, el kitesurf y el windsurf son populares en el mar frente al pueblo. En Geraldton, The Bluff, con fuertes brisas marinas, saltos espectaculares y olas fáciles de surfear, es conocida como la capital del windsurf de Australia Occidental."
+     },
+     "tips": [
+      {
+       "fr": "Sur les côtes du sud-ouest de l'Australie-Occidentale, le Fremantle Doctor est la brise de mer rafraîchissante des après-midi d'été : il se lève entre 10 h et 15 h, souffle souvent entre 15 et 20 nœuds près de la côte et il est le plus fort en décembre et janvier.",
+       "en": "On the south-west coast of Western Australia, the Fremantle Doctor is the cooling afternoon sea breeze of the summer months: it starts between 10 am and 3 pm, often blows between 15 and 20 knots near the coast and is strongest in December and January.",
+       "es": "En la costa suroeste de Australia Occidental, el Fremantle Doctor es la brisa marina refrescante de las tardes de verano: empieza entre las 10 h y las 15 h, cerca de la costa suele soplar entre 15 y 20 nudos y es más fuerte en diciembre y enero."
+      },
+      {
+       "fr": "Selon les statistiques de Windfinder (observations de 2002 à 2026), le vent moyen à Lancelin est de 9 nœuds, du sud-sud-ouest.",
+       "en": "According to Windfinder statistics (observations from 2002 to 2026), the average wind at Lancelin is 9 knots from the south-south-west.",
+       "es": "Según las estadísticas de Windfinder (observaciones de 2002 a 2026), el viento medio en Lancelin es de 9 nudos del sur-suroeste."
+      },
+      {
+       "fr": "À 500 m de la côte de Lancelin, l'île de Lancelin est une réserve naturelle et un sanctuaire important pour des oiseaux marins qui s'y reproduisent et pour des otaries au repos.",
+       "en": "500 m off the coast of Lancelin, Lancelin Island is a nature reserve and an important sanctuary for breeding seabirds and resting sea lions.",
+       "es": "A 500 m de la costa de Lancelin, la isla de Lancelin es una reserva natural y un santuario importante para aves marinas que crían y para leones marinos en reposo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Lancelin, Western Australia",
+       "url": "https://en.wikipedia.org/wiki/Lancelin,_Western_Australia"
+      },
+      {
+       "label": "Tourism Western Australia, Water sports and activities",
+       "url": "https://www.westernaustralia.com/en/things-to-do/beaches-and-lakes/water-sports-and-activities"
+      },
+      {
+       "label": "Wikipedia, Fremantle Doctor",
+       "url": "https://en.wikipedia.org/wiki/Fremantle_Doctor"
+      },
+      {
+       "label": "Windfinder, Wind statistics Lancelin",
+       "url": "https://www.windfinder.com/windstatistics/lancelin"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "La Grande Barrière de corail est le plus grand système récifal du monde : plus de 2 900 récifs et 900 îles sur plus de 2 300 km, au large du Queensland. Plus de 1 500 espèces de poissons y vivent. Sur la côte nord-ouest de l'Australie-Occidentale, le récif de Ningaloo, long de 260 km, est le plus grand récif corallien frangeant d'Australie.",
+      "en": "The Great Barrier Reef is the world's largest coral reef system, with over 2,900 individual reefs and 900 islands stretching for over 2,300 km off the coast of Queensland. More than 1,500 fish species live on the reef. On the north-west coast of Western Australia, the 260 km long Ningaloo Reef is Australia's largest fringing coral reef.",
+      "es": "La Gran Barrera de Coral es el mayor sistema de arrecifes de coral del mundo, con más de 2 900 arrecifes y 900 islas a lo largo de más de 2 300 km frente a la costa de Queensland. En el arrecife viven más de 1 500 especies de peces. En la costa noroeste de Australia Occidental, el arrecife de Ningaloo, de 260 km de longitud, es el mayor arrecife de coral marginal de Australia."
+     },
+     "tips": [
+      {
+       "fr": "À Ningaloo, les requins-baleines se nourrissent de mars à août.",
+       "en": "At Ningaloo, whale sharks feed from March to August.",
+       "es": "En Ningaloo, los tiburones ballena se alimentan de marzo a agosto."
+      },
+      {
+       "fr": "Pendant les mois d'hiver, le récif de Ningaloo fait partie des routes migratoires des dauphins, des dugongs, des raies manta et des baleines à bosse.",
+       "en": "During the winter months, Ningaloo Reef is part of the migratory routes for dolphins, dugongs, manta rays and humpback whales.",
+       "es": "Durante los meses de invierno, el arrecife de Ningaloo forma parte de las rutas migratorias de delfines, dugongos, mantarrayas y ballenas jorobadas."
+      },
+      {
+       "fr": "À Ningaloo, le récif se trouve à moins de 500 m du rivage à certains endroits, comme à Coral Bay.",
+       "en": "At Ningaloo, the reef is less than 500 m offshore in some areas, such as Coral Bay.",
+       "es": "En Ningaloo, el arrecife está a menos de 500 m de la costa en algunas zonas, como Coral Bay."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Great Barrier Reef",
+       "url": "https://en.wikipedia.org/wiki/Great_Barrier_Reef"
+      },
+      {
+       "label": "Wikipedia, Ningaloo Coast",
+       "url": "https://en.wikipedia.org/wiki/Ningaloo_Coast"
+      }
+     ]
+    }
+   }
+  },
   "Brésil": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -156,6 +449,300 @@
     }
    }
   },
+  "Chili": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Peso chilien (CLP)",
+     "en": "Chilean peso (CLP)",
+     "es": "Peso chileno (CLP)",
+     "src": {
+      "label": "Wikipedia, Chilean peso",
+      "url": "https://en.wikipedia.org/wiki/Chilean_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, F et L, 220 V, 50 Hz",
+     "en": "Types C, F and L, 220 V, 50 Hz",
+     "es": "Tipos C, F y L, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police (Carabineros) 133, ambulance 131, pompiers 132 ; le 911 et le 112 renvoient au 133",
+     "en": "Police (Carabineros) 133, ambulance 131, fire 132; 911 and 112 redirect to 133",
+     "es": "Policía (Carabineros) 133, ambulancia 131, bomberos 132; el 911 y el 112 redirigen al 133",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Pichilemu, au sud-ouest de Santiago, est le spot numéro un du surf au Chili, et la ville accueille chaque année les championnats nationaux. À Punta de Lobos, les vagues peuvent atteindre 6 mètres, et plusieurs compétitions de surf s'y tiennent chaque année. Les vagues du centre du Chili sont plus grosses, mais celles du nord sont plus puissantes et conviennent en général mieux au surf.",
+      "en": "Pichilemu, south-west of Santiago, is the number one spot for surfing in Chile, and the town hosts the annual national championships. At Punta de Lobos, waves can reach 6 metres, and several surf contests are held there every year. The waves in central Chile are bigger, but those in the north are stronger and usually better suited to surfing.",
+      "es": "Pichilemu, al suroeste de Santiago, es el spot número uno del surf en Chile, y la ciudad acoge cada año los campeonatos nacionales. En Punta de Lobos, las olas pueden alcanzar los 6 metros, y allí se celebran varias competiciones de surf cada año. Las olas del centro de Chile son más grandes, pero las del norte son más fuertes y suelen ser más adecuadas para el surf."
+     },
+     "tips": [
+      {
+       "fr": "À Pichilemu, les débutants commencent en général à Las Terrazas ou à La Puntilla, les surfeurs confirmés vont à Infiernillo, et seuls les plus expérimentés s'aventurent à Punta de Lobos.",
+       "en": "At Pichilemu, beginners usually start at Las Terrazas or La Puntilla, more skilled surfers head to Infiernillo, and only the most experienced venture into Punta de Lobos.",
+       "es": "En Pichilemu, los principiantes suelen empezar en Las Terrazas o La Puntilla, los surfistas con más nivel van a Infiernillo, y solo los más experimentados se aventuran en Punta de Lobos."
+      },
+      {
+       "fr": "Sauf pendant les mois d'hiver, juillet et août, on peut surfer toute l'année au Chili, dans une eau de 15 à 20 °C.",
+       "en": "Except in the winter months, July and August, surfing is possible all year in Chile, in water from 15 to 20 °C.",
+       "es": "Salvo en los meses de invierno, julio y agosto, se puede surfear todo el año en Chile, en un agua de 15 a 20 °C."
+      },
+      {
+       "fr": "Dans le centre et le sud du Chili, l'eau froide peut être rude pour surfer : une combinaison est fortement conseillée.",
+       "en": "In central and southern Chile, the cold water can be brutal to surf in, so a wetsuit is strongly advised.",
+       "es": "En el centro y el sur de Chile, el agua fría puede ser muy dura para surfear, por lo que se aconseja encarecidamente un traje de neopreno."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Chile",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Chile"
+      },
+      {
+       "label": "Wikipedia, Pichilemu",
+       "url": "https://en.wikipedia.org/wiki/Pichilemu"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "À 58 km au nord de Pichilemu, la plage de Matanzas est connue pour son sable gris fin et son vent toute l'année, ce qui en fait un lieu idéal, entre autres, pour la planche à voile et le kitesurf. Pichilemu est une destination de surf, de planche à voile et de funboard, où l'on pratique aussi couramment le bodyboard et le kitesurf. Punta de Lobos est connue à l'international comme un bon endroit pour le surf et le kitesurf.",
+      "en": "58 km north of Pichilemu, Matanzas beach is known for its fine grey sand and year-round windy weather, making it an ideal place for windsurfing and kitesurfing, among other sports. Pichilemu is a destination for surfing, windsurfing and funboarding, where bodyboarding and kitesurfing are also common activities. Punta de Lobos is well known internationally as a good place for surfing and kiteboarding.",
+      "es": "A 58 km al norte de Pichilemu, la playa de Matanzas es conocida por su arena gris fina y su viento durante todo el año, lo que la convierte en un lugar ideal, entre otros deportes, para el windsurf y el kitesurf. Pichilemu es un destino de surf, windsurf y funboard, donde también son habituales el bodyboard y el kitesurf. Punta de Lobos es conocida internacionalmente como un buen lugar para el surf y el kitesurf."
+     },
+     "tips": [
+      {
+       "fr": "Des cours de kiteboarding sont proposés sur la lagune de Cáhuil, au sud de Pichilemu.",
+       "en": "Kiteboarding lessons are offered on the Cáhuil lagoon, south of Pichilemu.",
+       "es": "En la laguna de Cáhuil, al sur de Pichilemu, se ofrecen clases de kiteboarding."
+      },
+      {
+       "fr": "L'eau reste fraîche toute l'année à Pichilemu.",
+       "en": "The water at Pichilemu stays cool all year round.",
+       "es": "El agua de Pichilemu se mantiene fresca todo el año."
+      },
+      {
+       "fr": "À Punta de Lobos, la plage est abritée des vents du sud.",
+       "en": "At Punta de Lobos, the beach is sheltered from the southern winds.",
+       "es": "En Punta de Lobos, la playa está protegida de los vientos del sur."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Matanzas",
+       "url": "https://en.wikipedia.org/wiki/Matanzas,_Chile"
+      },
+      {
+       "label": "Wikipedia, Pichilemu",
+       "url": "https://en.wikipedia.org/wiki/Pichilemu"
+      },
+      {
+       "label": "Wikipedia, Punta de Lobos",
+       "url": "https://en.wikipedia.org/wiki/Punta_de_Lobos"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "La réserve nationale Pingüino de Humboldt se compose de trois îles : Chañaral, Damas et Choros. Elle est un important site de reproduction du manchot de Humboldt, dont elle porte le nom, et abrite notamment des otaries, des grands dauphins, des loutres marines et des tortues de mer.",
+      "en": "The Pingüino de Humboldt National Reserve consists of three islands: Chañaral, Damas and Choros. It is an important breeding site for the Humboldt penguin, for which it is named, and is a habitat for sea lions, bottlenose dolphins, marine otters and sea turtles, among others.",
+      "es": "La Reserva Nacional Pingüino de Humboldt se compone de tres islas: Chañaral, Damas y Choros. Es un importante lugar de reproducción del pingüino de Humboldt, que le da nombre, y un hábitat de lobos marinos, delfines nariz de botella, chungungos y tortugas marinas, entre otras especies."
+     },
+     "tips": [
+      {
+       "fr": "À l'île Damas, les plages ressemblent à celles des Caraïbes, mais l'eau est plutôt froide à cause du courant de Humboldt.",
+       "en": "On Damas Island the beaches look Caribbean, but the water is fairly cold because of the Humboldt current.",
+       "es": "En la isla Damas, las playas parecen caribeñas, pero el agua es bastante fría por la corriente de Humboldt."
+      },
+      {
+       "fr": "Il faut s'inscrire auprès de la CONAF à Punta de Choros, puis prendre l'un des bateaux qui vont aux îles Damas, Choros et Chañaral.",
+       "en": "You must register with CONAF at Punta de Choros, then hire one of the boats going out to Damas, Choros and Chañaral islands.",
+       "es": "Hay que registrarse en la CONAF en Punta de Choros y después contratar una de las embarcaciones que van a las islas Damas, Choros y Chañaral."
+      },
+      {
+       "fr": "Sur l'île de Pâques, Anakena est l'une des deux seules petites plages de sable d'une côte rocheuse, et selon des chercheurs sa crique offre le meilleur abri de l'île contre les houles dominantes.",
+       "en": "On Easter Island, Anakena is one of only two small sandy beaches on an otherwise rocky coastline, and researchers note that its cove offers the island's best shelter from prevailing swells.",
+       "es": "En la isla de Pascua, Anakena es una de las dos únicas playas pequeñas de arena de una costa por lo demás rocosa, y según los investigadores su caleta ofrece el mejor abrigo de la isla frente a los oleajes dominantes."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Pingüino de Humboldt National Reserve",
+       "url": "https://en.wikipedia.org/wiki/Ping%C3%BCino_de_Humboldt_National_Reserve"
+      },
+      {
+       "label": "Wikipedia, Anakena",
+       "url": "https://en.wikipedia.org/wiki/Anakena"
+      },
+      {
+       "label": "Wikipedia, Easter Island",
+       "url": "https://en.wikipedia.org/wiki/Easter_Island"
+      }
+     ]
+    }
+   }
+  },
+  "Costa Rica": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Colón costaricien (CRC)",
+     "en": "Costa Rican colón (CRC)",
+     "es": "Colón costarricense (CRC)",
+     "src": {
+      "label": "Wikipedia, Costa Rican colón",
+      "url": "https://en.wikipedia.org/wiki/Costa_Rican_col%C3%B3n"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, ambulance et pompiers 911 ; depuis un mobile, aussi 112",
+     "en": "Police, ambulance and fire 911; from a mobile phone, also 112",
+     "es": "Policía, ambulancia y bomberos 911; desde un móvil, también 112",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "En 1985, un homme d'affaires texan, Russell Wenrich, a acheté des terrains à Tamarindo et a commencé à y aménager des cabanes en bord de plage. Le film The Endless Summer II (1994), qui s'ouvre sur des scènes de Tamarindo, est généralement crédité d'avoir lancé le boom touristique qui a transformé ce village de pêcheurs. Au sud du golfe Dulce, Pavones possède le deuxième plus long point break du monde.",
+      "en": "In 1985, a Texas businessman, Russell Wenrich, bought land in Tamarindo and began to develop beachside cabanas. The film The Endless Summer II (1994), which began with scenes from Tamarindo, is generally credited with launching the tourism boom that transformed the fishing village. South of the Golfo Dulce, Pavones has the second longest point break on Earth.",
+      "es": "En 1985, un empresario de Texas, Russell Wenrich, compró terrenos en Tamarindo y empezó a construir cabañas junto a la playa. La película The Endless Summer II (1994), que empieza con escenas de Tamarindo, suele considerarse el inicio del auge turístico que transformó el pueblo de pescadores. Al sur del golfo Dulce, Pavones tiene la segunda rompiente de punta más larga del mundo."
+     },
+     "tips": [
+      {
+       "fr": "Tamarindo et ses environs ont des vagues du niveau débutant au niveau avancé.",
+       "en": "Tamarindo and nearby areas have waves from beginner to advanced.",
+       "es": "Tamarindo y sus alrededores tienen olas desde nivel principiante hasta avanzado."
+      },
+      {
+       "fr": "Au nord de Tamarindo, Playa Grande se rejoint en général en taxi-bateau à travers l'estuaire du parc marin, ou par 17 km de route via Villareal.",
+       "en": "North of Tamarindo, Playa Grande is usually reached by water taxi across the marine park estuary, or by a 17 km drive through Villareal.",
+       "es": "Al norte de Tamarindo, a Playa Grande se suele llegar en taxi acuático a través del estuario del parque marino, o por 17 km de carretera vía Villareal."
+      },
+      {
+       "fr": "À Nosara, Playa Guiones est l'une des vagues les plus régulières du monde, avec plus de 330 jours surfables par an.",
+       "en": "At Nosara, Playa Guiones is one of the most consistent waves in the world, with over 330 days a year of rideable conditions.",
+       "es": "En Nosara, Playa Guiones es una de las olas más constantes del mundo, con más de 330 días surfeables al año."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Tamarindo",
+       "url": "https://en.wikipedia.org/wiki/Tamarindo,_Costa_Rica"
+      },
+      {
+       "label": "Wikipedia, Golfo Dulce",
+       "url": "https://en.wikipedia.org/wiki/Golfo_Dulce,_Costa_Rica"
+      },
+      {
+       "label": "Wikipedia, Nosara",
+       "url": "https://en.wikipedia.org/wiki/Nosara"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Bahía Salinas est un lieu de villégiature de la province de Guanacaste, au Costa Rica. Playa Copal est la plage de kitesurf la plus populaire, et Papaturro est elle aussi bonne pour le kite ; toutes deux sont de sable, avec une eau peu profonde. Grâce à un petit îlot et à une avancée de terre, l'eau reste plate même quand il y a du vent.",
+      "en": "Bahia Salinas is a resort location in Guanacaste province, Costa Rica. Playa Copal is the most popular kitesurfing beach, and Papaturro is also good for kiting; both are sandy, with shallow water. Thanks to a tiny island and an outcropping of land, the water is flat even when it is windy.",
+      "es": "Bahía Salinas es un lugar de veraneo de la provincia de Guanacaste, en Costa Rica. Playa Copal es la playa de kitesurf más popular, y Papaturro también es buena para el kite; ambas son de arena, con agua poco profunda. Gracias a una pequeña isla y a una punta de tierra, el agua se mantiene plana incluso cuando hay viento."
+     },
+     "tips": [
+      {
+       "fr": "Le vent se lève à la fin de la saison des pluies, en novembre, et peut durer jusqu'en juin.",
+       "en": "The wind starts when the rainy season finishes in November and it can last until June.",
+       "es": "El viento empieza cuando termina la temporada de lluvias, en noviembre, y puede durar hasta junio."
+      },
+      {
+       "fr": "Le vent est assez fort (20 à 40 nœuds), donc les meilleures ailes font 7 m ou 8 m.",
+       "en": "The wind is fairly strong (20 to 40 knots), so the best kite sizes are 7 m or 8 m.",
+       "es": "El viento es bastante fuerte (de 20 a 40 nudos), así que los mejores tamaños de cometa son 7 m u 8 m."
+      },
+      {
+       "fr": "L'eau est chaude : une combinaison n'est pas nécessaire.",
+       "en": "The water is warm, and wetsuits are not needed.",
+       "es": "El agua es cálida y no hace falta traje de neopreno."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Bahia Salinas",
+       "url": "https://en.wikipedia.org/wiki/Bahia_Salinas"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "L'île du Coco est un parc national costaricien depuis 1978 et n'a pas d'autres habitants que les gardes du parc. Entourée d'eaux profondes avec des contre-courants, elle est admirée des plongeurs pour ses requins-marteaux, ses raies, ses dauphins et d'autres grandes espèces marines. L'Association professionnelle des instructeurs de plongée (PADI) l'a classée parmi les dix meilleurs sites de plongée du monde.",
+      "en": "Cocos Island has been a Costa Rican national park since 1978 and has no inhabitants other than park rangers. Surrounded by deep waters with counter-currents, it is admired by scuba divers for its hammerhead sharks, rays, dolphins and other large marine species. The Professional Association of Diving Instructors (PADI) named it one of the 10 best scuba diving spots in the world.",
+      "es": "La isla del Coco es parque nacional de Costa Rica desde 1978 y no tiene más habitantes que los guardaparques. Rodeada de aguas profundas con contracorrientes, es admirada por los buzos por sus tiburones martillo, rayas, delfines y otras grandes especies marinas. La Asociación Profesional de Instructores de Buceo (PADI) la nombró uno de los 10 mejores lugares de buceo del mundo."
+     },
+     "tips": [
+      {
+       "fr": "L'île n'est accessible que par la mer, et la traversée dure en général 36 à 48 heures.",
+       "en": "The island can only be reached by sea, which usually takes 36 to 48 hours.",
+       "es": "Solo se puede llegar a la isla por mar, lo que suele llevar de 36 a 48 horas."
+      },
+      {
+       "fr": "Les touristes ne débarquent qu'avec l'autorisation des gardes du parc, et n'ont le droit ni de camper, ni de passer la nuit sur l'île, ni d'y prélever plantes, animaux ou minéraux.",
+       "en": "Tourists may go ashore only with the rangers' permission, and may not camp, stay overnight or collect any plants, animals or minerals from the island.",
+       "es": "Los turistas solo pueden desembarcar con permiso de los guardaparques, y no pueden acampar, pasar la noche ni recoger plantas, animales o minerales de la isla."
+      },
+      {
+       "fr": "L'îlot Manuelita est un site de plongée et d'observation de la vie marine très fréquenté.",
+       "en": "The islet of Manuelita is a popular site for diving and observing marine species.",
+       "es": "El islote Manuelita es un sitio muy popular para bucear y observar especies marinas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Cocos Island",
+       "url": "https://en.wikipedia.org/wiki/Cocos_Island"
+      }
+     ]
+    }
+   }
+  },
   "Égypte": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -290,6 +877,288 @@
       {
        "label": "Wikipedia, Blue Hole (Red Sea)",
        "url": "https://en.wikipedia.org/wiki/Blue_Hole_(Red_Sea)"
+      }
+     ]
+    }
+   }
+  },
+  "Espagne": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 (numéro d'urgence général), urgences médicales 061 (seulement dans certaines communautés autonomes, sinon 112), Garde civile 062, pompiers 080 ou 085 selon la province, police nationale 091, police municipale 092",
+     "en": "112 (general emergency number), medical emergencies 061 (only in some autonomous communities, otherwise 112), Civil Guard 062, fire brigade 080 or 085 depending on the province, National Police 091, municipal police 092",
+     "es": "112 (número general de emergencias), urgencias médicas 061 (solo en algunas comunidades autónomas, si no, 112), Guardia Civil 062, bomberos 080 o 085 según la provincia, Policía Nacional 091, policía municipal 092",
+     "src": {
+      "label": "Wikipedia, Telephone numbers in Spain",
+      "url": "https://en.wikipedia.org/wiki/Telephone_numbers_in_Spain"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Mundaka, au Pays basque, est connue dans le monde entier pour sa communauté de surfeurs. De grosses houles venues du golfe de Gascogne viennent frapper la côte rocheuse. L'estuaire a formé un banc de sable parfait qui crée des vagues creuses, et Mundaka a autrefois été une étape du circuit du championnat du monde de surf.",
+      "en": "Mundaka, in the Basque Country, is renowned worldwide for its surfing community. Huge swells from the Bay of Biscay slam into the rocky coastline. The estuary has formed a perfect sandbar that creates hollow waves, and Mundaka was formerly a stop on the World Championship Tour of surfing.",
+      "es": "Mundaka, en el País Vasco, es conocida en todo el mundo por su comunidad de surfistas. Enormes marejadas del golfo de Vizcaya golpean la costa rocosa. El estuario ha creado un banco de arena perfecto que forma olas huecas, y Mundaka fue antiguamente una de las sedes del circuito del Campeonato del Mundo de surf."
+     },
+     "tips": [
+      {
+       "fr": "Tu peux regarder les vagues depuis le mur du port de Mundaka.",
+       "en": "You can watch the waves from Mundaka's harbour wall.",
+       "es": "Puedes ver las olas desde el muro del puerto de Mundaka."
+      },
+      {
+       "fr": "À Mundaka, la saison d'été se prolonge en automne avec l'arrivée des surfeurs.",
+       "en": "In Mundaka, the summer season extends into autumn with the arrival of the surfers.",
+       "es": "En Mundaka, la temporada de verano se alarga hasta el otoño con la llegada de los surfistas."
+      },
+      {
+       "fr": "En cas d'urgence en mer, Salvamento Marítimo, le sauvetage maritime espagnol, se joint au 900 202 202 ou au 112, ou sur le canal 16 en VHF.",
+       "en": "In an emergency at sea, Salvamento Marítimo, the Spanish maritime rescue service, can be reached on 900 202 202 or 112, or on VHF channel 16.",
+       "es": "En caso de emergencia en el mar, Salvamento Marítimo, el servicio español de salvamento marítimo, atiende en el 900 202 202 o en el 112, o en el canal 16 de VHF."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Mundaka",
+       "url": "https://en.wikipedia.org/wiki/Mundaka"
+      },
+      {
+       "label": "Salvamento Marítimo, official site",
+       "url": "https://www.salvamentomaritimo.es/"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Tarifa, à la pointe sud de la péninsule Ibérique, est l'une des destinations les plus populaires au monde pour les sports de vent. Les plages de Los Lances, Valdevaqueros et Punta Paloma y sont les plus prisées d'Europe des véliplanchistes et des kitesurfeurs. Le détroit de Gibraltar crée un effet Venturi quand soufflent le levante ou le poniente.",
+      "en": "Tarifa, at the southernmost tip of the Iberian Peninsula, is one of the world's most popular destinations for windsports. Its beaches at Los Lances, Valdevaqueros and Punta Paloma are the most popular in Europe with windsurfers and kitesurfers. The Strait of Gibraltar creates a Venturi effect when either the Levante or the Poniente is blowing.",
+      "es": "Tarifa, en el extremo sur de la península ibérica, es uno de los destinos más populares del mundo para los deportes de viento. Sus playas de Los Lances, Valdevaqueros y Punta Paloma son las más populares de Europa entre windsurfistas y kitesurfistas. El estrecho de Gibraltar crea un efecto Venturi cuando sopla el levante o el poniente."
+     },
+     "tips": [
+      {
+       "fr": "Le levante vient de l'est, d'Afrique, et le poniente de l'ouest, de l'Atlantique.",
+       "en": "The Levante blows from the east, from Africa, and the Poniente from the west, from the Atlantic.",
+       "es": "El levante sopla del este, desde África, y el poniente del oeste, desde el Atlántico."
+      },
+      {
+       "fr": "Ces deux vents dominent à Tarifa plus de 300 jours par an la plupart des années.",
+       "en": "These two winds prevail in Tarifa for over 300 days most years.",
+       "es": "Estos dos vientos predominan en Tarifa más de 300 días al año la mayoría de los años."
+      },
+      {
+       "fr": "Grâce aux vents thermiques locaux, à Valdevaqueros par exemple, tu peux souvent faire de la planche à voile et du kitesurf à Tarifa même quand le vent dominant n'est pas fort.",
+       "en": "Thanks to local thermal winds, at Valdevaqueros for example, you can often windsurf and kitesurf in Tarifa even when the prevailing wind is not strong.",
+       "es": "Gracias a los vientos térmicos locales, en Valdevaqueros por ejemplo, a menudo puedes hacer windsurf y kitesurf en Tarifa incluso cuando el viento dominante no es fuerte."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Tarifa",
+       "url": "https://en.wikipedia.org/wiki/Tarifa"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Les îles Medes sont un petit groupe de sept îlots sur la Costa Brava, en Catalogne. Elles sont protégées depuis 1983 et ont ensuite reçu le statut de réserve marine. La plongée y est prisée, mais elle est réglementée.",
+      "en": "The Medes Islands are a small group of seven islets on the Costa Brava, in Catalonia. They have been protected since 1983 and later received marine reserve status. Scuba diving is popular there, but it is regulated.",
+      "es": "Las islas Medas son un pequeño grupo de siete islotes en la Costa Brava, en Cataluña. Están protegidas desde 1983 y después recibieron el estatus de reserva marina. El buceo es popular allí, pero está regulado."
+     },
+     "tips": [
+      {
+       "fr": "Chaque plongée aux îles Medes exige un permis obtenu auprès d'un centre de plongée agréé.",
+       "en": "Every dive at the Medes Islands requires a permit arranged through an authorised dive centre.",
+       "es": "Cada inmersión en las islas Medas requiere un permiso gestionado a través de un centro de buceo autorizado."
+      },
+      {
+       "fr": "Un quota quotidien de plongeurs est appliqué, et un briefing sur la protection du milieu est obligatoire avant les plongées guidées.",
+       "en": "A daily diver quota is enforced, and a conservation briefing is mandatory before guided dives.",
+       "es": "Se aplica un cupo diario de buceadores y es obligatoria una charla de conservación antes de las inmersiones guiadas."
+      },
+      {
+       "fr": "La région du cap de Creus est souvent balayée par la tramontane, un vent du nord.",
+       "en": "The Cap de Creus area is frequently swept by the tramontana, a north wind.",
+       "es": "La zona del cabo de Creus suele ser barrida por la tramontana, un viento del norte."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Medes Islands",
+       "url": "https://en.wikipedia.org/wiki/Medes_Islands"
+      },
+      {
+       "label": "Wikipedia, Cap de Creus",
+       "url": "https://en.wikipedia.org/wiki/Cap_de_Creus"
+      }
+     ]
+    }
+   }
+  },
+  "États-Unis": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des États-Unis (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, United States dollar",
+      "url": "https://en.wikipedia.org/wiki/United_States_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers",
+     "en": "911 for police, ambulance and fire",
+     "es": "911 para la policía, la ambulancia y los bomberos",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "En juillet 1885, trois princes hawaïens adolescents ont surfé l'embouchure de la rivière San Lorenzo, à Santa Cruz, sur des planches en séquoia faites sur mesure. Duke Kahanamoku, le père du surf moderne, a fait découvrir le surf aux New-Yorkais à Rockaway Beach en 1912. Le surf est entré pour la première fois aux Jeux olympiques lors des Jeux de Tokyo 2020.",
+      "en": "In July 1885, three teenage Hawaiian princes surfed the mouth of the San Lorenzo River, in Santa Cruz, on custom-shaped redwood boards. Duke Kahanamoku, the father of modern surfing, introduced New Yorkers to surfing at Rockaway Beach in 1912. Surfing was included in the Olympic Games for the first time at Tokyo 2020.",
+      "es": "En julio de 1885, tres príncipes hawaianos adolescentes surfearon la desembocadura del río San Lorenzo, en Santa Cruz, sobre tablas de secuoya hechas a medida. Duke Kahanamoku, el padre del surf moderno, dio a conocer el surf a los neoyorquinos en Rockaway Beach en 1912. El surf entró por primera vez en los Juegos Olímpicos en los Juegos de Tokio 2020."
+     },
+     "tips": [
+      {
+       "fr": "Huntington Beach, en Californie, est surnommée « Surf City USA » et accueille chaque année l'US Open of Surfing.",
+       "en": "Huntington Beach, in California, is nicknamed \"Surf City USA\" and hosts the US Open of Surfing every year.",
+       "es": "Huntington Beach, en California, es conocida como «Surf City USA» y acoge cada año el US Open of Surfing."
+      },
+      {
+       "fr": "Dans les spots très fréquentés proches des grandes villes, des surfeurs habitués peuvent chercher la confrontation et se montrer territoriaux, surtout là où viennent beaucoup de vacanciers de saison.",
+       "en": "At crowded breaks near big cities, regular surfers can become confrontational and territorial, especially at breaks that attract many seasonal holidaymakers.",
+       "es": "En los spots muy concurridos cercanos a grandes ciudades, los surfistas habituales pueden mostrarse conflictivos y territoriales, sobre todo donde llegan muchos turistas de temporada."
+      },
+      {
+       "fr": "La compétition de surf des Jeux olympiques de 2028 à Los Angeles se tiendra à Trestles, près de San Clemente.",
+       "en": "The surfing competition at the 2028 Olympic Games in Los Angeles will be held at Trestles, near San Clemente.",
+       "es": "La competición de surf de los Juegos Olímpicos de 2028 en Los Ángeles se celebrará en Trestles, cerca de San Clemente."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in the United States",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_the_United_States"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Hood River, dans l'Oregon, est connue pour ses vents forts et constants qui s'engouffrent dans les gorges du Columbia. La ville a connu son premier boom touristique après avoir été découverte comme site de windsurf, puis, plus récemment, de kitesurf. Les championnats nationaux de windsurf des États-Unis s'y sont tenus en 2001, 2009 et 2012.",
+      "en": "Hood River, in Oregon, is known for its consistently high winds channelling down the Columbia River Gorge. The town first experienced a boom in tourism after being discovered as a windsurfing site and, more recently, a kitesurfing one. The US Windsurfing National Championships were held there in 2001, 2009 and 2012.",
+      "es": "Hood River, en Oregón, es conocida por sus vientos fuertes y constantes que se canalizan por la garganta del Columbia. La ciudad vivió su primer auge turístico tras ser descubierta como lugar de windsurf y, más recientemente, de kitesurf. Los campeonatos nacionales de windsurf de Estados Unidos se celebraron allí en 2001, 2009 y 2012."
+     },
+     "tips": [
+      {
+       "fr": "À Hood River, l'autorité portuaire a aménagé un bassin abrité pour apprendre le windsurf, appelé « The Hook ».",
+       "en": "At Hood River, the Port Commission has built a protected harbour for learning windsurfing, called \"The Hook\".",
+       "es": "En Hood River, la autoridad portuaria ha construido un puerto protegido para aprender windsurf, llamado «The Hook»."
+      },
+      {
+       "fr": "À Cape Hatteras, le Service des parcs nationaux indique que la meilleure météo pour le kitesurf comme pour le windsurf se rencontre en général au printemps et à l'automne.",
+       "en": "At Cape Hatteras, the National Park Service says the best weather for both kiteboarding and windsurfing is usually in spring and autumn.",
+       "es": "En Cape Hatteras, el Servicio de Parques Nacionales indica que el mejor tiempo tanto para el kitesurf como para el windsurf suele darse en primavera y otoño."
+      },
+      {
+       "fr": "À Cape Hatteras, en kitesurf, garde toujours un œil sur les obstacles en hauteur, comme les lignes électriques près de la route.",
+       "en": "At Cape Hatteras, when kiteboarding, always be aware of overhead obstacles, such as powerlines near the road.",
+       "es": "En Cape Hatteras, cuando hagas kitesurf, ten siempre presentes los obstáculos aéreos, como los tendidos eléctricos cercanos a la carretera."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Hood River, Oregon",
+       "url": "https://en.wikipedia.org/wiki/Hood_River,_Oregon"
+      },
+      {
+       "label": "National Park Service, Cape Hatteras, Kiteboarding and Windsurfing",
+       "url": "https://www.nps.gov/caha/planyourvisit/kite-boarding-and-wind-surfing.htm"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le parc John Pennekamp, à Key Largo, en Floride, a été le premier parc sous-marin des États-Unis. Les Keys de Floride et le Flower Garden Banks National Marine Sanctuary, dans le golfe du Mexique, sont les seules formations de récifs coralliens vivants des États-Unis continentaux. À Hanauma Bay, à Oahu, environ 400 espèces de poissons ont été recensées, et la baie est connue pour ses nombreuses tortues vertes.",
+      "en": "John Pennekamp park, on Key Largo in Florida, was the first underwater park in the United States. The Florida Keys and the Flower Garden Banks National Marine Sanctuary in the Gulf of Mexico are the only living coral reef formations in the continental United States. At Hanauma Bay, on Oahu, about 400 species of fish are known to live in the bay, and it is known for its abundance of green sea turtles.",
+      "es": "El parque John Pennekamp, en Key Largo, Florida, fue el primer parque submarino de Estados Unidos. Los Cayos de Florida y el Flower Garden Banks National Marine Sanctuary, en el golfo de México, son las únicas formaciones de arrecifes de coral vivos del territorio continental de Estados Unidos. En Hanauma Bay, en Oahu, se conocen unas 400 especies de peces, y la bahía es famosa por la abundancia de tortugas verdes."
+     },
+     "tips": [
+      {
+       "fr": "À Hanauma Bay, la loi interdit de toucher, de marcher sur ou d'entrer en contact avec les têtes de corail.",
+       "en": "At Hanauma Bay, the law forbids touching, walking on or otherwise having contact with coral heads.",
+       "es": "En Hanauma Bay, la ley prohíbe tocar los corales, caminar sobre ellos o entrar en contacto con ellos."
+      },
+      {
+       "fr": "Les crèmes solaires contenant de l'oxybenzone et de l'octinoxate sont interdites dans les îles Hawaï, à cause de leurs effets mortels sur les récifs.",
+       "en": "Sunscreens containing oxybenzone and octinoxate are banned in the Hawaiian islands because of their deadly effects on coral reefs.",
+       "es": "Los protectores solares con oxibenzona y octinoxato están prohibidos en las islas de Hawái por sus efectos mortales sobre los arrecifes de coral."
+      },
+      {
+       "fr": "Dans le parc Pennekamp, à Key Largo, la statue immergée Christ of the Abyss est un site prisé des plongeurs et des adeptes du snorkeling.",
+       "en": "In Pennekamp park, on Key Largo, the underwater Christ of the Abyss statue is a popular site for scuba divers and snorkellers.",
+       "es": "En el parque Pennekamp, en Key Largo, la estatua sumergida Christ of the Abyss es un lugar popular entre buceadores y practicantes de snorkel."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, John Pennekamp Coral Reef State Park",
+       "url": "https://en.wikipedia.org/wiki/John_Pennekamp_Coral_Reef_State_Park"
+      },
+      {
+       "label": "Wikipedia, Hanauma Bay",
+       "url": "https://en.wikipedia.org/wiki/Hanauma_Bay"
       }
      ]
     }
@@ -446,6 +1315,137 @@
       {
        "label": "Wikipédia, Parc national des Calanques",
        "url": "https://fr.wikipedia.org/wiki/Parc_national_des_Calanques"
+      }
+     ]
+    }
+   }
+  },
+  "Grèce": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 100, ambulance 166, pompiers 199, garde-côtes 108, numéro d'urgence européen 112",
+     "en": "Police 100, ambulance 166, fire 199, coast guard 108, European emergency line 112",
+     "es": "Policía 100, ambulancia 166, bomberos 199, guardacostas 108, línea europea de emergencias 112",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Les vents étésiens, ou meltem, sont les vents du nord forts et secs de la mer Égée ; ils soufflent par périodes, à peu près de la mi-mai à la mi-septembre. Naxos est considérée comme un lieu venteux, idéal pour la planche à voile et le kitesurf, avec sept clubs de sport qui proposent les deux. Le vent fort et constant du détroit entre Paros et Naxos en fait un lieu de planche à voile prisé.",
+      "en": "The etesians, or meltemi, are the strong, dry north winds of the Aegean Sea; they blow periodically from about mid-May to mid-September. Naxos is considered a windy place, perfect for windsurfing and kitesurfing, with seven sports clubs offering both. The constant strong wind in the strait between Paros and Naxos makes it a favoured windsurfing location.",
+      "es": "Los vientos etesios, o meltemi, son los vientos del norte fuertes y secos del mar Egeo; soplan periódicamente, más o menos de mediados de mayo a mediados de septiembre. Naxos se considera un lugar ventoso, perfecto para el windsurf y el kitesurf, con siete clubes deportivos que ofrecen ambos. El viento fuerte y constante del estrecho entre Paros y Naxos lo convierte en un lugar de windsurf muy apreciado."
+     },
+     "tips": [
+      {
+       "fr": "Les vents étésiens se lèvent par temps clair et sans prévenir, peuvent atteindre force 7 à 8 sur l'échelle de Beaufort et sont les plus forts l'après-midi.",
+       "en": "The etesians come up in clear weather without warning, can reach force 7 to 8 on the Beaufort scale and are at their strongest in the afternoon.",
+       "es": "Los etesios se levantan con tiempo despejado y sin avisar, pueden alcanzar fuerza 7 a 8 en la escala de Beaufort y son más fuertes por la tarde."
+      },
+      {
+       "fr": "À Prasonisi, à Rhodes, les vents sont prévisibles et fiables : sans rafales, de direction constante, à des moments précis de la journée.",
+       "en": "At Prasonisi, on Rhodes, the winds are predictable and reliable: not gusty, in a constant direction and at particular times of the day.",
+       "es": "En Prasonisi, en Rodas, los vientos son predecibles y fiables: sin rachas, de dirección constante y en momentos concretos del día."
+      },
+      {
+       "fr": "À Prasonisi, le côté de la mer Égée a de bonnes vagues pour les confirmés, et celui de la Méditerranée est plat, mieux adapté aux débutants ; en juillet et août, le côté plat devient très fréquenté.",
+       "en": "At Prasonisi, the Aegean side has good waves for advanced riders, while the Mediterranean side is flat and better suited to beginners; in July and August, the flat side gets very busy.",
+       "es": "En Prasonisi, el lado del mar Egeo tiene buenas olas para riders avanzados, y el del Mediterráneo es plano y más adecuado para principiantes; en julio y agosto, el lado plano se llena mucho."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Etesian",
+       "url": "https://en.wikipedia.org/wiki/Etesian"
+      },
+      {
+       "label": "Wikipedia, Naxos",
+       "url": "https://en.wikipedia.org/wiki/Naxos"
+      },
+      {
+       "label": "Wikipedia, Paros",
+       "url": "https://en.wikipedia.org/wiki/Paros"
+      },
+      {
+       "label": "Wikipedia, Prasonisi",
+       "url": "https://en.wikipedia.org/wiki/Prasonisi"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Navagio, sur la côte de Zakynthos, est l'une des plages les plus célèbres et les plus photographiées au monde, et cette crique n'est accessible qu'en bateau. À Sarakiniko, sur l'île de Milos, les vagues poussées par les vents du nord sculptent la roche volcanique blanc grisâtre, et le site est souvent comparé à un paysage lunaire. Balos est un lagon situé entre l'île de Gramvousa et la côte de la Crète.",
+      "en": "Navagio, on the coast of Zakynthos, is one of the most famous and photographed beaches in the world, and this cove is accessible only by boat. At Sarakiniko, on the island of Milos, waves driven by north winds shape the greyish-white volcanic rock, and the area is often compared to a moonscape. Balos is a lagoon between the island of Gramvousa and the coast of Crete.",
+      "es": "Navagio, en la costa de Zante, es una de las playas más famosas y fotografiadas del mundo, y esta cala solo es accesible en barco. En Sarakiniko, en la isla de Milos, las olas empujadas por los vientos del norte esculpen la roca volcánica de un blanco grisáceo, y el lugar se compara a menudo con un paisaje lunar. Balos es una laguna situada entre la isla de Gramvousa y la costa de Creta."
+     },
+     "tips": [
+      {
+       "fr": "Pour ta sécurité, des organismes comme le British Sub-Aqua Club recommandent de ne pas faire de snorkeling seul, mais avec un partenaire, un guide ou un groupe.",
+       "en": "For safety, organisations such as the British Sub-Aqua Club recommend not snorkelling alone, but with a buddy, a guide or a tour group.",
+       "es": "Por tu seguridad, organizaciones como el British Sub-Aqua Club recomiendan no hacer snorkel solo, sino con un compañero, un guía o un grupo."
+      },
+      {
+       "fr": "Le plus grand danger pour les adeptes du snorkeling vient des embarcations de loisir proches du rivage, comme les jet-skis et les vedettes.",
+       "en": "The greatest danger to snorkellers comes from inshore leisure craft such as jet skis and speed boats.",
+       "es": "El mayor peligro para quienes hacen snorkel son las embarcaciones de recreo cercanas a la costa, como las motos de agua y las lanchas rápidas."
+      },
+      {
+       "fr": "Des éboulements de falaise ont déjà fait interdire la baignade à Navagio, en 2018 puis après un nouvel éboulement en septembre 2022.",
+       "en": "Cliff collapses have already led to swimming bans at Navagio, in 2018 and again after another landslide in September 2022.",
+       "es": "Los desprendimientos de acantilado ya han provocado prohibiciones de baño en Navagio, en 2018 y de nuevo tras otro corrimiento en septiembre de 2022."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Navagio Beach",
+       "url": "https://en.wikipedia.org/wiki/Navagio_Beach"
+      },
+      {
+       "label": "Wikipedia, Zakynthos",
+       "url": "https://en.wikipedia.org/wiki/Zakynthos"
+      },
+      {
+       "label": "Wikipedia, Sarakiniko Beach",
+       "url": "https://en.wikipedia.org/wiki/Sarakiniko_Beach"
+      },
+      {
+       "label": "Wikipedia, Gramvousa",
+       "url": "https://en.wikipedia.org/wiki/Gramvousa"
+      },
+      {
+       "label": "Wikipedia, Snorkeling",
+       "url": "https://en.wikipedia.org/wiki/Snorkeling"
       }
      ]
     }
@@ -696,6 +1696,154 @@
     }
    }
   },
+  "Italie": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, F et L, 230 V, 50 Hz",
+     "en": "Types C, F and L, 230 V, 50 Hz",
+     "es": "Tipos C, F y L, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 113, pompiers 115, ambulance 118, garde-côtes 1530, et le 112, numéro unique d'urgence européen",
+     "en": "Police 113, fire 115, ambulance 118, coast guard 1530, and 112, the European single emergency number",
+     "es": "Policía 113, bomberos 115, ambulancia 118, guardacostas 1530, y el 112, número único europeo de emergencias",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Capo Mannu est un promontoire de Sardaigne, à la pointe nord de la péninsule du Sinis. Quelques surfeurs et véliplanchistes de la région l'ont découvert vers la fin des années 1980, et il reste l'une des destinations de surf les plus recherchées d'Europe. Depuis quelques années, c'est aussi une référence en Italie pour le kitesurf dans les vagues.",
+      "en": "Capo Mannu is a promontory in Sardinia, at the northern tip of the Sinis peninsula. A few local surfers and windsurfers discovered it towards the end of the 1980s, and it remains one of the most sought-after surfing destinations in Europe. In recent years it has also become a reference point in Italy for wave kitesurfing.",
+      "es": "Capo Mannu es un promontorio de Cerdeña, en el extremo norte de la península del Sinis. Algunos surfistas y windsurfistas de la zona lo descubrieron hacia finales de los años 80, y sigue siendo uno de los destinos de surf más buscados de Europa. Desde hace unos años es también un referente en Italia para el kitesurf en olas."
+     },
+     "tips": [
+      {
+       "fr": "Le cap est exposé à tous les vents d'ouest, surtout au maestrale, et par mer forte, tu peux y voir des vagues de quelques mètres.",
+       "en": "The cape is exposed to all the westerly winds, especially the Maestrale, and in heavy seas you can see waves a few metres high there.",
+       "es": "El cabo está expuesto a todos los vientos del oeste, sobre todo al maestral, y con mar gruesa puedes ver allí olas de algunos metros."
+      },
+      {
+       "fr": "Depuis quelques années, Capo Mannu accueille tous les ans le Capo del Capo, une compétition de niveau national.",
+       "en": "For some years now, Capo Mannu has hosted the Capo del Capo every year, a national-level competition.",
+       "es": "Desde hace unos años, Capo Mannu acoge cada año el Capo del Capo, una competición de nivel nacional."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia (it), Capo Mannu",
+       "url": "https://it.wikipedia.org/wiki/Capo_Mannu"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Sur le lac de Garde, Riva, Torbole et Campione sont connues pour des vents qui attirent voile, planche à voile et kitesurf. En Sardaigne, Porto Pollo, battu en permanence par le maestrale venu du nord-ouest, est une destination historique de la voile, de la planche à voile, du kitesurf et du wingfoil. En 2016, Porto Pollo a accueilli la finale du championnat du monde de kiteboarding de l'IKA.",
+      "en": "On Lake Garda, Riva, Torbole and Campione are famous for winds that attract sailing, windsurfing and kiteboarding. In Sardinia, Porto Pollo, constantly swept by the Maestrale from the north-west, is a long-standing destination for sailing, windsurfing, kitesurfing and wingfoiling. In 2016, Porto Pollo hosted the IKA Kiteboarding World Championship finals.",
+      "es": "En el lago de Garda, Riva, Torbole y Campione son famosas por unos vientos que atraen a la vela, el windsurf y el kiteboarding. En Cerdeña, Porto Pollo, barrido constantemente por el maestral del noroeste, es un destino histórico de la vela, el windsurf, el kitesurf y el wingfoil. En 2016, Porto Pollo acogió la final del campeonato del mundo de kiteboarding de la IKA."
+     },
+     "tips": [
+      {
+       "fr": "Sur le lac de Garde, le Pelèr, un vent souvent assez soutenu, souffle dès les premières heures de la nuit, se renforce au lever du soleil et dure jusque vers midi ; il est bien plus fort dans le haut et le milieu du lac.",
+       "en": "On Lake Garda, the Pelèr, an often fairly strong wind, blows from the early hours of the night, strengthens at sunrise and lasts until around midday; it is much stronger on the upper and middle lake.",
+       "es": "En el lago de Garda, el Pelèr, un viento a menudo bastante intenso, sopla desde las primeras horas de la noche, se refuerza al amanecer y dura hasta cerca del mediodía; es mucho más fuerte en la parte alta y media del lago."
+      },
+      {
+       "fr": "L'Ora, une brise du sud, prend le relais peu après la chute du Pelèr et souffle jusqu'au coucher du soleil, en prenant de la vitesse dans le milieu et le haut du lac.",
+       "en": "The Ora, a southerly breeze, takes over shortly after the Pelèr drops and blows until sunset, gaining speed on the middle and upper lake.",
+       "es": "La Ora, una brisa del sur, toma el relevo poco después de que caiga el Pelèr y sopla hasta la puesta de sol, ganando velocidad en la parte media y alta del lago."
+      },
+      {
+       "fr": "Sur le lac de Garde, la planche à voile est permise d'une heure après le lever du soleil jusqu'à une heure avant son coucher, à bonne distance des zones de baignade.",
+       "en": "On Lake Garda, windsurfing is allowed from one hour after sunrise until one hour before sunset, at a safe distance from bathing areas.",
+       "es": "En el lago de Garda, el windsurf está permitido desde una hora después del amanecer hasta una hora antes de la puesta de sol, a una distancia segura de las zonas de baño."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Lake Garda",
+       "url": "https://en.wikipedia.org/wiki/Lake_Garda"
+      },
+      {
+       "label": "Wikipedia (it), Lago di Garda",
+       "url": "https://it.wikipedia.org/wiki/Lago_di_Garda"
+      },
+      {
+       "label": "Wikipedia (it), Porto Puddu",
+       "url": "https://it.wikipedia.org/wiki/Porto_Puddu"
+      },
+      {
+       "label": "Wikipedia, Porto Pollo",
+       "url": "https://en.wikipedia.org/wiki/Porto_Pollo"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Tavolara est une petite île au large de la côte nord-est de la Sardaigne, et ses eaux sont un spot de plongée prisé. L'île et les eaux alentour font partie de l'aire marine protégée de Tavolara et Punta Coda Cavallo, créée en 1997. Au large de San Fruttuoso, entre Camogli et Portofino, le Christ des Abysses, une statue de bronze posée sur le fond en 1954, a aujourd'hui son socle à 14,4 mètres de profondeur, dans l'aire marine protégée de Portofino.",
+      "en": "Tavolara is a small island off the north-east coast of Sardinia, and the water around it is a popular spot for scuba diving. The island and the surrounding waters are part of the Tavolara and Punta Coda Cavallo Marine Preserve, created in 1997. Off San Fruttuoso, between Camogli and Portofino, the Christ of the Abyss, a bronze statue placed on the seabed in 1954, now stands on a base at a depth of 14.4 metres, inside the Portofino marine protected area.",
+      "es": "Tavolara es una pequeña isla frente a la costa noreste de Cerdeña, y sus aguas son un lugar popular para el buceo. La isla y las aguas circundantes forman parte del Área Marina Protegida de Tavolara y Punta Coda Cavallo, creada en 1997. Frente a San Fruttuoso, entre Camogli y Portofino, el Cristo de los Abismos, una estatua de bronce colocada en el fondo en 1954, tiene hoy su base a 14,4 metros de profundidad, dentro del área marina protegida de Portofino."
+     },
+     "tips": [
+      {
+       "fr": "Les protections de l'aire marine de Tavolara limitent certains usages touristiques de la zone.",
+       "en": "The environmental protections placed on the Tavolara marine park restrict some tourist uses of the area.",
+       "es": "Las protecciones ambientales del parque marino de Tavolara restringen algunos usos turísticos de la zona."
+      },
+      {
+       "fr": "La plongée jusqu'au Christ des Abysses est assez simple et peu profonde : elle demande seulement d'être accompagné par des guides inscrits auprès de la Région Ligurie, car le site est dans l'aire marine protégée de Portofino.",
+       "en": "The dive to the Christ of the Abyss is fairly simple and shallow: it only requires being accompanied by guides registered with the Liguria Region, because the site lies within the Portofino marine protected area.",
+       "es": "La inmersión hasta el Cristo de los Abismos es bastante sencilla y poco profunda: solo requiere ir con guías inscritos en la Región de Liguria, porque el lugar está dentro del área marina protegida de Portofino."
+      },
+      {
+       "fr": "La réserve du Zingaro, en Sicile, englobe aussi la mer voisine ; sans aucune route, elle se visite à pied, et tu rejoins ses plages par des sentiers assez raides.",
+       "en": "The Zingaro Reserve in Sicily also includes the adjacent sea; with no roads, it can only be visited on foot, and its beaches are reached along rather steep paths.",
+       "es": "La reserva del Zingaro, en Sicilia, incluye también el mar adyacente; sin ninguna carretera, solo se puede visitar a pie, y a sus playas se llega por senderos bastante empinados."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Tavolara",
+       "url": "https://en.wikipedia.org/wiki/Tavolara_Island"
+      },
+      {
+       "label": "Wikipedia (it), Cristo degli abissi",
+       "url": "https://it.wikipedia.org/wiki/Cristo_degli_abissi"
+      },
+      {
+       "label": "Wikipedia, Zingaro Nature Reserve",
+       "url": "https://en.wikipedia.org/wiki/Riserva_naturale_dello_Zingaro"
+      }
+     ]
+    }
+   }
+  },
   "Maroc": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -814,6 +1962,554 @@
       {
        "label": "Wikipedia, Essaouira",
        "url": "https://en.wikipedia.org/wiki/Essaouira"
+      }
+     ]
+    }
+   }
+  },
+  "Mexique": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Peso mexicain (MXN)",
+     "en": "Mexican peso (MXN)",
+     "es": "Peso mexicano (MXN)",
+     "src": {
+      "label": "Wikipedia, Mexican peso",
+      "url": "https://en.wikipedia.org/wiki/Mexican_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V ou 127 V, 60 Hz",
+     "en": "Types A and B, 120 V or 127 V, 60 Hz",
+     "es": "Tipos A y B, 120 V o 127 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, ambulance et pompiers 911, plainte anonyme 089",
+     "en": "Police, ambulance and fire 911, anonymous complaint 089",
+     "es": "Policía, ambulancia y bomberos 911, denuncia anónima 089",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Dans les années 1960, la route 200 a été construite pour relier les villes côtières d'Oaxaca à Acapulco, et des surfeurs et d'autres touristes ont commencé à découvrir les plages tranquilles autour de Puerto Escondido. La vague de la plage de Zicatela, surnommée « Mexican Pipeline » pour sa puissance et sa forme proches de celles de Banzai Pipeline, attire des surfeurs et des bodyboarders du monde entier. Chaque année en novembre, des compétitions de surf s'y tiennent.",
+      "en": "In the 1960s, Highway 200 was built, connecting Oaxacan coastal towns with Acapulco, and surfers and other tourists began to find the quiet beaches around Puerto Escondido. The wave that breaks on Zicatela Beach, nicknamed the \"Mexican Pipeline\" for its power and shape similar to the Banzai Pipeline, draws surfers and bodyboarders from around the world. Surfing competitions are held there every year in November.",
+      "es": "En los años 60 se construyó la carretera 200, que une los pueblos costeros de Oaxaca con Acapulco, y surfistas y otros turistas empezaron a descubrir las playas tranquilas de los alrededores de Puerto Escondido. La ola que rompe en la playa de Zicatela, apodada «Mexican Pipeline» por su potencia y forma similares a las de Banzai Pipeline, atrae a surfistas y bodyboarders de todo el mundo. Cada año en noviembre se celebran allí competiciones de surf."
+     },
+     "tips": [
+      {
+       "fr": "Zicatela reste une plage de surfeurs : le fort courant d'arrachement la rend impropre à la baignade.",
+       "en": "Zicatela is still a surfers' beach: the strong rip current makes it unsuitable for swimming.",
+       "es": "Zicatela sigue siendo una playa de surfistas: la fuerte corriente de resaca la hace inadecuada para el baño."
+      },
+      {
+       "fr": "À l'ouest de Zicatela, Playa Marinero a des vagues assez douces pour les surfeurs débutants et le bodyboard.",
+       "en": "West of Zicatela, Playa Marinero has waves gentle enough for beginner surfers and bodyboarding.",
+       "es": "Al oeste de Zicatela, Playa Marinero tiene olas lo bastante suaves para surfistas principiantes y para el bodyboard."
+      },
+      {
+       "fr": "À Puerto Escondido, le milieu et la fin de l'été sont la basse saison touristique, mais une période de choix pour les vagues.",
+       "en": "At Puerto Escondido, mid to late summer is low season for tourists, but a prime time for waves.",
+       "es": "En Puerto Escondido, mediados y finales del verano son temporada baja para el turismo, pero un momento óptimo para las olas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Puerto Escondido",
+       "url": "https://en.wikipedia.org/wiki/Puerto_Escondido"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "La Ventana est un petit village de pêcheurs de la mer de Cortés, en Basse-Californie du Sud. Dans les années 2020, il est devenu populaire auprès des voyageurs d'aventure qui viennent faire du kitesurf dans ses brises côtières régulières. On y pratique aussi la planche à voile.",
+      "en": "La Ventana is a small fishing village on the Sea of Cortez in Baja California Sur. In the 2020s it has grown popular with outdoor adventure travellers who come to kitesurf in the dependable coastal breezes. Windsurfing is practised there too.",
+      "es": "La Ventana es un pequeño pueblo de pescadores del mar de Cortés, en Baja California Sur. En la década de 2020 se ha vuelto popular entre los viajeros de aventura que vienen a hacer kitesurf con sus brisas costeras constantes. También se practica allí el windsurf."
+     },
+     "tips": [
+      {
+       "fr": "Quand on parle de La Ventana, on désigne en général deux petites villes contiguës : La Ventana au sud et El Sargento au nord.",
+       "en": "When people say La Ventana, they usually mean two small contiguous towns: La Ventana in the south and El Sargento in the north.",
+       "es": "Cuando se habla de La Ventana, normalmente se trata de dos pequeñas localidades contiguas: La Ventana al sur y El Sargento al norte."
+      },
+      {
+       "fr": "Des écoles y proposent des cours de kitesurf et la location de matériel, et l'une d'elles enseigne aussi la planche à voile.",
+       "en": "Schools there offer kitesurfing lessons and equipment rental, and one also teaches windsurfing.",
+       "es": "Allí hay escuelas que ofrecen clases de kitesurf y alquiler de material, y una de ellas también enseña windsurf."
+      },
+      {
+       "fr": "En Basse-Californie du Sud, les vents dominants viennent de l'ouest au printemps, du sud et du sud-ouest en été, du nord-ouest en automne et du nord et du nord-ouest en hiver.",
+       "en": "In Baja California Sur, the prevailing winds are from the west in spring, from the south and south-west in summer, from the north-west in autumn and from the north and north-west in winter.",
+       "es": "En Baja California Sur, los vientos dominantes soplan del oeste en primavera, del sur y del suroeste en verano, del noroeste en otoño y del norte y noroeste en invierno."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikivoyage, La Ventana",
+       "url": "https://en.wikivoyage.org/wiki/La_Ventana"
+      },
+      {
+       "label": "Wikipedia, Baja California Sur",
+       "url": "https://en.wikipedia.org/wiki/Baja_California_Sur"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Grâce à sa vie marine abondante, à ses récifs coralliens et à l'eau claire et chaude de la mer des Caraïbes, Cozumel est considérée comme l'une des meilleures destinations de plongée au monde. À Cabo Pulmo, la baie de Pulmo abrite le plus ancien des trois seuls récifs coralliens de la côte ouest de l'Amérique du Nord.",
+      "en": "Thanks to its abundant marine life and coral reefs, and the clear, warm Caribbean water, Cozumel is considered one of the best scuba-diving destinations in the world. At Cabo Pulmo, Pulmo Bay is home to the oldest of only three coral reefs on the west coast of North America.",
+      "es": "Gracias a su abundante vida marina, a sus arrecifes de coral y al agua clara y cálida del Caribe, Cozumel se considera uno de los mejores destinos de buceo del mundo. En Cabo Pulmo, la bahía de Pulmo alberga el más antiguo de los tres únicos arrecifes de coral de la costa oeste de América del Norte."
+     },
+     "tips": [
+      {
+       "fr": "Dans le parc national Arrecifes de Cozumel, créé en 1996, il est interdit de toucher ou de prélever la vie marine.",
+       "en": "In the Arrecifes de Cozumel National Park, established in 1996, touching or removing any marine life is forbidden.",
+       "es": "En el Parque Nacional Arrecifes de Cozumel, creado en 1996, está prohibido tocar o retirar la vida marina."
+      },
+      {
+       "fr": "Depuis septembre 2019, le parc national Arrecifes de Cozumel ferme à tour de rôle certains récifs au tourisme pour les laisser récupérer.",
+       "en": "Since September 2019, the Arrecifes de Cozumel National Park has temporarily closed selected reefs to tourism in rotation so they can recover.",
+       "es": "Desde septiembre de 2019, el Parque Nacional Arrecifes de Cozumel cierra temporalmente por turnos algunos arrecifes al turismo para que se recuperen."
+      },
+      {
+       "fr": "À Holbox, la saison des requins-baleines va de juin à septembre.",
+       "en": "At Holbox, the whale shark season runs from June to September.",
+       "es": "En Holbox, la temporada del tiburón ballena va de junio a septiembre."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Cozumel",
+       "url": "https://en.wikipedia.org/wiki/Cozumel"
+      },
+      {
+       "label": "Wikipedia, Cabo Pulmo National Park",
+       "url": "https://en.wikipedia.org/wiki/Cabo_Pulmo_National_Park"
+      },
+      {
+       "label": "Wikipedia, Isla Holbox",
+       "url": "https://en.wikipedia.org/wiki/Isla_Holbox"
+      }
+     ]
+    }
+   }
+  },
+  "Nouvelle-Zélande": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Dollar néo-zélandais (NZD)",
+     "en": "New Zealand dollar (NZD)",
+     "es": "Dólar neozelandés (NZD)",
+     "src": {
+      "label": "Wikipedia, New Zealand dollar",
+      "url": "https://en.wikipedia.org/wiki/New_Zealand_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Type I, 230 V, 50 Hz",
+     "en": "Type I, 230 V, 50 Hz",
+     "es": "Tipo I, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "111 pour la police, l'ambulance et les pompiers (sur mobile, le 112 et le 911 renvoient vers le 111)",
+     "en": "111 for police, ambulance and fire (on mobile phones, 112 and 911 redirect to 111)",
+     "es": "111 para la policía, la ambulancia y los bomberos (en móvil, el 112 y el 911 redirigen al 111)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf faisait partie de la culture maorie avant l'arrivée des colons européens au XIXe siècle : on l'appelait whakahekeheke. Il a été relancé après la tournée du Hawaïen Duke Kahanamoku en 1915. En 1958, deux maîtres nageurs américains, Bing Copeland et Rick Stoner, venus séjourner au club de sauvetage de Piha, ont introduit l'idée de surfer en travers de la face de la vague, sur une planche plus petite.",
+      "en": "Surfing was part of Māori culture before the arrival of European settlers in the 19th century, and the practice was called whakahekeheke. It was later revived following a tour of New Zealand by the Hawaiian surfer Duke Kahanamoku in 1915. In 1958, two American lifeguards, Bing Copeland and Rick Stoner, came to stay at Piha Surf Lifesaving Club and introduced the concept of surfing across the face of the wave on a smaller board.",
+      "es": "El surf formaba parte de la cultura maorí antes de la llegada de los colonos europeos en el siglo XIX, y la práctica se llamaba whakahekeheke. Más tarde se reavivó tras una gira por Nueva Zelanda del surfista hawaiano Duke Kahanamoku en 1915. En 1958, dos socorristas estadounidenses, Bing Copeland y Rick Stoner, fueron a alojarse en el club de salvamento de Piha e introdujeron la idea de surfear a lo largo de la pared de la ola con una tabla más pequeña."
+     },
+     "tips": [
+      {
+       "fr": "La côte ouest est particulièrement régulière, avec de grosses houles et des vents forts, alors que la côte est est dominée par les houles de la saison des cyclones.",
+       "en": "The west coast is notably consistent, with big swells and high winds, whereas the east coast is dominated by cyclone-season swells.",
+       "es": "La costa oeste es especialmente regular, con grandes marejadas y vientos fuertes, mientras que en la costa este dominan las marejadas de la temporada de ciclones."
+      },
+      {
+       "fr": "L'hiver est plus régulier que l'été, avec une houle de sud-est.",
+       "en": "Winter is more consistent than summer, with a south-easterly swell.",
+       "es": "El invierno es más regular que el verano, con marejada del sureste."
+      },
+      {
+       "fr": "Raglan est connue pour la régularité de ses vagues, et beaucoup de gens viennent y apprendre à surfer dans l'une des écoles locales.",
+       "en": "Raglan is particularly known for its consistent surf, and many people visit the small town to learn surfing from one of the local surf schools.",
+       "es": "Raglan es especialmente conocida por la regularidad de sus olas, y mucha gente visita el pequeño pueblo para aprender a surfear en una de las escuelas locales."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in New Zealand",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_New_Zealand"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Les îles Poor Knights, à 22 km au large de la côte est du Northland, sont une réserve naturelle et un site de plongée prisé, avec des sorties en bateau qui partent en général de Tutukaka. La grotte de Rikoriko y est la plus grande grotte marine par son volume de l'hémisphère sud. La réserve marine de Cape Rodney-Okakari Point, où se trouve Goat Island, a été créée en 1975 : c'est la première réserve marine de Nouvelle-Zélande.",
+      "en": "The Poor Knights Islands, 22 km off the east coast of Northland, are a nature reserve and a popular diving spot, with boat tours typically departing from Tutukaka. Rikoriko Cave there is the largest sea cave by volume in the southern hemisphere. The Cape Rodney-Okakari Point Marine Reserve, where Goat Island lies, was created in 1975 as the first marine reserve in New Zealand.",
+      "es": "Las islas Poor Knights, a 22 km de la costa este de Northland, son una reserva natural y un lugar de buceo popular, con salidas en barco que suelen partir de Tutukaka. La cueva de Rikoriko es allí la mayor cueva marina por volumen del hemisferio sur. La reserva marina de Cape Rodney-Okakari Point, donde está Goat Island, se creó en 1975 como la primera reserva marina de Nueva Zelanda."
+     },
+     "tips": [
+      {
+       "fr": "Aux Poor Knights, il faut un permis pour débarquer sur les îles ou y amarrer un bateau, et les permis ne sont en général accordés que pour la recherche scientifique.",
+       "en": "At the Poor Knights, a permit is required to land on the islands or tie boats up, and permits are usually granted only for scientific research.",
+       "es": "En las Poor Knights, se necesita un permiso para desembarcar en las islas o amarrar barcos, y los permisos normalmente solo se conceden para investigación científica."
+      },
+      {
+       "fr": "Dans la réserve de Goat Island, la mer ne convient pas aux activités dans l'eau par vent d'est ou de nord-est de 20 nœuds ou plus, ni avec une houle d'est ou de nord-est de plus d'un mètre.",
+       "en": "In the Goat Island reserve, the sea is unsuitable for in-water activities during east or north-east winds of 20 knots or more, and east or north-east swells of more than a metre.",
+       "es": "En la reserva de Goat Island, el mar no es apto para actividades en el agua con vientos del este o del noreste de 20 nudos o más, ni con marejada del este o del noreste de más de un metro."
+      },
+      {
+       "fr": "Dans la réserve de Goat Island, il est interdit de pêcher, de nourrir les poissons, de déplacer les rochers sous l'eau ou de casser de petits animaux fragiles comme les hydroïdes, les coraux dentelle et les éponges.",
+       "en": "In the Goat Island reserve, you must not fish, feed fish, move underwater rocks or break off small fragile animals such as hydroids, lace corals and sponges.",
+       "es": "En la reserva de Goat Island está prohibido pescar, dar de comer a los peces, mover rocas bajo el agua o romper pequeños animales frágiles como hidroides, corales de encaje y esponjas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Poor Knights Islands",
+       "url": "https://en.wikipedia.org/wiki/Poor_Knights_Islands"
+      },
+      {
+       "label": "Wikipedia, Cape Rodney-Okakari Point Marine Reserve",
+       "url": "https://en.wikipedia.org/wiki/Cape_Rodney-Okakari_Point_Marine_Reserve"
+      }
+     ]
+    }
+   }
+  },
+  "Philippines": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Peso philippin (PHP)",
+     "en": "Philippine peso (PHP)",
+     "es": "Peso filipino (PHP)",
+     "src": {
+      "label": "Wikipedia, Philippine peso",
+      "url": "https://en.wikipedia.org/wiki/Philippine_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B et C, 230 V, 60 Hz",
+     "en": "Types A, B and C, 230 V, 60 Hz",
+     "es": "Tipos A, B y C, 230 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, ambulance et pompiers 911, depuis un mobile 112",
+     "en": "Police, ambulance and fire 911, from a mobile phone 112",
+     "es": "Policía, ambulancia y bomberos 911, desde un móvil 112",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Depuis le 6 août 2023, une loi reconnaît Baler comme le berceau du surf philippin. Le surfeur américain Steve Scott a fait connaître Baler après y être venu en 1972, et le film Apocalypse Now, sorti en 1979 et tourné sur place, est aussi crédité d'avoir popularisé la discipline. Siargao est connue comme la capitale du surf des Philippines.",
+      "en": "Since 6 August 2023, a law has recognised Baler as the Birthplace of Philippine Surfing. American surfer Steve Scott popularised Baler as a surfing destination after visiting it in 1972, and the 1979 film Apocalypse Now, shot there, is also credited with promoting the sport. Siargao is known as the surfing capital of the Philippines.",
+      "es": "Desde el 6 de agosto de 2023, una ley reconoce a Baler como la cuna del surf filipino. El surfista estadounidense Steve Scott dio a conocer Baler como destino de surf tras visitarlo en 1972, y la película Apocalypse Now, estrenada en 1979 y rodada allí, también se considera un impulso para la disciplina. Siargao es conocida como la capital del surf de Filipinas."
+     },
+     "tips": [
+      {
+       "fr": "À Siargao, les conditions sont excellentes surtout pendant la mousson du sud-ouest, l'habagat, d'août à décembre, quand le vent dominant est offshore.",
+       "en": "In Siargao, conditions are excellent especially during the south-west monsoon, the habagat, from August to December, when the prevailing wind is offshore.",
+       "es": "En Siargao, las condiciones son excelentes sobre todo durante el monzón del suroeste, el habagat, de agosto a diciembre, cuando el viento dominante sopla de tierra."
+      },
+      {
+       "fr": "Cloud 9 est une vague de récif qui déferle vers la droite, réputée pour ses tubes épais et creux.",
+       "en": "Cloud 9 is a right-breaking reef wave with a reputation for thick, hollow tubes.",
+       "es": "Cloud 9 es una ola de arrecife que rompe hacia la derecha, con fama de tubos gruesos y huecos."
+      },
+      {
+       "fr": "Cloud 9 est si fréquenté que les surfeurs l'appellent « Crowd 9 ».",
+       "en": "Cloud 9 is so crowded that surfers nickname it \"Crowd 9\".",
+       "es": "Cloud 9 está tan concurrido que los surfistas lo llaman «Crowd 9»."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Baler, Aurora",
+       "url": "https://en.wikipedia.org/wiki/Baler,_Aurora"
+      },
+      {
+       "label": "Wikipedia, Siargao",
+       "url": "https://en.wikipedia.org/wiki/Siargao"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "À Boracay, le principal indicateur du passage entre les deux saisons, l'Amihan et l'Habagat, est le changement de direction du vent. Bulabog Beach, sur la côte est, est la principale zone de planche à voile et de kiteboarding de l'île. Pendant l'Amihan, des collines canalisent le vent d'est vers cette plage.",
+      "en": "On Boracay, the main indicator of the switch between the two seasons, Amihan and Habagat, is the change in wind direction. Bulabog Beach, on the east side, is the island's main windsurfing and kiteboarding area. During Amihan, hills channel the wind from the east onshore onto this beach.",
+      "es": "En Boracay, el principal indicador del cambio entre las dos estaciones, Amihan y Habagat, es el cambio de dirección del viento. Bulabog Beach, en el lado este, es la principal zona de windsurf y kiteboarding de la isla. Durante el Amihan, unas colinas canalizan el viento del este hacia esta playa."
+     },
+     "tips": [
+      {
+       "fr": "Boracay est en général en Amihan d'octobre à mars, avec un vent dominant du nord-est, et en Habagat le reste de l'année, avec un vent dominant de l'ouest.",
+       "en": "Boracay is generally in the Amihan pattern from October to March, with a prevailing north-east wind, and in the Habagat pattern for the rest of the year, with a prevailing west wind.",
+       "es": "Boracay suele estar en el patrón Amihan de octubre a marzo, con viento dominante del noreste, y en el patrón Habagat el resto del año, con viento dominante del oeste."
+      },
+      {
+       "fr": "Pendant l'Amihan, les eaux de Bulabog, protégées par le récif, sont relativement sûres pour la planche à voile et le kitesurf.",
+       "en": "During Amihan, the reef-protected waters off Bulabog are relatively safe for windsurfing and kitesurfing.",
+       "es": "Durante el Amihan, las aguas de Bulabog, protegidas por el arrecife, son relativamente seguras para el windsurf y el kitesurf."
+      },
+      {
+       "fr": "Les tempêtes tropicales peuvent toucher Boracay à tout moment de l'année, surtout pendant l'Habagat.",
+       "en": "Tropical storms can affect Boracay at any time of year, and are most likely during Habagat.",
+       "es": "Las tormentas tropicales pueden afectar a Boracay en cualquier época del año, y son más probables durante el Habagat."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Boracay",
+       "url": "https://en.wikipedia.org/wiki/Boracay"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Anilao est considérée comme le berceau de la plongée sous-marine aux Philippines. Apo Island abrite plus de 650 espèces de poissons recensées, et en 1982 ses pêcheurs y ont choisi le site d'un sanctuaire marin. Au large de Coron, une douzaine de navires de guerre japonais coulés, entre 10 et 40 m de fond, forment une destination de plongée.",
+      "en": "Anilao is considered the birthplace of scuba diving in the Philippines. Apo Island is home to over 650 documented fish species, and in 1982 its local fishermen selected the site for a marine sanctuary. Off Coron, a dozen sunken Japanese warships, at depths of 10 to 40 m, form a diving destination.",
+      "es": "Anilao se considera la cuna del buceo en Filipinas. Apo Island alberga más de 650 especies de peces documentadas, y en 1982 sus pescadores eligieron allí el sitio de un santuario marino. Frente a Coron, una docena de buques de guerra japoneses hundidos, a entre 10 y 40 m de profundidad, forman un destino de buceo."
+     },
+     "tips": [
+      {
+       "fr": "À Apo Island, les visiteurs paient un droit pour entrer sur l'île et pour plonger ou faire du snorkeling dans le sanctuaire marin ; il sert à garder le sanctuaire propre et en bon état.",
+       "en": "At Apo Island, visitors pay a fee to enter the island and to snorkel or dive in the marine sanctuary; it is used to keep the sanctuary clean and in good condition.",
+       "es": "En Apo Island, los visitantes pagan una tasa para entrar en la isla y para hacer snorkel o bucear en el santuario marino; sirve para mantener el santuario limpio y en buen estado."
+      },
+      {
+       "fr": "À Malapascua, Monad Shoal, à 30 à 35 minutes de bateau, est connu comme le seul endroit au monde où l'on peut voir régulièrement des requins renards, au lever du soleil et juste avant ; son sommet, presque plat, est entre 20 et 24 m de fond.",
+       "en": "At Malapascua, Monad Shoal, a 30 to 35 minute boat ride away, is best known as the only place in the world where thresher sharks can be seen regularly at and just before sunrise; its flattish top lies at a depth of 20 to 24 m.",
+       "es": "En Malapascua, Monad Shoal, a 30 o 35 minutos en barco, es conocido como el único lugar del mundo donde se pueden ver con regularidad tiburones zorro al amanecer y justo antes; su cima, casi plana, está a entre 20 y 24 m de profundidad."
+      },
+      {
+       "fr": "À Anilao, méfie-toi des poissons-pierres en eau peu profonde.",
+       "en": "At Anilao, be wary of stonefish in shallow waters.",
+       "es": "En Anilao, ten cuidado con los peces piedra en aguas poco profundas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Anilao",
+       "url": "https://en.wikipedia.org/wiki/Anilao"
+      },
+      {
+       "label": "Wikipedia, Apo Island",
+       "url": "https://en.wikipedia.org/wiki/Apo_Island"
+      },
+      {
+       "label": "Wikipedia, Coron, Palawan",
+       "url": "https://en.wikipedia.org/wiki/Coron,_Palawan"
+      },
+      {
+       "label": "Wikipedia, Malapascua",
+       "url": "https://en.wikipedia.org/wiki/Malapascua"
+      }
+     ]
+    }
+   }
+  },
+  "Portugal": {
+   "reviewed": "2026-11-30",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F (le type E est très rare), 230 V, 50 Hz",
+     "en": "Types C and F (type E is very rare), 230 V, 50 Hz",
+     "es": "Tipos C y F (el tipo E es muy raro), 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 (police, ambulance, pompiers), feux de forêt 117, urgence sociale 144",
+     "en": "112 (police, ambulance, fire), forest fire 117, social emergency 144",
+     "es": "112 (policía, ambulancia, bomberos), incendio forestal 117, emergencia social 144",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Nazaré est célèbre pour ses vagues géantes et ses compétitions de surf. Ces vagues se forment grâce au canyon sous-marin de Nazaré, qui amplifie et concentre la houle. Le record de la plus haute vague surfée y a été établi en 2020, avec une vague mesurée à 26,2 mètres.",
+      "en": "Nazaré is famous for its huge waves and surfing competitions. These waves form because of the underwater Nazaré Canyon, which increases and converges the incoming swell. The record for the tallest wave ever surfed was set there in 2020, at a wave measured at 26.2 metres.",
+      "es": "Nazaré es famosa por sus olas enormes y sus competiciones de surf. Estas olas se forman gracias al cañón submarino de Nazaré, que aumenta y concentra el oleaje. El récord de la ola más alta surfeada se estableció allí en 2020, con una ola medida en 26,2 metros."
+     },
+     "tips": [
+      {
+       "fr": "Peniche offre des plages et des vagues orientées dans trois directions très différentes, ce qui en fait une destination fiable pour les surfeurs.",
+       "en": "Peniche has beaches and breaks facing three distinctly different directions, making it a consistent destination for surfers.",
+       "es": "Peniche tiene playas y rompientes orientadas en tres direcciones muy distintas, lo que la convierte en un destino fiable para los surfistas."
+      },
+      {
+       "fr": "Le spot de Coxos, à Ericeira, est connu comme l'un des meilleurs d'Europe pour le surf de haut niveau et n'est pas fait pour les débutants.",
+       "en": "The Coxos break at Ericeira is known as one of the best professional surfing areas in Europe, and not an area for beginners.",
+       "es": "La rompiente de Coxos, en Ericeira, es conocida como una de las mejores zonas de surf profesional de Europa y no es una zona para principiantes."
+      },
+      {
+       "fr": "Pour voir les compétitions de surf à Nazaré, des points de vue comme le phare du fort de São Miguel Arcanjo attirent de nombreux visiteurs.",
+       "en": "To watch the surfing competitions at Nazaré, viewing points such as the lighthouse at the Fort of São Miguel Arcanjo attract many visitors.",
+       "es": "Para ver las competiciones de surf en Nazaré, miradores como el faro del fuerte de São Miguel Arcanjo atraen a muchos visitantes."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Nazaré",
+       "url": "https://en.wikipedia.org/wiki/Nazar%C3%A9,_Portugal"
+      },
+      {
+       "label": "Wikipedia, Nazaré Canyon",
+       "url": "https://en.wikipedia.org/wiki/Nazar%C3%A9_Canyon"
+      },
+      {
+       "label": "Wikipedia, Peniche, Portugal",
+       "url": "https://en.wikipedia.org/wiki/Peniche,_Portugal"
+      },
+      {
+       "label": "Wikipedia, Ericeira",
+       "url": "https://en.wikipedia.org/wiki/Ericeira"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "À Peniche, de longues plages sont populaires pour le kitesurf et la planche à voile. Ces plages sont régulièrement ventées. Dans les années 1990, la plage de Guincho a accueilli une étape de la coupe du monde de planche à voile.",
+      "en": "At Peniche, long beaches are popular for kite surfing and windsurfing. These beaches are consistently windy. In the 1990s, Guincho beach was one of the locations for the windsurfing world cup.",
+      "es": "En Peniche, largas playas son populares para el kitesurf y el windsurf. Estas playas tienen viento con regularidad. En los años 90, la playa de Guincho fue una de las sedes de la copa del mundo de windsurf."
+     },
+     "tips": [
+      {
+       "fr": "La Nortada est un vent d'été de secteur nord qui souffle le long de la côte ouest de la péninsule Ibérique, surtout de juin à septembre ; sa direction principale est nord-nord-ouest.",
+       "en": "The Nortada is a summer wind from northerly directions along the west coast of the Iberian Peninsula, mainly between June and September; its main direction is north-north-west.",
+       "es": "La Nortada es un viento de verano de componente norte que sopla a lo largo de la costa oeste de la península ibérica, sobre todo de junio a septiembre; su dirección principal es nornoroeste."
+      },
+      {
+       "fr": "La Nortada est renforcée localement à la plage de Guincho, près de Lisbonne, un spot populaire de planche à voile et de kitesurf.",
+       "en": "The Nortada is locally amplified at Guincho beach, near Lisbon, a popular windsurfing and kitesurfing spot.",
+       "es": "La Nortada se refuerza localmente en la playa de Guincho, cerca de Lisboa, un lugar popular de windsurf y kitesurf."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Peniche, Portugal",
+       "url": "https://en.wikipedia.org/wiki/Peniche,_Portugal"
+      },
+      {
+       "label": "Wikipedia, Praia do Guincho",
+       "url": "https://en.wikipedia.org/wiki/Praia_do_Guincho"
+      },
+      {
+       "label": "Wikipedia, Nortada",
+       "url": "https://en.wikipedia.org/wiki/Nortada"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Les Berlengas sont un petit archipel de l'Atlantique, à 10 à 17 km au large de Peniche. Berlenga Grande fait partie de la Réserve naturelle des Berlengas, une aire protégée où vivent des espèces marines. L'archipel est entré en 2011 dans le Réseau mondial des réserves de biosphère de l'UNESCO.",
+      "en": "The Berlengas are a small Atlantic archipelago, 10 to 17 km off the coast of Peniche. Berlenga Grande is part of the Berlengas Natural Reserve, a protected area home to marine species. In 2011 the archipelago was included in UNESCO's World Network of Biosphere Reserves.",
+      "es": "Las Berlengas son un pequeño archipiélago atlántico situado a entre 10 y 17 km de la costa de Peniche. Berlenga Grande forma parte de la Reserva Natural de las Berlengas, un área protegida que alberga especies marinas. En 2011 el archipiélago se incluyó en la Red Mundial de Reservas de la Biosfera de la UNESCO."
+     },
+     "tips": [
+      {
+       "fr": "En été, un ferry permet de rejoindre les îles depuis Peniche.",
+       "en": "In summer, the islands can be visited by taking a ferryboat from Peniche.",
+       "es": "En verano, se puede visitar las islas tomando un ferri desde Peniche."
+      },
+      {
+       "fr": "Au moins 44 espèces de poissons ont été recensées dans les eaux des îles, lors de deux expéditions d'étude.",
+       "en": "At least 44 species of fish are known from the waters around the islands, from two study expeditions.",
+       "es": "Se conocen al menos 44 especies de peces en las aguas que rodean las islas, gracias a dos expediciones de estudio."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Berlengas",
+       "url": "https://en.wikipedia.org/wiki/Berlengas"
+      },
+      {
+       "label": "Wikipedia, Peniche, Portugal",
+       "url": "https://en.wikipedia.org/wiki/Peniche,_Portugal"
       }
      ]
     }
