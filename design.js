@@ -25,7 +25,7 @@
     if(button.classList.contains('active'))button.setAttribute('aria-current','page');
   });
   // Interface v2 : quatre entrées (Accueil, Explorer, Voyages, Profil), dans l’ordre d’index.html. Jeu et Défis s’ouvrent depuis Profil > Jouer.
-  nav.insertAdjacentHTML('beforeend', `<div class="sidebar-bottom"><button class="sidebar-poulpy" type="button"><img src="assets/poulpy/scenes/travel-v2.webp" alt="" loading="lazy" decoding="async"><b>Une question ?</b><span>Poulpy est là pour toi.</span><i>Discuter avec Poulpy</i></button><button class="sidebar-settings" type="button">${icon('settings')} Réglages</button><button class="sidebar-user" type="button"><span class="user-initial"></span><span><b class="user-name"></b><small id="sidebarXp"></small></span></button><span class="sidebar-motto">Moins de traces. Plus de souvenirs.</span></div>`);
+  nav.insertAdjacentHTML('beforeend', `<div class="sidebar-bottom"><button class="sidebar-poulpy" type="button"><img src="assets/poulpy/adulte/voyageur.webp" alt="" loading="lazy" decoding="async"><b>Une question ?</b><span>Poulpy est là pour toi.</span><i>Discuter avec Poulpy</i></button><button class="sidebar-settings" type="button">${icon('settings')} Réglages</button><button class="sidebar-user" type="button"><span class="user-initial"></span><span><b class="user-name"></b><small id="sidebarXp"></small></span></button><span class="sidebar-motto">Moins de traces. Plus de souvenirs.</span></div>`);
   $('.sidebar-poulpy').onclick = openChat;
   // Communauté (ordinateur seulement) : rangée en bas du menu, avec les Réglages ; le menu principal garde ses quatre entrées.
   {const c=$('.n-community',nav),s=$('.sidebar-settings',nav);if(c&&s){c.classList.add('sidebar-community');s.before(c);}}
@@ -49,7 +49,7 @@
     go('spots');openWorld('all');setView('list');$('#spotSearch').value=query;searchSpots(query);$('#spotSearch').focus();
   }
   $('.mobile-search').onclick = () => searchEverywhere();
-  $('.chrome-user').insertAdjacentHTML('afterend','<button class="mobile-poulpy" aria-label="Discuter avec Poulpy"><img src="assets/poulpy/scenes/travel-v2.webp" alt="" loading="lazy" decoding="async"></button>');
+  $('.chrome-user').insertAdjacentHTML('afterend','<button class="mobile-poulpy" aria-label="Discuter avec Poulpy"><img src="assets/poulpy/adulte/voyageur.webp" alt="" loading="lazy" decoding="async"></button>');
   $('.mobile-poulpy').onclick = openChat;
   $('.chrome-search').onsubmit = event => {
     event.preventDefault();const query=$('#globalSearch').value.trim();

@@ -537,7 +537,7 @@
     const others = !!(fav || A.near() || A.filter() !== 'all' || A.plan() || scopeName() || A.sport());
     const action = q ? (others ? '<button type="button" class="ui-btn is-soft" data-exl="everywhere">Chercher dans tous les spots</button>' : '') + '<button type="button" class="ui-link" data-exl="clear-q">Effacer la recherche</button>'
       : none ? '<button type="button" class="ui-btn is-soft" data-exl="favs-off">Voir tous les spots</button>' : filtered ? '<button type="button" class="ui-btn is-soft" data-exl="reset">Effacer les filtres</button>' : '';
-    empty.innerHTML = `<img src="assets/poulpy/scenes/travel-v2.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="ui-text">${title}</p>${action}${archived ? '<button type="button" class="ui-link" data-exl="archived">Voir mes favoris archivés</button>' : ''}`;
+    empty.innerHTML = `<img src="assets/poulpy/adulte/voyageur.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="ui-text">${title}</p>${action}${archived ? '<button type="button" class="ui-link" data-exl="archived">Voir mes favoris archivés</button>' : ''}`;
     if (!calm() && onScreen()) empty.firstElementChild.animate([{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 360, easing: EASE() });
   }
 

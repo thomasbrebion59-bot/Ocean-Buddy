@@ -66,7 +66,7 @@ function layout({ title, description, canonical, root, ogImage, ogType, jsonld, 
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${esc(ogImage)}">` : '<meta name="twitter:card" content="summary">'}
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
-<link rel="icon" type="image/webp" href="${root}assets/poulpy/scenes/travel-v2.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="${root}assets/app/favicon-32.png">
 <link rel="apple-touch-icon" href="${root}assets/app/apple-touch-icon.png">
 <link rel="stylesheet" href="${root}seo.css">
 ${ld}

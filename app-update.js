@@ -29,7 +29,7 @@
     if(open)return;open='live';
     const wrap=document.createElement('div');
     wrap.className='app-update';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','appUpdateTitle');
-    wrap.innerHTML=`<div class="app-update-card"><img src="assets/poulpy/celebrate.webp" alt="">
+    wrap.innerHTML=`<div class="app-update-card"><img src="assets/poulpy/adulte/fete.webp" alt="">
       <span class="app-update-kicker">Mise à jour prête</span>
       <h2 id="appUpdateTitle">Ocean Buddy a fait peau neuve !</h2>
       <p>Les nouveautés sont déjà téléchargées : quelques secondes suffisent pour les installer.</p>

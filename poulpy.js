@@ -2,20 +2,27 @@
 (() => {
   'use strict';
   const $ = (s, root = document) => root.querySelector(s);
+  /* Poulpy jeune adulte (30 nov. 2026) : sept personnages détourés, carrés, en pleine définition (assets/poulpy/adulte).
+     Les clés restent celles des anciennes scènes : un choix déjà enregistré sur l’appareil continue de marcher. */
   const variants = {
-    surf: {name:'Le surfeur', caption:'À la poursuite de la prochaine vague.', label:'Poulpy en surf'},
-    dive: {name:'Le plongeur', caption:'Le grand bleu, de l’autre côté du miroir.', label:'Poulpy en plongée'},
-    paddle: {name:'Le navigateur', caption:'Un coup de pagaie. Mille horizons.', label:'Poulpy en paddle'},
-    travel: {name:'L’explorateur', caption:'Une carte, des envies et le large devant toi.', label:'Poulpy l’explorateur'},
-    eco: {name:'Le protecteur', caption:'De petits gestes pour un immense océan.', label:'Poulpy protecteur de l’océan'},
-    celebrate: {name:'Le complice', caption:'Chaque petit progrès mérite son sourire.', label:'Poulpy qui célèbre tes progrès'}
+    surf: {file:'surfeur', name:'Le surfeur', caption:'À la poursuite de la prochaine vague.', label:'Poulpy en surf'},
+    dive: {file:'plongeur', name:'Le plongeur', caption:'Le grand bleu, de l’autre côté du miroir.', label:'Poulpy en plongée'},
+    paddle: {file:'paddle', name:'Le navigateur', caption:'Un coup de pagaie. Mille horizons.', label:'Poulpy en paddle'},
+    kite: {file:'kitesurfeur', name:'Le kitesurfeur', caption:'Le vent dans l’aile, la glisse au bout des lignes.', label:'Poulpy en kitesurf'},
+    travel: {file:'voyageur', name:'Le voyageur', caption:'Une carte, des envies et le large devant toi.', label:'Poulpy le voyageur'},
+    eco: {file:'naturaliste', name:'Le naturaliste', caption:'Un carnet, une loupe et la vie marine à observer.', label:'Poulpy le naturaliste'},
+    celebrate: {file:'fete', name:'Le complice', caption:'Chaque petit progrès mérite son sourire.', label:'Poulpy qui célèbre tes progrès'}
   };
   const storageKey = 'oceanbuddy_poulpy_style_v1';
   let preferred = 'auto';
   try {const saved=localStorage.getItem(storageKey);if(saved==='auto'||Object.hasOwn(variants,saved))preferred=saved;} catch (_) { /* Session-only preferences remain usable. */ }
-  const src = key => {const variant=Object.hasOwn(variants,key)?key:'travel';return `assets/poulpy/scenes/${variant}${['surf','paddle','travel','celebrate'].includes(variant)?'-v2':''}.webp`;};
-  const image = (key,cls='',lazy=true) => `<img class="${cls}" src="${src(key)}" alt="" width="960" height="640" decoding="async" ${lazy?'loading="lazy"':''}>`;
-  const sportVariant = sport => ({surf:'surf',bodyboard:'surf',plongee:'dive',snorkeling:'dive',baignade:'dive',paddle:'paddle',kayak:'paddle',windsurf:'surf',kitesurf:'surf'}[sport]||'travel');
+  const src = key => `assets/poulpy/adulte/${variants[Object.hasOwn(variants,key)?key:'travel'].file}.webp`;
+  const image = (key,cls='',lazy=true) => `<img class="${cls}" src="${src(key)}" alt="" width="1254" height="1254" decoding="async" ${lazy?'loading="lazy"':''}>`;
+  const sportVariant = sport => ({surf:'surf',bodyboard:'surf',plongee:'dive',snorkeling:'dive',baignade:'dive',paddle:'paddle',kayak:'paddle',windsurf:'kite',kitesurf:'kite'}[sport]||'travel');
+  /* Poulpy entier dans un cadre rond : l’image carrée est réduite à 82 % et centrée (casquette, tentacules et planche
+     restent dans le cercle). svgImage sert aussi à app.js (poulpySVG) par window.OceanPoulpy. */
+  const FIT = .82;
+  const svgImage = (key,width=140,height=140) => {const size=height*FIT;return `<image href="${src(key)}" x="${((width-size)/2).toFixed(1)}" y="${((height-size)/2).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`;};
   function context(page=document.body.dataset.screen) {
     if(page==='trips'||(page==='spots'&&!spotWorld))return 'travel';
     if(page==='challenges')return 'eco';
@@ -30,8 +37,9 @@
     const current=$('image',target);
     const width=selector==='#octoHi'?210:140;
     target.setAttribute('viewBox',`0 0 ${width} 140`);
-    target.setAttribute('preserveAspectRatio','xMidYMid slice');
-    if(current?.getAttribute('href')!==src(key)||current.getAttribute('width')!==String(width))target.innerHTML=`<image href="${src(key)}" x="0" y="0" width="${width}" height="140" preserveAspectRatio="xMidYMid slice"/>`;
+    target.setAttribute('preserveAspectRatio','xMidYMid meet');
+    target.classList.add('poulpy-svg');
+    if(current?.getAttribute('href')!==src(key)||current.getAttribute('preserveAspectRatio')!=='xMidYMid meet')target.innerHTML=svgImage(key,width);
     target.setAttribute('role','img');target.setAttribute('aria-label',variants[key].label);
   }
   function refresh() {
@@ -51,7 +59,7 @@
     {key:'surf',sport:'surf',title:'Prends la vague.',label:'Surf',copy:'Trouve ta prochaine session.'},
     {key:'dive',sport:'plongee',title:'Change de monde.',label:'Plongée',copy:'Explore sous la surface.'},
     {key:'paddle',sport:'paddle',title:'Suis ton rythme.',label:'Paddle',copy:'Échappe-toi au fil de l’eau.'},
-    {key:'travel',sport:null,title:'Le monde t’attend.',label:'Exploration',copy:'Pars avec Poulpy l’explorateur.'}
+    {key:'travel',sport:null,title:'Le monde t’attend.',label:'Exploration',copy:'Pars avec Poulpy le voyageur.'}
   ];
   const activitiesSection=document.createElement('section');activitiesSection.className='poulpy-activities';activitiesSection.setAttribute('aria-labelledby','activityHeading');
   activitiesSection.innerHTML=`<div class="editorial-heading"><div><span class="section-kicker">Sur l’eau. Sous l’eau. Avec toi.</span><h2 id="activityHeading">Quelle aventure aujourd’hui<span> ?</span></h2></div><button class="text-button" type="button" id="allActivities">Les 9 activités</button></div><div class="activity-adventures">${activities.map((a,i)=>`<button type="button" class="activity-adventure adventure-${a.key}" data-adventure="${a.key}" aria-label="${a.sport?`Explorer les spots de ${a.label}`:'Explorer les continents avec Poulpy'}"><span class="adventure-top"><span>${a.label}</span><span class="adventure-index" aria-hidden="true">0${i+1}</span></span><span class="adventure-bottom"><strong>${a.title}</strong><span>${a.copy}</span></span></button>`).join('')}</div>`;
@@ -61,7 +69,7 @@
 
   // The photographic destination catalogue remains the main exploration surface.
   const worldNote=document.createElement('aside');worldNote.className='poulpy-world-note';
-  worldNote.innerHTML=`${image('travel')}<div><span class="section-kicker">Poulpy l’explorateur</span><p>Une carte. Mille envies.<br><b>Notre prochaine escale commence ici.</b></p></div><span class="world-note-step">01 <i>/</i> DESTINATION</span>`;
+  worldNote.innerHTML=`${image('travel')}<div><span class="section-kicker">Poulpy le voyageur</span><p>Une carte. Mille envies.<br><b>Notre prochaine escale commence ici.</b></p></div><span class="world-note-step">01 <i>/</i> DESTINATION</span>`;
   $('#worldGrid').before(worldNote);
 
   const eco=document.createElement('aside');eco.className='poulpy-eco-banner';
@@ -71,7 +79,7 @@
 
   // Native dialog supplies focus trapping, Escape and an inert background.
   const dialog=document.createElement('dialog');dialog.className='poulpy-dialog';dialog.id='poulpyDialog';dialog.setAttribute('aria-labelledby','poulpyDialogTitle');
-  dialog.innerHTML=`<div class="poulpy-dialog-heading"><div><span class="section-kicker">Toujours le même complice</span><h2 id="poulpyDialogTitle">À chacun son Poulpy.</h2><p>Choisis celui qui t’accompagne sur ton profil.</p></div><button type="button" class="poulpy-close" aria-label="Fermer le choix de Poulpy" autofocus>×</button></div><button type="button" class="poulpy-auto" data-poulpy-choice="auto" aria-pressed="false"><span><b>Au rythme de mon activité</b><small>Poulpy change avec le sport que tu explores.</small></span><span class="choice-tick" aria-hidden="true">✓</span></button><div class="poulpy-wardrobe">${Object.entries(variants).map(([key,v])=>`<button class="poulpy-choice choice-${key}" type="button" data-poulpy-choice="${key}" aria-pressed="false"><span class="choice-tick" aria-hidden="true">✓</span>${image(key)}<b>${v.name}</b><span>${v.caption}</span></button>`).join('')}</div><p class="poulpy-save-note" id="poulpySaveNote" role="status">Ton choix est enregistré sur cet appareil.</p>`;
+  dialog.innerHTML=`<div class="poulpy-dialog-heading"><div><span class="section-kicker">Toujours le même complice</span><h2 id="poulpyDialogTitle">À chacun son Poulpy.</h2><p>Choisis celui qui t’accompagne sur ton profil.</p></div><button type="button" class="poulpy-close" aria-label="Fermer le choix de Poulpy" autofocus>×</button></div><div class="poulpy-wardrobe"><button class="poulpy-choice choice-auto" type="button" data-poulpy-choice="auto" aria-pressed="false"><span class="choice-tick" aria-hidden="true">✓</span><span class="poulpy-choice-art poulpy-auto-art">${image('surf')}${image('dive')}${image('kite')}</span><b>Selon ton activité</b><span>Poulpy change avec le sport que tu explores.</span></button>${Object.entries(variants).map(([key,v])=>`<button class="poulpy-choice choice-${key}" type="button" data-poulpy-choice="${key}" aria-pressed="false"><span class="choice-tick" aria-hidden="true">✓</span><span class="poulpy-choice-art">${image(key)}</span><b>${v.name}</b><span>${v.caption}</span></button>`).join('')}</div><p class="poulpy-save-note" id="poulpySaveNote" role="status">Ton choix est enregistré sur cet appareil.</p>`;
   document.body.append(dialog);let previousFocus=null;
   function openWardrobe(){previousFocus=document.activeElement;refresh();dialog.showModal();}
   $('.poulpy-close',dialog).onclick=()=>dialog.close();
@@ -116,6 +124,6 @@
   new MutationObserver(syncOnboarding).observe($('#onb'),{attributes:true,attributeFilter:['style','class']});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&quickGate){e.preventDefault();cancelGate();}});
   window.addEventListener('ocean:navigate',refresh);
-  window.OceanPoulpy={refresh,src,sportVariant,context,openWorlds,openWardrobe,decorateOnboarding,focusOnboarding};
+  window.OceanPoulpy={refresh,src,svgImage,sportVariant,context,openWorlds,openWardrobe,decorateOnboarding,focusOnboarding};
   refresh();syncOnboarding();
 })();

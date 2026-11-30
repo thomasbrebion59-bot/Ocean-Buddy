@@ -6,7 +6,7 @@
    Météo, marées, cartes et services en ligne : jamais mis en cache ici. */
 const VERSION='ob-2026-10-19-2';
 const STATIC=VERSION+'-static', PAGES=VERSION+'-pages', IMAGES=VERSION+'-img';
-const CORE=['./','index.html','manifest.webmanifest','assets/app/icon-192.png','assets/app/splash-logo.webp','assets/poulpy/scenes/travel-v2.webp'];
+const CORE=['./','index.html','manifest.webmanifest','assets/app/icon-192.png','assets/app/splash-logo.webp','assets/poulpy/adulte/voyageur.webp'];
 const SURF=['assets/surf/surfeur.webp?v=16','assets/surf/surfeuse.webp?v=16'];
 const CACHEABLE_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 

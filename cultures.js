@@ -599,7 +599,7 @@
        (explore-list.js appelle queryCountries). */
     return `<p class="cty-count" data-cty-count aria-live="polite">${total} pays</p>
       ${WORLDS.map(([k,label])=>{const l=by.get(k);if(!l?.length)return '';return `<section class="cty-sec" data-cty-sec><h2>${esc(label)} <small${NT}>${l.length}</small></h2><div class="cty-list">${l.map(c=>rowHTML(c,s)).join('')}</div></section>`;}).join('')}
-      <div class="cty-empty" data-cty-empty hidden><img src="assets/poulpy/scenes/travel-v2.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="ui-text" data-cty-empty-tx></p></div>`;
+      <div class="cty-empty" data-cty-empty hidden><img src="assets/poulpy/adulte/voyageur.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="ui-text" data-cty-empty-tx></p></div>`;
   }
   function filterCountries(){
     if(!cHost)return;

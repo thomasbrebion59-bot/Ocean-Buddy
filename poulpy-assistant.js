@@ -12,7 +12,7 @@
   const context=document.createElement('div');context.className='poulpy-chat-context';context.id='poulpyChatContext';$('#chatSheet .chat-head').after(context);
   const info=document.createElement('p');info.className='poulpy-chat-privacy';info.textContent='Poulpy répond sur ton appareil, à partir des fiches d’Ocean Buddy. Tes messages ne sont envoyés nulle part.';$('#chatSheet .chat-input').before(info);
   function refreshContext(){const s=document.body.dataset.screen==='detail'?SPOTS.find(s=>s.id===currentSpot):null;context.textContent=s?'On parle de '+s.name+', '+s.loc:'Spots, voyages, océan… parlons de ton prochain départ.';}
-  const art=$('#spotlightOcto');if(art&&!art.querySelector('image'))art.innerHTML='<image href="assets/poulpy/scenes/travel-v2.webp" x="0" y="0" width="140" height="140" preserveAspectRatio="xMidYMid slice"/>';
+  const art=$('#spotlightOcto');if(art&&!art.querySelector('image'))art.innerHTML='<image href="assets/poulpy/adulte/voyageur.webp" x="12.6" y="12.6" width="114.8" height="114.8" preserveAspectRatio="xMidYMid meet"/>';
   window.openChat=function(){
     const first=!chatSeeded;if(first)chatSeeded=true;originalOpen();refreshContext();
     if(first)addMsg('bot','Salut, moi c’est <b>Poulpy</b> 🐙 ! Je réponds à partir des fiches d’Ocean Buddy : spots, activités, météo et marées, sécurité, matériel, faune et voyage.');

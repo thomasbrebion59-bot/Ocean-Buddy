@@ -113,7 +113,7 @@
     if(sc.type==='explore')return dock(sc);
     const chips=[levelLabel(spot.level),...(spot.sports||[]).slice(0,3).map(sportLabel)].map(x=>`<span>${esc(x)}</span>`).join('');
     const live=typeof LIVE!=='undefined'?LIVE[spot.id]:null;const cond=live?.live?`<div class="voyage-live"><span><small>Vent</small><b>${esc(window.OceanUnits?OceanUnits.showText(live.wind):live.wind)}</b></span><span><small>Houle</small><b>${esc(window.OceanUnits?OceanUnits.showText(live.swell):live.swell)}</b></span><span><small>Eau</small><b>${esc(window.OceanUnits?OceanUnits.showText(live.temp):live.temp)}</b></span></div>`:'';
-    root.querySelector('[data-card]').innerHTML=`<div class="voyage-kicker"><img src="${esc(window.PoulpyIcons?.src?.(spot.sports?.[0])||'assets/design/poulpy.webp')}" alt="" width="34" height="34"><span>${esc(st.kicker||'')}</span><em>${index+1} / ${scenes.length}</em></div>
+    root.querySelector('[data-card]').innerHTML=`<div class="voyage-kicker"><img src="${esc(window.PoulpyIcons?.src?.(spot.sports?.[0])||'assets/poulpy/adulte/voyageur.webp')}" alt="" width="34" height="34"><span>${esc(st.kicker||'')}</span><em>${index+1} / ${scenes.length}</em></div>
       <h2>${esc(st.title||spot.name)}</h2><p>${esc(st.text||'')}</p>${cond}<div class="voyage-chips">${chips}</div>
       <div class="voyage-actions"><button type="button" class="voyage-cta" data-explore>${icon.orbit} Explorer en 360°</button><button type="button" class="voyage-cta voyage-cta-main" data-trip>${icon.plus} Ajouter à un voyage</button></div><div class="voyage-credit">${credit}</div>`;
   }
@@ -289,7 +289,7 @@
     const strip=views.map((x,i)=>`<button type="button" class="vx-chip${i===sc.cur?' is-on':''}" data-vx="${i}"${i===sc.cur?' aria-current="true"':''}>${icon[KIND[x.k].icon]}<span>${esc(KIND[x.k].label)}</span></button>`).join('');
     const kind=v?KIND[v.k]:null,place=v?[v.name,away(v,sc.origin)].filter(Boolean).join(', '):'';
     const min=root.classList.contains('vx-min'),focused=c.contains(document.activeElement)?document.activeElement:null;
-    c.innerHTML=`<div class="voyage-kicker"><img src="${esc(window.PoulpyIcons?.src?.(spot.sports?.[0])||'assets/design/poulpy.webp')}" alt="" width="34" height="34"><span>Explorer le spot</span><em>${views.length?`${sc.cur+1} / ${views.length}`:''}</em><button type="button" class="vx-fold" data-vx-min aria-expanded="${!min}" aria-label="${min?'Afficher les infos':'Masquer les infos'}">${icon.fold}</button></div>
+    c.innerHTML=`<div class="voyage-kicker"><img src="${esc(window.PoulpyIcons?.src?.(spot.sports?.[0])||'assets/poulpy/adulte/voyageur.webp')}" alt="" width="34" height="34"><span>Explorer le spot</span><em>${views.length?`${sc.cur+1} / ${views.length}`:''}</em><button type="button" class="vx-fold" data-vx-min aria-expanded="${!min}" aria-label="${min?'Afficher les infos':'Masquer les infos'}">${icon.fold}</button></div>
       ${kind?`<h2>${esc(kind.label)}</h2>${place?`<p class="vx-place">${icon.pin}<span>${esc(place)}</span></p>`:''}<p class="vx-text">${esc(v.src==='ai'?'Aucune vue réelle n’existe encore dans l’eau ici. Cette illustration te donne une idée de l’ambiance, ce n’est pas une photo du lieu.':kind.text)}</p>`:'<h2>Balade-toi sur le spot</h2>'}
       ${views.length>1?`<div class="vx-strip" role="group" aria-label="Points de vue">${strip}</div>`:''}${noWater}
       ${toWater||gy?`<div class="voyage-actions">${toWater}${gy}</div>`:''}<div class="voyage-credit">${v?credit(v):''}</div>`;

@@ -109,12 +109,13 @@ var _octoSeq=0;
    une balise div — ce que faisaient les avatars du chat et l'en-tete du quiz —
    il ne dessine rien : on ne voyait qu'une pastille blanche vide. */
 function octoTag(){
-  return '<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">'
+  return '<svg class="poulpy-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">'
        + poulpySVG() + '</svg>';
 }
+/* Poulpy entier (casquette et tentacules compris) dans les avatars ronds : image carrée réduite et centrée, jamais rognée. */
 function poulpySVG(){
-  const asset=window.OceanPoulpy?window.OceanPoulpy.src(window.OceanPoulpy.context()):'assets/poulpy/scenes/travel-v2.webp';
-  return '<image href="'+asset+'" x="0" y="0" width="140" height="140" preserveAspectRatio="xMidYMid slice"/>';
+  if(window.OceanPoulpy)return window.OceanPoulpy.svgImage(window.OceanPoulpy.context());
+  return '<image href="assets/poulpy/adulte/voyageur.webp" x="12.6" y="12.6" width="114.8" height="114.8" preserveAspectRatio="xMidYMid meet"/>';
 }
 
 /* ================= OCEAN SCENE (rich) ================= */
@@ -726,11 +727,12 @@ function spotPhotoUrl(id,w){
   const photo=window.OceanPhotos?.lead(id,activeSport)||window.SPOT_PHOTOS?.[id]||SPOTS.find(s=>s.id===id)?.photo;
   return photo?(w<=480&&photo.thumb?photo.thumb:photo.src):null;
 }
-/* Spot sans photo : l'illustration Poulpy de l'activité, jamais une image vide. */
+/* Spot sans photo : le Poulpy de l'activité, jamais une image vide. Les personnages sont détourés : poulpy-adulte.css
+   les montre entiers (contain) sur un fond calme, quel que soit le cadre. */
 function spotIllustration(id,act){
   const s=SPOTS.find(x=>x.id===id),a=act||(s?spotSports(s)[0]:'');
-  const file=/plongee|snorkeling/.test(a)?'dive.webp':/paddle|kayak/.test(a)?'paddle-v2.webp':/surf|bodyboard|kitesurf|windsurf/.test(a)?'surf-v2.webp':'travel-v2.webp';
-  return 'assets/poulpy/scenes/'+file;
+  const file=/plongee|snorkeling/.test(a)?'plongeur':/paddle|kayak/.test(a)?'paddle':/kitesurf|windsurf/.test(a)?'kitesurfeur':/surf|bodyboard/.test(a)?'surfeur':'voyageur';
+  return 'assets/poulpy/adulte/'+file+'.webp';
 }
 /* Laisse le navigateur choisir entre la miniature et la grande photo. */
 function spotPhotoSrcset(id){
@@ -1612,7 +1614,7 @@ function renderQuizBadges(){var el=document.getElementById('quizBadgesProfile');
   el.innerHTML=QUIZ_CATS.filter(function(c){return c.id!=='tout';}).map(function(c){var got=d.badges.indexOf(c.id)>=0;return '<div class="qb '+(got?'got':'')+'"><div class="qb-e">'+(got?'🏅':c.emoji)+'</div><div class="qb-n">'+`Expert ${c.label}`+'</div><div class="qb-s">'+(got?'Débloqué ✓':'Sans-faute requis')+'</div></div>';}).join('');}
 function renderSessions(){
   const el=document.getElementById('sessions');if(!el)return;
-  el.innerHTML=sessions.length?sessions.slice(0,8).map(function(s){var em=(s.act&&typeof SPORTMAP!=='undefined'&&SPORTMAP[s.act])?sportIcon(s.act):sportIcon('surf');return '<div class="sess"><div class="si">'+em+'</div><div class="sn">'+esc(s.spot)+'</div><div class="sd">'+esc(s.ts?new Date(s.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):s.date)+'</div></div>';}).join(''):'<div class="sess-empty"><img src="assets/poulpy/scenes/surf-v2.webp" alt="" width="64" height="64" loading="lazy"><div><b>Ton carnet t’attend.</b><p>Sur la fiche d’un spot, touche « J’ai surfé ici » pour y noter ta première session.</p><button type="button" class="sess-empty-btn" onclick="go(\'spots\')">Choisir un spot</button></div></div>';
+  el.innerHTML=sessions.length?sessions.slice(0,8).map(function(s){var em=(s.act&&typeof SPORTMAP!=='undefined'&&SPORTMAP[s.act])?sportIcon(s.act):sportIcon('surf');return '<div class="sess"><div class="si">'+em+'</div><div class="sn">'+esc(s.spot)+'</div><div class="sd">'+esc(s.ts?new Date(s.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):s.date)+'</div></div>';}).join(''):'<div class="sess-empty"><img src="assets/poulpy/adulte/surfeur.webp" alt="" width="64" height="64" loading="lazy"><div><b>Ton carnet t’attend.</b><p>Sur la fiche d’un spot, touche « J’ai surfé ici » pour y noter ta première session.</p><button type="button" class="sess-empty-btn" onclick="go(\'spots\')">Choisir un spot</button></div></div>';
   renderSessionStats();
 }
 function renderSessionStats(){

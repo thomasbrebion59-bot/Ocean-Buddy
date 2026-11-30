@@ -190,7 +190,8 @@ final class GlassTabOverlay: UIView {
         poulpyImage.clipsToBounds = true
         poulpyImage.layer.borderColor = UIColor.white.cgColor
         poulpyImage.layer.borderWidth = 2
-        poulpyImage.image = GlassTabOverlay.webImage("assets/poulpy/scenes/travel-v2.webp")
+        // Poulpy jeune adulte, entier dans le rond, sur fond pétrole (image déjà composée : rien à rogner).
+        poulpyImage.image = GlassTabOverlay.webImage("assets/poulpy/adulte/avatar-voyageur.webp")
         poulpyFace.addSubview(poulpyImage)
         poulpyDot.backgroundColor = UIColor(red: 0.18, green: 0.82, blue: 0.48, alpha: 1)
         poulpyDot.layer.borderColor = UIColor.white.cgColor
