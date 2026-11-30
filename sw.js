@@ -4,7 +4,7 @@
    Le code (JS/CSS) et les images vivent dans deux caches séparés : seul celui des images
    est borné, pour qu'une longue visite d'Explorer n'évince jamais app.js ni base.css.
    Météo, marées, cartes et services en ligne : jamais mis en cache ici. */
-const VERSION='ob-2026-10-19-2';
+const VERSION='ob-2026-11-30-1';
 const STATIC=VERSION+'-static', PAGES=VERSION+'-pages', IMAGES=VERSION+'-img';
 const CORE=['./','index.html','manifest.webmanifest','assets/app/icon-192.png','assets/app/splash-logo.webp','assets/poulpy/adulte/voyageur.webp'];
 const SURF=['assets/surf/surfeur.webp?v=16','assets/surf/surfeuse.webp?v=16'];
