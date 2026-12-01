@@ -532,6 +532,83 @@
     }
    }
   },
+  "Belize": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar bélizien (BZD), fixé à 2 BZD pour 1 USD",
+     "en": "Belize dollar (BZD), pegged at 2 BZD to 1 USD",
+     "es": "Dólar beliceño (BZD), fijado en 2 BZD por 1 USD",
+     "src": {
+      "label": "Wikipedia, Belize dollar",
+      "url": "https://en.wikipedia.org/wiki/Belize_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B et G, 110 V et 220 V, 60 Hz",
+     "en": "Types A, B and G, 110 V and 220 V, 60 Hz",
+     "es": "Tipos A, B y G, 110 V y 220 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers",
+     "en": "911 for police, ambulance and fire",
+     "es": "911 para policía, ambulancia y bomberos",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Le Great Blue Hole, grand gouffre marin large de 318 m et profond de 124 m, se trouve au large du Belize, près du centre de Lighthouse Reef. Jacques Cousteau l'a rendu célèbre en le classant parmi les cinq meilleurs sites de plongée du monde. Près d'Ambergris Caye, la zone A de la réserve marine de Hol Chan est surtout formée du Hol Chan Cut, une brèche naturelle du récif d'environ 23 m de large et 9 m de profondeur, riche en vie marine.",
+      "en": "The Great Blue Hole, a large marine sinkhole 318 m across and 124 m deep, lies off the coast of Belize near the centre of Lighthouse Reef. Jacques Cousteau made it famous by declaring it one of the top five scuba diving sites in the world. Close to Ambergris Caye, Zone A of Hol Chan Marine Reserve mostly consists of the Hol Chan Cut, a natural break in the reef about 23 m wide and 9 m deep, rich in marine life.",
+      "es": "El Great Blue Hole, un gran sumidero marino de 318 m de ancho y 124 m de profundidad, se encuentra frente a la costa de Belice, cerca del centro de Lighthouse Reef. Jacques Cousteau lo hizo famoso al declararlo uno de los cinco mejores sitios de buceo del mundo. Cerca de Ambergris Caye, la zona A de la reserva marina de Hol Chan está formada sobre todo por el Hol Chan Cut, una abertura natural del arrecife de unos 23 m de ancho y 9 m de profundidad, rica en vida marina."
+     },
+     "tips": [
+      {
+       "fr": "À Hol Chan, la pêche est interdite dans la zone A, mais le snorkeling et la plongée y sont autorisés contre un droit d'entrée.",
+       "en": "At Hol Chan, fishing is banned in Zone A, but snorkelling and diving are permitted on payment of a fee.",
+       "es": "En Hol Chan, la pesca está prohibida en la zona A, pero se permite el snorkel y el buceo previo pago de una tarifa."
+      },
+      {
+       "fr": "Shark Ray Alley est une zone sableuse peu profonde à l'intérieur du récif, où se rassemblent requins et raies : ses eaux claires et peu profondes sont idéales pour les observer en snorkeling.",
+       "en": "Shark Ray Alley is a shallow sandy-bottomed area inside the reef, a gathering place for sharks and stingrays: its shallow clear waters make it an ideal spot for snorkellers to observe them.",
+       "es": "Shark Ray Alley es una zona poco profunda de fondo arenoso dentro del arrecife, donde se reúnen tiburones y rayas: sus aguas claras y poco profundas son ideales para observarlos haciendo snorkel."
+      },
+      {
+       "fr": "Le Boca Ciega Blue Hole, dans la zone B, est dangereux pour les plongeurs inexpérimentés et n'est donc pas visité régulièrement.",
+       "en": "The Boca Ciega Blue Hole, in Zone B, is dangerous for inexperienced divers and is therefore not regularly visited.",
+       "es": "El Boca Ciega Blue Hole, en la zona B, es peligroso para buceadores sin experiencia y por eso no se visita con regularidad."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Great Blue Hole",
+       "url": "https://en.wikipedia.org/wiki/Great_Blue_Hole"
+      },
+      {
+       "label": "Wikipedia, Hol Chan Marine Reserve",
+       "url": "https://en.wikipedia.org/wiki/Hol_Chan_Marine_Reserve"
+      }
+     ]
+    }
+   }
+  },
   "Brésil": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -1478,6 +1555,202 @@
       {
        "label": "Frank About Croatia, Snorkeling in Croatia",
        "url": "https://www.frankaboutcroatia.com/snorkeling-in-croatia/"
+      }
+     ]
+    }
+   }
+  },
+  "Cuba": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Peso cubain (CUP)",
+     "en": "Cuban peso (CUP)",
+     "es": "Peso cubano (CUP)",
+     "src": {
+      "label": "Wikipedia, Cuban peso",
+      "url": "https://en.wikipedia.org/wiki/Cuban_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 110 V, 60 Hz ; certains hôtels modernes ont aussi des prises 220 V de type C",
+     "en": "Types A and B, 110 V, 60 Hz; some modern hotels also have 220 V Type C sockets",
+     "es": "Tipos A y B, 110 V, 60 Hz; algunos hoteles modernos tienen también enchufes de 220 V de tipo C",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 106, ambulance 104, pompiers 105",
+     "en": "Police 106, ambulance 104, fire 105",
+     "es": "Policía 106, ambulancia 104, bomberos 105",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Jardines de la Reina est un archipel du sud de Cuba, formé de plus de 600 cayes et îles. Ses paysages sous-marins comptent des canyons, des pinacles et des grottes. Devenu parc national en 2010, l'archipel abrite de nombreux requins soyeux et requins de récif des Caraïbes, ainsi que des crocodiles.",
+      "en": "Jardines de la Reina is an archipelago in the south of Cuba, formed by more than 600 cays and islands. Its underwater landscapes include canyons, pinnacles and caves. Made a national park in 2010, the archipelago is home to numerous silky and Caribbean reef sharks, as well as crocodiles.",
+      "es": "Jardines de la Reina es un archipiélago del sur de Cuba, formado por más de 600 cayos e islas. Sus paisajes submarinos incluyen cañones, pináculos y cuevas. Declarado parque nacional en 2010, el archipiélago alberga numerosos tiburones sedosos y tiburones de arrecife del Caribe, además de cocodrilos."
+     },
+     "tips": [
+      {
+       "fr": "Jardines de la Reina ne se rejoint qu'en bateau de plongée, et le mieux est d'y partir plusieurs jours en croisière de plongée. Comme très peu de sorties sont proposées, les plongeurs réservent en général leur place de nombreux mois à l'avance.",
+       "en": "Jardines de la Reina can only be reached by dive boat, and the best way to visit is on a multi-day liveaboard trip. Because very few trips are offered, divers typically have to reserve their spot many months in advance.",
+       "es": "A Jardines de la Reina solo se llega en barco de buceo, y lo mejor es un viaje de varios días en un barco de buceo con alojamiento a bordo. Como se ofrecen muy pocas salidas, los buceadores suelen tener que reservar su plaza con muchos meses de antelación."
+      },
+      {
+       "fr": "Dans la baie des Cochons, tu peux t'équiper sur la plage et plonger directement depuis le rivage jusqu'à un tombant spectaculaire. L'eau y est en moyenne à 22 °C en décembre et à 29 °C en juillet.",
+       "en": "In the Bay of Pigs, you can gear up right on the beach and dive straight from the shore to a spectacular wall. The average water temperature there is 22 °C in December and 29 °C in July.",
+       "es": "En la bahía de Cochinos puedes equiparte en la misma playa y bucear directamente desde la orilla hasta un muro espectacular. El agua está allí de media a 22 °C en diciembre y a 29 °C en julio."
+      },
+      {
+       "fr": "À María la Gorda, dans le parc national de Guanahacabibes, les centres de plongée font face à la baie abritée de Corrientes, l'une des zones de plongée les mieux protégées de l'île.",
+       "en": "At María la Gorda, within Guanahacabibes National Park, the dive centres face the sheltered Bahía de Corrientes, one of the island's best-protected diving areas.",
+       "es": "En María la Gorda, dentro del parque nacional Guanahacabibes, los centros de buceo dan a la abrigada bahía de Corrientes, una de las zonas de buceo mejor protegidas de la isla."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Jardines de la Reina",
+       "url": "https://en.wikipedia.org/wiki/Jardines_de_la_Reina"
+      },
+      {
+       "label": "World Nomads, Scuba diving in Cuba",
+       "url": "https://www.worldnomads.com/explore/caribbean/cuba/top-scuba-diving-sites-in-cuba"
+      },
+      {
+       "label": "Wikipedia, Bay of Pigs",
+       "url": "https://en.wikipedia.org/wiki/Bay_of_Pigs"
+      }
+     ]
+    }
+   }
+  },
+  "Danemark": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Couronne danoise (DKK)",
+     "en": "Danish krone (DKK)",
+     "es": "Corona danesa (DKK)",
+     "src": {
+      "label": "Wikipedia, Danish krone",
+      "url": "https://en.wikipedia.org/wiki/Danish_krone"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, E, F et K, 230 V, 50 Hz",
+     "en": "Types C, E, F and K, 230 V, 50 Hz",
+     "es": "Tipos C, E, F y K, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 pour tous les services (police, ambulance, pompiers)",
+     "en": "112 for all services (police, ambulance, fire)",
+     "es": "112 para todos los servicios (policía, ambulancia, bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Cold Hawaii désigne 31 spots de surf recensés, tous sur la côte ouest du Thy, d'Agger Tange au sud jusqu'un peu au nord de Hanstholm. Klitmøller en est la « capitale ». Là, le reef break de Bunkers offre une bonne vague de droite.",
+      "en": "Cold Hawaii is a term for 31 registered surf spots, all on the west coast of Thy, from Agger Tange in the south to a little north of Hanstholm. Klitmøller is its \"capital\". There, the Bunkers reef break offers a good right-hand wave.",
+      "es": "Cold Hawaii es un término que designa 31 spots de surf registrados, todos en la costa oeste de Thy, desde Agger Tange, al sur, hasta un poco al norte de Hanstholm. Klitmøller es su «capital». Allí, el reef break de Bunkers ofrece una buena ola de derecha."
+     },
+     "tips": [
+      {
+       "fr": "Il faut avoir assez de courage pour surfer dans l'eau froide du Danemark.",
+       "en": "You need to be brave enough to surf in Denmark's cold water.",
+       "es": "Hace falta valor suficiente para surfear en el agua fría de Dinamarca."
+      },
+      {
+       "fr": "Big Pier, à Nørre Vorupør, est un spot amusant quand il y a une grosse houle et beaucoup de vent, car la jetée te protège du vent fort.",
+       "en": "Big Pier, in Nørre Vorupør, is a fun place to surf when there is a big swell and lots of wind, because the pier protects you from the heavy wind.",
+       "es": "Big Pier, en Nørre Vorupør, es un sitio divertido para surfear cuando hay mucho oleaje y mucho viento, porque el espigón te protege del viento fuerte."
+      },
+      {
+       "fr": "À Hvide Sande, par fort vent de nord-ouest, deux brise-lames en pierre à l'entrée du port ordonnent les vagues, qui déroulent proprement sur la grande plage de sable au sud ; elle marche mieux à marée basse.",
+       "en": "At Hvide Sande, two stone breakwaters at the harbour mouth sort the waves out in strong north-westerlies, so they roll cleanly onto the vast sandy beach to the south, which works best at low tide.",
+       "es": "En Hvide Sande, con viento fuerte del noroeste, dos rompeolas de piedra a la entrada del puerto ordenan las olas, que llegan limpias a la gran playa de arena del sur; esta funciona mejor con marea baja."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Visit Denmark, Cold Hawaii in Thy",
+       "url": "https://www.visitdenmark.com/denmark/explore/cold-hawaii-thy-gdk1090050"
+      },
+      {
+       "label": "Visit Denmark, Surfing in Denmark",
+       "url": "https://www.visitdenmark.com/denmark/things-do/outdoor-nature/surfing"
+      },
+      {
+       "label": "Kite and Windsurfing Guide, Western Jutland",
+       "url": "https://web.kite-and-windsurfing-guide.com/europe/denmark/western-jutland.html"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Klitmøller était un petit village de pêcheurs ; des vagues courbes et le vent en ont fait l'une des meilleures destinations d'Europe de windsurf et de kitesurf. La ville accueille les championnats du Danemark de wave performance depuis les années 1990 et a aussi reçu le championnat d'Europe en 1996 et la Coupe du monde en 1998. Rømø est un spot de vagues légendaire, toujours fréquenté mais jamais bondé.",
+      "en": "Klitmøller used to be a small fishing village, but windy and curving waves have turned it into one of Europe's premier windsurfing and kitesurfing destinations. The town has hosted the Danish Wave Performance championships since the 1990s, as well as the European Championship in 1996 and the World Cup in 1998. Rømø is a legendary wave spot that is always well attended yet never overrun.",
+      "es": "Klitmøller era un pequeño pueblo de pescadores, pero las olas curvas y el viento lo han convertido en uno de los mejores destinos de Europa para el windsurf y el kitesurf. La localidad acoge los campeonatos de Dinamarca de wave performance desde los años 90 y acogió también el campeonato de Europa en 1996 y la Copa del Mundo en 1998. Rømø es un spot de olas legendario, siempre concurrido pero nunca abarrotado."
+     },
+     "tips": [
+      {
+       "fr": "À Rømø, les conditions deviennent fantastiques par vent de force 6 et plus de sud à sud-ouest, ou de nord à nord-ouest.",
+       "en": "On Rømø, conditions turn fantastic in force 6+ south to south-westerly and north to north-westerly winds.",
+       "es": "En Rømø, las condiciones se vuelven fantásticas con viento de fuerza 6 o más del sur al suroeste y del norte al noroeste."
+      },
+      {
+       "fr": "À Rømø, le vent d'est, qui souffle de la terre, rend le plan d'eau plat et tranquille ; fais attention, car vers l'ouest la première terre est très loin.",
+       "en": "On Rømø, offshore easterlies make it a tame flat-water spot; just be careful, as it is a long way west before any sign of land.",
+       "es": "En Rømø, el viento del este, que sopla desde tierra, deja el agua plana y tranquila; ten cuidado, porque hacia el oeste la primera tierra queda muy lejos."
+      },
+      {
+       "fr": "À Årgab, derrière les dunes qui séparent le fjord de la mer du Nord, l'eau reste particulièrement plate par fort vent d'ouest.",
+       "en": "At Årgab, right behind the dunes separating the fjord from the North Sea, the water stays particularly flat in strong westerly winds.",
+       "es": "En Årgab, justo detrás de las dunas que separan el fiordo del mar del Norte, el agua se mantiene especialmente plana con viento fuerte del oeste."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Klitmøller",
+       "url": "https://en.wikipedia.org/wiki/Klitm%C3%B8ller"
+      },
+      {
+       "label": "Kite and Windsurfing Guide, Western Jutland",
+       "url": "https://web.kite-and-windsurfing-guide.com/europe/denmark/western-jutland.html"
       }
      ]
     }
@@ -3646,6 +3919,91 @@
     }
    }
   },
+  "Malte": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 230 V, 50 Hz",
+     "en": "Type G, 230 V, 50 Hz",
+     "es": "Tipo G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 pour tous les services (police, ambulance, pompiers)",
+     "en": "112 for all services (police, ambulance, fire)",
+     "es": "112 para todos los servicios (policía, ambulancia, bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Ċirkewwa, à la pointe nord de l'île de Malte, est l'un des sites de plongée les plus fréquentés de l'archipel. Il compte des falaises sous-marines, des grottes, des tunnels et une arche qui descend jusqu'au fond à 27 m. Le remorqueur Rozi, coulé volontairement en 1992 pour former un récif artificiel, y repose à 36 m de profondeur.",
+      "en": "Ċirkewwa, at the northernmost point of the island of Malta, is one of the most visited diving sites in the archipelago. It has underwater cliffs, caves, tunnels and an arch that goes down to the seabed at 27 m. The tugboat Rozi, scuttled in 1992 as an artificial reef, lies there at a depth of 36 m.",
+      "es": "Ċirkewwa, en el extremo norte de la isla de Malta, es uno de los sitios de buceo más visitados del archipiélago. Tiene acantilados submarinos, cuevas, túneles y un arco que baja hasta el fondo a 27 m. El remolcador Rozi, hundido a propósito en 1992 como arrecife artificial, reposa allí a 36 m de profundidad."
+     },
+     "tips": [
+      {
+       "fr": "Le Blue Lagoon, entre Comino et l'îlot de Cominotto, est prisé des plongeurs, des adeptes du snorkeling et des nageurs, et de nombreux touristes et bateaux d'excursion y viennent chaque jour.",
+       "en": "The Blue Lagoon, between Comino and the islet of Cominotto, is popular with divers, snorkellers and swimmers, and large numbers of tourists and tour boats visit it every day.",
+       "es": "La Blue Lagoon, entre Comino y el islote de Cominotto, es muy popular entre buceadores, aficionados al snorkel y nadadores, y cada día la visitan muchísimos turistas y barcos de excursión."
+      },
+      {
+       "fr": "Des bateaux réguliers rejoignent Comino depuis Ċirkewwa ou Mġarr, avec des horaires qui varient selon la saison ; les excursions en groupe circulent surtout de mars à décembre.",
+       "en": "Scheduled boats run to Comino from Ċirkewwa or Mġarr, with timetables that vary by season; group tours operate mainly from March to December.",
+       "es": "Hay barcos regulares a Comino desde Ċirkewwa o Mġarr, con horarios que varían según la temporada; las excursiones en grupo funcionan sobre todo de marzo a diciembre."
+      },
+      {
+       "fr": "Pour plonger, il faut remplir un formulaire médical attestant ton aptitude à la plongée. Pour plonger sans accompagnement, il te faut un binôme et un brevet PADI Advanced Open Water ou équivalent.",
+       "en": "To dive, you need to complete a medical statement form confirming you are fit to dive. To dive unaccompanied, you need a buddy and a PADI Advanced Open Water certification or equivalent.",
+       "es": "Para bucear hay que rellenar un formulario médico que acredite tu aptitud para el buceo. Para bucear sin acompañamiento, necesitas un compañero y un certificado PADI Advanced Open Water o equivalente."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Ċirkewwa",
+       "url": "https://en.wikipedia.org/wiki/%C4%8Airkewwa"
+      },
+      {
+       "label": "Wikipedia, MV Rozi",
+       "url": "https://en.wikipedia.org/wiki/MV_Rozi"
+      },
+      {
+       "label": "Wikipedia, Comino",
+       "url": "https://en.wikipedia.org/wiki/Comino"
+      },
+      {
+       "label": "Visit Malta, Diving",
+       "url": "https://www.visitmalta.com/en/diving/"
+      }
+     ]
+    }
+   }
+  },
   "Maroc": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -4354,6 +4712,202 @@
     }
    }
   },
+  "Namibie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar namibien (NAD), à parité avec le rand sud-africain, qui a aussi cours légal",
+     "en": "Namibian dollar (NAD), at par with the South African rand, which is also legal tender",
+     "es": "Dólar namibio (NAD), a la par con el rand sudafricano, que también es de curso legal",
+     "src": {
+      "label": "Wikipedia, Namibian dollar",
+      "url": "https://en.wikipedia.org/wiki/Namibian_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types D et M, 220 V, 50 Hz",
+     "en": "Types D and M, 220 V, 50 Hz",
+     "es": "Tipos D y M, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 10 111 ; pour l'ambulance et les pompiers, le numéro dépend de la ville",
+     "en": "Police 10 111; for ambulance and fire, the number depends on the town or city",
+     "es": "Policía 10 111; para ambulancia y bomberos, el número depende de la ciudad",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Skeleton Bay est une gauche de deux kilomètres au bord du désert du Namib. Un changement récent de direction des alizés du désert a modifié la migration de grandes masses de sable et créé une flèche de sable qui, les bons jours, tube sur deux kilomètres d'affilée. Depuis son dévoilement en 2008, la vague fait partie du vocabulaire de tous les surfeurs.",
+      "en": "Skeleton Bay is a two-kilometre-long left on the edge of the Namib Desert. A recent change in the direction of the desert trade winds has altered the way large amounts of sand migrate, creating a sandspit that, on its day, barrels for two kilometres straight. Since it was unveiled in 2008, the wave has become part of every surfer's vocabulary.",
+      "es": "Skeleton Bay es una izquierda de dos kilómetros al borde del desierto del Namib. Un cambio reciente en la dirección de los alisios del desierto ha alterado la migración de grandes masas de arena y ha creado un banco de arena que, en sus mejores días, forma tubos de dos kilómetros seguidos. Desde que se dio a conocer en 2008, la ola forma parte del vocabulario de todos los surfistas."
+     },
+     "tips": [
+      {
+       "fr": "Le spot change sans cesse : une étude de 2012 par imagerie satellite montre que la forme de Skeleton Bay a changé de façon spectaculaire au cours des quarante dernières années.",
+       "en": "The spot is always changing: a 2012 study using satellite imagery shows that the shape of Skeleton Bay has changed dramatically over the past forty years.",
+       "es": "El spot cambia sin parar: un estudio de 2012 con imágenes de satélite muestra que la forma de Skeleton Bay ha cambiado de forma espectacular en los últimos cuarenta años."
+      },
+      {
+       "fr": "Le phénomène ne dure que quelques jours par an, et c'est à ce moment que des surfeurs du monde entier viennent en Namibie.",
+       "en": "The phenomenon only lasts for a few days a year, and that is when surfers from around the world come to Namibia.",
+       "es": "El fenómeno solo dura unos pocos días al año, y es entonces cuando surfistas de todo el mundo viajan a Namibia."
+      },
+      {
+       "fr": "Le surfeur Koa Smith met en garde : on s'imagine y prendre facilement le tube de sa vie, puis on découvre sur place que la vague ressemble plutôt à Teahupoo sur sable.",
+       "en": "Surfer Koa Smith warns that people expect to get an easy barrel of a lifetime there, then show up and realise it is more like Teahupoo on sand.",
+       "es": "El surfista Koa Smith advierte: la gente cree que allí conseguirá fácilmente el tubo de su vida, y al llegar descubre que la ola se parece más a Teahupoo sobre arena."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Stab Mag, Why the world's best wave didn't exist 30 years ago",
+       "url": "https://stabmag.com/?p=42230"
+      },
+      {
+       "label": "NBC Namibia, Surfers flock to Skeleton Bay for world best waves",
+       "url": "https://nbcnews.na/sports/surfers-flock-skeleton-bay-world-best-waves.17910"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Walvis Bay et Lüderitz sont considérées comme deux spots renommés de planche à voile, et c'est sur la lagune de Walvis Bay que se pratique l'essentiel de la planche à voile et du kitesurf. La lagune est appréciée des débutants comme des confirmés. À Walvis Bay, une flèche de sable de deux kilomètres garde l'eau voisine lisse par vents très forts, ce qui est idéal pour les tentatives de record d'engins comme le Vestas Sailrocket.",
+      "en": "Walvis Bay and Lüderitz are considered two renowned windsurfing spots, and Walvis Bay Lagoon is where most windsurfing and kitesurfing takes place. The lagoon is popular with beginners and advanced riders alike. In Walvis Bay, a two-kilometre sand spit keeps the adjacent water smooth in very strong winds, which is ideal for record attempts by craft such as the Vestas Sailrocket.",
+      "es": "Walvis Bay y Lüderitz se consideran dos spots de windsurf de renombre, y la laguna de Walvis Bay es donde se practica la mayor parte del windsurf y del kitesurf. La laguna es popular tanto entre principiantes como entre avanzados. En Walvis Bay, una lengua de arena de dos kilómetros mantiene lisa el agua contigua con vientos muy fuertes, lo que es ideal para los intentos de récord de embarcaciones como el Vestas Sailrocket."
+     },
+     "tips": [
+      {
+       "fr": "Le matin, le vent est en général léger, idéal pour les débutants, tandis que l'après-midi des vents plus forts dominent.",
+       "en": "Mornings generally bring light winds ideal for beginners, whilst stronger winds prevail in the afternoons.",
+       "es": "Por la mañana el viento suele ser suave, ideal para principiantes, mientras que por la tarde predominan vientos más fuertes."
+      },
+      {
+       "fr": "Le vent recommandé pour le kitesurf vient du sud-ouest, et il souffle d'ordinaire du sud, du sud-sud-ouest et du sud-ouest.",
+       "en": "The recommended wind for kitesurfing comes from the south-west, and it usually blows from the south, south-south-west and south-west.",
+       "es": "El viento recomendado para el kitesurf viene del suroeste, y suele soplar del sur, del sur-suroeste y del suroeste."
+      },
+      {
+       "fr": "Une combinaison longue est toujours nécessaire, car l'eau est plus froide.",
+       "en": "A long wetsuit is always needed because the water is colder.",
+       "es": "Siempre hace falta un traje de neopreno largo, porque el agua es más fría."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Visit Namibia (Namibia Tourism Board), Windsurfing and kite surfing",
+       "url": "https://visitnamibia.com.na/windsurfing-kite-surfing/"
+      },
+      {
+       "label": "Wikipedia, Walvis Bay",
+       "url": "https://en.wikipedia.org/wiki/Walvis_Bay"
+      },
+      {
+       "label": "Unplug Kitesurf, Walvis Bay Lagoon",
+       "url": "https://www.unplug-kitesurf.com/spots/walvis-bay-lagoon-namibia"
+      },
+      {
+       "label": "The Namibian, Kite surfing hits Walvis Bay lagoon",
+       "url": "https://www.namibian.com.na/kite-surfing-hits-walvis-bay-lagoon/"
+      }
+     ]
+    }
+   }
+  },
+  "Nicaragua": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Córdoba nicaraguayen (NIO)",
+     "en": "Nicaraguan córdoba (NIO)",
+     "es": "Córdoba nicaragüense (NIO)",
+     "src": {
+      "label": "Wikipedia, Nicaraguan córdoba",
+      "url": "https://en.wikipedia.org/wiki/Nicaraguan_c%C3%B3rdoba"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 118, ambulance 128, pompiers 115 ou 911",
+     "en": "Police 118, ambulance 128, fire 115 or 911",
+     "es": "Policía 118, ambulancia 128, bomberos 115 o 911",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Sur la côte pacifique sud du Nicaragua, le lac Nicaragua et les alizés des Caraïbes aident à produire des conditions offshore fréquentes, qui lissent les houles de sud-ouest entrantes. Popoyo Main Reef, un récif en A-frame avec une gauche et une droite depuis le pic, a mis ce bout de côte sur la carte. La zone de surf de Popoyo réunit des vagues de pointe, de beach break et de reef break.",
+      "en": "On Nicaragua's southern Pacific coast, Lake Nicaragua and Caribbean trade winds help produce frequent offshore conditions that groom incoming southwest swells. Popoyo Main Reef, an A-frame reef with a left and a right off the peak, put this stretch of coast on the map. The Popoyo surf zone brings together point, beach and reef breaks.",
+      "es": "En la costa del Pacífico sur de Nicaragua, el lago Nicaragua y los alisios del Caribe ayudan a producir condiciones offshore frecuentes, que peinan los oleajes entrantes del suroeste. Popoyo Main Reef, un arrecife en A-frame con una izquierda y una derecha desde el pico, puso este tramo de costa en el mapa. La zona de surf de Popoyo reúne olas de punta, de beach break y de reef break."
+     },
+     "tips": [
+      {
+       "fr": "Popoyo Outer Reef est la vague la plus exigeante du coin, réservée aux experts.",
+       "en": "Popoyo Outer Reef is the most challenging wave in the area, advised for experts only.",
+       "es": "Popoyo Outer Reef es la ola más exigente de la zona y se aconseja solo a expertos."
+      },
+      {
+       "fr": "De novembre à février, le surf est plus petit, souvent plus propre, et c'est en général la période la plus douce pour apprendre.",
+       "en": "From November to February, the surf is smaller and often cleaner, and it is usually the kinder window for learning.",
+       "es": "De noviembre a febrero, el surf es más pequeño y a menudo más limpio, y suele ser la ventana más amable para aprender."
+      },
+      {
+       "fr": "Juillet et août sont en général la période de houle de sud la plus forte, avec des vents surtout favorables. C'est la période la plus fréquentée, mieux adaptée aux surfeurs expérimentés.",
+       "en": "July to August is typically the strongest south-swell period, with mostly favourable winds. It is the busiest window and is better suited to experienced surfers.",
+       "es": "Julio y agosto suelen ser el periodo de mayor oleaje del sur, con vientos mayormente favorables. Es la época más concurrida y conviene más a surfistas con experiencia."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Perfect Wave Travel, Nicaragua surf guide",
+       "url": "https://www.perfectwavetravel.com/nicaragua-surf-guide/"
+      },
+      {
+       "label": "Wikipedia, Popoyo",
+       "url": "https://en.wikipedia.org/wiki/Popoyo"
+      }
+     ]
+    }
+   }
+  },
   "Norvège": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -4830,6 +5384,95 @@
       {
        "label": "Oman Observer, Daymaniyat Islands Reserve open to tourists",
        "url": "https://www.omanobserver.om/ampArticle/7053"
+      }
+     ]
+    }
+   }
+  },
+  "Palaos": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar américain (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, Palau",
+      "url": "https://en.wikipedia.org/wiki/Palau"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, ambulance et pompiers : 911",
+     "en": "Police, ambulance and fire: 911",
+     "es": "Policía, ambulancia y bomberos: 911",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Les Rock Islands sont plusieurs centaines de petites îles calcaires ou coralliennes dans le lagon sud de Palaos, entre Koror et Peleliu, et figurent au patrimoine mondial de l'UNESCO depuis 2012. Le Blue Corner, une partie de la barrière de corail au sud-est de Koror, est notamment surnommé « la plongée la plus demandée de Palaos ». Le German Channel est un chenal artificiel creusé par les Allemands vers la fin de 1908, aujourd'hui un site de plongée populaire.",
+      "en": "The Rock Islands are several hundred small limestone or coral uprises in Palau's Southern Lagoon, between Koror and Peleliu, and have been a UNESCO World Heritage Site since 2012. Blue Corner, a section of Palau's barrier reef south-east of Koror, is variously called \"the most requested dive in Palau\". The German Channel is an artificial channel dug by the Germans around the end of 1908, and is now a popular dive site.",
+      "es": "Las Rock Islands son varios cientos de pequeñas formaciones de caliza o coral en la laguna sur de Palaos, entre Koror y Peleliu, y son Patrimonio Mundial de la UNESCO desde 2012. El Blue Corner, una parte de la barrera de coral al sureste de Koror, es llamado, entre otros nombres, «la inmersión más solicitada de Palaos». El German Channel es un canal artificial excavado por los alemanes hacia finales de 1908, hoy un popular sitio de buceo."
+     },
+     "tips": [
+      {
+       "fr": "Au Blue Corner, la visibilité moyenne est d'environ 27 m à marée montante, contre environ 14 à 18 m à marée descendante.",
+       "en": "At Blue Corner, average visibility is about 27 m on the incoming tide, against about 14 to 18 m on the outgoing tide.",
+       "es": "En el Blue Corner, la visibilidad media es de unos 27 m con marea entrante, frente a unos 14 a 18 m con marea saliente."
+      },
+      {
+       "fr": "Le Jellyfish Lake se trouve sur l'île d'Eil Malk, à environ 45 minutes de bateau de Koror ; il te faut un pass pour y accéder, et la plongée avec bouteille y est interdite aux touristes.",
+       "en": "Jellyfish Lake is on Eil Malk island, about a 45-minute boat ride from Koror; you need a pass to visit it, and scuba diving by tourists is not allowed in the lake.",
+       "es": "El Jellyfish Lake está en la isla de Eil Malk, a unos 45 minutos en barco desde Koror; necesitas un pase para acceder, y el buceo con botella está prohibido a los turistas."
+      },
+      {
+       "fr": "Les méduses dorées du lac souffrent quand l'eau est trop chaude : en 1998-1999 et en 2016-2017, elles sont passées de plusieurs millions à presque zéro, avant de revenir par millions.",
+       "en": "The lake's golden jellyfish suffer when the water gets too warm: in 1998-1999 and 2016-2017 they fell from millions to nearly zero, before recovering to millions again.",
+       "es": "Las medusas doradas del lago sufren cuando el agua se calienta demasiado: en 1998-1999 y en 2016-2017 pasaron de millones a casi cero, antes de volver a contarse por millones."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Rock Islands",
+       "url": "https://en.wikipedia.org/wiki/Rock_Islands"
+      },
+      {
+       "label": "Wikipedia, Blue Corner",
+       "url": "https://en.wikipedia.org/wiki/Blue_Corner"
+      },
+      {
+       "label": "Wikipedia, German Channel",
+       "url": "https://en.wikipedia.org/wiki/German_Channel"
+      },
+      {
+       "label": "Wikipedia, Jellyfish Lake",
+       "url": "https://en.wikipedia.org/wiki/Jellyfish_Lake"
+      },
+      {
+       "label": "Koror State Government, Current State of the Golden Jellyfish",
+       "url": "https://pristineparadisepalau.com/happenings/current-state-of-the-golden-jellyfish-at-ongeim-l/"
       }
      ]
     }
@@ -5896,6 +6539,117 @@
     }
    }
   },
+  "Saint-Martin": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro sur la partie française de l'île",
+     "en": "Euro on the French side of the island",
+     "es": "Euro en la parte francesa de la isla",
+     "src": {
+      "label": "St Martin Caraïbes (office de tourisme), Useful information",
+      "url": "https://www.st-martin.org/us/organizing-your-stay/useful-informations/"
+     }
+    },
+    "plugs": {
+     "fr": "Prises européennes, 220 V, 60 Hz (partie française)",
+     "en": "European sockets, 220 V, 60 Hz (French side)",
+     "es": "Enchufes europeos, 220 V, 60 Hz (parte francesa)",
+     "src": {
+      "label": "St Martin Caraïbes (office de tourisme), Useful information",
+      "url": "https://www.st-martin.org/us/organizing-your-stay/useful-informations/"
+     }
+    },
+    "driving": {
+     "fr": "À droite, comme en France",
+     "en": "On the right, as in France",
+     "es": "Por la derecha, como en Francia",
+     "src": {
+      "label": "St Martin Caraïbes (office de tourisme), Getting around",
+      "url": "https://www.st-martin.org/us/travel-easy/getting-around-st-martin/"
+     }
+    },
+    "emergency": {
+     "fr": "Urgences médicales 15, police 17, pompiers 18",
+     "en": "Medical emergencies 15, police 17, fire brigade 18",
+     "es": "Urgencias médicas 15, policía 17, bomberos 18",
+     "src": {
+      "label": "St Martin Caraïbes (office de tourisme), Useful information",
+      "url": "https://www.st-martin.org/us/organizing-your-stay/useful-informations/"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "La Baie Orientale est une plage de la côte est de la partie française de Saint-Martin, devenue la plage la plus populaire de l'île. Caressée par les alizés, l'île offre des conditions parfaites aux windsurfeurs, aux kitesurfeurs et aux autres amateurs de sports de glisse. Pour la planche à voile, la plage de la Baie Orientale est la base parfaite pour aller de vague en vague en visitant les îlets voisins, comme Caye Verte, Pinel et Tintamarre.",
+      "en": "Orient Bay is a beach on the east coast of the French side of Saint Martin, and it has become the most popular beach on the island. Caressed by the trade winds, the island offers perfect conditions for windsurfers, kitesurfers and other boardsport fans. For windsurfing, the beach at Orient Bay is the perfect base from which to jump from wave to wave, visiting neighbouring islets such as Caye Verte, Pinel and Tintamarre.",
+      "es": "La Bahía Oriental es una playa de la costa este de la parte francesa de San Martín, y se ha convertido en la playa más popular de la isla. Acariciada por los alisios, la isla ofrece condiciones perfectas para windsurfistas, kitesurfistas y demás aficionados a los deportes de tabla. Para el windsurf, la playa de la Bahía Oriental es la base perfecta para ir de ola en ola visitando los islotes vecinos, como Caye Verte, Pinel y Tintamarre."
+     },
+     "tips": [
+      {
+       "fr": "Les meilleures conditions météo sont en saison sèche, de décembre à mai, quand les alizés gonflent les voiles.",
+       "en": "The best weather conditions are in the dry season, from December to May, when the trade winds fill the sails.",
+       "es": "Las mejores condiciones meteorológicas se dan en la estación seca, de diciembre a mayo, cuando los alisios hinchan las velas."
+      },
+      {
+       "fr": "Pour t'essayer au kitesurf, des écoles t'accueillent à la Baie Orientale, à la baie de Nettlé et à la baie du Cul-de-Sac, près de l'embarcadère pour l'îlet Pinel.",
+       "en": "To try kitesurfing, there are schools at Orient Bay, Nettlé Bay and Cul-de-Sac Bay, near the jetty for Pinel Island.",
+       "es": "Para probar el kitesurf, hay escuelas en la Bahía Oriental, en la bahía de Nettlé y en la bahía de Cul-de-Sac, cerca del embarcadero hacia la isla Pinel."
+      },
+      {
+       "fr": "Des cours de planche à voile sont proposés aux enfants dès 7 ans, et les clubs de voile de la Baie Orientale sont ouverts à tous, des novices aux marins confirmés.",
+       "en": "Windsurfing lessons are available for children from the age of 7, and the sailing clubs of Orient Bay are open to everyone, from novices to seasoned sailors.",
+       "es": "Hay clases de windsurf para niños a partir de 7 años, y los clubes de vela de la Bahía Oriental están abiertos a todos, desde principiantes hasta navegantes experimentados."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Orient Bay",
+       "url": "https://en.wikipedia.org/wiki/Orient_Bay"
+      },
+      {
+       "label": "St Martin Caraïbes (office de tourisme), Set sail in the Caribbean",
+       "url": "https://st-martin.org/us/experience-the-exceptional/set-out-to-sea"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le Rocher Créole, dans la Réserve naturelle, est l'un des plus beaux sites de plongée de la partie française de Saint-Martin, pour les débutants comme pour les plongeurs confirmés. Peu profond, accessible et bien protégé, il est idéal pour s'initier à la plongée, avec ou sans bouteille. Inhabitée et totalement protégée, l'île Tintamarre offre, à deux coups de palmes du mouillage, un très joli site de snorkeling dans le prolongement de la pointe nord.",
+      "en": "Creole Rock, inside the Nature Reserve, is one of the best dive spots on the French side of Saint Martin, for beginners and experienced divers alike. Shallow, accessible and well protected, it is the perfect place to learn to dive, with or without air tanks. Uninhabited and totally protected, Tintamarre island has a very pretty snorkelling site a few fin strokes from the anchorage, along the north point.",
+      "es": "El Rocher Créole, dentro de la Reserva Natural, es uno de los mejores sitios de buceo de la parte francesa de San Martín, tanto para principiantes como para buceadores con experiencia. Poco profundo, accesible y bien protegido, es ideal para iniciarse en el buceo, con o sin botella. Deshabitada y totalmente protegida, la isla de Tintamarre ofrece, a pocas aletadas del fondeadero, un sitio de snorkel muy bonito en la prolongación de la punta norte."
+     },
+     "tips": [
+      {
+       "fr": "Au Rocher Créole, les bateaux doivent utiliser les mouillages mis à disposition par la Réserve, avec une bouée adaptée pour ne pas les endommager.",
+       "en": "At Creole Rock, boats must use the moorings provided by the Reserve, with the correct buoy so as not to damage them.",
+       "es": "En el Rocher Créole, los barcos deben usar los fondeos que facilita la Reserva, con la boya adecuada para no dañarlos."
+      },
+      {
+       "fr": "Au Rocher Créole, les engins motorisés sont interdits dans une bande de 30 mètres devant la plage, tout comme débarquer sur la plage et escalader le rocher, où nichent les fous bruns et les pailles-en-queue.",
+       "en": "At Creole Rock, motors are forbidden within 30 metres of the beach, as are landing on the beach and climbing the rock, where brown boobies and tropicbirds nest.",
+       "es": "En el Rocher Créole, los motores están prohibidos en una franja de 30 metros frente a la playa, igual que desembarcar en la playa y escalar la roca, donde anidan los piqueros pardos y los rabijuncos."
+      },
+      {
+       "fr": "À Tintamarre, la Réserve demande aux plaisanciers de respecter le calme des lieux, seul site de nidification du noddi brun, un oiseau protégé qui détruit son nid lorsqu'il est dérangé.",
+       "en": "At Tintamarre, the Reserve asks boaters to respect the calm of the place, the only nesting site of the brown noddy, a protected bird that destroys its nest if disturbed.",
+       "es": "En Tintamarre, la Reserva pide a los navegantes respetar la tranquilidad del lugar, el único sitio de anidación de la tiñosa común, un ave protegida que destruye su nido si la molestan."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Réserve naturelle de Saint-Martin, fiche du site Rocher Créole",
+       "url": "https://reservenaturelle-saint-martin.com/sites/default/files/fiches-pdf/site-rocher-creole.pdf"
+      },
+      {
+       "label": "Réserve naturelle de Saint-Martin, fiche du site Tintamare",
+       "url": "https://reservenaturelle-saint-martin.com/sites/default/files/fiches-pdf/site-tintamare.pdf"
+      }
+     ]
+    }
+   }
+  },
   "Salvador": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -6343,6 +7097,303 @@
     }
    }
   },
+  "Suède": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Couronne suédoise (SEK)",
+     "en": "Swedish krona (SEK)",
+     "es": "Corona sueca (SEK)",
+     "src": {
+      "label": "Wikipedia, Swedish krona",
+      "url": "https://en.wikipedia.org/wiki/Swedish_krona"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 pour tous les services (police, ambulance, pompiers)",
+     "en": "112 for all services (police, ambulance, fire)",
+     "es": "112 para todos los servicios (policía, ambulancia, bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Apelviken, au sud de Varberg, est présentée comme la plage de surf numéro 1 de Suède : sa baie en fer à cheval est faite pour qui aime les vagues. Un guide de surf verrait en Varberg la capitale du surf suédois, même si la scène y reste petite et grandit. À environ une heure du centre de Stockholm, Torö Stenstrand est désormais presque certainement le spot le plus surfé du pays.",
+      "en": "Apelviken, in the south of Varberg, is presented as Sweden's number 1 surfing beach, with a horseshoe-shaped bay made for anyone who likes waves. One surf guide would pick Varberg as Sweden's surf capital, though the scene there is still small and growing. Around an hour from the heart of Stockholm, Torö Stenstrand is now almost certainly the most-surfed spot in the country.",
+      "es": "Apelviken, al sur de Varberg, se presenta como la playa de surf número 1 de Suecia, con una bahía en forma de herradura hecha para quien disfruta de las olas. Una guía de surf elegiría Varberg como capital del surf sueco, aunque la escena allí sigue siendo pequeña y está creciendo. A una hora aproximadamente del centro de Estocolmo, Torö Stenstrand es ya casi con toda seguridad el spot más surfeado del país."
+     },
+     "tips": [
+      {
+       "fr": "Le seul moment fiable pour surfer en Suède va de la fin de l'automne au début du printemps.",
+       "en": "The only reliable time to surf in Sweden is from late autumn to early spring.",
+       "es": "La única época fiable para surfear en Suecia va de finales de otoño a principios de primavera."
+      },
+      {
+       "fr": "À Torö Stenstrand, les tempêtes d'hiver avec du vent d'est ou de sud sont les meilleures.",
+       "en": "At Torö Stenstrand, winter storms with easterly or southerly winds are the best.",
+       "es": "En Torö Stenstrand, las tormentas de invierno con viento del este o del sur son las mejores."
+      },
+      {
+       "fr": "Une combinaison d'hiver très épaisse, de plus de 7 mm, avec gants, cagoule et chaussons, est nécessaire, car en Suède l'eau et le vent réunis donnent un froid glacial.",
+       "en": "A very thick winter wetsuit, above 7 mm, plus gloves, hood and booties, is required, as the combination of water and wind in Sweden is mind-numbingly cold.",
+       "es": "Hace falta un traje de neopreno de invierno muy grueso, de más de 7 mm, con guantes, capucha y escarpines, porque en Suecia la combinación de agua y viento es gélida."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Naturkartan, Apelviken",
+       "url": "https://www.naturkartan.se/en/hallands-lan/surfspot-apelviken"
+      },
+      {
+       "label": "Wikipedia, Varberg",
+       "url": "https://en.wikipedia.org/wiki/Varberg"
+      },
+      {
+       "label": "The Surf Atlas, Surfing in Sweden",
+       "url": "https://thesurfatlas.com/surfing-in-sweden/"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "À Apelviken, on peut pratiquer le windsurf, le kitesurf et le surf de vagues. Selon la direction du vent, le spot offre des conditions allant du freeride et du slalom détendus à de très bonnes conditions de vagues, et un magazine le qualifie de spot culte. Kiters, surfeurs et windsurfeurs s'y retrouvent.",
+      "en": "At Apelviken, you can windsurf, kitesurf and wave surf. Depending on the wind direction, the spot offers conditions ranging from relaxed freeride and slalom to very good wave conditions, and a magazine calls it a cult spot. Kiters, surfers and windsurfers gather there.",
+      "es": "En Apelviken se puede practicar windsurf, kitesurf y surf de olas. Según la dirección del viento, el spot ofrece condiciones que van desde freeride y eslalon relajados hasta muy buenas condiciones de olas, y una revista lo llama spot de culto. Allí se reúnen kiters, surfistas y windsurfistas."
+     },
+     "tips": [
+      {
+       "fr": "À Apelviken, les vents de sud à nord-nord-ouest fonctionnent, et le meilleur va de l'ouest au nord-ouest.",
+       "en": "At Apelviken, winds from south to north-north-west work, and the best wind direction is west to north-west.",
+       "es": "En Apelviken funcionan los vientos del sur al nornoroeste, y el mejor viento es el del oeste al noroeste."
+      },
+      {
+       "fr": "Apelviken est une plage très fréquentée : respecte les autres usagers de la plage et de l'eau, et garde une distance de sécurité avec les baigneurs, comme chaque kiteur, windsurfeur et surfeur doit le faire.",
+       "en": "Apelviken is a very popular beach: show respect for others using the beach and the water, and keep a safe distance from bathers, as every kiteboarder, windsurfer and surfer must.",
+       "es": "Apelviken es una playa muy concurrida: respeta a los demás usuarios de la playa y del agua, y mantén una distancia de seguridad con los bañistas, como debe hacerlo cada kitesurfista, windsurfista y surfista."
+      },
+      {
+       "fr": "Sur la côte ouest de la Suède, plages et campings sont souvent pleins en été ; à partir de la mi-septembre, c'est bien plus vide, et les dépressions qui apportent vent et vagues deviennent nettement plus fréquentes.",
+       "en": "On Sweden's west coast, beaches and campsites are often full in summer; from mid-September onwards it becomes much emptier, and low-pressure systems that bring wind and waves become significantly more frequent.",
+       "es": "En la costa oeste de Suecia, playas y campings suelen estar llenos en verano; a partir de mediados de septiembre queda mucho más vacía, y las borrascas que traen viento y olas se vuelven bastante más frecuentes."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Naturkartan, Apelviken",
+       "url": "https://www.naturkartan.se/en/hallands-lan/surfspot-apelviken"
+      },
+      {
+       "label": "Surf Magazin, Spot guide Sweden west coast",
+       "url": "https://www.surf-magazin.de/en/spots-and-areas/international/sweden/spot-guide-sweden-the-best-windsurfing-spots-on-the-west-coast/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le parc national de Kosterhavet est le premier parc national marin de Suède, inauguré en septembre 2009. Il abrite des récifs de coraux d'eau froide qui servent d'habitat à des centaines d'espèces animales. Tu peux y plonger ou y faire du snorkeling parmi les forêts de laminaires et les herbiers marins.",
+      "en": "Kosterhavet National Park is Sweden's first national marine park, inaugurated in September 2009. It has cold-water coral reefs that provide habitats for hundreds of animal species. You can dive or snorkel there among kelp forests and seagrass meadows.",
+      "es": "El parque nacional de Kosterhavet es el primer parque nacional marino de Suecia, inaugurado en septiembre de 2009. Alberga arrecifes de corales de agua fría que sirven de hábitat a cientos de especies animales. Puedes bucear o hacer snorkel allí entre bosques de algas y praderas marinas."
+     },
+     "tips": [
+      {
+       "fr": "Le parc propose deux sentiers de snorkeling d'environ 200 m chacun : l'un à Rörvik, sur Sydkoster, l'autre à Hasslebukten, sur Saltö.",
+       "en": "The park has two snorkel trails, each around 200 m long: one at Rörvik on South Koster and the other at Hasslebukten on Saltö.",
+       "es": "El parque tiene dos senderos de snorkel de unos 200 m cada uno: uno en Rörvik, en Sydkoster, y otro en Hasslebukten, en Saltö."
+      },
+      {
+       "fr": "Sur terre, des panneaux décrivent la vie marine que tu peux croiser, et des panneaux d'information sous l'eau te guident le long du sentier.",
+       "en": "Signs on land describe the marine life you might spot, and underwater information boards guide you along the trail.",
+       "es": "En tierra, unos paneles describen la vida marina que puedes ver, y unos paneles informativos bajo el agua te guían a lo largo del sendero."
+      },
+      {
+       "fr": "Le Kosterfjord, profond de 200 m, a une température relativement basse, de 5 à 7 °C.",
+       "en": "The Koster Fjord, 200 m deep, has a relatively low temperature of 5 to 7 °C.",
+       "es": "El fiordo de Koster, de 200 m de profundidad, tiene una temperatura relativamente baja, de 5 a 7 °C."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Sweden's national parks, Kosterhavet",
+       "url": "https://www.sverigesnationalparker.se/en/parks/kosterhavet-national-park/"
+      },
+      {
+       "label": "Sweden's national parks, Kosterhavet things to do",
+       "url": "https://www.sverigesnationalparker.se/en/parks/kosterhavet-national-park/things-to-do"
+      },
+      {
+       "label": "Wikipedia, Kosterhavet National Park",
+       "url": "https://en.wikipedia.org/wiki/Kosterhavet_National_Park"
+      }
+     ]
+    }
+   }
+  },
+  "Taïwan": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Nouveau dollar de Taïwan (TWD)",
+     "en": "New Taiwan dollar (TWD)",
+     "es": "Nuevo dólar taiwanés (TWD)",
+     "src": {
+      "label": "Wikipedia, New Taiwan dollar",
+      "url": "https://en.wikipedia.org/wiki/New_Taiwan_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 110 V, 60 Hz",
+     "en": "Types A and B, 110 V, 60 Hz",
+     "es": "Tipos A y B, 110 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Laws and Regulations Database (Taiwan), Road Traffic Safety Rules, art. 95",
+      "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040013&flno=95"
+     }
+    },
+    "emergency": {
+     "fr": "Police 110, ambulance et pompiers 119, garde-côtes 118, ou 112 depuis un mobile",
+     "en": "Police 110, ambulance and fire 119, coast guard 118, or 112 from a mobile phone",
+     "es": "Policía 110, ambulancia y bomberos 119, guardacostas 118, o 112 desde un móvil",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf est un sport relativement récent à Taïwan, mais il a vite gagné en popularité. Sous la loi martiale, de 1949 à 1987, l'accès à la mer était limité, car la côte était classée zone de haute sécurité. Jeff Sun, qui a commencé à surfer dans les années 1960, est considéré comme un pionnier de ce sport à Taïwan.",
+      "en": "Surfing is a relatively new sport in Taiwan, though it has quickly gained popularity. Under martial law, from 1949 to 1987, maritime access was limited, as the coastline was classified as a high-security zone. Jeff Sun, who began surfing in the 1960s, is considered a pioneer of the sport in Taiwan.",
+      "es": "El surf es un deporte relativamente nuevo en Taiwán, aunque ha ganado popularidad con rapidez. Bajo la ley marcial, de 1949 a 1987, el acceso al mar estaba limitado, porque la costa estaba clasificada como zona de alta seguridad. Jeff Sun, que empezó a surfear en los años 60, se considera un pionero de este deporte en Taiwán."
+     },
+     "tips": [
+      {
+       "fr": "Les côtes est de Taïwan, face au Pacifique, sont de grands lieux de surf.",
+       "en": "The eastern shores of Taiwan, facing the Pacific Ocean, are major surfing locations.",
+       "es": "Las costas orientales de Taiwán, frente al Pacífico, son grandes lugares de surf."
+      },
+      {
+       "fr": "On surfe toute l'année, sauf pendant les saisons de typhons : depuis 2011, la loi l'interdit alors, l'interdiction commençant après un avertissement terrestre du Bureau central de la météorologie.",
+       "en": "People surf all year round except during the typhoon seasons, when it has been prohibited by law since 2011, the ban starting after the Central Weather Bureau issues a land warning.",
+       "es": "Se surfea todo el año salvo en las temporadas de tifones, cuando la ley lo prohíbe desde 2011; la prohibición empieza cuando la Oficina Central de Meteorología emite una alerta terrestre."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Taiwan",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Taiwan"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Penghu est un archipel de 90 îles et îlots dans le détroit de Taïwan, à environ 50 km à l'ouest de l'île principale. Selon le Taipei Times en 2002, ses vents extrêmes, générés par la mousson du nord-est, ravagent le détroit de Taïwan d'octobre à avril. D'après le même article, des habitants y pratiquaient la planche à voile depuis une vingtaine d'années, mais les étrangers n'ont découvert le site que vers 1996, quand l'Australien Alex Mowday y est arrivé par hasard.",
+      "en": "Penghu is an archipelago of 90 islands and islets in the Taiwan Strait, about 50 km west of the main island of Taiwan. According to the Taipei Times in 2002, its extreme winds, generated by the Northeast Monsoon, ravage the Taiwan Strait from October to April. The same article says locals had been windsurfing there for around 20 years, but outsiders only discovered the site around 1996, when the Australian Alex Mowday stumbled upon it.",
+      "es": "Penghu es un archipiélago de 90 islas e islotes en el estrecho de Taiwán, a unos 50 km al oeste de la isla principal. Según el Taipei Times en 2002, sus vientos extremos, generados por el monzón del noreste, azotan el estrecho de Taiwán de octubre a abril. Según el mismo artículo, algunos lugareños practicaban windsurf allí desde hacía unos 20 años, pero los forasteros no descubrieron el lugar hasta hacia 1996, cuando el australiano Alex Mowday dio con él por casualidad."
+     },
+     "tips": [
+      {
+       "fr": "Novembre apporte les vents forts de la saison à l'archipel de Penghu.",
+       "en": "November brings seasonal strong winds to the Penghu archipelago.",
+       "es": "Noviembre trae a Penghu los fuertes vientos de la temporada."
+      },
+      {
+       "fr": "En 2002, les relevés de l'entreprise Bump n' Jump, cités par le Taipei Times, donnaient des vents de 17 à 40 nœuds (31 à 74 km/h) pendant 71 % de la saison, et de plus de 40 nœuds pendant encore 13 %.",
+       "en": "In 2002, statistics kept by the Bump n' Jump company, quoted by the Taipei Times, showed winds of 17 to 40 knots (31 to 74 km/h) for 71% of the season and over 40 knots for another 13%.",
+       "es": "En 2002, las estadísticas de la empresa Bump n' Jump, citadas por el Taipei Times, mostraban vientos de 17 a 40 nudos (31 a 74 km/h) durante el 71 % de la temporada y de más de 40 nudos durante otro 13 %."
+      },
+      {
+       "fr": "Dans l'archipel, un chapelet d'îles en arc forme une immense baie de 11 km de long et d'environ 5,5 km de large, qui garde l'eau assez plate pour naviguer.",
+       "en": "In the archipelago, a curved string of islands forms a massive bay 11 km long and about 5.5 km wide, which keeps the water flat enough to sail.",
+       "es": "En el archipiélago, una hilera curva de islas forma una enorme bahía de 11 km de largo y unos 5,5 km de ancho, que mantiene el agua lo bastante plana para navegar."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Penghu",
+       "url": "https://en.wikipedia.org/wiki/Penghu"
+      },
+      {
+       "label": "Taipei Times, Penghu lures local and international field for windsurfing (2002)",
+       "url": "https://www.taipeitimes.com/News/sport/archives/2002/11/21/0000180457"
+      },
+      {
+       "label": "Taipei Times, For some wind in your sails check Penghu (2005)",
+       "url": "https://www.taipeitimes.com/News/feat/archives/2005/11/11/2003279748"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "L'île Verte (Lüdao) est une petite île volcanique du Pacifique, à environ 33 km de la côte est de Taïwan. Les plongeurs locaux la considèrent comme le cœur de la plongée à Taïwan, et pour les plongeurs taïwanais, y faire un séjour de plongée est un passage obligé. Selon des plongeurs cités par l'AFP en 2016, le typhon Meranti a renversé le « Big Mushroom », un corail en forme de champignon de 10 m de haut, près de l'île Verte.",
+      "en": "Green Island (Lüdao) is a small volcanic island in the Pacific Ocean about 33 km off the eastern coast of Taiwan. Local divers consider it Taiwan's diving heartland, and for Taiwanese divers a dive trip there is an essential rite of passage. According to divers quoted by AFP in 2016, Typhoon Meranti toppled the Big Mushroom, a 10-metre-high mushroom-shaped coral near Green Island.",
+      "es": "La Isla Verde (Lüdao) es una pequeña isla volcánica del Pacífico, a unos 33 km de la costa oriental de Taiwán. Los buceadores locales la consideran el corazón del buceo en Taiwán, y para los buceadores taiwaneses un viaje de buceo allí es un rito de paso obligado. Según buceadores citados por la AFP en 2016, el tifón Meranti derribó el «Big Mushroom», un coral en forma de seta de 10 m de alto cerca de la Isla Verde."
+     },
+     "tips": [
+      {
+       "fr": "Pour rejoindre l'île, des vols relient l'aéroport de Lüdao à celui de Taitung, et des ferries vont du port de Nanliao au port de pêche de Fugang, à Taitung.",
+       "en": "To reach the island, flights link Lüdao Airport to Taitung Airport, and ferries run from Nanliao Harbour to Fugang Fishery Harbour in Taitung City.",
+       "es": "Para llegar a la isla, hay vuelos entre el aeropuerto de Lüdao y el de Taitung, y ferris del puerto de Nanliao al puerto pesquero de Fugang, en Taitung."
+      },
+      {
+       "fr": "Beaucoup de jeunes Taïwanais font leur premier snorkeling ou leur première plongée sur la plage de Shilang : pour éviter la foule, pars en bateau du port de Nanliao et mets-toi à l'eau un peu au large.",
+       "en": "Huge numbers of young Taiwanese have their first snorkelling or scuba experience on Shilang Beach: to avoid the crowds, take a boat out of Nanliao Harbour and drop in a little way out to sea.",
+       "es": "Muchísimos jóvenes taiwaneses hacen su primer snorkel o su primera inmersión en la playa de Shilang: para evitar la multitud, sal en barco del puerto de Nanliao y entra al agua un poco mar adentro."
+      },
+      {
+       "fr": "Au large de la pointe sud-est, Gun Shui Bi est célèbre pour ses bancs de requins-marteaux halicornes en janvier et février, rarement à moins de 24 m environ ; ce site de pleine mer connaît souvent de forts courants et une mer grosse en hiver.",
+       "en": "Off the south-eastern corner, Gun Shui Bi is famous for schooling scalloped hammerhead sharks in January and February, rarely shallower than about 24 m; this open-ocean site often has strong currents and high seas in winter.",
+       "es": "Frente a la punta sureste, Gun Shui Bi es famoso por sus bancos de tiburones martillo festoneados en enero y febrero, rara vez a menos de unos 24 m; este sitio de mar abierto suele tener corrientes fuertes y mar gruesa en invierno."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Green Island, Taiwan",
+       "url": "https://en.wikipedia.org/wiki/Green_Island,_Taiwan"
+      },
+      {
+       "label": "X-Ray Mag, Taiwan's Green Island (2023)",
+       "url": "https://xray-mag.com/content/taiwans-green-island"
+      },
+      {
+       "label": "AFP via Phys.org, Big Mushroom dive site toppled by typhoon (2016)",
+       "url": "https://phys.org/news/2016-09-taiwan-famous-big-mushroom-site.html"
+      }
+     ]
+    }
+   }
+  },
   "Tanzanie": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -6568,6 +7619,206 @@
       {
        "label": "Wikipedia, Ko Lipe",
        "url": "https://en.wikipedia.org/wiki/Ko_Lipe"
+      }
+     ]
+    }
+   }
+  },
+  "Turquie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Livre turque (TRY)",
+     "en": "Turkish lira (TRY)",
+     "es": "Lira turca (TRY)",
+     "src": {
+      "label": "Wikipedia, Turkish lira",
+      "url": "https://en.wikipedia.org/wiki/Turkish_lira"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 pour les secours médicaux, la police, les pompiers, la gendarmerie et les garde-côtes ; police municipale 153",
+     "en": "112 for medical emergencies, police, fire, gendarmerie and coast guard; municipal police 153",
+     "es": "112 para emergencias médicas, policía, bomberos, gendarmería y guardacostas; policía municipal 153",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Parmi les nombreux lieux de windsurf de Turquie, Alaçatı est le plus célèbre, avec une baie exceptionnelle dont l'eau est très peu profonde. Le tourisme local la présente comme le terrain d'entraînement parfait pour les débutants. Chaque année, des milliers de personnes y viennent pour faire du windsurf, participer à des compétitions ou se détendre.",
+      "en": "Of the many windsurfing spots in Turkey, Alaçatı is the most famous, with an exquisite bay of very shallow water. Local tourism authorities present it as the perfect training field for beginners. Every year, thousands of people come to Alaçatı to windsurf, take part in competitions or simply for leisure.",
+      "es": "De los muchos lugares de windsurf de Turquía, Alaçatı es el más famoso, con una bahía excepcional de aguas muy poco profundas. Las autoridades turísticas locales la presentan como el campo de entrenamiento perfecto para principiantes. Cada año, miles de personas llegan a Alaçatı para hacer windsurf, participar en competiciones o por ocio."
+     },
+     "tips": [
+      {
+       "fr": "On y voit des véliplanchistes du monde entier pendant la saison venteuse, de mai à octobre.",
+       "en": "Windsurfers from around the world come during the windy season, between May and October.",
+       "es": "Llegan windsurfistas de todo el mundo durante la temporada de viento, de mayo a octubre."
+      },
+      {
+       "fr": "Le vent vient du nord de la mi-juin à la mi-septembre, et en général du sud d'octobre à avril.",
+       "en": "The wind blows from the north from mid-June until mid-September, and usually from the south from October to April.",
+       "es": "El viento sopla del norte desde mediados de junio hasta mediados de septiembre, y normalmente del sur de octubre a abril."
+      },
+      {
+       "fr": "Au début de chaque saison touristique, la direction de la culture et du tourisme d'Izmir choisit et annonce les parcours de windsurf et de kitesurf de la province.",
+       "en": "At the start of each tourist season, the Izmir Provincial Directorate of Culture and Tourism chooses and announces the windsurfing and kitesurfing courses in the province.",
+       "es": "Al inicio de cada temporada turística, la Dirección Provincial de Cultura y Turismo de Esmirna elige y anuncia los recorridos de windsurf y kitesurf de la provincia."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Izmir Provincial Directorate of Culture and Tourism, Windsurf",
+       "url": "https://izmir.ktb.gov.tr/EN-348267/windsurf.html"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Kaş est une petite ville de pêche, de plongée, de plaisance et de tourisme de la province d'Antalya. C'est l'un des principaux spots de plongée de Turquie, fréquenté par des débutants comme par des plongeurs avancés. Un Douglas C-47 Dakota, avion de transport militaire, y a été coulé en 2009 à 22 m pour former un récif artificiel, et c'est une plongée très prisée.",
+      "en": "Kaş is a small fishing, diving, yachting and tourist town in Antalya Province. It is one of the leading spots for scuba diving in Turkey, visited by beginners as well as advanced divers. A Douglas C-47 Dakota, a military transport aircraft, was sunk there in 2009 at 22 m to create an artificial reef, and it is a hugely popular dive.",
+      "es": "Kaş es una pequeña ciudad de pesca, buceo, navegación de recreo y turismo de la provincia de Antalya. Es uno de los principales lugares de buceo de Turquía, frecuentado tanto por principiantes como por buceadores avanzados. Un Douglas C-47 Dakota, avión de transporte militar, fue hundido allí en 2009 a 22 m para crear un arrecife artificial, y es una inmersión muy popular."
+     },
+     "tips": [
+      {
+       "fr": "Le cargo Dimitri, échoué en 1968 sur l'îlot de Kovan, offre une descente de 20 m dans une étroite crevasse appelée le Canyon.",
+       "en": "The cargo ship Dimitri, which ran aground on the islet of Kovan in 1968, offers a 20-metre descent down a narrow crevice known as the Canyon.",
+       "es": "El carguero Dimitri, encallado en el islote de Kovan en 1968, ofrece un descenso de 20 m por una estrecha grieta conocida como el Canyon."
+      },
+      {
+       "fr": "Le char M48 Patton, coulé comme récif artificiel pour le tourisme de plongée, attire beaucoup de plongeurs, débutants comme expérimentés.",
+       "en": "The M48 Patton tank, sunk as an artificial reef for diving tourism, attracts a lot of attention from both beginners and experienced divers.",
+       "es": "El tanque M48 Patton, hundido como arrecife artificial para el turismo de buceo, atrae a muchos buceadores, tanto principiantes como experimentados."
+      },
+      {
+       "fr": "Le patrouilleur TCSG 119, sabordé en 2011 pour former un récif artificiel, repose à 40 m sur un fond de sable, le pont vers 35 m : il convient aux plongeurs avancés.",
+       "en": "The TCSG 119 patrol boat, scuttled in 2011 to create an artificial reef, rests at 40 m on a sandy bottom with its deck at around 35 m, and suits advanced divers.",
+       "es": "La patrullera TCSG 119, hundida en 2011 para crear un arrecife artificial, descansa a 40 m sobre un fondo de arena, con la cubierta hacia los 35 m, y es adecuada para buceadores avanzados."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Kaş",
+       "url": "https://en.wikipedia.org/wiki/Ka%C5%9F"
+      },
+      {
+       "label": "GoTürkiye, Mediterranean diving",
+       "url": "https://goturkiye.com/diving/mediterranean"
+      },
+      {
+       "label": "Setur Marinas, Shipwrecks of Kaş",
+       "url": "https://www.seturmarinas.com/en/highlights/issue-13/shipwrecks-of-kas-silent-witnesses-of-history"
+      }
+     ]
+    }
+   }
+  },
+  "Uruguay": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Peso uruguayen (UYU)",
+     "en": "Uruguayan peso (UYU)",
+     "es": "Peso uruguayo (UYU)",
+     "src": {
+      "label": "Wikipedia, Uruguayan peso",
+      "url": "https://en.wikipedia.org/wiki/Uruguayan_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, F et L, 230 V, 50 Hz ; le type I, norme principale jusqu'aux années 1990, reste présent dans des installations anciennes",
+     "en": "Types C, F and L, 230 V, 50 Hz; Type I, the main standard until the 1990s, still appears in old installations",
+     "es": "Tipos C, F y L, 230 V, 50 Hz; el tipo I, norma principal hasta los años 90, sigue presente en instalaciones antiguas",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers ; police 109, ambulance 105, pompiers 104",
+     "en": "911 for police, ambulance and fire; police 109, ambulance 105, fire 104",
+     "es": "911 para la policía, la ambulancia y los bomberos; policía 109, ambulancia 105, bomberos 104",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "À Punta del Este, la côte se divise entre Brava (« féroce ») et Mansa (« paisible »), et la limite entre les deux marque la fin du Río de la Plata et le début de l'océan Atlantique. La Paloma, dans le département de Rocha, se distingue comme l'une des principales zones de surf de la côte uruguayenne. La Pedrera, dans le même département, possède l'une des deux meilleures droites du pays, avec des séries de vagues puissantes et régulières qui courent sur 200 mètres jusqu'à la plage.",
+      "en": "At Punta del Este, the coastline is divided between Brava (\"fierce\") and Mansa (\"tame\"), and the boundary between them marks the end of the Río de la Plata and the beginning of the Atlantic Ocean. La Paloma, in the Rocha department, stands out as one of the main surfing areas on the Uruguayan coast. La Pedrera, in the same department, has one of the two best rights in the country, with strong, consistent wave trains that run 200 metres before reaching the beach.",
+      "es": "En Punta del Este, la costa se divide entre Brava («feroz») y Mansa («mansa»), y el límite entre ambas marca el final del Río de la Plata y el comienzo del océano Atlántico. La Paloma, en el departamento de Rocha, destaca como una de las principales zonas de surf de la costa uruguaya. La Pedrera, en el mismo departamento, tiene una de las dos mejores derechas del país, con series de olas fuertes y constantes que recorren 200 metros hasta la playa."
+     },
+     "tips": [
+      {
+       "fr": "À La Barra (Punta del Este), l'automne et l'hiver austral sont les meilleures saisons pour les vagues, et c'est en juin que les vagues propres y sont le plus fréquentes.",
+       "en": "At La Barra (Punta del Este), the southern autumn and winter are the best times of year for waves, and clean waves are most frequent there in June.",
+       "es": "En La Barra (Punta del Este), el otoño y el invierno australes son las mejores épocas del año para las olas, y es en junio cuando las olas limpias son más frecuentes allí."
+      },
+      {
+       "fr": "À La Paloma, le cap qui avance dans l'Atlantique offre la situation la plus favorable aux différents vents et vagues : tu peux surfer sur une plage ou sur une autre, à courte distance. Aux pics de Zanja Honda et de Los Botes, le fond est un récif de pierre et les vagues peuvent atteindre 2 mètres.",
+       "en": "At La Paloma, the cape jutting into the Atlantic gives it the most favourable position for the different winds and waves, so you can surf one beach or another a short distance apart. At the Zanja Honda and Los Botes peaks, the bottom is a stone reef and the waves can reach 2 metres.",
+       "es": "En La Paloma, el cabo que se adentra en el Atlántico le da la ubicación más favorable para los distintos vientos y olas: puedes surfear en una playa o en otra, a poca distancia. En los picos de Zanja Honda y Los Botes, el fondo es un arrecife de piedra y las olas pueden alcanzar 2 metros."
+      },
+      {
+       "fr": "À Cabo Polonio, un beach break exposé, la houle idéale vient du sud-ouest et le meilleur vent de l'est-nord-est. Méfie-toi des courants d'arrachement, qui y rendent le surf dangereux.",
+       "en": "At Cabo Polonio, an exposed beach break, the ideal swell comes from the southwest and the best wind from the east-northeast. Watch out for rips, which make surfing there dangerous.",
+       "es": "En Cabo Polonio, un beach break expuesto, el oleaje ideal viene del suroeste y el mejor viento del estenordeste. Cuidado con las corrientes de resaca, que hacen peligroso el surf allí."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Punta del Este",
+       "url": "https://en.wikipedia.org/wiki/Punta_del_Este"
+      },
+      {
+       "label": "Turismo Rocha, surf in La Paloma",
+       "url": "https://turismorocha.gub.uy/en/attractions/sports/ideal-beaches-for-surfing-in-la-paloma-rocha-uruguay"
+      },
+      {
+       "label": "Turismo Rocha, surf in La Pedrera",
+       "url": "https://turismorocha.gub.uy/en/attractions/sports/ideal-beaches-to-practice-surf-in-la-pedrera-rocha-uruguay"
+      },
+      {
+       "label": "Surf-Forecast, La Barra",
+       "url": "https://www.surf-forecast.com/breaks/La-Barra_2"
+      },
+      {
+       "label": "Surf-Forecast, Cabo Polonio",
+       "url": "https://www.surf-forecast.com/breaks/Cabo-Polonio"
       }
      ]
     }
