@@ -388,6 +388,78 @@
     }
    }
   },
+  "Aruba": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Florin arubais (AWG)",
+     "en": "Aruban florin (AWG)",
+     "es": "Florín arubeño (AWG)",
+     "src": {
+      "label": "Government of Canada, Travel advice for Aruba",
+      "url": "https://travel.gc.ca/destinations/aruba"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B et F, 127 V, 60 Hz",
+     "en": "Types A, B and F, 127 V, 60 Hz",
+     "es": "Tipos A, B y F, 127 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Aruba",
+      "url": "https://en.wikipedia.org/wiki/Aruba"
+     }
+    },
+    "emergency": {
+     "fr": "Police 100, ambulance et pompiers 911, garde côtière 913",
+     "en": "Police 100, ambulance and fire 911, coastguard 913",
+     "es": "Policía 100, ambulancia y bomberos 911, guardacostas 913",
+     "src": {
+      "label": "Government of Canada, Travel advice for Aruba",
+      "url": "https://travel.gc.ca/destinations/aruba"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Hadicurari, aussi appelée Fisherman's Huts, est l'endroit le plus populaire d'Aruba pour apprendre et pratiquer le windsurf et le kitesurf. L'eau y est très peu profonde et calme. Chaque année, en juin ou juillet, l'Aruba Hi-Winds, le plus grand événement de windsurf des Caraïbes, a lieu au large des plages de Fisherman's Huts.",
+      "en": "Hadicurari, also known as Fisherman's Huts, is the most popular spot in Aruba to learn and practise windsurfing and kitesurfing. The water there is very shallow and calm. Every year, in June or July, the Aruba Hi-Winds, the largest windsurfing event in the Caribbean, is held off the beaches at Fisherman's Huts.",
+      "es": "Hadicurari, también conocida como Fisherman's Huts, es el lugar más popular de Aruba para aprender y practicar windsurf y kitesurf. El agua allí es muy poco profunda y tranquila. Cada año, en junio o julio, el Aruba Hi-Winds, el mayor evento de windsurf del Caribe, se celebra frente a las playas de Fisherman's Huts."
+     },
+     "tips": [
+      {
+       "fr": "Aruba a des alizés constants de 15 nœuds et des spots en eau plate variés.",
+       "en": "Aruba has constant 15-knot trade winds and a variety of flat-water spots.",
+       "es": "Aruba tiene alisios constantes de 15 nudos y una variedad de spots de agua plana."
+      },
+      {
+       "fr": "Le long de la côte sud de l'île, les débutants en windsurf et en kitesurf profitent de vents plus doux, et le matériel à louer comme les moniteurs y abondent.",
+       "en": "Along the island's southern shore, novice windsurfers and kitesurfers can take advantage of the gentler winds and an abundance of rental equipment and instructors.",
+       "es": "A lo largo de la costa sur de la isla, los principiantes de windsurf y kitesurf aprovechan vientos más suaves y abundante equipo de alquiler e instructores."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Visit Aruba, Hadicurari Beach",
+       "url": "https://aruba.com/uk/explore/hadicurari-beach"
+      },
+      {
+       "label": "Visit Aruba, Kite and windsurfing",
+       "url": "https://aruba.com/uk/things-to-do/on-the-water/kite-and-windsurfing"
+      }
+     ]
+    }
+   }
+  },
   "Australie": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -2159,6 +2231,87 @@
     }
    }
   },
+  "Curaçao": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Florin caribéen (XCG)",
+     "en": "Caribbean guilder (XCG)",
+     "es": "Florín caribeño (XCG)",
+     "src": {
+      "label": "Wikipedia, Caribbean guilder",
+      "url": "https://en.wikipedia.org/wiki/Caribbean_guilder"
+     }
+    },
+    "plugs": {
+     "fr": "Type A, 110 à 130 V, 50 Hz ; prises européennes en 220 V dans certains hôtels et appartements",
+     "en": "Type A, 110 to 130 V, 50 Hz; 220 V European sockets in some hotels and apartments",
+     "es": "Tipo A, 110 a 130 V, 50 Hz; enchufes europeos de 220 V en algunos hoteles y apartamentos",
+     "src": {
+      "label": "Curaçao Tourist Board, Plugs and adaptors",
+      "url": "https://www.curacao.com/en/questions/electricity/do-i-need-special-plugs-adaptors-for-my-devices-in-curacao"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Curaçao",
+      "url": "https://en.wikipedia.org/wiki/Cura%C3%A7ao"
+     }
+    },
+    "emergency": {
+     "fr": "Police et pompiers 911, urgences médicales 910, ambulance 912, garde côtière 913",
+     "en": "Police and fire 911, medical emergencies 910, ambulance 912, coast guard 913",
+     "es": "Policía y bomberos 911, urgencias médicas 910, ambulancia 912, guardia costera 913",
+     "src": {
+      "label": "Curaçao Tourist Board, Emergency services",
+      "url": "https://www.curacao.com/en/questions/health-and-vaccinations/what-is-the-phone-number-for-emergency-services-in-curacao"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "À Curaçao, des récifs coralliens propices au snorkeling et à la plongée sont accessibles sans bateau. Le Curaçao Underwater Marine Park longe 20 km de la côte sud, avec une visibilité pouvant atteindre 30 m. Playa Lagun, dans une petite baie, sert de point de départ pour le snorkeling, avec un snack-bar, un restaurant et une école de plongée.",
+      "en": "On Curaçao, coral reefs for snorkelling and scuba diving can be reached without a boat. The Curaçao Underwater Marine Park runs along 20 km of the southern coastline, with visibility of up to 30 m. Playa Lagun, in a small bay, is a starting point for snorkelling, with a snack bar, a restaurant and a dive school.",
+      "es": "En Curazao se puede llegar sin barco a arrecifes de coral aptos para el snorkel y el buceo. El Curaçao Underwater Marine Park recorre 20 km de la costa sur, con una visibilidad que puede llegar a 30 m. Playa Lagun, en una pequeña bahía, es un punto de partida para el snorkel, con un snack bar, un restaurante y una escuela de buceo."
+     },
+     "tips": [
+      {
+       "fr": "Le Blue Edge, la chute abrupte du plateau insulaire, est souvent visité par les touristes qui plongent.",
+       "en": "The Blue Edge, the sharp drop-off of the island shelf, is often visited by scuba diving tourists.",
+       "es": "El Blue Edge, el brusco desnivel de la plataforma insular, lo visitan a menudo los turistas que bucean."
+      },
+      {
+       "fr": "À l'extrémité ouest de l'île, Watamula et la péninsule de Cliff Villa sont de bons endroits pour la plongée dérivante.",
+       "en": "At the westernmost point of the island, Watamula and the Cliff Villa Peninsula are good locations for drift diving.",
+       "es": "En el extremo oeste de la isla, Watamula y la península de Cliff Villa son buenos lugares para el buceo a la deriva."
+      },
+      {
+       "fr": "À Playa Lagun, les falaises rocheuses du long chenal étroit abritent une grande variété de poissons de récif, et les tortues aiment y traîner dans l'espoir d'un reste des prises des pêcheurs.",
+       "en": "At Playa Lagun, the rocky cliffs along the long, narrow channel are home to a huge variety of reef fish, and turtles like to hang out there, hoping for a titbit from the fishermen's catches.",
+       "es": "En Playa Lagun, los acantilados rocosos del largo y estrecho canal albergan una enorme variedad de peces de arrecife, y a las tortugas les gusta quedarse por allí con la esperanza de conseguir algún resto de las capturas de los pescadores."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Curaçao",
+       "url": "https://en.wikipedia.org/wiki/Cura%C3%A7ao"
+      },
+      {
+       "label": "Wikipedia, Playa Lagun",
+       "url": "https://en.wikipedia.org/wiki/Playa_Lagun"
+      },
+      {
+       "label": "Curaçao Tourist Board, Playa Lagun",
+       "url": "https://www.curacao.com/en/activity/playa-lagun"
+      }
+     ]
+    }
+   }
+  },
   "Danemark": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -2269,6 +2422,79 @@
       {
        "label": "Kite and Windsurfing Guide, Western Jutland",
        "url": "https://web.kite-and-windsurfing-guide.com/europe/denmark/western-jutland.html"
+      }
+     ]
+    }
+   }
+  },
+  "Dominique": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des Caraïbes orientales (XCD)",
+     "en": "Eastern Caribbean dollar (XCD)",
+     "es": "Dólar del Caribe Oriental (XCD)",
+     "src": {
+      "label": "Wikipedia, Eastern Caribbean dollar",
+      "url": "https://en.wikipedia.org/wiki/Eastern_Caribbean_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types D et G, 230 V, 50 Hz",
+     "en": "Types D and G, 230 V, 50 Hz",
+     "es": "Tipos D y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, pompiers et ambulance 999",
+     "en": "Police, fire and ambulance 999",
+     "es": "Policía, bomberos y ambulancia 999",
+     "src": {
+      "label": "UK Government, Dominica travel advice, Getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/dominica/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Champagne Reef se trouve au large de la côte sud-ouest de la Dominique. Une activité géothermique souterraine y fait remonter des bulles chaudes par des évents du fond marin, d'où le nom du site. Pour le propriétaire du centre de plongée Champagne Reef, c'est « comme être dans un verre de champagne géant ».",
+      "en": "Champagne Reef lies off the south-west coast of Dominica. Subterranean geothermal activity sends hot bubbles up through vents in the sea floor, hence the site's name. For the owner of the Champagne Reef dive centre, \"it's like being in a giant glass of champagne\".",
+      "es": "Champagne Reef se encuentra frente a la costa suroeste de Dominica. Una actividad geotérmica subterránea hace subir burbujas calientes por respiraderos del fondo marino, de ahí el nombre del sitio. Para el dueño del centro de buceo Champagne Reef, es «como estar en una copa de champán gigante»."
+     },
+     "tips": [
+      {
+       "fr": "Tu n'as pas besoin de bateau : le site se trouve juste au large d'une plage de sable volcanique.",
+       "en": "You don't need a boat: the site is right off a volcanic sand beach.",
+       "es": "No necesitas barco: el sitio está justo frente a una playa de arena volcánica."
+      },
+      {
+       "fr": "Au-delà des bulles, le récif est décrit comme très sain, avec de nombreuses espèces colorées, dont des poissons-perroquets arc-en-ciel et des éponges tubulaires jaunes.",
+       "en": "Beyond the bubbles, the reef is described as very healthy, with many colourful species, including rainbow parrotfish and yellow tube sponges.",
+       "es": "Más allá de las burbujas, el arrecife se describe como muy sano, con muchas especies de colores, entre ellas peces loro arcoíris y esponjas tubulares amarillas."
+      },
+      {
+       "fr": "Selon le propriétaire du centre, la visibilité est de 150 pieds un jour moyen.",
+       "en": "According to the centre's owner, visibility is 150 feet on an average day.",
+       "es": "Según el dueño del centro, la visibilidad es de 150 pies en un día normal."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Caribbean Journal, In Dominica, Snorkeling in Champagne",
+       "url": "https://www.caribjournal.com/2012/10/23/in-dominica-snorkeling-in-champagne/"
       }
      ]
     }
@@ -3317,6 +3543,79 @@
     }
    }
   },
+  "Grenade": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des Caraïbes orientales (XCD)",
+     "en": "Eastern Caribbean dollar (XCD)",
+     "es": "Dólar del Caribe Oriental (XCD)",
+     "src": {
+      "label": "Wikipedia, Eastern Caribbean dollar",
+      "url": "https://en.wikipedia.org/wiki/Eastern_Caribbean_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 230 V, 50 Hz",
+     "en": "Type G, 230 V, 50 Hz",
+     "es": "Tipo G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 911, pompiers 911 ou +1 473 440 2112, garde-côtes 399 ou +1 473 444 1931, ambulance 434 (hôpital général), 724 (Princess Alice) ou 774 (Princess Royal)",
+     "en": "Police 911, fire 911 or +1 473 440 2112, coast guard 399 or +1 473 444 1931, ambulance 434 (General Hospital), 724 (Princess Alice) or 774 (Princess Royal)",
+     "es": "Policía 911, bomberos 911 o +1 473 440 2112, guardacostas 399 o +1 473 444 1931, ambulancia 434 (Hospital General), 724 (Princess Alice) o 774 (Princess Royal)",
+     "src": {
+      "label": "Government of Grenada, Emergency services",
+      "url": "https://www.gov.gd/emergency-services"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Le parc de sculptures sous-marines de Molinière a été créé par le sculpteur britannique Jason deCaires Taylor et ouvert au public en mai 2006. Il se trouve dans la baie de Molinière, au large de la côte ouest de la Grenade. Plus de soixante-cinq sculptures en béton y reposent à des profondeurs variées, jusqu'à 12 mètres au maximum.",
+      "en": "The Molinere underwater sculpture park was created by the British sculptor Jason deCaires Taylor and opened to the public in May 2006. It lies in Molinere Bay, off the west coast of Grenada. Over sixty-five concrete sculptures rest there at varying depths, down to a maximum of 12 metres.",
+      "es": "El parque de esculturas submarinas de Molinere fue creado por el escultor británico Jason deCaires Taylor y se abrió al público en mayo de 2006. Se encuentra en la bahía de Molinere, frente a la costa oeste de Granada. Más de sesenta y cinco esculturas de hormigón reposan allí a distintas profundidades, hasta un máximo de 12 metros."
+     },
+     "tips": [
+      {
+       "fr": "Tu rejoins le parc en bateau, depuis le port principal de Saint-Georges ou depuis la baie de Grand Anse, sur la côte ouest.",
+       "en": "You reach the park by boat, from the main port of St George's or from Grand Anse Bay, on the west coast.",
+       "es": "Llegas al parque en barco, desde el puerto principal de Saint George's o desde la bahía de Grand Anse, en la costa oeste."
+      },
+      {
+       "fr": "Le parc reçoit chaque jour des plongeurs, des adeptes du snorkeling et des bateaux à fond de verre.",
+       "en": "The park is visited daily by scuba divers, snorkellers and glass-bottom boats.",
+       "es": "El parque recibe a diario a buceadores, aficionados al snorkel y barcos con fondo de cristal."
+      },
+      {
+       "fr": "La baie voisine de Flamingo est décrite comme le site de snorkeling le plus fréquenté de l'île.",
+       "en": "Nearby Flamingo Bay is described as the most visited snorkelling destination on the island.",
+       "es": "La cercana bahía de Flamingo se describe como el destino de snorkel más visitado de la isla."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Molinere Underwater Sculpture Park",
+       "url": "https://en.wikipedia.org/wiki/Molinere_Underwater_Sculpture_Park"
+      }
+     ]
+    }
+   }
+  },
   "Guadeloupe": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -3473,6 +3772,160 @@
       {
        "label": "Les Îles de Guadeloupe, office de tourisme, activités nautiques",
        "url": "https://lesilesdeguadeloupe.com/tourism/en-gb/activities/5641-authentic-excursion---kite-surf-court"
+      }
+     ]
+    }
+   }
+  },
+  "Guatemala": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Quetzal (GTQ)",
+     "en": "Quetzal (GTQ)",
+     "es": "Quetzal (GTQ)",
+     "src": {
+      "label": "Wikipedia, Guatemalan quetzal",
+      "url": "https://en.wikipedia.org/wiki/Guatemalan_quetzal"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 110, ambulance et pompiers 122 (CBV, national), 123 (CBM, local) ou 1554 (ASOBOMBD, national), Croix-Rouge 125 (couverture limitée), Conred 119 (catastrophes)",
+     "en": "Police 110, ambulance and fire 122 (CBV, national), 123 (CBM, local) or 1554 (ASOBOMBD, national), Red Cross 125 (limited coverage), Conred 119 (disasters)",
+     "es": "Policía 110, ambulancia y bomberos 122 (CBV, nacional), 123 (CBM, local) o 1554 (ASOBOMBD, nacional), Cruz Roja 125 (cobertura limitada), Conred 119 (desastres)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Les surfeurs considèrent El Paredón comme l'une des meilleures plages de surf d'Amérique centrale. Le village gagne en popularité auprès des surfeurs et des routards grâce à ses plages de sable noir et à ses vagues régulières. C'est un beach break exposé, aux vagues fiables.",
+      "en": "Surfers regard El Paredón as one of the best surfing beaches in Central America. The village is gaining in popularity with surfers and backpackers, thanks to its black sand beaches and consistent waves. It is an exposed beach break with dependable surf.",
+      "es": "Los surfistas consideran El Paredón una de las mejores playas de surf de América Central. El pueblo gana popularidad entre surfistas y mochileros gracias a sus playas de arena negra y a sus olas constantes. Es un beach break expuesto, con olas fiables."
+     },
+     "tips": [
+      {
+       "fr": "La meilleure houle vient du sud-sud-ouest, avec un vent offshore du nord.",
+       "en": "The best swell comes from the south-south-west, with an offshore wind from the north.",
+       "es": "El mejor oleaje llega del sur-suroeste, con viento terral del norte."
+      },
+      {
+       "fr": "Le meilleur mois pour des vagues propres et régulières est le plus souvent novembre.",
+       "en": "The best month for consistent clean waves is most often November.",
+       "es": "El mejor mes para olas limpias y constantes suele ser noviembre."
+      },
+      {
+       "fr": "Fais attention aux forts courants : des panneaux sur la plage signalent les courants d'arrachement, et la baignade n'y est pas très bonne.",
+       "en": "Take care with the strong currents: signs along the beach warn about rip tides, and swimming there isn't great.",
+       "es": "Ten cuidado con las fuertes corrientes: hay carteles en la playa que avisan de las corrientes de resaca, y el baño allí no es muy bueno."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikivoyage, El Paredón",
+       "url": "https://en.wikivoyage.org/wiki/El_Pared%C3%B3n"
+      },
+      {
+       "label": "Surf-Forecast, El Paredon",
+       "url": "https://www.surf-forecast.com/breaks/El-Paredon"
+      }
+     ]
+    }
+   }
+  },
+  "Honduras": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Lempira (HNL)",
+     "en": "Lempira (HNL)",
+     "es": "Lempira (HNL)",
+     "src": {
+      "label": "Wikipedia, Honduran lempira",
+      "url": "https://en.wikipedia.org/wiki/Honduran_lempira"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Electrical Safety First, Travel adaptor for Honduras",
+      "url": "https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-honduras/"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 911, ambulance 195, pompiers 198",
+     "en": "Police 911, ambulance 195, fire 198",
+     "es": "Policía 911, ambulancia 195, bomberos 198",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Utila est la plus petite des grandes îles de la Baie, au Honduras, dans une région qui marque l'extrémité sud du système récifal mésoaméricain, la deuxième plus grande barrière de corail du monde. Plus de quatre-vingts sites de plongée entourent l'île, au milieu de vastes récifs pleins de vie marine, dont le requin-baleine, difficile à croiser. West End Village, sur Roatán, est le centre touristique, social et de plongée de l'île.",
+      "en": "Utila is the smallest of Honduras' major Bay Islands, in a region that marks the south end of the Mesoamerican Barrier Reef System, the second-largest barrier reef in the world. More than eighty dive sites surround the island among its extensive reefs teeming with marine life, including the elusive whale shark. West End Village, on Roatán, is the island's tourism, social and diving hub.",
+      "es": "Utila es la más pequeña de las principales Islas de la Bahía de Honduras, en una región que marca el extremo sur del Sistema Arrecifal Mesoamericano, la segunda mayor barrera de coral del mundo. Más de ochenta sitios de buceo rodean la isla, entre sus extensos arrecifes llenos de vida marina, incluido el escurridizo tiburón ballena. West End Village, en Roatán, es el centro turístico, social y de buceo de la isla."
+     },
+     "tips": [
+      {
+       "fr": "À Roatán, la pente raide vers la fosse des Caïmans fait remonter des eaux océaniques riches en nutriments, qui nourrissent des récifs frangeants denses et, le long des tombants du nord, des sites de plongée sur paroi pleins de vie.",
+       "en": "On Roatán, the steep slope into the Cayman Trench drives an upwelling of nutrient-rich ocean water, which nourishes dense fringing reefs and, along the northern drop-offs, vibrant wall-diving sites.",
+       "es": "En Roatán, la pronunciada pendiente hacia la fosa de las Caimán hace subir aguas oceánicas ricas en nutrientes, que alimentan densos arrecifes de franja y, a lo largo de los cantiles del norte, sitios de buceo en pared llenos de vida."
+      },
+      {
+       "fr": "Pour protéger les récifs coralliens fragiles de Roatán, des centres de plongée et des commerces locaux ont fondé en janvier 2005 le Roatán Marine Park, dont le premier objectif était de patrouiller dans la réserve marine de Sandy Bay et West End.",
+       "en": "To protect Roatán's fragile coral reefs, dive operators and local businesses founded the Roatán Marine Park in January 2005; its first aim was to run a patrol programme in the Sandy Bay-West End Marine Reserve.",
+       "es": "Para proteger los frágiles arrecifes de coral de Roatán, operadores de buceo y comercios locales fundaron en enero de 2005 el Roatán Marine Park, cuyo primer objetivo era patrullar la Reserva Marina de Sandy Bay y West End."
+      },
+      {
+       "fr": "À Roatán, tous les grands centres de plongée font des nettoyages lors de la plupart de leurs plongées quotidiennes, en plus des nettoyages hebdomadaires qui visent à ce qu'aucun métal ni plastique ne jonche le récif et les plages.",
+       "en": "On Roatán, all the major dive shops do clean-ups on most of their daily dives, on top of weekly clean-ups to ensure no metals or plastics litter the reef and beaches.",
+       "es": "En Roatán, todos los grandes centros de buceo hacen limpiezas en la mayoría de sus inmersiones diarias, además de las limpiezas semanales para que ningún metal ni plástico ensucie el arrecife y las playas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Utila",
+       "url": "https://en.wikipedia.org/wiki/Utila"
+      },
+      {
+       "label": "Wikipedia, Roatán",
+       "url": "https://en.wikipedia.org/wiki/Roat%C3%A1n"
       }
      ]
     }
@@ -3673,6 +4126,338 @@
       {
        "label": "Cook Islands Tourism, Snorkelling",
        "url": "https://cookislands.travel/experiences/water/snorkelling"
+      }
+     ]
+    }
+   }
+  },
+  "Îles Salomon": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des Îles Salomon (SBD)",
+     "en": "Solomon Islands dollar (SBD)",
+     "es": "Dólar de las Islas Salomón (SBD)",
+     "src": {
+      "label": "Wikivoyage, Solomon Islands",
+      "url": "https://en.wikivoyage.org/wiki/Solomon_Islands"
+     }
+    },
+    "plugs": {
+     "fr": "Type I, 230 V, 50 Hz",
+     "en": "Type I, 230 V, 50 Hz",
+     "es": "Tipo I, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 999, ambulance 111, pompiers 988",
+     "en": "Police 999, ambulance 111, fire 988",
+     "es": "Policía 999, ambulancia 111, bomberos 988",
+     "src": {
+      "label": "GOV.UK, Solomon Islands travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/solomon-islands/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Le Hirokawa Maru, échoué et détruit au large de Guadalcanal le 15 novembre 1942, est un site de plongée populaire, accessible depuis le rivage près d'Honiara. Il est aujourd'hui couvert de coraux et abrite une vie marine variée. Le Kinugawa Maru, tout proche, repose juste au large de la plage de Bonegi, et on y plonge souvent pour son accès facile, ses coraux abondants et sa vie marine.",
+      "en": "The Hirokawa Maru, beached and destroyed off Guadalcanal on 15 November 1942, is a popular dive site accessible from the shore near Honiara. It is now covered in corals and supports a variety of marine life. The nearby Kinugawa Maru lies just off Bonegi Beach and is frequently dived for its accessibility, abundant corals and other marine life.",
+      "es": "El Hirokawa Maru, varado y destruido frente a Guadalcanal el 15 de noviembre de 1942, es un sitio de buceo popular, accesible desde la orilla cerca de Honiara. Hoy está cubierto de corales y alberga una vida marina variada. El cercano Kinugawa Maru yace justo frente a la playa de Bonegi y se bucea a menudo por su fácil acceso, sus abundantes corales y su vida marina."
+     },
+     "tips": [
+      {
+       "fr": "Sur le Hirokawa Maru (Bonegi 1), la proue est peu profonde près de la plage, mais la poupe est à 55 mètres.",
+       "en": "On the Hirokawa Maru (Bonegi 1), the bow lies in shallow water near the beach, but the stern is at 55 metres.",
+       "es": "En el Hirokawa Maru (Bonegi 1), la proa está en aguas poco profundas cerca de la playa, pero la popa está a 55 metros."
+      },
+      {
+       "fr": "Sur le Kinugawa Maru (Bonegi 2), la poupe est à 27 mètres et le moteur reste en partie au-dessus de la ligne de flottaison.",
+       "en": "On the Kinugawa Maru (Bonegi 2), the stern lies at 27 metres and the engine remains partly above the waterline.",
+       "es": "En el Kinugawa Maru (Bonegi 2), la popa está a 27 metros y el motor sigue en parte sobre la línea de flotación."
+      },
+      {
+       "fr": "Des visiteurs ont signalé de grands crocodiles au large de plages près d'Honiara : demande conseil sur place avant d'entrer dans une eau que tu ne connais pas.",
+       "en": "Visitors have reported seeing large crocodiles offshore at beaches near Honiara, so take local advice before entering unfamiliar waters.",
+       "es": "Hay visitantes que han visto grandes cocodrilos frente a playas cercanas a Honiara: pide consejo en el lugar antes de entrar en aguas que no conoces."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Japanese transport Hirokawa Maru",
+       "url": "https://en.wikipedia.org/wiki/Japanese_transport_Hirokawa_Maru"
+      },
+      {
+       "label": "Wikipedia, Kinugawa Maru",
+       "url": "https://en.wikipedia.org/wiki/Kinugawa_Maru"
+      },
+      {
+       "label": "GOV.UK, Solomon Islands travel advice, safety and security",
+       "url": "https://www.gov.uk/foreign-travel-advice/solomon-islands/safety-and-security"
+      }
+     ]
+    }
+   }
+  },
+  "Îles Turques-et-Caïques": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar américain (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, Turks and Caicos Islands",
+      "url": "https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Turks and Caicos Islands",
+      "url": "https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour l'ambulance, les pompiers et la police",
+     "en": "911 for ambulance, fire and police",
+     "es": "911 para ambulancia, bomberos y policía",
+     "src": {
+      "label": "GOV.UK, Turks and Caicos Islands, Getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/turks-and-caicos-islands/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Smith's Reef se trouve près de Turtle Cove, sur la côte nord de Providenciales, et compte trois accès publics à la plage. Presque chaque récif y offre de nombreux poissons colorés, et parmi les plus grands animaux figurent des tortues vertes et imbriquées, des pastenagues américaines et des raies léopards. L'accès Est a plusieurs petites têtes de corail tout près de la plage ; avec son eau peu profonde et la courte distance à nager, c'est un excellent choix avec des enfants.",
+      "en": "Smith's Reef is near Turtle Cove on the north coast of Providenciales, with three public beach accesses. Nearly every reef offers great arrays of colourful reef fish, and the larger creatures include green and hawksbill turtles, southern stingrays and spotted eagle rays. The East access has several small coral heads very close to the beach; with its shallow water and short swimming distance, it is an excellent choice when visiting with children.",
+      "es": "Smith's Reef está cerca de Turtle Cove, en la costa norte de Providenciales, y tiene tres accesos públicos a la playa. Casi todos sus arrecifes ofrecen gran variedad de peces de colores, y entre los animales más grandes hay tortugas verdes y carey, rayas látigo americanas y águilas marinas moteadas. El acceso Este tiene varias pequeñas cabezas de coral muy cerca de la playa; por su agua poco profunda y la corta distancia a nado, es una excelente opción si vas con niños."
+     },
+     "tips": [
+      {
+       "fr": "Ne touche pas le corail et ne te tiens pas dessus : c'est un animal vivant et tu l'abîmerais. Garde le corps à plat et les palmes hautes, sans soulever le sable.",
+       "en": "Do not stand on or touch the coral: it is a living animal and you will harm it. Keep your body flat and your fins up, and avoid kicking up the sand.",
+       "es": "No te pongas de pie sobre el coral ni lo toques: es un animal vivo y lo dañarías. Mantén el cuerpo horizontal y las aletas altas, sin levantar la arena."
+      },
+      {
+       "fr": "Ne fais pas de snorkeling et ne nage pas dans le canal d'entrée de la marina de Turtle Cove ni à proximité, ni à la jetée de roche de l'entrée.",
+       "en": "Do not snorkel or swim in or near the canal into Turtle Cove Marina, or at the rock jetty at the entrance.",
+       "es": "No hagas snorkel ni nades en el canal de entrada a la marina de Turtle Cove ni cerca de él, ni en el espigón de roca de la entrada."
+      },
+      {
+       "fr": "Il n'y a pas de surveillant de baignade, et un fort courant peut parfois s'y former : s'il t'emporte, nage vers la côte à un rythme confortable, sans lutter pour revenir contre lui.",
+       "en": "There are no lifeguards, and there can be a strong current at times: if you find yourself in it, swim towards shore at a comfortable pace, without fighting your way back against it.",
+       "es": "No hay socorristas, y a veces puede haber una corriente fuerte: si te arrastra, nada hacia la costa a un ritmo cómodo, sin luchar para volver contra ella."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Visit Turks and Caicos Islands, Smith's Reef",
+       "url": "https://visittci.com/providenciales/smiths-reef"
+      },
+      {
+       "label": "Turks and Caicos Islands Government (DEMA), Essential information for visitors, Providenciales",
+       "url": "https://gov.tc/decr/images/docs/Essential%20Info%20for%20Visitors%20and%20Residents%20-%20PLS.pdf"
+      }
+     ]
+    }
+   }
+  },
+  "Îles Vierges britanniques": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar américain (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, British Virgin Islands",
+      "url": "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, British Virgin Islands",
+      "url": "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour l'ambulance, les pompiers et la police ; 311 pour joindre la police hors urgence ; 767 pour les urgences en mer (Virgin Islands Search and Rescue)",
+     "en": "911 for ambulance, fire and police; 311 to reach the police when it is not an emergency; 767 for emergencies at sea (Virgin Islands Search and Rescue)",
+     "es": "911 para ambulancia, bomberos y policía; 311 para contactar con la policía si no es una emergencia; 767 para emergencias en el mar (Virgin Islands Search and Rescue)",
+     "src": {
+      "label": "GOV.UK, British Virgin Islands, Getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/british-virgin-islands/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "The Baths, à la pointe sud de Virgin Gorda, est un parc national et une plage où le granite s'est érodé en amas de rochers ; la baignade et le snorkeling y sont les principales attractions. Le RMS Rhone, qui a fait naufrage en 1867 au large de Salt Island lors d'un ouragan, est aujourd'hui un site de plongée sur épave populaire des Caraïbes. La zone qui l'entoure est devenue parc national en 1980.",
+      "en": "The Baths, at the southern tip of Virgin Gorda, is a national park and beach area where granite has eroded into piles of boulders on the beach; swimming and snorkelling are the main attractions. The RMS Rhone, wrecked off Salt Island in a hurricane in 1867, is now a popular Caribbean wreck dive site. The area around her became a national park in 1980.",
+      "es": "The Baths, en el extremo sur de Virgin Gorda, es un parque nacional y una zona de playa donde el granito se ha erosionado en montones de rocas; el baño y el snorkel son sus principales atractivos. El RMS Rhone, que naufragó frente a Salt Island durante un huracán en 1867, es hoy un popular sitio de buceo en pecios del Caribe. La zona que lo rodea se convirtió en parque nacional en 1980."
+     },
+     "tips": [
+      {
+       "fr": "L'épave du Rhone repose par 26 m de fond au maximum : l'étrave à 24 m, la poupe à 9 m.",
+       "en": "The Rhone wreck lies in up to 26 m of water: the bow at 24 m, the stern at 9 m.",
+       "es": "El pecio del Rhone yace a un máximo de 26 m de profundidad: la proa a 24 m y la popa a 9 m."
+      },
+      {
+       "fr": "L'épave est ouverte et relativement sûre : très peu de parties restent fermées, et les passages couverts qui subsistent sont larges et spacieux, avec une ouverture à chaque bout pour les traverser à la nage. Il n'y a donc pas de véritable plongée en pénétration, pour laquelle les plongeurs suivent d'ordinaire une formation avancée.",
+       "en": "The wreck is open and relatively safe: very little of it is still enclosed, and where overhead sections remain, they are large and roomy, with openings at either end to swim through. So there is no real penetration diving, for which divers usually undergo advanced training.",
+       "es": "El pecio es abierto y relativamente seguro: muy poco sigue cerrado, y los tramos cubiertos que quedan son amplios y espaciosos, con aberturas en ambos extremos para atravesarlos a nado. Por eso no hay buceo de penetración propiamente dicho, para el que los buceadores suelen recibir formación avanzada."
+      },
+      {
+       "fr": "La pêche est strictement interdite dans les parcs marins, et il est illégal de sortir des îles un animal marin, des coquillages ou du corail, même mort, sans permis.",
+       "en": "Fishing is strictly prohibited within the marine parks, and it is illegal to remove any marine animal, shells or coral, including dead coral, from the islands without a permit.",
+       "es": "La pesca está estrictamente prohibida en los parques marinos, y es ilegal sacar de las islas cualquier animal marino, conchas o coral, incluso muerto, sin permiso."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, The Baths",
+       "url": "https://en.wikipedia.org/wiki/The_Baths"
+      },
+      {
+       "label": "Wikipedia, RMS Rhone",
+       "url": "https://en.wikipedia.org/wiki/RMS_Rhone"
+      },
+      {
+       "label": "GOV.UK, British Virgin Islands, Safety and security",
+       "url": "https://www.gov.uk/foreign-travel-advice/british-virgin-islands/safety-and-security"
+      }
+     ]
+    }
+   }
+  },
+  "Îles Vierges des États-Unis": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar américain (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, United States Virgin Islands",
+      "url": "https://en.wikipedia.org/wiki/United_States_Virgin_Islands"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, United States Virgin Islands",
+      "url": "https://en.wikipedia.org/wiki/United_States_Virgin_Islands"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers",
+     "en": "911 for police, ambulance and fire",
+     "es": "911 para policía, ambulancia y bomberos",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Trunk Bay, sur Saint John, fait partie du parc national des Îles Vierges, créé en 1956. Sa plage possède un sentier de snorkeling sous-marin unique en son genre, long de 225 yards (environ 206 m). Le sentier passe autour de Trunk Cay, un petit îlot situé à seulement 200 pieds (environ 61 m) de la plage.",
+      "en": "Trunk Bay, on St John, is part of Virgin Islands National Park, established in 1956. Its beach has a one-of-a-kind underwater snorkelling trail, 225 yards (about 206 m) long. The trail runs around Trunk Cay, a small islet only 200 feet (about 61 m) from the beach.",
+      "es": "Trunk Bay, en St John, forma parte del Parque Nacional de las Islas Vírgenes, creado en 1956. Su playa tiene un sendero de snorkel submarino único en su género, de 225 yardas (unos 206 m) de largo. El sendero rodea Trunk Cay, un pequeño islote situado a solo 200 pies (unos 61 m) de la playa."
+     },
+     "tips": [
+      {
+       "fr": "Regarde sans toucher : si tu as besoin de te reposer en snorkeling, tiens-toi uniquement sur du sable.",
+       "en": "Look but do not touch: if you need to rest while snorkelling, stand only on sandy surfaces.",
+       "es": "Mira sin tocar: si necesitas descansar mientras haces snorkel, ponte solo sobre superficies de arena."
+      },
+      {
+       "fr": "N'utilise que de la crème solaire minérale, c'est la loi dans les Îles Vierges des États-Unis : les crèmes qui contiennent de l'oxybenzone, de l'octinoxate ou de l'octocrylène y sont interdites.",
+       "en": "Use only mineral sunscreen, as it is the law in the US Virgin Islands: sunscreens containing oxybenzone, octinoxate or octocrylene are prohibited there.",
+       "es": "Usa solo protector solar mineral, es la ley en las Islas Vírgenes de los Estados Unidos: allí están prohibidos los protectores que contienen oxibenzona, octinoxato u octocrileno."
+      },
+      {
+       "fr": "Les oursins ont de longues épines cassantes qui percent la peau et s'y brisent, causant des blessures douloureuses ; en été, les méduses urticantes sont courantes dans les eaux du parc.",
+       "en": "Sea urchins have long, brittle spines that puncture the skin and break off in the body, causing painful injuries; in the summer months, stinging jellyfish are common in the park's waters.",
+       "es": "Los erizos de mar tienen largas espinas quebradizas que atraviesan la piel y se rompen dentro del cuerpo, causando heridas dolorosas; en verano, las medusas urticantes son comunes en las aguas del parque."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Trunk Bay",
+       "url": "https://en.wikipedia.org/wiki/Trunk_Bay"
+      },
+      {
+       "label": "Wikipedia, United States Virgin Islands",
+       "url": "https://en.wikipedia.org/wiki/United_States_Virgin_Islands"
+      },
+      {
+       "label": "National Park Service, Trunk Bay",
+       "url": "https://www.nps.gov/places/trunk-bay.htm"
+      },
+      {
+       "label": "National Park Service, Virgin Islands National Park, Places to go",
+       "url": "https://www.nps.gov/viis/planyourvisit/placestogo.htm"
+      },
+      {
+       "label": "National Park Service, Virgin Islands National Park, Safety",
+       "url": "https://www.nps.gov/viis/planyourvisit/safety.htm"
+      },
+      {
+       "label": "Visit USVI (office du tourisme), Travel tips",
+       "url": "https://visitusvi.com/travel-tips-faq"
       }
      ]
     }
@@ -4224,6 +5009,112 @@
       {
        "label": "Wikipedia, Zingaro Nature Reserve",
        "url": "https://en.wikipedia.org/wiki/Riserva_naturale_dello_Zingaro"
+      }
+     ]
+    }
+   }
+  },
+  "Jamaïque": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar jamaïcain (JMD)",
+     "en": "Jamaican dollar (JMD)",
+     "es": "Dólar jamaicano (JMD)",
+     "src": {
+      "label": "Wikipedia, Jamaican dollar",
+      "url": "https://en.wikipedia.org/wiki/Jamaican_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 110 V, 50 Hz",
+     "en": "Types A and B, 110 V, 50 Hz",
+     "es": "Tipos A y B, 110 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 119, ambulance et pompiers 110",
+     "en": "Police 119, ambulance and fire 110",
+     "es": "Policía 119, ambulancia y bomberos 110",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Boston Beach est une localité de la côte nord de la Jamaïque, dans la paroisse de Portland, à neuf miles à l'est de Port Antonio. Sa plage publique est l'une des rares de Jamaïque à attirer les surfeurs. Boston Bay est un reef break exposé, aux vagues assez régulières.",
+      "en": "Boston Beach is a coastal community on the north coast of Jamaica, in Portland parish, nine miles east of Port Antonio. Its public beach is one of the few in Jamaica to attract surfers. Boston Bay is an exposed reef break with quite consistent surf.",
+      "es": "Boston Beach es una localidad de la costa norte de Jamaica, en la parroquia de Portland, a nueve millas al este de Port Antonio. Su playa pública es una de las pocas de Jamaica que atraen a surfistas. Boston Bay es un reef break expuesto, con olas bastante regulares."
+     },
+     "tips": [
+      {
+       "fr": "La meilleure houle vient du nord-est, avec un vent offshore d'ouest.",
+       "en": "The best swell comes from the north-east, with an offshore wind from the west.",
+       "es": "El mejor oleaje llega del noreste, con viento terral del oeste."
+      },
+      {
+       "fr": "Méfie-toi des oursins et des rochers.",
+       "en": "Beware of urchins and rocks.",
+       "es": "Ten cuidado con los erizos y las rocas."
+      },
+      {
+       "fr": "Quand le spot marche, il peut y avoir du monde.",
+       "en": "When the spot is working, it can get crowded.",
+       "es": "Cuando el spot funciona, puede haber mucha gente."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Boston Beach",
+       "url": "https://en.wikipedia.org/wiki/Boston_Beach"
+      },
+      {
+       "label": "Surf-Forecast, Boston Bay",
+       "url": "https://www.surf-forecast.com/breaks/Boston-Bay"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Les plus belles plages de l'île se trouvent sur la côte ouest, à Negril. Le snorkeling et la plongée y sont particulièrement bons dans les zones récifales protégées.",
+      "en": "The island's finest beaches are on the west coast, at Negril. Snorkelling and diving there are especially good in the protected reef areas.",
+      "es": "Las mejores playas de la isla están en la costa oeste, en Negril. El snorkel y el buceo allí son especialmente buenos en las zonas de arrecife protegidas."
+     },
+     "tips": [
+      {
+       "fr": "Le parc marin de Negril, déclaré le 4 mars 1998, couvre environ 160 km².",
+       "en": "The Negril Marine Park, declared on 4 March 1998, covers about 160 km².",
+       "es": "El Parque Marino de Negril, declarado el 4 de marzo de 1998, cubre unos 160 km²."
+      },
+      {
+       "fr": "Les récifs coralliens du parc marin de Negril subissent de plus en plus la pollution par les nutriments et la prolifération de macroalgues, après des décennies de développement touristique intensif.",
+       "en": "Coral reefs in the Negril Marine Park have been increasingly affected by nutrient pollution and macroalgal blooms after decades of intensive tourist development.",
+       "es": "Los arrecifes de coral del Parque Marino de Negril se ven cada vez más afectados por la contaminación por nutrientes y la proliferación de macroalgas, tras décadas de desarrollo turístico intensivo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Negril",
+       "url": "https://en.wikipedia.org/wiki/Negril"
+      },
+      {
+       "label": "Wikipedia, Jamaica",
+       "url": "https://en.wikipedia.org/wiki/Jamaica"
       }
      ]
     }
@@ -5447,6 +6338,87 @@
     }
    }
   },
+  "Mayotte": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Mayotte",
+      "url": "https://en.wikipedia.org/wiki/Mayotte"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 230 V, 50 Hz",
+     "en": "Types C and E, 230 V, 50 Hz",
+     "es": "Tipos C y E, 230 V, 50 Hz",
+     "src": {
+      "label": "World Standards, Mayotte",
+      "url": "https://www.worldstandards.eu/electricity/plug-voltage-by-country/mayotte/"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "SMUR et médecin de garde 15, pompiers 18 depuis un fixe ou 112 depuis un portable, gendarmerie 17",
+     "en": "Emergency medical service (SMUR) and on-call doctor 15, fire 18 from a landline or 112 from a mobile, gendarmerie 17",
+     "es": "SMUR y médico de guardia 15, bomberos 18 desde un fijo o 112 desde un móvil, gendarmería 17",
+     "src": {
+      "label": "Mayotte Tourisme, liens utiles",
+      "url": "https://www.mayotte-tourisme.com/sejourner/toutes-les-infos-pratiques/les-liens-utiles/"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Le récif corallien de Mayotte entoure un lagon parmi les plus grands et les plus profonds du monde. Créé en 2010, le parc naturel marin de Mayotte protège l'île et toutes ses eaux : c'est le premier parc naturel marin de la France d'outre-mer. La plage de N'Gouja est idéale pour barboter avec les tortues vertes.",
+      "en": "Mayotte's coral reef surrounds a lagoon that is one of the largest and deepest in the world. Created in 2010, Mayotte's marine nature park protects the island and all its surrounding waters; it is the first marine nature park created in France's overseas territories. N'Gouja beach is ideal for splashing around with green turtles.",
+      "es": "El arrecife de coral de Mayotte rodea una laguna que es una de las más grandes y profundas del mundo. Creado en 2010, el parque natural marino de Mayotte protege la isla y todas sus aguas: es el primer parque natural marino creado en la Francia de ultramar. La playa de N'Gouja es ideal para chapotear con las tortugas verdes."
+     },
+     "tips": [
+      {
+       "fr": "À N'Gouja, mets palmes, masque et tuba pour nager avec les tortues vertes à marée haute ; tu peux les observer et les suivre, mais ne les touche pas.",
+       "en": "At N'Gouja, put on fins, a mask and a snorkel to swim with the green turtles at high tide; you can watch and follow them, but don't touch them.",
+       "es": "En N'Gouja, ponte aletas, máscara y tubo para nadar con las tortugas verdes con la marea alta; puedes observarlas y seguirlas, pero no las toques."
+      },
+      {
+       "fr": "Le lagon permet d'observer des tortues vertes et des tortues imbriquées, qui viennent pondre sur des plages désertes.",
+       "en": "The lagoon lets you see green and hawksbill turtles, which come to lay their eggs on deserted beaches.",
+       "es": "La laguna permite observar tortugas verdes y tortugas carey, que vienen a poner sus huevos en playas desiertas."
+      },
+      {
+       "fr": "Pour plonger, la passe en S, sur le récif est, reste le site le plus célèbre du lagon : elle offre plus de 10 sites de plongée, fréquentés entre autres par des mérous, des tortues et des requins gris de récif.",
+       "en": "For diving, the S-shaped pass on the eastern reef is still the most famous spot in the lagoon, with more than 10 dive sites visited by grouper, turtles and grey reef sharks, among others.",
+       "es": "Para bucear, el paso en S, en el arrecife este, sigue siendo el lugar más famoso de la laguna: ofrece más de 10 sitios de buceo frecuentados, entre otros, por meros, tortugas y tiburones grises de arrecife."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Mayotte",
+       "url": "https://en.wikipedia.org/wiki/Mayotte"
+      },
+      {
+       "label": "Wikipédia, Mayotte",
+       "url": "https://fr.wikipedia.org/wiki/Mayotte"
+      },
+      {
+       "label": "France.fr, 7 experiences to see Mayotte lagoon",
+       "url": "https://www.france.fr/en/article/7-experiences-to-see-mayotte-s-lagoon-at-its-best"
+      }
+     ]
+    }
+   }
+  },
   "Mexique": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -5587,6 +6559,86 @@
       {
        "label": "Wikipedia, Isla Holbox",
        "url": "https://en.wikipedia.org/wiki/Isla_Holbox"
+      }
+     ]
+    }
+   }
+  },
+  "Micronésie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar américain (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, Federated States of Micronesia",
+      "url": "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers",
+     "en": "911 for police, ambulance and fire",
+     "es": "911 para policía, ambulancia y bomberos",
+     "src": {
+      "label": "GOV.UK, Federated States of Micronesia travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/federated-states-of-micronesia/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "À Chuuk, le tourisme, surtout la plongée parmi les nombreuses épaves du lagon, est la principale industrie. Le Fujikawa Maru, coulé en février 1944, est pour les deux auteurs des grands inventaires du lagon son meilleur site de plongée, avec au moins neuf avions de chasse démontés dans l'une de ses cales avant. À Yap, les eaux autour de l'île sont réputées pour leurs raies mantas.",
+      "en": "In Chuuk, tourism, especially scuba diving among the lagoon's many wrecks, is the main industry. The Fujikawa Maru, sunk in February 1944, is regarded as the lagoon's best dive site by the two authors of its comprehensive surveys, with at least nine disassembled fighter aircraft in one of its forward holds. At Yap, the waters around the island are famous for their manta rays.",
+      "es": "En Chuuk, el turismo, sobre todo el buceo entre los numerosos pecios de la laguna, es la principal industria. El Fujikawa Maru, hundido en febrero de 1944, es para los dos autores de los grandes inventarios de la laguna su mejor sitio de buceo, con al menos nueve cazas desmontados en una de sus bodegas de proa. En Yap, las aguas que rodean la isla son famosas por sus mantarrayas."
+     },
+     "tips": [
+      {
+       "fr": "Les épaves de Chuuk sont classées comme tombes de guerre japonaises : respecte-les.",
+       "en": "The Chuuk wrecks are classified as Japanese war graves, so treat them with respect.",
+       "es": "Los pecios de Chuuk están clasificados como tumbas de guerra japonesas: respétalos."
+      },
+      {
+       "fr": "Plusieurs épaves, surtout autour de Dublon, Eten, Fefan et Uman, reposent à moins de 15 mètres, dans une eau cristalline.",
+       "en": "Several wrecks, mainly around Dublon, Eten, Fefan and Uman, lie less than 15 metres down, in crystal-clear water.",
+       "es": "Varios pecios, sobre todo alrededor de Dublon, Eten, Fefan y Uman, están a menos de 15 metros, en aguas cristalinas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Chuuk Lagoon",
+       "url": "https://en.wikipedia.org/wiki/Chuuk_Lagoon"
+      },
+      {
+       "label": "Wikipedia, Fujikawa Maru",
+       "url": "https://en.wikipedia.org/wiki/Fujikawa_Maru"
+      },
+      {
+       "label": "Wikivoyage, Diving in Chuuk",
+       "url": "https://en.wikivoyage.org/wiki/Diving_in_Chuuk"
+      },
+      {
+       "label": "Wikivoyage, Yap",
+       "url": "https://en.wikivoyage.org/wiki/Yap"
       }
      ]
     }
@@ -7797,6 +8849,87 @@
     }
    }
   },
+  "Saint-Barthélemy": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Saint Barthélemy",
+      "url": "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 230 V, 60 Hz",
+     "en": "Types C and E, 230 V, 60 Hz",
+     "es": "Tipos C y E, 230 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Saint Barthélemy",
+      "url": "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+     }
+    },
+    "emergency": {
+     "fr": "112 (ambulance, pompiers, police), ou 15 (ambulance), 17 (police), 18 (pompiers)",
+     "en": "112 (ambulance, fire, police), or 15 (ambulance), 17 (police), 18 (fire)",
+     "es": "112 (ambulancia, bomberos, policía), o 15 (ambulancia), 17 (policía), 18 (bomberos)",
+     "src": {
+      "label": "GOV.UK, St Martin and St Barthélemy, Getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/st-martin-and-st-barthelemy/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Créée le 10 octobre 1996, la réserve naturelle de Saint-Barthélemy couvre 1200 hectares de domaine marin et englobe notamment la baie de Colombier. Elle protège des écosystèmes sous-marins aussi beaux que fragiles, comme les herbiers et les récifs coralliens, habitats de nombreuses espèces, dont des espèces menacées. La plage de Colombier se rejoint par un sentier de randonnée ou par la mer, et sa baie aux eaux cristallines est parfaite pour le snorkeling et la baignade.",
+      "en": "Created on 10 October 1996, Saint-Barthélemy's nature reserve covers 1,200 hectares of sea and notably includes the bay of Colombier. It protects underwater ecosystems as beautiful as they are fragile, such as seagrass beds and coral reefs, home to many species, including endangered ones. Colombier beach can be reached by a hiking trail or by sea, and its bay, with crystal-clear waters, is perfect for snorkelling and swimming.",
+      "es": "Creada el 10 de octubre de 1996, la reserva natural de San Bartolomé abarca 1200 hectáreas de dominio marino e incluye en particular la bahía de Colombier. Protege ecosistemas submarinos tan bellos como frágiles, como las praderas marinas y los arrecifes de coral, hábitat de numerosas especies, entre ellas especies amenazadas. A la playa de Colombier se llega por un sendero de senderismo o por mar, y su bahía de aguas cristalinas es perfecta para el snorkel y el baño."
+     },
+     "tips": [
+      {
+       "fr": "Dans la réserve, toucher une espèce marine protégée, comme une tortue marine, un corail, un oursin, une étoile de mer, un requin ou une raie, est une infraction.",
+       "en": "In the reserve, touching a protected marine species, such as a sea turtle, coral, sea urchin, starfish, shark or ray, is an offence.",
+       "es": "En la reserva, tocar una especie marina protegida, como una tortuga marina, un coral, un erizo, una estrella de mar, un tiburón o una raya, constituye una infracción."
+      },
+      {
+       "fr": "Dans l'eau, la collecte de coraux, de végétaux et de coquillages est interdite, tout comme le port de gants et le nourrissage des animaux.",
+       "en": "In the water, collecting coral, plants or shells is prohibited, as are wearing gloves and feeding the animals.",
+       "es": "En el agua está prohibido recoger corales, plantas o conchas, así como llevar guantes y alimentar a los animales."
+      },
+      {
+       "fr": "En zone de protection renforcée, il est totalement interdit de pêcher, de jeter l'ancre et de plonger en scaphandre.",
+       "en": "In the reinforced protection zone, fishing, dropping anchor and scuba diving are completely banned.",
+       "es": "En la zona de protección reforzada están totalmente prohibidos la pesca, fondear y el buceo con botella."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Agence territoriale de l'environnement, Réserve naturelle, historique",
+       "url": "https://agencedelenvironnement.fr/fr/page/historique-reserve"
+      },
+      {
+       "label": "Agence territoriale de l'environnement, Réserve naturelle, zones de réglementation",
+       "url": "https://agencedelenvironnement.fr/fr/page/zones-reglementation"
+      },
+      {
+       "label": "Saint Barth Tourisme, Colombier",
+       "url": "https://www.saintbarth-tourisme.com/locations/colombier"
+      }
+     ]
+    }
+   }
+  },
   "Saint-Martin": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -7903,6 +9036,156 @@
       {
        "label": "Réserve naturelle de Saint-Martin, fiche du site Tintamare",
        "url": "https://reservenaturelle-saint-martin.com/sites/default/files/fiches-pdf/site-tintamare.pdf"
+      }
+     ]
+    }
+   }
+  },
+  "Saint-Vincent-et-les-Grenadines": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des Caraïbes orientales (XCD)",
+     "en": "Eastern Caribbean dollar (XCD)",
+     "es": "Dólar del Caribe Oriental (XCD)",
+     "src": {
+      "label": "Wikipedia, Eastern Caribbean dollar",
+      "url": "https://en.wikipedia.org/wiki/Eastern_Caribbean_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B et G, 230 V, 50 Hz",
+     "en": "Types A, B and G, 230 V, 50 Hz",
+     "es": "Tipos A, B y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Pompiers, police et garde-côtes 911 ou 999, assistance médicale à Kingstown (784) 456 1955, à Bequia (784) 458 3294",
+     "en": "Fire, police and coast guard 911 or 999, medical assistance in Kingstown (784) 456 1955, in Bequia (784) 458 3294",
+     "es": "Bomberos, policía y guardacostas 911 o 999, asistencia médica en Kingstown (784) 456 1955, en Bequia (784) 458 3294",
+     "src": {
+      "label": "Government of Canada, Saint Vincent and the Grenadines",
+      "url": "https://travel.gc.ca/assistance/embassies-consulates/saint-vincent-the-grenadines"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Les Tobago Cays sont l'élément central du parc marin des Tobago Cays, géré par le gouvernement de Saint-Vincent-et-les-Grenadines, qui en est propriétaire. Le parc comprend un lagon à fond de sable de 1 400 acres (5,7 km²), qui englobe les cinq îlots, l'île habitée de Mayreau et le récif Horseshoe, long de 4 km. Les plages et les herbiers sont des zones d'alimentation et de ponte pour les tortues vertes, imbriquées et luth.",
+      "en": "The Tobago Cays are the key element of the Tobago Cays Marine Park, run and owned by the Saint Vincent and the Grenadines government. The park consists of a 1,400-acre (5.7 km²) sand-bottom lagoon that encompasses the five cays, the inhabited island of Mayreau and the 4 km Horseshoe Reef. The beaches and seagrass beds are feeding and nesting grounds for green, hawksbill and leatherback turtles.",
+      "es": "Los Tobago Cays son el elemento central del Parque Marino de los Tobago Cays, administrado por el gobierno de San Vicente y las Granadinas, que es su propietario. El parque consta de una laguna de fondo arenoso de 1400 acres (5,7 km²) que abarca los cinco cayos, la isla habitada de Mayreau y el arrecife Horseshoe, de 4 km. Las playas y las praderas marinas son zonas de alimentación y anidación de tortugas verdes, carey y laúd."
+     },
+     "tips": [
+      {
+       "fr": "Pour une sortie à la journée, tu peux aussi prendre un taxi nautique depuis Union ou Mayreau.",
+       "en": "For a day trip, you can also take a water taxi from Union or Mayreau.",
+       "es": "Para una excursión de un día, también puedes tomar un taxi acuático desde Union o Mayreau."
+      },
+      {
+       "fr": "Dans le parc, tout plongeur en bouteille doit être accompagné par le personnel d'un centre de plongée local enregistré.",
+       "en": "In the park, all scuba divers must be accompanied by staff from a registered local dive operator.",
+       "es": "En el parque, todo buceador con botella debe ir acompañado por personal de un centro de buceo local registrado."
+      },
+      {
+       "fr": "Les coraux sont fragiles et poussent lentement : ne les touche pas, contrôle tes mouvements et ta flottabilité, ne prélève ni corail ni autre vie marine, et ne pêche pas.",
+       "en": "Corals are fragile and grow slowly: do not touch them, control your movements and buoyancy, do not take any coral or other marine life, and do not fish.",
+       "es": "Los corales son frágiles y crecen despacio: no los toques, controla tus movimientos y tu flotabilidad, no te lleves corales ni otra vida marina, y no pesques."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Tobago Cays",
+       "url": "https://en.wikipedia.org/wiki/Tobago_Cays"
+      },
+      {
+       "label": "Tobago Cays Marine Park, Regulations and fees",
+       "url": "https://www.tobagocays.org/regulations-fees/"
+      }
+     ]
+    }
+   }
+  },
+  "Sainte-Lucie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des Caraïbes orientales (XCD)",
+     "en": "Eastern Caribbean dollar (XCD)",
+     "es": "Dólar del Caribe Oriental (XCD)",
+     "src": {
+      "label": "Wikipedia, Eastern Caribbean dollar",
+      "url": "https://en.wikipedia.org/wiki/Eastern_Caribbean_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B et G, 240 V, 50 Hz",
+     "en": "Types A, B and G, 240 V, 50 Hz",
+     "es": "Tipos A, B y G, 240 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, pompiers et ambulance 911",
+     "en": "Police, fire and ambulance 911",
+     "es": "Policía, bomberos y ambulancia 911",
+     "src": {
+      "label": "Saint Lucia Tourism Authority, Plan your trip",
+      "url": "https://www.stlucia.org/en/plan-your-trip/"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Anse Chastanet, Sugar Beach et Anse Cochon sont réputées pour leurs récifs coralliens éclatants et leur vie marine tropicale, souvent visibles à quelques mètres du rivage. À Anse Chastanet, près de Soufrière, le récif commence juste au large, ce qui en fait l'un des meilleurs spots de snorkeling de l'île. Les récifs proches d'Anse Chastanet et de Sugar Beach attirent des poissons tropicaux, des gorgones et des tortues marines.",
+      "en": "Anse Chastanet, Sugar Beach and Anse Cochon are famous for vibrant coral reefs and tropical marine life, often visible just a few metres from shore. At Anse Chastanet, near Soufrière, the coral reef begins just offshore, making it one of the island's best spots for snorkelling. Reefs near Anse Chastanet and Sugar Beach attract tropical fish, sea fans and sea turtles.",
+      "es": "Anse Chastanet, Sugar Beach y Anse Cochon son famosas por sus vibrantes arrecifes de coral y su vida marina tropical, que a menudo se ve a pocos metros de la orilla. En Anse Chastanet, cerca de Soufrière, el arrecife de coral empieza justo frente a la costa, lo que lo convierte en uno de los mejores lugares de snorkel de la isla. Los arrecifes cercanos a Anse Chastanet y Sugar Beach atraen peces tropicales, abanicos de mar y tortugas marinas."
+     },
+     "tips": [
+      {
+       "fr": "Va plutôt le matin : c'est là que l'eau est la plus calme et la visibilité la meilleure.",
+       "en": "Go in the morning if you can: that is when the water is calmest and visibility clearest.",
+       "es": "Ve mejor por la mañana: es cuando el agua está más tranquila y la visibilidad es más clara."
+      },
+      {
+       "fr": "Utilise une crème solaire sans danger pour le récif et évite de toucher le corail et la vie marine.",
+       "en": "Use reef-safe sunscreen and avoid touching coral or marine life.",
+       "es": "Usa protector solar respetuoso con los arrecifes y evita tocar el coral o la vida marina."
+      },
+      {
+       "fr": "Tu peux louer l'équipement sur place ou sur l'île.",
+       "en": "You can rent equipment on site or locally.",
+       "es": "Puedes alquilar el equipo en el mismo lugar o en la isla."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Saint Lucia Tourism Authority, Best beaches for snorkeling",
+       "url": "https://stlucia.org/en/places-to-visit/best-beaches-for-snorkeling/"
       }
      ]
     }
@@ -9030,6 +10313,83 @@
     }
    }
   },
+  "Tonga": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Paʻanga (TOP)",
+     "en": "Paʻanga (TOP)",
+     "es": "Paʻanga (TOP)",
+     "src": {
+      "label": "Wikipedia, Tonga",
+      "url": "https://en.wikipedia.org/wiki/Tonga"
+     }
+    },
+    "plugs": {
+     "fr": "Type I, 240 V, 50 Hz",
+     "en": "Type I, 240 V, 50 Hz",
+     "es": "Tipo I, 240 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers, police 922, ambulance 933, pompiers 999",
+     "en": "911 for police, ambulance and fire, police 922, ambulance 933, fire 999",
+     "es": "911 para policía, ambulancia y bomberos, policía 922, ambulancia 933, bomberos 999",
+     "src": {
+      "label": "GOV.UK, Tonga travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/tonga/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Vavaʻu est un groupe de plus de 50 îles, à environ 150 miles au nord de Tongatapu. Le port face à Neiafu, la ville principale, est une destination courante des plaisanciers qui naviguent dans le Pacifique Sud, et les eaux des îles sont connues pour leur clarté. La zone attire de nombreuses baleines à bosse entre juin et novembre, et des sorties sont organisées pour les voir.",
+      "en": "Vavaʻu is a group of more than 50 islands, about 150 miles north of Tongatapu. The harbour opposite Neiafu, the main town, is a common destination for sailors cruising the South Pacific, and the islands' waters are known for their clarity. The area attracts many humpback whales between June and November, and organised tours go out to see them.",
+      "es": "Vavaʻu es un grupo de más de 50 islas, a unas 150 millas al norte de Tongatapu. El puerto frente a Neiafu, la ciudad principal, es un destino habitual de los navegantes que recorren el Pacífico Sur, y las aguas de las islas son conocidas por su claridad. La zona atrae a muchas ballenas jorobadas entre junio y noviembre, y se organizan salidas para verlas."
+     },
+     "tips": [
+      {
+       "fr": "Nager ou faire du kayak avec les baleines est illégal, sauf si tu es sur un bateau agréé avec un guide certifié.",
+       "en": "It is illegal to swim or kayak with whales unless you are on a licensed boat with a certified guide.",
+       "es": "Nadar o ir en kayak con las ballenas es ilegal, salvo si vas en un barco con licencia y con un guía certificado."
+      },
+      {
+       "fr": "En snorkeling, garde la prudence habituelle : le corail peut être dangereux.",
+       "en": "Take the usual care when snorkelling, as the coral can be dangerous.",
+       "es": "Haciendo snorkel, mantén la prudencia habitual: el coral puede ser peligroso."
+      },
+      {
+       "fr": "Il n'y a pour l'instant aucun caisson hyperbare aux Tonga : demande conseil à ton moniteur ou à ton équipe de plongée.",
+       "en": "There is currently no hyperbaric chamber in Tonga, so ask your dive instructor or dive team for advice.",
+       "es": "Por ahora no hay ninguna cámara hiperbárica en Tonga: pide consejo a tu instructor o a tu equipo de buceo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikivoyage, Tonga",
+       "url": "https://en.wikivoyage.org/wiki/Tonga"
+      },
+      {
+       "label": "GOV.UK, Tonga travel advice, safety and security",
+       "url": "https://www.gov.uk/foreign-travel-advice/tonga/safety-and-security"
+      }
+     ]
+    }
+   }
+  },
   "Tunisie": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -9421,6 +10781,104 @@
     }
    }
   },
+  "Venezuela": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Bolívar vénézuélien (VED)",
+     "en": "Venezuelan bolívar (VED)",
+     "es": "Bolívar venezolano (VED)",
+     "src": {
+      "label": "Wikipedia, Venezuela",
+      "url": "https://en.wikipedia.org/wiki/Venezuela"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 et 171, pour la police, l'ambulance et les pompiers",
+     "en": "911 and 171, for police, ambulance and fire",
+     "es": "911 y 171, para policía, ambulancia y bomberos",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "À Los Roques, le vent souffle en continu toute l'année et tempère la chaleur. Plusieurs îles de l'archipel conviennent au windsurf et au kitesurf. À Gran Roque, tu peux louer du matériel et trouver des guides et des moniteurs.",
+      "en": "In Los Roques, the wind blows constantly throughout the year and tempers the heat. Several islands of the archipelago are suitable for windsurfing and kitesurfing. In Gran Roque, you can rent equipment and find guides and instructors.",
+      "es": "En Los Roques, el viento sopla de forma constante todo el año y modera el calor. Varias islas del archipiélago son adecuadas para el windsurf y el kitesurf. En Gran Roque puedes alquilar equipo y encontrar guías e instructores."
+     },
+     "tips": [
+      {
+       "fr": "L'archipel est un parc national depuis 1972 ; ses zones de gestion sont protégées selon leur fragilité et leur importance, et les activités permises en dépendent.",
+       "en": "The archipelago has been a national park since 1972; its management zones are protected according to their fragility and importance, and the activities allowed depend on this.",
+       "es": "El archipiélago es parque nacional desde 1972; sus zonas de manejo están protegidas según su fragilidad e importancia, y las actividades permitidas dependen de ello."
+      },
+      {
+       "fr": "L'ensoleillement est bon toute l'année, car les ciels clairs dominent.",
+       "en": "Sunshine is good throughout the year, as clear skies prevail.",
+       "es": "La cantidad de luz solar es buena todo el año, porque predominan los cielos despejados."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Los Roques Archipelago",
+       "url": "https://en.wikipedia.org/wiki/Los_Roques_Archipelago"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le récif-barrière de Los Roques compte parmi les mieux préservés des Caraïbes. Ses eaux chaudes et claires permettent aux plongeurs de niveaux variés d'observer de nombreuses espèces de poissons et de plantes aquatiques, de jour comme de nuit. Dauphins, baleines, raies mantas et tortues marines y abondent.",
+      "en": "The Los Roques barrier reef is among the best-preserved reefs in the Caribbean. Its warm, clear waters let divers of varying experience levels observe diverse fish species and aquatic flora on both day and night dives. Dolphins, whales, manta rays and sea turtles abound there.",
+      "es": "La barrera de coral de Los Roques es una de las mejor conservadas del Caribe. Sus aguas cálidas y claras permiten a buceadores de distintos niveles observar diversas especies de peces y flora acuática, de día y de noche. Delfines, ballenas, mantarrayas y tortugas marinas abundan allí."
+     },
+     "tips": [
+      {
+       "fr": "La zone marine primitive comprend notamment la barrière est et les cayes Sal, Dos Mosquises, Carenero, Cayo de Agua et Bequevé ; on y autorise entre autres la baignade, le snorkeling et la plongée, en groupes de 15 personnes au maximum.",
+       "en": "The primitive marine zone includes the eastern barrier and the cays of Sal, Dos Mosquises, Carenero, Cayo de Agua and Bequevé; the activities allowed there include swimming, snorkelling and scuba diving, in groups of no more than 15 people.",
+       "es": "La zona marina primitiva incluye la barrera este y los cayos Sal, Dos Mosquises, Carenero, Cayo de Agua y Bequevé; entre las actividades permitidas están el baño, el snorkel y el buceo, en grupos de no más de 15 personas."
+      },
+      {
+       "fr": "La zone de protection intégrale, la plus protégée, comprend notamment Sebastopol, Esparquí et Boca de Cote, pour leurs récifs coralliens et leurs mangroves ; seule la recherche scientifique y est permise, avec une autorisation préalable des autorités du parc national.",
+       "en": "The Integral Protection zone, the most protected, includes Sebastopol, Esparquí and Boca de Cote, for their coral reefs and mangroves; only scientific research is allowed there, with prior authorisation from the national park authorities.",
+       "es": "La zona de protección integral, la más protegida, incluye Sebastopol, Esparquí y Boca de Cote, por sus arrecifes de coral y sus manglares; allí solo se permite la investigación científica, con autorización previa de las autoridades del parque nacional."
+      },
+      {
+       "fr": "Quatre espèces de tortues menacées nichent régulièrement dans l'archipel.",
+       "en": "Four threatened species of turtle regularly nest in the archipelago.",
+       "es": "Cuatro especies de tortugas amenazadas anidan regularmente en el archipiélago."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Los Roques Archipelago",
+       "url": "https://en.wikipedia.org/wiki/Los_Roques_Archipelago"
+      }
+     ]
+    }
+   }
+  },
   "Vietnam": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -9573,6 +11031,82 @@
       {
        "label": "Wikipedia, Côn Đảo",
        "url": "https://en.wikipedia.org/wiki/C%C3%B4n_%C4%90%E1%BA%A3o"
+      }
+     ]
+    }
+   }
+  },
+  "Wallis-et-Futuna": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Franc Pacifique, ou franc CFP (XPF)",
+     "en": "Pacific franc, or CFP franc (XPF)",
+     "es": "Franco del Pacífico, o franco CFP (XPF)",
+     "src": {
+      "label": "Wallis and Futuna Tourism, useful information",
+      "url": "https://wallis-futuna.travel/en/what-to-see-do/useful-information"
+     }
+    },
+    "plugs": {
+     "fr": "220 V, prises identiques à celles de la France",
+     "en": "220 V, same sockets and plugs as in France",
+     "es": "220 V, enchufes iguales a los de Francia",
+     "src": {
+      "label": "Wallis and Futuna Tourism, useful information",
+      "url": "https://wallis-futuna.travel/en/what-to-see-do/useful-information"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Wallis and Futuna",
+      "url": "https://en.wikipedia.org/wiki/Wallis_and_Futuna"
+     }
+    },
+    "emergency": {
+     "fr": "Gendarmerie 17, pompiers 18, hôpital 15",
+     "en": "Gendarmerie 17, fire 18, hospital 15",
+     "es": "Gendarmería 17, bomberos 18, hospital 15",
+     "src": {
+      "label": "Préfecture de Wallis-et-Futuna, adresses et liens utiles",
+      "url": "https://www.wallis-et-futuna.gouv.fr/Actualites/Presentation-de-Wallis-et-Futuna/Adresses-et-liens-utiles"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Le lagon qui entoure Wallis compte une quinzaine d'îlots. Il est ouvert sur l'océan par quatre passes, dont une seule, la passe Honikulu au sud, est navigable. Futuna, elle, n'a pas de lagon.",
+      "en": "The lagoon around Wallis has about fifteen islets. It opens to the ocean through four passes, of which only one, the Honikulu pass in the south, is navigable. Futuna, by contrast, has no lagoon.",
+      "es": "La laguna que rodea Wallis tiene una quincena de islotes. Se abre al océano por cuatro pasos, de los cuales solo uno, el paso de Honikulu al sur, es navegable. Futuna, en cambio, no tiene laguna."
+     },
+     "tips": [
+      {
+       "fr": "Dans le sud de Wallis, un centre de plongée sort six jours sur sept vers de nombreux sites, dans le lagon et à l'extérieur ; tu peux aussi y faire un baptême ou suivre une formation.",
+       "en": "In the south of Wallis, a dive centre runs dive trips six days a week to many sites inside and outside the lagoon; you can also try an introductory dive or take a course there.",
+       "es": "En el sur de Wallis, un centro de buceo sale seis días por semana hacia numerosos sitios, dentro y fuera de la laguna; también puedes hacer allí un bautismo o un curso."
+      },
+      {
+       "fr": "Si tu veux explorer le monde sous-marin, mets ton matériel de snorkeling tout en haut de ta liste.",
+       "en": "If you plan to explore the underwater world, put your snorkelling gear at the very top of your packing list.",
+       "es": "Si quieres explorar el mundo submarino, pon tu equipo de snorkel en lo más alto de tu lista."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipédia, Wallis (île)",
+       "url": "https://fr.wikipedia.org/wiki/Wallis_(île)"
+      },
+      {
+       "label": "Wallis and Futuna Tourism, useful information",
+       "url": "https://wallis-futuna.travel/en/what-to-see-do/useful-information"
+      },
+      {
+       "label": "Wallis and Futuna Tourism, Evasion Bleue dive centre",
+       "url": "https://wallis-futuna.travel/en/what-to-see-do/sports-leisure-activities/185-evasion-bleue-2"
       }
      ]
     }
