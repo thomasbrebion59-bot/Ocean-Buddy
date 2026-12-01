@@ -269,7 +269,9 @@
   const sportLabel=id=>{const l=(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id;return window.obT?obT(l):l;};
   function spotCard(x,only){
     const s=x.s,sports=(s.sports||[]).filter(id=>!Array.isArray(only)||only.includes(id)).slice(0,2).map(id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id])?sportLabel(id):'').filter(Boolean).join(', ');
-    return `<button type="button" class="cult-spot" data-cult-spot="${esc(s.id)}">${x.p?`<img src="${esc(x.p.thumb)}"${window.OceanPhotos?.sharp?.(x.p,'344px')||''} alt="" loading="lazy" decoding="async">`:''}<span><b${NT}>${esc(shortName(s))}</b>${sports?`<small${NT}>${esc(sports)}</small>`:''}</span></button>`;
+    /* Spot sans photo (Jukdo, Munseom…) : le Poulpy de l'activité (spotIllustration, app.js), jamais une carte vide. */
+    const art=!x.p&&typeof spotIllustration==='function'?spotIllustration(s.id):'';
+    return `<button type="button" class="cult-spot${art?' is-art':''}" data-cult-spot="${esc(s.id)}">${x.p?`<img src="${esc(x.p.thumb)}"${window.OceanPhotos?.sharp?.(x.p,'344px')||''} alt="" loading="lazy" decoding="async">`:art?`<img src="${esc(art)}" alt="" loading="lazy" decoding="async">`:''}<span><b${NT}>${esc(shortName(s))}</b>${sports?`<small${NT}>${esc(sports)}</small>`:''}</span></button>`;
   }
   /* ---------- Guide des pays : « En bref » et une section par famille de sports ---------- */
   const cg=(d,cls='')=>`<svg class="cg-ic${cls?' '+cls:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
