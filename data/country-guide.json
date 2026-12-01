@@ -150,6 +150,244 @@
     }
    }
   },
+  "Allemagne": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 110, ambulance et pompiers 112 (le 112 marche aussi pour la police)",
+     "en": "Police 110, ambulance and fire 112 (112 also works for the police)",
+     "es": "Policía 110, ambulancia y bomberos 112 (el 112 también funciona para la policía)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "À Munich, l'Eisbach forme une vague stationnaire d'environ un mètre de haut, juste après le pont près du musée Haus der Kunst. Des surfeurs de rivière la surfent depuis 1972, et le surf y a été officiellement autorisé en 2010. Sylt est le berceau de la culture surf allemande : dans les années 1950, des sauveteurs y ont fait leurs premiers essais debout sur leurs très lourdes planches de sauvetage en bois.",
+      "en": "In Munich, the Eisbach forms a standing wave about one metre high, right after the bridge near the Haus der Kunst art museum. River surfers have been surfing it since 1972, and surfing there was officially permitted in 2010. Sylt is the birthplace of German surf culture: in the 1950s, lifeguards made their first attempts at standing on their very heavy wooden rescue boards there.",
+      "es": "En Múnich, el Eisbach forma una ola estacionaria de aproximadamente un metro de altura, justo después del puente junto al museo Haus der Kunst. Los surfistas de río la surfean desde 1972, y el surf se autorizó oficialmente allí en 2010. Sylt es la cuna de la cultura surf alemana: en los años 50, los socorristas hicieron allí sus primeros intentos de ponerse de pie sobre sus pesadísimas tablas de rescate de madera."
+     },
+     "tips": [
+      {
+       "fr": "L'eau est froide et parfois profonde de seulement 40 cm : la vague de l'Eisbach convient uniquement aux surfeurs expérimentés.",
+       "en": "The water is cold and sometimes only 40 cm deep, so the Eisbach wave is only suitable for experienced surfers.",
+       "es": "El agua está fría y a veces tiene solo 40 cm de profundidad, así que la ola del Eisbach solo es adecuada para surfistas con experiencia."
+      },
+      {
+       "fr": "La vague a disparu en novembre 2025 après un curage annuel. Le 8 mai 2026, Munich a de nouveau autorisé le surf, jusqu'à 22 h et avec un leash qui se détache seul en cas de forte traction.",
+       "en": "The wave disappeared in November 2025 following an annual dredging. On 8 May 2026, Munich allowed surfing again, until 10 pm and with a leash that releases itself under a strong pull.",
+       "es": "La ola desapareció en noviembre de 2025 tras un dragado anual. El 8 de mayo de 2026, Múnich volvió a permitir el surf, hasta las 22 h y con un leash que se suelta solo ante un tirón fuerte."
+      },
+      {
+       "fr": "Une seconde vague stationnaire, la Kleine Eisbachwelle, se trouve quelques centaines de mètres en aval. Le courant y est plus lent et la vague moins exigeante, donc les débutants l'utilisent pour progresser.",
+       "en": "A second standing wave, the Kleine Eisbachwelle, lies a few hundred metres downstream. The water flows more slowly there and the wave is less demanding, so beginners use it to develop their skills.",
+       "es": "Una segunda ola estacionaria, la Kleine Eisbachwelle, está unos cientos de metros río abajo. El agua fluye más despacio allí y la ola es menos exigente, así que los principiantes la usan para progresar."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Eisbach (Isar)",
+       "url": "https://en.wikipedia.org/wiki/Eisbach_(Isar)"
+      },
+      {
+       "label": "ZDF heute, Eisbachwelle surfing allowed again (8 May 2026)",
+       "url": "https://www.zdfheute.de/panorama/muenchen-eisbachwelle-surfen-krause-100.html"
+      },
+      {
+       "label": "Sylt.de, Water sports on Sylt",
+       "url": "https://www.sylt.de/en/aktivitaeten/wassersport"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "À Sylt, les compétitions de sports nautiques ont lieu surtout à Westerland, sur la côte ouest, dont le Kitesurf World Cup Sylt et le Windsurf World Cup Sylt, l'un des plus anciens événements de windsurf du monde encore organisés. À Sankt Peter-Ording, la plage est si plate et lisse qu'elle est prisée pour le char à voile, un sport proche du windsurf mais sur roues. Sur le Walchensee, en Bavière, les passionnés de windsurf profitent des vents thermiques continus de l'été.",
+      "en": "On Sylt, water sports competitions take place mainly at Westerland, on the west coast, including the Kitesurf World Cup Sylt and the Windsurf World Cup Sylt, one of the longest-running windsurfing events in the world. At Sankt Peter-Ording, the beach is so flat and smooth that it is popular for sail-racing, a sport similar to windsurfing but on wheels. On the Walchensee in Bavaria, windsurfing enthusiasts take advantage of the continuous thermal winds of the summer months.",
+      "es": "En Sylt, las competiciones de deportes acuáticos se celebran sobre todo en Westerland, en la costa oeste, entre ellas la Kitesurf World Cup Sylt y la Windsurf World Cup Sylt, uno de los eventos de windsurf más longevos del mundo. En Sankt Peter-Ording, la playa es tan llana y lisa que es muy popular para el carrovelismo, un deporte parecido al windsurf pero sobre ruedas. En el Walchensee, en Baviera, los aficionados al windsurf aprovechan los vientos térmicos continuos de los meses de verano."
+     },
+     "tips": [
+      {
+       "fr": "À Sylt, le vent moyen annuel est de 6,7 m/s et vient surtout de l'ouest.",
+       "en": "On Sylt, the annual average wind speed is 6.7 m/s, predominantly from western directions.",
+       "es": "En Sylt, la velocidad media anual del viento es de 6,7 m/s, sobre todo del oeste."
+      },
+      {
+       "fr": "Au Walchensee, par beau temps, le vent thermique se lève en général vers midi à Urfeld, puis gagne lentement tout le lac ; les jours d'été ordinaires, il atteint force 3 à 4.",
+       "en": "At the Walchensee, in fine weather, the thermal wind usually picks up around noon at Urfeld, then slowly spreads across the whole lake; on normal summer days it reaches force 3 to 4.",
+       "es": "En el Walchensee, con buen tiempo, el viento térmico suele levantarse hacia mediodía en Urfeld y luego se extiende poco a poco por todo el lago; en un día normal de verano alcanza fuerza 3 a 4."
+      },
+      {
+       "fr": "À Sankt Peter-Ording, l'amplitude normale des marées peut atteindre trois mètres.",
+       "en": "At Sankt Peter-Ording, the normal range of the tides is up to three metres.",
+       "es": "En Sankt Peter-Ording, la amplitud normal de las mareas llega hasta tres metros."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Sylt",
+       "url": "https://en.wikipedia.org/wiki/Sylt"
+      },
+      {
+       "label": "Wikipedia, Sankt Peter-Ording",
+       "url": "https://en.wikipedia.org/wiki/Sankt_Peter-Ording"
+      },
+      {
+       "label": "Wikipedia, Walchensee",
+       "url": "https://en.wikipedia.org/wiki/Walchensee"
+      },
+      {
+       "label": "Wikipedia (de), Walchensee",
+       "url": "https://de.wikipedia.org/wiki/Walchensee"
+      }
+     ]
+    }
+   }
+  },
+  "Argentine": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Peso argentin (ARS)",
+     "en": "Argentine peso (ARS)",
+     "es": "Peso argentino (ARS)",
+     "src": {
+      "label": "Wikipedia, Argentine peso",
+      "url": "https://en.wikipedia.org/wiki/Argentine_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et I, 220 V, 50 Hz",
+     "en": "Types C and I, 220 V, 50 Hz",
+     "es": "Tipos C e I, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour une ambulance ou la police ; pompiers 100 ; urgence en mer, sur les lacs ou les rivières (Prefectura Naval) 106 ; protection civile 103 ; urgence environnementale 105 ; ambulance SAME 107 à Buenos Aires et dans des localités de sa province",
+     "en": "911 for an ambulance or the police; fire 100; emergencies at sea, on lakes or rivers (Prefectura Naval) 106; civil defence 103; environmental emergency 105; SAME ambulance 107 in the city of Buenos Aires and some towns in its province",
+     "es": "911 para pedir una ambulancia o la policía; bomberos 100; emergencia náutica en ríos, lagos o costas (Prefectura Naval) 106; defensa civil 103; emergencia ambiental 105; SAME emergencias médicas 107 en la Ciudad de Buenos Aires y localidades de la provincia",
+     "src": {
+      "label": "Gobierno de Argentina, Emergencias",
+      "url": "https://www.argentina.gob.ar/tema/emergencias"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le Kikiwai Surf Club, à Waikiki, fondé en 1963, est décrit comme la première académie de surf d'Argentine. Playa Grande offre, avec ses longues vagues ouvertes, différents types de vagues sur une même plage. Sous 5 pieds, Waikiki est une vague à surfer uniquement en longboard.",
+      "en": "The Kikiwai Surf Club at Waikiki, founded in 1963, is described as the first surf academy in Argentina. Playa Grande, with its long open waves, offers different types of waves on the same beach. Under 5 feet, Waikiki is exclusively a longboard break.",
+      "es": "El Kikiwai Surf Club, en Waikiki, fundado en 1963, se describe como la primera academia de surf de Argentina. Playa Grande, con sus largas olas abiertas, ofrece diferentes tipos de olas en la misma playa. Por debajo de 5 pies, Waikiki es una ola solo para longboard."
+     },
+     "tips": [
+      {
+       "fr": "L'automne et l'hiver apportent les meilleures houles, et un guide conseille de venir entre l'automne et le début du printemps, de mai à octobre.",
+       "en": "Autumn and winter bring the best swell, and one guide recommends coming between autumn and early spring, from May to October.",
+       "es": "El otoño y el invierno traen los mejores oleajes, y una guía recomienda ir entre el otoño y principios de primavera, de mayo a octubre."
+      },
+      {
+       "fr": "Quand l'hiver arrive en juin, l'eau tourne autour de 8 °C en moyenne : il faut au minimum une combinaison 4/3 avec chaussons, gants et cagoule.",
+       "en": "When winter arrives in June, the water averages around 8°C: you need a 4/3 wetsuit at minimum, with booties, gloves and a hood.",
+       "es": "Cuando llega el invierno en junio, el agua ronda los 8 °C de media: hace falta como mínimo un traje de neopreno 4/3 con escarpines, guantes y capucha."
+      },
+      {
+       "fr": "À Waikiki, il y a des rochers : si tu débutes, mieux vaut y aller avec un instructeur ou un expert.",
+       "en": "At Waikiki there are rocks: if you are a beginner, it is better to go with an instructor or an expert.",
+       "es": "En Waikiki hay rocas: si eres principiante, es mejor ir con un instructor o un experto."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Matador Network, Surfing Argentina: the breaks of Mar del Plata",
+       "url": "https://matadornetwork.com/trips/surfing-argentina-an-insiders-guide-to-the-breaks-of-mar-del-plata/"
+      },
+      {
+       "label": "Buenos Aires Connect, Surf en Mar del Plata",
+       "url": "https://buenosairesconnect.com/surf-en-mar-del-plata-argentina/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Puerto Madryn est un centre important pour les touristes qui visitent les attractions naturelles de la péninsule Valdés et de la côte. Surnommée « capitale nationale de la plongée », la ville permet de plonger avec des animaux comme les lions de mer et sur de vieux bateaux coulés. À Punta Loma, une colonie de lions de mer proche de la ville, les animaux ne sont ni enfermés ni dressés : ils vivent là, libres.",
+      "en": "Puerto Madryn is an important centre for tourists visiting the natural attractions of the Valdés Peninsula and the coast. Known as the National Capital of Diving, the town offers dives with animals such as sea lions and on old sunken boats. At Punta Loma, a sea lion colony near the town, the animals are neither confined nor trained: they live there freely.",
+      "es": "Puerto Madryn es un centro importante para los turistas que visitan los atractivos naturales de la península Valdés y la costa. Denominada «Capital Nacional del Buceo», la ciudad permite bucear con animales como los lobos marinos y en viejas embarcaciones hundidas. En Punta Loma, una colonia de lobos marinos cerca de la ciudad, los animales no están encerrados ni adiestrados: viven allí, libres."
+     },
+     "tips": [
+      {
+       "fr": "La sortie avec les lions de mer de Punta Loma se fait une grande partie de l'année, de préférence le matin, avant que le vent se lève.",
+       "en": "The Punta Loma sea lion outing runs for much of the year, preferably in the morning, before the wind picks up.",
+       "es": "La salida con los lobos marinos de Punta Loma se hace gran parte del año, preferiblemente por la mañana, antes de que se levante el viento."
+      },
+      {
+       "fr": "L'eau y varie d'environ 10 à 20 °C selon la saison, et une combinaison épaisse est fournie pour cette sortie.",
+       "en": "The water there ranges from about 10 to 20°C depending on the season, and a thick wetsuit is provided for this outing.",
+       "es": "El agua allí varía entre unos 10 y 20 °C según la estación, y para esta salida se proporciona un traje de neopreno grueso."
+      },
+      {
+       "fr": "Pas besoin d'être plongeur : une initiation encadrée permet une première descente avec un moniteur, et le snorkeling en surface offre la même rencontre.",
+       "en": "You do not need to be a diver: a supervised introduction allows a first dive with an instructor, and snorkelling at the surface offers the same encounter.",
+       "es": "No hace falta ser buceador: una iniciación guiada permite un primer descenso con un monitor, y el snorkel en superficie ofrece el mismo encuentro."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Puerto Madryn",
+       "url": "https://en.wikipedia.org/wiki/Puerto_Madryn"
+      },
+      {
+       "label": "Wikipedia (es), Puerto Madryn",
+       "url": "https://es.wikipedia.org/wiki/Puerto_Madryn"
+      },
+      {
+       "label": "Korke, sea lion diving in Puerto Madryn",
+       "url": "https://korke.com/en/travel-argentina/experiences/sea-lion-diving-puerto-madryn/"
+      }
+     ]
+    }
+   }
+  },
   "Australie": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -555,6 +793,125 @@
       {
        "label": "Tourism Squamish, wind and kite surfing",
        "url": "https://www.exploresquamish.com/things-to-do/activities-adventures/wind-kite-surfing/"
+      }
+     ]
+    }
+   }
+  },
+  "Cap-Vert": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Escudo capverdien (CVE)",
+     "en": "Cape Verdean escudo (CVE)",
+     "es": "Escudo caboverdiano (CVE)",
+     "src": {
+      "label": "Wikipedia, Cape Verdean escudo",
+      "url": "https://en.wikipedia.org/wiki/Cape_Verdean_escudo"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 220 V, 50 Hz",
+     "en": "Types C and F, 220 V, 50 Hz",
+     "es": "Tipos C y F, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 132, ambulance 130, pompiers 131",
+     "en": "Police 132, ambulance 130, fire 131",
+     "es": "Policía 132, ambulancia 130, bomberos 131",
+     "src": {
+      "label": "GOV.UK, Cape Verde travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/cape-verde/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Ponta Preta, à Sal, est un reef et point break exposé, avec un surf plutôt régulier. Ses vagues rapides et creuses de point break l'ont rendu célèbre sur le circuit international de la vague en kite et en windsurf.",
+      "en": "Ponta Preta, on Sal, is an exposed reef and point break with fairly consistent surf. Its fast, hollow point-break waves have made it famous on the international wave-riding circuit for kiteboarders and windsurfers.",
+      "es": "Ponta Preta, en Sal, es un reef y point break expuesto, con un surf bastante regular. Sus olas rápidas y huecas de point break lo han hecho famoso en el circuito internacional de olas de kite y windsurf."
+     },
+     "tips": [
+      {
+       "fr": "L'hiver est la période favorite pour le surf ici ; la houle idéale vient du nord-ouest et le meilleur vent vient de l'est.",
+       "en": "Winter is the favoured time of year for surfing here; the ideal swell direction is from the north-west and the best wind direction is from the east.",
+       "es": "El invierno es la época favorita para surfear aquí; el oleaje ideal viene del noroeste y el mejor viento viene del este."
+      },
+      {
+       "fr": "Le spot est rarement bondé, mais des rochers immergés sont un danger.",
+       "en": "The spot is rarely crowded, but submerged rocks are a hazard.",
+       "es": "El spot rara vez está masificado, pero las rocas sumergidas son un peligro."
+      },
+      {
+       "fr": "L'entrée est rocheuse, avec un fort shore break et une puissante houle atlantique : c'est une zone strictement réservée aux experts.",
+       "en": "The entry is rocky, with a heavy shore break and powerful Atlantic swell, making it a strict expert-only zone.",
+       "es": "La entrada es rocosa, con un fuerte shore break y un potente oleaje atlántico: es una zona estrictamente para expertos."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Surf-Forecast, Ponta Preta",
+       "url": "https://www.surf-forecast.com/breaks/Ponta-Preta"
+      },
+      {
+       "label": "Cabo Verde Expert, Sal kitesurfing",
+       "url": "https://www.caboverdeexpert.com/sal-kitesurfing/"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Le Cap-Vert est connu pour le kiteboarding toute l'année. Kite Beach est à dix minutes à l'est de Santa Maria en voiture, ou à 45 minutes à pied le long du sable. À São Vicente, la plage de São Pedro est considérée comme l'une des meilleures pour le windsurf, comme le montrent les nombreux champions de classe mondiale de ce sport.",
+      "en": "Cape Verde is known for year-round kiteboarding. Kite Beach is ten minutes east of Santa Maria by car, or a 45-minute walk along the sand. On São Vicente, the beach of São Pedro is considered one of the best for windsurfing, as shown by the many world-class champions of the sport.",
+      "es": "Cabo Verde es conocido por el kiteboarding durante todo el año. Kite Beach está a diez minutos al este de Santa María en coche, o a 45 minutos a pie por la arena. En São Vicente, la playa de São Pedro se considera una de las mejores para el windsurf, como demuestran los muchos campeones de talla mundial de este deporte."
+     },
+     "tips": [
+      {
+       "fr": "De novembre à mai, les alizés du nord-est soufflent de 15 à 25 nœuds le long de la côte est de Sal ; juillet et août sont les mois les plus faibles.",
+       "en": "From November to May the north-east trades run down the east coast of Sal at 15 to 25 knots; July and August are the lightest months.",
+       "es": "De noviembre a mayo, los alisios del nordeste soplan de 15 a 25 nudos a lo largo de la costa este de Sal; julio y agosto son los meses más flojos."
+      },
+      {
+       "fr": "Le vent est au plus fort de janvier à mars, et c'est aussi là que Kite Beach est le plus encombré : les zones de décollage sont bondées et les lignes se croisent près du bord.",
+       "en": "The wind peaks from January to March, which is also when Kite Beach is most congested: launch areas get crowded and kite lines overlap near the shore.",
+       "es": "El viento alcanza su máximo de enero a marzo, que es también cuando Kite Beach está más saturada: las zonas de despegue se llenan y las líneas se cruzan cerca de la orilla."
+      },
+      {
+       "fr": "À Kite Beach, le vent souffle side-onshore et te ramène vers la plage ; à Santa Maria et à Ponta Preta, il souffle side-offshore ou offshore, donc en difficulté tu dérives loin de la côte.",
+       "en": "At Kite Beach the wind blows side-onshore, pushing you back towards the beach; at Santa Maria and Ponta Preta it blows side-offshore or offshore, so if you get into trouble you drift away from land.",
+       "es": "En Kite Beach el viento sopla side-onshore y te devuelve hacia la playa; en Santa María y Ponta Preta sopla side-offshore u offshore, así que si tienes un problema derivas lejos de la costa."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Sal (Cape Verde)",
+       "url": "https://en.wikipedia.org/wiki/Sal,_Cape_Verde"
+      },
+      {
+       "label": "Wikipedia, São Vicente (Cape Verde)",
+       "url": "https://en.wikipedia.org/wiki/S%C3%A3o_Vicente,_Cape_Verde"
+      },
+      {
+       "label": "Sal Island, Kite Beach",
+       "url": "https://salisland.com/things-to-see/kite-beach/"
+      },
+      {
+       "label": "Cabo Verde Expert, Sal kitesurfing",
+       "url": "https://www.caboverdeexpert.com/sal-kitesurfing/"
       }
      ]
     }
@@ -2821,6 +3178,113 @@
     }
    }
   },
+  "Kenya": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Shilling kényan (KES)",
+     "en": "Kenyan shilling (KES)",
+     "es": "Chelín keniano (KES)",
+     "src": {
+      "label": "Wikipedia, Kenyan shilling",
+      "url": "https://en.wikipedia.org/wiki/Kenyan_shilling"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 240 V, 50 Hz",
+     "en": "Type G, 240 V, 50 Hz",
+     "es": "Tipo G, 240 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112, 999 ou 911 (police, ambulance et pompiers)",
+     "en": "112, 999 or 911 (police, ambulance and fire)",
+     "es": "112, 999 o 911 (policía, ambulancia y bomberos)",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Galu Beach, dans la zone de Diani Beach, est une destination de kitesurf polyvalente. Le récif parallèle à la plage y est un terrain de jeu sans fin pour rider les vagues. Le spot est parfait pour apprendre et progresser, avec une eau plate et peu profonde.",
+      "en": "Galu Beach, part of the Diani Beach area, is an all-round fun kiting destination. The reef parallel to the beach is an endless wave-riding playground. The spot is perfect for learning and progressing, with shallow, flat water.",
+      "es": "Galu Beach, dentro de la zona de Diani Beach, es un destino de kitesurf versátil. El arrecife paralelo a la playa es un parque de juegos infinito para surfear olas. El spot es perfecto para aprender y progresar, con agua llana y poco profunda."
+     },
+     "tips": [
+      {
+       "fr": "Le kaskazi (son nom veut dire nord) souffle de décembre à mars, à environ 20 nœuds en moyenne. Réglé comme une horloge, il se lève à 10 h chaque matin et tombe au coucher du soleil.",
+       "en": "The kaskazi (its name means north) blows from December to March, at about 20 knots on average. Like clockwork, it switches on at 10 am every morning and off at sunset.",
+       "es": "El kaskazi (su nombre significa norte) sopla de diciembre a marzo, a unos 20 nudos de media. Como un reloj, se levanta a las 10 h cada mañana y cae al atardecer."
+      },
+      {
+       "fr": "Le kusi (« sud » en swahili) souffle d'avril à septembre, à environ 25 nœuds ou plus en moyenne, et apporte une belle houle. À Kenyaways Kite Beach, le spot le plus fréquenté, il y a alors à marée haute un shore break agréable avec des vagues de bonne taille.",
+       "en": "The kusi (Swahili for south) blows from April to September, at about 25 knots or more on average, and brings in great swell. At Kenyaways Kite Beach, the most popular spot, there is then an enjoyable shore break with decent-sized waves at high tide.",
+       "es": "El kusi («sur» en suajili) sopla de abril a septiembre, a unos 25 nudos o más de media, y trae buen oleaje. En Kenyaways Kite Beach, el spot más concurrido, hay entonces con marea alta un shore break agradable con olas de buen tamaño."
+      },
+      {
+       "fr": "À Kenyaways, les meilleures sessions ont lieu à marée basse le matin, quand l'eau est très plate et qu'il y a peu de monde. À Mlango, le récif peut manquer d'eau vers la droite (au nord) : fais attention aux grandes marées basses.",
+       "en": "At Kenyaways, the best sessions are at low tide in the morning, when the water is very flat and not busy. At Mlango, the reef can get shallow to the right (to the north), so be careful at low spring tides.",
+       "es": "En Kenyaways, las mejores sesiones son con marea baja por la mañana, cuando el agua está muy llana y hay poca gente. En Mlango, el arrecife puede quedarse con poca agua hacia la derecha (al norte), así que ten cuidado con las bajamares de mareas vivas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "IKSurfMag, Diani Beach kitesurfing guide",
+       "url": "https://iksurfmag.com/travel-guides/africa/kenya/diani-beach/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le parc marin de Watamu est considéré comme l'une des meilleures zones de snorkeling et de plongée de la côte d'Afrique de l'Est. Kisite-Mpunguti est le premier Blue Park du Kenya : le Marine Conservation Institute lui a décerné en décembre 2021 un Blue Park Award de niveau or. Le parc comprend quatre petites îles entourées d'un récif corallien.",
+      "en": "The Marine Park at Watamu is considered one of the best snorkelling and diving areas on the coast of East Africa. Kisite-Mpunguti is Kenya's first Blue Park: the Marine Conservation Institute gave it a gold-level Blue Park Award in December 2021. The park has four small islands surrounded by a coral reef.",
+      "es": "El parque marino de Watamu se considera una de las mejores zonas de snorkel y buceo de la costa de África oriental. Kisite-Mpunguti es el primer Blue Park de Kenia: el Marine Conservation Institute le otorgó en diciembre de 2021 un Blue Park Award de nivel oro. El parque tiene cuatro pequeñas islas rodeadas por un arrecife de coral."
+     },
+     "tips": [
+      {
+       "fr": "Kisite se trouve sur la côte sud du Kenya, près de Shimoni.",
+       "en": "Kisite is on the southern coast of Kenya, near Shimoni.",
+       "es": "Kisite está en la costa sur de Kenia, cerca de Shimoni."
+      },
+      {
+       "fr": "La vie marine y est abondante : balistes, murènes, poissons-anges, mais aussi tortues vertes, tortues imbriquées et dauphins.",
+       "en": "Marine life is abundant there, including triggerfish, moray eels and angelfish, as well as green sea turtles, hawksbill turtles and dolphins.",
+       "es": "La vida marina es abundante: peces ballesta, morenas y peces ángel, además de tortugas verdes, tortugas carey y delfines."
+      },
+      {
+       "fr": "Les baleines à bosse et les requins-baleines y sont saisonniers.",
+       "en": "Humpback whales and whale sharks are seasonal there.",
+       "es": "Las ballenas jorobadas y los tiburones ballena son estacionales allí."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Watamu",
+       "url": "https://en.wikipedia.org/wiki/Watamu"
+      },
+      {
+       "label": "Wikipedia, Kisite-Mpunguti Marine National Park",
+       "url": "https://en.wikipedia.org/wiki/Kisite-Mpunguti_Marine_National_Park"
+      }
+     ]
+    }
+   }
+  },
   "Madagascar": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -3746,6 +4210,265 @@
     }
    }
   },
+  "Mozambique": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Metical mozambicain (MZN)",
+     "en": "Mozambican metical (MZN)",
+     "es": "Metical mozambiqueño (MZN)",
+     "src": {
+      "label": "Wikipedia, Mozambican metical",
+      "url": "https://en.wikipedia.org/wiki/Mozambican_metical"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, F et M, 220 V, 50 Hz",
+     "en": "Types C, F and M, 220 V, 50 Hz",
+     "es": "Tipos C, F y M, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 119, ambulance 117, pompiers 198",
+     "en": "Police 119, ambulance 117, fire 198",
+     "es": "Policía 119, ambulancia 117, bomberos 198",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Praia Tofo, dans la province d'Inhambane, est un beach break assez exposé, aux vagues peu fiables. Ponta do Ouro offre en revanche un surf assez régulier. Il y a peu de monde à l'eau dans les deux endroits : Tofo est peu susceptible d'être bondé, et Ponta do Ouro compte relativement peu de surfeurs, même les bons jours.",
+      "en": "Praia Tofo, in Inhambane Province, is a fairly exposed beach break with unreliable waves. Ponta do Ouro, by contrast, has reasonably consistent surf. Both are quiet in the water: Tofo is unlikely to be too crowded, and Ponta do Ouro has relatively few surfers, even on good days.",
+      "es": "Praia Tofo, en la provincia de Inhambane, es un beach break bastante expuesto, con olas poco fiables. Ponta do Ouro, en cambio, ofrece un surf bastante regular. En ambos sitios hay poca gente en el agua: es poco probable que Tofo se llene, y Ponta do Ouro tiene relativamente pocos surfistas, incluso en los buenos días."
+     },
+     "tips": [
+      {
+       "fr": "À Tofo, la plupart des vagues viennent de houles de fond et la direction idéale est le sud-est. Le meilleur vent vient du sud-sud-ouest.",
+       "en": "At Tofo, most of the surf comes from groundswells and the ideal swell direction is from the south-east. The best wind direction is from the south-south-west.",
+       "es": "En Tofo, la mayor parte del oleaje llega de mares de fondo y la dirección ideal es del sureste. El mejor viento viene del sur-suroeste."
+      },
+      {
+       "fr": "Fais attention aux requins et aux rochers à Tofo, et aux rochers immergés à Ponta do Ouro.",
+       "en": "Watch out for sharks and rocks at Tofo, and for submerged rocks at Ponta do Ouro.",
+       "es": "Ten cuidado con los tiburones y las rocas en Tofo, y con las rocas sumergidas en Ponta do Ouro."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Surf-Forecast, Praia Tofo",
+       "url": "https://www.surf-forecast.com/breaks/Praia-Tofo"
+      },
+      {
+       "label": "Surf-Forecast, Ponta do Ouro",
+       "url": "https://www.surf-forecast.com/breaks/Ponta-do-Ouro"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Vilankulo est la porte d'entrée de l'archipel de Bazaruto. Le vent y souffle en général de 15 à 22 nœuds, du sud-est ou du nord-est. À marée basse, plus de 30 km de bancs de sable, avec de l'eau aux genoux ou à la taille, apparaissent entre les îles et le continent.",
+      "en": "Vilankulo is the gateway to the Bazaruto Archipelago. The wind generally blows at 15 to 22 knots, from the south-east or the north-east. At low tide, over 30 km of sandbars, with knee-deep to waist-deep water, appear between the islands and the mainland.",
+      "es": "Vilankulo es la puerta de entrada al archipiélago de Bazaruto. El viento sopla por lo general de 15 a 22 nudos, del sureste o del noreste. Con marea baja aparecen más de 30 km de bancos de arena, con agua hasta las rodillas o la cintura, entre las islas y el continente."
+     },
+     "tips": [
+      {
+       "fr": "Ne va pas kiter en saison humide : il y a peu de vent et parfois des cyclones. La meilleure période va d'août à mars.",
+       "en": "Do not go kiting in the wet season: there is little wind and sometimes cyclones. The best time of year is from August to March.",
+       "es": "No vayas a hacer kite en la estación húmeda: hay poco viento y a veces ciclones. La mejor época va de agosto a marzo."
+      },
+      {
+       "fr": "Quand la marée tourne, ne t'engage pas dans les chenaux : tu serais emporté vers le large.",
+       "en": "When the tide turns, do not go into the channels, as you would be washed out to sea.",
+       "es": "Cuando cambia la marea, no te metas en los canales: te arrastrarían mar adentro."
+      },
+      {
+       "fr": "Le spot convient à tous les niveaux. Sur l'eau, fais attention aux courants.",
+       "en": "The spot suits riders of any level. On the water, be careful of currents.",
+       "es": "El spot es apto para todos los niveles. En el agua, ten cuidado con las corrientes."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Unplug Kitesurf, Vilanculos",
+       "url": "https://www.unplug-kitesurf.com/spots/vilanculos-mozambique"
+      },
+      {
+       "label": "Wikipedia, Vilankulo",
+       "url": "https://en.wikipedia.org/wiki/Vilankulo"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "L'archipel de Bazaruto compte cinq îles au large de la côte mozambicaine, entre Vilankulo et Inhassoro. Le parc a été proclamé le 25 mai 1971 pour protéger les dugongs, les tortues marines et leurs habitats. Une visibilité de 30 mètres et une riche vie corallienne attirent plongeurs et adeptes du snorkeling.",
+      "en": "The Bazaruto Archipelago consists of five islands off the Mozambican coast, between Vilankulo and Inhassoro. The park was proclaimed on 25 May 1971 to protect dugongs, marine turtles and their habitats. Water clarity of 30 metres and rich coral life draw divers and snorkellers.",
+      "es": "El archipiélago de Bazaruto consta de cinco islas frente a la costa mozambiqueña, entre Vilankulo e Inhassoro. El parque se proclamó el 25 de mayo de 1971 para proteger a los dugongos, las tortugas marinas y sus hábitats. Una visibilidad de 30 metros y una rica vida coralina atraen a buceadores y aficionados al snorkel."
+     },
+     "tips": [
+      {
+       "fr": "À Tofo, on voit des raies manta toute l'année aux stations de nettoyage. Les requins-baleines y sont plus fréquents d'octobre à mars.",
+       "en": "At Tofo, manta rays are seen all year round at the cleaning stations. Whale sharks are more common from October to March.",
+       "es": "En Tofo se ven mantarrayas todo el año en las estaciones de limpieza. Los tiburones ballena son más comunes de octubre a marzo."
+      },
+      {
+       "fr": "À Tofo, les baleines à bosse longent la côte de juin à septembre.",
+       "en": "At Tofo, humpback whales cruise along the coastline from June to September.",
+       "es": "En Tofo, las ballenas jorobadas recorren la costa de junio a septiembre."
+      },
+      {
+       "fr": "La baie de Ponta do Ouro abrite une petite population résidente de grands dauphins de l'Indo-Pacifique. Des sorties commerciales de nage avec les dauphins y sont proposées depuis 1994.",
+       "en": "The bay at Ponta do Ouro is home to a small resident population of Indo-Pacific bottlenose dolphins. Commercial swim-with-dolphins tours have operated there since 1994.",
+       "es": "La bahía de Ponta do Ouro alberga una pequeña población residente de delfines mulares del Indo-Pacífico. Allí se ofrecen excursiones comerciales de nado con delfines desde 1994."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Bazaruto Archipelago National Park",
+       "url": "https://en.wikipedia.org/wiki/Bazaruto_Archipelago_National_Park"
+      },
+      {
+       "label": "Dive Worldwide, Tofo",
+       "url": "https://www.diveworldwide.com/locations/tofo"
+      },
+      {
+       "label": "Wikipedia, Ponta do Ouro",
+       "url": "https://en.wikipedia.org/wiki/Ponta_do_Ouro"
+      }
+     ]
+    }
+   }
+  },
+  "Norvège": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Couronne norvégienne (NOK)",
+     "en": "Norwegian krone (NOK)",
+     "es": "Corona noruega (NOK)",
+     "src": {
+      "label": "Wikipedia, Norwegian krone",
+      "url": "https://en.wikipedia.org/wiki/Norwegian_krone"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 112, ambulance 113, pompiers 110, urgence en mer 120",
+     "en": "Police 112, ambulance 113, fire 110, emergency at sea 120",
+     "es": "Policía 112, ambulancia 113, bomberos 110, emergencia en el mar 120",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Aux Lofoten, la vague gauche d'Unstad est le spot de surf le plus connu de l'archipel. Chaque septembre, des surfeurs venus du monde entier visitent l'archipel pour concourir au Lofoten Masters. Plus au sud, Jæren propose des spots allant de plages faciles et douces pour débutants à des pointes rocheuses plus exigeantes, et a accueilli Eurosurf, le championnat d'Europe de surf, en 2017 et 2018.",
+      "en": "In Lofoten, the left-hand wave at Unstad is the best-known surf spot in the archipelago. Every September, surfers from around the world visit the archipelago to compete in the Lofoten Masters. Further south, Jæren offers spots ranging from easy, gentle beaches for beginners to more demanding boulder rock points, and hosted Eurosurf, the European surfing championship, in 2017 and 2018.",
+      "es": "En las Lofoten, la ola de izquierda de Unstad es el spot de surf más conocido del archipiélago. Cada septiembre, surfistas de todo el mundo visitan el archipiélago para competir en el Lofoten Masters. Más al sur, Jæren ofrece spots que van desde playas fáciles y suaves para principiantes hasta puntas de roca más exigentes, y acogió Eurosurf, el campeonato europeo de surf, en 2017 y 2018."
+     },
+     "tips": [
+      {
+       "fr": "La saison de surf en Norvège va de février à novembre.",
+       "en": "The surf season in Norway lasts from February to November.",
+       "es": "La temporada de surf en Noruega va de febrero a noviembre."
+      },
+      {
+       "fr": "La Norvège est l'un des endroits les plus au nord du monde où l'on peut surfer, donc l'eau est froide : en hiver, combinaison, chaussons et gants sont indispensables.",
+       "en": "Norway is one of the northernmost places in the world where you can surf, so the water is cold: in winter, a wetsuit, boots and gloves are a must.",
+       "es": "Noruega es uno de los lugares más al norte del mundo donde se puede surfear, así que el agua es fría: en invierno, el traje de neopreno, los escarpines y los guantes son imprescindibles."
+      },
+      {
+       "fr": "Hoddevik a de bonnes vagues car la plage est exposée aux houles d'ouest, tout en restant très abritée du vent grâce aux hautes montagnes qui l'entourent.",
+       "en": "Hoddevik has good surf as it is exposed to west swells, yet it stays very sheltered from the wind thanks to the surrounding high mountains.",
+       "es": "Hoddevik tiene buenas olas porque está expuesta al oleaje del oeste, pero sigue muy resguardada del viento gracias a las altas montañas que la rodean."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Visit Norway, Surfing in Norway",
+       "url": "https://www.visitnorway.com/things-to-do/outdoor-activities/surfing/"
+      },
+      {
+       "label": "Wikipedia, Lofoten",
+       "url": "https://en.wikipedia.org/wiki/Lofoten"
+      },
+      {
+       "label": "Wikipedia, Hoddevika",
+       "url": "https://en.wikipedia.org/wiki/Hoddevika"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Saltstraumen, près de Bodø, est un petit détroit qui abrite l'un des courants de marée les plus forts du monde. Toutes les six heures, 400 millions de m3 d'eau s'y engouffrent dans un détroit de 3 km de long et 150 m de large. Un monde sous-marin extraordinaire attend les plongeurs sportifs.",
+      "en": "Saltstraumen, near Bodø, is a small strait with one of the strongest tidal currents in the world. Every six hours, 400 million m3 of water forces its way through a strait 3 km long and 150 m wide. An incredible underwater world awaits sports divers.",
+      "es": "Saltstraumen, cerca de Bodø, es un pequeño estrecho con una de las corrientes de marea más fuertes del mundo. Cada seis horas, 400 millones de m3 de agua se abren paso por un estrecho de 3 km de largo y 150 m de ancho. Un increíble mundo submarino espera a los buceadores deportivos."
+     },
+     "tips": [
+      {
+       "fr": "Plonger dans ce courant n'est pas fait pour les novices.",
+       "en": "Diving in this current is not something for novices.",
+       "es": "Bucear en esta corriente no es algo para novatos."
+      },
+      {
+       "fr": "Les horaires de marée changent d'un jour à l'autre : consulte le tableau des marées pour savoir quand le courant est le plus fort.",
+       "en": "The tide times vary from day to day, so check the tide table to find out when the current is at its strongest.",
+       "es": "Los horarios de las mareas cambian de un día a otro: consulta la tabla de mareas para saber cuándo la corriente es más fuerte."
+      },
+      {
+       "fr": "Quand le courant s'inverse, il y a une période où le détroit est navigable.",
+       "en": "When the current turns, there is a period when the strait is navigable.",
+       "es": "Cuando la corriente cambia de sentido, hay un periodo en que el estrecho es navegable."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Visit Bodø, Saltstraumen",
+       "url": "https://visitbodo.com/en/reisemal/saltstraumen/"
+      },
+      {
+       "label": "Wikipedia, Saltstraumen",
+       "url": "https://en.wikipedia.org/wiki/Saltstraumen"
+      }
+     ]
+    }
+   }
+  },
   "Nouvelle-Calédonie": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -4107,6 +4830,119 @@
       {
        "label": "Oman Observer, Daymaniyat Islands Reserve open to tourists",
        "url": "https://www.omanobserver.om/ampArticle/7053"
+      }
+     ]
+    }
+   }
+  },
+  "Panama": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Balboa (PAB), à parité fixe 1 pour 1 avec le dollar des États-Unis (USD), qui a cours légal et sert pour tous les billets",
+     "en": "Balboa (PAB), fixed at 1:1 with the United States dollar (USD), which is legal tender and used for all banknotes",
+     "es": "Balboa (PAB), con paridad fija 1 a 1 con el dólar estadounidense (USD), que es de curso legal y se usa para todos los billetes",
+     "src": {
+      "label": "Wikipedia, Panama",
+      "url": "https://en.wikipedia.org/wiki/Panama"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120/240 V, 60 Hz",
+     "en": "Types A and B, 120/240 V, 60 Hz",
+     "es": "Tipos A y B, 120/240 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers ; police 104, pompiers 103",
+     "en": "911 for police, ambulance and fire; police 104, fire 103",
+     "es": "911 para la policía, la ambulancia y los bomberos; policía 104, bomberos 103",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "La province de Bocas del Toro est surtout connue pour sa culture vivante, ses plages, ses forêts tropicales et le surf. Playa Santa Catalina, dans la province de Veraguas, fait partie des plages qui offrent d'excellents endroits pour les loisirs, le surf et la pêche. Les Jeux panaméricains de surf 2023 s'y sont tenus du 21 au 30 avril 2023.",
+      "en": "Bocas del Toro province is best known for its vibrant culture, beaches, rainforests and surfing. Playa Santa Catalina, in Veraguas province, is one of the beaches that offer great places for recreation, surfing and fishing. The 2023 Pan American Surf Games were held there from 21 to 30 April 2023.",
+      "es": "La provincia de Bocas del Toro es conocida sobre todo por su cultura vibrante, sus playas, sus selvas y el surf. Playa Santa Catalina, en la provincia de Veraguas, es una de las playas que ofrecen excelentes lugares para el ocio, el surf y la pesca. Los Juegos Panamericanos de Surf 2023 se celebraron allí del 21 al 30 de abril de 2023."
+     },
+     "tips": [
+      {
+       "fr": "À Bocas del Toro, la meilleure saison de surf va de novembre à avril, ce qui correspond aussi à la haute saison touristique.",
+       "en": "In Bocas del Toro, the best surf season runs from November to April, which is also the high season for tourism.",
+       "es": "En Bocas del Toro, la mejor temporada de surf va de noviembre a abril, que es también la temporada alta turística."
+      },
+      {
+       "fr": "À Bocas del Toro, janvier, février, mars, mai, septembre et octobre sont statistiquement les mois les plus secs de l'année.",
+       "en": "In Bocas del Toro, January, February, March, May, September and October are statistically the driest months of the year.",
+       "es": "En Bocas del Toro, enero, febrero, marzo, mayo, septiembre y octubre son estadísticamente los meses más secos del año."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Bocas del Toro Province",
+       "url": "https://en.wikipedia.org/wiki/Bocas_del_Toro_Province"
+      },
+      {
+       "label": "Wikipedia, Veraguas Province",
+       "url": "https://en.wikipedia.org/wiki/Veraguas_Province"
+      },
+      {
+       "label": "Wikipedia, 2023 Pan American Surfing Games",
+       "url": "https://en.wikipedia.org/wiki/2023_Pan_American_Surfing_Games"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Le parc national de Coiba a été créé en 1992, et l'UNESCO l'a déclaré site du patrimoine mondial en juillet 2005. Il protège des récifs coralliens, des baleines à bosse, des tortues marines, des raies manta et d'autres créatures marines. Il abrite 760 espèces de poissons marins, 33 espèces de requins et 20 espèces de cétacés.",
+      "en": "Coiba National Park was created in 1992, and UNESCO declared it a World Heritage Site in July 2005. It protects coral reefs, humpback whales, sea turtles, manta rays and other marine creatures. It is home to 760 species of marine fish, 33 species of sharks and 20 species of cetaceans.",
+      "es": "El Parque Nacional Coiba se creó en 1992, y la UNESCO lo declaró Patrimonio de la Humanidad en julio de 2005. Protege arrecifes de coral, ballenas jorobadas, tortugas marinas, mantarrayas y otras criaturas marinas. Alberga 760 especies de peces marinos, 33 especies de tiburones y 20 especies de cetáceos."
+     },
+     "tips": [
+      {
+       "fr": "À Bocas del Toro, la plongée avec bouteille fait partie des activités courantes, et les cayos Zapatillas sont le lieu le plus visité du parc marin national de l'île Bastimentos.",
+       "en": "In Bocas del Toro, scuba diving is one of the common activities, and the Cayos Zapatillas are the most popular place to visit in Isla Bastimentos National Marine Park.",
+       "es": "En Bocas del Toro, el buceo con botella es una de las actividades habituales, y los cayos Zapatillas son el lugar más visitado del Parque Nacional Marino Isla Bastimentos."
+      },
+      {
+       "fr": "Dans l'archipel de San Blas, la saison humide est longue, de mai à janvier, et la saison sèche courte le reste de l'année.",
+       "en": "In the San Blas archipelago, there is a lengthy wet season from May to January and a short dry season for the rest of the year.",
+       "es": "En el archipiélago de San Blas, hay una larga estación húmeda de mayo a enero y una estación seca corta el resto del año."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Coiba",
+       "url": "https://en.wikipedia.org/wiki/Coiba"
+      },
+      {
+       "label": "Wikipedia, Bocas del Toro Province",
+       "url": "https://en.wikipedia.org/wiki/Bocas_del_Toro_Province"
+      },
+      {
+       "label": "Wikipedia, Isla Bastimentos National Marine Park",
+       "url": "https://en.wikipedia.org/wiki/Isla_Bastimentos_National_Marine_Park"
+      },
+      {
+       "label": "Wikipedia, San Blas Islands",
+       "url": "https://en.wikipedia.org/wiki/San_Blas_Islands"
       }
      ]
     }
@@ -4507,6 +5343,120 @@
     }
    }
   },
+  "Porto Rico": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des États-Unis (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, Puerto Rico",
+      "url": "https://en.wikipedia.org/wiki/Puerto_Rico"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers",
+     "en": "911 for police, ambulance and fire",
+     "es": "911 para la policía, la ambulancia y los bomberos",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "En 1968, Rincón a accueilli les championnats du monde de surf, et des surfeurs du monde entier y viennent depuis. En octobre 2018, la législature a officiellement nommé Rincón « capitale du sport du surf » et fait de la deuxième semaine de novembre la « semaine du surf » à Porto Rico. Jobos Beach, à Isabela, est connue comme un spot de surf de classe mondiale et a accueilli le Rip Curl Pro en février 2013.",
+      "en": "In 1968, Rincón hosted the World Surfing Championship, and surfers from around the world have been visiting ever since. In October 2018, the legislature officially named Rincón \"The Capital of the Sport of Surfing\" and designated the second week of November as the \"Week of Surfing\" in Puerto Rico. Jobos Beach, in Isabela, is known as a world-class surf spot and hosted the Rip Curl Pro in February 2013.",
+      "es": "En 1968, Rincón acogió el Campeonato Mundial de Surf, y desde entonces lo visitan surfistas de todo el mundo. En octubre de 2018, la legislatura nombró oficialmente a Rincón «la capital del deporte del surf» y designó la segunda semana de noviembre como la «semana del surf» en Puerto Rico. Jobos Beach, en Isabela, es conocida como un spot de surf de clase mundial y acogió el Rip Curl Pro en febrero de 2013."
+     },
+     "tips": [
+      {
+       "fr": "À Rincón, la meilleure période pour surfer va de novembre à mars, mais les tempêtes d'été peuvent aussi lever de la houle à la fin de l'été.",
+       "en": "In Rincón, the best time to surf is from November through March, but summer storms can also kick up the surf in the late summer.",
+       "es": "En Rincón, la mejor época para surfear es de noviembre a marzo, pero las tormentas de verano también pueden levantar oleaje a finales del verano."
+      },
+      {
+       "fr": "À Jobos Beach, des panneaux avertissant des courants dangereux ont été installés début 2021, et la plage est considérée comme dangereuse.",
+       "en": "At Jobos Beach, signs warning of dangerous currents were installed in early 2021, and the beach is considered dangerous.",
+       "es": "En Jobos Beach, a principios de 2021 se instalaron carteles que advierten de corrientes peligrosas, y la playa se considera peligrosa."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Rincón, Puerto Rico",
+       "url": "https://en.wikipedia.org/wiki/Rinc%C3%B3n,_Puerto_Rico"
+      },
+      {
+       "label": "Wikipedia, Surfing in Puerto Rico",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Puerto_Rico"
+      },
+      {
+       "label": "Wikipedia, Jobos Beach",
+       "url": "https://en.wikipedia.org/wiki/Jobos_Beach"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "La réserve marine de Tres Palmas, au large de Rincón, a été créée pour préserver les récifs coralliens locaux des effets de l'aménagement côtier voisin. Elle abrite des espèces de coraux protégées au niveau fédéral, de nombreux poissons vivant dans les coraux et plusieurs espèces de cétacés. Rincón propose aussi la plongée avec bouteille et le snorkeling.",
+      "en": "The Tres Palmas Marine Reserve, off the coast of Rincón, was established to preserve the local coral reefs from the effects of nearby coastal development. It is home to federally protected species of coral, large numbers of coral-dwelling fish and several species of cetaceans. Rincón also offers scuba diving and snorkelling.",
+      "es": "La Reserva Marina Tres Palmas, frente a la costa de Rincón, se creó para preservar los arrecifes de coral locales de los efectos del desarrollo costero cercano. Alberga especies de coral protegidas a nivel federal, gran cantidad de peces que viven en los corales y varias especies de cetáceos. Rincón también ofrece buceo con botella y snorkel."
+     },
+     "tips": [
+      {
+       "fr": "Culebra attire les plongeurs grâce aux nombreux récifs de l'archipel et à ses eaux cristallines.",
+       "en": "Culebra is a popular destination for scuba divers because of the many reefs throughout the archipelago and the crystal clear waters.",
+       "es": "Culebra es un destino popular para los buceadores por los numerosos arrecifes del archipiélago y sus aguas cristalinas."
+      },
+      {
+       "fr": "Comme l'île de Culebra est aride, il n'y a aucun ruissellement de rivières ou de ruisseaux, ce qui donne des eaux très claires autour de l'archipel.",
+       "en": "Culebra is arid, so there is no run-off from rivers or streams, which results in very clear waters around the archipelago.",
+       "es": "Culebra es árida, por lo que no hay escorrentía de ríos ni arroyos, lo que da lugar a aguas muy claras alrededor del archipiélago."
+      },
+      {
+       "fr": "Playa Flamenco, à Culebra, est protégée comme réserve de faune marine par le département des ressources naturelles et de l'environnement de Porto Rico.",
+       "en": "Playa Flamenco, on Culebra, is protected as a marine wildlife reserve by the Puerto Rico Department of Natural and Environmental Resources.",
+       "es": "Playa Flamenco, en Culebra, está protegida como reserva de vida silvestre marina por el Departamento de Recursos Naturales y Ambientales de Puerto Rico."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Nature reserves in Puerto Rico",
+       "url": "https://en.wikipedia.org/wiki/Nature_reserves_in_Puerto_Rico"
+      },
+      {
+       "label": "Wikipedia, Rincón, Puerto Rico",
+       "url": "https://en.wikipedia.org/wiki/Rinc%C3%B3n,_Puerto_Rico"
+      },
+      {
+       "label": "Wikipedia, Culebra, Puerto Rico",
+       "url": "https://en.wikipedia.org/wiki/Culebra,_Puerto_Rico"
+      }
+     ]
+    }
+   }
+  },
   "Portugal": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -4654,6 +5604,155 @@
     }
    }
   },
+  "République dominicaine": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Peso dominicain (DOP)",
+     "en": "Dominican peso (DOP)",
+     "es": "Peso dominicano (DOP)",
+     "src": {
+      "label": "Wikipedia, Dominican peso",
+      "url": "https://en.wikipedia.org/wiki/Dominican_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B et C, 120/208 V, 60 Hz",
+     "en": "Types A, B and C, 120/208 V, 60 Hz",
+     "es": "Tipos A, B y C, 120/208 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour l'ambulance, les pompiers et la police, mais il ne couvre pas tout le pays ; hors de Saint-Domingue, police touristique au +1 809 200 3500",
+     "en": "911 for ambulance, fire and police, but it does not cover the whole country; outside Santo Domingo, tourist police on +1 809 200 3500",
+     "es": "911 para ambulancia, bomberos y policía, pero no cubre todo el país; fuera de Santo Domingo, policía turística en el +1 809 200 3500",
+     "src": {
+      "label": "GOV.UK, Dominican Republic travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/dominican-republic/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Playa Encuentro, à l'ouest de la baie de Cabarete, offre des possibilités aussi bien aux débutants qu'aux surfeurs expérimentés. La plage compte plusieurs spots, dont Bobo's Point, La Izquierda (la gauche) et La Derecha (le pic principal), ainsi qu'une zone d'écume pour les débutants. Encuentro est un reef break exposé, aux vagues fiables.",
+      "en": "Playa Encuentro, west of Cabarete Bay, offers opportunities for both beginners and experienced surfers. The beach has several surf spots, including Bobo's Point, La Izquierda (the left) and La Derecha (the main peak), as well as a whitewater push area for beginners. Encuentro is an exposed reef break with reliable surf.",
+      "es": "Playa Encuentro, al oeste de la bahía de Cabarete, ofrece oportunidades tanto para principiantes como para surfistas con experiencia. La playa tiene varios spots, entre ellos Bobo's Point, La Izquierda y La Derecha (el pico principal), además de una zona de espuma para principiantes. Encuentro es un reef break expuesto, con olas fiables."
+     },
+     "tips": [
+      {
+       "fr": "L'hiver et le printemps sont les meilleures périodes pour y venir ; pour des vagues propres, avec un vent faible ou offshore, le meilleur mois est le plus souvent octobre.",
+       "en": "Winter and spring are the best times of year to visit; for clean waves with light or offshore winds, the best month is most often October.",
+       "es": "El invierno y la primavera son las mejores épocas para ir; para olas limpias, con viento flojo o terral, el mejor mes suele ser octubre."
+      },
+      {
+       "fr": "La meilleure houle vient du nord-nord-est et le meilleur vent vient du sud.",
+       "en": "The best swell direction is from the north-north-east and the best wind direction is from the south.",
+       "es": "El mejor oleaje viene del nornordeste y el mejor viento viene del sur."
+      },
+      {
+       "fr": "Fais attention aux oursins, aux courants d'arrachement, aux rochers et aux requins ; quand ça marche, il peut y avoir foule.",
+       "en": "Watch out for urchins, rips, rocks and sharks; when it is working, it can get crowded.",
+       "es": "Ten cuidado con los erizos, las corrientes de resaca, las rocas y los tiburones; cuando funciona, puede haber mucha gente."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Cabarete",
+       "url": "https://en.wikipedia.org/wiki/Cabarete"
+      },
+      {
+       "label": "Surf-Forecast, Encuentro",
+       "url": "https://www.surf-forecast.com/breaks/Encuentro"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "La baie de Cabarete a accueilli de nombreuses compétitions professionnelles de kitesurf, comme la WorldCup, le Master of the Ocean, la PKRA et la WKL. Kite Beach, à l'ouest de la baie, est une plage de kite. La baie a aussi accueilli plusieurs fois la Coupe du monde professionnelle de windsurf.",
+      "en": "Cabarete Bay has hosted many professional kitesurfing competitions, such as the WorldCup, Master of the Ocean, PKRA and WKL. Kite Beach, west of the bay, is a kiting beach. The bay has also several times been the site of the Professional Windsurfing World Cup.",
+      "es": "La bahía de Cabarete ha acogido muchas competiciones profesionales de kitesurf, como la WorldCup, el Master of the Ocean, la PKRA y la WKL. Kite Beach, al oeste de la bahía, es una playa de kite. La bahía también ha sido varias veces sede de la Copa del Mundo profesional de windsurf."
+     },
+     "tips": [
+      {
+       "fr": "Cabarete doit sa réputation aux alizés réguliers, des vents d'est, ce qui donne le plus souvent des conditions side-onshore parfaites pour le kite.",
+       "en": "Cabarete owes its fame to the steady trade winds, easterly winds, which give perfect side-onshore kiting conditions most of the time.",
+       "es": "Cabarete debe su fama a los alisios constantes, vientos del este, que ofrecen casi siempre condiciones side-onshore perfectas para el kite."
+      },
+      {
+       "fr": "Le vent est le plus fort en juin, juillet et août, et la période de mi-juin à mi-août est considérée comme la meilleure pour le kite et le windsurf. De janvier à avril, la saison dite d'hiver, il souffle en général de façon régulière autour de 13 à 17 nœuds.",
+       "en": "The wind is strongest in June, July and August, and mid-June to mid-August is considered the absolute prime time for kitesurfing and windsurfing. From January to April, the so-called winter season, it usually blows steadily at around 13 to 17 knots.",
+       "es": "El viento es más fuerte en junio, julio y agosto, y de mediados de junio a mediados de agosto se considera la mejor época para el kitesurf y el windsurf. De enero a abril, la llamada temporada de invierno, suele soplar de forma constante, en torno a 13 a 17 nudos."
+      },
+      {
+       "fr": "Le vent commence en général à monter assez tard dans la matinée, il est au plus fort vers 16 h et retombe vers 18 h.",
+       "en": "The wind usually starts to build up rather late in the morning, is at its strongest around 4 pm and dies off around 6 pm.",
+       "es": "El viento suele empezar a subir bastante tarde por la mañana, alcanza su máximo hacia las 16 h y cae hacia las 18 h."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Cabarete",
+       "url": "https://en.wikipedia.org/wiki/Cabarete"
+      },
+      {
+       "label": "Cabarete DR, kitesurf seasons and conditions",
+       "url": "https://cabaretedr.com/cabarete/kitesurf/seasons-conditions/"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Isla Catalina se trouve à 2,4 kilomètres de la côte, au sud-est de la République dominicaine. Les eaux autour de l'île sont riches en faune, avec de nombreuses espèces d'oiseaux et de poissons marins tropicaux. La plupart des excursions à la journée depuis La Romana et Bayahibe comprennent du snorkeling guidé à The Wall, un tombant où le plateau peu profond plonge dans l'eau bleue profonde.",
+      "en": "Catalina Island lies 2.4 kilometres from the mainland, in the south-east corner of the Dominican Republic. The seas around the island are rich in wildlife, with many species of birds and tropical marine fish. Most day-trip excursions from La Romana and Bayahibe include guided snorkelling at The Wall, a reef drop-off where the shallow shelf plunges into deep blue water.",
+      "es": "Isla Catalina está a 2,4 kilómetros de la costa, en el sureste de la República Dominicana. Los mares alrededor de la isla son ricos en fauna, con muchas especies de aves y peces marinos tropicales. La mayoría de las excursiones de un día desde La Romana y Bayahibe incluyen snorkel guiado en The Wall, un desnivel de arrecife donde la plataforma poco profunda cae al agua azul profunda."
+     },
+     "tips": [
+      {
+       "fr": "On peut y aller toute l'année ; la mer est la plus calme et la visibilité la meilleure d'avril à septembre.",
+       "en": "You can go all year round; the calmest seas and best visibility are from April to September.",
+       "es": "Se puede ir todo el año; el mar más tranquilo y la mejor visibilidad van de abril a septiembre."
+      },
+      {
+       "fr": "Attends-toi à voir des poissons-perroquets, des poissons-anges, des sergents-majors, des gorgones et des coraux cerveau, et avec de la chance des tortues et des raies.",
+       "en": "Expect to see parrotfish, angelfish, sergeant majors, sea fans and brain corals, and with luck sea turtles and stingrays.",
+       "es": "Espera ver peces loro, peces ángel, sargentos mayores, abanicos de mar y corales cerebro, y con suerte tortugas marinas y rayas."
+      },
+      {
+       "fr": "Sans brevet, l'excursion de plongée d'un opérateur de La Romana inclut un baptême avec un instructeur, jusqu'à 8 mètres de profondeur au plus.",
+       "en": "Without a certificate, one La Romana operator's diving excursion includes an introductory dive with an instructor, to a maximum depth of 8 metres.",
+       "es": "Sin titulación, la excursión de buceo de un operador de La Romana incluye un bautismo con un instructor, hasta 8 metros de profundidad como máximo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Catalina Island (Dominican Republic)",
+       "url": "https://en.wikipedia.org/wiki/Catalina_Island_(Dominican_Republic)"
+      },
+      {
+       "label": "Dominican Republic 365, Isla Catalina",
+       "url": "https://dominicanrepublic365.com/parks/isla-catalina"
+      },
+      {
+       "label": "Jack Cana Tours, Diving at Catalina Island",
+       "url": "https://jackcana.tours/en/diving-at-catalina-island/"
+      }
+     ]
+    }
+   }
+  },
   "Royaume-Uni": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -4792,6 +5891,202 @@
       {
        "label": "BSAC, Snorkelling safely in warm UK weather",
        "url": "https://www.bsac.com/news-and-blog/snorkelling-safely-in-warm-uk-weather/"
+      }
+     ]
+    }
+   }
+  },
+  "Salvador": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar des États-Unis (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, El Salvador",
+      "url": "https://en.wikipedia.org/wiki/El_Salvador"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 115 V, 60 Hz",
+     "en": "Types A and B, 115 V, 60 Hz",
+     "es": "Tipos A y B, 115 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 911, ambulance 132, pompiers 913",
+     "en": "Police 911, ambulance 132, fire 913",
+     "es": "Policía 911, ambulancia 132, bomberos 913",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "La Libertad possède l'un des meilleurs point breaks de droite d'Amérique centrale et c'est la capitale du surf du Salvador. Punta Roca y accueille des championnats de surf régionaux et internationaux. Le spot est connu pour ses vagues rapides et creuses, dont beaucoup déroulent sur 90 à 180 m.",
+      "en": "La Libertad has one of the best right-hand point breaks in Central America and is El Salvador's surf capital. Punta Roca hosts regional and international surfing championships there. The break is known for its fast and hollow waves, many of which break for 90 to 180 m.",
+      "es": "La Libertad tiene uno de los mejores point breaks de derecha de Centroamérica y es la capital del surf de El Salvador. Punta Roca acoge allí campeonatos de surf regionales e internacionales. El spot es conocido por sus olas rápidas y huecas, muchas de las cuales rompen a lo largo de 90 a 180 m."
+     },
+     "tips": [
+      {
+       "fr": "À Punta Roca, le départ principal est près d'un dangereux rocher qui dépasse souvent de l'eau et qui a déjà causé des blessures.",
+       "en": "At Punta Roca, the main take-off is close to a dangerous rock that often sticks out of the water and has caused injuries.",
+       "es": "En Punta Roca, el punto de salida principal está cerca de una roca peligrosa que a menudo sobresale del agua y ha causado lesiones."
+      },
+      {
+       "fr": "Le surf y est bon à toutes les marées, même si la marée basse donne probablement plus de vagues qui tubent.",
+       "en": "Surfing there is good at all tides, although low tide probably produces more barrelling waves.",
+       "es": "El surf allí es bueno con todas las mareas, aunque la marea baja probablemente produce más olas con tubo."
+      },
+      {
+       "fr": "Par grosse houle, il peut être difficile de passer derrière la zone de déferlement, et la côte rocheuse est réputée pour son entrée difficile.",
+       "en": "In large swells it can be difficult to get out the back, and the rocky shoreline is notorious for its difficult entry.",
+       "es": "Con oleaje grande puede ser difícil salir al pico, y la costa rocosa es conocida por su difícil entrada."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, La Libertad, El Salvador",
+       "url": "https://en.wikipedia.org/wiki/La_Libertad,_El_Salvador"
+      }
+     ]
+    }
+   }
+  },
+  "Sénégal": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Franc CFA de l'Afrique de l'Ouest (XOF)",
+     "en": "West African CFA franc (XOF)",
+     "es": "Franco CFA de África Occidental (XOF)",
+     "src": {
+      "label": "Wikipedia, West African CFA franc",
+      "url": "https://en.wikipedia.org/wiki/West_African_CFA_franc"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, D, E et K, 230 V, 50 Hz",
+     "en": "Types C, D, E and K, 230 V, 50 Hz",
+     "es": "Tipos C, D, E y K, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 17, gendarmerie 123, sapeurs-pompiers 18, tous secours 112",
+     "en": "Police 17, gendarmerie 123, fire brigade 18, all emergencies 112",
+     "es": "Policía 17, gendarmería 123, bomberos 18, todas las emergencias 112",
+     "src": {
+      "label": "France Diplomatie, Conseils aux voyageurs Sénégal",
+      "url": "https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/senegal/"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Ngor Right est présenté comme le spot de surf le plus célèbre de Dakar, une vague de droite sur récif au large de l'île de Ngor. À Ouakam, village de pêcheurs, un récif rocheux offre des vagues à droite et à gauche. Plus au sud, Cap Skirring est une station balnéaire de la côte atlantique de Casamance, et son beach break est classé pour tous les surfeurs.",
+      "en": "Ngor Right is described as the most famous Dakar surf spot, a right-hand reef break off Ngor Island. At Ouakam, a fishing village, a rocky reef break offers rights and lefts. Further south, Cap Skirring is a seaside resort on the Atlantic coast of Casamance, and its beach break is rated for all surfers.",
+      "es": "Ngor Right se presenta como el spot de surf más famoso de Dakar, una ola de derecha sobre arrecife frente a la isla de Ngor. En Ouakam, un pueblo de pescadores, un arrecife rocoso ofrece olas de derecha y de izquierda. Más al sur, Cap Skirring es una localidad costera de la costa atlántica de Casamance, y su beach break está clasificado para todos los surfistas."
+     },
+     "tips": [
+      {
+       "fr": "À Dakar, la saison de surf va de novembre à avril, quand arrivent les houles de nord-ouest de l'Atlantique, et elle est à son meilleur de novembre à mars.",
+       "en": "In Dakar, the surf season runs from November to April, when north-west Atlantic swells arrive, and it is at its best from November to March.",
+       "es": "En Dakar, la temporada de surf va de noviembre a abril, cuando llega el oleaje del noroeste del Atlántico, y es mejor de noviembre a marzo."
+      },
+      {
+       "fr": "Sur les récifs de Ngor et d'Ouakam, fais attention aux oursins et aux roches : ce sont des vagues pour surfeurs expérimentés.",
+       "en": "On the reefs at Ngor and Ouakam, watch out for sea urchins and rocks: these are waves for experienced surfers.",
+       "es": "En los arrecifes de Ngor y Ouakam, ten cuidado con los erizos de mar y las rocas: son olas para surfistas con experiencia."
+      },
+      {
+       "fr": "Les conditions sont parfois irrégulières au Sénégal.",
+       "en": "Conditions are sometimes inconsistent in Senegal.",
+       "es": "Las condiciones a veces son irregulares en Senegal."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Tripbase, Dakar surf",
+       "url": "https://www.tripbase.com/destinations/dakar-extra/surf/"
+      },
+      {
+       "label": "WannaSurf, Ngor Right",
+       "url": "https://wannasurf.com/spot/Africa/Senegal/ngor_right/"
+      },
+      {
+       "label": "WannaSurf, Ouakam",
+       "url": "https://wannasurf.com/spot/Africa/Senegal/ouakam/"
+      },
+      {
+       "label": "WannaSurf, Surf in Senegal",
+       "url": "https://wannasurf.com/spot/Africa/Senegal/"
+      },
+      {
+       "label": "Wikipedia, Cap Skirring",
+       "url": "https://en.wikipedia.org/wiki/Cap_Skirring"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "L'île de Ngor est située au large de Dakar, à 10 à 15 minutes en bateau du continent. On y pratique, entre autres, la baignade, le surf et la plongée. Elle offre l'un des meilleurs endroits pour le snorkeling de Dakar.",
+      "en": "Ngor Island lies off the coast of Dakar, about 10 to 15 minutes by boat from the mainland. It offers activities including swimming, surfing and scuba diving. It also offers some of the best snorkelling in Dakar.",
+      "es": "La isla de Ngor está frente a la costa de Dakar, a unos 10 o 15 minutos en barco desde el continente. Ofrece actividades como natación, surf y buceo. También ofrece algunos de los mejores lugares para hacer snorkel de Dakar."
+     },
+     "tips": [
+      {
+       "fr": "Sur la rive sud de l'île, plusieurs zones rocheuses très abritées se prêtent au snorkeling.",
+       "en": "On the island's south shore, several very sheltered rocky areas can be snorkelled.",
+       "es": "En la orilla sur de la isla, varias zonas rocosas muy resguardadas permiten hacer snorkel."
+      },
+      {
+       "fr": "Le snorkeling est peu pratiqué au Sénégal : demande conseil sur place avant d'entrer dans l'eau.",
+       "en": "Snorkelling is not popular in Senegal, so ask for local advice before entering the water.",
+       "es": "El snorkel es poco popular en Senegal: pide consejo local antes de entrar en el agua."
+      },
+      {
+       "fr": "Utilise un drapeau de plongée pour que les nombreux bateaux de pêche te voient.",
+       "en": "Use a diving flag so that the many fishing boats can see you.",
+       "es": "Usa una bandera de buceo para que los numerosos barcos de pesca te vean."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Ngor (island)",
+       "url": "https://en.wikipedia.org/wiki/Ngor_(island)"
+      },
+      {
+       "label": "Snorkeling Report, Senegal",
+       "url": "https://www.snorkeling-report.com/destination/snorkeling-senegal"
       }
      ]
     }
@@ -5043,6 +6338,121 @@
       {
        "label": "Wikipedia, Unawatuna",
        "url": "https://en.wikipedia.org/wiki/Unawatuna"
+      }
+     ]
+    }
+   }
+  },
+  "Tanzanie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Shilling tanzanien (TZS)",
+     "en": "Tanzanian shilling (TZS)",
+     "es": "Chelín tanzano (TZS)",
+     "src": {
+      "label": "Wikipedia, Tanzanian shilling",
+      "url": "https://en.wikipedia.org/wiki/Tanzanian_shilling"
+     }
+    },
+    "plugs": {
+     "fr": "Types D et G, 230 V, 50 Hz",
+     "en": "Types D and G, 230 V, 50 Hz",
+     "es": "Tipos D y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 112 ou 999, ambulance 114, pompiers 115, centre d'appels santé 199",
+     "en": "Police 112 or 999, ambulance 114, fire 115, health call centre 199",
+     "es": "Policía 112 o 999, ambulancia 114, bomberos 115, centro de llamadas de salud 199",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Paje est connue pour d'excellentes conditions de kiteboarding sur la côte est de Zanzibar. Les lagons intérieur et extérieur offrent une eau plate à hauteur des genoux selon l'état de la marée.",
+      "en": "Paje is known for excellent kiteboarding conditions on the east coast of Zanzibar. The inner and outer lagoons offer flat, knee-deep water at different tide states.",
+      "es": "Paje es conocida por sus excelentes condiciones de kiteboarding en la costa este de Zanzíbar. Las lagunas interior y exterior ofrecen agua llana a la altura de las rodillas según el estado de la marea."
+     },
+     "tips": [
+      {
+       "fr": "Il y a deux saisons : le kaskazi, du nord, de mi-décembre à février, à environ 12 à 25 nœuds, et le kuzi, de mai à octobre. Le kuzi a tendance à être plus calme le matin et plus fort après le déjeuner.",
+       "en": "There are two seasons: the kaskazi, from the north, from mid-December to February at around 12 to 25 knots, and the kuzi, from May to October. The kuzi tends to be calmer in the morning and stronger after lunchtime.",
+       "es": "Hay dos temporadas: el kaskazi, del norte, de mediados de diciembre a febrero, a unos 12 a 25 nudos, y el kuzi, de mayo a octubre. El kuzi suele ser más suave por la mañana y más fuerte después del almuerzo."
+      },
+      {
+       "fr": "Les marées basses vident le lagon intérieur et envoient les kiters vers le lagon extérieur et les bancs de sable.",
+       "en": "Low tides empty the inner lagoon and send kiters to the outer lagoon and sandbanks.",
+       "es": "Las mareas bajas vacían la laguna interior y envían a los kiters a la laguna exterior y a los bancos de arena."
+      },
+      {
+       "fr": "Sur le récif, fais attention aux oursins. Surveille aussi les fermes d'algues : elles se traversent facilement à mi-marée ou à marée haute, mais avec prudence.",
+       "en": "On the reef, keep an eye out for sea urchins. Watch the seaweed farms too: they can easily be crossed at mid or high tide, but be careful.",
+       "es": "En el arrecife, ten cuidado con los erizos de mar. Vigila también las granjas de algas: se pueden cruzar fácilmente con media marea o marea alta, pero con precaución."
+      }
+     ],
+     "sources": [
+      {
+       "label": "IKSurfMag, Paje kitesurfing guide",
+       "url": "https://iksurfmag.com/travel-guides/africa/tanzania/paje"
+      },
+      {
+       "label": "Wikivoyage, Zanzibar",
+       "url": "https://en.wikivoyage.org/wiki/Zanzibar"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "L'île de Mnemba est entourée d'un récif ovale de sept kilomètres sur quatre, déclaré zone de conservation marine. C'est un site de plongée populaire, avec une grande variété de coraux. À Mafia, le côté de la baie de Chole est superbe pour la plongée et le snorkeling.",
+      "en": "Mnemba Island is surrounded by an oval reef, seven by four kilometres in extent, which has been declared a marine conservation area. It is a popular scuba diving site, with a wide variety of corals. On Mafia, the Chole Bay side is superb for diving and snorkelling.",
+      "es": "La isla de Mnemba está rodeada por un arrecife ovalado de siete por cuatro kilómetros, declarado zona de conservación marina. Es un sitio de buceo popular, con una gran variedad de corales. En Mafia, el lado de la bahía de Chole es magnífico para el buceo y el snorkel."
+     },
+     "tips": [
+      {
+       "fr": "Mnemba est une île privée : seules les personnes qui y logent peuvent y débarquer ou entrer dans la zone d'exclusion de 500 mètres qui l'entoure.",
+       "en": "Mnemba is a private island: only guests may land on it or enter the 500-metre exclusion zone around it.",
+       "es": "Mnemba es una isla privada: solo quienes se alojan allí pueden desembarcar o entrar en la zona de exclusión de 500 metros que la rodea."
+      },
+      {
+       "fr": "Les conditions calmes, avec une visibilité maximale, sont les plus fréquentes en novembre et en mars.",
+       "en": "Calm conditions, with maximum visibility, are most frequent in November and March.",
+       "es": "Las condiciones tranquilas, con visibilidad máxima, son más frecuentes en noviembre y marzo."
+      },
+      {
+       "fr": "L'île de Mafia est célèbre pour sa population résidente de requins-baleines, au large de ses côtes.",
+       "en": "Mafia Island is famous for its offshore resident whale shark population.",
+       "es": "La isla de Mafia es famosa por su población residente de tiburones ballena frente a sus costas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Mnemba Island",
+       "url": "https://en.wikipedia.org/wiki/Mnemba_Island"
+      },
+      {
+       "label": "Wikivoyage, Mafia Island",
+       "url": "https://en.wikivoyage.org/wiki/Mafia_Island"
+      },
+      {
+       "label": "Wikipedia, Mafia Island Marine Park",
+       "url": "https://en.wikipedia.org/wiki/Mafia_Island_Marine_Park"
       }
      ]
     }

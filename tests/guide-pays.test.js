@@ -172,8 +172,8 @@ async function view(lang, withGuide) {
 test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « En bref » et « Les sports », le détail au toucher', async () => {
   const withG = await view('fr', true), without = await view('fr', false);
   const noGuide = [...new Set(catalog.map(s => s.country))].filter(c => !guide.countries[c]);
-  assert.ok(noGuide.includes('Tanzanie'));
-  for (const c of noGuide.slice(0, 40).concat('Tanzanie')) {
+  assert.ok(noGuide.includes('Islande'));
+  for (const c of noGuide.slice(0, 40).concat('Islande')) {
     const page = withG.pageHTML(c);
     assert.equal(page, without.pageHTML(c), c + ' : page identique avec ou sans guide');
     assert.doesNotMatch(page, /cg-brief|cg-tile|cg-card|cg-months|Guide du pays relu|Les sports/, c + ' : aucune section du guide, aucune section vide');
