@@ -273,6 +273,83 @@
     }
    }
   },
+  "Angola": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Kwanza angolais (AOA)",
+     "en": "Angolan kwanza (AOA)",
+     "es": "Kwanza angoleño (AOA)",
+     "src": {
+      "label": "Wikipedia, Angolan kwanza",
+      "url": "https://en.wikipedia.org/wiki/Angolan_kwanza"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 220 V, 50 Hz",
+     "en": "Types C and F, 220 V, 50 Hz",
+     "es": "Tipos C y F, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 113, ambulance 112 ou 116, pompiers 115",
+     "en": "Police 113, ambulance 112 or 116, fire 115",
+     "es": "Policía 113, ambulancia 112 o 116, bomberos 115",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "L'Angola compte plus de 1 600 kilomètres de côtes, mais relativement peu de touristes. Cabo Ledo est un point break exposé, qui marche souvent, avec une vague qui casse à gauche. La plupart des vagues viennent de houles longues, et l'orientation idéale de la houle est le sud-ouest.",
+      "en": "Angola has more than 1,600 kilometres of coastline, but relatively few tourists. Cabo Ledo is an exposed point break that is often working, with a left-hand wave. Most of the surf comes from groundswells, and the optimum swell angle is from the south-west.",
+      "es": "Angola tiene más de 1600 kilómetros de costa, pero relativamente pocos turistas. Cabo Ledo es un point break expuesto que funciona a menudo, con una ola que rompe a la izquierda. La mayor parte del oleaje viene de mar de fondo, y la orientación ideal del oleaje es el suroeste."
+     },
+     "tips": [
+      {
+       "fr": "L'hiver est la saison favorite pour surfer à Cabo Ledo, et le meilleur mois pour des vagues propres et régulières est le plus souvent août.",
+       "en": "Winter is the favoured time of year for surfing at Cabo Ledo, and the best month for clean, consistent waves is most often August.",
+       "es": "El invierno es la época preferida para surfear en Cabo Ledo, y el mejor mes para olas limpias y regulares suele ser agosto."
+      },
+      {
+       "fr": "Les vents offshore viennent du nord-est.",
+       "en": "Offshore winds come from the north-east.",
+       "es": "Los vientos terrales vienen del noreste."
+      },
+      {
+       "fr": "Fais attention aux courants d'arrachement.",
+       "en": "Watch out for rip currents.",
+       "es": "Ten cuidado con las corrientes de resaca."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Euronews, Angola surfing",
+       "url": "https://www.euronews.com/2019/07/15/360-video-great-surfing-will-put-angola-on-the-map"
+      },
+      {
+       "label": "Surf-Forecast, Cabo Ledo",
+       "url": "https://www.surf-forecast.com/breaks/Cabo-Ledo"
+      }
+     ]
+    }
+   }
+  },
   "Argentine": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -599,6 +676,87 @@
       {
        "label": "Wikipedia, Ningaloo Coast",
        "url": "https://en.wikipedia.org/wiki/Ningaloo_Coast"
+      }
+     ]
+    }
+   }
+  },
+  "Autriche": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 133 ou 112, ambulance 144, pompiers 122 ; le 112 est pris par la police, mais sert aussi pour les autres secours",
+     "en": "Police 133 or 112, ambulance 144, fire 122; 112 is answered by the police but also handles the other emergency services",
+     "es": "Policía 133 o 112, ambulancia 144, bomberos 122; el 112 lo atiende la policía, pero también sirve para los demás servicios de emergencia",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Le lac de Neusiedl est surnommé la « mer des Viennois » : il offre de nombreuses possibilités de voile et de windsurf à une distance raisonnable de Vienne. Il ne dépasse pas 1,8 m de profondeur. Podersdorf, sur sa rive est, est le seul village dont l'accès au lac n'est pas gêné par la vase et les roseaux.",
+      "en": "Lake Neusiedl is known as the \"Sea of the Viennese\": it offers ample opportunities for sailing and windsurfing at a reasonable distance from Vienna. It is no more than 1.8 m deep. Podersdorf, on its eastern shore, is the only village where access to the lake is not impeded by mud and reed growth.",
+      "es": "El lago Neusiedl es conocido como el «mar de los vieneses»: ofrece muchas posibilidades de vela y windsurf a una distancia razonable de Viena. No supera los 1,8 m de profundidad. Podersdorf, en su orilla este, es el único pueblo cuyo acceso al lago no está obstaculizado por el barro y los juncos."
+     },
+     "tips": [
+      {
+       "fr": "À Podersdorf, le vent dominant vient du nord-ouest ; en été, les vents du sud-est au sud-ouest sont aussi fréquents.",
+       "en": "At Podersdorf, the prevailing wind is from the north-west; in summer, south-easterly to south-westerly winds are also common.",
+       "es": "En Podersdorf, el viento dominante viene del noroeste; en verano también son frecuentes los vientos del sureste al suroeste."
+      },
+      {
+       "fr": "La large plage de Podersdorf, longue d'un kilomètre, donne accès au lac et se partage entre zones de baignade et zones de surf. Chaque année fin avril, des compétitions de kitesurf et de windsurf y ont lieu pour l'ouverture de l'été.",
+       "en": "Podersdorf's wide, kilometre-long beach gives access to the lake and is divided into bathing and surfing areas. Every year at the end of April, kitesurfing and windsurfing competitions take place there for the summer opening.",
+       "es": "La amplia playa de Podersdorf, de un kilómetro de largo, da acceso al lago y se divide en zonas de baño y zonas de surf. Cada año, a finales de abril, se celebran allí competiciones de kitesurf y windsurf con la apertura del verano."
+      },
+      {
+       "fr": "Surtout par journées chaudes et humides d'été, des orages se forment soudain ; pendant un orage, le vent peut forcir à tout moment, souvent jusqu'à 6 à 10 Beaufort en quelques minutes. Des feux orange clignotants d'alerte tempête sont installés tout autour du lac.",
+       "en": "Especially on hot, humid summer days, thunderstorms form suddenly; during a storm the wind can strengthen at any time, often reaching 6 to 10 Beaufort within a few minutes. Orange flashing storm warning lights are installed all around the lake.",
+       "es": "Sobre todo en los días calurosos y húmedos de verano, se forman tormentas de repente; durante una tormenta, el viento puede intensificarse en cualquier momento, a menudo hasta 6 a 10 Beaufort en pocos minutos. Alrededor de todo el lago hay luces naranjas intermitentes de aviso de tormenta."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Lake Neusiedl",
+       "url": "https://en.wikipedia.org/wiki/Lake_Neusiedl"
+      },
+      {
+       "label": "Wikipedia, Podersdorf am See",
+       "url": "https://en.wikipedia.org/wiki/Podersdorf_am_See"
+      },
+      {
+       "label": "Windfinder, Podersdorf Neusiedler See",
+       "url": "https://www.windfinder.com/spotguide/podersdorf_neusiedler_see"
       }
      ]
     }
@@ -1163,6 +1321,91 @@
     }
    }
   },
+  "Cambodge": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Riel cambodgien (KHR), le dollar américain est aussi très utilisé dans les grandes villes et les zones touristiques",
+     "en": "Cambodian riel (KHR), the US dollar is also heavily used in major cities and tourist areas",
+     "es": "Riel camboyano (KHR), el dólar estadounidense también se usa mucho en las grandes ciudades y zonas turísticas",
+     "src": {
+      "label": "Wikipedia, Cambodian riel",
+      "url": "https://en.wikipedia.org/wiki/Cambodian_riel"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, C et G, 230 V, 50 Hz",
+     "en": "Types A, C and G, 230 V, 50 Hz",
+     "es": "Tipos A, C y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 117, ambulance 119, pompiers 118",
+     "en": "Police 117, ambulance 119, fire 118",
+     "es": "Policía 117, ambulancia 119, bomberos 118",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Koh Rong compte environ 43 km de plages. Plusieurs petits îlots et de nombreux récifs offrent une abondance de milieux naturels à une grande variété de vie marine. L'île fait partie du parc national marin de Koh Rong, créé en février 2018, le premier parc national marin du Cambodge.",
+      "en": "Koh Rong has around 43 km of beaches. Several small islets and many reefs provide an abundance of natural environments for a great variety of marine life. The island lies within Koh Rong Marine National Park, established in February 2018 as Cambodia's first marine national park.",
+      "es": "Koh Rong tiene unos 43 km de playas. Varios islotes pequeños y muchos arrecifes ofrecen abundantes entornos naturales para una gran variedad de vida marina. La isla forma parte del Parque Nacional Marino de Koh Rong, creado en febrero de 2018, el primer parque nacional marino de Camboya."
+     },
+     "tips": [
+      {
+       "fr": "À Koh Tuich, un îlot au large du village du même nom sur Koh Rong, les eaux peu profondes offrent de bons spots de snorkeling tout autour de l'île.",
+       "en": "At Koh Tuich, a tiny island off Koh Rong's village of the same name, shallow waters provide good snorkelling spots around the whole island.",
+       "es": "En Koh Tuich, un islote frente al pueblo del mismo nombre en Koh Rong, las aguas poco profundas ofrecen buenos lugares de snorkel alrededor de toda la isla."
+      },
+      {
+       "fr": "Koh Koun, une petite île sans plage et inhabitée entre Koh Rong et Koh Rong Sanloem, est un spot de plongée et de snorkeling apprécié.",
+       "en": "Koh Koun, a small island with no beach and no inhabitants between Koh Rong and Koh Rong Sanloem, is a popular diving and snorkelling spot.",
+       "es": "Koh Koun, una pequeña isla sin playa y deshabitada entre Koh Rong y Koh Rong Sanloem, es un lugar popular de buceo y snorkel."
+      },
+      {
+       "fr": "Le plancton phosphorescent de Koh Rong se voit au mieux dans environ 1,2 m d'eau, sur une partie sombre de la plage.",
+       "en": "Koh Rong's phosphorescent plankton is best seen in about 1.2 m of water, on a dark part of the beach.",
+       "es": "El plancton fosforescente de Koh Rong se ve mejor en aproximadamente 1,2 m de agua, en una parte oscura de la playa."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Koh Rong",
+       "url": "https://en.wikipedia.org/wiki/Koh_Rong"
+      },
+      {
+       "label": "Wikipedia, Koh Rong Marine National Park",
+       "url": "https://en.wikipedia.org/wiki/Koh_Rong_Marine_National_Park"
+      },
+      {
+       "label": "Wikipedia, Preah Sihanouk province",
+       "url": "https://en.wikipedia.org/wiki/Preah_Sihanouk_province"
+      },
+      {
+       "label": "Wikivoyage, Koh Rong",
+       "url": "https://en.wikivoyage.org/wiki/Koh_Rong"
+      }
+     ]
+    }
+   }
+  },
   "Canada": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -1541,6 +1784,87 @@
       {
        "label": "Wikipedia, Easter Island",
        "url": "https://en.wikipedia.org/wiki/Easter_Island"
+      }
+     ]
+    }
+   }
+  },
+  "Chine": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Renminbi, yuan (CNY)",
+     "en": "Renminbi, yuan (CNY)",
+     "es": "Renminbi, yuan (CNY)",
+     "src": {
+      "label": "Wikipedia, Renminbi",
+      "url": "https://en.wikipedia.org/wiki/Renminbi"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et I, 220 V, 50 Hz",
+     "en": "Types A and I, 220 V, 50 Hz",
+     "es": "Tipos A e I, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 110, pompiers 119, ambulance 120 ; accidents de la route 122 ; garde-côtes 95110",
+     "en": "Police 110, fire 119, ambulance 120; traffic accidents 122; coast guard 95110",
+     "es": "Policía 110, bomberos 119, ambulancia 120; accidentes de tráfico 122; guardacostas 95110",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "La baie de Riyue, aussi appelée baie du Soleil et de la Lune, se trouve à environ 25 km au sud de Wanning, à Hainan. Elle mesure environ 4,5 km de long et a accueilli de nombreux événements de surf. Le festival international de surf de Hainan s'y tient chaque année.",
+      "en": "Riyue Bay, also known as Sun and Moon Bay, lies about 25 km south of Wanning, Hainan. It is around 4.5 km long and has been the site of numerous surfing events. The Hainan International Surfing Festival is held there every year.",
+      "es": "La bahía de Riyue, también llamada bahía del Sol y la Luna, está a unos 25 km al sur de Wanning, en Hainan. Mide unos 4,5 km de largo y ha sido sede de numerosos eventos de surf. El festival internacional de surf de Hainan se celebra allí cada año."
+     },
+     "tips": [
+      {
+       "fr": "La gare de Shenzhou est à environ 15 km au nord-est de la baie.",
+       "en": "Shenzhou railway station is about 15 km north-east of the bay.",
+       "es": "La estación de tren de Shenzhou está a unos 15 km al noreste de la bahía."
+      },
+      {
+       "fr": "La meilleure période pour surfer la baie va d'octobre à mars, quand les houles de nord-est apportent les meilleures vagues de l'année.",
+       "en": "The best time to surf the bay is from October to March, when the north-east swells bring the best waves of the year.",
+       "es": "La mejor época para surfear la bahía va de octubre a marzo, cuando los mares de fondo del noreste traen las mejores olas del año."
+      },
+      {
+       "fr": "En été, les houles du sud donnent des vagues surfables, mais l'eau est un peu trop calme pour les surfeurs confirmés ; c'est une très bonne période pour les débutants.",
+       "en": "In summer, south swells give rideable waves, but the water is a bit too calm for experienced surfers; it is a great time for beginners.",
+       "es": "En verano, los mares de fondo del sur dan olas surfeables, pero el agua está algo demasiado tranquila para los surfistas experimentados; es una muy buena época para principiantes."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Sun and Moon Bay",
+       "url": "https://en.wikipedia.org/wiki/Sun_and_Moon_Bay"
+      },
+      {
+       "label": "Wikipedia, Hainan",
+       "url": "https://en.wikipedia.org/wiki/Hainan"
+      },
+      {
+       "label": "CNN Travel, Hainan Riyuewan, the best surf beach in China (2011, archive)",
+       "url": "https://web.archive.org/web/20150417072906/http://travel.cnn.com/shanghai/play/hainan-riyuewan-best-surf-beach-china-217067"
       }
      ]
     }
@@ -2427,6 +2751,87 @@
     }
    }
   },
+  "Djibouti": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Franc djiboutien (DJF)",
+     "en": "Djiboutian franc (DJF)",
+     "es": "Franco yibutiano (DJF)",
+     "src": {
+      "label": "Wikipedia, Djiboutian franc",
+      "url": "https://en.wikipedia.org/wiki/Djiboutian_franc"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 220 V, 50 Hz",
+     "en": "Types C and E, 220 V, 50 Hz",
+     "es": "Tipos C y E, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 17, pompiers 18, ambulance 21 35 09 62 ou 21 35 27 12",
+     "en": "Police 17, fire 18, ambulance 21 35 09 62 or 21 35 27 12",
+     "es": "Policía 17, bomberos 18, ambulancia 21 35 09 62 o 21 35 27 12",
+     "src": {
+      "label": "GOV.UK, Djibouti travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/djibouti/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Le golfe de Tadjoura est l'une des grandes attractions touristiques de Djibouti. On le considère comme un lieu parfait pour faire du snorkeling avec les requins-baleines, plonger et faire de la photo sous-marine. On peut y trouver de jeunes requins-baleines près du rivage.",
+      "en": "The Gulf of Tadjoura is one of the major tourist attractions for Djibouti. It is believed to be a perfect place for snorkelling with whale sharks, diving and underwater photography. Juvenile whale sharks can be found near the shore there.",
+      "es": "El golfo de Tadjoura es una de las principales atracciones turísticas de Yibuti. Se cree que es un lugar perfecto para hacer snorkel con tiburones ballena, bucear y hacer fotografía submarina. Allí se pueden encontrar tiburones ballena juveniles cerca de la orilla."
+     },
+     "tips": [
+      {
+       "fr": "Tes chances de voir des requins-baleines varient au fil de l'année, de 70 à 80 % de novembre à janvier à presque zéro pendant les mois plus chauds.",
+       "en": "Your chances of seeing whale sharks vary through the year, from 70 to 80% from November to January to close to zero in the warmer months.",
+       "es": "Tus probabilidades de ver tiburones ballena varían a lo largo del año, del 70 al 80 % de noviembre a enero a casi cero en los meses más cálidos."
+      },
+      {
+       "fr": "Malgré leur grande taille, les requins-baleines ne présentent aucun danger pour l'humain.",
+       "en": "Despite their great size, whale sharks pose no danger to humans.",
+       "es": "A pesar de su gran tamaño, los tiburones ballena no suponen ningún peligro para los humanos."
+      },
+      {
+       "fr": "Grâce à ses récifs coralliens, le golfe de Tadjoura est un paradis pour les plongeurs et les amateurs de snorkeling.",
+       "en": "Thanks to its coral reefs, the Gulf of Tadjoura is a heaven for divers and snorkellers.",
+       "es": "Gracias a sus arrecifes de coral, el golfo de Tadjoura es un paraíso para buceadores y aficionados al snorkel."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Gulf of Tadjoura",
+       "url": "https://en.wikipedia.org/wiki/Gulf_of_Tadjoura"
+      },
+      {
+       "label": "Wikipedia, Whale shark",
+       "url": "https://en.wikipedia.org/wiki/Whale_shark"
+      },
+      {
+       "label": "Wikivoyage, Djibouti",
+       "url": "https://en.wikivoyage.org/wiki/Djibouti"
+      }
+     ]
+    }
+   }
+  },
   "Dominique": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -3256,6 +3661,47 @@
     }
    }
   },
+  "Finlande": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Euro",
+      "url": "https://en.wikipedia.org/wiki/Euro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 pour tous les services (police, ambulance, pompiers), secours en mer 02 94 1000",
+     "en": "112 for all services (police, ambulance, fire), maritime rescue 02 94 1000",
+     "es": "112 para todos los servicios (policía, ambulancia, bomberos), salvamento marítimo 02 94 1000",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   }
+  },
   "France": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -3407,6 +3853,124 @@
       {
        "label": "Wikipédia, Parc national des Calanques",
        "url": "https://fr.wikipedia.org/wiki/Parc_national_des_Calanques"
+      }
+     ]
+    }
+   }
+  },
+  "Gambie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dalasi gambien (GMD)",
+     "en": "Gambian dalasi (GMD)",
+     "es": "Dalasi gambiano (GMD)",
+     "src": {
+      "label": "Wikipedia, Gambian dalasi",
+      "url": "https://en.wikipedia.org/wiki/Gambian_dalasi"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 230 V, 50 Hz",
+     "en": "Type G, 230 V, 50 Hz",
+     "es": "Tipo G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 117, secours médicaux 116, pompiers 118",
+     "en": "Police 117, medical assistance 116, fire 118",
+     "es": "Policía 117, asistencia médica 116, bomberos 118",
+     "src": {
+      "label": "Government of Canada, Travel advice for The Gambia",
+      "url": "https://travel.gc.ca/destinations/gambia-the"
+     }
+    }
+   }
+  },
+  "Ghana": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Cedi ghanéen (GHS)",
+     "en": "Ghanaian cedi (GHS)",
+     "es": "Cedi ghanés (GHS)",
+     "src": {
+      "label": "Wikipedia, Ghanaian cedi",
+      "url": "https://en.wikipedia.org/wiki/Ghanaian_cedi"
+     }
+    },
+    "plugs": {
+     "fr": "Types D et G, 230 V, 50 Hz",
+     "en": "Types D and G, 230 V, 50 Hz",
+     "es": "Tipos D y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 (services d'urgence), police 191 ou 18555, ambulance 193, pompiers 192",
+     "en": "112 (emergency services), police 191 or 18555, ambulance 193, fire 192",
+     "es": "112 (servicios de emergencia), policía 191 o 18555, ambulancia 193, bomberos 192",
+     "src": {
+      "label": "Government of Canada, Travel advice for Ghana",
+      "url": "https://travel.gc.ca/destinations/ghana"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Busua est une station balnéaire et un village de pêcheurs de la région de l'Ouest, à environ 30 kilomètres à l'ouest de Sekondi-Takoradi. Busua Beach est un beach break et un reef break exposés, où le surf est assez régulier. Les vagues cassent à gauche et à droite sur la plage, et il y a aussi un reef qui casse à droite.",
+      "en": "Busua is a beach resort and fishing village in the Western Region, about 30 kilometres west of Sekondi-Takoradi. Busua Beach is an exposed beach and reef break with quite consistent surf. Waves break left and right on the beach, and there is also a right-hand reef break.",
+      "es": "Busua es un destino de playa y un pueblo de pescadores de la Región Occidental, a unos 30 kilómetros al oeste de Sekondi-Takoradi. Busua Beach es un beach break y un reef break expuestos, con un surf bastante regular. Las olas rompen a izquierda y derecha en la playa, y también hay un arrecife que rompe a derecha."
+     },
+     "tips": [
+      {
+       "fr": "La houle idéale vient du sud-sud-ouest, avec un vent offshore du nord.",
+       "en": "The ideal swell comes from the south-south-west, with an offshore wind from the north.",
+       "es": "El oleaje ideal viene del sur-suroeste, con viento terral del norte."
+      },
+      {
+       "fr": "Fais attention aux rochers.",
+       "en": "Watch out for rocks.",
+       "es": "Ten cuidado con las rocas."
+      },
+      {
+       "fr": "Il est très rare qu'il y ait foule.",
+       "en": "It very rarely gets crowded.",
+       "es": "Muy pocas veces hay mucha gente."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Busua",
+       "url": "https://en.wikipedia.org/wiki/Busua"
+      },
+      {
+       "label": "Surf-Forecast, Busua Beach",
+       "url": "https://www.surf-forecast.com/breaks/Busua-Beach"
       }
      ]
     }
@@ -3926,6 +4490,172 @@
       {
        "label": "Wikipedia, Roatán",
        "url": "https://en.wikipedia.org/wiki/Roat%C3%A1n"
+      }
+     ]
+    }
+   }
+  },
+  "Hong Kong": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar de Hong Kong (HKD)",
+     "en": "Hong Kong dollar (HKD)",
+     "es": "Dólar de Hong Kong (HKD)",
+     "src": {
+      "label": "Wikipedia, Hong Kong dollar",
+      "url": "https://en.wikipedia.org/wiki/Hong_Kong_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types G (le plus courant), D et M, 220 V, 50 Hz",
+     "en": "Types G (most common), D and M, 220 V, 50 Hz",
+     "es": "Tipos G (el más común), D y M, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "999 pour la police, les pompiers et l'ambulance",
+     "en": "999 for police, fire and ambulance",
+     "es": "999 para policía, bomberos y ambulancia",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Hoi Ha Wan est une baie abritée au nord de la péninsule de Sai Kung, au sein du parc marin de Hoi Ha Wan. Le parc couvre environ 2,6 km², son eau est d'une qualité préservée et il abrite des communautés de coraux luxuriantes. On y trouve la plupart des espèces de coraux durs recensées à Hong Kong.",
+      "en": "Hoi Ha Wan is a sheltered bay at the north of the Sai Kung Peninsula, within Hoi Ha Wan Marine Park. The park covers around 2.6 square kilometres and has pristine water quality and lush coral communities. Most of the stony coral species recorded in Hong Kong can be found there.",
+      "es": "Hoi Ha Wan es una bahía resguardada al norte de la península de Sai Kung, dentro del parque marino de Hoi Ha Wan. El parque cubre unos 2,6 kilómetros cuadrados y tiene un agua de calidad prístina y exuberantes comunidades de coral. Allí se encuentran la mayoría de las especies de coral pétreo registradas en Hong Kong."
+     },
+     "tips": [
+      {
+       "fr": "Ne te tiens pas debout sur les coraux fragiles ; ramasser des produits de la mer ou des coraux est interdit par la loi dans le parc.",
+       "en": "Do not stand on fragile corals; collecting sea products and corals is prohibited by law in the park.",
+       "es": "No te pongas de pie sobre los corales frágiles; recolectar productos marinos y corales está prohibido por ley en el parque."
+      },
+      {
+       "fr": "Pour y aller, prends le minibus vert 7 des Nouveaux Territoires depuis le centre de Sai Kung Town : il circule tous les jours en journée, toutes les 30 minutes.",
+       "en": "To get there, take New Territories Green Minibus route 7 from Sai Kung Town Centre: it runs every day in the daytime, every 30 minutes.",
+       "es": "Para llegar, toma el minibús verde 7 de los Nuevos Territorios desde el centro de Sai Kung Town: circula todos los días durante el día, cada 30 minutos."
+      },
+      {
+       "fr": "Les plages des parcs marins ne sont pas des plages de baignade officielles et n'ont pas de maître-nageur en service.",
+       "en": "The beaches within marine parks are not gazetted swimming beaches and have no lifeguards on duty.",
+       "es": "Las playas de los parques marinos no son playas de baño oficiales y no tienen socorristas de guardia."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Hoi Ha Wan",
+       "url": "https://en.wikipedia.org/wiki/Hoi_Ha_Wan"
+      },
+      {
+       "label": "AFCD Hong Kong, Hoi Ha Wan Marine Park",
+       "url": "https://www.afcd.gov.hk/english/country/cou_vis/cou_vis_mar/cou_vis_mar_des/cou_vis_mar_des_hoi.html"
+      },
+      {
+       "label": "AFCD Hong Kong, marine park activities",
+       "url": "https://www.afcd.gov.hk/english/country/cou_vis/cou_vis_mar/cou_vis_mar_mpvs/cou_vis_mar_mpvs_act.html"
+      }
+     ]
+    }
+   }
+  },
+  "Hongrie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Forint hongrois (HUF)",
+     "en": "Hungarian forint (HUF)",
+     "es": "Forinto húngaro (HUF)",
+     "src": {
+      "label": "Wikipedia, Hungarian forint",
+      "url": "https://en.wikipedia.org/wiki/Hungarian_forint"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Numéro d'urgence 112 ; police 107, ambulance 104, pompiers 105 ; secours sur l'eau 1817",
+     "en": "Emergency number 112; police 107, ambulance 104, fire 105; water emergency 1817",
+     "es": "Número de emergencias 112; policía 107, ambulancia 104, bomberos 105; emergencias en el agua 1817",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Siófok est l'une des grandes stations autour du lac Balaton, avec Keszthely et Balatonfüred. Elle est célèbre pour ses ports de bateaux à moteur et de voiliers, et elle accueille le siège de la compagnie de navigation du Balaton, qui organise des régates. La voile et d'autres sports nautiques font partie des attractions du lac, dont la haute saison touristique va de juin à fin août.",
+      "en": "Siófok is one of the major resorts around Lake Balaton, along with Keszthely and Balatonfüred. It is famous for its ports for motor and sailing boats, and it is home to the headquarters of the Balaton Shipping Company, which organises regattas. Sailing and other water sports are among the lake's attractions, and the peak tourist season runs from June to the end of August.",
+      "es": "Siófok es uno de los principales centros turísticos del lago Balatón, junto con Keszthely y Balatonfüred. Es famosa por sus puertos para barcos a motor y veleros, y alberga la sede de la compañía de navegación del Balatón, que organiza regatas. La vela y otros deportes acuáticos figuran entre los atractivos del lago, cuya temporada alta turística va de junio a finales de agosto."
+     },
+     "tips": [
+      {
+       "fr": "Les tempêtes sur le lac sont peu fréquentes, mais peuvent être très dangereuses : elles éclatent soudainement avec des vagues raides, et des rafales de 30 à 35 m/s peuvent se former en 10 à 20 minutes.",
+       "en": "Storms on the lake are not very frequent but can be very dangerous: they break out suddenly with steep waves, and gusts of 30 to 35 m/s can build up within 10 to 20 minutes.",
+       "es": "Las tormentas en el lago no son muy frecuentes, pero pueden ser muy peligrosas: estallan de repente con olas empinadas, y en 10 a 20 minutos pueden formarse rachas de 30 a 35 m/s."
+      },
+      {
+       "fr": "Du 1er avril au 31 octobre, un service d'alerte tempête fonctionne : les feux autour du lac clignotent 45 fois par minute pour un vent fort (40 à 60 km/h) et 90 fois par minute au-delà de 60 km/h.",
+       "en": "From 1 April to 31 October, a storm warning service operates: lights around the lake flash 45 times a minute for strong wind (40 to 60 km/h) and 90 times a minute above 60 km/h.",
+       "es": "Del 1 de abril al 31 de octubre funciona un servicio de alerta de tormenta: las luces alrededor del lago parpadean 45 veces por minuto con viento fuerte (de 40 a 60 km/h) y 90 veces por minuto por encima de 60 km/h."
+      },
+      {
+       "fr": "Dans le bassin oriental du lac (de Tihany à Kenese), où se trouve Siófok, le vent dominant vient du nord-ouest ; avril est le mois le plus venteux, septembre le moins venteux.",
+       "en": "In the lake's eastern basin (from Tihany to Kenese), where Siófok lies, the prevailing wind is north-westerly; April is the windiest month and September the least windy.",
+       "es": "En la cuenca oriental del lago (de Tihany a Kenese), donde está Siófok, el viento dominante sopla del noroeste; abril es el mes más ventoso y septiembre el menos ventoso."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Lake Balaton",
+       "url": "https://en.wikipedia.org/wiki/Lake_Balaton"
+      },
+      {
+       "label": "Wikipedia, Siófok",
+       "url": "https://en.wikipedia.org/wiki/Si%C3%B3fok"
+      },
+      {
+       "label": "Wikipedia (hu), Balaton",
+       "url": "https://hu.wikipedia.org/wiki/Balaton"
+      },
+      {
+       "label": "Wikipedia (hu), Siófok",
+       "url": "https://hu.wikipedia.org/wiki/Si%C3%B3fok"
       }
      ]
     }
@@ -4794,6 +5524,79 @@
     }
    }
   },
+  "Islande": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Couronne islandaise (ISK)",
+     "en": "Icelandic króna (ISK)",
+     "es": "Corona islandesa (ISK)",
+     "src": {
+      "label": "Wikipedia, Icelandic króna",
+      "url": "https://en.wikipedia.org/wiki/Icelandic_kr%C3%B3na"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 pour tous les services (police, ambulance, pompiers) ; depuis un mobile, le 911 renvoie aussi vers le 112",
+     "en": "112 for all services (police, ambulance, fire); from a mobile phone, 911 also redirects to 112",
+     "es": "112 para todos los servicios (policía, ambulancia, bomberos); desde un móvil, el 911 también redirige al 112",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Silfra se trouve dans la vallée de Þingvellir, dans le parc national de Þingvellir. La plongée et le snorkeling y sont prisés pour la clarté de l'eau et pour sa situation dans le rift continental. Silfra est née de l'écartement des plaques eurasienne et nord-américaine, qui s'éloignent d'environ 2 cm par an.",
+      "en": "Silfra lies in the Þingvellir valley, within Þingvellir National Park. Scuba diving and snorkelling there are popular because of the clear water and the location within the continental rift. Silfra was formed by the drift of the Eurasian and North American plates, which move about 2 cm farther apart every year.",
+      "es": "Silfra se encuentra en el valle de Þingvellir, dentro del parque nacional de Þingvellir. El buceo y el snorkel allí son populares por la claridad del agua y por su situación dentro del rift continental. Silfra se formó por la separación de las placas euroasiática y norteamericana, que se alejan unos 2 cm cada año."
+     },
+     "tips": [
+      {
+       "fr": "L'eau est entre 2 et 4 °C, mais on y plonge confortablement en combinaison étanche.",
+       "en": "The water is between 2 and 4 °C, but it can be dived comfortably in a dry suit.",
+       "es": "El agua está entre 2 y 4 °C, pero se puede bucear cómodamente con traje seco."
+      },
+      {
+       "fr": "L'eau de Silfra vient de la fonte du glacier Langjökull, filtrée dans la roche de lave poreuse : elle est exceptionnellement claire et potable. La Cathédrale est une fissure de 100 m de long, avec une visibilité presque d'un bout à l'autre.",
+       "en": "Silfra's water comes from Langjökull meltwater filtered through porous lava rock: it is exceptionally clear and potable. The Cathedral is a 100 m long fissure with visibility almost from end to end.",
+       "es": "El agua de Silfra procede del deshielo del glaciar Langjökull, filtrado a través de roca de lava porosa: es excepcionalmente clara y potable. La Catedral es una fisura de 100 m de largo, con visibilidad casi de un extremo a otro."
+      },
+      {
+       "fr": "Silfra descend jusqu'à 63 m, mais on plonge rarement à cette profondeur, car il faut des compétences de plongée technique.",
+       "en": "Silfra descends to a maximum depth of 63 m, but diving to this depth is seldom done as it requires technical diving skills.",
+       "es": "Silfra desciende hasta 63 m, pero rara vez se bucea a esa profundidad porque requiere competencias de buceo técnico."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Silfra",
+       "url": "https://en.wikipedia.org/wiki/Silfra"
+      }
+     ]
+    }
+   }
+  },
   "Israël": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -5248,6 +6051,87 @@
     }
    }
   },
+  "Jordanie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dinar jordanien (JOD)",
+     "en": "Jordanian dinar (JOD)",
+     "es": "Dinar jordano (JOD)",
+     "src": {
+      "label": "Wikipedia, Jordanian dinar",
+      "url": "https://en.wikipedia.org/wiki/Jordanian_dinar"
+     }
+    },
+    "plugs": {
+     "fr": "Types B, C, D, F, G et J, 230 V, 50 Hz",
+     "en": "Types B, C, D, F, G and J, 230 V, 50 Hz",
+     "es": "Tipos B, C, D, F, G y J, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 pour la police, l'ambulance et les pompiers, 112 depuis un mobile",
+     "en": "911 for police, ambulance and fire, 112 from a mobile phone",
+     "es": "911 para policía, ambulancia y bomberos, 112 desde un móvil",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Aqaba se trouve à la pointe nord-est de la mer Rouge. Comme les eaux côtières de la mer Rouge, le golfe d'Aqaba est l'un des sites de plongée de premier plan au monde, particulièrement riche en coraux et en biodiversité marine. La réserve marine d'Aqaba, créée en 1997, est connue pour la diversité particulière de ses poissons et de ses coraux.",
+      "en": "Aqaba lies at the north-eastern tip of the Red Sea. Like the coastal waters of the Red Sea, the Gulf of Aqaba is one of the world's premier diving sites, especially rich in coral and other marine biodiversity. The Aqaba Marine Reserve, established in 1997, is known for its distinctive diversity of fish and coral.",
+      "es": "Áqaba se encuentra en el extremo noreste del mar Rojo. Como las aguas costeras del mar Rojo, el golfo de Áqaba es uno de los principales lugares de buceo del mundo, especialmente rico en corales y otra biodiversidad marina. La Reserva Marina de Áqaba, creada en 1997, es conocida por su particular diversidad de peces y corales."
+     },
+     "tips": [
+      {
+       "fr": "Aqaba compte plus de trente sites de plongée principaux, la plupart accessibles à tous les niveaux.",
+       "en": "Aqaba offers more than thirty primary diving locations, most of them suitable for divers of all skill levels.",
+       "es": "Áqaba ofrece más de treinta sitios de buceo principales, la mayoría aptos para buceadores de todos los niveles."
+      },
+      {
+       "fr": "Dans le golfe, certaines espèces migratrices, comme le voilier et le requin-baleine, apparaissent en général en été.",
+       "en": "In the gulf, some migratory species, such as the sailfish and the whale shark, typically appear in summer.",
+       "es": "En el golfo, algunas especies migratorias, como el pez vela y el tiburón ballena, suelen aparecer en verano."
+      },
+      {
+       "fr": "Le golfe compte des épaves accidentelles et des navires coulés volontairement pour offrir un habitat aux organismes marins et soutenir le tourisme de plongée local.",
+       "en": "The gulf has both accidental shipwrecks and vessels deliberately sunk to provide a habitat for marine organisms and bolster the local dive tourism industry.",
+       "es": "El golfo tiene pecios accidentales y barcos hundidos deliberadamente para ofrecer un hábitat a los organismos marinos e impulsar el turismo de buceo local."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Aqaba",
+       "url": "https://en.wikipedia.org/wiki/Aqaba"
+      },
+      {
+       "label": "Wikipedia, Gulf of Aqaba",
+       "url": "https://en.wikipedia.org/wiki/Gulf_of_Aqaba"
+      },
+      {
+       "label": "Wikipedia, Aqaba Marine Reserve",
+       "url": "https://en.wikipedia.org/wiki/Aqaba_Marine_Reserve"
+      }
+     ]
+    }
+   }
+  },
   "Kenya": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -5475,6 +6359,120 @@
        "url": "https://www.reservemarinereunion.fr/les-usagers/activites-nautiques/2475/plongee/"
       }
      ]
+    }
+   }
+  },
+  "Liberia": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar libérien (LRD)",
+     "en": "Liberian dollar (LRD)",
+     "es": "Dólar liberiano (LRD)",
+     "src": {
+      "label": "Wikipedia, Liberian dollar",
+      "url": "https://en.wikipedia.org/wiki/Liberian_dollar"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 230 V, 50 Hz",
+     "en": "Types A and B, 230 V, 50 Hz",
+     "es": "Tipos A y B, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "911 en cas d'urgence, mais la police a très peu de moyens pour intervenir",
+     "en": "911 in an emergency, but the police have very limited capacity to respond",
+     "es": "911 en caso de emergencia, pero la policía tiene muy poca capacidad para intervenir",
+     "src": {
+      "label": "Government of Canada, Travel advice for Liberia",
+      "url": "https://travel.gc.ca/destinations/liberia"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Depuis la seconde guerre civile libérienne, Robertsport, encore surtout un village de pêcheurs, se développe comme station balnéaire tournée vers le surf. Des visiteurs américains venus après 2003 ont appris à surfer à un habitant, Robert Lomax, qui l'a ensuite enseigné à d'autres, dont Philip Banini, devenu moniteur de surf. Trois points de la côte sont surtout connus pour le surf : Fisherman's Point, le plus proche de la ville, Cotton Trees et Cassava Point.",
+      "en": "Since the Second Liberian Civil War, Robertsport, still mostly a fishing village, is being developed as a seaside resort for surfing. American visitors who came after 2003 taught a local, Robert Lomax, to surf, and he went on to teach others, including Philip Banini, who became a surfing teacher. Three main points on the coast are known for surfing: Fisherman's Point, closest to town, Cotton Trees and Cassava Point.",
+      "es": "Desde la segunda guerra civil liberiana, Robertsport, todavía sobre todo un pueblo de pescadores, se está desarrollando como destino de playa para el surf. Visitantes estadounidenses llegados después de 2003 enseñaron a surfear a un vecino, Robert Lomax, que luego lo enseñó a otros, entre ellos Philip Banini, que se hizo profesor de surf. Tres puntos principales de la costa son conocidos por el surf: Fisherman's Point, el más cercano al pueblo, Cotton Trees y Cassava Point."
+     },
+     "tips": [
+      {
+       "fr": "À Robertsport, la saison sèche est courte, de janvier à mars, et une longue saison des pluies couvre le reste de l'année.",
+       "en": "In Robertsport, the dry season is short, from January to March, and a long wet season covers the rest of the year.",
+       "es": "En Robertsport, la temporada seca es corta, de enero a marzo, y una larga temporada de lluvias cubre el resto del año."
+      },
+      {
+       "fr": "Au plus fort de la saison des pluies, de juillet à septembre, les pluies y sont extrêmement fortes.",
+       "en": "At the peak of the wet season, from July to September, rainfall there is exceedingly heavy.",
+       "es": "En lo más fuerte de la temporada de lluvias, de julio a septiembre, las lluvias allí son extremadamente fuertes."
+      },
+      {
+       "fr": "En 2009, le surfeur libérien Alfred Lomax disait qu'à Cutting Point, les vagues cassent des deux côtés.",
+       "en": "In 2009, Liberian surfer Alfred Lomax said that at Cutting Point, the waves break both ways.",
+       "es": "En 2009, el surfista liberiano Alfred Lomax decía que en Cutting Point las olas rompen hacia los dos lados."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Robertsport",
+       "url": "https://en.wikipedia.org/wiki/Robertsport"
+      }
+     ]
+    }
+   }
+  },
+  "Macédoine du Nord": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Denar macédonien (MKD)",
+     "en": "Macedonian denar (MKD)",
+     "es": "Denar macedonio (MKD)",
+     "src": {
+      "label": "Wikipedia, Macedonian denar",
+      "url": "https://en.wikipedia.org/wiki/Macedonian_denar"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Numéro d'urgence 112 ; police 192, pompiers 193, ambulance 194",
+     "en": "Emergency number 112; police 192, fire 193, ambulance 194",
+     "es": "Número de emergencias 112; policía 192, bomberos 193, ambulancia 194",
+     "src": {
+      "label": "Embassy of Sweden, North Macedonia, important phone numbers",
+      "url": "https://www.swedenabroad.se/sv/om-utlandet-f%C3%B6r-svenska-medborgare/nordmakedonien/hj%C3%A4lp-till-svenskar-utomlands/akut-hj%C3%A4lp/viktiga-telefonnummer/"
+     }
     }
    }
   },
@@ -5715,6 +6713,87 @@
       {
        "label": "Wikipedia, Tunku Abdul Rahman National Park",
        "url": "https://en.wikipedia.org/wiki/Tunku_Abdul_Rahman_National_Park"
+      }
+     ]
+    }
+   }
+  },
+  "Malawi": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Kwacha malawien (MWK)",
+     "en": "Malawian kwacha (MWK)",
+     "es": "Kuacha malauí (MWK)",
+     "src": {
+      "label": "Wikipedia, Malawian kwacha",
+      "url": "https://en.wikipedia.org/wiki/Malawian_kwacha"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 230 V, 50 Hz",
+     "en": "Type G, 230 V, 50 Hz",
+     "es": "Tipo G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 990 ou 997, ambulance 998, pompiers 999, mais ces numéros sont peu fiables",
+     "en": "Police 990 or 997, ambulance 998, fire 999, but these numbers are unreliable",
+     "es": "Policía 990 o 997, ambulancia 998, bomberos 999, pero estos números no son fiables",
+     "src": {
+      "label": "GOV.UK, Malawi getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/malawi/getting-help"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Cape Maclear propose notamment du snorkeling, de la randonnée, des balades en bateau, du kayak et de la plongée. Cape Maclear, ses îles, ses forêts et sa baie ont été déclarés parc national en 1980, créant le parc national du lac Malawi, premier parc national d'eau douce au monde, inscrit au patrimoine mondial de l'UNESCO en 1984. Le parc abrite plus de 350 espèces de cichlidés, presque toutes endémiques.",
+      "en": "Activities available in Cape Maclear include snorkelling, hiking, boat cruises, kayaking and diving. Cape Maclear and its islands, forests and bay were declared a national park in 1980, creating Lake Malawi National Park, the world's first freshwater national park, inscribed as a UNESCO World Heritage Site in 1984. The park holds over 350 cichlid species, almost all of them endemic.",
+      "es": "En Cape Maclear se puede hacer snorkel, senderismo, paseos en barco, kayak y buceo. Cape Maclear, sus islas, sus bosques y su bahía fueron declarados parque nacional en 1980, lo que creó el Parque Nacional del Lago Malaui, el primer parque nacional de agua dulce del mundo, inscrito como Patrimonio Mundial de la UNESCO en 1984. El parque alberga más de 350 especies de cíclidos, casi todas endémicas."
+     },
+     "tips": [
+      {
+       "fr": "L'eau du lac Malawi est très claire pour un lac, avec une visibilité pouvant atteindre 20 m, mais elle est plus souvent d'un peu moins de 10 m, et de moins de 3 m dans les baies boueuses.",
+       "en": "Lake Malawi's water is very clear for a lake, with visibility of up to 20 m, but slightly under 10 m is more common, and it drops below 3 m in muddy bays.",
+       "es": "El agua del lago Malaui es muy clara para un lago, con una visibilidad de hasta 20 m, aunque lo más habitual es algo menos de 10 m, y menos de 3 m en las bahías fangosas."
+      },
+      {
+       "fr": "Pendant la saison des pluies, de janvier à mars, l'eau du lac est plus trouble à cause des apports boueux des rivières.",
+       "en": "During the rainy season, from January to March, the lake's water is muddier because of muddy river inflows.",
+       "es": "Durante la temporada de lluvias, de enero a marzo, el agua del lago es más turbia por los aportes de barro de los ríos."
+      },
+      {
+       "fr": "La bilharziose est courante à Cape Maclear.",
+       "en": "Bilharzia is common at Cape Maclear.",
+       "es": "La bilharziosis es frecuente en Cape Maclear."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Cape Maclear",
+       "url": "https://en.wikipedia.org/wiki/Cape_Maclear"
+      },
+      {
+       "label": "Wikipedia, Lake Malawi National Park",
+       "url": "https://en.wikipedia.org/wiki/Lake_Malawi_National_Park"
+      },
+      {
+       "label": "Wikipedia, Lake Malawi",
+       "url": "https://en.wikipedia.org/wiki/Lake_Malawi"
       }
      ]
     }
@@ -6644,6 +7723,87 @@
       {
        "label": "Wikivoyage, Yap",
        "url": "https://en.wikivoyage.org/wiki/Yap"
+      }
+     ]
+    }
+   }
+  },
+  "Monténégro": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Montenegro",
+      "url": "https://en.wikipedia.org/wiki/Montenegro"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Numéro d'urgence 112 ; police 122, pompiers 123, ambulance 124 ; urgence en mer 129",
+     "en": "Emergency number 112; police 122, fire 123, ambulance 124; emergency at sea 129",
+     "es": "Número de emergencias 112; policía 122, bomberos 123, ambulancia 124; emergencia en el mar 129",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "La côte sud d'Ulcinj est connue pour ses sports actifs, dont le kitesurf à Ada Bojana et toutes sortes de sports nautiques à Velika plaža. Velika plaža est une plage de sable de 12 km, la plus longue de la côte monténégrine. Ada Bojana se trouve à la pointe la plus au sud du Monténégro.",
+      "en": "Ulcinj's southern coast is well known for its active sports, including kitesurfing at Ada Bojana and all manner of water sports at Velika plaža. Velika plaža is a 12 km stretch of sandy beach, the longest on the Montenegrin coast. Ada Bojana lies on the southernmost tip of Montenegro.",
+      "es": "La costa sur de Ulcinj es conocida por sus deportes activos, entre ellos el kitesurf en Ada Bojana y todo tipo de deportes acuáticos en Velika plaža. Velika plaža es una playa de arena de 12 km, la más larga de la costa montenegrina. Ada Bojana está en el extremo más meridional de Montenegro."
+     },
+     "tips": [
+      {
+       "fr": "Les après-midi d'été, un vent fort souffle sur Velika plaža, de travers vers la plage (cross-onshore).",
+       "en": "On summer afternoons, strong cross-onshore winds blow at Velika plaža.",
+       "es": "Las tardes de verano sopla en Velika plaža un viento fuerte, cruzado hacia la playa (cross-onshore)."
+      },
+      {
+       "fr": "Plusieurs écoles de kitesurf sont installées le long de la plage.",
+       "en": "There are a number of kitesurfing schools along the beach.",
+       "es": "Hay varias escuelas de kitesurf a lo largo de la playa."
+      },
+      {
+       "fr": "Le plan d'eau plat se trouve à l'extrémité sud-est de la plage, dans l'embouchure de la rivière.",
+       "en": "The flat-water spot is at the south-east end of the beach, inside the river mouth.",
+       "es": "La zona de agua plana está en el extremo sureste de la playa, dentro de la desembocadura del río."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Ulcinj",
+       "url": "https://en.wikipedia.org/wiki/Ulcinj"
+      },
+      {
+       "label": "Wikipedia, Ada Bojana",
+       "url": "https://en.wikipedia.org/wiki/Ada_Bojana"
+      },
+      {
+       "label": "Wikipedia, Velika Plaža",
+       "url": "https://en.wikipedia.org/wiki/Velika_Pla%C5%BEa"
       }
      ]
     }
@@ -8178,6 +9338,91 @@
     }
    }
   },
+  "Pologne": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Złoty polonais (PLN)",
+     "en": "Polish złoty (PLN)",
+     "es": "Esloti polaco (PLN)",
+     "src": {
+      "label": "Wikipedia, Polish złoty",
+      "url": "https://en.wikipedia.org/wiki/Polish_z%C5%82oty"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 230 V, 50 Hz",
+     "en": "Types C and E, 230 V, 50 Hz",
+     "es": "Tipos C y E, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 997, ambulance 999, pompiers 998, ou 112 pour les trois ; secours en mer et en montagne 985, secours sur les lacs et les rivières 984",
+     "en": "Police 997, ambulance 999, fire 998, or 112 for all three; sea and mountain rescue 985, lake and river rescue 984",
+     "es": "Policía 997, ambulancia 999, bomberos 998, o el 112 para los tres; salvamento en el mar y en la montaña 985, salvamento en lagos y ríos 984",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Chałupy est une station balnéaire et un village aux conditions favorables au windsurf et au kitesurf. Le village se trouve sur la presqu'île de Hel, dans le sud de la mer Baltique. Cette presqu'île est une langue de sable de 35 km qui sépare la baie de Puck de la Baltique ouverte.",
+      "en": "Chałupy is a seaside resort and village with conditions favourable for windsurfing and kitesurfing. It lies on the Hel Peninsula, on the southern Baltic Sea. The peninsula is a 35 km sand bar separating the Bay of Puck from the open Baltic Sea.",
+      "es": "Chałupy es un pueblo y balneario costero con condiciones favorables para el windsurf y el kitesurf. Se encuentra en la península de Hel, en el sur del mar Báltico. La península es una barra de arena de 35 km que separa la bahía de Puck del Báltico abierto."
+     },
+     "tips": [
+      {
+       "fr": "La baie de Puck est très peu profonde, un bassin naturel pour débuter en windsurf : même à 200 m du bord, l'eau ne monte qu'à la taille.",
+       "en": "Puck Bay is very shallow, a natural wading pool for beginner windsurfers: even 200 m from the shore, the water comes up only to your waist.",
+       "es": "La bahía de Puck es muy poco profunda, una piscina natural para quien empieza en windsurf: incluso a 200 m de la orilla, el agua solo llega a la cintura."
+      },
+      {
+       "fr": "Au spot de Chałupy 6, l'eau est plate et peu profonde côté baie, et le vent le plus fréquent, qui est aussi le meilleur, vient de l'ouest, side-shore de gauche. Par vent de nord ou d'est, tu dois traverser la route pour faire du kite côté Baltique, où l'eau est profonde, avec du clapot et des vagues.",
+       "en": "At the Chałupy 6 spot, the water on the bay side is shallow and flat, and the most common wind, which is also the best, is westerly, side-shore from the left. In north and east winds, you need to cross the road and kite on the Baltic side, where the water is deep, with chop and waves.",
+       "es": "En el spot de Chałupy 6, el agua del lado de la bahía es plana y poco profunda, y el viento más frecuente, que también es el mejor, viene del oeste, side-shore desde la izquierda. Con viento del norte o del este, tienes que cruzar la carretera para hacer kite en el lado del Báltico, donde el agua es profunda, con picado y olas."
+      },
+      {
+       "fr": "Le kite se pratique toute l'année : la saison d'été, quand tous les campings sont ouverts, va de mai à fin septembre, et certains habitants naviguent même en hiver, par des températures négatives.",
+       "en": "Kiting goes on all year: the summer season, when all the campsites are open, runs from May to the end of September, and some locals even kite in winter, in sub-zero temperatures.",
+       "es": "El kite se practica todo el año: la temporada de verano, cuando todos los campings están abiertos, va de mayo a finales de septiembre, y algunos lugareños navegan incluso en invierno, con temperaturas bajo cero."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Chałupy",
+       "url": "https://en.wikipedia.org/wiki/Cha%C5%82upy"
+      },
+      {
+       "label": "Wikipedia, Hel Peninsula",
+       "url": "https://en.wikipedia.org/wiki/Hel_Peninsula"
+      },
+      {
+       "label": "Frommers, Hel Peninsula",
+       "url": "https://www.frommers.com/destinations/hel-peninsula/"
+      },
+      {
+       "label": "IKSurfMag, Hel Peninsula",
+       "url": "https://iksurfmag.com/travel-guides/europe/poland/hel-peninsula"
+      }
+     ]
+    }
+   }
+  },
   "Polynésie française": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -9614,6 +10859,87 @@
     }
    }
   },
+  "Sierra Leone": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Leone sierra-léonais (SLE)",
+     "en": "Sierra Leonean leone (SLE)",
+     "es": "Leone sierraleonés (SLE)",
+     "src": {
+      "label": "Wikipedia, Sierra Leonean leone",
+      "url": "https://en.wikipedia.org/wiki/Sierra_Leonean_leone"
+     }
+    },
+    "plugs": {
+     "fr": "Types D et G, 230 V, 50 Hz",
+     "en": "Types D and G, 230 V, 50 Hz",
+     "es": "Tipos D y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 (numéro national d'urgence, secours médicaux), pompiers 113 ou 300, police 900",
+     "en": "112 (national emergency number, medical services), fire 113 or 300, police 900",
+     "es": "112 (número nacional de emergencias, servicios médicos), bomberos 113 o 300, policía 900",
+     "src": {
+      "label": "NatCA Sierra Leone, Emergency numbers in Sierra Leone (ITU, 2026)",
+      "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/2026/0414/Documents/Shasha%20Essa.pdf"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Bureh Beach est une longue plage de sable doré dans le sud de la péninsule de Freetown, près de Bureh Town, une petite station balnéaire. Les habitants ont d'abord surfé avec du bois flotté et des morceaux de pirogues. Le Bureh Beach Surf Club, premier club de surf du pays, a officiellement ouvert ses portes en 2012.",
+      "en": "Bureh Beach is a long stretch of golden sand in the southern part of the Freetown Peninsula, near Bureh Town, a small resort town. Locals first surfed using driftwood and broken canoes. The Bureh Beach Surf Club, the first ever in the country, officially opened its doors in 2012.",
+      "es": "Bureh Beach es una larga playa de arena dorada en el sur de la península de Freetown, cerca de Bureh Town, un pequeño pueblo turístico. Los habitantes empezaron surfeando con madera flotante y restos de canoas. El Bureh Beach Surf Club, el primero del país, abrió oficialmente sus puertas en 2012."
+     },
+     "tips": [
+      {
+       "fr": "Contrairement aux plages plus au nord, le vent y souffle souvent, ce qui crée des vagues et des conditions de surf parfaites.",
+       "en": "Unlike other beaches further north, winds are frequent here, creating perfect waves and surfing conditions.",
+       "es": "A diferencia de otras playas más al norte, aquí el viento sopla a menudo, lo que crea olas y condiciones perfectas para surfear."
+      },
+      {
+       "fr": "Les houles régulières rendent la baignade difficile.",
+       "en": "The regular swells make swimming difficult.",
+       "es": "El oleaje regular dificulta bañarse."
+      },
+      {
+       "fr": "Le long de la plage, des rochers encadrent des criques plus calmes et des cuvettes où tu peux te tremper un peu, toujours avec prudence.",
+       "en": "Along the beach, rocks frame quieter coves and rock pools where you can have a little splash, always taking care.",
+       "es": "A lo largo de la playa, las rocas enmarcan calas más tranquilas y pozas donde puedes darte un pequeño chapuzón, siempre con precaución."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Tourism Sierra Leone, Bureh Beach",
+       "url": "https://tourismsierraleone.com/attractions/bureh-beach/"
+      },
+      {
+       "label": "Wikipedia, Bureh Town",
+       "url": "https://en.wikipedia.org/wiki/Bureh_Town"
+      },
+      {
+       "label": "Huck, Bureh Beach",
+       "url": "https://www.huckmag.com/article/bureh-beach-sierra-leone-surfing-capital"
+      }
+     ]
+    }
+   }
+  },
   "Slovénie": {
    "reviewed": "2026-12-01",
    "brief": {
@@ -9939,6 +11265,83 @@
       {
        "label": "Wikipedia, Kosterhavet National Park",
        "url": "https://en.wikipedia.org/wiki/Kosterhavet_National_Park"
+      }
+     ]
+    }
+   }
+  },
+  "Suisse": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Franc suisse (CHF)",
+     "en": "Swiss franc (CHF)",
+     "es": "Franco suizo (CHF)",
+     "src": {
+      "label": "Wikipedia, Swiss franc",
+      "url": "https://en.wikipedia.org/wiki/Swiss_franc"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et J, 230 V, 50 Hz",
+     "en": "Types C and J, 230 V, 50 Hz",
+     "es": "Tipos C y J, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 117, ambulance 144, pompiers 118, sauvetage aérien Rega 1414 ; selon le canton, le 112 mène à une centrale d'urgence commune ou directement à la police",
+     "en": "Police 117, ambulance 144, fire 118, Rega air rescue 1414; depending on the canton, 112 goes to a joint emergency call centre or straight to the police",
+     "es": "Policía 117, ambulancia 144, bomberos 118, rescate aéreo Rega 1414; según el cantón, el 112 lleva a una central de emergencias común o directamente a la policía",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Le lac de Silvaplana se trouve en Haute-Engadine, dans les Grisons. En été, on l'utilise beaucoup pour le kitesurf et le windsurf. MySwitzerland présente Silvaplana comme le spot de windsurf le plus venteux d'Europe.",
+      "en": "Lake Silvaplana lies in the Upper Engadine, in Grisons. In summer it is used heavily for kitesurfing and windsurfing. MySwitzerland calls Silvaplana the windiest windsurfing spot in Europe.",
+      "es": "El lago de Silvaplana se encuentra en la Alta Engadina, en los Grisones. En verano se usa mucho para el kitesurf y el windsurf. MySwitzerland presenta Silvaplana como el spot de windsurf más ventoso de Europa."
+     },
+     "tips": [
+      {
+       "fr": "Le légendaire vent de la Maloja se lève à l'heure du déjeuner : par temps ensoleillé, il forcit vers midi, ce qui fait du lac un endroit où apprendre le kitesurf.",
+       "en": "The legendary Maloja wind switches on at lunchtime: on sunny days it picks up around midday, making the lake a place to learn kitesurfing.",
+       "es": "El legendario viento de Maloja se activa a la hora del almuerzo: en días soleados se levanta hacia el mediodía, lo que convierte el lago en un lugar para aprender kitesurf."
+      },
+      {
+       "fr": "Le vent de la Maloja est imprévisible : parfois il souffle avec violence, parfois doucement, et parfois il ne vient pas du tout sur l'Engadine et le lac de Silvaplana.",
+       "en": "The Maloja wind is unpredictable: sometimes it rages violently, at other times it blows gently, and sometimes it stays away from the Engadine and Lake Silvaplana altogether.",
+       "es": "El viento de Maloja es impredecible: a veces sopla con violencia, otras veces con suavidad, y a veces no llega en absoluto a la Engadina ni al lago de Silvaplana."
+      },
+      {
+       "fr": "En hiver, quand le lac gèle, on y fait du kitesurf sur la neige.",
+       "en": "In winter, once the lake freezes, people go kitesurfing on snow.",
+       "es": "En invierno, cuando el lago se congela, se practica kitesurf sobre la nieve."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Lake Silvaplana",
+       "url": "https://en.wikipedia.org/wiki/Lake_Silvaplana"
+      },
+      {
+       "label": "MySwitzerland, The Maloja whisperer",
+       "url": "https://www.myswitzerland.com/en/experiences/summer-autumn/summervacations/stories/the-maloja-whisperer/"
       }
      ]
     }

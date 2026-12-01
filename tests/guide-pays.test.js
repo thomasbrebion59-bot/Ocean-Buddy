@@ -145,6 +145,7 @@ test('meilleurs mois sur les vraies normales : l’Inde n’a jamais le surf « 
 });
 
 /* ---------- La page du pays dans un contexte vm (vrai cultures-boot.js et vrai cultures.js) ---------- */
+/* withGuide : true (guide entier), false (aucun guide) ou une liste de pays retirés du guide chargé. */
 async function view(lang, withGuide) {
   const store = {};
   const doc = { readyState: 'loading', documentElement: { lang, classList: { add() {}, remove() {} } }, body: { classList: { contains: () => false } },
@@ -156,7 +157,9 @@ async function view(lang, withGuide) {
     fetch: url => {
       const m = /assets\/data\/(cultures|country-guide)\.(\w+)\.json/.exec(url);
       if (!m || (m[1] === 'country-guide' && !withGuide)) return Promise.resolve({ ok: false, status: 404 });
-      return Promise.resolve({ ok: true, json: () => Promise.resolve(json(`assets/data/${m[1]}.${m[2]}.json`)) });
+      const data = json(`assets/data/${m[1]}.${m[2]}.json`);
+      if (m[1] === 'country-guide' && Array.isArray(withGuide)) for (const c of withGuide) delete (data.countries || data)[c];
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
     } };
   ctx.window = ctx;
   vm.createContext(ctx);
@@ -170,12 +173,13 @@ async function view(lang, withGuide) {
 }
 
 test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « En bref » et « Les sports », le détail au toucher', async () => {
-  const withG = await view('fr', true), without = await view('fr', false);
-  const noGuide = [...new Set(catalog.map(s => s.country))].filter(c => !guide.countries[c]);
-  assert.ok(noGuide.includes('Islande'));
-  for (const c of noGuide.slice(0, 40).concat('Islande')) {
-    const page = withG.pageHTML(c);
-    assert.equal(page, without.pageHTML(c), c + ' : page identique avec ou sans guide');
+  /* Tous les pays du catalogue ont leur guide : on en retire quelques-uns du guide chargé pour simuler « sans guide ». */
+  const noGuide = ['Islande', 'Finlande', 'Pologne', 'Suisse', 'Tanzanie', 'Kenya', 'Japon', 'Chine', 'Hong Kong', 'Malawi'];
+  for (const c of noGuide) assert.ok(guide.countries[c], c + ' : présent dans le guide intégré');
+  const withG = await view('fr', true), without = await view('fr', false), partial = await view('fr', noGuide);
+  for (const c of noGuide) {
+    const page = partial.pageHTML(c);
+    assert.equal(page, without.pageHTML(c), c + ' : page identique à celle sans aucun guide quand le pays n’y est pas');
     assert.doesNotMatch(page, /cg-brief|cg-tile|cg-card|cg-months|Guide du pays relu|Les sports/, c + ' : aucune section du guide, aucune section vide');
   }
   const inde = withG.pageHTML('Inde');
