@@ -713,6 +713,159 @@
     }
    }
   },
+  "Colombie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Peso colombien (COP)",
+     "en": "Colombian peso (COP)",
+     "es": "Peso colombiano (COP)",
+     "src": {
+      "label": "Wikipedia, Colombian peso",
+      "url": "https://en.wikipedia.org/wiki/Colombian_peso"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Urgences 123, police 112, ambulance 125, pompiers 119",
+     "en": "Emergencies 123, police 112, ambulance 125, fire 119",
+     "es": "Emergencias 123, policía 112, ambulancia 125, bomberos 119",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Nuquí est une commune du département du Chocó, dans l'ouest de la Colombie, entre la sierra du Baudó et l'océan Pacifique. Ses zones de surf comprennent Playa Olímpica et Guachalito, près de la plage de Terquito. Les vents forts du Pacifique y produisent les meilleures vagues pour le surf.",
+      "en": "Nuquí is a municipality in the Chocó Department, in western Colombia, between the Baudó mountains and the Pacific Ocean. Its surfing zones include Playa Olímpica and Guachalito, near Terquito beach. The strong winds of the Pacific produce the best waves for surfing.",
+      "es": "Nuquí es un municipio del departamento del Chocó, en el oeste de Colombia, entre la serranía del Baudó y el océano Pacífico. Sus zonas de surf incluyen Playa Olímpica y Guachalito, cerca de la playa de Terquito. Los fuertes vientos del Pacífico producen las mejores olas para surfear."
+     },
+     "tips": [
+      {
+       "fr": "À Terquito, les vagues sont parfaites pour apprendre : régulières et assez fortes pour surfer sans que ce soit une épreuve.",
+       "en": "At Terquito, the waves are perfect for learning: consistent and strong enough to ride without it being an ordeal.",
+       "es": "En Terquito, las olas son perfectas para aprender: constantes y con fuerza suficiente para surfearlas sin que sea un suplicio."
+      },
+      {
+       "fr": "Si tu as de l'expérience, Cabo Corrientes, Pico de Loro, Pela Pela, Juan Tornillo et El Derrumbe sont le choix naturel, car ce sont de vrais défis.",
+       "en": "If you are an experienced surfer, Cabo Corrientes, Pico de Loro, Pela Pela, Juan Tornillo and El Derrumbe are the natural choice, as they are a real challenge.",
+       "es": "Si tienes experiencia, Cabo Corrientes, Pico de Loro, Pela Pela, Juan Tornillo y El Derrumbe son la opción natural, porque son un verdadero reto."
+      },
+      {
+       "fr": "Le spot de Nuquí, une vague de rivière assez exposée, reçoit des vagues régulières et peut marcher toute l'année : méfie-toi des rochers et des courants d'arrachement.",
+       "en": "The Nuquí break, a fairly exposed river break, gets consistent surf and can work at any time of year: beware of rocks and rips.",
+       "es": "El spot de Nuquí, una ola de río bastante expuesta, recibe olas constantes y puede funcionar todo el año: ten cuidado con las rocas y las corrientes de resaca."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Nuquí",
+       "url": "https://en.wikipedia.org/wiki/Nuqu%C3%AD"
+      },
+      {
+       "label": "Colombia Travel, Nuquí between whales and fishermen",
+       "url": "https://colombia.travel/en/encanto/nuqui-between-whales-and-fishermen"
+      },
+      {
+       "label": "Surf-Forecast, Nuqui",
+       "url": "https://www.surf-forecast.com/breaks/Nuqui"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Cabo de la Vela est un cap de la péninsule de la Guajira, en Colombie, entouré par le désert de la Guajira. Grâce à sa situation, il reçoit les alizés, et on y pratique le kitesurf, la planche à voile et le surf. Le village s'étend le long d'une large baie à l'eau plate et peu profonde, avec un vent fort toute l'année, entre 25 et 35 nœuds.",
+      "en": "Cabo de la Vela is a headland on the Guajira Peninsula in Colombia, surrounded by the La Guajira Desert. Thanks to its location, it gets the trade winds, and kitesurfing, windsurfing and surfing are practised there. The village spreads out along a wide bay with flat, shallow water, and the wind is strong all year round, between 25 and 35 knots.",
+      "es": "Cabo de la Vela es un cabo de la península de La Guajira, en Colombia, rodeado por el desierto de La Guajira. Gracias a su ubicación, recibe los vientos alisios, y allí se practica kitesurf, windsurf y surf. El pueblo se extiende a lo largo de una amplia bahía de agua plana y poco profunda, con viento fuerte todo el año, de entre 25 y 35 nudos."
+     },
+     "tips": [
+      {
+       "fr": "À Cabo de la Vela, le vent est idéal tôt le matin ou en milieu d'après-midi ; le reste du temps, il souffle en rafales, ce qui peut gêner les débutants comme les riders confirmés qui font des figures.",
+       "en": "At Cabo de la Vela, the wind is ideal in the early morning or mid-afternoon; the rest of the time it is gusty, which can bother beginners and experts trying tricks alike.",
+       "es": "En Cabo de la Vela, el viento es ideal a primera hora de la mañana o a media tarde; el resto del tiempo sopla racheado, lo que puede molestar tanto a principiantes como a expertos que hacen trucos."
+      },
+      {
+       "fr": "En octobre et novembre, saison des pluies, le vent baisse un peu et le chemin vers Cabo de la Vela devient beaucoup plus difficile (boueux).",
+       "en": "In October and November, the rainy season, the wind speed decreases a little and the path to Cabo de la Vela becomes much more challenging (muddy).",
+       "es": "En octubre y noviembre, la temporada de lluvias, la velocidad del viento baja un poco y el camino hacia Cabo de la Vela se vuelve mucho más difícil (embarrado)."
+      },
+      {
+       "fr": "À Cabo de la Vela, le vent souffle de la terre (offshore) et beaucoup de kitesurfeurs naviguent en même temps, avec des règles de priorité et de sécurité moins respectées : si tu débutes sans être sûr de toi, il peut être difficile d'y commencer dans de bonnes conditions.",
+       "en": "At Cabo de la Vela, the wind blows offshore and many kitesurfers ride at the same time, with right-of-way and safety rules less respected: if you are a beginner without much confidence, it can be hard to get started there in good conditions.",
+       "es": "En Cabo de la Vela, el viento sopla desde tierra (offshore) y muchos kitesurfistas navegan a la vez, con normas de prioridad y seguridad menos respetadas: si empiezas sin mucha confianza, puede ser difícil iniciarte allí en buenas condiciones."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Cabo de la Vela",
+       "url": "https://en.wikipedia.org/wiki/Cabo_de_la_Vela"
+      },
+      {
+       "label": "Colombia Travel, Cabo de la Vela",
+       "url": "https://colombia.travel/en/riohacha/discover-cabo-de-la-vela-oasis-middle-desert"
+      },
+      {
+       "label": "Tom Plan My Trip, Kitesurfing in Colombia",
+       "url": "https://www.tomplanmytrip.com/?p=63003"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Providencia est le point central de la réserve de biosphère Seaflower, une aire marine protégée de l'UNESCO qui représente 10 % de toute la mer des Caraïbes. À Malpelo, presque toute l'activité touristique tourne autour de la plongée. Malpelo a été déclarée site du patrimoine mondial de l'UNESCO en 2006, pour son statut de réserve importante de requins.",
+      "en": "Providencia is the centre point of the Seaflower Biosphere Reserve, a UNESCO Marine Protected Area that forms 10% of the entire Caribbean Sea. At Malpelo, nearly all tourism activity is related to scuba diving. Malpelo was declared a UNESCO World Heritage Site in 2006 because of its status as an important shark reserve.",
+      "es": "Providencia es el punto central de la Reserva de la Biosfera Seaflower, un área marina protegida de la UNESCO que forma el 10 % de todo el mar Caribe. En Malpelo, casi toda la actividad turística está relacionada con el buceo. Malpelo fue declarada Patrimonio Mundial de la UNESCO en 2006 por su condición de importante reserva de tiburones."
+     },
+     "tips": [
+      {
+       "fr": "Autour de Providencia, les eaux, en grande partie protégées par la réserve Seaflower, sont chaudes, calmes et claires presque toute l'année, ce qui en fait une destination de plongée appréciée.",
+       "en": "Around Providencia, the waters, mostly within the protected areas of the Seaflower reserve, are warm, calm and clear most of the year, making them a popular scuba destination.",
+       "es": "Alrededor de Providencia, las aguas, en su mayoría protegidas por la reserva Seaflower, son cálidas, tranquilas y claras casi todo el año, lo que las convierte en un destino de buceo muy popular."
+      },
+      {
+       "fr": "À Malpelo, les expéditions de plongée voient souvent des bancs de 500 requins-marteaux et des centaines de requins soyeux.",
+       "en": "At Malpelo, diving expeditions frequently see swarms of 500 hammerhead sharks and hundreds of silky sharks.",
+       "es": "En Malpelo, las expediciones de buceo ven con frecuencia bancos de 500 tiburones martillo y cientos de tiburones sedosos."
+      },
+      {
+       "fr": "Autour de Malpelo, les courants sont forts et changeants : en septembre 2016, cinq plongeurs remontés à la surface ont été emportés loin de leur bateau d'appui.",
+       "en": "Around Malpelo, the currents are strong and changeable: in September 2016, five divers who had surfaced were carried away from their support boat.",
+       "es": "Alrededor de Malpelo, las corrientes son fuertes y cambiantes: en septiembre de 2016, cinco buceadores que habían salido a la superficie fueron arrastrados lejos de su barco de apoyo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Providencia Island",
+       "url": "https://en.wikipedia.org/wiki/Providencia_Island,_Colombia"
+      },
+      {
+       "label": "Wikipedia, Malpelo Island",
+       "url": "https://en.wikipedia.org/wiki/Malpelo_Island"
+      }
+     ]
+    }
+   }
+  },
   "Costa Rica": {
    "reviewed": "2026-11-30",
    "brief": {
@@ -854,6 +1007,125 @@
     }
    }
   },
+  "Croatie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Euro (EUR)",
+     "en": "Euro (EUR)",
+     "es": "Euro (EUR)",
+     "src": {
+      "label": "Wikipedia, Croatia",
+      "url": "https://en.wikipedia.org/wiki/Croatia"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et F, 230 V, 50 Hz",
+     "en": "Types C and F, 230 V, 50 Hz",
+     "es": "Tipos C y F, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "112 pour tous les services, ou police 192, ambulance 194, pompiers 193, recherche et sauvetage en mer 195, assistance routière 1987",
+     "en": "112 for all services, or police 192, ambulance 194, fire 193, search and rescue at sea 195, road assistance 1987",
+     "es": "112 para todos los servicios, o policía 192, ambulancia 194, bomberos 193, búsqueda y rescate en el mar 195, asistencia en carretera 1987",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "vent": {
+     "story": {
+      "fr": "Viganj, sur la péninsule de Pelješac, est une station connue pour ses possibilités de windsurf, car le maestral y est fréquent en été. Des compétitions de windsurf y ont lieu régulièrement, dont le championnat du monde de Formula Windsurfing en 2013. Près de Bol, sur l'île de Brač, un maestral fiable l'après-midi a fait de la plage de Zlatni Rat une destination pour les véliplanchistes.",
+      "en": "Viganj, on the Pelješac peninsula, is a resort known for its windsurfing opportunities, because the maestral wind is common in summer. Windsurfing competitions are held there regularly, including the 2013 Formula Windsurfing World Championship. Near Bol, on the island of Brač, a reliable afternoon maestral has made Zlatni Rat beach a destination for windsurfers.",
+      "es": "Viganj, en la península de Pelješac, es un centro turístico conocido por sus posibilidades de windsurf, porque el maestral es frecuente en verano. Allí se celebran con regularidad competiciones de windsurf, entre ellas el campeonato del mundo de Formula Windsurfing de 2013. Cerca de Bol, en la isla de Brač, un maestral fiable por las tardes ha convertido la playa de Zlatni Rat en un destino para windsurfistas."
+     },
+     "tips": [
+      {
+       "fr": "En été, le maestral est un vent thermique d'ouest qui se lève chaque après-midi à Zlatni Rat.",
+       "en": "In summer, the maestral is a daily afternoon west thermal wind at Zlatni Rat.",
+       "es": "En verano, el maestral es un viento térmico del oeste que sopla cada tarde en Zlatni Rat."
+      },
+      {
+       "fr": "À Zlatni Rat, le côté ouest est celui où il y a du vent et des vagues la plupart des après-midi.",
+       "en": "At Zlatni Rat, the west side is the windy and wavy side on most afternoons.",
+       "es": "En Zlatni Rat, el lado oeste es el del viento y las olas la mayoría de las tardes."
+      },
+      {
+       "fr": "Le courant à la pointe de Zlatni Rat peut être un peu dangereux pour les nageurs qui s'aventurent loin au sud, vers le large.",
+       "en": "The current at the tip of Zlatni Rat can be mildly hazardous for swimmers who venture far south, towards the open sea.",
+       "es": "La corriente en la punta de Zlatni Rat puede ser algo peligrosa para los nadadores que se alejan mucho hacia el sur, mar adentro."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Viganj",
+       "url": "https://en.wikipedia.org/wiki/Viganj"
+      },
+      {
+       "label": "Wikipedia, Sport in Croatia",
+       "url": "https://en.wikipedia.org/wiki/Sport_in_Croatia"
+      },
+      {
+       "label": "Wikipedia, Zlatni Rat",
+       "url": "https://en.wikipedia.org/wiki/Zlatni_Rat"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Sous l'eau, le long du cap Kamenjak, à la pointe sud de l'Istrie, de nombreux îlots, criques et hauts-fonds, avec des profondeurs et des fonds variés, offrent une remarquable diversité d'habitats et d'espèces. Sur la riviera de Makarska, longue d'environ 60 km, il y a de nombreux spots de snorkeling de Brela à Gradac. Sur l'île de Vis, Stiniva et la plage de Srebrna sont les spots de snorkeling les plus populaires.",
+      "en": "Underwater, along Cape Kamenjak at the southern tip of Istria, many islets, coves and shallows, with varied depths and seabeds, create a remarkable diversity of habitats and species. The Makarska Riviera, about 60 km long, has numerous snorkelling spots from Brela to Gradac. On the island of Vis, Stiniva and Srebrna Beach are the most popular snorkelling spots.",
+      "es": "Bajo el agua, a lo largo del cabo Kamenjak, en el extremo sur de Istria, numerosos islotes, calas y bajíos, con profundidades y fondos variados, ofrecen una notable diversidad de hábitats y especies. En la Riviera de Makarska, de unos 60 km, hay numerosos spots de snorkel de Brela a Gradac. En la isla de Vis, Stiniva y la playa de Srebrna son los spots de snorkel más populares."
+     },
+     "tips": [
+      {
+       "fr": "La meilleure période pour le snorkeling en Croatie va de juin à septembre.",
+       "en": "The best time for snorkelling in Croatia is between June and September.",
+       "es": "La mejor época para hacer snorkel en Croacia es de junio a septiembre."
+      },
+      {
+       "fr": "La plupart des plages de Croatie sont rocheuses ou de galets, donc des chaussures aquatiques sont conseillées, et marcher sur un oursin reste la principale inquiétude des snorkeleurs.",
+       "en": "Most beaches in Croatia are rocky or pebbly, so water shoes are advisable, and stepping on a sea urchin remains the main concern for snorkellers.",
+       "es": "La mayoría de las playas de Croacia son rocosas o de guijarros, así que se aconsejan escarpines, y pisar un erizo de mar sigue siendo la principal preocupación de quienes hacen snorkel."
+      },
+      {
+       "fr": "Autour de Kamenjak, les courants sont très forts, surtout entre le cap Kršine et l'île de Fenoliga : ne t'éloigne pas à plus de 100 mètres de la côte.",
+       "en": "Around Kamenjak, the sea currents are very strong, especially between Cape Kršine and the island of Fenoliga: do not go more than 100 metres from the shore.",
+       "es": "Alrededor de Kamenjak, las corrientes son muy fuertes, sobre todo entre el cabo Kršine y la isla de Fenoliga: no te alejes más de 100 metros de la costa."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Javna ustanova Kamenjak, Undersea World",
+       "url": "https://www.kamenjak.hr/en/natural-features/undersea-world"
+      },
+      {
+       "label": "Javna ustanova Kamenjak, Code of Conduct for Visitors",
+       "url": "https://www.kamenjak.hr/en/plan-a-visit/code-of-conduct-for-visitors"
+      },
+      {
+       "label": "Frank About Croatia, Snorkeling in Croatia",
+       "url": "https://www.frankaboutcroatia.com/snorkeling-in-croatia/"
+      }
+     ]
+    }
+   }
+  },
   "Égypte": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -988,6 +1260,125 @@
       {
        "label": "Wikipedia, Blue Hole (Red Sea)",
        "url": "https://en.wikipedia.org/wiki/Blue_Hole_(Red_Sea)"
+      }
+     ]
+    }
+   }
+  },
+  "Équateur": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dollar américain (USD)",
+     "en": "United States dollar (USD)",
+     "es": "Dólar estadounidense (USD)",
+     "src": {
+      "label": "Wikipedia, Ecuador",
+      "url": "https://en.wikipedia.org/wiki/Ecuador"
+     }
+    },
+    "plugs": {
+     "fr": "Types A et B, 120 V, 60 Hz",
+     "en": "Types A and B, 120 V, 60 Hz",
+     "es": "Tipos A y B, 120 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, ambulance et pompiers 911",
+     "en": "Police, ambulance and fire 911",
+     "es": "Policía, ambulancia y bomberos 911",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "La côte de l'Équateur s'étend sur 2 237 km. Les vagues y sont surfables toute l'année, sous un climat doux, en particulier dans le nord, dont les conditions attirent de nombreux surfeurs du monde entier. Le tourisme de surf compte beaucoup pour l'économie locale.",
+      "en": "Ecuador's coast is 2,237 km long. The waves there are surfable all year round, with mild weather, particularly in the north, where conditions draw many surfers from all over the world. Surf tourism is very important to the local economy.",
+      "es": "La costa de Ecuador mide 2237 km. Las olas son surfeables todo el año, con un clima templado, sobre todo en el norte, cuyas condiciones atraen a muchos surfistas de todo el mundo. El turismo de surf es muy importante para la economía local."
+     },
+     "tips": [
+      {
+       "fr": "Montañita est l'un des meilleurs spots : de janvier à mars, les vagues atteignent jusqu'à 2 mètres.",
+       "en": "Montañita is one of the better spots: from January to March, the waves reach up to 2 metres.",
+       "es": "Montañita es uno de los mejores spots: de enero a marzo, las olas llegan a medir hasta 2 metros."
+      },
+      {
+       "fr": "Canoa, un beach break à fond de sable, est l'une des meilleures plages pour apprendre à surfer, avec des vagues toute l'année ; en haute saison, de janvier à avril, la houle y devient exigeante.",
+       "en": "Canoa, a sandy-bottomed beach break, is one of the best beaches to learn to surf, with waves all year round; in peak season, from January to April, the swells there become challenging.",
+       "es": "Canoa, un beach break de fondo de arena, es una de las mejores playas para aprender a surfear, con olas todo el año; en temporada alta, de enero a abril, el oleaje se vuelve exigente."
+      },
+      {
+       "fr": "À San Cristóbal, spot de surf apprécié des Galápagos, la saison de surf va de décembre à mai, mais on surfe toute l'année aux Galápagos.",
+       "en": "On San Cristóbal, a favourite surf spot in the Galápagos, the surf season runs from December to May, but people surf all year round in the Galápagos.",
+       "es": "En San Cristóbal, un spot de surf muy apreciado de las Galápagos, la temporada de surf va de diciembre a mayo, pero en las Galápagos se surfea todo el año."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Ecuador",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Ecuador"
+      },
+      {
+       "label": "Wikipedia, Canoa",
+       "url": "https://en.wikipedia.org/wiki/Canoa"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "La réserve marine des Galápagos se trouve à mille kilomètres du continent équatorien et couvre environ 133 000 km². À certains endroits de la réserve, les visiteurs peuvent plonger ou faire du snorkeling, et beaucoup y ont croisé des baleines, des requins-baleines, des requins-marteaux, des raies manta ou des tortues marines. Wolf, petite île du nord de l'archipel, est un lieu de plongée populaire.",
+      "en": "The Galápagos Marine Reserve lies a thousand kilometres from the Ecuadorian mainland and covers around 133,000 km². In certain areas of the reserve, visitors can dive or snorkel, and many have come across whales, whale sharks, hammerhead sharks, manta rays or sea turtles. Wolf, a small island in the north of the archipelago, is a popular diving location.",
+      "es": "La Reserva Marina de Galápagos se encuentra a mil kilómetros del continente ecuatoriano y abarca unos 133 000 km². En algunas zonas de la reserva, los visitantes pueden bucear o hacer snorkel, y muchos se han cruzado con ballenas, tiburones ballena, tiburones martillo, mantarrayas o tortugas marinas. Wolf, una pequeña isla del norte del archipiélago, es un lugar de buceo popular."
+     },
+     "tips": [
+      {
+       "fr": "À Darwin, le gouvernement équatorien limite les visites de l'île, mais la plongée est autorisée, et ses eaux attirent les requins-baleines de juin à novembre.",
+       "en": "At Darwin, the Government of Ecuador restricts visits to the island, but scuba diving is permitted, and its waters attract whale sharks from June to November.",
+       "es": "En Darwin, el Gobierno de Ecuador restringe las visitas a la isla, pero se permite el buceo, y sus aguas atraen a tiburones ballena de junio a noviembre."
+      },
+      {
+       "fr": "À Wolf, le parc national des Galápagos n'autorise pas le débarquement, mais l'île est ouverte aux plongeurs.",
+       "en": "At Wolf, the Galápagos National Park does not allow landing, but the island is open to scuba divers.",
+       "es": "En Wolf, el Parque Nacional Galápagos no permite desembarcar, pero la isla está abierta a los buceadores."
+      },
+      {
+       "fr": "L'Isla de la Plata, qui fait partie du parc national Machalilla, s'atteint en bateau depuis Puerto López, à 40 km.",
+       "en": "Isla de la Plata, part of Machalilla National Park, can be reached by boat from Puerto López, 40 km away.",
+       "es": "A la Isla de la Plata, que forma parte del Parque Nacional Machalilla, se llega en barco desde Puerto López, a 40 km."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Galápagos Marine Reserve",
+       "url": "https://en.wikipedia.org/wiki/Gal%C3%A1pagos_Marine_Reserve"
+      },
+      {
+       "label": "Wikipedia, Darwin Island",
+       "url": "https://en.wikipedia.org/wiki/Darwin_Island"
+      },
+      {
+       "label": "Wikipedia, Wolf Island",
+       "url": "https://en.wikipedia.org/wiki/Wolf_Island"
+      },
+      {
+       "label": "Wikipedia, Isla de la Plata",
+       "url": "https://en.wikipedia.org/wiki/Isla_de_la_Plata"
       }
      ]
     }
@@ -2430,6 +2821,367 @@
     }
    }
   },
+  "Madagascar": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Ariary malgache (MGA)",
+     "en": "Malagasy ariary (MGA)",
+     "es": "Ariary malgache (MGA)",
+     "src": {
+      "label": "Wikipedia, Malagasy ariary",
+      "url": "https://en.wikipedia.org/wiki/Malagasy_ariary"
+     }
+    },
+    "plugs": {
+     "fr": "Types C et E, 220 V, 50 Hz",
+     "en": "Types C and E, 220 V, 50 Hz",
+     "es": "Tipos C y E, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 117, ambulance 124, pompiers 118, police de la circulation 3600",
+     "en": "Police 117, ambulance 124, fire 118, traffic police 3600",
+     "es": "Policía 117, ambulancia 124, bomberos 118, policía de tráfico 3600",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "En 2014, Madagascar est devenu le 86e membre de l'International Surfing Association, qui cherchait à promouvoir le surf en Afrique. Selon l'association, le pays offre plus de 4 800 km de côtes, en grande partie inexplorées par les surfeurs du monde entier. D'après l'office du tourisme, tu peux surfer par exemple à Mahambo, au nord de Toamasina, ou à Lavanono, à l'extrême sud, et l'île offre un peu de tout : droites, gauches, beach breaks et vagues de récif.",
+      "en": "In 2014, Madagascar became the 86th member of the International Surfing Association, as part of a drive to promote the sport in Africa. According to the association, the country offers more than 4,800 km of coastline, largely unexplored by the global surfing community. According to the tourist office, you can surf at places such as Mahambo, north of Toamasina, or Lavanono, in the far south, and the island has a bit of everything: rights, lefts, beach breaks and reef waves.",
+      "es": "En 2014, Madagascar se convirtió en el miembro número 86 de la International Surfing Association, que buscaba promover el surf en África. Según la asociación, el país ofrece más de 4 800 km de costa, en gran parte inexplorada por los surfistas de todo el mundo. Según la oficina de turismo, puedes surfear por ejemplo en Mahambo, al norte de Toamasina, o en Lavanono, en el extremo sur, y la isla ofrece un poco de todo: derechas, izquierdas, beach breaks y olas de arrecife."
+     },
+     "tips": [
+      {
+       "fr": "D'après l'office du tourisme, les meilleurs mois pour surfer sont septembre et octobre.",
+       "en": "According to the tourist office, the best months for surfing are September and October.",
+       "es": "Según la oficina de turismo, los mejores meses para surfear son septiembre y octubre."
+      },
+      {
+       "fr": "Si tu débutes, tu peux t'initier dans des surf camps autour de Fort-Dauphin, un beach break abrité et rarement bondé.",
+       "en": "If you are a beginner, you can learn at surf camps around Fort-Dauphin, a sheltered beach break that is rarely crowded.",
+       "es": "Si estás empezando, puedes iniciarte en surf camps alrededor de Fort-Dauphin, un beach break resguardado y rara vez abarrotado."
+      },
+      {
+       "fr": "Selon des sociétés de surf, certains des meilleurs spots, et des plus isolés, se trouvent sur des atolls et des îles au large, où il faut un guide et un bateau affrété.",
+       "en": "According to surf companies, some of the best and most remote surfing is found on atolls and outer islands that require a guide and a charter boat.",
+       "es": "Según empresas de surf, algunos de los mejores spots, y de los más remotos, están en atolones e islas exteriores que requieren un guía y un barco fletado."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Office national du tourisme de Madagascar, Surf",
+       "url": "https://madagascar-tourisme.com/fr/vos-envies/surf/"
+      },
+      {
+       "label": "Associated Press via WTOP, Madagascar billed as surfing paradise (2014)",
+       "url": "https://wtop.com/news/2014/07/madagascar-billed-as-surfing-paradise/"
+      },
+      {
+       "label": "Surf-Forecast, Fort Dauphin",
+       "url": "https://www.surf-forecast.com/breaks/Fort-Dauphin"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Dans le nord de Madagascar, la plupart des sorties en kitesurf et en windsurf se font dans la baie de Sakalava, l'une des plus sûres, car son vent side-on te ramène vite dans la baie. Non loin de Diego-Suarez, la baie est encore préservée du tourisme de masse, dans un décor magnifique et sauvage. Le banc de sable est le spot le plus populaire de la baie.",
+      "en": "In northern Madagascar, most kitesurfing and windsurfing takes place in Sakalava Bay, one of the safest, because its side-on wind brings you back quickly into the bay. Not far from Diego-Suarez, the bay is still spared from mass tourism, in a magnificent and wild setting. The sandbank is the most popular spot in the bay.",
+      "es": "En el norte de Madagascar, la mayoría de las salidas de kitesurf y windsurf se hacen en la bahía de Sakalava, una de las más seguras, porque su viento side-on te devuelve rápido a la bahía. No lejos de Diego-Suarez, la bahía sigue a salvo del turismo de masas, en un entorno magnífico y salvaje. El banco de arena es el spot más popular de la bahía."
+     },
+     "tips": [
+      {
+       "fr": "À Sakalava, la saison du vent va de mai à octobre, quand l'alizé du sud-est souffle sans arrêt.",
+       "en": "At Sakalava, the wind season runs from May to October, when the south-east trade wind blows non-stop.",
+       "es": "En Sakalava, la temporada de viento va de mayo a octubre, cuando el alisio del sureste sopla sin parar."
+      },
+      {
+       "fr": "D'avril à novembre, 95 % des jours sont ventés dans le nord de l'île.",
+       "en": "From April to November, 95% of days are windy in the north of the island.",
+       "es": "De abril a noviembre, el 95 % de los días hay viento en el norte de la isla."
+      },
+      {
+       "fr": "Le banc de sable offre l'eau la plus plate de la baie, lisse comme un miroir.",
+       "en": "The sandbank provides the best mirror-flat water in the bay.",
+       "es": "El banco de arena ofrece el agua más plana de la bahía, lisa como un espejo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Office national du tourisme de Madagascar, Kitesurf et windsurf",
+       "url": "https://madagascar-tourisme.com/fr/vos-envies/kitesurf-windsurf/"
+      },
+      {
+       "label": "IKSurf Mag, Sakalava Bay",
+       "url": "https://iksurfmag.com/travel-guides/africa/madagascar/sakalava-bay"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Nosy Tanikely est surnommée « l'aquarium naturel » : ses eaux regorgent de poissons aux couleurs vives, de coraux et d'anémones, avec entre autres des poissons-clowns et des pastenagues à points bleus. L'île abrite aussi des tortues vertes et des tortues imbriquées. Le lagon de Nosy Boraha (Sainte-Marie), riche en coraux, est un site de plongée apprécié de l'océan Indien.",
+      "en": "Nosy Tanikely is nicknamed \"the natural aquarium\": its waters teem with vividly coloured fish, corals and anemones, including clownfish and blue-spotted stingrays. The island also hosts green turtles and hawksbill sea turtles. The coral-rich lagoon of Nosy Boraha (Sainte-Marie) is a popular diving site in the Indian Ocean.",
+      "es": "Nosy Tanikely es apodada «el acuario natural»: sus aguas rebosan de peces de colores vivos, corales y anémonas, entre ellos peces payaso y rayas de puntos azules. La isla también acoge tortugas verdes y tortugas carey. La laguna de Nosy Boraha (Sainte-Marie), rica en corales, es un sitio de buceo muy apreciado del océano Índico."
+     },
+     "tips": [
+      {
+       "fr": "À Nosy Tanikely, toute l'île et la mer alentour font partie du parc national, et il est interdit d'y prélever des animaux.",
+       "en": "At Nosy Tanikely, the whole island and the surrounding sea are part of the national park, and removing animals from it is forbidden.",
+       "es": "En Nosy Tanikely, toda la isla y el mar que la rodea forman parte del parque nacional, y está prohibido llevarse animales."
+      },
+      {
+       "fr": "À Ifaty, village de pêcheurs juste au nord de Toliara, tu peux faire du snorkeling et de la plongée sur le récif du Massif des Roses, juste au large, protégé par la réserve marine de Ranobe.",
+       "en": "At Ifaty, a fishing village just north of Toliara, you can snorkel and dive on the Massif des Roses coral reef just offshore, which is protected by the Ranobe Marine Reserve.",
+       "es": "En Ifaty, pueblo de pescadores justo al norte de Toliara, puedes hacer snorkel y buceo en el arrecife de coral del Massif des Roses, justo frente a la costa, protegido por la reserva marina de Ranobe."
+      },
+      {
+       "fr": "Si tu débutes, tu peux faire du snorkeling dans les eaux peu profondes de Nosy Be ou de Toliara, d'après l'office du tourisme.",
+       "en": "If you are a beginner, you can snorkel in the shallow waters of Nosy Be or Toliara, according to the tourist office.",
+       "es": "Si estás empezando, puedes hacer snorkel en las aguas poco profundas de Nosy Be o de Toliara, según la oficina de turismo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Nosy Tanikely National Park",
+       "url": "https://en.wikipedia.org/wiki/Nosy_Tanikely_National_Park"
+      },
+      {
+       "label": "Wikipedia, Nosy Boraha",
+       "url": "https://en.wikipedia.org/wiki/Nosy_Boraha"
+      },
+      {
+       "label": "Scott Dunn, Toliara and Ifaty",
+       "url": "https://scottdunn.com/madagascar/places-to-visit/southern-madagascar/toliara-ifaty"
+      },
+      {
+       "label": "Office national du tourisme de Madagascar, Plongée",
+       "url": "https://madagascar-tourisme.com/fr/vos-envies/plongee/"
+      }
+     ]
+    }
+   }
+  },
+  "Malaisie": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Ringgit malaisien (MYR)",
+     "en": "Malaysian ringgit (MYR)",
+     "es": "Ringgit malasio (MYR)",
+     "src": {
+      "label": "Wikipedia, Malaysian ringgit",
+      "url": "https://en.wikipedia.org/wiki/Malaysian_ringgit"
+     }
+    },
+    "plugs": {
+     "fr": "Types C, G et M, 230 V, 50 Hz",
+     "en": "Types C, G and M, 230 V, 50 Hz",
+     "es": "Tipos C, G y M, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "999 pour la police, l'ambulance et les pompiers, ou 112 depuis un mobile",
+     "en": "999 for police, ambulance and fire, or 112 from a mobile phone",
+     "es": "999 para policía, ambulancia y bomberos, o 112 desde un móvil",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "sousleau": {
+     "story": {
+      "fr": "Sipadan est la seule île océanique de Malaisie, formée par des coraux vivants qui ont poussé sur un cône volcanique éteint. Plus de 400 espèces de poissons et des centaines d'espèces de coraux y ont été recensées. Les récifs de l'île lui ont valu une reconnaissance internationale comme site de plongée.",
+      "en": "Sipadan is the only oceanic island in Malaysia, formed by living corals growing on top of an extinct volcanic cone. More than 400 species of fish and hundreds of coral species have been classified there. The island's coral reefs have earned it international recognition as a scuba diving destination.",
+      "es": "Sipadán es la única isla oceánica de Malasia, formada por corales vivos que crecieron sobre un cono volcánico extinto. Allí se han clasificado más de 400 especies de peces y cientos de especies de corales. Los arrecifes de coral de la isla le han dado reconocimiento internacional como destino de buceo."
+     },
+     "tips": [
+      {
+       "fr": "Aux îles Perhentian, la mousson est forte de novembre à février : la plupart des îles sont alors pratiquement fermées aux touristes, et les complexes hôteliers et les ferries s'arrêtent.",
+       "en": "In the Perhentian Islands, the monsoon is heavy from November to February: most of the islands are then essentially closed to tourists, and resorts and ferry services stop.",
+       "es": "En las islas Perhentian, el monzón es fuerte de noviembre a febrero: la mayoría de las islas quedan entonces prácticamente cerradas a los turistas, y los complejos turísticos y los ferris se detienen."
+      },
+      {
+       "fr": "Comme le reste de la côte est de la Malaisie, Redang subit la mousson du nord-est : d'octobre à mars, la plupart des complexes hôteliers sont fermés et les horaires des ferries sont très réduits.",
+       "en": "Like the rest of Malaysia's east coast, Redang is affected by the north-east monsoon: from October to March, most resorts are closed and ferry schedules are severely restricted.",
+       "es": "Como el resto de la costa este de Malasia, Redang sufre el monzón del noreste: de octubre a marzo, la mayoría de los complejos turísticos están cerrados y los horarios de los ferris están muy reducidos."
+      },
+      {
+       "fr": "Au large de Manukan, dans le parc Tunku Abdul Rahman, les récifs coralliens sont idéaux pour le snorkeling, la plongée et la baignade.",
+       "en": "Off Manukan, in Tunku Abdul Rahman Park, the coral reefs are ideal for snorkelling, diving and swimming.",
+       "es": "Frente a Manukan, en el parque Tunku Abdul Rahman, los arrecifes de coral son ideales para el snorkel, el buceo y el baño."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Sipadan",
+       "url": "https://en.wikipedia.org/wiki/Sipadan"
+      },
+      {
+       "label": "Wikipedia, Perhentian Islands",
+       "url": "https://en.wikipedia.org/wiki/Perhentian_Islands"
+      },
+      {
+       "label": "Wikipedia, Redang Island",
+       "url": "https://en.wikipedia.org/wiki/Redang_Island"
+      },
+      {
+       "label": "Wikipedia, Tunku Abdul Rahman National Park",
+       "url": "https://en.wikipedia.org/wiki/Tunku_Abdul_Rahman_National_Park"
+      }
+     ]
+    }
+   }
+  },
+  "Maldives": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Rufiyaa maldivienne (MVR)",
+     "en": "Maldivian rufiyaa (MVR)",
+     "es": "Rufiyaa maldiva (MVR)",
+     "src": {
+      "label": "Wikipedia, Maldivian rufiyaa",
+      "url": "https://en.wikipedia.org/wiki/Maldivian_rufiyaa"
+     }
+    },
+    "plugs": {
+     "fr": "Types D et G, 230 V, 50 Hz",
+     "en": "Types D and G, 230 V, 50 Hz",
+     "es": "Tipos D y G, 230 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Government of Canada, Maldives travel advice",
+      "url": "https://travel.gc.ca/destinations/maldives"
+     }
+    },
+    "emergency": {
+     "fr": "Police 119, aide médicale 102, pompiers 118",
+     "en": "Police 119, medical assistance 102, fire 118",
+     "es": "Policía 119, asistencia médica 102, bomberos 118",
+     "src": {
+      "label": "Government of Canada, Maldives travel advice",
+      "url": "https://travel.gc.ca/destinations/maldives"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf a gagné une reconnaissance internationale aux Maldives. Des lieux comme les atolls de Malé Nord et de Malé Sud, Thulusdhoo et Himmafushi offrent des conditions de surf idéales. La plupart des spots de surf reconnus se trouvent dans l'atoll de Malé.",
+      "en": "Surfing has gained international recognition in the Maldives. Locations such as the atolls of North and South Malé, Thulusdhoo and Himmafushi offer ideal surfing conditions. Most of the recognised surf breaks are in Malé Atoll.",
+      "es": "El surf ha ganado reconocimiento internacional en Maldivas. Lugares como los atolones de Malé Norte y Malé Sur, Thulusdhoo e Himmafushi ofrecen condiciones ideales para el surf. La mayoría de los spots de surf reconocidos están en el atolón de Malé."
+     },
+     "tips": [
+      {
+       "fr": "La meilleure période pour surfer aux Maldives va de mars à octobre, et les plus grosses vagues arrivent en juin, juillet et août.",
+       "en": "The best period for surfing in the Maldives is between March and October, with the biggest waves in June, July and August.",
+       "es": "El mejor periodo para surfear en Maldivas va de marzo a octubre, y las olas más grandes llegan en junio, julio y agosto."
+      },
+      {
+       "fr": "Cokes offre de grandes vagues droitières, avec des sections creuses et tubulaires, et convient surtout aux surfeurs de niveau intermédiaire à avancé.",
+       "en": "Cokes offers large right-handed waves with hollow and barrelling sections, and is best suited to intermediate to advanced surfers.",
+       "es": "Cokes ofrece grandes olas de derecha, con secciones huecas y de tubo, y es más adecuado para surfistas de nivel intermedio a avanzado."
+      },
+      {
+       "fr": "Pasta Point, dans l'atoll de Malé Nord, propose des vagues gauches et s'adresse aux surfeurs expérimentés.",
+       "en": "Pasta Point, in North Malé Atoll, offers left-handed waves and suits experienced surfers.",
+       "es": "Pasta Point, en el atolón de Malé Norte, ofrece olas de izquierda y es para surfistas con experiencia."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Maldives",
+       "url": "https://en.wikipedia.org/wiki/Maldives"
+      },
+      {
+       "label": "Wikivoyage, Maldives",
+       "url": "https://en.wikivoyage.org/wiki/Maldives"
+      },
+      {
+       "label": "Visit Maldives, Surfer's haven",
+       "url": "https://visitmaldives.com/en/experience/surfers-haven-your-dream-spots-for-all-surfing-abilities"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Hanifaru Bay, dans l'atoll de Baa, voit régulièrement l'un des plus grands rassemblements de raies mantas au monde, jusqu'à cent individus dans la petite baie quand la marée y pousse le plancton. L'atoll de Baa a été désigné réserve de biosphère de l'UNESCO en juin 2011. La plongée sous-marine est l'activité touristique la plus populaire des Maldives, et l'offre de plongée de l'atoll d'Ari est vaste.",
+      "en": "Hanifaru Bay, in Baa Atoll, regularly sees some of the largest gatherings of manta rays worldwide, with up to one hundred individuals in the small inlet when the tide pushes plankton into the bay. Baa Atoll was designated a UNESCO World Biosphere Reserve in June 2011. Scuba diving is the most popular tourist activity in the Maldives, and the diving in Ari Atoll is extensive.",
+      "es": "Hanifaru Bay, en el atolón de Baa, ve con regularidad una de las mayores concentraciones de mantarrayas del mundo, con hasta cien ejemplares en la pequeña ensenada cuando la marea empuja el plancton hacia la bahía. El atolón de Baa fue designado Reserva de la Biosfera de la UNESCO en junio de 2011. El buceo es la actividad turística más popular de Maldivas, y la oferta de buceo del atolón de Ari es amplia."
+     },
+     "tips": [
+      {
+       "fr": "Demande toujours au personnel de l'hôtel où il est sûr de nager : la mer autour des Maldives peut avoir de forts courants de marée capables de t'éloigner du rivage.",
+       "en": "Always ask the resort staff where it is safe to swim: the sea around the Maldives can have strong tidal currents that can drag you away from the shoreline.",
+       "es": "Pregunta siempre al personal del complejo dónde es seguro nadar: el mar alrededor de Maldivas puede tener fuertes corrientes de marea que te pueden alejar de la orilla."
+      },
+      {
+       "fr": "Des accidents mortels impliquant des hélices de bateau ont eu lieu dans l'aire marine protégée de South Ari (SAMPA) et près de sites de tourisme des requins-baleines : fais très attention quand tu nages ou fais du snorkeling près des bateaux.",
+       "en": "There have been fatal accidents involving boat propellers in the South Ari Marine Protected Area (SAMPA) and nearby whale shark tourism sites: take extra care when swimming or snorkelling near boats.",
+       "es": "Ha habido accidentes mortales con hélices de barco en el Área Marina Protegida de South Ari (SAMPA) y en sitios cercanos de turismo de tiburones ballena: ten mucho cuidado al nadar o hacer snorkel cerca de los barcos."
+      },
+      {
+       "fr": "Beaucoup d'îles-hôtels sont à plus d'une heure du caisson hyperbare le plus proche : assure-toi de savoir comment ton opérateur de plongée t'amènerait à l'un des 3 caissons des îles.",
+       "en": "Many resort islands are more than an hour away from the nearest hyperbaric chamber: make sure you understand how your dive operator would get you to one of the 3 chambers in the islands.",
+       "es": "Muchas islas con complejos turísticos están a más de una hora de la cámara hiperbárica más cercana: asegúrate de saber cómo te llevaría tu operador de buceo a una de las 3 cámaras de las islas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Baa Atoll",
+       "url": "https://en.wikipedia.org/wiki/Baa_Atoll"
+      },
+      {
+       "label": "Wikipedia, Ari Atoll",
+       "url": "https://en.wikipedia.org/wiki/Ari_Atoll"
+      },
+      {
+       "label": "GOV.UK, Maldives travel advice, safety and security",
+       "url": "https://www.gov.uk/foreign-travel-advice/maldives/safety-and-security"
+      }
+     ]
+    }
+   }
+  },
   "Maroc": {
    "reviewed": "2026-11-29",
    "brief": {
@@ -2703,7 +3455,7 @@
    }
   },
   "Maurice": {
-   "reviewed": "2026-11-30",
+   "reviewed": "2026-12-01",
    "brief": {
     "currency": {
      "fr": "Roupie mauricienne (MUR)",
@@ -2770,25 +3522,20 @@
     },
     "vent": {
      "story": {
-      "fr": "Le Morne est une péninsule à l'extrême sud-ouest de l'île Maurice, en grande partie entourée d'un lagon. Ce lagon offre des conditions d'eau plate idéales pour tous les niveaux, avec, dans la majeure partie du lagon, une eau le plus souvent plate et à hauteur de taille. Le meilleur vent y souffle de mai à octobre, c'est-à-dire en hiver à Maurice.",
-      "en": "Le Morne is a peninsula at the extreme south-western tip of Mauritius, largely surrounded by a lagoon. The lagoon has ideal flat-water conditions for all levels, with water that is mostly flat and waist deep throughout most of it. The best wind there is from May to October, which is winter in Mauritius.",
-      "es": "Le Morne es una península en el extremo suroeste de Mauricio, en gran parte rodeada por una laguna. La laguna ofrece condiciones de agua plana ideales para todos los niveles, con agua en su mayor parte plana y a la altura de la cintura en casi toda su extensión. El mejor viento sopla de mayo a octubre, es decir, en invierno en Mauricio."
+      "fr": "Le Morne est une péninsule à l'extrême sud-ouest de l'île Maurice, en grande partie entourée d'un lagon. One Eye, à la pointe du Morne, est l'une des zones de kitesurf les plus célèbres au monde. La planche à voile et le kitesurf font partie des sports nautiques pratiqués à Maurice.",
+      "en": "Le Morne is a peninsula at the extreme south-western tip of Mauritius, largely surrounded by a lagoon. One Eye, at Pointe du Morne, is one of the world's most famous kitesurfing areas. Windsurfing and kitesurfing are among the water sports practised in Mauritius.",
+      "es": "Le Morne es una península en el extremo suroeste de Mauricio, en gran parte rodeada por una laguna. One Eye, en la Pointe du Morne, es una de las zonas de kitesurf más famosas del mundo. El windsurf y el kitesurf figuran entre los deportes náuticos que se practican en Mauricio."
      },
      "tips": [
       {
-       "fr": "Le vent souffle la plupart des jours, avec une vitesse de 15 à 35 nœuds.",
-       "en": "The wind blows most days, with speeds of 15 to 35 knots.",
-       "es": "El viento sopla casi todos los días, con velocidades de 15 a 35 nudos."
+       "fr": "Le sud de l'île est réputé pour ses alizés forts et réguliers, surtout d'avril à novembre.",
+       "en": "The south of the island is renowned for strong and consistent trade winds, especially between April and November.",
+       "es": "El sur de la isla es famoso por sus alisios fuertes y constantes, sobre todo entre abril y noviembre."
       },
       {
-       "fr": "Pour apprendre dans le lagon, les seuls inconvénients sont le vent onshore et le corail coupant sous l'eau, et les moniteurs aident les débutants à remonter leur matériel au vent et leur fournissent des chaussons pour protéger les pieds.",
-       "en": "For lessons in the lagoon, the only downsides are the onshore wind and sharp coral underwater, and instructors help beginners get their gear upwind and provide booties to protect their feet.",
-       "es": "Para aprender en la laguna, los únicos inconvenientes son el viento hacia tierra y el coral cortante bajo el agua, y los instructores ayudan a los principiantes a llevar su equipo contra el viento y les dan escarpines para proteger los pies."
-      },
-      {
-       "fr": "Plus loin sous le vent, Chameau et One Eye sont recommandés aux riders avancés et pros uniquement : des vagues incroyables, mais impitoyables.",
-       "en": "Further downwind, Chameau and One Eye are recommended for advanced and pro riders only: the waves are incredible but ruthless.",
-       "es": "Más lejos a sotavento, Chameau y One Eye se recomiendan solo a riders avanzados y profesionales: olas increíbles, pero despiadadas."
+       "fr": "La plage du Morne est un très bon endroit pour apprendre le kitesurf, et tu as le choix entre plusieurs écoles de surf et de kite.",
+       "en": "Le Morne beach is a great place to learn to kitesurf, and there is a choice of surf and kite schools to teach you.",
+       "es": "La playa de Le Morne es un lugar estupendo para aprender kitesurf, y puedes elegir entre varias escuelas de surf y de kite."
       }
      ],
      "sources": [
@@ -2797,8 +3544,16 @@
        "url": "https://en.wikipedia.org/wiki/Le_Morne_Brabant"
       },
       {
-       "label": "MACkite, guide de voyage kitesurf, Le Morne",
-       "url": "https://www.mackiteboarding.com/news/kiteboarding-travel-guide-mauritius-le-morne-destinations-ep-15-/"
+       "label": "Mauritius Tourism Promotion Authority, Le Morne Beach",
+       "url": "https://mauritiusnow.com/blog/things-to-do/le-morne-beach/"
+      },
+      {
+       "label": "Mauritius Tourism Promotion Authority, Kitesurfing in Mauritius",
+       "url": "https://mauritiusnow.com/blog/things-to-do/kitesurfing-in-mauritius/"
+      },
+      {
+       "label": "Wikipedia, Mauritius",
+       "url": "https://en.wikipedia.org/wiki/Mauritius"
       }
      ]
     },
@@ -2815,9 +3570,9 @@
        "es": "En Flic en Flac, la laguna está protegida por los arrecifes de coral que la rodean."
       },
       {
-       "fr": "Les plages de Flic en Flac ont une eau tiède toute l'année, et le site est réputé pour la plongée, avec de nombreuses grottes et épaves.",
-       "en": "The beaches at Flic en Flac have warm water all year, and the area is renowned for diving, with many caves and wrecks.",
-       "es": "Las playas de Flic en Flac tienen agua templada todo el año, y la zona es famosa por el buceo, con numerosas cuevas y pecios."
+       "fr": "La plage de Flic en Flac est un très bon point de départ pour une sortie plongée, avec les sites populaires de Snake Reef et de Cathedral faciles d'accès.",
+       "en": "Flic en Flac beach is a great spot for setting off on a diving trip, with the popular Snake Reef and Cathedral dive sites both easily accessible.",
+       "es": "La playa de Flic en Flac es un punto de partida estupendo para una salida de buceo, con los populares sitios de Snake Reef y Cathedral de fácil acceso."
       },
       {
        "fr": "Trou-aux-Biches a une plage de sable blanc de deux kilomètres et des récifs où faire du snorkeling.",
@@ -2835,12 +3590,12 @@
        "url": "https://en.wikipedia.org/wiki/Flic-en-Flac"
       },
       {
-       "label": "Wikipédia, Flic en Flac",
-       "url": "https://fr.wikipedia.org/wiki/Flic_en_Flac"
-      },
-      {
        "label": "Wikipedia, Trou-aux-Biches",
        "url": "https://en.wikipedia.org/wiki/Trou-aux-Biches"
+      },
+      {
+       "label": "Mauritius Tourism Promotion Authority, Flic en Flac Beach",
+       "url": "https://mauritiusnow.com/blog/things-to-do/flic-en-flac-beach/"
       }
      ]
     }
@@ -3204,6 +3959,277 @@
       {
        "label": "Wikipedia, Cape Rodney-Okakari Point Marine Reserve",
        "url": "https://en.wikipedia.org/wiki/Cape_Rodney-Okakari_Point_Marine_Reserve"
+      }
+     ]
+    }
+   }
+  },
+  "Oman": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Rial omanais (OMR)",
+     "en": "Omani rial (OMR)",
+     "es": "Rial omaní (OMR)",
+     "src": {
+      "label": "Wikipedia, Omani rial",
+      "url": "https://en.wikipedia.org/wiki/Omani_rial"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 240 V, 50 Hz",
+     "en": "Type G, 240 V, 50 Hz",
+     "es": "Tipo G, 240 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "9999 pour la police, l'ambulance et les pompiers, ou 112 depuis un mobile",
+     "en": "9999 for police, ambulance and fire, or 112 from a mobile phone",
+     "es": "9999 para policía, ambulancia y bomberos, o 112 desde un móvil",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Masirah est une île au large de la côte est d'Oman, dans la mer d'Arabie, et la plus grande île du pays. En été, le vent soufflant côté mer y forme de grosses vagues, qui attirent aussi les surfeurs de vagues. L'île s'est ouverte au tourisme dans les années 1990.",
+      "en": "Masirah is an island off the east coast of mainland Oman in the Arabian Sea, and the largest island of the country. In summer, the wind on the sea side produces big waves, which also attract wave surfers. The island opened for tourism in the 1990s.",
+      "es": "Masirah es una isla frente a la costa este de Omán continental, en el mar Arábigo, y la mayor isla del país. En verano, el viento del lado del mar levanta grandes olas, que también atraen a los surfistas de olas. La isla se abrió al turismo en los años 90."
+     },
+     "tips": [
+      {
+       "fr": "L'hiver appartient à Mascate et aux côtes du nord, où les surfeurs profitent d'une houle douce et de vents plus légers ; l'été, la scène descend au sud, à Masirah, où le vent domine.",
+       "en": "The winter months belong to Muscat and the northern coastlines, where surfers enjoy mellow swells and lighter winds; come summer, the scene heads south to Masirah, where the wind dominates.",
+       "es": "Los meses de invierno son de Mascate y de las costas del norte, donde los surfistas disfrutan de marejadas suaves y vientos más ligeros; en verano, el ambiente se traslada al sur, a Masirah, donde domina el viento."
+      },
+      {
+       "fr": "Les 5 et 6 juin 2007, les hautes vagues de tempête du puissant cyclone Gonu ont obligé 7 000 personnes de l'île à quitter temporairement leurs maisons.",
+       "en": "On 5 and 6 June 2007, the high storm waves of the powerful Cyclone Gonu forced 7,000 people on the island to leave their homes temporarily.",
+       "es": "El 5 y 6 de junio de 2007, las grandes olas de tormenta del potente ciclón Gonu obligaron a 7000 personas de la isla a abandonar temporalmente sus casas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Masirah Island",
+       "url": "https://en.wikipedia.org/wiki/Masirah_Island"
+      },
+      {
+       "label": "Oman Observer, Masirah Island Gears Up for Summer Surf Season",
+       "url": "https://www.omanobserver.om/ampArticle/1169834"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "En été, un vent fort et constant souffle normalement sur Masirah, idéal pour les kitesurfeurs et les véliplanchistes. Les vents de mousson y soufflent régulièrement à plus de 20 nœuds. L'île compte des hôtels et un camp de kitesurf.",
+      "en": "During summer there is normally a constant strong wind on Masirah, ideal for kite and windsurfers. The monsoon winds there blow steadily at over 20 knots. The island has hotels and a kitesurfing camp.",
+      "es": "En verano suele soplar en Masirah un viento fuerte y constante, ideal para kitesurfistas y windsurfistas. Los vientos del monzón soplan allí de forma constante a más de 20 nudos. La isla cuenta con hoteles y un campamento de kitesurf."
+     },
+     "tips": [
+      {
+       "fr": "De mai à septembre, la mousson du sud-ouest, appelée localement Khareef, apporte à l'île des vents forts et fiables et des brises marines plus fraîches.",
+       "en": "From May through September, the south-west monsoon, known locally as the Khareef, brings strong, reliable winds and cooler sea breezes to the island.",
+       "es": "De mayo a septiembre, el monzón del suroeste, conocido localmente como Khareef, lleva a la isla vientos fuertes y fiables y brisas marinas más frescas."
+      },
+      {
+       "fr": "Autour de l'île, tu peux choisir ton spot selon ton niveau et les conditions que tu préfères : grande étendue de sable à Ghab, vents plus forts et plus techniques à Monkey Bay, hauts-fonds calmes et limpides à Gahar Shaikh, vagues sauvages à Khaseet.",
+       "en": "Around the island you can pick a spot to suit your skill and the conditions you prefer: open sand at Ghab, stronger, more technical winds at Monkey Bay, calm, crystal-clear shallows at Gahar Shaikh and wild waves at Khaseet.",
+       "es": "Alrededor de la isla puedes elegir spot según tu nivel y las condiciones que prefieras: arena abierta en Ghab, vientos más fuertes y técnicos en Monkey Bay, bajíos tranquilos y cristalinos en Gahar Shaikh y olas salvajes en Khaseet."
+      },
+      {
+       "fr": "En pleine saison, le vent atteint souvent 25 nœuds ou plus.",
+       "en": "In peak season, the wind often reaches 25 knots or more.",
+       "es": "En plena temporada, el viento alcanza a menudo 25 nudos o más."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Masirah Island",
+       "url": "https://en.wikipedia.org/wiki/Masirah_Island"
+      },
+      {
+       "label": "Oman Observer, Masirah Island Gears Up for Summer Surf Season",
+       "url": "https://www.omanobserver.om/ampArticle/1169834"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Les îles Daymaniyat forment une réserve naturelle de neuf îles, à environ 18 km de la côte de Barka. La réserve abrite plusieurs sortes de récifs coralliens, dont certains assez rares. De nombreuses tortues marines y viennent pondre et nicher.",
+      "en": "The Daymaniyat Islands form a nature reserve of nine islands, about 18 km off the coast of Barka. The reserve has several kinds of coral reefs, including some examples that are quite rare. A large number of sea turtles lay their eggs and nest there.",
+      "es": "Las islas Daymaniyat forman una reserva natural de nueve islas, a unos 18 km de la costa de Barka. La reserva cuenta con varios tipos de arrecifes de coral, algunos bastante raros. Un gran número de tortugas marinas ponen allí sus huevos y anidan."
+     },
+     "tips": [
+      {
+       "fr": "Pour entrer dans la réserve, il faut un permis délivré par l'Autorité de l'environnement d'Oman, et plonger sans permis y est interdit.",
+       "en": "You need a permit from Oman's Environment Authority to enter the reserve, and diving there without a permit is banned.",
+       "es": "Para entrar en la reserva necesitas un permiso de la Autoridad de Medio Ambiente de Omán, y bucear allí sin permiso está prohibido."
+      },
+      {
+       "fr": "Le snorkeling y est interdit après le coucher du soleil.",
+       "en": "Snorkelling there is prohibited after sunset.",
+       "es": "El snorkel está prohibido allí después de la puesta del sol."
+      },
+      {
+       "fr": "Du début mai à la fin octobre, il est interdit de débarquer sur les îles ou d'y camper.",
+       "en": "From the beginning of May to the end of October, landing or camping on the islands is not allowed.",
+       "es": "Desde principios de mayo hasta finales de octubre, no se permite desembarcar en las islas ni acampar en ellas."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Ad Dimaniyat Islands",
+       "url": "https://en.wikipedia.org/wiki/Ad_Dimaniyat_Islands"
+      },
+      {
+       "label": "Oman government portal, Dimaniyat Islands Nature Reserve entry permit",
+       "url": "https://gov.om/en/w/get-a-permit-to-enter-the-dimaniyat-islands-nature-reserve"
+      },
+      {
+       "label": "Oman Observer, Daymaniyat Islands new guidelines",
+       "url": "https://www.omanobserver.om/article/19781/Main/daymaniyat-islands-new-guidelines-for-visitors-activities"
+      },
+      {
+       "label": "Oman Observer, Daymaniyat Islands Reserve open to tourists",
+       "url": "https://www.omanobserver.om/ampArticle/7053"
+      }
+     ]
+    }
+   }
+  },
+  "Pérou": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Sol péruvien (PEN)",
+     "en": "Peruvian sol (PEN)",
+     "es": "Sol peruano (PEN)",
+     "src": {
+      "label": "Wikipedia, Peruvian sol",
+      "url": "https://en.wikipedia.org/wiki/Peruvian_sol"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B et C, 220 V, 60 Hz",
+     "en": "Types A, B and C, 220 V, 60 Hz",
+     "es": "Tipos A, B y C, 220 V, 60 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police, ambulance et pompiers 911 ; aussi police 105, ambulance (SAMU) 106, pompiers 116, protection civile 115",
+     "en": "Police, ambulance and fire 911; also police 105, ambulance (SAMU) 106, fire 116, civil defence 115",
+     "es": "Policía, ambulancia y bomberos 911; también policía 105, ambulancia (SAMU) 106, bomberos 116, defensa civil 115",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le Pérou compte plusieurs spots de surf réputés, dont Máncora et Puerto Chicama. Puerto Chicama est reconnu pour avoir le plus long point break gauche du monde, qui s'étend sur environ 4 kilomètres, et sa vague est la première au monde à être protégée par la loi. En 2012, Huanchaco a obtenu le statut de réserve mondiale de surf, une première pour une ville d'Amérique latine.",
+      "en": "Peru is home to several notable surf locations, including Máncora and Puerto Chicama. Puerto Chicama is recognised for having the world's longest left-hand point break, stretching about 4 kilometres, and its wave is the first in the world to be legally protected. In 2012, Huanchaco was approved as a World Surfing Reserve, the first Latin American town to receive this designation.",
+      "es": "Perú cuenta con varios spots de surf destacados, entre ellos Máncora y Puerto Chicama. Puerto Chicama es reconocido por tener el point break de izquierda más largo del mundo, de unos 4 kilómetros, y su ola es la primera del mundo protegida por ley. En 2012, Huanchaco obtuvo la aprobación como Reserva Mundial de Surf, la primera para una localidad latinoamericana."
+     },
+     "tips": [
+      {
+       "fr": "À Puerto Chicama, le meilleur surf va de la Semaine sainte à septembre environ, en passant par l'hiver austral.",
+       "en": "At Puerto Chicama, the best surfing runs from around Easter Week through the southern winter to about September.",
+       "es": "En Puerto Chicama, el mejor surf va desde la Semana Santa hasta septiembre aproximadamente, pasando por el invierno austral."
+      },
+      {
+       "fr": "À Puerto Chicama, comme dans une grande partie du Pérou, l'eau est fraîche, entre 17 et 22 °C : une combinaison de 2 à 3 mm est recommandée, avec des chaussons pour remonter la plage.",
+       "en": "At Puerto Chicama, as in much of Peru, the water is cool, 17 to 22 °C: a 2 to 3 mm wetsuit is recommended, along with booties for walking up the beach.",
+       "es": "En Puerto Chicama, como en gran parte de Perú, el agua es fresca, de 17 a 22 °C: se recomienda un traje de 2 a 3 mm, además de escarpines para subir por la playa."
+      },
+      {
+       "fr": "Cabo Blanco fait partie des spots du nord du Pérou aux vagues surfables toute l'année, avec Chicama, Huanchaco, Pacasmayo et Lobitos.",
+       "en": "Cabo Blanco is one of the surf spots in northern Peru with waves suitable for surfing all year round, along with Chicama, Huanchaco, Pacasmayo and Lobitos.",
+       "es": "Cabo Blanco es uno de los spots del norte de Perú con olas aptas para surfear todo el año, junto con Chicama, Huanchaco, Pacasmayo y Lobitos."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Surfing in Peru",
+       "url": "https://en.wikipedia.org/wiki/Surfing_in_Peru"
+      },
+      {
+       "label": "Wikipedia, Malabrigo (Puerto Chicama)",
+       "url": "https://en.wikipedia.org/wiki/Malabrigo_(Peru)"
+      },
+      {
+       "label": "Wikipedia, Huanchaco",
+       "url": "https://en.wikipedia.org/wiki/Huanchaco"
+      },
+      {
+       "label": "Wikipedia, Cabo Blanco, Peru",
+       "url": "https://en.wikipedia.org/wiki/Cabo_Blanco,_Peru"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "La baie de Máncora attire les surfeurs et les kitesurfeurs. Paracas est l'un des spots de kite les plus proches de Lima. La réserve nationale de Paracas est une zone aride, avec des vents locaux intenses appelés paracas.",
+      "en": "Máncora's bay attracts surfers and kite surfers. Paracas is one of the closest kite spots to Lima. Paracas National Reserve is an arid zone, with intense local winds known as paracas.",
+      "es": "La bahía de Máncora atrae a surfistas y kitesurfistas. Paracas es uno de los spots de kite más cercanos a Lima. La Reserva Nacional de Paracas es una zona árida, con vientos locales intensos conocidos como paracas."
+     },
+     "tips": [
+      {
+       "fr": "À Paracas, le vent est régulier 300 jours par an, sauf en juin et juillet.",
+       "en": "At Paracas, the wind is consistent 300 days a year, except in June and July.",
+       "es": "En Paracas, el viento es constante 300 días al año, salvo en junio y julio."
+      },
+      {
+       "fr": "À Paracas, le bon vent vient du sud et peut souffler toute la nuit, avec des pointes entre 30 et 40 nœuds.",
+       "en": "At Paracas, the good wind comes from the south and can blow all night, peaking between 30 and 40 knots.",
+       "es": "En Paracas, el buen viento viene del sur y puede soplar toda la noche, con picos de entre 30 y 40 nudos."
+      },
+      {
+       "fr": "À Paracas, l'eau reste entre 16 et 22 °C toute l'année : en été, une combinaison n'est pas toujours nécessaire, sauf par grand vent, et en hiver une 3/2 suffit largement.",
+       "en": "At Paracas, the water stays between 16 and 22 °C all year: in summer a wetsuit isn't always needed unless it's very windy, and in winter a 3/2 suit is more than enough.",
+       "es": "En Paracas, el agua se mantiene entre 16 y 22 °C todo el año: en verano el traje no siempre hace falta, salvo con mucho viento, y en invierno un 3/2 es más que suficiente."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Máncora",
+       "url": "https://en.wikipedia.org/wiki/M%C3%A1ncora"
+      },
+      {
+       "label": "Wikipedia, Paracas National Reserve",
+       "url": "https://en.wikipedia.org/wiki/Paracas_National_Reserve"
+      },
+      {
+       "label": "IKSURF, Paracas kitesurfing travel guide",
+       "url": "https://www.iksurfmag.com/travel-guides/americas/peru/paracas/"
       }
      ]
     }
@@ -3629,7 +4655,7 @@
    }
   },
   "Royaume-Uni": {
-   "reviewed": "2026-11-30",
+   "reviewed": "2026-12-01",
    "brief": {
     "currency": {
      "fr": "Livre sterling (GBP)",
@@ -3729,15 +4755,15 @@
     },
     "sousleau": {
      "story": {
-      "fr": "Kynance Cove, en Cornouailles, est devenue un lieu très apprécié des amateurs de snorkeling. La crique et la côte voisine appartiennent au National Trust, qui les gère. Les îlots et rochers de la crique sont en serpentine.",
-      "en": "Kynance Cove, in Cornwall, has become a keen favourite for snorkellers. The cove and the surrounding coast are owned and managed by the National Trust. The islands and stacks within the cove are made of serpentine.",
-      "es": "Kynance Cove, en Cornualles, se ha convertido en un lugar muy apreciado por los aficionados al snorkel. La cala y la costa circundante pertenecen al National Trust, que las gestiona. Las islas y los farallones de la cala son de serpentina."
+      "fr": "Kynance Cove, en Cornouailles, fait partie du site d'intérêt scientifique particulier de West Lizard et se trouve dans la zone de beauté naturelle exceptionnelle de Cornouailles. La crique et la côte voisine appartiennent au National Trust, qui les gère. Les îlots et rochers de la crique sont en serpentine.",
+      "en": "Kynance Cove, in Cornwall, is part of the West Lizard Site of Special Scientific Interest and lies in the Cornwall Area of Outstanding Natural Beauty. The cove and the surrounding coast are owned and managed by the National Trust. The islands and stacks within the cove are made of serpentine.",
+      "es": "Kynance Cove, en Cornualles, forma parte del Sitio de Especial Interés Científico de West Lizard y se encuentra en el Área de Belleza Natural Excepcional de Cornualles. La cala y la costa circundante pertenecen al National Trust, que las gestiona. Las islas y los farallones de la cala son de serpentina."
      },
      "tips": [
       {
-       "fr": "Une combinaison peut t'aider à faire du snorkeling plus longtemps, car elle maintient ta température corporelle.",
-       "en": "A wetsuit may help you to snorkel for longer as it keeps your body temperature up.",
-       "es": "Un traje de neopreno puede ayudarte a hacer snorkel durante más tiempo, porque mantiene tu temperatura corporal."
+       "fr": "Même dans les eaux britanniques les plus chaudes, tu porteras sans doute une combinaison pour le snorkeling, mais n'oublie pas de couvrir ton cou et ta tête.",
+       "en": "Even in the warmest UK waters a wetsuit is likely to be worn for snorkelling, but don't forget to cover your neck and head.",
+       "es": "Incluso en las aguas británicas más cálidas, seguramente llevarás un traje de neopreno para hacer snorkel, pero no olvides cubrirte el cuello y la cabeza."
       },
       {
        "fr": "Aucun maître-nageur n'est en service à Kynance Cove.",
@@ -3756,12 +4782,131 @@
        "url": "https://en.wikipedia.org/wiki/Kynance_Cove"
       },
       {
-       "label": "Cornish Secrets, snorkelling in Cornwall",
-       "url": "https://www.cornishsecrets.co.uk/guide/snorkelling-in-cornwall/"
-      },
-      {
        "label": "National Trust, Kynance Cove",
        "url": "https://www.nationaltrust.org.uk/visit/cornwall/kynance-cove"
+      },
+      {
+       "label": "National Trust, Things to do at Kynance Cove",
+       "url": "https://www.nationaltrust.org.uk/visit/cornwall/kynance-cove/things-to-do-at-kynance-cove"
+      },
+      {
+       "label": "BSAC, Snorkelling safely in warm UK weather",
+       "url": "https://www.bsac.com/news-and-blog/snorkelling-safely-in-warm-uk-weather/"
+      }
+     ]
+    }
+   }
+  },
+  "Seychelles": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Roupie seychelloise (SCR)",
+     "en": "Seychellois rupee (SCR)",
+     "es": "Rupia seychelense (SCR)",
+     "src": {
+      "label": "Wikipedia, Seychellois rupee",
+      "url": "https://en.wikipedia.org/wiki/Seychellois_rupee"
+     }
+    },
+    "plugs": {
+     "fr": "Type G, 240 V, 50 Hz",
+     "en": "Type G, 240 V, 50 Hz",
+     "es": "Tipo G, 240 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À gauche",
+     "en": "On the left",
+     "es": "Por la izquierda",
+     "src": {
+      "label": "Government of Canada, Seychelles travel advice",
+      "url": "https://travel.gc.ca/destinations/seychelles"
+     }
+    },
+    "emergency": {
+     "fr": "Police et pompiers 999, aide médicale 151",
+     "en": "Police and fire 999, medical assistance 151",
+     "es": "Policía y bomberos 999, asistencia médica 151",
+     "src": {
+      "label": "Government of Canada, Seychelles travel advice",
+      "url": "https://travel.gc.ca/destinations/seychelles"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "Le surf, qu'il s'agisse de bodyboard ou de kitesurf, est une activité nautique émergente aux Seychelles, pratiquée par de jeunes Seychellois, des expatriés et des touristes. La plupart des spots de surf sont des reef breaks, certains jusqu'à 150 mètres au large. Le guide officiel de sécurité signale une seule école de surf professionnelle agréée, à Baie Lazare.",
+      "en": "Surfing, be it body boarding or kite surfing, is an emerging water sport in Seychelles, practised by young local Seychellois, expatriates and tourists. Most of the surf breaks are reef breaks, some up to 150 metres offshore. The official safety guide lists one licensed professional surf school, at Baie Lazare.",
+      "es": "El surf, ya sea bodyboard o kitesurf, es una actividad acuática emergente en Seychelles, practicada por jóvenes seychellenses, expatriados y turistas. La mayoría de los spots de surf son reef breaks, algunos a hasta 150 metros mar adentro. La guía oficial de seguridad indica una única escuela de surf profesional con licencia, en Baie Lazare."
+     },
+     "tips": [
+      {
+       "fr": "Prends des cours avec une personne expérimentée, et ne fais jamais de surf, de bodyboard ni de kitesurf seul.",
+       "en": "Take surfing lessons from an experienced individual, and never surf, body board or kite surf alone.",
+       "es": "Toma clases con una persona con experiencia y nunca hagas surf, bodyboard ni kitesurf solo."
+      },
+      {
+       "fr": "Avant de surfer, vérifie que ton matériel est sûr et en bon état et que ta planche a un leash de sécurité adapté.",
+       "en": "Before you start surfing, make sure your equipment is safe and in good condition and that the board has an appropriate safety leash.",
+       "es": "Antes de empezar a surfear, comprueba que tu equipo es seguro y está en buen estado y que la tabla lleva un leash de seguridad adecuado."
+      },
+      {
+       "fr": "Des panneaux d'avertissement de sécurité sont installés à Anse Intendance, et seules Beau Vallon, Anse Lazio et Côte d'Or ont des maîtres-nageurs.",
+       "en": "There are safety warning signs at Anse Intendance, and lifeguards are stationed only at Beau Vallon, Anse Lazio and Côte d'Or.",
+       "es": "Hay carteles de advertencia de seguridad en Anse Intendance, y solo hay socorristas en Beau Vallon, Anse Lazio y Côte d'Or."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Seychelles Tourism Department, Beach and Sea Safety Guide",
+       "url": "https://tourism.gov.sc/wp-content/uploads/2022/08/BEACH-SEA-SAFETY-GUIDE.pdf"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Beau Vallon sert de base pour la plongée et le snorkeling grâce à ses eaux claires et à ses récifs coralliens. Le parc marin de Baie Ternay, désigné le 11 juin 1979, couvre 0,80 km² et se trouve à environ 5 km au sud-ouest de Beau Vallon. Les Seychelles comptent six parcs nationaux marins, désignés de 1973 à 1997, tous en zone stricte d'interdiction de prélèvement.",
+      "en": "Beau Vallon is a base for diving and snorkelling due to its clear waters and coral reefs. Baie Ternay Marine Park, designated on 11 June 1979, covers 0.80 km² and lies approximately 5 km south-west of Beau Vallon. Seychelles has six Marine National Parks, designated from 1973 to 1997, all of them strict no-take zones.",
+      "es": "Beau Vallon es una base para el buceo y el snorkel por sus aguas claras y sus arrecifes de coral. El parque marino de Baie Ternay, designado el 11 de junio de 1979, abarca 0,80 km² y se encuentra a unos 5 km al suroeste de Beau Vallon. Seychelles cuenta con seis parques nacionales marinos, designados de 1973 a 1997, todos ellos zonas estrictas de no extracción."
+     },
+     "tips": [
+      {
+       "fr": "La plage de Beau Vallon, comme d'autres, peut avoir des courants d'arrachement dangereux quand la mer est agitée.",
+       "en": "The popular Beau Vallon beach, and some other beaches, may have dangerous rip currents when the sea is rough.",
+       "es": "La playa de Beau Vallon, como otras, puede tener corrientes de resaca peligrosas cuando el mar está agitado."
+      },
+      {
+       "fr": "Ne fais jamais de snorkeling seul, et reste dans les zones délimitées pour la baignade ou le snorkeling.",
+       "en": "Never snorkel alone, and stay within the demarcated zones indicated for swimming or snorkelling.",
+       "es": "No hagas nunca snorkel solo y quédate dentro de las zonas delimitadas para nadar o hacer snorkel."
+      },
+      {
+       "fr": "Pour une sortie en bateau avec snorkeling, vérifie que l'opérateur est agréé et que le bateau est légalement enregistré, et plonge seulement avec un opérateur de plongée titulaire d'une licence en cours.",
+       "en": "For a boat trip that includes snorkelling, make sure the operator is licensed and the boat is legally registered, and dive only with a current licensed operation.",
+       "es": "Para una excursión en barco con snorkel, comprueba que el operador tiene licencia y que el barco está legalmente registrado, y bucea solo con un operador con licencia vigente."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Beau Vallon, Seychelles",
+       "url": "https://en.wikipedia.org/wiki/Beau_Vallon,_Seychelles"
+      },
+      {
+       "label": "Seychelles Parks and Gardens Authority, Baie Ternay",
+       "url": "https://www.spga.gov.sc/parks/baie-ternay"
+      },
+      {
+       "label": "Seychelles Tourism Department, Beach and Sea Safety Guide",
+       "url": "https://tourism.gov.sc/wp-content/uploads/2022/08/BEACH-SEA-SAFETY-GUIDE.pdf"
+      },
+      {
+       "label": "GOV.UK, Seychelles travel advice, safety and security",
+       "url": "https://www.gov.uk/foreign-travel-advice/seychelles/safety-and-security"
       }
      ]
     }
@@ -4013,6 +5158,163 @@
       {
        "label": "Wikipedia, Ko Lipe",
        "url": "https://en.wikipedia.org/wiki/Ko_Lipe"
+      }
+     ]
+    }
+   }
+  },
+  "Vietnam": {
+   "reviewed": "2026-12-01",
+   "brief": {
+    "currency": {
+     "fr": "Dong vietnamien (VND)",
+     "en": "Vietnamese dong (VND)",
+     "es": "Dong vietnamita (VND)",
+     "src": {
+      "label": "Wikipedia, Vietnamese dong",
+      "url": "https://en.wikipedia.org/wiki/Vietnamese_%C4%91%E1%BB%93ng"
+     }
+    },
+    "plugs": {
+     "fr": "Types A, B, C et F, 220 V, 50 Hz",
+     "en": "Types A, B, C and F, 220 V, 50 Hz",
+     "es": "Tipos A, B, C y F, 220 V, 50 Hz",
+     "src": {
+      "label": "Wikipedia, Mains electricity by country",
+      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+     }
+    },
+    "driving": {
+     "fr": "À droite",
+     "en": "On the right",
+     "es": "Por la derecha",
+     "src": {
+      "label": "Wikipedia, Left- and right-hand traffic",
+      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+     }
+    },
+    "emergency": {
+     "fr": "Police 113, ambulance 115, pompiers 114, services de sauvetage 112",
+     "en": "Police 113, ambulance 115, fire 114, lifesaving services 112",
+     "es": "Policía 113, ambulancia 115, bomberos 114, servicios de salvamento 112",
+     "src": {
+      "label": "Wikipedia, List of emergency telephone numbers",
+      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+     }
+    }
+   },
+   "sports": {
+    "surf": {
+     "story": {
+      "fr": "À Đà Nẵng, la plage de Mỹ Khê offre des complexes hôteliers, du surf et des équipements de loisirs. En 1967, pendant la guerre du Vietnam, le China Beach Surf Club, une association non officielle de militaires américains, y est né. Mỹ Khê est un beach break exposé, aux vagues assez régulières, qui cassent à gauche comme à droite.",
+      "en": "In Đà Nẵng, Mỹ Khê beach has resorts, surfing and entertainment facilities. In 1967, during the Vietnam War, the China Beach Surf Club, an unofficial US military association, was founded there. Mỹ Khê is an exposed beach break with reasonably consistent surf, breaking both left and right.",
+      "es": "En Đà Nẵng, la playa de Mỹ Khê cuenta con complejos turísticos, surf e instalaciones de ocio. En 1967, durante la guerra de Vietnam, se fundó allí el China Beach Surf Club, una asociación no oficial de militares estadounidenses. Mỹ Khê es un beach break expuesto, con olas bastante regulares que rompen tanto a la izquierda como a la derecha."
+     },
+     "tips": [
+      {
+       "fr": "Les meilleures conditions signalées à Mỹ Khê arrivent quand une houle de nord-est se combine avec un vent offshore d'ouest.",
+       "en": "The best conditions reported at Mỹ Khê occur when a north-east swell combines with an offshore wind from the west.",
+       "es": "Las mejores condiciones registradas en Mỹ Khê se dan cuando una marejada del noreste se combina con un viento terral del oeste."
+      },
+      {
+       "fr": "Le spot est parfois fréquenté, et y surfer veut dire composer avec de dangereux courants d'arrachement.",
+       "en": "The spot is sometimes crowded, and surfing there means negotiating dangerous rips.",
+       "es": "El spot a veces está concurrido, y surfear allí implica lidiar con peligrosas corrientes de resaca."
+      },
+      {
+       "fr": "Aux heures d'affluence, des sauveteurs circulent en bateaux-paniers devant la plage de Mỹ Khê et sifflent ceux qui s'aventurent trop loin.",
+       "en": "At busy times, lifeguards float around off Mỹ Khê beach in coracle boats, whistling at anyone who ventures too far out.",
+       "es": "En las horas de más afluencia, hay socorristas en barcas redondas de tipo coracle frente a la playa de Mỹ Khê, que pitan a quienes se alejan demasiado."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Da Nang",
+       "url": "https://en.wikipedia.org/wiki/Da_Nang"
+      },
+      {
+       "label": "Wikipedia, China Beach Surf Club",
+       "url": "https://en.wikipedia.org/wiki/China_Beach_Surf_Club"
+      },
+      {
+       "label": "Surf-Forecast, My Khe",
+       "url": "https://www.surf-forecast.com/breaks/My-Khe"
+      },
+      {
+       "label": "Wikivoyage, Da Nang",
+       "url": "https://en.wikivoyage.org/wiki/Da_Nang"
+      }
+     ]
+    },
+    "vent": {
+     "story": {
+      "fr": "Mũi Né est un quartier côtier de pêcheurs de la province de Lâm Đồng, devenu une destination balnéaire depuis le milieu des années 1990, quand beaucoup de visiteurs sont venus y voir l'éclipse solaire du 24 octobre 1995. Le kitesurf y est proposé par de nombreux prestataires et hôtels, et l'eau, sans rochers, rend sa pratique relativement sûre. Par vent fort, les vagues, parfois hachées, peuvent atteindre 4 m et plus.",
+      "en": "Mũi Né is a coastal fishing ward in Lâm Đồng Province that has been a resort destination since the mid-1990s, when many people came to see the solar eclipse of 24 October 1995. Kitesurfing is offered there by many outfitters and hotels, and the rock-free water makes it relatively safe to kite. In strong winds, the sometimes choppy waves can reach 4 m or more.",
+      "es": "Mũi Né es un barrio costero de pescadores de la provincia de Lâm Đồng, convertido en destino turístico desde mediados de los años 90, cuando muchos visitantes acudieron a ver el eclipse solar del 24 de octubre de 1995. Muchos proveedores y hoteles ofrecen allí kitesurf, y el agua sin rocas hace que su práctica sea relativamente segura. Con viento fuerte, las olas, a veces picadas, pueden alcanzar 4 m o más."
+     },
+     "tips": [
+      {
+       "fr": "De novembre à mars, un vent thermique fort souffle en général tous les jours, de 11 h jusque tard le soir, et rarement en rafales.",
+       "en": "From November to March there is generally a strong thermal wind every day, from 11:00 until late evening, and it is seldom gusty.",
+       "es": "De noviembre a marzo suele soplar cada día un viento térmico fuerte, de las 11:00 hasta última hora de la tarde, y rara vez racheado."
+      },
+      {
+       "fr": "En haute saison, il peut y avoir jusqu'à 300 kitesurfeurs à l'eau en même temps : fais attention aux autres kitesurfeurs et aux nageurs, et contrôle ta vitesse.",
+       "en": "In peak season there can be up to 300 kiters on the water at once, so watch out for other kitesurfers and swimmers and control your speed.",
+       "es": "En temporada alta puede haber hasta 300 kitesurfistas en el agua a la vez: presta atención a los demás kitesurfistas y a los nadadores, y controla tu velocidad."
+      },
+      {
+       "fr": "Pour la planche à voile, va plutôt dans la partie est de Mũi Né, où des hôtels proposent un bon endroit pour le water start, la location ou le rangement du matériel.",
+       "en": "For windsurfing, head to the eastern part of Mũi Né, where some hotels offer a good place to water start, rent or store your gear.",
+       "es": "Para el windsurf, ve a la parte este de Mũi Né, donde algunos hoteles ofrecen un buen sitio para hacer water start, alquilar o guardar el material."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Wikipedia, Mũi Né",
+       "url": "https://en.wikipedia.org/wiki/M%C5%A9i_N%C3%A9"
+      },
+      {
+       "label": "Wikivoyage, Mui Ne",
+       "url": "https://en.wikivoyage.org/wiki/Mui_Ne"
+      }
+     ]
+    },
+    "sousleau": {
+     "story": {
+      "fr": "Hòn Mun a été désignée première aire marine protégée du Vietnam. L'aire marine protégée de Phú Quốc, créée en 2007, vise à protéger des zones de récifs coralliens, des herbiers et des mangroves. De nombreuses îles de Côn Đảo sont protégées depuis 1984 dans le cadre d'un parc national, où l'on trouve des récifs coralliens.",
+      "en": "Hòn Mun was designated Vietnam's first marine protected area. The Phú Quốc Marine Protected Area, established in 2007, aims to secure coral reef zones, seagrass beds and mangrove forests. Many of the Côn Đảo islands have had protected status since 1984 as part of a national park, which includes coral reefs.",
+      "es": "Hòn Mun fue designada la primera área marina protegida de Vietnam. El Área Marina Protegida de Phú Quốc, establecida en 2007, tiene como objetivo proteger zonas de arrecifes de coral, praderas marinas y manglares. Muchas de las islas de Côn Đảo tienen estatus protegido desde 1984 como parte de un parque nacional, que incluye arrecifes de coral."
+     },
+     "tips": [
+      {
+       "fr": "À Hòn Mun, la meilleure période va de mars à septembre ; évite octobre et novembre, saison des pluies et des tempêtes à Nha Trang, quand la mer agitée fait souvent annuler les sorties en bateau.",
+       "en": "At Hòn Mun, the best time is between March and September; avoid October and November, Nha Trang's rainy and storm season, when rough seas regularly lead to cancelled boat trips.",
+       "es": "En Hòn Mun, la mejor época va de marzo a septiembre; evita octubre y noviembre, la temporada de lluvias y tormentas de Nha Trang, cuando el mar agitado obliga a menudo a cancelar las salidas en barco."
+      },
+      {
+       "fr": "À Hòn Mun, la plongée a été suspendue en 2022 pour protéger le récif et les règles ont changé plusieurs fois depuis : confirme le statut actuel avec ton opérateur avant de réserver.",
+       "en": "At Hòn Mun, scuba diving was suspended in 2022 to protect the reef and the regulations have changed several times since, so confirm the current status with your operator before booking.",
+       "es": "En Hòn Mun, el buceo se suspendió en 2022 para proteger el arrecife y la normativa ha cambiado varias veces desde entonces, así que confirma el estado actual con tu operador antes de reservar."
+      },
+      {
+       "fr": "À Phú Quốc, la saison des pluies va d'avril à novembre et la saison sèche de décembre à mars.",
+       "en": "On Phú Quốc, the rainy season runs from April to November and the dry season from December to March.",
+       "es": "En Phú Quốc, la temporada de lluvias va de abril a noviembre y la temporada seca de diciembre a marzo."
+      }
+     ],
+     "sources": [
+      {
+       "label": "Local Vietnam, Hon Mun Island",
+       "url": "https://localvietnam.com/khanh-hoa/nha-trang/hon-mun-island/"
+      },
+      {
+       "label": "Wikipedia, Phú Quốc",
+       "url": "https://en.wikipedia.org/wiki/Ph%C3%BA_Qu%E1%BB%91c"
+      },
+      {
+       "label": "Wikipedia, Côn Đảo",
+       "url": "https://en.wikipedia.org/wiki/C%C3%B4n_%C4%90%E1%BA%A3o"
       }
      ]
     }
