@@ -286,24 +286,26 @@
     return {lang,countries:out};
   }
   /* Meilleurs mois d’une famille, d’après nos spots du pays, avec la règle EXACTE du calendrier Saisons de la fiche
-     (SpotDataModel.topMonths : les mois au plus haut niveau de l’année, au moins « possible »). Chaque ligne du calendrier
+     (SpotDataModel.topMonths(y, a) : les mois au plus haut niveau de l’année, au moins « possible » ; « toute l’année » seulement si les douze notes tiennent dans 0,08). Chaque ligne du calendrier
      d’une fiche compte : un spot, un sport de la famille, avec des normales.
      - all : les mois « Top » pour toutes ces lignes. C’est ce que le guide appelle les meilleurs mois du pays ; « toute
        l’année » seulement si les douze mois le sont partout.
      - most : faute de mois commun, les mois « Top » pour la moitié des lignes ou plus (dit « surtout »).
      Bande des douze mois : « best » (toutes les lignes), « good » (la moitié ou plus), « low ». Ainsi un mois de mousson,
-     « Top » à Kovalam mais pas à Varkala, n’est jamais donné comme meilleur mois de l’Inde. null si aucune normale. */
+     « Top » à Kovalam mais pas à Varkala, n’est jamais donné comme meilleur mois de l’Inde. null si aucune normale, « unseen » si tout le vent de la famille est non vu. */
   function bestMonths(spots,family,climate,SDM){
     if(!SDM||!climate||!FAMILIES[family]||typeof SDM.topMonths!=='function')return null;
-    const votes=Array(12).fill(0);let rows=0;const ids=new Set();
+    const votes=Array(12).fill(0);let rows=0,unseen=0;const ids=new Set();
     for(const s of spots||[]){
       const c=climate[s.id];if(!c)continue;
       for(const a of (s.sports||[]).filter(a=>FAMILIES[family].includes(a))){
+        /* Vent non vu (SpotDataModel.WIND_SEEN) : pas de note, donc pas de ligne ; si toute la famille est dans ce cas, on le dit. */
+        if(['kitesurf','windsurf','wingfoil'].includes(a)&&SDM.WIND_SEEN!=null){const k=(SDM.month(c,0)||{}).kiteMax;if(k!=null&&k<=SDM.WIND_SEEN){unseen++;continue;}}
         const y=SDM.year(c,a,s.level);if(!y.some(v=>v!=null&&Number.isFinite(v)))continue;
-        rows++;ids.add(s.id);for(const m of SDM.topMonths(y).months)votes[m]++;
+        rows++;ids.add(s.id);for(const m of SDM.topMonths(y,a).months)votes[m]++;
       }
     }
-    if(!rows)return null;
+    if(!rows)return unseen?'unseen':null;
     const share=votes.map(v=>v/rows);
     const all=votes.map((v,m)=>v===rows?m:-1).filter(m=>m>=0);
     const most=all.length?[]:share.map((v,m)=>v>=.5?m:-1).filter(m=>m>=0);

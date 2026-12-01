@@ -18,15 +18,23 @@
   function month(c, m) {
     if (!c) return null;
     const a = c.air || {}, w = c.wave || null, g = k => (a[k] ? a[k][m] : null), v = k => (w && w[k] ? w[k][m] : null);
+    /* Part de jours ventés du mois le plus venté de l’année : dit si nos normales de vent voient le vent du spot (WIND_SEEN). */
+    const kites = Array.isArray(a.kite) ? a.kite.filter(has) : [];
     return {
       m, sea: c.sea ? c.sea[m] : null, tx: g('tx'), tn: g('tn'), rain: g('rain'), wet: g('wet'), sun: g('sun'), day: g('day'),
-      wind: g('wind'), gust: g('gust'), kite: g('kite'), wdir: g('wdir'), rh: g('rh'),
+      wind: g('wind'), gust: g('gust'), kite: g('kite'), kiteMax: kites.length ? Math.max(...kites) : null, wdir: g('wdir'), rh: g('rh'),
       hs: v('hs'), p90: v('p90'), tp: v('tp'), dir: v('dir'), calm: v('calm'), flat: v('flat'), h1: v('h1'), h2: v('h2'), big: v('big'),
       waves: !!w
     };
   }
 
   const WATER_ACTS = ['baignade', 'snorkeling', 'plongee'];
+  /* Kitesurf, windsurf, wingfoil. « Jours ventés » (air.kite) = jours dont le vent maximal à 10 m atteint 7 m/s (~25 km/h)
+     dans NASA POWER, une maille d’environ 50 km. Si même le mois le plus venté n’a pas plus d’un jour sur deux venté, cette
+     maille ne voit pas le vent qui fait le spot (brise thermique, effet de couloir ou de relief : Tarifa, Mũi Né, Cabarete,
+     Paracas, La Ventana, Hood River, lacs alpins). On ne note pas ces mois plutôt que d’afficher un « peu favorable » ou une
+     saison fausse (Tarifa sortait en hiver ; ses sources disent mai à septembre). Recalibrage du 1er déc. 2026. */
+  const WIND_SEEN = 50;
   /* Note de 0 à 1 d’une activité pour un mois. level = niveau indiqué du spot (vagues). */
   function score(act, d, level) {
     if (!d) return null;
@@ -52,20 +60,37 @@
         s = blend([[warm(13, 26), .35], [calm, .25], [dry, .17], [sunny, .11], [still, .12]]);
         break;
       case 'surf': case 'bodyboard': {
+        /* Recalibré le 1er déc. 2026 sur la vérité de terrain sourcée (20 spots de surf), pour les niveaux intermédiaire et
+           expert seulement. Avant, la taille (× 1,15 puis plafond à 1) touchait 1 presque tous les mois d’un spot exposé, et
+           la note restait « Top » toute l’année.
+           - Taille × 0,9 au lieu de × 1,15 : la note de taille ne plafonne plus dès qu’il y a de la houle.
+           - Expert : la houle moyenne (1,25 à 2,5 m au large) compte 0,6 au lieu de 0,85, la grosse houle (plus de 2,5 m)
+             garde 1 : la saison des grosses houles se détache.
+           - La période (houle de fond) pèse 0,26 au lieu de 0,14, la taille 0,5 au lieu de 0,62.
+           Valeurs choisies en validation croisée emboîtée (un spot laissé de côté : 46 plis sur 55 ; 5 plis : réglages
+           voisins), parmi 4 × 4 × 5 combinaisons (retenu/eval.mjs du recalibrage).
+           Débutant, « variable » (niveau à évaluer) et niveau inconnu gardent la formule d’avant : la vérité n’a que trois
+           spots débutants et aucun « variable », on n’extrapole pas (essayé : la houle de mousson de Kovalam passait devant
+           la saison sèche). */
         let fit = null;
+        const tuned = level === 'intermediaire' || level === 'expert';
         if (d.waves && has(d.h1)) {
           const h1 = d.h1 / 100, h2 = d.h2 / 100, big = d.big / 100;
           fit = level === 'debutant' ? h1 + .35 * h2
-            : level === 'expert' ? .25 * h1 + .85 * h2 + big
+            : level === 'expert' ? .15 * h1 + .6 * h2 + big
             : .55 * h1 + h2 + .3 * big;
-          fit = clamp(fit * 1.15);
+          fit = clamp(fit * (tuned ? .9 : 1.15));
         }
-        s = blend([[fit, .62], [ramp(d.tp, 7, 12), .14], [warm(13, 22), .09], [has(d.wind) ? 1 - ramp(d.wind, 24, 40) : null, .09], [dry, .06]]);
+        s = blend([[fit, tuned ? .5 : .62], [ramp(d.tp, 7, 12), tuned ? .26 : .14], [warm(13, 22), .09], [has(d.wind) ? 1 - ramp(d.wind, 24, 40) : null, .09], [dry, .06]]);
         if (fit == null) s = null;
         break;
       }
       case 'kitesurf': case 'windsurf': case 'wingfoil':
-        s = blend([[ramp(d.kite, 15, 65), .65], [warm(14, 24), .15], [sunny, .1], [has(d.big) ? 1 - d.big / 100 : null, .1]]);
+        /* Vent du spot invisible dans nos normales (WIND_SEEN) : pas de note. */
+        if (has(d.kiteMax) && d.kiteMax <= WIND_SEEN) return null;
+        /* Jours ventés : note pleine à 95 % des jours (avant 65 % : Dakhla, Le Morne, El Gouna sortaient « Top » dix à douze
+           mois). Même choix dans les 17 plis de la validation croisée. */
+        s = blend([[ramp(d.kite, 15, 95), .65], [warm(14, 24), .15], [sunny, .1], [has(d.big) ? 1 - d.big / 100 : null, .1]]);
         if (has(d.gust) && d.gust > 48) s *= .85;
         break;
       case 'paddle': case 'kayak':
@@ -95,11 +120,25 @@
     return { months, ranges: ranges(months), top };
   }
   /* Meilleurs mois du calendrier Saisons de la fiche (spot-data.js, calendar) : les mois au niveau le plus haut atteint
-     dans l’année, si ce niveau est au moins « possible ». Douze mois à ce niveau : « toute l’année ». La même règle sert
-     au guide des pays (cultures-model.js, bestMonths) : le guide ne peut pas dire autre chose que les fiches. */
-  function topMonths(scores) {
-    const lv = (scores || []).map(level), top = Math.max(-1, ...lv.filter(v => v != null));
-    const months = top >= 1 ? lv.map((L, m) => (L === top ? m : -1)).filter(m => m >= 0) : [];
+     dans l’année, si ce niveau est au moins « possible ». La même règle sert au guide des pays (cultures-model.js,
+     bestMonths) : le guide ne peut pas dire autre chose que les fiches.
+     « Toute l’année » pour les vagues et le vent (act dans SEASON.band, 1er déc. 2026) : seulement si les douze notes
+     tiennent dans SEASON.near (0,08, la tolérance de best) ; nos moyennes ne voient alors aucune saison. Si les douze mois
+     sont au même niveau mais que les notes montrent une saison, on garde les mois proches du meilleur : à moins de 0,08,
+     ou de SEASON.band (35 %) de l’écart entre le meilleur et le moins bon mois. Exemple : G-Land, tout « Bon », 0,57 en
+     saison des pluies et 0,69 en saison sèche : de mai à octobre, plus « toute l’année ». Les sources de la vérité de
+     terrain nomment toujours une meilleure saison pour un spot de surf ou de vent. Les mois retenus restent des mois du
+     meilleur niveau des barres. Sous l’eau, pas de changement : des spots y sont bons toute l’année (Bonaire, Silfra). */
+  const SEASON = { near: .08, band: { surf: .35, bodyboard: .35, kitesurf: .35, windsurf: .35, wingfoil: .35 } };
+  function topMonths(scores, act) {
+    const list = scores || [], lv = list.map(level), top = Math.max(-1, ...lv.filter(v => v != null));
+    let months = top >= 1 ? lv.map((L, m) => (L === top ? m : -1)).filter(m => m >= 0) : [];
+    const band = SEASON.band[act];
+    if (band != null && months.length === 12) {
+      const hi = Math.max(...list), gap = hi - Math.min(...list);
+      /* 1e-9 : les notes sont arrondies au centième, l’écart 0,70 − 0,62 ne doit pas dépasser 0,08 par erreur d’arrondi. */
+      if (gap > SEASON.near + 1e-9) { const cut = hi - Math.max(SEASON.near, band * gap) - 1e-9; months = months.filter(m => list[m] >= cut); }
+    }
     return { level: top, months, ranges: ranges(months) };
   }
   /* Périodes en toutes lettres, dans la langue de l’app, sans point médian ni tiret : « en mars, en mai et de juillet à
@@ -477,7 +516,7 @@
 
   const coachApi = { coach, coachKind, ripSafety, parseLive, windSide, windBand, swellBand, periodBand, COACH_LEVELS };
 
-  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, best, topMonths, ranges, LEVELS, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
+  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SpotDataModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

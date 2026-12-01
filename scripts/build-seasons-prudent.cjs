@@ -7,8 +7,9 @@
  *                 ∩ « meilleurs mois » du modèle climatique (spot-data-model.js, data/climate.json)
  *                 − mois à risque sourcés (data/sources/season-risks.json, saisi à la main avec sa source).
  *
- * Règle du modèle : SpotDataModel.best(year(climat, activité, niveau)) = mois à moins de 0,08 de la
- * meilleure note et au moins « possible ». Si le spot propose une activité dans l’eau (baignade,
+ * Règle du modèle : pour le surf et le vent, SpotDataModel.topMonths(year(climat, activité, niveau), activité) = la même
+ * règle que le calendrier Saisons de la fiche (mois du meilleur niveau, au moins « possible »). Sous l’eau,
+ * SpotDataModel.best = mois à moins de 0,08 de la meilleure note et au moins « possible ». Si le spot propose une activité dans l’eau (baignade,
  * snorkeling, plongée), seules ces activités comptent (le modèle d’un surfeur ne doit pas valider la
  * mousson pour des nageurs) ; sinon on prend l’union de toutes les activités du spot.
  * Un spot sans mois commun n’apparaît pas dans le filtre ni dans les rails. C’est un repère indicatif,
@@ -35,7 +36,10 @@ function modelMonths(spot,climate){
   const sports=spot.sports||[];
   const inWater=sports.filter(a=>M.WATER_ACTS.includes(a));
   const basis=inWater.length?inWater:sports;
-  return [...new Set(basis.flatMap(a=>M.best(M.year(climate,a,spot.level)).months))].sort((a,b)=>a-b);
+  /* Sous l’eau (modèle inchangé par le recalibrage) : les mois à moins de 0,08 de la meilleure note, comme avant.
+     Surf et vent : la règle de la fiche, pour que le filtre « En saison » et la fiche disent la même chose. */
+  const pick=a=>inWater.length?M.best(M.year(climate,a,spot.level)).months:M.topMonths(M.year(climate,a,spot.level),a).months;
+  return [...new Set(basis.flatMap(pick))].sort((a,b)=>a-b);
 }
 /* Mois exclus pour un spot : ceux d’une entrée sourcée de data/sources/season-risks.json. */
 function banned(risks,id){

@@ -56,7 +56,7 @@ test('le modèle d’un surfeur ne valide pas la mousson pour des nageurs (activ
   assert.deepEqual(P.modelMonths(kata,climate.kata),M.best(M.year(climate.kata,'baignade',kata.level)).months);
   /* sans activité dans l’eau : l’union de toutes les activités */
   const surfOnly={sports:['surf','kitesurf'],level:'intermediaire'};
-  const union=[...new Set(['surf','kitesurf'].flatMap(a=>M.best(M.year(climate.hossegor,a,'intermediaire')).months))].sort((a,b)=>a-b);
+  const union=[...new Set(['surf','kitesurf'].flatMap(a=>M.topMonths(M.year(climate.hossegor,a,'intermediaire'),a).months))].sort((a,b)=>a-b);
   assert.deepEqual(P.modelMonths(surfOnly,climate.hossegor),union);
   assert.deepEqual(P.modelMonths(kata,null),[]);
 });

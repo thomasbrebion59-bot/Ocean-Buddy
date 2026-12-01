@@ -130,23 +130,41 @@
      douze mois en barres dont la hauteur et la teinte disent la qualité, le mois choisi entouré ; la légende, puis la
      période en toutes lettres. Les barres restent des boutons (data-sd-month) : toucher un mois le choisit. */
   const monthShort = m => monthName(m, 'short');
+  /* Sport de vent dont le vent du spot ne se voit pas dans nos normales (SpotDataModel.WIND_SEEN : pas plus d’un jour sur
+     deux venté au meilleur mois) : le modèle ne le note pas. On le garde dans la liste et on le dit, avec un renvoi vers
+     la météo du jour de la fiche, plutôt que de le cacher ou de donner une saison fausse. */
+  const WIND_ACTS = ['kitesurf', 'windsurf', 'wingfoil'];
+  const windUnseen = (c, a) => { if (!WIND_ACTS.includes(a)) return false; const k = (M.month(c, 0) || {}).kiteMax; return k != null && k <= M.WIND_SEEN; };
+  const UNSEEN_TXT = 'Vent local : nos moyennes ne le voient pas. Regarde l’onglet Conditions pour le vent du jour.';
+  const UNSEEN_BTN = 'Voir les conditions du jour';
+  const UNSEEN_SUB = 'moyenne du secteur, sans le vent local';
+  /* Sports du calendrier (notés, ou vent non vu) et sport affiché : le même calcul pour le calendrier, la note de bas et le désaccord. */
+  const calActs = (s, c) => (typeof spotSports === 'function' ? spotSports(s) : s.sports).filter(a => windUnseen(c, a) || M.year(c, a, s.level).some(v => v != null));
+  const calAct = (s, c) => { const acts = calActs(s, c), want = selAct || curAct(s); return acts.includes(want) ? want : acts[0]; };
+  /* Mois du meilleur niveau que la règle « toute l’année seulement si l’année est plate » ne retient pas : barres atténuées. */
+  const offSeason = (y, a) => { const t = M.topMonths(y, a), keep = new Set(t.months); return y.map((v, m) => t.level >= 1 && M.level(v) === t.level && !keep.has(m)); };
+  const OFF_TXT = 'hors pleine saison', OFF_SENT = 'Hors pleine saison.';
   function calendar(s, c) {
-    const acts = (typeof spotSports === 'function' ? spotSports(s) : s.sports).filter(a => M.year(c, a, s.level).some(v => v != null));
+    const acts = calActs(s, c);
     if (!acts.length) return '';
-    const want = selAct || curAct(s), a = acts.includes(want) ? want : acts[0], now = new Date().getMonth();
+    const a = calAct(s, c), now = new Date().getMonth();
     const chip = x => `${typeof sportIcon === 'function' ? sportIcon(x) : ''}<span>${esc(sportLabel(x))}</span>`;
     const pick = acts.length > 1
       ? `<div class="sd-acts" role="group" aria-label="Choisir le sport">${acts.map(x => `<button type="button" class="sd-act" data-sd-pick="${x}" aria-pressed="${x === a}">${chip(x)}</button>`).join('')}</div>`
       : `<div class="sd-acts"><span class="sd-act is-only">${chip(a)}</span></div>`;
     /* La période affichée sous les barres = les mois de la meilleure barre, pour que le libellé et les barres disent la
        même chose (douze mois « Top » : « toute l’année »). Règle partagée avec le guide des pays : SpotDataModel.topMonths. */
-    const y = M.year(c, a, s.level), b = M.topMonths(y);
+    if (windUnseen(c, a)) return `<div class="sd-cal" role="group" aria-label="Calendrier des activités">${pick}
+      <small class="sd-cal-when sd-unseen">${esc(UNSEEN_TXT)}</small>
+      <button type="button" class="sd-unseen-btn" data-sd-conditions>${esc(UNSEEN_BTN)}</button>
+    </div>`;
+    const y = M.year(c, a, s.level), b = M.topMonths(y, a), off = offSeason(y, a);
     const bars = y.map((v, m) => {
       const L = M.level(v);
-      return `<button type="button" class="sd-cell sd-mbar l${L ?? 'x'}${m === selMonth ? ' sel' : ''}${m === now ? ' now' : ''}" data-sd-month="${m}" data-sd-act="${a}" aria-pressed="${m === selMonth}" aria-label="${esc(monthName(m))} : ${esc(L == null ? 'donnée indisponible' : LEVEL_TXT[L])}"><i aria-hidden="true"></i><span aria-hidden="true"${NT}>${esc(monthShort(m))}</span></button>`;
+      return `<button type="button" class="sd-cell sd-mbar l${L ?? 'x'}${off[m] ? ' off' : ''}${m === selMonth ? ' sel' : ''}${m === now ? ' now' : ''}" data-sd-month="${m}" data-sd-act="${a}" aria-pressed="${m === selMonth}" aria-label="${esc(monthName(m))} : ${esc(L == null ? 'donnée indisponible' : LEVEL_TXT[L])}"><i aria-hidden="true"></i><span aria-hidden="true"${NT}>${esc(monthShort(m))}</span></button>`;
     }).join('');
     const seen = new Set(y.map(v => M.level(v)));
-    const legend = [3, 2, 1, 0].filter(L => L > 0 || seen.has(0)).map(L => `<span><i class="l${L}"></i>${esc(LEVEL_TXT[L])}</span>`).join('');
+    const legend = [3, 2, 1, 0].filter(L => L > 0 || seen.has(0)).map(L => `<span><i class="l${L}"></i>${esc(LEVEL_TXT[L])}</span>`).join('') + (off.some(Boolean) ? `<span><i class="off"></i>${esc(OFF_TXT)}</span>` : '');
     return `<div class="sd-cal" role="group" aria-label="Calendrier des activités">${pick}
       <div class="sd-year">${bars}</div>
       <div class="sd-legend" aria-hidden="true">${legend}</div>
@@ -176,7 +194,10 @@
     return `<div class="fx-reading sd-reading k-${key}${art ? ' has-art' : ''}">${icon(I[ic], 'fx-ic')}<span class="fx-label">${esc(label)}</span><span class="fx-value"><span class="fx-num">${esc(n)}</span>${unit ? `<span class="fx-unit">${esc(unit)}</span>` : ''}</span><span class="fx-sub">${esc(sub)}</span>${art ? `<img class="sd-art" src="${art}" alt="" width="420" height="420" loading="lazy" decoding="async" draggable="false">` : ''}</div>`;
   }
   function monthCard(s, c) {
-    const d = M.month(c, selMonth), act = selAct || curAct(s), sc = M.score(act, d, s.level), L = M.level(sc);
+    const c0 = c, d = M.month(c, selMonth), act = selAct || curAct(s), sc = M.score(act, d, s.level);
+    /* Mois du meilleur niveau mais hors pleine saison : on le dit, un niveau plus bas, plutôt que « top » à côté d’une période qui l’exclut. */
+    const isOff = sc != null && offSeason(M.year(c, act, s.level), act)[selMonth];
+    const L = isOff ? Math.max(1, M.level(sc) - 1) : M.level(sc);
     const tiles = [];
     if (d.sea != null) { const c = uConv('temp', d.sea); tiles.push(reading('water', 'Eau', num(c.v, c.d), c.unit, 'moyenne de surface', 'sea')); }
     if (d.tx != null) tiles.push(reading('temp', 'Air', `${num(uConv('temp', d.tx).v)}°`, `/ ${num(uConv('temp', d.tn).v)}°`, 'max / min du jour', 'air'));
@@ -184,14 +205,15 @@
     if (d.wet != null) { const [n, u] = unitParts(d.wet); tiles.push(reading('rain', 'Pluie', n, u, `${num(d.rain)} mm dans le mois`, 'rain')); }
     /* Houle : la période à côté de la hauteur, comme dans Conditions (« m (12 s) ») ; la direction en sous-ligne. */
     if (d.waves) { const c = uConv('length', d.hs); tiles.push(reading('wave', 'Houle au large', num(c.v, c.d), `${c.unit} (${num(d.tp)} s)`, M.DIR_FROM[d.dir] ? `venue ${M.DIR_FROM[d.dir]}` : '', 'wave')); }
-    if (d.wind != null) { const c = uConv('wind', d.wind); tiles.push(reading('wind', 'Vent', num(c.v, c.d), c.unit, d.kite != null ? `${num(d.kite)} % de jours ≥ ${uShow('wind', 25).replace(' ', ' ')}` : '', 'wind')); }
+    if (d.wind != null) { const c = uConv('wind', d.wind); tiles.push(reading('wind', 'Vent', num(c.v, c.d), c.unit, windUnseen(c0, act) ? UNSEEN_SUB : d.kite != null ? `${num(d.kite)} % de jours ≥ ${uShow('wind', 25).replace(' ', ' ')}` : '', 'wind')); }
     /* Les tuiles qui ont leur bande peinte d’abord : chaque rangée de trois garde la même hauteur. */
     tiles.sort((x, y) => (y.includes(' has-art') ? 1 : 0) - (x.includes(' has-art') ? 1 : 0));
     /* Verdict : une pastille à elle seule (gabarit « <b>{0} : {1}</b> », traduit d’un bloc par i18n.js, ponctuation de la
        langue) ; le titre « En novembre » dit déjà le mois, le verdict ne le répète plus. Puis les raisons (verdictWhy). */
     const head = L == null ? '' : `<b>${esc(sportLabel(act))} : ${esc(LEVEL_TXT[L].toLowerCase())}</b>`;
     const why = verdictWhy(act, d);
-    const verdict = L == null ? '' : `<p class="sd-verdict l${L}"><span class="sd-vmain">${head}</span>${why ? ' ' + why : ''}</p>`;
+    /* Vent non vu : la phrase « vent local » n’est écrite qu’une fois, sous le calendrier. */
+    const verdict = L == null ? '' : `<p class="sd-verdict l${L}"><span class="sd-vmain">${head}</span>${why ? ' ' + why : ''}${isOff ? `${why ? '.' : ''} <span>${esc(OFF_SENT)}</span>` : ''}</p>`;
     return `<div class="sd-month" aria-live="polite">
       <div class="sd-month-head"><h4 class="fx-title fx-title-s">En ${esc(monthName(selMonth))}</h4>${monthPicker()}</div>
       ${verdict}
@@ -313,8 +335,9 @@
     /* Maquette du 29 nov. : le titre « Quand partir » est lu par les lecteurs d’écran (la barre de l’app dit « Saisons ») ;
        le désaccord carnet / moyennes reste en tête ; le rappel « moyennes de plusieurs années, jamais une prévision »
        reste visible, en note, sous la frise des mois. */
-    host.innerHTML = `<header class="sd-head"><h3 class="fx-title sr-only">Quand partir</h3>${seasonsGap(s) ? `<p class="sd-gap">${GAP_NOTE}</p>` : ''}</header>
-      ${calendar(s, c)}<p class="sd-calc">${CALC_NOTE}</p>${monthCard(s, c)}${charts(c)}${rose(c)}${table(c)}${sources(c)}`;
+    const shown = calActs(s, c), unseenAll = shown.length > 0 && shown.every(x => windUnseen(c, x)), noBars = shown.length ? windUnseen(c, calAct(s, c)) : true;
+    host.innerHTML = `<header class="sd-head"><h3 class="fx-title sr-only">Quand partir</h3>${seasonsGap(s) && !unseenAll ? `<p class="sd-gap">${GAP_NOTE}</p>` : ''}</header>
+      ${calendar(s, c)}${noBars ? '' : `<p class="sd-calc">${CALC_NOTE}</p>`}${monthCard(s, c)}${charts(c)}${rose(c)}${table(c)}${sources(c)}`;
   }
 
   /* Aperçu dans « Le spot » et repère dans l’en-tête */
@@ -496,6 +519,7 @@
     if (m && $('#dSeasons')?.contains(m)) { selMonth = +m.dataset.sdMonth; if (m.dataset.sdAct) selAct = m.dataset.sdAct; refresh(); return; }
     const st = e.target.closest('[data-sd-step]');
     if (st) { selMonth = (selMonth + (+st.dataset.sdStep) + 12) % 12; refresh(); return; }
+    if (e.target.closest('[data-sd-conditions]')) { typeof showDetailCat === 'function' && showDetailCat('meteo'); return; }
     if (e.target.closest('[data-sd-open]')) { typeof showDetailCat === 'function' && showDetailCat('saisons'); }
   });
   /* Sur ordinateur, survoler une colonne choisit le mois. */

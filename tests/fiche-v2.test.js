@@ -395,7 +395,7 @@ test('Saisons : un titre sans sur-titre, relevés du mois en composant de la fic
   /* Maquette du 29 nov. 2026 : le titre est lu par les lecteurs d’écran (la barre de l’app dit « Saisons ») et le rappel
      « jamais une prévision » reste visible, juste sous la frise des mois. */
   assert.match(seasons, /<header class="sd-head"><h3 class="fx-title sr-only">Quand partir<\/h3>/);
-  assert.match(seasons, /\$\{calendar\(s, c\)\}<p class="sd-calc">\$\{CALC_NOTE\}<\/p>/);
+  assert.match(seasons, /\$\{calendar\(s, c\)\}\$\{noBars \? '' : `<p class="sd-calc">\$\{CALC_NOTE\}<\/p>`\}/);
   assert.match(js, /const CALC_NOTE = 'Calculé d’après les moyennes de plusieurs années\. Ce n’est jamais une prévision\.';/);
   assert.doesNotMatch(seasons, /sd-kicker|L’année à|Mois par mois, ce que la mer/);
   /* La tuile peut porter une petite bande peinte (has-art, maquette du 29 nov.) : le composant reste celui de la fiche. */
@@ -423,7 +423,7 @@ test('Saisons : période sous le sport = mois de la meilleure case, « Bon » d�
   const js = read('spot-data.js'), cal = js.slice(js.indexOf('function calendar'), js.indexOf('function calendar') + 2000);
   /* Libellé et cases disent la même chose : les mois au meilleur niveau atteint (douze « Top » : « toute l’année »). */
   /* Règle partagée avec le guide des pays depuis le 29 nov. 2026 : SpotDataModel.topMonths. */
-  assert.match(cal, /const y = M\.year\(c, a, s\.level\), b = M\.topMonths\(y\);/);
+  assert.match(cal, /const y = M\.year\(c, a, s\.level\), b = M\.topMonths\(y, a\), off = offSeason\(y, a\);/);
   const M = require('../spot-data-model.js');
   /* Niveaux 3 3 3 3 3 1 1 2 2 3 3 3 (Varkala) : les mois « Top », d’octobre à mai. */
   const lv = [.8, .8, .8, .8, .8, .4, .4, .6, .6, .8, .8, .8];

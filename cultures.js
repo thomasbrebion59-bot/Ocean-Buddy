@@ -429,6 +429,7 @@
       const k=c+'|'+el.dataset.cgMonths;if(!monthsDone.has(k))return;const r=monthsDone.get(k);
       if(r==='off'){say(el,'Repère indisponible hors connexion.');return;}
       if(r==='none'){say(el,'Repère indisponible pour le moment.');return;}
+      if(r==='unseen'){say(el,'Vent local : nos moyennes ne le voient pas. Regarde la fiche de chaque spot.');return;}
       if(!r){say(el,'Pas encore de repère pour ces spots.');return;}
       el.classList.remove('is-wait');
       const t=monthsText(r,monthLong);

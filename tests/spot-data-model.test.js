@@ -383,3 +383,67 @@ test('périodes en toutes lettres : ni point médian ni tiret, en français, en 
   assert.match(js, /<small translate="no" data-no-i18n>\$\{esc\(periodText\(rng\.length \? rng : \[\[peak, peak\]\], true\)\)\}<\/small>/);
   assert.match(js, /const periodText = \(ranges, mostly\) => M\.periodText\(ranges, m => monthName\(m\), uiLang\(\), mostly\);/);
 });
+
+test('recalibrage des saisons (1er déc. 2026) : vent non vu, année plate, « toute l’année » plus rare', () => {
+  const c = { sea: twelve(() => 22), air: { tx: twelve(() => 26), tn: twelve(() => 18), rain: twelve(() => 20), wet: twelve(() => 4), sun: twelve(() => 8), wind: twelve(() => 20), gust: twelve(() => 30), kite: twelve(m => [10, 12, 20, 30, 40, 48, 50, 45, 30, 20, 12, 10][m]) } };
+  const d = M.month(c, 6);
+  assert.equal(d.kiteMax, 50, 'part de jours ventés du mois le plus venté');
+  /* Vent non vu : pas plus d’un jour sur deux venté au meilleur mois, donc pas de note (et pas de saison fausse). */
+  assert.equal(M.WIND_SEEN, 50);
+  for (const a of ['kitesurf', 'windsurf', 'wingfoil']) assert.equal(M.score(a, d, 'intermediaire'), null, a);
+  assert.deepEqual(M.year(c, 'kitesurf', 'intermediaire').filter(v => v != null), []);
+  assert.deepEqual(M.topMonths(M.year(c, 'kitesurf', 'intermediaire'), 'kitesurf').months, [], 'aucun meilleur mois');
+  /* Un jour de plus que le seuil : le vent est vu et noté. */
+  const seen = JSON.parse(JSON.stringify(c)); seen.air.kite[6] = 51;
+  assert.ok(M.score('kitesurf', M.month(seen, 6), 'intermediaire') > 0.3);
+  /* Le vent est noté plein à 95 % de jours ventés (avant 65 %). */
+  const base = { kite: 95, tx: 26, tn: 18, sun: 8, gust: 30, kiteMax: 95 }, mid = { ...base, kite: 65 };
+  assert.ok(M.score('kitesurf', base) > M.score('kitesurf', mid) + 0.1, '65 % de jours ventés n’est plus la note pleine');
+  /* Douze mois au même niveau mais des notes qui montrent une saison : moins de douze mois en surf et en vent. */
+  const slope = [.57, .57, .58, .60, .64, .68, .70, .68, .64, .60, .57, .57];
+  assert.equal(new Set(slope.map(M.level)).size, 1, 'même niveau toute l’année');
+  const surf = M.topMonths(slope, 'surf'); assert.ok(surf.months.length < 12 && surf.months.length > 0); assert.ok(surf.months.includes(6));
+  assert.ok(M.topMonths(slope, 'kitesurf').months.length < 12);
+  assert.ok(M.topMonths(slope, 'surf').months.every(m => slope[m] >= .70 - .08 - 1e-6), 'à moins de 0,08 du meilleur mois (écart de 0,13 : 35 % font moins)');
+  /* Année vraiment plate (écart de 0,08 ou moins) : « toute l’année ». */
+  const flat = [.60, .61, .62, .63, .64, .65, .66, .67, .68, .65, .62, .60];
+  assert.deepEqual(M.topMonths(flat, 'surf').ranges, [[0, 11]]);
+  assert.deepEqual(M.topMonths(Array(12).fill(.6), 'kitesurf').ranges, [[0, 11]]);
+  /* Sans activité, ou sous l’eau : règle inchangée, douze mois restent « toute l’année » même avec un écart. */
+  assert.deepEqual(M.topMonths(slope).ranges, [[0, 11]]);
+  assert.deepEqual(M.topMonths(slope, 'plongee').ranges, [[0, 11]], 'sous l’eau inchangé');
+  assert.deepEqual(M.topMonths(slope, 'baignade').ranges, [[0, 11]]);
+  /* Les barres gardent leur sens : les mois retenus sont des mois du meilleur niveau. */
+  for (const m of surf.months) assert.equal(M.level(slope[m]), surf.level);
+  /* Surf intermédiaire et expert : la taille ne plafonne plus (× 0,9) ; débutant inchangé. */
+  const big = { waves: true, h1: 100, h2: 60, big: 0, tp: 12, tx: 22, tn: 16, wind: 15, wet: 0, sea: 20, hs: 2 };
+  assert.ok(M.score('surf', big, 'expert') < M.score('surf', { ...big, h2: 100 }, 'expert') + 1e-9);
+  assert.ok(M.score('surf', big, 'expert') < 0.95, 'un mois bien houleux n’atteint plus 1 d’office');
+});
+
+test('vent non vu : la fiche le dit une fois, renvoie vers Conditions, et chaque texte est traduit partout', () => {
+  const js = fs.readFileSync(path.join(root, 'spot-data.js'), 'utf8'), cult = fs.readFileSync(path.join(root, 'cultures.js'), 'utf8');
+  const keys = ['Vent local : nos moyennes ne le voient pas. Regarde l’onglet Conditions pour le vent du jour.', 'Voir les conditions du jour', 'moyenne du secteur, sans le vent local', 'hors pleine saison', 'Hors pleine saison.'];
+  const keyGuide = 'Vent local : nos moyennes ne le voient pas. Regarde la fiche de chaque spot.';
+  for (const k of keys) assert.ok(js.includes(k), k);
+  assert.ok(cult.includes(keyGuide));
+  assert.match(js, /windUnseen\(c, a\) \|\| M\.year\(c, a, s\.level\)\.some/, 'le sport reste dans la liste');
+  assert.match(js, /data-sd-conditions/); assert.match(js, /showDetailCat\('meteo'\)/, 'le bouton ouvre Conditions');
+  assert.doesNotMatch(js, /class="sd-verdict sd-unseen"/, 'la phrase n’est pas répétée dans le verdict du mois');
+  assert.match(js, /seasonsGap\(s\) && !unseenAll/, 'pas de « désaccord » quand tout le vent est non vu');
+  assert.match(js, /noBars \? '' : `<p class="sd-calc">/, 'pas de « Calculé d’après » sans barres');
+  assert.match(js, /offSeason\(y, a\)/, 'les mois du meilleur niveau retirés sont atténués');
+  /* Chaque clé est dans la source française, les dictionnaires JSON et les dictionnaires compilés (ce que l’app charge). */
+  const fr = JSON.parse(fs.readFileSync(path.join(root, 'locales', 'source', 'fr.json'), 'utf8'));
+  const frList = Array.isArray(fr) ? fr : Object.keys(fr);
+  for (const k of [...keys, keyGuide]) assert.ok(frList.includes(k), 'locales/source/fr.json : ' + k);
+  for (const l of ['en', 'es']) {
+    const t = JSON.parse(fs.readFileSync(path.join(root, 'locales', 'translations', l + '.json'), 'utf8'));
+    const compiled = fs.readFileSync(path.join(root, 'locales', l + '.js'), 'utf8');
+    for (const k of [...keys, keyGuide]) {
+      assert.ok(t[k] && t[k] !== k, l + ' : ' + k);
+      assert.doesNotMatch(t[k], /[·—–→]|\bIA\b|\bAI\b/, l);
+      assert.ok(compiled.includes(JSON.stringify(t[k]).slice(1, -1)) || compiled.includes(t[k]), 'locales/' + l + '.js : ' + k);
+    }
+  }
+});

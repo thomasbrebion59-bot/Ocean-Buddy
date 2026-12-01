@@ -11834,5 +11834,11 @@
  "Poulpy le naturaliste": "Poulpy the naturalist",
  "Poulpy le voyageur": "Poulpy the traveller",
  "Pars avec Poulpy le voyageur.": "Set off with Poulpy the traveller.",
- "xMidYMid meet": "xMidYMid meet"
+ "xMidYMid meet": "xMidYMid meet",
+ "Vent local : nos moyennes ne le voient pas. Regarde l’onglet Conditions pour le vent du jour.": "Local wind: our averages can’t see it. Check the Conditions tab for the day’s wind.",
+ "Voir les conditions du jour": "See today’s conditions",
+ "moyenne du secteur, sans le vent local": "area average, without the local wind",
+ "hors pleine saison": "outside peak season",
+ "Hors pleine saison.": "Outside peak season.",
+ "Vent local : nos moyennes ne le voient pas. Regarde la fiche de chaque spot.": "Local wind: our averages can’t see it. Check each spot’s page."
 }

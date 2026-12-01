@@ -121,8 +121,8 @@ test('meilleurs mois : la règle du calendrier Saisons de la fiche, mois « Top 
   assert.match(js, /SD\.load\('climate'\)\.then\(C=>\{/);
   assert.match(js, /M\.bestMonths\(M\.familySpots\(SPOT_LIST\(\),c,f\),f,C&&C\.spots,SDM\)/);
   assert.match(js, /<b>Les meilleurs mois<\/b> <small>d’après nos spots<\/small>/);
-  assert.match(read('cultures-model.js'), /for\(const m of SDM\.topMonths\(y\)\.months\)votes\[m\]\+\+;/);
-  assert.match(read('spot-data.js'), /b = M\.topMonths\(y\);/);
+  assert.match(read('cultures-model.js'), /for\(const m of SDM\.topMonths\(y,a\)\.months\)votes\[m\]\+\+;/);
+  assert.match(read('spot-data.js'), /b = M\.topMonths\(y, a\)/);
   /* Une période « surtout » de douze mois n’est jamais écrite « toute l’année » (cultures.js, monthsText). */
   assert.match(js, /if\(r\.mostly&&r\.months\.length===12\)return '';/);
 });
@@ -135,12 +135,12 @@ test('meilleurs mois sur les vraies normales : l’Inde n’a jamais le surf « 
   assert.notDeepEqual(JSON.parse(JSON.stringify(r.ranges)), [[0, 11]], 'jamais « toute l’année »');
   assert.equal(r.mostly, false);
   /* Chaque meilleur mois du pays est un mois « Top » du calendrier de la fiche de Varkala. */
-  const varkala = catalog.find(s => s.id === 'varkala'), top = SDM.topMonths(SDM.year(C.varkala, 'surf', varkala.level)).months;
+  const varkala = catalog.find(s => s.id === 'varkala'), top = SDM.topMonths(SDM.year(C.varkala, 'surf', varkala.level), 'surf').months;
   for (const m of r.months) assert.ok(top.includes(m), 'Varkala, mois ' + m);
   /* Aucune ligne ne dit « toute l’année » sans que toutes les fiches le disent : vérifié pour les six pays pilotes. */
   for (const c of ['Inde', 'Indonésie', 'Maroc', 'France', 'Égypte', 'Brésil']) for (const f of M.familiesOf(catalog, c)) {
     const x = M.bestMonths(M.familySpots(catalog, c, f), f, C, SDM); if (!x || x.mostly || x.all.length < 12) continue;
-    for (const s of M.familySpots(catalog, c, f)) for (const a of s.sports.filter(a => M.FAMILIES[f].includes(a))) if (C[s.id]) assert.equal(SDM.topMonths(SDM.year(C[s.id], a, s.level)).months.length, 12, `${c} ${f} ${s.id}`);
+    for (const s of M.familySpots(catalog, c, f)) for (const a of s.sports.filter(a => M.FAMILIES[f].includes(a))) if (C[s.id]) assert.equal(SDM.topMonths(SDM.year(C[s.id], a, s.level), a).months.length, 12, `${c} ${f} ${s.id}`);
   }
 });
 
@@ -326,4 +326,12 @@ test('assemblage : seules les fiches du dossier donné, validées, triées ; bui
   /* Un guide invalide arrête tout, avant toute écriture. */
   w('fiches2/a.json', { 'Pays A': { reviewed: '2026-11-29', sports: { vent: { story: I('Récit'), tips: [I('Conseil')], sources: [S] } } } });
   assert.throws(() => assemble(root, path.join(root, 'fiches2')), /aucun spot du pays ne pratique kitesurf ni windsurf/);
+});
+
+test('meilleurs mois : une famille de vent entièrement non vue le dit, au lieu de « pas encore de repère »', () => {
+  const SDMx = require('../spot-data-model.js');
+  const row12 = f => Array.from({ length: 12 }, (_, m) => f(m));
+  const calm = { sea: row12(() => 22), air: { tx: row12(() => 26), tn: row12(() => 18), wind: row12(() => 20), kite: row12(() => 30) } };
+  assert.equal(M.bestMonths([{ id: 'v', sports: ['kitesurf'] }], 'vent', { v: calm }, SDMx), 'unseen');
+  assert.match(read('cultures.js'), /r==='unseen'/);
 });
