@@ -208,11 +208,11 @@ test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « E
   for (const k of ['hello', 'thanks', 'food', 'fete', 'sea', 'respect']) assert.match(inde, new RegExp(`data-cg-open="cult:${k}"`), k);
   /* Revue du 30 nov. : plus de poignée de main pour « Pour saluer » (contre-sens pour Namaste) ni de pictogramme de l’app
      pour « Pour dire merci » : un pictogramme neutre en trait, en attendant saluer.webp et merci.webp. */
-  /* 30 nov. : la main ouverte de saluer.webp contredirait « mains jointes » (Inde, Cambodge, Sri Lanka) : ces pays gardent
-     le pictogramme neutre en trait ; les autres pays du guide ont la peinture. */
-  assert.match(inde, /data-cg-open="cult:hello"[^>]*class="cg-cult is-line"|class="cg-cult is-line"[^>]*data-cg-open="cult:hello"/);
-  assert.doesNotMatch(inde, /saluer\.webp/);
-  assert.doesNotMatch(withG.culturePage('Inde', 'hello'), /saluer\.webp/);
+  /* 1er déc. : la main ouverte de saluer.webp contredirait « mains jointes » (Inde, Cambodge, Sri Lanka) : ces pays ont
+     la peinture des mains jointes ; les autres pays du guide ont la main ouverte. */
+  assert.match(inde, /data-cg-open="cult:hello"[^>]*><span class="cg-cult-art" aria-hidden="true"><img src="assets\/guide-pays\/saluer-mains-jointes\.webp"/);
+  assert.doesNotMatch(inde, /guide-pays\/saluer\.webp/);
+  assert.match(withG.culturePage('Inde', 'hello'), /saluer-mains-jointes\.webp/);
   const salutAilleurs = Object.keys(guide.countries).filter(c => c !== 'Inde' && !/mains jointes/.test(((withG.data?.[c] || {}).hello || [])[1] || ''));
   assert.ok(salutAilleurs.some(c => /data-cg-open="cult:hello"[^>]*><span class="cg-cult-art" aria-hidden="true"><img src="assets\/guide-pays\/saluer\.webp"/.test(withG.pageHTML(c))), 'la peinture saluer.webp sert aux autres pays');
   assert.match(inde, /data-cg-open="cult:thanks"[^>]*><span class="cg-cult-art" aria-hidden="true"><img src="assets\/guide-pays\/merci\.webp"/);

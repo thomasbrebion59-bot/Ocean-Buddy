@@ -371,14 +371,15 @@
   /* « La culture » : une carte illustrée par fait du pays (saluer, merci, plat, fête, la mer, le bon geste), un mot
      dessous ; le texte, la langue et la source s’ouvrent au toucher. Illustrations peintes de assets/fiche/ ; celles qui
      manquent encore (ILLUSTRATIONS-A-FAIRE.md, assets/guide-pays/) ont leur chemin prévu dans ART et un repli. */
-  const ART_READY=new Set(['assets/guide-pays/saluer.webp','assets/guide-pays/merci.webp','assets/guide-pays/mer.webp']);
+  const ART_READY=new Set(['assets/guide-pays/saluer.webp','assets/guide-pays/saluer-mains-jointes.webp','assets/guide-pays/merci.webp','assets/guide-pays/mer.webp']);
   /* Revue du 30 nov. : « Pour saluer » n’a plus la poignée de main (contre-sens pour Namaste, mains jointes) ni « Pour dire
      merci » le pictogramme de l’app ; en attendant saluer.webp et merci.webp, un pictogramme neutre en trait (LINE_ART). */
   const ART={hello:['assets/guide-pays/saluer.webp',null],thanks:['assets/guide-pays/merci.webp',null],food:['assets/guide-pays/plat.webp','assets/fiche/table.webp'],fete:['assets/guide-pays/fete.webp','assets/fiche/fete.webp'],sea:['assets/guide-pays/mer.webp','assets/fiche/houle.webp'],respect:['assets/guide-pays/geste.webp','assets/fiche/coutume.webp']};
-  /* La main ouverte de saluer.webp contredirait un salut « mains jointes » (Namaste, wai, Ayubowan…) : ces pays gardent
-     le pictogramme neutre en trait tant qu’une peinture des mains jointes n’existe pas. */
+  /* La main ouverte de saluer.webp contredirait un salut « mains jointes » (Namaste, Ayubowan, salut khmer) : ces pays
+     ont leur peinture des mains jointes (saluer-mains-jointes.webp), ou le pictogramme neutre si elle manque. */
   const joinedHands=c=>/mains jointes|palms pressed together|manos juntas/i.test(((data?.[c]||{}).hello||[])[1]||'');
-  const artOf=(k,c)=>{if(k==='hello'&&c&&joinedHands(c))return null;const [want,fallback]=ART[k]||[];return want&&ART_READY.has(want)?want:fallback;};
+  const JOINED='assets/guide-pays/saluer-mains-jointes.webp';
+  const artOf=(k,c)=>{if(k==='hello'&&c&&joinedHands(c))return ART_READY.has(JOINED)?JOINED:null;const [want,fallback]=ART[k]||[];return want&&ART_READY.has(want)?want:fallback;};
   /* Repli en pictogramme plat (pas une peinture) : posé plus petit, au centre de la case. */
   const artCls=k=>{const a=artOf(k);return a&&a.includes('/pictos/')?' is-picto':'';};
   const LINE_ART={hello:CG.talk,thanks:CG.talk};
