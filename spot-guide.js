@@ -358,7 +358,9 @@
     const hello=has('mot')?'':c.hello?.[0]||'',helloMore=typeof c.hello?.[1]==='string'?c.hello[1]:'',food=has('gout')?'':c.food?.[0]||'',foodMore=typeof c.food?.[1]==='string'?c.food[1]:'';
     /* Le mot du coin garde son sens sous le mot (une ligne) ; le plat garde son nom, sa description vient d’un toucher. */
     if(hello)cards.push(`<li class="gl-card gl-word" style="--i:${cards.length}">${ILLU('panneau')}<span class="fx-label">Le mot du coin</span><b${NT}>${quoted(hello)}</b>${helloMore?`<small${NT}>${esc(helloMore)}</small>`:''}</li>`);
-    if(food)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('table')}<span class="fx-label">À goûter</span><b${NT}>${esc(food)}</b>${foodMore?more('glfood',`<small${NT}>${esc(foodMore)}</small>`):''}</li>`);
+    /* Le plat du pays n'a pas de peinture propre : la table de table.webp (poisson grillé et riz) montrerait autre chose
+       que le plat (règle de PICTO plus haut), il a donc la vignette sobre « À goûter » des faits de zone (2 déc.). */
+    if(food)cards.push(`<li class="gl-card" style="--i:${cards.length}">${PICTO('gout')}<span class="fx-label">À goûter</span><b${NT}>${esc(food)}</b>${foodMore?more('glfood',`<small${NT}>${esc(foodMore)}</small>`):''}</li>`);
     const vibeTx=c.vibe||'',long=vibeTx.length>VIBE_CLAMP;
     const vibe=vibeTx?`<p class="fx-text gl-vibe${long?' gl-clamp':''}" id="glVibe"${NT}>${esc(vibeTx)}</p>${long?'<button type="button" class="gl-more gl-vibe-more" aria-expanded="false" aria-controls="glVibe">Lire la suite</button>':''}`:'';
     const zoneName=zone?`<p class="fx-label gl-zone"${NT}>${esc(zone.n)}</p>`:'';
