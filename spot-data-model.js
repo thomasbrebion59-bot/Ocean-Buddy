@@ -125,7 +125,9 @@
     hossegor: { surf: [8, 9] }, muizenberg: { surf: [4, 5, 6, 7, 8] },
     /* Corée du Sud. Jukdo est un spot d'écoles : l'été pour apprendre (The Surf Atlas, The Korea Herald) ; l'hiver est pour les confirmés. */
     jukdo: { surf: { top: [5, 6, 7], low: [10, 11, 0, 1, 2] } },
-    /* Chine. Baie de Riyue : d'octobre à mars, les houles de nord-est (CNN Travel, Tropical Hainan, Trip.com, Into Travel China). */
+    /* Chine. Baie de Riyue : d'octobre à mars, les houles de nord-est (CNN Travel, Tropical Hainan, Trip.com, Into Travel China).
+       Écart voulu avec verite-coree-chine.relu.json, qui met avril-mai pour un débutant sur la foi de la seule Trip.com : toutes les
+       autres sources nomment octobre-mars (voir RECALIBRAGE-C1.md). Ne pas « corriger » vers [3, 4] sans nouvelle source. */
     riyuebay: { surf: { top: [9, 10, 11, 0, 1, 2], low: [8] } },
     /* Vietnam (Vietnam National Authority of Tourism, Local Vietnam, Rough Guides). */
     mykhe: { surf: { top: [0, 1, 2], low: [4, 5, 6, 7] }, baignade: { top: [4, 5, 6, 7], low: [0, 8, 11], avoid: [9, 10] } },
@@ -139,15 +141,25 @@
     boavista: { kitesurf: [11, 0, 1, 2, 3], windsurf: [11, 0, 1, 2, 3] },
     baiadasgatas: { kitesurf: { top: [11, 0, 1, 2, 3], low: [6, 7, 8, 9] } }
   };
-  const hasHand = id => !!HAND_SEASONS[id];
+  /* Lecture en propriétés propres seulement : un identifiant ou un sport comme « constructor » ne remonte rien du prototype. */
+  const own = (o, k) => (o != null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+  /* Le bodyboard suit les mêmes vagues que le surf, le wingfoil le même vent que le kite (mêmes notes du modèle) : sans entrée
+     propre, ils prennent la saison posée pour ce sport, pour que deux onglets d'une même fiche ne donnent pas deux saisons. */
+  const HAND_ALIAS = { bodyboard: 'surf', wingfoil: 'kitesurf' };
+  function handFor(id, act) {
+    const e = own(HAND_SEASONS, id);
+    return own(e, act) || (own(HAND_ALIAS, act) ? own(e, HAND_ALIAS[act]) : undefined);
+  }
+  const hasHand = id => !!own(HAND_SEASONS, id);
   /* Notes plafond des mois creux (« possible », entre LEVELS[0] et LEVELS[1]) et des mois à éviter (sous LEVELS[0]). */
   const HAND_LOW = .5, HAND_AVOID = .3;
   function yearFor(c, act, s) {
-    const y = year(c, act, s && s.level), h = s && HAND_SEASONS[s.id] && HAND_SEASONS[s.id][act];
+    const y = year(c, act, s && s.level), h = s && handFor(s.id, act);
     if (!h || !y.some(v => v != null)) return y;
     const top = Array.isArray(h) ? h : h.top || [], low = (!Array.isArray(h) && h.low) || [], avoid = (!Array.isArray(h) && h.avoid) || [];
     const peak = Math.max(.8, ...top.map(m => y[m]).filter(has));
-    return y.map((v, m) => (top.includes(m) ? peak : v == null ? v : Math.min(v, avoid.includes(m) ? HAND_AVOID : low.includes(m) ? HAND_LOW : .7)));
+    /* Un mois sans relevé reste sans note, même parmi les meilleurs mois : on ne fabrique pas un « top » à partir de rien. */
+    return y.map((v, m) => (!has(v) ? v : top.includes(m) ? peak : Math.min(v, avoid.includes(m) ? HAND_AVOID : low.includes(m) ? HAND_LOW : .7)));
   }
   /* Meilleurs mois : ceux à moins de 0,08 de la meilleure note (et au moins « possible »), groupés en plages. */
   function best(scores) {
@@ -284,12 +296,11 @@
   const marineSpot = s => !!s && s.waterType === 'sea';
   /* Le carnet donne une saison, mais data/seasons.json (mois où carnet et moyennes climatiques s’accordent) n’a aucun mois pour ce spot.
      seasons absent (pas encore chargé) : on ne dit rien. */
-  /* Saisons posées à la main : la note se tait seulement si elles portent sur un sport hors vent (Hossegor, Muizenberg…).
-     Un spot dont seul le vent est posé à la main (Baía das Gatas) garde la note : seasons.json y vient de ses sports dans l'eau. */
-  const handBeyondWind = id => !!HAND_SEASONS[id] && Object.keys(HAND_SEASONS[id]).some(a => !['kitesurf', 'windsurf', 'wingfoil'].includes(a));
+  /* Saisons posées à la main : la fiche suit des sources citées, la note se tait (revue du 2 déc. 2026, tests/revue-2-dec.test.js).
+     Elles comptent aussi dans seasons.json (scripts/build-seasons-prudent.cjs) : Baía das Gatas n'a plus besoin d'exception. */
   function seasonsDisagree(seasons, id, carnetSeason) {
-    if (!seasons || typeof seasons !== 'object' || !carnetSeason || handBeyondWind(id)) return false;
-    const m = seasons[id];
+    if (!seasons || typeof seasons !== 'object' || !carnetSeason || hasHand(id)) return false;
+    const m = own(seasons, id);
     return !(Array.isArray(m) && m.length);
   }
 
@@ -557,7 +568,7 @@
 
   const coachApi = { coach, coachKind, ripSafety, parseLive, windSide, windBand, swellBand, periodBand, COACH_LEVELS };
 
-  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, yearFor, hasHand, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
+  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, yearFor, hasHand, handFor, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SpotDataModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);
