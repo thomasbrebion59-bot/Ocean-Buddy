@@ -713,10 +713,12 @@ final class GlassTabButton: UIControl {
 }
 
 /// Contrôleur racine : celui de Capacitor, avec les plugins locaux enregistrés
-/// (verre natif, et compte : jetons dans le Trousseau, voir OceanAccount.swift).
+/// (verre natif, compte : jetons dans le Trousseau, voir OceanAccount.swift, et note App Store,
+/// voir OceanReview.swift).
 class OceanBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(OceanGlassPlugin())
         bridge?.registerPluginInstance(OceanAccountPlugin())
+        bridge?.registerPluginInstance(OceanReviewPlugin())
     }
 }

@@ -13,8 +13,8 @@
     wave:'M2 9c3 0 3-3 6-3s3 3 6 3 3-3 6-3M2 16c3 0 3-3 6-3s3 3 6 3 3-3 6-3'
   };
   const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key] || paths.wave}"/></svg>`;
-  const labels = {home:'Accueil',spots:'Explorer',challenges:'Défis',community:'Communauté',profile:'Profil',trips:'Voyages',surf:'Jeu',detail:'Le spot'};
-  const short = {home:'Accueil',spots:'Spots',challenges:'Défis',community:'Social',profile:'Profil',trips:'Voyages',surf:'Jeu'};
+  const labels = {home:'Accueil',spots:'Explorer',challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu',detail:'Le spot'};
+  const short = {home:'Accueil',spots:'Spots',challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu'};
   const nav = $('.nav');
   nav.insertAdjacentHTML('afterbegin', `<a class="sidebar-brand" href="#home" aria-label="Ocean Buddy — Accueil"><img src="assets/brand/poulpy-logo-256.png" alt="" width="47" height="47" loading="lazy" decoding="async"><span>OCEAN <b>BUDDY</b><small>L’OCÉAN, À TES CÔTÉS.</small></span></a><div class="sidebar-label">TON TERRAIN DE JEU</div>`);
   $('.sidebar-brand').addEventListener('click', e => {e.preventDefault();go('home')});
@@ -27,7 +27,7 @@
   // Interface v2 : quatre entrées (Accueil, Explorer, Voyages, Profil), dans l’ordre d’index.html. Jeu et Défis s’ouvrent depuis Profil > Jouer.
   nav.insertAdjacentHTML('beforeend', `<div class="sidebar-bottom"><button class="sidebar-poulpy" type="button"><img src="assets/poulpy/adulte/voyageur.webp" alt="" loading="lazy" decoding="async"><b>Une question ?</b><span>Poulpy est là pour toi.</span><i>Discuter avec Poulpy</i></button><button class="sidebar-settings" type="button">${icon('settings')} Réglages</button><button class="sidebar-user" type="button"><span class="user-initial"></span><span><b class="user-name"></b><small id="sidebarXp"></small></span></button><span class="sidebar-motto">Moins de traces. Plus de souvenirs.</span></div>`);
   $('.sidebar-poulpy').onclick = openChat;
-  // Communauté (ordinateur seulement) : rangée en bas du menu, avec les Réglages ; le menu principal garde ses quatre entrées.
+  // Parle-nous (ordinateur seulement) : rangée en bas du menu, avec les Réglages ; le menu principal garde ses quatre entrées.
   {const c=$('.n-community',nav),s=$('.sidebar-settings',nav);if(c&&s){c.classList.add('sidebar-community');s.before(c);}}
   $('.sidebar-settings').onclick = openSettings;
   $('.sidebar-user').onclick = () => go('profile');

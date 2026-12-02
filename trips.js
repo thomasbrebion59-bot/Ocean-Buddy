@@ -56,7 +56,10 @@
   const cover=t=>t.steps.length&&spot(t.steps[0].spotId)?photo(t.steps[0].spotId):t.steps.length?WORLD_PHOTOS[region(t)]?.src||'assets/photos/hero.jpg':'assets/photos/hero.jpg';
   function persist(next){
     if(loadError){toast(loadError);return false;}
-    try{M.save(localStorage,next);trips=next;renderProfile();return true}catch(e){toast('Enregistrement impossible. Vérifie l’espace disponible ou l’accès au stockage de ton navigateur.');return false;}
+    try{const before=trips;M.save(localStorage,next);trips=next;renderProfile();
+      /* Note App Store (review-prompt.js) : un voyage qui atteint 2 spots arme une demande ; retirer, archiver ou supprimer ne compte pas. */
+      try{window.OceanNoteApp?.reussite('voyage',{avant:before,apres:next});}catch(_){}
+      return true}catch(e){toast('Enregistrement impossible. Vérifie l’espace disponible ou l’accès au stockage de ton navigateur.');return false;}
   }
   function update(fn,{draw=true}={}){const t=current();if(!t)return false;try{const next=fn(t);if(persist(trips.map(x=>x.id===t.id?next:x))){if(draw)render();return true}}catch(e){toast(e.message)}return false;}
   const badge=t=>{const n=t.steps.length,d=M.duration(t),spots=n>1?`${n} spots`:`${n} spot`;return d?spots+', '+(d>1?`${d} jours`:`${d} jour`):spots;};

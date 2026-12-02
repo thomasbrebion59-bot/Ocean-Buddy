@@ -9,7 +9,10 @@
     "open:ios": "cap open ios",
     "open:android": "cap open android",
     "test": "node --test tests/*.test.js tests/*.test.mjs",
-    "check:boot": "node scripts/check-boot.mjs"
+    "check:boot": "node scripts/check-boot.mjs",
+    "avis": "node server/ob-api/scripts/avis.mjs liste",
+    "avis:etat": "node server/ob-api/scripts/avis.mjs etat",
+    "avis:effacer": "node server/ob-api/scripts/avis.mjs effacer"
   },
   "dependencies": {
     "@capacitor/android": "8.5.2",
