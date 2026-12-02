@@ -111,6 +111,16 @@
     for (let m = 0; m < 12; m++) out.push(score(act, month(c, m), lvl));
     return out;
   }
+  /* Meilleurs mois posés à la main d'après les sources citées par les fiches, pour les spots où les moyennes climatiques à 50 km ne voient pas
+     la bonne saison (revue du 2 déc. 2026) : Hossegor (septembre et octobre, banc de sable et houle d'automne), Muizenberg (mai à septembre, baie
+     abritée). Les mois nommés passent au niveau « top », les autres ne dépassent pas « bon ». */
+  const HAND_SEASONS = { hossegor: { surf: [8, 9] }, muizenberg: { surf: [4, 5, 6, 7, 8] } };
+  const hasHand = id => !!HAND_SEASONS[id];
+  function yearFor(c, act, s) {
+    const y = year(c, act, s && s.level), h = s && HAND_SEASONS[s.id] && HAND_SEASONS[s.id][act];
+    if (!h || !y.some(v => v != null)) return y;
+    return y.map((v, m) => (h.includes(m) ? Math.max(v == null ? 0 : v, .8) : (v == null ? v : Math.min(v, .7))));
+  }
   /* Meilleurs mois : ceux à moins de 0,08 de la meilleure note (et au moins « possible »), groupés en plages. */
   function best(scores) {
     const ok = scores.filter(has);
@@ -247,7 +257,7 @@
   /* Le carnet donne une saison, mais data/seasons.json (mois où carnet et moyennes climatiques s’accordent) n’a aucun mois pour ce spot.
      seasons absent (pas encore chargé) : on ne dit rien. */
   function seasonsDisagree(seasons, id, carnetSeason) {
-    if (!seasons || typeof seasons !== 'object' || !carnetSeason) return false;
+    if (!seasons || typeof seasons !== 'object' || !carnetSeason || hasHand(id)) return false;
     const m = seasons[id];
     return !(Array.isArray(m) && m.length);
   }
@@ -516,7 +526,7 @@
 
   const coachApi = { coach, coachKind, ripSafety, parseLive, windSide, windBand, swellBand, periodBand, COACH_LEVELS };
 
-  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
+  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, yearFor, hasHand, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SpotDataModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

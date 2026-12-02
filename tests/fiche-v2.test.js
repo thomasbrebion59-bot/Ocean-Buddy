@@ -423,7 +423,7 @@ test('Saisons : période sous le sport = mois de la meilleure case, « Bon » d�
   const js = read('spot-data.js'), cal = js.slice(js.indexOf('function calendar'), js.indexOf('function calendar') + 2000);
   /* Libellé et cases disent la même chose : les mois au meilleur niveau atteint (douze « Top » : « toute l’année »). */
   /* Règle partagée avec le guide des pays depuis le 29 nov. 2026 : SpotDataModel.topMonths. */
-  assert.match(cal, /const y = M\.year\(c, a, s\.level\), b = M\.topMonths\(y, a\), off = offSeason\(y, a\);/);
+  assert.match(cal, /const y = M\.yearFor\(c, a, s\), b = M\.topMonths\(y, a\), off = offSeason\(y, a\);/);
   const M = require('../spot-data-model.js');
   /* Niveaux 3 3 3 3 3 1 1 2 2 3 3 3 (Varkala) : les mois « Top », d’octobre à mai. */
   const lv = [.8, .8, .8, .8, .8, .4, .4, .6, .6, .8, .8, .8];

@@ -396,7 +396,7 @@
     }
 
     /* ---------- Caméra : centre (lat, lon) + distance au centre de la Terre (rayons) ---------- */
-    const view={lat:30,lon:-8,dist:4.2};let overviewOn=false,keepKpp=0,touched=false,spin=0;
+    const view={lat:30,lon:-8,dist:4.2};let overviewOn=false,keepKpp=0,touched=false,pristine=true,spin=0;
     /* flying : la caméra est pilotée de l’extérieur (plongée vers un spot, ocean-map.js) ; ovA : opacité des groupes et étiquettes. */
     let flying=false,ovA=1,ovBusy=false,ovT=0,splitBusy=false;
     let W=1,H=1,pad={top:0,bottom:0,left:0,right:0},anim=null,inertia=null,dirty=true,raf=0,active=true,released=false,lastMove=0,restTimer=0,revealStart=0,approach=1,lastTick=0,ambTimer=0,lastTouch=performance.now();
@@ -922,7 +922,7 @@
     function getView(){return {lat:view.lat,lon:view.lon,widthKm:widthKm(),kmPerPx:kpp(),dist:view.dist};}
     function stop(){anim=null;inertia=null;}
     function flyTo(target,{duration,done}={}){
-      stop();lastTouch=performance.now();
+      stop();pristine=false;lastTouch=performance.now();
       const d1=clampDist(target.dist||distForWidth(target.widthKm||widthKm()));
       const a={lat:view.lat,lon:view.lon},b={lat:target.lat??view.lat,lon:target.lon??view.lon};
       const ang=M.arc(a,b),ms=reduced()?0:duration??Math.min(1600,600+ang/RAD*9+Math.abs(Math.log(d1/view.dist))*260);
@@ -1170,7 +1170,7 @@
       setUser(pos){user=pos?{v:M.vec(pos.lat,pos.lon)}:null;invalidate();},
       /* Marges changées (en-tête d’Explorer mesuré après coup, tiroir) : une Terre vue en entier, encore jamais touchée, garde
          sa vue d’ensemble à la nouvelle taille au lieu de déborder sous l’en-tête ou le tiroir. */
-      setPadding(p){pad={...pad,...p};view.dist=clampDist(overviewOn||!touched?maxDist():view.dist);invalidate();scheduleLabels();},
+      setPadding(p){pad={...pad,...p};view.dist=clampDist(overviewOn||(pristine&&!touched)?maxDist():view.dist);invalidate();scheduleLabels();},
       view:getView,flyTo,zoomIn,zoomOut,resize,
       /* Éclairage « studio » ou « live » (jour et nuit réels) ; nuages visibles ou non. */
       setLighting(m){lighting=m==='live'?'live':'studio';uniEarth.uStudio.value=lighting==='studio'?1:0;needSky();invalidate();return lighting;},
@@ -1205,7 +1205,7 @@
         dirty=false;draw();
       },
       settle(){flying=false;view.dist=clampDist(view.dist);invalidate();moved('fly');if(dprNow<dprFull)sharpen();},
-      jumpTo(t){stop();lastTouch=performance.now();if(t.lat!=null)view.lat=t.lat;if(t.lon!=null)view.lon=t.lon;view.dist=clampDist(t.dist||distForWidth(t.widthKm||widthKm()));invalidate();moved('jump');},
+      jumpTo(t){stop();pristine=false;lastTouch=performance.now();if(t.lat!=null)view.lat=t.lat;if(t.lon!=null)view.lon=t.lon;view.dist=clampDist(t.dist||distForWidth(t.widthKm||widthKm()));invalidate();moved('jump');},
       /* Cadre un ensemble de points (km de marge compris) ; renvoie la largeur visée. */
       fit(points,{animate=true,minWidthKm=0,maxWidthKm=Infinity,done}={}){
         const c=M.cap(points);if(!c)return null;

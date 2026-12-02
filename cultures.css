@@ -403,7 +403,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cg-tile{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:96px;margin:0;padding:12px 4px 10px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--t-line) 55%,transparent);border-radius:18px;background:var(--t-card);color:var(--t-ink);text-align:center;cursor:pointer;
   box-shadow:0 10px 22px -20px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
 .cg-tile .cg-ic{width:27px;height:27px;margin:0 0 4px;color:var(--t-ink)}
-.cg-tile b{font:650 13px/1.15 var(--body);color:var(--t-ink2)}
+.cg-tile b{font:650 clamp(11px,3.4vw,13px)/1.15 var(--body);color:var(--t-ink2);max-width:100%;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 .cg-tile span{font:800 15px/1.15 var(--body);color:var(--t-ink);overflow-wrap:anywhere;text-wrap:balance}
 /* Les sports : grandes cartes photo, deux côte à côte (une seule : pleine largeur ; trois : la troisième au bord). */
 .cg-cards{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 12px) / 2);gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scroll-padding-inline:16px;scrollbar-width:none}

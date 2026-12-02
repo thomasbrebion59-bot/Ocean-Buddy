@@ -610,6 +610,13 @@ function syncViewBtn(v){
 }
 /* Bas de la page « Le coin » : « Le guide de l’Inde » ouvre la page du pays (cultures-boot.js, data-cult-open). Le nom du
    pays et son article viennent d’OceanCultures.guideLink, dans la langue de l’interface (« Guide to India »). */
+/* Lieu de la fiche (bouton vers la page du pays, libellé lu) et carte « Le guide de … » du bas de « Le coin ». Repeint aussi quand le guide des pays
+   est prêt, pour une fiche restaurée avant son chargement (relance du WebView, revue du 2 déc. 2026). */
+function paintSpotLoc(s,_cty){
+  document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span>'+(window.OceanCultures&&OceanCultures.guideLink?'<span class="sr-only" translate="no" data-no-i18n>, '+esc(OceanCultures.guideLink(_cty))+'</span>':'')+'</button>':uic('pin')+' '+esc(s.loc);
+  renderCountryGuideLink(_cty);
+}
+addEventListener('ob-cultures-ready',function(){var s=currentSpot&&SPOTS.find(function(x){return x.id===currentSpot;});if(!s||!document.getElementById('dLoc'))return;paintSpotLoc(s,!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'');});
 function renderCountryGuideLink(country){
   const page=document.querySelector('#detail .dcat[data-cat="infos"]');if(!page)return;
   let a=document.getElementById('dCountryGuide');
@@ -1457,8 +1464,7 @@ function openSpot(id){
   if(window.SpotName)SpotName.set(document.getElementById('dName'),s.name);else document.getElementById('dName').textContent=s.name;
   /* Le lieu (« Kerala, Inde ») ouvre la page du pays (cultures-boot.js, data-cult-open) ; un spot personnel garde le texte seul. */
   var _cty=!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'';
-  document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span>'+(window.OceanCultures&&OceanCultures.guideLink?'<span class="sr-only" translate="no" data-no-i18n>, '+esc(OceanCultures.guideLink(_cty))+'</span>':'')+'</button>':uic('pin')+' '+esc(s.loc);
-  renderCountryGuideLink(_cty);
+  paintSpotLoc(s,_cty);
   var _eb=document.getElementById('dEyebrow');
   if(_eb)_eb.textContent=worldLab(s.id);
   document.getElementById('detailHero').querySelectorAll('svg.scene').forEach(e=>e.remove());

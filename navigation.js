@@ -130,7 +130,7 @@
        vers l’accueil refaisait l’Explorer, l’accueil et les voyages : ~180 ms à x4, dont 135 ms de mise en page forcée). */
     const full=!booted,exploreChanged=full||exploreKey(before)!==exploreKey(after),homeChanged=full||homeKey(before)!==homeKey(after);
     if(exploreChanged){renderSportFilters();if(spotCountry&&spotWorld&&spotWorld!=='all')renderCountries();else renderWorlds();syncWorldUI();renderSpots(currentFilter,true);}
-    if(spotWorld)setView(route.view==='map'&&route.screen==='spots'?'map':route.view==='countries'?'countries':'list'); /* pas de globe WebGL caché pendant le démarrage d’un autre écran ; la vue Pays revient telle quelle */
+    if(spotWorld)setView(route.view==='map'&&route.screen==='spots'?'map':route.view==='countries'&&route.screen==='spots'?'countries':'list'); /* pas de globe WebGL caché pendant le démarrage d’un autre écran ; la vue Pays revient telle quelle */
     setMapFull(!!route.mapFull&&route.screen==='spots'&&route.view==='map',true);
     if(homeChanged){showHomeCat(['jour','explorer','progres'].includes(route.homeTab)?route.homeTab:'jour');renderHome();}
     window.OceanTrips.restoreRoute(route.trip);

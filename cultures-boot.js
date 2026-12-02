@@ -11,7 +11,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/build-cultures.cjs. */
-  const V='38ed75ae6d4c';
+  const V='4a0ec0758c6e';
   const api=window.OceanCultures={};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lang=()=>(window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'fr';
@@ -245,4 +245,5 @@
   Object.assign(api,{V,discover,guideLink,sportTitle,wordFit,nameFit,homeHTML,homePicks,ensure,offline,whenOnline,
     open:(name,o)=>ensure().then(v=>v.open(name,o||{})),
     openIndex:()=>ensure().then(v=>v.openIndex())});
+  try{dispatchEvent(new Event('ob-cultures-ready'));}catch(_){}
 })();

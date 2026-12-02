@@ -407,7 +407,8 @@
   /* Plein écran : le haut libre commence sous l’en-tête d’Explorer (explore-list.js, --exl-head-h sur <body>) ; le bas, au
      tiroir des continents. */
   const headBottom=()=>{const v=parseFloat(document.body.style.getPropertyValue('--exl-head-h'));return v>0?v+6:safeTop()+110;};
-  const panelTop=()=>{const h=stage?.clientHeight||innerHeight;if(!panel||!panel.offsetHeight||wrap?.classList.contains('has-card'))return 200;const r=panel.getBoundingClientRect(),s=stage.getBoundingClientRect();return Math.max(160,Math.round(s.top+h-r.top+12));};
+  /* Tiroir replié : marge fixée sur son en-tête (jamais sur la liste dessous), pour que la hauteur du tiroir ne change pas la largeur de la vue, donc le titre « monde / zone » (revue du 2 déc. 2026). */
+  const panelTop=()=>{const h=stage?.clientHeight||innerHeight;if(!panel||!panel.offsetHeight||wrap?.classList.contains('has-card'))return 200;const r=panel.getBoundingClientRect(),s=stage.getBoundingClientRect(),hd=panel.querySelector('.omap-sheet-head'),tall=wrap?.classList.contains('sheet-open')||!hd?r.top:r.bottom-Math.max(hd.offsetHeight,58)-(hd.offsetTop||0);return Math.max(160,Math.round(s.top+h-tall+12));};
   function planetPad(){if(immersive())return {...capV(headBottom(),panelTop()),left:0,right:0};return mobile()?{top:Math.min((filters?.offsetHeight||40)+18,110),bottom:64,left:0,right:0}:{top:0,bottom:0,left:0,right:0};}
   /* Petit côté de la zone utile : la même mesure relie les km du globe et le zoom de la carte. */
   function side(){const p=planetPad(),w=stage?.clientWidth||innerWidth,h=stage?.clientHeight||innerHeight;return Math.max(1,Math.min(w-p.left-p.right,h-p.top-p.bottom));}

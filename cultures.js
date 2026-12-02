@@ -225,6 +225,8 @@
     document.body.append(dlg);
     /* Échap : la page de détail se ferme d’abord, la feuille ensuite. */
     dlg.addEventListener('cancel',e=>{if(closeSub())e.preventDefault();});
+    /* Chrome ordinateur : le 3e Échap de suite n'est plus annulable (cancel non annulable) et fermait toute la feuille ; on prend la touche avant. */
+    dlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&closeSub()){e.preventDefault();e.stopPropagation();}});
     $('[data-cult-scroll]',dlg).addEventListener('scroll',()=>{if(!barRaf)barRaf=requestAnimationFrame(syncBar);},{passive:true});
     dlg.addEventListener('close',()=>{closeSub(true);freeze(false);document.documentElement.classList.remove('cult-open');current=null;const o=opener;opener=null;if(o?.isConnected)try{o.focus({preventScroll:true});}catch(_){}});
     dlg.addEventListener('click',e=>{
@@ -260,9 +262,11 @@
       if(typeof openCountry==='function')openCountry(c);
     }catch(_){}
   }
+  /* « Wiktionnaire / Wiktionary » et « Wiktionnaire (EN), … » : le nom de la source suit la langue de l'app (Wiktionary en anglais et en espagnol). */
+  const srcName=n=>{n=String(n||'');return ((window.OB_I18N&&OB_I18N.lang)||'fr')==='fr'?n.replace(/^Wiktionnaire \/ Wiktionary/,'Wiktionnaire'):n.replace(/^Wiktionnaire \/ Wiktionary/,'Wiktionary').replace(/^Wiktionnaire\b/,'Wiktionary');};
   function srcLink(src){
     if(!Array.isArray(src)||!src[1])return '';
-    return `<a class="cult-src" href="${esc(src[1])}" target="_blank" rel="noopener"><span>Source :</span> <span${NT}>${esc(src[0])}</span></a>`;
+    return `<a class="cult-src" href="${esc(src[1])}" target="_blank" rel="noopener"><span>Source :</span> <span${NT}>${esc(srcName(src[0]))}</span></a>`;
   }
   /* Noms des sports dans la langue de l’app (le traducteur de page ne retrouve pas une liste jointe par des virgules :
      « Baignade, Surf » restait en français en anglais et en espagnol). */
@@ -304,7 +308,7 @@
     t=String(t||'');
     if(k==='currency'){const m=/\(([A-Z]{3})\b/.exec(t);return m?m[1]:t;}
     /* Prises : les types (« C, E ») ; sans type dans la source (Polynésie : « 110 V et 220 V »), les tensions seules. */
-    if(k==='plugs'){const l=[...new Set([...t.matchAll(/\b([A-O])\b/g)].map(x=>x[1]))];if(l.length)return l.join(', ');
+    if(k==='plugs'){const core=t.replace(/\([^)]*\)/g,' ').split(';')[0];const l=[...new Set([...core.matchAll(/\b([A-O])\b/g)].map(x=>x[1]))];if(l.length)return l.join(', ');
       const v=[...new Set([...t.matchAll(/\b(\d{2,3})\s?V\b/g)].map(x=>x[1]))];return v.length?v.join(' / ')+' V':t;}
     if(k==='emergency'){const n=t.match(/\b\d{2,4}\b/g)||[];if(n.length===1||n[0]==='112')return n[0];return n.length?(window.obT?obT('Plusieurs numéros'):'Plusieurs numéros'):t;}
     return t;
@@ -406,7 +410,7 @@
   /* Détail d’une carte de culture (page qui glisse). */
   function cultureHTML(c,k){
     const e=data?.[c]||{},art=artOf(k,c),pic=art?`<div class="cg-sub-art${artCls(k)}"><img src="${esc(art)}" alt="" width="210" height="210" decoding="async"></div>`:'';
-    const head=t=>`<small class="cult-label">${esc(CULT_LABEL[k])}</small><h2 class="cg-h cg-sub-title" id="cgSubTitle" tabindex="-1"${NT}>${t}</h2>`;
+    const head=t=>`${k==='respect'?'':`<small class="cult-label">${esc(CULT_LABEL[k])}</small>`}<h2 class="cg-h cg-sub-title" id="cgSubTitle" tabindex="-1"${NT}>${t}</h2>`;
     if(k==='hello'&&e.hello)return `${pic}${head(qw(e.hello[0]))}${e.hello[1]?`<p class="cg-sub-text"${NT}>${esc(e.hello[1])}</p>`:''}${e.baseSrc?srcLink(e.baseSrc):''}`;
     if(k==='thanks'&&e.thanks)return `${pic}${head(qw(e.thanks.word))}<p class="cg-sub-text"${NT}>${esc(e.thanks.lang)}</p>${srcLink(e.thanks.src)}`;
     if(k==='food'&&e.food)return `${pic}${head(esc(e.food[0]))}${e.food[1]?`<p class="cg-sub-text"${NT}>${esc(e.food[1])}</p>`:''}`;

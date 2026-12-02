@@ -301,7 +301,7 @@
       for(const a of (s.sports||[]).filter(a=>FAMILIES[family].includes(a))){
         /* Vent non vu (SpotDataModel.WIND_SEEN) : pas de note, donc pas de ligne ; si toute la famille est dans ce cas, on le dit. */
         if(['kitesurf','windsurf','wingfoil'].includes(a)&&SDM.WIND_SEEN!=null){const k=(SDM.month(c,0)||{}).kiteMax;if(k!=null&&k<=SDM.WIND_SEEN){unseen++;continue;}}
-        const y=SDM.year(c,a,s.level);if(!y.some(v=>v!=null&&Number.isFinite(v)))continue;
+        const y=(SDM.yearFor?SDM.yearFor(c,a,s):SDM.year(c,a,s.level));if(!y.some(v=>v!=null&&Number.isFinite(v)))continue;
         rows++;ids.add(s.id);for(const m of SDM.topMonths(y,a).months)votes[m]++;
       }
     }

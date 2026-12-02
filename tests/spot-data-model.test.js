@@ -427,7 +427,7 @@ test('vent non vu : la fiche le dit une fois, renvoie vers Conditions, et chaque
   const keyGuide = 'Vent local : nos moyennes ne le voient pas. Regarde la fiche de chaque spot.';
   for (const k of keys) assert.ok(js.includes(k), k);
   assert.ok(cult.includes(keyGuide));
-  assert.match(js, /windUnseen\(c, a\) \|\| M\.year\(c, a, s\.level\)\.some/, 'le sport reste dans la liste');
+  assert.match(js, /windUnseen\(c, a\) \|\| M\.yearFor\(c, a, s\)\.some/, 'le sport reste dans la liste');
   assert.match(js, /data-sd-conditions/); assert.match(js, /showDetailCat\('meteo'\)/, 'le bouton ouvre Conditions');
   assert.doesNotMatch(js, /class="sd-verdict sd-unseen"/, 'la phrase n’est pas répétée dans le verdict du mois');
   assert.match(js, /seasonsGap\(s\) && !unseenAll/, 'pas de « désaccord » quand tout le vent est non vu');

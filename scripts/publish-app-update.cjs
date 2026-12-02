@@ -91,6 +91,12 @@ function main(){
   /* Par défaut : la coque native la plus récente (une référence « --same-shell » renvoie à la coque qu’elle partage). */
   const newest=baselines.slice().sort((a,b)=>cmp(a.native,b.native)).at(-1);
   const nativeMin=arg('--native-min')||newest.shell||newest.native;
+  /* Garde-fou (revue du 2 déc. 2026) : sans --native-min, la valeur par défaut est la coque la plus récente. Si elle est plus haute que
+     la native_min déjà publiée, les apps plus anciennes ne recevraient plus rien : on refuse et on demande l'option explicite. */
+  if(!arg('--native-min')){
+    let cur=null;try{cur=JSON.parse(fs.readFileSync(path.join(out,'latest.json'),'utf8')).native_min;}catch(_){}
+    if(cur&&cmp(nativeMin,cur)>0)throw Error(`native_min passerait de ${cur} à ${nativeMin} : les apps ${cur} jusqu'à ${nativeMin} ne recevraient plus de mise à jour. Relancer avec --native-min ${cur} (ou --native-min ${nativeMin} si c'est voulu).`);
+  }
   const supported=baselines.filter(b=>cmp(b.native,nativeMin)>=0);
   if(!supported.length)throw Error('Aucune référence pour '+nativeMin);
 

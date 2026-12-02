@@ -82,7 +82,7 @@
 .trip-poulpy-postcard figcaption { color:var(--t-main); font:700 17px/1.2 var(--impact); padding:9px 3px 0; text-align:center; }
 .trip-welcome .trip-stamp { width:82px; height:82px; top:22px; bottom:auto; right:30px; font-size:16px; }
 .trip-tip img { height:68px; width:68px; border-radius:50%; object-fit:cover; }
-.trip-dialog-poulpy { position:absolute; width:68px; height:68px; object-fit:cover; border-radius:50%; top:18px; right:55px; pointer-events:none; }
+.trip-dialog-poulpy { position:absolute; width:68px; height:68px; object-fit:cover; border-radius:50%; top:18px; right:64px; pointer-events:none; }
 .trip-dialog h2 { padding-right:100px; }
 .ocean-v2 .sport-card.has-poulpy { position:relative; overflow:hidden; padding-left:90px; min-height:106px; text-align:left; }
 .sport-poulpy { position:absolute; left:0; top:0; width:78px; height:100%; object-fit:cover; }
@@ -149,7 +149,7 @@
  .trip-welcome>div { max-width:100%; }
  .trip-poulpy-postcard { position:relative; width:70%; margin:25px 0 0 auto; right:0; bottom:auto; transform:rotate(3deg); }
  .trip-welcome .trip-stamp { display:none; }
- .trip-dialog-poulpy { width:58px; height:58px; top:15px; right:45px; }
+ .trip-dialog-poulpy { width:58px; height:58px; top:15px; right:56px; }
  .trip-dialog h2 { padding-right:80px; }
  .ocean-v2 .sport-card.has-poulpy { padding:11px 8px 11px 71px; }
  .sport-poulpy { width:60px; }

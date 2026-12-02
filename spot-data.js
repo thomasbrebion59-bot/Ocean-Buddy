@@ -139,7 +139,7 @@
   const UNSEEN_BTN = 'Voir les conditions du jour';
   const UNSEEN_SUB = 'moyenne du secteur, sans le vent local';
   /* Sports du calendrier (notés, ou vent non vu) et sport affiché : le même calcul pour le calendrier, la note de bas et le désaccord. */
-  const calActs = (s, c) => (typeof spotSports === 'function' ? spotSports(s) : s.sports).filter(a => windUnseen(c, a) || M.year(c, a, s.level).some(v => v != null));
+  const calActs = (s, c) => (typeof spotSports === 'function' ? spotSports(s) : s.sports).filter(a => windUnseen(c, a) || M.yearFor(c, a, s).some(v => v != null));
   const calAct = (s, c) => { const acts = calActs(s, c), want = selAct || curAct(s); return acts.includes(want) ? want : acts[0]; };
   /* Mois du meilleur niveau que la règle « toute l’année seulement si l’année est plate » ne retient pas : barres atténuées. */
   const offSeason = (y, a) => { const t = M.topMonths(y, a), keep = new Set(t.months); return y.map((v, m) => t.level >= 1 && M.level(v) === t.level && !keep.has(m)); };
@@ -158,7 +158,7 @@
       <small class="sd-cal-when sd-unseen">${esc(UNSEEN_TXT)}</small>
       <button type="button" class="sd-unseen-btn" data-sd-conditions>${esc(UNSEEN_BTN)}</button>
     </div>`;
-    const y = M.year(c, a, s.level), b = M.topMonths(y, a), off = offSeason(y, a);
+    const y = M.yearFor(c, a, s), b = M.topMonths(y, a), off = offSeason(y, a);
     const bars = y.map((v, m) => {
       const L = M.level(v);
       return `<button type="button" class="sd-cell sd-mbar l${L ?? 'x'}${off[m] ? ' off' : ''}${m === selMonth ? ' sel' : ''}${m === now ? ' now' : ''}" data-sd-month="${m}" data-sd-act="${a}" aria-pressed="${m === selMonth}" aria-label="${esc(monthName(m))} : ${esc(L == null ? 'donnée indisponible' : LEVEL_TXT[L])}"><i aria-hidden="true"></i><span aria-hidden="true"${NT}>${esc(monthShort(m))}</span></button>`;
@@ -194,9 +194,9 @@
     return `<div class="fx-reading sd-reading k-${key}${art ? ' has-art' : ''}">${icon(I[ic], 'fx-ic')}<span class="fx-label">${esc(label)}</span><span class="fx-value"><span class="fx-num">${esc(n)}</span>${unit ? `<span class="fx-unit">${esc(unit)}</span>` : ''}</span><span class="fx-sub">${esc(sub)}</span>${art ? `<img class="sd-art" src="${art}" alt="" width="420" height="420" loading="lazy" decoding="async" draggable="false">` : ''}</div>`;
   }
   function monthCard(s, c) {
-    const c0 = c, d = M.month(c, selMonth), act = selAct || curAct(s), sc = M.score(act, d, s.level);
+    const c0 = c, d = M.month(c, selMonth), act = selAct || curAct(s), sc = M.yearFor(c, act, s)[selMonth];
     /* Mois du meilleur niveau mais hors pleine saison : on le dit, un niveau plus bas, plutôt que « top » à côté d’une période qui l’exclut. */
-    const isOff = sc != null && offSeason(M.year(c, act, s.level), act)[selMonth];
+    const isOff = sc != null && offSeason(M.yearFor(c, act, s), act)[selMonth];
     const L = isOff ? Math.max(1, M.level(sc) - 1) : M.level(sc);
     const tiles = [];
     if (d.sea != null) { const c = uConv('temp', d.sea); tiles.push(reading('water', 'Eau', num(c.v, c.d), c.unit, 'moyenne de surface', 'sea')); }
@@ -346,7 +346,7 @@
     if (!host) return;
     const before = (text, lv) => { try { window.OceanBefore?.season(s, text, lv); } catch (e) {} };
     if (!c) { host.hidden = true; before(null); return; }
-    const act = curAct(s), y = M.year(c, act, s.level), b = M.best(y), now = new Date().getMonth();
+    const act = curAct(s), y = M.yearFor(c, act, s), b = M.best(y), now = new Date().getMonth();
     if (!y.some(v => v != null)) { host.hidden = true; before(null); return; }
     host.hidden = false;
     const sea = c.sea ? `<span class="sd-chip">${icon(I.temp)}Eau ${num(uConv('temp', Math.min(...c.sea)).v)}–${num(uConv('temp', Math.max(...c.sea)).v)} ${uUnit('temp')}</span>` : '';
