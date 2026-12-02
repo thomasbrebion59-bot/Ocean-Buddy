@@ -77,9 +77,55 @@ test('Jukdo et baie de Riyue : le carnet dit les mêmes mois que le calendrier, 
   assert.match(read('scripts/build-seasons-prudent.cjs'), /M\.best\(M\.yearFor\(climate,a,spot\)\)/);
 });
 
-test('Note « carnets et moyennes ne s’accordent pas » : gardée quand seul le vent est posé à la main', () => {
+test('Carnets fr : les mois annoncés sont des meilleurs mois de la fiche, et seasons.json les garde (11 spots, revue de la PR #2)', () => {
+  const { months } = require('../scripts/build-seasons.cjs');
+  const g = JSON.parse(read('data/spot-guides.json')).spots, seasons = JSON.parse(read('data/seasons.json'));
+  const ids = [...new Set(WANT.map(w => w[0]))];
+  for (const id of ids) {
+    const s = spot(id), fiche = new Set();
+    for (const act of s.sports) { const y = M.yearFor(climate[id], act, s); M.topMonths(y, act).months.forEach(m => fiche.add(m)); }
+    const carnet = months(g[id].season);
+    assert.ok(carnet.length, `${id} : carnet sans mois lisible`);
+    for (const m of carnet) assert.ok(fiche.has(m), `${id} : le carnet annonce le mois ${m}, que la fiche ne met pas en « top »`);
+    assert.ok(Array.isArray(seasons[id]) && seasons[id].length, `${id} : seasons.json vide`);
+  }
+  /* Cap-Vert : la saison commence en décembre d'après les sources ; novembre n'est qu'un début possible, dit après les deux-points. */
+  assert.deepEqual(months(g.pontapreta.season), [0, 1, 2, 11]);
+  assert.deepEqual(months(g.boavista.season), [0, 1, 2, 3, 11]);
+  assert.deepEqual(seasons.boavista, [0, 1, 2, 3, 11], 'le kite posé à la main compte aussi dans seasons.json');
+  assert.deepEqual(seasons.baiadasgatas, [0, 1, 2, 3, 11]);
+});
+
+test('seasons.json compte les sports posés à la main, même quand le spot a aussi un sport dans l’eau', () => {
+  const P = require('../scripts/build-seasons-prudent.cjs');
+  const s = spot('boavista');
+  assert.deepEqual(P.modelMonths(s, climate.boavista).filter(m => [0, 1, 2, 3, 11].includes(m)), [0, 1, 2, 3, 11]);
+});
+
+test('Note « carnets et moyennes ne s’accordent pas » : jamais pour une saison posée à la main, et seasons.json garde ces spots', () => {
   const seasons = JSON.parse(read('data/seasons.json')), g = JSON.parse(read('data/spot-guides.json')).spots;
-  assert.equal(M.seasonsDisagree(seasons, 'baiadasgatas', g.baiadasgatas.season), true);
-  assert.equal(M.seasonsDisagree(seasons, 'muizenberg', g.muizenberg.season), false);
-  assert.equal(M.seasonsDisagree(seasons, 'jukdo', g.jukdo.season), false);
+  for (const id of [...new Set(WANT.map(w => w[0]))]) {
+    assert.equal(M.seasonsDisagree(seasons, id, g[id].season), false, id);
+    assert.ok(seasons[id] && seasons[id].length, `${id} : le filtre « En saison » le montre`);
+  }
+  assert.equal(M.seasonsDisagree({}, 'autre-spot', 'De mai à août : …'), true, 'un spot sans saison à la main garde la note');
+});
+
+test('Saisons à la main : propriétés propres seulement, alias bodyboard et wingfoil, pas de « top » sans relevé', () => {
+  const s = spot('muizenberg');
+  for (const id of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+    assert.equal(M.hasHand(id), false, id);
+    assert.deepEqual(M.yearFor(climate.muizenberg, 'surf', { ...s, id }), M.year(climate.muizenberg, 'surf', s.level), id);
+  }
+  for (const act of ['constructor', '__proto__', 'valueOf']) assert.equal(M.handFor('jukdo', act), undefined, act);
+  /* Muizenberg : le bodyboard (mêmes vagues) suit la saison de surf posée à la main. */
+  assert.deepEqual(M.topMonths(M.yearFor(climate.muizenberg, 'bodyboard', s), 'bodyboard').months, [4, 5, 6, 7, 8]);
+  assert.equal(M.handFor('boavista', 'wingfoil'), M.handFor('boavista', 'kitesurf'));
+  /* Un meilleur mois sans relevé reste sans note : juillet (meilleur mois de Jukdo) privé de ses relevés de houle. */
+  const jk = spot('jukdo'), hole = JSON.parse(JSON.stringify(climate.jukdo));
+  for (const k of Object.keys(hole.wave)) if (Array.isArray(hole.wave[k])) hole.wave[k][6] = null;
+  assert.equal(M.year(hole, 'surf', jk.level)[6], null, 'le modèle ne note pas un mois sans houle');
+  const y = M.yearFor(hole, 'surf', jk);
+  assert.equal(y[6], null, 'pas de « top » fabriqué sans relevé');
+  assert.ok(M.level(y[5]) === 3 && M.level(y[7]) === 3, 'les autres meilleurs mois restent « top »');
 });
