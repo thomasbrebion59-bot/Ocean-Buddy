@@ -23,6 +23,9 @@
   const api=window.OceanCultures,M=window.CulturesModel;if(!api||!M||api._view)return;
   const $=(s,r=document)=>r.querySelector(s);
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* Adresse d'une source dans un href : https seulement (les données sont déjà contrôlées à la construction ; ici, une adresse
+     javascript:, data: ou http: ne devient jamais un lien actif, même si un fichier de données était altéré). */
+  const escUrl=v=>{const s=String(v??'').trim();return /^https:\/\//i.test(s)?esc(s):'about:blank';};
   const NT=' translate="no" data-no-i18n';
   const LG=()=>{const l=(window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'fr';return ['fr','en','es'].includes(l)?l:'en';};
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduce-motion');
@@ -266,7 +269,7 @@
   const srcName=n=>{n=String(n||'');return ((window.OB_I18N&&OB_I18N.lang)||'fr')==='fr'?n.replace(/^Wiktionnaire \/ Wiktionary/,'Wiktionnaire'):n.replace(/^Wiktionnaire \/ Wiktionary/,'Wiktionary').replace(/^Wiktionnaire\b/,'Wiktionary');};
   function srcLink(src){
     if(!Array.isArray(src)||!src[1])return '';
-    return `<a class="cult-src" href="${esc(src[1])}" target="_blank" rel="noopener"><span>Source :</span> <span${NT}>${esc(srcName(src[0]))}</span></a>`;
+    return `<a class="cult-src" href="${escUrl(src[1])}" target="_blank" rel="noopener noreferrer"><span>Source :</span> <span${NT}>${esc(srcName(src[0]))}</span></a>`;
   }
   /* Noms des sports dans la langue de l’app (le traducteur de page ne retrouve pas une liste jointe par des virgules :
      « Baignade, Surf » restait en français en anglais et en espagnol). */
@@ -360,7 +363,7 @@
       <p class="cg-story"${NT}>${esc(x.story)}</p>
       ${x.tips.length?`<h3 class="cg-sub">Bon à savoir</h3><ul class="cg-tips">${x.tips.map(t=>`<li${NT}>${esc(t)}</li>`).join('')}</ul>`:''}
       ${list.length?`<div class="cg-spots"><h3 class="cg-sub">Nos spots</h3><div class="cult-spots-rail">${list.slice(0,10).map(y=>spotCard(y,sports)).join('')}</div></div>`:''}
-      <p class="cg-sources"><span>Sources :</span> ${x.sources.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener"${NT}>${esc(label)}</a>`).join('<span aria-hidden="true">, </span>')}</p>
+      <p class="cg-sources"><span>Sources :</span> ${x.sources.map(([label,url])=>`<a href="${escUrl(url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(label)}</a>`).join('<span aria-hidden="true">, </span>')}</p>
     </section>`;
   }
   /* Familles du guide présentes dans les spots du pays (jamais de carte ni de section vide). */
