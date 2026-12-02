@@ -151,15 +151,15 @@
    }
   },
   "Allemagne": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Euro (EUR)",
      "en": "Euro (EUR)",
      "es": "Euro (EUR)",
      "src": {
-      "label": "Wikipedia, Euro",
-      "url": "https://en.wikipedia.org/wiki/Euro"
+      "label": "Government of Canada, Travel advice for Germany",
+      "url": "https://travel.gc.ca/destinations/germany"
      }
     },
     "plugs": {
@@ -176,17 +176,17 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Wikipedia, Left- and right-hand traffic",
-      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+      "label": "Gesetze im Internet, StVO, section 2",
+      "url": "https://www.gesetze-im-internet.de/stvo_2013/__2.html"
      }
     },
     "emergency": {
-     "fr": "Police 110, ambulance et pompiers 112 (le 112 marche aussi pour la police)",
-     "en": "Police 110, ambulance and fire 112 (112 also works for the police)",
-     "es": "Policía 110, ambulancia y bomberos 112 (el 112 también funciona para la policía)",
+     "fr": "Police 110, ambulance et pompiers 112",
+     "en": "Police 110, ambulance and fire 112",
+     "es": "Policía 110, ambulancia y bomberos 112",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "GOV.UK, Foreign travel advice Germany",
+      "url": "https://www.gov.uk/foreign-travel-advice/germany/getting-help"
      }
     }
    },
@@ -218,6 +218,10 @@
       {
        "label": "Wikipedia, Eisbach (Isar)",
        "url": "https://en.wikipedia.org/wiki/Eisbach_(Isar)"
+      },
+      {
+       "label": "City of Munich, Eisbach wave (muenchen.de)",
+       "url": "https://www.muenchen.de/sehenswuerdigkeiten/eisbach-surferwelle"
       },
       {
        "label": "ZDF heute, Eisbachwelle surfing allowed again (8 May 2026)",
@@ -274,7 +278,7 @@
    }
   },
   "Angola": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Kwanza angolais (AOA)",
@@ -286,11 +290,11 @@
      }
     },
     "plugs": {
-     "fr": "Types C et F, 220 V, 50 Hz",
-     "en": "Types C and F, 220 V, 50 Hz",
-     "es": "Tipos C y F, 220 V, 50 Hz",
+     "fr": "Type C, 220 V, 50 Hz",
+     "en": "Type C, 220 V, 50 Hz",
+     "es": "Tipo C, 220 V, 50 Hz",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
+      "label": "Wikipedia, Mains electricity by country (IEC note: Angola, type C)",
       "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
      }
     },
@@ -304,12 +308,12 @@
      }
     },
     "emergency": {
-     "fr": "Police 113, ambulance 112 ou 116, pompiers 115",
-     "en": "Police 113, ambulance 112 or 116, fire 115",
-     "es": "Policía 113, ambulancia 112 o 116, bomberos 115",
+     "fr": "Police 113, aide médicale 116, pompiers 115",
+     "en": "Police 113, medical assistance 116, fire 115",
+     "es": "Policía 113, asistencia médica 116, bomberos 115",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "Government of Canada, Angola travel advice",
+      "url": "https://travel.gc.ca/destinations/angola"
      }
     }
    },
@@ -466,7 +470,7 @@
    }
   },
   "Aruba": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Florin arubais (AWG)",
@@ -478,9 +482,9 @@
      }
     },
     "plugs": {
-     "fr": "Types A, B et F, 127 V, 60 Hz",
-     "en": "Types A, B and F, 127 V, 60 Hz",
-     "es": "Tipos A, B y F, 127 V, 60 Hz",
+     "fr": "Types A, B et F, 60 Hz",
+     "en": "Types A, B and F, 60 Hz",
+     "es": "Tipos A, B y F, 60 Hz",
      "src": {
       "label": "Wikipedia, Mains electricity by country",
       "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
@@ -840,15 +844,15 @@
    }
   },
   "Barbade": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dollar barbadien (BBD)",
      "en": "Barbadian dollar (BBD)",
      "es": "Dólar barbadense (BBD)",
      "src": {
-      "label": "Wikipedia, Barbadian dollar",
-      "url": "https://en.wikipedia.org/wiki/Barbadian_dollar"
+      "label": "Government of Canada, Travel advice for Barbados",
+      "url": "https://travel.gc.ca/destinations/barbados"
      }
     },
     "plugs": {
@@ -856,8 +860,8 @@
      "en": "Types A and B, 115 V, 50 Hz",
      "es": "Tipos A y B, 115 V, 50 Hz",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "Visit Barbados, Travel information",
+      "url": "https://www.visitbarbados.org/plan-your-trip/travel-information"
      }
     },
     "driving": {
@@ -874,17 +878,17 @@
      "en": "Police 211, ambulance 511, fire 311",
      "es": "Policía 211, ambulancia 511, bomberos 311",
      "src": {
-      "label": "Visit Barbados, Medical services",
-      "url": "https://www.visitbarbados.org/plan-your-trip/medical-services"
+      "label": "GOV.UK, Foreign travel advice Barbados",
+      "url": "https://www.gov.uk/foreign-travel-advice/barbados/getting-help"
      }
     }
    },
    "sports": {
     "surf": {
      "story": {
-      "fr": "La plage de Bathsheba, sur la côte est de la Barbade, est connue sous le nom de Soup Bowl, et des compétitions de surf locales et internationales s'y tiennent chaque année. Son nom date des années 1960 : la face de la vague qui s'enroule évoque le bol (bowl), et l'écume après le déferlement, la soupe (soup). Kelly Slater, surfeur de renommée mondiale, a décrit ces vagues comme faisant partie de ses préférées au monde.",
-      "en": "Bathsheba beach, on the east coast of Barbados, is known as the Soup Bowl, where local and international surfing competitions take place every year. The name dates from the 1960s: the curling face of the wave represents the bowl, and the whitewater after it breaks is the soup. Kelly Slater, the world-renowned surfer, has described the waves there as some of his favourites on earth.",
-      "es": "La playa de Bathsheba, en la costa este de Barbados, se conoce como Soup Bowl, y cada año acoge competiciones de surf locales e internacionales. El nombre data de los años 60: la cara de la ola que se enrosca representa el cuenco (bowl), y la espuma tras romper, la sopa (soup). Kelly Slater, surfista de fama mundial, ha descrito estas olas como algunas de sus favoritas del mundo."
+      "fr": "Le Soup Bowl, à Bathsheba, sur la côte est de la Barbade, accueille des compétitions de surf internationales, comme le Barbados Surf Pro, une épreuve du circuit qualificatif de la World Surf League. Son nom date des années 1960 : la face de la vague qui s'enroule évoque le bol (bowl), et l'écume après le déferlement, la soupe (soup). Kelly Slater, surfeur de renommée mondiale, a décrit ces vagues comme faisant partie de ses préférées au monde.",
+      "en": "The Soup Bowl, at Bathsheba on the east coast of Barbados, hosts international surfing competitions, such as the Barbados Surf Pro, an event on the World Surf League qualifying tour. The name dates from the 1960s: the curling face of the wave represents the bowl, and the whitewater after it breaks is the soup. Kelly Slater, the world-renowned surfer, has described the waves there as some of his favourites on earth.",
+      "es": "El Soup Bowl, en Bathsheba, en la costa este de Barbados, acoge competiciones internacionales de surf, como el Barbados Surf Pro, una prueba del circuito clasificatorio de la World Surf League. El nombre data de los años 60: la cara de la ola que se enrosca representa el cuenco (bowl), y la espuma tras romper, la sopa (soup). Kelly Slater, surfista de fama mundial, ha descrito estas olas como algunas de sus favoritas del mundo."
      },
      "tips": [
       {
@@ -905,8 +909,8 @@
      ],
      "sources": [
       {
-       "label": "Wikipedia, Bathsheba, Barbados",
-       "url": "https://en.wikipedia.org/wiki/Bathsheba,_Barbados"
+       "label": "Visit Barbados, Barbados Surf Pro",
+       "url": "https://www.visitbarbados.org/barbados-surf-pro"
       },
       {
        "label": "Visit Barbados, The Soup Bowl",
@@ -1952,7 +1956,7 @@
    }
   },
   "Colombie": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Peso colombien (COP)",
@@ -1982,12 +1986,12 @@
      }
     },
     "emergency": {
-     "fr": "Urgences 123, police 112, ambulance 125, pompiers 119",
-     "en": "Emergencies 123, police 112, ambulance 125, fire 119",
-     "es": "Emergencias 123, policía 112, ambulancia 125, bomberos 119",
+     "fr": "Urgences 123, pompiers 119",
+     "en": "Emergencies 123, fire 119",
+     "es": "Emergencias 123, bomberos 119",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "GOV.UK, Colombia travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/colombia/getting-help"
      }
     }
    },
@@ -2833,7 +2837,7 @@
    }
   },
   "Dominique": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dollar des Caraïbes orientales (XCD)",
@@ -2875,9 +2879,9 @@
    "sports": {
     "sousleau": {
      "story": {
-      "fr": "Champagne Reef se trouve au large de la côte sud-ouest de la Dominique. Une activité géothermique souterraine y fait remonter des bulles chaudes par des évents du fond marin, d'où le nom du site. Pour le propriétaire du centre de plongée Champagne Reef, c'est « comme être dans un verre de champagne géant ».",
-      "en": "Champagne Reef lies off the south-west coast of Dominica. Subterranean geothermal activity sends hot bubbles up through vents in the sea floor, hence the site's name. For the owner of the Champagne Reef dive centre, \"it's like being in a giant glass of champagne\".",
-      "es": "Champagne Reef se encuentra frente a la costa suroeste de Dominica. Una actividad geotérmica subterránea hace subir burbujas calientes por respiraderos del fondo marino, de ahí el nombre del sitio. Para el dueño del centro de buceo Champagne Reef, es «como estar en una copa de champán gigante»."
+      "fr": "Champagne Reef se trouve au sud-ouest de la Dominique, à la pointe nord de la réserve marine de Soufrière Scotts Head. C'est une plage mixte de sable noir et de roches, réputée pour son récif de snorkeling et ses fumerolles volcaniques immergées. Son nom vient des eaux qui bouillonnent en remontant de sources thermales volcaniques du fond de l'océan. Pour le propriétaire du centre de plongée Champagne Reef, c'est « comme être dans un verre de champagne géant ».",
+      "en": "Champagne Reef lies in the south-west of Dominica, at the northern tip of the Soufrière Scotts Head Marine Reserve. It is a mixed black sand and rock beach, famed for its snorkelling reef and submerged volcanically active fumaroles. Its name comes from the bubbling waters rising from volcanic thermal springs on the ocean floor. For the owner of the Champagne Reef dive centre, \"it's like being in a giant glass of champagne\".",
+      "es": "Champagne Reef se encuentra en el suroeste de Dominica, en el extremo norte de la Reserva Marina de Soufrière Scotts Head. Es una playa mixta de arena negra y rocas, famosa por su arrecife de snorkel y sus fumarolas volcánicas sumergidas. Su nombre viene de las aguas burbujeantes que ascienden de manantiales termales volcánicos del fondo del océano. Para el dueño del centro de buceo Champagne Reef, es «como estar en una copa de champán gigante»."
      },
      "tips": [
       {
@@ -2886,9 +2890,9 @@
        "es": "No necesitas barco: el sitio está justo frente a una playa de arena volcánica."
       },
       {
-       "fr": "Au-delà des bulles, le récif est décrit comme très sain, avec de nombreuses espèces colorées, dont des poissons-perroquets arc-en-ciel et des éponges tubulaires jaunes.",
-       "en": "Beyond the bubbles, the reef is described as very healthy, with many colourful species, including rainbow parrotfish and yellow tube sponges.",
-       "es": "Más allá de las burbujas, el arrecife se describe como muy sano, con muchas especies de colores, entre ellas peces loro arcoíris y esponjas tubulares amarillas."
+       "fr": "Le récif est décrit comme une explosion de couleurs : on y trouve des éponges tubulaires jaunes, des éponges cordes rouges et des éponges vases violettes, et tu peux y croiser des poissons-perroquets et des tortues imbriquées.",
+       "en": "The reef is described as a dazzling explosion of colour: its sponges include yellow tube, red rope and purple vase, and you may meet parrotfish and hawksbill turtles.",
+       "es": "El arrecife se describe como una explosión de color: entre sus esponjas hay esponjas tubulares amarillas, de cuerda rojas y de jarrón moradas, y puedes encontrarte peces loro y tortugas carey."
       },
       {
        "fr": "Selon le propriétaire du centre, la visibilité est de 150 pieds un jour moyen.",
@@ -2897,6 +2901,10 @@
       }
      ],
      "sources": [
+      {
+       "label": "Discover Dominica Authority, Champagne Reef",
+       "url": "https://legacy.discoverdominica.com/en/places/76/champagne-reef"
+      },
       {
        "label": "Caribbean Journal, In Dominica, Snorkeling in Champagne",
        "url": "https://www.caribjournal.com/2012/10/23/in-dominica-snorkeling-in-champagne/"
@@ -3151,7 +3159,7 @@
    }
   },
   "Équateur": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dollar américain (USD)",
@@ -3216,6 +3224,10 @@
      ],
      "sources": [
       {
+       "label": "Ecuador Ministry of Tourism, official international promotion site, Adventure",
+       "url": "https://ecuador.travel/en/adventure/"
+      },
+      {
        "label": "Wikipedia, Surfing in Ecuador",
        "url": "https://en.wikipedia.org/wiki/Surfing_in_Ecuador"
       },
@@ -3249,6 +3261,10 @@
       }
      ],
      "sources": [
+      {
+       "label": "Ecuador Ministry of Tourism, official international promotion site, Galápagos",
+       "url": "https://ecuador.travel/en/galapagos/"
+      },
       {
        "label": "Wikipedia, Galápagos Marine Reserve",
        "url": "https://en.wikipedia.org/wiki/Gal%C3%A1pagos_Marine_Reserve"
@@ -3859,15 +3875,15 @@
    }
   },
   "Gambie": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dalasi gambien (GMD)",
      "en": "Gambian dalasi (GMD)",
      "es": "Dalasi gambiano (GMD)",
      "src": {
-      "label": "Wikipedia, Gambian dalasi",
-      "url": "https://en.wikipedia.org/wiki/Gambian_dalasi"
+      "label": "Government of Canada, Travel advice for The Gambia",
+      "url": "https://travel.gc.ca/destinations/gambia-the"
      }
     },
     "plugs": {
@@ -3889,9 +3905,9 @@
      }
     },
     "emergency": {
-     "fr": "Police 117, secours médicaux 116, pompiers 118",
-     "en": "Police 117, medical assistance 116, fire 118",
-     "es": "Policía 117, asistencia médica 116, bomberos 118",
+     "fr": "Police 117, secours médicaux 116, pompiers 118 ; chaque poste de police ou de pompiers a aussi son propre numéro, à demander sur place",
+     "en": "Police 117, medical assistance 116, fire 118; each police or fire station also has its own number, best asked for in person",
+     "es": "Policía 117, asistencia médica 116, bomberos 118; cada comisaría o parque de bomberos tiene también su propio número, que conviene pedir en persona",
      "src": {
       "label": "Government of Canada, Travel advice for The Gambia",
       "url": "https://travel.gc.ca/destinations/gambia-the"
@@ -3977,15 +3993,15 @@
    }
   },
   "Grèce": {
-   "reviewed": "2026-11-30",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Euro (EUR)",
      "en": "Euro (EUR)",
      "es": "Euro (EUR)",
      "src": {
-      "label": "Wikipedia, Euro",
-      "url": "https://en.wikipedia.org/wiki/Euro"
+      "label": "Government of Canada, Travel advice for Greece",
+      "url": "https://travel.gc.ca/destinations/greece"
      }
     },
     "plugs": {
@@ -4007,12 +4023,12 @@
      }
     },
     "emergency": {
-     "fr": "Police 100, ambulance 166, pompiers 199, garde-côtes 108, numéro d'urgence européen 112",
-     "en": "Police 100, ambulance 166, fire 199, coast guard 108, European emergency line 112",
-     "es": "Policía 100, ambulancia 166, bomberos 199, guardacostas 108, línea europea de emergencias 112",
+     "fr": "Police 100, ambulance 166, pompiers 199, numéro d'urgence européen 112",
+     "en": "Police 100, ambulance 166, fire 199, European emergency number 112",
+     "es": "Policía 100, ambulancia 166, bomberos 199, número de emergencias europeo 112",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "Visit Greece, Health and safety",
+      "url": "https://www.visitgreece.gr/en/before-you-travel/health-safety"
      }
     }
    },
@@ -4072,9 +4088,9 @@
        "es": "Por tu seguridad, organizaciones como el British Sub-Aqua Club recomiendan no hacer snorkel solo, sino con un compañero, un guía o un grupo."
       },
       {
-       "fr": "Le plus grand danger pour les adeptes du snorkeling vient des embarcations de loisir proches du rivage, comme les jet-skis et les vedettes.",
-       "en": "The greatest danger to snorkellers comes from inshore leisure craft such as jet skis and speed boats.",
-       "es": "El mayor peligro para quienes hacen snorkel son las embarcaciones de recreo cercanas a la costa, como las motos de agua y las lanchas rápidas."
+       "fr": "Reste à bonne distance des bateaux et des zones interdites, et porte des chaussures de récif pour te protéger des coupures de pierre ou de corail et des piqûres d'oursin.",
+       "en": "Keep a safe distance from boats and restricted areas, and wear reef shoes to protect yourself from stone and coral cuts and urchin stings.",
+       "es": "Mantente a una distancia segura de los barcos y de las zonas restringidas, y usa escarpines para protegerte de los cortes de piedra o coral y de las picaduras de erizo."
       },
       {
        "fr": "Des éboulements de falaise ont déjà fait interdire la baignade à Navagio, en 2018 puis après un nouvel éboulement en septembre 2022.",
@@ -4083,6 +4099,10 @@
       }
      ],
      "sources": [
+      {
+       "label": "Government of Canada, Travel advice for Greece",
+       "url": "https://travel.gc.ca/destinations/greece"
+      },
       {
        "label": "Wikipedia, Navagio Beach",
        "url": "https://en.wikipedia.org/wiki/Navagio_Beach"
@@ -4577,7 +4597,7 @@
    }
   },
   "Hongrie": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Forint hongrois (HUF)",
@@ -4607,12 +4627,12 @@
      }
     },
     "emergency": {
-     "fr": "Numéro d'urgence 112 ; police 107, ambulance 104, pompiers 105 ; secours sur l'eau 1817",
-     "en": "Emergency number 112; police 107, ambulance 104, fire 105; water emergency 1817",
-     "es": "Número de emergencias 112; policía 107, ambulancia 104, bomberos 105; emergencias en el agua 1817",
+     "fr": "Numéro d'urgence 112 ; secours sur le lac Balaton 1817 (police du lac)",
+     "en": "Emergency number 112; Lake Balaton water rescue 1817 (lake police)",
+     "es": "Número de emergencias 112; rescate en el lago Balaton 1817 (policía del lago)",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "Police hongroise (police.hu), 1817 : numéro d'urgence du Balaton",
+      "url": "https://www.police.hu/hu/hirek-es-informaciok/bkkb/aktualis/1817-0"
      }
     }
    },
@@ -4662,7 +4682,7 @@
    }
   },
   "Îles Caïmans": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dollar des Îles Caïmans (KYD)",
@@ -4678,8 +4698,8 @@
      "en": "Types A and B, 120 V, 60 Hz",
      "es": "Tipos A y B, 120 V, 60 Hz",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "Visit Cayman Islands, FAQs",
+      "url": "https://meet.visitcaymanislands.com/en-us/services-support/faqs"
      }
     },
     "driving": {
@@ -4687,8 +4707,8 @@
      "en": "On the left",
      "es": "Por la izquierda",
      "src": {
-      "label": "Wikipedia, Cayman Islands",
-      "url": "https://en.wikipedia.org/wiki/Cayman_Islands"
+      "label": "Government of Canada, Travel advice for the Cayman Islands",
+      "url": "https://travel.gc.ca/destinations/cayman-islands"
      }
     },
     "emergency": {
@@ -4747,15 +4767,15 @@
    }
   },
   "Îles Cook": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
-     "fr": "Dollar néo-zélandais (NZD) et dollar des Îles Cook",
-     "en": "New Zealand dollar (NZD) and Cook Islands dollar",
-     "es": "Dólar neozelandés (NZD) y dólar de las Islas Cook",
+     "fr": "Dollar néo-zélandais (NZD), complété par des pièces locales des Îles Cook",
+     "en": "New Zealand dollar (NZD), supplemented by local Cook Islands coins",
+     "es": "Dólar neozelandés (NZD), complementado con monedas locales de las Islas Cook",
      "src": {
-      "label": "Wikipedia, Cook Islands dollar",
-      "url": "https://en.wikipedia.org/wiki/Cook_Islands_dollar"
+      "label": "Cook Islands Tourism, General FAQ",
+      "url": "https://cookislands.travel/how-to-book/faq"
      }
     },
     "plugs": {
@@ -4763,8 +4783,8 @@
      "en": "Type I, 240 V, 50 Hz",
      "es": "Tipo I, 240 V, 50 Hz",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "Cook Islands Tourism, General FAQ",
+      "url": "https://cookislands.travel/how-to-book/faq"
      }
     },
     "driving": {
@@ -4772,8 +4792,8 @@
      "en": "On the left",
      "es": "Por la izquierda",
      "src": {
-      "label": "Wikipedia, Left- and right-hand traffic",
-      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+      "label": "Government of Canada, Travel advice for the Cook Islands",
+      "url": "https://travel.gc.ca/destinations/cook-islands"
      }
     },
     "emergency": {
@@ -4862,7 +4882,7 @@
    }
   },
   "Îles Salomon": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dollar des Îles Salomon (SBD)",
@@ -4910,9 +4930,9 @@
      },
      "tips": [
       {
-       "fr": "Le seul caisson de recompression des îles, à Honiara, est hors service après un séisme (conseils aux voyageurs du gouvernement britannique, lus le 1er décembre 2026) : demande conseil à ton moniteur ou à ton centre de plongée avant de plonger.",
-       "en": "The only hyperbaric recompression chamber on the islands, in Honiara, is out of service because of earthquake damage (UK government travel advice, read on 1 December 2026): get advice from your dive instructor or dive team before you dive.",
-       "es": "La única cámara hiperbárica de recompresión de las islas, en Honiara, está fuera de servicio por daños de un terremoto (consejos de viaje del Gobierno británico, leídos el 1 de diciembre de 2026): pide consejo a tu instructor o a tu centro de buceo antes de bucear."
+       "fr": "Le seul caisson de recompression des îles, à Honiara, est hors service après un séisme (conseils aux voyageurs du gouvernement britannique, relus le 2 décembre 2026) : demande conseil à ton moniteur ou à ton centre de plongée avant de plonger.",
+       "en": "The only hyperbaric recompression chamber on the islands, in Honiara, is out of service because of earthquake damage (UK government travel advice, read again on 2 December 2026): get advice from your dive instructor or dive team before you dive.",
+       "es": "La única cámara hiperbárica de recompresión de las islas, en Honiara, está fuera de servicio por daños de un terremoto (consejos de viaje del Gobierno británico, releídos el 2 de diciembre de 2026): pide consejo a tu instructor o a tu centro de buceo antes de bucear."
       },
       {
        "fr": "Sur le Hirokawa Maru (Bonegi 1), la proue est peu profonde près de la plage, mais la poupe est à 55 mètres.",
@@ -5025,15 +5045,15 @@
    }
   },
   "Îles Vierges britanniques": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dollar américain (USD)",
      "en": "United States dollar (USD)",
      "es": "Dólar estadounidense (USD)",
      "src": {
-      "label": "Wikipedia, British Virgin Islands",
-      "url": "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+      "label": "Government of Canada, Travel advice for the British Virgin Islands",
+      "url": "https://travel.gc.ca/destinations/british-virgin-islands"
      }
     },
     "plugs": {
@@ -5050,8 +5070,8 @@
      "en": "On the left",
      "es": "Por la izquierda",
      "src": {
-      "label": "Wikipedia, British Virgin Islands",
-      "url": "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+      "label": "GOV.UK, Foreign travel advice British Virgin Islands",
+      "url": "https://www.gov.uk/foreign-travel-advice/british-virgin-islands/safety-and-security"
      }
     },
     "emergency": {
@@ -5317,15 +5337,15 @@
    }
   },
   "Indonésie": {
-   "reviewed": "2026-11-29",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Roupie indonésienne (IDR)",
      "en": "Indonesian rupiah (IDR)",
      "es": "Rupia indonesia (IDR)",
      "src": {
-      "label": "Indonesian rupiah (Wikipedia)",
-      "url": "https://en.wikipedia.org/wiki/Indonesian_rupiah"
+      "label": "Gouvernement du Canada, Voyage.gc.ca, Indonésie",
+      "url": "https://voyage.gc.ca/destinations/indonesie"
      }
     },
     "plugs": {
@@ -5333,8 +5353,8 @@
      "en": "Types C and F, 230 V",
      "es": "Tipos C y F, 230 V",
      "src": {
-      "label": "Mains electricity by country (Wikipedia)",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "Indonesia.travel (site officiel du tourisme), Plugs and electricity",
+      "url": "https://www.indonesia.travel/gb/en/general-information/plugs-electricity"
      }
     },
     "driving": {
@@ -5342,17 +5362,17 @@
      "en": "On the left",
      "es": "Por la izquierda",
      "src": {
-      "label": "Left- and right-hand traffic (Wikipedia)",
-      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+      "label": "Gouvernement du Canada, Voyage.gc.ca, Indonésie, Conduite automobile",
+      "url": "https://voyage.gc.ca/destinations/indonesie"
      }
     },
     "emergency": {
-     "fr": "112 (numéro d'urgence général)",
-     "en": "112 (general emergency number)",
-     "es": "112 (número de emergencias general)",
+     "fr": "112 (numéro d'urgence national)",
+     "en": "112 (national emergency number)",
+     "es": "112 (número de emergencias nacional)",
      "src": {
-      "label": "List of emergency telephone numbers (Wikipedia)",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "Komdigi, Permenkominfo n° 10 de 2016, numéro unique 112",
+      "url": "https://jdih.komdigi.go.id/produk_hukum/view/id/539/t/peraturan+menteri+komunikasi+dan+informatika+nomor+10+tahun+2016+tanggal+15+juli+2016"
      }
     }
    },
@@ -5397,9 +5417,9 @@
     },
     "sousleau": {
      "story": {
-      "fr": "L'épave de l'USAT Liberty, torpillée en janvier 1942 puis échouée à Bali, repose à environ 40 m de la plage de Tulamben. Le parc national de Bunaken, créé en 1991, est l'un des premiers parcs marins d'Indonésie. À Raja Ampat, on compte plus de 600 espèces de coraux durs, soit environ 75 % des espèces connues dans le monde.",
-      "en": "The USAT Liberty, torpedoed in January 1942 and beached on Bali, rests about 40 metres from the beach at Tulamben. Bunaken National Park, established in 1991, is among the first marine parks in Indonesia. Raja Ampat holds more than 600 species of hard coral, about 75% of the world's known species.",
-      "es": "El USAT Liberty, torpedeado en enero de 1942 y varado en Bali, descansa a unos 40 m de la playa de Tulamben. El Parque Nacional de Bunaken, creado en 1991, es uno de los primeros parques marinos de Indonesia. En Raja Ampat hay más de 600 especies de corales duros, cerca del 75 % de las especies conocidas en el mundo."
+      "fr": "L'épave de l'USAT Liberty, torpillée en janvier 1942 puis échouée à Bali, repose à environ 40 m de la plage de Tulamben. Le parc national de Bunaken, créé en 1991, est l'un des premiers parcs marins d'Indonésie. Raja Ampat est le « cœur » du Triangle de corail, et 70 % de ses eaux sont des aires marines protégées.",
+      "en": "The USAT Liberty, torpedoed in January 1942 and beached on Bali, rests about 40 metres from the beach at Tulamben. Bunaken National Park, established in 1991, is among the first marine parks in Indonesia. Raja Ampat is the \"heart\" of the Coral Triangle, and 70% of its waters are marine protected areas.",
+      "es": "El USAT Liberty, torpedeado en enero de 1942 y varado en Bali, descansa a unos 40 m de la playa de Tulamben. El Parque Nacional de Bunaken, creado en 1991, es uno de los primeros parques marinos de Indonesia. Raja Ampat es el «corazón» del Triángulo de Coral, y el 70 % de sus aguas son áreas marinas protegidas."
      },
      "tips": [
       {
@@ -5408,9 +5428,9 @@
        "es": "En Raja Ampat, la entrada a las áreas marinas protegidas se hace con un billete turístico, que se vende en la web oficial del parque."
       },
       {
-       "fr": "Autour de Komodo, les courants de marée comptent parmi les plus forts du monde ; le long de la côte est de Komodo, vers Labuan Bajo, ils peuvent être très dangereux avec des guides peu expérimentés.",
-       "en": "Around Komodo, the tidal currents are among the strongest in the world, and along the east coast of Komodo towards Labuan Bajo they can be extremely dangerous with inexperienced guides.",
-       "es": "Alrededor de Komodo, las corrientes de marea están entre las más fuertes del mundo, y a lo largo de la costa este de Komodo, hacia Labuan Bajo, pueden ser muy peligrosas con guías poco experimentados."
+       "fr": "À Komodo, les forts courants et les tourbillons apportent des nutriments et attirent tortues marines, baleines, dauphins et dugongs ; comme ces courants sont difficiles, plonge avec un centre de plongée expérimenté et fais passer la sécurité avant tout.",
+       "en": "At Komodo, strong currents and whirlpools bring in nutrients and attract sea turtles, whales, dolphins and dugongs; as the currents are challenging, dive with an experienced dive operator and put safety first.",
+       "es": "En Komodo, las fuertes corrientes y los remolinos traen nutrientes y atraen tortugas marinas, ballenas, delfines y dugongs; como esas corrientes son difíciles, bucea con un centro de buceo con experiencia y pon la seguridad por delante."
       },
       {
        "fr": "Sur l'épave du Liberty, le point le plus haut est à environ 5 m et le plus bas à environ 30 m : choisis ta profondeur selon ton niveau.",
@@ -5420,24 +5440,28 @@
      ],
      "sources": [
       {
-       "label": "USAT Liberty (Wikipedia)",
+       "label": "Wikipedia, USAT Liberty",
        "url": "https://en.wikipedia.org/wiki/USAT_Liberty"
       },
       {
-       "label": "Bunaken National Park (Wikipedia)",
+       "label": "Wikipedia, Bunaken National Park",
        "url": "https://en.wikipedia.org/wiki/Bunaken_National_Park"
       },
       {
-       "label": "Raja Ampat Islands (Wikipedia)",
-       "url": "https://en.wikipedia.org/wiki/Raja_Ampat_Islands"
+       "label": "Raja Ampat Marine Protected Areas (site officiel de gestion)",
+       "url": "https://kkprajaampat.id/en/"
       },
       {
-       "label": "Raja Ampat Marine Park Fee, official service",
+       "label": "Raja Ampat Marine Protected Areas, Marine Park Fee (site officiel)",
        "url": "https://kkprajaampat.id/en/layanan/marine-park-fee/"
       },
       {
-       "label": "Komodo National Park (Wikipedia)",
-       "url": "https://en.wikipedia.org/wiki/Komodo_National_Park"
+       "label": "UNESCO World Heritage Centre, Komodo National Park",
+       "url": "https://whc.unesco.org/en/list/609"
+      },
+      {
+       "label": "Indonesia.travel (site officiel du tourisme), 10 Reasons to Visit Komodo National Park",
+       "url": "https://www.indonesia.travel/gb/en/travel-ideas/adventure/10-reasons-to-visit-the-magnificent-komodo-national-park"
       }
      ]
     }
@@ -5929,24 +5953,24 @@
    }
   },
   "Japon": {
-   "reviewed": "2026-11-30",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Yen japonais (JPY)",
      "en": "Japanese yen (JPY)",
      "es": "Yen japonés (JPY)",
      "src": {
-      "label": "Wikipedia, Japanese yen",
-      "url": "https://en.wikipedia.org/wiki/Japanese_yen"
+      "label": "Government of Canada, Travel advice for Japan",
+      "url": "https://travel.gc.ca/destinations/japan"
      }
     },
     "plugs": {
-     "fr": "Types A et B, 100 V, 50 Hz à l'est et 60 Hz à l'ouest",
-     "en": "Types A and B, 100 V, 50 Hz in the east and 60 Hz in the west",
-     "es": "Tipos A y B, 100 V, 50 Hz en el este y 60 Hz en el oeste",
+     "fr": "Type A, 100 V, 50 Hz à l'est et 60 Hz à l'ouest",
+     "en": "Type A, 100 V, 50 Hz in the east and 60 Hz in the west",
+     "es": "Tipo A, 100 V, 50 Hz en el este y 60 Hz en el oeste",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "Japan National Tourism Organization, Japan electrical outlet (German edition)",
+      "url": "https://www.japan.travel/de/plan/plug-and-electricity/"
      }
     },
     "driving": {
@@ -5954,8 +5978,8 @@
      "en": "On the left",
      "es": "Por la izquierda",
      "src": {
-      "label": "Wikipedia, Left- and right-hand traffic",
-      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+      "label": "GOV.UK, Foreign travel advice Japan",
+      "url": "https://www.gov.uk/foreign-travel-advice/japan/safety-and-security"
      }
     },
     "emergency": {
@@ -5963,8 +5987,8 @@
      "en": "Police 110, ambulance and fire 119, coast guard 118",
      "es": "Policía 110, ambulancia y bomberos 119, guardia costera 118",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "GOV.UK, Foreign travel advice Japan (110, 119) and Japan Coast Guard (118)",
+      "url": "https://www.gov.uk/foreign-travel-advice/japan/getting-help"
      }
     }
    },
@@ -6009,9 +6033,9 @@
     },
     "sousleau": {
      "story": {
-      "fr": "Dans la baie de Kabira, sur l'île d'Ishigaki, les raies mantas se rassemblent en été et au début de l'automne pour se nourrir de plancton, sur le site appelé Manta Scramble. Les îles Kerama comptent deux récifs classés sites Ramsar en novembre 2005, qui abritent 248 espèces de coraux. Au large de Yonaguni, la plongée est populaire en hiver grâce à une importante population de requins marteaux.",
-      "en": "In Kabira Bay, on Ishigaki Island, manta rays gather in summer and early autumn to feed on plankton, at the site known as Manta Scramble. The Kerama Islands have two reefs designated as Ramsar sites in November 2005, which are home to 248 coral species. The sea off Yonaguni is a popular diving location in winter thanks to a large population of hammerhead sharks.",
-      "es": "En la bahía de Kabira, en la isla de Ishigaki, las mantarrayas se congregan en verano y a principios de otoño para alimentarse de plancton, en el sitio llamado Manta Scramble. Las islas Kerama tienen dos arrecifes designados sitios Ramsar en noviembre de 2005, que albergan 248 especies de coral. El mar frente a Yonaguni es un lugar de buceo popular en invierno gracias a su gran población de tiburones martillo."
+      "fr": "Dans la baie de Kabira, sur l'île d'Ishigaki, les raies mantas se rassemblent en été et au début de l'automne pour se nourrir de plancton, sur le site appelé Manta Scramble. Le récif corallien des îles Kerama, classé site Ramsar en 2005, abrite 248 espèces de coraux constructeurs de récifs. Au large de Yonaguni, la plongée est populaire en hiver grâce à une importante population de requins marteaux.",
+      "en": "In Kabira Bay, on Ishigaki Island, manta rays gather in summer and early autumn to feed on plankton, at the site known as Manta Scramble. The Keramashoto coral reef, designated a Ramsar site in 2005, is home to 248 species of reef-building corals. The sea off Yonaguni is a popular diving location in winter thanks to a large population of hammerhead sharks.",
+      "es": "En la bahía de Kabira, en la isla de Ishigaki, las mantarrayas se congregan en verano y a principios de otoño para alimentarse de plancton, en el sitio llamado Manta Scramble. El arrecife de coral de las islas Kerama, designado sitio Ramsar en 2005, alberga 248 especies de corales constructores de arrecifes. El mar frente a Yonaguni es un lugar de buceo popular en invierno gracias a su gran población de tiburones martillo."
      },
      "tips": [
       {
@@ -6031,6 +6055,10 @@
       }
      ],
      "sources": [
+      {
+       "label": "Japan National Tourism Organization, Keramashoto National Park plants and animals",
+       "url": "https://www.japan.travel/national-parks/parks/keramashoto/plants-and-animals/"
+      },
       {
        "label": "Japan National Tourism Organization, Ishigaki and the Manta Scramble",
        "url": "https://www.japan.travel/en/spot/572/"
@@ -6052,7 +6080,7 @@
    }
   },
   "Jordanie": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dinar jordanien (JOD)",
@@ -6094,9 +6122,9 @@
    "sports": {
     "sousleau": {
      "story": {
-      "fr": "Aqaba se trouve à la pointe nord-est de la mer Rouge. Comme les eaux côtières de la mer Rouge, le golfe d'Aqaba est l'un des sites de plongée de premier plan au monde, particulièrement riche en coraux et en biodiversité marine. La réserve marine d'Aqaba, créée en 1997, est connue pour la diversité particulière de ses poissons et de ses coraux.",
-      "en": "Aqaba lies at the north-eastern tip of the Red Sea. Like the coastal waters of the Red Sea, the Gulf of Aqaba is one of the world's premier diving sites, especially rich in coral and other marine biodiversity. The Aqaba Marine Reserve, established in 1997, is known for its distinctive diversity of fish and coral.",
-      "es": "Áqaba se encuentra en el extremo noreste del mar Rojo. Como las aguas costeras del mar Rojo, el golfo de Áqaba es uno de los principales lugares de buceo del mundo, especialmente rico en corales y otra biodiversidad marina. La Reserva Marina de Áqaba, creada en 1997, es conocida por su particular diversidad de peces y corales."
+      "fr": "Aqaba se trouve à la pointe nord-est de la mer Rouge. Comme les eaux côtières de la mer Rouge, le golfe d'Aqaba est l'un des sites de plongée de premier plan au monde, particulièrement riche en coraux et en biodiversité marine. La réserve marine d'Aqaba, créée en 1997, est connue pour la diversité particulière de ses poissons et de ses coraux. En 2026, l'UNESCO a inscrit la réserve marine d'Aqaba sur la Liste du patrimoine mondial : c'est le système récifal tropical le plus septentrional du monde, connu pour ses coraux thermorésistants.",
+      "en": "Aqaba lies at the north-eastern tip of the Red Sea. Like the coastal waters of the Red Sea, the Gulf of Aqaba is one of the world's premier diving sites, especially rich in coral and other marine biodiversity. The Aqaba Marine Reserve, established in 1997, is known for its distinctive diversity of fish and coral. In 2026, UNESCO inscribed the Aqaba Marine Reserve on the World Heritage List: it is the northernmost tropical reef system in the world, known for its thermally resilient corals.",
+      "es": "Áqaba se encuentra en el extremo noreste del mar Rojo. Como las aguas costeras del mar Rojo, el golfo de Áqaba es uno de los principales lugares de buceo del mundo, especialmente rico en corales y otra biodiversidad marina. La Reserva Marina de Áqaba, creada en 1997, es conocida por su particular diversidad de peces y corales. En 2026, la UNESCO inscribió la Reserva Marina de Áqaba en la Lista del Patrimonio Mundial: es el sistema de arrecifes tropicales más septentrional del mundo, conocido por sus corales térmicamente resilientes."
      },
      "tips": [
       {
@@ -6116,6 +6144,14 @@
       }
      ],
      "sources": [
+      {
+       "label": "IUCN, Seven IUCN-recommended Natural and Mixed sites join UNESCO World Heritage List (27 July 2026)",
+       "url": "https://iucn.org/press-release/202607/seven-iucn-recommended-natural-and-mixed-sites-join-unesco-world-heritage-list"
+      },
+      {
+       "label": "UNESCO, Aqaba Marine Reserve inscribed on the World Heritage List in 2026",
+       "url": "https://www.unesco.org/en/articles/unesco-brings-together-education-science-and-culture-inspire-young-environmental-champions-aqaba"
+      },
       {
        "label": "Wikipedia, Aqaba",
        "url": "https://en.wikipedia.org/wiki/Aqaba"
@@ -6240,15 +6276,15 @@
    }
   },
   "La Réunion": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Euro (EUR)",
      "en": "Euro (EUR)",
      "es": "Euro (EUR)",
      "src": {
-      "label": "Wikipedia, Réunion",
-      "url": "https://en.wikipedia.org/wiki/R%C3%A9union"
+      "label": "IEDOM, La Réunion : Economic overview",
+      "url": "https://www.iedom.fr/Reunion-Economic-overview?lang=en"
      }
     },
     "plugs": {
@@ -6256,8 +6292,8 @@
      "en": "Types C and E, 230 V, 50 Hz",
      "es": "Tipos C y E, 230 V, 50 Hz",
      "src": {
-      "label": "World Standards, Réunion",
-      "url": "https://www.worldstandards.eu/electricity/plug-voltage-by-country/reunion/"
+      "label": "EDF SEI, conditions générales d'accès au réseau BT, DOM (230 V, 50 Hz)",
+      "url": "https://www.edf.gp/sites/sei_gp/files/SEI/producteurs/guadeloupe/17._card-i-bt-sei-novembre-2010.pdf"
      }
     },
     "driving": {
@@ -6265,17 +6301,17 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Wikipedia, Left- and right-hand traffic",
-      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+      "label": "Légifrance, Code de la route R412-9",
+      "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050965688"
      }
     },
     "emergency": {
-     "fr": "112 (ambulance, pompiers, police), ou 15 (ambulance), 17 (police), 18 (pompiers)",
-     "en": "112 (ambulance, fire, police), or 15 (ambulance), 17 (police), 18 (fire)",
-     "es": "112 (ambulancia, bomberos, policía), o 15 (ambulancia), 17 (policía), 18 (bomberos)",
+     "fr": "112 (ambulance, pompiers, police), ou 15 (ambulance), 17 (police), 18 (pompiers) ; secours en mer : 0262 43 43 43",
+     "en": "112 (ambulance, fire, police), or 15 (ambulance), 17 (police), 18 (fire); sea rescue: 0262 43 43 43",
+     "es": "112 (ambulancia, bomberos, policía), o 15 (ambulancia), 17 (policía), 18 (bomberos); rescate en el mar: 0262 43 43 43",
      "src": {
-      "label": "GOV.UK, Réunion travel advice, getting help",
-      "url": "https://www.gov.uk/foreign-travel-advice/reunion/getting-help"
+      "label": "Île de La Réunion Tourisme, Les numéros utiles",
+      "url": "https://www.reunion.fr/organisez/conseils-de-voyage/questions-reponses/les-numeros-utiles/"
      }
     }
    },
@@ -6800,7 +6836,7 @@
    }
   },
   "Maldives": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Rufiyaa maldivienne (MVR)",
@@ -6830,12 +6866,12 @@
      }
     },
     "emergency": {
-     "fr": "Police 119, aide médicale 102, pompiers 118",
-     "en": "Police 119, medical assistance 102, fire 118",
-     "es": "Policía 119, asistencia médica 102, bomberos 118",
+     "fr": "Numéro d'urgence 911, dans tout le pays",
+     "en": "Emergency number 911, nationwide",
+     "es": "Número de emergencias 911, en todo el país",
      "src": {
-      "label": "Government of Canada, Maldives travel advice",
-      "url": "https://travel.gc.ca/destinations/maldives"
+      "label": "Maldives Police Service, emergency 911",
+      "url": "https://www.police.gov.mv/"
      }
     }
    },
@@ -8631,15 +8667,15 @@
    }
   },
   "Palaos": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dollar américain (USD)",
      "en": "United States dollar (USD)",
      "es": "Dólar estadounidense (USD)",
      "src": {
-      "label": "Wikipedia, Palau",
-      "url": "https://en.wikipedia.org/wiki/Palau"
+      "label": "Palau Visitors Authority (Visit Palau), Travelers Tips",
+      "url": "https://pristineparadisepalau.com/travelers-tips/"
      }
     },
     "plugs": {
@@ -8665,28 +8701,28 @@
      "en": "Police, ambulance and fire: 911",
      "es": "Policía, ambulancia y bomberos: 911",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "GOV.UK, Palau travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/palau/getting-help"
      }
     }
    },
    "sports": {
     "sousleau": {
      "story": {
-      "fr": "Les Rock Islands sont plusieurs centaines de petites îles calcaires ou coralliennes dans le lagon sud de Palaos, entre Koror et Peleliu, et figurent au patrimoine mondial de l'UNESCO depuis 2012. Le Blue Corner, une partie de la barrière de corail au sud-est de Koror, est notamment surnommé « la plongée la plus demandée de Palaos ». Le German Channel est un chenal artificiel creusé par les Allemands vers la fin de 1908, aujourd'hui un site de plongée populaire.",
-      "en": "The Rock Islands are several hundred small limestone or coral uprises in Palau's Southern Lagoon, between Koror and Peleliu, and have been a UNESCO World Heritage Site since 2012. Blue Corner, a section of Palau's barrier reef south-east of Koror, is variously called \"the most requested dive in Palau\". The German Channel is an artificial channel dug by the Germans around the end of 1908, and is now a popular dive site.",
-      "es": "Las Rock Islands son varios cientos de pequeñas formaciones de caliza o coral en la laguna sur de Palaos, entre Koror y Peleliu, y son Patrimonio Mundial de la UNESCO desde 2012. El Blue Corner, una parte de la barrera de coral al sureste de Koror, es llamado, entre otros nombres, «la inmersión más solicitada de Palaos». El German Channel es un canal artificial excavado por los alemanes hacia finales de 1908, hoy un popular sitio de buceo."
+      "fr": "Plus de 400 îles, les Rock Islands, s'étendent dans un lagon entre Koror et Peleliu, et le Rock Islands Southern Lagoon figure au patrimoine mondial de l'UNESCO depuis 2012. Le Blue Corner, qui se plonge entre 15 et 40 m, est considéré par de nombreux plongeurs expérimentés comme l'une des meilleures plongées de la planète. Le German Channel, un chenal creusé par les Allemands en 1908 pour faciliter le passage des bateaux, est connu pour ses raies mantas, ses bancs de requins et l'abondance de ses poissons.",
+      "en": "More than 400 islands, the Rock Islands, lie in a lagoon between Koror and Peleliu, and the Rock Islands Southern Lagoon has been a UNESCO World Heritage Site since 2012. Blue Corner, a dive of 15 m to 40 m, is called one of the best dives on the planet by many seasoned divers. The German Channel, a channel dredged by the Germans in 1908 to ease boat passage, is known for its manta rays, schooling sharks and abundance of fish.",
+      "es": "Más de 400 islas, las Rock Islands, se extienden por una laguna entre Koror y Peleliu, y el Rock Islands Southern Lagoon es Patrimonio Mundial de la UNESCO desde 2012. El Blue Corner, una inmersión de 15 a 40 m, es considerado por muchos buceadores experimentados una de las mejores inmersiones del planeta. El German Channel, un canal excavado por los alemanes en 1908 para facilitar el paso de los barcos, es conocido por sus mantarrayas, sus bancos de tiburones y la abundancia de peces."
      },
      "tips": [
       {
-       "fr": "Au Blue Corner, la visibilité moyenne est d'environ 27 m à marée montante, contre environ 14 à 18 m à marée descendante.",
-       "en": "At Blue Corner, average visibility is about 27 m on the incoming tide, against about 14 to 18 m on the outgoing tide.",
-       "es": "En el Blue Corner, la visibilidad media es de unos 27 m con marea entrante, frente a unos 14 a 18 m con marea saliente."
+       "fr": "Au Blue Corner, les marées et les courants qui changent vite amènent beaucoup de vie marine : requins, tortues, bancs de poissons, poissons Napoléon et coraux.",
+       "en": "At Blue Corner, tides and rapidly changing currents bring in a vast amount of marine life: sharks, turtles, schools of fish, napoleon wrasse and corals.",
+       "es": "En el Blue Corner, las mareas y las corrientes que cambian rápido traen mucha vida marina: tiburones, tortugas, bancos de peces, pez Napoleón y corales."
       },
       {
-       "fr": "Le Jellyfish Lake se trouve sur l'île d'Eil Malk, à environ 45 minutes de bateau de Koror ; il te faut un pass pour y accéder, et la plongée avec bouteille y est interdite aux touristes.",
-       "en": "Jellyfish Lake is on Eil Malk island, about a 45-minute boat ride from Koror; you need a pass to visit it, and scuba diving by tourists is not allowed in the lake.",
-       "es": "El Jellyfish Lake está en la isla de Eil Malk, a unos 45 minutos en barco desde Koror; necesitas un pase para acceder, y el buceo con botella está prohibido a los turistas."
+       "fr": "Le Jellyfish Lake se trouve sur l'île de Mecherchar, à 45 minutes de bateau du centre de Koror ; il te faut un permis pour y accéder, et la plongée avec bouteille y est interdite.",
+       "en": "Jellyfish Lake is on the island of Mecherchar, a 45-minute boat ride from downtown Koror; you need a permit to visit it, and scuba diving is not allowed in the lake.",
+       "es": "El Jellyfish Lake está en la isla de Mecherchar, a 45 minutos en barco desde el centro de Koror; necesitas un permiso para acceder, y el buceo con botella está prohibido en el lago."
       },
       {
        "fr": "Les méduses dorées du lac souffrent quand l'eau est trop chaude : en 1998-1999 et en 2016-2017, elles sont passées de plusieurs millions à presque zéro, avant de revenir par millions.",
@@ -8696,20 +8732,20 @@
      ],
      "sources": [
       {
-       "label": "Wikipedia, Rock Islands",
-       "url": "https://en.wikipedia.org/wiki/Rock_Islands"
+       "label": "UNESCO World Heritage Centre, Rock Islands Southern Lagoon",
+       "url": "https://whc.unesco.org/en/list/1386"
       },
       {
-       "label": "Wikipedia, Blue Corner",
-       "url": "https://en.wikipedia.org/wiki/Blue_Corner"
+       "label": "Koror State Government, Information for Tourists",
+       "url": "https://www.kororstategov.com/tourist.html"
       },
       {
-       "label": "Wikipedia, German Channel",
-       "url": "https://en.wikipedia.org/wiki/German_Channel"
+       "label": "Palau Visitors Authority (Visit Palau), Dive Palau",
+       "url": "https://pristineparadisepalau.com/dive-palau/"
       },
       {
-       "label": "Wikipedia, Jellyfish Lake",
-       "url": "https://en.wikipedia.org/wiki/Jellyfish_Lake"
+       "label": "Palau Visitors Authority (Visit Palau), Travelers Tips",
+       "url": "https://pristineparadisepalau.com/travelers-tips/"
       },
       {
        "label": "Koror State Government, Current State of the Golden Jellyfish",
@@ -9957,7 +9993,7 @@
    }
   },
   "Royaume-Uni": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Livre sterling (GBP)",
@@ -10080,6 +10116,22 @@
      ],
      "sources": [
       {
+       "label": "Natural England, West Lizard SSSI citation",
+       "url": "https://designatedsites.naturalengland.org.uk/PDFsForWeb/Citation/1000670.pdf"
+      },
+      {
+       "label": "Natural England, Designated Sites View, West Lizard SSSI",
+       "url": "https://designatedsites.naturalengland.org.uk/SiteDetail.aspx?SiteCode=S1000670"
+      },
+      {
+       "label": "Cornwall National Landscape, South Coast Western (section 08)",
+       "url": "https://cornwall-landscape.org/section/08-south-coast-western/"
+      },
+      {
+       "label": "Visit Cornwall, South Coast Western National Landscape",
+       "url": "https://www.visitcornwall.com/things-to-do/nature-and-wildlife/south-coast-western-national-landscape"
+      },
+      {
        "label": "Wikipedia, Kynance Cove",
        "url": "https://en.wikipedia.org/wiki/Kynance_Cove"
       },
@@ -10100,15 +10152,15 @@
    }
   },
   "Saint-Barthélemy": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Euro (EUR)",
      "en": "Euro (EUR)",
      "es": "Euro (EUR)",
      "src": {
-      "label": "Wikipedia, Saint Barthélemy",
-      "url": "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+      "label": "Gouvernement du Canada, Voyage.gc.ca, Saint-Barthélemy",
+      "url": "https://voyage.gc.ca/destinations/saint-barthelemy"
      }
     },
     "plugs": {
@@ -10116,8 +10168,8 @@
      "en": "Types C and E, 230 V, 60 Hz",
      "es": "Tipos C y E, 230 V, 60 Hz",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "EDF SEI, conditions générales d'accès au réseau BT (230 V ; 60 Hz à Saint-Barthélemy)",
+      "url": "https://www.edf.gp/sites/sei_gp/files/SEI/producteurs/guadeloupe/17._card-i-bt-sei-novembre-2010.pdf"
      }
     },
     "driving": {
@@ -10125,8 +10177,8 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Wikipedia, Saint Barthélemy",
-      "url": "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+      "label": "Légifrance, Code de la route R412-9 (GOV.UK : les règles de conduite françaises s'appliquent à Saint-Barthélemy)",
+      "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050965688"
      }
     },
     "emergency": {
@@ -10860,7 +10912,7 @@
    }
   },
   "Sierra Leone": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Leone sierra-léonais (SLE)",
@@ -10890,9 +10942,9 @@
      }
     },
     "emergency": {
-     "fr": "112 (numéro national d'urgence, secours médicaux), pompiers 113 ou 300, police 900",
-     "en": "112 (national emergency number, medical services), fire 113 or 300, police 900",
-     "es": "112 (número nacional de emergencias, servicios médicos), bomberos 113 o 300, policía 900",
+     "fr": "112 (numéro national d'urgence désigné par le régulateur, en cours de déploiement), pompiers 300",
+     "en": "112 (national emergency number designated by the regulator, rollout under way), fire 300",
+     "es": "112 (número nacional de emergencias designado por el regulador, en despliegue), bomberos 300",
      "src": {
       "label": "NatCA Sierra Leone, Emergency numbers in Sierra Leone (ITU, 2026)",
       "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/2026/0414/Documents/Shasha%20Essa.pdf"
@@ -10941,15 +10993,15 @@
    }
   },
   "Slovénie": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Euro (EUR)",
      "en": "Euro (EUR)",
      "es": "Euro (EUR)",
      "src": {
-      "label": "Wikipedia, Euro",
-      "url": "https://en.wikipedia.org/wiki/Euro"
+      "label": "Slovenian Tourist Board (slovenia.info), Practical information",
+      "url": "https://www.slovenia.info/en/plan-your-trip/practical-information"
      }
     },
     "plugs": {
@@ -10957,8 +11009,8 @@
      "en": "Types C and F, 230 V, 50 Hz",
      "es": "Tipos C y F, 230 V, 50 Hz",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "Slovenian Tourist Board (slovenia.info), Practical information",
+      "url": "https://www.slovenia.info/en/plan-your-trip/practical-information"
      }
     },
     "driving": {
@@ -11348,15 +11400,15 @@
    }
   },
   "Taïwan": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Nouveau dollar de Taïwan (TWD)",
      "en": "New Taiwan dollar (TWD)",
      "es": "Nuevo dólar taiwanés (TWD)",
      "src": {
-      "label": "Wikipedia, New Taiwan dollar",
-      "url": "https://en.wikipedia.org/wiki/New_Taiwan_dollar"
+      "label": "Gouvernement du Canada, Voyage.gc.ca, Taïwan",
+      "url": "https://voyage.gc.ca/destinations/taiwan"
      }
     },
     "plugs": {
@@ -11364,8 +11416,8 @@
      "en": "Types A and B, 110 V, 60 Hz",
      "es": "Tipos A y B, 110 V, 60 Hz",
      "src": {
-      "label": "Wikipedia, Mains electricity by country",
-      "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+      "label": "Taoyuan City Government, Taiwan travel information, Electricity",
+      "url": "https://travel.tycg.gov.tw/en/Service/Electricity"
      }
     },
     "driving": {
@@ -11378,12 +11430,12 @@
      }
     },
     "emergency": {
-     "fr": "Police 110, ambulance et pompiers 119, garde-côtes 118, ou 112 depuis un mobile",
-     "en": "Police 110, ambulance and fire 119, coast guard 118, or 112 from a mobile phone",
-     "es": "Policía 110, ambulancia y bomberos 119, guardacostas 118, o 112 desde un móvil",
+     "fr": "Police 110, ambulance et pompiers 119, garde-côtes 118",
+     "en": "Police 110, ambulance and fire 119, coastguard 118",
+     "es": "Policía 110, ambulancia y bomberos 119, guardacostas 118",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "GOV.UK, Taiwan travel advice, getting help",
+      "url": "https://www.gov.uk/foreign-travel-advice/taiwan/getting-help"
      }
     }
    },
@@ -11453,39 +11505,52 @@
     },
     "sousleau": {
      "story": {
-      "fr": "L'île Verte (Lüdao) est une petite île volcanique du Pacifique, à environ 33 km de la côte est de Taïwan. Les plongeurs locaux la considèrent comme le cœur de la plongée à Taïwan, et pour les plongeurs taïwanais, y faire un séjour de plongée est un passage obligé. Selon des plongeurs cités par l'AFP en 2016, le typhon Meranti a renversé le « Big Mushroom », un corail en forme de champignon de 10 m de haut, près de l'île Verte.",
-      "en": "Green Island (Lüdao) is a small volcanic island in the Pacific Ocean about 33 km off the eastern coast of Taiwan. Local divers consider it Taiwan's diving heartland, and for Taiwanese divers a dive trip there is an essential rite of passage. According to divers quoted by AFP in 2016, Typhoon Meranti toppled the Big Mushroom, a 10-metre-high mushroom-shaped coral near Green Island.",
-      "es": "La Isla Verde (Lüdao) es una pequeña isla volcánica del Pacífico, a unos 33 km de la costa oriental de Taiwán. Los buceadores locales la consideran el corazón del buceo en Taiwán, y para los buceadores taiwaneses un viaje de buceo allí es un rito de paso obligado. Según buceadores citados por la AFP en 2016, el tifón Meranti derribó el «Big Mushroom», un coral en forma de seta de 10 m de alto cerca de la Isla Verde."
+      "fr": "L'île Verte (Lüdao), formée par des éruptions volcaniques sous-marines, se trouve au sud-est de Taïwan, à environ 50 minutes de bateau de Taitung. Le courant chaud du Kuroshio y favorise une grande variété de récifs coralliens, et l'île est devenue un paradis de la plongée de classe mondiale, réputé aussi pour ses spots de snorkeling. Selon l'administration de la zone touristique nationale de la côte est, le « Big Mushroom », un corail de 10 m de haut sur un fond de 18 m en 2016, est tombé à cause du typhon Meranti, et des experts travaillent à le recultiver.",
+      "en": "Green Island (Lüdao), formed by submarine volcanic eruptions, lies off the south-east of Taiwan, only about 50 minutes by boat from Taitung. The warm Kuroshio current feeds a wide variety of coral reefs, and the island has become a world-class diving paradise, also well known for its snorkelling spots. According to the East Coast National Scenic Area, the \"Big Mushroom\", a coral 10 m tall on an 18 m deep seabed as of 2016, has fallen because of Typhoon Meranti, and experts are working on re-cultivating it.",
+      "es": "La isla Verde (Lüdao), formada por erupciones volcánicas submarinas, está al sureste de Taiwán, a solo unos 50 minutos en barco de Taitung. La cálida corriente de Kuroshio favorece una gran variedad de arrecifes de coral, y la isla se ha convertido en un paraíso del buceo de talla mundial, conocido también por sus lugares de snorkel. Según la administración del área escénica nacional de la costa este, el «Big Mushroom», un coral de 10 m de altura sobre un fondo de 18 m en 2016, se ha caído por el tifón Meranti, y unos expertos trabajan en volver a cultivarlo."
      },
      "tips": [
       {
-       "fr": "Pour rejoindre l'île, des vols relient l'aéroport de Lüdao à celui de Taitung, et des ferries vont du port de Nanliao au port de pêche de Fugang, à Taitung.",
-       "en": "To reach the island, flights link Lüdao Airport to Taitung Airport, and ferries run from Nanliao Harbour to Fugang Fishery Harbour in Taitung City.",
-       "es": "Para llegar a la isla, hay vuelos entre el aeropuerto de Lüdao y el de Taitung, y ferris del puerto de Nanliao al puerto pesquero de Fugang, en Taitung."
+       "fr": "On rejoint l'île Verte en ferry ou en avion, mais les horaires des ferries entre l'île et Taitung peuvent varier selon la météo et les marées.",
+       "en": "You can take a ferry or a flight to Green Island, but the ferry schedule between the island and Taitung may differ depending on weather or tidal conditions.",
+       "es": "Se llega a la isla Verde en ferry o en avión, pero el horario de los ferris entre la isla y Taitung puede variar según el tiempo y las mareas."
       },
       {
-       "fr": "Beaucoup de jeunes Taïwanais font leur premier snorkeling ou leur première plongée sur la plage de Shilang : pour éviter la foule, pars en bateau du port de Nanliao et mets-toi à l'eau un peu au large.",
-       "en": "Huge numbers of young Taiwanese have their first snorkelling or scuba experience on Shilang Beach: to avoid the crowds, take a boat out of Nanliao Harbour and drop in a little way out to sea.",
-       "es": "Muchísimos jóvenes taiwaneses hacen su primer snorkel o su primera inmersión en la playa de Shilang: para evitar la multitud, sal en barco del puerto de Nanliao y entra al agua un poco mar adentro."
+       "fr": "Shilang, près du port de Nanliao, est un site de plongée réputé à l'international, nourri par le courant du Kuroshio, qui attire aussi les plongeurs en snorkeling ; en avril, on peut même croiser un banc de poissons volants.",
+       "en": "Shilang, near Nanliao Harbour, is an internationally reputed diving spot fed by the Kuroshio current, and it also appeals to snorkellers; in April, you might even meet a school of flying fish.",
+       "es": "Shilang, cerca del puerto de Nanliao, es un lugar de buceo de fama internacional alimentado por la corriente de Kuroshio, y también atrae a quienes hacen snorkel; en abril incluso puedes encontrarte un banco de peces voladores."
       },
       {
-       "fr": "Au large de la pointe sud-est, Gun Shui Bi est célèbre pour ses bancs de requins-marteaux halicornes en janvier et février, rarement à moins de 24 m environ ; ce site de pleine mer connaît souvent de forts courants et une mer grosse en hiver.",
-       "en": "Off the south-eastern corner, Gun Shui Bi is famous for schooling scalloped hammerhead sharks in January and February, rarely shallower than about 24 m; this open-ocean site often has strong currents and high seas in winter.",
-       "es": "Frente a la punta sureste, Gun Shui Bi es famoso por sus bancos de tiburones martillo festoneados en enero y febrero, rara vez a menos de unos 24 m; este sitio de mar abierto suele tener corrientes fuertes y mar gruesa en invierno."
+       "fr": "Chaikou, au nord de l'île, est un spot de snorkeling très apprécié, avec des roches coralliennes ; le meilleur moment va de juin à août, quand il est sous le vent de la mousson de sud-ouest.",
+       "en": "Chaikou, in the north of the island, is a widely favoured snorkelling area with coral rocks; the best time to visit is June to August, when it is leeward to the south-west monsoon wind.",
+       "es": "Chaikou, en el norte de la isla, es una zona de snorkel muy apreciada, con rocas de coral; el mejor momento es de junio a agosto, cuando queda a sotavento del monzón del suroeste."
+      },
+      {
+       "fr": "Plonge ou fais du snorkeling seulement dans les zones désignées, avec un prestataire local agréé, jamais seul ; à Dabaisha, il y a des courants de fond, donc mieux vaut y aller avec des moniteurs professionnels.",
+       "en": "Dive or snorkel in designated areas only, with a legal local provider and never alone; at Dabaisha there are some undercurrents, so it is best to go with professional instructors.",
+       "es": "Bucea o haz snorkel solo en las zonas designadas, con un operador local autorizado y nunca solo; en Dabaisha hay algunas corrientes de fondo, así que conviene ir con monitores profesionales."
       }
      ],
      "sources": [
       {
-       "label": "Wikipedia, Green Island, Taiwan",
-       "url": "https://en.wikipedia.org/wiki/Green_Island,_Taiwan"
+       "label": "East Coast National Scenic Area, Explore Green Island",
+       "url": "https://www.eastcoast-nsa.gov.tw/greenisland/en/experience/explore"
       },
       {
-       "label": "X-Ray Mag, Taiwan's Green Island (2023)",
-       "url": "https://xray-mag.com/content/taiwans-green-island"
+       "label": "East Coast National Scenic Area, Sea & Water Activities (Green Island)",
+       "url": "https://www.eastcoast-nsa.gov.tw/greenisland/en/experience/sea"
       },
       {
-       "label": "AFP via Phys.org, Big Mushroom dive site toppled by typhoon (2016)",
-       "url": "https://phys.org/news/2016-09-taiwan-famous-big-mushroom-site.html"
+       "label": "East Coast National Scenic Area, Shilang Diving Area",
+       "url": "https://www.eastcoast-nsa.gov.tw/greenisland/en/attractions/detail/117"
+      },
+      {
+       "label": "East Coast National Scenic Area, Reminders to Visitors to Green Island",
+       "url": "https://www.eastcoast-nsa.gov.tw/greenisland/en/tour/travel-tips"
+      },
+      {
+       "label": "East Coast National Scenic Area, Transport Information (Green Island)",
+       "url": "https://www.eastcoast-nsa.gov.tw/greenisland/en/tour/traffic"
       }
      ]
     }
@@ -11909,15 +11974,15 @@
    }
   },
   "Turquie": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Livre turque (TRY)",
      "en": "Turkish lira (TRY)",
      "es": "Lira turca (TRY)",
      "src": {
-      "label": "Wikipedia, Turkish lira",
-      "url": "https://en.wikipedia.org/wiki/Turkish_lira"
+      "label": "Gouvernement du Canada, Voyage.gc.ca, Türkiye",
+      "url": "https://voyage.gc.ca/destinations/turquie"
      }
     },
     "plugs": {
@@ -11934,17 +11999,17 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Wikipedia, Left- and right-hand traffic",
-      "url": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+      "label": "Mevzuat, loi sur la circulation routière n° 2918, art. 46",
+      "url": "https://www.mevzuat.gov.tr/mevzuatmetin/1.5.2918.pdf"
      }
     },
     "emergency": {
-     "fr": "112 pour les secours médicaux, la police, les pompiers, la gendarmerie et les garde-côtes ; police municipale 153",
-     "en": "112 for medical emergencies, police, fire, gendarmerie and coast guard; municipal police 153",
-     "es": "112 para emergencias médicas, policía, bomberos, gendarmería y guardacostas; policía municipal 153",
+     "fr": "112 pour les secours médicaux, la police, les pompiers, la gendarmerie et les garde-côtes",
+     "en": "112 for medical emergencies, police, fire, gendarmerie and coast guard",
+     "es": "112 para emergencias médicas, policía, bomberos, gendarmería y guardacostas",
      "src": {
-      "label": "Wikipedia, List of emergency telephone numbers",
-      "url": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers"
+      "label": "112 Acil Çağrı Genel Müdürlüğü (Ministère de l'Intérieur), guide d'urgence",
+      "url": "https://www.112.gov.tr/kurumlar/112.gov.tr/IcSite/aksaray/Tanitim/AcilDurumKlavuzu.pdf"
      }
     }
    },
@@ -11981,9 +12046,9 @@
     },
     "sousleau": {
      "story": {
-      "fr": "Kaş est une petite ville de pêche, de plongée, de plaisance et de tourisme de la province d'Antalya. C'est l'un des principaux spots de plongée de Turquie, fréquenté par des débutants comme par des plongeurs avancés. Un Douglas C-47 Dakota, avion de transport militaire, y a été coulé en 2009 à 22 m pour former un récif artificiel, et c'est une plongée très prisée.",
-      "en": "Kaş is a small fishing, diving, yachting and tourist town in Antalya Province. It is one of the leading spots for scuba diving in Turkey, visited by beginners as well as advanced divers. A Douglas C-47 Dakota, a military transport aircraft, was sunk there in 2009 at 22 m to create an artificial reef, and it is a hugely popular dive.",
-      "es": "Kaş es una pequeña ciudad de pesca, buceo, navegación de recreo y turismo de la provincia de Antalya. Es uno de los principales lugares de buceo de Turquía, frecuentado tanto por principiantes como por buceadores avanzados. Un Douglas C-47 Dakota, avión de transporte militar, fue hundido allí en 2009 a 22 m para crear un arrecife artificial, y es una inmersión muy popular."
+      "fr": "Kaş est un district de la province d'Antalya, l'un des spots de plongée les plus appréciés de Turquie, avec une eau cristalline et une visibilité presque parfaite. Poissons, herbiers, coraux et éponges y vivent au milieu des ruines de cités antiques, et ses sites de plongée offrent des récifs, des tombants et des canyons sous-marins. Un Douglas C-47 Dakota, avion de transport militaire, y a été coulé en 2009 à 22 m pour former un récif artificiel, et c'est une plongée très prisée.",
+      "en": "Kaş is a district of Antalya Province and one of Türkiye's most cherished diving spots, with crystal clear waters and near perfect visibility. Fish, seagrass, corals and sea sponges live there among the ruins of ancient cities, and its dive sites offer reefs, walls and underwater canyons. A Douglas C-47 Dakota, a military transport aircraft, was sunk there in 2009 at 22 m to create an artificial reef, and it is a hugely popular dive.",
+      "es": "Kaş es un distrito de la provincia de Antalya y uno de los lugares de buceo más apreciados de Turquía, con aguas cristalinas y una visibilidad casi perfecta. Peces, praderas marinas, corales y esponjas viven allí entre las ruinas de ciudades antiguas, y sus sitios de buceo ofrecen arrecifes, paredes y cañones submarinos. Un Douglas C-47 Dakota, avión de transporte militar, fue hundido allí en 2009 a 22 m para crear un arrecife artificial, y es una inmersión muy popular."
      },
      "tips": [
       {
@@ -11992,28 +12057,20 @@
        "es": "El carguero Dimitri, encallado en el islote de Kovan en 1968, ofrece un descenso de 20 m por una estrecha grieta conocida como el Canyon."
       },
       {
-       "fr": "Le char M48 Patton, coulé comme récif artificiel pour le tourisme de plongée, attire beaucoup de plongeurs, débutants comme expérimentés.",
-       "en": "The M48 Patton tank, sunk as an artificial reef for diving tourism, attracts a lot of attention from both beginners and experienced divers.",
-       "es": "El tanque M48 Patton, hundido como arrecife artificial para el turismo de buceo, atrae a muchos buceadores, tanto principiantes como experimentados."
+       "fr": "L'île de Heybeli, près de Kalkan, est un site assez peu profond, à environ 24 m au maximum : on peut faire le tour de l'une ou l'autre des deux petites îles et y voir des herbiers, des tortues et la carcasse d'une épave inconnue.",
+       "en": "Heybeli Island, near Kalkan, is a relatively shallow dive with a maximum depth of around 24 m: you can circumnavigate either of the two small islands and see seagrass, turtles and the skeletal frame of an unknown wreck.",
+       "es": "La isla de Heybeli, cerca de Kalkan, es una inmersión relativamente poco profunda, con una profundidad máxima de unos 24 m: puedes rodear cualquiera de las dos islitas y ver praderas marinas, tortugas y el esqueleto de un naufragio desconocido."
       },
       {
-       "fr": "Le patrouilleur TCSG 119, sabordé en 2011 pour former un récif artificiel, repose à 40 m sur un fond de sable, le pont vers 35 m : il convient aux plongeurs avancés.",
-       "en": "The TCSG 119 patrol boat, scuttled in 2011 to create an artificial reef, rests at 40 m on a sandy bottom with its deck at around 35 m, and suits advanced divers.",
-       "es": "La patrullera TCSG 119, hundida en 2011 para crear un arrecife artificial, descansa a 40 m sobre un fondo de arena, con la cubierta hacia los 35 m, y es adecuada para buceadores avanzados."
+       "fr": "Le TCSG 119, sabordé en 2011 pour former un récif artificiel, s'est posé plus profond que prévu : il repose droit à 40 m sur un fond de sable plat, le pont vers 35 m.",
+       "en": "The TCSG 119, scuttled in 2011 to create an artificial reef, came to rest deeper than planned: it sits upright at 40 m on a flat, sandy bottom, with the deck at around 35 m.",
+       "es": "El TCSG 119, hundido en 2011 para crear un arrecife artificial, quedó más profundo de lo previsto: descansa derecho a 40 m sobre un fondo de arena plano, con la cubierta hacia los 35 m."
       }
      ],
      "sources": [
       {
-       "label": "Wikipedia, Kaş",
-       "url": "https://en.wikipedia.org/wiki/Ka%C5%9F"
-      },
-      {
-       "label": "GoTürkiye, Mediterranean diving",
+       "label": "GoTürkiye (portail officiel du tourisme), Diving, Mediterranean",
        "url": "https://goturkiye.com/diving/mediterranean"
-      },
-      {
-       "label": "Setur Marinas, Shipwrecks of Kaş",
-       "url": "https://www.seturmarinas.com/en/highlights/issue-13/shipwrecks-of-kas-silent-witnesses-of-history"
       }
      ]
     }
@@ -12288,7 +12345,7 @@
    }
   },
   "Vietnam": {
-   "reviewed": "2026-12-01",
+   "reviewed": "2026-12-02",
    "brief": {
     "currency": {
      "fr": "Dong vietnamien (VND)",
@@ -12406,9 +12463,9 @@
     },
     "sousleau": {
      "story": {
-      "fr": "Hòn Mun a été désignée première aire marine protégée du Vietnam. L'aire marine protégée de Phú Quốc, créée en 2007, vise à protéger des zones de récifs coralliens, des herbiers et des mangroves. De nombreuses îles de Côn Đảo sont protégées depuis 1984 dans le cadre d'un parc national, où l'on trouve des récifs coralliens.",
-      "en": "Hòn Mun was designated Vietnam's first marine protected area. The Phú Quốc Marine Protected Area, established in 2007, aims to secure coral reef zones, seagrass beds and mangrove forests. Many of the Côn Đảo islands have had protected status since 1984 as part of a national park, which includes coral reefs.",
-      "es": "Hòn Mun fue designada la primera área marina protegida de Vietnam. El Área Marina Protegida de Phú Quốc, establecida en 2007, tiene como objetivo proteger zonas de arrecifes de coral, praderas marinas y manglares. Muchas de las islas de Côn Đảo tienen estatus protegido desde 1984 como parte de un parque nacional, que incluye arrecifes de coral."
+      "fr": "L'aire marine protégée de Hòn Mun, dans la baie de Nha Trang, est née d'un projet pilote lancé en 2001. L'aire marine protégée de Phú Quốc, créée en 2007, vise à protéger des zones de récifs coralliens, des herbiers et des mangroves. De nombreuses îles de Côn Đảo sont protégées depuis 1984 dans le cadre d'un parc national, où l'on trouve des récifs coralliens.",
+      "en": "The Hòn Mun Marine Protected Area, in Nha Trang Bay, grew out of a pilot project launched in 2001. The Phú Quốc Marine Protected Area, established in 2007, aims to secure coral reef zones, seagrass beds and mangrove forests. Many of the Côn Đảo islands have had protected status since 1984 as part of a national park, which includes coral reefs.",
+      "es": "El Área Marina Protegida de Hòn Mun, en la bahía de Nha Trang, nació de un proyecto piloto iniciado en 2001. El Área Marina Protegida de Phú Quốc, establecida en 2007, tiene como objetivo proteger zonas de arrecifes de coral, praderas marinas y manglares. Muchas de las islas de Côn Đảo tienen estatus protegido desde 1984 como parte de un parque nacional, que incluye arrecifes de coral."
      },
      "tips": [
       {
@@ -12417,9 +12474,9 @@
        "es": "En Hòn Mun, la mejor época va de marzo a septiembre; evita octubre y noviembre, la temporada de lluvias y tormentas de Nha Trang, cuando el mar agitado obliga a menudo a cancelar las salidas en barco."
       },
       {
-       "fr": "À Hòn Mun, la plongée a été suspendue en 2022 pour protéger le récif et les règles ont changé plusieurs fois depuis : confirme le statut actuel avec ton opérateur avant de réserver.",
-       "en": "At Hòn Mun, scuba diving was suspended in 2022 to protect the reef and the regulations have changed several times since, so confirm the current status with your operator before booking.",
-       "es": "En Hòn Mun, el buceo se suspendió en 2022 para proteger el arrecife y la normativa ha cambiado varias veces desde entonces, así que confirma el estado actual con tu operador antes de reservar."
+       "fr": "À Hòn Mun, la plongée a été suspendue en 2022 pour protéger le récif et, selon le ministère vietnamien de l'Agriculture et de l'Environnement, la baignade et la plongée restaient suspendues en mai 2026 dans la zone de protection stricte : confirme le statut actuel avec ton opérateur avant de réserver.",
+       "en": "At Hòn Mun, diving was suspended in 2022 to protect the reef and, according to Vietnam's Ministry of Agriculture and Environment, swimming and diving were still suspended in the strictly protected zone in May 2026, so confirm the current status with your operator before booking.",
+       "es": "En Hòn Mun, el buceo se suspendió en 2022 para proteger el arrecife y, según el Ministerio de Agricultura y Medio Ambiente de Vietnam, el baño y el buceo seguían suspendidos en mayo de 2026 en la zona de protección estricta, así que confirma el estado actual con tu operador antes de reservar."
       },
       {
        "fr": "À Phú Quốc, la saison des pluies va d'avril à novembre et la saison sèche de décembre à mars.",
@@ -12428,6 +12485,26 @@
       }
      ],
      "sources": [
+      {
+       "label": "Vietnam Ministry of Agriculture and Environment, Tín hiệu vui từ đáy biển Hòn Mun (20 May 2026)",
+       "url": "https://mae.gov.vn/tin-hieu-vui-tu-day-bien-hon-mun-21862.htm"
+      },
+      {
+       "label": "Global Environment Facility, Hon Mun Marine Protected Area Pilot Project",
+       "url": "https://www.thegef.org/projects-operations/projects/4"
+      },
+      {
+       "label": "IUCN, Mid-Term Review: Hon Mun Marine Protected Area Project (2003)",
+       "url": "https://iucn.org/sites/default/files/2022-05/hon_mun_marine_pa_en.pdf"
+      },
+      {
+       "label": "Vietnam News Agency, Dive tourism suspension planned to protect coral reefs in Nha Trang Bay",
+       "url": "https://en.vietnamplus.vn/dive-tourism-suspension-planned-to-protect-coral-reefs-in-nha-trang-bay/231501.vnp"
+      },
+      {
+       "label": "Voice of Vietnam (VOV), Tạm dừng hoạt động du lịch lặn biển tại một số khu vực trong vịnh Nha Trang (9 November 2022)",
+       "url": "https://vov.vn/du-lich/tam-dung-hoat-dong-du-lich-lan-bien-tai-mot-so-khu-vuc-trong-vinh-nha-trang-post982933.vov"
+      },
       {
        "label": "Local Vietnam, Hon Mun Island",
        "url": "https://localvietnam.com/khanh-hoa/nha-trang/hon-mun-island/"
