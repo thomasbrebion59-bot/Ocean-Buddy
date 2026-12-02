@@ -120,7 +120,8 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-regions button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:12px 12px 12px 14px;border:1px solid var(--omap-line);border-radius:15px;background:var(--t-card);text-align:start;cursor:pointer;color:inherit}
 .omap-regions button:hover{background:var(--t-tint);border-color:var(--g-line)}
 .omap-regions b{display:block;font:800 14px var(--body);color:var(--t-deep)}
-.omap-regions small{display:block;margin-top:2px;font:600 11.5px var(--body);color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Pays de la région : jusqu’à deux lignes (en anglais et en espagnol, « United States, Mexico, Costa Rica » ne tient pas sur une). */
+.omap-regions small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:2px;font:600 11.5px/1.3 var(--body);color:var(--t-ink2);overflow:hidden}
 .omap-regions em{font:800 11px var(--body);font-style:normal;padding:5px 9px;border-radius:999px;background:var(--t-tint);color:var(--t-main);white-space:nowrap}
 .omap-regions svg{display:none}
 .omap-item{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:8px;border:0;border-radius:14px;background:none;text-align:start;cursor:pointer;color:inherit}
