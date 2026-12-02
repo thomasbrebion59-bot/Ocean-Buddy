@@ -1,0 +1,93 @@
+/* Ocean Buddy : écran « Parle-nous » (#community), à la place de l’ancienne communauté publique, éteinte.
+   Plan « Avis et communauté », phase 1 : carte d’ouverture signée Thomas, « Quoi de neuf » (nouveautes.js), « Écris-nous »
+   (Donne ton avis, Instagram en message privé, e-mail), « La commu sur Instagram » et, dans l’app iPhone seulement, le lien
+   permanent « Noter sur l’App Store » (permis par Apple dans un écran que la personne ouvre elle-même).
+   Aucun appel réseau à l’affichage : l’écran est entièrement local. Le nom « La commu » attend le jour où les gens se
+   verront entre eux dans l’app (phase 4). L’ancien code (connexion Supabase, fil, modération) est retiré ; les anciennes
+   clés restent effacées par privacy.js. Nom global gardé : OceanCommunity {render, mountSpot, refresh, checkService}
+   (navigation.js, app.js). mountSpot pose la ligne « Une info fausse ou qui manque sur ce spot ? » dans la page « Le coin »
+   d’une fiche (#spotFeedback, fiche.css). Styles : community.css. */
+(() => {
+  'use strict';
+  const $=(s,r=document)=>r.querySelector(s);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const S=window.OceanSocial;
+  /* La note App Store : seulement dans l’app iPhone (jamais sur le site ni sur Android). */
+  const ios=()=>!!window.OceanMobile?.native&&window.Capacitor?.getPlatform?.()==='ios';
+  const chev='<svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
+  const IC={
+    msg:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',
+    mail:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
+    star:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>'
+  };
+  let allNews=false;
+  const lang=()=>document.documentElement.lang||'fr';
+  function day(iso){
+    try{return new Date(iso+'T12:00:00').toLocaleDateString(lang(),{day:'numeric',month:'long'});}catch(_){return iso;}
+  }
+  function newsHtml(){
+    const all=window.OceanNouveautes?.liste?.()||[],shown=allNews?all:all.slice(0,3);
+    if(!all.length)return '';
+    return `<section class="pn-sec" aria-labelledby="pnNewsT">
+      <div class="ui-head"><h2 class="ui-title" id="pnNewsT">Quoi de neuf</h2>${all.length>3?`<button type="button" class="ui-link" data-pn-news aria-expanded="${allNews}">${allNews?'Voir moins':'Tout voir'}</button>`:''}</div>
+      <ol class="pn-news ui-card">${shown.map(n=>`<li><small translate="no" data-no-i18n>${esc(day(n.date))}</small><b>${esc(n.titre)}</b><span>${esc(n.ligne)}</span></li>`).join('')}</ol>
+    </section>`;
+  }
+  function render(){
+    const host=$('#communityContent');if(!host)return;
+    host.innerHTML=`<header class="pv-sub-head pn-head"><h1 tabindex="-1">Parle-nous</h1><p>Nouveautés et avis</p></header>
+    <div class="pn">
+      <section class="pn-intro ui-card">
+        <img src="assets/poulpy/adulte/voyageur.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+        <div><h2>Ocean Buddy grandit avec toi</h2>
+        <p>Dis-nous ce qui te plaît, ce qui manque, ce qui coince. Je lis chaque message, et c’est avec eux que je choisis les prochaines nouveautés.</p>
+        <p class="pn-sign">Thomas, créateur d’Ocean Buddy</p></div>
+      </section>
+      ${newsHtml()}
+      <section class="pn-sec" aria-labelledby="pnTalkT">
+        <div class="ui-head"><h2 class="ui-title" id="pnTalkT">Écris-nous</h2></div>
+        <button type="button" class="ui-btn pn-avis" data-avis-open="commu">Donne ton avis</button>
+        <div class="pv-list pn-list">
+          <a class="pv-row" data-ob-link="message">${IC.msg}<span class="pn-row-t"><b>Sur Instagram</b><small>En message privé</small></span>${chev}</a>
+          <a class="pv-row pn-mail" href="${esc(S?S.mailto():'')}">${IC.mail}<span class="pn-row-t"><b>Par e-mail</b><small data-ob-email translate="no" data-no-i18n></small></span>${chev}</a>
+        </div>
+      </section>
+      <section class="pn-sec pn-insta ui-card" aria-labelledby="pnInstaT">
+        <h2 class="ui-title" id="pnInstaT">La commu sur Instagram</h2>
+        <p>Les nouveautés, les prochains spots et les coulisses. C’est là qu’on discute.</p>
+        <a class="ui-btn is-soft pn-follow" data-ob-link="instagram"><span>Suis-nous sur Instagram</span><small data-ob-handle translate="no" data-no-i18n></small></a>
+      </section>
+      ${ios()?`<section class="pn-sec pn-store ui-card" aria-labelledby="pnStoreT">
+        <h2 class="ui-title" id="pnStoreT">Une note sur l’App Store</h2>
+        <p>Ta note aide d’autres voyageurs à trouver l’app.</p>
+        <a class="ui-btn is-soft pn-rate" data-ob-link="review">${IC.star}<span>Noter sur l’App Store</span></a>
+      </section>`:''}
+      <p class="pn-legal"><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a><a href="support.html" target="_blank" rel="noopener">Assistance</a></p>
+    </div>`;
+    S?.apply(host);
+    /* E-mail prérempli dans la langue de l’app, avec la vraie version (lue de façon asynchrone dans l’app iPhone). */
+    window.OceanAvis?.mailUrl?.().then(u=>{const a=$('.pn-mail',host);if(a&&u)a.href=u;}).catch(()=>{});
+  }
+
+  /* Page « Le coin » d’une fiche : une ligne pour signaler une info fausse ou qui manque. Spot personnel : rien. */
+  function mountSpot(id){
+    const host=$('#dPages')||$('#detail .detail-body');if(!host||!id)return;
+    let box=$('#spotFeedback');
+    if(!box){box=document.createElement('section');box.id='spotFeedback';box.className='pn-spot';host.append(box);}
+    const known=typeof SPOTS!=='undefined'&&SPOTS.some(s=>s.id===id&&!s.custom&&!s.archived);
+    if(!known){box.innerHTML='';box.style.display='none';return;}
+    box.style.display='';
+    if(box.dataset.spot===id&&box.firstChild)return;
+    box.dataset.spot=id;
+    box.innerHTML=`<p>Une info fausse ou qui manque sur ce spot ? <button type="button" class="pn-spot-btn" data-avis-open="spot" data-avis-spot="${esc(id)}">${esc(window.obT?obT('Dis-le-nous.'):'Dis-le-nous.')}</button></p>`;
+  }
+
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-pn-news]');if(!b)return;
+    allNews=!allNews;render();$('[data-pn-news]')?.focus({preventScroll:true});
+  });
+  const refresh=()=>render(),checkService=()=>render();
+  window.OceanCommunity={render,mountSpot,refresh,checkService};
+  window.addEventListener('ocean:navigate',e=>{if(e.detail==='community')render();});
+  render();
+})();

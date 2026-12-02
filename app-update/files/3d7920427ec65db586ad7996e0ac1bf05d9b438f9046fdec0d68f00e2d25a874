@@ -1,0 +1,88 @@
+/* @creme-tokens */
+/* Feuille « Donne ton avis », question rapide et écran Merci (avis.js) ; bas de la fenêtre Nouveautés (app-shell.js).
+   Feuille qui monte du bas sur téléphone, centrée sur ordinateur. Jetons du thème seulement (tests/cream-tokens.test.js).
+   Mouvement : transform et opacity, coupé en mouvement réduit (réglage du système ou « Réduire les animations »). */
+.avis-wrap{position:fixed;inset:0;z-index:420;display:flex;align-items:flex-end;justify-content:center;padding:12px 10px 0;background:transparent;transition:background .28s}
+.avis-wrap.open{background:color-mix(in srgb,var(--t-scrim) 55%,transparent)}
+.avis-card{position:relative;box-sizing:border-box;width:min(520px,100%);max-height:calc(100dvh - 12px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain;
+  padding:22px 20px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--t-card);color:var(--t-ink);
+  box-shadow:0 -10px 50px -18px color-mix(in srgb,var(--t-shadow) 50%,transparent);transform:translate3d(0,48px,0);opacity:0;transition:transform .36s cubic-bezier(.22,.8,.3,1),opacity .22s}
+.avis-wrap.open .avis-card{transform:none;opacity:1}
+@media(min-width:760px){.avis-wrap{align-items:center;padding:24px}.avis-card{border-radius:28px;padding-bottom:22px}}
+.avis-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--ui-wash,var(--t-wash));color:var(--t-ink);cursor:pointer}
+.avis-x svg{width:18px;height:18px}
+.avis-body h2{margin:0 48px 6px 0;font:800 26px/1.1 var(--body);letter-spacing:-.5px;color:var(--t-ink);text-transform:none}
+.avis-body h2:focus{outline:none}
+.avis-body p{margin:0}
+.avis-spot{margin:0 0 4px!important;font:600 15px/1.3 var(--body);color:var(--t-main)}
+.avis-lead{margin:0 0 14px!important;font:500 16px/1.4 var(--body);color:var(--t-ink)}
+
+/* Formulaire */
+.avis-form{display:grid;gap:6px}
+.avis-set{min-width:0;margin:10px 0 4px;padding:0;border:0}
+.avis-set legend,.avis-l{display:block;margin:10px 0 8px;padding:0;font:700 15px/1.25 var(--body);color:var(--t-ink)}
+.avis-set legend{margin-top:0}
+.avis-set small,.avis-l small{margin-left:6px;font:500 13px/1 var(--body);color:var(--t-ink2)}
+.avis-waves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.avis-waves>button{display:grid;place-items:center;height:48px;padding:0;border:0;border-radius:14px;background:var(--ui-wash,var(--t-wash));color:var(--t-ink2);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s,color .16s}
+.avis-waves>button svg{width:30px;height:20px}
+.avis-waves>button[aria-checked=true]{background:var(--t-main);color:var(--t-on-main)}
+.avis-waves>button:active{transform:scale(.94)}
+.avis-scale{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font:500 13px/1.2 var(--body);color:var(--t-ink2)}
+.avis-scale>b{font:700 14px/1.2 var(--body);color:var(--t-main)}
+.avis-chips,.avis-choix{display:flex;flex-wrap:wrap;gap:8px}
+.avis-chips>button,.avis-choix>button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--ui-wash,var(--t-wash));color:var(--t-ink);font:600 14px/1.2 var(--body);text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s,color .16s}
+.avis-choix{display:grid;gap:8px}
+.avis-choix>button{min-height:48px;border-radius:14px;font-size:15px}
+.avis-chips>button[aria-checked=true],.avis-choix>button[aria-checked=true]{background:var(--t-main);color:var(--t-on-main)}
+.avis-chips>button:active,.avis-choix>button:active{transform:scale(.96)}
+.avis-form textarea,.avis-form input[type=email]{box-sizing:border-box;width:100%;padding:12px 14px;border:1px solid var(--t-edge);border-radius:14px;background:var(--t-card);color:var(--t-ink);font:400 16px/1.45 var(--body)}
+.avis-form textarea{min-height:104px;resize:vertical}
+.avis-form textarea::placeholder{color:var(--t-ink2)}
+.avis-form [aria-invalid=true]{border-color:var(--t-danger)}
+.avis-under{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.avis-count{margin-left:auto;font:500 13px/1.3 var(--body);color:var(--t-ink2);font-variant-numeric:tabular-nums}
+.avis-err{font:600 14px/1.35 var(--body);color:var(--t-danger)}
+.avis-help{font:400 13px/1.4 var(--body);color:var(--t-ink2)}
+.avis-fine{margin-top:8px!important;font:400 13px/1.45 var(--body);color:var(--t-ink2)}
+.avis-fine a,.avis-alt a{color:var(--t-main);font-weight:700}
+.avis-alt{margin-top:4px!important;text-align:center;font:500 14px/1.4 var(--body)}
+.avis-pot{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.avis-alert{margin-top:6px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--t-danger) 9%,var(--t-card));color:var(--t-ink);font:500 15px/1.4 var(--body)}
+.avis-alert[hidden]{display:none}
+.avis-alert p+p{margin-top:6px}
+.avis-mail{display:inline-block;margin-top:6px;color:var(--t-main);font:700 15px/1.3 var(--body);overflow-wrap:anywhere}
+.avis-send,.avis-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:52px;margin-top:10px;padding:0 20px;border:0;border-radius:999px;background:var(--t-main);color:var(--t-on-main);font:700 16px/1 var(--body);text-decoration:none;cursor:pointer;transition:transform .16s,opacity .16s}
+.avis-send:disabled{opacity:.6;cursor:default}
+.avis-send:active,.avis-btn:active{transform:scale(.98)}
+.avis-btn.is-soft{background:var(--ui-wash,var(--t-wash));color:var(--t-main)}
+.avis-later{min-height:46px;border:0;background:none;color:var(--t-ink2);font:700 15px var(--body);cursor:pointer}
+.avis-wrap :is(button,a,textarea,input):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+
+/* Merci et version sans formulaire */
+.avis-merci{display:grid;justify-items:center;gap:6px;padding-top:6px;text-align:center}
+.avis-merci>img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--ui-wash,var(--t-wash))}
+.avis-merci h2{margin:8px 0 4px!important}
+.avis-merci p{font:400 16px/1.45 var(--body);color:var(--t-ink)}
+.avis-merci .avis-sign{margin-top:4px;font:italic 600 15px/1.3 var(--body);color:var(--t-ink2)}
+.avis-merci.is-short{padding-top:2px}
+.avis-p0{display:grid;gap:6px}
+.avis-p0>p{margin-bottom:6px!important;font:400 16px/1.45 var(--body);color:var(--t-ink)}
+.avis-addr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin-top:10px!important;font:600 15px/1.3 var(--body);color:var(--t-ink)}
+.avis-copy{min-height:40px;padding:0 4px;border:0;background:none;color:var(--t-main);font:700 14px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Fenêtre Nouveautés (app-shell.js) : titre en casse de phrase, appel à donner son avis, Instagram tout en bas. */
+.as-news h2{text-transform:none;font:800 27px/1.08 var(--body);letter-spacing:-.6px}
+.as-news-ask{margin:0 0 6px;font:500 15px/1.4 var(--body);color:var(--t-ink)}
+.as-news-avis{width:100%;height:50px;margin-top:8px;border:0;border-radius:999px;background:var(--ui-wash,var(--t-wash));color:var(--t-main);font:800 16px var(--body);cursor:pointer}
+.as-news-insta{margin:8px 0 0;text-align:center;font:500 13px/1.4 var(--body);color:var(--t-ink2)}
+.as-news-insta a{color:var(--t-main);font-weight:700}
+
+/* Réglages, « À propos » : Instagram, Donner mon avis, Noter sur l’App Store (index.html). */
+.set-links{display:grid;justify-items:center;gap:0;margin-top:8px}
+.set-links>:is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border:0;background:none;color:var(--t-main);font:700 15px/1.3 var(--body);text-align:center;text-decoration:none;cursor:pointer}
+.set-links small{margin-left:6px;font:500 13px/1 var(--body);color:var(--t-ink2)}
+.set-links>[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){.avis-wrap,.avis-card,.avis-waves>button,.avis-chips>button,.avis-choix>button,.avis-send,.avis-btn{transition:none}}
+.reduce-motion .avis-wrap,.reduce-motion .avis-card,.reduce-motion .avis-waves>button,.reduce-motion .avis-chips>button,.reduce-motion .avis-choix>button,.reduce-motion .avis-send,.reduce-motion .avis-btn{transition:none}
