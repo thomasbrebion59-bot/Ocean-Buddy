@@ -1,5 +1,5 @@
-// Remplace les captures App Store de la version 1.4.0 (App Store Connect API, clé « Ocean Buddy CI »).
-// Source : mobile/store/screenshots/v4/<locale>/<iphone-69|ipad-13>/NN-nom.png
+// Remplace les captures App Store de la version 1.6.0 (App Store Connect API, clé « Ocean Buddy CI »).
+// Source : mobile/store/screenshots/v5/<locale>/<iphone-69|ipad-13>/NN-nom.png
 // Lecture seule par défaut ; n'écrit qu'avec --apply.
 //   node scripts/asc-screenshots.mjs           # liste ce qui serait fait (GET uniquement)
 //   node scripts/asc-screenshots.mjs --apply   # supprime les anciennes captures, envoie les nouvelles, ordonne
@@ -9,13 +9,13 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '1.4.0';
+const VERSION = '1.6.0';
 const KEY_ID = '8T28JHQX3P';
 const ISSUER = '7d044674-c0b4-45e2-b48b-f0d57cdb4b29';
 const BUNDLE_ID = 'io.github.thomasbrebion59bot.oceanbuddy';
 const KEY_PATH = `${homedir()}/Documents/OceanBuddy-signing/private_keys/AuthKey_${KEY_ID}.p8`;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SHOTS = join(ROOT, 'mobile/store/screenshots/v4');
+const SHOTS = join(ROOT, 'mobile/store/screenshots/v5');
 const APPLY = process.argv.includes('--apply');
 const LOCALES = ['fr-FR', 'en-US', 'es-ES'];
 // iPhone 6,9" (1320×2868) et iPad 13" (2064×2752) : types d'affichage de l'API qui acceptent ces tailles.

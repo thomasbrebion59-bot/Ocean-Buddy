@@ -1,12 +1,12 @@
 # Fiche App Store — brouillon de soumission
 
-État : textes préparés le 17 nov. 2026 pour la version 1.5.0 (build 202611171). Rien n’est envoyé à App Store Connect : l’archive signée, l’envoi du build, le questionnaire de confidentialité et la soumission restent à faire (voir `A-FAIRE-THOMAS-1.5.0.md` dans le dossier `comptes` d’Ocean-Buddy-orga-docs). `scripts/asc-release.mjs` lit ce fichier pour la description, les mots-clés et le texte promotionnel en français, `localizations/en.json` et `es.json` pour l’anglais et l’espagnol, et contient lui-même « Nouveautés de cette version » (FR, EN, ES). Garder les trois langues alignées à chaque changement.
+État : textes préparés le 17 nov. 2026 pour la version 1.5.0, mis à jour le 2 déc. 2026 pour la version 1.6.0 (build 202612021 ; Poulpy devient le logo, nouvelles captures dans `screenshots/v5`). Rien n’est envoyé à App Store Connect : l’archive signée, l’envoi du build, le questionnaire de confidentialité et la soumission restent à faire (voir `A-FAIRE-THOMAS-1.5.0.md` dans le dossier `comptes` d’Ocean-Buddy-orga-docs). `scripts/asc-release.mjs` lit ce fichier pour la description, les mots-clés et le texte promotionnel en français, `localizations/en.json` et `es.json` pour l’anglais et l’espagnol, et contient lui-même « Nouveautés de cette version » (FR, EN, ES). Garder les trois langues alignées à chaque changement.
 
 - Nom : Ocean Buddy
 - Sous-titre : Spots nautiques et voyages
 - Langue principale : français
 - Catégorie suggérée : Voyages ; secondaire Sports
-- Version prévue : 1.5.0 ; build 202611171 (date AAAAMMJJ + rang du jour)
+- Version prévue : 1.6.0 ; build 202612021 (date AAAAMMJJ + rang du jour)
 - Bundle ID proposé : io.github.thomasbrebion59bot.oceanbuddy
 - SKU proposé : OCEANBUDDY-IOS-001
 - Mots-clés : surf,plongée,snorkeling,paddle,kayak,voyage,océan,spots,itinéraire,marée
@@ -31,7 +31,7 @@ PRENDS LE TEMPS DE DÉCOUVRIR
 Fais tourner la planète d’Explorer et plonge vers le spot qui t’attire. Ouvre les galeries immersives et retrouve les caractéristiques du lieu : type de pratique, repères de niveau, accès et points d’attention. Active, si tu le souhaites, une ambiance sonore et un relief terrestre léger. Les conditions météo datées complètent ta préparation lorsque tu es connecté.
 
 VOYAGE À TRAVERS LES CULTURES
-Chacun des 118 pays a sa page. Selon le pays, on y trouve des mots de la langue locale, un plat à goûter, un bon geste à adopter, une tradition de la mer ou une fête, avec la source de chaque fait. Chaque jour, un mot du jour à deviner : trouve dans quel pays on le dit et gagne son tampon. Ouvrir la page d’un pays te donne aussi son tampon.
+Chacun des 118 pays a sa page. Selon le pays, on y trouve des mots de la langue locale, un plat à goûter, un bon geste à adopter, une tradition de la mer ou une fête, avec la source de chaque fait. Pour préparer le départ, chaque pays a aussi son essentiel (monnaie, prises, côté de la route, numéros d’urgence) et, selon ses spots, des conseils pour le surf, le kite ou la plongée. Chaque jour, un mot du jour à deviner : trouve dans quel pays on le dit et gagne son tampon. Ouvrir la page d’un pays te donne aussi son tampon.
 
 UN COMPTE, SI TU VEUX
 Le compte est gratuit et facultatif : l’app reste entièrement utilisable sans. Avec ton adresse e-mail (un code t’est envoyé, sans mot de passe), retrouve tes favoris, tes voyages, tes notes et ta progression sur un autre appareil. Tu peux tout exporter ou supprimer ton compte depuis les Réglages. Réservé aux personnes de 15 ans et plus.
@@ -44,9 +44,9 @@ Le catalogue et les photos embarquées restent consultables sans connexion. Sans
 
 Ocean Buddy aide à préparer une sortie. Les conditions réelles, les consignes locales et ton encadrement priment toujours. L’app ne réserve pas de prestations et ne remplace ni les qualifications nécessaires, ni un outil de navigation maritime ou de plongée.
 
-## Nouveautés de la version 1.5.0 (copie ; le texte envoyé est dans `scripts/asc-release.mjs`)
+## Nouveautés de la version 1.6.0 (copie ; le texte envoyé est dans `scripts/asc-release.mjs`)
 
-Voyage avant même de partir : découvre les cultures de 118 pays. Chaque pays a sa page, un mot du jour à deviner et des tampons à collectionner. Dans Explorer, la planète plonge vers le spot que tu touches. Les fiches de spots sont plus claires : moins de texte, mieux rangées. Et si tu le souhaites, crée un compte gratuit pour retrouver tes favoris et tes voyages sur un autre appareil.
+Poulpy devient le visage d’Ocean Buddy : nouvelle icône, nouvel écran de lancement et un Poulpy qui a grandi, en surfeur, plongeur, kitesurfeur ou voyageur. Chaque fiche de spot s’ouvre maintenant en pages claires : Conditions, Saisons, Sécurité, Le coin. Le guide des 118 pays raconte la culture de chaque pays, et aussi son surf, son kite et sa plongée. Explorer s’ouvre sur la planète. Et les saisons sont plus justes : le bon moment pour partir, mois par mois.
 
 ## Notes pour l’équipe de vérification
 

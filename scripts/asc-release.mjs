@@ -1,4 +1,4 @@
-// Prépare la version App Store 1.5.0 d'Ocean Buddy (App Store Connect API, clé « Ocean Buddy CI »).
+// Prépare la version App Store 1.6.0 d'Ocean Buddy (App Store Connect API, clé « Ocean Buddy CI »).
 // Lecture seule par défaut ; n'écrit qu'avec --apply.
 //   node scripts/asc-release.mjs                         # état + ce qui serait fait (GET uniquement)
 //   node scripts/asc-release.mjs --apply                 # crée la version, localisations fr/en/es, confidentialité
@@ -11,8 +11,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import site from './site-base.cjs';
 
-const VERSION = '1.5.0';
-const BUILD = '202611171';
+const VERSION = '1.6.0';
+const BUILD = '202612021';
 const KEY_ID = '8T28JHQX3P';
 const ISSUER = '7d044674-c0b4-45e2-b48b-f0d57cdb4b29';
 const BUNDLE_ID = 'io.github.thomasbrebion59bot.oceanbuddy';
@@ -34,11 +34,11 @@ const loc = (n) => JSON.parse(readFileSync(join(ROOT, `mobile/store/localization
 const TEXT = {
   fr: { description: frDesc, keywords: frKeywords,
     promotionalText: frPromo,
-    whatsNew: 'Voyage avant même de partir : découvre les cultures de 118 pays. Chaque pays a sa page, un mot du jour à deviner et des tampons à collectionner. Dans Explorer, la planète plonge vers le spot que tu touches. Les fiches de spots sont plus claires : moins de texte, mieux rangées. Et si tu le souhaites, crée un compte gratuit pour retrouver tes favoris et tes voyages sur un autre appareil.' },
+    whatsNew: 'Poulpy devient le visage d’Ocean Buddy : nouvelle icône, nouvel écran de lancement et un Poulpy qui a grandi, en surfeur, plongeur, kitesurfeur ou voyageur. Chaque fiche de spot s’ouvre maintenant en pages claires : Conditions, Saisons, Sécurité, Le coin. Le guide des 118 pays raconte la culture de chaque pays, et aussi son surf, son kite et sa plongée. Explorer s’ouvre sur la planète. Et les saisons sont plus justes : le bon moment pour partir, mois par mois.' },
   en: { ...pick(loc('en')),
-    whatsNew: 'Travel before you even leave: discover the cultures of 118 countries. Every country has its own page, a word of the day to guess and stamps to collect. In Explore, the planet now dives toward the spot you tap. Spot pages are clearer, with less text and a tidier layout. And if you like, create a free account to find your favorites and trips on another device.' },
+    whatsNew: 'Poulpy is now the face of Ocean Buddy: a new icon, a new launch screen and a grown-up Poulpy who surfs, dives, kitesurfs and travels. Every spot now opens as clear pages: Conditions, Seasons, Safety, Local life. The guide to 118 countries covers the culture of each country, plus its surf, kite and diving. Explore now opens on the planet. And seasons are more accurate: the right time to go, month by month.' },
   es: { ...pick(loc('es')),
-    whatsNew: 'Viaja antes de salir: descubre las culturas de 118 países. Cada país tiene su página, una palabra del día para adivinar y sellos para coleccionar. En Explorar, el planeta se sumerge hacia el spot que tocas. Las fichas de los spots son más claras: menos texto y mejor ordenadas. Y si quieres, crea una cuenta gratuita para recuperar tus favoritos y tus viajes en otro dispositivo.' },
+    whatsNew: 'Poulpy se convierte en la cara de Ocean Buddy: nuevo icono, nueva pantalla de inicio y un Poulpy que ha crecido y que surfea, bucea, hace kitesurf y viaja. Cada spot se abre ahora en páginas claras: Condiciones, Estaciones, Seguridad, El lugar. La guía de 118 países cuenta la cultura de cada país, y también su surf, su kite y su buceo. Explorar se abre en el planeta. Y las temporadas son más precisas: el buen momento para ir, mes a mes.' },
 };
 function pick(l) { return { description: l.description, keywords: l.keywords, promotionalText: l.promotionalText }; }
 const DEFAULT_LOCALE = { fr: 'fr-FR', en: 'en-US', es: 'es-ES' };
