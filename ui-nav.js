@@ -16,6 +16,11 @@
   if(!profile||!wrap||!$('#pvMain')||typeof SPOTS==='undefined')return;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const SUB={surf:1,challenges:1};
+  /* Parle-nous : sur téléphone, écran rattaché au Profil comme Jeu et Défis (Retour vers le Profil) ; sur ordinateur, il a
+     son entrée dans le menu latéral et pas de Retour. */
+  const phoneSub=window.matchMedia?matchMedia('(max-width:959px)'):null;
+  const syncSub=()=>{if(phoneSub&&phoneSub.matches)SUB.community=1;else delete SUB.community;};
+  syncSub();phoneSub?.addEventListener?.('change',()=>{syncSub();syncChrome();});
   const reduced=()=>body.classList.contains('reduce-motion')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   const canAnimate=typeof Element!=='undefined'&&typeof Element.prototype.animate==='function';
   /* Sous le rideau de démarrage ou une scène de changement d’activité : aucun mouvement (comme motion.js). */

@@ -2411,7 +2411,9 @@ function claimChallenge(btn,i){claimFrom(SURF,i,btn,false);}
 function logSession(){
   const s=SPOTS.find(x=>x.id===currentSpot);
   if(s){var sp0=(activeSport&&spotSports(s).includes(activeSport))?activeSport:spotSports(s)[0];
-    sessions.unshift({spot:s.name.split(' — ')[0],date:new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),act:sp0,ts:Date.now(),id:s.id});}
+    sessions.unshift({spot:s.name.split(' — ')[0],date:new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),act:sp0,ts:Date.now(),id:s.id});
+    /* Note App Store (review-prompt.js) : la 2e session notée arme une demande, posée plus tard à un moment calme. */
+    try{window.OceanNoteApp?.reussite('session',{total:sessions.length});}catch(e){}}
   renderSessions();saveState();addXP(40,'Session enregistrée ! +40 XP 🏄');renderChallenges();checkBadges();go('profile');
 }
 
@@ -2427,10 +2429,13 @@ function resetScreenLive(el){el.classList.remove('sw-live');el.style.top='';el.s
 /* Interface v2 : la barre a quatre onglets. Jeu et Défis s’ouvrent depuis Profil > Jouer : pendant qu’ils sont affichés,
    l’onglet actif reste le Profil (barre d’onglets, menu latéral, barre native iOS). */
 const TAB_PARENT={surf:'profile',challenges:'profile'};
+/* Parle-nous (#community) : sur téléphone, il s’ouvre depuis le Profil (pas d’onglet), qui reste actif ; sur ordinateur,
+   il garde son entrée en bas du menu latéral. */
+const COMMUNITY_PHONE='(max-width:959px)';
 /* Écrans de la barre d’onglets : de l’un à l’autre, glissé court dans le sens de la barre (vers la gauche ou vers la
    droite, selon SCREEN_ORDER), avec fondu. */
 const TAB_ROOT={home:1,spots:1,trips:1,community:1,profile:1};
-function tabOf(s){return TAB_PARENT[s]||s;}
+function tabOf(s){return TAB_PARENT[s]||(s==='community'&&typeof window.matchMedia==='function'&&window.matchMedia(COMMUNITY_PHONE).matches?'profile':s);}
 /* Durée d’un changement d’écran (ms) : sous 350 ms, l’écran suivant répond tout de suite. TAB_GO_MS : d’un onglet à
    l’autre ; GO_MS : la fiche et les pages ouvertes depuis un onglet, poussée plus franche. Distances (px) : GO_TAB_IN
    et GO_TAB_OUT entre deux onglets ; GO_PUSH pour la page qui arrive ou repart par le côté, GO_UNDER et GO_BACK

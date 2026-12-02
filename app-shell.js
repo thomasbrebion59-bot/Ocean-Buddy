@@ -30,7 +30,7 @@
     b.innerHTML=`${deskIcon}<span class="tab-ic">${svg(t.off,false)}${svg(t.on,true)}</span>${desk}<span class="tab-label">${t.label}</span>`;
     b.setAttribute('aria-label',t.label);
   }
-  /* Ordre des onglets : Accueil, Explorer, Voyages, Profil. Sur ordinateur, Communauté est rangée en bas du menu (design.js). */
+  /* Ordre des onglets : Accueil, Explorer, Voyages, Profil. Sur ordinateur, Parle-nous est rangée en bas du menu (design.js). */
   ['home','spots','trips','profile'].forEach(id=>{const b=$(`:scope>button[data-s="${id}"]`,nav);if(b)nav.append(b);});
   nav.querySelector('.sidebar-bottom')&&nav.append(nav.querySelector('.sidebar-bottom'));
   const poulpy=document.createElement('button');
@@ -48,9 +48,9 @@
   }
   const LARGE={
     home:()=>({title:greet(),sub:today()}),
-    trips:()=>({title:'Voyages',sub:'Tes envies, tes itinéraires'}),
-    /* Interface v2 : Profil, Jeu et Défis ont leur propre en-tête, sans sur-titre (index.html, ui-nav.css). */
-    community:()=>({title:'Communauté',sub:'Les explorateurs racontent'})
+    trips:()=>({title:'Voyages',sub:'Tes envies, tes itinéraires'})
+    /* Interface v2 : Profil, Jeu, Défis et Parle-nous ont leur propre en-tête, sans sur-titre (index.html, ui-nav.css,
+       community.js). */
   };
   function largeTitles(){
     for(const [id,make] of Object.entries(LARGE)){
@@ -192,31 +192,37 @@
   const mapWrap=$('#spotMapWrap');
   if(mapWrap)new MutationObserver(()=>{buildTop();regionsStrip();globeButtons();}).observe(mapWrap,{childList:true,subtree:true});
 
-  /* ---------- Nouveautés de la version 1.3 (une seule fois) ---------- */
-  const NEWS_KEY='oceanbuddy_news_seen';
+  /* ---------- Nouveautés (une fois par version, seulement pour qui avait déjà l’app) ---------- */
+  /* Contenu : nouveautes.js (les nouveautés « fenetre » de la version). « Donner mon avis » ouvre la feuille d’avis
+     (avis.js) ; Instagram tout en bas. Jamais de bouton de note App Store ici : la fenêtre s’ouvre seule (règle 5.6.1).
+     Elle compte comme la demande du jour pour demandes.js. Rien ne part sur le réseau. */
+  const NEWS_KEY='oceanbuddy_news_seen',NEWS_V=window.OceanNouveautes?.VERSION||'1.6';
   /* Nouvelle installation : pas de « nouveautés » (tout est nouveau), seulement pour qui avait déjà l’app. */
-  try{if(typeof returning!=='undefined'&&!returning&&store.get(NEWS_KEY,'')!=='1.3')store.set(NEWS_KEY,'1.3');}catch(_){}
+  try{if(typeof returning!=='undefined'&&!returning&&store.get(NEWS_KEY,'')!==NEWS_V)store.set(NEWS_KEY,NEWS_V);}catch(_){}
   function news(force){
-    if(!force&&store.get(NEWS_KEY,'')==='1.3')return;
+    if(!force&&store.get(NEWS_KEY,'')===NEWS_V)return;
     if(!$('#onb')?.classList.contains('hide')&&!force)return;
-    store.set(NEWS_KEY,'1.3');
+    const items=(window.OceanNouveautes?.fenetre?.()||[]).slice(0,3);
+    if(!items.length)return;
+    store.set(NEWS_KEY,NEWS_V);
+    try{window.OceanDemandes?.noter?.('nouveautes');}catch(_){}
     const d=document.createElement('div');d.className='as-news';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Nouveautés d’Ocean Buddy');
     d.innerHTML=`<div class="as-news-card">
       <div class="as-news-hero"><img src="assets/spots/borabora.jpg" alt="" decoding="async"><span>Nouvelle version</span></div>
-      <h2>Les plus beaux spots du monde, dans ta poche.</h2>
-      <ul>
-        <li><b>Une vraie carte du monde</b><span>La planète en images satellite de la NASA, nette jusqu’au zoom, avec tous les continents bien visibles.</span></li>
-        <li><b>Une app repensée</b><span>Nouvelle barre d’onglets, Explorer en plein écran, textes plus lisibles.</span></li>
-        <li><b>Des envies de départ</b><span>Collections, idées de voyage et spots à découvrir dès l’accueil.</span></li>
-        <li><b>De vrais trophées</b><span>Des médailles à collectionner et à partager.</span></li>
-      </ul>
+      <h2>Ocean Buddy a bien grandi.</h2>
+      <ul>${items.map(n=>`<li><b>${esc(n.titre)}</b><span>${esc(n.ligne)}</span></li>`).join('')}</ul>
+      <p class="as-news-ask">Une idée, un bug, un coup de cœur ? Dis-le-nous, on lit tout.</p>
       <button type="button" class="as-news-go">Explorer la planète</button>
+      <button type="button" class="as-news-avis">Donner mon avis</button>
       <button type="button" class="as-news-later">Plus tard</button>
+      <p class="as-news-insta">Les nouveautés arrivent aussi sur Instagram : <a data-ob-link="instagram" href="https://www.instagram.com/" data-ob-handle translate="no" data-no-i18n></a></p>
     </div>`;
+    window.OceanSocial?.apply?.(d);
     document.body.append(d);requestAnimationFrame(()=>d.classList.add('open'));
     const close=()=>{d.classList.remove('open');setTimeout(()=>d.remove(),300);};
     $('.as-news-later',d).onclick=close;
     $('.as-news-go',d).onclick=()=>{close();go('spots');};
+    $('.as-news-avis',d).onclick=()=>{close();window.OceanAvis?.open?.({ecran:'nouveautes'});};
     d.addEventListener('click',e=>{if(e.target===d)close();});
     d.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
     setTimeout(()=>$('.as-news-go',d)?.focus(),60);
@@ -240,6 +246,7 @@
     if(window.OceanPlan?.isOpen?.()){window.OceanPlan.close();return true;}
     if(window.OceanExploreList?.sheetOpen?.()){window.OceanExploreList.closeSheet();return true;}
     if(window.OceanSurf?.isOpen?.()){window.OceanSurf.close();return true;}
+    if(window.OceanAvis?.isOpen?.()){window.OceanAvis.close();return true;}
     const newsEl=$('.as-news');if(newsEl){newsEl.querySelector('.as-news-later')?.click();return true;}
     const cele=$('.tb-cele');if(visible(cele)){(cele.querySelector('[data-tb-c=next]')||cele.querySelector('button:last-of-type'))?.click();return true;}
     const sheet=$('.tb-sheet-wrap');if(visible(sheet)){window.OceanBadges?.close?.();return true;}

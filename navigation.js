@@ -25,7 +25,7 @@
     if(r.screen==='spots')return r.country|| (r.world?(worldOf(r.world)?.lab||'les spots'):'les continents');
     if(r.screen==='detail')return SPOTS.find(s=>s.id===r.spot)?.name||'la fiche du spot';
     if(r.screen==='trips'&&r.trip?.selected)return 'ton voyage';
-    return {home:'l’accueil',profile:'ton profil',challenges:'les défis',community:'la communauté',trips:'tes voyages',surf:'le jeu'}[r.screen]||'l’accueil';
+    return {home:'l’accueil',profile:'ton profil',challenges:'les défis',community:'Parle-nous',trips:'tes voyages',surf:'le jeu'}[r.screen]||'l’accueil';
   }
   function valid(entry){return entry?.owner===marker&&screens.includes(entry.route?.screen)&&Number.isInteger(entry.index)&&entry.index>=0;}
   let entry=valid(history.state)?history.state:{owner:marker,index:0,from:null,route:capture()};
@@ -58,7 +58,7 @@
       delete mobileTitle.dataset.page;
       if(spotTitle){mobileTitle.setAttribute('data-no-i18n','');mobileTitle.setAttribute('translate','no');}
       else {mobileTitle.removeAttribute('data-no-i18n');mobileTitle.removeAttribute('translate');}
-      mobileTitle.textContent=spotTitle||{home:'Accueil',spots:'Explorer',detail:'Le spot',trips:'Voyages',surf:'Jeu',challenges:'Défis',community:'Communauté',profile:'Profil'}[scr];
+      mobileTitle.textContent=spotTitle||{home:'Accueil',spots:'Explorer',detail:'Le spot',trips:'Voyages',surf:'Jeu',challenges:'Défis',community:'Parle-nous',profile:'Profil'}[scr];
     }
     const world=worldOf(spotWorld),sportName=activeSport?SPORTMAP[activeSport].label:'Toutes les activités';
     $('#exploreSportLabel').textContent=sportName;

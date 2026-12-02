@@ -179,9 +179,14 @@ test('0.11 la rubrique « Pour toi aujourd’hui » garde un seul titre', () => 
 });
 
 /* ---------- 0.12 à 0.17 ---------- */
-test('0.12 le lien « Communauté » est masqué tant que le serveur n’est pas configuré', () => {
-  assert.match(read('community.js'), /if\(!configured\)document\.querySelectorAll\('\.n-community'\)\.forEach\(b=>\{b\.hidden=true;\}\)/);
+/* 2 déc. : l’ancienne communauté (serveur jamais configuré) devient l’écran local « Parle-nous » (plan « Avis et
+   communauté », phase 1) : plus d’impasse, l’entrée du menu reste donc visible, et l’écran ne contacte aucun serveur. */
+test('0.12 le lien du menu ne mène plus à une impasse : « Parle-nous » est local, sans serveur communautaire', () => {
+  const js = read('community.js').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(js, /\.n-community'\)\.forEach\(b=>\{b\.hidden=true;\}\)/, 'entrée « Parle-nous » toujours visible');
+  assert.doesNotMatch(js, /fetch\(|OCEAN_COMMUNITY_CONFIG|supabase/i, 'aucun serveur communautaire');
   assert.match(read('ui-nav.css'), /\.n-community\[hidden\]\{display:none!important\}/);
+  assert.doesNotMatch(read('index.html'), /community-config\.js/, 'configuration de l’ancienne communauté plus chargée');
   assert.equal(read('community-config.js').includes("endpoint:''"), true);
 });
 test('0.13 plus de sur-titre en capitales dans l’accueil, la fiche et le comparateur', () => {

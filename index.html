@@ -44,7 +44,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
   mo.observe(d,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){mo.disconnect();});})(A[new Date().getDate()%A.length][1]);}
 })();</script>
 <noscript><style>#obBoot{display:none}</style></noscript>
-<script src="i18n.js?v=cf138900beda"></script>
+<script src="i18n.js?v=0328a72b6bd1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
 <meta name="theme-color" content="#fef9eb">
@@ -65,7 +65,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <link rel="stylesheet" href="field-guide.css?v=3f888ec9dca7">
 <link rel="stylesheet" href="spot-immersion.css?v=1c3678123a20">
 <link rel="stylesheet" href="ocean-explore.css?v=efc9e375d68a">
-<link rel="stylesheet" href="community.css?v=d1a110d3c2c9">
+<link rel="stylesheet" href="community.css?v=337be0f3575a">
 <link rel="stylesheet" href="spot-experience.css?v=ed9c8335cb26">
 <link rel="stylesheet" href="polish.css?v=2fda94c8f196">
 <link rel="stylesheet" href="ocean-hub.css?v=78e9285bb82c">
@@ -99,6 +99,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <link rel="stylesheet" href="ui-nav.css?v=daa721e2a267">
 <link rel="stylesheet" href="ui-listes.css?v=9a5421b31090">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
+<link rel="stylesheet" href="avis.css?v=3d7920427ec6">
 <link rel="stylesheet" href="fiche.css?v=965b1456ae8c">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
@@ -435,8 +436,8 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
       <div style="padding:0 16px;" id="surfChallenges"></div>
     </section>
 
-    <!-- ============ COMMUNAUTÉ ============ -->
-    <section class="screen" id="community" aria-label="Communauté Ocean Buddy">
+    <!-- ============ PARLE-NOUS (community.js) ============ -->
+    <section class="screen" id="community" aria-label="Parle-nous">
       <div id="communityContent"></div>
     </section>
 
@@ -495,6 +496,8 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
         </section>
         <div class="pv-list">
           <button type="button" class="pv-row" id="pvSettings" onclick="openSettings()"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Réglages</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="pv-row" id="pvAvis" data-avis-open="profil"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><b>Donne ton avis</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="pv-row" id="pvParle" onclick="go('community')"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b data-i18n>Parle-nous</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
           <a class="pv-row" id="pvHelp" href="support.html" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.1-2.6 3.8"/><path d="M12 17.1h.01"/></svg><b>Aide</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></a>
         </div>
         </div>
@@ -582,7 +585,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
     <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.2 6.3 11.4 6.9 12a.8.8 0 0 0 1.1 0c.7-.6 7-6.8 7-12A7.5 7.5 0 0 0 12 2z"/><circle cx="12" cy="9.3" r="2.6" fill="#fff"/></svg></span>Spots</button>
     <button class="n-trips" data-s="trips" onclick="go('trips')">Voyages</button>
     <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-3.6 0-6 2.6-6 5.8 0 1.6.7 2.7 1 3.4-1 .1-2 .9-2 1.9 0 .8.7 1.2 1.5 1 .2 1 1 1.7 1.9 1.5.3.7 1 .9 1.6.7.6.2 1.3 0 1.6-.7.9.2 1.7-.5 1.9-1.5.8.2 1.5-.2 1.5-1 0-1-1-1.8-2-1.9.3-.7 1-1.8 1-3.4C18 5.6 15.6 3 12 3z"/><circle cx="10" cy="9" r="1.3" fill="#fff"/><circle cx="14" cy="9" r="1.3" fill="#fff"/></svg></span>Profil</button>
-    <button class="n-community" data-s="community" onclick="go('community')">Communauté</button>
+    <button class="n-community" data-s="community" onclick="go('community')">Parle-nous</button>
   </nav>
 
   <button class="fab" id="poulpyFab" onclick="openChat()" aria-label="Ouvrir Poulpy"><svg id="fabOcto" viewBox="0 0 140 140"></svg></button>
@@ -640,6 +643,11 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
         <h3 class="set-grp-t" id="setGrpAbout">À propos</h3>
         <img class="set-logo" src="assets/brand/logo-poulpy-complet.png" alt="Ocean Buddy" width="640" height="488" loading="lazy" decoding="async">
         <div class="set-about"><b>Ocean Buddy</b><br>Explore. Progresse. Protège.<br><br>Météo & marées : Open-Meteo.<br>Carte : OpenStreetMap. Photos : Wikimedia Commons et Unsplash.<br><a href="photos.html" target="_blank" rel="noopener">Photographes et licences</a><br><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a>, <a href="support.html" target="_blank" rel="noopener">Assistance</a><br><b>Poulpy</b> répond à tes questions directement sur ton appareil, même hors connexion.</div>
+        <div class="set-links">
+          <a data-ob-link="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram<small data-ob-handle translate="no" data-no-i18n></small></a>
+          <button type="button" data-avis-open="reglages">Donner mon avis</button>
+          <a id="setRate" data-ob-link="review" href="https://apps.apple.com/" target="_blank" rel="noopener" hidden>Noter sur l’App Store</a>
+        </div>
       </section>
     </div>
   </div>
@@ -672,16 +680,16 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="conditions-model.js?v=51bd3f383cb9"></script>
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="explore-list.js?v=c4e664c7608b"></script>
-<script src="app.js?v=bac1d8bc381d"></script>
+<script src="app.js?v=6f15f2751588"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>
 <script src="spot-before.js?v=98c4548fea45"></script>
 <script src="private-spots.js?v=683221818ade"></script>
 <script src="poulpy-knowledge.js?v=00c4ab3bd0f8"></script>
-<script src="design.js?v=18a66e9fda63"></script>
-<script src="trips.js?v=a5e0b9906de5"></script>
+<script src="design.js?v=2c8fdd817ba5"></script>
+<script src="trips.js?v=75f9ad2a6599"></script>
 <script src="ocean-hub.js?v=3855d5524de2"></script>
 <script src="poulpy-config.js?v=23289565237d"></script>
-<script src="privacy.js?v=13274aa1ca36"></script>
+<script src="privacy.js?v=708cc17d868c"></script>
 <script src="poulpy-assistant.js?v=79e20cd0c281"></script>
 <script src="poulpy.js?v=058a072f5f5e"></script>
 <script src="spot-notebook-model.js?v=8982c4683ab8"></script>
@@ -700,10 +708,16 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="ocean-sst.js?v=9cc9bf9f3982"></script>
 <script src="deep-link.js?v=7f961879456a"></script>
 <script src="spot-experience.js?v=b9555e299416"></script>
-<script src="community-config.js?v=991b61c2fed6"></script>
+<script src="social-links.js?v=e90ed15cc7ed"></script>
+<script src="avis-model.js?v=3258be28d2ce"></script>
+<script src="nouveautes.js?v=891ff8e5f09a"></script>
+<script src="demandes.js?v=a099dbd82e25"></script>
+<script src="avis.js?v=9cc44d8f7fe1"></script>
+<script src="review-prompt-model.js?v=e62a54bb4b4d"></script>
+<script src="review-prompt.js?v=79557431acba"></script>
 <script src="trip-sharing.js?v=e29f4931ffd4"></script>
-<script src="community.js?v=c25d6b4a54ca"></script>
-<script src="navigation.js?v=ca1a50ff7942"></script>
+<script src="community.js?v=7a9f3e36458f"></script>
+<script src="navigation.js?v=6d43d7ab6a05"></script>
 <script src="ocean-sound.js?v=7e7f5190346a"></script>
 <script src="polish.js?v=dc0aa9ea7958"></script>
 <script src="spot-scenes.js?v=4834c147d84c"></script>
@@ -723,8 +737,8 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
-<script src="app-shell.js?v=207a2192e49f"></script>
-<script src="ui-nav.js?v=e0d3493c9eb6"></script>
+<script src="app-shell.js?v=ef84d98e828e"></script>
+<script src="ui-nav.js?v=e753ec688791"></script>
 <script src="native-glass-model.js?v=688b34d578c2"></script>
 <script src="native-glass.js?v=1e031ad3005b"></script>
 <script src="motion.js?v=b3569ec952f1"></script>

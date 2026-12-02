@@ -87,12 +87,14 @@ test('le lecteur repère bien les tailles trop petites', () => {
 });
 
 /* Cascade : les feuilles chargées après (ocean-blue.css, app-shell.css) réimposent des tailles < 12 px sur ces sélecteurs ;
-   trips.css et community.css doivent garder une règle préfixée .ocean-v2 (plus spécifique) qui les remet à 12 px. */
+   trips.css doit garder une règle préfixée .ocean-v2 (plus spécifique) qui les remet à 12 px. community.css n’a plus de
+   dialogue de partage (.community-share-step) depuis l’écran « Parle-nous » (2 déc.) : rien à neutraliser. */
 test('surcharges de taille de ocean-blue.css et app-shell.css neutralisées', () => {
   const read = f => strip(fs.readFileSync(path.join(ROOT, f), 'utf8')).replace(/\s+/g, ' ');
-  const trips = read('trips.css'), community = read('community.css');
+  const trips = read('trips.css'), community = read('community.css'), communityJs = read('community.js');
   assert.match(trips, /\.ocean-v2 \.trip-step-info small ?\{ ?font-size:12px ?\}/);
   assert.match(trips, /\.ocean-v2 \.trip-step-photo button ?\{ ?font-size:12px ?\}/);
   assert.match(trips, /\.ocean-v2 \.trip-heading \.page-eyebrow[^{]*\{ ?font-size:12px ?!important/);
-  assert.match(community, /\.ocean-v2 \.community-share-step ?\{ ?font-size:12px ?\}/);
+  assert.doesNotMatch(communityJs, /community-share-step/, 'plus de dialogue de partage dans Parle-nous');
+  assert.doesNotMatch(community, /community-share-step/);
 });

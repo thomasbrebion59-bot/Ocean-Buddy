@@ -4,12 +4,14 @@
 // - Web : jetons dans des cookies HttpOnly posés par ce Worker ; app iPhone (1.5.0) : requêtes CapacitorHttp sans Origin,
 //   jetons rendus dans le corps (client:"native") puis gardés dans le Trousseau iOS, envoyés en Authorization: Bearer.
 // - Limites de débit partout (Durable Object Guard), journaux sans donnée personnelle, échec fermé si mal configuré.
+// - Avis sur l'app : POST /api/v1/avis (src/avis.js, src/notify.js), anonyme, jamais rattaché à un compte.
 // Règles : ~/Projects/REGLES-SECURITE-COMPTES.md ; plan : Ocean-Buddy-orga-docs/comptes/PLAN-COMPTE.md.
 
 import Model from "../../../account-sync-model.js";
 import { verifyJwt, authTime, JwtError } from "./jwt.js";
 import { supabaseIdentity, devIdentity, IdpError } from "./identity.js";
 import { supabaseKeepAlive } from "./keepalive.js";
+import { routeAvis, avisNuit, erreurAvis } from "./avis.js";
 export { Guard } from "./guard.js";
 
 const M = Model;
@@ -485,6 +487,9 @@ async function deleteAccount(ctx) {
   return withCookies(json(200, { deleted: true, identity }), clearCookies(ctx.cfg));
 }
 
+// Avis sur l'app (src/avis.js) : anonyme, jamais rattaché à un compte ; réponses {ok, error}.
+const avisPost = routeAvis({ json, limit, guardCall, readBody, HttpError, logEvent });
+
 const ROUTES = {
   "GET /api/v1/health": ["health", async (ctx) => json(200, { ok: true, mode: ctx.cfg.dev ? "essai-local" : "production" }), { csrf: false }],
   "POST /api/v1/auth/otp/request": ["otp_request", otpRequest],
@@ -500,6 +505,7 @@ const ROUTES = {
   "POST /api/v1/sync/push": ["push", push],
   "GET /api/v1/account/export": ["export", exportData, { csrf: false }],
   "DELETE /api/v1/account": ["account_delete", deleteAccount],
+  "POST /api/v1/avis": ["avis", avisPost, { okField: true }],
 };
 
 /** Origines : liste fermée. Requêtes qui modifient : en-tête X-OB-CSRF + Origin autorisée, sauf app native (Bearer, sans Origin web). */
@@ -536,11 +542,12 @@ export function createWorker(overrides = {}) {
     return supaCache.get(k);
   };
 
-  async function handle(request, env) {
+  async function handle(request, env, ectx) {
     const url = new URL(request.url);
-    const ctx = { request, env, url, now: deps.now, cfg: null, ip: ipKey(request) };
+    const waitUntil = typeof ectx?.waitUntil === "function" ? (p) => ectx.waitUntil(p) : null;
+    const ctx = { request, env, url, now: deps.now, cfg: null, ip: ipKey(request), deps, waitUntil };
     const started = deps.now();
-    let route = "unknown", status = 500, reason;
+    let route = "unknown", status = 500, reason, opts = {};
     let response;
     try {
       ctx.cfg = readConfig(env, url, deps);
@@ -557,7 +564,8 @@ export function createWorker(overrides = {}) {
         const entry = ROUTES[`${request.method} ${url.pathname}`];
         if (!entry) throw new HttpError(404, "not_found");
         route = entry[0];
-        checkOrigin(ctx, entry[2] ?? {});
+        opts = entry[2] ?? {};
+        checkOrigin(ctx, opts);
         await limit(ctx, "all", ctx.ip, [[300, 5 * MIN]]);
         response = await entry[1](ctx);
       }
@@ -565,7 +573,7 @@ export function createWorker(overrides = {}) {
       const err = e instanceof HttpError ? e : new HttpError(500, "internal");
       if (!(e instanceof HttpError)) console.error(JSON.stringify({ evt: "error", route, kind: e?.name ?? "Error" }));
       reason = err.code;
-      response = json(err.status, { error: err.code }, err.headers);
+      response = json(err.status, opts.okField ? { ok: false, error: erreurAvis(err.code) } : { error: err.code }, err.headers);
       withCookies(response, err.cookies ?? []);
     }
     if (ctx.cfg) for (const [k, v] of Object.entries(corsHeaders(ctx))) response.headers.set(k, v);
@@ -593,11 +601,13 @@ export function createWorker(overrides = {}) {
     }
   }
 
-  /** Tâche planifiée : maintien de Supabase, reprend les suppressions d'identité en attente, purge les suppressions de plus de 90 jours. */
+  /** Tâche planifiée : maintien de Supabase, reprend les suppressions d'identité en attente, purge les suppressions de plus de 90 jours,
+   *  puis les avis (effacement à 12 mois, e-mails à 90 jours ou « repondu », récapitulatif) sans jamais bloquer le reste. */
   async function scheduled(env) {
     await keepSupabaseAwake(env);
     const db = env.DB;
     await db.prepare("DELETE FROM sync_items WHERE deleted = 1 AND updated_at < ?1").bind(deps.now() - TOMBSTONE_DAYS * DAY).run();
+    await avisNuit(env, deps, logEvent);
     let idp;
     try {
       idp = readConfig(env, new URL(env.OB_ENV === "local" ? "http://localhost/" : "https://oceanbuddy.app/"), deps).idp;
@@ -617,7 +627,7 @@ export function createWorker(overrides = {}) {
   }
 
   return {
-    fetch: (request, env) => handle(request, env),
+    fetch: (request, env, ectx) => handle(request, env, ectx),
     scheduled: (_event, env, ctx) => (ctx?.waitUntil ? ctx.waitUntil(scheduled(env)) : scheduled(env)),
   };
 }

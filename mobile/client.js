@@ -69,6 +69,9 @@ async function boot(){
   });
   document.addEventListener('click',event=>{
     const anchor=event.target.closest('a[href]');if(!anchor||anchor.download)return;
+    /* Instagram et App Store (social-links.js) : confiés à iOS plutôt qu’au navigateur intégré, pour ouvrir l’app
+       Instagram ou l’App Store directement (comme openStore). */
+    if(anchor.hasAttribute('data-ob-system')){event.preventDefault();openSystem(anchor.getAttribute('data-ob-system')||anchor.href);return;}
     const url=new URL(anchor.href,location.href);
     if(url.origin===location.origin&&anchor.target==='_blank'){
       // A system browser cannot open the private capacitor:// origin. Use the
@@ -78,6 +81,12 @@ async function boot(){
       }
     }else if(['https:','http:'].includes(url.protocol)&&url.origin!==location.origin){event.preventDefault();openExternal(url.href).catch(()=>window.toast?.('Le lien ne peut pas être ouvert pour le moment.'));}
   });
+}
+/* Adresse ouverte par le système (location.href, que Capacitor confie à iOS) : seulement https et itms-apps. */
+function openSystem(url){
+  let parsed;try{parsed=new URL(url);}catch(_){return false;}
+  if(!['https:','itms-apps:'].includes(parsed.protocol))return false;
+  location.href=parsed.href;return true;
 }
 async function openExternal(url){
   const parsed=new URL(url);if(!['https:','http:'].includes(parsed.protocol))return;
@@ -182,7 +191,22 @@ async function accountRequest(path,{method='GET',body}={}){
 }
 const capabilities=Object.freeze({account:!!accountPlugin});
 
-window.OceanMobile={native,boot,persist,openExternal,shareJSON,appReady,bundle:BUNDLE,capabilities,
+/* Avis (« Donne ton avis », question rapide) : POST anonyme vers le Worker ob-api, par CapacitorHttp (ni Origin ni
+ * cookie, comme les mises à jour directes). Distinct de accountRequest : il marche aussi dans les apps 1.4.x, sans
+ * plugin OceanAccount, et n’envoie jamais de jeton. Rend {status} ; status 0 quand rien n’a pu partir. */
+const AVIS_URL=ACCOUNT_API+'/avis';
+async function postAvis(payload){
+  if(!native)return {status:0};
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))return {status:400};
+  try{
+    const r=await CapacitorHttp.request({url:AVIS_URL,method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},data:payload,responseType:'json',connectTimeout:15000,readTimeout:20000});
+    return {status:Number(r&&r.status)||0};
+  }catch(_){return {status:0};}
+}
+/* Version de l’app (1.5.0…) pour le contexte de l’avis et l’e-mail prérempli. */
+async function appVersion(){if(!native)return '';try{return String((await App.getInfo()).version||'');}catch(_){return '';}}
+
+window.OceanMobile={native,boot,persist,openExternal,openSystem,shareJSON,appReady,bundle:BUNDLE,capabilities,postAvis,appVersion,
   ...(accountPlugin?{account:Object.freeze({request:accountRequest})}:{}),
   updates:{checkLive:checkLiveUpdate,applyLive:applyLiveUpdate,checkStore:checkStoreUpdate,openStore},
   getCurrentPosition:(success,failure,options)=>Geolocation.getCurrentPosition(options).then(success).catch(failure)};
