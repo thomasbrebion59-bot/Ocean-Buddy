@@ -482,9 +482,9 @@
      }
     },
     "plugs": {
-     "fr": "Types A, B et F, 60 Hz",
-     "en": "Types A, B and F, 60 Hz",
-     "es": "Tipos A, B y F, 60 Hz",
+     "fr": "Types A, B et F, 127 V, 60 Hz",
+     "en": "Types A, B and F, 127 V, 60 Hz",
+     "es": "Tipos A, B y F, 127 V, 60 Hz",
      "src": {
       "label": "Wikipedia, Mains electricity by country",
       "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
@@ -1986,9 +1986,9 @@
      }
     },
     "emergency": {
-     "fr": "Urgences 123, pompiers 119",
-     "en": "Emergencies 123, fire 119",
-     "es": "Emergencias 123, bomberos 119",
+     "fr": "Urgences 123 (police, ambulance), pompiers 119",
+     "en": "Emergencies 123 (police, ambulance), fire 119",
+     "es": "Emergencias 123 (policía, ambulancia), bomberos 119",
      "src": {
       "label": "GOV.UK, Colombia travel advice, getting help",
       "url": "https://www.gov.uk/foreign-travel-advice/colombia/getting-help"
@@ -4023,12 +4023,12 @@
      }
     },
     "emergency": {
-     "fr": "Police 100, ambulance 166, pompiers 199, numéro d'urgence européen 112",
-     "en": "Police 100, ambulance 166, fire 199, European emergency number 112",
-     "es": "Policía 100, ambulancia 166, bomberos 199, número de emergencias europeo 112",
+     "fr": "Police 100, ambulance 166, pompiers 199, garde-côtes 108, numéro d'urgence européen 112",
+     "en": "Police 100, ambulance 166, fire 199, coast guard 108, European emergency number 112",
+     "es": "Policía 100, ambulancia 166, bomberos 199, guardacostas 108, número de emergencias europeo 112",
      "src": {
-      "label": "Visit Greece, Health and safety",
-      "url": "https://www.visitgreece.gr/en/before-you-travel/health-safety"
+      "label": "Gov.gr, National emergency numbers",
+      "url": "https://www.gov.gr/en/sdg/healthcare/national-emergency-numbers"
      }
     }
    },
@@ -4627,12 +4627,12 @@
      }
     },
     "emergency": {
-     "fr": "Numéro d'urgence 112 ; secours sur le lac Balaton 1817 (police du lac)",
-     "en": "Emergency number 112; Lake Balaton water rescue 1817 (lake police)",
-     "es": "Número de emergencias 112; rescate en el lago Balaton 1817 (policía del lago)",
+     "fr": "Numéro d'urgence 112 ; police 107, ambulance 104, pompiers 105 ; secours sur le lac Balaton 1817 (police du lac)",
+     "en": "Emergency number 112; police 107, ambulance 104, fire 105; Lake Balaton water rescue 1817 (lake police)",
+     "es": "Número de emergencias 112; policía 107, ambulancia 104, bomberos 105; rescate en el lago Balaton 1817 (policía del lago)",
      "src": {
-      "label": "Police hongroise (police.hu), 1817 : numéro d'urgence du Balaton",
-      "url": "https://www.police.hu/hu/hirek-es-informaciok/bkkb/aktualis/1817-0"
+      "label": "Government of Canada, Travel advice for Hungary",
+      "url": "https://travel.gc.ca/destinations/hungary"
      }
     }
    },
@@ -5344,8 +5344,8 @@
      "en": "Indonesian rupiah (IDR)",
      "es": "Rupia indonesia (IDR)",
      "src": {
-      "label": "Gouvernement du Canada, Voyage.gc.ca, Indonésie",
-      "url": "https://voyage.gc.ca/destinations/indonesie"
+      "label": "Government of Canada, Travel advice for Indonesia",
+      "url": "https://travel.gc.ca/destinations/indonesia"
      }
     },
     "plugs": {
@@ -5353,7 +5353,7 @@
      "en": "Types C and F, 230 V",
      "es": "Tipos C y F, 230 V",
      "src": {
-      "label": "Indonesia.travel (site officiel du tourisme), Plugs and electricity",
+      "label": "Indonesia.travel (official tourism site), Plugs and electricity",
       "url": "https://www.indonesia.travel/gb/en/general-information/plugs-electricity"
      }
     },
@@ -5362,8 +5362,8 @@
      "en": "On the left",
      "es": "Por la izquierda",
      "src": {
-      "label": "Gouvernement du Canada, Voyage.gc.ca, Indonésie, Conduite automobile",
-      "url": "https://voyage.gc.ca/destinations/indonesie"
+      "label": "Government of Canada, Travel advice for Indonesia, Driving",
+      "url": "https://travel.gc.ca/destinations/indonesia"
      }
     },
     "emergency": {
@@ -5371,7 +5371,7 @@
      "en": "112 (national emergency number)",
      "es": "112 (número de emergencias nacional)",
      "src": {
-      "label": "Komdigi, Permenkominfo n° 10 de 2016, numéro unique 112",
+      "label": "Komdigi, Ministerial Regulation no. 10 of 2016, single emergency number 112",
       "url": "https://jdih.komdigi.go.id/produk_hukum/view/id/539/t/peraturan+menteri+komunikasi+dan+informatika+nomor+10+tahun+2016+tanggal+15+juli+2016"
      }
     }
@@ -5448,11 +5448,11 @@
        "url": "https://en.wikipedia.org/wiki/Bunaken_National_Park"
       },
       {
-       "label": "Raja Ampat Marine Protected Areas (site officiel de gestion)",
+       "label": "Raja Ampat Marine Protected Areas (official management site)",
        "url": "https://kkprajaampat.id/en/"
       },
       {
-       "label": "Raja Ampat Marine Protected Areas, Marine Park Fee (site officiel)",
+       "label": "Raja Ampat Marine Protected Areas, Marine Park Fee (official site)",
        "url": "https://kkprajaampat.id/en/layanan/marine-park-fee/"
       },
       {
@@ -5460,7 +5460,7 @@
        "url": "https://whc.unesco.org/en/list/609"
       },
       {
-       "label": "Indonesia.travel (site officiel du tourisme), 10 Reasons to Visit Komodo National Park",
+       "label": "Indonesia.travel (official tourism site), 10 Reasons to Visit Komodo National Park",
        "url": "https://www.indonesia.travel/gb/en/travel-ideas/adventure/10-reasons-to-visit-the-magnificent-komodo-national-park"
       }
      ]
@@ -5983,12 +5983,12 @@
      }
     },
     "emergency": {
-     "fr": "Police 110, ambulance et pompiers 119, garde côtière 118",
-     "en": "Police 110, ambulance and fire 119, coast guard 118",
-     "es": "Policía 110, ambulancia y bomberos 119, guardia costera 118",
+     "fr": "Police 110, pompiers et ambulance 119, garde côtière 118",
+     "en": "Police 110, fire and ambulance 119, coast guard 118",
+     "es": "Policía 110, bomberos y ambulancia 119, guardia costera 118",
      "src": {
-      "label": "GOV.UK, Foreign travel advice Japan (110, 119) and Japan Coast Guard (118)",
-      "url": "https://www.gov.uk/foreign-travel-advice/japan/getting-help"
+      "label": "Japan Coast Guard, Water safety, Swimming: calling for rescue",
+      "url": "https://www6.kaiho.mlit.go.jp/watersafety/swimming_eng/04_rescue/index.html"
      }
     }
    },
@@ -6149,8 +6149,8 @@
        "url": "https://iucn.org/press-release/202607/seven-iucn-recommended-natural-and-mixed-sites-join-unesco-world-heritage-list"
       },
       {
-       "label": "UNESCO, Aqaba Marine Reserve inscribed on the World Heritage List in 2026",
-       "url": "https://www.unesco.org/en/articles/unesco-brings-together-education-science-and-culture-inspire-young-environmental-champions-aqaba"
+       "label": "UNESCO World Heritage Centre, Aqaba Marine Reserve",
+       "url": "https://whc.unesco.org/en/list/1742"
       },
       {
        "label": "Wikipedia, Aqaba",
@@ -6292,7 +6292,7 @@
      "en": "Types C and E, 230 V, 50 Hz",
      "es": "Tipos C y E, 230 V, 50 Hz",
      "src": {
-      "label": "EDF SEI, conditions générales d'accès au réseau BT, DOM (230 V, 50 Hz)",
+      "label": "EDF SEI, general conditions of access to the low-voltage grid, overseas departments (230 V, 50 Hz)",
       "url": "https://www.edf.gp/sites/sei_gp/files/SEI/producteurs/guadeloupe/17._card-i-bt-sei-novembre-2010.pdf"
      }
     },
@@ -6301,7 +6301,7 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Légifrance, Code de la route R412-9",
+      "label": "Légifrance, Highway Code R412-9",
       "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050965688"
      }
     },
@@ -6310,7 +6310,7 @@
      "en": "112 (ambulance, fire, police), or 15 (ambulance), 17 (police), 18 (fire); sea rescue: 0262 43 43 43",
      "es": "112 (ambulancia, bomberos, policía), o 15 (ambulancia), 17 (policía), 18 (bomberos); rescate en el mar: 0262 43 43 43",
      "src": {
-      "label": "Île de La Réunion Tourisme, Les numéros utiles",
+      "label": "Île de La Réunion Tourisme, Useful numbers",
       "url": "https://www.reunion.fr/organisez/conseils-de-voyage/questions-reponses/les-numeros-utiles/"
      }
     }
@@ -6341,7 +6341,7 @@
      ],
      "sources": [
       {
-       "label": "AFP via Les Nouvelles Calédoniennes, À La Réunion, après la crise requin, le surf reprend des couleurs",
+       "label": "AFP via Les Nouvelles Calédoniennes, In La Réunion, after the shark crisis, surfing is coming back to life (in French)",
        "url": "https://www.lnc.nc/article/monde/france/societe/sports/surf/a-la-reunion-apres-la-crise-requin-le-surf-reprend-des-couleurs"
       },
       {
@@ -6353,7 +6353,7 @@
        "url": "https://en.wikipedia.org/wiki/R%C3%A9union"
       },
       {
-       "label": "Réserve naturelle marine de La Réunion, Surf",
+       "label": "La Réunion Marine Nature Reserve, Surfing",
        "url": "https://www.reservemarinereunion.fr/les-usagers/activites-nautiques/2484/surf/"
       }
      ]
@@ -6387,11 +6387,11 @@
        "url": "https://en.wikipedia.org/wiki/R%C3%A9union"
       },
       {
-       "label": "Île de la Réunion Tourisme, Sentier sous-marin de l'Ermitage",
+       "label": "Île de La Réunion Tourisme, Ermitage underwater trail",
        "url": "https://en.reunion.fr/offers/reserve-naturelle-marine-de-la-reunion-sentier-sous-marin-de-l-ermitage-saint-gilles-les-bains-saint-paul-en-559130/"
       },
       {
-       "label": "Réserve naturelle marine de La Réunion, Plongée",
+       "label": "La Réunion Marine Nature Reserve, Diving",
        "url": "https://www.reservemarinereunion.fr/les-usagers/activites-nautiques/2475/plongee/"
       }
      ]
@@ -6866,12 +6866,12 @@
      }
     },
     "emergency": {
-     "fr": "Numéro d'urgence 911, dans tout le pays",
-     "en": "Emergency number 911, nationwide",
-     "es": "Número de emergencias 911, en todo el país",
+     "fr": "Numéro d'urgence 911 (police, pompiers, secours médicaux), police touristique 979 0070 ; ambulance aussi 102",
+     "en": "Emergency number 911 (police, fire, medical emergencies), tourist police 979 0070; ambulance also 102",
+     "es": "Número de emergencias 911 (policía, bomberos, emergencias médicas), policía turística 979 0070; ambulancia también 102",
      "src": {
-      "label": "Maldives Police Service, emergency 911",
-      "url": "https://www.police.gov.mv/"
+      "label": "Smartraveller, Maldives travel advice, local emergency contacts",
+      "url": "https://www.smartraveller.gov.au/destinations/asia/maldives"
      }
     }
    },
@@ -10159,8 +10159,8 @@
      "en": "Euro (EUR)",
      "es": "Euro (EUR)",
      "src": {
-      "label": "Gouvernement du Canada, Voyage.gc.ca, Saint-Barthélemy",
-      "url": "https://voyage.gc.ca/destinations/saint-barthelemy"
+      "label": "Government of Canada, Travel advice for Saint-Barthélemy",
+      "url": "https://travel.gc.ca/destinations/saint-barthelemy"
      }
     },
     "plugs": {
@@ -10168,7 +10168,7 @@
      "en": "Types C and E, 230 V, 60 Hz",
      "es": "Tipos C y E, 230 V, 60 Hz",
      "src": {
-      "label": "EDF SEI, conditions générales d'accès au réseau BT (230 V ; 60 Hz à Saint-Barthélemy)",
+      "label": "EDF SEI, general conditions of access to the low-voltage grid (230 V; 60 Hz in Saint-Barthélemy)",
       "url": "https://www.edf.gp/sites/sei_gp/files/SEI/producteurs/guadeloupe/17._card-i-bt-sei-novembre-2010.pdf"
      }
     },
@@ -10177,7 +10177,7 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Légifrance, Code de la route R412-9 (GOV.UK : les règles de conduite françaises s'appliquent à Saint-Barthélemy)",
+      "label": "Légifrance, Highway Code R412-9 (GOV.UK: French driving rules apply in Saint-Barthélemy)",
       "url": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000050965688"
      }
     },
@@ -10217,11 +10217,11 @@
      ],
      "sources": [
       {
-       "label": "Agence territoriale de l'environnement, Réserve naturelle, historique",
+       "label": "Territorial Environment Agency, Nature reserve, history",
        "url": "https://agencedelenvironnement.fr/fr/page/historique-reserve"
       },
       {
-       "label": "Agence territoriale de l'environnement, Réserve naturelle, zones de réglementation",
+       "label": "Territorial Environment Agency, Nature reserve, regulation zones",
        "url": "https://agencedelenvironnement.fr/fr/page/zones-reglementation"
       },
       {
@@ -10942,9 +10942,9 @@
      }
     },
     "emergency": {
-     "fr": "112 (numéro national d'urgence désigné par le régulateur, en cours de déploiement), pompiers 300",
-     "en": "112 (national emergency number designated by the regulator, rollout under way), fire 300",
-     "es": "112 (número nacional de emergencias designado por el regulador, en despliegue), bomberos 300",
+     "fr": "Police 900 (ligne d'urgence de la police), pompiers 300 ; le 112 est désigné numéro national d'urgence, mais son déploiement est en cours et il peut ne pas répondre partout",
+     "en": "Police 900 (police emergency hotline), fire 300; 112 is designated as the national emergency number, but its rollout is under way and it may not answer everywhere",
+     "es": "Policía 900 (línea de emergencias de la policía), bomberos 300; el 112 está designado como número nacional de emergencias, pero su despliegue está en curso y puede que no responda en todas partes",
      "src": {
       "label": "NatCA Sierra Leone, Emergency numbers in Sierra Leone (ITU, 2026)",
       "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/2026/0414/Documents/Shasha%20Essa.pdf"
@@ -11407,8 +11407,8 @@
      "en": "New Taiwan dollar (TWD)",
      "es": "Nuevo dólar taiwanés (TWD)",
      "src": {
-      "label": "Gouvernement du Canada, Voyage.gc.ca, Taïwan",
-      "url": "https://voyage.gc.ca/destinations/taiwan"
+      "label": "Government of Canada, Travel advice for Taiwan",
+      "url": "https://travel.gc.ca/destinations/taiwan"
      }
     },
     "plugs": {
@@ -11425,14 +11425,14 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Laws and Regulations Database (Taiwan), Road Traffic Safety Rules, art. 95",
+      "label": "Laws and Regulations Database (Taiwan), Road Traffic Safety Rules, article 95",
       "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040013&flno=95"
      }
     },
     "emergency": {
-     "fr": "Police 110, ambulance et pompiers 119, garde-côtes 118",
-     "en": "Police 110, ambulance and fire 119, coastguard 118",
-     "es": "Policía 110, ambulancia y bomberos 119, guardacostas 118",
+     "fr": "Police 110, ambulance et pompiers 119, garde-côtes 118 ; le 112 fonctionne depuis un mobile en cas de mauvaise réception",
+     "en": "Police 110, ambulance and fire 119, coastguard 118; 112 works from a mobile phone when reception is poor",
+     "es": "Policía 110, ambulancia y bomberos 119, guardacostas 118; el 112 funciona desde un móvil cuando la cobertura es mala",
      "src": {
       "label": "GOV.UK, Taiwan travel advice, getting help",
       "url": "https://www.gov.uk/foreign-travel-advice/taiwan/getting-help"
@@ -11981,8 +11981,8 @@
      "en": "Turkish lira (TRY)",
      "es": "Lira turca (TRY)",
      "src": {
-      "label": "Gouvernement du Canada, Voyage.gc.ca, Türkiye",
-      "url": "https://voyage.gc.ca/destinations/turquie"
+      "label": "Government of Canada, Travel advice for Türkiye",
+      "url": "https://travel.gc.ca/destinations/turkey"
      }
     },
     "plugs": {
@@ -11999,7 +11999,7 @@
      "en": "On the right",
      "es": "Por la derecha",
      "src": {
-      "label": "Mevzuat, loi sur la circulation routière n° 2918, art. 46",
+      "label": "Mevzuat, Road Traffic Law no. 2918, article 46",
       "url": "https://www.mevzuat.gov.tr/mevzuatmetin/1.5.2918.pdf"
      }
     },
@@ -12008,7 +12008,7 @@
      "en": "112 for medical emergencies, police, fire, gendarmerie and coast guard",
      "es": "112 para emergencias médicas, policía, bomberos, gendarmería y guardacostas",
      "src": {
-      "label": "112 Acil Çağrı Genel Müdürlüğü (Ministère de l'Intérieur), guide d'urgence",
+      "label": "112 Acil Çağrı Genel Müdürlüğü (Ministry of the Interior), emergency guide",
       "url": "https://www.112.gov.tr/kurumlar/112.gov.tr/IcSite/aksaray/Tanitim/AcilDurumKlavuzu.pdf"
      }
     }
@@ -12069,7 +12069,7 @@
      ],
      "sources": [
       {
-       "label": "GoTürkiye (portail officiel du tourisme), Diving, Mediterranean",
+       "label": "GoTürkiye (official tourism portal), Diving, Mediterranean",
        "url": "https://goturkiye.com/diving/mediterranean"
       }
      ]
@@ -12502,7 +12502,7 @@
        "url": "https://en.vietnamplus.vn/dive-tourism-suspension-planned-to-protect-coral-reefs-in-nha-trang-bay/231501.vnp"
       },
       {
-       "label": "Voice of Vietnam (VOV), Tạm dừng hoạt động du lịch lặn biển tại một số khu vực trong vịnh Nha Trang (9 November 2022)",
+       "label": "Voice of Vietnam (VOV), Diving tourism suspended in some areas of Nha Trang Bay (9 November 2022, in Vietnamese)",
        "url": "https://vov.vn/du-lich/tam-dung-hoat-dong-du-lich-lan-bien-tai-mot-so-khu-vuc-trong-vinh-nha-trang-post982933.vov"
       },
       {
