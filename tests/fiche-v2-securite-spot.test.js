@@ -20,16 +20,17 @@ test('Sécurité : toutes les informations d’avant restent dans l’onglet (nu
   assert.match(panel, /Poste de secours le plus proche/);
   assert.match(panel, /Drapeaux de baignade<\/h3>\s*<p class="field-flags-note">Repère le balisage, les panneaux et les consignes du poste de secours\./);
   assert.match(panel, /Vérifie le numéro local et les horaires de surveillance avant ta sortie\./);
-  assert.match(panel, /avant ta sortie\.<span id="dSafeEU"> <a [^>]+>Le 112 est le numéro commun de l’Union européenne<\/a>\. À l’étranger, consulte les consignes locales\.<\/span>/);
+  assert.match(panel, /avant ta sortie\. <span id="dSafeEU"><a [^>]+>Le 112 est le numéro commun de l’Union européenne<\/a>\. <\/span>À l’étranger, consulte les consignes locales\./);
+  /* Le conseil « À l’étranger » reste visible hors d’Europe : il est en dehors du rappel du 112, seul masqué. */
   /* 2 déc. : le rappel du 112 ne s’affiche que pour un spot de l’Union européenne (pas sous un spot indonésien). */
   assert.match(app, /var _eu=document\.getElementById\('dSafeEU'\);if\(_eu\)_eu\.hidden=!inEU\(s\);/);
-  assert.match(app, /const EU_COUNTRY=\/\^\(france\|/);
+  assert.match(app, /const EU_COUNTRY=\/\^\(royaume-uni\|ecosse\|pays-de-galles\|angleterre\|norvege\|islande\|suisse\|france\|/);
   /* Chaque nœud de texte de l’avertissement est une phrase entière : la traduction ne garde ni « The 112 » ni l’espace
      française avant un point-virgule. */
   const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
   assert.equal(en['Le 112 est le numéro commun de l’Union européenne'], '112 is the common emergency number in the European Union');
-  assert.equal(en['. À l’étranger, consulte les consignes locales.'], '. Abroad, check local guidance.');
-  assert.equal(es['. À l’étranger, consulte les consignes locales.'], '. En el extranjero, consulta las indicaciones locales.');
+  assert.equal(en['À l’étranger, consulte les consignes locales.'], 'Abroad, check local guidance.');
+  assert.equal(es['À l’étranger, consulte les consignes locales.'], 'En el extranjero, consulta las indicaciones locales.');
   /* Secours en mer, autres numéros, date de vérification : toujours posés par openSpot. */
   assert.match(app, /document\.getElementById\('dSea'\)\.textContent=/);
   assert.match(app, /_ck\.textContent=_shown\?`Numéro vérifié le \$\{_cds\}`/);

@@ -428,7 +428,8 @@ function countryOf(s){
   return 'Autres destinations';
 }
 /* Pays (et régions ultrapériphériques) de l’Union européenne, tels que les nomme countryOf. */
-const EU_COUNTRY=/^(france|pyrenees-atlantiques|espagne|portugal|italie|grece|croatie|malte|chypre|irlande|allemagne|autriche|belgique|danemark|finlande|suede|pays-bas|pologne|slovenie|hongrie|estonie|lettonie|lituanie|bulgarie|roumanie|tchequie|slovaquie|luxembourg|guadeloupe|martinique|guyane|la-reunion|reunion|mayotte|saint-martin|canaries|madere|acores)\b/;
+/* 112 aussi valable en Norvège, Islande, Suisse et au Royaume-Uni : le rappel y garde son sens. */
+const EU_COUNTRY=/^(royaume-uni|ecosse|pays-de-galles|angleterre|norvege|islande|suisse|france|pyrenees-atlantiques|espagne|portugal|italie|grece|croatie|malte|chypre|irlande|allemagne|autriche|belgique|danemark|finlande|suede|pays-bas|pologne|slovenie|hongrie|estonie|lettonie|lituanie|bulgarie|roumanie|tchequie|slovaquie|luxembourg|guadeloupe|martinique|guyane|la-reunion|reunion|mayotte|saint-martin|canaries|madere|acores)\b/;
 function inEU(s){var c=String(countryOf(s)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-');return EU_COUNTRY.test(c);}
 function countryId(label){return searchable(label).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function inWorld(s){ return (!spotWorld||spotWorld==='all'||SPOT_WORLD[s.id]===spotWorld) && (!spotCountry||countryOf(s)===spotCountry); }
@@ -1494,6 +1495,7 @@ function openSpot(id){
   var _shown=em.checked&&(em.call||!isInland(s));
   /* Date dans le format de la langue (20 octobre 2026, October 20, 2026, 20 de octubre de 2026). */
   var _cd=em.checked?new Date(em.checked+'T12:00:00'):null,_cds=_cd&&!isNaN(_cd)?_cd.toLocaleDateString(window.OB_LOCALE||'fr-FR',{day:'numeric',month:'long',year:'numeric'}):String(em.checked||'');
+  if(/^fr/i.test(window.OB_LOCALE||'fr'))_cds=_cds.replace(/^1 /,'1er ');
   if(_ck){_ck.textContent=_shown?`Numéro vérifié le ${_cds}`:'';_ck.hidden=!_shown;}
   /* Le 112 n’est rappelé que pour un spot de l’Union européenne (régions ultrapériphériques comprises). */
   var _eu=document.getElementById('dSafeEU');if(_eu)_eu.hidden=!inEU(s);
