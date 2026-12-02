@@ -113,13 +113,41 @@
   }
   /* Meilleurs mois posés à la main d'après les sources citées par les fiches, pour les spots où les moyennes climatiques à 50 km ne voient pas
      la bonne saison (revue du 2 déc. 2026) : Hossegor (septembre et octobre, banc de sable et houle d'automne), Muizenberg (mai à septembre, baie
-     abritée). Les mois nommés passent au niveau « top », les autres ne dépassent pas « bon ». */
-  const HAND_SEASONS = { hossegor: { surf: [8, 9] }, muizenberg: { surf: [4, 5, 6, 7, 8] } };
+     abritée). Les mois nommés passent au niveau « top », les autres ne dépassent pas « bon ».
+     Ajouts du 2 déc. 2026 (vérité sourcée et relue : orga-docs/prochaine-version/saisons-calibrage/c1/verite-*.relu.json) : Corée du Sud,
+     Chine, Vietnam, Cap-Vert. Une entrée est soit la liste des meilleurs mois, soit { top, low, avoid } : « low » = mois creux d'après
+     les sources (au plus « possible ») ; « avoid » = mois que les sources déconseillent nommément (mousson de Phú Quốc, pluies et mer
+     agitée de Nha Trang et de Đà Nẵng), qui tombent à « peu favorable ».
+     Tous les meilleurs mois reçoivent la même note : « Quand partir ? » (best) et le calendrier (topMonths) nomment alors les mêmes mois.
+     Pas d'entrée quand la vérité est de confiance faible (Munseom, baignade à Boa Vista et à Baía das Gatas) ni pour un vent que nos
+     normales ne voient pas (Mũi Né : « Vent local », inchangé). */
+  const HAND_SEASONS = {
+    hossegor: { surf: [8, 9] }, muizenberg: { surf: [4, 5, 6, 7, 8] },
+    /* Corée du Sud. Jukdo est un spot d'écoles : l'été pour apprendre (The Surf Atlas, The Korea Herald) ; l'hiver est pour les confirmés. */
+    jukdo: { surf: { top: [5, 6, 7], low: [10, 11, 0, 1, 2] } },
+    /* Chine. Baie de Riyue : d'octobre à mars, les houles de nord-est (CNN Travel, Tropical Hainan, Trip.com, Into Travel China). */
+    riyuebay: { surf: { top: [9, 10, 11, 0, 1, 2], low: [8] } },
+    /* Vietnam (Vietnam National Authority of Tourism, Local Vietnam, Rough Guides). */
+    mykhe: { surf: { top: [0, 1, 2], low: [4, 5, 6, 7] }, baignade: { top: [4, 5, 6, 7], low: [0, 8, 11], avoid: [9, 10] } },
+    honmun: { snorkeling: { top: [3, 4, 5, 6, 7], low: [0, 8, 9], avoid: [10, 11] }, plongee: { top: [2, 3, 4, 5], low: [0, 8, 9], avoid: [10, 11] } },
+    phuquoc: { snorkeling: { top: [10, 11, 0, 1, 2, 3], low: [9], avoid: [5, 6, 7, 8] }, plongee: { top: [10, 11, 0, 1, 2, 3], low: [9], avoid: [5, 6, 7, 8] } },
+    condao: { plongee: { top: [2, 3, 4, 5, 6, 7, 8], low: [0, 1, 9, 10, 11] }, snorkeling: { top: [2, 3], low: [9, 10, 11] } },
+    lanha: { kayak: { top: [2, 3, 9, 10], low: [4, 5, 6, 7, 8] }, baignade: { top: [4, 5, 6, 7, 8], low: [11, 0, 1, 2] } },
+    /* Cap-Vert : alizés de nord-est et houles d'hiver de l'Atlantique Nord (IKSurfmag, 57hours, IKO, SURF Magazin, surf-forecast). */
+    pontapreta: { surf: [11, 0, 1, 2], windsurf: [11, 0, 1, 2, 3] },
+    salkite: { kitesurf: [11, 0, 1, 2, 3], windsurf: [11, 0, 1, 2, 3] },
+    boavista: { kitesurf: [11, 0, 1, 2, 3], windsurf: [11, 0, 1, 2, 3] },
+    baiadasgatas: { kitesurf: { top: [11, 0, 1, 2, 3], low: [6, 7, 8, 9] } }
+  };
   const hasHand = id => !!HAND_SEASONS[id];
+  /* Notes plafond des mois creux (« possible », entre LEVELS[0] et LEVELS[1]) et des mois à éviter (sous LEVELS[0]). */
+  const HAND_LOW = .5, HAND_AVOID = .3;
   function yearFor(c, act, s) {
     const y = year(c, act, s && s.level), h = s && HAND_SEASONS[s.id] && HAND_SEASONS[s.id][act];
     if (!h || !y.some(v => v != null)) return y;
-    return y.map((v, m) => (h.includes(m) ? Math.max(v == null ? 0 : v, .8) : (v == null ? v : Math.min(v, .7))));
+    const top = Array.isArray(h) ? h : h.top || [], low = (!Array.isArray(h) && h.low) || [], avoid = (!Array.isArray(h) && h.avoid) || [];
+    const peak = Math.max(.8, ...top.map(m => y[m]).filter(has));
+    return y.map((v, m) => (top.includes(m) ? peak : v == null ? v : Math.min(v, avoid.includes(m) ? HAND_AVOID : low.includes(m) ? HAND_LOW : .7)));
   }
   /* Meilleurs mois : ceux à moins de 0,08 de la meilleure note (et au moins « possible »), groupés en plages. */
   function best(scores) {
@@ -256,8 +284,11 @@
   const marineSpot = s => !!s && s.waterType === 'sea';
   /* Le carnet donne une saison, mais data/seasons.json (mois où carnet et moyennes climatiques s’accordent) n’a aucun mois pour ce spot.
      seasons absent (pas encore chargé) : on ne dit rien. */
+  /* Saisons posées à la main : la note se tait seulement si elles portent sur un sport hors vent (Hossegor, Muizenberg…).
+     Un spot dont seul le vent est posé à la main (Baía das Gatas) garde la note : seasons.json y vient de ses sports dans l'eau. */
+  const handBeyondWind = id => !!HAND_SEASONS[id] && Object.keys(HAND_SEASONS[id]).some(a => !['kitesurf', 'windsurf', 'wingfoil'].includes(a));
   function seasonsDisagree(seasons, id, carnetSeason) {
-    if (!seasons || typeof seasons !== 'object' || !carnetSeason || hasHand(id)) return false;
+    if (!seasons || typeof seasons !== 'object' || !carnetSeason || handBeyondWind(id)) return false;
     const m = seasons[id];
     return !(Array.isArray(m) && m.length);
   }
