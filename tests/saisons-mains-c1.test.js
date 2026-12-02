@@ -62,7 +62,7 @@ test('Hossegor et Muizenberg gardent leurs mois', () => {
   assert.deepEqual(M.topMonths(M.yearFor(climate.muizenberg, 'surf', spot('muizenberg')), 'surf').months, [4, 5, 6, 7, 8]);
 });
 
-test('Jukdo : le carnet dit l’été, comme le calendrier, et seasons.json suit la fiche', () => {
+test('Jukdo et baie de Riyue : le carnet dit les mêmes mois que le calendrier, et seasons.json suit la fiche', () => {
   const { months } = require('../scripts/build-seasons.cjs');
   const g = JSON.parse(read('data/spot-guides.json')).spots.jukdo;
   assert.deepEqual(months(g.season), [5, 6, 7]);
@@ -70,5 +70,8 @@ test('Jukdo : le carnet dit l’été, comme le calendrier, et seasons.json suit
   const seasons = JSON.parse(read('data/seasons.json'));
   assert.deepEqual(seasons.jukdo, [5, 6, 7]);
   assert.deepEqual(seasons.phuquoc, [0, 1, 2, 3, 10, 11]);
+  /* Baie de Riyue : le carnet dit octobre à mars, comme les sources et le calendrier. */
+  assert.deepEqual(months(JSON.parse(read('data/spot-guides.json')).spots.riyuebay.season), [0, 1, 2, 9, 10, 11]);
+  assert.deepEqual(seasons.riyuebay, [0, 1, 2, 9, 10, 11]);
   assert.match(read('scripts/build-seasons-prudent.cjs'), /M\.best\(M\.yearFor\(climate,a,spot\)\)/);
 });
