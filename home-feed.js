@@ -1296,11 +1296,21 @@
     /* document.fonts.ready reste en attente tant que le document « is still loading » (CSS Font Loading). Sur le site web,
        les scripts bloquent la lecture du HTML jusqu'à DOMContentLoaded, souvent après le plafond de 4 s sur un téléphone
        lent : le rideau tombait alors sur un accueil à moitié prêt (npm run check:boot, web-returning, 2 déc. 2026).
-       Pendant la lecture, on attend donc les polices déjà demandées par la mise en page (statut « loading »), ce
-       qu'attendrait document.fonts.ready sans la fin de lecture. Dans l'app (scripts injectés), rien ne change. */
-    const pending=()=>{try{return Promise.all([...document.fonts].filter(f=>f.status==='loading').map(f=>f.loaded.catch(()=>{})));}catch(_){return null;}};
+       Pendant la lecture, on attend donc ce qu'attendrait document.fonts.ready sans la fin de lecture du HTML : la mise
+       en page est mise à jour (elle demande les polices du texte affiché), puis toutes les polices en cours de chargement,
+       et on recommence tant qu'il en reste. Les feuilles de style du <head> sont déjà là : un script bloquant de fin de
+       <body> ne s'exécute qu'après elles. En cas d'erreur, on revient à document.fonts.ready (plafond de 1,5 s ci-dessous).
+       Dans l'app (scripts injectés après la lecture), rien ne change. */
+    const pending=async()=>{
+      for(let i=0;i<6;i++){
+        void document.body?.offsetHeight;
+        const loading=[...document.fonts].filter(f=>f.status==='loading');
+        if(!loading.length)return;
+        await Promise.all(loading.map(f=>f.loaded.catch(()=>{})));
+      }
+    };
     if(document.fonts?.load){for(const f of fonts)jobs.push(document.fonts.load(f).catch(()=>{}));
-      jobs.push(Promise.all(jobs).then(()=>document.readyState==='loading'?pending():document.fonts.ready));}
+      jobs.push(Promise.all(jobs).then(()=>document.readyState==='loading'?pending().catch(()=>document.fonts.ready):document.fonts.ready));}
     return Promise.race([Promise.all(jobs),wait(1500)]);
   }
   /* Étape « feed » du rideau : terminée seulement quand le dernier montage (remontage sous le rideau compris) est prêt. */
