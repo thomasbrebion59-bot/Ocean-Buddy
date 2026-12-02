@@ -379,7 +379,7 @@
   /* « La culture » : une carte illustrée par fait du pays (saluer, merci, plat, fête, la mer, le bon geste), un mot
      dessous ; le texte, la langue et la source s’ouvrent au toucher. Illustrations peintes de assets/fiche/ ; celles qui
      manquent encore (ILLUSTRATIONS-A-FAIRE.md, assets/guide-pays/) ont leur chemin prévu dans ART et un repli. */
-  const ART_READY=new Set(['assets/guide-pays/saluer.webp','assets/guide-pays/saluer-mains-jointes.webp','assets/guide-pays/merci.webp','assets/guide-pays/mer.webp']);
+  const ART_READY=new Set(['assets/guide-pays/saluer.webp','assets/guide-pays/saluer-mains-jointes.webp','assets/guide-pays/merci.webp','assets/guide-pays/mer.webp','assets/guide-pays/plat.webp']);
   /* Revue du 30 nov. : « Pour saluer » n’a plus la poignée de main (contre-sens pour Namaste, mains jointes) ni « Pour dire
      merci » le pictogramme de l’app ; en attendant saluer.webp et merci.webp, un pictogramme neutre en trait (LINE_ART). */
   const ART={hello:['assets/guide-pays/saluer.webp',null],thanks:['assets/guide-pays/merci.webp',null],food:['assets/guide-pays/plat.webp',null],fete:['assets/guide-pays/fete.webp','assets/fiche/fete.webp'],sea:['assets/guide-pays/mer.webp','assets/fiche/houle.webp'],respect:['assets/guide-pays/geste.webp','assets/fiche/coutume.webp']};
@@ -391,8 +391,8 @@
   /* Repli en pictogramme plat (pas une peinture) : posé plus petit, au centre de la case. */
   const artCls=k=>{const a=artOf(k);return a&&a.includes('/pictos/')?' is-picto':'';};
   /* « À goûter » (2 déc.) : table.webp montre un poisson grillé avec du riz, ce qui contredisait la plupart des plats
-     (poisson cru au lait de coco, ragoûts, viandes, pâtisseries). En attendant plat.webp (une table dressée sans plat),
-     le plat a le pictogramme en trait, comme le salut et le merci. */
+     (poisson cru au lait de coco, ragoûts, viandes, pâtisseries). Depuis le 2 déc. au soir, plat.webp (une table dressée
+     sans aucun plat, même style que saluer, merci et mer) ; le pictogramme en trait ne reste qu'en secours. */
   const LINE_ART={hello:CG.talk,thanks:CG.talk,food:CG.fork};
   const CULT_LABEL={hello:'Pour saluer',thanks:'Pour dire merci',food:'À goûter sur place',fete:'Une fête à vivre',sea:'La mer et ses traditions',respect:'Le bon geste'};
   function cultureItems(c){

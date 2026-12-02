@@ -19,3 +19,11 @@ test('Fiche, Le coin : le plat du pays a la vignette sobre « À goûter », pas
   assert.match(src, /if\(food\)cards\.push\(`<li class="gl-card" style="--i:\$\{cards\.length\}">\$\{PICTO\('gout'\)\}<span class="fx-label">À goûter<\/span>/);
   assert.doesNotMatch(src, /if\(food\)[^\n]*ILLU\('table'\)/);
 });
+
+test('Guide des pays : « À goûter » a sa peinture neutre, une table dressée sans aucun plat (2 déc.)', () => {
+  const src = read('cultures.js');
+  assert.match(src, /const ART_READY=new Set\(\[[^\]]*'assets\/guide-pays\/plat\.webp'/);
+  const buf = fs.readFileSync(path.join(__dirname, '..', 'assets/guide-pays/plat.webp'));
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(buf.toString('ascii', 8, 12), 'WEBP');
+});
