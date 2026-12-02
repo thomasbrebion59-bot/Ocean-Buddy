@@ -75,7 +75,7 @@ test('fiche : un fait par carte, sa source d’un toucher et dans « Sources et 
   /* Carte : genre, titre, texte, source (lien externe) ; le texte du fait n’est pas envoyé au traducteur de page. */
   /* 29 nov. (maquette « le coin ») : genre et titre en vue ; le texte et la source d’un toucher (« Lire la suite »). */
   assert.match(g, /<b\$\{NT\}>\$\{esc\(title\)\}<\/b>/);
-  assert.match(g, /\$\{more\('glf'\+cards\.length,`<small\$\{NT\}>\$\{esc\(text\)\}<\/small><a class="gl-fact-src" href="\$\{esc\(url\)\}" target="_blank" rel="noopener noreferrer"><span>Source :<\/span> <span\$\{srcL\.fixed\?NT:''\}>\$\{esc\(srcL\.text\)\}<\/span><\/a>`\)\}<\/li>/);
+  assert.match(g, /\$\{more\('glf'\+cards\.length,`<small\$\{NT\}>\$\{esc\(text\)\}<\/small><a class="gl-fact-src" href="\$\{escUrl\(url\)\}" target="_blank" rel="noopener noreferrer"><span>Source :<\/span> <span\$\{srcL\.fixed\?NT:''\}>\$\{esc\(srcL\.text\)\}<\/span><\/a>`\)\}<\/li>/);
   assert.match(g, /const ZONE_LABEL=\{gout:'À goûter',fete:'La fête',mot:'Le mot du coin',coutume:'La coutume',lieu:'À voir'\};/);
   /* Mois d’une fête : une édition constatée, pas une date. */
   assert.match(g, /<small class="gl-when"><span>Souvent en<\/span> <span\$\{NT\}>\$\{esc\(when\)\}<\/span><\/small>/);
