@@ -138,7 +138,7 @@ test('lancement : l’écran entier apparaît après 4 s, accessible, focus sur 
   assert.equal(text.textContent, 'Une nouvelle version t’attend sur l’App Store.'); assert.equal(text.id, 'appUpdateText');
   assert.equal(ver.textContent, 'Version 1.5.0'); assert.equal(ver.hidden, false);
   const img = find(s, 'app-update-logo').children[0];
-  assert.equal(img.getAttribute('src'), 'assets/brand/manta-petrole-512.png');
+  assert.equal(img.getAttribute('src'), 'assets/brand/poulpy-logo-512.png');
   assert.equal(img.getAttribute('alt'), '', 'logo décoratif : le titre nomme l’app');
   const go = find(s, 'app-update-go'), later = find(s, 'app-update-later');
   assert.equal(go.textContent, 'Mettre à jour'); assert.equal(go.type, 'button');

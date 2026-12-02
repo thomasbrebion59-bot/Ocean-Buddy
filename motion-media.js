@@ -53,11 +53,11 @@
     const step = onbStep();
     if (!layer) {
       layer = document.createElement('div'); layer.className = 'mm-layer'; layer.setAttribute('aria-hidden', 'true');
-      layer.style.setProperty('--mm-poster', posterVar('c1-manta-soleil'));
+      layer.style.setProperty('--mm-poster', posterVar('c2-vague-or'));
       onb.insertBefore(layer, onb.firstChild);
     }
     if (step === 0 && motionOK() && !document.hidden) {
-      if (!onbVideo) { onbVideo = makeVideo('c1-manta-soleil'); layer.appendChild(onbVideo); }
+      if (!onbVideo) { onbVideo = makeVideo('c2-vague-or'); layer.appendChild(onbVideo); }
       if (onbVideo.paused) { const v = onbVideo; play(v, () => { if (onbVideo === v) onbVideo = null; }); }
     } else if (onbVideo) {
       if (!motionOK()) { release(onbVideo); onbVideo.remove(); onbVideo = null; } else pause(onbVideo);

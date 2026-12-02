@@ -50,7 +50,7 @@
     wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');
     wrap.setAttribute('aria-labelledby','appUpdateTitle');wrap.setAttribute('aria-describedby',['appUpdateText',version&&'appUpdateVersion'].filter(Boolean).join(' '));
     const page=el('div','app-update-screen'),main=el('div','app-update-main'),logo=el('div','app-update-logo'),img=el('img');
-    img.setAttribute('src','assets/brand/manta-petrole-512.png');img.setAttribute('alt','');
+    img.setAttribute('src','assets/brand/poulpy-logo-512.png');img.setAttribute('alt','');
     img.setAttribute('width','512');img.setAttribute('height','512');img.setAttribute('decoding','async');
     logo.append(img);
     const title=el('h2','app-update-title','Mets à jour Ocean Buddy');title.id='appUpdateTitle';

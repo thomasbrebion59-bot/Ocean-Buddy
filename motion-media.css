@@ -21,7 +21,7 @@
 }
 @media(prefers-reduced-motion:reduce){.mm-layer video,.mm-band video{display:none}}
 body.reduce-motion .mm-layer video,body.reduce-motion .mm-band video{display:none}
-/* Onboarding, étape 0 avec la vidéo : voile allégé (la manta et le soleil se voient), plus sombre
+/* Onboarding, étape 0 avec la vidéo : voile allégé (la vague et le soleil se voient), plus sombre
    seulement derrière le titre et le bouton pour garder le texte blanc lisible. */
 .ocean-v2 .onb:has(>.mm-layer):has(.onb-step.active[data-step="0"])::before{
   background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 18%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 50%,transparent) 24%,color-mix(in srgb,var(--t-scrim) 42%,transparent) 48%,color-mix(in srgb,var(--t-scrim) 12%,transparent) 68%,color-mix(in srgb,var(--t-scrim) 55%,transparent) 100%)!important}

@@ -301,7 +301,7 @@ body.explore-immersive .ex-regions{display:flex}
 /* Liste des spots : le fil d’Ariane n’a plus lieu d’être sur téléphone (la planète est l’entrée). */
 @media(max-width:959px){.ocean-v2 #explorePath{display:none!important}}
 
-/* ================= Première ouverture : fond crème, manta en tête ================= */
+/* ================= Première ouverture : fond crème, Poulpy en tête ================= */
 .ocean-v2 .onb,html[data-act] .ocean-v2 .onb{background:var(--t-page)!important;color:var(--t-ink);justify-content:flex-start!important}
 .ocean-v2 .onb::before{content:none}
 .ocean-v2 #onbBubbles{display:none}
