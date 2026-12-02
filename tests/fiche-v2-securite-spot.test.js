@@ -20,7 +20,10 @@ test('Sécurité : toutes les informations d’avant restent dans l’onglet (nu
   assert.match(panel, /Poste de secours le plus proche/);
   assert.match(panel, /Drapeaux de baignade<\/h3>\s*<p class="field-flags-note">Repère le balisage, les panneaux et les consignes du poste de secours\./);
   assert.match(panel, /Vérifie le numéro local et les horaires de surveillance avant ta sortie\./);
-  assert.match(panel, /avant ta sortie\. <a [^>]+>Le 112 est le numéro commun de l’Union européenne<\/a>\. À l’étranger, consulte les consignes locales\./);
+  assert.match(panel, /avant ta sortie\.<span id="dSafeEU"> <a [^>]+>Le 112 est le numéro commun de l’Union européenne<\/a>\. À l’étranger, consulte les consignes locales\.<\/span>/);
+  /* 2 déc. : le rappel du 112 ne s’affiche que pour un spot de l’Union européenne (pas sous un spot indonésien). */
+  assert.match(app, /var _eu=document\.getElementById\('dSafeEU'\);if\(_eu\)_eu\.hidden=!inEU\(s\);/);
+  assert.match(app, /const EU_COUNTRY=\/\^\(france\|/);
   /* Chaque nœud de texte de l’avertissement est une phrase entière : la traduction ne garde ni « The 112 » ni l’espace
      française avant un point-virgule. */
   const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
@@ -29,7 +32,8 @@ test('Sécurité : toutes les informations d’avant restent dans l’onglet (nu
   assert.equal(es['. À l’étranger, consulte les consignes locales.'], '. En el extranjero, consulta las indicaciones locales.');
   /* Secours en mer, autres numéros, date de vérification : toujours posés par openSpot. */
   assert.match(app, /document\.getElementById\('dSea'\)\.textContent=/);
-  assert.match(app, /_ck\.textContent=_shown\?`Numéro vérifié le /);
+  assert.match(app, /_ck\.textContent=_shown\?`Numéro vérifié le \$\{_cds\}`/);
+  assert.match(app, /toLocaleDateString\(window\.OB_LOCALE\|\|'fr-FR',\{day:'numeric',month:'long',year:'numeric'\}\)/);
   assert.match(app, /_more\.id='dEmergMore'/);
   /* Aucun repli, aucune vue dans l’onglet. */
   assert.doesNotMatch(panel, /<details|data-obf|\shidden[\s>=]/);

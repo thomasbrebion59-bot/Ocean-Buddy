@@ -7,6 +7,8 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const M=window.OceanMapModel;
   const total=n=>n>1?`${n} spots`:`${n} spot`;
+  /* Noms de pays d’une liste jointe (« France, Espagne, Portugal ») : traduits un par un, la chaîne jointe n’étant pas une clé. */
+  const trCountry=c=>{try{return typeof window.obT==='function'?window.obT(c):c;}catch(_){return c;}};
   /* Couleurs d’interface de la carte (pastilles de regroupement, tracé) : suivent l’activité choisie. MapLibre veut
      des couleurs littérales : on lit la variable CSS, et on repeint après la transition des couleurs (400 ms). */
   const themeColor=(v,fallback)=>{try{return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||fallback;}catch(e){return fallback;}};
@@ -940,7 +942,7 @@
     if(isWorld()){
       title.textContent=rows.length>1?`${rows.length} spots dans le monde`:`${rows.length} spot dans le monde`;
       sub.textContent='Choisis une région pour commencer.';
-      list.innerHTML=`<p class="omap-list-intro">Les régions</p><ul class="omap-regions">${REGIONS.map(r=>{const inside=rows.filter(s=>regionOf(s)?.id===r.id);if(!inside.length)return '';const names=M.top(inside.map(countryOf),3).join(', ');return `<li><button type="button" data-region="${r.id}"><span><b>${esc(r.lab)}</b><small>${esc(names)}</small></span><em>${total(inside.length)}</em>${icon('arrow')}</button></li>`;}).join('')}</ul>`;
+      list.innerHTML=`<p class="omap-list-intro">Les régions</p><ul class="omap-regions">${REGIONS.map(r=>{const inside=rows.filter(s=>regionOf(s)?.id===r.id);if(!inside.length)return '';const names=M.top(inside.map(countryOf),3).map(trCountry).join(', ');return `<li><button type="button" data-region="${r.id}"><span><b>${esc(r.lab)}</b><small>${esc(names)}</small></span><em>${total(inside.length)}</em>${icon('arrow')}</button></li>`;}).join('')}</ul>`;
       return;
     }
     let visible;
@@ -950,7 +952,7 @@
     const inside=visible.map(s=>({s,d:M.distance(COORDS[s.id],center)})).sort((a,b)=>a.d-b.d).map(x=>x.s);
     const n=inside.length;
     title.textContent=n>1?`${n} spots dans cette zone`:n===1?'1 spot dans cette zone':'Aucun spot dans cette zone';
-    sub.textContent=n?M.top(inside.map(countryOf),3).join(', '):'Dézoome ou reviens à la vue du monde.';
+    sub.textContent=n?M.top(inside.map(countryOf),3).map(trCountry).join(', '):'Dézoome ou reviens à la vue du monde.';
     const shown=inside.slice(0,40);
     list.innerHTML=n?`<ul class="omap-items">${shown.map(item).join('')}</ul>${n>shown.length?`<p class="omap-more">${n-shown.length>1?`Et ${n-shown.length} autres spots : zoome pour les voir.`:'Et 1 autre spot : zoome pour le voir.'}</p>`:''}`:`<div class="omap-none"><p>Aucun spot dans cette zone avec ces filtres.</p><button type="button" data-omap-all>Voir tous les spots</button></div>`;
   }

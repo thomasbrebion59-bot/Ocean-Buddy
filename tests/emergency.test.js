@@ -132,7 +132,7 @@ test('fiches de la planche : Canada, Papouasie, Maurice, Maroc, Nicaragua, Japon
 
 test('la fiche affiche la date de vérification sous le numéro',()=>{
  const open=functionSource('function openSpot','function renderSpotSource');
- assert.match(open,/Numéro vérifié le \$\{em\.checked\.split\('-'\)\.reverse\(\)\.join\('\/'\)\}/);
+ assert.match(open,/Numéro vérifié le \$\{_cds\}/);
  assert.match(open,/callButton\.hidden=!em\.call/);
 });
 

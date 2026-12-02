@@ -427,6 +427,9 @@ function countryOf(s){
   for(var i=0;i<COUNTRY_RULES.length;i++)if(new RegExp(COUNTRY_RULES[i][0],'i').test(text))return COUNTRY_RULES[i][1];
   return 'Autres destinations';
 }
+/* Pays (et régions ultrapériphériques) de l’Union européenne, tels que les nomme countryOf. */
+const EU_COUNTRY=/^(france|pyrenees-atlantiques|espagne|portugal|italie|grece|croatie|malte|chypre|irlande|allemagne|autriche|belgique|danemark|finlande|suede|pays-bas|pologne|slovenie|hongrie|estonie|lettonie|lituanie|bulgarie|roumanie|tchequie|slovaquie|luxembourg|guadeloupe|martinique|guyane|la-reunion|reunion|mayotte|saint-martin|canaries|madere|acores)\b/;
+function inEU(s){var c=String(countryOf(s)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-');return EU_COUNTRY.test(c);}
 function countryId(label){return searchable(label).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function inWorld(s){ return (!spotWorld||spotWorld==='all'||SPOT_WORLD[s.id]===spotWorld) && (!spotCountry||countryOf(s)===spotCountry); }
 function worldOf(id){ for(var i=0;i<WORLDS.length;i++) if(WORLDS[i].id===id) return WORLDS[i]; return null; }
@@ -1489,7 +1492,11 @@ function openSpot(id){
   if(!_more&&_seaEl){_more=document.createElement('div');_more.id='dEmergMore';_seaEl.after(_more);}
   if(_more){_more.innerHTML='';em.more.forEach(function(t){var d=document.createElement('div');d.className='sc-sea';d.textContent=t;_more.appendChild(d);});_more.hidden=!em.more.length;}
   var _shown=em.checked&&(em.call||!isInland(s));
-  if(_ck){_ck.textContent=_shown?`Numéro vérifié le ${em.checked.split('-').reverse().join('/')}`:'';_ck.hidden=!_shown;}
+  /* Date dans le format de la langue (20 octobre 2026, October 20, 2026, 20 de octubre de 2026). */
+  var _cd=em.checked?new Date(em.checked+'T12:00:00'):null,_cds=_cd&&!isNaN(_cd)?_cd.toLocaleDateString(window.OB_LOCALE||'fr-FR',{day:'numeric',month:'long',year:'numeric'}):String(em.checked||'');
+  if(_ck){_ck.textContent=_shown?`Numéro vérifié le ${_cds}`:'';_ck.hidden=!_shown;}
+  /* Le 112 n’est rappelé que pour un spot de l’Union européenne (régions ultrapériphériques comprises). */
+  var _eu=document.getElementById('dSafeEU');if(_eu)_eu.hidden=!inEU(s);
   const callButton=document.getElementById('dCall');callButton.hidden=!em.call;
   if(em.call)callButton.href='tel:'+em.call;else callButton.removeAttribute('href');
   /* Fiche v2 : « Appeler le {numéro} », avec le numéro local réel de ce spot (jamais un numéro en dur). */
