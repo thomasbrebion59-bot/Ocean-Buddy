@@ -21,6 +21,9 @@
   const NT=' translate="no" data-no-i18n';
   const $=s=>document.querySelector(s);
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* Adresse d'une source dans un href : https seulement (les données sont déjà contrôlées à la construction ; ici, une adresse
+     javascript:, data: ou http: ne devient jamais un lien actif, même si un fichier de données était altéré). */
+  const escUrl=v=>{const s=String(v??'').trim();return /^https:\/\//i.test(s)?esc(s):'about:blank';};
   const svg=(body,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   const P={
     tent:'<path d="M3 20h18M12 5 4 20M12 5l8 15M12 12l-3 8M12 12l3 8"/>',
@@ -176,9 +179,9 @@
     const head=`<h3 class="fx-title">Autour</h3><p class="fx-note px-lead">Des lieux réels, à moins de 30 km, pour une demi-journée hors de l’eau.</p>`;
     if(!items.length){
       const q=k=>'https://www.google.com/maps/search/'+encodeURIComponent(k)+(c?`/@${c.lat},${c.lon},12z`:encodeURIComponent(' '+s.loc));
-      return head+`<div class="guide-around-fallback"><p class="fx-text">Poulpy n’a pas encore sélectionné les incontournables de ce secteur. Explore les environs sur la carte :</p><div class="px-pills">${[['panorama','Points de vue','point de vue'],['marche','Marchés','marché'],['rando','Randonnées','randonnée'],['musee','Musées','musée']].map(([k,label,query])=>`<a class="fx-pill" href="${esc(q(query))}" target="_blank" rel="noopener"><span>${label}</span></a>`).join('')}</div></div>`;
+      return head+`<div class="guide-around-fallback"><p class="fx-text">Poulpy n’a pas encore sélectionné les incontournables de ce secteur. Explore les environs sur la carte :</p><div class="px-pills">${[['panorama','Points de vue','point de vue'],['marche','Marchés','marché'],['rando','Randonnées','randonnée'],['musee','Musées','musée']].map(([k,label,query])=>`<a class="fx-pill" href="${escUrl(q(query))}" target="_blank" rel="noopener"><span>${label}</span></a>`).join('')}</div></div>`;
     }
-    return head+`<ol class="px-rail px-places" aria-label="${esc(aroundTitle(s))}">${items.map(x=>`<li class="px-place fx-card" data-around-item="${x.i}"><span class="fx-label">${esc(KIND_LABEL[x.k]||'À voir')}</span><b${NT}>${esc(x.n)}</b><span class="fx-note"${english()?NT:''}>${esc(whereText(x.km,x.deg))}</span><p class="fx-note"${NT}>${esc(x.d)}</p><span class="px-place-links"><a href="${esc(mapsUrl(x.n,s))}" target="_blank" rel="noopener">Voir sur la carte</a>${x.title?`<a href="${esc(wikiUrl(lang,x.title))}" target="_blank" rel="noopener">En savoir plus</a>`:''}</span></li>`).join('')}</ol>
+    return head+`<ol class="px-rail px-places" aria-label="${esc(aroundTitle(s))}">${items.map(x=>`<li class="px-place fx-card" data-around-item="${x.i}"><span class="fx-label">${esc(KIND_LABEL[x.k]||'À voir')}</span><b${NT}>${esc(x.n)}</b><span class="fx-note"${english()?NT:''}>${esc(whereText(x.km,x.deg))}</span><p class="fx-note"${NT}>${esc(x.d)}</p><span class="px-place-links"><a href="${escUrl(mapsUrl(x.n,s))}" target="_blank" rel="noopener">Voir sur la carte</a>${x.title?`<a href="${escUrl(wikiUrl(lang,x.title))}" target="_blank" rel="noopener">En savoir plus</a>`:''}</span></li>`).join('')}</ol>
       <p class="fx-note px-src">Lieux sélectionnés par Ocean Buddy et situés grâce aux coordonnées de Wikipédia. Vérifie horaires et accès avant de partir.</p>`;
   }
 
@@ -251,7 +254,7 @@
     const rows=CATS.filter(([k])=>Array.isArray(p[k])&&p[k].length).map(([k,title,ic])=>`<h4 class="fx-label gl-around-h">${title}</h4><ul class="gl-places">${p[k].map((x,i)=>{
       const tag=tagOf(k,x[2]);
       return `<li style="--i:${i}"><a class="gl-place" href="https://www.openstreetmap.org/${esc(x[3])}" target="_blank" rel="noopener noreferrer"><span class="gl-place-ic">${svg(ic)}</span><span class="gl-place-tx"><b${NT}>${esc(x[0])}</b>${tag?`<small>${tag}</small>`:''}<small class="gl-place-d">${around(x[1])}</small></span></a></li>`;}).join('')}</ul>`);
-    const head=`<div class="gl-aroundcard">${MINIMAP}<span class="gl-aroundcard-tx"><b>Autour du spot</b><a href="${esc(d.osm?.source||'https://www.openstreetmap.org/copyright')}" target="_blank" rel="noopener noreferrer">Données OpenStreetMap</a></span></div>`;
+    const head=`<div class="gl-aroundcard">${MINIMAP}<span class="gl-aroundcard-tx"><b>Autour du spot</b><a href="${escUrl(d.osm?.source||'https://www.openstreetmap.org/copyright')}" target="_blank" rel="noopener noreferrer">Données OpenStreetMap</a></span></div>`;
     if(!rows.length)return `<div class="gl-around" id="glAround">${head}<p class="fx-note gl-around-empty">Aucune adresse trouvée sur OpenStreetMap autour de ce spot.</p>${more}</div>`;
     const km=nf(Math.round((p.r||3000)/1000)),radius=`Dans un rayon de ${km} km`;
     const date=frDate(d.osm?.extracted);
@@ -267,18 +270,18 @@
     const pos=Math.max(3,Math.min(97,pl0.pricier>=50?100-pl0.pricier:pl0.cheaper));
     const rank=pl0.pricier>=50?`<p class="gl-rank"><span>Moins cher que</span> <b${NT}>${pl0.pricier}&nbsp;%</b> <span>des pays du guide</span></p>`:`<p class="gl-rank"><span>Plus cher que</span> <b${NT}>${pl0.cheaper}&nbsp;%</b> <span>des pays du guide</span></p>`;
     return `<div class="gl-cost"><h3 class="gl-cost-k">Coût sur place</h3><div class="gl-cost-v"><p class="gl-cost-n"><b class="fx-num"${NT}>${nf(Math.round(pl0.index))}&nbsp;%</b> <span>des États-Unis</span></p><i class="gl-track" aria-hidden="true"><i class="gl-pin" style="--p:${pos.toFixed(1)}%"></i></i>${rank}</div>
-      <p class="fx-note gl-pli-src"><span>Niveau des prix de la consommation des ménages, États-Unis = 100 :</span> <span>${esc(ctry)}</span>, <a href="${esc(pl0.meta.url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(pl0.meta.name)}</a> <span${NT}>${pl0.year}</span>, <span>licence CC BY 4.0, consultée le</span> <span${NT}>${esc(frDate(pl0.meta.consulted))}</span>.</p></div>`;
+      <p class="fx-note gl-pli-src"><span>Niveau des prix de la consommation des ménages, États-Unis = 100 :</span> <span>${esc(ctry)}</span>, <a href="${escUrl(pl0.meta.url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(pl0.meta.name)}</a> <span${NT}>${pl0.year}</span>, <span>licence CC BY 4.0, consultée le</span> <span${NT}>${esc(frDate(pl0.meta.consulted))}</span>.</p></div>`;
   }
   function practicalHTML(s,e,ctry){
     const lg=LG(),pl=place(s,e),dates=tripDates(s),links=M.searchLinks(pl,{checkin:dates?.checkin,checkout:dates?.checkout,coords:coordsOf(s.id),lang:lg});
     const act=(typeof detailAct==='function'?detailAct(s):null)||(typeof spotSports==='function'?spotSports(s)[0]:(s.sports||[])[0])||'',sportName=(typeof SPORTMAP!=='undefined'&&SPORTMAP[act]?.label)||'';
     const qs=M.searchQueries(LG(),lg==='fr'||typeof window.obT!=='function'?sportName:window.obT(sportName));
-    const tile=(h,img,title)=>`<a class="gl-ptile" href="${esc(h)}" target="_blank" rel="noopener">${img}<b>${title}</b></a>`;
+    const tile=(h,img,title)=>`<a class="gl-ptile" href="${escUrl(h)}" target="_blank" rel="noopener">${img}<b>${title}</b></a>`;
     const sportImg=TILE_IMG('assets/ui/sports/'+(SPORT_ILLU.includes(act)?act:'baignade')+'.webp');
     /* Peintures à venir (ILLUSTRATIONS-A-FAIRE.md) : assets/fiche/sur-place/location.webp ; en attendant, le sac du médaillon Préparer. */
     const tiles=`<div class="gl-ptiles gl-p4">${tile(links.google,ILLU_P('cabane'),'Dormir')}${tile(mapsNear(s,qs.restaurants),ILLU_P('table'),'Manger')}${tile(mapsNear(s,qs.school),sportImg,'École')}${tile(mapsNear(s,qs.rental),ILLU_P(SUR_PLACE_ART.location||'sac'),'Location')}</div>`;
-    const pill=(h,label)=>`<a class="fx-pill" href="${esc(h)}" target="_blank" rel="noopener"><span${NT}>${label}</span></a>`;
-    const mapPill=(h,label)=>`<a class="fx-pill" href="${esc(h)}" target="_blank" rel="noopener"><span>${label}</span></a>`;
+    const pill=(h,label)=>`<a class="fx-pill" href="${escUrl(h)}" target="_blank" rel="noopener"><span${NT}>${label}</span></a>`;
+    const mapPill=(h,label)=>`<a class="fx-pill" href="${escUrl(h)}" target="_blank" rel="noopener"><span>${label}</span></a>`;
     const camp=e&&e.type==='camping'?mapPill(links.camping,'Camping'):'';
     const search=`<div class="gl-psearch px-search">${dates?`<p class="fx-note">Dates de ton voyage « ${esc(dates.name)} » : du ${esc(fmtDate(dates.checkin))} au ${esc(fmtDate(dates.checkout))}.</p>`:''}<div class="px-pills">${pill(links.booking,'Booking.com')}${pill(links.hostelworld,'Hostelworld')}${pill(links.airbnb,'Airbnb')}${camp}${mapPill(mapOpen(s),'Carte du spot')}${window.OceanNotebook?.button(s.id)||''}</div><p class="fx-note gl-links-src">Recherches publiques, sans lien sponsorisé.</p></div>`;
     return `<div class="gl-block gl-pratique" id="glPratique"><h3 class="fx-title">Sur place</h3>${tiles}<div class="gl-more-zone" id="glMore">${search}${placesHTML(s)}</div></div>`;
@@ -353,16 +356,18 @@
     if(zone)for(const f of zone.f){
       const [kind,title,text,months,url,publisher,,own]=f,when=kind==='fete'&&Array.isArray(months)&&months.length?M.monthsLabel(months,LG()):'';
       const big=!!own&&/^[a-z0-9-]+$/.test(own),srcL=M.sourceLabel(publisher,url,window.OB_I18N?.lang);
-      cards.push(`<li class="gl-card gl-fact${big?' gl-big-card':''}" data-kind="${esc(kind)}" style="--i:${cards.length}">${big?HERO('faits/'+own):PICTO(kind)}<span class="fx-label">${ZONE_LABEL[kind]||''}</span><b${NT}>${esc(title)}</b>${when?`<small class="gl-when"><span>Souvent en</span> <span${NT}>${esc(when)}</span></small>`:''}${more('glf'+cards.length,`<small${NT}>${esc(text)}</small><a class="gl-fact-src" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>Source :</span> <span${srcL.fixed?NT:''}>${esc(srcL.text)}</span></a>`)}</li>`);
+      cards.push(`<li class="gl-card gl-fact${big?' gl-big-card':''}" data-kind="${esc(kind)}" style="--i:${cards.length}">${big?HERO('faits/'+own):PICTO(kind)}<span class="fx-label">${ZONE_LABEL[kind]||''}</span><b${NT}>${esc(title)}</b>${when?`<small class="gl-when"><span>Souvent en</span> <span${NT}>${esc(when)}</span></small>`:''}${more('glf'+cards.length,`<small${NT}>${esc(text)}</small><a class="gl-fact-src" href="${escUrl(url)}" target="_blank" rel="noopener noreferrer"><span>Source :</span> <span${srcL.fixed?NT:''}>${esc(srcL.text)}</span></a>`)}</li>`);
     }
     const hello=has('mot')?'':c.hello?.[0]||'',helloMore=typeof c.hello?.[1]==='string'?c.hello[1]:'',food=has('gout')?'':c.food?.[0]||'',foodMore=typeof c.food?.[1]==='string'?c.food[1]:'';
     /* Le mot du coin garde son sens sous le mot (une ligne) ; le plat garde son nom, sa description vient d’un toucher. */
     if(hello)cards.push(`<li class="gl-card gl-word" style="--i:${cards.length}">${ILLU('panneau')}<span class="fx-label">Le mot du coin</span><b${NT}>${quoted(hello)}</b>${helloMore?`<small${NT}>${esc(helloMore)}</small>`:''}</li>`);
-    if(food)cards.push(`<li class="gl-card" style="--i:${cards.length}">${ILLU('table')}<span class="fx-label">À goûter</span><b${NT}>${esc(food)}</b>${foodMore?more('glfood',`<small${NT}>${esc(foodMore)}</small>`):''}</li>`);
+    /* Le plat du pays n'a pas de peinture propre : la table de table.webp (poisson grillé et riz) montrerait autre chose
+       que le plat (règle de PICTO plus haut), il a donc la vignette sobre « À goûter » des faits de zone (2 déc.). */
+    if(food)cards.push(`<li class="gl-card" style="--i:${cards.length}">${PICTO('gout')}<span class="fx-label">À goûter</span><b${NT}>${esc(food)}</b>${foodMore?more('glfood',`<small${NT}>${esc(foodMore)}</small>`):''}</li>`);
     const vibeTx=c.vibe||'',long=vibeTx.length>VIBE_CLAMP;
     const vibe=vibeTx?`<p class="fx-text gl-vibe${long?' gl-clamp':''}" id="glVibe"${NT}>${esc(vibeTx)}</p>${long?'<button type="button" class="gl-more gl-vibe-more" aria-expanded="false" aria-controls="glVibe">Lire la suite</button>':''}`:'';
     const zoneName=zone?`<p class="fx-label gl-zone"${NT}>${esc(zone.n)}</p>`:'';
-    const zoneSrc=zone?`<ul class="fx-note gl-zone-src">${zone.f.map(f=>`<li><span${NT}>${esc(f[1])}</span> : <a href="${esc(f[4])}" target="_blank" rel="noopener noreferrer"${NT}>${esc(f[5])}</a>, <span>consultée le</span> <span${NT}>${esc(frDate(f[6]))}</span></li>`).join('')}</ul>`:'';
+    const zoneSrc=zone?`<ul class="fx-note gl-zone-src">${zone.f.map(f=>`<li><span${NT}>${esc(f[1])}</span> : <a href="${escUrl(f[4])}" target="_blank" rel="noopener noreferrer"${NT}>${esc(f[5])}</a>, <span>consultée le</span> <span${NT}>${esc(frDate(f[6]))}</span></li>`).join('')}</ul>`:'';
     if(!cards.length&&!vibe)return '';
     const p=heroPhoto(s),sharp=p&&window.OceanPhotos?.sharp?OceanPhotos.sharp(p,'(max-width:700px) 100vw, 720px'):'';
     const img=p?`<img class="gl-coin-img" src="${esc(p.thumb||p.src)}"${sharp} alt="" width="${Number(p.width)||1280}" height="${Number(p.height)||720}" loading="lazy" decoding="async" draggable="false">${p.author?`<span class="gl-coin-cred"><span>Photographie :</span> <span${NT}>${esc(p.author)}</span></span>`:''}`:'';
