@@ -35,10 +35,13 @@ function modelMonths(spot,climate){
   if(!climate)return [];
   const sports=spot.sports||[];
   const inWater=sports.filter(a=>M.WATER_ACTS.includes(a));
-  const basis=inWater.length?inWater:sports;
+  /* Les sports dont la saison est posée à la main d'après les sources (HAND_SEASONS) comptent toujours, comme sur la fiche. */
+  const hand=sports.filter(a=>M.handFor(spot.id,a));
+  const basis=inWater.length?[...new Set([...inWater,...hand])]:sports;
   /* Sous l’eau (modèle inchangé par le recalibrage) : les mois à moins de 0,08 de la meilleure note, comme avant.
      Surf et vent : la règle de la fiche, pour que le filtre « En saison » et la fiche disent la même chose. */
-  const pick=a=>inWater.length?M.best(M.year(climate,a,spot.level)).months:M.topMonths(M.year(climate,a,spot.level),a).months;
+  /* yearFor : les mois posés à la main d'après les sources (SpotDataModel, HAND_SEASONS) comptent aussi ici, comme sur la fiche (2 déc. 2026). */
+  const pick=a=>M.WATER_ACTS.includes(a)?M.best(M.yearFor(climate,a,spot)).months:M.topMonths(M.yearFor(climate,a,spot),a).months;
   return [...new Set(basis.flatMap(pick))].sort((a,b)=>a-b);
 }
 /* Mois exclus pour un spot : ceux d’une entrée sourcée de data/sources/season-risks.json. */
