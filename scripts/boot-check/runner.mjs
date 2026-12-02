@@ -58,7 +58,11 @@ export async function runScenario(sc, log = () => {}) {
   const srv = await serve(sc.root, sc.startPort);
   const cdpPort = await freePort(sc.cdpPort);
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ob-bootcheck-'));
-  const chrome = spawn(chromePath(), ['--headless=new', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
+  /* --disable-gpu-compositing : composition logicielle (WebGL garde SwiftShader). Avec la composition sur SwiftShader, le
+     rechargement de native-restore bloquait le fil principal de la nouvelle page pendant la fermeture du compositeur de
+     l'ancienne (WidgetBase::Shutdown -> ProxyMain::Stop, qui attend le processus GPU) : 0,1 à 4,5 s selon la charge du Mac,
+     dans A comme dans B (traces du 2 déc. 2026). Ce blocage ne vient pas de l'app et faussait la levée du rideau. */
+  const chrome = spawn(chromePath(), ['--headless=new', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-compositing', 'about:blank'], { stdio: 'ignore' });
   const cleanup = () => { try { chrome.kill('SIGKILL'); } catch (_) {} srv.close(); if (!process.argv.includes('--keep')) { try { fs.rmSync(profile, { recursive: true, force: true }); } catch (_) {} } };
   try {
     let wsUrl;
