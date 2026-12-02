@@ -24,7 +24,7 @@ SUPABASE_KEEPALIVE_TABLE = "ob_keepalive"
 # Avis des utilisateurs (POST /api/v1/avis, src/avis.js et src/notify.js ; mise en service : docs/avis/MISE-EN-SERVICE.md).
 # Interrupteur : "1" = ouvert ; toute autre valeur = fermé (réponse 503 avis_plein, rien d'enregistré). Fermé tant que
 # Thomas n'a pas mis à jour l'étiquette Apple, appliqué la migration 0002_avis.sql et donné son accord écrit.
-AVIS_OUVERTS = "0"
+AVIS_OUVERTS = "1"
 # Plafond global d'avis enregistrés par jour (tout le service), puis 503 avis_plein visible dans l'app.
 AVIS_BUDGET_JOUR = "100"
 # E-mails « un par avis » au plus par jour (Resend gratuit : 100 par jour, partagés avec les codes de connexion) ;
@@ -60,9 +60,9 @@ new_sqlite_classes = ["Guard"]
 # Notification des avis par l'envoi d'e-mails de Cloudflare (gratuit, sans clé) : à décommenter SEULEMENT après avoir activé
 # le routage des e-mails sur oceanbuddy.app et vérifié l'adresse de destination (docs/avis/MISE-EN-SERVICE.md, étape 2A).
 # Sans cette liaison ni RESEND_API_KEY, les avis restent en base (npm run avis) et aucun e-mail ne part.
-# [[send_email]]
-# name = "AVIS_MAIL"
-# destination_address = "oceanbuddy.contact@gmail.com"
+[[send_email]]
+name = "AVIS_MAIL"
+destination_address = "oceanbuddy.contact@gmail.com"
 
 # Reprise des suppressions d'identité en attente, purge des suppressions de plus de 90 jours, avis (12 mois, e-mails 90 jours,
 # récapitulatif du matin).
