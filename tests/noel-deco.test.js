@@ -131,7 +131,8 @@ test('aucune décoration au-dessus du contenu : plus de calque de neige, flocons
   const feedCss=read('home-feed.css');
   assert.match(feedCss,/\.hf-noel-sky\{position:absolute;z-index:-1;/);
   assert.match(feedCss,/#home\.hf-on\{position:relative;z-index:0\}/);
-  assert.match(read('home-feed.js'),/\(home\.querySelector\(':scope>\.hf-ambient'\)\|\|home\.firstElementChild\)\?\.after\(sky\)/);
+  /* Jamais entre le grand titre et l'ouverture (tests/accueil-ciel-noel-ordre.test.js). */
+  assert.match(read('home-feed.js'),/const amb=home\.querySelector\(':scope>\.hf-ambient'\);if\(amb\)amb\.after\(sky\);else home\.prepend\(sky\);/);
   /* Plus d’étoile posée sur l’onglet actif. */
   assert.doesNotMatch(noCom,/\.nav>button[^{]*::after/);
 });
