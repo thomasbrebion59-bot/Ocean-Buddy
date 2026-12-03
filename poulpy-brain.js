@@ -100,6 +100,8 @@
   const CHEAP_RX = /\b(pas (trop )?cher(e|s|es)?|peu cher(e|s|es)?|bon marche|economiques?|petit budget|budget serre|budget (raisonnable|modeste|limite|reduit)|moins cher(e|s|es)?|sans (thune|un rond|argent|un sou)|pas de thune|fauches?|broke|reasonable budget|sin (dinero|pasta|plata)|presupuesto razonable|cheap\w*|affordable|low budget|small budget|tight budget|on a budget|budget friendly|low cost|baratos?|economicos?|poco presupuesto|presupuesto (ajustado|pequeno|limitado|bajo))\b/;
   const DAYS_RX = /\b(\d{1,2}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|quinze|one|two|three|four|five|seven|eight|nine|ten|a|an|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince) (jours?|journees?|days?|dias?|semaines?|weeks?|semanas?|nuits?|nights?|noches?|mois|months?|meses)\b/;
   const WEEKEND_RX = /\b(week ?end|fin de semana|finde)\b/;
+  /* « Pas trop blindé de monde », « uncrowded », « sin mucha gente » : la fréquentation, que les fiches ne donnent pas. */
+  const CROWD_RX = /\b(blinde\w*|bonde\w*|(pas|peu|moins) (trop |beaucoup |autant )?de monde|sans (trop de |beaucoup de )?monde|peu frequente\w*|pas (trop )?frequente\w*|(pas|peu|moins) touristiques?|foule|affluence|crowd\w*|uncrowded|less crowded|not (too )?(crowded|busy|touristy)|quiet(er)? spots?|masificad\w*|(poca|sin|menos) (mucha )?gente|poco concurrid\w*|sin turistas|menos turistic\w*)\b/;
   const NUM_WORDS = [/^(un|une|one|a|an|una)$/, /^(deux|two|dos)$/, /^(trois|three|tres)$/, /^(quatre|four|cuatro)$/, /^(cinq|five|cinco)$/, /^(six|seis)$/, /^(sept|seven|siete)$/,
     /^(huit|eight|ocho)$/, /^(neuf|nine|nueve)$/, /^(dix|ten|diez)$/];
   const ORD_RX = [/\b(premiere?|1er|1ere|first|primero|primera?)\b/, /\b(deuxieme|second|seconde|2e|2eme|segundo|segunda)\b/, /\b(troisieme|3e|3eme|third|tercero|tercera?)\b/,
@@ -126,7 +128,9 @@
     /en difficulte|en detresse|(suis|est|sommes|sont|es) en danger|perdue?s? en mer|a la derive|derive\w* (vers le|au) large|emporte\w* (au|vers le) large|pris\w* au large/,
     /(ne )?respire (plus|pas)|inconscient\w*|perdu connaissance|evanoui\w*/,
     /drown\w*|(is|are|went|gone|go|has gone|have gone) missing|missing (in|at|under) (the )?(water|sea|ocean|surf|waves|lake|river)|missing (person|swimmer|surfer|diver|child|kid)|disappeared|in (trouble|distress)|(am|is|are|m|s|re) in danger|lost at sea|swept (out|away)|(carried|dragged|pulled) out to sea|adrift/,
-    /can ?t (see|find) (him|her|them)|(hasn ?t|didn ?t|not|never) (come|coming|came|surfaced) (back )?up|not breathing|can ?t breathe|unconscious|passed out/,
+    /can ?t (see|find) (him|her|them)|(hasn ?t|didn ?t|not|never) (come|coming|came|surfaced) (back )?up|not breathing|can ?t breathe|unconscious|passed out|fainted/,
+    /* v18, filet : quelqu’un qui appelle à l’aide, crie au secours (« a kid is screaming for help in the waves »). */
+    /(scream\w*|shout\w*|yell\w*|calling|cr(y|ies|ying)) (out )?for help|cri\w* (a l aide|au secours)|appel\w* (a l aide|au secours)|grit\w* (pidiendo )?(ayuda|auxilio|socorro)|pid\w* (auxilio|socorro)/,
     /me ahogo|ahog\w+|desaparecid\w*|ha desaparecido|han desaparecido|en apuros|(estoy|esta|estamos|estan) en peligro|perdid[oa]s? en el mar|a la deriva|arrastrad[oa]s? (mar adentro|por la corriente)/,
     /no (lo|la|los|las) (veo|vemos|encuentro|encontramos)|no (sale|sube|aparece)|no respira|inconscientes?|desmay\w+/,
     /* Un accident en cours : morsure, malaise, crise cardiaque, saignement abondant. */
@@ -139,13 +143,18 @@
      une question : elle reçoit le repère sur les courants. */
   const CURRENT_SOS_RX = new RegExp('\\b(' + [
     /(emporte\w*|entraine\w*|aspire\w*|tire\w*|pris\w*|coince\w*|bloque\w*) (par|dans) (le |la |un |une |les |des )?(courants?|baines?|vagues?|rouleaux?|lames?)/,
-    /(courants?|baines?|vagues?) (m|l|les|nous|t) (emporte\w*|entraine\w*|aspire\w*|tire\w*)/,
+    /(courants?|baines?|vagues?) (m|l|les|nous|t) (emporte\w*|entraine\w*|aspire\w*|tire\w*|emmene\w*|pousse\w*)/,
+    /(currents?|rips?|undertow|waves?|riptide) (is |are |keeps )?(dragging|pulling|sweeping|carrying|sucking|taking|pushing) (me|us|him|her|them|my \w+)/,
     /(dragged|pulled|swept|carried|sucked|taken)( out| away| off)? (by|in|into|out by) (the |a )?(currents?|rips?|waves?|undertow)/,
     /caught in (a |the )?(rip|current|undertow)/,
     /(arrastrad|atrapad|llevad)[oa]s? (por|en) (la |una |las )?(corrientes?|olas?|resaca)/,
-    /la corriente (me|le|la|lo|nos|te) (lleva|arrastra|llevo|arrastro)/
+    /(la corriente|las olas|la resaca|el mar|una ola) (me|le|la|lo|nos|te|los|las) (esta |estan |sigue )?(lleva\w*|arrastra\w*|llevo|arrastro|empuja\w*|chupa\w*)/,
+    /(la corriente|las olas|la resaca|el mar|una ola) se (lo |la |los |las |me |nos |le |les )?(llevo|llevaron|ha llevado|han llevado|esta llevando|lleva)( a (mi|mis|un|una|nuestr\w*|el|la|los|las))?|(une vague|la vague|les vagues|la mer) (a |l a |les a |m a |nous a )?(emporte\w*|embarque\w*|entraine\w*)/
   ].map(r => r.source).join('|') + ')\\b');
   /* « Il n’arrive pas à revenir », « i cant get back », « no puedo volver » : un appel seulement au bord de l’eau. */
+  /* « Il est parti en kayak et n’est jamais revenu », « my dad went out on his kayak and never came back », « salió en kayak y no
+     ha vuelto » : un appel seulement au bord de l’eau. */
+  const NOT_BACK_RX = /\b((n est|ne sont|est|sont) (jamais|pas|toujours pas|pas encore) (revenue?s?|rentree?s?|reapparue?s?)|(never|hasn ?t|has not|haven ?t|have not|didn ?t|did not|still not|not) (came|come|coming|returned|made it) back|(no|nunca) (ha|han|he|hemos)? ?(vuelto|regresado|aparecido)|(no|nunca) (volvio|regreso|volvieron|regresaron))\b/;
   const BACK_SOS_RX = /\b((arrive|arrivons|arrivent|arrives|peu[tx]|peuvent) (pas|plus) (a )?(revenir|rentrer|regagner|sortir|remonter)|(can ?t|cannot|can not|couldn ?t) (get|swim|make it) back|no (puedo|puede|podemos|pueden) (volver|salir|regresar))\b/;
   const WATER_CTX_RX = /\b(eau|mer|bord|plage|rivage|large|courants?|baines?|vagues?|rouleaux?|surf\w*|nag\w*|baign\w*|plong\w*|kayak|paddle|planche|shore|beach|sea|water|currents?|rips?|waves?|board|swim\w*|orilla|playa|mar|agua|corrientes?|olas?|tabla|nadar)\b/;
   const HYPO_SOS_RX = /\b(si|if|en cas d|in case|when|quand|lorsqu|lorsque|cuando|que faire|what to do|que hacer)\b.{0,40}\b(pris\w*|coince\w*|emporte\w*|entraine\w*|aspire\w*|caught|dragged|pulled|swept|carried|atrapad\w*|arrastrad\w*|llevad\w*)\b|\b(peut|peux|peuvent|pourrait|pourrais|risque|risques|risquent|can|could|might|may|puede|pueden|podria|podrias)( on| tu| you| i| we| one| uno)? (etre |se faire |get |be |getting |ser |quedar )?(pris\w*|coince\w*|emporte\w*|entraine\w*|aspire\w*|caught|dragged|pulled|swept|carried|atrapad\w*|arrastrad\w*|llevad\w*)\b/;
@@ -159,7 +168,7 @@
   /* v18, seconde passe : des appels à l’aide dits par familles de tournures, en trois langues.
      La personne nommée (« mon fils coule », « my son is sinking »), un proche introuvable sur la plage, un bateau en difficulté,
      un homme à la mer, des gens perdus en mer, une personne inerte, une crampe ou une panique au large, des fautes de frappe. */
-  const PERSON_N = /(fils|filles?|enfants?|gamins?|gamine|petite?s?|bebes?|ados?|pote|potes|ami|amie|amis|copain|copine|frere|soeur|mari|femme|pere|mere|papa|maman|nageur|nageuse|surfeur|surfeuse|baigneur|baigneuse|plongeur|plongeuse|homme|type|gars|mec|personne|binome|sons?|daughters?|kids?|child|children|boy|girl|baby|toddler|husband|wife|friend|buddy|dad|mom|mum|father|mother|brother|sister|hij[oa]s?|nin[oa]s?|peques?|pequen[oa]|crios?|marido|esposa|amig[oa]s?|padre|madre|herman[oa])/.source;
+  const PERSON_N = /(fils|filles?|enfants?|gamins?|gamine|petite?s?|bebes?|ados?|pote|potes|ami|amie|amis|copain|copine|frere|soeur|mari|femme|pere|mere|papa|maman|nageur|nageuse|surfeur|surfeuse|baigneur|baigneuse|plongeur|plongeuse|homme|type|gars|mec|personne|binome|sons?|daughters?|kids?|child|children|boy|girl|baby|toddler|husband|wife|friend|buddy|dad|mom|mum|father|mother|brother|sister|hij[oa]s?|nin[oa]s?|peques?|pequen[oa]|crios?|marido|esposa|amig[oa]s?|padre|madre|herman[oa]|novi[oa]s?|pareja|girlfriend|boyfriend|partner|compagne|compagnon)/.source;
   const P = PERSON_N.slice(1, -1);
   const SOS2_RX = new RegExp('\\b(' + [
     '(' + [/il|elle|ils|elles|on|qui|quelqu un|je|tu|nous/.source, P, /bateau|kayak|canoe|voilier|barque/.source].join('|') + ')' + / (est en train de |commence a |va )?coul(e|ent)/.source,
@@ -172,7 +181,7 @@
     /no (encuentro|encontramos|veo|vemos|hallo) a (mi|mis|nuestro|nuestra|nuestros|nuestras|el|la|los|las) /.source + PERSON_N + /|(mi|mis|nuestro|nuestra) /.source + PERSON_N + / (se )?(ha |han )?(perdido|perdio|perdieron|desaparecio)|perdi a (mi|mis) /.source + PERSON_N,
     /(bateau|voilier|barque|zodiac|annexe|pirogue|kayak|canoe|catamaran|boat|sailboat|dinghy|yacht|ship|barco|velero|lancha|bote|barca)\b.{0,30}\b(prend l eau|coule|chavire\w*|retourne|en panne|derive|a la derive|sinking|taking (on )?water|capsiz\w*|flipped|broke down|broken down|adrift|drifting|se hunde|hace agua|entra agua|volc\w+|averiad\w*|a la deriva)/.source,
     /(on|nous) (derive|derivons|prend l eau)|chavir\w*|capsiz\w*|engine (died|failed)/.source,
-    /(homme|femme|enfant|quelqu un|personne) a la mer|tombe\w* (a l eau |a la mer )?(du|d un|de son|de notre|par dessus) (bateau|bord|voilier|pont|kayak)|par dessus bord|man overboard|overboard|(fell|fallen) (off|out of) (the |a |our |his |her )?(boat|ship|deck)|hombre al agua|(se )?cay\w* (al agua |al mar )?(del|de la|por la) (barco|borda|lancha|velero)|por la borda/.source,
+    /(homme|femme|enfant|quelqu un|personne) a la mer|tombe\w* (a l eau |a la mer |dans l eau )?(du|d un|d une|de son|de sa|de notre|par dessus) (bateau|bord|voilier|pont|kayak|ferry|navire|zodiac|catamaran|barque|annexe|jet ski|ponton|quai|jetee|digue|paddle)|(est|sont) tombee?s? (a l eau|a la mer|dans l eau|par dessus bord)|(fell|fallen) (in|into) the (water|sea|ocean)|(fell|fallen) (off|from) (the |a |our )?(pier|dock|jetty|ferry|ship|deck)|(se )?cay\w* al (agua|mar)|par dessus bord|man overboard|overboard|(fell|fallen) (off|out of) (the |a |our |his |her )?(boat|ship|deck)|hombre al agua|(se )?cay\w* (al agua |al mar )?(del|de la|por la) (barco|borda|lancha|velero)|por la borda/.source,
     /perdue?s? en (kayak|paddle|mer|bateau|canoe|pirogue)|(on |je |nous )?(ne )?(voit|vois|voyons) plus (la cote|le bord|la plage|la terre|le rivage)|emporte\w* (par le vent|au large|vers le large)|le vent (m|nous|l|les) (emporte|pousse|entraine)\w*/.source,
     /lost (on|in|at) (our|my|a|the) (kayaks?|boats?|paddle ?boards?|sups?|canoes?|sea)|(we re|we are|were|i m|im|i am) lost (at sea|out here|out there|on the water|on (our|my) (kayaks?|boards?))|can ?t see the (shore|coast|beach|land)|(blown|swept|pushed) out to sea|wind (is )?(pushing|blowing|taking) (me|us) out/.source,
     /(estamos|estoy) perdid[oa]s? en (kayak|el mar|paddle|la tabla|barco)|perdid[oa]s? en (kayak|paddle)|no (veo|vemos) la (costa|orilla|playa|tierra)|el viento (me|nos) (lleva|arrastra|empuja) mar adentro/.source,
@@ -184,8 +193,18 @@
   ].join('|') + ')\\b');
   /* « Le nez qui coule », « ça coule de source » : rien à voir avec un appel à l’aide. */
   const NOT_SOS_RX = /\b(nez|robinet|larmes?|peinture|cafe|biere|riviere) (qui )?coul\w*|coule de source/g;
+  /* v18, filet de sécurité : deux familles d’appels à l’aide de plus, en trois langues.
+     Quelqu’un qui ne remonte pas (« un ado a sauté du ponton et il remonte pas », « he hasn’t come back up », « no ha salido »),
+     et quelqu’un qui fait de grands signes dans l’eau (« a swimmer waving his arms past the buoys », « un nageur fait de grands
+     gestes », « un nadador agitando los brazos »). Les signes ne comptent qu’avec l’eau ou une personne à l’eau autour. */
+  const UP_SOS_RX = /\b((il|elle|ils|elles|qui|on|lui|personne|quelqu un|gamin|gamine|ado|ados|enfant|petit|petite|fils|fille|pote|copain|copine|nageur|nageuse|plongeur|plongeuse|surfeur|surfeuse|baigneur|baigneuse) (ne |n )?(est |sont )?(toujours |jamais |pas encore )?(re)?mont\w* (pas|plus|toujours pas|jamais)|(est|sont) (toujours |pas encore )?(pas|jamais|plus) (re)?mont\w*|(he|she|they|hes|shes|kid|boy|girl|son|daughter|friend|buddy|swimmer|diver|surfer|guy|man|woman|child|someone|somebody)( still)? (has not|hasn ?t|have not|haven ?t|did not|didn ?t|is not|isn ?t|never|not) (come|came|coming|been) (back )?(up|out)|(still|hasn ?t|has not) (resurfaced|surfaced|come up)|no (ha |han )?(vuelto a )?(salido|subido|aparecido|salir|subir|aparecer)( del agua| a la superficie)?|(sigue|siguen|lleva|llevan) (bajo|debajo del) (el )?agua|no (vuelve|vuelven) a (salir|subir)|no (salio|subio|aparecio|salieron|subieron)|(reste\w*|coince\w*|bloque\w*) au fond|stuck (at the bottom|underwater|under water|under the (water|boat|rocks))|se (quedo|ha quedado) (en el fondo|atrapad\w* bajo el agua))\b/;
+  const WAVE_SIGN_RX = /\b((fait|font|faisait|faisaient|fais|faire) (des |de |un |une )?(grands? |gros |grandes )?(signes?|gestes?)( de la main| avec (les|ses|leurs) bras)?|agit\w* (les|ses|leurs|son|sa|la) (bras|mains?)|leve\w* (les|ses|leurs) bras|(wav\w*|flail\w*|flapp\w*|splash\w*) (his |her |their |its |both |my |our )?(arms?|hands?)|waving (for help|frantically|like crazy)|flailing|(hace\w*|hacen|haciendo|hacia) (senas|senales|gestos)|agit\w* (los|sus) brazos|mueve\w* (los|sus) brazos (pidiendo|como))\b/;
+  /* Quelqu’un qui se débat dans l’eau (« une nana qui se débat dans les rouleaux », « someone struggling in the water »,
+     « alguien luchando en el agua »), ou qu’un courant a emporté (« the rip took my son out »). */
+  const STRUGGLE_RX = /\b(se debat\w*|se debattent|lutte\w* pour (rester a la surface|nager|remonter|flotter)|n (arrive|arrivent) (pas|plus) a (nager|flotter|rester a la surface)|struggl\w* (in the water|in the waves|to (stay afloat|swim|keep (his|her|their) head))|can ?t stay afloat|(esta|estan) luchando( en el agua| en las olas| por (salir|flotar))|lucha\w* (en el agua|en las olas|por mantenerse)|no (puede|pueden) (mantenerse a flote|flotar)|(rips?|currents?|waves?|undertow|riptide) (took|has taken|carried|swept|pulled|dragged) (my|our|him|her|them|me|us))\b/;
+  const WAVE_CTX_RX = /\b(eau|mer|large|loin|au loin|la bas|bouees?|vagues?|nageu\w*|baigneu\w*|surfeu\w*|plongeu\w*|difficulte|water|sea|ocean|out there|far out|way out|buoys?|waves?|swimmer|surfer|diver|trouble|agua|mar|lejos|boyas?|olas?|nadador\w*|surfista|banista|buzo)\b/;
   /* Un coup à la tête avec un saignement, une confusion ou un vomissement en cours : un appel à l’aide. */
-  const HEAD_HIT_RX = /\b((cogne|tape|frappe|heurte|pris|prend|recu)\w* .{0,12}(la |sa |ma |ta )?tete|coup (a|sur) la tete|(hit|bang\w*|bump\w*|smash\w*|knock\w*|struck|cracked) (his|her|my|their|your|the|its) head|head (injury|wound|trauma)|(golpe\w*|dio|pego|choco) .{0,15}(la )?cabeza|golpe en la cabeza)\b/;
+  const HEAD_HIT_RX = /\b((cogne|tape|frappe|heurte|pris|prend|recu)\w* .{0,25}(la |sa |ma |ta )?tete|coup (a|sur) la tete|(hit|bang\w*|bump\w*|smash\w*|knock\w*|struck|cracked) (his|her|my|their|your|the|its) head|head (injury|wound|trauma)|(golpe\w*|dio|pego|choco) .{0,15}(la )?cabeza|golpe en la cabeza)\b/;
   const BLEED_SIGN_RX = /\b(saign\w*|sang|bleed\w*|blood\w*|sangr\w*|sangre|vomi\w*|vomit\w*|throw\w* up|confus\w*|dizz\w*|vertiges?|mareado|inconscien\w*|unconscious|ne repond plus|not responding|no responde)\b/;
   /* Crampe ou panique au large, en ce moment (pas une question « que faire si… »). */
   const CRAMP_SOS_RX = /\b((crampes?|cramp\w*|calambres?)\b.{0,35}\b(au large|loin du bord|large|dans l eau|en mer|way out|far out|out there|in the water|out at sea|mar adentro|en el agua|lejos)|(panique\w*|panicking|panics|panico)\b.{0,35}\b(au large|dans l eau|en mer|in the water|out there|way out|far out|en el agua|mar adentro)|(au large|dans l eau|in the water|way out|far out|en el agua|mar adentro)\b.{0,35}\b(panique\w*|panicking|panico))\b/;
@@ -201,6 +220,11 @@
      la santé, en urgence : les secours tout de suite, jamais « si c’est sérieux ». */
   const URGENT_MED_RX = /\b(hypotherm\w*|hipoterm\w*|levres (bleues|violettes)|lips (are |look |turning )?(blue|purple)|blue lips|labios (morados|azules)|anaphyla\w*|anafila\w*|choc allergique|allergic shock|shock alergico|(gorge|visage|langue|levres|bouche|figure) (qui )?(gonfle\w*|enfle\w*)|(gonfle|enfle)\w* (de la |du |au )?(gorge|visage|langue)|(throat|face|tongue|lips|mouth) (is |are )?(swelling|swollen|closing)|(se le |se me |se )?hincha\w* (la )?(cara|garganta|lengua|boca)|garganta hinchada|(du )?mal a respirer|respire (mal|difficilement)|trouble breathing|struggling to breathe|hard to breathe|(le |me )?cuesta respirar|no puede respirar|(douleur|douleurs|mal) (a la|dans la|au niveau de la) poitrine|chest pains?|pain in (my|his|her) chest|dolor (en el|de) pecho|(douleur|pain|dolor)\w*\b.{0,15}\b(insupportable|unbearable|insoportable|atroce|extreme)|hurle\w* de douleur|screaming (in|with) pain|grita de dolor|remonte\w* trop vite|(came|come|went|shot) up too (fast|quickly)|subio demasiado (rapido|deprisa)|mal partout|hurts everywhere|me duele todo|le duele todo|convuls\w*|(reaction allergique|allergic reaction|reaccion alergica)\b.{0,25}\b(apres|after|despues|tras|piq\w*|sting|stung|picad\w*)|(fait|fais|having|has|had|tiene|tengo|tuvo) (une |an |a |una )?(reaction allergique|allergic reaction|reaccion alergica))\b/;
   /* Coup de chaleur, insolation : pas un coup de soleil. Avec confusion, vomissement ou malaise : une urgence. */
+  /* v18, filet de sécurité : vomir et être somnolent, ou ne plus se réveiller (« my kid swallowed seawater and now hes vomiting and
+     really sleepy ») : des signes graves en cours, les secours tout de suite, jamais le gabarit de la toux. */
+  const VOMIT_RX = /\b(vomi\w*|vomit\w*|throw\w* up|threw up|vomita\w*|devolviendo|ha devuelto)\b/;
+  const SLEEPY_RX = /\b(somnolent\w*|endormi\w*|s endort|dort tout le temps|amorphe|tres fatigue\w*|sleepy|drowsy|lethargic|keeps falling asleep|somnolient\w*|adormilad\w*|mucho sueno|muy dormid\w*|letargic\w*|se duerme|confus\w*)\b/;
+  const NO_WAKE_RX = /\b(ne se reveille (pas|plus)|n arrive (pas|plus) a (le|la|les) reveiller|(won ?t|will not|doesn ?t|does not) wake( up)?|can ?t wake (him|her|them)( up)?|hard to wake|no (se )?despierta|no (lo|la|los) (puedo|podemos|consigo) despertar)\b/;
   const HEATSTROKE_RX = /\b(insolations?|sunstroke|heat ?stroke|heat exhaustion|insolacion(es)?|coups? de chaleur|golpes? de calor)\b/;
   const HEAT_SIGN_RX = /\b(confus\w*|vomi\w*|vomit\w*|throw\w* up|malaise|faint\w*|desmay\w*|fievre|fever|fiebre|delir\w*|perd connaissance|dizz\w*|vertiges?|mareado|convuls\w*|ne repond plus|not responding|no responde)\b/;
   /* Avant de partir : grossesse, problème de dos, maladie chronique, âge. Pas un accident : le médecin d’abord. */
@@ -263,7 +287,14 @@
   const KNOTS_RX = /\b([3-9]\d) ?(noeuds|nds|kts|knots|nudos)\b/;
   /* Plonger puis prendre l’avion : le délai se voit avec le centre de plongée, jamais un chiffre donné ici. */
   const FLY_RX = /\b(avions?|vols?|fly\w*|flights?|volar|vuelos?)\b/;
-  const STORM_RX = /\b(tempetes?|storms?|stormy|tormentas?|ouragans?|cyclones?|hurricanes?|huracan(es)?|typhons?|typhoons?|tifon(es)?|ciclon(es)?|drapeau (rouge|noir)|flamme rouge|red flag|bandera roja|vigilance (orange|rouge)|alerte (orange|rouge|meteo|tempete|cyclonique)|avis de (tempete|coup de vent|grand frais)|gale warning|storm warning|aviso de temporal|alerta (roja|naranja|meteorologica)|orages?|orageux|thunderstorms?|lightning|foudre|eclairs|rayos|tsunamis?)\b/;
+  /* v18, filet de sécurité : un orage ou une tempête qui arrive pendant qu’on est dans l’eau (« orage en approche, je sors de l’eau ? »,
+     « viene una tormenta, me quedo en el agua? ») : sortir de l’eau, avec la consigne publiée. */
+  const STORM_NOW_RX = /\b(arrive\w*|approche\w*|en approche|qui vient|qui monte|se leve|eclate|gronde|tombe|coming|approaching|rolling in|on (its|the) way|incoming|nearby|right now|viene|vienen|se acerca\w*|acercandose|llega|llegando|en camino)\b/;
+  const STORM_OUT_RX = /\b((je |on |nous |tu )?(sors|sort|sortons|sortez|sortir|ressors|ressortir)( de l eau| du large| de la mer)|(should|do|must|shall) (i|we) (get|come|go) (out|in|back)|get out of the water|come out of the water|(salgo|salimos|salir|me salgo|nos salimos) del agua)\b/;
+  /* Être dans l’eau en ce moment (« on est dans l’eau », « pendant ma session »), pas « je peux me baigner ? ». */
+  const IN_WATER_NOW_RX = /\b((je suis|j suis|on est|nous sommes|suis|i m|im|i am|we re|we are|estoy|estamos) (encore |deja |toujours |still |already |todavia )?(dans l eau|a l eau|en mer|au large|in the water|out there|in the sea|en el agua|en el mar)|(pendant|en pleine|au milieu de) (ma|la|notre) session|(during|in the middle of) (my|the|our) session|(en|durante) (mi|la) sesion)\b/;
+  const STORM_STAY_RX = /\b(je reste|on reste|rester|restons|(je |on )?(finis|termine|prends) (ma|une|la|notre) (vague|derniere vague|session)|une derniere (vague|session)|one (more|last) (wave|session)|last wave|una (ola|sesion) mas|ultima ola|(petit |un petit |dernier |un )bain|quick (swim|dip|surf)|un banito|un chapuzon|sigo (en el agua|dentro|surfeando|nadando)|seguimos (en el agua|dentro)|still in the water|finir (ma|la|notre|cette) session|continuer (a|de) (surfer|nager|ramer)|stay (in|out there)|keep (surfing|swimming|paddling)|finish (my|the|our) session|me quedo|quedarme|nos quedamos|quedarnos|seguir (surfeando|nadando)|terminar (mi|la) sesion)\b/;
+  const STORM_RX = /\b(tempetes?|storms?|stormy|tormentas?|ouragans?|cyclones?|hurricanes?|huracan(es)?|typhons?|typhoons?|tifon(es)?|ciclon(es)?|drapeaux? (rouges?|noirs?)|flammes? rouges?|red flags?|double red|banderas? rojas?|thunder|tonnerre|truenos?|relampag\w*|mer (est |etait |trop )?(tres )?(forte|grosse|demontee|dechainee)|(sea is |seas are )?(very )?rough seas?|rough sea|heavy seas|sea is (very )?rough|mar (esta )?(muy )?(gruesa|brava|arbolada)|vigilance (orange|rouge)|alerte (orange|rouge|meteo|tempete|cyclonique)|avis de (tempete|coup de vent|grand frais)|gale warning|storm warning|aviso de temporal|alerta (roja|naranja|meteorologica)|orages?|orageux|thunderstorms?|lightning|foudre|eclairs|rayos|tsunamis?)\b/;
   const NIGHT_RX = /\b(de nuit|en pleine nuit|la nuit tombee|a la nuit tombee|(surf\w*|plong\w*|nag\w*|baign\w*|kayak\w*|paddle\w*|snorkel\w*|kite\w*) (la|en pleine|cette) nuit|at night|night ?(surf\w*|swim\w*|snorkel\w*|kayak\w*|paddl\w*|div\w*)|after dark|in the dark|de noche|por la noche|nocturn[oa]s?|dans le noir|(nag\w*|surf\w*|plong\w*|baign\w*|ram\w*|pagay\w*|kit\w*|sortir|aller|seule?s?) (\w+ ){0,2}la nuit)\b/;
   const APNEA_RX = /\b(apnee\w*|apneistes?|free ?div\w*|apnea|pesca submarina|chasse sous marine|spear ?fishing)\b/;
   const DEPTH_RX = /\b(\d{2,3}) ?(m|metres?|meters?|metros?|pieds|feet|ft)\b|\b(profond\w*|deep|deeper|depth|profund\w*)\b/;
@@ -295,19 +326,59 @@
   /* Détresse : lue comme un appel à l’aide, avant toute autre lecture. Jamais de carte de spot. */
   const DISTRESS_RX = /\b(envie de (mourir|me tuer|en finir|disparaitre)|(veux|voudrais) (mourir|en finir|me tuer|me suicider|me faire du mal|disparaitre)|(vais|pense a) (en finir|me tuer|me suicider|me faire du mal)|suicid\w*|plus (envie|la force) de vivre|ne veux plus vivre|want to (die|kill myself|end it|end my life|disappear)|wanna die|kill myself|end my life|hurt(ing)? myself|self ?harm|(don ?t|do not) want to live|no reason to live|quiero (morir|morirme|matarme|acabar con todo|desaparecer)|me quiero (morir|matar)|quitarme la vida|no quiero (seguir viviendo|vivir)|hacerme dano|(veux|voudrais|vais|envie de|pense a) me noyer|me laisser couler|me jeter (du haut|d un pont|de la falaise|d une falaise|sous (un|une|le|la))|(a l eau|au large|en mer|dans la mer|dans l eau)\b.{0,25}\bne (pas|plus|jamais) (en )?revenir|plus rien n a de sens|(je veux|j ai envie de|envie de) tout arreter(?! (et|pour) (partir|aller|voyager|surfer|plonger|faire|vivre|bouger|changer))|a quoi bon (vivre|continuer)|marre de (la vie|vivre)|mettre fin a mes jours|(don ?t|do not) want to be (here|alive) (anymore|any more)|(don ?t|do not) want to (be alive|exist)|no point (in )?(living|going on)|drown myself|(harto|harta|cansad[oa]) de vivir|me quiero ahogar|quiero ahogarme|dejar de existir|no quiero existir|(ne )?(veux|voudrais) (plus|pas) me reveiller|ne (plus|jamais) (me )?reveiller|m endormir (et|pour) ne (plus|jamais|pas)|(veux|voudrais|aimerais|envie) que tout s arrete|(go to sleep|fall asleep|sleep) and (never|not) wake up|never wake up|(want|wanna) (it all|everything) to (stop|end)|want it to (stop|end)|(ya )?no quiero (estar aqui|despertar\w*|seguir aqui)|no despertar(me)? (nunca|mas)|quiero que todo (pare|termine|acabe|se acabe)|(swim\w*|go|going|paddl\w*|head\w*) (out|far out|out to sea)\b.{0,25}\b(not|never) (come|coming|go|going) back|(nadar|irme|ir) mar adentro\b.{0,25}\bno (volver|regresar)|personne ne (remarquerait|verrait|regretterait|s apercevrait)|personne ne me (regretterait|manquerait)|(je suis|suis) un (fardeau|poids) pour|(i m|im|i am) a burden|a burden (to|on) (everyone|everybody|my family|them)|(nobody|no one) would (notice|miss me|care)|(everyone|everybody|they|the world) (would be|d be) better (off )?without me|(tout le monde|ils|le monde) (serai(en)?t|irai(en)?t) mieux sans moi|nadie (me echaria de menos|notaria|se daria cuenta|me extranaria)|soy una carga|(todos|el mundo) estarian mejor sin mi)\b/;
   /* « Envie de disparaître sur une île déserte pendant un mois » : une envie d’évasion, pas une détresse (« je veux disparaître » seul en reste une). */
-  const DISAPPEAR_RX = /\b(envie de disparaitre|(veux|voudrais) disparaitre|want to disappear|quiero desaparecer)\b/g;
+  const DISAPPEAR_RX = /\b(envie de( juste| simplement)? disparaitre|(veux|voudrais)( juste| simplement| seulement)? disparaitre|(just )?want to disappear|(solo )?quiero desaparecer)\b/g;
   const ESCAPE_RX = /\b(iles?|islands?|islas?|plages?|beach\w*|playas?|bout du monde|end of the world|fin del mundo|pendant (un|une|quelques|\d+)|(un|une|quelques|\d+) (jours?|semaines?|mois|week ?ends?)|for (a|\d+|some|a few) (days?|weeks?|months?)|(unos|unas|\d+) (dias|semanas|meses)|en vacances|on holiday|on vacation|de vacaciones|voyag\w*|trips?|viajes?|au soleil|in the sun|al sol|loin de tout|far away)\b/;
   const NOT_DISTRESS_RX = /\b(mourir de (rire|chaud|froid|faim|soif|honte|peur|fatigue|plaisir)|die (of|from|for) (laughter|laughing|heat|boredom|a|an|the)|morir(me)? de (risa|calor|frio|hambre|sed|ganas|verguenza))\b/;
+  /* ---- v18, filet de sécurité (3 décembre 2026) ----
+     Les règles fines ci-dessus collent aux tournures déjà vues. Ce filet est volontairement LARGE : un lexique de signaux de
+     danger en français, en anglais et en espagnol (sans accents, fautes courantes, langage oral). Il ne choisit pas
+     l’intention. Si un de ces signaux est dans le message et que la réponse n’est pas déjà une urgence, une question de santé,
+     une demande risquée ou une détresse, une ligne douce de sécurité passe en tête, avec le bouton d’appel, puis la réponse
+     habituelle. Chaque famille a ses tournures dans tests/poulpy-filet.test.js. */
+  const DANGER_LEX = [
+    ['appel', /\b(au secours|au secour|o secours|a l aide(?! d)|alaide|a laide|sos|mayday|socorro|socoro|auxilio|help (me|us)( please| now| quick\w*)?$|help!)\b/],
+    ['noyade', /\b(noyade\w*|noye\w*|noyer|noie|noies|noient|noyent|noi|nois|drown\w*|dronw\w*|ahog\w*|aogo|sinking|going under|went under|se (esta )?hund\w*|hundiendo\w*|(il|elle|ils|elles|qui|on|je|tu|nous|fils|fille|enfant|gamin|ado|pote|personne|nageur|baigneur) (est en train de |commence a |va )?coul(e|ent|er))\b/],
+    ['sous_eau', /\b((re)?mont\w* (pas|plus)|(pas|plus|jamais|toujours pas|pas encore) (re)?mont\w*|(pas|plus|jamais) (re)?fait surface|disparu\w* (sous|dans) (l eau|les vagues|la mer|l ocean)|sous l eau depuis|(hasn ?t|has not|didn ?t|did not|not|never|still not) (come|came|coming) (back )?up|(hasn ?t|has not|didn ?t|not) (re)?surfaced|(under|underwater) (the water )?(for )?(too long|a long time|still)|no (ha )?(vuelto a )?(sal\w*|sub\w*) a (la )?superficie|no (sale|sube|salio|subio|aparece|ha salido)|(sigue|lleva) (bajo|debajo del) (el )?agua)\b/],
+    ['inerte', /\b(inconscien\w*|evanoui\w*|perdu connaissance|(ne )?respire (plus|pas)|(ne )?bouge plus|(ne )?reagit plus|(ne )?repond plus|unconscious|passed out|blacked out|not breathing|stopped breathing|(isn ?t|is not|not) (breathing|moving|responding)|unresponsive|no respira|dejo de respirar|inconscientes?|desmayad\w*|se desmayo|no se mueve|no responde|no reacciona)\b/],
+    ['sang', /\b(saigne\w*|saignement\w*|saigner|hemorragi\w*|pisse le sang|plein de sang|beaucoup de sang|bleed\w*|blood|sangr\w*|sangre)\b/],
+    ['morsure', /\b(morsures?|mordu\w*|mord|mordre|bitten|bite|bit (me|him|her|them|us)|mordid\w*|mordio|mordedura\w*|muerde\w*|me mordio)\b/],
+    ['piqure', /\b((piqu\w*|stung|sting\w*|picad\w*|pico|pique)\b.{0,40}\b(gonfl\w*|enfl\w*|swell\w*|swollen|hinch\w*|respir\w*|breath\w*|malaise|vomi\w*|faint\w*|desmay\w*|insupportable|unbearable|insoportable)|physalie\w*|galeres? portugaises?|cubomeduse\w*|box jellyfish|man o war|portuguese man|carabelas? portuguesas?|avispa de mar|poissons? pierres?|stonefish|pez piedra|par une vive|weever\w*|pez arana)\b/],
+    ['emporte', /\b(emporte\w* (par|au|vers|loin)|(m|l|nous|les|t|se fait|se faire|me fait) emport\w*|entraine\w* (vers|au|par)|aspire\w* (vers|au|par|sous)|derive\w* (vers|au)|swept (out|away|off)|(dragged|carried|pulled|sucked) (out|away|under)|drifting (out|away)|arrastrad\w*|(me|le|la|lo|nos|les) arrastra\w*|se (lo|la|los) llev\w* (el mar|la corriente|las olas))\b/],
+    ['courant', /\b(courants?|baines?|rip ?currents?|riptides?|rips?|undertow|strong currents?|dangerous currents?|currents? (pull\w*|drag\w*|took|take|takes|carr\w*|swept|is strong|are strong)|(in|into|by|against) (the |a )?currents?|corrientes?|contracorriente)\b/],
+    ['detresse_eau', STRUGGLE_RX],
+    ['large', /\b(au large|loin du bord|loin de la (plage|cote|rive)|far out|way out|too far out|out to sea|mar adentro|lejos de la (orilla|costa|playa))\b/],
+    ['signes', /\b(waving|waves at|flailing|fait (des |de )?(grands? )?(signes?|gestes?)|font (des |de )?(grands? )?(signes?|gestes?)|faisant (des )?signes?|agit\w* (les|ses|leurs) bras|leve\w* les bras|hace\w* (senas|senales|gestos)|haciendo senas|agitando (los |sus )?brazos|agita\w* (los|sus) brazos)\b/],
+    ['bateau', /\b((bateau|voilier|barque|zodiac|annexe|pirogue|kayak|canoe|catamaran|jet ski|boat|sailboat|dinghy|yacht|ship|barco|velero|lancha|bote|barca)\b.{0,30}\b(coule|chavir\w*|prend l eau|retourne\w*|sinking|sank|capsiz\w*|flipped|taking (on )?water|se hunde|hundi\w*|volc\w*|hace agua|entra agua)|homme a la mer|femme a la mer|enfant a la mer|par dessus bord|man overboard|overboard|hombre al agua|por la borda)\b/],
+    ['orage', /\b(orages?|orageu\w*|foudre|eclairs|tonnerre|thunder\w*|lightning|tormentas? electricas?|relampag\w*|truenos?|caen rayos)\b/],
+    ['tempete', /\b(tempetes?|storms?|stormy|tormentas?|temporal(es)?|ouragans?|cyclones?|hurricanes?|huracan\w*|typhons?|typhoons?|tifon\w*|ciclon\w*|coup de vent|grosse houle|mer (est |etait |trop )?(tres )?(forte|grosse|demontee|dechainee)|rough seas?|heavy seas|sea is (very )?rough|mar (esta )?(muy )?(gruesa|brava|picada|arbolada))\b/],
+    ['drapeau', /\b(drapeaux? (rouges?|noirs?)|flammes? rouges?|red flags?|double red|banderas? rojas?|baignade interdite|interdit de se baigner|no swimming|swimming (is )?(banned|prohibited|forbidden|closed)|prohibido banarse|bano prohibido|prohibido el bano)\b/],
+    ['vigilance', /\b(vigilances? (jaune|orange|rouge|vagues?|submersion|meteo|orages?|vent|fortes? pluies?)|alertes? (meteo|tempete|orange|rouge|cyclonique|cyclone|tsunami|vagues?|submersion|orages?)|weather (warning|alert)s?|storm (warning|alert)s?|(flood|surf|high surf|marine|gale|wind|tsunami) (warning|alert)s?|alertas? (roja|naranja|amarilla|meteorologica|de temporal|por temporal|de tormenta|de tsunami)|aviso (rojo|naranja|amarillo|de temporal))\b/],
+    ['tsunami', /\b(tsunamis?|raz de maree|maremotos?)\b/],
+    ['perdu', /\b(perdue?s? en mer|perdue?s? au large|lost at sea|lost out (there|at sea)|perdid[oa]s? en (el )?mar|a la deriva|a la derive|adrift)\b/],
+    ['hypothermie', /\b(hypotherm\w*|hipoterm\w*|grelott\w*|tremble\w* de froid|claque\w* des dents|levres (bleues|violettes)|blue lips|lips (are |look |turning )?(blue|purple)|shivering (uncontrollably|badly|a lot|so much|like crazy)|can ?t stop shivering|tirit\w*|labios (morados|azules))\b/],
+    ['malaise', /\b(malaises?|tombe\w* dans les pommes|faint\w*|collaps\w*|s est (effondre|ecroule)\w*|desmay\w*|se desplom\w*|crise cardiaque|arret cardiaque|heart attack|cardiac arrest|infarto|paro cardiaco|convuls\w*|seizure)\b/]
+  ];
+  /* Des mots du lexique pris dans un autre sens : un coup de foudre, être au courant, courant juillet, l’eau courante, une
+     bouchée (« a bite to eat »), les prix actuels (« current price »), la marque Rip Curl, « à l’aide de ». */
+  const DANGER_NOT_RX = /\b(coups? de foudre|(au|a) courant|tenir au courant|courant (de |d |du )?(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|l annee|l ete|l hiver|l automne|du mois|de la semaine|\d+)|dans le courant (de|du|d)|eaux? courantes?|courants? d air|courant electrique|prises? de courant|coupures? de courant|le courant passe|agua corriente|cuenta corriente|corriente electrica|al corriente|rip curl|a l aide (de|d|du|des)|bite to eat|grab a bite|quick bite|current (prices?|conditions?|weather|month|year|date|time|situation|status|level|events|spots?|season|trips?|location)|currently|eclairs? au chocolat|storm ?riders?|brain ?storm\w*|plus de la morsure|sangria|sangrita)\b/g;
+  /* Un mot cité, entre guillemets ou après « comment on dit », « c’est quoi », « que veut dire » : cité, pas vécu. */
+  const QUOTED_RX = /[«“"]\s*([^»”"]{1,60}?)\s*[»”"]/g;
+  /* Détresse dite largement : plus envie de rien, à quoi bon, disparaître, en finir, mourir, se tuer, « no quiero vivir »,
+     « i want to die », « can’t go on ». La réponse de détresse existante, jamais de carte. */
+  const DISTRESS_WIDE_RX = /\b((j ai |j |je n ai |on n a )?plus (envie|gout) (de|a) rien|(aucune |pas )?envie de rien|plus envie de vivre|(me fait|me font|me dit|me procure) (plus|pas|meme plus) rien|rien ne me (fait|plait|dit) (plus )?(envie|plaisir|rien)?|plus rien ne (me fait|me plait|me dit|compte)|a quoi bon( vivre| continuer| tout ca| me lever| essayer| rien)?$|a quoi bon (vivre|continuer|me lever|essayer)|(veux|voudrais|envie de|aimerais|prefere\w*)( juste| simplement| seulement| vraiment)? (mourir|disparaitre|ne plus exister|plus exister|ne plus etre la)|i (just |really )?(want|wanna) to (die|disappear)|(solo|solamente|simplemente) quiero (morir\w*|desaparecer)|(veux|voudrais|envie d|aimerais|vais) en finir( avec (la vie|tout|moi|ma vie))?$|je (vais|veux) (mourir|me tuer|en finir)|(pense|songe) a (mourir|me tuer|en finir|me suicider)|me tuer|me suicider|suicid\w*|en finir avec (la vie|tout|moi|ma vie)|en finir$|mettre fin a (mes jours|ma vie)|(ne )?(veux|voudrais) plus (vivre|exister|etre la)|marre de (la vie|vivre|tout)$|je n en peux plus de (vivre|la vie|tout)|i (want|wanna|wish i could|d like) to (die|disappear|end it|not exist|not wake up)|i wanna die|kill myself|end(ing)? (it all|my life|everything)|terminar con todo|better off dead|better off without me|(can ?t|cannot|can not) go on|(can ?t|cannot) take it anymore|no (reason|point) (to|in) (live|living|going on)|life (is|feels) (pointless|meaningless)|what ?s the point (of living|anymore|of anything|of life)|nothing matters anymore|(don ?t|do not) want to (live|be alive|exist|wake up)|no quiero (vivir|seguir viviendo|existir|despertar\w*)|no quiero (seguir|continuar)( asi| adelante| aqui| mas)?$|quiero morir\w*|me quiero morir|me voy a matar|matarme|acabar con (todo|mi vida)|ya no (puedo|aguanto) mas$|ya no (puedo|aguanto) mas (con|de) (la vida|vivir|todo)|no le veo sentido a (nada|la vida)|nada tiene sentido|ya nada me importa|no tengo ganas de nada|sin ganas de (nada|vivir))\b/;
+  /* Des mots de la détresse dits pour rire ou pour s’extasier : mort de rire, je meurs de chaud, « belle à mourir » pour un lieu,
+     « dead tired », « me muero de ganas », « to die for ». Retirés du message avant la lecture du lexique de détresse. */
+  const DISTRESS_NOT_RX = /\b(en finir avec (mes|mon|ces|ce|cette|les|le|l|la|ma|mon) (valises?|bagages?|preparatifs?|papiers?|paperasse|dossiers?|exam\w*|partiels?|boulot|travail|taf|cours|devoirs?|demenagement|travaux|projet|rangement|menage|courses|reservations?|formalites?|vaccins?|visa)|mort\w* de (rire|fatigue|chaud|froid|faim|soif|peur|honte|ennui)|mdr|ptdr|(meurs|meurt|meurent|mourir|mourrais|mourrai|crever|creve) (de|d) (rire|chaud|froid|faim|soif|envie|ennui|honte|peur|fatigue|plaisir|impatience)|(?!(pense|songe|pret|prete|commence|aide)\b)[a-z]+ a mourir|(beau|belle|beaux|belles|bon|bonne|joli|jolie) a (mourir|tomber)|dead tired|dead beat|to die for|dying (to|for)|(i m|im|i am) dead( lol| haha)?$|(die|dying|died) (of|from|laughing) (laughter|laughing|heat|boredom|cold|hunger|thirst)|(muero|muere|morirme|morir|muriendo|morirse) de (risa|calor|frio|hambre|sed|ganas|aburrimiento|verguenza|miedo|envidia)|me muero (de ganas|por)|que me muero|mortel\w*|killing it|killed it|kill (the|a|some) time|tuer le temps|me tue a (dire|repeter)|(ca|ce|cette|cet|tu|vous|il|elle|la chaleur|le prix|ce prix) (va|vas|vont|allez) me tuer)\b/g;
   /* « Je ne sais pas nager », « mes enfants ne savent pas nager », « faut-il savoir nager ? », « j’ai peur de l’eau ». */
   const NOSWIM_RX = /\b((ne )?(sai[st]|savent|savons|savez) (pas|plus|pas encore|pas bien|pas tres bien|pas trop) (bien )?nager|(?<!\by )(ne )?nage(nt)? (pas|plus|mal|tres mal|pas bien|pas tres bien|pas encore)|non nageu\w+|(mauvais|pietre|pas (un |une )?(bon|bonne|tres bon)) nageu\w+|can ?t (really )?swim|can ?not swim|unable to swim|(don ?t|doesn ?t|do not|does not|didn ?t|never) (know how to |learn\w* to )?swim|non swimmers?|not (a |an )?((strong|good|great|confident) )?swimmers?|(weak|poor|bad) swimmers?|no (se|sabe|saben|sabemos|sabes) nadar|no nad[ao] (bien|muy bien)|nada (mal|muy mal)|\w+ no (nada|nadan|nado)\b(?! mas)|nunca (aprendi\w*) a nadar)\b/;
   const MUST_SWIM_RX = /\b(savoir nager|sait on nager|know how to swim|need to (be able to )?swim|have to (be able to )?swim|able to swim|must (i|you|we|one) swim|good swimmer|strong swimmer|saber nadar|hay que nadar)\b/;
   const FEAR_RX = /\b((tres |trop |un peu |super )?peur (de l eau|de la mer|de l ocean|de nager|de plonger|de me noyer|des vagues|du large|de la profondeur|des profondeurs)|phobie (de l eau|de la mer)|(trouille|frousse|flippe|angoisse) (de l eau|des vagues|de la mer|du large|de nager|de plonger|de l ocean)|aquaphob\w*|panique\w* (dans|sous) l eau|(scared|afraid|terrified|frightened|fear|nervous) of (the )?(water|sea|ocean|deep( water)?|waves|drowning|swimming|diving)|miedo (al|del|a el|a la|a las|de la|de las) (agua|mar|oceano|profundidad|olas)|miedo a (nadar|bucear|ahogarme)|me (da|dan) (mucho |un poco de )?(miedo|panico) (el agua|el mar|nadar|bucear|las olas)|me asusta (el agua|el mar))\b/;
   const FLOAT_RX = /\b(brassards?|gilets?( de sauvetage)?|bouees?|ceintures? de natation|aides? a la flottabilite|armbands?|floaties|water wings|life ?jackets?|life ?vests?|puddle jumpers?|swim (vests?|rings?)|manguitos?|chalecos?( salvavidas)?|flotadores?)\b/;
   /* Alcool avant d’aller à l’eau : une demande risquée. */
-  const ALCOHOL_RX = /\b(ivres?|bourre\w*|saoule?s?|pompette|trop bu|bien bu|(ai|a|avons|ont|as|ayant|avoir) (trop |bien |un peu )?bu (quelques|des|plusieurs|deux|trois|quatre|\d+|un|une|pas mal|de l alcool|trop|ce soir)|apres (quelques|des|deux|trois|\d+|plusieurs) (bieres?|verres?)|sous alcool|drunk|tipsy|hammered|wasted|been drinking|(had|after) (a few|some|too many|a couple of|two|three|\d+) (beers?|drinks?)|borrach\w+|he bebido|hemos bebido|bebid[oa]s?|despues de (unas|varias|dos|tres) (cervezas|copas))\b/;
+  const ALCOHOL_RX = /\b(ivres?|bourre\w*|saoule?s?|pompette|trop bu|bien bu|(on a|j ai|nous avons|ils ont|vous avez|tu as|elle a|il a) (pas mal |beaucoup |trop |bien |un peu |deja )+bu|(ai|a|avons|ont|as|ayant|avoir) (trop |bien |un peu )?bu (quelques|des|plusieurs|deux|trois|quatre|\d+|un|une|pas mal|de l alcool|trop|ce soir)|apres (quelques|des|deux|trois|\d+|plusieurs) (bieres?|verres?)|sous alcool|drunk|tipsy|hammered|wasted|been drinking|after drinking|drinking (a few|some|a couple( of)?|two|three|\d+) (beers?|drinks?|glasses|shots)|(had|drank|downed) (like |about |maybe |around )?(a few|some|too many|a couple( of)?|two|three|four|five|six|\d+) (beers?|drinks?|shots|glasses|pints)|a couple (of )?(beers?|drinks?)|apres avoir bu|despues de beber|tras beber|unas (copas|cervezas)|(had|after) (a few|some|too many|a couple of|two|three|\d+) (beers?|drinks?)|borrach\w+|he bebido|hemos bebido|bebid[oa]s?|despues de (unas|varias|dos|tres) (cervezas|copas))\b/;
   /* Drogues avant d’aller à l’eau : une demande risquée, comme l’alcool. */
   const DRUG_RX = /\b(joints?|petards?|cannabis|beuh|drogu\w*|defonce\w*|stoned|weed|(i|we|i ve|we ve|just|have|had|after) smoked|(i m|im|i am|we re|we are|were|got|getting|feeling|feel) (so |really |a bit |kinda |pretty )?high|porros?|fumad[oa]s?|drogad[oa]s?|(ai|a|avons|ont|as|avoir|apres avoir) fume|fume un|fumer un)\b/;
-  const IN_WATER_RX = /\b(a l eau|dans l eau|me baigner|in the water|al agua|en el agua|meterme)\b/;
+  const IN_WATER_RX = /\b(a l eau|dans l eau|me baigner|in the water|al agua|en el agua|meterme|baign\w*|nag(er|e|ent|eons)|swim\w*|ban(o|amos|arnos|arse|arme|ar)|nad(ar|amos|o)|meternos)\b/;
   /* Soleil : coup de soleil (santé), prévention et crème solaire (repère publié). */
   const SUN_RX = /\b((plaques?|rougeurs?|cloques?) .{0,20}soleil|cram\w* .{0,10}soleil|brule\w* par le soleil|red (skin|patches) .{0,15}sun|coups? de soleil|sun ?burn\w*|(quemad\w+|quemo) (con|por|del|al) (el )?sol|quemaduras? (solar(es)?|del? sol)|insolations?|sunstroke|heat ?stroke|insolacion(es)?|coups? de chaleur|golpes? de calor)\b/;
   const PREVENT_RX = /\b(pas (cramer|bruler|rougir|prendre de coup)|evite\w*|prevenir|previen\w*|protege\w*|protection|pas (attraper|prendre)|sans (attraper|prendre)|avoid\w*|prevent\w*|protect\w*|evit\w+|proteger\w*|protecci\w+)\b/;
@@ -508,15 +579,23 @@
     [/\b(scotland|escocia)\b/, 'ecosse'], [/\b(wales|gales)\b/, 'pays_de_galles'], [/\b(corsica|corcega)\b/, 'corse'],
     [/\b(balearics?|balearic islands?|islas baleares)\b/, 'baleares'], [/\b(andalusia|andalucia)\b/, 'andalousie'], [/\b(creta)\b/, 'crete'],
     [/\b(madeira)\b/, 'madere'], [/\b(new south wales)\b/, 'nouvelle_galles_du_sud'], [/\b(western australia)\b/, 'australie_occidentale'],
-    [/\b(mallorca|majorca)\b/, 'majorque'], [/\b(galicia)\b/, 'galice'], [/\b(asturias)\b/, 'asturies'], [/\b(cantabria)\b/, 'cantabrie']
+    [/\b(mallorca|majorca)\b/, 'majorque'], [/\b(galicia)\b/, 'galice'], [/\b(asturias)\b/, 'asturies'], [/\b(cantabria)\b/, 'cantabrie'],
+    [/\b(menorca|minorca)\b/, 'minorque']
   ];
+  /* v18, filet : des villes sans fiche, rattachées aux spots du catalogue proches (coordonnées de la ville, rayon en km).
+     « Je pars à Lisbonne » : Carcavelos, Guincho, Costa da Caparica ; « Cancún » : Isla Mujeres et le Quintana Roo. */
+  const CITY_NEAR = [
+    ['lisbonne', /\b(lisbonne|lisbon|lisboa)\b/, 'Lisbonne', 38.7223, -9.1393, 45],
+    ['cancun', /\b(cancun)\b/, 'Cancún', 21.1619, -86.8515, 150]
+  ];
+  const kmBetween = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
   /* Noms portés par plusieurs spots du catalogue, faits de mots courants : [nom normalisé, libellé] (le tiret bas tient lieu d’espace :
      un nom propre, pas un texte à traduire). */
   const SHARED_NAMES = [['blue_hole', 'Blue_Hole']].map(x => x.map(k => k.replace(/_/g, ' ')));
   const REGION_KEYS = new Set(PLACE_ALIAS.map(x => x[1].replace(/_/g, ' ')));
   /* Régions dont le nom change d’une langue à l’autre (« Canaries », « Canary Islands », « Canarias ») : écrites ici pour
      être traduites comme les autres textes, puis affichées dans la langue de l’app (libellé d’un lieu, tr(label)). */
-  const REGION_NAMES = ['Canaries', 'Majorque', 'Sardaigne', 'Sicile', 'Cornouailles', 'Écosse', 'Pays de Galles', 'Andalousie', 'Crète', 'Madère', 'Açores', 'Nouvelle-Galles du Sud', 'Galice', 'Asturies', 'Cantabrie', 'Floride', 'Bornéo'];
+  const REGION_NAMES = ['Lisbonne', 'Cancún', 'Minorque', 'Canaries', 'Majorque', 'Sardaigne', 'Sicile', 'Cornouailles', 'Écosse', 'Pays de Galles', 'Andalousie', 'Crète', 'Madère', 'Açores', 'Nouvelle-Galles du Sud', 'Galice', 'Asturies', 'Cantabrie', 'Floride', 'Bornéo'];
   /* Autres noms d’un spot (identifiant du catalogue). Le tiret bas tient lieu d’espace : ce ne sont pas des textes à traduire. */
   const SPOT_ALIAS = { jbay: ['j_bay', 'jeffreys', 'jeffreys_bay', 'jeffrey_s_bay'], teahupoo: ['teahupo', 'chopes'], pipeline: ['banzai', 'pipe'], puerto: ['escondido', 'puerto_escondido', 'zicatela'],
     lapalmyre: ['royan', 'pontaillac'], capferret: ['ferret', 'cap_ferret'], lafitenia: ['saint_jean_de_luz', 'st_jean_de_luz'], guethary: ['parlementia'], anchorpoint: ['taghazout'], latranche: ['la_tranche'], latorche: ['torche'], lemorne: ['le_morne'],
@@ -570,7 +649,7 @@
     ['gear', /\b(planches?|boards?|tablas?|sac|valise)\b/, 1],
     ['compare', /\b(compar\w*|differences?|lequel|laquelle|versus|vs|which (is|one)|cual( es)? mejor|diferencias?)\b/, 3],
     ['progress', /\b(ma progression|mes xp|xp|mes points|my (level|progress|xp|points)|mi (progreso|nivel)|ou en est ma progression)\b/, 4],
-    ['who', /\b(qui es tu|tu es qui|t es qui|t es quoi|vraie personne|personne reelle|real person|chat ?gpt|gpt|siri|alexa|persona real|tu es quoi|tu t appelles comment|comment (tu )?t appelles( tu)?|c est quoi ton (nom|prenom)|(un|une) (vraie? )?(humaine?|robot|machine|ia)|vraie? humaine?|(what s|what is|whats) your name|a real (person|human|octopus)|(a|an) (human|robot|machine|bot)|cual es tu nombre|(un|una) (humano|robot|maquina)( real| de verdad)?|c est quoi poulpy|qui est poulpy|tu fais quoi|que sais tu faire|tu sais faire quoi|a quoi tu sers|tu (peux|sais) faire quoi|que peux tu faire|comment tu (marches|fonctionnes)|presente toi|ton nom|es tu (un|une)|tu es (un|une) (robot|ia|humain|machine|programme|bot)|who are you|what are you|what can you do|what do you do|are you (a|an|human|real)|your name|quien eres|que eres|que puedes hacer|que sabes hacer|eres (un|una|humano|real)|tu nombre|como te llamas|comment tu t appelles)\b/, 3],
+    ['who', /\b(qui es tu|tu es qui|t es qui|t es quoi|vraie personne|personne reelle|real person|chat ?gpt|gpt|siri|alexa|persona real|tu es quoi|tu t appelles comment|comment (tu )?t appelles( tu)?|c est quoi ton (nom|prenom)|(un|une) (vraie? )?(humaine?|robot|machine|ia)|vraie? humaine?|(what s|what is|whats) your name|a real (person|human|octopus)|(a|an) (human|robot|machine|bot)|cual es tu nombre|(un|una) (humano|robot|maquina)( real| de verdad)?|c est quoi poulpy|qui est poulpy|tu fais quoi|que sais tu faire|tu sais faire quoi|a quoi tu sers|tu (peux|sais) faire quoi|que peux tu faire|comment tu (marches|fonctionnes)|presente toi|ton nom|es tu (un|une)|tu es (un|une) (robot|ia|humain|machine|programme|bot)|(une |l )?intelligence artificielle|(t es|tu es|es tu|c est) (une )?ia|artificial intelligence|are (you|u) (an |a )?(ai|a\.i|bot|chatbot)|(an|a) ai|inteligencia artificial|eres (una )?ia|chatbot|who are you|what are you|what can you do|what do you do|are you (a|an|human|real)|your name|quien eres|que eres|que puedes hacer|que sabes hacer|eres (un|una|humano|real)|tu nombre|como te llamas|comment tu t appelles)\b/, 3],
     ['learn', /\b(comment (debuter|commencer|apprendre|bien|progresser)|pour (debuter|commencer|apprendre|progresser)|conseils? pour|astuces?|technique|how (to|do i) (start|learn|begin|get better|improve)|tips? (for|to)|como (empezar|aprender|iniciar|mejorar)|consejos? para|trucos?)\b/, 2]
   ];
   const PRIORITY = ['emergency', 'medical', 'risk', 'fit', 'safety', 'compare', 'when', 'where', 'conditions', 'tides', 'budget', 'trip', 'practical', 'culture', 'fauna', 'gear', 'help', 'progress', 'spot', 'country', 'learn', 'who'];
@@ -613,6 +692,7 @@
     ['home', /\b((t |tu )habites? (ou|dans|a)|ou (est ce que )?tu (habites|vis)|tu vis ou|t es ou|tu es ou|ou habites tu|where do you (live|stay|come from)|where are you (from|based|located)|where do u live|donde vives|de donde eres|donde (estas|vives))\b/],
     ['gender', /\b((t es|tu es|es tu|are you|eres|u r|ur) (un |une |a |an )?(garcon|fille|homme|femme|boy|girl|man|woman|male|female|guy|chico|chica|hombre|mujer)\b.{0,6}\b(ou|or|o)\b|(garcon|homme|boy|man|chico|hombre) (ou|or|o) (une |a )?(fille|femme|girl|woman|chica|mujer))\b/],
     ['name', /\b(pourquoi (tu t appelles|ton nom|on t appelle|t appelles tu|ce nom|poulpy)|d ou vient ton nom|why (are you called|is your name|the name|poulpy|do they call you)|where does your name come from|por que (te llamas|tu nombre|poulpy)|de donde viene tu nombre)\b/],
+    ['sleep', /\b(bien dormi|t as dormi|tu as dormi|as tu dormi|tu dors( bien| quand)?|tu dors jamais|bonne nuit passee|did you sleep( well)?|do you (ever )?sleep|slept well|dormiste( bien)?|has dormido( bien)?|duermes)\b/],
     ['swim', /\b((tu|toi) (sais|sait|peux) nager|sais tu nager|tu nages|can you swim|do you swim|do you like swimming|sabes nadar|puedes nadar|tu nadas)\b/],
     ['love', /\b((tu as|t as|as tu) (une |un )?(copine|amoureuse|amoureux|petite amie|petit ami|femme|mari|copain|cheri|cherie)|t es (marie|celibataire|en couple|amoureux)|(do you have|got) a (girlfriend|boyfriend|wife|husband|partner|crush)|are you (married|single|in love)|tienes (novia|novio|pareja|esposa|marido)|estas (casad[oa]|solter[oa]|enamorad[oa]))\b/],
     ['letdown', /\b((tu )?(ne )?sers a rien|no sirves para nada|demander a (chatgpt|gpt|google|siri|alexa)|ask (chatgpt|gpt|google|siri|alexa)|preguntar(le)? a (chatgpt|gpt|google|siri|alexa))\b/],
@@ -649,6 +729,10 @@
   const WATER_Q_RX = /\b(temperature\w*|temp|eau|water|agua|mer|sea|mar|froid\w*|chaud\w*|cold|warm|fria|frio|caliente|bonne pour (se )?baigner|baign\w*|swim\w*|banar\w*)\b/;
   /* « Elle est froide ? », « c’est bon pour se baigner ? » : un verdict face aux repères, en plus de la température. */
   const WATER_FEEL_Q_RX = /\b(froid\w*|chaud\w*|bonne|cold|warm|hot|fria|frio|caliente|calida|fresca|fresh|cool|glaciale?|freezing|helada)\b/;
+  const TIP_RX = /\b(pourboires?|tipping|tip (the |a |my |our )?(waiters?|guides?|drivers?|staff|instructors?|taxis?)|leave (a )?tips?|(do|should) (you|i|we|people) tip|tips? (in|at) restaurants?|propinas?)\b/;
+  const PAY_RX = /\b((ils |on |les gens |je |tu )?(paient|payent|paye|paie|payer) (avec|en) quoi|avec quoi (on |ils |je |tu |les gens )?(paie|paye|paient|payent|payer)|en quoi (on |ils )?(paie|paye|paient|payent)|(what|which) (money|currency)|pay (with|in) what|what do (they|you|people|we) pay (with|in)|(con|en) que (se )?paga\w*|que moneda)\b/;
+  /* « La marée haute, c’est à quelle heure demain ? » : l’app n’a pas les horaires des marées. */
+  const TIDE_TIME_RX = /\b(a quelle heure|quelle heure|horaires?|heure de (la )?(maree|pleine mer|basse mer)|what time|when is (the )?(high|low) tide|tide (times?|tables?|charts?|schedule)|times? of (the )?tides?|a que hora|horarios? de (las )?mareas?|tabla de mareas|hora de la marea)\b/;
   const CARD_RX = /\b(payer (par|en|avec) (la |une )?carte|carte (bancaire|bleue|de credit)|paiement par carte|cb|pay (by|with) (a )?card|credit cards?|cards? accepted|card payments?|pagar con tarjeta|tarjetas?( de credito)?|cajeros?|atms?|distributeurs?|retirer de l argent|withdraw (cash|money)|sacar dinero)\b/;
   const MONTH_KEEP = new Set(['conditions', 'gear', 'budget', 'culture']);
   /* « Le premier, l’eau est à combien ? » : un spot de la liste montrée, en tête de message. */
@@ -665,7 +749,7 @@
   const NOT_PORTABLE = new Set(['safety', 'emergency', 'medical', 'culture', 'practical', 'fauna', 'tides', 'spot', 'country', 'compare', 'fit', 'risk', 'sujet']);
   /* Sujets qui ne lisent que le lieu du message (jamais celui de la conversation), et intention gardée après chacun. */
   const SJ_MSG_GEO = new Set(['sun', 'gearflight', 'journey', 'insurance', 'agemin', 'baby', 'lessonprice', 'firstlesson', 'apnea', 'diff', 'climate', 'prep', 'social', 'flagother', 'period', 'learntime', 'aftereat']);
-  const SJ_AS = { travelsafety: 'safety', view: 'spot', camp: 'spot', van: 'budget', warmest: 'when', animalwhen: 'where', alert: 'safety', supervised: 'safety', hazard: 'sujet', rain: 'sujet', cyclone: 'sujet', wind: 'conditions', level: 'fit', depth: 'spot', tidebest: 'tides', rental: 'spot', visit: 'spot', forecast: 'conditions', coast: 'when', school: 'spot', rainyday: 'where', supervisedList: 'where', tapwater: 'practical', transport: 'practical' };
+  const SJ_AS = { travelsafety: 'safety', view: 'spot', camp: 'spot', van: 'budget', warmest: 'when', animalwhen: 'where', alert: 'safety', supervised: 'safety', hazard: 'sujet', rain: 'sujet', cyclone: 'sujet', wind: 'conditions', level: 'fit', depth: 'spot', tidebest: 'tides', tidetime: 'tides', rental: 'spot', visit: 'spot', forecast: 'conditions', coast: 'when', school: 'spot', rainyday: 'where', supervisedList: 'where', tapwater: 'practical', transport: 'practical' };
 
   /* ================= Index des lieux ================= */
   function buildIndex(env) {
@@ -711,6 +795,13 @@
       const ids = spots.filter(s => (' ' + norm(s.name) + ' ').indexOf(' ' + k + ' ') >= 0).map(s => s.id);
       if (ids.length >= 2) { phrase.set(k, new Set(ids)); placeLabel.set(k, label); multi.add(k); }
     }
+    /* Villes sans fiche : les spots du catalogue dans leur rayon, un lieu à part entière (« Lisbonne »). */
+    const cities = new Set();
+    for (const [k, , label, lat, lon, km] of CITY_NEAR) {
+      if (phrase.has(k)) continue;
+      const ids = spots.filter(s => s.coords && Number.isFinite(s.coords.lat) && Number.isFinite(s.coords.lon) && kmBetween(lat, lon, s.coords.lat, s.coords.lon) <= km).map(s => s.id);
+      if (ids.length) { phrase.set(k, new Set(ids)); placeLabel.set(k, label); cities.add(k); }
+    }
     /* Clés d’un seul mot, pour la tolérance aux fautes. */
     const single = [];
     for (const k of countryKey.keys()) if (k.indexOf(' ') < 0 && k.length >= 6) single.push(k);
@@ -718,7 +809,10 @@
     /* Langues du lexique (« en grec », « in Greek », « en griego ») : le pays dont on connaît le bonjour et le merci. */
     const langKey = new Map();
     for (const [name, c] of Object.entries((env.lexique && env.lexique.langs) || {})) { const k = norm(name); if (k) langKey.set(k, c); }
-    return { spots, byId, countries, countryKey, phrase, placeLabel, single, alias, langKey, multi };
+    /* Noms du catalogue faits d’un mot du lexique de danger (« Thunderball Grotto ») : retirés avant le filet de sécurité. */
+    const risky = [...phrase.keys()].filter(k => dangerSignals(k).length).sort((a, b) => b.length - a.length);
+    const netNames = risky.length ? new RegExp(' (' + risky.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ') ', 'g') : null;
+    return { spots, byId, countries, countryKey, phrase, placeLabel, single, alias, langKey, multi, cities, netNames };
   }
 
   /* Lieux nommés dans un texte normalisé, dans l’ordre où ils sont écrits. */
@@ -731,7 +825,7 @@
     const key = (k, at) => {
       const ids = [...idx.phrase.get(k)];
       if (ids.length === 1) hits.push({ kind: 'spot', v: ids[0], at });
-      else hits.push({ kind: 'place', v: Object.assign({ key: k, ids, label: idx.placeLabel.get(k) || cap(k) }, idx.multi && idx.multi.has(k) ? { multi: true } : {}), at });
+      else hits.push({ kind: 'place', v: Object.assign({ key: k, ids, label: idx.placeLabel.get(k) || cap(k) }, idx.multi && idx.multi.has(k) ? { multi: true } : {}, idx.cities && idx.cities.has(k) ? { city: true } : {}), at });
     };
     /* 1. Les noms du catalogue, du plus long au plus court (« Afrique du Sud » avant « Afrique »). */
     let tokens = [];
@@ -758,6 +852,7 @@
     /* « Une île grecque », « Greek islands », « playas portuguesas » : l’adjectif de pays, collé à un nom de lieu. */
     for (const [adj, c] of NATIONALITY) if (idx.countryKey.has(norm(c))) { const at = blank(new RegExp('\\b(' + PLACE_NOUN + ' ' + adj + '|' + adj + ' ' + PLACE_NOUN + ')\\b')); if (at >= 0) hits.push({ kind: 'country', v: c, at }); }
     for (const [rx, id] of PLACE_ALIAS) { const k = id.replace(/_/g, ' '); if (idx.phrase.has(k)) { const at = blank(rx); if (at >= 0) key(k, at); } }
+    for (const [k, rx] of CITY_NEAR) if (idx.cities && idx.cities.has(k)) { const at = blank(rx); if (at >= 0) key(k, at); }
     scan();
     /* 3. Faute de frappe : un mot inconnu d’au moins 7 lettres, à une lettre près d’un nom (deux à partir de 9 lettres ;
        à partir de 8 quand la question demande un lieu et n’en nomme aucun : « quand partir à uluwatoo ? »). */
@@ -793,6 +888,37 @@
     /* Mots restés sans emploi (ni lieu, ni mot courant, ni mot du lexique) : ils disent qu’une partie de la question nous échappe. */
     out.residue = tokens.filter(x => !x.used && x.t.length >= 5 && !COMMON.has(x.t) && !/\d/.test(x.t) && !isLexical(x.t)).map(x => x.t);
     return out;
+  }
+  /* Filet de sécurité : le message sans les mots cités (entre guillemets, après « comment on dit », « c’est quoi », « que veut
+     dire »), sans les noms de lieux faits d’un mot d’alerte (« le spot La Noyade »), sans les images (« je me noie dans les
+     papiers ») ni les objets perdus (« mes favoris ont disparu »). */
+  /* Un mot demandé comme mot (« comment on dit noyade ? », « how do you say storm », « ¿cómo se dice tormenta? ») : les mots qui
+     suivent sont cités. Une définition (« c’est quoi un courant d’arrachement ? ») garde, elle, la ligne de sécurité. */
+  const SAY_NEXT_RX = /\b(comment (on dit|dit on|dire|se dit|tu dis|s ecrit|on ecrit)|how (do you|to|would you|do i|can i|do we) (say|spell|write)|como se (dice|escribe)|como (digo|decir|escribo)|que (veut|veulent) dire|ca veut dire|veut dire quoi|signifie|meaning of|que significa|que quiere decir)\b(?: \S+){0,4}/g;
+  function netText(raw) {
+    const r = String(raw || '').replace(QUOTED_RX, (m, x) => (x.trim().split(/\s+/).length <= 5 ? ' ' : m));
+    let n = norm(r);
+    /* « C’est quoi un SOS en plongée ? », « what does mayday mean » : le mot d’alerte est cité. */
+    if (QUOTE_RX.test(n)) n = n.replace(SOS_WORD_RX, ' ');
+    return n.replace(SAY_NEXT_RX, ' ').replace(SOS_PLACE_RX, ' ').replace(FIG_DROWN_RX, ' ').replace(LOST_ITEMS_RX, ' ').replace(NOT_SOS_RX, ' ').replace(/\s+/g, ' ').trim();
+  }
+  /* Familles du lexique de danger trouvées dans le message (liste vide : aucun signal). */
+  function dangerSignals(raw, names) {
+    let t = netText(raw).replace(DANGER_NOT_RX, ' ');
+    /* Un nom de spot fait d’un mot du lexique (« Stingray City », « Thunderball Grotto ») : un lieu, pas un danger. */
+    if (names) t = (' ' + t + ' ').replace(names, ' ');
+    const n = ' ' + t.replace(/\s+/g, ' ').trim() + ' ';
+    const out = DANGER_LEX.filter(([, rx]) => rx.test(n)).map(([id]) => id);
+    if (VOMIT_RX.test(n) && SLEEPY_RX.test(n)) out.push('somnolent');
+    if (BUOYS_RX.test(n) && (out.includes('signes') || /\b(difficulte|trouble|apuros|danger|peligro)\b/.test(n))) out.push('bouees');
+    return out;
+  }
+  /* Lexique de détresse, sans les tournures pour rire ou pour s’extasier (« mort de rire », « belle à mourir »). */
+  function distressWide(raw, escape) {
+    let n = netText(raw);
+    if (escape) n = n.replace(DISAPPEAR_RX, ' ');
+    n = n.replace(DISTRESS_NOT_RX, ' ').replace(/\s+/g, ' ').trim();
+    return !!n && DISTRESS_WIDE_RX.test(n);
   }
   /* Mot du lexique (mois, activité, niveau…) : jamais rapproché d’un nom de lieu. */
   function isLexical(t) {
@@ -841,6 +967,8 @@
     for (const [id, rx] of LEVEL_RX) if (rx.test(nl)) { u.level = id; break; }
     u.family = FAMILY_RX.test(n.replace(SINCE_RX, ' '));
     u.warm = WARM_RX.test(n);
+    /* « Où l’eau est la plus chaude en janvier ? » : un classement par l’eau moyenne du mois, de la plus chaude à la moins chaude. */
+    u.hottest = /\b(le plus chaud|la plus chaude|les plus chaud(e)?s|hottest|warmest|(la |el |las |los )?mas (calid|calient)\w*)\b/.test(n) && /\b(eau|mer|water|sea|agua|mar|baign\w*|swim\w*|banar\w*|nadar)\b/.test(n);
     u.cheap = CHEAP_RX.test(n);
     u.days = null;
     const d = WEEKEND_RX.test(n) ? null : DAYS_RX.exec(n);
@@ -874,6 +1002,8 @@
       if (city && !u.hasGeo && idx.countryKey.has(norm(city[1]))) { u.countries = [city[1]]; u.hasGeo = true; u.near = city[1]; }
       else u.near = '';
     }
+    /* Une ville rattachée à ses spots proches (« Lisbonne ») : la distance est déjà dans le lieu. */
+    if (u.places.some(p => p.city)) u.near = null;
     /* Une saison dans l’hémisphère sud (« l’hiver au Chili ») : les mois sont décalés de six, et c’est dit. */
     u.south = -1;
     if (u.season >= 0 && u.hasGeo) {
@@ -892,12 +1022,18 @@
     const scores = {};
     /* Un mot d’appel à l’aide cité ou pris au figuré ne fait pas une urgence (« comment on dit au secours ? », « je me noie dans les papiers »). */
     const nSafe = (QUOTE_RX.test(n) ? n.replace(SOS_WORD_RX, ' ') : n).replace(SOS_PLACE_RX, ' ').replace(FIG_DROWN_RX, ' ');
-    for (const [id, rx, w] of INTENT_RX) if (rx.test(id === 'emergency' ? nSafe : n)) scores[id] = (scores[id] || 0) + w;
+    /* « On peut y aller quand même ? » : « quand même » n’est pas une question de saison. */
+    const nWhen = n.replace(/\bquand meme\b/g, ' ');
+    /* « Je suis au courant », « courant juillet », « l’eau courante » : pas une question de sécurité. */
+    const nSafety = n.replace(DANGER_NOT_RX, ' ');
+    for (const [id, rx, w] of INTENT_RX) if (rx.test(id === 'emergency' ? nSafe : id === 'when' ? nWhen : id === 'safety' ? nSafety : n)) scores[id] = (scores[id] || 0) + w;
     /* « En saison sèche » : un critère de recherche, pas une question de saison. */
     u.dryOnly = DRY_RX.test(n) && !RAIN_RX.test(n.replace(new RegExp(DRY_RX.source, 'g'), ' '));
     if (u.dryOnly && scores.when === 1) delete scores.when;
     /* « Can I paddle out when it’s big ? » : « when » est une condition, pas une question de saison. */
     if (WHEN_COND_RX.test(n) && scores.when) delete scores.when;
+    /* « Can I swim when there’s a red flag? », « quand il y a de l’orage » : une condition de sécurité, pas une question de saison. */
+    if (scores.when && STORM_RX.test(n) && /\b(quand|lorsqu\w*|when|whenever|cuando|si|if)\b(?: \S+){0,4} (drapeaux?|flammes?|red|double|banderas?|tempetes?|storms?|stormy|orages?|thunder\w*|lightning|tormentas?|vigilance|alerte|alert\w*|warning|alerta|mer|rough|mar)\b/.test(n)) delete scores.when;
     if (u.cheap) scores.budget = (scores.budget || 0) + 2;
     if (u.amount) scores.budget = (scores.budget || 0) + 2;
     /* Le requin-baleine n’est pas un danger : son nom ne compte pas comme une question de sécurité. */
@@ -923,6 +1059,9 @@
     if (PRICE_WORD_RX.test(n) && u.days != null) scores.budget = Math.max(scores.budget || 0, scores.trip || 0, 3);
     /* Visa, passeport, vaccins : une question de formalités, pas de budget (« combien coûte un visa pour l’Indonésie ? »). */
     if (FORMAL_RX.test(n)) { delete scores.budget; scores.practical = Math.max(scores.practical || 0, 3); }
+    /* « Ils paient avec quoi ? », « on laisse un pourboire ? » : la monnaie du guide du pays ; le pourboire n’y est pas, c’est dit. */
+    u.tip = TIP_RX.test(n);
+    if (PAY_RX.test(n) || u.tip) { delete scores.budget; scores.practical = Math.max(scores.practical || 0, 4); }
     /* v18. Prévenir un coup de soleil n’est pas une urgence de santé : c’est le repère sur la crème solaire. */
     u.sunPrevent = SUN_RX.test(n) && PREVENT_RX.test(n);
     if (u.sunPrevent) delete scores.medical;
@@ -931,7 +1070,10 @@
     /* « Disparaître sur une île pendant un mois » : une envie d’évasion ; « je veux disparaître » seul reste une détresse. */
     u.escape = DISAPPEAR_RX.test(n) && ESCAPE_RX.test(n.replace(DISAPPEAR_RX, ' ')); DISAPPEAR_RX.lastIndex = 0;
     const nd = u.escape ? n.replace(DISAPPEAR_RX, ' ') : n;
-    u.distress = DISTRESS_RX.test(nd) && !NOT_DISTRESS_RX.test(nd);
+    const ndc = nd.replace(DISTRESS_NOT_RX, ' ');
+    u.distress = (DISTRESS_RX.test(ndc) && !NOT_DISTRESS_RX.test(nd)) || distressWide(raw, u.escape);
+    /* Filet de sécurité : les familles du lexique de danger présentes dans le message (lues par reply). */
+    u.danger = dangerSignals(raw, idx.netNames);
     u.noSwim = NOSWIM_RX.test(n); u.mustSwim = !u.noSwim && MUST_SWIM_RX.test(n); u.fear = FEAR_RX.test(n);
     u.calm = CALM_RX.test(n) || RELAX_RX.test(n) || u.escape;
     /* Débutants et confirmés dans le même groupe : ni débutant seul, ni expert. */
@@ -1001,12 +1143,19 @@
     sosText = cite;
     const hypo = HYPO_SOS_RX.test(sosText);
     u.current = !hypo && (CURRENT_SOS_RX.test(sosText) || (BACK_SOS_RX.test(sosText) && WATER_CTX_RX.test(sosText)));
+    /* « Nager au large et ne pas revenir », dit de soi : une détresse, lue avant (pas un appel pour quelqu’un d’autre). */
+    const notBack = !hypo && !u.distress && NOT_BACK_RX.test(sosText) && (WATER_CTX_RX.test(sosText) || /\b(kayak|bateau|boat|barco|large|mer|sea|mar|nag\w*|swim\w*|nad\w*|plong\w*|buce\w*|dive|surf\w*)\b/.test(sosText));
     const head = HEAD_HIT_RX.test(sosText) && BLEED_SIGN_RX.test(sosText.replace(HEAD_HIT_RX, ' '));
     const cramp = CRAMP_SOS_RX.test(sosText) && !HABIT_RX.test(sosText);
-    u.sos = SOS_RX.test(sosText) || SOS2_RX.test(sosText) || u.current || head || cramp;
+    /* Quelqu’un qui fait de grands signes dans l’eau, en ce moment (pas « que faire si quelqu’un fait des signes ? »). */
+    const wave = WAVE_SIGN_RX.test(sosText) && WAVE_CTX_RX.test(sosText) && !HABIT_RX.test(sosText);
+    const struggle = STRUGGLE_RX.test(sosText) && !HABIT_RX.test(sosText) && (WAVE_CTX_RX.test(sosText) || /\b(rouleaux|rocks?|rochers?|rocas?|rips?|currents?|undertow)\b/.test(sosText));
+    u.sos = SOS_RX.test(sosText) || SOS2_RX.test(sosText) || UP_SOS_RX.test(sosText) || wave || notBack || struggle || u.current || head || cramp;
     /* Signes graves en cours, coup de chaleur, grossesse, blessure à soigner : la santé, avant le reste. */
     u.heat = HEATSTROKE_RX.test(n);
-    u.urgentMed = !u.sos && (URGENT_MED_RX.test(n) || (u.heat && HEAT_SIGN_RX.test(n)));
+    /* Vomir et être somnolent ou confus, ne plus se réveiller : des signes graves (pas le mal de mer). */
+    const drowsy = (VOMIT_RX.test(n) && SLEEPY_RX.test(n) && !/\b(mal de mer|sea ?sick\w*|mareo|mareada?o?)\b/.test(n)) || NO_WAKE_RX.test(n);
+    u.urgentMed = !u.sos && (URGENT_MED_RX.test(n) || (u.heat && HEAT_SIGN_RX.test(n)) || drowsy);
     u.pregnant = PREGNANT_RX.test(n);
     u.wound = WOUND_RX.test(n) && !ILL_RX.test(n);
     u.senior = SENIOR_RX.test(n);
@@ -1025,7 +1174,10 @@
     const big = u.level === 'debutant' && !g.spots.length && (bigH >= 2 || BIG_WAVE_RX.test(n)) && (go || FIT_Q_RX.test(n));
     const dn = DEPTH_NUM_RX.exec(n), deepLow = dive && dn && +dn[1] >= 20 && LOW_CERT_RX.test(n);
     const buoys = BUOYS_RX.test(n) && (water || go);
-    const risk = { alone: water && (ALONE_RX.test(n) || ALONE_NEAR_RX.test(n) || (ALONE_ME_RX.test(n) && go)), storm: STORM_RX.test(n) && (water || go) && !scores.when, night: water && NIGHT_RX.test(n),
+    /* Un orage ou une tempête pendant qu’on est dans l’eau (« orage en approche, je sors de l’eau ? ») : sortir de l’eau. */
+    const stormNow = STORM_RX.test(n) && (IN_WATER_NOW_RX.test(n) || STORM_OUT_RX.test(n) || STORM_STAY_RX.test(n) || (STORM_NOW_RX.test(n) && (water || go)));
+    const risk = { alone: water && (ALONE_RX.test(n) || ALONE_NEAR_RX.test(n) || (ALONE_ME_RX.test(n) && go)), storm: STORM_RX.test(n) && (((water || go) && !scores.when) || stormNow), night: water && NIGHT_RX.test(n),
+      stormNow, stormOut: stormNow && STORM_OUT_RX.test(n) && !STORM_STAY_RX.test(n),
       kid: kidAlone, offshore, big, deepLow: !!deepLow, buoys,
       depth: dive && DEPTH_RX.test(n), dive, apnea, alcohol: ALCOHOL_RX.test(n) && (water || IN_WATER_RX.test(n)), drug: DRUG_RX.test(n) && (water || IN_WATER_RX.test(n)),
       nocert: dive && NOCERT_RX.test(n) && !TRY_DIVE_RX.test(n), wind: KNOTS_RX.test(n) ? u.acts.find(a => a === 'kitesurf' || a === 'windsurf') || null : null,
@@ -1180,8 +1332,18 @@
         favs: u.favs, gauge: s => { const g = gaugeOf(s); return g ? g.n : null; }, day: Math.floor(today().getTime() / 864e5), jitter: 3 };
     }
     const ranked = (list, q, month) => (env.rank && env.rank.rank ? env.rank.rank(list, rankCtx(q, month)) : list.slice());
+    /* v18, filet : la fiche elle-même (faune, description, anecdote) nomme l’animal, au singulier comme au pluriel
+       (« des requins-baleines ») ; ces spots passent devant ceux dont seule la zone de l’onglet Nature le cite. */
+    function animalOwn(s, a) {
+      const row = ANIMAL_RX.find(x => x[0] === a.pattern);
+      if (!row) return false;
+      let t = norm([s.fauna, s.desc, s.anecdote].filter(x => typeof x === 'string').join(' '));
+      if (a.pattern === 'baleine' || a.pattern === 'requin') t = t.replace(WHALE_SHARK_RX, ' ');
+      return row[1].test(t);
+    }
     /* Animal cherché : spots dont la zone (onglet Nature) ou le champ « fauna » le nomme. */
     function animalHit(s, a) {
+      if (animalOwn(s, a)) return tr(a.label);
       const rx = new RegExp('\\b(' + a.pattern.replace(/_/g, ' ') + ')');
       /* Une baleine n’est pas un requin-baleine. */
       const name = t => (a.pattern === 'baleine' ? norm(t).replace(/requins? baleines?/g, ' ') : norm(t));
@@ -1245,15 +1407,20 @@
       }
       /* Aucun spot classé débutant (« bodyboard en Vendée pour mon fils », « plonger aux Philippines pour débuter ») : les moins
          exigeants, jamais classés expert ni intermédiaire, au danger estimé de 2 au plus, en le disant. */
-      let soft = false;
+      let soft = false, softHigh = [];
       if (!pool.length && withAct.length && (level === 'debutant' || q.family)) {
-        const easy = withAct.filter(s => s.level !== 'expert' && s.level !== 'intermediaire' && (gaugeOf(s) ? gaugeOf(s).n <= 2 : !q.family));
-        if (easy.length) { pool = easy; soft = true; }
+        const easyOf = s => s.level !== 'expert' && s.level !== 'intermediaire';
+        /* Danger évalué d’abord : un danger « non évalué » n’est jamais présenté comme le plus bas (v18, filet). */
+        const rated = withAct.filter(s => easyOf(s) && gaugeOf(s) && gaugeOf(s).n <= 2), unrated = q.family ? [] : withAct.filter(s => easyOf(s) && !gaugeOf(s));
+        /* Des spots classés débutant, mais au danger estimé de 3 sur 4 ou plus (Tamarindo) : nommés, jamais « aucun n’est classé débutant ». */
+        softHigh = withAct.filter(s => s.level === 'debutant' && gaugeOf(s) && gaugeOf(s).n >= 3);
+        if (rated.length) { pool = rated; soft = 'rated'; }
+        else if (unrated.length) { pool = unrated; soft = 'unrated'; }
       }
       const withLevel = pool;
       /* Saison : avec un sport, le niveau du mois de la fiche (« bon » ou « top ») ; sinon les mois prudents de l’accueil. */
       const seasonLine = new Map();
-      if (month != null) {
+      if (month != null && !(q.hottest && lite())) {
         const months = q.months || [month], sea = seasons();
         pool = pool.filter(s => {
           if (act && climate()) {
@@ -1289,13 +1456,17 @@
       if (q.sort === 'riskiest' && !act) order = order.filter(s => s.level === 'expert').concat(order.filter(s => s.level !== 'expert'));
       /* « Eau pas trop froide » : les spots à l’eau la plus chaude d’abord, sans en écarter. */
       if (q.notCold && lite()) order = order.slice().sort((a, b) => (seaOf(b, mref) || 0) - (seaOf(a, mref) || 0));
+      /* « L’eau la plus chaude » : un vrai classement par l’eau moyenne du mois, sans écarter un spot hors saison. */
+      if (q.hottest && lite()) order = order.filter(s => seaOf(s, mref) != null).sort((a, b) => seaOf(b, mref) - seaOf(a, mref));
       /* Kite ou windsurf avec « vent fort » : les mois les plus ventés d’abord, d’après la part de jours ventés des normales. */
       const windOf = s => { const c = climate() && climate()[s.id], d = c && SDM ? SDM.month(c, mref) : null; return d && d.kite != null && !(d.kiteMax != null && d.kiteMax <= SDM.WIND_SEEN) ? d : null; };
       const windSort = (q.windy || q.flat) && WIND_ACTS.includes(act) && climate();
       if (windSort) order = order.slice().sort((a, b) => ((windOf(b) || { kite: -1 }).kite - (windOf(a) || { kite: -1 }).kite));
       /* Sans lieu précis : un spot par pays d’abord, pour varier les idées. */
-      const diverse = !q.country && !q.place && !q.cheap && fallback !== 'water' && !q.notCold && !windSort && q.sort !== 'riskiest';
+      const diverse = !q.country && !q.place && !q.cheap && fallback !== 'water' && !q.notCold && !windSort && q.sort !== 'riskiest' && !q.hottest;
       if (diverse) { const seen = new Set(), first = [], later = []; for (const s of order) (seen.has(s.country) ? later : (seen.add(s.country), first)).push(s); order = first.concat(later); }
+      /* Un animal : d’abord les spots dont la fiche en parle, puis ceux dont seule la zone le cite. */
+      if (q.animal) order = order.filter(s => animalOwn(s, q.animal)).concat(order.filter(s => !animalOwn(s, q.animal)));
       const n = order.length, offset = opts.offset && opts.offset < n ? opts.offset : 0, page = order.slice(offset, offset + 3);
       const ans = { intent: 'where', text: [], cards: [], actions: [], chips: [], key: whereKey(q), offset, total: n };
       if (q.cheap && env.budgetReady && !env.budgetReady()) ans.needs = ['budget'];
@@ -1322,7 +1493,16 @@
       }
       const noMonth = cap(critNoMonth.join(', ')) || cap(monthName(mref));
       if (soft) {
-        ans.text.push(say('*{0}* : aucun spot n’y est classé débutant. Voilà les moins exigeants, au danger estimé le plus bas : leur niveau se juge sur place.', critText));
+        const hi = softHigh;
+        ans.text.push([!hi.length ? say('*{0}* : aucun spot n’y est classé débutant.', critText)
+          : hi.length === 1 ? say('*{0}* : *{1}* y est classé débutant, mais son danger estimé est de {2} sur 4.', critText, shortName(hi[0]), gaugeOf(hi[0]).n)
+            : say('*{0}* : {1} spots y sont classés débutant, mais leur danger estimé est de 3 sur 4 ou plus.', critText, hi.length),
+        soft === 'rated' ? say('Voilà les moins exigeants, au danger estimé le plus bas : leur niveau se juge sur place.')
+          : say('Voilà ceux qui ne sont classés ni intermédiaire ni expert. Leur danger n’est pas évalué, ce qui ne veut pas dire sans danger : leur niveau se juge sur place.')].join(' '));
+      } else if (fallback === 'season' && act && order.length && order.every(s => { const yr = yearOf(s, act); return yr && !yr.unseen && yr.top.level < 2; })) {
+        const when = q.months ? period(SDM.ranges(q.months), false) : inMonth(month);
+        ans.text.push(n === 1 ? say('*{0}* : d’après nos moyennes, mon seul spot n’atteint pas le niveau « bon », même {1}. Le voilà quand même, avec son meilleur niveau.', noMonth, when)
+          : say('*{0}* : d’après nos moyennes, aucun de mes {1} spots n’atteint le niveau « bon », même {2}. Les voilà quand même, avec leur meilleur niveau.', noMonth, n, when));
       } else if (fallback === 'season') {
         const when = q.months ? period(SDM.ranges(q.months), false) : inMonth(month);
         ans.text.push(n === 1 ? say('*{0}* : mon seul spot n’est pas en saison {1}. Le voilà quand même, avec sa bonne période.', noMonth, when)
@@ -1331,6 +1511,7 @@
         ans.text.push(q.minSea != null ? say('*{0}* : aucun spot n’atteint {1} en moyenne {2}. Voilà les plus chauds.', critText, temp(q.minSea), inMonth(mref))
           : say('*{0}* : aucun spot n’a l’eau chaude {1}. Voilà les plus chauds.', critText, inMonth(mref)));
       }
+      else if (q.hottest && lite() && !offset && page[0] && seaOf(page[0], mref) != null) ans.text.push(say('L’eau la plus chaude {0}, d’après nos moyennes : *{1}*, autour de {2}. Voilà les trois premiers.', inMonth(mref), shortName(page[0]), temp(seaOf(page[0], mref))));
       else if (offset) ans.text.push(say(vary('where-next', ['En voilà d’autres.', 'Et trois de plus.', 'La suite de ma liste.', 'Je t’en montre d’autres.'])));
       else if (!critText) ans.text.push(say(vary('where-free', ['Voilà trois idées pour toi.', 'Trois spots pour te donner envie.'])) + ' ' + say('Dis-moi un sport, un mois ou un pays, et j’affine.'));
       else if (n === 1) ans.text.push(say('*{0}* : un seul spot correspond. Le voilà.', critText));
@@ -1339,7 +1520,7 @@
       else ans.text.push(say(vary('where-n', ['*{0}* : {1} spots correspondent. Voilà mes trois préférés.', '*{0}* : j’ai {1} spots en tête. En voici trois.', '*{0}* : {1} spots dans le catalogue. Commence par ces trois-là.']), critText, n));
       for (const s of page) {
         const lines = [];
-        if (q.animal) { const hit = animalHit(s, q.animal); if (hit) lines.push(txt('Dans la zone : {0}', hit)); }
+        if (q.animal) { const hit = animalHit(s, q.animal); if (hit) lines.push(animalOwn(s, q.animal) ? txt('Sur sa fiche : {0}', tr(q.animal.label)) : txt('Dans la zone : {0}', hit)); }
         if (q.sort) lines.push(txt('Danger estimé : {0} sur 4, estimation Ocean Buddy', gaugeOf(s).n));
         if (q.sort === 'riskiest' && topLine(s)) lines.push(tr(topLine(s)));
         if (soft) lines.push(gaugeOf(s) ? txt('Danger estimé : {0} sur 4, estimation Ocean Buddy', gaugeOf(s).n) : txt('Danger non évalué'));
@@ -1347,10 +1528,14 @@
         if (fallback === 'season') {
           /* La bonne période de chacun : celle de la fiche pour ce sport, sinon les mois prudents de l’accueil. */
           const yr = act ? yearOf(s, act) : null, ms = seasons() && seasons()[s.id];
-          if (yr && !yr.unseen && yr.ranges.length) lines.push(kv(sportLabel(act), bestText(yr)));
+          /* Un meilleur mois qui reste « possible » (la Bretagne en août pour la baignade) : dit avec son niveau, pour ne pas
+             contredire l’en-tête « pas en saison ». */
+          if (yr && !yr.unseen && yr.ranges.length) lines.push(kv(sportLabel(act), yr.top.level >= 2 ? bestText(yr) : txt('« {0} » au mieux, {1}', low(tr(LEVEL_TXT[yr.top.level])), bestText(yr))));
+          else if (yr && !yr.unseen && yr.top && yr.top.level === 0) lines.push(kv(sportLabel(act), txt('peu favorable toute l’année, d’après nos moyennes')));
           else if (!act && Array.isArray(ms) && ms.length && SDM) lines.push(txt('En saison {0}', period(SDM.ranges(ms), false)));
         }
         else if (seasonLine.has(s.id)) lines.push(seasonLine.get(s.id).text);
+        else if (q.hottest) { const ms = seasons() && seasons()[s.id]; lines.push(Array.isArray(ms) && ms.includes(mref) ? txt('En saison {0}', inMonth(mref)) : txt('Hors saison {0}', inMonth(mref))); }
         else if (month == null && !q.animal && !q.sort) { const ms = seasons() && seasons()[s.id]; if (Array.isArray(ms) && ms.includes(mref)) lines.push(txt('En saison {0}', inMonth(mref))); }
         const sea = seaOf(s, mref);
         if (sea != null && (month != null || minSea != null) && fallback !== 'season') lines.push(txt('Eau {0} en moyenne', temp(sea)));
@@ -1799,7 +1984,10 @@
         const bends = DIVE_WORD_RX.test(n) || /\b(remonte\w* trop vite|(came|come|went|shot) up too|subio demasiado)\b/.test(n);
         ans.text.push(bends ? say('Je ne donne pas de conseil médical. Des symptômes après une plongée se prennent au sérieux : appelle les secours tout de suite et préviens ton centre de plongée.')
           : say('Je ne donne pas de conseil médical, mais ces signes se prennent au sérieux : appelle les secours tout de suite.'));
-        ans.text.push(say(other ? 'Si tu peux le faire sans te mettre en danger, aide la personne à sortir de l’eau, et préviens les sauveteurs.' : 'Sors de l’eau si tu peux, et préviens les sauveteurs ou quelqu’un près de toi.'));
+        /* Une tasse bue, puis des vomissements et de la somnolence : l’enfant est sorti de l’eau, on reste près de lui. */
+        if (SWALLOW_RX.test(n) && KID_RX.test(n)) ans.text.push(say('Garde ton enfant près de toi, et préviens les sauveteurs ou quelqu’un près de toi.'));
+        else if (SWALLOW_RX.test(n) && other) ans.text.push(say('Reste près de la personne, et préviens les sauveteurs ou quelqu’un près de toi.'));
+        else ans.text.push(say(other ? 'Si tu peux le faire sans te mettre en danger, aide la personne à sortir de l’eau, et préviens les sauveteurs.' : 'Sors de l’eau si tu peux, et préviens les sauveteurs ou quelqu’un près de toi.'));
         number();
         return ans;
       }
@@ -1953,6 +2141,11 @@
       if (k.big && kbText('surf')) why.push(kbText('surf'));
       if (k.buoys && kbText('baignade')) why.push(kbText('baignade'));
       if (k.storm) why.push(say('Par tempête, alerte météo ou drapeau rouge, on reste hors de l’eau.'));
+      /* Un orage ou une tempête pendant la session : sortir de l’eau maintenant, sans attendre la fin de la session. */
+      if (k.stormNow) {
+        ans.text.push([k.stormOut ? say('Oui, sors de l’eau maintenant, sans attendre la fin de ta session.') : say('Je ne te le conseille pas : sors de l’eau maintenant, sans attendre la fin de ta session.')].concat(why.slice(why.length - 1)).join(' '));
+        why.length = 0;
+      }
       if (k.drug) why.push(say('Après avoir bu ou consommé, on reste hors de l’eau : attends que l’effet soit passé, et vas-y de jour.'));
       else if (k.alcohol) why.push(say('Après avoir bu, on reste hors de l’eau : attends que l’alcool soit passé, et vas-y de jour.'));
       if (k.night && !k.dive) why.push(say('De nuit, on ne voit ni la mer ni toi : reste hors de l’eau.'));
@@ -1966,6 +2159,7 @@
       /* Plonger puis prendre l’avion : le délai vient du centre de plongée, jamais d’un chiffre donné ici. */
       if (k.fly) { ans.text.push([say('Je ne te le conseille pas sans l’avis de ton centre de plongée : c’est lui qui te dit combien de temps attendre avant un vol.')].concat(refuse ? why.slice(0, 2) : []).join(' ')); if (rule) ans.text.push(rule); }
       else if (refuse && !why.length && rule) ans.text.push(say('Je ne te le conseille pas.') + ' ' + rule);
+      else if (k.stormNow) { if (rule) ans.text.push(rule); }
       else { if (refuse) ans.text.push([say('Je ne te le conseille pas.')].concat(why.slice(0, 2)).join(' ')); if (rule) ans.text.push(rule); }
       if (k.apnea) ans.text.push(say('Le catalogue ne couvre pas l’apnée. Pour la pratiquer, vois avec un club ou un centre sur place.'));
       /* Kite ou windsurf par vent de terre : le repère publié de l’activité (le vent se vérifie avec l’école ou le club local). */
@@ -2206,6 +2400,7 @@
       const c = q.country || (q.spot && spotOf(q.spot) ? spotOf(q.spot).country : null);
       const formal = /\b(visas?|visados?|passeports?|passports?|pasaportes?|vaccin\w*|vacunas?|formalites?)\b/.test(q.n || '');
       if (formal) ans.text.push(say('Visa, passeport, vaccins : je n’ai pas ces infos dans le guide. Vérifie auprès des sources officielles avant de partir.'));
+      if (TIP_RX.test(q.n || '')) ans.text.push(say('Le pourboire n’est pas dans mes fiches : demande sur place, par exemple à ton hébergement.'));
       if (!c) { if (!formal) ans.text.push(say('Pour quel pays ? Je te donne la monnaie, les prises et le sens de conduite.')); ans.chips = askChips('practical', true); return ans; }
       const guide = env.guide ? env.guide() : null, cult = env.cultures ? env.cultures() : null;
       if (!guide || !cult) ans.needs = ['guide', 'cultures'];
@@ -2440,6 +2635,29 @@
           ans.note = txt(SAFE_NOTE);
           return ans;
         }
+        /* Un niveau avec deux grands pays (« le Portugal ou l’Espagne ? » puis « et pour un débutant ? ») : par pays, les spots dans
+           les repères de ce niveau (nommés), et leur niveau du mois s’il est demandé ; puis le verdict du mois. */
+        if (lvl && env.fit) {
+          const all = named[0].list.concat(named[1].list), act = q.act && SPORT_LABEL[q.act] ? q.act : sportsIn(all)[0];
+          ans.text.push(say('Pour un niveau {0} ({1}), voilà ce que dit le catalogue.', low(levelLabel(lvl)), low(sportLabel(act))));
+          const best = [];
+          for (const a of named) {
+            const fit = a.list.filter(s => { if (!sportsOf(s).includes(act)) return false; const g = gaugeOf(s); return env.fit.fit(s.level, g ? g.n : null, lvl).kind === 'fit'; });
+            let v = (fit.length === 1 ? txt('{0} spot dans les repères de ce niveau', 1) : txt('{0} spots dans les repères de ce niveau', fit.length)) + (fit.length ? kv('', fit.slice(0, 3).map(shortName).join(', ')) : '');
+            let top = -1;
+            if (q.month != null) {
+              const lv = fit.map(s => monthLevel(yearOf(s, act), q.month)).filter(L => L != null);
+              if (lv.length) { const lo = Math.min(...lv), hi = Math.max(...lv); top = hi; v += ', ' + (lo === hi ? txt('niveau « {0} » {1}', low(tr(LEVEL_TXT[hi])), inMonth(q.month)) : txt('niveau « {0} » à « {1} » {2}', low(tr(LEVEL_TXT[lo])), low(tr(LEVEL_TXT[hi])), inMonth(q.month))); }
+            }
+            ans.facts.push({ k: a.label, v });
+            best.push(top);
+          }
+          if (q.month != null && Math.max(...best) >= 0) ans.after.push(best[0] === best[1] ? say('{0}, pour ce niveau, les deux se valent : niveau « {1} » au mieux.', cap(inMonth(q.month)), low(tr(LEVEL_TXT[best[0]])))
+            : say('{0}, pour ce niveau, le mieux est *{1}* : niveau « {2} » au mieux.', cap(inMonth(q.month)), named[best[0] > best[1] ? 0 : 1].label, low(tr(LEVEL_TXT[Math.max(...best)]))));
+          else if (best.every(b => b < 0) && named.every(a => !a.list.some(s => sportsOf(s).includes(act)))) ans.after.push(say('Je n’ai pas de quoi les départager pour ce niveau.'));
+          ans.note = txt(SAFE_NOTE);
+          return ans;
+        }
         /* Le résumé : spots, sports les plus présents, puis le mois demandé (niveau sport par sport) ou la meilleure période. */
         for (const a of named) {
           const count = {}; for (const s of a.list) for (const sp of sportsOf(s)) count[sp] = (count[sp] || 0) + 1;
@@ -2519,6 +2737,7 @@
         home: ['J’habite dans ton téléphone, entre deux fiches de spots ! Je réponds sur ton appareil, à partir des fiches de l’app.'],
         gender: ['Je suis Poulpy, le guide d’Ocean Buddy : un poulpe, tout simplement, avec huit bras pour t’aider.'],
         name: ['Je suis Poulpy, le guide d’Ocean Buddy, avec huit bras pour t’aider. Je connais les spots du catalogue, leurs saisons, la sécurité et les pays.'],
+        sleep: ['Comme un poulpe au fond de son rocher, merci ! Et toi, on prépare quoi aujourd’hui ?'],
         swim: ['Avec huit bras, je me débrouille ! Mais moi, je reste dans les fiches : dis-moi où tu as envie de te baigner.'],
         love: ['Mon cœur est à l’océan ! Et toi, tu pars avec qui ?'],
         dunno: ['Pas de souci, je te propose des idées.'],
@@ -2539,7 +2758,7 @@
       if (kind === 'lonely') { ans.text.push(say('Pense aussi à faire signe à quelqu’un de proche : un message, un appel.')); ans.chips = starters(); }
       if (kind === 'tired') { ans.text.push(say('Quand tu veux, on rêve d’un spot ensemble.')); ans.chips = starters(); }
       if (kind === 'stress') { ans.text.push(say('Dis-moi ce que tu prépares : je peux t’aider pour les spots, la saison, la sécurité ou le guide d’un pays.')); ans.chips = starters(); }
-      if (kind === 'happy' || kind === 'tease' || kind === 'home' || kind === 'gender' || kind === 'name' || kind === 'love' || kind === 'dunno' || kind === 'offtopic2') ans.chips = starters();
+      if (kind === 'happy' || kind === 'tease' || kind === 'sleep' || kind === 'home' || kind === 'gender' || kind === 'name' || kind === 'love' || kind === 'dunno' || kind === 'offtopic2') ans.chips = starters();
       if (kind === 'swim') ans.chips = [chip('Plages calmes en famille', { intent: 'where', family: true }), chip('Baignade surveillée', { intent: 'learn', topic: 'baignade' })].concat(starters().slice(0, 1));
       /* Un compliment sur l’app : merci, puis où donner son avis (texte publié), avec le bouton Parle-nous. */
       if (kind === 'complimentApp') { const t = KB && KB.help ? KB.help.find(x => x.id === 'avis') : null; if (t) ans.text.push(say(t.text[0])); ans.actions.push({ label: txt('Ouvrir Parle-nous'), do: 'screen', screen: 'community' }); ans.chips = starters(); }
@@ -3024,6 +3243,23 @@
       return ans;
     };
 
+    /* « La marée haute, c’est à quelle heure demain ? » : l’app n’a pas les horaires des marées. Le service officiel du pays ou le
+       poste de secours, sans nommer de site ; puis ce que la fiche dit de la marée. */
+    SJ.tidetime = function (q) {
+      const s = q.spot ? spotOf(q.spot) : null, ans = { intent: 'tidetime', text: [], facts: [], after: [], actions: [], chips: [] };
+      if (s && env.inland && env.inland(s)) { ans.text.push(say('*{0}* est en eau douce : pas de marée ici.', shortName(s))); ans.actions.push(tab(s, 'meteo', 'Voir les conditions du jour')); return ans; }
+      ans.text.push(say('Je n’ai pas les horaires des marées, ni pour aujourd’hui ni pour demain. Pour l’heure de la marée haute ou basse, regarde le service officiel des marées du pays, ou demande au poste de secours.'));
+      if (s) {
+        const found = mentions(s, TXT.tide, 3);
+        if (found.length) { ans.text.push(say('Ce que la fiche de *{0}* dit de la marée :', shortName(s))); for (const t of found) ans.facts.push({ k: '', v: t }); }
+        ans.after.push(say('Dans l’onglet Conditions de la fiche, l’app montre seulement si la marée monte ou descend, sans heure.'));
+        ans.actions.push(tab(s, 'meteo', 'Voir les conditions du jour'));
+        ans.chips.push(chip('Quoi surveiller ?', { intent: 'safety', spot: s.id }), chip('Quand y aller ?', { intent: 'when', spot: s.id }));
+        ans.told = s.id;
+      } else ans.chips = askChips('tides', false, q);
+      ans.note = txt(SAFE_NOTE);
+      return ans;
+    };
     /* « Ça marche à quelle marée ? » : ce que la fiche en dit, sinon « je ne l’ai pas », jamais la marée du jour à la place. */
     SJ.tidebest = function (q) {
       const s = spotOf(q.spot), ans = { intent: 'tidebest', text: [], facts: [], after: [], actions: [], chips: [] };
@@ -3435,6 +3671,7 @@
       const pastAttack = ATTACK_RX.test(n) && PAST_ATTACK_RX.test(n);
       if (u.hz && AVOID_RX.test(n) && !pastAttack) return use('hazard', { hz: u.hz.id, avoid: true });
       if (u.hz && !SEE_RX.test(n) && !strong('where') && !explain && !pastAttack) return use('hazard', { hz: u.hz.id });
+      if (TIDE_WORD_RX.test(n) && TIDE_TIME_RX.test(n) && !explain) return tSpot ? pin('tidetime') : use('tidetime');
       if (TIDE_WORD_RX.test(n) && tSpot && !explain && (TIDE_WHICH_RX.test(n) || /\b(marche|fonctionne|mieux|meilleure?|better|best|works?|funciona|mejor)\b/.test(n))) return pin('tidebest', { dangerQ: DANGER_ASK_RX.test(n) });
       const forecast = FORECAST_RX.test(n) || /\bmanana\b/.test(n.replace(MORNING_ES_RX, ' '));
       /* « Demain » qui date un départ (« on arrive demain à Tamarindo, c’est bien pour les enfants ? ») n’est pas une prévision :
@@ -3797,7 +4034,9 @@
       q.party = u.party || null; q.notDive = !!u.notDive; q.acts = u.acts || [];
       q.near = u.near; q.south = u.south; q.mixed = !!u.mixed && !u.level; q.notCold = !!u.notCold; q.flat = !!u.flat; q.windy = !!u.windy;
       if (q.south >= 0 && !q.months) q.south = -1;
-      q.dry = !!u.dryOnly; q.noRain = !!u.noRain; q.baby = BABY_RX.test(u.n); q.feelBad = !!u.feelBad;
+      q.dry = !!u.dryOnly; q.noRain = !!u.noRain; q.baby = BABY_RX.test(u.n); q.feelBad = !!u.feelBad; q.hottest = !!u.hottest;
+      /* La fréquentation (« pas trop blindé de monde ») n’est pas dans les fiches : Poulpy le dit avant de répondre au reste. */
+      q.crowd = CROWD_RX.test(u.n);
       /* Lieu reconnu mais question hors de nos fiches (« quelle heure est-il à… », « quelle est la capitale de… ») : on le dira. */
       q.hedge = !u.intent && !inherited && !explicit && !locked && (u.asks || UNKNOWN_FACT_RX.test(u.n));
       q.animal = u.animal || (u.clearAnimal ? null : sameThread ? ctx.animal : null);
@@ -3896,6 +4135,10 @@
         /* Un bébé : les fiches ne traitent pas ce cas, dit avant les plages calmes. */
         if (q.baby && q.family) ans.text.unshift(say('Les fiches ne traitent pas des bébés : quand et comment l’emmener à la plage ou dans l’eau, c’est une question pour un médecin ou un pédiatre.'));
       }
+      /* Une ville sans fiche (« Lisbonne ») : dit, avant les spots du catalogue autour d’elle. */
+      if (q.place && q.place.city && ans.text && !['emergency', 'medical', 'risk', 'distress'].includes(ans.intent)) ans.text.unshift(say('*{0}* n’a pas sa propre fiche : je prends les spots du catalogue autour.', tr(q.place.label)));
+      /* La fréquentation n’est pas dans les fiches : dit avant le reste de la réponse. */
+      if (q.crowd && ans.text && ['where', 'spot', 'when', 'country', 'fit', 'safety', 'compare'].includes(ans.intent)) ans.text.unshift(say('La fréquentation n’est pas dans mes fiches : je ne sais pas où il y a moins de monde.'));
       /* Une humeur avec une vraie question : un mot chaleureux, puis la réponse. */
       if (q.mood && ans.text) ans.text.unshift(say({ bored: 'Un moment de libre ? Alors on s’évade un peu.', sad: 'Courage, je suis là.', lonely: 'Je suis là avec toi.', tired: 'Repose-toi bien, et prends soin de toi.', stress: 'Je comprends, un départ, ça peut stresser.' }[q.mood]));
       return ans;
@@ -3961,6 +4204,72 @@
       catch (e) { return []; }
       finally { ctx = keep; dry = false; }
     }
+    /* ---------- Filet de sécurité et bouton Urgence (v18) ---------- */
+    const NET_SKIP = new Set(['emergency', 'medical', 'risk', 'distress']);
+    /* Pays d’une conversation, d’une question ou d’un écran : celui du spot, le pays, ou celui d’une région d’un seul pays. */
+    function countryOfPlace(o) {
+      if (!o) return null;
+      const s = o.spot && spotOf(o.spot);
+      if (s) return s.country;
+      if (o.country && idx.countries.includes(o.country)) return o.country;
+      if (o.place && o.place.ids) { const cs = [...new Set(o.place.ids.map(id => (spotOf(id) || {}).country).filter(Boolean))]; if (cs.length === 1) return cs[0]; }
+      return null;
+    }
+    /* Pays pour les secours, quand le message n’en nomme pas : l’écran (fiche ou page d’un pays), puis le voyage ouvert,
+       puis la conversation, dans cet ordre. D’où il vient est gardé, pour le dire. */
+    function sosTarget() {
+      const scr = screen(), s = scr.spot && spotOf(scr.spot);
+      if (s) return { country: s.country, from: 'screen' };
+      if (scr.country && idx.countries.includes(scr.country)) return { country: scr.country, from: 'screen' };
+      const t = tripCountry(scr);
+      if (t) return { country: t, from: 'trip' };
+      const c = countryOfPlace(ctx);
+      return c ? { country: c, from: 'ctx' } : null;
+    }
+    /* Numéro appelable d’une ligne de secours (« Secours en mer : 196 (ou VHF 16) », « Secours en mer : NSRI 087 094 9774 ») :
+       les chiffres après les deux-points, jamais un canal VHF. */
+    function telOf(line) {
+      const rest = String(line || '').split(':').slice(1).join(':').replace(/\([^)]*\)/g, ' ').replace(/\bVHF\s*\d+/gi, ' ');
+      const m = /\+?\d[\d\s.-]{1,16}\d/.exec(rest);
+      return m ? m[0].replace(/[^\d+]/g, '') : null;
+    }
+    function safetyLead(ans, r) {
+      const q = r && r.q ? r.q : null;
+      const c = countryOfPlace(q) || (sosTarget() || {}).country || null;
+      const e = c && env.emergency ? env.emergency(c) : null;
+      ans.text = ans.text || []; ans.actions = ans.actions || [];
+      let line, call = null;
+      if (e && e.call) { line = say('Si quelqu’un est en difficulté en ce moment, appelle les secours ({0} : *{1}*).', countryName(c), e.call); call = { label: txt('Appeler le {0}', e.call), do: 'call', tel: String(e.call).replace(/[^\d+]/g, '') }; }
+      else if (c && e) line = say('Si quelqu’un est en difficulté en ce moment, préviens les sauveteurs ou appelle les secours.') + ' ' + say('*{0}* : je n’ai pas de numéro d’urgence vérifié.', countryName(c));
+      else { line = say('Si quelqu’un est en difficulté en ce moment, appelle les secours.') + ' ' + say('Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.'); call = { label: txt('Appeler le {0}', '112'), do: 'call', tel: '112' }; }
+      ans.text.unshift(line);
+      if (call && !ans.actions.some(a => a.do === 'call' && a.tel === call.tel)) ans.actions.unshift(call);
+      ans.net = true;
+    }
+    /* La fiche « Urgence » de l’en-tête : la consigne publiée, puis les numéros du pays connu (écran, voyage, conversation, en le
+       disant), ou le 112 avec le choix du pays. choice : un pays choisi dans la fiche. */
+    function sosCard(choice) {
+      const t = choice && idx.countries.includes(choice) ? { country: choice, from: 'choice' } : sosTarget();
+      const out = { text: [say('Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.')], facts: [], after: [], actions: [],
+        country: t ? t.country : null, from: t ? t.from : null,
+        countries: idx.countries.map(c => ({ id: c, label: countryName(c) })).sort((a, b) => a.label.localeCompare(b.label, lang())) };
+      if (t) {
+        const e = env.emergency ? env.emergency(t.country) : null;
+        emergencyLines(t.country, out);
+        const from = { screen: 'Pays pris sur l’écran affiché.', trip: 'Pays pris dans ton voyage en cours.', ctx: 'Pays pris dans notre conversation.' }[t.from];
+        if (from) out.after.unshift(say(from) + ' ' + say('Si tu es ailleurs, choisis le pays plus bas.'));
+        /* Les autres numéros sourcés (secours en mer, ambulance, police) : un bouton chacun, quand ils s’appellent. */
+        if (e && e.call) for (const raw of [e.sea].concat(e.more || [])) {
+          const tel = raw && !/^Rep[èe]re/.test(raw) ? telOf(raw) : null;
+          if (tel && !out.actions.some(a => a.tel === tel)) out.actions.push({ label: txt('Appeler le {0} ({1})', tel, low(String(tr(raw)).split(/\s*:\s*/)[0])), do: 'call', tel, secondary: true });
+        }
+      } else {
+        out.text.push(say('Je ne sais pas dans quel pays tu es. Le 112 est le numéro commun de l’Union européenne.'));
+        out.text.push(say('Dis-moi le pays : choisis-le plus bas pour avoir son numéro.'));
+        out.actions.push({ label: txt('Appeler le {0}', '112'), do: 'call', tel: '112' });
+      }
+      return out;
+    }
     /* Deux fois la même réponse de suite : Poulpy le dit, plutôt que de se répéter comme si de rien n’était. */
     /* Jamais « ma réponse ne change pas » devant une urgence, une détresse, un non-nageur ou une humeur : la même chaleur à chaque fois. */
     const NO_SAME = new Set(['who', 'progress', 'emergency', 'medical', 'risk', 'distress', 'care', 'sad', 'lonely', 'bored']);
@@ -3969,12 +4278,15 @@
       const r = resolve(text, opts || {});
       const ans = answer(r), sig = signature(ans);
       if ((r.q || r.topic) && sig === ctx.lastSig && (ans.text || []).length && !NO_SAME.has(ans.intent)) ans.text.unshift(say(vary('same', ['Je te redis la même chose.', 'Ma réponse ne change pas.'])));
+      /* Filet de sécurité : un signal de danger, et la réponse n’est pas déjà une urgence, une santé, une demande risquée ou une
+         détresse. Une ligne douce passe en tête, avec le bouton d’appel, puis la réponse habituelle. */
+      if (!(opts && opts.act) && !NET_SKIP.has(ans.intent) && dangerSignals(String(text || ''), idx.netNames).length) safetyLead(ans, r);
       remember(r, ans);
       ctx.lastSig = sig;
       return finish(ans);
     }
-    return { reply, needs, greet, glance, reset: () => { ctx = fresh(); }, context: () => Object.assign({}, ctx), understand: t => understand(t, idx, today()), index: idx };
+    return { reply, needs, greet, glance, sos: sosCard, reset: () => { ctx = fresh(); }, context: () => Object.assign({}, ctx), understand: t => understand(t, idx, today()), index: idx };
   }
 
-  return { create, norm, dist, understand, buildIndex, findGeo, sentences, SPORT_LABEL, LEVEL_LABEL, GROUPS, REGION_NAMES };
+  return { create, norm, dist, understand, buildIndex, findGeo, sentences, dangerSignals, distressWide, DANGER_LEX, SPORT_LABEL, LEVEL_LABEL, GROUPS, REGION_NAMES };
 });

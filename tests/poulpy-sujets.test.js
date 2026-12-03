@@ -804,8 +804,8 @@ test('réponses propres à Poulpy : traduites dans les trois langues, sans reste
   const en = JSON.parse(H.read('locales/translations/en.json')), es = JSON.parse(H.read('locales/translations/es.json'));
   /* Les phrases nouvelles forment un bloc contigu à la fin des deux fichiers de traduction (plus simple à fusionner). */
   const keys = Object.keys(en), first = keys.indexOf('« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages');
-  /* v18 puis sa seconde passe (environ 130 phrases de plus). */
-  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 460, 'bloc v18 en fin de fichier : ' + (keys.length - first));
+  /* v18, sa seconde passe (environ 130 phrases de plus), puis le filet de sécurité (environ 45). */
+  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 520, 'bloc v18 en fin de fichier : ' + (keys.length - first));
   assert.deepEqual(Object.keys(es).slice(-(keys.length - first)), keys.slice(first), 'le même bloc, dans le même ordre, en espagnol');
   for (const k of keys.slice(first)) {
     assert.ok(typeof es[k] === 'string' && es[k].trim() && en[k].trim(), k);

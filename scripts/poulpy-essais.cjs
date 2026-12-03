@@ -183,7 +183,7 @@ const ESSAIS = [
     ['Seulement des consignes de sécurité du guide du pays (country-guide.fr.json), mot pour mot', a.facts.length === 2 && a.facts.every(f => Object.values(D.guide.fr['La Réunion'].sports).some(x => x.tips.includes(f.v)))],
     ['Le numéro après la liste (' + call('La Réunion') + '), le pays nommé une fois, deux suggestions', H.strip(a.after[0]).startsWith('En cas d’urgence, appelle le ' + call('La Réunion') + '.') && a.chips.length === 2]] },
   { lang: 'fr', q: ['Quand partir à Lacanau ?'], was: '« le meilleur créneau tombe de juillet à mai »', check: a => [['Onze mois de bonne saison : Poulpy nomme le mois qui manque', has(a, 'Lacanau Océan (surf) : presque toute l’année, sauf en juin.')]] },
-  { lang: 'en', q: ['what is a rip current?'], was: '« A baïne is a tidal pool… »', check: a => [['Une définition sans mot français', /^A rip current pulls water from the beach out to sea\./.test(H.strip(a.text[0])) && !has(a, 'baïne')]] },
+  { lang: 'en', q: ['what is a rip current?'], was: '« A baïne is a tidal pool… »', check: a => [['Une définition sans mot français (après la ligne douce du filet de sécurité)', a.text.map(H.strip).some(t => /^A rip current pulls water from the beach out to sea\./.test(t)) && !has(a, 'baïne')]] },
   { lang: 'fr', q: ['je suis allergique aux méduses, où aller ?'], was: '« Sors de l’eau, préviens les sauveteurs »', check: a => [['Pas un accident : un médecin avant de partir, et les lignes de danger des fiches', has(a, 'Vois ça avec un médecin avant de partir.') && !has(a, 'Sors de l’eau')]] }
 ];
 /* ---------- v18 : sujets élargis (questions des quatre profils du 3 décembre), écrits dans ESSAIS-SUJETS.md ---------- */

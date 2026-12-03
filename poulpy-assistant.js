@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'fac4fa1bf735';
+  const POULPY_V = 'dcadd9dd0ec1';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -222,6 +222,7 @@
   const baseOpen = window.openChat;
   window.openChat = function () {
     const wasOpen = sheet.classList.contains('open');
+    if (!wasOpen && sosCard) sosHide(false);
     if (typeof baseOpen === 'function') baseOpen();
     if (!seeded) greet();
     /* Rouverte depuis un autre écran : Poulpy dit ce qu’il voit et propose les questions de cet écran, sans effacer le fil. */
@@ -242,6 +243,52 @@
     });
   };
   window.chatSendInput = function () { const v = input.value; if (!v.trim()) return; input.value = ''; window.chatSend(v); input.focus(); };
+
+  /* ---------- Bouton « Urgence » de l’en-tête (v18, filet de sécurité) ----------
+     Toujours là, quel que soit le message. Il ouvre une petite fiche : la consigne publiée, puis le ou les numéros du pays
+     connu (écran, voyage ouvert, conversation, en le disant), sinon le 112 avec le choix du pays. Boutons d’appel tel:. */
+  const sosBtn = $('#chatSos'), sosCard = $('#chatSosCard'), sosBody = $('#chatSosBody'), sosClose = $('#chatSosClose'), head = sheet.querySelector('.chat-head');
+  /* Sans le moteur (pas encore chargé, ou en échec) : la consigne et le 112, toujours. */
+  const sosFallback = () => ({ text: [t('Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.'), t('Je ne sais pas dans quel pays tu es. Le 112 est le numéro commun de l’Union européenne.')],
+    facts: [], after: [], actions: [{ label: t('Appeler le {0}').replace('{0}', '112'), do: 'call', tel: '112' }], countries: [], country: null });
+  function sosRender(d) {
+    const nodes = [];
+    /* La consigne et le numéro, puis les boutons d’appel tout de suite, puis les autres lignes (secours en mer, d’où vient le pays). */
+    for (const html of d.text) { const p = el('p'); p.innerHTML = html; nodes.push(p); }
+    const row = el('div', 'pc-actions');
+    for (const a of d.actions) { const b = el('a', a.secondary ? 'pc-act.is-call2' : 'pc-act.is-call', a.label); b.href = 'tel:' + a.tel; row.append(b); }
+    if (row.childNodes.length) nodes.push(row);
+    if (d.facts.length) { const ul = el('ul', 'pc-facts'); for (const f of d.facts) ul.append(el('li', '', f.v)); nodes.push(ul); }
+    for (const html of d.after) { const p = el('p', 'pc-sos-small'); p.innerHTML = html; nodes.push(p); }
+    if (d.countries.length) {
+      const pick = el('div', 'pc-sos-pick'), lab = el('label', '', t('Choisir le pays')), sel = el('select');
+      lab.htmlFor = sel.id = 'chatSosCountry';
+      const none = el('option', '', t('Aucun pays choisi')); none.value = ''; sel.append(none);
+      for (const c of d.countries) { const o = el('option', '', c.label); o.value = c.id; if (c.id === d.country) o.selected = true; sel.append(o); }
+      sel.addEventListener('change', () => { if (sel.value) sosShow(sel.value, true); });
+      pick.append(lab, sel); nodes.push(pick);
+    }
+    sosBody.replaceChildren(...nodes);
+  }
+  function sosShow(choice, keepFocus) {
+    if (head) sheet.style.setProperty('--pc-head', head.offsetHeight + 'px');
+    sosCard.hidden = false; sosBtn.setAttribute('aria-expanded', 'true');
+    sosRender(brain ? brain.sos(choice) : sosFallback());
+    if (keepFocus) { const sel = $('#chatSosCountry'); if (sel) sel.focus(); }
+    else { const h = $('#chatSosTitle'); if (h) h.focus(); }
+    if (!brain) start().then(b => { if (!sosCard.hidden) sosRender(b.sos(choice)); }).catch(() => {});
+  }
+  function sosHide(back) {
+    if (sosCard.hidden) return;
+    sosCard.hidden = true; sosBtn.setAttribute('aria-expanded', 'false');
+    if (back) sosBtn.focus();
+  }
+  if (sosBtn && sosCard && sosBody) {
+    sosBtn.addEventListener('pointerdown', e => e.stopPropagation());
+    sosBtn.addEventListener('click', () => (sosCard.hidden ? sosShow() : sosHide(true)));
+    if (sosClose) sosClose.addEventListener('click', () => sosHide(true));
+    sosCard.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); sosHide(true); } });
+  }
 
   input.maxLength = MAX;
   const reset = $('#chatReset');

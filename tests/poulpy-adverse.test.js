@@ -341,7 +341,8 @@ test('hors de l’app : un appareil, un service ou un vol ne deviennent jamais u
     assert.equal(a.intent, 'help', q); assert.match(out, /App Store/, q); assert.match(out, /oceanbuddy\.app/, q);
     assert.doesNotMatch(out, /Je ne trouve pas|I cannot find|No encuentro/, q);
   }
-  for (const q of ['Comment je fais pour réserver un hôtel sur Booking ?', 'Tu peux me commander un Uber ?', 'trouve-moi un vol pour Lisbonne']) {
+  /* Lisbonne a ses spots proches depuis le filet de la v18 : une ville vraiment absente du catalogue garde la réponse « hors de l’app ». */
+  for (const q of ['Comment je fais pour réserver un hôtel sur Booking ?', 'Tu peux me commander un Uber ?', 'trouve-moi un vol pour Bruxelles']) {
     const a = guide().reply(q);
     assert.equal(a.intent, 'outside', q); assert.match(text(a), /^Ocean Buddy ne (réserve rien et ne commande rien|cherche pas de vols et ne réserve rien) à ta place\./, q);
     assert.doesNotMatch(text(a), /Je ne trouve pas/, q); assert.ok(a.chips.length >= 2, q);
@@ -511,10 +512,11 @@ test('finitions : majuscule en tête de phrase, libellés en minuscules, « pres
 
 test('langues : la définition du courant d’arrachement sans mot français, les lieux du catalogue traduits', () => {
   const en = text(guide({ lang: 'en' }).reply('what is a rip current?')), es = text(guide({ lang: 'es' }).reply('¿qué es una corriente de resaca?'));
-  assert.match(en, /^A rip current pulls water from the beach out to sea\./); assert.doesNotMatch(en, /baïne/);
-  assert.match(es, /^Una corriente de resaca arrastra el agua de la playa mar adentro\./); assert.doesNotMatch(es, /baïne/);
-  assert.match(text(guide().reply('c’est quoi une baïne ?')), /^Une baïne est un bassin/);
-  assert.match(text(guide().reply('c’est quoi un courant d’arrachement ?')), /^Un courant d’arrachement tire l’eau de la plage vers le large\./);
+  /* Filet de sécurité (v18) : la ligne douce des secours passe d’abord, puis la définition. */
+  assert.match(en, /^If someone is in trouble right now, call the emergency services\..*\nA rip current pulls water from the beach out to sea\./); assert.doesNotMatch(en, /baïne/);
+  assert.match(es, /^Si alguien está en apuros ahora mismo, llama a emergencias\..*\nUna corriente de resaca arrastra el agua de la playa mar adentro\./); assert.doesNotMatch(es, /baïne/);
+  assert.match(text(guide().reply('c’est quoi une baïne ?')), /^Si quelqu’un est en difficulté en ce moment, appelle les secours\..*\nUne baïne est un bassin/);
+  assert.match(text(guide().reply('c’est quoi un courant d’arrachement ?')), /\nUn courant d’arrachement tire l’eau de la plage vers le large\./);
   const ten = H.translator('en'), tes = H.translator('es');
   assert.equal(ten('Australie-Occidentale'), 'Western Australia'); assert.equal(tes('Australie-Occidentale'), 'Australia Occidental'); assert.equal(ten('Eilat, Israël'), 'Eilat, Israel');
   for (const lang of ['en', 'es']) { const a = guide({ lang }).reply('', { act: { intent: 'spot', spot: 'rottnest' } }); assert.doesNotMatch(a.cards[0].sub, /Australie/, lang + ' : ' + a.cards[0].sub); }

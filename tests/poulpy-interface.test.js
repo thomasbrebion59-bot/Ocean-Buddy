@@ -64,7 +64,7 @@ test('démarrage : le moteur, les repères et le lexique ne sont chargés qu’�
   for (const f of ['poulpy-brain.js', 'poulpy-knowledge.js', 'assets/data/poulpy-lexique.js']) assert.ok(!scripts.includes(f), f + ' ne doit pas être chargé avec la page');
   assert.ok(scripts.indexOf('poulpy-assistant.js') > scripts.indexOf('app.js') && scripts.indexOf('poulpy-assistant.js') > scripts.indexOf('design.js'));
   /* Le fichier de démarrage ne fait que déclarer : start() n’est appelé que par l’accueil et l’envoi d’une question. */
-  assert.equal((assistant.match(/\bstart\(\)/g) || []).length, 3, 'sa déclaration, l’accueil, l’envoi d’une question');
+  assert.equal((assistant.match(/\bstart\(\)/g) || []).length, 4, 'sa déclaration, l’accueil, l’envoi d’une question, la fiche Urgence ouverte avant le moteur');
   assert.match(assistant, /if \(!seeded\) greet\(\);/);
   assert.doesNotMatch(assistant.replace(/\/\*[\s\S]*?\*\//g, ''), /fetch\(|XMLHttpRequest/);
   /* Les données viennent des chargeurs de l’app : normales du climat (fiche), cultures et guide (page d’un pays), carnet (fiche). */

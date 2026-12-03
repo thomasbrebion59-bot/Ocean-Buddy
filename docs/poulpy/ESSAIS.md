@@ -248,10 +248,10 @@ Indonésie : « Selamat pagi » pour dire bonjour, « Terima kasih » pour dire 
 Langue : fr.
 
 ```text
-Tortues : j’ai 127 spots en tête. En voici trois.
-  [carte] Anse de Colombier, Colombier, Saint-Barthélemy (Snorkeling, Baignade) : Dans la zone : Tortues
-  [carte] Archipel des Abrolhos, Bahia, Brésil (Intermédiaire, Plongée, Snorkeling) : Dans la zone : Tortues
-  [carte] Île Tintamarre, Île Tintamarre, Saint-Martin (Snorkeling, Baignade) : Dans la zone : Tortues
+Tortues : j’ai 129 spots en tête. En voici trois.
+  [carte] Anse de Colombier, Colombier, Saint-Barthélemy (Snorkeling, Baignade) : Sur sa fiche : Tortues
+  [carte] Archipel des Abrolhos, Bahia, Brésil (Intermédiaire, Plongée, Snorkeling) : Sur sa fiche : Tortues
+  [carte] Île Tintamarre, Île Tintamarre, Saint-Martin (Snorkeling, Baignade) : Sur sa fiche : Tortues
   (Observe à distance, sans toucher ni nourrir.)
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Eau chaude
 ```
@@ -263,8 +263,10 @@ Tortues : j’ai 127 spots en tête. En voici trois.
 Langue : fr.
 
 ```text
+Si quelqu’un est en difficulté en ce moment, appelle les secours. Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Une baïne est un bassin qui crée un courant vers le large. Si un courant t’emporte, ne lutte pas de face : reste calme, fais signe, puis nage parallèlement à la plage pour en sortir.
   (Les conditions réelles et les consignes locales priment toujours.)
+  [boutons] Appeler le 112
   [suggestions] Dis-m’en plus | Où partir en décembre ? | Un spot pour débuter
 ```
 
@@ -1281,12 +1283,14 @@ Le reste de l’année, nos moyennes donnent le niveau « bon ».
 Langue : en. Avant : « A baïne is a tidal pool… ».
 
 ```text
+If someone is in trouble right now, call the emergency services. 112 is the common emergency number in the European Union; elsewhere, tap “Emergency” at the top of the chat for the country’s number.
 A rip current pulls water from the beach out to sea. If a current carries you off, do not fight it head-on: stay calm, wave for help, then swim parallel to the beach to get out of it.
   (Real conditions and local instructions always come first.)
+  [boutons] Call 112
   [suggestions] Tell me more | Where to go in December? | A spot for beginners
 ```
 
-- Vérifié : Une définition sans mot français
+- Vérifié : Une définition sans mot français (après la ligne douce du filet de sécurité)
 
 ## 86. je suis allergique aux méduses, où aller ?
 

@@ -395,12 +395,13 @@ C’est la moyenne de mes 8 spots : d’un spot à l’autre, ça peut changer.
 Langue : fr. Avant : une consigne de plage sans rapport.
 
 ```text
+Si quelqu’un est en difficulté en ce moment, appelle les secours (Guadeloupe : 112).
 Voilà ce que les fiches publient sur les cyclones :
   - Îles de la Petite-Terre : La saison cyclonique aux Antilles va habituellement de juin à octobre.
 Suis le service météo officiel du pays avant et pendant ton séjour. Par tempête, alerte météo ou drapeau rouge, on reste hors de l’eau.
 Guadeloupe en octobre : 21 jours de pluie dans le mois, en moyenne.
   (Les conditions réelles et les consignes locales priment toujours.)
-  [boutons] Guide : Guadeloupe
+  [boutons] Appeler le 112 | Guide : Guadeloupe
   [suggestions] Sa meilleure saison | Numéros d’urgence
 ```
 
