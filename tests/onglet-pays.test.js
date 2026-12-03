@@ -201,3 +201,43 @@ test('textes : traduits à la main en anglais et en espagnol, sans tiret long, p
     }
   }
 });
+
+/* Revue du 3 décembre : l’onglet et l’accueil ne disaient pas la même chose. La rangée du haut de l’onglet plaçait la
+   France 3e en décembre (eau d’hiver) quand « Les pays à découvrir » de l’accueil l’écarte (eau sous 20 °C), et le filtre
+   « En saison » gardait l’Europe en tête. */
+test('« À découvrir en <mois> » : même règle que l’accueil (trois spots en saison, eau moyenne d’au moins 20 °C) ; filtre « En saison » rangé par spots en saison', () => {
+  const cult = json('assets/data/cultures.fr.json').countries, cat = json('data/catalog.json'), climate = json('data/climate.json').spots;
+  const sea = (s, m) => { const t = climate[s.id]?.sea; return t && t[m] != null ? t[m] : null; };
+  const rows = M.paysRows({ names: Object.keys(cult), spots: cat, seasons: json('data/seasons.json'), month: 11, sea, label: c => cult[c].name, lang: 'fr' });
+  const warm = M.paysWarm(rows);
+  assert.ok(warm.length >= 8);
+  assert.ok(!warm.some(r => r.country === 'France'), 'pas la France en décembre');
+  for (const r of warm) assert.ok(r.season >= 3 && r.warm >= 20, r.country);
+  for (let i = 1; i < warm.length; i++) assert.ok(warm[i - 1].season >= warm[i].season);
+  /* Les mêmes pays, dans le même ordre, que ceux de l’accueil (assets/data/home-mois.js, au build). */
+  const ctx = { window: {} }; vm.runInNewContext(read('assets/data/home-mois.js'), ctx);
+  const home = JSON.parse(JSON.stringify(ctx.window.OB_HOME_MOIS.months[11].pays.map(r => r.c)));
+  assert.deepEqual(warm.slice(0, 2).map(r => r.country), home.slice(0, 2));
+  for (const c of home) assert.ok(warm.some(r => r.country === c), c + ' aussi dans l’onglet');
+  /* Sans eau connue : aucun pays (l’écran garde alors « En saison en <mois> »). */
+  assert.deepEqual(M.paysWarm(M.paysRows({ names: ['Brésil'], spots: [{ id: 'a', country: 'Brésil' }, { id: 'b', country: 'Brésil' }, { id: 'c', country: 'Brésil' }], seasons: { a: [11], b: [11], c: [11] }, month: 11 })), []);
+  /* L’écran : titre, normales d’eau chargées à la demande, tri au toucher du filtre seulement. */
+  assert.match(cultures, /const title=warm\.length\?`À découvrir en \$\{monthLong\(pMonth\)\}`:`En saison en \$\{monthLong\(pMonth\)\}`;/);
+  assert.match(cultures, /window\.OceanSpotData\.load\('lite'\)/);
+  assert.match(cultures, /pHost\.classList\.toggle\('is-season-mode',pFilter==='season'\);\n    paysSort\(\);/);
+  assert.match(cultures, /function paysSort\(\)\{\n    const mode=pFilter==='season'\?'season':'all';if\(!pHost\|\|mode===pOrder\)return;pOrder=mode;/);
+  for (const f of ['en', 'es']) assert.ok(json(`locales/translations/${f}.json`)['À découvrir en {0}'], f);
+});
+
+test('noms des pays en anglais et en espagnol : Dominica et El Salvador (plus « Dominique » ni « Salvador »)', () => {
+  const en = json('assets/data/cultures.en.json').countries, es = json('assets/data/cultures.es.json').countries;
+  assert.equal(en.Dominique.name, 'Dominica'); assert.equal(es.Dominique.name, 'Dominica');
+  assert.equal(en.Salvador.name, 'El Salvador'); assert.equal(es.Salvador.name, 'El Salvador');
+});
+
+/* Revue du 3 décembre : sur oceanbuddy.app (Cloudflare), data/ n’était pas publié ; la page HTML revenait à la place du JSON. */
+test('site public : data/seasons.json et data/photo-scores.json publiés, et seulement eux', () => {
+  const b = read('scripts/build-static.cjs');
+  assert.match(b, /for\(const f of \['seasons\.json','photo-scores\.json'\]\)fs\.copyFileSync\(path\.join\(root,'data',f\),path\.join\(dest,'data',f\)\);/);
+  assert.doesNotMatch(b, /cpSync\(path\.join\(root,'data'\)/, 'jamais tout le dossier data/ (sources, scripts)');
+});

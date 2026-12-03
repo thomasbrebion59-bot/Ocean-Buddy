@@ -1992,7 +1992,7 @@
  "Dix fiches de spots explorées.": "Ten spot pages explored.",
  "Djerba": "Djerba",
  "Domaine public · auteur non indiqué": "Public domain · author not specified",
- "Dominique": "Dominique",
+ "Dominique": "Dominica",
  "Don Ramey Logan": "Don Ramey Logan",
  "Donnant": "Donnant",
  "Donne un nom à ton voyage.": "Name your trip.",
@@ -6515,7 +6515,7 @@
  "Salut ! 🐙 Je suis": "Hi! 🐙 I'm",
  "Salut, moi c’est": "Hi, I'm",
  "Salut, moi c’est <b>Poulpy</b> 🐙 ! Je réponds à partir des fiches d’Ocean Buddy : spots, activités, météo et marées, sécurité, matériel, faune et voyage.": "Hey, I’m <b>Poulpy</b> 🐙! I answer from Ocean Buddy’s own pages: spots, activities, weather and tides, safety, gear, wildlife and travel.",
- "Salvador": "Salvador",
+ "Salvador": "El Salvador",
  "Salvelinus alpinus": "Salvelinus alpinus",
  "Sam": "Sam",
  "Samaná, République dominicaine": "Samaná, Dominican Republic",
@@ -11973,7 +11973,6 @@
  "Une question rapide": "A quick question",
  "Vent en nœuds, houle en pieds, températures en °F : à choisir dans les Réglages.": "Wind in knots, swell in feet, temperatures in °F: choose them in Settings.",
  "Voir moins": "Show less",
- "Wiktionnaire": "Wiktionary",
  "Ce qui est faux ou ce qui manque sur ce spot…": "What’s wrong or missing about this spot…",
  "Tes avis": "Your feedback",
  "Tu peux nous donner ton avis dans l’app et sur oceanbuddy.app, avec « Donne ton avis » ou la question rapide. C’est facultatif.": "You can send us your feedback in the app and on oceanbuddy.app, with “Share your feedback” or the quick question. It is optional.",
@@ -12363,5 +12362,8 @@
  "les pays": "countries",
  "Mes tampons : {0}": "My stamps: {0}",
  "Pays tamponné": "Stamped country",
- "{0} en saison": "{0} in season"
+ "{0} en saison": "{0} in season",
+ "À découvrir en {0}": "To discover in {0}",
+ "Ajouter aux favoris : {0}": "Add to favourites: {0}",
+ "Retirer des favoris : {0}": "Remove from favourites: {0}"
 }

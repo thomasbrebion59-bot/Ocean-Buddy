@@ -713,10 +713,14 @@
       <span class="pays-big-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}${sp.length?`<span class="pays-big-sp" role="img" aria-label="${esc(sp.map(sportName).join(', '))}"${NT}>${sp.map(sportMark).join('')}</span>`:''}</span>
     </button>`;
   }
+  /* Rangée du haut : les pays à l’eau chaude ce mois-ci (même règle que « Les pays à découvrir » de l’accueil : au moins
+     trois spots en saison, eau moyenne d’au moins 20 °C), pour que l’onglet et l’accueil disent la même chose. Sans les
+     normales d’eau (chargement manqué) : les pays en saison, sous leur titre d’avant. */
   function paysBodyHTML(){
-    const s=read(),season=M.paysSeason(pRows),rail=season.filter(r=>coverOf(spotsOf(r.country))).slice(0,10);
+    const s=read(),warm=M.paysWarm?M.paysWarm(pRows):[],season=warm.length?warm:M.paysSeason(pRows),rail=season.filter(r=>coverOf(spotsOf(r.country))).slice(0,10);
+    const title=warm.length?`À découvrir en ${monthLong(pMonth)}`:`En saison en ${monthLong(pMonth)}`;
     const head=rail.length?`<section class="pays-sec pays-season" data-pays-rail aria-labelledby="paysSeasonT">
-        <div class="ui-head"><h2 class="ui-title" id="paysSeasonT">En saison en ${esc(monthLong(pMonth))}</h2><span class="ui-note">${esc(countriesLabel(season.length))}</span></div>
+        <div class="ui-head"><h2 class="ui-title" id="paysSeasonT">${esc(title)}</h2><span class="ui-note">${esc(countriesLabel(season.length))}</span></div>
         <div class="pays-rail">${rail.map(paysBig).join('')}</div></section>`:'';
     return head+WORLDS.map(([k,label])=>{const l=pRows.filter(r=>r.world===k);if(!l.length)return '';
       return `<section class="pays-sec" data-pays-sec="${k}" aria-labelledby="paysT${k}"><h2 class="pays-h2" id="paysT${k}">${esc(label)} <small data-pays-count${NT}>${l.length}</small></h2><div class="pays-grid">${l.map(r=>paysCard(r,s)).join('')}</div></section>`;}).join('')
@@ -738,6 +742,7 @@
     /* Filtre « En saison » : chaque carte dit combien de ses spots sont en saison (« 6 en saison », court pour tenir
        dans la pastille d’une carte étroite, en espagnol aussi). */
     pHost.classList.toggle('is-season-mode',pFilter==='season');
+    paysSort();
     const rail=pHost.querySelector('[data-pays-rail]');if(rail)rail.hidden=pFilter!=='all'||!!M.norm(q);
     pHost.querySelectorAll('[data-pays-sec]').forEach(sec=>{
       let n=0;sec.querySelectorAll('.pays-card').forEach(el=>{const r=pRow.get(el.dataset.cultOpen),ok=!!r&&M.paysShown(r,pFilter,el.dataset.paysKey,q);el.hidden=!ok;if(ok)n++;});
@@ -745,6 +750,22 @@
     });
     const empty=pHost.querySelector('[data-pays-empty]');
     if(empty){empty.hidden=shown>0;if(!shown)empty.querySelector('[data-pays-empty-tx]').textContent=q?`Aucun pays ne correspond à « ${q} ».`:'Aucun pays en saison ce mois-ci.';}
+  }
+  /* Filtre « En saison » : dans chaque continent, les pays au plus grand nombre de spots en saison d’abord, et les
+     continents dans le même ordre (leur total de spots en saison) ; les autres filtres reprennent l’ordre d’origine (le
+     plus de spots d’abord). Un toucher de filtre seulement : rien ne bouge pendant qu’on regarde. */
+  let pOrder='';
+  function paysSort(){
+    const mode=pFilter==='season'?'season':'all';if(!pHost||mode===pOrder)return;pOrder=mode;
+    const at=new Map(pRows.map((r,i)=>[r.country,i])),row=el=>pRow.get(el.dataset.cultOpen)||{},pos=el=>at.get(el.dataset.cultOpen)??1e9;
+    const secs=[...pHost.querySelectorAll('[data-pays-sec]')],worlds=WORLDS.map(([k])=>k),w=sec=>worlds.indexOf(sec.dataset.paysSec);
+    const total=sec=>[...sec.querySelectorAll('.pays-card')].reduce((a,el)=>a+(row(el).season||0),0);
+    for(const sec of secs){
+      const g=sec.querySelector('.pays-grid');if(!g)continue;
+      [...g.querySelectorAll(':scope>.pays-card')].sort((a,b)=>(mode==='season'?(row(b).season||0)-(row(a).season||0):0)||pos(a)-pos(b)).forEach(el=>g.append(el));
+    }
+    const end=pHost.querySelector('[data-pays-empty]');
+    secs.sort((a,b)=>(mode==='season'?total(b)-total(a):0)||w(a)-w(b)).forEach(sec=>pHost.insertBefore(sec,end));
   }
   /* Recherche, effacement et filtres : écoutés une seule fois sur l’écran (index.html). */
   function bindPays(){
@@ -757,13 +778,16 @@
     root.addEventListener('click',e=>{const b=e.target.closest('[data-pays-f]');if(!b||b.hidden)return;pFilter=b.dataset.paysF;paysApply();});
   }
   /* Ouverture de l’onglet : construit une fois (refait si le mois ou les saisons ont changé), sinon met les tampons à jour. */
+  /* Normales d’eau (spot-data.js, fichier « lite ») pour la rangée « À découvrir » ; absentes, la rangée d’avant. */
+  const loadSea=()=>(window.OceanSpotData?.load?window.OceanSpotData.load('lite'):Promise.resolve(null)).catch(()=>null);
   function renderPays(host){
-    return Promise.all([load(),loadSky(),loadSeasons()]).then(([,,seas])=>{
+    return Promise.all([load(),loadSky(),loadSeasons(),loadSea()]).then(([,,seas,lite])=>{
       if(!host)return;
       const month=new Date().getMonth(),root=document.getElementById('pays');
       if(host!==pHost||!pRows||month!==pMonth||seas!==pSeasons){
         pHost=host;pMonth=month;pSeasons=seas;
-        pRows=M.paysRows({names:names(),spots:SPOT_LIST(),seasons:seas||{},month,worldOf,label:local,lang:LG()});
+        const sea=lite?(sp,mm)=>{const r=lite[sp.id],a=r&&r[0];return a&&a[mm]!=null?a[mm]:null;}:null;
+        pRows=M.paysRows({names:names(),spots:SPOT_LIST(),seasons:seas||{},month,worldOf,label:local,lang:LG(),sea});pOrder='';
         pRow=new Map(pRows.map(r=>[r.country,r]));
         /* Sans données de saison : pas de filtre « En saison » (on ne dit jamais en saison sans le savoir). */
         const chip=root?.querySelector('[data-pays-f="season"]');if(chip)chip.hidden=!seas;if(!seas&&pFilter==='season')pFilter='all';

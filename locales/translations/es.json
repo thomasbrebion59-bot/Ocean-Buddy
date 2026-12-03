@@ -6515,7 +6515,7 @@
  "Salut ! 🐙 Je suis": "¡Hola! 🐙 Soy",
  "Salut, moi c’est": "Hola, soy",
  "Salut, moi c’est <b>Poulpy</b> 🐙 ! Je réponds à partir des fiches d’Ocean Buddy : spots, activités, météo et marées, sécurité, matériel, faune et voyage.": "¡Hola! Soy <b>Poulpy</b> 🐙. Respondo a partir de las fichas de Ocean Buddy: spots, actividades, tiempo y mareas, seguridad, material, fauna y viajes.",
- "Salvador": "Salvador",
+ "Salvador": "El Salvador",
  "Salvelinus alpinus": "Salvelinus alpinus",
  "Sam": "Sam",
  "Samaná, République dominicaine": "Samaná, República Dominicana",
@@ -11973,7 +11973,6 @@
  "Une question rapide": "Una pregunta rápida",
  "Vent en nœuds, houle en pieds, températures en °F : à choisir dans les Réglages.": "Viento en nudos, oleaje en pies, temperaturas en °F: elígelos en Ajustes.",
  "Voir moins": "Ver menos",
- "Wiktionnaire": "Wikcionario",
  "Ce qui est faux ou ce qui manque sur ce spot…": "Lo que está mal o lo que falta sobre este spot…",
  "Tes avis": "Tus opiniones",
  "Tu peux nous donner ton avis dans l’app et sur oceanbuddy.app, avec « Donne ton avis » ou la question rapide. C’est facultatif.": "Puedes darnos tu opinión en la app y en oceanbuddy.app, con «Danos tu opinión» o con la pregunta rápida. Es opcional.",
@@ -12363,5 +12362,8 @@
  "les pays": "los países",
  "Mes tampons : {0}": "Mis sellos: {0}",
  "Pays tamponné": "País sellado",
- "{0} en saison": "{0} en temporada"
+ "{0} en saison": "{0} en temporada",
+ "À découvrir en {0}": "Por descubrir en {0}",
+ "Ajouter aux favoris : {0}": "Añadir a favoritos: {0}",
+ "Retirer des favoris : {0}": "Eliminar de favoritos: {0}"
 }

@@ -153,5 +153,21 @@
     if (avent) out.push('avent');
     return out.slice(0, 3);
   }
-  return { ORDER, FOLDED, DATA_RAILS, railShown, quick, V2, hello, mine, good, goodProven, V17, rotate, seasonOf, ticket, windyMonths, carnet };
+  /* « Où partir en <mois> » : une rangée pour rêver. Avec le sport « tous » ou un sport qui se pratique dans l’eau chaude
+     (snorkeling, plongée, baignade, paddle…), seulement les spots dont l’eau du mois atteint 20 °C, ou 18 °C quand le mois
+     n’en a pas dans assez de pays (`need`, une carte par pays) ; jamais un spot sans eau de mer connue (lac). Surf,
+     bodyboard, kitesurf, windsurf : c’est la saison du sport qui compte, les spots froids restent.
+     list : spots en saison ce mois-là, dans l’ordre de la rangée ; sea(s) : eau du mois en °C, ou null. */
+  const COLD_SPORTS = ['surf', 'bodyboard', 'kitesurf', 'windsurf'];
+  function monthWarm(list, { sea = () => null, sport = 'all', mins = [20, 18], need = 8 } = {}) {
+    const all = Array.isArray(list) ? list : [];
+    if (COLD_SPORTS.includes(sport)) return all.slice();
+    let out = [];
+    for (const t of mins) {
+      out = all.filter(s => { const v = sea(s); return v != null && Number.isFinite(+v) && +v >= t; });
+      if (new Set(out.map(s => s && s.country)).size >= need) break;
+    }
+    return out;
+  }
+  return { ORDER, FOLDED, DATA_RAILS, railShown, quick, V2, hello, mine, good, goodProven, V17, rotate, seasonOf, ticket, windyMonths, carnet, COLD_SPORTS, monthWarm };
 });

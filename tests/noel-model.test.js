@@ -229,7 +229,7 @@ test('CSS de Noël : jetons uniquement, aucune animation (décor fixe), cases de
 
 test('traductions EN et ES présentes pour chaque texte de Noël',()=>{
   const en=JSON.parse(read('locales/translations/en.json')),es=JSON.parse(read('locales/translations/es.json'));
-  const keys=['Le calendrier de l’Avent ouvre le 1er décembre','Une case par jour du 1er au 24 décembre : un spot au soleil à découvrir.','Eau en décembre','Eau en janvier','Eau à 24 °C ou plus en décembre (normales NOAA, valeur indicative) et bonne saison selon nos carnets.','Eau à 24 °C ou plus en janvier (normales NOAA, valeur indicative) et bonne saison selon nos carnets.','Noël au soleil','Joyeux Noël','Belles fêtes','Bonne année','Plus que {0} jours avant Noël','Plus qu’un jour avant Noël','Calendrier de l’Avent','Ambiance de Noël'];
+  const keys=['Le calendrier de l’Avent ouvre le 1er décembre','Une case par jour du 1er au 24 décembre : un spot au soleil à découvrir.','Eau en {0}','Eau à 24 °C ou plus en décembre (normales NOAA, valeur indicative) et bonne saison selon nos carnets.','Eau à 24 °C ou plus en janvier (normales NOAA, valeur indicative) et bonne saison selon nos carnets.','Noël au soleil','Joyeux Noël','Belles fêtes','Bonne année','Plus que {0} jours avant Noël','Plus qu’un jour avant Noël','Calendrier de l’Avent','Ambiance de Noël'];
   const src=JSON.parse(read('locales/source/fr.json'));
   for(const k of keys){
     assert.ok(src.includes(k),'clé absente de fr.json : '+k);

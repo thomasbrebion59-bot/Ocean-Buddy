@@ -2,11 +2,13 @@
 
 Accueil v17 (3 décembre 2026) : l'accueil s'ouvre sur un vrai lieu en plein cadre. Pour chaque mois, cinq destinations
 en saison, à l'eau chaude, avec une vraie photo de paysage (liste DREAM, choisie à l'œil parmi les photos du catalogue :
-des lieux, pas des poissons). Le script écrit :
+des lieux, pas des poissons) et son recadrage portrait en haute définition (assets/hero/<id>.jpg, fait par
+scripts/build-home-hero.py depuis la photo d'origine : une destination sans recadrage n'entre pas). Le script écrit :
 
 1. le bloc /*ambient*/…/*/ambient*/ du script de démarrage de index.html : pour chaque mois, les cinq [id, photo]. Le
-   démarrage précharge la photo du jour (élément LCP) avant que les scripts ne s'exécutent ; home-feed.js pose la même
-   adresse sur la première photo du haut (même rotation : jour du mois modulo 5) ;
+   démarrage précharge la photo du jour (élément LCP) avant que les scripts ne s'exécutent : sur téléphone (599 px et
+   moins), le recadrage portrait (assets/hero/<id>-880.jpg et <id>.jpg), ailleurs la photo ; home-feed.js pose les mêmes
+   adresses sur la première photo du haut (même rotation : jour du mois modulo 5) ;
 2. assets/data/home-mois.js (window.OB_HOME_MOIS), chargé avant home-feed.js, pour que l'accueil n'attende ni
    data/seasons.json ni les cultures (chargées après la levée du rideau) :
    - hero : les cinq destinations du mois, avec l'eau du mois (normales NOAA OISST) et les mois de saison (data/seasons.json) ;
@@ -84,6 +86,11 @@ def in_season(sid, m):
     return m in (seasons.get(sid) or [])
 
 
+def hero_crop(sid):
+    """Recadrage portrait de la photo du haut (scripts/build-home-hero.py) : 1320 et 880 px de large."""
+    return all((ROOT / f'assets/hero/{sid}{suf}.jpg').is_file() for suf in ('', '-880'))
+
+
 vib = lambda sid: scores.get(sid, 55)
 # Arrondi comme Math.round en JavaScript (26,5 donne 27), pas l'arrondi au pair de Python.
 rnd = lambda v: int(math.floor(v + 0.5))
@@ -95,7 +102,7 @@ def hero_month(m):
         for sid in DREAM:
             s = spots.get(sid)
             p = s and photo(s)
-            if not p or not in_season(sid, m):
+            if not p or not in_season(sid, m) or not hero_crop(sid):
                 continue
             t = sea(sid, m)
             if t is None or t < warm:

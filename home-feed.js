@@ -81,6 +81,10 @@
   const val=(s,k,m)=>{const r=lite?.[s.id];const a=r&&r[LI[k]];return a?a[m]:null;};
   const DI={sea:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',wave:'<path d="M2 15c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2"/><path d="M6 10c1-3 4-5 7-5 2 0 3.6 1 4.6 2.4"/>',wind:'<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>'};
   const num=(v,d=0)=>fmt('n'+d,()=>new Intl.NumberFormat(lang(),{maximumFractionDigits:d,minimumFractionDigits:d})).format(v);
+  /* Cœur : son nom dit ce qu’un toucher fera (« Ajouter aux favoris : … », « Retirer des favoris : … ») et change avec
+     lui ; pas d’aria-pressed en plus (un nom qui change ET un état « appuyé » se contrediraient, motif ARIA « button »). */
+  function favLabel(on,name){return on?`Retirer des favoris : ${name}`:`Ajouter aux favoris : ${name}`;}
+  function favName(b,on){const n=b.dataset.favName,l=n&&favLabel(on,n);if(l&&b.getAttribute('aria-label')!==l)b.setAttribute('aria-label',l);}
   function dataChip(s,kind,month){
     const m=month??new Date().getMonth();let v=null,t='';
     /* Unités choisies (OceanUnits : °F, pieds) ; sans le module, le métrique d'avant. */
@@ -89,7 +93,7 @@
     else if(kind==='wave'){v=val(s,'hs',m);t=v==null?'':U?U.show('length',v/10):`${num(v/10,1)} m`;}
     else if(kind==='wind'){v=val(s,'kite',m);t=v==null?'':`${num(v)} %`;}
     if(!t)return '';
-    return `<span class="hf-data" title="${kind==='sea'?(m===new Date().getMonth()?'Eau ce mois-ci':m===0?'Eau en janvier':'Eau en décembre'):kind==='wave'?'Houle moyenne au large ce mois-ci':'Jours de vent fort ce mois-ci'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${DI[kind]}</svg>${esc(t)}</span>`;
+    return `<span class="hf-data" title="${kind==='sea'?(m===new Date().getMonth()?'Eau ce mois-ci':`Eau en ${monthName(m)}`):kind==='wave'?'Houle moyenne au large ce mois-ci':'Jours de vent fort ce mois-ci'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${DI[kind]}</svg>${esc(t)}</span>`;
   }
   /* Éclat de la photo (data/photo-scores.json) : les rails commencent par les images les plus lumineuses et colorées. */
   const vib=id=>scores?.[id]??55;
@@ -104,7 +108,7 @@
     const fav=typeof favs!=='undefined'&&favs.has(s.id);
     return `<article class="hf-card${big?' big':''}" data-spot="${esc(s.id)}"${data?` data-hf-data="${data}"`:''}${month!=null?` data-hf-m="${month}"`:''}${wantSeason?' data-hf-season':''} role="listitem" tabindex="0" aria-label="${esc(s.name)}, ${esc(s.country||'')}">
       <img src="${esc(big?p.src:p.thumb)}"${big?'':sharp(p,'432px')} alt="" loading="lazy" decoding="async">
-      <button type="button" class="hf-fav${fav?' on':''}" data-fav="${esc(s.id)}" aria-label="${fav?'Retirer des favoris':'Ajouter aux favoris'} : ${esc(s.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.8 14.9 3.8 9.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.2 2.8c0 5.5-8.2 11-8.2 11z"/></svg></button>
+      <button type="button" class="hf-fav${fav?' on':''}" data-fav="${esc(s.id)}" data-fav-name="${esc(s.name)}" aria-label="${esc(favLabel(fav,s.name))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.8 14.9 3.8 9.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.2 2.8c0 5.5-8.2 11-8.2 11z"/></svg></button>
       <div class="hf-card-tx">
         <small>${esc(s.country||s.loc||'')}</small>
         <h3>${esc(String(s.name).split(' — ')[0])}</h3>
@@ -543,7 +547,7 @@
     return `<article class="hf-fy" data-spot="${esc(s.id)}" role="listitem" tabindex="0" aria-label="${esc(name)}, ${esc(s.country||'')}">
       <img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async">
       <div class="hf-fy-tx"><b>${esc(name)}</b><small>${esc(s.country||s.loc||'')}${act?`, ${esc(act)}`:''}</small><p class="hf-fy-why">${fyChips(s,why)}</p></div>
-      <button type="button" class="hf-fav${fav?' on':''}" data-fav="${esc(s.id)}" aria-label="${fav?'Retirer des favoris':'Ajouter aux favoris'} : ${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.8 14.9 3.8 9.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.2 2.8c0 5.5-8.2 11-8.2 11z"/></svg></button>
+      <button type="button" class="hf-fav${fav?' on':''}" data-fav="${esc(s.id)}" data-fav-name="${esc(name)}" aria-label="${esc(favLabel(fav,name))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.8 14.9 3.8 9.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.2 2.8c0 5.5-8.2 11-8.2 11z"/></svg></button>
     </article>`;
   }
   function fyList(picks){
@@ -703,23 +707,32 @@
     sea:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>'
   };
   const actIc=a=>`<i class="ac-act-ic" style="--ic:url('assets/pictos/sports/${esc(a)}-mono.webp')" aria-hidden="true"></i>`;
+  /* Auteur d’une photo de Commons parfois écrit en wikicode (« [//commons.wikimedia.org/wiki/User:X X] ») : le nom seul. */
+  function authorText(a){return String(a||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();}
+  /* Photo du haut sur téléphone (599 px et moins, où le cadre est plus haut que large) : un recadrage portrait fait pour
+     elle (assets/hero/, scripts/build-home-hero.py), tiré de la photo d’origine de Commons, 1320 et 880 px de large (×3 et
+     ×2), sans agrandissement. Tablette (cadre presque carré) et ordinateur (grande carte en paysage) : la photo de la
+     fiche. Même choix que le préchargement de index.html (même requête, mêmes adresses : le téléphone prend la photo
+     déjà demandée). */
+  const HERO_MQ='(max-width:599px)';
+  const heroSet=id=>`assets/hero/${id}-880.jpg 880w, assets/hero/${id}.jpg 1320w`;
   function heroSlide({h,s},i,n){
     const p=photo(s),m=new Date().getMonth(),name=shortName(s),fav=typeof favs!=='undefined'&&favs.has(s.id);
     const st=seasonText(h.season,m),t=h.sea!=null?tempParts(h.sea):null,acts=(s.sports||[]).filter(a=>sportLabel(a)).slice(0,2);
     /* Crédit de la photo (licence libre) : l’auteur et la licence de la fiche de la photo (photo() ne garde que l’adresse). */
     const raw=window.OceanPhotos?.lead?.(s.id,null)||window.SPOT_PHOTOS?.[s.id]||s.photo||{};
-    const who=[raw.author,raw.license].filter(Boolean).join(', '),credit=raw.author?`Photo : ${who}`:'',seaCap=`Eau en ${monthName(m)}`;
-    /* Première photo : celle que le démarrage a préchargée (même adresse), sans attente. Les quatre autres (photos entières,
-       hors de l’écran, à côté) ne sont demandées qu’après la levée du rideau (heroLater) : rien de plus à décoder au démarrage. */
+    const by=authorText(raw.author),who=[by,raw.license].filter(Boolean).join(', '),credit=by?`Photo : ${who}`:'',seaCap=`Eau en ${monthName(m)}`;
+    /* Première photo : celle que le démarrage a préchargée (même adresse), sans attente. Les autres (hors de l’écran, à
+       côté) ne sont demandées qu’après la levée du rideau, une à la fois : la suivante seulement (heroLoad). */
     return `<article class="ac-slide" data-spot="${esc(s.id)}" role="listitem" aria-label="${esc(name)}, ${esc(cName(s.country))}">
-      <img class="ac-slide-img" ${i?'data-src':'src'}="${esc(p.src)}" alt="" decoding="async"${i?'':' fetchpriority="high"'}>
+      <picture><source media="${HERO_MQ}" ${i?'data-srcset':'srcset'}="${esc(heroSet(s.id))}" sizes="100vw"><img class="ac-slide-img" ${i?'data-src':'src'}="${esc(p.src)}" alt="" decoding="async"${i?'':' fetchpriority="high"'}></picture>
       <div class="ac-slide-tx">
         <p class="ac-slide-season"${st?'':' hidden'}>${ICO.sun}<span>${esc(st)}</span></p>
         <h2 class="ac-slide-name" translate="no" data-no-i18n>${esc(name)}</h2>
         <button type="button" class="ac-slide-country" data-cult-open="${esc(s.country)}" data-cult-from="home">${ICO.pin}<span translate="no" data-no-i18n>${esc(cName(s.country))}</span></button>
         <div class="ac-slide-row">${t?`<p class="ac-slide-sea"><b>${esc(num(t.n))}</b><span>${esc(t.u)}</span><small>${esc(seaCap)}</small></p>`:'<p class="ac-slide-sea"></p>'}
           <p class="ac-slide-acts">${acts.map(a=>`<span>${actIc(a)}<small>${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}</small></span>`).join('')}</p></div>
-        <div class="ac-slide-cta"><button type="button" class="ac-go" data-hf-open="${esc(s.id)}">Découvrir le spot</button><button type="button" class="hf-fav ac-fav${fav?' on':''}" data-fav="${esc(s.id)}" aria-label="${fav?'Retirer des favoris':'Ajouter aux favoris'} : ${esc(name)}">${ICO.heart}</button></div>
+        <div class="ac-slide-cta"><button type="button" class="ac-go" data-hf-open="${esc(s.id)}">Découvrir le spot</button><button type="button" class="hf-fav ac-fav${fav?' on':''}" data-fav="${esc(s.id)}" data-fav-name="${esc(name)}" aria-label="${esc(favLabel(fav,name))}">${ICO.heart}</button></div>
         <p class="ac-credit">${esc(credit)}</p>
       </div>
     </article>`;
@@ -754,17 +767,24 @@
   function bindHeroV17(){
     const box=$('[data-ac-hero]',home),track=box?.querySelector('[data-ac-slides]');if(!track||track.dataset.bound)return;
     track.dataset.bound='1';heroAt=0;
-    track.addEventListener('scroll',()=>syncHeroPick(heroIndex(track)),{passive:true});
+    track.addEventListener('scroll',()=>{const i=heroIndex(track);syncHeroPick(i);heroLoad(i);heroLoad(i+1);},{passive:true});
     ['pointerdown','touchstart'].forEach(t=>track.addEventListener(t,heroLater,{passive:true,once:true}));
     /* Largeur changée (rotation, fenêtre) : la photo affichée reste la même. */
     window.addEventListener('resize',()=>{if(track.isConnected)track.scrollLeft=heroAt*track.clientWidth;},{passive:true});
   }
-  /* Les autres photos du haut : après la levée (un instant plus tard), ou tout de suite au premier geste sur la photo. */
-  function heroLater(){home.querySelectorAll('[data-ac-hero] img[data-src]').forEach(img=>{img.src=img.dataset.src;img.removeAttribute('data-src');});}
+  /* Les autres photos du haut, une à la fois : la suivante seulement, après la levée (un instant plus tard) ou au premier
+     geste sur la photo ; puis, à chaque photo atteinte, celle d’après. Un point ou une ligne de la liste : la photo
+     choisie et la suivante. Sur le site, on ne télécharge que ce qu’on va voir ; photos entières, jamais réduites. */
+  function heroLoad(i){
+    const sl=home.querySelectorAll('[data-ac-hero] .ac-slide')[i];if(!sl)return;
+    sl.querySelectorAll('source[data-srcset]').forEach(x=>{x.srcset=x.dataset.srcset;x.removeAttribute('data-srcset');});
+    const img=sl.querySelector('img[data-src]');if(img){img.src=img.dataset.src;img.removeAttribute('data-src');}
+  }
+  function heroLater(){heroLoad(heroAt+1);}
   /* Un point ou une ligne de la liste : la photo choisie glisse en place (instantané en mouvement réduit). */
   function pickHero(i){
     const track=$('[data-ac-hero] [data-ac-slides]',home);if(!track)return;
-    heroLater();track.classList.toggle('is-calm',calmV2());
+    heroLoad(i);heroLoad(i+1);track.classList.toggle('is-calm',calmV2());
     track.scrollLeft=i*track.clientWidth;syncHeroPick(i);
   }
   /* Date, salut et pastille : remis à jour sur place (retour à l’accueil, sport ou niveau changé), jamais reconstruits. */
@@ -1058,7 +1078,10 @@
     /* Même choix qu’avant : saison qui commence d’abord, saisons courtes, photos en haute définition. */
     const score=s=>{const ms=seasons[s.id];return (ms.length===12?2:0)+(ms.includes((m+11)%12)?1:0)+ms.length/24+((photo(s)?.w||0)>=1200?0:1.5)+(100-vib(s.id))/25;};
     const ordered=monthPool.filter(s=>seasons[s.id]?.includes(m)).map(s=>({s,k:score(s)})).sort((a,b)=>a.k-b.k).map(o=>o.s);
-    return pick(ordered,{n:8,perCountry:1,used:new Set(monthUsed)});
+    /* Eau chaude seulement (20 °C, 18 si le mois en manque), sauf pour le surf, le kite et la planche (HomeLayout.monthWarm).
+       Sans les normales (arrivées après le montage), la rangée d’avant : elle ne disparaît jamais après la levée. */
+    const warm=lite&&Layout?.monthWarm?Layout.monthWarm(ordered,{sea:s=>val(s,'sea',m),sport:curSport()}):ordered;
+    return pick(warm,{n:8,perCountry:1,used:new Set(monthUsed)});
   }
   /* « 124 spots en saison dans 53 pays » : tout le catalogue, pour le mois choisi. */
   function monthCount(m){
@@ -1072,8 +1095,10 @@
     const m=new Date().getMonth();monthSel=m;monthUsed=new Set(used);monthPool=pool;
     const cards=monthPicks(m).map((s,i)=>monthCard(s,i,m)).filter(Boolean);
     if(cards.length<3)return '';
-    return `<section class="ac-sec ac-month" data-hf="mois" aria-labelledby="acMonthT">
-      <div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acMonthT"><span>Où partir en</span> <span class="ac-month-pick"><span data-ac-month-name translate="no" data-no-i18n>${esc(monthName(m))}</span>${CHEV}<select data-ac-month aria-label="Choisis un mois" translate="no" data-no-i18n>${monthOptions(m)}</select></span></h2><button type="button" class="ui-link" data-hf-more="mois">Tout voir</button></div>
+    /* Nom du titre et de la rubrique : « Où partir en » puis le mois écrit, sans la liste des douze mois ni le mois répété
+       (le mois écrit est caché aux lecteurs d’écran dans le titre : la liste, juste après, le dit déjà). */
+    return `<section class="ac-sec ac-month" data-hf="mois" aria-labelledby="acMonthL acMonthN">
+      <div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acMonthT" aria-labelledby="acMonthL acMonthN"><span id="acMonthL">Où partir en</span> <span class="ac-month-pick"><span id="acMonthN" aria-hidden="true" data-ac-month-name translate="no" data-no-i18n>${esc(monthName(m))}</span>${CHEV}<select data-ac-month aria-label="Choisis un mois" translate="no" data-no-i18n>${monthOptions(m)}</select></span></h2><button type="button" class="ui-link" data-hf-more="mois">Tout voir</button></div>
       <p class="ac-sub ac-in"${rise(0)} data-ac-month-sub>${esc(monthCount(m))}</p>
       <div class="ui-row ac-row" data-ac-month-row>${cards.join('')}</div>
     </section>`;
@@ -1147,7 +1172,7 @@
     const stub=tk.state==='upcoming'?`<b>${tk.big}</b><span>${tk.big===1?'jour':'jours'}</span>`:tk.state==='ongoing'?`<span>Jour</span><b>${tk.big}</b>`:`<i>${PLANE}</i><span>À dater</span>`;
     return `<button type="button" class="ui-card ac-ticket" data-hf-trip="${esc(t.id)}" aria-label="${esc(title)}">
       <span class="ac-ticket-ph">${p?`<img src="${esc(p.thumb)}"${sharp(p,'240px')} alt="" loading="lazy" decoding="async">`:`<i>${PLANE}</i>`}</span>
-      <span class="ac-ticket-tx"><b translate="no" data-no-i18n>${esc(title)}</b>${where?`<small translate="no" data-no-i18n>${esc(where)}</small>`:''}${dates?`<small>${esc(dates)}</small>`:''}${tp?`<span class="ac-ticket-sea">${ICO.sea}${esc(`Eau ${`${num(tp.n)} ${tp.u}`}`)}</span>`:''}</span>
+      <span class="ac-ticket-tx"><b translate="no" data-no-i18n>${esc(title)}</b>${where?`<small translate="no" data-no-i18n>${esc(where)}</small>`:''}${dates?`<small>${esc(dates)}</small>`:''}${tp?`<span class="ac-ticket-sea">${ICO.sea}${esc(`Eau ${`${num(tp.n)}\u00a0${tp.u}`}`)}</span>`:''}</span>
       <span class="ac-ticket-stub">${stub}</span>
     </button>`;
   }
@@ -1270,11 +1295,12 @@
     if(!noel.on||!NM)return '';
     const days=NM.adventDays(noel.date);if(!days)return '';
     const day=(days.find(c=>c.state==='today')||days.filter(c=>c.state!=='future').pop()||{}).day;if(!day)return '';
-    const past=days.filter(c=>c.state!=='future').length;
+    /* Les 24 cases en petite grille (8 × 3) : celles déjà ouvertes, celle du jour, celles à venir. Elle remplit la carte
+       à côté du mot du jour (même hauteur fixe) et dit où on en est mieux qu’une barre. */
+    const opened=aventOpened();
     return `<div class="ui-card ac-avent-mini ac-in"${rise(3)} data-ac-avent>
-        <span class="ac-door" data-ac-door>${doorHTML(day)}</span>
-        <p class="ac-avent-t">Calendrier de l’Avent</p>
-        <span class="ac-avent-bar" aria-hidden="true"><i style="--p:${(past/24).toFixed(3)}"></i></span>
+        <div class="ac-avent-head"><span class="ac-door" data-ac-door>${doorHTML(day)}</span><p class="ac-avent-t">Calendrier de l’Avent</p></div>
+        <span class="ac-avent-days" aria-hidden="true">${days.map(c=>`<i class="is-${c.state}${opened[c.day]?' is-open':''}" data-ac-avent-day="${c.day}"></i>`).join('')}</span>
         <p class="ac-avent-n">${esc(`Jour ${day} sur 24`)}</p>
         <button type="button" class="ui-btn ac-avent-go" data-ac-avent-go="${day}">Ouvrir la case</button>
       </div>`;
@@ -1293,6 +1319,7 @@
     const opened=aventOpened(),id=NM.adventPick(day,y,aventPool(),opened);if(!id)return;
     if(opened[day]!==id){opened[day]=id;try{localStorage.setItem(NM.AVENT,NM.writeOpened(opened,y));}catch(_){}}
     const door=$('[data-ac-door]',home);if(door){door.innerHTML=doorHTML(day);door.classList.toggle('is-open',!!door.querySelector('img'));}
+    $(`[data-ac-avent-day="${day}"]`,home)?.classList.add('is-open');
     if(typeof vibrate==='function')vibrate(8);
     if(typeof openSpot==='function')openSpot(id);
   }
@@ -1654,7 +1681,7 @@
     if(e.target.closest('[data-ac-find]')){go('spots');return;}
     if(e.target.closest('[data-ac-guess]')){openQuiz();return;}
     const fav=e.target.closest('[data-fav]');
-    if(fav){e.stopPropagation();const id=fav.dataset.fav;if(typeof toggleFav==='function'){toggleFav(id,e);}const on=typeof favs!=='undefined'&&favs.has(id);fav.classList.toggle('on',on);if(typeof vibrate==='function')vibrate(8);syncQuick();return;}
+    if(fav){e.stopPropagation();const id=fav.dataset.fav;if(typeof toggleFav==='function'){toggleFav(id,e);}const on=typeof favs!=='undefined'&&favs.has(id);fav.classList.toggle('on',on);favName(fav,on);if(typeof vibrate==='function')vibrate(8);syncQuick();return;}
     /* Raccourcis : « Mes favoris » ouvre la liste filtrée sur tes favoris ; « Mon voyage » ouvre le voyage. */
     const quick=e.target.closest('[data-hf-q]');
     if(quick){if(quick.dataset.hfQ==='favs'&&typeof openFavorites==='function')openFavorites();return;}
@@ -1715,7 +1742,7 @@
   /* Interface v2 : au retour sur l’accueil (ou dans l’app), la date, le salut, « Mes spots » et les conditions sont
      remis à jour sur place ; les conditions de moins de 30 min viennent du cache, sans demande. */
   /* Cœurs de la photo du haut : un favori ajouté ou retiré ailleurs (fiche, Explorer) est suivi au retour. */
-  function syncHeroFavs(){if(typeof favs==='undefined')return;home.querySelectorAll('[data-ac-hero] [data-fav]').forEach(b=>{const on=favs.has(b.dataset.fav);if(b.classList.contains('on')!==on)b.classList.toggle('on',on);});}
+  function syncHeroFavs(){if(typeof favs==='undefined')return;home.querySelectorAll('[data-ac-hero] [data-fav]').forEach(b=>{const on=favs.has(b.dataset.fav);if(b.classList.contains('on')!==on)b.classList.toggle('on',on);favName(b,on);});}
   function refreshV2(){if(!V2||!built)return;syncTop();syncHeroFavs();syncMine();syncTrip();loadLive();wakeV2();}
   window.addEventListener('ocean:navigate',e=>{if(e.detail==='home')refreshV2();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&homeShown())refreshV2();});

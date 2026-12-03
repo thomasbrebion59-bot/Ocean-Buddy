@@ -42,7 +42,7 @@
   nav.querySelector('.sidebar-bottom')&&nav.append(nav.querySelector('.sidebar-bottom'));
   const poulpy=document.createElement('button');
   poulpy.type='button';poulpy.className='tab-poulpy';poulpy.setAttribute('aria-label','Discuter avec Poulpy, ton guide océan');
-  poulpy.innerHTML='<img src="assets/poulpy/adulte/voyageur.webp" alt="" width="50" height="50" decoding="async"><i aria-hidden="true"></i>';
+  poulpy.innerHTML='<img src="assets/poulpy/adulte/voyageur-160.webp" alt="" width="50" height="50" decoding="async"><i aria-hidden="true"></i>';
   poulpy.onclick=()=>{if(typeof openChat==='function')openChat();};
   nav.after(poulpy);
   /* ---------- Grands titres ---------- */
@@ -235,16 +235,20 @@
     setTimeout(()=>$('.as-news-go',d)?.focus(),60);
   }
   /* Barre d’état de l’app iOS : textes clairs sur fond sombre (Terre, photo du spot, photo du haut de l’accueil v17 tant
-     que la page n’a pas défilé, première ouverture). */
+     que la page n’a pas défilé, première ouverture). La photo du haut ne passe sous la barre d’état que jusqu’à 959 px
+     (ui-accueil.css) : au-delà (iPad en paysage), c’est une carte sous l’en-tête crème, et la barre reste sombre sur clair.
+     Rotation de l’iPad : recalculée quand la largeur passe ce seuil. */
   let bar='';
+  const heroMQ=window.matchMedia?matchMedia('(max-width:959px)'):null;
   function statusbar(){
     const onb=$('#onb'),onbOn=onb&&!onb.classList.contains('hide')&&onb.style.display!=='none';
-    const homePhoto=body.dataset.screen==='home'&&!body.classList.contains('is-scrolled')&&!!document.querySelector('#home .ac-hero:not(.is-empty)');
+    const homePhoto=body.dataset.screen==='home'&&!body.classList.contains('is-scrolled')&&(!heroMQ||heroMQ.matches)&&!!document.querySelector('#home .ac-hero:not(.is-empty)');
     const dark=onbOn||homePhoto||body.classList.contains('explore-immersive')||(body.dataset.screen==='detail'&&!body.classList.contains('is-scrolled')&&!body.classList.contains('fx-paged'));
     const next=dark?'dark':'light';if(next===bar)return;bar=next;
     window.dispatchEvent(new CustomEvent('ocean:statusbar',{detail:next}));
   }
   new MutationObserver(statusbar).observe(body,{attributes:true,attributeFilter:['class','data-screen']});
+  try{heroMQ?.addEventListener?.('change',statusbar);}catch(_){}
   const onbEl=$('#onb');if(onbEl)new MutationObserver(statusbar).observe(onbEl,{attributes:true,attributeFilter:['class','style']});
   /* ---------- Retour (navigateur, Android) : il ferme d’abord la fenêtre ouverte au premier plan ---------- */
   const visible=el=>!!el&&el.isConnected&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';

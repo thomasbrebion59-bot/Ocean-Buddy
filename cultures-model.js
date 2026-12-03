@@ -330,23 +330,36 @@
      d’abord), puis par nom dans la langue affichée. Seulement les données de l’app : un pays sans saison connue n’est
      jamais « en saison ».
      names : pays des fiches culturelles ; spots : [{id, country, custom}] ; seasons : {id: [mois]} ; month : 0 à 11 ;
-     worldOf(pays) : continent ('eu', 'af', 'as', 'oc', 'na', 'sa') ; label(pays) : nom affiché ; lang : langue du tri. */
-  function paysRows({names,spots,seasons,month,worldOf,label,lang}={}){
-    const count=new Map(),inSeason=new Map(),m=Number(month);
+     worldOf(pays) : continent ('eu', 'af', 'as', 'oc', 'na', 'sa') ; label(pays) : nom affiché ; lang : langue du tri ;
+     sea(spot, mois) : eau du mois en °C (normales), facultatif : chaque ligne reçoit alors `warm`, l’eau moyenne de ses
+     spots en saison (null sans relevé), comme les pays du mois de l’accueil (scripts/build-home-ambient.py). */
+  function paysRows({names,spots,seasons,month,worldOf,label,lang,sea}={}){
+    const count=new Map(),inSeason=new Map(),temps=new Map(),m=Number(month);
     for(const s of spots||[]){
       if(!s||!s.country||s.custom)continue;
       count.set(s.country,(count.get(s.country)||0)+1);
       const ms=seasons&&Object.prototype.hasOwnProperty.call(seasons,s.id)?seasons[s.id]:null;
-      if(Array.isArray(ms)&&ms.includes(m))inSeason.set(s.country,(inSeason.get(s.country)||0)+1);
+      if(Array.isArray(ms)&&ms.includes(m)){
+        inSeason.set(s.country,(inSeason.get(s.country)||0)+1);
+        const t=typeof sea==='function'?sea(s,m):null;
+        if(t!=null&&Number.isFinite(+t)){const a=temps.get(s.country)||[];a.push(+t);temps.set(s.country,a);}
+      }
     }
-    const name=c=>String(label?label(c):c);
-    return (names||[]).map(c=>({country:c,world:(worldOf&&worldOf(c))||'eu',n:count.get(c)||0,season:inSeason.get(c)||0}))
+    const name=c=>String(label?label(c):c),avg=a=>a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+    return (names||[]).map(c=>({country:c,world:(worldOf&&worldOf(c))||'eu',n:count.get(c)||0,season:inSeason.get(c)||0,warm:avg(temps.get(c))}))
       .sort((a,b)=>b.n-a.n||name(a.country).localeCompare(name(b.country),lang||'fr'));
   }
   /* « En saison en <mois> » : les pays qui ont au moins un spot en saison, du plus grand nombre de spots en saison au
      plus petit, puis du plus grand nombre de spots (l’ordre de paysRows départage le reste). */
   function paysSeason(rows){
     return (rows||[]).map((r,i)=>({r,i})).filter(x=>x.r.season>0).sort((a,b)=>b.r.season-a.r.season||a.i-b.i).map(x=>x.r);
+  }
+  /* « À découvrir en <mois> » (rangée du haut de l’onglet Pays) : même règle que « Les pays à découvrir » de l’accueil,
+     au moins trois spots en saison et une eau moyenne d’au moins 20 °C ; du plus grand nombre de spots en saison au plus
+     petit. Sans eau connue (paysRows sans `sea`) : aucun pays, l’écran garde alors « En saison en <mois> ». */
+  const WARM_PAYS=20;
+  function paysWarm(rows,{min=WARM_PAYS,spots=3}={}){
+    return paysSeason(rows).filter(r=>r.season>=spots&&r.warm!=null&&r.warm>=min);
   }
   /* Filtre de l’onglet : 'all' (tous), 'season' (au moins un spot en saison) ou un continent ; plus la recherche (début
      d’un mot du nom, déjà normalisé par norm()). key : texte de recherche du pays, normalisé. */
@@ -360,5 +373,5 @@
   return {LANGS,LIMITS,STORE,norm,dayKey,dayNumber,shuffle,validateEntry,emptyState,readState,writeState,stamp,stamped,count,recent,
     quizItems,quiz,answer,answered,streak,matchCountry,nextCountry,
     FAMILIES,FAMILY_ORDER,BRIEF,GUIDE_FORBIDDEN,familiesOf,familySpots,validateGuide,guideRuntime,bestMonths,
-    SKY_FREE,coverKey,paysRows,paysSeason,paysShown};
+    SKY_FREE,coverKey,paysRows,paysSeason,WARM_PAYS,paysWarm,paysShown};
 });

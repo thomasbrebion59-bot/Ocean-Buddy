@@ -119,7 +119,35 @@ test('haut (accueil v17) : un vrai lieu en plein cadre ; la date, le salut, le c
   assert.match(slide, /data-cult-open="\$\{esc\(s\.country\)\}" data-cult-from="home"/);
   assert.match(slide, /seaCap=`Eau en \$\{monthName\(m\)\}`/);
   assert.match(slide, /<button type="button" class="ac-go" data-hf-open="\$\{esc\(s\.id\)\}">Découvrir le spot<\/button>/);
-  assert.match(slide, /credit=raw\.author\?`Photo : \$\{who\}`/, 'la photo est créditée (auteur et licence)');
+  assert.match(slide, /credit=by\?`Photo : \$\{who\}`/, 'la photo est créditée (auteur et licence)');
+  /* Auteur écrit en wikicode sur Commons (Phu Quoc) : le nom seul dans le crédit. */
+  const au = load('home-feed.js', ['authorText']);
+  assert.equal(au.authorText('[//commons.wikimedia.org/wiki/User:Trantuonglam Trantuonglam]'), 'Trantuonglam');
+  assert.equal(au.authorText('SV Zanshin'), 'SV Zanshin');
+  /* Photo du téléphone : le recadrage portrait en haute définition (assets/hero/, 1320 et 880 px), sur ordinateur la photo
+     de la fiche ; la première tout de suite, les autres une à la fois (la suivante seulement). */
+  assert.match(slide, /<picture><source media="\$\{HERO_MQ\}" \$\{i\?'data-srcset':'srcset'\}="\$\{esc\(heroSet\(s\.id\)\)\}" sizes="100vw">/);
+  assert.match(v2, /const HERO_MQ='\(max-width:599px\)';/);
+  assert.match(v2, /const heroSet=id=>`assets\/hero\/\$\{id\}-880\.jpg 880w, assets\/hero\/\$\{id\}\.jpg 1320w`;/);
+  assert.match(fn('heroLoad'), /source\[data-srcset\]/);
+  assert.match(v2, /function heroLater\(\)\{heroLoad\(heroAt\+1\);\}/);
+  assert.match(fn('bindHeroV17'), /const i=heroIndex\(track\);syncHeroPick\(i\);heroLoad\(i\);heroLoad\(i\+1\);/);
+  /* Cœur : son nom suit l’état (« Retirer des favoris : … » une fois ajouté), clé du dictionnaire avec {0}. */
+  assert.match(slide, /data-fav-name="\$\{esc\(name\)\}" aria-label="\$\{esc\(favLabel\(fav,name\)\)\}"/);
+  const fl = load('home-feed.js', ['favLabel', 'favName']);
+  assert.equal(fl.favLabel(true, 'Raja Ampat'), 'Retirer des favoris : Raja Ampat');
+  assert.equal(fl.favLabel(false, 'Raja Ampat'), 'Ajouter aux favoris : Raja Ampat');
+  const attrs = { 'aria-label': 'Ajouter aux favoris : Raja Ampat' }, btn = { dataset: { favName: 'Raja Ampat' }, getAttribute: k => attrs[k], setAttribute: (k, v) => { attrs[k] = v; } };
+  fl.favName(btn, true); assert.equal(attrs['aria-label'], 'Retirer des favoris : Raja Ampat');
+  assert.match(feed, /fav\.classList\.toggle\('on',on\);favName\(fav,on\);/);
+  assert.match(feed, /function syncHeroFavs\(\)\{[^\n]*favName\(b,on\);/);
+  for (const f of ['en', 'es']) {
+    const t = JSON.parse(read(`locales/translations/${f}.json`));
+    for (const k of ['Ajouter aux favoris : {0}', 'Retirer des favoris : {0}']) assert.ok(t[k] && !/ :/.test(t[k]), f + ' : ' + k);
+  }
+  /* Cibles de 44 px : points et lien du pays. */
+  assert.match(css, /\.ocean-v2 \.ac-dot\{display:grid;place-items:center;width:44px;height:44px;/);
+  assert.match(css, /\.ocean-v2 \.ac-slide-country\{[^}]*min-height:44px;/);
   /* Au geste seulement : un défilement suivi, aucune minuterie. */
   assert.doesNotMatch(fn('bindHeroV17') + fn('pickHero'), /setInterval|setTimeout|requestAnimationFrame/);
   assert.match(css, /\.ocean-v2 \.ac-slide\{[^}]*scroll-snap-align:start;scroll-snap-stop:always/);
@@ -138,8 +166,11 @@ test('haut (accueil v17) : un vrai lieu en plein cadre ; la date, le salut, le c
   /* La recherche existante. */
   assert.match(feed, /if\(search\)\{document\.querySelector\('\.mobile-search'\)\?\.click\(\);return;\}/);
   assert.match(css, /\.ocean-v2 #home\.hf-on>\.as-large\{display:none\}/, 'le grand titre de la coque ne double pas le salut');
-  /* Barre d’état claire sur la photo (app iOS), tant que la page n’a pas défilé. */
-  assert.match(read('app-shell.js'), /const homePhoto=body\.dataset\.screen==='home'&&!body\.classList\.contains\('is-scrolled'\)&&!!document\.querySelector\('#home \.ac-hero:not\(\.is-empty\)'\);/);
+  /* Barre d’état claire sur la photo (app iOS), tant que la page n’a pas défilé, et seulement quand la photo passe sous
+     elle (959 px et moins) : sur iPad en paysage, la photo est une carte sous l’en-tête crème. Rotation suivie. */
+  assert.match(read('app-shell.js'), /const homePhoto=body\.dataset\.screen==='home'&&!body\.classList\.contains\('is-scrolled'\)&&\(!heroMQ\|\|heroMQ\.matches\)&&!!document\.querySelector\('#home \.ac-hero:not\(\.is-empty\)'\);/);
+  assert.match(read('app-shell.js'), /const heroMQ=window\.matchMedia\?matchMedia\('\(max-width:959px\)'\):null;/);
+  assert.match(read('app-shell.js'), /heroMQ\?\.addEventListener\?\.\('change',statusbar\)/);
 });
 
 test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les pays à découvrir, Ton voyage, le carnet du mois', () => {
@@ -160,7 +191,10 @@ test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les p
   /* Titres de 1 à 4 mots. */
   assert.match(fn('mineSection'), /<h2 class="ui-title" id="acMineT">Mes spots<\/h2><span class="ac-fresh" data-ac-fresh role="button" tabindex="0" aria-label="Rafraîchir les conditions" hidden>[^`]*<\/span><button type="button" class="ui-link" data-ac-edit>Modifier<\/button>/);
   assert.match(fn('goodInner'), /<b id="acGoodT" data-ac-good-title>\$\{goodTitle\(picks,map,!ready\)\}<\/b>/);
-  assert.match(fn('monthSection'), /<span>Où partir en<\/span> <span class="ac-month-pick">/);
+  assert.match(fn('monthSection'), /<span id="acMonthL">Où partir en<\/span> <span class="ac-month-pick"><span id="acMonthN" aria-hidden="true" data-ac-month-name/);
+  /* Nom accessible : « Où partir en décembre », une fois (ni les douze mois de la liste, ni le mois répété). */
+  assert.match(fn('monthSection'), /<section class="ac-sec ac-month" data-hf="mois" aria-labelledby="acMonthL acMonthN">/);
+  assert.match(fn('monthSection'), /<h2 class="ui-title" id="acMonthT" aria-labelledby="acMonthL acMonthN">/);
   assert.match(fn('monthSection'), /data-hf-more="mois">Tout voir<\/button>/);
   assert.match(fn('paysSection'), /<h2 class="ui-title" id="acPaysT">Les pays à découvrir<\/h2>/);
   assert.match(fn('tripSection'), /<h2 class="ui-title" id="acTripT">Ton voyage<\/h2>/);
@@ -170,7 +204,8 @@ test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les p
   assert.match(fn('goodInner'), /goodN=Math\.min\(3,cands\.length\)/);
   /* Deux rangées de photos : le mois et les pays. Les cartes du mois : même classement qu’avant. */
   assert.equal((v2.match(/class="ui-row/g) || []).length, 2);
-  assert.match(fn('monthPicks'), /pick\(ordered,\{n:8,perCountry:1,used:new Set\(monthUsed\)\}\)/);
+  assert.match(fn('monthPicks'), /const warm=lite&&Layout\?\.monthWarm\?Layout\.monthWarm\(ordered,\{sea:s=>val\(s,'sea',m\),sport:curSport\(\)\}\):ordered;/);
+  assert.match(fn('monthPicks'), /pick\(warm,\{n:8,perCountry:1,used:new Set\(monthUsed\)\}\)/);
   const old = feed.slice(feed.indexOf('function render(){'));
   const score = /const score=s=>\{const ms=seasons\[s\.id\];return [^\n]+\};/;
   assert.equal(fn('monthPicks').match(score)[0], old.match(score)[0], 'même classement que l’ancienne rangée du mois');
@@ -218,6 +253,39 @@ test('« Les pays à découvrir », « Ton voyage » et le carnet : données du 
   assert.match(fn('carnetSection'), /Layout\?\.carnet\?Layout\.carnet\(/);
   assert.match(css, /\.ocean-v2 \.ac-cult\.is-mini\{box-sizing:border-box;height:250px/);
   assert.match(css, /\.ocean-v2 \.ac-avent-mini\{[^}]*height:250px/);
+  /* Plus de bande vide : l’Avent montre ses 24 cases (ouvertes, du jour, à venir) ; le mot du jour fermé montre sa
+     question en entier. */
+  assert.match(fn('adventMini'), /<span class="ac-avent-days" aria-hidden="true">\$\{days\.map\(c=>`<i class="is-\$\{c\.state\}\$\{opened\[c\.day\]\?' is-open':''\}" data-ac-avent-day="\$\{c\.day\}"><\/i>`\)\.join\(''\)\}<\/span>/);
+  assert.match(fn('openDoor'), /\[data-ac-avent-day="\$\{day\}"\]/);
+  assert.match(css, /\.ocean-v2 \.ac-avent-days\{display:grid;grid-template-columns:repeat\(8,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.ocean-v2 \.ac-cult\.is-mini \.ac-quiz\[data-ac-quiz=closed\] \.cult-quiz-body:not\(\.is-done,\.is-wait\) \.cult-quiz-q\{position:static;[^}]*-webkit-line-clamp:5/);
+  /* Billet : « 29 °C » ne se coupe jamais (espace insécable) ; à 320 px en espagnol, « Agua a » passe au-dessus du
+     chiffre plutôt que de déborder sur le talon. */
+  assert.match(fn('ticketHTML'), /`Eau \$\{`\$\{num\(tp\.n\)\}\\u00a0\$\{tp\.u\}`\}`/);
+  assert.match(css, /\.ocean-v2 \.ac-ticket-sea\{[^}]*max-width:100%;text-wrap:balance;/);
+});
+
+/* Revue du 3 décembre : « Où partir en décembre » proposait Le Havre à 10 °C, et en juillet des lacs et le Danemark à 16 °C. */
+test('« Où partir en <mois> » : de l’eau chaude pour le sport « tous » (20 °C, 18 si le mois en manque), jamais un lac ; les spots froids restent pour le surf, le kite et la planche', () => {
+  const json = f => JSON.parse(read(f));
+  const cat = json('data/catalog.json'), seasons = json('data/seasons.json'), climate = json('data/climate.json').spots;
+  const sea = m => s => { const t = climate[s.id]?.sea; return t && t[m] != null ? t[m] : null; };
+  for (const m of [11, 6, 0, 3]) {
+    const ins = cat.filter(s => seasons[s.id]?.includes(m));
+    const warm = L.monthWarm(ins, { sea: sea(m), sport: 'all' });
+    assert.ok(new Set(warm.map(s => s.country)).size >= 8, 'mois ' + (m + 1) + ' : de quoi remplir la rangée');
+    for (const s of warm) assert.ok(sea(m)(s) >= 20, `${s.id} (mois ${m + 1}) : eau ${sea(m)(s)}`);
+    assert.ok(!warm.some(s => s.id === 'lehavre'), 'Le Havre');
+    if (m === 6) for (const id of ['bourget', 'bled', 'hvidesande']) assert.ok(!warm.some(s => s.id === id), id);
+    /* Plongée ou snorkeling : même règle. Surf, kite et planche : tous les spots en saison. */
+    assert.ok(L.monthWarm(ins, { sea: sea(m), sport: 'snorkeling' }).every(s => sea(m)(s) >= 18));
+    for (const sp of ['surf', 'kitesurf', 'windsurf']) assert.equal(L.monthWarm(ins, { sea: sea(m), sport: sp }).length, ins.length, sp);
+  }
+  /* Mois qui en manque : 18 °C ; sans eau connue (lac) : jamais. */
+  const few = [{ id: 'a', country: 'A' }, { id: 'b', country: 'B' }, { id: 'c', country: 'C' }];
+  const t = { a: 21, b: 19, c: null };
+  assert.deepEqual(L.monthWarm(few, { sea: s => t[s.id], need: 3 }).map(s => s.id), ['a', 'b']);
+  assert.deepEqual(L.monthWarm(few, { sea: s => t[s.id], need: 1 }).map(s => s.id), ['a']);
 });
 
 test('lignes de spot : photo, nom, points de danger, conditions, verdict ; toucher ouvre la fiche avec le vol de la photo', () => {
