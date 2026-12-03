@@ -52,6 +52,17 @@ test('items associe les symboles SF, actif et repos',()=>{
   assert.equal(M.items([{id:'surf'}])[0].symbolOn,'figure.surfing');
 });
 
+test('onglet Pays (3 déc. 2026) : un globe, contour au repos et plein une fois choisi, envoyé au natif à sa place',()=>{
+  assert.deepEqual(M.SYMBOLS.pays,['globe.europe.africa','globe.europe.africa.fill']);
+  const five=[{id:'home',label:'Accueil'},{id:'spots',label:'Explorer'},{id:'pays',label:'Countries'},{id:'trips',label:'Voyages'},{id:'profile',label:'Profil'}];
+  const list=M.items(five);
+  assert.deepEqual(list.map(t=>t.id),['home','spots','pays','trips','profile']);
+  assert.equal(list[2].label,'Countries');
+  assert.equal(list[2].symbol,'globe.europe.africa');
+  assert.equal(list[2].symbolOn,'globe.europe.africa.fill');
+  assert.equal(M.state({vw:VW,vh:VH,phone:true,navShown:true,navOnTop:true,navRect:bar,tabs:five,selected:'pays'}).selected,'pays');
+});
+
 test('items nettoie les libellés et retombe sur l’id si vide',()=>{
   const [a]=M.items([{id:'home',label:'  Accueil  ',a11y:'  Ouvrir  '}]);
   assert.equal(a.label,'Accueil');

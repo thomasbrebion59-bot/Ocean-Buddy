@@ -44,7 +44,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
   mo.observe(d,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){mo.disconnect();});})(A[new Date().getDate()%A.length][1]);}
 })();</script>
 <noscript><style>#obBoot{display:none}</style></noscript>
-<script src="i18n.js?v=97cf0cfcc504"></script>
+<script src="i18n.js?v=f11c21d8d3b3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
 <meta name="theme-color" content="#fef9eb">
@@ -91,12 +91,12 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <link rel="stylesheet" href="noel.css?v=f2506597979b">
 <link rel="stylesheet" href="spot-before.css?v=c3933483abee">
 <link rel="stylesheet" href="organisation.css?v=ce42483a5bee">
-<link rel="stylesheet" href="cultures.css?v=c13c46daa7b8">
+<link rel="stylesheet" href="cultures.css?v=62c547887680">
 <link rel="stylesheet" href="replis.css?v=77a2f8a11fa2">
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
 <link rel="stylesheet" href="ui-v2.css?v=e46b0a8cc35f">
 <link rel="stylesheet" href="ui-accueil.css?v=1da4c78a3a72">
-<link rel="stylesheet" href="ui-nav.css?v=daa721e2a267">
+<link rel="stylesheet" href="ui-nav.css?v=0b2412d59678">
 <link rel="stylesheet" href="ui-listes.css?v=9a5421b31090">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
 <link rel="stylesheet" href="poulpy-chat.css?v=0fcdacbd0745">
@@ -308,6 +308,32 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
       <div id="mapView" style="display:none">
         <div class="map" id="spotMapWrap"><div id="spotMap" style="position:absolute;inset:0"></div><button class="map-fs" id="mapFsBtn" type="button" onclick="toggleMapFull()" aria-label="Carte en plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="map-bar" id="mapBar"></div></div>
       </div>
+    </section>
+
+    <!-- ============ PAYS (onglet du 3 déc. 2026) ============ -->
+    <!-- Écran posé ici, avant la levée du rideau : titre, compteur du tour du monde, recherche, filtres et une place
+         réservée. cultures.js (renderPays) le remplit à la première ouverture de l’onglet, après la levée (cultures-boot.js).
+         Le titre est écrit dans chaque langue par app-shell.js (paysLabel, app.js) : le dictionnaire traduit « Pays » au
+         singulier. Styles : cultures.css (.pays-*). -->
+    <section class="screen" id="pays" aria-labelledby="paysTitle">
+      <header class="pays-top">
+        <div class="pays-head">
+          <div class="pays-title"><h1 id="paysTitle" tabindex="-1" translate="no" data-no-i18n>Pays</h1><p data-pays-sub>&nbsp;</p></div>
+          <button type="button" class="pays-tour" data-cult-index><img src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span><b data-pays-n translate="no" data-no-i18n>&nbsp;</b><small>Tour du monde</small></span></button>
+        </div>
+        <label class="pays-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="pays-sr">Rechercher un pays</span><input type="search" id="paysSearch" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher un pays"><button type="button" data-pays-clear aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+        <div class="pays-chips" role="group" aria-label="Filtrer les pays">
+          <button type="button" data-pays-f="all" aria-pressed="true">Tous</button>
+          <button type="button" data-pays-f="season" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/></svg>En saison</button>
+          <button type="button" data-pays-f="eu" aria-pressed="false">Europe</button>
+          <button type="button" data-pays-f="af" aria-pressed="false">Afrique</button>
+          <button type="button" data-pays-f="as" aria-pressed="false">Asie</button>
+          <button type="button" data-pays-f="oc" aria-pressed="false">Océanie</button>
+          <button type="button" data-pays-f="na" aria-pressed="false">Amérique du Nord</button>
+          <button type="button" data-pays-f="sa" aria-pressed="false">Amérique du Sud</button>
+        </div>
+      </header>
+      <div class="pays-body" id="paysBody" aria-busy="true"><div class="pays-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     </section>
 
     <!-- ============ DETAIL ============ -->
@@ -584,6 +610,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
     <div class="nav-pill" id="navPill"></div>
     <button class="n-home active" data-s="home" onclick="go('home')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .65 1.76H5V20a1 1 0 0 0 1 1h3.5v-5h5v5H18a1 1 0 0 0 1-1v-7.04h1.85a1 1 0 0 0 .65-1.76z"/></svg></span>Accueil</button>
     <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.2 6.3 11.4 6.9 12a.8.8 0 0 0 1.1 0c.7-.6 7-6.8 7-12A7.5 7.5 0 0 0 12 2z"/><circle cx="12" cy="9.3" r="2.6" fill="#fff"/></svg></span>Spots</button>
+    <button class="n-pays" data-s="pays" onclick="go('pays')" translate="no" data-no-i18n>Pays</button>
     <button class="n-trips" data-s="trips" onclick="go('trips')">Voyages</button>
     <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-3.6 0-6 2.6-6 5.8 0 1.6.7 2.7 1 3.4-1 .1-2 .9-2 1.9 0 .8.7 1.2 1.5 1 .2 1 1 1.7 1.9 1.5.3.7 1 .9 1.6.7.6.2 1.3 0 1.6-.7.9.2 1.7-.5 1.9-1.5.8.2 1.5-.2 1.5-1 0-1-1-1.8-2-1.9.3-.7 1-1.8 1-3.4C18 5.6 15.6 3 12 3z"/><circle cx="10" cy="9" r="1.3" fill="#fff"/><circle cx="14" cy="9" r="1.3" fill="#fff"/></svg></span>Profil</button>
     <button class="n-community" data-s="community" onclick="go('community')">Parle-nous</button>
@@ -685,16 +712,16 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="conditions-model.js?v=51bd3f383cb9"></script>
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="explore-list.js?v=c4e664c7608b"></script>
-<script src="app.js?v=62b35ec66724"></script>
+<script src="app.js?v=0fc97a60f982"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>
 <script src="spot-before.js?v=98c4548fea45"></script>
 <script src="private-spots.js?v=683221818ade"></script>
-<script src="design.js?v=2c8fdd817ba5"></script>
+<script src="design.js?v=3384ca012d1a"></script>
 <script src="trips.js?v=75f9ad2a6599"></script>
 <script src="ocean-hub.js?v=3855d5524de2"></script>
 <script src="poulpy-config.js?v=23289565237d"></script>
 <script src="privacy.js?v=708cc17d868c"></script>
-<script src="poulpy-assistant.js?v=9360b6b31b4e"></script>
+<script src="poulpy-assistant.js?v=613c6b2d17c7"></script>
 <script src="poulpy.js?v=058a072f5f5e"></script>
 <script src="spot-notebook-model.js?v=8982c4683ab8"></script>
 <script src="spot-notebook.js?v=54af0898192e"></script>
@@ -721,7 +748,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="review-prompt.js?v=79557431acba"></script>
 <script src="trip-sharing.js?v=e29f4931ffd4"></script>
 <script src="community.js?v=7a9f3e36458f"></script>
-<script src="navigation.js?v=6d43d7ab6a05"></script>
+<script src="navigation.js?v=fdcf73d63cc9"></script>
 <script src="ocean-sound.js?v=7e7f5190346a"></script>
 <script src="polish.js?v=dc0aa9ea7958"></script>
 <script src="spot-scenes.js?v=4834c147d84c"></script>
@@ -732,7 +759,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="ocean-home.js?v=ae17e09b75f3"></script>
 <script src="badges.js?v=5dd0c97a7359"></script>
 <script src="noel-model.js?v=e20ee64f411f"></script>
-<script src="cultures-boot.js?v=d28dc03c948c"></script>
+<script src="cultures-boot.js?v=325801170aea"></script>
 <script src="home-layout-model.js?v=8d77c0b3c9d2"></script>
 <script src="home-feed.js?v=c82e44548f2e"></script>
 <script src="passport.js?v=1807a8ddf71f"></script>
@@ -741,9 +768,9 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
-<script src="app-shell.js?v=ef84d98e828e"></script>
+<script src="app-shell.js?v=f90c40be97cb"></script>
 <script src="ui-nav.js?v=e753ec688791"></script>
-<script src="native-glass-model.js?v=688b34d578c2"></script>
+<script src="native-glass-model.js?v=08dea8735a7b"></script>
 <script src="native-glass.js?v=1e031ad3005b"></script>
 <script src="motion.js?v=b3569ec952f1"></script>
 <script src="motion-media.js?v=53827ea68d5a"></script>

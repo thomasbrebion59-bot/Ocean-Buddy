@@ -12128,7 +12128,7 @@
  "Les conditions se lisent spot par spot. Lequel t’intéresse ?": "Las condiciones se miran spot por spot. ¿Cuál te interesa?",
  "Les marées viennent de l’attraction de la Lune et du Soleil. Beaucoup de spots ne marchent qu’à une certaine marée : la fiche l’indique quand on la connaît.": "Las mareas vienen de la atracción de la Luna y del Sol. Muchos spots solo funcionan con cierta marea: la ficha lo indica cuando se conoce.",
  "Les meilleurs mois, d’après nos moyennes :": "Los mejores meses, según nuestras medias:",
- "Les pays sont dans Explorer : en haut, choisis Pays. Chaque pays a sa page, avec son guide et ses spots.": "Los países están en Explorar: arriba, elige Países. Cada país tiene su página, con su guía y sus spots.",
+ "Les pays ont leur onglet, Pays : cherche un pays ou garde ceux qui sont en saison ce mois-ci. Chaque pays a sa page, avec son guide et ses spots.": "Los países tienen su pestaña, Países: busca un país o quédate con los que están en temporada este mes. Cada país tiene su página, con su guía y sus spots.",
  "Les Réglages sont dans Profil : ton prénom, ton sport et ton niveau, la langue, les unités et l’option « Réduire les animations ».": "Los Ajustes están en Perfil: tu nombre, tu deporte y tu nivel, el idioma, las unidades y la opción «Reducir las animaciones».",
  "Manchots": "Pingüinos",
  "Normandie": "Normandía",
@@ -12324,5 +12324,14 @@
  "Ton voyage « {0} » est ouvert. Je peux te trouver des spots à y ajouter.": "Tu viaje «{0}» está abierto. Puedo buscarte spots para añadir.",
  "Un courant d’arrachement tire l’eau de la plage vers le large. Si un courant t’emporte, ne lutte pas de face : reste calme, fais signe, puis nage parallèlement à la plage pour en sortir.": "Una corriente de resaca arrastra el agua de la playa mar adentro. Si una corriente te arrastra, no luches de frente: mantén la calma, haz señas y nada en paralelo a la playa para salir de ella.",
  "Australie-Occidentale": "Australia Occidental",
- "presque toute l’année": "casi todo el año"
+ "presque toute l’année": "casi todo el año",
+ "{0} pays, {1} spots": "{0} países, {1} spots",
+ "{0} spots en saison": "{0} spots en temporada",
+ "1 spot en saison": "1 spot en temporada",
+ "Aucun pays en saison ce mois-ci.": "Ningún país en temporada este mes.",
+ "Filtrer les pays": "Filtrar países",
+ "les pays": "los países",
+ "Mes tampons : {0}": "Mis sellos: {0}",
+ "Pays tamponné": "País sellado",
+ "{0} en saison": "{0} en temporada"
 }

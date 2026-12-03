@@ -23,7 +23,13 @@
   .ocean-v2 .nav .tab-label{padding:0 2px}
   .ocean-v2 .nav.ob-tab-move>.nav-pill{top:5px;bottom:5px;border-radius:999px;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none}
   @media(max-width:430px){.ocean-v2 .nav{padding:5px!important}.ocean-v2 .nav>button[data-s]{font-size:12px;letter-spacing:0}.ocean-v2 .nav .tab-label{padding:0 2px}}
-  @media(max-width:359px){.ocean-v2 .nav>button[data-s]{font-size:11px}}
+  /* Cinq onglets depuis le 3 déc. 2026 (Pays) : sur un téléphone étroit, les libellés gardent leur mot entier, jamais
+     « … » (« Voyages », « Countries » en gras à 375 px) : pas d’espace entre les onglets, corps et interlettrage un peu
+     réduits. */
+  @media(max-width:400px){.ocean-v2 .nav{gap:0}.ocean-v2 .nav>button[data-s]{font-size:11px;letter-spacing:-.2px}.ocean-v2 .nav .tab-label{padding:0}}
+  @media(max-width:370px){.ocean-v2 .nav>button[data-s]{font-size:10.5px}}
+  @media(max-width:359px){.ocean-v2 .nav>button[data-s]{font-size:10px}}
+  @media(max-width:340px){.ocean-v2 .nav>button[data-s]{font-size:9.6px;letter-spacing:-.3px}}
 
   /* Profil, Jeu, Défis : pas de loupe en haut à droite (la recherche est l’onglet Explorer). */
   body[data-screen=profile].ocean-v2 .app-chrome .mobile-search,body[data-screen=surf].ocean-v2 .app-chrome .mobile-search,body[data-screen=challenges].ocean-v2 .app-chrome .mobile-search{display:none!important}

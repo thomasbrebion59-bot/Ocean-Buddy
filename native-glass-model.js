@@ -3,11 +3,14 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.NativeGlassModel=api;})(typeof window!=='undefined'?window:globalThis,()=>{
   'use strict';
   /* SF Symbols : contour au repos, plein quand l’onglet est actif (comme les icônes web).
-     Interface v2 : quatre onglets, maison, loupe, valise, silhouette (la loupe n’a pas de version pleine). Jeu et Défis
-     ne sont plus dans la barre web, donc plus envoyés au natif ; leurs symboles restent pour une ancienne page en cache. */
+     Interface v2 : maison, loupe, valise, silhouette (la loupe n’a pas de version pleine) ; le 3 déc. 2026, Pays, un globe
+     (globe.europe.africa, iOS 15 et plus), entre Explorer et Voyages. OceanGlass.swift construit ses boutons depuis cette
+     liste : un onglet de plus passe par une mise à jour directe, sans version App Store. Jeu et Défis ne sont plus dans la
+     barre web, donc plus envoyés au natif ; leurs symboles restent pour une ancienne page en cache. */
   const SYMBOLS={
     home:['house','house.fill'],
     spots:['magnifyingglass','magnifyingglass'],
+    pays:['globe.europe.africa','globe.europe.africa.fill'],
     surf:['figure.surfing','figure.surfing'],
     trips:['suitcase','suitcase.fill'],
     challenges:['trophy','trophy.fill'],

@@ -12128,7 +12128,7 @@
  "Les conditions se lisent spot par spot. Lequel t’intéresse ?": "Conditions are read spot by spot. Which one are you interested in?",
  "Les marées viennent de l’attraction de la Lune et du Soleil. Beaucoup de spots ne marchent qu’à une certaine marée : la fiche l’indique quand on la connaît.": "Tides come from the pull of the Moon and the Sun. Many spots only work at a certain tide: the spot page says so when it is known.",
  "Les meilleurs mois, d’après nos moyennes :": "The best months, by our averages:",
- "Les pays sont dans Explorer : en haut, choisis Pays. Chaque pays a sa page, avec son guide et ses spots.": "Countries are in Explore: at the top, choose Countries. Each country has its own page, with its guide and its spots.",
+ "Les pays ont leur onglet, Pays : cherche un pays ou garde ceux qui sont en saison ce mois-ci. Chaque pays a sa page, avec son guide et ses spots.": "Countries have their own tab, Countries: search for a country or keep the ones in season this month. Each country has its own page, with its guide and its spots.",
  "Les Réglages sont dans Profil : ton prénom, ton sport et ton niveau, la langue, les unités et l’option « Réduire les animations ».": "Settings are in Profile: your first name, your sport and level, the language, the units and the “Reduce animations” option.",
  "Manchots": "Penguins",
  "Normandie": "Normandy",
@@ -12324,5 +12324,14 @@
  "Ton voyage « {0} » est ouvert. Je peux te trouver des spots à y ajouter.": "Your trip “{0}” is open. I can find spots to add to it.",
  "Un courant d’arrachement tire l’eau de la plage vers le large. Si un courant t’emporte, ne lutte pas de face : reste calme, fais signe, puis nage parallèlement à la plage pour en sortir.": "A rip current pulls water from the beach out to sea. If a current carries you off, do not fight it head-on: stay calm, wave for help, then swim parallel to the beach to get out of it.",
  "Australie-Occidentale": "Western Australia",
- "presque toute l’année": "almost all year round"
+ "presque toute l’année": "almost all year round",
+ "{0} pays, {1} spots": "{0} countries, {1} spots",
+ "{0} spots en saison": "{0} spots in season",
+ "1 spot en saison": "1 spot in season",
+ "Aucun pays en saison ce mois-ci.": "No country in season this month.",
+ "Filtrer les pays": "Filter countries",
+ "les pays": "countries",
+ "Mes tampons : {0}": "My stamps: {0}",
+ "Pays tamponné": "Stamped country",
+ "{0} en saison": "{0} in season"
 }

@@ -314,7 +314,51 @@
       ranges:SDM.ranges(months),levels:votes.map((v,m)=>v===rows?'best':share[m]>=.5?'good':'low')};
   }
 
+  /* ---------- Onglet « Pays » (3 déc. 2026) ----------
+     Photo d’un pays : la plus éclatante (data/photo-scores.json), un peu d’avance aux photos en haute définition (même
+     règle que la page du pays), moins de points au-delà d’un quart de ciel (assets/data/photo-sky.json, part de la
+     hauteur prise par le ciel). Sans ce retrait, l’éclat compte le ciel bleu comme la mer : le Danemark et l’Espagne ne
+     montraient que du ciel dans une carte verticale. score : éclat (0 à 100, 55 si inconnu) ; w : largeur en pixels ;
+     sky : part de ciel (0 à 100). */
+  const SKY_FREE=25,SKY_K=1.2;
+  function coverKey(score,w,sky){
+    const v=Number.isFinite(score)?score:55,k=Number.isFinite(sky)?sky:0;
+    return v+((Number(w)||0)>=1200?6:0)-SKY_K*Math.max(0,k-SKY_FREE);
+  }
+  /* Les pays de l’onglet : nombre de spots, spots en saison ce mois-ci (data/seasons.json : mois 0 à 11 où carnet et
+     moyennes climatiques s’accordent), continent. Rangés du plus grand nombre de spots au plus petit (la France, 98 spots,
+     d’abord), puis par nom dans la langue affichée. Seulement les données de l’app : un pays sans saison connue n’est
+     jamais « en saison ».
+     names : pays des fiches culturelles ; spots : [{id, country, custom}] ; seasons : {id: [mois]} ; month : 0 à 11 ;
+     worldOf(pays) : continent ('eu', 'af', 'as', 'oc', 'na', 'sa') ; label(pays) : nom affiché ; lang : langue du tri. */
+  function paysRows({names,spots,seasons,month,worldOf,label,lang}={}){
+    const count=new Map(),inSeason=new Map(),m=Number(month);
+    for(const s of spots||[]){
+      if(!s||!s.country||s.custom)continue;
+      count.set(s.country,(count.get(s.country)||0)+1);
+      const ms=seasons&&Object.prototype.hasOwnProperty.call(seasons,s.id)?seasons[s.id]:null;
+      if(Array.isArray(ms)&&ms.includes(m))inSeason.set(s.country,(inSeason.get(s.country)||0)+1);
+    }
+    const name=c=>String(label?label(c):c);
+    return (names||[]).map(c=>({country:c,world:(worldOf&&worldOf(c))||'eu',n:count.get(c)||0,season:inSeason.get(c)||0}))
+      .sort((a,b)=>b.n-a.n||name(a.country).localeCompare(name(b.country),lang||'fr'));
+  }
+  /* « En saison en <mois> » : les pays qui ont au moins un spot en saison, du plus grand nombre de spots en saison au
+     plus petit, puis du plus grand nombre de spots (l’ordre de paysRows départage le reste). */
+  function paysSeason(rows){
+    return (rows||[]).map((r,i)=>({r,i})).filter(x=>x.r.season>0).sort((a,b)=>b.r.season-a.r.season||a.i-b.i).map(x=>x.r);
+  }
+  /* Filtre de l’onglet : 'all' (tous), 'season' (au moins un spot en saison) ou un continent ; plus la recherche (début
+     d’un mot du nom, déjà normalisé par norm()). key : texte de recherche du pays, normalisé. */
+  function paysShown(row,filter,key,q){
+    const f=filter||'all';
+    if(f==='season'&&!(row.season>0))return false;
+    if(f!=='all'&&f!=='season'&&row.world!==f)return false;
+    const n=norm(q);return !n||(' '+norm(key)).includes(' '+n);
+  }
+
   return {LANGS,LIMITS,STORE,norm,dayKey,dayNumber,shuffle,validateEntry,emptyState,readState,writeState,stamp,stamped,count,recent,
     quizItems,quiz,answer,answered,streak,matchCountry,nextCountry,
-    FAMILIES,FAMILY_ORDER,BRIEF,GUIDE_FORBIDDEN,familiesOf,familySpots,validateGuide,guideRuntime,bestMonths};
+    FAMILIES,FAMILY_ORDER,BRIEF,GUIDE_FORBIDDEN,familiesOf,familySpots,validateGuide,guideRuntime,bestMonths,
+    SKY_FREE,coverKey,paysRows,paysSeason,paysShown};
 });

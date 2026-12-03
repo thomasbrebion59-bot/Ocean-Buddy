@@ -11,7 +11,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/build-cultures.cjs. */
-  const V='9ed7f6e81947';
+  const V='6c34339ad3c9';
   const api=window.OceanCultures={};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lang=()=>(window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'fr';
@@ -231,6 +231,21 @@
     if(c)openLink(c);else cleanHash();
     return true;
   }
+
+  /* ---------- Onglet « Pays » (3 déc. 2026) ----------
+     L’écran (#pays) est posé dans index.html ; la galerie (cultures.js, renderPays) se construit à l’ouverture de l’onglet,
+     jamais avant la levée du rideau (application relancée sur l’onglet Pays : elle attend la levée). Hors connexion, la
+     place réservée le dit et la galerie se construit au retour du réseau (un seul essai). */
+  function showPays(){
+    const host=document.getElementById('paysBody');if(!host)return;
+    const run=()=>ensure().then(v=>v.renderPays(host)).catch(()=>{
+      if(!host.querySelector('.pays-card')){host.removeAttribute('aria-busy');host.innerHTML='<p class="cty-off">La liste des pays n’a pas pu s’ouvrir. Vérifie ta connexion puis réessaie.</p>';}
+      whenOnline(()=>{if(document.body?.dataset?.screen==='pays')showPays();});
+    });
+    if(window.OceanBoot&&OceanBoot.after)OceanBoot.after(run);else run();
+  }
+  addEventListener('ocean:navigate',e=>{if(e.detail==='pays')showPays();});
+  if(document.body?.dataset?.screen==='pays')showPays();
 
   /* ---------- Après la levée du rideau : mots de l’accueil, recherche, passeport ; lien #culture= ---------- */
   let hashOn=false;

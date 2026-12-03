@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'df10a749ac39';
+  const POULPY_V = '0ac1c13b534f';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -150,7 +150,8 @@
       else if (a.do === 'trip') OceanTrips.openTrip(a.id);
       else if (a.do === 'screen') go(a.screen);
       else if (a.do === 'settings') openSettings();
-      else if (a.do === 'countries') { go('spots'); setTimeout(() => { const b = document.querySelector('[data-exl-view="countries"]'); if (b) b.click(); }, 60); }
+      /* Les pays ont leur onglet depuis le 3 déc. 2026 (avant : Explorer, vue Pays). */
+      else if (a.do === 'countries') go('pays');
     } catch (e) {}
   }
   function cardNode(c) {
