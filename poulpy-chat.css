@@ -20,12 +20,17 @@
 .ocean-v2 #chatSheet .poulpy-chat-sos svg{width:17px;height:17px;flex:0 0 17px}
 .ocean-v2 #chatSheet .poulpy-chat-sos:active{transform:scale(.97)}
 .ocean-v2 #chatSheet .chat-head h3,.ocean-v2 #chatSheet #chatStatus{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Feuille étroite : le bouton Urgence garde sa place sans changer la hauteur. La présentation (« Le guide d’Ocean Buddy »), puis
-   sous 400 px le nom, ne sont plus affichés mais restent lus par les lecteurs d’écran ; l’avatar de Poulpy reste. */
+/* Feuille étroite : le bouton Urgence garde sa place sans changer la hauteur. La présentation (« Le guide d’Ocean Buddy ») n’est
+   plus affichée mais reste lue par les lecteurs d’écran. Jusqu’à 430 px (tous les iPhone), le bouton perd son icône et se resserre :
+   le nom « Poulpy » reste visible à partir de 380 px (iPhone de 390 à 430 px) ; en dessous, seul l’avatar reste, le nom est lu. */
 @media(max-width:480px),(min-width:960px){
   .ocean-v2 #chatSheet #chatStatus{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
-@media(max-width:400px){
+@media(max-width:430px){
+  .ocean-v2 #chatSheet .poulpy-chat-sos{padding:0 12px}
+  .ocean-v2 #chatSheet .poulpy-chat-sos svg{display:none}
+}
+@media(max-width:379px){
   .ocean-v2 #chatSheet .chat-head>div:nth-child(2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 .ocean-v2 #chatSheet .chat-close svg,.ocean-v2 #chatSheet .poulpy-chat-reset svg{width:20px;height:20px}

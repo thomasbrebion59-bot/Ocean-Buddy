@@ -311,7 +311,9 @@ test('urgences : le numéro de countryEmergency pour chaque pays, et rien d’in
   assert.match(text(guide().reply('numéro d’urgence au Maroc')), /Les sources officielles se contredisent : demande le numéro sur place\./);
   /* Sans pays : Poulpy le demande, il ne devine pas. */
   const a = guide().reply('urgence !');
-  assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./); assert.ok(!a.actions.length);
+  assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./);
+  /* Quatrième passe : sans pays, seul le 112 (numéro commun de l’Union européenne, déjà publié dans l’app). */
+  assert.deepEqual(a.actions.map(x => x.tel), ['112']);
 });
 
 test('santé et plongée : aucun conseil au-delà des fiches, et jamais le numéro d’une conversation passée', () => {

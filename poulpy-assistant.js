@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'dcadd9dd0ec1';
+  const POULPY_V = '61406b714bbc';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -283,6 +283,15 @@
     sosCard.hidden = true; sosBtn.setAttribute('aria-expanded', 'false');
     if (back) sosBtn.focus();
   }
+  /* v18, quatrième passe : tant que la fiche Urgence est ouverte, le focus ne repart pas tout seul vers le champ de saisie (fin du
+     salut, ouverture de la feuille) ; il reste dans la fiche. Un toucher ou une tabulation vers le champ, eux, passent. */
+  let userMove = 0;
+  document.addEventListener('keydown', e => { if (e.key === 'Tab') userMove = Date.now(); }, true);
+  input.addEventListener('pointerdown', () => { userMove = Date.now(); });
+  input.addEventListener('focus', () => {
+    if (!sosCard || sosCard.hidden || Date.now() - userMove < 400) return;
+    const h = $('#chatSosTitle'); if (h) h.focus();
+  });
   if (sosBtn && sosCard && sosBody) {
     sosBtn.addEventListener('pointerdown', e => e.stopPropagation());
     sosBtn.addEventListener('click', () => (sosCard.hidden ? sosShow() : sosHide(true)));

@@ -12813,5 +12813,12 @@
  "Urgence : numéros des secours": "Emergency: rescue numbers",
  "Voilà ceux qui ne sont classés ni intermédiaire ni expert. Leur danger n’est pas évalué, ce qui ne veut pas dire sans danger : leur niveau se juge sur place.": "Here are the ones rated neither intermediate nor expert. Their danger is not assessed, which does not mean there is no danger: their level is judged on site.",
  "Voilà les moins exigeants, au danger estimé le plus bas : leur niveau se juge sur place.": "Here are the least demanding ones, with the lowest estimated danger: their level is judged on site.",
- "Aucun pays choisi": "No country chosen"
+ "Aucun pays choisi": "No country chosen",
+ "*{0}* est classé expert : c’est au-delà des repères d’un débutant.": "*{0}* is rated expert: that is beyond the comfort zone of a beginner.",
+ "Dis aux secours que la personne ne sait pas nager.": "Tell the emergency services that the person cannot swim.",
+ "Non, je ne te le conseille pas.": "No, I would not advise it.",
+ "Préviens quelqu’un près de toi, et ne reste pas seul.": "Tell someone near you, and do not stay alone.",
+ "Si les sauveteurs disent non, on reste hors de l’eau : leur consigne passe avant tout, même pour de bons nageurs.": "If the lifeguards say no, you stay out of the water: their instruction comes first, even for good swimmers.",
+ "Un saut depuis une falaise ou un rocher se décide avec les sauveteurs ou un encadrant sur place : d’en haut, on ne voit ni la profondeur ni les rochers sous l’eau.": "A jump from a cliff or a rock is decided with the lifeguards or an instructor on site: from above, you cannot see the depth or the rocks under the water.",
+ "Une traversée à la nage ne se fait jamais seul ni sans bateau qui suit : vois avec un club ou les sauveteurs sur place.": "A swim crossing is never done alone or without a boat following: check with a club or the lifeguards on site."
 }

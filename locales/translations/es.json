@@ -12813,5 +12813,12 @@
  "Urgence : numéros des secours": "Emergencias: números de socorro",
  "Voilà ceux qui ne sont classés ni intermédiaire ni expert. Leur danger n’est pas évalué, ce qui ne veut pas dire sans danger : leur niveau se juge sur place.": "Aquí tienes los que no están clasificados ni como intermedios ni como expertos. Su peligro no está evaluado, lo que no quiere decir que no haya peligro: el nivel de cada uno se juzga allí.",
  "Voilà les moins exigeants, au danger estimé le plus bas : leur niveau se juge sur place.": "Aquí tienes los menos exigentes, con el peligro estimado más bajo: el nivel de cada uno se juzga allí.",
- "Aucun pays choisi": "Ningún país elegido"
+ "Aucun pays choisi": "Ningún país elegido",
+ "*{0}* est classé expert : c’est au-delà des repères d’un débutant.": "*{0}* está clasificado como experto: va más allá de las referencias de un principiante.",
+ "Dis aux secours que la personne ne sait pas nager.": "Dile a emergencias que la persona no sabe nadar.",
+ "Non, je ne te le conseille pas.": "No, no te lo aconsejo.",
+ "Préviens quelqu’un près de toi, et ne reste pas seul.": "Avisa a alguien cerca de ti, y no te quedes solo.",
+ "Si les sauveteurs disent non, on reste hors de l’eau : leur consigne passe avant tout, même pour de bons nageurs.": "Si los socorristas dicen que no, nadie se mete en el agua: su indicación va primero, incluso para buenos nadadores.",
+ "Un saut depuis une falaise ou un rocher se décide avec les sauveteurs ou un encadrant sur place : d’en haut, on ne voit ni la profondeur ni les rochers sous l’eau.": "Un salto desde un acantilado o una roca se decide con los socorristas o un monitor en el lugar: desde arriba no se ven ni la profundidad ni las rocas bajo el agua.",
+ "Une traversée à la nage ne se fait jamais seul ni sans bateau qui suit : vois avec un club ou les sauveteurs sur place.": "Una travesía a nado nunca se hace solo ni sin un barco que acompañe: consúltalo con un club o con los socorristas del lugar."
 }

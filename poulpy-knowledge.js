@@ -181,7 +181,7 @@
       action: { label: 'Ouvrir mon profil', do: 'screen', screen: 'profile' } },
     { id: 'horsligne', re: /\b(hors (connexion|ligne)|sans (reseau|internet|connexion|wifi)|offline|no (internet|network|signal)|without (internet|network)|sin (conexion|internet|red|cobertura)|mode avion|airplane mode|modo avion)\b/,
       text: ['Sans réseau, je réponds quand même : tout est sur ton appareil. Les conditions du jour, elles, ont besoin du réseau. Sinon l’app montre le dernier relevé gardé, avec son heure.'] },
-    { id: 'compte', re: /\b(compte|sauvegard\w*|me connecter|connexion|inscription|account|sign (in|up)|log ?in|backup|cuenta|copia de seguridad|iniciar sesion|registr\w+)\b/,
+    { id: 'compte', re: /\b((?<!\b(je|j|on|tu|il|elle|nous|ne|n) )(?<!\b(je|j|on|tu|il|elle) ne )compte(?! (pas|plus|bien|vraiment|y|aller|partir|faire|rester|revenir|rentrer|nager|surfer|plonger)\b)|sauvegard\w*|me connecter|connexion|inscription|account|sign (in|up)|log ?in|backup|cuenta|copia de seguridad|iniciar sesion|registr\w+)\b/,
       text: ['Le compte est gratuit et facultatif. Sans compte, l’app reste entièrement utilisable et tes données restent sur ton appareil. Quand il est proposé, il se trouve dans Réglages, sous Mon compte et sauvegarde.'],
       action: { label: 'Ouvrir les réglages', do: 'settings' } },
     { id: 'avis', re: /\b(donner (mon|un) avis|ton avis|feedback|un bug|des bugs|bugs?|signaler (un|une)|report (a|an) (bug|issue|problem)|suggestion|sugerencia|(dar|doy|dejar|dejo|dando) (mi|una) opinion|opinar|un error|parle nous|contacter|contact)\b/,

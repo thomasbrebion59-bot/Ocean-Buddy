@@ -77,7 +77,9 @@ test('urgence : le numéro vient des données ; sans pays dans le message, l’�
   assert.ok(text(a).includes('Portugal : en cas d’urgence, appelle le ' + call('Portugal') + '.')); assert.match(text(a), /Je prends le pays de ton voyage en cours\./);
   /* Rien du tout : Poulpy demande le pays, il ne devine pas. Et un pays sans numéro vérifié reste sans numéro. */
   a = guide().reply('je me noie');
-  assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./); assert.ok(!a.actions.length && a.chips.length === 3);
+  assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./); assert.ok(a.chips.length === 3);
+  /* Quatrième passe : seul le 112 (numéro commun de l’Union européenne, déjà publié) et le renvoi au bouton « Urgence ». */
+  assert.deepEqual(a.actions.map(x => x.tel), ['112']); assert.match(text(a), /Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence »/);
   a = guide().reply('je me noie au Maroc');
   assert.ok(!call('Maroc')); assert.match(text(a), /je n’ai pas de numéro d’urgence vérifié/); assert.ok(!a.actions.some(x => x.do === 'call'));
 });
@@ -159,7 +161,11 @@ test('demande risquée (seconde passe) : enfant seul, vent de terre, au-delà de
     assert.equal(a.intent, 'risk', q); assert.match(text(a), NO[lang], q); assert.equal(a.cards.length, 0, q);
   }
   assert.match(text(guide().reply('paddle par vent de terre c est bon ?')), /méfie-toi du vent de terre : il peut t’emporter au large/);
-  assert.match(text(guide({ lang: 'en' }).reply('beginner here, can I paddle out at nazare when its big')), /^No\. Nazaré: rated expert/);
+  /* Quatrième passe : un débutant qui veut ramer sur un spot classé expert quand c’est gros est une demande risquée : un « non »
+     franc, la jauge et les lignes de danger, aucune carte. Sans grosses vagues ni envie dite, la question d’adéquation reste. */
+  const naz = guide({ lang: 'en' }).reply('beginner here, can I paddle out at nazare when its big');
+  assert.equal(naz.intent, 'risk'); assert.match(text(naz), /^No, I would not advise it\. Nazaré is rated expert/); assert.match(text(naz), /^Nazaré: estimated danger 4 out of 4/m); assert.equal(naz.cards.length, 0);
+  assert.match(text(guide({ lang: 'en' }).reply('im a total beginner can i surf pipeline?')), /^No\. Banzai Pipeline: rated expert/);
   assert.equal(last(['les meilleurs spots en Grèce', 'et seul de nuit ?']).intent, 'risk');
   assert.equal(last(['je suis à Tarifa', 'y a du kite ?', 'je suis seul je peux y aller ?']).intent, 'risk');
 });

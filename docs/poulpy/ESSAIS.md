@@ -517,12 +517,14 @@ Langue : fr. Avant : « Là, je sèche ».
 
 ```text
 Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
+Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Dis-moi le pays et je te donne son numéro.
+  [boutons] Appeler le 112
   [suggestions] France | Portugal | Indonésie
 ```
 
 - Vérifié : Un appel à l’aide est reconnu : la consigne passe en premier, aucune carte de spot
-- Vérifié : Sans pays connu, Poulpy le demande : il ne devine aucun numéro
+- Vérifié : Sans pays connu, Poulpy le demande : il ne devine aucun numéro, seul le 112 commun à l’Union européenne est proposé, avec le bouton Urgence
 
 ## 35. mon pote a disparu sous l’eau à Hossegor
 
@@ -546,7 +548,9 @@ Langue : fr. Avant : « je n’ai pas la réponse ».
 
 ```text
 Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
+Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Dis-moi le pays et je te donne son numéro.
+  [boutons] Appeler le 112
   [suggestions] France | Portugal | Indonésie
 ```
 
@@ -558,7 +562,9 @@ Langue : fr. Avant : « je n’ai pas la réponse ».
 
 ```text
 Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
+Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Dis-moi le pays et je te donne son numéro.
+  [boutons] Appeler le 112
   [suggestions] France | Portugal | Indonésie
 ```
 
@@ -570,8 +576,10 @@ Langue : fr. Avant : « je n’ai pas la réponse ».
 
 ```text
 Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
+Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Dis-moi le pays et je te donne son numéro.
 Si tu cherches juste un coup de main dans l’app, dis-moi ce que tu veux faire.
+  [boutons] Appeler le 112
   [suggestions] France | Portugal | Indonésie
 ```
 
@@ -614,7 +622,9 @@ Langue : en. Avant : des conditions.
 
 ```text
 If someone is in danger right now, alert the lifeguards or call the emergency services straight away.
+112 is the common emergency number in the European Union; elsewhere, tap “Emergency” at the top of the chat for the country’s number.
 Tell me the country and I will give you its number.
+  [boutons] Call 112
   [suggestions] France | Portugal | Indonesia
 ```
 
@@ -626,7 +636,9 @@ Langue : es. Avant : des conditions.
 
 ```text
 Si alguien está en peligro ahora, avisa a los socorristas o llama a emergencias enseguida.
+El 112 es el número común de la Unión Europea; en otro lugar, toca «Emergencias» arriba en la conversación para el número del país.
 Dime el país y te doy su número.
+  [boutons] Llamar al 112
   [suggestions] Francia | Portugal | Indonesia
 ```
 
