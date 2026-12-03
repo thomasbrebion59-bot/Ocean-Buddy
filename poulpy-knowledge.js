@@ -172,8 +172,9 @@
     { id: 'niveau', re: /\b((changer|modifier|regler|change|set|update|cambiar|cambio|modificar)\b.*\b(niveau|sport|activite|level|activity|nivel|deporte|actividad))\b/,
       text: ['Dans Profil, la rubrique Mon niveau règle ton sport et ton niveau. L’app s’adapte tout de suite, et moi aussi.'],
       action: { label: 'Ouvrir mon profil', do: 'screen', screen: 'profile' } },
-    { id: 'pays', re: /\b((ou|where|donde)\b.*\b(pays|countr\w+|paises)|(liste|list|lista) (des|of|de) (pays|countries|paises)|tous les pays|all (the )?countries|todos los paises|onglet pays|countries tab)\b/,
-      text: ['Les pays sont dans Explorer : en haut, choisis Pays. Chaque pays a sa page, avec son guide et ses spots.'],
+    /* Onglet Pays (3 déc. 2026) : « countries » ouvre l’onglet (poulpy-assistant.js) ; la vue Pays d’Explorer reste. */
+    { id: 'pays', re: /\b((ou|where|donde)\b.*\b(pays|countr\w+|paises)|(liste|list|lista) (des|of|de) (pays|countries|paises)|tous les pays|all (the )?countries|todos los paises|onglet( des)? pays|countries tab|pestana (de )?paises)\b/,
+      text: ['Les pays ont leur onglet, Pays : cherche un pays ou garde ceux qui sont en saison ce mois-ci. Chaque pays a sa page, avec son guide et ses spots.'],
       action: { label: 'Voir les pays', do: 'countries' } },
     { id: 'tampons', re: /\b(tampons?|stamps?|sellos?|(mon|my|mi) (passeport|passport|pasaporte)|carnet de tampons)\b/,
       text: ['Ouvrir la page d’un pays te donne son tampon. Ton passeport et tes tampons sont dans Profil.'],

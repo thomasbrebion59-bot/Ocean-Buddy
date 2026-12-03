@@ -1,5 +1,8 @@
-/* Accueil v2 (interface v2, 20 novembre 2026) : home-feed.js (bloc « Accueil v2 »), home-layout-model.js, ui-accueil.css
-   et les ajouts de ui-v2.css.
+/* Accueil v2 (interface v2, 20 novembre 2026) puis accueil v17 (3 décembre 2026) : home-feed.js (bloc « Accueil v2 »),
+   home-layout-model.js, ui-accueil.css et les ajouts de ui-v2.css.
+   - accueil v17 : en haut un vrai lieu en plein cadre (cinq destinations du mois, au geste seulement), puis « Mes spots »
+     compact, « Pour toi aujourd’hui » sur une ligne, « Où partir en <mois> » avec le mois qu’on touche, « Les pays à
+     découvrir », « Ton voyage » (billet ou carte de Poulpy) et le carnet du mois (saison de vent, mot du jour, Avent) ;
    - structure : le haut (date, salut, pastille, recherche) puis « Mes spots », « Bon aujourd’hui », « En <mois> »,
      « Cultures » ; ce qui est retiré de l’accueil ne s’y affiche plus, mais son code reste ;
    - démarrage : l’étape « feed » toujours signalée, rien d’ajouté ni de déplacé après le montage, hauteurs réservées ;
@@ -36,6 +39,25 @@ test('ordre de la v2 : deux colonnes, quatre rubriques et l’Avent ; lues l’u
   assert.deepEqual(L.V2.flat(), ['mesSpots', 'bon', 'avent', 'mois', 'cultures']);
   /* L’ancien fil reste décrit (code gardé). */
   assert.ok(L.ORDER.includes('pourtoi') && L.FOLDED.includes('planete'));
+});
+
+test('accueil v17 : rubriques, rotation du jour, saison, billet, saison de vent, carnet (modèle pur)', () => {
+  assert.deepEqual(L.V17, [['mesSpots', 'bon', 'mois', 'pays'], ['voyage', 'carnet']]);
+  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'pays', 'voyage', 'carnet'], 'téléphone : cet ordre, à la suite');
+  assert.deepEqual(L.rotate(['a', 'b', 'c', 'd', 'e'], 3), ['d', 'e', 'a', 'b', 'c'], 'la destination du jour en premier');
+  assert.deepEqual(L.rotate(['a', 'b', 'c', 'd', 'e'], 31), ['b', 'c', 'd', 'e', 'a']);
+  assert.deepEqual(L.rotate([], 3), []);
+  assert.deepEqual(L.rotate(null, 3), []);
+  for (const [m, k] of [[11, 'hiver'], [0, 'hiver'], [1, 'hiver'], [2, 'printemps'], [4, 'printemps'], [5, 'ete'], [7, 'ete'], [8, 'automne'], [10, 'automne']]) assert.equal(L.seasonOf(m), k, 'mois ' + m);
+  assert.equal(L.ticket(null), null, 'sans voyage : la carte de Poulpy');
+  assert.deepEqual(L.ticket({ trip: { id: 't' }, when: { state: 'upcoming', days: 42 } }), { state: 'upcoming', big: 42 });
+  assert.deepEqual(L.ticket({ trip: { id: 't' }, when: { state: 'ongoing', days: 3 } }), { state: 'ongoing', big: 3 });
+  assert.deepEqual(L.ticket({ trip: { id: 't' }, when: { state: 'undated', days: null } }), { state: 'undated', big: null });
+  assert.equal(L.ticket({ trip: { id: 't' }, when: { state: 'past', days: null } }), null);
+  assert.deepEqual(L.windyMonths([60, 55, 49, 10, null, 0, 0, 0, 0, 0, 51, 50]), [0, 1, 10, 11], 'un jour sur deux au moins');
+  assert.deepEqual(L.carnet({ vent: true, mot: true, avent: true }), ['vent', 'mot', 'avent']);
+  assert.deepEqual(L.carnet({ vent: false, mot: true, avent: false }), ['mot'], 'hors décembre : pas d’Avent');
+  assert.deepEqual(L.carnet({ vent: true, mot: false, avent: false }), ['vent']);
 });
 
 test('salut : « Bonjour » le jour, « Bonsoir » le soir ; l’après-midi a son salut hors du français', () => {
@@ -79,14 +101,63 @@ test('« Bon aujourd’hui » : les créneaux d’abord, puis ce dont on ne sait
 });
 
 /* ---------- Structure ---------- */
-test('haut : date, salut, pastille sport et niveau, recherche ; plus de raccourcis, de filtres de sport ni de spot de rêve', () => {
+test('haut (accueil v17) : un vrai lieu en plein cadre ; la date, le salut, le compte à rebours, la pastille et la recherche dessus ; aucun défilement automatique', () => {
   assert.match(feed, /function hero\(\)\{\n    if\(V2\)return topV2\(\);/);
   const top = fn('topV2');
   const at = s => { const i = top.indexOf(s); assert.ok(i >= 0, s); return i; };
-  assert.ok(at('data-ac-date') < at('data-ac-hi') && at('data-ac-hi') < at('data-ac-me') && at('data-ac-me') < at('data-hf-search'));
-  assert.match(top, /class="hf-top ac-top"/, 'le haut garde .hf-top (contrôle du démarrage : premier bloc visible à la levée)');
-  assert.match(top, /Où veux-tu aller \?/);
-  assert.doesNotMatch(top, /quickRow\(\)|acts\(\)|heroBox\(\)|\$\{n\} spots/);
+  assert.ok(at('data-ac-slides') < at('data-ac-date') && at('data-ac-date') < at('data-ac-hi') && at('data-ac-hi') < at('data-ac-me') && at('data-ac-me') < at('data-hf-search'));
+  assert.match(top, /class="hf-top ac-top ac-hero/, 'le haut garde .hf-top (contrôle du démarrage : premier bloc visible à la levée)');
+  assert.match(top, /aria-label="Où veux-tu aller \?"/);
+  assert.doesNotMatch(top, /quickRow\(\)|acts\(\)|heroBox\(\)/);
+  /* Cinq destinations du mois (assets/data/home-mois.js), celle du jour d’abord ; points (téléphone) et liste (ordinateur). */
+  assert.match(fn('heroSlides'), /monthOf\(now\.getMonth\(\)\)\?\.hero/);
+  assert.match(top, /class="ac-dot\$\{i\?'':' on'\}" data-ac-pick="\$\{i\}"/);
+  assert.match(fn('heroList'), /data-ac-pick="\$\{i\}"/);
+  /* Une photo : la saison (règles existantes), le nom, le pays (sa page), l’eau du mois (normales), « Découvrir le spot ». */
+  const slide = fn('heroSlide');
+  assert.match(slide, /seasonText\(h\.season,m\)/);
+  assert.match(slide, /data-cult-open="\$\{esc\(s\.country\)\}" data-cult-from="home"/);
+  assert.match(slide, /seaCap=`Eau en \$\{monthName\(m\)\}`/);
+  assert.match(slide, /<button type="button" class="ac-go" data-hf-open="\$\{esc\(s\.id\)\}">Découvrir le spot<\/button>/);
+  assert.match(slide, /credit=by\?`Photo : \$\{who\}`/, 'la photo est créditée (auteur et licence)');
+  /* Auteur écrit en wikicode sur Commons (Phu Quoc) : le nom seul dans le crédit. */
+  const au = load('home-feed.js', ['authorText']);
+  assert.equal(au.authorText('[//commons.wikimedia.org/wiki/User:Trantuonglam Trantuonglam]'), 'Trantuonglam');
+  assert.equal(au.authorText('SV Zanshin'), 'SV Zanshin');
+  /* Photo du téléphone : le recadrage portrait en haute définition (assets/hero/, 1320 et 880 px), sur ordinateur la photo
+     de la fiche ; la première tout de suite, les autres une à la fois (la suivante seulement). */
+  assert.match(slide, /<picture><source media="\$\{HERO_MQ\}" \$\{i\?'data-srcset':'srcset'\}="\$\{esc\(heroSet\(s\.id\)\)\}" sizes="100vw">/);
+  assert.match(v2, /const HERO_MQ='\(max-width:599px\)';/);
+  assert.match(v2, /const heroSet=id=>`assets\/hero\/\$\{id\}-880\.jpg 880w, assets\/hero\/\$\{id\}\.jpg 1320w`;/);
+  assert.match(fn('heroLoad'), /source\[data-srcset\]/);
+  assert.match(v2, /function heroLater\(\)\{heroLoad\(heroAt\+1\);\}/);
+  assert.match(fn('bindHeroV17'), /const i=heroIndex\(track\);syncHeroPick\(i\);heroLoad\(i\);heroLoad\(i\+1\);/);
+  /* Cœur : son nom suit l’état (« Retirer des favoris : … » une fois ajouté), clé du dictionnaire avec {0}. */
+  assert.match(slide, /data-fav-name="\$\{esc\(name\)\}" aria-label="\$\{esc\(favLabel\(fav,name\)\)\}"/);
+  const fl = load('home-feed.js', ['favLabel', 'favName']);
+  assert.equal(fl.favLabel(true, 'Raja Ampat'), 'Retirer des favoris : Raja Ampat');
+  assert.equal(fl.favLabel(false, 'Raja Ampat'), 'Ajouter aux favoris : Raja Ampat');
+  const attrs = { 'aria-label': 'Ajouter aux favoris : Raja Ampat' }, btn = { dataset: { favName: 'Raja Ampat' }, getAttribute: k => attrs[k], setAttribute: (k, v) => { attrs[k] = v; } };
+  fl.favName(btn, true); assert.equal(attrs['aria-label'], 'Retirer des favoris : Raja Ampat');
+  assert.match(feed, /fav\.classList\.toggle\('on',on\);favName\(fav,on\);/);
+  assert.match(feed, /function syncHeroFavs\(\)\{[^\n]*favName\(b,on\);/);
+  for (const f of ['en', 'es']) {
+    const t = JSON.parse(read(`locales/translations/${f}.json`));
+    for (const k of ['Ajouter aux favoris : {0}', 'Retirer des favoris : {0}']) assert.ok(t[k] && !/ :/.test(t[k]), f + ' : ' + k);
+  }
+  /* Cibles de 44 px : points et lien du pays. */
+  assert.match(css, /\.ocean-v2 \.ac-dot\{display:grid;place-items:center;width:44px;height:44px;/);
+  assert.match(css, /\.ocean-v2 \.ac-slide-country\{[^}]*min-height:44px;/);
+  /* Au geste seulement : un défilement suivi, aucune minuterie. */
+  assert.doesNotMatch(fn('bindHeroV17') + fn('pickHero'), /setInterval|setTimeout|requestAnimationFrame/);
+  assert.match(css, /\.ocean-v2 \.ac-slide\{[^}]*scroll-snap-align:start;scroll-snap-stop:always/);
+  /* Saison : la période qui contient ce mois, sans tiret. */
+  const c = load('home-feed.js', ['seasonText'], { monthName: (m, st) => (st === 'short' ? ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][m] : 'décembre'), lang: () => 'fr' });
+  assert.equal(c.seasonText([9, 10, 11, 0, 1, 2, 3], 11), 'En saison d’oct. à avr.');
+  assert.equal(c.seasonText([11, 0, 1, 2, 6, 7], 11), 'En saison de déc. à mars');
+  assert.equal(c.seasonText([11], 11), 'En saison en décembre');
+  assert.equal(c.seasonText([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 11), 'En saison toute l’année');
+  assert.equal(c.seasonText([5, 6], 11), '', 'hors saison : rien');
   /* Salut : la règle du modèle, le prénom comme avant. */
   assert.match(fn('helloText'), /Layout\?\.hello\?Layout\.hello\(new Date\(\)\.getHours\(\),lang\(\)\)/);
   assert.match(fn('helloText'), /userName!=='Explorateur'/);
@@ -95,13 +166,19 @@ test('haut : date, salut, pastille sport et niveau, recherche ; plus de raccourc
   /* La recherche existante. */
   assert.match(feed, /if\(search\)\{document\.querySelector\('\.mobile-search'\)\?\.click\(\);return;\}/);
   assert.match(css, /\.ocean-v2 #home\.hf-on>\.as-large\{display:none\}/, 'le grand titre de la coque ne double pas le salut');
+  /* Barre d’état claire sur la photo (app iOS), tant que la page n’a pas défilé, et seulement quand la photo passe sous
+     elle (959 px et moins) : sur iPad en paysage, la photo est une carte sous l’en-tête crème. Rotation suivie. */
+  assert.match(read('app-shell.js'), /const homePhoto=body\.dataset\.screen==='home'&&!body\.classList\.contains\('is-scrolled'\)&&\(!heroMQ\|\|heroMQ\.matches\)&&!!document\.querySelector\('#home \.ac-hero:not\(\.is-empty\)'\);/);
+  assert.match(read('app-shell.js'), /const heroMQ=window\.matchMedia\?matchMedia\('\(max-width:959px\)'\):null;/);
+  assert.match(read('app-shell.js'), /heroMQ\?\.addEventListener\?\.\('change',statusbar\)/);
 });
 
-test('rubriques : Mes spots, Bon aujourd’hui, En <mois>, Cultures ; trois lignes au plus, une seule rangée de photos', () => {
+test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les pays à découvrir, Ton voyage, le carnet du mois', () => {
   assert.match(feed, /function render\(\)\{\n    if\(V2\)return renderV2\(\);/);
   const r = fn('renderV2');
-  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.avent=adventV2(all)', 'B.mois=monthSection(pool,used)', 'B.cultures=culturesV2()']) assert.ok(r.includes(k), k);
-  assert.match(r, /Layout\?\.V2/);
+  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.mois=monthSection(pool,used)', 'B.pays=paysSection()', 'B.voyage=tripSection()', 'B.carnet=carnetSection(all)']) assert.ok(r.includes(k), k);
+  assert.match(r, /Layout\?\.V17/);
+  assert.match(r, /heroSlides\(\)\.forEach\(x=>used\.add\(x\.s\.id\)\)/, 'les destinations du haut ne reviennent pas plus bas');
   /* Retiré de l’accueil : aucun de ces blocs n’est rendu par la v2… */
   assert.doesNotMatch(r, /noelSection|forYouSection|planCard|surfCard|worldCard|plusSection|culturesSection|rail\(|moods\(|heroBox/);
   /* …mais leur code reste. */
@@ -109,26 +186,106 @@ test('rubriques : Mes spots, Bon aujourd’hui, En <mois>, Cultures ; trois lign
   /* Les blocs des autres scripts (Ton espace, immersion, nouveautés, Poulpy) : places réservées cachées. */
   assert.match(r, /<div class="ac-off" hidden>\$\{Object\.keys\(OWNED\)\.map\(slot\)\.join\(''\)\}<\/div>/);
   assert.match(css, /\.ocean-v2 #home \.ac-off\{display:none!important\}/);
-  /* Photo et vidéo d’ambiance du haut. */
   assert.match(css, /\.ocean-v2 #home\.hf-on>\.mm-band\{display:none\}/);
   assert.doesNotMatch(html, /class="hf-ambient"/);
-  /* Titres de 1 à 3 mots, liens à droite. */
-  assert.match(fn('mineSection'), /<h2 class="ui-title" id="acMineT">Mes spots<\/h2><span class="ac-fresh" data-ac-fresh role="button" tabindex="0" aria-label="Rafraîchir les conditions" hidden>[^`]*<\/span><button type="button" class="ui-link" data-ac-edit\$\{m\.spots\.length\?'':' hidden'\}>Modifier<\/button>/);
-  assert.match(fn('goodInner'), /data-ac-good-title>\$\{goodTitle\(picks,map,!ready\)\}<\/h2><button type="button" class="ui-link" data-hf-more="bon">Tout voir<\/button>/);
-  assert.match(fn('monthSection'), /const title=`En \$\{monthName\(m\)\}`;/);
+  /* Titres de 1 à 4 mots. */
+  assert.match(fn('mineSection'), /<h2 class="ui-title" id="acMineT">Mes spots<\/h2><span class="ac-fresh" data-ac-fresh role="button" tabindex="0" aria-label="Rafraîchir les conditions" hidden>[^`]*<\/span><button type="button" class="ui-link" data-ac-edit>Modifier<\/button>/);
+  assert.match(fn('goodInner'), /<b id="acGoodT" data-ac-good-title>\$\{goodTitle\(picks,map,!ready\)\}<\/b>/);
+  assert.match(fn('monthSection'), /<span id="acMonthL">Où partir en<\/span> <span class="ac-month-pick"><span id="acMonthN" aria-hidden="true" data-ac-month-name/);
+  /* Nom accessible : « Où partir en décembre », une fois (ni les douze mois de la liste, ni le mois répété). */
+  assert.match(fn('monthSection'), /<section class="ac-sec ac-month" data-hf="mois" aria-labelledby="acMonthL acMonthN">/);
+  assert.match(fn('monthSection'), /<h2 class="ui-title" id="acMonthT" aria-labelledby="acMonthL acMonthN">/);
   assert.match(fn('monthSection'), /data-hf-more="mois">Tout voir<\/button>/);
-  assert.match(fn('culturesV2'), /<h2 class="ui-title" id="acCultT">Cultures<\/h2>/);
-  /* Trois lignes au plus. */
+  assert.match(fn('paysSection'), /<h2 class="ui-title" id="acPaysT">Les pays à découvrir<\/h2>/);
+  assert.match(fn('tripSection'), /<h2 class="ui-title" id="acTripT">Ton voyage<\/h2>/);
+  assert.match(fn('carnetSection'), /<h2 class="ui-title" id="acCarnetT">Le carnet du mois<\/h2>/);
+  /* Trois spots au plus dans Mes spots et dans Pour toi. */
   assert.match(fn('mineData'), /known,n:3\}/);
   assert.match(fn('goodInner'), /goodN=Math\.min\(3,cands\.length\)/);
-  /* Une seule rangée .ui-row, avec les données de « Où partir en <mois> ? » (même tri). */
-  assert.equal((v2.match(/class="ui-row/g) || []).length, 1);
-  assert.match(fn('monthSection'), /pick\(ordered,\{n:8,perCountry:1,used\}\)/);
+  /* Deux rangées de photos : le mois et les pays. Les cartes du mois : même classement qu’avant. */
+  assert.equal((v2.match(/class="ui-row/g) || []).length, 2);
+  assert.match(fn('monthPicks'), /const warm=lite&&Layout\?\.monthWarm\?Layout\.monthWarm\(ordered,\{sea:s=>val\(s,'sea',m\),sport:curSport\(\)\}\):ordered;/);
+  assert.match(fn('monthPicks'), /pick\(warm,\{n:8,perCountry:1,used:new Set\(monthUsed\)\}\)/);
   const old = feed.slice(feed.indexOf('function render(){'));
   const score = /const score=s=>\{const ms=seasons\[s\.id\];return [^\n]+\};/;
-  assert.equal(fn('monthSection').match(score)[0], old.match(score)[0], 'même classement que l’ancienne rangée du mois');
-  /* « Tout voir » : Explorer filtré sur la saison du mois (comportement existant). */
+  assert.equal(fn('monthPicks').match(score)[0], old.match(score)[0], 'même classement que l’ancienne rangée du mois');
+  /* « Tout voir » : Explorer filtré sur la saison du mois (comportement existant), caché pour un autre mois. */
   assert.match(feed, /const more=e\.target\.closest\('\[data-hf-more\]'\);\n    if\(more\)\{[\s\S]{0,200}currentFilter='season'/);
+  assert.match(fn('setMonth'), /more\.hidden=m!==new Date\(\)\.getMonth\(\)/);
+});
+
+test('« Où partir en <mois> » : le mois se touche (liste native) ; titre, compte, rangée et pays du mois changent sur place', () => {
+  const m = fn('monthSection');
+  assert.match(m, /<select data-ac-month aria-label="Choisis un mois"/);
+  assert.match(fn('monthOptions'), /Array\.from\(\{length:12\}/);
+  assert.match(feed, /home\.addEventListener\('change',e=>\{const sel=e\.target\.closest\?\.\('\[data-ac-month\]'\);if\(sel\)setMonth\(\+sel\.value\);\}\);/);
+  const sm = fn('setMonth');
+  for (const k of ['name.textContent=monthName(m)', 'sub.textContent=monthCount(m)', 'row.innerHTML=monthPicks(m)', 'fillPays(m)']) assert.ok(sm.includes(k), k);
+  assert.doesNotMatch(sm, /feed\.innerHTML|insertAdjacent|appendChild/);
+  /* Le compte vient du catalogue et des saisons, pour le mois choisi. */
+  assert.match(fn('monthCount'), /`\$\{ins\.length\} spots en saison dans \$\{new Set\(ins\.map\(s=>s\.country\)\)\.size\} pays`/);
+  /* Le titre tient sur une ligne avec le mois le plus long ; la liste native est posée sur le mois, invisible. */
+  assert.match(css, /\.ocean-v2 #home \.ac-month \.ui-title\{font-size:clamp\(20px,5\.9vw,25px\);white-space:nowrap\}/);
+  assert.match(css, /\.ocean-v2 \.ac-month-pick>select\{position:absolute;[^}]*opacity:0;font-size:16px/);
+});
+
+test('« Les pays à découvrir », « Ton voyage » et le carnet : données du build, mêmes hauteurs, rien d’inventé', () => {
+  /* Pays du mois : assets/data/home-mois.js (pas d’attente de cultures.fr.json) ; un toucher ouvre la page du pays. */
+  const pc = fn('paysCard');
+  assert.match(pc, /data-cult-open="\$\{esc\(r\.c\)\}" data-cult-from="home"/);
+  assert.match(pc, /`\$\{r\.n\} spots en saison`/);
+  assert.match(fn('paysAll'), /data-ac-pays-all/);
+  assert.match(feed, /if\(e\.target\.closest\('\[data-ac-pays-all\]'\)\)\{go\('pays'\);return;\}/);
+  /* Billet ou carte de Poulpy : même hauteur, remplacés sur place au retour. */
+  assert.match(fn('tripBody'), /return ticketHTML\(next\)\|\|poulpyCard\(\);/);
+  assert.match(fn('syncTrip'), /box\.innerHTML=ticketHTML\(next\)\|\|poulpyCard\(\);/);
+  assert.match(css, /\.ocean-v2 \.ac-trip-box\{height:156px\}/);
+  assert.match(css, /\.ocean-v2 \.ac-ticket\{[^}]*height:156px/);
+  assert.match(css, /\.ocean-v2 \.ac-poulpy\{[^}]*height:156px/);
+  assert.match(fn('askPoulpy'), /window\.chatSend\(q,\{act:\{intent:'where',month:m\}\}\)/);
+  assert.match(fn('poulpyCard'), /assets\/ui\/voyage-vide-960\.webp/);
+  /* Saison de vent : normales NASA POWER (part des jours de vent fort), une par jour. */
+  const w = fn('windCard');
+  assert.match(w, /monthOf\(m\)\?\.vent/);
+  assert.match(w, /Normales NASA POWER 2010 à 2024/);
+  assert.match(w, /des jours de \$\{mn\} avec du vent fort/);
+  /* Carnet : trois cartes au plus ; mot du jour et Avent côte à côte, à la même hauteur. */
+  assert.match(fn('carnetSection'), /Layout\?\.carnet\?Layout\.carnet\(/);
+  assert.match(css, /\.ocean-v2 \.ac-cult\.is-mini\{box-sizing:border-box;height:250px/);
+  assert.match(css, /\.ocean-v2 \.ac-avent-mini\{[^}]*height:250px/);
+  /* Plus de bande vide : l’Avent montre ses 24 cases (ouvertes, du jour, à venir) ; le mot du jour fermé montre sa
+     question en entier. */
+  assert.match(fn('adventMini'), /<span class="ac-avent-days" aria-hidden="true">\$\{days\.map\(c=>`<i class="is-\$\{c\.state\}\$\{opened\[c\.day\]\?' is-open':''\}" data-ac-avent-day="\$\{c\.day\}"><\/i>`\)\.join\(''\)\}<\/span>/);
+  assert.match(fn('openDoor'), /\[data-ac-avent-day="\$\{day\}"\]/);
+  assert.match(css, /\.ocean-v2 \.ac-avent-days\{display:grid;grid-template-columns:repeat\(8,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.ocean-v2 \.ac-cult\.is-mini \.ac-quiz\[data-ac-quiz=closed\] \.cult-quiz-body:not\(\.is-done,\.is-wait\) \.cult-quiz-q\{position:static;[^}]*-webkit-line-clamp:5/);
+  /* Billet : « 29 °C » ne se coupe jamais (espace insécable) ; à 320 px en espagnol, « Agua a » passe au-dessus du
+     chiffre plutôt que de déborder sur le talon. */
+  assert.match(fn('ticketHTML'), /`Eau \$\{`\$\{num\(tp\.n\)\}\\u00a0\$\{tp\.u\}`\}`/);
+  assert.match(css, /\.ocean-v2 \.ac-ticket-sea\{[^}]*max-width:100%;text-wrap:balance;/);
+});
+
+/* Revue du 3 décembre : « Où partir en décembre » proposait Le Havre à 10 °C, et en juillet des lacs et le Danemark à 16 °C. */
+test('« Où partir en <mois> » : de l’eau chaude pour le sport « tous » (20 °C, 18 si le mois en manque), jamais un lac ; les spots froids restent pour le surf, le kite et la planche', () => {
+  const json = f => JSON.parse(read(f));
+  const cat = json('data/catalog.json'), seasons = json('data/seasons.json'), climate = json('data/climate.json').spots;
+  const sea = m => s => { const t = climate[s.id]?.sea; return t && t[m] != null ? t[m] : null; };
+  for (const m of [11, 6, 0, 3]) {
+    const ins = cat.filter(s => seasons[s.id]?.includes(m));
+    const warm = L.monthWarm(ins, { sea: sea(m), sport: 'all' });
+    assert.ok(new Set(warm.map(s => s.country)).size >= 8, 'mois ' + (m + 1) + ' : de quoi remplir la rangée');
+    for (const s of warm) assert.ok(sea(m)(s) >= 20, `${s.id} (mois ${m + 1}) : eau ${sea(m)(s)}`);
+    assert.ok(!warm.some(s => s.id === 'lehavre'), 'Le Havre');
+    if (m === 6) for (const id of ['bourget', 'bled', 'hvidesande']) assert.ok(!warm.some(s => s.id === id), id);
+    /* Plongée ou snorkeling : même règle. Surf, kite et planche : tous les spots en saison. */
+    assert.ok(L.monthWarm(ins, { sea: sea(m), sport: 'snorkeling' }).every(s => sea(m)(s) >= 18));
+    for (const sp of ['surf', 'kitesurf', 'windsurf']) assert.equal(L.monthWarm(ins, { sea: sea(m), sport: sp }).length, ins.length, sp);
+  }
+  /* Mois qui en manque : 18 °C ; sans eau connue (lac) : jamais. */
+  const few = [{ id: 'a', country: 'A' }, { id: 'b', country: 'B' }, { id: 'c', country: 'C' }];
+  const t = { a: 21, b: 19, c: null };
+  assert.deepEqual(L.monthWarm(few, { sea: s => t[s.id], need: 3 }).map(s => s.id), ['a', 'b']);
+  assert.deepEqual(L.monthWarm(few, { sea: s => t[s.id], need: 1 }).map(s => s.id), ['a']);
 });
 
 test('lignes de spot : photo, nom, points de danger, conditions, verdict ; toucher ouvre la fiche avec le vol de la photo', () => {
@@ -151,26 +308,31 @@ test('lignes de spot : photo, nom, points de danger, conditions, verdict ; touch
   assert.match(fn('loadLive'), /Verdict\.forSpots\(ids,force\?\{force:true\}:undefined\)\.then\(/);
   /* Le vol de la photo : motion.js suit les cartes [data-spot] qui portent une image, puis openSpot ; rien à lui ajouter. */
   assert.match(read('motion.js'), /const CARD='\[data-spot\],\[data-spot-id\],\[data-cult-spot\],\.field-nearby-card';/);
-  assert.match(feed, /const card=e\.target\.closest\('\.hf-card\[data-spot\],\.hf-fy\[data-spot\],\.ui-spot\[data-spot\],\.ac-card\[data-spot\]'\);\n    if\(card&&typeof openSpot==='function'\)\{openSpot\(card\.dataset\.spot\);\}/);
-  assert.match(feed, /e\.target\.matches\('\.hf-card,\.hf-fy,\.ui-spot\[data-spot\]'\)/, 'Entrée et Espace ouvrent aussi la ligne');
+  assert.match(feed, /const card=e\.target\.closest\('\.hf-card\[data-spot\],\.hf-fy\[data-spot\],\.ui-spot\[data-spot\],\.ac-card\[data-spot\],\.ac-mini\[data-spot\],\.ac-wind\[data-spot\],\.ac-slide\[data-spot\]'\);\n    if\(card&&typeof openSpot==='function'\)\{openSpot\(card\.dataset\.spot\);\}/);
+  assert.match(feed, /e\.target\.matches\('\.hf-card,\.hf-fy,\.ui-spot\[data-spot\],\.ac-mini\[data-spot\]'\)/, 'Entrée et Espace ouvrent aussi la ligne');
   /* La photo empruntée par le vol laisse le texte à sa place : cadre .ui-ph. */
   assert.match(ui, /\.ocean-v2 \.ui-spot>\.ui-ph\{display:block;position:relative;overflow:hidden\}/);
 });
 
-test('sans favori ni spot vu : une carte courte, son illustration, le vrai nombre de spots qui monte et « Trouver un spot »', () => {
-  const b = fn('mineBody');
-  /* Illustration faite pour cette carte (passe du 23 novembre), plus celle de Poulpy réutilisée. */
-  assert.match(b, /<img src="assets\/ui\/accueil-spots\.webp" alt="" width="720" height="720" decoding="async">/);
-  assert.doesNotMatch(b, /poulpy/);
-  assert.deepEqual(webp('assets/ui/accueil-spots.webp'), { w: 720, h: 720 });
-  /* Le grand chiffre est le vrai nombre de spots ; il monte jusqu’à sa valeur avec le compteur des conditions. */
-  assert.match(b, /<span class="ui-num ui-n" data-ui-n="\$\{SPOTS\.length\}" data-ui-d="0">\$\{SPOTS\.length\}<\/span><span class="ui-unit">spots à explorer<\/span>/);
-  assert.match(fn('enterV2'), /Verdict\?\.animate\(\$\('\.hf-feed \[data-ac-empty\]',home\)\);/, 'à la levée du rideau');
-  assert.match(fn('syncMine'), /if\(onScreen\(\)\)Verdict\?\.animate\(\$\('\[data-ac-empty\]',box\)\)/, 'et quand la carte revient (dernier favori retiré)');
-  assert.match(css, /\.ocean-v2 \.ac-empty \.ui-n\{display:inline-block;text-align:start\}/, 'largeur gardée pendant le décompte');
-  assert.match(b, /<button type="button" class="ui-btn" data-ac-find>Trouver un spot<\/button>/);
-  assert.match(feed, /if\(e\.target\.closest\('\[data-ac-find\]'\)\)\{go\('spots'\);return;\}/);
+test('« Mes spots » compact : seulement avec des favoris ou des spots vus ; conditions et verdict sans points de danger', () => {
+  const sec = fn('mineSection');
+  assert.match(sec, /<section class="ac-sec ac-mine" data-hf="mesSpots" aria-labelledby="acMineT"\$\{m\.spots\.length\?'':' hidden'\}>/, 'sans spot : la rubrique est posée cachée, à sa place');
+  assert.match(fn('mineBody'), /if\(!m\.spots\.length\)return '';/);
+  assert.match(fn('syncMine'), /const sec=box\.closest\('\[data-hf="mesSpots"\]'\);if\(sec\)sec\.hidden=!ids\.length;/);
+  const card = fn('mineCard');
+  assert.match(card, /\$\{liveHTML\(s\.id\)\}/, 'conditions et verdict à la place réservée');
+  assert.doesNotMatch(card, /dotsHTML/, 'pas de points de danger sur le premier écran');
+  assert.match(card, /data-ac-wind/);
+  /* Deux chiffres : la houle et l’eau, ou le vent et l’eau pour un sport de vent ; la pastille du verdict seule. */
+  assert.match(css, /\.ocean-v2 \.ac-mini:not\(\[data-ac-wind\]\) \.ui-cond:not\(\.ui-clim\)>span:first-child:not\(:last-child\),\.ocean-v2 \.ac-mini\[data-ac-wind\] \.ui-cond:not\(\.ui-clim\)>span:nth-child\(2\):not\(:last-child\)\{display:none\}/);
+  /* Sans relevé, la ligne de moyenne (ui-clim : le chiffre de l'eau puis « eau, moyenne en <mois> ») garde son chiffre :
+     la règle qui masque un relevé sur trois ne la touche pas (3 décembre 2026 : « eau, moyenne en décembre » restait seul). */
+  assert.doesNotMatch(css, /\.ac-mini[^{]*\.ui-cond>span:first-child/);
+  assert.match(css, /\.ocean-v2 \.ac-mini\{[^}]*height:98px/);
   assert.match(feed, /if\(e\.target\.closest\('\[data-ac-edit\]'\)\)\{if\(typeof openFavorites==='function'\)openFavorites\(\);return;\}/);
+  /* « Pour toi » sur une ligne ; un toucher déplie les trois lignes juste dessous. */
+  assert.match(fn('goodInner'), /<div class="ac-fy-list" id="acFyList" data-ac-fy-list hidden>/);
+  assert.match(fn('toggleFy'), /const open=list\.hidden;list\.hidden=!open;b\.setAttribute\('aria-expanded',String\(open\)\);/);
 });
 
 test('« Bon aujourd’hui » : mêmes données que « Pour toi aujourd’hui », en saison, jamais au-dessus du niveau ; titre honnête', () => {
@@ -187,13 +349,13 @@ test('« Bon aujourd’hui » : mêmes données que « Pour toi aujourd’hui »
   assert.match(fn('loadLive'), /ids=\[\.\.\.new Set\(mineIds\.concat\(goodIds\)\)\]/);
 });
 
-test('« Cultures » : une carte, le mot du jour de cultures.js à hauteur fixe, et « Tour du monde » vers le carnet', () => {
-  const c = fn('culturesV2');
+test('mot du jour : une carte, le jeu de cultures.js à hauteur fixe, et « Tour du monde » vers le carnet (grande carte)', () => {
+  const c = fn('wordCard');
   assert.match(c, /view\?\.quizHTML\?\.\(\)/);
   assert.match(c, /<div class="cult-quiz-body is-wait" data-cult-quiz-body aria-busy="true">/, 'place du jeu, remplie sur place par cultures.js (fillHome)');
   assert.match(c, /data-cult-quiz-meta/);
   assert.match(c, /<button type="button" class="ui-btn ac-guess" data-ac-guess>Deviner le pays<\/button>/);
-  assert.match(c, /<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets\/ui\/tampon-vague\.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde<\/span>\$\{CHEVRON\}<\/button>/);
+  assert.match(c, /\$\{mini\?'':`<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets\/ui\/tampon-vague\.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde<\/span>\$\{CHEVRON\}<\/button>`\}/);
   assert.match(read('cultures-boot.js'), /if\(t\.hasAttribute\('data-cult-index'\)\)\{ensure\(\)\.then\(v=>v\.openIndex\(t\)\)/, 'data-cult-index ouvre le carnet de tampons');
   assert.equal((c.match(/class="ui-card/g) || []).length, 1, 'une seule carte');
   assert.doesNotMatch(c, /cult-rail|cardHTML|homePicks/, 'plus de rangée de pays sur l’accueil');
@@ -223,16 +385,17 @@ test('démarrage : l’étape « feed » est toujours signalée ; un seul montag
   assert.match(html, /B\.wait\('shell'\);B\.wait\('feed'\);/);
   /* Photo d’ambiance : plus rien n’est préchargé par le script de démarrage. */
   const boot = [...html.slice(0, html.indexOf('</head>')).matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('OceanBoot'));
-  assert.match(boot, /\/\*\/ambient\*\/,mo;\n\/\*[^*]*\*\/\nA=\[\];/);
-  /* Accueil prêt : les photos des premières lignes et les polices, avec le même plafond. */
-  assert.match(feed, /const imgs=V2\?\[\.\.\.home\.querySelectorAll\('\.hf-feed \[data-ac-mine\] img,\.hf-feed \[data-ac-empty\]>img'\)\]\.slice\(0,3\):\[home\.querySelector\('\.hf-slide img'\)\];/, 'photos de « Mes spots », ou illustration de la carte sans favori');
+  /* Accueil v17 : la photo du jour est préchargée (tests/home-ambient-lcp.test.js). */
+  assert.match(boot, /\/\*\/ambient\*\/,N=new Date\(\),L=A\[N\.getMonth\(\)\]\|\|\[\];/);
+  /* Accueil prêt : la photo du haut, les vignettes de « Mes spots » et les polices, avec le même plafond. */
+  assert.match(feed, /const imgs=V2\?\[home\.querySelector\('\[data-ac-hero\] \.ac-slide-img'\),\.\.\.home\.querySelectorAll\('\.hf-feed \[data-ac-mine\] img'\)\]\.filter\(Boolean\)\.slice\(0,4\):\[home\.querySelector\('\.hf-slide img'\)\];/);
   assert.match(feed, /return Promise\.race\(\[Promise\.all\(jobs\),wait\(1500\)\]\);/);
   /* Après le montage, la v2 ne fait que remplacer le contenu de places réservées : aucune insertion, aucun retrait. */
   assert.doesNotMatch(noComments(v2), /insertAdjacent|\.after\(|\.before\(|\.prepend\(|\.append\(|\.appendChild\(|\.remove\(\)|replaceWith|scrollIntoView|scrollTo\(|scrollTop/);
   /* Niveau changé : la rubrique « Bon aujourd’hui » est remplie à sa place (elle existe toujours, cachée sans candidat). */
   assert.match(fn('goodSection'), /<section class="ac-sec ac-good hf-foryou" data-hf="bon" aria-labelledby="acGoodT"\$\{inner\?'':' hidden'\}>/);
   assert.match(fn('relevelV2'), /sec\.innerHTML=inner;sec\.hidden=!inner;/);
-  for (const f of ['fillGood', 'paintLive', 'syncMine', 'lateV2', 'syncTop', 'relevelV2']) assert.doesNotMatch(fn(f), /feed\.innerHTML|\.hf-feed'\)\.innerHTML/, f + ' ne refait pas le fil');
+  for (const f of ['fillGood', 'paintLive', 'syncMine', 'lateV2', 'syncTop', 'relevelV2', 'setMonth', 'fillPays', 'syncTrip', 'openDoor', 'pickHero']) assert.doesNotMatch(fn(f), /feed\.innerHTML|\.hf-feed'\)\.innerHTML/, f + ' ne refait pas le fil');
   /* Données arrivées après la levée : seules les pastilles des cartes du mois changent. */
   assert.match(feed, /if\(!Boot\|\|!Boot\.lifted\)\{mount\(\);ready\(\);return;\}\n    if\(V2\)\{\n      lateV2\(\);/);
 });
@@ -252,13 +415,20 @@ test('aucun saut : places réservées pour les conditions, les lignes, les pasti
   assert.match(fn('goodInner'), /Array\.from\(\{length:goodN\},waitRow\)\.join\(''\)/);
   assert.match(v2, /const waitRow=\(\)=>`<div class="ui-spot is-wait" aria-hidden="true"><span class="ui-ph"><\/span>/);
   /* Cartes du mois : proportion fixe, pastilles à hauteur fixe (l’eau du mois peut arriver après). */
-  assert.match(css, /\.ocean-v2 \.ac-card\{[^}]*aspect-ratio:3\/4/);
-  assert.match(css, /\.ocean-v2 \.ac-card-chips\{display:flex;gap:5px;height:23px;overflow:hidden\}/);
+  assert.match(css, /\.ocean-v2 \.ac-card\{[^}]*aspect-ratio:3\/4\.1/);
+  assert.match(css, /\.ocean-v2 \.ac-card-chips\{display:flex;height:28px;min-width:0\}/);
+  /* Accueil v17 : la photo du haut à hauteur fixe (elle ne dépend que de la hauteur de l’écran), les cartes des pays,
+     du voyage et du carnet aussi. */
+  assert.match(css, /\.ocean-v2 #home \.ac-hero\{--ac-hero-h:600px;position:relative;isolation:isolate;overflow:hidden;height:var\(--ac-hero-h\)/);
+  assert.match(css, /\.ocean-v2 #home \.ac-hero\{--ac-hero-h:clamp\(500px,68svh,660px\)\}/);
+  assert.match(css, /\.ocean-v2 \.ac-pays\{[^}]*height:236px/);
+  assert.match(css, /\.ocean-v2 \.ac-fy\{[^}]*min-height:76px/);
   assert.match(css, /\.ocean-v2 \.ac-top \.hf-noel-top\{[^}]*height:20px/);
   /* Chiffres : la largeur finale est gardée pendant qu’ils montent, calés à gauche. */
   assert.match(ui, /\.ocean-v2 \.ui-cond \.ui-n\{display:inline-block;text-align:start\}/);
   /* Images : paresseuses et décodées hors du fil principal sous le premier écran ; srcset de l’app. */
-  assert.match(fn('monthCard'), /<img src="\$\{esc\(p\.thumb\)\}"\$\{sharp\(p,'300px'\)\} alt="" loading="lazy" decoding="async">/);
+  /* Netteté : la largeur utile d’une photo paysage recadrée dans une carte verticale (sa hauteur commande), jamais moins. */
+  assert.match(fn('monthCard'), /<img src="\$\{esc\(p\.thumb\)\}"\$\{sharp\(p,'380px'\)\} alt="" loading="lazy" decoding="async">/);
   assert.match(fn('spotRow'), /decoding="async"\$\{eager\?'':' loading="lazy"'\}/);
 });
 
@@ -273,7 +443,8 @@ test('vie : entrée une seule fois, en fondu et glissé décalés ; transform et
     const kf = keyframes(noComments(src));
     for (const n of names) { assert.ok(kf[n], file + ' : @keyframes ' + n); for (const p of kf[n]) assert.ok(p === 'opacity' || p === 'transform', `${n} : ${p}`); }
     assert.doesNotMatch(noComments(src), /infinite|will-change/, file + ' : aucune boucle permanente, aucun calque forcé');
-    for (const m of noComments(src).matchAll(/animation:[^;}]*?(\d*\.?\d+)s/g)) assert.ok(+m[1] <= 0.5, file + ' : animation de 500 ms au plus');
+    /* Une seule exception, voulue par le fondateur (3 déc. 2026) : le zoom lent de la photo du haut, une fois, à la levée. */
+    for (const m of noComments(src).matchAll(/animation:([^;}]*?)(\d*\.?\d+)s/g)) assert.ok(+m[2] <= 0.5 || /^ac-hero-zoom $/.test(m[1]), file + ' : animation de 500 ms au plus (' + m[0] + ')');
     for (const m of noComments(src).matchAll(/transition:([^;}]*)/g)) assert.match(m[1], /^(transform|opacity|none)\b/, file + ' : transition de transform ou d’opacity seulement (' + m[1] + ')');
   }
   /* Entrée décalée de 35 ms par rang, jouée à la levée du rideau (classe ac-go), retirée ensuite. */
@@ -281,7 +452,11 @@ test('vie : entrée une seule fois, en fondu et glissé décalés ; transform et
   const enter = fn('enterV2');
   assert.match(enter, /if\(entered\)return;entered=true;/, 'une seule fois');
   assert.match(enter, /home\.classList\.add\('ac-go'\);setTimeout\(\(\)=>home\.classList\.remove\('ac-go'\),1400\)/);
-  assert.match(feed, /Boot\?\.after\(\(\)=>\{lastTouch=Date\.now\(\);watchPlanet\(\);if\(V2&&built\)enterV2\(\);\}\);/, 'à la levée du rideau, jamais avant');
+  assert.match(feed, /Boot\?\.after\(\(\)=>\{lastTouch=Date\.now\(\);watchPlanet\(\);if\(V2&&built\)enterV2\(\);/, 'à la levée du rideau, jamais avant');
+  /* Le zoom lent de la photo du haut : une fois, à la levée, transform seulement, retiré ensuite ; rien en mouvement réduit. */
+  assert.match(enter, /const pic=!calm&&\$\('\[data-ac-hero\] \.ac-slide-img',home\);\n\s*if\(pic\)\{pic\.classList\.add\('ac-zoom-once'\);setTimeout\(\(\)=>pic\.classList\.remove\('ac-zoom-once'\),7400\);\}/);
+  assert.deepEqual(keyframes(noComments(css))['ac-hero-zoom'], ['transform']);
+  assert.equal((noComments(css).match(/animation:ac-hero-zoom /g) || []).length, 1);
   /* Chiffres qui montent et pastilles en douceur, à l’arrivée des conditions. */
   assert.match(fn('showLive'), /el\.classList\.add\('ui-arrive'\);\n?\s*Verdict\.animate\(el\);/);
   assert.match(ui, /\.ocean-v2 \.ui-arrive \.ui-verdict>b\{animation:ui-pop \.32s/);
@@ -315,9 +490,11 @@ test('Noël : les crochets de noel.css sont gardés, rien n’y est imité ; l�
   /* Titres de section : .as-sec et h2 (flocons et houx de noel.css), .hf-avent, .cult-home, .hf-foryou. */
   const noel = read('noel.css');
   for (const hook of ['#home .as-sec::before', '#home .hf-avent .as-sec h2::after', '#home .cult-home>.as-sec h2::after', '.hf-noel-garland']) assert.ok(noel.includes(hook), 'noel.css : ' + hook);
-  for (const f of ['mineSection', 'goodInner', 'monthSection', 'culturesV2', 'adventV2']) assert.match(fn(f), /<div class="as-sec ui-head[^"]*"[^>]*><h2 class="ui-title"/, f);
-  assert.match(fn('culturesV2'), /<section class="ac-sec cult-home"/);
-  assert.match(fn('adventV2'), /<section class="ac-sec hf-avent"/);
+  for (const f of ['mineSection', 'monthSection', 'paysSection', 'tripSection', 'carnetSection']) assert.match(fn(f), /<div class="as-sec ui-head[^"]*"[^>]*><h2 class="ui-title"/, f);
+  /* Le carnet du mois porte le houx (cult-home, et hf-avent en décembre). */
+  assert.match(fn('carnetSection'), /<section class="ac-sec ac-carnet cult-home\$\{avent\?' hf-avent':''\}"/);
+  /* Sur la photo du haut : le compte à rebours seul, sans guirlande (le décor ne passe jamais sur un lieu). */
+  assert.match(css, /\.ocean-v2 \.ac-top \.hf-noel-garland\{display:none\}/);
   assert.match(fn('goodSection'), /<section class="ac-sec ac-good hf-foryou"/);
   /* Marge au-dessus des titres : 30 px, la place des flocons (23 px) et du houx (25 px). */
   assert.match(css, /\.ocean-v2 \.ac-sec\{margin:calc\(var\(--ui-gap\) \+ 4px\) 0 0\}/);
@@ -325,10 +502,14 @@ test('Noël : les crochets de noel.css sont gardés, rien n’y est imité ; l�
   /* Rien du décor n’est refait ici : ni image de Noël, ni règle sous html.ob-noel. */
   assert.doesNotMatch(noComments(css) + noComments(ui.slice(ui.indexOf('Ajouts du 20 novembre'))), /ob-noel|assets\/noel|--noel-/);
   /* Avent : une carte compacte, seulement quand le calendrier est ouvert (adventDays : du 1er au 24 décembre). */
-  const a = fn('adventV2');
+  const a = fn('adventMini');
   assert.match(a, /const days=NM\.adventDays\(noel\.date\);if\(!days\)return '';/);
   assert.doesNotMatch(a, /adventSoon/);
-  assert.match(a, /<div class="ui-card ac-avent ac-in"/);
+  assert.match(a, /<div class="ui-card ac-avent-mini ac-in"/);
+  assert.match(fn('openDoor'), /NM\.adventPick\(day,y,aventPool\(\),opened\)/, 'même tirage qu’avant, jamais deux fois le même spot');
+  /* Les spots au soleil (saison et eau d’au moins 24 °C) : calculés au toucher ; la carte ne dépend que de la date. */
+  assert.match(fn('aventPool'), /NM\.sunnySpots\(aventAll,\{seasons,sea:\(s,mm\)=>val\(s,'sea',mm\),scores,month:NM\.railMonth\(noel\.date\)\}\)/);
+  assert.match(a, /if\(!noel\.on\|\|!NM\)return '';/);
   const NM = require('../noel-model.js');
   assert.equal(NM.adventDays(new Date(2026, 10, 30, 12)), null, '30 novembre : pas de carte');
   assert.equal(NM.adventDays(new Date(2026, 11, 1, 12)).length, 24, '1er décembre : la carte');
@@ -336,23 +517,30 @@ test('Noël : les crochets de noel.css sont gardés, rien n’y est imité ; l�
 });
 
 /* ---------- Ordinateur ---------- */
-test('ordinateur (960 px et plus) : deux colonnes', () => {
-  const desk = /@media\(min-width:960px\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/.exec(noComments(css.slice(css.indexOf('Ordinateur (960'))))[1];
-  assert.match(desk, /\.ocean-v2 #home \.hf-feed\{display:grid;grid-template-columns:repeat\(2,minmax\(0,560px\)\)/);
+test('ordinateur (960 px et plus) : la photo en grande carte avec la liste des destinations, puis deux colonnes', () => {
+  const desk = [...noComments(css).matchAll(/@media\(min-width:960px\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map(m => m[1]).join('\n');
+  assert.match(desk, /\.ocean-v2 #home \.hf-feed\{display:grid;grid-template-columns:minmax\(0,1\.12fr\) minmax\(0,1fr\)/);
+  assert.match(desk, /\.ocean-v2 \.ac-hero-list\{position:absolute;/);
+  assert.match(desk, /\.ocean-v2 \.ac-dots\{display:none\}/);
   assert.match(fn('renderV2'), /cols\.map\(c=>`<div class="ac-col">\$\{c\.map\(k=>B\[k\]\|\|''\)\.join\(''\)\}<\/div>`\)/);
 });
 
 test('tablette (700 à 959 px) : une colonne de 640 px au centre', () => {
-  const tab = /@media\(min-width:700px\) and \(max-width:959px\)\{([^{}]*\{[^{}]*\})\s*\}/.exec(noComments(css));
+  const tab = [...noComments(css).matchAll(/@media\(min-width:700px\) and \(max-width:959px\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map(m => m[1]).join('\n');
   assert.ok(tab, 'règle tablette présente');
-  assert.match(tab[1], /\.ocean-v2 #home \.ac-top,\.ocean-v2 #home \.hf-feed\{max-width:640px!important;margin-left:auto!important;margin-right:auto!important\}/);
+  assert.match(tab, /\.ocean-v2 #home \.hf-feed>\.ac-col\{max-width:640px;margin-left:auto;margin-right:auto\}/);
 });
 
 /* ---------- Textes ---------- */
 test('textes : chaque texte de la v2 est une clé du dictionnaire, traduite en anglais et en espagnol', () => {
   const fr = new Set(JSON.parse(read('locales/source/fr.json'))), en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
-  const keys = ['Mes spots', 'Modifier', 'Tout voir', 'En {0}', 'En saison', 'Pour toi aujourd’hui', 'Cultures', 'Mot du jour', 'Deviner le pays', 'Tour du monde', 'Trouver un spot', 'spots à explorer',
-    'Où veux-tu aller ?', 'Calendrier de l’Avent', 'Mon sport', 'Modifier mon sport et mon niveau', 'Danger {0} sur 4', 'Trouve ton spot', 'Bonjour', 'Bonsoir', 'Bon après-midi'];
+  const keys = ['Mes spots', 'Modifier', 'Tout voir', 'En saison', 'Pour toi aujourd’hui', 'Mot du jour', 'Deviner le pays', 'Tour du monde',
+    'Où veux-tu aller ?', 'Calendrier de l’Avent', 'Mon sport', 'Modifier mon sport et mon niveau', 'Danger {0} sur 4', 'Trouve ton spot', 'Bonjour', 'Bonsoir', 'Bon après-midi',
+    'Découvrir le spot', 'Eau en {0}', 'En saison de {0} à {1}', 'En saison d’{0} à {1}', 'En saison en {0}', 'En saison toute l’année', 'Photo : {0}', 'Ce mois-ci', 'Destinations du mois',
+    'Où partir en', 'Choisis un mois', '{0} spots en saison dans {1} pays', 'Les pays à découvrir', 'Le plus de spots en saison en {0}', '{0} spots en saison', 'Les {0} pays', 'Par continent, avec leurs spots',
+    'Ton voyage', 'Voyages', 'Du {0} au {1}', 'Départ le {0}', 'Eau {0}', 'jours', 'Jour', 'À dater', 'Où pars-tu cet hiver ?', 'Où pars-tu ce printemps ?', 'Où pars-tu cet été ?', 'Où pars-tu cet automne ?',
+    'Poulpy te montre les spots en saison ce mois-ci.', 'Demander à Poulpy', 'Où partir {0} ?', 'Le carnet du mois', 'Saison de vent', 'des jours de {0} avec du vent fort', 'des jours d’{0} avec du vent fort',
+    'Normales NASA POWER 2010 à 2024', 'Ouvrir la case', 'Jour {0} sur 24'];
   for (const k of keys) {
     assert.ok(fr.has(k), 'source FR : ' + k);
     assert.ok(typeof en[k] === 'string' && en[k].trim(), 'EN : ' + k);
@@ -416,8 +604,8 @@ test('fond chaud : le crème de la maquette quel que soit le sport, des cartes c
      (l’écran « nav » en change la recette dans ui-v2.css : les deux branches fusionnent sans se contredire). */
   assert.match(css, /\.ocean-v2 #home :is\(\.ui-spots,\.ui-card\)\{background:var\(--t-card\);box-shadow:inset 0 0 0 1px var\(--ui-hair\)\}/);
   assert.doesNotMatch(noComments(css), /--ui-wash\s*:/);
-  /* La pastille du haut : un beige du crème, plus le bleu du sport. */
-  assert.match(css, /\.ocean-v2 \.ac-me\{[^}]*background:color-mix\(in srgb,var\(--t-ink\) 6%,var\(--t-cream\)\)/);
+  /* La pastille du haut, sur la photo (accueil v17) : un verre sombre, le texte clair. */
+  assert.match(css, /\.ocean-v2 \.ac-me,\.ocean-v2 \.ac-search\{[^}]*background:color-mix\(in srgb,var\(--t-scrim\) 38%,transparent\)/);
   /* Aucune couleur du sport retirée de ce qui se touche. */
   assert.match(ui, /\.ocean-v2 \.ui-link\{[^}]*color:var\(--t-main\)/);
   assert.match(ui, /\.ocean-v2 \.ui-btn\{[^}]*background:var\(--t-main\)/);
@@ -465,7 +653,7 @@ test('salut et pastille sur une ligne dans toutes les langues : pastille sur deu
   assert.equal(run([700, 660, 600, 580, 520, 440], 343), undefined, 'rien ne tient (long prénom) : la pastille reste dessous, entière');
   /* Les paliers, côté style. Le texte retiré de l’écran reste lu (pas de display:none). */
   assert.match(css, /\.ocean-v2 \.ac-hello:is\(\[data-ac-fit="1"\],\[data-ac-fit="2"\]\) \.ac-me-tx\{display:grid;/);
-  assert.match(css, /\.ocean-v2 \.ac-hello:is\(\[data-ac-fit="2"\],\[data-ac-fit="4"\],\[data-ac-fit="5"\]\) \.ac-hi\{font-size:29px\}/);
+  assert.match(css, /\.ocean-v2 \.ac-hello:is\(\[data-ac-fit="2"\],\[data-ac-fit="4"\],\[data-ac-fit="5"\]\) \.ac-hi\{font-size:23px\}/);
   const hidden = /\.ocean-v2 \.ac-hello\[data-ac-fit="5"\] \.ac-me-tx\{([^}]*)\}/.exec(css)[1];
   assert.match(hidden, /position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset\(50%\)/);
   assert.doesNotMatch(hidden, /display:none/);
@@ -507,7 +695,7 @@ test('illustrations : la carte sans favori, une par activité pour les spots san
   assert.doesNotMatch(css, /\[data-ac-quiz=done\]\) \.ac-quiz-pic/);
   const d = webp('assets/ui/tampon-vague.webp');
   assert.ok(d.w >= 156 && d.w === d.h, `tampon de la ligne « Tour du monde » : ${d.w} × ${d.h}`);
-  const c = fn('culturesV2');
+  const c = fn('wordCard');
   assert.match(c, /<span class="ac-quiz-pic" aria-hidden="true"><img class="ac-quiz-art" src="assets\/ui\/tour-du-monde\.webp" alt="" width="600" height="600" loading="lazy" decoding="async"><img data-ac-quiz-img alt="" decoding="async"><\/span>/);
   assert.match(css, /\.ocean-v2 \.ac-quiz-pic>img\.is-on,\.ocean-v2 \.ac-quiz-pic>\.ac-quiz-art\{opacity:1;transform:none\}/);
   /* Aucune mention d’IA, aucun texte dans les attributs alt. */
@@ -533,12 +721,13 @@ test('heure du relevé à côté de « Mes spots » : la vraie heure des conditi
 });
 
 test('tablette et ordinateur : la rangée du mois tient dans sa colonne, avec un fondu qui part au bout', () => {
-  const tab = [...noComments(css).matchAll(/@media\(min-width:700px\) and \(max-width:959px\)\{([^{}]*\{[^{}]*\})\s*\}/g)].map(m => m[1]).join('\n');
+  const tab = [...noComments(css).matchAll(/@media\(min-width:700px\) and \(max-width:959px\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map(m => m[1]).join('\n');
   assert.match(tab, /\.ocean-v2 #home \.ac-row\{margin:0;padding:0;scroll-padding-inline:0;grid-auto-columns:calc\(\(100% - 36px\) \/ 4\.42\);gap:9px\}/, 'plus de marge négative : la rangée ne sort plus de la colonne de 640 px');
   assert.match(noComments(css), /@media\(min-width:700px\)\{\s*\.ocean-v2 #home \.ac-row:not\(\.is-end\)\{-webkit-mask-image:linear-gradient\(90deg,black calc\(100% - 56px\),transparent\);mask-image:linear-gradient\(90deg,black calc\(100% - 56px\),transparent\)\}\s*\}/);
   assert.match(fn('watchRow'), /row\.classList\.toggle\('is-end',row\.scrollLeft\+row\.clientWidth>=row\.scrollWidth-8\)/);
+  assert.match(fn('watchRow'), /home\.querySelectorAll\('\.hf-feed \.ac-row'\)\.forEach/, 'les deux rangées (le mois, les pays)');
   assert.match(fn('watchRow'), /row\.addEventListener\('scroll',end,\{passive:true\}\);end\(\);/);
-  assert.match(v2, /function bindV2\(\)\{watchQuiz\(\);watchRow\(\);bindPull\(\);loadLive\(\);\}/);
+  assert.match(v2, /function bindV2\(\)\{watchQuiz\(\);watchRow\(\);bindPull\(\);bindHeroV17\(\);loadLive\(\);\}/);
 });
 
 test('vie après l’entrée : blocs révélés au défilement, signe de vie au retour, chiffres qui repartent de leur valeur d’avant', () => {
@@ -555,7 +744,7 @@ test('vie après l’entrée : blocs révélés au défilement, signe de vie au 
   assert.match(wake, /if\(!entered\|\|calmV2\(\)\|\|!onScreen\(\)\)return;/);
   assert.match(wake, /if\(t-wokeAt<1500\)return;wokeAt=t;/);
   assert.match(wake, /setTimeout\(\(\)=>rows\.forEach\(el=>el\.classList\.remove\('ac-wake'\)\),1400\);/);
-  assert.match(feed, /function refreshV2\(\)\{if\(!V2\|\|!built\)return;syncTop\(\);syncMine\(\);loadLive\(\);wakeV2\(\);\}/);
+  assert.match(feed, /function refreshV2\(\)\{if\(!V2\|\|!built\)return;syncTop\(\);syncHeroFavs\(\);syncMine\(\);syncTrip\(\);loadLive\(\);wakeV2\(\);\}/);
   assert.match(feed, /window\.addEventListener\('ocean:navigate',e=>\{if\(e\.detail==='home'\)refreshV2\(\);\}\);/);
   assert.match(feed, /document\.addEventListener\('visibilitychange',\(\)=>\{if\(!document\.hidden&&homeShown\(\)\)refreshV2\(\);\}\);/);
   assert.match(fn('showLive'), /setTimeout\(\(\)=>el\.classList\.remove\('ui-arrive'\),900\);/, 'l’arrivée ne se rejoue pas toute seule quand l’accueil réapparaît');

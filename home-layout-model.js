@@ -111,5 +111,63 @@
   }
   /* Le titre « Bon aujourd’hui » ne se dit que si un spot montré a un créneau (bon ou possible). */
   const goodProven = entries => (entries || []).some(e => !!e && !!e.now && (e.verdict === 'bon' || e.verdict === 'possible'));
-  return { ORDER, FOLDED, DATA_RAILS, railShown, quick, V2, hello, mine, good, goodProven };
+
+  /* ---------- Accueil v17 (3 décembre 2026) ----------
+     En haut, un vrai lieu en plein cadre (home-feed.js, topV2). Puis, sur téléphone à la suite et sur ordinateur en deux
+     colonnes : « Mes spots » (compact, seulement avec des favoris ou des spots vus), « Pour toi aujourd’hui » sur une ligne,
+     « Où partir en <mois> », « Les pays à découvrir » ; à droite « Ton voyage » (billet ou carte de Poulpy) et le carnet
+     du mois. */
+  const V17 = [['mesSpots', 'bon', 'mois', 'pays'], ['voyage', 'carnet']];
+  /* Rotation du jour : la destination du jour en premier (jour du mois modulo la longueur de la liste), les autres à la
+     suite. Même calcul que le préchargement de la photo dans index.html (L[jour % L.length]). */
+  function rotate(list, day) {
+    const a = Array.isArray(list) ? list : [], n = a.length;
+    if (!n) return [];
+    const k = ((Math.trunc(Number(day) || 0) % n) + n) % n;
+    return a.slice(k).concat(a.slice(0, k));
+  }
+  /* Saison du calendrier pour « Où pars-tu cet hiver ? » : décembre à février, mars à mai, juin à août, septembre à novembre. */
+  function seasonOf(month) {
+    const m = ((Math.trunc(Number(month) || 0) % 12) + 12) % 12;
+    return m === 11 || m <= 1 ? 'hiver' : m <= 4 ? 'printemps' : m <= 7 ? 'ete' : 'automne';
+  }
+  /* Billet « Ton voyage » (TripModel.nextTrip) : à venir, le nombre de jours avant le départ ; en cours, le jour du voyage ;
+     sans date, rien à compter. Aucun voyage : null (la carte de Poulpy prend la place). */
+  function ticket(next) {
+    if (!next || !next.trip || !next.trip.id) return null;
+    const w = next.when || {}, d = Number.isFinite(w.days) ? w.days : null;
+    if (w.state === 'upcoming' && d != null && d > 0) return { state: 'upcoming', big: d };
+    if (w.state === 'ongoing' && d != null && d > 0) return { state: 'ongoing', big: d };
+    if (w.state === 'undated') return { state: 'undated', big: null };
+    return null;
+  }
+  /* Saison de vent : les mois où le vent fort souffle au moins un jour sur deux (normales, part des jours ventés). */
+  function windyMonths(kite, min = 50) {
+    return (Array.isArray(kite) ? kite : []).map((v, m) => (v != null && Number.isFinite(+v) && +v >= min ? m : -1)).filter(m => m >= 0);
+  }
+  /* Carnet du mois : trois cartes au plus, dans cet ordre (la saison de vent, puis le mot du jour et l’Avent côte à côte). */
+  function carnet({ vent = false, mot = true, avent = false } = {}) {
+    const out = [];
+    if (vent) out.push('vent');
+    if (mot) out.push('mot');
+    if (avent) out.push('avent');
+    return out.slice(0, 3);
+  }
+  /* « Où partir en <mois> » : une rangée pour rêver. Avec le sport « tous » ou un sport qui se pratique dans l’eau chaude
+     (snorkeling, plongée, baignade, paddle…), seulement les spots dont l’eau du mois atteint 20 °C, ou 18 °C quand le mois
+     n’en a pas dans assez de pays (`need`, une carte par pays) ; jamais un spot sans eau de mer connue (lac). Surf,
+     bodyboard, kitesurf, windsurf : c’est la saison du sport qui compte, les spots froids restent.
+     list : spots en saison ce mois-là, dans l’ordre de la rangée ; sea(s) : eau du mois en °C, ou null. */
+  const COLD_SPORTS = ['surf', 'bodyboard', 'kitesurf', 'windsurf'];
+  function monthWarm(list, { sea = () => null, sport = 'all', mins = [20, 18], need = 8 } = {}) {
+    const all = Array.isArray(list) ? list : [];
+    if (COLD_SPORTS.includes(sport)) return all.slice();
+    let out = [];
+    for (const t of mins) {
+      out = all.filter(s => { const v = sea(s); return v != null && Number.isFinite(+v) && +v >= t; });
+      if (new Set(out.map(s => s && s.country)).size >= need) break;
+    }
+    return out;
+  }
+  return { ORDER, FOLDED, DATA_RAILS, railShown, quick, V2, hello, mine, good, goodProven, V17, rotate, seasonOf, ticket, windyMonths, carnet, COLD_SPORTS, monthWarm };
 });

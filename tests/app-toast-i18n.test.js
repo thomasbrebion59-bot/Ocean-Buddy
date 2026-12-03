@@ -1,20 +1,26 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { i18nContext, loadInto } = require('./src-extract.cjs');
-/* jeu-poulpy-langues-6 : le toast « Défi validé ! +N XP » est traduit (le préfixe 🐙 ne doit pas bloquer le gabarit). */
+/* jeu-poulpy-langues-6 : le toast « Défi validé ! +N XP » est traduit. Depuis le 3 décembre 2026, Poulpy y est une petite
+   image (classe has-poulpy, base.css) et plus l’émoji pieuvre : le texte n’a plus d’émoji. */
 function toastText(lang, msg) {
-  const el = { textContent: '', classList: { add() {}, remove() {} } };
+  const classes = new Set();
+  const el = { textContent: '', classList: { add: c => classes.add(c), remove: c => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
   const ctx = i18nContext(lang, { tt: 0, clearTimeout() {} });
   ctx.document.getElementById = id => id === 'toast' ? el : null;
   loadInto(ctx, 'app.js', ['toast']);
   ctx.toast(msg);
-  return el.textContent;
+  return (classes.has('has-poulpy') ? '[Poulpy] ' : '') + el.textContent;
 }
 test('toast « Défi validé » en anglais et en espagnol', () => {
-  assert.equal(toastText('en', 'Défi validé ! +45 XP'), '🐙 Challenge complete! +45 XP');
-  assert.equal(toastText('es', 'Défi validé ! +45 XP'), '🐙 ¡Reto completado! +45 XP');
+  assert.equal(toastText('en', 'Défi validé ! +45 XP'), '[Poulpy] Challenge complete! +45 XP');
+  assert.equal(toastText('es', 'Défi validé ! +45 XP'), '[Poulpy] ¡Reto completado! +45 XP');
 });
-test('toast en français inchangé', () => {
-  assert.equal(toastText('fr', 'Défi validé ! +45 XP'), '🐙 Défi validé ! +45 XP');
+test('toast en français : l’image de Poulpy, aucun émoji dans le texte', () => {
+  assert.equal(toastText('fr', 'Défi validé ! +45 XP'), '[Poulpy] Défi validé ! +45 XP');
+  assert.equal(toastText('fr', '🐙 Défi validé ! +45 XP'), '[Poulpy] Défi validé ! +45 XP', 'ancien préfixe retiré');
+  assert.equal(toastText('fr', '🏆 Badge débloqué'), '🏆 Badge débloqué', 'message qui commence par une image : pas de Poulpy en plus');
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'base.css'), 'utf8');
+  assert.match(css, /\.toast\.has-poulpy::before\{content:"";[^}]*url\('assets\/poulpy\/adulte\/voyageur-160\.webp'\)/);
 });
 
 /* Explorer : la carte détaillée ne se charge pas, « Carte détaillée indisponible… » ne recouvre jamais « Voir le spot »

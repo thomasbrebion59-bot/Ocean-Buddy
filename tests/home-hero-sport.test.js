@@ -49,7 +49,12 @@ test('choix fait à la construction, sans donnée asynchrone, et reconstruit sur
   assert.match(feed,/if\(curSport\(\)!==builtSport\)\{mount\(\)/);
 });
 
-test('le script de démarrage ne précharge pas la photo générale quand un sport est enregistré',()=>{
+/* Accueil v17 (3 déc. 2026) : la photo du haut montre les destinations du mois, les mêmes pour tous les sports ; le
+   démarrage la précharge donc toujours (tests/home-ambient-lcp.test.js). Le carrousel ci-dessus reste dans le code. */
+test('accueil v17 : la photo du haut ne dépend pas du sport enregistré, le démarrage la précharge toujours',()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-  assert.match(html,/sv\.sport!=='all'\)A=\[\]/);
+  assert.doesNotMatch(html,/sv\.sport!=='all'\)A=\[\]/);
+  assert.doesNotMatch(html,/\nA=\[\];/);
+  const top=feed.slice(feed.indexOf('function heroSlides(){'),feed.indexOf('function seasonText('));
+  assert.doesNotMatch(top,/curSport|activeSport/);
 });

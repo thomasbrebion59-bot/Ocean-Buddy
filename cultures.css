@@ -480,3 +480,109 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 /* Pas de sur-titre en capitales sur la page d’un pays. */
 .cg-cultpage .cult-label,.cult-next small{text-transform:none;letter-spacing:0;font:700 14px/1.2 var(--body)}
 .cty-view{margin-top:6px}
+
+/* ---------- Onglet « Pays » (3 déc. 2026 ; maquette A, apports de B) ----------
+   Écran #pays (index.html), galerie posée par cultures.js (renderPays). Crème, pétrole, Figtree : titre, compteur du tour du
+   monde, recherche, filtres, « En saison en <mois> » en grandes cartes, puis les pays par continent en cartes photo, nom et
+   bonjour sur la photo. Marges de 16 px partout, rangées qui défilent jusqu’au bord sans que la première carte le touche.
+   Mouvement : seulement l’appui (transform), coupé en mouvement réduit. Tampon discret, jamais penché. */
+.pays-top{display:grid;gap:14px;padding:10px 2px 0}
+.pays-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.pays-title{min-width:0}
+.pays-title h1{margin:0;font:800 34px/1.05 var(--body);letter-spacing:-.8px;color:var(--t-ink);text-transform:none}
+.pays-title h1:focus{outline:none}
+.pays-title p{min-height:17px;margin:6px 0 0;font:500 14px/1.2 var(--body);color:var(--t-ink2);font-variant-numeric:tabular-nums}
+.pays-tour{flex:none;display:flex;align-items:center;gap:9px;height:48px;margin:0;padding:0 15px 0 5px;border:0;border-radius:999px;background:var(--t-card);
+  box-shadow:inset 0 0 0 1px var(--ui-hair,color-mix(in srgb,var(--t-ink) 12%,transparent));color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pays-tour img{flex:none;width:38px;height:38px;border-radius:50%;object-fit:cover}
+.pays-tour b{display:block;min-width:4ch;font:800 15px/1.1 var(--body);font-variant-numeric:tabular-nums}
+.pays-tour small{display:block;font:500 12px/1.15 var(--body);color:var(--t-ink2);white-space:nowrap}
+.pays-search{display:flex;align-items:center;gap:10px;min-width:0;height:48px;margin:0;padding:0 6px 0 16px;border-radius:999px;background:var(--t-card);
+  box-shadow:inset 0 0 0 1px var(--ui-hair,color-mix(in srgb,var(--t-ink) 12%,transparent));color:var(--t-ink);cursor:text}
+.pays-search:focus-within{box-shadow:inset 0 0 0 2px var(--t-main)}
+.pays-search>svg{flex:none;width:20px;height:20px}
+.pays-search input{flex:1;min-width:0;width:auto;height:46px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--t-ink);font:500 16px/1.2 var(--body);outline:none;-webkit-appearance:none;appearance:none}
+.pays-search input::placeholder{color:var(--t-ink2);opacity:1}
+.pays-search input::-webkit-search-cancel-button{display:none}
+.pays-search button{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--ui-wash,color-mix(in srgb,var(--t-ink) 6%,var(--t-page)));color:var(--t-ink);cursor:pointer}
+.pays-search button[hidden]{display:none}
+.pays-search button svg{width:16px;height:16px}
+.pays-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pays-chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:var(--as-gutter,16px);
+  margin:0 calc(-1 * var(--as-gutter,16px));padding:0 var(--as-gutter,16px) 2px}
+.pays-chips::-webkit-scrollbar{display:none}
+.pays-chips button{flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;margin:0;padding:0 15px;border:0;border-radius:999px;
+  background:var(--ui-wash,color-mix(in srgb,var(--t-ink) 6%,var(--t-page)));color:var(--t-ink);font:700 14px/1 var(--body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pays-chips button svg{width:16px;height:16px;color:var(--t-warn)}
+.pays-chips button[aria-pressed=true]{background:var(--t-main);color:var(--t-on-main)}
+.pays-chips button[aria-pressed=true] svg{color:var(--t-sun)}
+.pays-chips button[hidden]{display:none}
+.pays-body{display:grid;gap:var(--ui-gap,26px);margin-top:22px;min-width:0}
+.pays-sec{min-width:0}
+.pays-sec[hidden]{display:none}
+.pays-season .ui-head{margin-bottom:12px}
+.pays-season .ui-note{white-space:nowrap}
+/* Grandes cartes « en saison » : rangée qui défile, 16 px de marge avant la première carte. */
+.pays-rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,340px);gap:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;scroll-padding-inline:var(--as-gutter,16px);margin:0 calc(-1 * var(--as-gutter,16px));padding:2px var(--as-gutter,16px) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pays-rail::-webkit-scrollbar{display:none}
+:is(.pays-big,.pays-card){position:relative;display:block;overflow:hidden;isolation:isolate;margin:0;padding:0;border:0;background:var(--t-deep);color:var(--t-on-main);
+  font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 14px 30px -18px color-mix(in srgb,var(--t-shadow) 60%,transparent);
+  transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+:is(.pays-big,.pays-card)>img:first-child{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+:is(.pays-big,.pays-card)::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--t-scrim) 80%,transparent) 0,color-mix(in srgb,var(--t-scrim) 18%,transparent) 44%,transparent 60%)}
+:is(.pays-big,.pays-card):active{transform:scale(.975)}
+:is(.pays-big,.pays-card):focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
+.pays-big{height:236px;border-radius:22px;scroll-snap-align:start}
+.pays-big-n{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;background:var(--t-cream);color:var(--t-main);font:700 13px/1 var(--body);white-space:nowrap}
+.pays-ic{flex:none;width:15px;height:15px}
+.pays-big-n .pays-ic{color:var(--t-warn)}
+.pays-big-tx{position:absolute;left:16px;right:16px;bottom:14px;display:grid;gap:4px}
+.pays-big-tx b{font:800 30px/1.02 var(--body);letter-spacing:-.03em;text-wrap:balance}
+.pays-big-tx i{font:italic 600 16px/1.2 var(--body);overflow-wrap:normal}
+.pays-big-sp{display:flex;gap:9px;margin-top:4px}
+.pays-big-sp .cg-mark{width:20px;height:20px;background:currentColor}
+/* Les pays par continent : deux colonnes sur téléphone, plus sur tablette et ordinateur. */
+.pays-h2{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font:800 var(--ui-title,23px)/1.1 var(--body);letter-spacing:-.02em;color:var(--t-ink);text-transform:none}
+.pays-h2 small{font:600 15px/1 var(--body);letter-spacing:0;color:var(--t-ink2)}
+.pays-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pays-card{aspect-ratio:5/6;border-radius:18px}
+.pays-card[hidden]{display:none}
+.pays-card.no-photo{background:color-mix(in srgb,var(--t-main) 88%,var(--t-deep))}
+.pays-art{position:absolute;top:22%;left:50%;transform:translateX(-50%);opacity:.5}
+.pays-art .cg-mark{width:56px;height:56px;background:var(--t-cream)}
+.pays-tx{position:absolute;left:12px;right:10px;bottom:11px;display:grid;gap:3px}
+.pays-tx b{font:800 19px/1.08 var(--body);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:break-word}
+/* Bonjour entier, jamais coupé par « … » : sur deux lignes s’il le faut. */
+.pays-tx i{font:italic 600 13.5px/1.2 var(--body);opacity:.94;overflow-wrap:normal}
+.pays-n{position:absolute;top:9px;left:9px;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 7px;border-radius:999px;
+  background:color-mix(in srgb,var(--t-scrim) 52%,transparent);color:var(--t-on-main);font:700 12px/1 var(--body);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pays-n .pays-ic{width:13px;height:13px}
+.pays-card.is-season .pays-n{background:var(--t-cream);color:var(--t-main)}
+.pays-card.is-season .pays-n .pays-ic{color:var(--t-warn)}
+.pays-n-in,.pays-body.is-season-mode .pays-n-all{display:none}
+.pays-body.is-season-mode .pays-n-in{display:inline}
+/* Pays visité : un petit tampon rond, droit, dans le coin. */
+.pays-stamp{position:absolute;top:9px;right:8px;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px var(--t-cream),0 3px 8px -2px color-mix(in srgb,var(--t-scrim) 45%,transparent)}
+/* Carte étroite : la pastille « 13 en temporada » laisse sa place au tampon. */
+@media(max-width:400px){.pays-body.is-season-mode .pays-n{gap:3px;padding:0 8px 0 6px;font-size:11px}}
+@media(max-width:370px){.pays-body.is-season-mode .pays-n{padding:0 7px 0 5px;letter-spacing:-.15px}.pays-stamp{width:24px;height:24px;top:10px;right:7px}}
+@media(max-width:345px){.pays-body.is-season-mode .pays-n{font-size:10px}}
+.pays-empty{padding-bottom:40px}
+/* Place réservée avant la galerie (première ouverture). */
+.pays-wait{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pays-wait i{display:block;aspect-ratio:5/6;border-radius:18px;background:color-mix(in srgb,var(--t-ink) 7%,var(--t-page))}
+@media(min-width:600px){.pays-grid,.pays-wait{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Téléphone : l’écran a sa recherche, la loupe ronde du haut s’efface (comme dans Explorer) et ne couvre pas le compteur. */
+@media(max-width:959px){body[data-screen=pays] .app-chrome .mobile-search{display:none!important}}
+@media(min-width:960px){
+  .pays-top{padding-top:14px}
+  .pays-search{max-width:560px}
+  .pays-chips{margin:0;padding:0 0 2px;flex-wrap:wrap;overflow:visible}
+  .pays-rail{margin:0;padding:2px 0 12px;grid-auto-columns:340px}
+  .pays-grid,.pays-wait{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+}
+@media(prefers-reduced-motion:reduce){:is(.pays-big,.pays-card){transition:none}:is(.pays-big,.pays-card):active{transform:none}}
+.reduce-motion :is(.pays-big,.pays-card){transition:none}
+.reduce-motion :is(.pays-big,.pays-card):active{transform:none}

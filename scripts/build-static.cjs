@@ -7,6 +7,11 @@ for(const item of fs.readdirSync(root,{withFileTypes:true})){
   if(item.isFile()&&(/\.(html|css|ico)$/.test(item.name)||declaredScripts.has(item.name)||['.nojekyll','sw.js','manifest.webmanifest','account-sync-model.js','account-sync.js','cultures-model.js','cultures.js','poulpy-brain.js','poulpy-knowledge.js'].includes(item.name)))fs.copyFileSync(path.join(root,item.name),path.join(dest,item.name));
 }
 fs.cpSync(path.join(root,'assets'),path.join(dest,'assets'),{recursive:true});
+/* Données lues par l'app au démarrage (home-feed.js, cultures.js, poulpy) : les saisons et l'éclat des photos. Seulement
+   ces deux fichiers : data/ contient aussi des sources et des scripts qui ne se publient pas. Sans eux, Cloudflare
+   renvoyait la page HTML à leur place : plus de « Où partir », de « Pour toi » ni de filtre « En saison ». */
+fs.mkdirSync(path.join(dest,'data'),{recursive:true});
+for(const f of ['seasons.json','photo-scores.json'])fs.copyFileSync(path.join(root,'data',f),path.join(dest,'data',f));
 fs.mkdirSync(path.join(dest,'locales'),{recursive:true});
 for(const f of fs.readdirSync(path.join(root,'locales')))if(f.endsWith('.js'))fs.copyFileSync(path.join(root,'locales',f),path.join(dest,'locales',f));
 fs.cpSync(path.join(root,'vendor/maplibre'),path.join(dest,'vendor/maplibre'),{recursive:true});

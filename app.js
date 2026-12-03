@@ -2422,12 +2422,17 @@ function logSession(){
 
 /* ================= UI ================= */
 let tt;
-function toast(msg,ms){const t=document.getElementById('toast');const m=String(window.obT?obT(String(msg)):msg);/* Traduit avant le préfixe : le 🐙 empêcherait les gabarits « {0} XP » de s’appliquer. Pas de double pieuvre ni d’emoji en double en tête. */t.textContent=/^\p{Extended_Pictographic}/u.test(m)||m.includes('🐙')?m:'🐙 '+m;/* Explorer : l’aperçu du spot occupe le bas de l’écran ; le message se pose juste au-dessus, jamais sur ses boutons (ocean-hub.css, .toast.is-lifted). Position de mise en page (offsetTop), sans la translation de l’arrivée de l’aperçu. */try{const c=document.body.dataset.screen==='spots'&&document.querySelector('#spotMapWrap .omap-card:not([hidden])'),p=c&&c.offsetParent;t.classList.toggle('is-lifted',!!p);if(p)t.style.setProperty('--toast-lift',Math.round(Math.min(innerHeight-90,Math.max(0,innerHeight-(p.getBoundingClientRect().top+c.offsetTop)+12)))+'px');}catch(e){}t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms||2600);}
+function toast(msg,ms){const t=document.getElementById('toast');const m=String(window.obT?obT(String(msg)):msg);/* Poulpy en tête du message : sa petite image (base.css, .toast.has-poulpy), plus l’émoji pieuvre d’avant (aucun émoji dans les textes de l’app). Un message qui commence déjà par une image (émoji) n’en reçoit pas. */const mm=m.replace(/^🐙\s*/u,'');t.textContent=mm;t.classList.toggle('has-poulpy',!/^\p{Extended_Pictographic}/u.test(mm)&&!mm.includes('🐙'));/* Explorer : l’aperçu du spot occupe le bas de l’écran ; le message se pose juste au-dessus, jamais sur ses boutons (ocean-hub.css, .toast.is-lifted). Position de mise en page (offsetTop), sans la translation de l’arrivée de l’aperçu. */try{const c=document.body.dataset.screen==='spots'&&document.querySelector('#spotMapWrap .omap-card:not([hidden])'),p=c&&c.offsetParent;t.classList.toggle('is-lifted',!!p);if(p)t.style.setProperty('--toast-lift',Math.round(Math.min(innerHeight-90,Math.max(0,innerHeight-(p.getBoundingClientRect().top+c.offsetTop)+12)))+'px');}catch(e){}t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms||2600);}
 const HEADBUB={home:'hb',profile:'pb',spots:'sb',challenges:'cb',community:'cb',trips:'tb'};
 function vibrate(pattern){try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;if(navigator.vibrate)navigator.vibrate(pattern);}catch(e){}}
-/* Ordre des écrans (sens du glissement) : celui de la barre d’onglets, Accueil, Explorer, Voyages, Profil ; Jeu et Défis
-   s’ouvrent depuis le Profil (interface v2), donc après lui. */
-const SCREEN_ORDER={home:0,spots:1,detail:2,trips:2,community:3,profile:4,surf:5,challenges:5};
+/* Ordre des écrans (sens du glissement) : celui de la barre d’onglets, Accueil, Explorer, Pays, Voyages, Profil ; Jeu et
+   Défis s’ouvrent depuis le Profil (interface v2), donc après lui. */
+const SCREEN_ORDER={home:0,spots:1,detail:2,pays:2,trips:3,community:4,profile:5,surf:6,challenges:6};
+/* Onglet « Pays » (3 déc. 2026) : le dictionnaire de l’interface traduit « Pays » au singulier (« Country ») ; le nom de
+   l’onglet et le titre de l’écran sont écrits ici dans chaque langue (même choix que COUNTRIES_LABEL, explore-list.js) et
+   posés hors traduction (translate="no", data-no-i18n) par design.js, app-shell.js et navigation.js. */
+const PAYS_LABEL={fr:'Pays',en:'Countries',es:'Países'};
+function paysLabel(){const l=(window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'fr';return PAYS_LABEL[l]||PAYS_LABEL.en;}
 function resetScreenLive(el){el.classList.remove('sw-live');el.style.top='';el.style.left='';el.style.right='';el.style.maxWidth='';el.style.transform='';el.style.transformOrigin='';el.style.opacity='';el.style.transition='';}
 /* Interface v2 : la barre a quatre onglets. Jeu et Défis s’ouvrent depuis Profil > Jouer : pendant qu’ils sont affichés,
    l’onglet actif reste le Profil (barre d’onglets, menu latéral, barre native iOS). */
@@ -2437,7 +2442,7 @@ const TAB_PARENT={surf:'profile',challenges:'profile'};
 const COMMUNITY_PHONE='(max-width:959px)';
 /* Écrans de la barre d’onglets : de l’un à l’autre, glissé court dans le sens de la barre (vers la gauche ou vers la
    droite, selon SCREEN_ORDER), avec fondu. */
-const TAB_ROOT={home:1,spots:1,trips:1,community:1,profile:1};
+const TAB_ROOT={home:1,spots:1,pays:1,trips:1,community:1,profile:1};
 function tabOf(s){return TAB_PARENT[s]||(s==='community'&&typeof window.matchMedia==='function'&&window.matchMedia(COMMUNITY_PHONE).matches?'profile':s);}
 /* Durée d’un changement d’écran (ms) : sous 350 ms, l’écran suivant répond tout de suite. TAB_GO_MS : d’un onglet à
    l’autre ; GO_MS : la fiche et les pages ouvertes depuis un onglet, poussée plus franche. Distances (px) : GO_TAB_IN
