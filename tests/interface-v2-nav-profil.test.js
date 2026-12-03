@@ -77,7 +77,8 @@ test('Jeu et Défis : les écrans restent, leurs anciens liens aussi (accueil, P
   assert.match(html, /<section class="screen" id="challenges">/); assert.match(html, /<section class="screen" id="surf"/);
   assert.match(read('navigation.js'), /const screens=\['home','spots','detail','surf','trips','challenges','community','profile'\];/, 'une ancienne session rouverte sur Jeu ou Défis reste valide');
   assert.match(read('home-feed.js'), /if\(surf\)\{go\('surf'\);return;\}/, 'mini-jeu de l’accueil');
-  assert.match(app, /onclick:"openFromChat\('challenges'\)"/, 'Poulpy : « Voir mes défis »');
+  assert.match(read('poulpy-brain.js'), /label: txt\('Voir mes défis'\), do: 'screen', screen: 'challenges'/, 'Poulpy : « Voir mes défis »');
+  assert.match(read('poulpy-assistant.js'), /else if \(a\.do === 'screen'\) go\(a\.screen\);/, 'le bouton de Poulpy ouvre l’écran');
   assert.match(js, /if\(k==='quiz'\)\{if\(typeof openQuiz==='function'\)openQuiz\(\);\}\s*else if\(typeof go==='function'\)go\(k\);/, 'tuiles Jouer : quiz, puis go(surf) et go(challenges)');
   assert.deepEqual([...short.matchAll(/data-pv-play="(\w+)"/g)].map(m => m[1]), ['quiz', 'surf', 'challenges']);
 });

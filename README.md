@@ -101,7 +101,7 @@ Les textes traduits sont conservés dans `locales/translations/<langue>.json` ; 
 - `field-guide.js`, `field-guide.css` : fiches immersives, préparation et repères pratiques.
 - `poulpy-icons.js`, `spot-immersion-model.js`, `spot-immersion.js`, `spot-immersion.css` : petits Poulpy et explications interactives des caractéristiques.
 - `spot-gallery.js`, `spot-notebook-model.js`, `spot-notebook.js` : galerie, comparaison et notes personnelles.
-- `poulpy-assistant.js`, `poulpy-knowledge.js` : discussion avec Poulpy, réponses calculées sur l’appareil .
+- `poulpy-assistant.js` (interface), `poulpy-brain.js` (compréhension et réponses), `poulpy-knowledge.js` (repères généraux et aide), `poulpy-chat.css` : discussion avec Poulpy, le guide d’Ocean Buddy. Réponses calculées sur l’appareil à partir des données de l’app. Voir `docs/poulpy/CONCEPTION.md` et `docs/poulpy/ESSAIS.md`.
 - `photo-catalog.js`, `photos.html`, `assets/spots/` : photographies locales et provenance.
 - `scripts/build_photo_catalog.py` : reconstruit le catalogue et les crédits depuis le manifeste.
 - `tests/trip-model.test.js` : validation des dates, persistance, ordre des étapes et cas d’erreur.

@@ -6,10 +6,10 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'utf8'));
-/* Bloc de l'app : de DANGER_FAMILY à spotTokens (familles de couleurs, DANGER_MAP, mots-clés, dangerStyle) ; poulpy-icons.js tel quel. */
+/* Bloc de l'app : de DANGER_FAMILY à la fin du bloc des dangers (familles de couleurs, DANGER_MAP, mots-clés, dangerStyle) ; poulpy-icons.js tel quel. */
 function load(){
- const start=app.indexOf('var DANGER_FAMILY'),end=app.indexOf('function spotTokens');
- assert.ok(start>0&&end>start,'bloc DANGER_FAMILY … spotTokens introuvable');
+ const start=app.indexOf('var DANGER_FAMILY'),end=app.indexOf('/* Fin du bloc des dangers.');
+ assert.ok(start>0&&end>start,'bloc DANGER_FAMILY … fin du bloc des dangers introuvable');
  const ctx={window:{}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'poulpy-icons.js'),'utf8'),ctx);
  vm.runInNewContext(app.slice(start,end)+';this.dangerStyle=dangerStyle;this.FALLBACK=DANGER_FALLBACK;',ctx);

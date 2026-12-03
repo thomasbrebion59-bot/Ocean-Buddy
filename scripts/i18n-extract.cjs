@@ -240,6 +240,10 @@ const KEEP_KEYS = [
   '<b>{0} : {1}</b>',
   'Poisson-clown', 'Poisson-cocher', 'Poisson-lion', 'Poisson-lune', 'Poisson-papillon', 'Poisson-perroquet',
   'Poisson-pierre', 'Requin-baleine',
+  // Poulpy (poulpy-brain.js, ANIMAL_RX) : libellés d’un seul mot à trait d’union, écartés par le même filtre
+  'Requins-baleines', 'Poissons-clowns',
+  // Lieu d’un spot (catalogue, champ loc) : un seul mot à trait d’union, écarté par le même filtre et laissé en français
+  'Australie-Occidentale',
 ];
 for (const k of KEEP_KEYS) add(k, 'app.js (conservé)', true);
 

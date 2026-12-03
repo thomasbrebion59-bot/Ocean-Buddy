@@ -262,7 +262,7 @@
     return { rise: (noon - 4 * ha) / 60, set: (noon + 4 * ha) / 60, noon: noon / 60 };
   }
 
-  /* Combinaison selon la température moyenne de l’eau. Seuils de la réponse « combinaison » de Poulpy (app.js), aucun autre :
+  /* Combinaison selon la température moyenne de l’eau. Seuils de la réponse « combinaison » de Poulpy (poulpy-knowledge.js), aucun autre :
      plus de 22 °C shorty/lycra · de 17 à 21 °C une 3/2 · de 13 à 17 °C une 4/3 avec chaussons · moins de 13 °C une 5/4 avec chaussons, gants et cagoule.
      Ses plages se chevauchent à 17 °C et laissent un trou au-dessus de 21 °C jusqu’à 22 °C : à ces bornes on rend les deux repères voisins,
      du plus fin au plus épais, au lieu d’inventer un seuil. Vide si la température manque. */

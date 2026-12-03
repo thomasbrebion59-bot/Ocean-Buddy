@@ -2594,31 +2594,13 @@ function bubbles(id){
   c.innerHTML=h;
 }
 
-/* ================= POULPY ASSISTANT ================= */
-const QUICK=[["🏄 Quel spot aujourd'hui ?",'spot'],['🛟 Sécurité','secu'],['🌱 Geste écolo','eco'],['📈 Ma progression','prog']];
-const SECU=[
-  "Avant d'entrer, observe la mer 5 min : repère les zones où l'eau retourne vers le large, ce sont les <b>baïnes</b>. Évite-les ! 🌀",
-  "Pour la baignade, respecte les <b>drapeaux</b> ; pour surfer, demande au <b>poste de secours</b> où te mettre à l’eau, et ne surfe jamais seul.",
-  "Pris dans un courant ? <b>Ne lutte pas de face</b> : laisse-toi porter et nage parallèle à la plage pour en sortir.",
-  "Au canard, garde ta planche <b>du côté de la vague</b> et protège ta tête à la remontée.",
-  "Vérifie les <b>horaires de marée</b> : beaucoup de spots ne marchent qu'à marée basse ou haute. 🌙",
-  "Échauffe-toi avant la session et garde toujours un œil sur les autres surfeurs autour de toi."
-];
-const ECO_T=[
-  "Ramasse <b>3 déchets</b> à chaque session : si chaque surfeur le fait, les plages restent propres 🌊",
-  "Viens avec une <b>gourde réutilisable</b> plutôt qu'une bouteille en plastique.",
-  "Utilise une <b>wax écologique</b> et une crème solaire sans filtres nocifs pour les coraux.",
-  "Covoiture ou viens à vélo au spot pour réduire ton empreinte carbone 🚲",
-  "Signale les animaux en détresse ou les pollutions que tu croises : tu deviens un vrai gardien de l'océan 🐢"
-];
-let chatSeeded=false;
-function renderQuick(){document.getElementById('chatQuick').innerHTML=QUICK.map(q=>`<div class="qchip" onclick="quick('${q[1]}')">${q[0]}</div>`).join('');}
+/* ================= POULPY, LE GUIDE ================= */
+/* La discussion elle-même (compréhension, réponses, affichage) est dans poulpy-assistant.js, poulpy-brain.js et
+   poulpy-knowledge.js, chargés à la première ouverture. Ici : seulement l’ouverture et la fermeture de la feuille. */
 function openChat(){
   document.getElementById('chatSheet').classList.add('open');
   setChatStatus();
   const fab=document.getElementById('poulpyFab');fab.classList.add('seen');fab.style.display='none';
-  if(!chatSeeded){chatSeeded=true;
-    addMsg('bot',"Coucou, c'est <b>Poulpy</b> 🐙 ! Demande-moi ce que tu veux sur l'océan : un <b>spot</b> à surfer, de la <b>technique</b> (take-off, canard…), la <b>faune marine</b> (requins, dauphins, méduses…), la <b>météo des vagues</b> (houle, marées, vent), l'<b>écologie</b> ou ta <b>progression</b>. Tu peux aussi me déplacer en glissant cette barre 👆");}
 }
 function closeChat(){document.getElementById('chatSheet').classList.remove('open');const f=document.getElementById('poulpyFab');f.style.display='';}
 function chatDragInit(){
@@ -2633,25 +2615,12 @@ function chatDragInit(){
   const end=()=>{on=false;sheet.style.transition='';};
   head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);
 }
-function addMsg(who,html,btn){
-  const m=document.createElement('div');m.className='msg '+who;
-  m.innerHTML=(who==='bot'?`<div class="msg-av">${octoTag()}</div>`:'')+`<div class="bubble2">${html}${btn?`<button class="msg-btn" onclick="${btn.onclick}">${btn.label}</button>`:''}</div>`;
-  const c=document.getElementById('chatMsgs');c.appendChild(m);c.scrollTop=c.scrollHeight;
-}
-function showTyping(){const c=document.getElementById('chatMsgs');const m=document.createElement('div');m.className='msg bot typing';m.id='typingMsg';m.innerHTML=`<div class="msg-av">${octoTag()}</div><div class="bubble2"><i></i><i></i><i></i></div>`;c.appendChild(m);c.scrollTop=c.scrollHeight;}
-function hideTyping(){const t=document.getElementById('typingMsg');if(t)t.remove();}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
-/* poulpy-assistant.js completes this chat; every answer comes from the guide below. */
-function setChatStatus(){const el=document.getElementById('chatStatus');if(el)el.textContent='Ton guide océan, prêt';}
-function chatSend(text){text=String(text||'').trim();if(!text)return;addMsg('user',esc(text));const reply=poulpyReply(text);addMsg('bot',reply.html,reply.btn);}
-function chatSendInput(){const i=document.getElementById('chatInput');chatSend(i.value);i.value='';}
-function quick(t){const map={spot:"Quel spot tu me conseilles aujourd'hui ?",secu:"Donne-moi un conseil de sécurité",eco:"Un geste écolo à faire ?",prog:"Où en est ma progression ?"};chatSend(map[t]);}
-function openFromChat(s){closeChat();go(s);}
-function openSpotFromChat(id){closeChat();openSpot(id);}
-/* ---- Poulpy : connaissances spots, faune & planches ---- */
-const ALIAS={jbay:['j-bay','jeffreys'],teahupoo:['teahupo'],pipeline:['banzai','oahu'],puerto:['escondido','zicatela'],lapalmyre:['royan','pontaillac'],capferret:['ferret'],lafitenia:['jean-de-luz','luz'],guethary:['parlementia'],anchorpoint:['taghazout','anchor'],cloud9:['siargao'],skeletonbay:['skeleton'],dungeons:['cape town','sentinelle'],mavericks:['maverick'],snapper:['superbank'],mardelplata:['mar del'],puntadelobos:['pichilemu'],puntaroca:['libertad'],waikiki:['honolulu'],nazare:['nazaré'],biarritz:['basques'],floripa:['florianopolis'],supertubos:['peniche']};
-const FAUNA=Object.fromEntries(SPOTS.filter(s=>s.fauna).map(s=>[s.id,s.fauna]));
+/* Remplacés par poulpy-assistant.js (chargé juste après) : ces noms restent ceux que le reste de l’app appelle. */
+function setChatStatus(){}
+function chatSend(){}
+function chatSendInput(){}
 const ZONES=Object.fromEntries(SPOTS.filter(s=>s.zones).map(s=>[s.id,s.zones]));
 function spotGuide(s,act){
   return window.OceanFieldGuide?OceanFieldGuide.facts(s,act):[];
@@ -2977,170 +2946,7 @@ function dangerLine(emoji,text,main){
     +'<span class="di sx-row-ic" style="--sx-bg:'+bg+'" aria-hidden="true"><img src="assets/pictos/pictos/'+(k||'repli_attention')+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false"></span>'
     +'<span class="sx-row-tx">'+esc(text)+'</span></div>';
 }
-function spotTokens(s){const t=[s.id];s.name.split('—')[0].toLowerCase().split(/[^a-zà-ÿ0-9]+/).forEach(function(w){if(w.length>=5)t.push(w);});(ALIAS[s.id]||[]).forEach(function(a){t.push(a);});return t;}
-function findSpotInQuery(q){for(const s of SPOTS){const tk=spotTokens(s);for(const k of tk){if(k.length>=4&&q.indexOf(k)>=0)return s;}}return null;}
-/* Pays et activité cités dans la question (« débuter le surf en France ») : ils restreignent les suggestions. */
-function queryCountry(q){const n=searchable(q);return [...new Set(SPOTS.map(s=>s.country).filter(Boolean))].sort((a,b)=>b.length-a.length).find(c=>new RegExp('(^|[^a-z])'+searchable(c).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)').test(n))||null;}
-function querySport(q){const n=searchable(q);const hit=SPORTS.find(sp=>n.includes(searchable(sp.label))||n.includes(sp.id));return hit?hit.id:null;}
-function bestSpotsByLevel(level,q){const lab={debutant:'débutant',intermediaire:'intermédiaire',expert:'expert'}[level];const place=q?queryCountry(q):null,sport=(q&&querySport(q))||activeSport;
-  let pool=SPOTS.filter(s=>s.level===level&&(!sport||spotSports(s).includes(sport))&&(!place||s.country===place));
-  if(!pool.length&&place)pool=SPOTS.filter(s=>s.level===level&&(!sport||spotSports(s).includes(sport)));const list=pool.filter(s=>s.editorialStatus==='reviewed').concat(pool.filter(s=>s.editorialStatus!=='reviewed')).slice(0,5);const items=list.map(s=>'• <b>'+esc(s.name.split(' — ')[0])+'</b> <span style="opacity:.65">('+esc(s.loc)+')</span>').join('<br>');return {html:'Quelques spots pour un niveau <b>'+lab+'</b> :<br>'+items+'<br><small>Le niveau dépend des conditions du jour et du secteur choisi.</small>',btn:{label:'Ouvrir la carte 🗺️',onclick:"openFromChat('spots')"}};}
-function spotFauna(s){const f=FAUNA[s.id]||'Les observations locales ne sont pas encore documentées dans le catalogue. Renseigne-toi auprès d’un club ou du gestionnaire du site.';return {html:'La faune à <b>'+esc(s.name.split(' — ')[0])+'</b> ('+esc(s.loc)+') : '+esc(f),btn:{label:'Voir la fiche',onclick:'openSpotFromChat('+JSON.stringify(String(s.id))+')'}};}
-function spotInfo(s){return {html:'<b>'+esc(s.name.split(' — ')[0])+'</b> — '+esc(s.loc)+'<br><br>'+esc(s.desc),btn:{label:'Voir la fiche',onclick:'openSpotFromChat('+JSON.stringify(String(s.id))+')'}};}
-function boardReco(level){if(level==='expert')return {html:"Pour un niveau <b>expert</b> 🛹 : un <b>shortboard</b> performant (5'8\"–6'2\") pour le surf radical, et un <b>gun</b> pour les grosses vagues. Faible volume, réactivité max."};if(level==='intermediaire')return {html:"En <b>intermédiaire</b> 🛹 : un <b>funboard / évolutive</b> (6'6\"–7'2\") ou un shortboard un peu volumineux — manœuvrabilité tout en gardant de la rame."};if(level==='debutant')return {html:"Pour <b>débuter</b> 🛹 : une <b>planche en mousse</b> ou un <b>mini-malibu (7'–8')</b>, large et volumineuse : ça rame tout seul et ça stabilise."};return {html:"Le bon choix dépend de ton niveau 🛹 :<br>• <b>Débutant</b> : mousse / mini-malibu 7'–8'<br>• <b>Intermédiaire</b> : funboard 6'6\"–7'2\"<br>• <b>Confirmé</b> : shortboard 5'8\"–6'2\"<br>Plus tu progresses, moins tu mets de volume."};}
-function smartReply(q){
-  const spot=findSpotInQuery(q);
-  const lvl=/(débutant|debutant|débuter|debuter|novice)/.test(q)?'debutant':/(intermédiaire|intermediaire|moyen)/.test(q)?'intermediaire':/(expert|confirmé|confirme|avancé|avance)/.test(q)?'expert':null;
-  if(/(planche|board|\bshape\b|funboard|shortboard|longboard|mini.?malibu)/.test(q))return boardReco(lvl);
-  if(lvl&&/(spot|surf|vague|plage|meilleur|recommand|liste|conseil|aller|pour)/.test(q))return bestSpotsByLevel(lvl,q);
-  if(/(faune|vie marine|animaux|quels animaux|qu'on (voit|croise|peut)|qu'y a.?t.?il|espèce|espece|poissons)/.test(q))return spot?spotFauna(spot):{html:"Ça dépend de l'endroit 🐠 ! Eaux tropicales : tortues, poissons colorés, raies, requins de récif. Eaux tempérées/froides : dauphins, phoques, bancs de poissons, oiseaux marins, forêts de kelp. Demande-moi la faune d'un spot précis (ex. « la faune à Pipeline »)."};
-  if(spot)return spotInfo(spot);
-  return null;
-}
-function poulpyReply(q){
-  q=q.toLowerCase();
-  if(/(surf.?trip|voyage|itinéraire|itineraire|préparer.*séjour|preparer.*sejour)/i.test(q))return {html:'Prépare ton aventure dans <b>Voyages</b> : choisis tes spots, organise les étapes, ajoute tes dates et ta checklist.',btn:{label:'Préparer mon voyage',onclick:"openFromChat('trips')"}};
-  const sr=smartReply(q);if(sr)return sr;
-  const spotReco=()=>{const s=recommendedSpot();return {html:`Une idée pour ton prochain voyage : <b>${esc(s.name.split(' — ')[0])}</b>, ${esc(s.loc)}.<br>Retrouve sa photo, les prévisions disponibles et ta liste de préparation sur sa fiche.`,btn:{label:'Découvrir le spot',onclick:'openSpotFromChat('+JSON.stringify(String(s.id))+')'}};};
-  const prog=()=>({html:`Tu as <b>${xp} XP</b>. Continue à explorer, pratiquer et protéger l’océan pour progresser.`,btn:{label:'Voir mes défis',onclick:"openFromChat('challenges')"}});
-  const eco=()=>({html:'🌱 '+pick(ECO_T),btn:{label:'Voir les défis écolo 🌊',onclick:"openFromChat('challenges')"}});
-  const KB=[
-   [/(merci|thanks|génial|genial|parfait|top\b|cool|super|nickel|excellent)/,()=>({html:pick(["Avec plaisir ! 🌊","Toujours là pour toi 🐙 !","De rien ! Bon surf et prends soin de l'océan 💚"])})],
-   [/\b(bonjour|salut|coucou|hello|hey|hi|yo|wesh|bonsoir)\b/,"Coucou ! 🐙 Je suis Poulpy, ton assistant océan. Demande-moi un <b>spot</b>, de la <b>technique de surf</b>, des questions sur la <b>faune marine</b>, la <b>météo des vagues</b> ou l'<b>écologie</b>… vas-y, teste-moi !"],
-   [/(qui es.?tu|tu es qui|c'est quoi poulpy|qui est poulpy|présente|presente|ton nom|tu fais quoi|tu sais faire)/,"Je suis <b>Poulpy</b> 🐙, ton poulpe-assistant surf &amp; océan ! Je connais les spots, la technique, la vie marine, la météo des vagues et l'écologie. Pose-moi tout ce que tu veux sur l'océan."],
-   [/(poulpe|pieuvre|octopus|tentacule|combien de c(œ|oe)ur|sang bleu)/,"Nous les poulpes, on est des cracks 🐙 : <b>3 cœurs</b>, du <b>sang bleu</b>, 8 bras couverts de ventouses qui goûtent ce qu'elles touchent, et on peut <b>changer de couleur</b> et se faufiler par un trou de la taille de notre bec !"],
-   [/(requin|shark)/,"Les requins impressionnent, mais les attaques sont <b>très rares</b> 🦈. La plupart nous ignorent. Évite l'aube/le crépuscule, l'eau trouble et les zones de pêche, et suis les consignes du lieu."],
-   [/(dauphin|orque|cétac|cetac|marsouin)/,"Croiser des dauphins à l'eau, c'est le plus beau cadeau du surf 🐬 ! Curieux et joueurs. Reste calme, profite, et ne les poursuis pas."],
-   [/(baleine|rorqual|cachalot)/,"Les baleines sont les plus grands animaux ayant jamais existé 🐋 : le rorqual bleu dépasse 30 m, et son cœur fait la taille d'une petite voiture !"],
-   [/(tortue)/,"Les tortues marines existent depuis plus de 100 millions d'années 🐢. Si tu en croises : garde tes distances et ne les touche pas, elles sont protégées."],
-   [/(méduse|meduse|piqûre|piqure|urtic)/,"Piqûre de méduse 🪼 ? Rince à l'<b>eau de mer</b> (jamais à l'eau douce !), retire les filaments avec une carte, et n'urine surtout pas dessus (ça empire). Consulte si ça gonfle ou si la douleur est forte."],
-   [/(corail|coraux|récif|recif|reef)/,"Les récifs coralliens abritent <b>25 % de la vie marine</b> sur moins de 1 % de la surface des océans 🪸. Pour les protéger : crème solaire sans oxybenzone, et on ne marche jamais dessus."],
-   [/(plancton|oxygène|oxygene|on respire)/,"Surprise : le <b>plancton</b> océanique produit plus de la <b>moitié de l'oxygène</b> qu'on respire 🌍 ! Une respiration sur deux vient de la mer, pas de la forêt."],
-   [/(pourquoi.*bleu|bleu.*mer|bleu.*océan|couleur.*(mer|océan|ocean))/,"L'océan est bleu car l'eau <b>absorbe les rouges</b> de la lumière et renvoie le bleu 💙. Plus c'est profond, plus le bleu est intense."],
-   [/(pourquoi.*sel|sel.*mer|salée|salee|salinité|salinite|c'est salé)/,"La mer est salée car les rivières arrachent depuis des millions d'années des <b>sels minéraux</b> aux roches et les déversent dans l'océan 🧂."],
-   [/(profond|fosse|mariannes|marianne|abysse|abyssal)/,"Le point le plus profond est la <b>fosse des Mariannes</b> (~11 000 m) 🌊 — plus profond que l'Everest n'est haut, dans le noir total et une pression écrasante."],
-   [/(plus grand océan|plus grand ocean|combien d'océan|combien d'ocean|pacifique|cinq océans)/,"Il y a <b>5 océans</b>, et le <b>Pacifique</b> est le plus grand : il couvre à lui seul un tiers de la planète 🌏."],
-   [/(courant|gulf.?stream)/,"De grands courants comme le <b>Gulf Stream</b> transportent la chaleur autour du globe et règlent le climat 🌡️. À l'eau, méfie-toi surtout des courants locaux et des baïnes."],
-   [/(comment.*(vague|houle)|d'où vienn|forme.*(vague|houle)|naissance.*vague|(vague|houle).*se form)/,"Les vagues naissent du <b>vent qui souffle au large</b> 💨. Cette énergie voyage sur des milliers de km sous forme de <b>houle</b>, puis se dresse en vague en arrivant sur les hauts-fonds près de la côte."],
-   [/(houle|swell|période|periode|train de vague|les sets|c'est quoi un set)/,"Une bonne houle a une <b>longue période</b> (12-16 s) : vagues espacées, propres et puissantes. Une mer de vent (période courte) donne du clapot. Les vagues arrivent par <b>séries (sets)</b> entre des accalmies."],
-   [/(marée|maree)/,"Les marées viennent de l'<b>attraction de la Lune</b> (et du Soleil) 🌙. Pleine/nouvelle lune = grandes marées (vives-eaux), quartiers = petites marées (mortes-eaux). Beaucoup de spots ne marchent qu'à une certaine marée."],
-   [/(offshore|onshore|vent de terre|vent de mer|sens du vent|side.?shore)/,"Le vent <b>offshore</b> (de la terre vers la mer) lisse et creuse les vagues : c'est l'idéal 🤙. Le vent <b>onshore</b> (de la mer) hache la surface et abîme les vagues."],
-   [/(take.?off|me lever|pop.?up|me redresser|debout.*planche|me mettre debout)/,"Le take-off : rame fort, <b>mains sous les épaules</b>, pousse en amenant le pied arrière puis le pied avant d'un coup, et <b>regarde devant</b> (jamais tes pieds) 🏄."],
-   [/(canard|duck.?dive|passer la barre|passer les vagues|franchir|passer dessous)/,"Le <b>canard</b> pour passer sous la vague : enfonce l'avant avec les bras, puis le pont avec le genou/pied, file sous la mousse et ressors derrière. En longboard, fais la <b>tortue</b> (retourne la planche)."],
-   [/(bottom turn|virage|manœuvre|manoeuvre|cut.?back|tourner|tourne)/,"Le <b>bottom turn</b> est la base de tout : en bas de la vague, appuie sur tes carres et regarde la section visée pour relancer vers le haut. Toutes les manœuvres partent de là."],
-   [/(quelle planche|choisir.*planche|type de planche|funboard|shortboard|longboard|mini.?malibu|volume.*planche)/,"Pour débuter : <b>grand et volumineux</b> (mousse / mini-malibu 7-8'), ça rame et ça stabilise. Plus tu progresses, plus tu réduis vers un shortboard 🛹."],
-   [/(combinaison|combi|néoprène|neoprene|épaisseur|j'ai froid|quelle combi)/,"Selon la température de l'eau 🥶 : >22°C shorty/lycra · 17-21°C une 3/2 · 13-17°C une 4/3 + chaussons · <13°C une 5/4 + chaussons/gants/cagoule."],
-   [/(wax|paraffine|cirer)/,"La <b>wax</b> t'empêche de glisser : choisis-la selon la temp. de l'eau (tropical/warm/cool/cold), une sous-couche + une couche de surface en quadrillage 🧴."],
-   [/(baïne|baine|\brip\b|arrachement|aspiré|aspire|emporté|emporte|courant me)/,"Pris dans une baïne/un rip 🌀 ? <b>Ne lutte pas de face</b> : reste calme, lève le bras pour signaler, et nage <b>parallèlement à la plage</b> pour sortir du courant, puis reviens avec les vagues."],
-   [/(priorité|priorite|règle|regle|qui passe|brûler|bruler|étiquette|etiquette|respect)/,"Règle d'or 🤙 : le surfeur <b>le plus proche du pic</b> a la priorité. On ne brûle pas la priorité, on ne lâche jamais sa planche, et on respecte les locaux."],
-   [/(prévision|prevision|forecast|lire.*houle|windguru|surfline|magicseaweed|savoir.*condition)/,"Pour lire une prévi 📊 : <b>hauteur + période</b> de houle, <b>direction</b> de la houle, <b>force/direction du vent</b> (offshore = top) et la <b>marée</b>. Le combo gagnant : houle longue + vent offshore léger."],
-   [/(débuter|debuter|commencer.*surf|apprendre.*surf|première fois|premiere fois|je débute|comment surfer|faire du surf)/,"Pour débuter 🏄 : un spot de plage à vagues douces (🟢), une grande planche en mousse, et tu commences par te lever dans la <b>mousse</b>. Une école au début pour la sécurité, c'est l'idéal. Et surtout, amuse-toi !"],
-   [/(peur|angoiss|stress|j'ose pas|jose pas)/,"C'est normal d'avoir un peu peur 🐙. Commence petit, par conditions calmes et accompagné, reste dans la zone surveillée et progresse à ton rythme. La confiance vient vague après vague."],
-   [/(saison|quand surfer|meilleur moment|automne|hiver)/,"En Europe atlantique, l'<b>automne</b> est souvent le top 🍂 : houles régulières, eau encore douce, moins de monde. L'été est plus calme — parfait pour débuter."],
-   [/(phoque|otarie|lion de mer)/,"Phoques et otaries sont curieux et joueurs 🦭, inoffensifs en général. Garde tes distances, surtout près des petits, et ne les nourris jamais."],
-   [/(manchot|pingouin)/,"Les manchots ne volent pas mais nagent comme des fusées 🐧 — jusqu'à 30 km/h ! On les croise surtout dans les eaux froides de l'hémisphère sud."],
-   [/(loutre)/,"Les loutres de mer 🦦 se tiennent par la patte en dormant pour ne pas dériver, et cassent des coquillages sur une pierre posée sur leur ventre. Adorables !"],
-   [/(oursin)/,"Sur les fonds rocheux, marche avec des chaussons : les piquants d'oursin 🦔 cassent sous la peau. Si tu te piques, retire ce que tu peux, désinfecte, et consulte si ça s'infecte."],
-   [/(poisson.?vive|weever|piqûre.*sable|piqué.*sable)/,"La vive est un petit poisson enfoui dans le sable des plages 🏖️ : sa piqûre est très douloureuse. Le bon réflexe : tremper le pied dans de l'eau <b>chaude</b> (le venin craint la chaleur) et consulter si besoin."],
-   [/(\braies?\b|stingray|pastenague)/,"Les raies sont pacifiques 🥷. Pour éviter de marcher dessus dans le sable, fais le « shuffle » (glisse les pieds sans les lever). Leur dard ne sert qu'en défense."],
-   [/(hippocampe|cheval de mer)/,"Chez les hippocampes 🐴, c'est le <b>mâle</b> qui porte les bébés et accouche ! Ils nagent debout et s'accrochent aux herbiers avec leur queue."],
-   [/(poisson.?pierre|rascasse|poisson.?lion|lionfish)/,"En eaux tropicales, méfie-toi du poisson-pierre et du poisson-lion : très venimeux 🐟. Ne touche rien et regarde où tu poses pieds et mains."],
-   [/(blanchissement)/,"Le blanchissement, c'est quand le corail, stressé par une eau trop chaude, expulse ses algues et devient blanc 🪸. S'il dure, le corail meurt — d'où l'urgence climatique pour les récifs."],
-   [/(bioluminescen|mer qui brille|eau qui brille)/,"Cette lumière bleue magique dans les vagues la nuit ✨, c'est du <b>plancton bioluminescent</b> qui s'illumine quand l'eau s'agite. Spectacle rare et féérique !"],
-   [/(beach.?break|point.?break|reef.?break|type de spot|type de vague|type de fond|fond de sable|fond rocheux)/,"3 grands types de spots 🌊 : <b>beach break</b> (fond de sable), <b>reef break</b> (fond de récif/roche : vague précise mais coupante), <b>point break</b> (la vague déroule le long d'une pointe, longue et régulière)."],
-   [/(banc de sable|sandbar|bancs de sable)/,"Un beach break dépend de ses <b>bancs de sable</b> : ils bougent avec les marées et les tempêtes, ce qui change la qualité des vagues d'une semaine à l'autre."],
-   [/(coefficient.*mar|gros coeff|fort coeff)/,"Le <b>coefficient de marée</b> (20 à 120) indique l'amplitude : plus il est haut, plus la mer monte/descend vite et plus les <b>courants</b> sont forts. Au-delà de 90, prudence sur les spots à baïnes."],
-   [/(groundswell|windswell|mer de vent|houle de fond)/,"La <b>houle de fond</b> (groundswell) vient de tempêtes lointaines : longue période, vagues propres et puissantes. La <b>mer de vent</b> est générée localement : courte période, clapot désordonné."],
-   [/(glassy|mer d'huile|mer lisse|sans vent|conditions parfaites)/,"« Glassy » = pas un souffle de vent, surface lisse comme de l'huile 🪞. Souvent tôt le matin : les vagues sont propres et parfaites."],
-   [/(tube|barrel|tonneau|prendre un tube)/,"Le <b>tube</b> (barrel), c'est le Graal 🤙 : quand la vague s'enroule au-dessus de toi et que tu surfes dans le cylindre d'eau. Il faut des vagues creuses et beaucoup d'expérience."],
-   [/(el niño|el nino|la niña|la nina)/,"El Niño / La Niña sont des cycles de réchauffement/refroidissement du Pacifique qui modifient vents et houles 🌊 — certaines saisons de surf sont bien meilleures (ou pires) selon le cycle."],
-   [/(\brame\b|ramer|comment ramer|bien ramer)/,"Pour bien ramer 🏄 : allonge-toi centré (ni trop avant = tu plantes, ni trop arrière = tu freines), dos cambré, et rame profond avec des bras alternés, mains en cuillère."],
-   [/(line.?up|le pic|où se placer|ou se placer|se positionner|où se mettre)/,"Le <b>pic</b>, c'est là où la vague commence à déferler. Place-toi juste à côté (pas dedans), observe les locaux, et n'encombre pas le pic quand tu débutes."],
-   [/(regular|goofy|pied avant|pied arrière|quel pied)/,"<b>Regular</b> = pied gauche devant, <b>goofy</b> = pied droit devant 🏄. Astuce : fais-toi pousser par surprise, le pied qui avance pour te rattraper est ton pied arrière."],
-   [/(vague de gauche|vague de droite|une gauche|une droite|frontside|backside)/,"Une « droite » déroule vers la droite (vue de la mer), une « gauche » vers la gauche. Tu es <b>frontside</b> quand tu fais face à la vague, <b>backside</b> dos à la vague."],
-   [/(pomper|pumping|générer.*vitesse|generer.*vitesse|prendre de la vitesse|aller plus vite)/,"Pour prendre de la vitesse, « pompe » : remonte et redescends sur la face de la vague en fléchissant puis poussant sur les jambes, comme sur une balançoire 🏄."],
-   [/(chute|wipeout|tomber|comment tomber)/,"Quand tu chutes 🌊 : protège ta tête avec les bras, tombe à plat (jamais tête la première), reste calme sous l'eau, laisse-toi remonter et protège-toi de ta planche en surface."],
-   [/(nose.?riding|hang ten|marcher sur la planche|cross.?step)/,"Le nose-riding (longboard) : on marche jusqu'à l'avant de la planche pour poser les orteils au nose 🛹. Ça demande une vague molle et un bon trim — le grand art du longboard !"],
-   [/(aileron|\bfins\b|quel aileron|combien d'aileron|dérives)/,"Les <b>ailerons</b> donnent accroche et stabilité 🛹 : un seul (single) pour le longboard glissé, trois (thruster) pour le shortboard polyvalent, quatre (quad) pour la vitesse."],
-   [/(volume.*planche|litres|litrage|combien de litres|flottabilité)/,"Le <b>volume</b> d'une planche (en litres) = sa flottabilité. Plus de litres = ça rame et c'est stable (débutant) ; moins de litres = plus maniable mais exigeant (confirmé)."],
-   [/(snorkeling|masque et tuba|masque tuba|palmes.*tuba|\btuba\b)/,"Snorkeling 🐠 : respire calmement par le tuba, vide ton masque en soufflant par le nez s'il s'embue, reste en surface, ne touche jamais le corail, et ne pars jamais seul ni par mer agitée."],
-   [/(plongée|plongee|\bscuba\b|bouteille de plong|brevet de plong)/,"Plongée 🤿 : règle d'or, ne retiens <b>jamais</b> ta respiration en remontant, équilibre tes oreilles tôt et souvent, plonge toujours en binôme, et passe un brevet avec un club."],
-   [/(apnée|apnee|freediving|en apnée)/,"Apnée 🫁 : <b>jamais seul</b> — toujours avec un binôme qui te surveille en surface. Ne force pas, remonte avant le besoin d'air, et forme-toi (la syncope est le vrai danger)."],
-   [/(kitesurf|\bkite\b|kiteboard|aile de kite)/,"Kitesurf 🪁 : commence avec une <b>école</b> (l'aile est puissante). Évite absolument le vent de terre (offshore) seul, vérifie ta fenêtre de vent, et porte casque + gilet."],
-   [/(windsurf|planche à voile|planche a voile)/,"Windsurf ⛵ : débute en eau plane avec peu de vent et une grande planche stable. Apprends à remonter la voile et à te placer ; quelques cours accélèrent énormément la progression."],
-   [/(\bpaddle\b|\bsup\b|stand.?up|paddleboard)/,"Paddle (SUP) 🛶 : porte le <b>leash</b> (ta planche est ton flotteur de sécurité) et méfie-toi du vent de terre qui peut t'emporter au large. Pagaie avec le tronc, pas seulement les bras."],
-   [/(kayak|canoë|canoe)/,"Kayak de mer 🚣 : gilet obligatoire, vérifie météo et courants, reste près de la côte, et préviens quelqu'un de ton itinéraire et de ton heure de retour."],
-   [/(bodyboard|boogie)/,"Bodyboard 🌊 : avec des palmes pour ramer, tu attrapes les vagues facilement. Idéal dans les shore breaks creux où le surf est difficile."],
-   [/(baignade|se baigner|nager en mer|nager dans la mer|nager en sécurité)/,"Baignade 🏊 : baigne-toi dans les <b>zones surveillées</b> entre les drapeaux, surveille les enfants en permanence, méfie-toi des baïnes, et n'entre pas dans une eau que tu ne « lis » pas."],
-   [/(chausson|gant|cagoule|froid aux pieds|froid aux mains)/,"En eau froide 🥶 : chaussons dès ~15°C, gants et cagoule sous ~12°C. Ça change tout sur la durée de session et le plaisir."],
-   [/(entretien.*combi|rincer.*combi|laver.*combi|sécher.*combi|nettoyer.*combi)/,"Pour faire durer ta combi : rince-la à l'eau douce après chaque session, sèche-la à l'ombre (jamais au soleil ni au sèche-linge) et range-la sur un cintre large."],
-   [/(crème solaire|creme solaire|protection solaire|reef.?safe|quelle crème)/,"Choisis une crème solaire « <b>reef safe</b> » (sans oxybenzone ni octinoxate) 🧴 : elle protège ta peau sans empoisonner les coraux. Et pense au lycra pour les longues sessions."],
-   [/(bouchon.*oreille|surfer.?s ear|otite.*surf|protéger.*oreille|exostose)/,"L'eau froide répétée peut causer la « <b>surfer's ear</b> » (l'os de l'oreille se referme) 👂. Porte des <b>bouchons</b> adaptés en eau froide pour protéger tes oreilles sur le long terme."],
-   [/(surpêche|surpeche|pêche durable|poisson durable|trop de pêche)/,"La surpêche vide les océans 🐟. Côté assiette : privilégie les espèces durables (labels MSC/ASC), varie les poissons et évite les espèces menacées comme le thon rouge sauvage."],
-   [/(filet fantôme|filet fantome|ghost net|filet perdu)/,"Les <b>filets fantômes</b> (filets de pêche perdus) continuent de tuer la faune pendant des années 🪢. Si tu en croises à l'eau, signale-les plutôt que d'essayer de les retirer seul."],
-   [/(herbier|posidonie|seagrass)/,"Les herbiers de posidonie sont les « poumons » et nurseries de la Méditerranée 🌿 : ils stockent énormément de carbone. On évite d'y jeter l'ancre et de les piétiner."],
-   [/(acidification|océan acide|mer acide)/,"En absorbant le CO₂, l'océan s'<b>acidifie</b>, ce qui fragilise coquilles et coraux 🐚. C'est l'autre face cachée du changement climatique."],
-   [/(comment aider|que faire pour.*océan|comment protéger|agir pour.*océan|aider la planète)/,"Pour aider l'océan 💙 : réduis le plastique à usage unique, ramasse ce que tu croises, choisis une crème reef-safe, respecte la faune à distance et participe à des ramassages de plage. Petit + petit = grand !"],
-   [/(combien.*océan.*terre|surface des océan|recouvr.*océan|océans? couvrent)/,"Les océans couvrent <b>71 % de la Terre</b> 🌍 et contiennent 97 % de l'eau de la planète. Pourtant on en a exploré moins d'un quart en détail !"],
-   [/(explore.*océan|exploré.*océan|fonds marins|connait.*fond|mystère.*océan|inexploré)/,"On a mieux cartographié Mars que nos océans 🛰️ : plus de 80 % des fonds marins restent inexplorés. Les abysses sont la plus grande frontière inconnue de la Terre."],
-   [/(plus grande vague|plus grosse vague|record.*vague|vague la plus|plus haute vague)/,"La plus grosse vague jamais surfée l'a été à <b>Nazaré</b> (Portugal), autour de 26 m 🌊 — merci le canyon sous-marin qui amplifie la houle."],
-   [/(continent de plastique|7e continent|septième continent|garbage patch|vortex de déchets)/,"Le « continent de plastique » du Pacifique n'est pas une île solide mais une immense <b>soupe</b> de micro-plastiques 🌊, grande comme plusieurs fois la France. D'où l'importance de réduire le plastique."],
-   [/(qui a inventé le surf|origine du surf|histoire du surf|né le surf|inventé le surf)/,"Le surf est né en <b>Polynésie</b> et à <b>Hawaï</b> il y a des siècles ('he'e nalu') 🏄. Sport des rois hawaïens, il a failli disparaître avant de renaître au XXᵉ siècle."],
-   [/(blague|raconte.*drôle|fais.*rire|une blague|fais moi rire)/,"Quelle est la danse préférée du poulpe ? 🐙 Le <b>break dance</b>… avec 8 bras, forcément ! 🕺 Allez, retourne vite à l'eau 🌊."],
-   [/(je t'aime|tu gères|tu assures|t'es le meilleur|trop fort poulpy)/,"Aw, merci 🐙💙 ! Toujours là pour t'aider à explorer l'océan en sécurité. File rider une belle vague pour moi !"],
-   [/(crabe|homard|langouste|crustacé)/,"Crabes et homards portent leur squelette à l'extérieur (carapace) 🦀 et muent pour grandir. Un homard peut vivre plus de 50 ans !"],
-   [/(étoile de mer|etoile de mer|astérie)/,"L'étoile de mer ⭐ peut <b>régénérer un bras</b> coupé, et certaines reconstituent tout le corps à partir d'un seul bras ! Elle n'a ni cerveau ni sang."],
-   [/(physalie|galère portugaise|galere portugaise|caravelle portugaise)/,"La physalie (« galère portugaise ») n'est pas une méduse mais une colonie 🪼. Sa piqûre est très douloureuse : ne la touche jamais, même échouée sur la plage."],
-   [/(nudibranche|limace de mer)/,"Les nudibranches (limaces de mer) sont les bijoux du récif 🌈 : des couleurs folles qui préviennent qu'ils sont toxiques. Le rêve des photographes sous-marins."],
-   [/(écholocation|echolocation|sonar)/,"Dauphins et baleines à dents « voient » avec le son 🔊 : ils émettent des clics et écoutent l'écho (écholocation) pour chasser et naviguer dans le noir total."],
-   [/(poisson volant|exocet)/,"Les poissons volants planent au-dessus de l'eau jusqu'à 50 m pour échapper aux prédateurs 🐟 — leurs nageoires servent d'ailes !"],
-   [/(espadon|marlin)/,"L'espadon et le marlin comptent parmi les poissons les plus rapides de l'océan 🗡️ — le marlin peut filer à plus de 100 km/h !"],
-   [/(\bthon\b|thons)/,"Le thon est un nageur infatigable au sang chaud 🐟 : il doit nager en permanence pour respirer. Le thon rouge sauvage est surpêché — privilégie des sources durables."],
-   [/(calmar|calamar|seiche|encornet)/,"Le calmar géant peut dépasser 12 m 🦑 ! Calmars et seiches sont, comme les poulpes, des céphalopodes ultra-intelligents qui changent de couleur en un éclair."],
-   [/(mérou|merou)/,"Le mérou est un gros poisson curieux et placide des récifs 🐟. Très sensible à la pêche, il revient en confiance dans les réserves protégées."],
-   [/(barracuda)/,"Le barracuda impressionne avec ses dents 🐟, mais il est surtout curieux et inoffensif. Évite juste de nager avec des objets brillants qui l'attirent."],
-   [/(\bkrill\b)/,"Le krill, minuscule crevette des mers froides 🦐, est à la base de toute la chaîne alimentaire : il nourrit baleines, manchots et phoques par milliards."],
-   [/(dugong|lamantin|sirène|sirénien)/,"Dugongs et lamantins, les « vaches de mer » 🌊, broutent les herbiers tranquillement. Ce sont eux qui ont inspiré les légendes de sirènes !"],
-   [/(albatros|goéland|goeland|mouette|oiseau marin|fou de bassan)/,"Les oiseaux marins comme l'albatros planent des jours sans battre des ailes 🪽 et font le tour du globe. Beaucoup sont menacés par le plastique et la pêche."],
-   [/(anguille|congre|murène|murene)/,"Murènes et congres se cachent dans les trous du récif 🐍. Pas agressifs si on ne met pas les doigts dans leur trou — on regarde, on ne touche pas !"],
-   [/(vague scélérate|vague scelerate|rogue wave|vague monstre|vague géante isolée)/,"Les <b>vagues scélérates</b> sont des vagues géantes et imprévisibles, nées quand plusieurs houles s'additionnent 🌊. Rares, mais redoutées des marins en haute mer."],
-   [/(tsunami)/,"Un <b>tsunami</b> naît surtout d'un séisme sous-marin 🌊. Signe d'alerte : la mer qui se retire d'un coup. Le réflexe : s'éloigner vite de la côte vers les hauteurs."],
-   [/(algue toxique|efflorescence|eau rouge)/,"La « marée rouge » est une explosion d'algues parfois toxiques 🔴 qui colore l'eau : baignade et coquillages peuvent devenir dangereux. Évite l'eau quand c'est signalé."],
-   [/(upwelling|remontée d'eau|remontee d'eau|pourquoi.*eau.*froide)/,"L'<b>upwelling</b> : le vent pousse l'eau de surface au large, remplacée par de l'eau froide profonde et riche en nutriments 🌊. D'où des eaux froides mais très poissonneuses (Pérou, Afrique du Sud…)."],
-   [/(thermocline)/,"La <b>thermocline</b> est la couche où l'eau passe brusquement du chaud (surface) au froid (profondeur) 🌡️. En plongée, on la traverse nettement en descendant !"],
-   [/(montée des eaux|montee des eaux|niveau de la mer|montée du niveau)/,"Le niveau de la mer monte (~20 cm depuis 1900, et ça s'accélère) à cause de la fonte des glaces et de la dilatation de l'eau chaude 🌡️ — un enjeu majeur pour les côtes."],
-   [/(\bgyre\b|tourbillon océan|tourbillon ocean)/,"Un <b>gyre</b> est un immense tourbillon de courants océaniques 🌀. C'est au centre de ces gyres que s'accumulent les déchets plastiques."],
-   [/(coriolis)/,"La <b>force de Coriolis</b>, due à la rotation de la Terre 🌍, fait dévier courants et tempêtes : vers la droite dans l'hémisphère Nord, vers la gauche dans l'hémisphère Sud."],
-   [/(sargasse|mer des sargasses)/,"Les <b>sargasses</b> sont des algues brunes flottantes 🟤. En pleine mer elles abritent une vie incroyable ; échouées en masse (Caraïbes), elles posent problème."],
-   [/(écume|ecume|mousse de mer)/,"L'écume blanche sur la plage 🫧, c'est de l'eau de mer riche en matières organiques (algues, plancton) fouettée par les vagues — naturelle et le plus souvent inoffensive."],
-   [/(floater|top.?turn|\bsnap\b|réenroul|reenroul)/,"Le <b>top turn</b> (snap) : un virage sec en haut de la vague pour repartir vers le bas et projeter de la gerbe 💦. Le <b>floater</b> glisse sur le sommet d'une section qui ferme."],
-   [/(aerial|figure aérienne|saut.*vague|décoller.*vague)/,"L'<b>aerial</b> : tu utilises la vague comme tremplin pour décoller et retomber sur la face 🛹. Niveau avancé : vitesse, lecture et… beaucoup de chutes avant d'y arriver !"],
-   [/(voyage surf|trip surf|où partir|ou partir|destination surf|partir surfer)/,"Pour un trip surf 🌴, débutant : Portugal, Maroc, Bali, Canaries (eau douce, écoles) ; confirmé : Indonésie, Mentawai, Fidji. Vérifie la <b>saison de houle</b> avant de réserver !"],
-   [/(échauffement|echauffement|étirement|etirement|s'échauffer|avant de surfer)/,"Avant l'eau, échauffe épaules, dos et jambes 🤸 : rotations des bras, fentes, étirements doux. Ça améliore ta rame et réduit le risque de blessure."],
-   [/(réparer.*planche|reparer.*planche|\bding\b|trou.*planche|planche cassée)/,"Un « ding » (trou) laisse entrer l'eau et abîme la planche 🛠️. Sèche-la et répare avec un kit résine (type Solarez) avant de retourner à l'eau, sinon le pâton gonfle."],
-   [/(transporter.*planche|porter.*planche|sur le toit|voiture.*planche)/,"Porte ta planche sous le bras, ailerons vers l'arrière et côté toi 🏄. En voiture : sur des barres avec sangles, pont vers le bas, nose vers l'arrière."],
-   [/(traction pad|pad arrière|\bgrip\b)/,"Le <b>pad</b> (grip arrière) aide ton pied arrière à accrocher pour les manœuvres 🛹. À l'avant, on met de la <b>wax</b> pour ne pas glisser."],
-   [/(école de surf|ecole de surf|prendre des cours|choisir.*école|moniteur)/,"Pour débuter, une bonne <b>école</b> (label, petits groupes, matériel adapté) te fait progresser vite et en sécurité 🏄. Demande un moniteur diplômé et un spot abrité."],
-   [/(crampe|crampes)/,"Une crampe à l'eau 🦵 ? Reste calme, allonge-toi sur ta planche, étire doucement le muscle et rentre tranquillement. Bien s'hydrater et s'échauffer aide à les éviter."],
-   [/(coupure.*corail|coupure.*récif|coupure.*recif|plaie.*corail|coupé.*corail)/,"Les coupures de corail s'infectent vite 🪸 : nettoie bien à l'eau claire, retire les débris, désinfecte et surveille. Consulte si ça rougit ou gonfle."],
-   [/(déshydrat|deshydrat|hydrater|boire.*surf)/,"Même dans l'eau on se déshydrate 💧 ! Bois avant et après ta session, surtout par temps chaud ou venté — ça réduit fatigue et crampes."],
-   [/(coup de soleil|insolation|protéger du soleil|protection du soleil)/,"Sur l'eau, le soleil tape double (réverbération) ☀️ : crème reef-safe, lycra à manches, casquette et lunettes. Réapplique après chaque longue session."],
-   [/(hypothermie|choc thermique|eau glacée|eau glacee)/,"En eau froide 🥶, l'hypothermie guette : combinaison adaptée, sessions plus courtes, et sors dès que tu frissonnes fort. Réchauffe-toi ensuite progressivement."],
-   [/(plonger.*tête|eau peu profonde|sauter.*eau|plonger.*sable)/,"Ne plonge JAMAIS tête la première dans une eau dont tu ignores la profondeur 🚫 : les blessures au cou en eau peu profonde sont graves. Entre par les pieds d'abord."],
-   [/(planche en mousse|softboard|mousse ou rigide|foam board)/,"Pour débuter, la <b>planche en mousse</b> (softboard) est reine 🟦 : stable, elle pardonne les erreurs et est moins dangereuse pour toi et les autres. Tu passeras au rigide en progressant."],
-   [/(poncho|robe de change|se changer.*plage|se changer.*parking)/,"Le <b>poncho</b> (robe de change) te permet de te changer discrètement sur le parking 🧥 et de te réchauffer vite. Un classique du surfeur !"],
-   [/(aire marine protégée|aire marine protegee|réserve marine|reserve marine|zone protégée)/,"Les <b>aires marines protégées</b> laissent la vie se régénérer 🐠 : des poissons plus gros et plus nombreux, qui « débordent » ensuite vers les zones voisines. Un outil clé pour l'océan."],
-   [/(mangrove)/,"Les <b>mangroves</b> (forêts les pieds dans l'eau) 🌳 sont des nurseries à poissons, protègent les côtes des tempêtes et stockent énormément de carbone. Précieuses et menacées."],
-   [/(forêt de kelp|foret de kelp|laminaire|forêt d'algue)/,"Les <b>forêts de kelp</b> (grandes algues) sont des jungles sous-marines 🌿 qui abritent loutres, poissons et invertébrés, et capturent du CO₂. Superbes à explorer en palmes."],
-   [/(es.?tu une.*ia|es.?tu une vraie ia|t'es une ia|intelligence artificielle|es.?tu un robot)/,"Je suis Poulpy, le guide d'Ocean Buddy 🐙 ! Je réponds directement dans l'application, à partir de ses fiches sur les spots, les activités, la faune et la sécurité : tes messages restent sur ton appareil."],
-   [/(sécur|secur|danger|noyade|risque|leash|seul|accompagn|sauvet)/,()=>({html:'🛟 '+pick(SECU)})],
-   [/(écolo|ecolo|déchet|dechet|plastique|planète|planete|environ|propre|pollution|nature|protég|proteg|sauver.*océan)/,eco],
-   [/(quel spot|un spot|où surfer|ou surfer|spot.*aujourd|conseille.*spot|recommand|aller surfer|meilleur spot|spot du jour|où aller|ou aller)/,spotReco],
-   [/(progres|niveau|\bxp\b|badge|créature|creature|débloqu|debloqu|défi|defi|coach|motiv)/,prog]
-  ];
-  for(const k of KB){ if(k[0].test(q)) return typeof k[1]==='function'?k[1]():{html:k[1]}; }
-  return {html:"Bonne question ! 🐙 Je gère plein de sujets : 🏄 spots &amp; <b>technique de surf</b>, 🌊 <b>vagues / houle / marées</b>, 🐢 <b>faune marine</b>, 🌦️ <b>météo</b>, 🌱 <b>écologie</b>, 📈 ta <b>progression</b>… reformule ta question ou choisis un sujet ci-dessous !"};
-}
+/* Fin du bloc des dangers. Les réponses de Poulpy ne sont plus ici : voir poulpy-brain.js. */
 
 /* ================= OCEAN AMBIANCE (persistant, en couleurs) ================= */
 function ambTurtle(){return '<svg viewBox="0 0 64 42"><ellipse cx="12" cy="14" rx="6" ry="3.4" transform="rotate(-26 12 14)" fill="#4eae5c"/><ellipse cx="12" cy="32" rx="6" ry="3.4" transform="rotate(26 12 32)" fill="#4eae5c"/><ellipse cx="46" cy="34" rx="6" ry="3.4" fill="#4eae5c"/><circle cx="52" cy="20" r="6" fill="#4eae5c"/><ellipse cx="32" cy="22" rx="18" ry="13" fill="#3f9a55"/><path d="M14 18 q18 -11 36 0 q-18 9 -36 0Z" fill="#6cc070"/><g fill="none" stroke="#2f7a44" stroke-width="1.2" opacity=".5"><path d="M22 14 v16M32 12 v18M42 14 v16"/></g><circle cx="54" cy="19" r="1.1" fill="#10130f"/></svg>';}
@@ -3356,7 +3162,7 @@ try{
 document.body.classList.add('motion-pref-checked');
 applyName();
 renderMyChoice();document.addEventListener('ocean:sport',()=>renderMyChoice());
-ambient();renderSportGuide();renderSportFilters();renderSpots();try{renderWorlds();syncWorldUI();}catch(e){}renderChallenges();renderBadges();renderQuizBadges();renderSessions();renderHome();renderProfile();renderQuick();chatDragInit();bubbles('hb');bubbles('pb');bubbles('sb');bubbles('cb');animateCounts();
+ambient();renderSportGuide();renderSportFilters();renderSpots();try{renderWorlds();syncWorldUI();}catch(e){}renderChallenges();renderBadges();renderQuizBadges();renderSessions();renderHome();renderProfile();chatDragInit();bubbles('hb');bubbles('pb');bubbles('sb');bubbles('cb');animateCounts();
 requestAnimationFrame(()=>requestAnimationFrame(()=>updateNavPill('home')));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const ab=document.querySelector('.nav button.active:not(.center)');updateNavPill(ab?ab.dataset.s:'home');}).catch(()=>{});
 window.addEventListener('resize',()=>{navPillHidden=null;const ab=document.querySelector('.nav button.active:not(.center)');if(ab)updateNavPill(ab.dataset.s);});

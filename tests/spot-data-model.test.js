@@ -127,9 +127,10 @@ test('tous les relevés d’eau du catalogue climatique reçoivent un repère', 
   for (const [id, c] of Object.entries(data.spots)) for (const v of c.sea || []) assert.ok(M.wetsuit(v).length >= 1, `${id} ${v}`);
 });
 
-test('les seuils de la combinaison sont ceux de la réponse de Poulpy dans app.js', () => {
-  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-  assert.match(app, />22°C shorty\/lycra · 17-21°C une 3\/2 · 13-17°C une 4\/3 \+ chaussons · <13°C une 5\/4 \+ chaussons\/gants\/cagoule/,
+test('les seuils de la combinaison sont ceux de la réponse de Poulpy (poulpy-knowledge.js)', () => {
+  /* La réponse « combinaison » de Poulpy a quitté app.js pour poulpy-knowledge.js (3 déc. 2026) : mêmes seuils, en phrases. */
+  const text = require('../poulpy-knowledge.js').topic('wetsuit').text.join(' ');
+  assert.match(text, /au-dessus de 22 °C, shorty ou lycra\. De 17 à 21 °C, une 3\/2\. De 13 à 17 °C, une 4\/3 avec chaussons\. Sous 13 °C, une 5\/4 avec chaussons, gants et cagoule\./,
     'la réponse de Poulpy a changé : revoir SpotDataModel.wetsuit');
 });
 

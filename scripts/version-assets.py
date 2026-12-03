@@ -53,6 +53,20 @@ if boot.exists():
         boot.write_text(stamped, encoding='utf-8')
         print('Version des fichiers des cultures mise à jour.')
 
+# Poulpy : poulpy-assistant.js charge à la première ouverture de la discussion le moteur (poulpy-brain.js), les repères
+# (poulpy-knowledge.js) et le lexique (assets/data/poulpy-lexique.js). Leur empreinte commune change leur adresse.
+assistant = root / 'poulpy-assistant.js'
+poulpy_files = [root / 'poulpy-brain.js', root / 'poulpy-knowledge.js', root / 'assets' / 'data' / 'poulpy-lexique.js']
+if assistant.exists() and all(f.exists() for f in poulpy_files):
+    h = hashlib.sha256()
+    for f in poulpy_files:
+        h.update(f.name.encode()); h.update(f.read_bytes())
+    code = assistant.read_text(encoding='utf-8')
+    stamped = re.sub(r"const POULPY_V = '[^']*';", f"const POULPY_V = '{h.hexdigest()[:12]}';", code, count=1)
+    if stamped != code:
+        assistant.write_text(stamped, encoding='utf-8')
+        print('Version des fichiers de Poulpy mise à jour.')
+
 # Globe 3D : ocean-globe.js charge lui-même son moteur et ses textures ; une empreinte commune
 # de ces fichiers change leur adresse à chaque nouvelle version (le cache hors ligne les garde sinon).
 globe = root / 'ocean-globe.js'

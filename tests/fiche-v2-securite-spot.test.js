@@ -93,7 +93,7 @@ test('À surveiller : le danger principal, déjà en tête de l’onglet, n’es
 
 test('À surveiller, sur les 774 vrais spots : chaque phrase de danger est lisible à l’écran, et aucune famille n’est inventée', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('var DANGER_FAMILY'), end = app.indexOf('function spotTokens');
+  const start = app.indexOf('var DANGER_FAMILY'), end = app.indexOf('/* Fin du bloc des dangers.');
   const ctx = { window: {} };
   vm.runInNewContext(read('poulpy-icons.js'), ctx);
   vm.runInNewContext(read('app.js').slice(app.indexOf('function esc('), app.indexOf('\n', app.indexOf('function esc('))) + app.slice(start, end) + ';this.line=dangerLine;this.K=dangerSureKey;', ctx);
@@ -176,7 +176,7 @@ test('Le spot : description, repères pratiques et culture du pays en casse de p
 
 test('À surveiller : un pictogramme en trait par ligne de danger, pour toutes les familles du catalogue', () => {
   const vm = require('node:vm');
-  const start = app.indexOf('var DANGER_FAMILY'), end = app.indexOf('function spotTokens');
+  const start = app.indexOf('var DANGER_FAMILY'), end = app.indexOf('/* Fin du bloc des dangers.');
   const ctx = { window: {} };
   vm.runInNewContext(read('poulpy-icons.js'), ctx);
   vm.runInNewContext(app.slice(start, end) + ';this.dangerStyle=dangerStyle;this.dangerTrait=dangerTrait;this.T=DANGER_TRAIT;', ctx);
