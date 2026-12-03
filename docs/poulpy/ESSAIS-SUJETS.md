@@ -29,7 +29,7 @@ Dis-moi dans quel pays tu es, et je te donne son numéro d’urgence.
 Langue : en. Avant : trois cartes de spots de baignade.
 
 ```text
-I would not advise it. After drinking, you stay out of the water: wait until you are sober, and go in daylight. Never go alone, and ask the lifeguard station where to get in.
+I would not advise it. After drinking, you stay out of the water: wait until the alcohol has worn off, and go in daylight. Never go alone, and ask the lifeguard station where to get in.
   (Real conditions and local instructions always come first.)
   [suggestions] Safety tips | Emergency numbers
 ```
@@ -291,7 +291,7 @@ Questions posées par quatre profils d’utilisateurs le 3 décembre 2026. « Av
 Langue : fr. Avant : la jauge et les dangers, sans répondre à la question.
 
 ```text
-Costa da Caparica : la fiche ne dit pas si la plage est surveillée. Vérifie sur place, au poste de secours.
+Costa da Caparica : la fiche ne dit pas si la plage est surveillée. Renseigne-toi sur place (au poste de secours s’il y en a un).
 Costa da Caparica : danger estimé 2 sur 4. C’est une estimation d’Ocean Buddy.
   - Courants le long des épis.
   - Nombreuses écoles au même endroit.

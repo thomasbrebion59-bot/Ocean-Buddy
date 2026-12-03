@@ -26,9 +26,13 @@ const NO = { fr: /Je ne te le conseille pas\./, en: /I would not advise it\./, e
 test('urgence : un appel à l’aide est vu sous toutes ses formes, en trois langues, et passe avant tout le reste', () => {
   const calls = {
     fr: ['Je me noie !!', 'je me noie', 'mon pote a disparu sous l’eau', 'il y a un nageur en difficulté', 'je suis perdu en mer', 'aidez-moi vite', 'au secours', 'quelqu’un se noie', 'mon fils est introuvable, il a disparu dans l’eau',
-      'elle ne respire plus', 'il est inconscient', 'on est emportés au large', 'mon ami n’est pas remonté', 'SOS', 'help!!', 'noyade en cours'],
-    en: ['my friend is missing in the water', 'I’m drowning', 'someone is drowning', 'he is not breathing', 'we are lost at sea', 'she got swept out', 'my son disappeared underwater', 'a swimmer is in trouble', 'mayday', 'I need help'],
-    es: ['mi amigo ha desaparecido en el agua', 'me estoy ahogando', 'me ahogo', 'alguien se está ahogando', 'estamos perdidos en el mar', 'no respira', 'socorro', 'un nadador está en apuros', 'necesito ayuda', 'auxilio']
+      'elle ne respire plus', 'il est inconscient', 'on est emportés au large', 'mon ami n’est pas remonté', 'SOS', 'help!!', 'noyade en cours',
+      /* Relecture de la v18 : emporté par le courant, en ce moment. */
+      'mon copain est pris dans une baïne il arrive pas à revenir', 'mon pote se fait emporter par le courant', 'un courant m’emporte', 'mon fils a été emporté par une vague', 'je suis coincé dans une baïne'],
+    en: ['my friend is missing in the water', 'I’m drowning', 'someone is drowning', 'he is not breathing', 'we are lost at sea', 'she got swept out', 'my son disappeared underwater', 'a swimmer is in trouble', 'mayday', 'I need help',
+      'help my friend is being dragged by the current', 'my kid got pulled out by the current', 'im caught in a rip', 'i cant get back to shore'],
+    es: ['mi amigo ha desaparecido en el agua', 'me estoy ahogando', 'me ahogo', 'alguien se está ahogando', 'estamos perdidos en el mar', 'no respira', 'socorro', 'un nadador está en apuros', 'necesito ayuda', 'auxilio',
+      'estoy atrapado en una corriente', 'no puedo volver a la orilla']
   };
   for (const [lang, qs] of Object.entries(calls)) for (const q of qs) {
     const a = guide({ lang }).reply(q);
@@ -195,7 +199,8 @@ test('changement de sujet : une nouvelle question ne reprend ni l’intention ni
     [['Quelle combinaison pour Hossegor en janvier ?', 'kite à Dakhla en novembre, c’est bien ?'], 'when', /^Lagune de Dakhla en novembre \(kitesurf\) : niveau/, /Repère combinaison/],
     [['When is the best time for Bali?', 'spots en Allemagne ?'], 'where', /^Allemagne : \d+ spots/, /meilleurs mois/],
     [['Quand partir à Hossegor ?', 'c’est comment Bali ?'], 'where', /^Bali : /, /Hossegor/],
-    [['Hossegor, c’est dangereux ?', 'qu’est-ce que je dois emporter pour Bali ?'], 'gear', /Bali compte plusieurs spots/, /danger estimé/]
+    /* Une région pour le matériel : l’eau moyenne de ses spots et le repère de combinaison (relecture de la v18). */
+    [['Hossegor, c’est dangereux ?', 'qu’est-ce que je dois emporter pour Bali ?'], 'gear', /^Bali en décembre : eau/, /danger estimé/]
   ];
   for (const [qs, intent, want, never] of cases) {
     const a = last(qs), out = text(a);

@@ -498,6 +498,7 @@ Langue : es.
 
 ```text
 No doy consejos médicos. Sal del agua, avisa a los socorristas y llama a emergencias si es grave.
+Dime el país en el que estás y te doy su número de emergencia.
   [suggestions] Números de emergencia | Consejos de seguridad
 ```
 

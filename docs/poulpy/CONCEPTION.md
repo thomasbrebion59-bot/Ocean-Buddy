@@ -113,6 +113,19 @@ Jauge de danger : « rochers isolés » ne compte plus pour l'isolement du spot 
 
 Sécurité d'un pays : un conseil du guide qui parle de « l'île » ou du « parc » sans nommer de lieu est écarté (au Costa Rica, « l'île » est l'île du Coco) ; les lignes de danger des fiches du pays prennent le relais.
 
+### Relecture de l'élargissement (3 décembre 2026)
+
+La relecture a trouvé 38 défauts ; chacun a son test dans `tests/poulpy-sujets.test.js` (« relecture 1 » à « relecture 38 »).
+
+- **Appels à l'aide** : quelqu'un emporté par le courant en ce moment (« un courant m'emporte », « im caught in a rip », « estoy atrapado en una corriente »), une morsure, une crise cardiaque, un malaise ou un saignement en cours. Une question au conditionnel (« que faire si on est pris dans une baïne ? ») reste une question. Emporté par un courant, la consigne publiée (« ne lutte pas de face… ») suit celle des secours.
+- **Détresse** : plus de tournures (« plus rien n'a de sens », « i dont want to be here anymore », « estoy harto de vivir ») ; se noyer soi-même est une détresse, pas une consigne de noyade. Jamais « Ma réponse ne change pas » devant une détresse, un non-nageur ou une humeur.
+- **Santé** : se sentir mal après une plongée (les secours et le centre de plongée), après une baignade ou une piqûre ; un rhume ou une otite avant d'aller à l'eau ; des plaques rouges après le soleil. Jamais l'humeur « triste » pour un malaise du corps.
+- **Demandes risquées** : seul n'importe où dans la phrase, drogues, plonger puis prendre l'avion (le délai vient du centre de plongée, jamais un chiffre), 30 nœuds et plus en kite ou en windsurf, plonger sans brevet (un baptême, lui, se fait sans brevet), seul la nuit.
+- **Non-nageur** : « nage pas », « not a swimmer », « no nada » ; brassards ou gilet pour un enfant.
+- **Sujets** : « demain » qui date un départ n'est pas une prévision ; « vacances scolaires », l'avion avec une plage demandée, la saison sèche (les mois les plus secs des normales de pluie) ou « trop petite » ne volent plus une recherche ; une alerte météo officielle n'est pas une notification de l'app ; un nom porté par plusieurs spots (« Blue Hole ») fait demander lequel ; la Bretagne ne prend plus la Nouvelle-Bretagne.
+- **Saison d'un pays ou d'une région** : « et en juillet ? » donne le niveau du mois, sport par sport ; « et pour débuter ? » les meilleurs mois des spots de ce niveau.
+- **Politesses** : une politesse en tête (« thanks! what about Portugal? ») ne mange plus la reprise ; une humeur avec une vraie question reçoit un mot puis la réponse ; « tu peux m'aider ? » reçoit « Avec plaisir », et une question hors de la mer « hors de mon océan ».
+
 ## Langues
 
 Les phrases sont écrites en français dans le code, extraites par `scripts/i18n-extract.cjs`, traduites à la main dans `locales/translations/{en,es}.json` (les phrases de la v18 forment un bloc contigu à la fin de chaque fichier). Les noms de régions qui changent d'une langue à l'autre (« Canaries », « Majorque ») sont traduits de la même façon. Le moteur traduit chaque gabarit avec `obT` puis y place les valeurs. Les messages portent `data-no-i18n` : ni la question de l'utilisateur ni une réponse déjà traduite ne sont retraduites. Les questions sont comprises en français, en anglais et en espagnol quelle que soit la langue de l'app.
@@ -127,6 +140,6 @@ Lecteurs d'écran : une carte de spot se nomme par tout son contenu (lieu, nivea
 
 - `tests/poulpy-brain.test.js` : entités, intentions (46 questions en trois langues), suites, contexte de l'écran, exactitude face aux données (saisons, eau, urgences des 118 pays, guide et cultures en trois langues, budget, relevés), chargement à la demande, conversations au hasard.
 - `tests/poulpy-adverse.test.js` : les questions pièges de la relecture du 3 décembre, en trois langues. Appels à l'aide dits autrement, demandes risquées (jamais de carte), adéquation au niveau et aux enfants, changements de sujet, « mes voyages », façons de demander quoi emporter, appareils et services, relances sans impasse, répétitions, recherches sans résultat, sécurité d'un pays, écran changé pendant la discussion.
-- `tests/poulpy-sujets.test.js` (v18) : les questions des quatre profils, en trois langues, avec des reformulations. Détresse, alcool, non-nageur, santé hors de l'eau, politesses et humeur, aide sur l'app, sujets hors des fiches, sujets tirés des données ; chaque fait attendu est recalculé depuis les données.
+- `tests/poulpy-sujets.test.js` (v18) : les questions des quatre profils, en trois langues, avec des reformulations. Détresse, alcool, non-nageur, santé hors de l'eau, politesses et humeur, aide sur l'app, sujets hors des fiches, sujets tirés des données ; chaque fait attendu est recalculé depuis les données. Puis un test par défaut de la relecture de l'élargissement (« relecture 1 » à « relecture 38 »).
 - `tests/poulpy-knowledge.test.js`, `tests/poulpy-textes.test.js`, `tests/poulpy-interface.test.js`, `tests/security-poulpy-client.test.mjs` : repères et aide, règles de texte et traductions, balisage et styles, discussion entière dans un faux DOM sans aucun appel réseau.
 - `node scripts/poulpy-essais.cjs` écrit `docs/poulpy/ESSAIS.md` (86 questions, leurs réponses et la vérification de chaque fait ; les 53 dernières sont celles de la relecture, avec ce que Poulpy répondait avant) et `docs/poulpy/ESSAIS-SUJETS.md` (39 questions des sujets élargis, v18). `--check` vérifie les deux.

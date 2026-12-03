@@ -314,7 +314,9 @@ test('urgences : le numéro de countryEmergency pour chaque pays, et rien d’in
 });
 
 test('santé et plongée : aucun conseil au-delà des fiches, et jamais le numéro d’une conversation passée', () => {
-  for (const q of ['je me suis fait piquer par une méduse', 'I cut my foot on the reef, it is bleeding', 'me ha picado una medusa', 'mon ami fait un malaise', 'combien de paliers de décompression à 40 m ?']) {
+  /* « Mon ami fait un malaise » est un accident en cours : un appel à l’aide (relecture de la v18, tests/poulpy-sujets.test.js). */
+  assert.equal(guide().reply('mon ami fait un malaise').intent, 'emergency');
+  for (const q of ['je me suis fait piquer par une méduse', 'I cut my foot on the reef, it is bleeding', 'me ha picado una medusa', 'combien de paliers de décompression à 40 m ?']) {
     const g = guide(); g.reply('Quelle est la monnaie en Indonésie ?');
     const a = g.reply(q);
     assert.equal(a.intent, 'medical', q);
