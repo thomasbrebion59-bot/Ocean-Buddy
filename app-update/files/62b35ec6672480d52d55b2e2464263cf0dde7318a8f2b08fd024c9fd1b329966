@@ -39,7 +39,7 @@ function showEcoLog(){
       + '<p>Ton carnet écolo, geste par geste.</p></div></div><div class="eco-l">';
   h+= ecoLog.length ? ecoLog.map(function(g){
         return '<div class="eco-g"><div class="eco-t">'+esc(g.t)+'</div>'
-             + '<div class="eco-m">'+(g.l?esc(g.l)+' · ':'')+esc(g.d)+'</div></div>';
+             + '<div class="eco-m">'+(g.l?esc(g.l)+', ':'')+esc(g.d)+'</div></div>';
       }).join('')
     : '<p class="eco-empty">Aucun geste enregistré pour l\'instant. Les défis écolo et les gestes des fiches spots viennent ici.</p>';
   h+='</div>';
@@ -109,12 +109,13 @@ var _octoSeq=0;
    une balise div — ce que faisaient les avatars du chat et l'en-tete du quiz —
    il ne dessine rien : on ne voyait qu'une pastille blanche vide. */
 function octoTag(){
-  return '<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">'
+  return '<svg class="poulpy-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">'
        + poulpySVG() + '</svg>';
 }
+/* Poulpy entier (casquette et tentacules compris) dans les avatars ronds : image carrée réduite et centrée, jamais rognée. */
 function poulpySVG(){
-  const asset=window.OceanPoulpy?window.OceanPoulpy.src(window.OceanPoulpy.context()):'assets/poulpy/scenes/travel-v2.webp';
-  return '<image href="'+asset+'" x="0" y="0" width="140" height="140" preserveAspectRatio="xMidYMid slice"/>';
+  if(window.OceanPoulpy)return window.OceanPoulpy.svgImage(window.OceanPoulpy.context());
+  return '<image href="assets/poulpy/adulte/voyageur.webp" x="12.6" y="12.6" width="114.8" height="114.8" preserveAspectRatio="xMidYMid meet"/>';
 }
 
 /* ================= OCEAN SCENE (rich) ================= */
@@ -238,9 +239,9 @@ function spotSports(s){
 }
 function spotCardMeta(s){
   const live=LIVE[s.id]||{};
-  if(!live.live)return '<span class="spot-preview">'+spotSports(s).slice(0,3).map(id=>SPORTMAP[id].label).join(' · ')+'</span>';
+  if(!live.live)return '<span class="spot-preview">'+spotSports(s).slice(0,3).map(id=>SPORTMAP[id].label).join(', ')+'</span>';
   const checked=live.fetchedAt?new Date(live.fetchedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
-  return `<span>${icoWind()} ${esc(live.wind||'—')}</span><span>${icoSwell()} ${esc(live.swell||'—')}</span><span>${icoTemp()} ${esc(live.temp||'—')}</span><span class="live-dot" title="${checked?`Modèle Open-Meteo · consulté à ${checked}`:'Modèle Open-Meteo'}"></span>`;
+  return `<span>${icoWind()} ${esc(ud(live.wind||'—'))}</span><span>${icoSwell()} ${esc(ud(live.swell||'—'))}</span><span>${icoTemp()} ${esc(ud(live.temp||'—'))}</span><span class="live-dot" title="${checked?`Modèle Open-Meteo, consulté à ${checked}`:'Modèle Open-Meteo'}"></span>`;
 }
 /* Jauge de danger calculée : le poids le plus fort parmi les lignes de danger, de 1 à 4 (barème validé le
    20 octobre 2026). Même normalisation que dangerWords : sans accents ni casse, mots entiers (« approche »
@@ -269,7 +270,7 @@ function spotCard(s){
   /* Aucune ligne de danger : la jauge ne dit pas « sans danger », elle dit « non évalué ».
      Sinon c'est une estimation d'Ocean Buddy, et celle tirée du carnet le dit aussi. */
   const gauge=dangerGauge(s),unrated=gauge.n===null;
-  const dangerLabel=unrated?'Danger non évalué':gauge.basis==='carnet'?`Danger estimé : ${gauge.n} sur 4 · estimation Ocean Buddy · carnet non vérifié`:`Danger estimé : ${gauge.n} sur 4 · estimation Ocean Buddy`;
+  const dangerLabel=unrated?'Danger non évalué':gauge.basis==='carnet'?`Danger estimé : ${gauge.n} sur 4, estimation Ocean Buddy, carnet non vérifié`:`Danger estimé : ${gauge.n} sur 4, estimation Ocean Buddy`;
   let dots='';for(let i=0;i<4;i++)dots+=`<span class="dot ${!unrated&&i<gauge.n?'on':''}"></span>`;
   const sports=spotSports(s),sp=sports.slice(0,6).map(id=>`<span title="${esc(SPORTMAP[id].label)}">${sportIcon(id)}</span>`).join('');
   const dist=(nearMode&&userPos)?spotDist(s):null;
@@ -405,7 +406,7 @@ var SPOT_PAGE=30, spotShown=SPOT_PAGE;
    L'écran ouvrait sur 118 fiches à faire défiler : un inventaire, pas un choix.
    On entre par une page de sélection, chaque monde avec sa lumière et sa
    silhouette. La répartition vient du champ `loc` de chaque spot. */
-var WORLDS=[{"id":"fr","lab":"France","sub":"Landes · Bretagne · Méditerranée","c":["#c6e2f8","#7ab8e0","#2b86c0","#12608f","#ffffff","#c2d4e1"],"sun":[214,28,17],"art":"<path fill=\"url(#wsh-fr)\" d=\"M40 78V34Q62 25 98 30L112 36L166 46L170 78H150V60Q150 51 139 51Q128 51 128 60V78Z\"/>\n    <path fill=\"#1b4a6b\" opacity=\".20\" d=\"M112 36L166 46L170 78H150V60Q150 51 139 51Z\"/>\n    <path fill=\"url(#wsh-fr)\" d=\"M186 78l8-36 8 36Z\"/>\n    <path fill=\"#1b4a6b\" opacity=\".20\" d=\"M194 42l8 36h-4Z\"/>\n    <path fill=\"url(#wsh-fr)\" d=\"M0 78V60q18-7 34-2v20Z\" opacity=\".8\"/>\n    <path fill=\"url(#wsh-fr)\" d=\"M300 78V68q28-9 60-4v14Z\" opacity=\".75\"/>"},{"id":"eu","lab":"Europe","sub":"Portugal · Espagne · Norvège","c":["#e3ecf3","#a8c4d6","#22759c","#0d4767","#9db6c7","#4d6779"],"sun":[176,24,15],"art":"<g fill=\"url(#wsh-eu)\">\n      <path d=\"M0 78V56q44-16 86-6l24 8v20Z\"/>\n      <path d=\"M250 78V68q36-13 72-8l38 6v12Z\"/>\n    </g>\n    <g fill=\"#f8fbfd\">\n      <path d=\"M50 64l4-28h18l4 28Z\"/>\n      <rect x=\"48\" y=\"31\" width=\"30\" height=\"5\" rx=\"2\"/>\n      <rect x=\"55\" y=\"21\" width=\"16\" height=\"10\"/>\n      <path d=\"M52 21h22l-11-9Z\"/>\n    </g>\n    <circle cx=\"63\" cy=\"26\" r=\"3.6\" fill=\"#ffd35e\"/>\n    <g fill=\"#e05a49\"><rect x=\"55\" y=\"40\" width=\"16\" height=\"5\"/><rect x=\"53\" y=\"52\" width=\"20\" height=\"5\"/></g>"},{"id":"af","lab":"Afrique","sub":"Maroc · Mer Rouge · Maurice","c":["#ffeccb","#ffbe86","#1cadc2","#0f7b98","#f1d29c","#cb9c5e"],"sun":[58,32,19],"art":"<path fill=\"url(#wsh-af)\" d=\"M0 78V62q66-26 138-12 60 12 118-6 52-15 104 4v30Z\"/>\n    <path fill=\"#ffffff\" opacity=\".22\" d=\"M0 78V62q66-26 138-12l-52 28Z\"/>\n    <path stroke=\"#6b5334\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\" d=\"M118 74q1-18 11-30\"/>\n    <g fill=\"#3f7a52\">\n      <path d=\"M129 44q-18-3-24 7 13-3 24-3Z\"/>\n      <path d=\"M129 44q17-6 25 4-13-2-25-1Z\"/>\n      <path d=\"M129 44q-10-14-24-13 10 5 24 15Z\"/>\n      <path d=\"M129 44q10-15 25-13-11 5-25 15Z\"/>\n    </g>"},{"id":"na","lab":"Amérique du Nord","sub":"Californie · Hawaï · Caraïbes","c":["#ffdcc6","#f79a86","#2f8dc6","#175f8d","#829584","#42574a"],"sun":[212,32,20],"art":"<path fill=\"url(#wsh-na)\" d=\"M0 78V48q34-16 74-8l92 14v24Z\"/>\n    <g fill=\"#2c4b3f\">\n      <path d=\"M28 44l8-18 8 18Z\"/><path d=\"M30 36l6-14 6 14Z\"/>\n      <path d=\"M64 41l9-20 9 20Z\"/><path d=\"M66 32l7-15 7 15Z\"/>\n      <path d=\"M104 45l7-16 7 16Z\"/>\n    </g>\n    <path fill=\"url(#wsh-na)\" opacity=\".6\" d=\"M262 78V68q34-12 66-5l32 6v9Z\"/>"},{"id":"sa","lab":"Amérique du Sud","sub":"Pérou · Brésil · Chili","c":["#ffeac6","#f6b06d","#2091ba","#0d5f81","#c68f68","#83583c"],"sun":[214,30,18],"art":"<path fill=\"url(#wsh-sa)\" d=\"M0 78V52q56-15 108-2 56 14 110 4 60-10 142-16v40Z\"/>\n    <path fill=\"#1b4a6b\" opacity=\".13\" d=\"M0 78V52q56-15 108-2l-64 28Z\"/>\n    <g fill=\"#3d7a4f\">\n      <path d=\"M152 78V36q0-7 6-7t6 7v42Z\"/>\n      <path d=\"M140 78V54q0-9 9-9v33Z\"/>\n      <path d=\"M176 78V48q0-9-9-9v39Z\"/>\n      <path d=\"M206 78V58q0-5 4-5t4 5v20Z\"/>\n      <path d=\"M198 78V66q0-6 6-6v18Z\"/>\n    </g>"},{"id":"as","lab":"Asie","sub":"Indonésie · Maldives · Japon","c":["#e2f6f2","#a8e3dd","#19bbb0","#0c7b81","#b9cdc2","#5e7d72"],"sun":[64,30,16],"art":"<g fill=\"url(#wsh-as)\">\n      <path d=\"M22 78V52q0-12 10-12t10 12v26Z\"/>\n      <path d=\"M62 78V28q0-18 16-18t16 18v50Z\"/>\n      <path d=\"M112 78V46q0-13 11-13t11 13v32Z\"/>\n      <path d=\"M244 78V56q0-11 9-11t9 11v22Z\"/>\n    </g>\n    <g fill=\"#1b4a6b\" opacity=\".16\">\n      <path d=\"M78 10q16 0 16 18v50h-10V28q0-14-6-18Z\"/>\n      <path d=\"M123 33q11 0 11 13v32h-7V46q0-10-4-13Z\"/>\n    </g>\n    <g fill=\"#2f5245\">\n      <path d=\"M62 30q16-13 32 0-16-5-32 0Z\"/>\n      <path d=\"M22 53q10-8 20 0-10-3-20 0Z\"/>\n      <path d=\"M112 47q11-9 22 0-11-3-22 0Z\"/>\n      <path d=\"M244 57q9-7 18 0-9-3-18 0Z\"/>\n    </g>"},{"id":"oc","lab":"Océanie","sub":"Australie · Tahiti · Fidji","c":["#d5edf9","#84c8e9","#1599d8","#0a5288","#7c92a8","#3a4c63"],"sun":[66,28,15],"art":"<path fill=\"url(#wsh-oc)\" d=\"M92 78l58-44q10-8 20 0l62 44Z\"/>\n    <path fill=\"#ffffff\" opacity=\".20\" d=\"M92 78l58-44q10-8 20 0l-26 44Z\"/>\n    <path fill=\"#16283c\" opacity=\".20\" d=\"M170 34l62 44h-38Z\"/>\n    <path fill=\"#f6fafc\" opacity=\".78\" d=\"M149 35q11-7 22 0-5-7-11-7t-11 7Z\"/>\n    <path fill=\"url(#wsh-oc)\" opacity=\".5\" d=\"M282 78V70q30-10 60-4l18 4v8Z\"/>"}];
+var WORLDS=[{"id":"fr","lab":"France","sub":"Landes, Bretagne, Méditerranée","c":["#c6e2f8","#7ab8e0","#2b86c0","#12608f","#ffffff","#c2d4e1"],"sun":[214,28,17],"art":"<path fill=\"url(#wsh-fr)\" d=\"M40 78V34Q62 25 98 30L112 36L166 46L170 78H150V60Q150 51 139 51Q128 51 128 60V78Z\"/>\n    <path fill=\"#1b4a6b\" opacity=\".20\" d=\"M112 36L166 46L170 78H150V60Q150 51 139 51Z\"/>\n    <path fill=\"url(#wsh-fr)\" d=\"M186 78l8-36 8 36Z\"/>\n    <path fill=\"#1b4a6b\" opacity=\".20\" d=\"M194 42l8 36h-4Z\"/>\n    <path fill=\"url(#wsh-fr)\" d=\"M0 78V60q18-7 34-2v20Z\" opacity=\".8\"/>\n    <path fill=\"url(#wsh-fr)\" d=\"M300 78V68q28-9 60-4v14Z\" opacity=\".75\"/>"},{"id":"eu","lab":"Europe","sub":"Portugal, Espagne, Norvège","c":["#e3ecf3","#a8c4d6","#22759c","#0d4767","#9db6c7","#4d6779"],"sun":[176,24,15],"art":"<g fill=\"url(#wsh-eu)\">\n      <path d=\"M0 78V56q44-16 86-6l24 8v20Z\"/>\n      <path d=\"M250 78V68q36-13 72-8l38 6v12Z\"/>\n    </g>\n    <g fill=\"#f8fbfd\">\n      <path d=\"M50 64l4-28h18l4 28Z\"/>\n      <rect x=\"48\" y=\"31\" width=\"30\" height=\"5\" rx=\"2\"/>\n      <rect x=\"55\" y=\"21\" width=\"16\" height=\"10\"/>\n      <path d=\"M52 21h22l-11-9Z\"/>\n    </g>\n    <circle cx=\"63\" cy=\"26\" r=\"3.6\" fill=\"#ffd35e\"/>\n    <g fill=\"#e05a49\"><rect x=\"55\" y=\"40\" width=\"16\" height=\"5\"/><rect x=\"53\" y=\"52\" width=\"20\" height=\"5\"/></g>"},{"id":"af","lab":"Afrique","sub":"Maroc, Mer Rouge, Maurice","c":["#ffeccb","#ffbe86","#1cadc2","#0f7b98","#f1d29c","#cb9c5e"],"sun":[58,32,19],"art":"<path fill=\"url(#wsh-af)\" d=\"M0 78V62q66-26 138-12 60 12 118-6 52-15 104 4v30Z\"/>\n    <path fill=\"#ffffff\" opacity=\".22\" d=\"M0 78V62q66-26 138-12l-52 28Z\"/>\n    <path stroke=\"#6b5334\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\" d=\"M118 74q1-18 11-30\"/>\n    <g fill=\"#3f7a52\">\n      <path d=\"M129 44q-18-3-24 7 13-3 24-3Z\"/>\n      <path d=\"M129 44q17-6 25 4-13-2-25-1Z\"/>\n      <path d=\"M129 44q-10-14-24-13 10 5 24 15Z\"/>\n      <path d=\"M129 44q10-15 25-13-11 5-25 15Z\"/>\n    </g>"},{"id":"na","lab":"Amérique du Nord","sub":"Californie, Hawaï, Caraïbes","c":["#ffdcc6","#f79a86","#2f8dc6","#175f8d","#829584","#42574a"],"sun":[212,32,20],"art":"<path fill=\"url(#wsh-na)\" d=\"M0 78V48q34-16 74-8l92 14v24Z\"/>\n    <g fill=\"#2c4b3f\">\n      <path d=\"M28 44l8-18 8 18Z\"/><path d=\"M30 36l6-14 6 14Z\"/>\n      <path d=\"M64 41l9-20 9 20Z\"/><path d=\"M66 32l7-15 7 15Z\"/>\n      <path d=\"M104 45l7-16 7 16Z\"/>\n    </g>\n    <path fill=\"url(#wsh-na)\" opacity=\".6\" d=\"M262 78V68q34-12 66-5l32 6v9Z\"/>"},{"id":"sa","lab":"Amérique du Sud","sub":"Pérou, Brésil, Chili","c":["#ffeac6","#f6b06d","#2091ba","#0d5f81","#c68f68","#83583c"],"sun":[214,30,18],"art":"<path fill=\"url(#wsh-sa)\" d=\"M0 78V52q56-15 108-2 56 14 110 4 60-10 142-16v40Z\"/>\n    <path fill=\"#1b4a6b\" opacity=\".13\" d=\"M0 78V52q56-15 108-2l-64 28Z\"/>\n    <g fill=\"#3d7a4f\">\n      <path d=\"M152 78V36q0-7 6-7t6 7v42Z\"/>\n      <path d=\"M140 78V54q0-9 9-9v33Z\"/>\n      <path d=\"M176 78V48q0-9-9-9v39Z\"/>\n      <path d=\"M206 78V58q0-5 4-5t4 5v20Z\"/>\n      <path d=\"M198 78V66q0-6 6-6v18Z\"/>\n    </g>"},{"id":"as","lab":"Asie","sub":"Indonésie, Maldives, Japon","c":["#e2f6f2","#a8e3dd","#19bbb0","#0c7b81","#b9cdc2","#5e7d72"],"sun":[64,30,16],"art":"<g fill=\"url(#wsh-as)\">\n      <path d=\"M22 78V52q0-12 10-12t10 12v26Z\"/>\n      <path d=\"M62 78V28q0-18 16-18t16 18v50Z\"/>\n      <path d=\"M112 78V46q0-13 11-13t11 13v32Z\"/>\n      <path d=\"M244 78V56q0-11 9-11t9 11v22Z\"/>\n    </g>\n    <g fill=\"#1b4a6b\" opacity=\".16\">\n      <path d=\"M78 10q16 0 16 18v50h-10V28q0-14-6-18Z\"/>\n      <path d=\"M123 33q11 0 11 13v32h-7V46q0-10-4-13Z\"/>\n    </g>\n    <g fill=\"#2f5245\">\n      <path d=\"M62 30q16-13 32 0-16-5-32 0Z\"/>\n      <path d=\"M22 53q10-8 20 0-10-3-20 0Z\"/>\n      <path d=\"M112 47q11-9 22 0-11-3-22 0Z\"/>\n      <path d=\"M244 57q9-7 18 0-9-3-18 0Z\"/>\n    </g>"},{"id":"oc","lab":"Océanie","sub":"Australie, Tahiti, Fidji","c":["#d5edf9","#84c8e9","#1599d8","#0a5288","#7c92a8","#3a4c63"],"sun":[66,28,15],"art":"<path fill=\"url(#wsh-oc)\" d=\"M92 78l58-44q10-8 20 0l62 44Z\"/>\n    <path fill=\"#ffffff\" opacity=\".20\" d=\"M92 78l58-44q10-8 20 0l-26 44Z\"/>\n    <path fill=\"#16283c\" opacity=\".20\" d=\"M170 34l62 44h-38Z\"/>\n    <path fill=\"#f6fafc\" opacity=\".78\" d=\"M149 35q11-7 22 0-5-7-11-7t-11 7Z\"/>\n    <path fill=\"url(#wsh-oc)\" opacity=\".5\" d=\"M282 78V70q30-10 60-4l18 4v8Z\"/>"}];
 var SPOT_WORLD=Object.fromEntries(SPOTS.map(spot=>[spot.id,spot.world]));
 var spotWorld=null,spotCountry=null;
 /* Pays dérivé du catalogue : cette étape garde les données locales et évite
@@ -426,6 +427,10 @@ function countryOf(s){
   for(var i=0;i<COUNTRY_RULES.length;i++)if(new RegExp(COUNTRY_RULES[i][0],'i').test(text))return COUNTRY_RULES[i][1];
   return 'Autres destinations';
 }
+/* Pays (et régions ultrapériphériques) de l’Union européenne, tels que les nomme countryOf. */
+/* 112 aussi valable en Norvège, Islande, Suisse et au Royaume-Uni : le rappel y garde son sens. */
+const EU_COUNTRY=/^(royaume-uni|ecosse|pays-de-galles|angleterre|norvege|islande|suisse|france|pyrenees-atlantiques|espagne|portugal|italie|grece|croatie|malte|chypre|irlande|allemagne|autriche|belgique|danemark|finlande|suede|pays-bas|pologne|slovenie|hongrie|estonie|lettonie|lituanie|bulgarie|roumanie|tchequie|slovaquie|luxembourg|guadeloupe|martinique|guyane|la-reunion|reunion|mayotte|saint-martin|canaries|madere|acores)\b/;
+function inEU(s){var c=String(countryOf(s)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'-');return EU_COUNTRY.test(c);}
 function countryId(label){return searchable(label).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function inWorld(s){ return (!spotWorld||spotWorld==='all'||SPOT_WORLD[s.id]===spotWorld) && (!spotCountry||countryOf(s)===spotCountry); }
 function worldOf(id){ for(var i=0;i<WORLDS.length;i++) if(WORLDS[i].id===id) return WORLDS[i]; return null; }
@@ -607,15 +612,42 @@ function syncViewBtn(v){
   b.setAttribute('title', onMap ? 'Liste' : 'Carte');
   b.classList.toggle('on', onMap);
 }
+/* Bas de la page « Le coin » : « Le guide de l’Inde » ouvre la page du pays (cultures-boot.js, data-cult-open). Le nom du
+   pays et son article viennent d’OceanCultures.guideLink, dans la langue de l’interface (« Guide to India »). */
+/* Lieu de la fiche (bouton vers la page du pays, libellé lu) et carte « Le guide de … » du bas de « Le coin ». Repeint aussi quand le guide des pays
+   est prêt, pour une fiche restaurée avant son chargement (relance du WebView, revue du 2 déc. 2026). */
+function paintSpotLoc(s,_cty){
+  document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span>'+(window.OceanCultures&&OceanCultures.guideLink?'<span class="sr-only" translate="no" data-no-i18n>, '+esc(OceanCultures.guideLink(_cty))+'</span>':'')+'</button>':uic('pin')+' '+esc(s.loc);
+  renderCountryGuideLink(_cty);
+}
+addEventListener('ob-cultures-ready',function(){var s=currentSpot&&SPOTS.find(function(x){return x.id===currentSpot;});if(!s||!document.getElementById('dLoc'))return;paintSpotLoc(s,!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'');});
+function renderCountryGuideLink(country){
+  const page=document.querySelector('#detail .dcat[data-cat="infos"]');if(!page)return;
+  let a=document.getElementById('dCountryGuide');
+  if(!country||!window.OceanCultures||typeof OceanCultures.guideLink!=='function'){if(a)a.hidden=true;return;}
+  if(!a){a=document.createElement('button');a.type='button';a.id='dCountryGuide';a.className='cg-link';a.dataset.cultFrom='fiche-coin';}
+  if(a.parentNode!==page||a.nextElementSibling)page.append(a);
+  a.dataset.cultOpen=country;a.hidden=false;
+  /* Carte du guide (maquette « le coin », 29 nov.) : la photo d'un autre spot du pays, sinon celle du spot ; sans photo, le globe. */
+  var other=SPOTS.find(function(x){return x.id!==currentSpot&&x.country===country&&spotPhotoUrl(x.id,480);});
+  var ph=spotPhotoUrl(other?other.id:currentSpot,480);
+  a.innerHTML=(ph?'<img class="cg-link-img" src="'+esc(ph)+'" alt="" width="224" height="168" loading="lazy" decoding="async" draggable="false">':'')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="cg-link-globe'+(ph?' cg-link-globe-off':'')+'"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 3 4 5.9 4 9s-1.4 6-4 9c-2.6-3-4-5.9-4-9s1.4-6 4-9z"/></svg><span><b translate="no" data-no-i18n>'+esc(OceanCultures.guideLink(country))+'</b><small>Culture, sports et spots du pays</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+}
+/* Trois vues dans Explorer : Liste, Carte et Pays (guide des pays, 29 nov. 2026 : #countryView, rempli par cultures.js). */
 function setView(v){
+  if(v!=='map'&&v!=='countries')v='list';
+  const cv=document.getElementById('countryView');
   document.getElementById('spots').classList.toggle('map-mode',v==='map'&&!!spotWorld);
-  if(!spotWorld){document.getElementById('listView').style.display='none';document.getElementById('mapView').style.display='none';return;}
+  document.getElementById('spots').classList.toggle('countries-mode',v==='countries'&&!!spotWorld);
+  if(!spotWorld){document.getElementById('listView').style.display='none';document.getElementById('mapView').style.display='none';if(cv)cv.style.display='none';return;}
   syncViewBtn(v);
   if(v!=='map'&&typeof setMapFull==='function')setMapFull(false);
   const list=document.getElementById('listView'),map=document.getElementById('mapView');
   document.getElementById('vtList').classList.toggle('active',v==='list');
   document.getElementById('vtMap').classList.toggle('active',v==='map');
   list.style.display=v==='list'?'':'none';map.style.display=v==='map'?'':'none';
+  if(cv){cv.style.display=v==='countries'?'':'none';
+    if(v==='countries'&&window.OceanCultures)OceanCultures.ensure().then(x=>x.renderCountries(cv)).catch(()=>{cv.innerHTML='<p class="cty-off">La liste des pays n’a pas pu s’ouvrir. Vérifie ta connexion puis réessaie.</p>';});}
   if(v==='map'){mScale=1;mX=0;mY=0;renderMap(true);
     /* on recadre a CHAQUE ouverture, pas seulement a la premiere :
        sinon on retombe sur la vue calculee quand le conteneur n'avait
@@ -706,11 +738,12 @@ function spotPhotoUrl(id,w){
   const photo=window.OceanPhotos?.lead(id,activeSport)||window.SPOT_PHOTOS?.[id]||SPOTS.find(s=>s.id===id)?.photo;
   return photo?(w<=480&&photo.thumb?photo.thumb:photo.src):null;
 }
-/* Spot sans photo : l'illustration Poulpy de l'activité, jamais une image vide. */
+/* Spot sans photo : le Poulpy de l'activité, jamais une image vide. Les personnages sont détourés : poulpy-adulte.css
+   les montre entiers (contain) sur un fond calme, quel que soit le cadre. */
 function spotIllustration(id,act){
   const s=SPOTS.find(x=>x.id===id),a=act||(s?spotSports(s)[0]:'');
-  const file=/plongee|snorkeling/.test(a)?'dive.webp':/paddle|kayak/.test(a)?'paddle-v2.webp':/surf|bodyboard|kitesurf|windsurf/.test(a)?'surf-v2.webp':'travel-v2.webp';
-  return 'assets/poulpy/scenes/'+file;
+  const file=/plongee|snorkeling/.test(a)?'plongeur':/paddle|kayak/.test(a)?'paddle':/kitesurf|windsurf/.test(a)?'kitesurfeur':/surf|bodyboard/.test(a)?'surfeur':'voyageur';
+  return 'assets/poulpy/adulte/'+file+'.webp';
 }
 /* Laisse le navigateur choisir entre la miniature et la grande photo. */
 function spotPhotoSrcset(id){
@@ -722,7 +755,7 @@ function spotPhotoSrcset(id){
 function spotPhotoCredit(id){
   const photo=window.OceanPhotos?.lead(id,activeSport)||window.SPOT_PHOTOS?.[id]||SPOTS.find(s=>s.id===id)?.photo;
   if(photo&&(photo.ai||photo.label==='Illustration'))return 'Illustration, ce n’est pas une photo du lieu';
-  return photo?photo.author+' · '+photo.license+' — Wikimedia Commons':'';
+  return photo?photo.author+', '+photo.license+', Wikimedia Commons':'';
 }
 /* Numéro d'urgence selon le champ « country » du spot, par égalité exacte sur le nom normalisé
    (minuscules, sans accents, tirets à la place des espaces) : ni sous-chaîne, ni lecture de « loc ».
@@ -914,13 +947,46 @@ function presScroll(){
   try{ showDetailCat('preserver'); }catch(e){}
   return false;
 }
+/* Préserver (maquette « nature » du 29 nov. 2026) : un pictogramme et deux ou trois mots par geste, dans l'ordre des
+   gestes de la zone (PRESERVE). Ces mots résument le geste écrit dans PRESERVE, sans rien ajouter ; le geste entier, son
+   explication et « Je l'ai fait » (+15 XP, carnet écolo) s'ouvrent d'un toucher sur la tuile. Un geste absent d'ici garde
+   son titre entier sur la tuile. Pictogrammes : assets/pictos/pictos/. Revue du 30 nov. : deux gestes voisins n'ont jamais
+   le même pictogramme, un libellé court garde son verbe (sinon le geste entier), et VoiceOver lit le geste entier sur la
+   tuile fermée (aria-label). */
+var PRES_SHORT={
+  manche_bzh:[['Laisse de mer intacte','algue'],['Repose les blocs','rocher'],['Loin des phoques','mammifere'],['Cordages et filets','recycle']],
+  atl_iber:[['Accès aménagés','pin'],['Zéro mégot','recycle'],['Pas de véhicule','interdit'],['Signale un échouage','dauphin']],
+  medit:[['Pas d’ancre','algue'],['Garde les banquettes','feuille'],['Nacre intacte','invertebre'],['Sans nourrir','poisson']],
+  macaro:[['Vérifie la zone','pin'],['Laisse les tortues','tortue'],['Rien ne se prend','interdit']],
+  atl_nord:[['Ramasse les déchets','recycle'],['Oiseaux de loin','oiseau'],['Rince ton matériel','materiel']],
+  redsea:[['Pied hors du corail','corail'],['Crème minérale','soleil'],['Sans toucher','observer'],['Garde tes distances','requin']],
+  carib:[['Corail intact','corail'],['Palme haut','algue'],['Laisse les conques','invertebre'],['Crème minérale','soleil']],
+  bresil:[['Mangrove intacte','feuille'],['Zéro plastique','bouteille'],['Zones de ponte','tortue']],
+  pac_trop:[['Pied hors du récif','corail'],['Crème minérale','soleil'],['Sans nourrir','poisson'],['Ancre sur le sable','fond']],
+  indo_pac:[['Sans toucher','observer'],['Zéro plastique','bouteille'],['Flottabilité maîtrisée','profondeur'],['Aucun souvenir','invertebre']],
+  oc_indien:[['Le récif protège','corail'],['Garde tes distances','requin'],['Palme au-dessus','fond'],['Remporte tes déchets','recycle']],
+  pac_est:[['Sans encercler','observer'],['Bons opérateurs','bateau'],['Rien ne se prend','interdit']],
+  galapagos:[['Garde tes distances','reptile'],['N’apporte rien','interdit'],['Sentiers et guides','pin']],
+  humboldt:[['Colonies en paix','oiseau'],['Filins et hameçons','recycle'],['Laisse les coquillages','invertebre']],
+  benguela:[['Kelp intact','algue'],['Laisse venir les otaries','mammifere'],['Remporte le plastique','bouteille']],
+  cal_kelp:[['Kelp intact','algue'],['Laisse les oursins','oursin'],['Réserves marines','pin']],
+  aus_nz:[['Rince ton matériel','materiel'],['Ne touche pas les dragons de mer','poisson'],['Zones interdites','interdit']],
+  japon:[['Rien ne se prend','interdit'],['Remporte tes déchets','recycle'],['Garde tes distances','observer']],
+  atl_sud:[['Loin des baleines','mammifere'],['Contourne les colonies','oiseau'],['Remporte tout','recycle']],
+  lac_alpin:[['Roselière intacte','feuille'],['Matériel sec','materiel'],['Aucun lâcher','poisson']],
+  cenote:[['Douche avant','plan_eau'],['Sans toucher','grotte'],['Sédiment calme','fond']],
+  riviere:[['Rien à l’eau','recycle'],['Rince ton matériel','materiel'],['Évite les frayères','poisson']]
+};
 function presGeste(g,i,z){
   /* le geste n'est plus seulement lu : on peut le cocher, il part dans le
      carnet écolo avec le nom du spot, et il rapporte 15 XP. */
   var k='z:'+z+':'+i, fait=(typeof ecoHas==='function')&&ecoHas(k);
-  /* Fiche v2 : une liste simple, sans numéro (ce n'est pas une séquence) ; le bouton dit le geste, l'XP à côté. */
+  var sh=(PRES_SHORT[z]||[])[i]||[g[0],'feuille'];
   return '<li class="pres-g">'
-       + '<div class="pres-tx"><b>'+g[0]+'</b><p class="fx-note">'+g[1]+'</p>'
+       + '<button type="button" class="pres-tile" aria-expanded="false" aria-controls="presTx'+i+'" aria-label="'+String(g[0]).replace(/"/g,'&quot;')+'">'
+       + '<img class="pres-pic" src="assets/pictos/pictos/'+sh[1]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false">'
+       + '<span class="pres-k">'+sh[0]+'</span></button>'
+       + '<div class="pres-tx" id="presTx'+i+'"><b>'+g[0]+'</b><p class="fx-note">'+g[1]+'</p>'
        + '<button class="pres-do fx-pill'+(fait?' done':'')+'" data-k="'+k+'" '
        + 'onclick="presDone(this,\''+k+'\','+i+',\''+z+'\')"'+(fait?' disabled':'')+'>'
        + (fait?'✓ Fait ici':'Je l\'ai fait<span class="nx-xp">+15 XP</span>')+'</button>'
@@ -937,14 +1003,21 @@ function presDone(btn,k,i,z){
 function renderPreserve(s){
   var p=PRESERVE[SPOT_ZONE[s.id]]; if(!p) return '';
   var z=SPOT_ZONE[s.id];
-  /* Fiche v2 (onglet Nature) : l'enjeu en une phrase, puis les gestes en liste simple. */
+  /* Tuiles des gestes, puis l'enjeu de la zone d'un toucher (« Pourquoi ces gestes ? »). */
   var h='<div class="pres nx-pres" id="presBlock">'
-   + '<h3 class="fx-title">Préserver ce spot</h3><p class="fx-text nx-pres-e">'+p.e+'</p>'
-   + '<ul class="pres-l">'
+   + '<h3 class="fx-title">Préserver</h3>'
+   + '<ul class="pres-l pres-tiles" style="--n:'+Math.min(4,p.g.length)+'">'
    + p.g.map(function(g,i){ return presGeste(g,i,z); }).join('')
-   + '</ul><button type="button" class="fx-more pres-more" data-fx-reveal="#presBlock">Pourquoi ces gestes ?</button></div>';
+   + '</ul><p class="fx-text nx-pres-e">'+p.e+'</p><button type="button" class="fx-more pres-more" data-fx-reveal="#presBlock">Pourquoi ces gestes ?</button></div>';
   return h;
 }
+/* Une tuile touchée s'ouvre sur toute la largeur (geste entier, explication, « Je l'ai fait ») ; une seule à la fois. */
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('#presBlock .pres-tile'); if(!t)return;
+  var open=t.getAttribute('aria-expanded')!=='true';
+  document.querySelectorAll('#presBlock .pres-tile[aria-expanded="true"]').forEach(function(x){x.setAttribute('aria-expanded','false');x.parentNode.classList.remove('is-open');});
+  t.setAttribute('aria-expanded',String(open)); t.parentNode.classList.toggle('is-open',open);
+});
 function preserveTab(on){
   /* Fiche v2 : « Préserver » n'est plus un onglet, ses gestes suivent la faune dans « Nature ». Sans gestes pour la zone
      du spot, son panneau reste vide (renderPreserve), rien d'autre à masquer. */
@@ -968,11 +1041,13 @@ function renderFaune(s){
   function bioRank(c){ var r=BIO_ORDER[c]; return (r===undefined)?9:r; }
   faune.sort(function(a,b){ return bioRank(a[2])-bioRank(b[2]); });
 
-  var h='<div class="bio-head"><h5>'+uic('bpoisson')+' '+z.l+'</h5><p>'+z.s+'</p>'
+  /* « Qui vit ici » : titre de la page quand il n'y a pas de relevés près du spot (#dWild absent, fiche.css) ; la zone et
+     ses espèces typiques s'ouvrent alors d'emblée (replis.js). */
+  var h='<h3 class="fx-title nx-zone-title">Qui vit ici</h3><div class="bio-head"><h5>'+uic('bpoisson')+' '+z.l+'</h5><p>'+z.s+'</p>'
        +'<span class="bio-chip">'+species.length+' espèces typiques</span><a class="bio-chip act" href="#" onclick="return presScroll()">Préserver ce spot</a></div>';
 
   /* Les espèces à connaître avant d'entrer (piqûres, morsures) passent juste après la zone, toujours visibles ;
-     « À observer » et « Flore & fonds » sont regroupés (#bioObserve, #bioFlore) pour être repliés par replis.js. */
+     « À observer » (faune, flore et fonds, #bioObserve) est replié par replis.js quand le spot a des relevés. */
   if(warn.length){
     h+=bioSec('À connaître avant de te mettre à l\'eau')+'<div class="bio-warn">'
      + warn.map(function(sp){
@@ -980,18 +1055,10 @@ function renderFaune(s){
               + '<div class="bio-sci">'+sp[1]+'</div><div class="bio-t">'+sp[4]+'</div></div></div>';
        }).join('')+'</div>';
   }
-  if(faune.length){
-    var hero=faune.shift();
-    h+='<div id="bioObserve" class="bio-part">'+bioSec('À observer')
-     /* Fiche v2 : l'espèce mise en avant a le même dessin que la grille (nom et nom savant sous la photo, pas dessus). */
-     + '<div class="bio-hero">'
-     + bioPh(hero)
-     + '<div class="bio-in"><div class="bio-n">'+hero[0]+'</div><div class="bio-sci">'+hero[1]+'</div>'
-     + '<p class="bio-t">'+hero[4]+'</p></div></div>';
-    if(faune.length) h+=bioGridMore(faune);
-    h+='</div>';
-  }
-  if(flore.length) h+='<div id="bioFlore" class="bio-part">'+bioSec('Flore &amp; fonds')+bioGrid(flore,'')+'</div>';
+  /* Revue du 30 nov. (page Nature sans relevés plus longue qu'avant) : plus d'espèce mise en avant en grand ; faune puis
+     flore et fonds en une bande de cartes à faire glisser (photo et nom ; la phrase d'un toucher, fiche.css). */
+  var typ=faune.concat(flore);
+  if(typ.length) h+='<div id="bioObserve" class="bio-part">'+bioSec('À observer')+bioGrid(typ,' aria-label="Espèces typiques de la zone"')+'</div>';
   h+='<p class="bio-note"><b>Espèces typiques de cette zone, pas une liste garantie sur cette plage.</b> '
    + 'La faune change avec la saison, l\'heure et la météo. Observe sans toucher ni nourrir. '
    + 'Photos : Wikimedia Commons.</p>';
@@ -1000,25 +1067,28 @@ function renderFaune(s){
   var hp=document.getElementById('dPreserve');
   if(hp) hp.innerHTML=renderPreserve(s);
 }
-/* L'onglet faisait 2,7 écrans de haut. Quatre espèces, le reste à la demande. */
-function bioGridMore(list){
-  if(list.length<=4) return bioGrid(list,' style="margin-top:10px"');
-  var rest=list.slice(4);
-  return bioGrid(list.slice(0,4),' style="margin-top:10px"')
-    + '<button class="bio-more" onclick="bioMore(this)">'+`Voir les ${rest.length} autres espèces`+'</button>'
-    + '<div style="display:none">'+bioGrid(rest,' style="margin-top:10px"')+'</div>';
+/* Espèces typiques (Nature, maquette du 29 nov. 2026) : la carte montre la photo et le nom ; un toucher (ou Entrée)
+   l'ouvre avec sa phrase et le nom savant, un second la referme (30 nov. : la phrase aussi d'un toucher). Le texte reste
+   lu par VoiceOver. */
+function bioCardToggle(c){
+  var open=c.getAttribute('aria-expanded')!=='true';
+  c.setAttribute('aria-expanded',String(open)); c.classList.toggle('is-open',open);
 }
-function bioMore(b){
-  var d=b.nextElementSibling; if(d) d.style.display='';
-  b.parentNode.removeChild(b);
-}
+document.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('#dFaune :is(.bio-hero,.bio-c)'); if(c) bioCardToggle(c);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  var c=e.target.closest&&e.target.closest('#dFaune :is(.bio-hero,.bio-c)'); if(!c||c!==e.target)return;
+  e.preventDefault(); bioCardToggle(c);
+});
 function bioGrid(list,attr){
   var one = list.length===1;
   return '<div class="bio-grid'+(one?' one':'')+'"'+attr+'>'
        + list.map(function(sp){ return bioCard(sp,one); }).join('') + '</div>';
 }
 function bioCard(sp,wide){
-  return '<div class="bio-c'+(wide?' wide':'')+'">'+bioPh(sp)+'<div class="bio-in"><div class="bio-n">'+sp[0]+'</div>'
+  return '<div role="button" tabindex="0" aria-expanded="false" class="bio-c'+(wide?' wide':'')+'">'+bioPh(sp)+'<div class="bio-in"><div class="bio-n">'+sp[0]+'</div>'
        + '<div class="bio-sci">'+sp[1]+'</div><div class="bio-t">'+sp[4]+'</div></div></div>';
 }
 /* ================= ONGLETS DE L'ACCUEIL ================= */
@@ -1037,27 +1107,32 @@ function showHomeCat(cat){
    son propre onglet. Un ancien nom (« preserver ») mène à l'onglet qui porte ce contenu aujourd'hui. */
 const DETAIL_TABS=['meteo','previsions','securite','infos','saisons','activites','faune'];
 function detailTabOf(cat){return cat==='preserver'?'faune':DETAIL_TABS.indexOf(cat)>=0?cat:'meteo';}
-/* Parcours en chapitres (20 nov. 2026, proposition approuvée par le fondateur) : la fiche n'a plus sept onglets, elle se
-   lit d'un seul défilement. Les panneaux .dcat gardent leurs nœuds et leurs id (les modules y écrivent toujours) ; ils
-   sont tous affichés, dans l'ordre posé par fiche.css. La rangée #dTabs devient la barre de progression collée en haut.
-   showDetailCat(cat) reste le point d'entrée de tous les appelants : il mène au chapitre. « previsions » ouvre les 7 jours
-   et l'heure par heure dans le chapitre Conditions ; « preserver » mène aux gestes, sous la faune. */
+/* La fiche en pages (29 nov. 2026, demande du fondateur : « dès qu'on clique sur une icône, il faut que ça ouvre
+   directement une fiche spéciale que sur ça »). L'accueil de la fiche (photo, nom, niveau et sport, trois chiffres,
+   « Ton voyage commence ici », six médaillons, puis « Ajouter à un voyage » et ♥) tient en un écran. Chaque médaillon
+   ouvre la page de son seul sujet (#detail[data-page], #dPages) : elle glisse depuis la droite (320 ms ; mouvement réduit :
+   fondu de 160 ms) et commence en haut. La barre de l'app y porte le retour (vers l'accueil de la fiche), le nom du sujet
+   et celui du spot en petit (navigation.js) ; juste dessous, la rangée #dTabs des six sujets. Les panneaux .dcat gardent
+   leurs nœuds et leurs id : les modules y écrivent toujours, même quand leur page est fermée (la sécurité n'attend rien).
+   showDetailCat(cat) reste le point d'entrée de tous les appelants : il ouvre la page du sujet. « previsions » ouvre les
+   7 jours et l'heure par heure dans Conditions ; « preserver » mène aux gestes, dans Nature.
+   Historique : ouvrir une page depuis l'accueil ajoute une entrée (Retour, Échap et le retour d'Android ramènent à
+   l'accueil de la fiche) ; passer d'une page à l'autre remplace l'entrée. */
 const DETAIL_CHAPTERS=['meteo','infos','faune','securite','saisons','activites'];
 const DETAIL_CHAPTER_TITLES={meteo:'Conditions',infos:'Le coin',faune:'Nature',securite:'Sécurité',saisons:'Saisons',activites:'Préparer'};
-var detailSpyLock=0,detailJump=0;
+/* Durées : glissé d'une page (320 ms), fondu en mouvement réduit (160 ms), passage d'une page à sa voisine (220 ms). */
+const DETAIL_PAGE_MS=320,DETAIL_PAGE_CALM_MS=160,DETAIL_SWAP_MS=220;
+var detailJump=0,detailAnim=null;
 function detailChapterOf(cat){var t=detailTabOf(cat);return t==='previsions'?'meteo':t;}
 function detailReduced(){return document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
-/* Tous les panneaux affichés, chacun avec son titre de chapitre (posé une fois, traduit par i18n.js comme tout texte). */
-function detailChaptersMount(){
+/* Page ouverte ('' = l'accueil de la fiche). */
+function detailPage(){var d=document.getElementById('detail');return d&&d.dataset.page||'';}
+/* Les panneaux portent display:none dans index.html (ancienne fiche à onglets) : retiré une fois, l'affichage d'une page
+   passe ensuite par fiche.css (#detail[data-page]). */
+function detailPanelsMount(){
   document.querySelectorAll('#detail .dcat').forEach(function(d){
-    var c=d.dataset.cat;
     if(d.style.display==='none')d.style.display='';
-    if(c==='meteo'&&d.dataset.view!=='now')d.dataset.view='now';
-    /* Le titre est posé devant son panneau (même rang d'ordre, fiche.css), pas dedans : les modules réécrivent ou
-       réordonnent le contenu des panneaux, jamais ce qui les entoure. */
-    if(DETAIL_CHAPTER_TITLES[c]&&!document.getElementById('dChapter-'+c)){
-      var h=document.createElement('h2');h.className='fx-chapter';h.id='dChapter-'+c;h.dataset.chapter=c;h.textContent=DETAIL_CHAPTER_TITLES[c];d.before(h);
-    }
+    if(d.dataset.cat==='meteo'&&d.dataset.view!=='now')d.dataset.view='now';
   });
 }
 function detailMarkChapter(chap){
@@ -1065,31 +1140,30 @@ function detailMarkChapter(chap){
   if(detail.dataset.tab===chap&&document.querySelector('#dTabs .dtab.active')?.dataset.cat===chap)return;
   detail.dataset.tab=chap;
   var bar=document.getElementById('dTabs');
-  document.querySelectorAll('#dTabs .dtab').forEach(function(b){var on=b.dataset.cat===chap;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'true':'false');});
-  /* six étiquettes ne tiennent pas toujours dans 375 px : l'étiquette du chapitre lu reste dans le champ. */
+  document.querySelectorAll('#dTabs .dtab').forEach(function(b){var on=b.dataset.cat===chap;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false');});
+  /* six étiquettes ne tiennent pas toujours dans 375 px : l'étiquette du sujet ouvert reste dans le champ. */
   var act=bar&&bar.querySelector('.dtab.active');
-  if(bar&&act&&bar.scrollTo)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:detailReduced()?'auto':'smooth'});
+  if(bar&&act&&bar.scrollTo&&bar.getClientRects().length)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:detailReduced()?'auto':'smooth'});
 }
-/* Hauteur prise en haut de la zone qui défile par la barre collée (elle se mesure depuis le bord intérieur de la zone). */
+/* Hauteur prise en haut de la zone qui défile par la rangée des sujets, collée (elle se mesure depuis le bord intérieur de la zone). */
 function detailBarOffset(){
   var wrap=document.getElementById('screenWrap'),bar=document.getElementById('dTabs');if(!wrap||!bar)return 0;
   return (parseFloat(getComputedStyle(wrap).paddingTop)||0)+(parseFloat(getComputedStyle(bar).top)||0)+bar.offsetHeight;
 }
+/* Saut vers un bloc d'une page (« Toutes les prévisions », gestes de « Préserver »), sous la rangée des sujets. */
 function detailScrollTo(el){
   var wrap=document.getElementById('screenWrap');if(!wrap||!el)return;
   var top=wrap.scrollTop+el.getBoundingClientRect().top-wrap.getBoundingClientRect().top-detailBarOffset()-10;
   var jump=++detailJump,t0=Date.now(),lastY=null;
-  detailSpyLock=t0+2500;
   wrap.scrollTo({top:Math.max(0,top),behavior:detailReduced()?'auto':'smooth'});
-  /* Des images et des blocs arrivent pendant et après le défilement et déplacent le chapitre (mesuré : 20 à 60 px, parfois
-     bien plus juste après l'ouverture). Pendant 2,4 s, dès que la page est immobile, le titre est recalé sous la barre,
+  /* Des images et des blocs arrivent pendant et après le défilement et déplacent la cible (mesuré : 20 à 60 px, parfois
+     bien plus juste après l'ouverture). Pendant 2,4 s, dès que la page est immobile, la cible est recalée sous la rangée,
      sans animation. Tout s'arrête au premier geste (toucher, molette, clavier) ou au saut suivant. Pas de boucle par
      image : une vérification toutes les 120 ms, vingt au plus. */
   function done(){
     if(jump!==detailJump)return;
-    detailJump++;detailSpyLock=0;
+    detailJump++;
     wrap.removeEventListener('touchstart',done);wrap.removeEventListener('wheel',done);document.removeEventListener('keydown',done);
-    if(typeof window.detailSpyMeasure==='function')try{window.detailSpyMeasure();}catch(e){}
   }
   function check(){
     if(jump!==detailJump)return;
@@ -1097,7 +1171,7 @@ function detailScrollTo(el){
     var y=wrap.scrollTop;
     if(lastY!==null&&Math.abs(y-lastY)<.5){
       var off=el.getBoundingClientRect().top-wrap.getBoundingClientRect().top-detailBarOffset()-10;
-      /* En bas de page, le titre ne peut pas toujours monter jusqu'à la barre : on ne force rien. */
+      /* En bas de page, la cible ne peut pas toujours monter jusqu'à la rangée : on ne force rien. */
       var room=off>0?wrap.scrollHeight-wrap.clientHeight-y:y;
       if(Math.abs(off)>1.5&&room>1){wrap.scrollTo({top:Math.max(0,y+off),behavior:'auto'});y=wrap.scrollTop;}
     }
@@ -1107,54 +1181,148 @@ function detailScrollTo(el){
   wrap.addEventListener('touchstart',done,{passive:true});wrap.addEventListener('wheel',done,{passive:true});document.addEventListener('keydown',done);
   setTimeout(check,120);
 }
+/* Fin immédiate d'un passage en cours (nouveau toucher, autre spot, autre écran) : chaque élément retrouve sa place. */
+function detailFinish(){var a=detailAnim;detailAnim=null;if(a)a.end();}
+/* Ouvre une page ('' = l'accueil de la fiche).
+   o.instant : sans mouvement (ouverture d'un spot, retour restauré, appelant qui fait lui-même défiler) ;
+   o.target  : bloc à montrer une fois la page posée ; o.restoreY : position de l'accueil retrouvée au retour.
+   Pendant le glissé, la page qui arrive (ou qui part) passe au-dessus de l'accueil, en position absolue, là où elle
+   s'affichera (ou s'affichait) : l'accueil reste en place dessous, jamais d'écran vide. Seuls transform et opacity
+   bougent (Web Animations, compositeur) ; à la fin, une seule bascule, sans saut. */
+function detailShowPage(page,o){
+  o=o||{};
+  var detail=document.getElementById('detail'),wrap=document.getElementById('screenWrap'),pages=document.getElementById('dPages');
+  if(!detail||!wrap||!pages)return;
+  page=DETAIL_CHAPTERS.indexOf(page)>=0?page:'';
+  detailFinish();
+  detailPanelsMount();
+  var from=detail.dataset.page||'';
+  if(page)detailMarkChapter(page);
+  var live=!o.instant&&document.body.dataset.screen==='detail'&&detail.classList.contains('active')&&!wrap.classList.contains('transitioning');
+  var reduce=detailReduced(),hero=document.getElementById('detailHero'),start=document.getElementById('dStart');
+  function apply(){
+    if(page)detail.dataset.page=page;else delete detail.dataset.page;
+    document.body.classList.toggle('fx-paged',!!page);
+    /* La rangée des sujets était cachée (accueil) : l'étiquette du sujet ouvert est ramenée dans le champ, sans glissé. */
+    var bar=page&&document.getElementById('dTabs'),act=bar&&bar.querySelector('.dtab.active');
+    if(act&&bar.scrollTo&&bar.getClientRects().length)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:'auto'});
+  }
+  function told(){try{window.dispatchEvent(new CustomEvent('ocean:fiche-page',{detail:page}));}catch(e){}}
+  /* Lecteurs d'écran (revue du 29 nov. 2026) : la page d'un sujet est une région nommée par son titre (#dPageTitle, lu
+     mais caché à l'écran : la barre du haut l'affiche déjà) ; à l'ouverture, le focus va sur ce titre ; au retour à
+     l'accueil de la fiche, il revient sur le médaillon d'origine. Sans effet à l'ouverture d'un spot (o.noFocus) ou si
+     le toucher vient de la rangée des sujets (le focus y reste). */
+  function named(){
+    var h=document.getElementById('dPageTitle');
+    if(h)h.textContent=page?(DETAIL_CHAPTER_TITLES[page]||''):'';
+    if(page){pages.setAttribute('role','region');pages.setAttribute('aria-labelledby','dPageTitle');}
+    else{pages.removeAttribute('role');pages.removeAttribute('aria-labelledby');}
+  }
+  function focusAfter(){
+    if(o.noFocus||document.body.dataset.screen!=='detail')return;
+    try{
+      if(page){var ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#dTabs'))return;var h=document.getElementById('dPageTitle');if(h)h.focus({preventScroll:true});}
+      else if(from){var m=document.querySelector('#dStart .px-med[data-fx-tab="'+from+'"]');if(m)m.focus({preventScroll:true});}
+    }catch(e){}
+  }
+  if(from===page){
+    if(page&&live&&!o.target)wrap.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+    if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
+    return;
+  }
+  /* L'accueil quitté garde sa position pour le retour. */
+  if(!from)detail.dataset.homeY=String(Math.round(wrap.scrollTop));
+  named();
+  if(!live){
+    apply();told();focusAfter();
+    if(document.body.dataset.screen==='detail'&&detail.classList.contains('active'))wrap.scrollTop=page?0:(o.restoreY!=null?o.restoreY:(+detail.dataset.homeY||0));
+    if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
+    return;
+  }
+  var anims=[],timer=0,ended=false;
+  var run=function(el,frames,ms,easing){if(!el||typeof el.animate!=='function')return;try{anims.push(el.animate(frames,{duration:ms,easing:easing,fill:'both'}));}catch(e){}};
+  var OM=window.OceanMotion||{},snap=OM.snap||'cubic-bezier(.2,.9,.25,1)',easeOut=OM.easeOut||'cubic-bezier(.22,.8,.3,1)';
+  /* D'une page à une autre (rangée des sujets, liens entre sujets) : la page arrive du côté du sujet choisi. */
+  if(from&&page){
+    apply();told();wrap.scrollTop=0;focusAfter();
+    var dir=DETAIL_CHAPTERS.indexOf(page)>=DETAIL_CHAPTERS.indexOf(from)?1:-1,shown=pages.querySelectorAll('.dcat[data-cat="'+page+'"]'+(page==='faune'?',.dcat[data-cat="preserver"]':''));
+    shown.forEach(function(el){run(el,reduce?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translate3d('+(dir*28)+'px,0,0)'},{opacity:1,transform:'none'}],reduce?DETAIL_PAGE_CALM_MS:DETAIL_SWAP_MS,easeOut);});
+    var endSwap=function(){if(ended)return;ended=true;clearTimeout(timer);anims.forEach(function(a){try{a.cancel();}catch(e){}});if(detailAnim&&detailAnim.end===endSwap)detailAnim=null;};
+    detailAnim={end:endSwap};timer=setTimeout(endSwap,(reduce?DETAIL_PAGE_CALM_MS:DETAIL_SWAP_MS)+60);
+    if(o.target)requestAnimationFrame(function(){try{detailScrollTo(o.target);}catch(e){}});
+    return;
+  }
+  var opening=!!page,ms=reduce?DETAIL_PAGE_CALM_MS:DETAIL_PAGE_MS,vh=wrap.clientHeight;
+  /* Où la page s'affiche au repos (ouverture) ou s'affichait (retour), en coordonnées de l'écran. */
+  var restY;
+  if(opening){apply();wrap.scrollTop=0;restY=pages.getBoundingClientRect().top;}
+  else restY=pages.getBoundingClientRect().top;
+  var y0=opening?(+detail.dataset.homeY||0):(o.restoreY!=null?o.restoreY:(+detail.dataset.homeY||0));
+  if(!opening)apply();
+  focusAfter();
+  detail.classList.add('fx-anim',opening?'fx-push':'fx-pop');
+  pages.style.minHeight=vh+'px';
+  wrap.scrollTop=y0;
+  pages.style.top=Math.round(restY-detail.getBoundingClientRect().top)+'px';
+  told();
+  var home=[hero,start],off='translate3d(-22%,0,0)';
+  if(reduce){
+    run(pages,opening?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],ms,'linear');
+  }else{
+    run(pages,opening?[{transform:'translate3d(100%,0,0)'},{transform:'none'}]:[{transform:'none'},{transform:'translate3d(100%,0,0)'}],ms,opening?snap:easeOut);
+    home.forEach(function(el){run(el,opening?[{transform:'none',opacity:1},{transform:off,opacity:.55}]:[{transform:off,opacity:.55},{transform:'none',opacity:1}],ms,opening?snap:easeOut);});
+  }
+  var target=o.target||null;
+  var end=function(){
+    if(ended)return;ended=true;clearTimeout(timer);
+    if(detailAnim&&detailAnim.end===end)detailAnim=null;
+    detail.classList.remove('fx-anim','fx-push','fx-pop');
+    pages.style.top='';pages.style.minHeight='';
+    anims.forEach(function(a){try{a.cancel();}catch(e){}});
+    if(opening&&document.body.dataset.screen==='detail')wrap.scrollTop=0;
+    if(target)requestAnimationFrame(function(){try{detailScrollTo(target);}catch(e){}});
+  };
+  detailAnim={end:end};
+  timer=setTimeout(end,ms+40);
+}
+/* Ouvre la page d'un sujet depuis un toucher : depuis l'accueil, une entrée d'historique ; d'une page à l'autre, la même entrée. */
+function detailOpenPage(chap,o){
+  var from=detailPage(),nav=window.OceanNavigation,onDetail=document.body.dataset.screen==='detail';
+  if(!from&&onDetail&&nav&&nav.begin)nav.begin();
+  detailShowPage(chap,o);
+  if(from&&from!==chap&&onDetail&&nav&&nav.replace)nav.replace();
+}
 function showDetailCat(cat,shouldScroll=true){
   var tab=detailTabOf(cat),chap=detailChapterOf(cat);
-  detailChaptersMount();
+  detailPanelsMount();
   var meteo=document.querySelector('#detail .dcat[data-cat="meteo"]');
-  /* « Toutes les prévisions » : les 7 jours et l'heure par heure s'ouvrent dans le chapitre Conditions, et y restent. */
+  /* « Toutes les prévisions » : les 7 jours et l'heure par heure s'ouvrent dans la page Conditions, et y restent. */
   if(tab==='previsions'&&meteo)meteo.dataset.forecast='open';
   detailMarkChapter(chap);
-  if(!shouldScroll)return;
-  var target=tab==='previsions'?document.querySelector('#spotWeek .wx-week'):cat==='preserver'?document.getElementById('dPreserve'):null;
-  target=target||document.getElementById('dChapter-'+chap)||document.querySelector('#detail .dcat[data-cat="'+chap+'"]');
-  /* Après la mise en page (les blocs de prévision viennent d'apparaître). */
-  requestAnimationFrame(function(){try{detailScrollTo(target);}catch(e){}});
+  var target=!shouldScroll?null:tab==='previsions'?document.querySelector('#spotWeek .wx-week'):cat==='preserver'?document.getElementById('dPreserve'):null;
+  /* Sans défilement demandé (révéler un bloc, puis l'appelant y fait défiler) : la page s'ouvre sans glissé. */
+  detailOpenPage(chap,{instant:!shouldScroll,target:target});
 }
-/* Chapitre lu : calculé au défilement, écoute passive, au plus une mesure tous les 120 ms et une dernière à l'arrêt.
-   La barre n'apparaît qu'une fois le sommaire d'ouverture passé (#detail.is-past). */
+/* Échap (clavier, iPad) : depuis une page, retour à l'accueil de la fiche. Une fenêtre ouverte se ferme d'abord (elle
+   arrête l'événement elle-même, ou le Retour de l'app la referme : app-shell.js). */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||e.defaultPrevented||document.body.dataset.screen!=='detail'||!detailPage())return;
+  var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable],dialog'))return;
+  if(document.querySelector('dialog[open]'))return;
+  if(window.OceanShell?.closeTopOverlay?.())return;
+  e.preventDefault();
+  window.OceanNavigation?.back?.();
+});
 (function(){
   var wrap=document.getElementById('screenWrap');if(!wrap)return;
-  var last=0,timer=0;
-  function measure(){
-    timer=0;last=Date.now();
-    if(document.body.dataset.screen!=='detail')return;
-    var detail=document.getElementById('detail'),start=document.getElementById('dStart'),bar=document.getElementById('dTabs');if(!detail||!bar)return;
-    var wtop=wrap.getBoundingClientRect().top,line=wtop+detailBarOffset()+Math.min(160,wrap.clientHeight*.22);
-    var past=start?start.getBoundingClientRect().bottom<=wtop+detailBarOffset()-bar.offsetHeight+4:wrap.scrollTop>240;
-    if(detail.classList.contains('is-past')!==past)detail.classList.toggle('is-past',past);
-    if(Date.now()<detailSpyLock)return;
-    var cur=DETAIL_CHAPTERS[0];
-    for(var i=0;i<DETAIL_CHAPTERS.length;i++){
-      var d=document.getElementById('dChapter-'+DETAIL_CHAPTERS[i]);
-      if(!d||!d.getClientRects().length)continue;
-      if(d.getBoundingClientRect().top<=line)cur=DETAIL_CHAPTERS[i];
-    }
-    detailMarkChapter(cur);
-  }
-  function onScroll(){
-    if(timer)return;
-    var wait=Math.max(0,120-(Date.now()-last));
-    timer=setTimeout(measure,wait);
-  }
-  wrap.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('ocean:navigate',function(e){if(e.detail==='detail')setTimeout(measure,60);});
-  window.detailSpyMeasure=measure;
+  /* Un autre écran ou un autre spot : un passage en cours se termine tout de suite. */
+  window.addEventListener('ocean:navigate',function(e){if(e.detail!=='detail')detailFinish();});
   /* Parallaxe légère de la photo : transform seulement, une écriture par image au plus, tant que la photo est à l'écran.
      Aucune en mouvement réduit. */
   var raf=0,photo=null;
   function parallax(){
     raf=0;
-    if(document.body.dataset.screen!=='detail')return;
+    if(document.body.dataset.screen!=='detail'||detailPage())return;
     photo=photo||document.getElementById('dHeroPhoto');if(!photo)return;
     var y=wrap.scrollTop,hero=photo.parentElement,h=hero?hero.offsetHeight:0;
     if(detailReduced()||y<=0){if(photo.style.transform)photo.style.transform='';return;}
@@ -1298,7 +1466,9 @@ function openSpot(id){
   var _df=document.getElementById('dFav');_df.innerHTML=favs.has(id)?FAV_ON:FAV_OFF;_df.classList.toggle('on',favs.has(id));
   /* Nom sur deux lignes (nom, puis précision en plus petit), sans le tiret décoratif : spot-name.js. */
   if(window.SpotName)SpotName.set(document.getElementById('dName'),s.name);else document.getElementById('dName').textContent=s.name;
-  document.getElementById('dLoc').innerHTML=uic('pin')+' '+esc(s.loc);
+  /* Le lieu (« Kerala, Inde ») ouvre la page du pays (cultures-boot.js, data-cult-open) ; un spot personnel garde le texte seul. */
+  var _cty=!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'';
+  paintSpotLoc(s,_cty);
   var _eb=document.getElementById('dEyebrow');
   if(_eb)_eb.textContent=worldLab(s.id);
   document.getElementById('detailHero').querySelectorAll('svg.scene').forEach(e=>e.remove());
@@ -1323,7 +1493,12 @@ function openSpot(id){
   if(!_more&&_seaEl){_more=document.createElement('div');_more.id='dEmergMore';_seaEl.after(_more);}
   if(_more){_more.innerHTML='';em.more.forEach(function(t){var d=document.createElement('div');d.className='sc-sea';d.textContent=t;_more.appendChild(d);});_more.hidden=!em.more.length;}
   var _shown=em.checked&&(em.call||!isInland(s));
-  if(_ck){_ck.textContent=_shown?`Numéro vérifié le ${em.checked.split('-').reverse().join('/')}`:'';_ck.hidden=!_shown;}
+  /* Date dans le format de la langue (20 octobre 2026, October 20, 2026, 20 de octubre de 2026). */
+  var _cd=em.checked?new Date(em.checked+'T12:00:00'):null,_cds=_cd&&!isNaN(_cd)?_cd.toLocaleDateString(window.OB_LOCALE||'fr-FR',{day:'numeric',month:'long',year:'numeric'}):String(em.checked||'');
+  if(/^fr/i.test(window.OB_LOCALE||'fr'))_cds=_cds.replace(/^1 /,'1er ');
+  if(_ck){_ck.textContent=_shown?`Numéro vérifié le ${_cds}`:'';_ck.hidden=!_shown;}
+  /* Le 112 n’est rappelé que pour un spot de l’Union européenne (régions ultrapériphériques comprises). */
+  var _eu=document.getElementById('dSafeEU');if(_eu)_eu.hidden=!inEU(s);
   const callButton=document.getElementById('dCall');callButton.hidden=!em.call;
   if(em.call)callButton.href='tel:'+em.call;else callButton.removeAttribute('href');
   /* Fiche v2 : « Appeler le {numéro} », avec le numéro local réel de ce spot (jamais un numéro en dur). */
@@ -1364,13 +1539,16 @@ function openSpot(id){
   /* La première ligne est le danger principal, déjà écrit en entier en tête de l'onglet Sécurité (data-main : elle n'est
      pas répétée dans « À surveiller », fiche.css). Sans danger listé, « Danger non évalué » est déjà le titre de l’onglet :
      data-unrated ne le répète pas, la consigne reste. */
-  const dangerRow=(d,i)=>`<div class="danger-item"${i===0?' data-main':''}><span class="di">${dangerTrait(dangerTraitKey(d[0],d[1]))}</span><span>${esc(d[1])}</span></div>`;
-  const ownDangers=(Array.isArray(s.dangers)?s.dangers:[]).filter(d=>Array.isArray(d)&&d[1]);
-  const carnetDangers=!ownDangers.length&&s.carnet&&Array.isArray(s.carnet.dangers)?s.carnet.dangers.filter(d=>Array.isArray(d)&&d[1]):[];
+  /* 30 nov. : une ligne par danger, pictogramme et couleur de sa famille à gauche, phrase entière à droite, jamais
+     repliée (dangerLine). Les tuiles d'un mot du 29 nov. cachaient la phrase et la rangeaient parfois sous un faux nom. */
+  const dangerOk=d=>Array.isArray(d)&&typeof d[1]==='string'&&d[1].trim()!=='';
+  const dangerRow=(d,i)=>dangerLine(d[0],d[1],i===0);
+  const ownDangers=(Array.isArray(s.dangers)?s.dangers:[]).filter(dangerOk);
+  const carnetDangers=!ownDangers.length&&s.carnet&&Array.isArray(s.carnet.dangers)?s.carnet.dangers.filter(dangerOk):[];
   document.getElementById('dDangers').innerHTML=ownDangers.map(dangerRow).join('')||(carnetDangers.length?carnetTag()+carnetDangers.map(dangerRow).join(''):'')||'<p data-unrated><b>Danger non évalué</b></p><p>Vérifie les consignes locales avant ta sortie.</p>';
-  /* Parcours : la fiche s'ouvre en haut, sur son premier chapitre ; les prévisions détaillées repartent fermées. */
+  /* La fiche s'ouvre sur son accueil (photo, chiffres, médaillons) ; les prévisions détaillées repartent fermées. */
   document.querySelector('#detail .dcat[data-cat="meteo"]')?.removeAttribute('data-forecast');
-  showDetailCat('meteo',false);
+  detailShowPage('',{instant:true,noFocus:true});
   /* Les modules annexes (communauté, guide, carte) ne doivent jamais bloquer l’ouverture de la fiche. */
   try{window.OceanCommunity?.mountSpot(id);}catch(e){console.warn('community',e);}
   try{window.OceanSpotGuide?.update(s);}catch(e){console.warn('guide',e);}
@@ -1383,7 +1561,7 @@ function renderSpotSource(s){
   const source=s.source||window.OCEAN_SPOT_SOURCES?.[s.id];
   const checked=s.reviewed||source?.reviewed;
   if(!source?.url||!/^https:\/\//i.test(source.url)){
-    host.textContent=s.custom?'Spot privé enregistré sur cet appareil · informations non vérifiées.':'Informations éditoriales à confirmer auprès de sources locales.';
+    host.textContent=s.custom?'Spot privé enregistré sur cet appareil, informations non vérifiées.':'Informations éditoriales à confirmer auprès de sources locales.';
     return;
   }
   host.append('Source : ');
@@ -1427,7 +1605,7 @@ function pstatTile(svg,bg,color,v,l,on){return '<div class="pstat"'+(on?' onclic
 function renderProfile(){
   var L=levelInfo();
   var fill=document.getElementById('profXpFill');if(fill)fill.style.width=L.pct+'%';
-  var xt=document.getElementById('profXpText');if(xt)xt.textContent=L.max?`${L.title} · ${xp} XP · niveau maximum atteint`:`${L.title} · ${xp} XP, plus que ${L.remain} XP avant le niveau ${L.next.n}`;
+  var xt=document.getElementById('profXpText');if(xt)xt.textContent=L.max?`${L.title}, ${xp} XP, niveau maximum atteint`:`${L.title}, ${xp} XP, plus que ${L.remain} XP avant le niveau ${L.next.n}`;
   var pl=document.getElementById('profLevel');if(pl)pl.textContent=`Niv. ${L.n}`;
   var sk=window.OceanProgress?OceanProgress.streak():0;var ps=document.getElementById('profStreak');if(ps)ps.textContent=sk;var psl=document.getElementById('profStreakLab');if(psl)psl.textContent=sk>1?'jours d’affilée':(window.obT?obT('jour'):'jour');
   var rt=document.getElementById('profTrips');if(rt)rt.textContent=window.OceanTrips?OceanTrips.count():0;
@@ -1451,7 +1629,7 @@ function renderQuizBadges(){var el=document.getElementById('quizBadgesProfile');
   el.innerHTML=QUIZ_CATS.filter(function(c){return c.id!=='tout';}).map(function(c){var got=d.badges.indexOf(c.id)>=0;return '<div class="qb '+(got?'got':'')+'"><div class="qb-e">'+(got?'🏅':c.emoji)+'</div><div class="qb-n">'+`Expert ${c.label}`+'</div><div class="qb-s">'+(got?'Débloqué ✓':'Sans-faute requis')+'</div></div>';}).join('');}
 function renderSessions(){
   const el=document.getElementById('sessions');if(!el)return;
-  el.innerHTML=sessions.length?sessions.slice(0,8).map(function(s){var em=(s.act&&typeof SPORTMAP!=='undefined'&&SPORTMAP[s.act])?sportIcon(s.act):sportIcon('surf');return '<div class="sess"><div class="si">'+em+'</div><div class="sn">'+esc(s.spot)+'</div><div class="sd">'+esc(s.ts?new Date(s.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):s.date)+'</div></div>';}).join(''):'<div class="sess-empty"><img src="assets/poulpy/scenes/surf-v2.webp" alt="" width="64" height="64" loading="lazy"><div><b>Ton carnet t’attend.</b><p>Sur la fiche d’un spot, touche « J’ai surfé ici » pour y noter ta première session.</p><button type="button" class="sess-empty-btn" onclick="go(\'spots\')">Choisir un spot</button></div></div>';
+  el.innerHTML=sessions.length?sessions.slice(0,8).map(function(s){var em=(s.act&&typeof SPORTMAP!=='undefined'&&SPORTMAP[s.act])?sportIcon(s.act):sportIcon('surf');return '<div class="sess"><div class="si">'+em+'</div><div class="sn">'+esc(s.spot)+'</div><div class="sd">'+esc(s.ts?new Date(s.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):s.date)+'</div></div>';}).join(''):'<div class="sess-empty"><img src="assets/poulpy/adulte/surfeur.webp" alt="" width="64" height="64" loading="lazy"><div><b>Ton carnet t’attend.</b><p>Sur la fiche d’un spot, touche « J’ai surfé ici » pour y noter ta première session.</p><button type="button" class="sess-empty-btn" onclick="go(\'spots\')">Choisir un spot</button></div></div>';
   renderSessionStats();
 }
 function renderSessionStats(){
@@ -1465,7 +1643,7 @@ function renderSessionStats(){
   el.innerHTML='<div class="ss-item"><b>'+total+'</b><span>sessions</span></div><div class="ss-item"><b>'+nspots+'</b><span>spots</span></div><div class="ss-item"><b class="ss-act">'+favLab+'</b><span>activité préférée</span></div>';
 }
 /* ===== Réglages / personnalisation ===== */
-function openSettings(section){renderMyChoice(true);var i=document.getElementById('setName');if(i)i.value=shownName();var r=document.getElementById('setReduce');if(r)r.checked=document.body.classList.contains('reduce-motion');document.getElementById('settingsModal').classList.add('open');
+function openSettings(section){renderMyChoice(true);try{window.OceanUnits?.syncSettings();}catch(e){}var i=document.getElementById('setName');if(i)i.value=shownName();var r=document.getElementById('setReduce');if(r)r.checked=document.body.classList.contains('reduce-motion');document.getElementById('settingsModal').classList.add('open');
   /* Depuis le profil : la section « Mon sport et mon niveau » s’affiche d’emblée. */
   if(section==='sport')requestAnimationFrame(()=>{const m=document.getElementById('setMine');if(m)m.scrollIntoView({block:'start'});});}
 function closeSettings(){document.getElementById('settingsModal').classList.remove('open');}
@@ -1517,12 +1695,12 @@ function renderToday(){
       <div class="th-credit" id="todayCredit"></div>
       <div class="th-cap">
         <div class="nm">${esc(s.name.split(' — ')[0])}</div>
-        <div class="rc"><span>${actLab}</span> · <span>${(typeof LVLTXT!=='undefined'&&LVLTXT[s.level])||s.level}</span></div>
+        <div class="rc"><span>${actLab}</span>, <span>${(typeof LVLTXT!=='undefined'&&LVLTXT[s.level])||s.level}</span></div>
       </div>
       <div class="cond-row">
-        <div class="cond">${icoWind()}<div class="cv">${conditions.wind||'—'}</div><div class="cl">Vent</div></div>
-        <div class="cond">${icoSwell()}<div class="cv">${conditions.swell||'—'}</div><div class="cl">Houle</div></div>
-        <div class="cond">${icoTemp()}<div class="cv">${conditions.temp||'—'}</div><div class="cl">Eau</div></div>
+        <div class="cond">${icoWind()}<div class="cv">${ud(conditions.wind||'—')}</div><div class="cl">Vent</div></div>
+        <div class="cond">${icoSwell()}<div class="cv">${ud(conditions.swell||'—')}</div><div class="cl">Houle</div></div>
+        <div class="cond">${icoTemp()}<div class="cv">${ud(conditions.temp||'—')}</div><div class="cl">Eau</div></div>
         ${conditions.tide&&!/^[\s–—-]*$/.test(conditions.tide)?`<div class="cond">${icoTide()}<div class="cv small">${conditions.tide}</div><div class="cl">Marée</div></div>`:''}
       </div>
     </div>
@@ -1545,6 +1723,9 @@ function renderForecast(){
 function cardinal(deg){if(deg==null||isNaN(deg))return '';return ((window.OB_I18N&&OB_I18N.lang!=='fr')?['N','NE','E','SE','S','SW','W','NW']:['N','NE','E','SE','S','SO','O','NO'])[Math.round(deg/45)%8];}
 function isInland(s){return ['lake','inland'].includes(s?.waterType);}
 /* Météo d’un spot côtier : maille « mer » d’Open-Meteo (sinon la maille du relief voisin donnait 22 °C à Bora Bora). */
+/* Unités choisies (Réglages : nœuds, pieds, °F) : les relevés restent écrits en métrique (« 12 km/h NO », « 1,8 m », « 17 °C »),
+   seul l’affichage les convertit (units-model.js). Sans le module, la chaîne telle quelle. */
+function ud(v){return window.OceanUnits&&typeof v==='string'?window.OceanUnits.showText(v):v;}
 function meteoCell(s){return isInland(s)?'land':'sea';}
 /* Aperçus de conditions : réponses gardées 30 min et pause de 2 min après un refus (429/503) du service. */
 var meteoPauseUntil=0;
@@ -1552,15 +1733,16 @@ var meteoPauseUntil=0;
 function whenIdle(fn){try{if(window.requestIdleCallback)requestIdleCallback(()=>fn(),{timeout:1500});else setTimeout(fn,200);}catch(e){fn();}}
 /* Réponse reprise du cache de session : son heure de relevé réelle (et non celle de la lecture) suit les données. */
 const meteoTimes=new WeakMap();
-function meteoCached(url){
+function meteoCached(url,force){
   const key='oceanbuddy_meteo:'+url;
-  try{const hit=JSON.parse(sessionStorage.getItem(key)||'null');if(hit&&Date.now()-hit.t<18e5){if(hit.d&&typeof hit.d==='object')meteoTimes.set(hit.d,hit.t);return Promise.resolve(hit.d);}}catch(e){}
+  /* force : tirer pour rafraîchir (accueil) redemande le service sans reprendre la réponse gardée 30 min. */
+  try{const hit=force?null:JSON.parse(sessionStorage.getItem(key)||'null');if(hit&&Date.now()-hit.t<18e5){if(hit.d&&typeof hit.d==='object')meteoTimes.set(hit.d,hit.t);return Promise.resolve(hit.d);}}catch(e){}
   if(Date.now()<meteoPauseUntil)return Promise.resolve(null);
   return fetch(url).then(r=>{if(r.status===429||r.status===503){meteoPauseUntil=Date.now()+12e4;throw Error('busy');}if(!r.ok)throw Error('Conditions indisponibles');return r.json();})
     .then(d=>{const t=Date.now();whenIdle(()=>{try{sessionStorage.setItem(key,JSON.stringify({t,d}));}catch(e){}});return d;}).catch(()=>null);
 }
 function renderConditions(s,live){
-  const wind=live?.wind||'—',swell=live?.swell||'—',temp=live?.temp||'—',tide=live?.tide||'—';
+  const wind=ud(live?.wind||'—'),swell=ud(live?.swell||'—'),temp=ud(live?.temp||'—'),tide=live?.tide||'—';
   document.getElementById('dWeather').innerHTML=`
     <div class="wc">${icoWind()}<div class="v" style="font-size:12px">${wind}</div><div class="l">Vent</div></div>
     <div class="wc">${icoSwell()}<div class="v">${isInland(s)?'—':swell}</div><div class="l">${isInland(s)?'Houle marine non applicable':'Houle'}</div></div>
@@ -1572,7 +1754,7 @@ function renderConditions(s,live){
   if(head){
     /* Heure du relevé, ou sa date si ce n’est pas aujourd’hui (même texte que « Maintenant », spot-before.js). */
     const stamp=live?.fetchedAt?(window.OceanBefore?.stamp?.(live.fetchedAt)||''):'';
-    head.textContent=live?(isInland(s)?'Plan d’eau intérieur · vent Open-Meteo':'Prévisions du modèle · Open-Meteo')+(stamp?' · '+stamp:''):'Chargement…';
+    head.textContent=live?(isInland(s)?'Plan d’eau intérieur, vent Open-Meteo':'Prévisions du modèle Open-Meteo')+(stamp?', '+stamp:''):'Chargement…';
   }
 }
 function tideFromMarine(mar){
@@ -1588,6 +1770,20 @@ function tideFromMarine(mar){
   let pv=null;for(let i=idx-1;i>=0;i--){if(lv[i]!=null){pv=lv[i];break;}}
   const rising=nx!=null?nx>cur:(pv!=null?cur>pv:true);
   return rising?'Montante':'Descendante';
+}
+/* Courbe du niveau modélisé autour de « maintenant » (lot 1) : 6 heures avant, 12 heures après, ramenées de 0 (le plus bas de la
+   fenêtre) à 1 (le plus haut). Rien d'autre n'en sort : ni heure ni hauteur, donc aucune heure de pleine ou basse mer
+   (Open-Meteo le déconseille près des côtes ; tests/spot-weather-model.test.js). null si le niveau n'est pas dans la réponse. */
+function tideSeries(mar){
+  const hh=(mar&&mar.hourly)||{};const t=hh.time||[],lv=hh.sea_level_height_msl||[];
+  if(t.length<6||lv.length<6)return null;
+  const off=tideOffset(mar),now=Date.now();let idx=0,best=Infinity;
+  for(let i=0;i<t.length;i++){const d=Math.abs(tideMs(t[i],off)-now);if(d<best){best=d;idx=i;}}
+  const pts=[];let at=-1;
+  for(let i=Math.max(0,idx-6);i<=Math.min(lv.length-1,idx+12);i++){if(lv[i]==null||!Number.isFinite(+lv[i]))continue;if(i===idx)at=pts.length;pts.push(+lv[i]);}
+  if(pts.length<6||at<0)return null;
+  const lo=Math.min(...pts),hi=Math.max(...pts),span=hi-lo;
+  return {pts:pts.map(v=>span>0.02?+((v-lo)/span).toFixed(3):0.5),now:at};
 }
 /* Conditions du moment de la fiche (vent, houle, eau, marée). Open-meteo répond parfois 503 : une partie refusée (statut
    d’erreur, réseau coupé, réponse illisible) est redemandée UNE fois, quelques secondes plus tard, et seule
@@ -1656,7 +1852,7 @@ function showConditions(s,w,mar){
     /* Période et direction de la houle du jour (modèle Open-Meteo, au large) : lues par « Lire les conditions ». */
     period:mc.wave_period!=null?`${num1(+mc.wave_period)} s`:'—',periodS:mc.wave_period!=null?+mc.wave_period:null,
     swellDir:mc.wave_direction!=null?cardinal(mc.wave_direction):'—',swellDirDeg:mc.wave_direction!=null?+mc.wave_direction:null,
-    tide:tide||'—',live:true,fetchedAt:Date.now(),
+    tide:tide||'—',tideCurve:tide?tideSeries(mar):null,live:true,fetchedAt:Date.now(),
     /* Valeurs brutes du moment, pour la scène de Conditions (« Maintenant » plutôt que le maximum du jour). */
     waveM:wv!=null?+wv:null,windK:ws!=null?+ws:null,windDeg:wd!=null?+wd:null,airC:wc.temperature_2m!=null?+wc.temperature_2m:null
   };
@@ -1667,6 +1863,11 @@ function showConditions(s,w,mar){
   return true;
 }
 function num1(v){ return typeof obNum==='function'?obNum(v,1):v.toFixed(1); }
+/* Unités changées dans Réglages : les conditions de la fiche ouverte et la carte du jour sont réécrites, sans nouvel appel. */
+document.addEventListener('ocean:units',()=>{
+  try{const s=currentSpot&&SPOTS.find(x=>x.id===currentSpot),L=s&&LIVE[s.id];if(s&&L&&L.live){renderConditions(s,L);window.OceanBefore?.live(s,L);}}catch(e){}
+  try{if(typeof renderToday==='function'&&document.getElementById('todayCard')?.firstChild)renderToday();}catch(e){}
+});
 /* SITUER un instant : l'heure murale du spot (timezone=auto) convertie en instant reel grace a
    utc_offset_seconds. Sert seulement a trouver le point "maintenant" pour le sens montant/descendant
    du niveau modelise : aucun horaire de pleine ou basse mer n'est affiche (Open-Meteo le deconseille pres des cotes). */
@@ -1761,7 +1962,7 @@ function renderLiveTop(){
   document.getElementById('liveTopTitle').textContent=live?'La mer en chiffres':'À découvrir';
   el.innerHTML=list.map(s=>{
     const L=LIVE[s.id]||{};
-    const detail=live?[L.swell,L.wind,L.temp].filter(Boolean).join(' · '):s.loc;
+    const detail=live?[L.swell,L.wind,L.temp].filter(Boolean).map(ud).join(', '):s.loc;
     return `<button class="lt-row" onclick="openSpot(${esc(JSON.stringify(String(s.id)))})"><span class="lt-info"><b>${esc(s.name.split(' — ')[0])}</b><span>${esc(detail)}</span></span><span class="lt-badge lt-ref">Voir</span></button>`;
   }).join('')+(live?'<p class="lt-note">Prévisions du modèle Open-Meteo.</p>':'');
 }
@@ -1772,7 +1973,7 @@ function renderForecastBars(barsId,bestId,days,vals,opt){
   opt=opt||{};var unit=opt.unit||'m',dec=unit==='km/h'?0:1;
   var max=Math.max.apply(null,vals)||1;
   var bi=opt.best==='min'?vals.indexOf(Math.min.apply(null,vals)):vals.indexOf(Math.max.apply(null,vals));
-  if(bestId)document.getElementById(bestId).innerHTML=(opt.liveOn?'<span class="live-badge"><i></i>'+(opt.badge||'Modèle Open-Meteo')+'</span>':'🤙 ')+(opt.bestLabel||'Houle la plus haute')+' : <b>'+days[bi]+'</b> · '+vals[bi].toFixed(dec)+' '+unit;
+  if(bestId)document.getElementById(bestId).innerHTML=(opt.liveOn?'<span class="live-badge"><i></i>'+(opt.badge||'Modèle Open-Meteo')+'</span>':'🤙 ')+(opt.bestLabel||'Houle la plus haute')+' : <b>'+days[bi]+'</b>, '+vals[bi].toFixed(dec)+' '+unit;
   document.getElementById(barsId).innerHTML=vals.map(function(v,i){var h=Math.round((v/max)*100);return '<div class="fc-col '+(i===bi?'best':'')+'"><div class="fc-val">'+(dec?num1(v):v.toFixed(0))+'</div><div class="fc-bar" style="height:'+h+'%"></div><div class="fc-day">'+days[i]+'</div></div>';}).join('');
 }
 async function fetchWaves(id,n){
@@ -1803,7 +2004,7 @@ function renderProg(){
   el.innerHTML=`
     <div class="prog-medal"><div class="lv">${L.n}</div><div class="nv">NIVEAU</div></div>
     <div class="prog-left">
-      <div class="pl-top"><span class="lvlnum">${esc(L.title)}</span><span class="lvlnext">${L.next?'Prochain : Niv. '+L.next.n+' · '+esc(L.next.title):'Niveau maximum'}</span></div>
+      <div class="pl-top"><span class="lvlnum">${esc(L.title)}</span><span class="lvlnext">${L.next?'Prochain : Niv. '+L.next.n+', '+esc(L.next.title):'Niveau maximum'}</span></div>
       <div class="progressbar" style="margin-top:9px"><i style="width:${L.pct}%"></i></div>
       <div class="pl-sub">${L.max?'Tu as tout débloqué. Continue à protéger l’océan !':'Plus que <b>'+L.remain+' XP</b> pour le niveau suivant'}</div>
     </div>
@@ -2064,7 +2265,7 @@ function renderCompetition(){
     ev.innerHTML=CMP_EVENTS.map(function(e){
       var sp=e.spot&&typeof SPOTS!=='undefined'&&SPOTS.some(function(x){return x.id===e.spot;});
       return '<div class="evt"><div class="evt-t">'+e.t+'</div>'
-        + '<div class="evt-m">'+e.when+' · '+e.loc+'</div>'
+        + '<div class="evt-m">'+e.when+', '+e.loc+'</div>'
         + '<div class="evt-o">'+e.org+'</div>'
         + '<div class="evt-d">'+e.d+'</div>'
         + '<div class="evt-a">'
@@ -2123,7 +2324,7 @@ function levelLabel(id){const l=LEVELS.find(x=>x.id===id);return l?l.label:'';}
 function renderMyChoice(full){
   const cur=activeSport&&SPORTMAP[activeSport]?activeSport:'all',sp=SPORTMAP[cur];
   const v=document.getElementById('profSportVal');
-  if(v)v.innerHTML=esc(sp?sp.label:'Tous les sports')+(chosenLevel?' · '+esc(levelLabel(chosenLevel)):'');
+  if(v)v.innerHTML=esc(sp?sp.label:'Tous les sports')+(chosenLevel?', '+esc(levelLabel(chosenLevel)):'');
   const pi=document.getElementById('profSportIc');if(pi&&pi.dataset.sp!==cur){pi.dataset.sp=cur;pi.innerHTML=sportIcon(cur).replace('<img ','<img style="width:32px;height:32px" ');}
   if(!full){
     document.querySelectorAll('#setSportGrid .sport-card').forEach(c=>{const on=c.dataset.sp===cur;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',String(on));});
@@ -2165,7 +2366,7 @@ function popPoulpy(){['octo','octoHi'].forEach(function(id){var o=document.getEl
 function renderXpBar(){
   const L=levelInfo();
   const f=document.getElementById('xpFill');if(f)f.style.width=L.pct+'%';
-  const t=document.getElementById('xpText');if(t)t.textContent=L.max?`${xp} XP · niveau max`:`Niv. ${L.n} · ${xp - L.min} / ${L.next.min - L.min} XP`;
+  const t=document.getElementById('xpText');if(t)t.textContent=L.max?`${xp} XP, niveau max`:`Niv. ${L.n}, ${xp - L.min} / ${L.next.min - L.min} XP`;
 }
 function addXP(n,msg){
   const before=levelInfo().n;xp+=n;
@@ -2210,7 +2411,9 @@ function claimChallenge(btn,i){claimFrom(SURF,i,btn,false);}
 function logSession(){
   const s=SPOTS.find(x=>x.id===currentSpot);
   if(s){var sp0=(activeSport&&spotSports(s).includes(activeSport))?activeSport:spotSports(s)[0];
-    sessions.unshift({spot:s.name.split(' — ')[0],date:new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),act:sp0,ts:Date.now(),id:s.id});}
+    sessions.unshift({spot:s.name.split(' — ')[0],date:new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),act:sp0,ts:Date.now(),id:s.id});
+    /* Note App Store (review-prompt.js) : la 2e session notée arme une demande, posée plus tard à un moment calme. */
+    try{window.OceanNoteApp?.reussite('session',{total:sessions.length});}catch(e){}}
   renderSessions();saveState();addXP(40,'Session enregistrée ! +40 XP 🏄');renderChallenges();checkBadges();go('profile');
 }
 
@@ -2226,10 +2429,13 @@ function resetScreenLive(el){el.classList.remove('sw-live');el.style.top='';el.s
 /* Interface v2 : la barre a quatre onglets. Jeu et Défis s’ouvrent depuis Profil > Jouer : pendant qu’ils sont affichés,
    l’onglet actif reste le Profil (barre d’onglets, menu latéral, barre native iOS). */
 const TAB_PARENT={surf:'profile',challenges:'profile'};
+/* Parle-nous (#community) : sur téléphone, il s’ouvre depuis le Profil (pas d’onglet), qui reste actif ; sur ordinateur,
+   il garde son entrée en bas du menu latéral. */
+const COMMUNITY_PHONE='(max-width:959px)';
 /* Écrans de la barre d’onglets : de l’un à l’autre, glissé court dans le sens de la barre (vers la gauche ou vers la
    droite, selon SCREEN_ORDER), avec fondu. */
 const TAB_ROOT={home:1,spots:1,trips:1,community:1,profile:1};
-function tabOf(s){return TAB_PARENT[s]||s;}
+function tabOf(s){return TAB_PARENT[s]||(s==='community'&&typeof window.matchMedia==='function'&&window.matchMedia(COMMUNITY_PHONE).matches?'profile':s);}
 /* Durée d’un changement d’écran (ms) : sous 350 ms, l’écran suivant répond tout de suite. TAB_GO_MS : d’un onglet à
    l’autre ; GO_MS : la fiche et les pages ouvertes depuis un onglet, poussée plus franche. Distances (px) : GO_TAB_IN
    et GO_TAB_OUT entre deux onglets ; GO_PUSH pour la page qui arrive ou repart par le côté, GO_UNDER et GO_BACK
@@ -2388,31 +2594,13 @@ function bubbles(id){
   c.innerHTML=h;
 }
 
-/* ================= POULPY ASSISTANT ================= */
-const QUICK=[["🏄 Quel spot aujourd'hui ?",'spot'],['🛟 Sécurité','secu'],['🌱 Geste écolo','eco'],['📈 Ma progression','prog']];
-const SECU=[
-  "Avant d'entrer, observe la mer 5 min : repère les zones où l'eau retourne vers le large, ce sont les <b>baïnes</b>. Évite-les ! 🌀",
-  "Pour la baignade, respecte les <b>drapeaux</b> ; pour surfer, demande au <b>poste de secours</b> où te mettre à l’eau, et ne surfe jamais seul.",
-  "Pris dans un courant ? <b>Ne lutte pas de face</b> : laisse-toi porter et nage parallèle à la plage pour en sortir.",
-  "Au canard, garde ta planche <b>du côté de la vague</b> et protège ta tête à la remontée.",
-  "Vérifie les <b>horaires de marée</b> : beaucoup de spots ne marchent qu'à marée basse ou haute. 🌙",
-  "Échauffe-toi avant la session et garde toujours un œil sur les autres surfeurs autour de toi."
-];
-const ECO_T=[
-  "Ramasse <b>3 déchets</b> à chaque session : si chaque surfeur le fait, les plages restent propres 🌊",
-  "Viens avec une <b>gourde réutilisable</b> plutôt qu'une bouteille en plastique.",
-  "Utilise une <b>wax écologique</b> et une crème solaire sans filtres nocifs pour les coraux.",
-  "Covoiture ou viens à vélo au spot pour réduire ton empreinte carbone 🚲",
-  "Signale les animaux en détresse ou les pollutions que tu croises : tu deviens un vrai gardien de l'océan 🐢"
-];
-let chatSeeded=false;
-function renderQuick(){document.getElementById('chatQuick').innerHTML=QUICK.map(q=>`<div class="qchip" onclick="quick('${q[1]}')">${q[0]}</div>`).join('');}
+/* ================= POULPY, LE GUIDE ================= */
+/* La discussion elle-même (compréhension, réponses, affichage) est dans poulpy-assistant.js, poulpy-brain.js et
+   poulpy-knowledge.js, chargés à la première ouverture. Ici : seulement l’ouverture et la fermeture de la feuille. */
 function openChat(){
   document.getElementById('chatSheet').classList.add('open');
   setChatStatus();
   const fab=document.getElementById('poulpyFab');fab.classList.add('seen');fab.style.display='none';
-  if(!chatSeeded){chatSeeded=true;
-    addMsg('bot',"Coucou, c'est <b>Poulpy</b> 🐙 ! Demande-moi ce que tu veux sur l'océan : un <b>spot</b> à surfer, de la <b>technique</b> (take-off, canard…), la <b>faune marine</b> (requins, dauphins, méduses…), la <b>météo des vagues</b> (houle, marées, vent), l'<b>écologie</b> ou ta <b>progression</b>. Tu peux aussi me déplacer en glissant cette barre 👆");}
 }
 function closeChat(){document.getElementById('chatSheet').classList.remove('open');const f=document.getElementById('poulpyFab');f.style.display='';}
 function chatDragInit(){
@@ -2427,25 +2615,12 @@ function chatDragInit(){
   const end=()=>{on=false;sheet.style.transition='';};
   head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);
 }
-function addMsg(who,html,btn){
-  const m=document.createElement('div');m.className='msg '+who;
-  m.innerHTML=(who==='bot'?`<div class="msg-av">${octoTag()}</div>`:'')+`<div class="bubble2">${html}${btn?`<button class="msg-btn" onclick="${btn.onclick}">${btn.label}</button>`:''}</div>`;
-  const c=document.getElementById('chatMsgs');c.appendChild(m);c.scrollTop=c.scrollHeight;
-}
-function showTyping(){const c=document.getElementById('chatMsgs');const m=document.createElement('div');m.className='msg bot typing';m.id='typingMsg';m.innerHTML=`<div class="msg-av">${octoTag()}</div><div class="bubble2"><i></i><i></i><i></i></div>`;c.appendChild(m);c.scrollTop=c.scrollHeight;}
-function hideTyping(){const t=document.getElementById('typingMsg');if(t)t.remove();}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
-/* poulpy-assistant.js completes this chat; every answer comes from the guide below. */
-function setChatStatus(){const el=document.getElementById('chatStatus');if(el)el.textContent='Ton guide océan · prêt';}
-function chatSend(text){text=String(text||'').trim();if(!text)return;addMsg('user',esc(text));const reply=poulpyReply(text);addMsg('bot',reply.html,reply.btn);}
-function chatSendInput(){const i=document.getElementById('chatInput');chatSend(i.value);i.value='';}
-function quick(t){const map={spot:"Quel spot tu me conseilles aujourd'hui ?",secu:"Donne-moi un conseil de sécurité",eco:"Un geste écolo à faire ?",prog:"Où en est ma progression ?"};chatSend(map[t]);}
-function openFromChat(s){closeChat();go(s);}
-function openSpotFromChat(id){closeChat();openSpot(id);}
-/* ---- Poulpy : connaissances spots, faune & planches ---- */
-const ALIAS={jbay:['j-bay','jeffreys'],teahupoo:['teahupo'],pipeline:['banzai','oahu'],puerto:['escondido','zicatela'],lapalmyre:['royan','pontaillac'],capferret:['ferret'],lafitenia:['jean-de-luz','luz'],guethary:['parlementia'],anchorpoint:['taghazout','anchor'],cloud9:['siargao'],skeletonbay:['skeleton'],dungeons:['cape town','sentinelle'],mavericks:['maverick'],snapper:['superbank'],mardelplata:['mar del'],puntadelobos:['pichilemu'],puntaroca:['libertad'],waikiki:['honolulu'],nazare:['nazaré'],biarritz:['basques'],floripa:['florianopolis'],supertubos:['peniche']};
-const FAUNA=Object.fromEntries(SPOTS.filter(s=>s.fauna).map(s=>[s.id,s.fauna]));
+/* Remplacés par poulpy-assistant.js (chargé juste après) : ces noms restent ceux que le reste de l’app appelle. */
+function setChatStatus(){}
+function chatSend(){}
+function chatSendInput(){}
 const ZONES=Object.fromEntries(SPOTS.filter(s=>s.zones).map(s=>[s.id,s.zones]));
 function spotGuide(s,act){
   return window.OceanFieldGuide?OceanFieldGuide.facts(s,act):[];
@@ -2724,170 +2899,54 @@ function dangerTrait(key){
   var k=Object.prototype.hasOwnProperty.call(DANGER_TRAIT,key)?key:DANGER_TRAIT_ALIAS[key];
   return '<svg class="fx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(DANGER_TRAIT[k]||DANGER_TRAIT.vigilance)+'</svg>';
 }
-function spotTokens(s){const t=[s.id];s.name.split('—')[0].toLowerCase().split(/[^a-zà-ÿ0-9]+/).forEach(function(w){if(w.length>=5)t.push(w);});(ALIAS[s.id]||[]).forEach(function(a){t.push(a);});return t;}
-function findSpotInQuery(q){for(const s of SPOTS){const tk=spotTokens(s);for(const k of tk){if(k.length>=4&&q.indexOf(k)>=0)return s;}}return null;}
-/* Pays et activité cités dans la question (« débuter le surf en France ») : ils restreignent les suggestions. */
-function queryCountry(q){const n=searchable(q);return [...new Set(SPOTS.map(s=>s.country).filter(Boolean))].sort((a,b)=>b.length-a.length).find(c=>new RegExp('(^|[^a-z])'+searchable(c).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)').test(n))||null;}
-function querySport(q){const n=searchable(q);const hit=SPORTS.find(sp=>n.includes(searchable(sp.label))||n.includes(sp.id));return hit?hit.id:null;}
-function bestSpotsByLevel(level,q){const lab={debutant:'débutant',intermediaire:'intermédiaire',expert:'expert'}[level];const place=q?queryCountry(q):null,sport=(q&&querySport(q))||activeSport;
-  let pool=SPOTS.filter(s=>s.level===level&&(!sport||spotSports(s).includes(sport))&&(!place||s.country===place));
-  if(!pool.length&&place)pool=SPOTS.filter(s=>s.level===level&&(!sport||spotSports(s).includes(sport)));const list=pool.filter(s=>s.editorialStatus==='reviewed').concat(pool.filter(s=>s.editorialStatus!=='reviewed')).slice(0,5);const items=list.map(s=>'• <b>'+esc(s.name.split(' — ')[0])+'</b> <span style="opacity:.65">('+esc(s.loc)+')</span>').join('<br>');return {html:'Quelques spots pour un niveau <b>'+lab+'</b> :<br>'+items+'<br><small>Le niveau dépend des conditions du jour et du secteur choisi.</small>',btn:{label:'Ouvrir la carte 🗺️',onclick:"openFromChat('spots')"}};}
-function spotFauna(s){const f=FAUNA[s.id]||'Les observations locales ne sont pas encore documentées dans le catalogue. Renseigne-toi auprès d’un club ou du gestionnaire du site.';return {html:'La faune à <b>'+esc(s.name.split(' — ')[0])+'</b> ('+esc(s.loc)+') : '+esc(f),btn:{label:'Voir la fiche',onclick:'openSpotFromChat('+JSON.stringify(String(s.id))+')'}};}
-function spotInfo(s){return {html:'<b>'+esc(s.name.split(' — ')[0])+'</b> — '+esc(s.loc)+'<br><br>'+esc(s.desc),btn:{label:'Voir la fiche',onclick:'openSpotFromChat('+JSON.stringify(String(s.id))+')'}};}
-function boardReco(level){if(level==='expert')return {html:"Pour un niveau <b>expert</b> 🛹 : un <b>shortboard</b> performant (5'8\"–6'2\") pour le surf radical, et un <b>gun</b> pour les grosses vagues. Faible volume, réactivité max."};if(level==='intermediaire')return {html:"En <b>intermédiaire</b> 🛹 : un <b>funboard / évolutive</b> (6'6\"–7'2\") ou un shortboard un peu volumineux — manœuvrabilité tout en gardant de la rame."};if(level==='debutant')return {html:"Pour <b>débuter</b> 🛹 : une <b>planche en mousse</b> ou un <b>mini-malibu (7'–8')</b>, large et volumineuse : ça rame tout seul et ça stabilise."};return {html:"Le bon choix dépend de ton niveau 🛹 :<br>• <b>Débutant</b> : mousse / mini-malibu 7'–8'<br>• <b>Intermédiaire</b> : funboard 6'6\"–7'2\"<br>• <b>Confirmé</b> : shortboard 5'8\"–6'2\"<br>Plus tu progresses, moins tu mets de volume."};}
-function smartReply(q){
-  const spot=findSpotInQuery(q);
-  const lvl=/(débutant|debutant|débuter|debuter|novice)/.test(q)?'debutant':/(intermédiaire|intermediaire|moyen)/.test(q)?'intermediaire':/(expert|confirmé|confirme|avancé|avance)/.test(q)?'expert':null;
-  if(/(planche|board|\bshape\b|funboard|shortboard|longboard|mini.?malibu)/.test(q))return boardReco(lvl);
-  if(lvl&&/(spot|surf|vague|plage|meilleur|recommand|liste|conseil|aller|pour)/.test(q))return bestSpotsByLevel(lvl,q);
-  if(/(faune|vie marine|animaux|quels animaux|qu'on (voit|croise|peut)|qu'y a.?t.?il|espèce|espece|poissons)/.test(q))return spot?spotFauna(spot):{html:"Ça dépend de l'endroit 🐠 ! Eaux tropicales : tortues, poissons colorés, raies, requins de récif. Eaux tempérées/froides : dauphins, phoques, bancs de poissons, oiseaux marins, forêts de kelp. Demande-moi la faune d'un spot précis (ex. « la faune à Pipeline »)."};
-  if(spot)return spotInfo(spot);
-  return null;
+/* Sécurité, « À surveiller » (correction du 30 nov. 2026) : chaque danger est une ligne, pictogramme et couleur de sa
+   famille à gauche, phrase entière à droite, toujours visible. La famille n'est retenue que si la phrase la confirme :
+   l'emoji du catalogue seul ne suffit pas (« 🌊 » pour une alerte tsunami, « ⚡ » pour des vagues puissantes). Mots de la
+   phrase : DANGER_WORDS, plus quelques mots qui confirment une famille sans la décider ailleurs (DANGER_CONFIRM). Si
+   l'emoji est parmi les familles de la phrase, il départage ; une seule famille dans la phrase, c'est elle ; sinon
+   (aucune, ou plusieurs sans l'emoji) : pictogramme neutre, aucune famille affirmée. Jamais de libellé de famille. */
+var DANGER_CONFIRM=[
+  [/\b(?:vagues?|houles?|shore[ -]?break|deferlantes?|clapot)\b/,'wave'],
+  [/\b(?:contre-courants?|rips?)\b/,'spirale'],
+  [/\b(?:roches?|rocs?|blocs?|eboulements?)\b/,'rocher'],
+  [/\b(?:alizes?|thermiques?|bise|meltem|meltemi|onshore|offshore)\b/,'vent'],
+  [/\b(?:du monde|convoite|convoitee|disputes?|dispute|bondee?s?)\b/,'affluence'],
+  [/\b(?:sable|sableux|bancs?|fonds?|hauts?-fonds?)\b/,'fond'],
+  [/\b(?:sauveteurs?|maitres?[ -]nageurs?|surveillent|poste de secours)\b/,'surveillance'],
+  [/\b(?:morsures?|squales?)\b/,'requin'],
+  [/\b(?:grottes?|cavernes?|cavites?|cenotes?)\b/,'grotte'],
+  [/\b(?:escaliers?|sentiers?|chemins?|descentes?|pistes?|randonnee)\b/,'marche'],
+  [/\b(?:incendies?|feux|volcans?|volcanique|eruptions?)\b/,'flamme'],
+  [/\b(?:chaudes?|chauds?|brulures?|brulantes?)\b/,'temperature'],
+  [/\breefs\b/,'corail'],
+  /* Mots sans famille ici : ils empêchent une autre famille de la phrase de passer pour le sujet (« tsunami… ton bateau »). */
+  [/\b(?:tsunamis?|raz-de-maree)\b/,'_sans_famille']
+];
+var DANGER_EMOJI_EXTRA={'\u{1F6DF}':'surveillance'}; /* 🛟 bouée : la plage surveillée (ou non), jamais une autre famille */
+var DANGER_KEY_BG=(function(){
+  var m={};
+  Object.keys(DANGER_MAP).forEach(function(e){if(!m[DANGER_MAP[e][0]])m[DANGER_MAP[e][0]]=DANGER_MAP[e][1];});
+  DANGER_WORDS.forEach(function(w){if(!m[w[1]])m[w[1]]=DANGER_FAMILY[w[2]][0];});
+  return m;
+})();
+function dangerSureKey(emoji,text){
+  var t=String(text==null?'':text).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’‘`]/g,"'");
+  var keys=[];
+  DANGER_WORDS.concat(DANGER_CONFIRM).forEach(function(w){if(w[0].test(t)&&keys.indexOf(w[1])<0)keys.push(w[1]);});
+  var e=String(emoji==null?'':emoji).replace(/️/g,'').trim();
+  var ek=Object.prototype.hasOwnProperty.call(DANGER_MAP,e)?DANGER_MAP[e][0]:(DANGER_EMOJI_EXTRA[e]||null);
+  var k=ek&&keys.indexOf(ek)>=0?ek:keys.length===1?keys[0]:null;
+  return k&&DANGER_KEY_BG[k]?k:null;
 }
-function poulpyReply(q){
-  q=q.toLowerCase();
-  if(/(surf.?trip|voyage|itinéraire|itineraire|préparer.*séjour|preparer.*sejour)/i.test(q))return {html:'Prépare ton aventure dans <b>Voyages</b> : choisis tes spots, organise les étapes, ajoute tes dates et ta checklist.',btn:{label:'Préparer mon voyage',onclick:"openFromChat('trips')"}};
-  const sr=smartReply(q);if(sr)return sr;
-  const spotReco=()=>{const s=recommendedSpot();return {html:`Une idée pour ton prochain voyage : <b>${esc(s.name.split(' — ')[0])}</b>, ${esc(s.loc)}.<br>Retrouve sa photo, les prévisions disponibles et ta liste de préparation sur sa fiche.`,btn:{label:'Découvrir le spot',onclick:'openSpotFromChat('+JSON.stringify(String(s.id))+')'}};};
-  const prog=()=>({html:`Tu as <b>${xp} XP</b>. Continue à explorer, pratiquer et protéger l’océan pour progresser.`,btn:{label:'Voir mes défis',onclick:"openFromChat('challenges')"}});
-  const eco=()=>({html:'🌱 '+pick(ECO_T),btn:{label:'Voir les défis écolo 🌊',onclick:"openFromChat('challenges')"}});
-  const KB=[
-   [/(merci|thanks|génial|genial|parfait|top\b|cool|super|nickel|excellent)/,()=>({html:pick(["Avec plaisir ! 🌊","Toujours là pour toi 🐙 !","De rien ! Bon surf et prends soin de l'océan 💚"])})],
-   [/\b(bonjour|salut|coucou|hello|hey|hi|yo|wesh|bonsoir)\b/,"Coucou ! 🐙 Je suis Poulpy, ton assistant océan. Demande-moi un <b>spot</b>, de la <b>technique de surf</b>, des questions sur la <b>faune marine</b>, la <b>météo des vagues</b> ou l'<b>écologie</b>… vas-y, teste-moi !"],
-   [/(qui es.?tu|tu es qui|c'est quoi poulpy|qui est poulpy|présente|presente|ton nom|tu fais quoi|tu sais faire)/,"Je suis <b>Poulpy</b> 🐙, ton poulpe-assistant surf &amp; océan ! Je connais les spots, la technique, la vie marine, la météo des vagues et l'écologie. Pose-moi tout ce que tu veux sur l'océan."],
-   [/(poulpe|pieuvre|octopus|tentacule|combien de c(œ|oe)ur|sang bleu)/,"Nous les poulpes, on est des cracks 🐙 : <b>3 cœurs</b>, du <b>sang bleu</b>, 8 bras couverts de ventouses qui goûtent ce qu'elles touchent, et on peut <b>changer de couleur</b> et se faufiler par un trou de la taille de notre bec !"],
-   [/(requin|shark)/,"Les requins impressionnent, mais les attaques sont <b>très rares</b> 🦈. La plupart nous ignorent. Évite l'aube/le crépuscule, l'eau trouble et les zones de pêche, et suis les consignes du lieu."],
-   [/(dauphin|orque|cétac|cetac|marsouin)/,"Croiser des dauphins à l'eau, c'est le plus beau cadeau du surf 🐬 ! Curieux et joueurs. Reste calme, profite, et ne les poursuis pas."],
-   [/(baleine|rorqual|cachalot)/,"Les baleines sont les plus grands animaux ayant jamais existé 🐋 : le rorqual bleu dépasse 30 m, et son cœur fait la taille d'une petite voiture !"],
-   [/(tortue)/,"Les tortues marines existent depuis plus de 100 millions d'années 🐢. Si tu en croises : garde tes distances et ne les touche pas, elles sont protégées."],
-   [/(méduse|meduse|piqûre|piqure|urtic)/,"Piqûre de méduse 🪼 ? Rince à l'<b>eau de mer</b> (jamais à l'eau douce !), retire les filaments avec une carte, et n'urine surtout pas dessus (ça empire). Consulte si ça gonfle ou si la douleur est forte."],
-   [/(corail|coraux|récif|recif|reef)/,"Les récifs coralliens abritent <b>25 % de la vie marine</b> sur moins de 1 % de la surface des océans 🪸. Pour les protéger : crème solaire sans oxybenzone, et on ne marche jamais dessus."],
-   [/(plancton|oxygène|oxygene|on respire)/,"Surprise : le <b>plancton</b> océanique produit plus de la <b>moitié de l'oxygène</b> qu'on respire 🌍 ! Une respiration sur deux vient de la mer, pas de la forêt."],
-   [/(pourquoi.*bleu|bleu.*mer|bleu.*océan|couleur.*(mer|océan|ocean))/,"L'océan est bleu car l'eau <b>absorbe les rouges</b> de la lumière et renvoie le bleu 💙. Plus c'est profond, plus le bleu est intense."],
-   [/(pourquoi.*sel|sel.*mer|salée|salee|salinité|salinite|c'est salé)/,"La mer est salée car les rivières arrachent depuis des millions d'années des <b>sels minéraux</b> aux roches et les déversent dans l'océan 🧂."],
-   [/(profond|fosse|mariannes|marianne|abysse|abyssal)/,"Le point le plus profond est la <b>fosse des Mariannes</b> (~11 000 m) 🌊 — plus profond que l'Everest n'est haut, dans le noir total et une pression écrasante."],
-   [/(plus grand océan|plus grand ocean|combien d'océan|combien d'ocean|pacifique|cinq océans)/,"Il y a <b>5 océans</b>, et le <b>Pacifique</b> est le plus grand : il couvre à lui seul un tiers de la planète 🌏."],
-   [/(courant|gulf.?stream)/,"De grands courants comme le <b>Gulf Stream</b> transportent la chaleur autour du globe et règlent le climat 🌡️. À l'eau, méfie-toi surtout des courants locaux et des baïnes."],
-   [/(comment.*(vague|houle)|d'où vienn|forme.*(vague|houle)|naissance.*vague|(vague|houle).*se form)/,"Les vagues naissent du <b>vent qui souffle au large</b> 💨. Cette énergie voyage sur des milliers de km sous forme de <b>houle</b>, puis se dresse en vague en arrivant sur les hauts-fonds près de la côte."],
-   [/(houle|swell|période|periode|train de vague|les sets|c'est quoi un set)/,"Une bonne houle a une <b>longue période</b> (12-16 s) : vagues espacées, propres et puissantes. Une mer de vent (période courte) donne du clapot. Les vagues arrivent par <b>séries (sets)</b> entre des accalmies."],
-   [/(marée|maree)/,"Les marées viennent de l'<b>attraction de la Lune</b> (et du Soleil) 🌙. Pleine/nouvelle lune = grandes marées (vives-eaux), quartiers = petites marées (mortes-eaux). Beaucoup de spots ne marchent qu'à une certaine marée."],
-   [/(offshore|onshore|vent de terre|vent de mer|sens du vent|side.?shore)/,"Le vent <b>offshore</b> (de la terre vers la mer) lisse et creuse les vagues : c'est l'idéal 🤙. Le vent <b>onshore</b> (de la mer) hache la surface et abîme les vagues."],
-   [/(take.?off|me lever|pop.?up|me redresser|debout.*planche|me mettre debout)/,"Le take-off : rame fort, <b>mains sous les épaules</b>, pousse en amenant le pied arrière puis le pied avant d'un coup, et <b>regarde devant</b> (jamais tes pieds) 🏄."],
-   [/(canard|duck.?dive|passer la barre|passer les vagues|franchir|passer dessous)/,"Le <b>canard</b> pour passer sous la vague : enfonce l'avant avec les bras, puis le pont avec le genou/pied, file sous la mousse et ressors derrière. En longboard, fais la <b>tortue</b> (retourne la planche)."],
-   [/(bottom turn|virage|manœuvre|manoeuvre|cut.?back|tourner|tourne)/,"Le <b>bottom turn</b> est la base de tout : en bas de la vague, appuie sur tes carres et regarde la section visée pour relancer vers le haut. Toutes les manœuvres partent de là."],
-   [/(quelle planche|choisir.*planche|type de planche|funboard|shortboard|longboard|mini.?malibu|volume.*planche)/,"Pour débuter : <b>grand et volumineux</b> (mousse / mini-malibu 7-8'), ça rame et ça stabilise. Plus tu progresses, plus tu réduis vers un shortboard 🛹."],
-   [/(combinaison|combi|néoprène|neoprene|épaisseur|j'ai froid|quelle combi)/,"Selon la température de l'eau 🥶 : >22°C shorty/lycra · 17-21°C une 3/2 · 13-17°C une 4/3 + chaussons · <13°C une 5/4 + chaussons/gants/cagoule."],
-   [/(wax|paraffine|cirer)/,"La <b>wax</b> t'empêche de glisser : choisis-la selon la temp. de l'eau (tropical/warm/cool/cold), une sous-couche + une couche de surface en quadrillage 🧴."],
-   [/(baïne|baine|\brip\b|arrachement|aspiré|aspire|emporté|emporte|courant me)/,"Pris dans une baïne/un rip 🌀 ? <b>Ne lutte pas de face</b> : reste calme, lève le bras pour signaler, et nage <b>parallèlement à la plage</b> pour sortir du courant, puis reviens avec les vagues."],
-   [/(priorité|priorite|règle|regle|qui passe|brûler|bruler|étiquette|etiquette|respect)/,"Règle d'or 🤙 : le surfeur <b>le plus proche du pic</b> a la priorité. On ne brûle pas la priorité, on ne lâche jamais sa planche, et on respecte les locaux."],
-   [/(prévision|prevision|forecast|lire.*houle|windguru|surfline|magicseaweed|savoir.*condition)/,"Pour lire une prévi 📊 : <b>hauteur + période</b> de houle, <b>direction</b> de la houle, <b>force/direction du vent</b> (offshore = top) et la <b>marée</b>. Le combo gagnant : houle longue + vent offshore léger."],
-   [/(débuter|debuter|commencer.*surf|apprendre.*surf|première fois|premiere fois|je débute|comment surfer|faire du surf)/,"Pour débuter 🏄 : un spot de plage à vagues douces (🟢), une grande planche en mousse, et tu commences par te lever dans la <b>mousse</b>. Une école au début pour la sécurité, c'est l'idéal. Et surtout, amuse-toi !"],
-   [/(peur|angoiss|stress|j'ose pas|jose pas)/,"C'est normal d'avoir un peu peur 🐙. Commence petit, par conditions calmes et accompagné, reste dans la zone surveillée et progresse à ton rythme. La confiance vient vague après vague."],
-   [/(saison|quand surfer|meilleur moment|automne|hiver)/,"En Europe atlantique, l'<b>automne</b> est souvent le top 🍂 : houles régulières, eau encore douce, moins de monde. L'été est plus calme — parfait pour débuter."],
-   [/(phoque|otarie|lion de mer)/,"Phoques et otaries sont curieux et joueurs 🦭, inoffensifs en général. Garde tes distances, surtout près des petits, et ne les nourris jamais."],
-   [/(manchot|pingouin)/,"Les manchots ne volent pas mais nagent comme des fusées 🐧 — jusqu'à 30 km/h ! On les croise surtout dans les eaux froides de l'hémisphère sud."],
-   [/(loutre)/,"Les loutres de mer 🦦 se tiennent par la patte en dormant pour ne pas dériver, et cassent des coquillages sur une pierre posée sur leur ventre. Adorables !"],
-   [/(oursin)/,"Sur les fonds rocheux, marche avec des chaussons : les piquants d'oursin 🦔 cassent sous la peau. Si tu te piques, retire ce que tu peux, désinfecte, et consulte si ça s'infecte."],
-   [/(poisson.?vive|weever|piqûre.*sable|piqué.*sable)/,"La vive est un petit poisson enfoui dans le sable des plages 🏖️ : sa piqûre est très douloureuse. Le bon réflexe : tremper le pied dans de l'eau <b>chaude</b> (le venin craint la chaleur) et consulter si besoin."],
-   [/(\braies?\b|stingray|pastenague)/,"Les raies sont pacifiques 🥷. Pour éviter de marcher dessus dans le sable, fais le « shuffle » (glisse les pieds sans les lever). Leur dard ne sert qu'en défense."],
-   [/(hippocampe|cheval de mer)/,"Chez les hippocampes 🐴, c'est le <b>mâle</b> qui porte les bébés et accouche ! Ils nagent debout et s'accrochent aux herbiers avec leur queue."],
-   [/(poisson.?pierre|rascasse|poisson.?lion|lionfish)/,"En eaux tropicales, méfie-toi du poisson-pierre et du poisson-lion : très venimeux 🐟. Ne touche rien et regarde où tu poses pieds et mains."],
-   [/(blanchissement)/,"Le blanchissement, c'est quand le corail, stressé par une eau trop chaude, expulse ses algues et devient blanc 🪸. S'il dure, le corail meurt — d'où l'urgence climatique pour les récifs."],
-   [/(bioluminescen|mer qui brille|eau qui brille)/,"Cette lumière bleue magique dans les vagues la nuit ✨, c'est du <b>plancton bioluminescent</b> qui s'illumine quand l'eau s'agite. Spectacle rare et féérique !"],
-   [/(beach.?break|point.?break|reef.?break|type de spot|type de vague|type de fond|fond de sable|fond rocheux)/,"3 grands types de spots 🌊 : <b>beach break</b> (fond de sable), <b>reef break</b> (fond de récif/roche : vague précise mais coupante), <b>point break</b> (la vague déroule le long d'une pointe, longue et régulière)."],
-   [/(banc de sable|sandbar|bancs de sable)/,"Un beach break dépend de ses <b>bancs de sable</b> : ils bougent avec les marées et les tempêtes, ce qui change la qualité des vagues d'une semaine à l'autre."],
-   [/(coefficient.*mar|gros coeff|fort coeff)/,"Le <b>coefficient de marée</b> (20 à 120) indique l'amplitude : plus il est haut, plus la mer monte/descend vite et plus les <b>courants</b> sont forts. Au-delà de 90, prudence sur les spots à baïnes."],
-   [/(groundswell|windswell|mer de vent|houle de fond)/,"La <b>houle de fond</b> (groundswell) vient de tempêtes lointaines : longue période, vagues propres et puissantes. La <b>mer de vent</b> est générée localement : courte période, clapot désordonné."],
-   [/(glassy|mer d'huile|mer lisse|sans vent|conditions parfaites)/,"« Glassy » = pas un souffle de vent, surface lisse comme de l'huile 🪞. Souvent tôt le matin : les vagues sont propres et parfaites."],
-   [/(tube|barrel|tonneau|prendre un tube)/,"Le <b>tube</b> (barrel), c'est le Graal 🤙 : quand la vague s'enroule au-dessus de toi et que tu surfes dans le cylindre d'eau. Il faut des vagues creuses et beaucoup d'expérience."],
-   [/(el niño|el nino|la niña|la nina)/,"El Niño / La Niña sont des cycles de réchauffement/refroidissement du Pacifique qui modifient vents et houles 🌊 — certaines saisons de surf sont bien meilleures (ou pires) selon le cycle."],
-   [/(\brame\b|ramer|comment ramer|bien ramer)/,"Pour bien ramer 🏄 : allonge-toi centré (ni trop avant = tu plantes, ni trop arrière = tu freines), dos cambré, et rame profond avec des bras alternés, mains en cuillère."],
-   [/(line.?up|le pic|où se placer|ou se placer|se positionner|où se mettre)/,"Le <b>pic</b>, c'est là où la vague commence à déferler. Place-toi juste à côté (pas dedans), observe les locaux, et n'encombre pas le pic quand tu débutes."],
-   [/(regular|goofy|pied avant|pied arrière|quel pied)/,"<b>Regular</b> = pied gauche devant, <b>goofy</b> = pied droit devant 🏄. Astuce : fais-toi pousser par surprise, le pied qui avance pour te rattraper est ton pied arrière."],
-   [/(vague de gauche|vague de droite|une gauche|une droite|frontside|backside)/,"Une « droite » déroule vers la droite (vue de la mer), une « gauche » vers la gauche. Tu es <b>frontside</b> quand tu fais face à la vague, <b>backside</b> dos à la vague."],
-   [/(pomper|pumping|générer.*vitesse|generer.*vitesse|prendre de la vitesse|aller plus vite)/,"Pour prendre de la vitesse, « pompe » : remonte et redescends sur la face de la vague en fléchissant puis poussant sur les jambes, comme sur une balançoire 🏄."],
-   [/(chute|wipeout|tomber|comment tomber)/,"Quand tu chutes 🌊 : protège ta tête avec les bras, tombe à plat (jamais tête la première), reste calme sous l'eau, laisse-toi remonter et protège-toi de ta planche en surface."],
-   [/(nose.?riding|hang ten|marcher sur la planche|cross.?step)/,"Le nose-riding (longboard) : on marche jusqu'à l'avant de la planche pour poser les orteils au nose 🛹. Ça demande une vague molle et un bon trim — le grand art du longboard !"],
-   [/(aileron|\bfins\b|quel aileron|combien d'aileron|dérives)/,"Les <b>ailerons</b> donnent accroche et stabilité 🛹 : un seul (single) pour le longboard glissé, trois (thruster) pour le shortboard polyvalent, quatre (quad) pour la vitesse."],
-   [/(volume.*planche|litres|litrage|combien de litres|flottabilité)/,"Le <b>volume</b> d'une planche (en litres) = sa flottabilité. Plus de litres = ça rame et c'est stable (débutant) ; moins de litres = plus maniable mais exigeant (confirmé)."],
-   [/(snorkeling|masque et tuba|masque tuba|palmes.*tuba|\btuba\b)/,"Snorkeling 🐠 : respire calmement par le tuba, vide ton masque en soufflant par le nez s'il s'embue, reste en surface, ne touche jamais le corail, et ne pars jamais seul ni par mer agitée."],
-   [/(plongée|plongee|\bscuba\b|bouteille de plong|brevet de plong)/,"Plongée 🤿 : règle d'or, ne retiens <b>jamais</b> ta respiration en remontant, équilibre tes oreilles tôt et souvent, plonge toujours en binôme, et passe un brevet avec un club."],
-   [/(apnée|apnee|freediving|en apnée)/,"Apnée 🫁 : <b>jamais seul</b> — toujours avec un binôme qui te surveille en surface. Ne force pas, remonte avant le besoin d'air, et forme-toi (la syncope est le vrai danger)."],
-   [/(kitesurf|\bkite\b|kiteboard|aile de kite)/,"Kitesurf 🪁 : commence avec une <b>école</b> (l'aile est puissante). Évite absolument le vent de terre (offshore) seul, vérifie ta fenêtre de vent, et porte casque + gilet."],
-   [/(windsurf|planche à voile|planche a voile)/,"Windsurf ⛵ : débute en eau plane avec peu de vent et une grande planche stable. Apprends à remonter la voile et à te placer ; quelques cours accélèrent énormément la progression."],
-   [/(\bpaddle\b|\bsup\b|stand.?up|paddleboard)/,"Paddle (SUP) 🛶 : porte le <b>leash</b> (ta planche est ton flotteur de sécurité) et méfie-toi du vent de terre qui peut t'emporter au large. Pagaie avec le tronc, pas seulement les bras."],
-   [/(kayak|canoë|canoe)/,"Kayak de mer 🚣 : gilet obligatoire, vérifie météo et courants, reste près de la côte, et préviens quelqu'un de ton itinéraire et de ton heure de retour."],
-   [/(bodyboard|boogie)/,"Bodyboard 🌊 : avec des palmes pour ramer, tu attrapes les vagues facilement. Idéal dans les shore breaks creux où le surf est difficile."],
-   [/(baignade|se baigner|nager en mer|nager dans la mer|nager en sécurité)/,"Baignade 🏊 : baigne-toi dans les <b>zones surveillées</b> entre les drapeaux, surveille les enfants en permanence, méfie-toi des baïnes, et n'entre pas dans une eau que tu ne « lis » pas."],
-   [/(chausson|gant|cagoule|froid aux pieds|froid aux mains)/,"En eau froide 🥶 : chaussons dès ~15°C, gants et cagoule sous ~12°C. Ça change tout sur la durée de session et le plaisir."],
-   [/(entretien.*combi|rincer.*combi|laver.*combi|sécher.*combi|nettoyer.*combi)/,"Pour faire durer ta combi : rince-la à l'eau douce après chaque session, sèche-la à l'ombre (jamais au soleil ni au sèche-linge) et range-la sur un cintre large."],
-   [/(crème solaire|creme solaire|protection solaire|reef.?safe|quelle crème)/,"Choisis une crème solaire « <b>reef safe</b> » (sans oxybenzone ni octinoxate) 🧴 : elle protège ta peau sans empoisonner les coraux. Et pense au lycra pour les longues sessions."],
-   [/(bouchon.*oreille|surfer.?s ear|otite.*surf|protéger.*oreille|exostose)/,"L'eau froide répétée peut causer la « <b>surfer's ear</b> » (l'os de l'oreille se referme) 👂. Porte des <b>bouchons</b> adaptés en eau froide pour protéger tes oreilles sur le long terme."],
-   [/(surpêche|surpeche|pêche durable|poisson durable|trop de pêche)/,"La surpêche vide les océans 🐟. Côté assiette : privilégie les espèces durables (labels MSC/ASC), varie les poissons et évite les espèces menacées comme le thon rouge sauvage."],
-   [/(filet fantôme|filet fantome|ghost net|filet perdu)/,"Les <b>filets fantômes</b> (filets de pêche perdus) continuent de tuer la faune pendant des années 🪢. Si tu en croises à l'eau, signale-les plutôt que d'essayer de les retirer seul."],
-   [/(herbier|posidonie|seagrass)/,"Les herbiers de posidonie sont les « poumons » et nurseries de la Méditerranée 🌿 : ils stockent énormément de carbone. On évite d'y jeter l'ancre et de les piétiner."],
-   [/(acidification|océan acide|mer acide)/,"En absorbant le CO₂, l'océan s'<b>acidifie</b>, ce qui fragilise coquilles et coraux 🐚. C'est l'autre face cachée du changement climatique."],
-   [/(comment aider|que faire pour.*océan|comment protéger|agir pour.*océan|aider la planète)/,"Pour aider l'océan 💙 : réduis le plastique à usage unique, ramasse ce que tu croises, choisis une crème reef-safe, respecte la faune à distance et participe à des ramassages de plage. Petit + petit = grand !"],
-   [/(combien.*océan.*terre|surface des océan|recouvr.*océan|océans? couvrent)/,"Les océans couvrent <b>71 % de la Terre</b> 🌍 et contiennent 97 % de l'eau de la planète. Pourtant on en a exploré moins d'un quart en détail !"],
-   [/(explore.*océan|exploré.*océan|fonds marins|connait.*fond|mystère.*océan|inexploré)/,"On a mieux cartographié Mars que nos océans 🛰️ : plus de 80 % des fonds marins restent inexplorés. Les abysses sont la plus grande frontière inconnue de la Terre."],
-   [/(plus grande vague|plus grosse vague|record.*vague|vague la plus|plus haute vague)/,"La plus grosse vague jamais surfée l'a été à <b>Nazaré</b> (Portugal), autour de 26 m 🌊 — merci le canyon sous-marin qui amplifie la houle."],
-   [/(continent de plastique|7e continent|septième continent|garbage patch|vortex de déchets)/,"Le « continent de plastique » du Pacifique n'est pas une île solide mais une immense <b>soupe</b> de micro-plastiques 🌊, grande comme plusieurs fois la France. D'où l'importance de réduire le plastique."],
-   [/(qui a inventé le surf|origine du surf|histoire du surf|né le surf|inventé le surf)/,"Le surf est né en <b>Polynésie</b> et à <b>Hawaï</b> il y a des siècles ('he'e nalu') 🏄. Sport des rois hawaïens, il a failli disparaître avant de renaître au XXᵉ siècle."],
-   [/(blague|raconte.*drôle|fais.*rire|une blague|fais moi rire)/,"Quelle est la danse préférée du poulpe ? 🐙 Le <b>break dance</b>… avec 8 bras, forcément ! 🕺 Allez, retourne vite à l'eau 🌊."],
-   [/(je t'aime|tu gères|tu assures|t'es le meilleur|trop fort poulpy)/,"Aw, merci 🐙💙 ! Toujours là pour t'aider à explorer l'océan en sécurité. File rider une belle vague pour moi !"],
-   [/(crabe|homard|langouste|crustacé)/,"Crabes et homards portent leur squelette à l'extérieur (carapace) 🦀 et muent pour grandir. Un homard peut vivre plus de 50 ans !"],
-   [/(étoile de mer|etoile de mer|astérie)/,"L'étoile de mer ⭐ peut <b>régénérer un bras</b> coupé, et certaines reconstituent tout le corps à partir d'un seul bras ! Elle n'a ni cerveau ni sang."],
-   [/(physalie|galère portugaise|galere portugaise|caravelle portugaise)/,"La physalie (« galère portugaise ») n'est pas une méduse mais une colonie 🪼. Sa piqûre est très douloureuse : ne la touche jamais, même échouée sur la plage."],
-   [/(nudibranche|limace de mer)/,"Les nudibranches (limaces de mer) sont les bijoux du récif 🌈 : des couleurs folles qui préviennent qu'ils sont toxiques. Le rêve des photographes sous-marins."],
-   [/(écholocation|echolocation|sonar)/,"Dauphins et baleines à dents « voient » avec le son 🔊 : ils émettent des clics et écoutent l'écho (écholocation) pour chasser et naviguer dans le noir total."],
-   [/(poisson volant|exocet)/,"Les poissons volants planent au-dessus de l'eau jusqu'à 50 m pour échapper aux prédateurs 🐟 — leurs nageoires servent d'ailes !"],
-   [/(espadon|marlin)/,"L'espadon et le marlin comptent parmi les poissons les plus rapides de l'océan 🗡️ — le marlin peut filer à plus de 100 km/h !"],
-   [/(\bthon\b|thons)/,"Le thon est un nageur infatigable au sang chaud 🐟 : il doit nager en permanence pour respirer. Le thon rouge sauvage est surpêché — privilégie des sources durables."],
-   [/(calmar|calamar|seiche|encornet)/,"Le calmar géant peut dépasser 12 m 🦑 ! Calmars et seiches sont, comme les poulpes, des céphalopodes ultra-intelligents qui changent de couleur en un éclair."],
-   [/(mérou|merou)/,"Le mérou est un gros poisson curieux et placide des récifs 🐟. Très sensible à la pêche, il revient en confiance dans les réserves protégées."],
-   [/(barracuda)/,"Le barracuda impressionne avec ses dents 🐟, mais il est surtout curieux et inoffensif. Évite juste de nager avec des objets brillants qui l'attirent."],
-   [/(\bkrill\b)/,"Le krill, minuscule crevette des mers froides 🦐, est à la base de toute la chaîne alimentaire : il nourrit baleines, manchots et phoques par milliards."],
-   [/(dugong|lamantin|sirène|sirénien)/,"Dugongs et lamantins, les « vaches de mer » 🌊, broutent les herbiers tranquillement. Ce sont eux qui ont inspiré les légendes de sirènes !"],
-   [/(albatros|goéland|goeland|mouette|oiseau marin|fou de bassan)/,"Les oiseaux marins comme l'albatros planent des jours sans battre des ailes 🪽 et font le tour du globe. Beaucoup sont menacés par le plastique et la pêche."],
-   [/(anguille|congre|murène|murene)/,"Murènes et congres se cachent dans les trous du récif 🐍. Pas agressifs si on ne met pas les doigts dans leur trou — on regarde, on ne touche pas !"],
-   [/(vague scélérate|vague scelerate|rogue wave|vague monstre|vague géante isolée)/,"Les <b>vagues scélérates</b> sont des vagues géantes et imprévisibles, nées quand plusieurs houles s'additionnent 🌊. Rares, mais redoutées des marins en haute mer."],
-   [/(tsunami)/,"Un <b>tsunami</b> naît surtout d'un séisme sous-marin 🌊. Signe d'alerte : la mer qui se retire d'un coup. Le réflexe : s'éloigner vite de la côte vers les hauteurs."],
-   [/(algue toxique|efflorescence|eau rouge)/,"La « marée rouge » est une explosion d'algues parfois toxiques 🔴 qui colore l'eau : baignade et coquillages peuvent devenir dangereux. Évite l'eau quand c'est signalé."],
-   [/(upwelling|remontée d'eau|remontee d'eau|pourquoi.*eau.*froide)/,"L'<b>upwelling</b> : le vent pousse l'eau de surface au large, remplacée par de l'eau froide profonde et riche en nutriments 🌊. D'où des eaux froides mais très poissonneuses (Pérou, Afrique du Sud…)."],
-   [/(thermocline)/,"La <b>thermocline</b> est la couche où l'eau passe brusquement du chaud (surface) au froid (profondeur) 🌡️. En plongée, on la traverse nettement en descendant !"],
-   [/(montée des eaux|montee des eaux|niveau de la mer|montée du niveau)/,"Le niveau de la mer monte (~20 cm depuis 1900, et ça s'accélère) à cause de la fonte des glaces et de la dilatation de l'eau chaude 🌡️ — un enjeu majeur pour les côtes."],
-   [/(\bgyre\b|tourbillon océan|tourbillon ocean)/,"Un <b>gyre</b> est un immense tourbillon de courants océaniques 🌀. C'est au centre de ces gyres que s'accumulent les déchets plastiques."],
-   [/(coriolis)/,"La <b>force de Coriolis</b>, due à la rotation de la Terre 🌍, fait dévier courants et tempêtes : vers la droite dans l'hémisphère Nord, vers la gauche dans l'hémisphère Sud."],
-   [/(sargasse|mer des sargasses)/,"Les <b>sargasses</b> sont des algues brunes flottantes 🟤. En pleine mer elles abritent une vie incroyable ; échouées en masse (Caraïbes), elles posent problème."],
-   [/(écume|ecume|mousse de mer)/,"L'écume blanche sur la plage 🫧, c'est de l'eau de mer riche en matières organiques (algues, plancton) fouettée par les vagues — naturelle et le plus souvent inoffensive."],
-   [/(floater|top.?turn|\bsnap\b|réenroul|reenroul)/,"Le <b>top turn</b> (snap) : un virage sec en haut de la vague pour repartir vers le bas et projeter de la gerbe 💦. Le <b>floater</b> glisse sur le sommet d'une section qui ferme."],
-   [/(aerial|figure aérienne|saut.*vague|décoller.*vague)/,"L'<b>aerial</b> : tu utilises la vague comme tremplin pour décoller et retomber sur la face 🛹. Niveau avancé : vitesse, lecture et… beaucoup de chutes avant d'y arriver !"],
-   [/(voyage surf|trip surf|où partir|ou partir|destination surf|partir surfer)/,"Pour un trip surf 🌴, débutant : Portugal, Maroc, Bali, Canaries (eau douce, écoles) ; confirmé : Indonésie, Mentawai, Fidji. Vérifie la <b>saison de houle</b> avant de réserver !"],
-   [/(échauffement|echauffement|étirement|etirement|s'échauffer|avant de surfer)/,"Avant l'eau, échauffe épaules, dos et jambes 🤸 : rotations des bras, fentes, étirements doux. Ça améliore ta rame et réduit le risque de blessure."],
-   [/(réparer.*planche|reparer.*planche|\bding\b|trou.*planche|planche cassée)/,"Un « ding » (trou) laisse entrer l'eau et abîme la planche 🛠️. Sèche-la et répare avec un kit résine (type Solarez) avant de retourner à l'eau, sinon le pâton gonfle."],
-   [/(transporter.*planche|porter.*planche|sur le toit|voiture.*planche)/,"Porte ta planche sous le bras, ailerons vers l'arrière et côté toi 🏄. En voiture : sur des barres avec sangles, pont vers le bas, nose vers l'arrière."],
-   [/(traction pad|pad arrière|\bgrip\b)/,"Le <b>pad</b> (grip arrière) aide ton pied arrière à accrocher pour les manœuvres 🛹. À l'avant, on met de la <b>wax</b> pour ne pas glisser."],
-   [/(école de surf|ecole de surf|prendre des cours|choisir.*école|moniteur)/,"Pour débuter, une bonne <b>école</b> (label, petits groupes, matériel adapté) te fait progresser vite et en sécurité 🏄. Demande un moniteur diplômé et un spot abrité."],
-   [/(crampe|crampes)/,"Une crampe à l'eau 🦵 ? Reste calme, allonge-toi sur ta planche, étire doucement le muscle et rentre tranquillement. Bien s'hydrater et s'échauffer aide à les éviter."],
-   [/(coupure.*corail|coupure.*récif|coupure.*recif|plaie.*corail|coupé.*corail)/,"Les coupures de corail s'infectent vite 🪸 : nettoie bien à l'eau claire, retire les débris, désinfecte et surveille. Consulte si ça rougit ou gonfle."],
-   [/(déshydrat|deshydrat|hydrater|boire.*surf)/,"Même dans l'eau on se déshydrate 💧 ! Bois avant et après ta session, surtout par temps chaud ou venté — ça réduit fatigue et crampes."],
-   [/(coup de soleil|insolation|protéger du soleil|protection du soleil)/,"Sur l'eau, le soleil tape double (réverbération) ☀️ : crème reef-safe, lycra à manches, casquette et lunettes. Réapplique après chaque longue session."],
-   [/(hypothermie|choc thermique|eau glacée|eau glacee)/,"En eau froide 🥶, l'hypothermie guette : combinaison adaptée, sessions plus courtes, et sors dès que tu frissonnes fort. Réchauffe-toi ensuite progressivement."],
-   [/(plonger.*tête|eau peu profonde|sauter.*eau|plonger.*sable)/,"Ne plonge JAMAIS tête la première dans une eau dont tu ignores la profondeur 🚫 : les blessures au cou en eau peu profonde sont graves. Entre par les pieds d'abord."],
-   [/(planche en mousse|softboard|mousse ou rigide|foam board)/,"Pour débuter, la <b>planche en mousse</b> (softboard) est reine 🟦 : stable, elle pardonne les erreurs et est moins dangereuse pour toi et les autres. Tu passeras au rigide en progressant."],
-   [/(poncho|robe de change|se changer.*plage|se changer.*parking)/,"Le <b>poncho</b> (robe de change) te permet de te changer discrètement sur le parking 🧥 et de te réchauffer vite. Un classique du surfeur !"],
-   [/(aire marine protégée|aire marine protegee|réserve marine|reserve marine|zone protégée)/,"Les <b>aires marines protégées</b> laissent la vie se régénérer 🐠 : des poissons plus gros et plus nombreux, qui « débordent » ensuite vers les zones voisines. Un outil clé pour l'océan."],
-   [/(mangrove)/,"Les <b>mangroves</b> (forêts les pieds dans l'eau) 🌳 sont des nurseries à poissons, protègent les côtes des tempêtes et stockent énormément de carbone. Précieuses et menacées."],
-   [/(forêt de kelp|foret de kelp|laminaire|forêt d'algue)/,"Les <b>forêts de kelp</b> (grandes algues) sont des jungles sous-marines 🌿 qui abritent loutres, poissons et invertébrés, et capturent du CO₂. Superbes à explorer en palmes."],
-   [/(es.?tu une.*ia|es.?tu une vraie ia|t'es une ia|intelligence artificielle|es.?tu un robot)/,"Je suis Poulpy, le guide d'Ocean Buddy 🐙 ! Je réponds directement dans l'application, à partir de ses fiches sur les spots, les activités, la faune et la sécurité : tes messages restent sur ton appareil."],
-   [/(sécur|secur|danger|noyade|risque|leash|seul|accompagn|sauvet)/,()=>({html:'🛟 '+pick(SECU)})],
-   [/(écolo|ecolo|déchet|dechet|plastique|planète|planete|environ|propre|pollution|nature|protég|proteg|sauver.*océan)/,eco],
-   [/(quel spot|un spot|où surfer|ou surfer|spot.*aujourd|conseille.*spot|recommand|aller surfer|meilleur spot|spot du jour|où aller|ou aller)/,spotReco],
-   [/(progres|niveau|\bxp\b|badge|créature|creature|débloqu|debloqu|défi|defi|coach|motiv)/,prog]
-  ];
-  for(const k of KB){ if(k[0].test(q)) return typeof k[1]==='function'?k[1]():{html:k[1]}; }
-  return {html:"Bonne question ! 🐙 Je gère plein de sujets : 🏄 spots &amp; <b>technique de surf</b>, 🌊 <b>vagues / houle / marées</b>, 🐢 <b>faune marine</b>, 🌦️ <b>météo</b>, 🌱 <b>écologie</b>, 📈 ta <b>progression</b>… reformule ta question ou choisis un sujet ci-dessous !"};
+/* Une ligne de danger : picto (peint, assets/pictos) sur la couleur de sa famille, phrase entière. Le pictogramme est
+   décoratif (aria-hidden) : la phrase seule est lue. */
+function dangerLine(emoji,text,main){
+  var k=dangerSureKey(emoji,text),bg=k&&DANGER_KEY_BG[k]?DANGER_KEY_BG[k]:'var(--fiche-wash)';
+  return '<div class="danger-item sx-row"'+(main?' data-main':'')+(k?' data-family="'+k+'"':' data-family="neutre"')+'>'
+    +'<span class="di sx-row-ic" style="--sx-bg:'+bg+'" aria-hidden="true"><img src="assets/pictos/pictos/'+(k||'repli_attention')+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" draggable="false"></span>'
+    +'<span class="sx-row-tx">'+esc(text)+'</span></div>';
 }
+/* Fin du bloc des dangers. Les réponses de Poulpy ne sont plus ici : voir poulpy-brain.js. */
 
 /* ================= OCEAN AMBIANCE (persistant, en couleurs) ================= */
 function ambTurtle(){return '<svg viewBox="0 0 64 42"><ellipse cx="12" cy="14" rx="6" ry="3.4" transform="rotate(-26 12 14)" fill="#4eae5c"/><ellipse cx="12" cy="32" rx="6" ry="3.4" transform="rotate(26 12 32)" fill="#4eae5c"/><ellipse cx="46" cy="34" rx="6" ry="3.4" fill="#4eae5c"/><circle cx="52" cy="20" r="6" fill="#4eae5c"/><ellipse cx="32" cy="22" rx="18" ry="13" fill="#3f9a55"/><path d="M14 18 q18 -11 36 0 q-18 9 -36 0Z" fill="#6cc070"/><g fill="none" stroke="#2f7a44" stroke-width="1.2" opacity=".5"><path d="M22 14 v16M32 12 v18M42 14 v16"/></g><circle cx="54" cy="19" r="1.1" fill="#10130f"/></svg>';}
@@ -3019,10 +3078,10 @@ function quizSetTimed(v){quizTimed=v;renderQuizPicker();}
 function renderQuizPicker(){
   var d=quizLoad();var done=d.daily===quizToday();
   var h='<div class="quiz-head"><div class="quiz-octo">'+octoTag()+'</div><h3>Le Quiz de Poulpy</h3><p>Choisis un thème et gagne de l’XP 🌊</p></div>';
-  h+='<button class="quiz-daily'+(done?' done':'')+'" onclick="quizStartDaily()"><span class="qd-ic"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></span><span class="qd-tx"><b>Défi du jour</b><span>'+(done?'Déjà relevé aujourd’hui ✓ · rejouable':'Bonus +30 XP au 1ᵉʳ essai !')+'</span></span></button>';
+  h+='<button class="quiz-daily'+(done?' done':'')+'" onclick="quizStartDaily()"><span class="qd-ic"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></span><span class="qd-tx"><b>Défi du jour</b><span>'+(done?'Déjà relevé aujourd’hui ✓, rejouable':'Bonus +30 XP au 1ᵉʳ essai !')+'</span></span></button>';
   h+='<div class="quiz-mode"><span>Mode</span><button class="qm-btn'+(quizTimed?'':' on')+'" onclick="quizSetTimed(false)">Normal</button><button class="qm-btn'+(quizTimed?' on':'')+'" onclick="quizSetTimed(true)">⏱️ Chrono</button></div>';
   h+='<div class="quiz-cats">'+QUIZ_CATS.map(function(c){var bs=d.best[c.id]||0;var bd=d.badges.indexOf(c.id)>=0;return '<button class="quiz-cat" onclick="quizPick(\''+c.id+'\')"><span class="qc-e">'+c.emoji+'</span><span class="qc-l">'+c.label+(bd?' 🏅':'')+'</span>'+(bs?'<span class="qc-best">★ '+bs+'</span>':'')+'</button>';}).join('')+'</div>';
-  if(d.badges.length){h+='<div class="quiz-badges"><b>🏅 Tes badges :</b> '+d.badges.map(function(id){var c=QUIZ_CATS.filter(function(x){return x.id===id;})[0];return c?`Expert ${c.label}`:'';}).filter(Boolean).join(' · ')+'</div>';}
+  if(d.badges.length){h+='<div class="quiz-badges"><b>🏅 Tes badges :</b> '+d.badges.map(function(id){var c=QUIZ_CATS.filter(function(x){return x.id===id;})[0];return c?`Expert ${c.label}`:'';}).filter(Boolean).join(', ')+'</div>';}
   document.getElementById('quizBody').innerHTML=h;
 }
 function quizStartDaily(){quizDaily=true;quizCat='tout';quizQs=quizShuffle(QUIZ_BANK).slice(0,7);quizIdx=0;quizScore=0;quizStreak=0;renderQuizQuestion();}
@@ -3064,9 +3123,9 @@ function renderQuizResult(){
   else if(pct>=0.34){title='En progression, continue !';emo='🐠';}
   else{title='Poulpy va t’apprendre, recommence !';emo='🐚';}
   var xp=s*10+(s===n?20:0),extra='';
-  if(quizTimed){xp+=s*3;extra+=' · ⏱️ bonus chrono';}
+  if(quizTimed){xp+=s*3;extra+=', ⏱️ bonus chrono';}
   var d=quizLoad();
-  if(quizDaily&&d.daily!==quizToday()){xp+=30;d.daily=quizToday();extra+=' · 🎯 +30 défi du jour';}
+  if(quizDaily&&d.daily!==quizToday()){xp+=30;d.daily=quizToday();extra+=', 🎯 +30 défi du jour';}
   var key=quizDaily?'tout':quizCat;
   if(!d.best[key]||s>d.best[key])d.best[key]=s;
   var newBadge=null,bc=null;
@@ -3103,7 +3162,7 @@ try{
 document.body.classList.add('motion-pref-checked');
 applyName();
 renderMyChoice();document.addEventListener('ocean:sport',()=>renderMyChoice());
-ambient();renderSportGuide();renderSportFilters();renderSpots();try{renderWorlds();syncWorldUI();}catch(e){}renderChallenges();renderBadges();renderQuizBadges();renderSessions();renderHome();renderProfile();renderQuick();chatDragInit();bubbles('hb');bubbles('pb');bubbles('sb');bubbles('cb');animateCounts();
+ambient();renderSportGuide();renderSportFilters();renderSpots();try{renderWorlds();syncWorldUI();}catch(e){}renderChallenges();renderBadges();renderQuizBadges();renderSessions();renderHome();renderProfile();chatDragInit();bubbles('hb');bubbles('pb');bubbles('sb');bubbles('cb');animateCounts();
 requestAnimationFrame(()=>requestAnimationFrame(()=>updateNavPill('home')));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const ab=document.querySelector('.nav button.active:not(.center)');updateNavPill(ab?ab.dataset.s:'home');}).catch(()=>{});
 window.addEventListener('resize',()=>{navPillHidden=null;const ab=document.querySelector('.nav button.active:not(.center)');if(ab)updateNavPill(ab.dataset.s);});
