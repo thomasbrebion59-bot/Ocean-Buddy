@@ -324,7 +324,10 @@ test('« Mes spots » compact : seulement avec des favoris ou des spots vus ; co
   assert.doesNotMatch(card, /dotsHTML/, 'pas de points de danger sur le premier écran');
   assert.match(card, /data-ac-wind/);
   /* Deux chiffres : la houle et l’eau, ou le vent et l’eau pour un sport de vent ; la pastille du verdict seule. */
-  assert.match(css, /\.ocean-v2 \.ac-mini:not\(\[data-ac-wind\]\) \.ui-cond>span:first-child:not\(:last-child\),\.ocean-v2 \.ac-mini\[data-ac-wind\] \.ui-cond>span:nth-child\(2\):not\(:last-child\)\{display:none\}/);
+  assert.match(css, /\.ocean-v2 \.ac-mini:not\(\[data-ac-wind\]\) \.ui-cond:not\(\.ui-clim\)>span:first-child:not\(:last-child\),\.ocean-v2 \.ac-mini\[data-ac-wind\] \.ui-cond:not\(\.ui-clim\)>span:nth-child\(2\):not\(:last-child\)\{display:none\}/);
+  /* Sans relevé, la ligne de moyenne (ui-clim : le chiffre de l'eau puis « eau, moyenne en <mois> ») garde son chiffre :
+     la règle qui masque un relevé sur trois ne la touche pas (3 décembre 2026 : « eau, moyenne en décembre » restait seul). */
+  assert.doesNotMatch(css, /\.ac-mini[^{]*\.ui-cond>span:first-child/);
   assert.match(css, /\.ocean-v2 \.ac-mini\{[^}]*height:98px/);
   assert.match(feed, /if\(e\.target\.closest\('\[data-ac-edit\]'\)\)\{if\(typeof openFavorites==='function'\)openFavorites\(\);return;\}/);
   /* « Pour toi » sur une ligne ; un toucher déplie les trois lignes juste dessous. */

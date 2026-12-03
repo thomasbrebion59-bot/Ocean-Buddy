@@ -1329,7 +1329,10 @@
      (HomeLayout.carnet). La saison de vent vient de assets/data/home-mois.js : des spots de kitesurf ou de windsurf en
      saison, où le vent fort souffle le plus souvent ce mois-ci (normales NASA POWER), un par jour. */
   function windCard(){
-    const m=new Date().getMonth(),list=(monthOf(m)?.vent||[]).map(v=>({v,s:spotOf(v.id)})).filter(x=>x.s&&photo(x.s)&&Array.isArray(x.v.kite));
+    const m=new Date().getMonth();let list=(monthOf(m)?.vent||[]).map(v=>({v,s:spotOf(v.id)})).filter(x=>x.s&&photo(x.s)&&Array.isArray(x.v.kite));
+    /* Pour rêver : l'eau chaude d'abord (même règle que « Où partir », un seul pays suffit), sauf si le sport choisi se
+       pratique aussi en eau froide (kite, planche, surf). Aucun spot chaud ce mois-ci : la liste reste entière. */
+    if(lite&&Layout?.monthWarm){const w=Layout.monthWarm(list.map(x=>x.s),{sea:s=>val(s,'sea',m),sport:curSport(),need:1});if(w.length){const ok=new Set(w.map(s=>s.id));list=list.filter(x=>ok.has(x.s.id));}}
     if(!list.length)return '';
     const {v,s}=(Layout?.rotate?Layout.rotate(list,new Date().getDate()):list)[0],p=photo(s),k=v.kite[m];if(k==null)return '';
     const on=new Set(Layout?.windyMonths?Layout.windyMonths(v.kite):v.kite.map((x,i)=>x>=50?i:-1));

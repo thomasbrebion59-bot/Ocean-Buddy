@@ -209,7 +209,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 #home .ac-mini .ui-live{min-height:44px;gap:5px}
 .ocean-v2 #home .ac-mini .ui-live.is-solo{min-height:20px}
 .ocean-v2 #home .ac-mini .ui-cond{gap:4px 12px;font-size:15px}
-.ocean-v2 .ac-mini:not([data-ac-wind]) .ui-cond>span:first-child:not(:last-child),.ocean-v2 .ac-mini[data-ac-wind] .ui-cond>span:nth-child(2):not(:last-child){display:none}
+.ocean-v2 .ac-mini:not([data-ac-wind]) .ui-cond:not(.ui-clim)>span:first-child:not(:last-child),.ocean-v2 .ac-mini[data-ac-wind] .ui-cond:not(.ui-clim)>span:nth-child(2):not(:last-child){display:none}
 .ocean-v2 .ac-mini :is(.ui-verdict>span,.ui-next,.ui-stamp){display:none}
 .ocean-v2 .ac-mini .ui-verdict>b{min-height:22px;padding:0 9px;font-size:12.5px}
 .ocean-v2 .ac-mini:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
