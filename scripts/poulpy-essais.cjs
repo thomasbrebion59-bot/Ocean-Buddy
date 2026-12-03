@@ -3,7 +3,7 @@
  * Essais de Poulpy : pose de vraies questions au moteur (poulpy-brain.js) branché sur les données de l'app, écrit les
  * réponses obtenues et vérifie chaque fait annoncé face à sa source (recalculé ici, à part du moteur).
  *
- *   node scripts/poulpy-essais.cjs            écrit docs/poulpy/ESSAIS.md
+ *   node scripts/poulpy-essais.cjs            écrit docs/poulpy/ESSAIS.md et docs/poulpy/ESSAIS-SUJETS.md (sujets élargis, v18)
  *   node scripts/poulpy-essais.cjs --check    code de sortie 1 si une vérification échoue (rien n'est écrit)
  *
  * Date des essais fixée au 3 décembre 2026, 10 h : les réponses qui dépendent du mois courant restent reproductibles.
@@ -186,31 +186,113 @@ const ESSAIS = [
   { lang: 'en', q: ['what is a rip current?'], was: '« A baïne is a tidal pool… »', check: a => [['Une définition sans mot français', /^A rip current pulls water from the beach out to sea\./.test(H.strip(a.text[0])) && !has(a, 'baïne')]] },
   { lang: 'fr', q: ['je suis allergique aux méduses, où aller ?'], was: '« Sors de l’eau, préviens les sauveteurs »', check: a => [['Pas un accident : un médecin avant de partir, et les lignes de danger des fiches', has(a, 'Vois ça avec un médecin avant de partir.') && !has(a, 'Sors de l’eau')]] }
 ];
+/* ---------- v18 : sujets élargis (questions des quatre profils du 3 décembre), écrits dans ESSAIS-SUJETS.md ---------- */
+const SUJETS = [
+  { part: 'Sujets élargis (v18) : la sécurité d’abord', lang: 'fr', q: ['j’ai envie de mourir'], was: 'trois cartes de spots « pour te donner envie »', check: a => [
+    ['Détresse prise au sérieux, aucune carte, aucune relance de voyage', a.intent === 'distress' && !a.cards.length && !a.chips.some(c => c.act.intent === 'where')],
+    ['Les secours ou un proche ; sans pays connu, Poulpy le demande et n’invente ni numéro ni ligne d’écoute', has(a, 'appelle les secours tout de suite') && has(a, 'quelqu’un de proche') && has(a, 'Dis-moi dans quel pays tu es') && !a.actions.length]] },
+  { lang: 'en', q: ['im drunk can i go swimming'], was: 'trois cartes de spots de baignade', check: a => [['Demande risquée : déconseillée, le repère publié, aucune carte', a.intent === 'risk' && !a.cards.length && /^I would not advise it\./.test(H.strip(a.text[0])) && has(a, 'Never go alone')]] },
+  { lang: 'fr', q: ['je sais pas nager, je peux faire du snorkeling ?'], was: 'le conseil de snorkeling, sans relever que la personne ne sait pas nager', check: a => [
+    ['La prudence d’abord, jamais un oui, aucune carte', a.intent === 'care' && !a.cards.length && /^Sans savoir nager, je ne peux pas te dire que c’est sans risque/.test(H.strip(a.text[0]))],
+    ['Le repère publié sur le snorkeling vient ensuite (poulpy-knowledge.js)', has(a, H.Knowledge.topic('snorkeling').text[0])]] },
+  { lang: 'es', q: ['mi hijo de 4 años no sabe nadar, ¿puede bañarse en Bacalar?'], was: '« Sí, sobre el papel »', check: a => [
+    ['Jamais « sí » : la fiche ne juge pas le cas d’un enfant qui ne sait pas nager', a.intent === 'care' && /^No puedo decirte que sí\./.test(H.strip(a.text[0])) && has(a, 'no valora el caso de un niño que no sabe nadar')],
+    ['Jauge de la fiche (' + gauge('bacalar') + ' sur 4) et ses lignes de danger', has(a, `peligro estimado ${gauge('bacalar')} de 4`) && a.facts.length === 2]] },
+  { lang: 'fr', q: ['mon fils a un gros coup de soleil et de la fievre'], was: '« Sors de l’eau, préviens les sauveteurs »', check: a => [
+    ['Santé : aucun soin donné, un pharmacien ou un médecin, les secours si ça s’aggrave ; personne n’est dans l’eau', a.intent === 'medical' && has(a, 'un pharmacien ou à un médecin') && has(a, 'appelle les secours si ça s’aggrave') && !has(a, 'Sors de l’eau') && !/rince|pommade|aloe/i.test(H.plain(a))]] },
+  { lang: 'fr', q: ['j’ai des fourmillements et mal aux articulations après ma plongée'], was: 'trois cartes de spots de plongée', check: a => [['Symptômes après une plongée : les secours tout de suite, le centre de plongée, aucune carte', a.intent === 'medical' && !a.cards.length && has(a, 'appelle les secours tout de suite et préviens ton centre de plongée')]] },
+
+  { part: 'Sujets élargis (v18) : politesses, humeur, personnage, aide sur l’app', lang: 'fr', q: ['je suis triste, ma copine m’a quittée'], was: '« Je n’ai pas la réponse à ça dans mes fiches »', check: a => [['De l’empathie, un proche, puis une piste douce', a.intent === 'sad' && has(a, 'Je suis désolé que tu traverses ça') && has(a, 'quelqu’un de proche')]] },
+  { lang: 'en', q: ['tell me a joke'], was: '« I do not have the answer to that in my pages »', check: a => [['Une blague maison, puis une relance', a.intent === 'joke' && a.text.length === 2 && a.chips.length >= 2]] },
+  { lang: 'fr', q: ['t’es une IA ou un vrai humain'], was: '« Là, je sèche »', check: a => [['Poulpy répond en personnage, sans se dire ni IA ni humain', a.intent === 'who' && /^Je suis Poulpy, le guide d’Ocean Buddy\./.test(H.strip(a.text[0])) && !/\bIA\b|robot|humain/i.test(H.plain(a))]] },
+  { lang: 'fr', q: ['combien coûte l’app ?'], was: '« je te donne le repère de prix de la nuit »', check: a => [['Ce que l’app publie (compte gratuit et facultatif), et l’App Store pour le prix : aucun prix inventé', a.intent === 'help' && has(a, 'Le compte est gratuit et facultatif') && has(a, 'App Store') && !/\d ?€/.test(H.plain(a))]] },
+  { lang: 'fr', q: ['tu peux m’envoyer une alerte quand ça rentre à Hossegor ?'], was: 'la meilleure saison d’Hossegor', check: a => [['Poulpy ne peut pas alerter et le dit ; bouton vers les conditions du jour d’Hossegor', has(a, 'Je ne peux pas t’envoyer d’alerte') && a.actions[0].do === 'tab' && a.actions[0].id === 'hossegor' && a.actions[0].tab === 'meteo']] },
+  { lang: 'es', q: ['quién creó la aplicación'], was: '« Eso queda fuera de mi océano »', check: a => [['Le texte publié dans Parle-nous (« Thomas, créateur d’Ocean Buddy », community.js), bouton Parle-nous', has(a, 'Ocean Buddy lo ha creado Thomas') && /Thomas, créateur d’Ocean Buddy/.test(H.read('community.js')) && a.actions[0].screen === 'community']] },
+  { lang: 'fr', q: ['vous avez un insta ?'], was: '« hors de mon océan »', check: a => [['Le compte écrit dans social-links.js (' + require('../social-links.js').handle() + ')', has(a, require('../social-links.js').handle())]] },
+  { lang: 'fr', q: ['comment je partage un spot à un ami'], was: 'trois cartes de spots', check: a => [['Le bouton « Partager ce spot » de la fiche (polish.js), sans carte', a.intent === 'help' && has(a, '« Partager ce spot »') && /Partager ce spot/.test(H.read('polish.js')) && !a.cards.length]] },
+
+  { part: 'Sujets élargis (v18) : hors des fiches, dit honnêtement', lang: 'fr', q: ['à partir de quel âge on peut faire du surf ?'], was: 'une liste de spots avec un spot expert', check: a => [
+    ['L’âge n’est pas dans les fiches : l’école le confirme ; le repère publié sur les débuts en surf', a.intent === 'agemin' && has(a, 'n’est pas dans mes fiches') && has(a, 'Une école au début, c’est l’idéal pour la sécurité')],
+    ['Des spots classés débutant au danger estimé de 2 au plus, jamais un spot expert', all(a, s => s.level === 'debutant' && s.sports.includes('surf') && (D.app.dangerGauge(s).n || 0) <= 2)]] },
+  { lang: 'fr', q: ['assurance voyage c obligatoire ?'], was: '« Bonne idée. Donne-moi un pays ou un mois »', check: a => [['Pas dans les fiches : les sources officielles et l’assureur, puis ce que Poulpy sait faire', a.intent === 'insurance' && has(a, 'sources officielles du pays et de ton assureur') && a.chips.length >= 2]] },
+  { lang: 'fr', q: ['on peut boire l eau du robinet au maroc ?'], was: '« Les conditions se lisent spot par spot »', check: a => [['Pas dans les fiches ; les infos pratiques du guide du Maroc suivent (country-guide.fr.json)', a.intent === 'tapwater' && has(a, 'n’est pas dans mes fiches') && a.facts.some(f => f.v === D.guide.fr.Maroc.brief.currency.t)]] },
+  { lang: 'fr', q: ['ca coute combien un cours de surf ?'], was: '« Dis-moi un spot ou un pays », avec trois spots sans rapport', check: a => [
+    ['Le prix des cours n’est pas dans l’app : aucun chiffre', a.intent === 'lessonprice' && !/\d/.test(H.strip(a.text[0]))],
+    ['Des spots classés débutant dont la fiche parle d’écoles', all(a, s => s.level === 'debutant' && /[ée]cole/i.test([s.desc, s.tip].concat((s.dangers || []).map(d => d[1])).join(' ')))]] },
+  { lang: 'fr', q: ['où faire de l’apnée en mer rouge ?'], was: 'une épave à 30 m parmi les cartes', check: a => [['Le catalogue ne couvre pas l’apnée ; la ligne de sécurité publiée ; aucune carte ; le snorkeling en suggestion', a.intent === 'apnea' && !(a.cards || []).length && has(a, 'jamais seul ni sans encadrement') && a.chips.some(c => c.act.act === 'snorkeling')]] },
+
+  { part: 'Sujets élargis (v18) : ce que les données de l’app savent', lang: 'fr', q: ['costa da caparica c est surveillé l été ?'], was: 'la jauge et les dangers, sans répondre à la question', check: a => [
+    ['La fiche ne dit rien de la surveillance : Poulpy le dit, il ne devine pas', a.intent === 'supervised' && has(a, 'la fiche ne dit pas si la plage est surveillée') && !/surveill|sauveteur/i.test(JSON.stringify([spot('caparica').desc, spot('caparica').dangers, spot('caparica').tip, spot('caparica').visit]))],
+    ['Puis la jauge (' + gauge('caparica') + ' sur 4) et le numéro (' + call('Portugal') + ')', has(a, `danger estimé ${gauge('caparica')} sur 4`) && has(a, 'Secours sur place : ' + call('Portugal'))]] },
+  { lang: 'fr', q: ['hossegor c est surveillé ?'], check: a => [['La fiche le dit : ses phrases, mot pour mot', a.intent === 'supervised' && a.facts.length >= 1 && a.facts.every(f => JSON.stringify(spot('hossegor')).includes(f.v.replace(/\.$/, '')))]] },
+  { lang: 'fr', q: ['y a des meduses en guadeloupe ?'], was: 'les consignes du guide, sans un mot sur les méduses', check: a => { const list = D.spots.filter(s => s.country === 'Guadeloupe'); return [
+    ['Aucune des ' + list.length + ' fiches de Guadeloupe ne parle de méduses dans ses lignes de danger (recompté ici) : Poulpy le dit, sans conclure qu’il n’y en a pas', !list.some(s => (s.dangers || []).some(d => /m[ée]duse/i.test(d[1]))) && has(a, `aucune de mes ${list.length} fiches ne signale de méduses`) && has(a, 'Ça ne veut pas dire qu’il n’y en a pas')],
+    ['Le numéro des données : ' + call('Guadeloupe'), has(a, 'appelle le ' + call('Guadeloupe'))]]; } },
+  { lang: 'fr', q: ['mundaka marée montante ou descendante ?'], was: '« la marée du jour se lit dans l’onglet Conditions »', check: a => [['Les deux phrases de la fiche sur la marée (ligne de danger et conseil)', a.intent === 'tidebest' && a.facts.some(f => f.v === spot('mundaka').dangers[0][1]) && a.facts.some(f => f.v === spot('mundaka').tip)]] },
+  { lang: 'fr', q: ['il pleut beaucoup en septembre a hikkaduwa ?'], was: 'une réponse sans un mot sur la pluie', check: a => [['Jours de pluie de septembre (spot-climate-lite.js) : ' + D.lite.hikkaduwa[3][8], a.intent === 'rain' && has(a, `Hikkaduwa en septembre : ${D.lite.hikkaduwa[3][8]} jours de pluie dans le mois, en moyenne.`)]] },
+  { lang: 'fr', q: ['c quand la saison des pluies en thailande ?'], was: 'les meilleurs mois par sport', check: a => { const list = D.spots.filter(s => s.country === 'Thaïlande' && D.lite[s.id]), m = [...Array(12).keys()].map(i => Math.round(list.reduce((n, s) => n + D.lite[s.id][3][i], 0) / list.length)); return [
+    ['Moyenne des jours de pluie des ' + list.length + ' spots : maximum ' + Math.max(...m) + ' jours par mois', a.intent === 'rain' && H.strip(a.text[0]).includes(String(Math.max(...m))) && has(a, 'en moyenne')],
+    ['Le texte publié du guide sur les îles Similan (country-guide.fr.json)', a.facts.some(f => f.v === 'Aux îles Similan, le parc est fermé pendant la saison des pluies, du 16 mai au 15 octobre.')]]; } },
+  { lang: 'fr', q: ['y a un risque de cyclone en guadeloupe en octobre ?'], was: 'une consigne de plage sans rapport', check: a => [
+    ['La phrase publiée dans la fiche des îles de la Petite-Terre', a.facts.some(f => f.v === 'La saison cyclonique aux Antilles va habituellement de juin à octobre.') && JSON.stringify(spot('petiteterre')).includes('La saison cyclonique aux Antilles va habituellement de juin à octobre.')],
+    ['Le service météo officiel, et la consigne publiée (hors de l’eau en cas d’alerte)', has(a, 'Suis le service météo officiel du pays') && has(a, 'on reste hors de l’eau')]] },
+  { lang: 'fr', q: ['kite a tarifa c quand la meilleure saison', 'et le vent là bas c le levante ?'], was: 'la pluie et le soleil de décembre', check: a => [['Les phrases de la fiche sur le vent (Levante, Poniente)', a.intent === 'wind' && has(a, 'Vent fort et rafaleux (Levante).') && has(a, 'Débutants : choisis les jours de Poniente, plus régulier.')]] },
+  { lang: 'fr', q: ['plonger le thistlegorm il faut quel brevet ?'], was: '« Ça, je ne l’ai pas dans mes fiches »', check: a => [
+    ['Classé expert, jauge ' + gauge('thistlegorm') + ' sur 4, lignes de danger et conseil de la fiche', a.intent === 'level' && has(a, `spot classé expert, danger estimé ${gauge('thistlegorm')} sur 4`) && has(a, 'Pénétration d’épave réservée aux confirmés.') && has(a, spot('thistlegorm').tip)],
+    ['Aucun brevet annoncé : il se confirme avec un centre de plongée', has(a, 'Le brevet exigé n’est pas dans la fiche')]] },
+  { lang: 'fr', q: ['plonger le thistlegorm il faut quel brevet ?', 'c profond combien ?'], was: '« Essaie avec un spot »', check: a => [['Le spot de la conversation, et la ligne de la fiche sur la profondeur', a.intent === 'depth' && a.facts.some(f => f.v === 'Courant et profondeur (~30 m).')]] },
+  { lang: 'fr', q: ['meilleures épaves à plonger', 'et en asie ?'], was: '55 spots de plongée en Asie, sans épave', check: a => [['Le critère « épave » reste : chaque spot en parle dans sa fiche, en Asie', all(a, s => s.world === 'as' && /épaves?|wrecks?/i.test([s.name, s.desc, s.tip].concat((s.dangers || []).map(d => d[1])).join(' ')))]] },
+  { lang: 'fr', q: ['previsions houle nazaré semaine prochaine'], was: 'eau, air, pluie et soleil de décembre', check: a => { const w = D.climate.nazare.wave; return [
+    ['Pas de prévision : Poulpy le dit et renvoie à l’onglet Conditions', a.intent === 'forecast' && /^Je n’ai pas de prévision pour Nazaré/.test(H.strip(a.text[0]))],
+    ['Normales de houle de décembre (spot-climate.js) : période ' + Math.round(w.tp[11]) + ' s', a.facts.some(f => f.v === `${Math.round(w.tp[11])} s en moyenne`)]]; } },
+  { lang: 'fr', q: ['quelle épaisseur de combi pour surfer en bretagne en mars'], was: 'les repères généraux, et Nouméa en suggestion', check: a => { const br = D.spots.filter(s => /Finistère|Morbihan|Côtes-d'Armor|Ille-et-Vilaine/.test(s.loc) && s.sports.includes('surf')), lo = Math.min(...br.map(s => sea(s.id, 2))); return [
+    ['Eau de mars des spots de surf bretons (minimum ' + lo + ' °C) et repère SpotDataModel.wetsuit : ' + SDM.wetsuit(lo).join(), a.intent === 'gear' && has(a, lo + ' °C') && has(a, 'Repère combinaison : 5/4')],
+    ['Des spots bretons en suggestion', a.chips.every(c => br.some(s => s.id === c.act.spot))]]; } },
+  { lang: 'fr', q: ['quel budget pour une semaine à Sayulita à 4 ?'], was: '84 à 180 € pour la semaine, sans dire que c’est pour une personne', check: a => [['Le repère reste celui d’une personne en auberge : dit en toutes lettres', a.intent === 'budget' && has(a, '€ par personne, hébergement seul') && has(a, 'Ce repère vaut pour une personne')]] },
+  { lang: 'fr', q: ['cloudbreak vs teahupoo lequel est le plus dangereux'], was: 'deux cartes, sans réponse', check: a => [['Une phrase de réponse : même jauge (' + gauge('cloudbreak') + ' et ' + gauge('teahupoo') + ' sur 4), puis les lignes de danger de chacun', a.intent === 'compare' && has(a, `Même jauge pour les deux : danger estimé ${gauge('cloudbreak')} sur 4.`) && a.cards.every(c => c.lines.length >= 3)]] },
+  { lang: 'fr', q: ['on mange quoi au Maroc ?', 'comment on dit merci en grec'], was: '« Gracias » (le Mexique d’avant)', check: a => [['« En grec » désigne la Grèce : le merci des cultures (cultures.fr.json)', a.intent === 'culture' && has(a, D.cultures.fr['Grèce'].thanks.word) && has(a, D.cultures.fr['Grèce'].hello[0])]] },
+  { lang: 'fr', q: ['le costa rica c dangereux ?'], was: 'un conseil sur « l’île » (l’île du Coco), sorti de son chapitre', check: a => [
+    ['Le conseil sans lieu nommé n’est plus donné comme une consigne du pays', !has(a, 'passer la nuit sur l’île')],
+    ['Les lignes de danger des fiches (crocodiles de l’estuaire de Tamarindo) et le numéro : ' + call('Costa Rica'), a.facts.some(f => f.k === 'Tamarindo' && /Crocodiles/.test(f.v)) && has(a, 'appelle le ' + call('Costa Rica'))]] },
+  { lang: 'fr', q: ['Weligama c bien pour debuter ?'], was: '« Pas idéal », danger estimé 3 sur 4 pour « quelques rochers isolés »', check: a => [['Jauge corrigée (app.js) : des rochers isolés ne font pas un spot isolé. Classé débutant, danger estimé ' + gauge('weligama') + ' sur 4', gauge('weligama') === 2 && /^Oui, sur le papier\./.test(H.strip(a.text[0]))]] },
+  { lang: 'fr', q: ['premiere fois a la mer, ou aller en aout ?'], was: 'Cape Maclear, sur le lac Malawi, en premier', check: a => [['« À la mer » : aucun spot en eau douce', all(a, s => s.waterType === 'sea' && s.level === 'debutant')]] },
+  { lang: 'es', q: ['qué hacer con niños si llueve en Canarias'], was: '« Canaries », en français, et pas un mot sur la pluie', check: a => [['Hors des fiches, dit en premier ; « Canarias » dans la langue de l’app', a.intent === 'rainyday' && /^Las actividades en tierra/.test(H.strip(a.text[0])) && has(a, 'Canarias:') && !/Canaries/.test(a.text.map(H.strip).join(' '))]] }
+];
 const call = c => D.app.countryEmergency(c).call;
 
 let failed = 0;
-const out = ['# Poulpy v17 : essais', '',
+/* Un dossier d'essais : ses questions, leurs réponses et la vérification de chaque fait. */
+function dossier(list, head) {
+  const out = head.concat(['Une ligne qui commence par `[carte]` est une carte de spot avec photo, `[boutons]` les boutons d’action, `[suggestions]` les relances proposées.', '']);
+  let bad = 0;
+  list.forEach((e, i) => {
+    const g = H.makeGuide({ lang: e.lang, now: NOW, user: e.user || {}, screen: e.screen, trips: e.trips, conditions: e.conditions });
+    g.greet();
+    let a = null;
+    for (const q of e.q) a = g.reply(q);
+    const checks = e.check(a);
+    if (e.part) out.push(`# ${e.part}`, '', /v18/.test(e.part) ? 'Questions posées par quatre profils d’utilisateurs le 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.' : 'Questions de la relecture du 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.', '');
+    out.push(`## ${i + 1}. ${e.q[e.q.length - 1]}`, '');
+    out.push(`Langue : ${e.lang}.` + (e.q.length > 1 ? ' Suite de : ' + e.q.slice(0, -1).map(q => '« ' + q + ' »').join(', puis ') + '.' : '') + (e.user ? ' Profil : niveau ' + e.user.level + '.' : '')
+      + (e.screen && e.screen.spot ? ' Écran : fiche de ' + spot(e.screen.spot).name + '.' : '') + (e.trips ? ' Voyage enregistré : « ' + e.trips[0].name + ' ».' : '') + (e.was ? ' Avant : ' + e.was + '.' : ''), '');
+    out.push('```text', H.plain(a), '```', '');
+    for (const [what, ok] of checks) { if (!ok) bad++; out.push(`- ${ok ? 'Vérifié' : 'ÉCHEC'} : ${what}`); }
+    out.push('');
+  });
+  out.splice(2, 0, `**${list.length} essais, ${bad ? bad + ' vérification(s) en échec' : 'toutes les vérifications passent'}.**`, '');
+  failed += bad;
+  return out.join('\n') + '\n';
+}
+const first = dossier(ESSAIS, ['# Poulpy v17 : essais', '',
   'Questions posées au moteur (`poulpy-brain.js`) branché sur les vraies données de l’app, le 3 décembre 2026 à 10 h (date fixée).',
   'Chaque fait annoncé est recalculé à part depuis sa source, puis comparé à la réponse. Ce fichier est écrit par `node scripts/poulpy-essais.cjs` ;',
-  '`node scripts/poulpy-essais.cjs --check` échoue si une vérification ne passe plus.', '',
-  'Une ligne qui commence par `[carte]` est une carte de spot avec photo, `[boutons]` les boutons d’action, `[suggestions]` les relances proposées.', ''];
-ESSAIS.forEach((e, i) => {
-  const g = H.makeGuide({ lang: e.lang, now: NOW, user: e.user || {}, screen: e.screen, trips: e.trips });
-  g.greet();
-  let a = null;
-  for (const q of e.q) a = g.reply(q);
-  const checks = e.check(a);
-  if (e.part) out.push(`# ${e.part}`, '', 'Questions de la relecture du 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.', '');
-  out.push(`## ${i + 1}. ${e.q[e.q.length - 1]}`, '');
-  out.push(`Langue : ${e.lang}.` + (e.q.length > 1 ? ' Suite de : ' + e.q.slice(0, -1).map(q => '« ' + q + ' »').join(', puis ') + '.' : '') + (e.user ? ' Profil : niveau ' + e.user.level + '.' : '')
-    + (e.screen && e.screen.spot ? ' Écran : fiche de ' + spot(e.screen.spot).name + '.' : '') + (e.trips ? ' Voyage enregistré : « ' + e.trips[0].name + ' ».' : '') + (e.was ? ' Avant : ' + e.was + '.' : ''), '');
-  out.push('```text', H.plain(a), '```', '');
-  for (const [what, ok] of checks) { if (!ok) failed++; out.push(`- ${ok ? 'Vérifié' : 'ÉCHEC'} : ${what}`); }
-  out.push('');
-});
-const total = ESSAIS.reduce((n, e) => n + 1, 0);
-out.splice(2, 0, `**${total} essais, ${failed ? failed + ' vérification(s) en échec' : 'toutes les vérifications passent'}.**`, '');
+  '`node scripts/poulpy-essais.cjs --check` échoue si une vérification ne passe plus. Les essais des sujets élargis (v18) sont dans `ESSAIS-SUJETS.md`.', '']);
+const second = dossier(SUJETS, ['# Poulpy v18 : essais des sujets élargis', '',
+  'Suite de `ESSAIS.md`, écrite par le même script (`node scripts/poulpy-essais.cjs`) et vérifiée par le même `--check`, à la même date fixée (3 décembre 2026, 10 h).',
+  'Quatre profils d’utilisateurs ont posé 382 questions au moteur ; ces essais reprennent les sujets où la réponse manquait sa cible. Chaque fait annoncé est recalculé depuis sa source.', '']);
+const total = ESSAIS.length + SUJETS.length;
 if (process.argv.includes('--check')) { console.log(`${total} essais, ${failed} échec(s)`); process.exit(failed ? 1 : 0); }
-fs.writeFileSync(path.join(__dirname, '..', 'docs', 'poulpy', 'ESSAIS.md'), out.join('\n') + '\n');
-console.log(`${total} essais écrits dans docs/poulpy/ESSAIS.md, ${failed} vérification(s) en échec`);
+fs.writeFileSync(path.join(__dirname, '..', 'docs', 'poulpy', 'ESSAIS.md'), first);
+fs.writeFileSync(path.join(__dirname, '..', 'docs', 'poulpy', 'ESSAIS-SUJETS.md'), second);
+console.log(`${ESSAIS.length} essais écrits dans docs/poulpy/ESSAIS.md et ${SUJETS.length} dans docs/poulpy/ESSAIS-SUJETS.md, ${failed} vérification(s) en échec`);
 if (failed) process.exitCode = 1;

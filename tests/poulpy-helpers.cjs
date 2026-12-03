@@ -26,6 +26,8 @@ const Rank = require('../spot-rank-model.js');
 const Fit = require('../spot-fit-model.js');
 const Guide = require('../spot-guide-model.js');
 const CondModel = require('../conditions-model.js');
+/* Compte Instagram : écrit dans social-links.js seulement (tests/social-links.test.js). */
+const Social = require('../social-links.js');
 
 /* Fichiers de données chargés par l’app (window.X = …). */
 function windowData(file, name) { const ctx = { window: {} }; vm.runInNewContext(read(file), ctx); return ctx.window[name]; }
@@ -102,6 +104,7 @@ function makeEnv(opts = {}) {
       return { now: rec.now, at: rec.at, stale: CondModel.isStale(rec, now().getTime()), stamp: CondModel.stampText(rec, now().getTime(), { tr: t, lang, locale: LOCALE[lang] }) };
     },
     checklist: () => [],
+    social: () => ({ instagram: Social && Social.handle ? Social.handle() : null }),
     budgetReady: () => state.budget,
     budget: s => {
       const g = D.guides.spots[s.id] || {}, e = Guide.estimate({ country: g.c || s.country, loc: s.loc, world: s.world }, state.budget ? g.z : null);

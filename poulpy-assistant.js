@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'df10a749ac39';
+  const POULPY_V = 'ff7fcd422918';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -97,6 +97,7 @@
       trips: () => (window.OceanTrips ? OceanTrips.list().map(x => ({ id: x.id, name: x.name, steps: x.steps || [] })) : []),
       conditions: conditionsOf,
       checklist: (s, act) => (window.OceanFieldGuide ? OceanFieldGuide.checklist(s, act).map(i => ({ label: i.label, copy: i.copy })) : []),
+      social: () => ({ instagram: window.OceanSocial && OceanSocial.handle ? OceanSocial.handle() : null }),
       budgetReady: () => !!(window.OceanSpotGuide && OceanSpotGuide.ready()),
       budget: s => { const e = window.OceanSpotGuide ? OceanSpotGuide.estimate(s) : null; return e ? { lo: e.lo, hi: e.hi, peakLo: e.peakLo, peakHi: e.peakHi, peak: e.peak, label: e.label } : null; }
     };

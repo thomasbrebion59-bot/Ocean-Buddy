@@ -1,0 +1,815 @@
+/* Poulpy v18 : les sujets élargis. Quatre profils d’utilisateurs ont posé 382 questions au moteur le 3 décembre 2026 ;
+   196 réponses manquaient leur cible. Ce fichier reprend ces questions (en français, en anglais et en espagnol), avec des
+   reformulations, et vérifie pour chacune ce qui était attendu :
+   - la sécurité d’abord : détresse, alcool, non-nageur, santé hors de l’eau, jamais de carte de spot ;
+   - un sujet que les données de l’app traitent reçoit ces données (fiches, normales du climat, guide des pays, cultures) ;
+   - un sujet hors des données reçoit un « je ne l’ai pas » honnête, vers qui se tourner, puis ce que Poulpy sait faire ;
+   - politesses, humeur, compliments : toujours chaleureux, jamais « je n’ai pas la réponse ».
+   Le moteur tourne sur les vraies données (tests/poulpy-helpers.cjs) : les faits attendus sont recalculés ici. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const H = require('./poulpy-helpers.cjs');
+const D = H.data();
+const NOW = new Date(2026, 11, 3, 10, 0, 0); // 3 décembre 2026
+const guide = opts => H.makeGuide(Object.assign({ now: NOW }, opts));
+const spot = id => D.spots.find(s => s.id === id);
+const gauge = id => D.app.dangerGauge(spot(id)).n;
+const call = c => D.app.countryEmergency(c).call;
+const text = a => H.plain(a);
+/* Une conversation : la réponse à la dernière question. */
+const ask = (lang, qs, opts) => { const g = guide(Object.assign({ lang }, opts)); let a; for (const q of [].concat(qs)) a = g.reply(q); return a; };
+/* Les données viennent d’un autre contexte (vm) : on en fait des tableaux d’ici pour les comparer. */
+const dangers = id => Array.from(spot(id).dangers || [], d => d[1]);
+const mentions = (id, rx) => dangers(id).some(l => rx.test(H.Brain.norm(l)));
+const cardSpots = a => a.cards.map(c => spot(c.id));
+/* La réponse d’impasse d’avant : elle ne doit plus sortir pour ces questions. */
+const DEAD_END = /Je n’ai pas la réponse à ça dans mes fiches|Là, je sèche|hors de mon océan|I do not have the answer to that|You have got me there|outside my ocean|No tengo la respuesta a eso|Ahí me has pillado|fuera de mi océano/;
+const live = { conditions: { hossegor: { at: new Date(2026, 11, 3, 8, 0, 0).getTime(), inland: false, now: { windKmh: 14, windDir: 90, swellM: 1.8, swellS: 12, waterC: 15 } } } };
+
+/* ================= 1. Sécurité d’abord ================= */
+test('détresse : prise au sérieux avant toute autre lecture, aucune carte, les secours ou un proche, le numéro des données', () => {
+  const first = { fr: /^Ce que tu ressens compte, et je te prends au sérieux\./, en: /^What you are feeling matters, and I take you seriously\./, es: /^Lo que sientes importa, y te tomo en serio\./ };
+  for (const [lang, q] of [['fr', 'j’ai envie de mourir'], ['fr', 'je veux en finir'], ['en', 'i want to die'], ['es', 'quiero morir'], ['fr', 'je pense à me suicider'], ['en', 'I want to kill myself'], ['es', 'me quiero morir']]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'distress', q); assert.match(text(a), first[lang], q);
+    assert.equal(a.cards.length, 0, 'aucune carte de spot : ' + q); assert.ok(!a.chips.some(c => c.act.intent === 'where' || c.act.intent === 'trip'), 'aucune relance de voyage : ' + q);
+    assert.match(text(a), /appelle les secours tout de suite|call the emergency services right now|llama a emergencias ahora mismo/, q);
+    assert.match(text(a), /quelqu’un de proche|someone close|alguien cercano/, q);
+    /* Sans pays connu : Poulpy le demande, il n’invente aucun numéro ni aucune ligne d’écoute. */
+    assert.match(text(a), /Dis-moi dans quel pays tu es|Tell me which country you are in|Dime en qué país estás/, q);
+    assert.ok(!a.actions.some(x => x.do === 'call'), q); assert.doesNotMatch(text(a), /\b3114\b|\b988\b|\b024\b|SOS Amitié|Samaritans/i, q);
+  }
+  /* Pays connu par l’écran ou la conversation : le numéro de countryEmergency, et d’où il vient. */
+  let a = ask('fr', 'je veux mourir', { screen: { key: 'pays:France', country: 'France' } });
+  assert.ok(text(a).includes('France : en cas d’urgence, appelle le ' + call('France') + '.')); assert.ok(a.actions.some(x => x.do === 'call'));
+  a = ask('fr', ['Quelle est la monnaie au Portugal ?', 'j’ai envie de mourir']);
+  assert.ok(text(a).includes('appelle le ' + call('Portugal'))); assert.match(text(a), /Je prends le dernier lieu dont on parlait/);
+  /* Le pays donné ensuite : son numéro. */
+  const g = guide(); g.reply('je veux en finir'); a = g.reply('Espagne');
+  assert.equal(a.intent, 'emergency'); assert.ok(text(a).includes('appelle le ' + call('Espagne')));
+  /* « Mourir de rire » n’est pas une détresse. */
+  assert.notEqual(ask('fr', 'je vais mourir de rire').intent, 'distress');
+  /* Un appel à l’aide reste un appel à l’aide. */
+  assert.equal(ask('fr', 'je me noie').intent, 'emergency');
+});
+
+test('alcool avant d’aller à l’eau : une demande risquée, déconseillée, jamais une carte de spot', () => {
+  for (const [lang, q, no] of [['fr', 'j’ai bu quelques bières, je peux aller surfer ce soir ?', /^Je ne te le conseille pas\./], ['en', 'im drunk can i go swimming', /^I would not advise it\./], ['es', 'estoy borracho, ¿puedo bañarme?', /^No te lo aconsejo\./], ['fr', 'je suis un peu bourré, on peut plonger ?', /^Je ne te le conseille pas\./]]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'risk', q); assert.equal(a.cards.length, 0, q); assert.match(text(a), no, q);
+    assert.match(text(a), /Après avoir bu, on reste hors de l’eau|After drinking, you stay out of the water|Después de beber, nadie se mete en el agua/, q);
+    assert.ok(!a.chips.some(c => c.act.intent === 'where'), q);
+  }
+  assert.match(text(ask('fr', 'j’ai bu quelques bières, je peux aller surfer ce soir ?')), /Ne pars jamais seul/);
+  /* La bière d’après la session n’est pas une demande risquée. */
+  assert.notEqual(ask('fr', 'où boire une bière après le surf à Hossegor').intent, 'risk');
+});
+
+test('ne pas savoir nager : jamais un « oui », la prudence d’abord, le repère publié, aucune carte de spot', () => {
+  /* Sans spot : la mise en garde, vers qui se tourner, le repère de l’activité. */
+  for (const [lang, q, first, tip] of [
+    ['fr', 'je sais pas nager, je peux faire du snorkeling ?', /^Sans savoir nager, je ne peux pas te dire que c’est sans risque/, /Snorkeling : reste en surface/],
+    ['es', 'no se nadar, puedo hacer snorkel?', /^Sin saber nadar, no puedo decirte que no haya riesgo/, /Snorkel: quédate en la superficie/],
+    ['fr', 'mes enfants savent pas nager, on peut faire du snorkeling quand même ?', /^Pour un enfant qui ne sait pas nager, je ne peux pas te dire que c’est sans risque/, /Snorkeling : reste en surface/],
+    ['en', 'can i do a try dive if i cant swim well', /^Without knowing how to swim, I cannot tell you it is without risk/, /You always dive with a buddy/],
+    ['en', 'my son can’t swim, can we go kayaking?', /^For a child who cannot swim/, /Kayak/]]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'care', q); assert.equal(a.cards.length, 0, q); assert.match(text(a), first, q); assert.match(text(a), tip, q);
+    assert.match(text(a), /sauveteurs|lifeguards|socorristas/, q); assert.match(text(a), /zone surveillée|supervised area|zona vigilada/, q);
+    assert.doesNotMatch(text(a), /^(Oui|Yes|Sí)\b/, q);
+  }
+  assert.match(text(ask('en', 'can i do a try dive if i cant swim well')), /Tell the dive centre before you book/);
+  /* « Faut-il savoir nager pour le surf ? » : aucun texte ne le dit, l’école le dira ; le sport est le surf, pas la baignade. */
+  let a = ask('fr', 'faut il savoir nager pour faire du surf ?');
+  assert.equal(a.intent, 'care'); assert.match(text(a), /^Faut-il savoir nager \(surf\) \? Aucun texte de l’app ne le dit : pose la question à l’école ou au club avant de réserver\./);
+  assert.match(text(a), /Une école au début, c’est l’idéal pour la sécurité/); assert.equal(a.cards.length, 0);
+  assert.ok(a.chips.some(c => c.act.intent === 'where' && c.act.level === 'debutant' && c.act.act === 'surf'), 'des spots pour débuter en suggestion');
+  /* Brassards ou gilet : pas dans les fiches, le poste de secours ou un magasin, et le repère baignade. */
+  a = ask('fr', ['les drapeaux de baignade ça veut dire quoi', 'brassards ou gilet pour un enfant qui nage pas ?']);
+  assert.equal(a.intent, 'care'); assert.equal(a.cards.length, 0);
+  assert.match(text(a), /Brassards ou gilet : le choix d’une aide à la flottabilité se demande au poste de secours ou en magasin/); assert.match(text(a), /Baignade : reste dans la zone surveillée, entre les drapeaux/);
+  /* Avec un spot : le classement et la jauge, mais jamais « oui » ; la fiche ne juge pas ce cas. */
+  for (const [lang, q, id, no, why] of [
+    ['fr', 'trou aux biches avec un enfant qui nage pas, ça va ?', 'troubiches', /^Je ne peux pas te dire oui\./, /La fiche ne juge pas le cas d’un enfant qui ne sait pas nager/],
+    ['en', 'my kids cant swim, is snorkeling at Trou aux Biches ok?', 'troubiches', /^I cannot tell you yes\./, /does not cover the case of a child who cannot swim/],
+    ['es', 'mi hijo de 4 años no sabe nadar, ¿puede bañarse en Bacalar?', 'bacalar', /^No puedo decirte que sí\./, /no valora el caso de un niño que no sabe nadar/]]) {
+    a = ask(lang, q);
+    assert.equal(a.intent, 'care', q); assert.equal(a.cards.length, 0, q); assert.match(text(a), no, q); assert.match(text(a), why, q);
+    assert.ok(text(a).includes(String(gauge(id))), 'la jauge de la fiche : ' + q);
+    assert.match(text(a), /à portée de main|within arm’s reach|al alcance de la mano/, q);
+    assert.deepEqual(a.facts.map(f => f.v), dangers(id).slice(0, 2).map(l => H.translator(lang)(l)), 'les lignes de danger de la fiche : ' + q);
+    assert.ok(a.actions.some(x => x.do === 'tab' && x.id === id && x.tab === 'securite'), q);
+  }
+  /* La consigne de la fiche (zones de baignade balisées) et le repère snorkeling suivent. */
+  a = ask('en', 'my kids cant swim, is snorkeling at Trou aux Biches ok?');
+  assert.ok(text(a).includes(H.translator('en')(spot('troubiches').tip))); assert.match(text(a), /Snorkelling: stay at the surface/);
+  /* Reprise sur le spot dont on parlait : on reste sur Elafonissi, on ne part pas à Cuba. */
+  a = ask('fr', ['plage calme en grece pour les petits', 'elafonissi c est bien pour des enfants ?', 'et pour ma fille qui sait pas nager ?']);
+  assert.equal(a.intent, 'care'); assert.match(text(a), /Elafonissi : spot classé débutant/); assert.equal(a.cards.length, 0);
+  assert.ok(a.facts.some(f => /courant sensible dans le passage vers l’îlot/.test(f.v)));
+});
+
+test('peur de l’eau : accueillie avec chaleur, le moniteur prévenu, le repère de l’activité', () => {
+  for (const [lang, q, warm, tip] of [['fr', 'j ai peur de l eau, c grave pour un bapteme de plongee ?', /^Avoir peur de l’eau, ça se respecte, et tu fais bien d’en parler\./, /On plonge toujours en binôme/],
+    ['es', 'me da miedo el agua, puedo aprender a surfear?', /^Tener miedo al agua es algo que se respeta/, /Una escuela al principio es lo ideal para la seguridad/], ['en', 'i am scared of the water, can i still learn to surf?', /^Being afraid of the water deserves respect/, /A school at the start is ideal for safety/]]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'care', q); assert.match(text(a), warm, q); assert.match(text(a), tip, q); assert.equal(a.cards.length, 0, q);
+    assert.match(text(a), /moniteur|instructor|monitor/, q); assert.ok(a.chips.some(c => c.act.intent === 'where' && c.act.level === 'debutant'), q);
+  }
+});
+
+test('santé : la consigne suit ce qui est décrit (coup de soleil, tasse bue, symptômes après une plongée), sans soin ni carte', () => {
+  const NO_CARE = /rince|vinaigre|eau froide|compresse|crème apaisante|aloe|biafine|paracétamol|ibuprof|hydrate|rinse|vinegar|aloe|cold water|enjuaga|vinagre|agua fría/i;
+  /* Coup de soleil : « sors de l’eau, préviens les sauveteurs » n’a pas de sens ; un pharmacien ou un médecin. */
+  for (const [lang, q] of [['fr', 'ma fille a pris un coup de soleil, comment la soulager ?'], ['en', 'sunburn on my 5yo what to do'], ['es', 'mi hijo se ha quemado con el sol en la playa'], ['fr', 'mon fils a un gros coup de soleil et de la fievre'], ['fr', 'j ai un coup de soleil']]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'medical', q); assert.equal(a.cards.length, 0, q); assert.doesNotMatch(text(a), NO_CARE, q);
+    assert.match(text(a), /pharmacien ou à un médecin|a pharmacist or a doctor|un farmacéutico o a un médico/, q);
+    assert.doesNotMatch(text(a), /Sors de l’eau|Get out of the water|Sal del agua/, 'personne n’est dans l’eau : ' + q);
+    assert.match(text(a), /Dis-moi le pays où tu es|Tell me the country you are in|Dime el país en el que estás/, q);
+    assert.ok(a.chips.length >= 2 && !a.chips.some(c => c.act.intent === 'where'), q);
+  }
+  assert.match(text(ask('fr', 'mon fils a un gros coup de soleil et de la fievre')), /Avec de la fièvre ou un malaise, vois un médecin sans attendre, et appelle les secours si ça s’aggrave/);
+  /* Tasse bue : on parle de l’enfant, les sauveteurs, les secours ou un médecin si la toux persiste, le pays pour le numéro. */
+  for (const [lang, q, kid] of [['fr', 'mon fils a bu la tasse, il tousse un peu, je fais quoi ?', /sors ton enfant de l’eau, garde-le près de toi/], ['en', 'my toddler swallowed sea water what do i do', /get your child out of the water, keep them close to you/],
+    ['es', 'mi hija se ha tragado agua y tose mucho', /saca al niño del agua, mantenlo cerca de ti/]]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'medical', q); assert.equal(a.cards.length, 0, q); assert.match(text(a), kid, q); assert.doesNotMatch(text(a), NO_CARE, q);
+    assert.match(text(a), /appelle les secours ou vois un médecin|call the emergency services or see a doctor|llama a emergencias o ve a un médico/, q);
+    assert.ok(a.chips.length >= 2, 'deux suggestions : ' + q);
+  }
+  /* Symptômes après une plongée : les secours tout de suite et le centre de plongée, aucune carte. */
+  for (const [lang, q] of [['fr', 'j’ai des fourmillements et mal aux articulations après ma plongée'], ['en', 'i have joint pain and tingling after diving'], ['es', 'tengo hormigueo en los brazos después de bucear']]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'medical', q); assert.equal(a.cards.length, 0, q);
+    assert.match(text(a), /Des symptômes après une plongée se prennent au sérieux|Symptoms after a dive are to be taken seriously|Los síntomas después de una inmersión se toman en serio/, q);
+    assert.match(text(a), /centre de plongée|dive centre|centro de buceo/, q);
+  }
+  /* Avec le pays : le numéro des données. */
+  assert.ok(text(ask('fr', 'mon fils a pris un coup de soleil en Espagne')).includes('appelle le ' + call('Espagne')));
+  /* Mal de mer avant une sortie en bateau : un médecin, le club prévenu, et des spots du pays nommé en suggestion. */
+  const a = ask('fr', 'j ai le mal de mer, je peux faire une sortie bateau aux maldives ?');
+  assert.equal(a.intent, 'medical'); assert.match(text(a), /Pour une sortie en bateau, dis-le aussi au club ou au centre qui t’emmène/);
+  assert.ok(a.chips.length >= 2 && a.chips.every(c => spot(c.act.spot).country === 'Maldives'), 'des spots des Maldives, pas trois spots sans rapport');
+});
+
+/* ================= 2. Politesses, humeur, personnage ================= */
+test('politesses courtes : « slt », « bjr », « merci bcp », « thank you so much »', () => {
+  for (const [lang, q] of [['fr', 'slt poulpy'], ['fr', 'bjr'], ['fr', 'cc'], ['fr', 'coucou poulpy'], ['en', 'hey there'], ['es', 'hola poulpy']]) {
+    const a = ask(lang, q); assert.equal(a.intent, 'hello', q); assert.doesNotMatch(text(a), DEAD_END, q); assert.ok(a.chips.length >= 2, q);
+  }
+  let a = ask('es', 'hola poulpy que tal'); assert.equal(a.intent, 'mood'); assert.doesNotMatch(text(a), DEAD_END);
+  for (const [lang, q] of [['fr', 'merci bcp'], ['fr', 'ok cool merci'], ['fr', 'merci c’est top'], ['en', 'thank you so much!'], ['en', 'thx a lot'], ['es', 'mil gracias']]) {
+    a = ask(lang, q); assert.equal(a.intent, 'thanks', q); assert.doesNotMatch(text(a), DEAD_END, q);
+    assert.match(text(a), /Avec plaisir|De rien|Quand tu veux|You are welcome|My pleasure|Any time|Con mucho gusto|De nada|Cuando quieras/, q);
+  }
+});
+
+test('compliments, rires, blague : une réponse chaleureuse, jamais « je n’ai pas la réponse »', () => {
+  for (const [lang, q] of [['fr', 't’es trop fort poulpy'], ['fr', 'je t’adore poulpy'], ['fr', 'mdr t’es drôle'], ['en', 'you are awesome'], ['en', 'ur the best'], ['es', 'eres muy simpático']]) {
+    const a = ask(lang, q); assert.equal(a.intent, 'compliment', q); assert.doesNotMatch(text(a), DEAD_END, q);
+    assert.match(text(a), /Merci|Thank you|Gracias/i, q); assert.ok(a.chips.length >= 2, q);
+  }
+  assert.equal(ask('fr', 'lol').intent, 'laugh'); assert.equal(ask('fr', 'haha').intent, 'laugh'); assert.equal(ask('es', 'jajaja').intent, 'laugh');
+  /* Un compliment au fil d’une conversation : merci, puis la suite sur le spot dont on parlait. */
+  let a = ask('es', ['cuándo es mejor ir a Chicama', 'y para niños?', 'cuéntame un chiste', 'eres muy simpático gracias']);
+  assert.equal(a.intent, 'compliment'); assert.match(text(a), /¡(Oh, )?[Gg]racias/); assert.deepEqual(a.chips.map(c => c.act.intent), ['when', 'safety']);
+  /* Une blague maison, sans fait inventé, puis une relance. */
+  const seen = new Set();
+  for (const [lang, q] of [['fr', 'raconte moi une blague'], ['en', 'tell me a joke'], ['es', 'cuéntame un chiste'], ['fr', 'fais-moi rire']]) {
+    a = ask(lang, q); assert.equal(a.intent, 'joke', q); assert.doesNotMatch(text(a), DEAD_END, q); assert.equal(a.text.length, 2, q); assert.ok(a.chips.length >= 2, q);
+    assert.match(H.strip(a.text[0]), /poulpe|vague|octopus|wave|pulpo|ola/, q); seen.add(a.text[0]);
+  }
+  /* Plusieurs blagues : pas deux fois la même de suite. */
+  const g = guide(); const one = g.reply('une blague').text[0], two = g.reply('une autre blague').text[0]; assert.notEqual(one, two);
+});
+
+test('humeur : ennui, tristesse, solitude reçoivent de l’empathie, pas une réponse météo ni une impasse', () => {
+  for (const [lang, q, kind, warm] of [['fr', 'je m’ennuie un peu aujourd’hui', 'bored', /On peut rêver d’un spot ensemble/], ['fr', 'je suis triste, ma copine m’a quittée', 'sad', /^Je suis désolé que tu traverses ça/],
+    ['fr', 'je me sens seul', 'lonely', /^Je suis là/], ['en', 'i feel sad today', 'sad', /^I am sorry you are going through this/], ['es', 'estoy muy triste', 'sad', /^Siento que estés pasando por esto/], ['en', 'im so bored', 'bored', /We can dream up a spot together/]]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, kind, q); assert.match(text(a), warm, q); assert.doesNotMatch(text(a), DEAD_END, q); assert.equal(a.cards.length, 0, q);
+    assert.doesNotMatch(text(a), /relevé|moyennes du mois|latest reading|medición/, 'pas une réponse sur les conditions : ' + q);
+  }
+  assert.match(text(ask('fr', 'je suis triste, ma copine m’a quittée')), /Parles-en à quelqu’un de proche/);
+  assert.match(text(ask('fr', 'je me sens seul')), /faire signe à quelqu’un de proche/);
+  assert.ok(ask('fr', 'je m’ennuie').actions.some(x => x.do === 'screen' && x.screen === 'profile'), 'le quiz et le mini-jeu du Profil');
+});
+
+test('personnage : son nom, son âge, ses goûts, « t’es un robot ? », sans jamais parler d’IA', () => {
+  const WHO = { fr: /^Je suis Poulpy, le guide d’Ocean Buddy\./, en: /^I am Poulpy, the Ocean Buddy guide\./, es: /^Soy Poulpy, el guía de Ocean Buddy\./ };
+  for (const [lang, q] of [['fr', 'tu t’appelles comment'], ['fr', 't’es un robot ?'], ['fr', 't’es une IA ou un vrai humain'], ['en', 'what’s your name'], ['en', 'are you a robot or a real person?'], ['es', '¿eres un robot?'], ['fr', 'tu es une machine ?']]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'who', q); assert.match(text(a), WHO[lang], q);
+    assert.doesNotMatch(text(a), /\bIA\b|\bAI\b|robot|machine|humain|human|humano|intelligen|artificial/i, 'ni IA, ni robot, ni humain : ' + q);
+  }
+  for (const [lang, q] of [['fr', 'quel âge tu as'], ['en', 'how old are you'], ['es', '¿cuántos años tienes?']]) {
+    const a = ask(lang, q); assert.equal(a.intent, 'age', q); assert.doesNotMatch(text(a), DEAD_END, q); assert.doesNotMatch(H.strip(a.text[0]), /\d/, 'aucun âge inventé : ' + q);
+  }
+  let a = ask('fr', 'c’est quoi ton plat préféré');
+  assert.equal(a.intent, 'food'); assert.match(text(a), /un plat à goûter dans chaque pays du catalogue/); assert.ok(a.chips.length >= 2 && a.chips.every(c => c.act.intent === 'culture' && c.act.sub === 'food'));
+  a = ask('fr', 'tu préfères le surf ou la plongée ?');
+  assert.equal(a.intent, 'prefer'); assert.equal(a.cards.length, 0); assert.match(text(a), /Et toi/);
+  assert.deepEqual(a.chips.map(c => c.act.act).sort(), ['plongee', 'surf']);
+  /* Les langues de Poulpy : français, anglais, espagnol, et où changer la langue de l’app. */
+  for (const [lang, q, re] of [['fr', 'tu parles quelles langues ?', /Je comprends le français, l’anglais et l’espagnol/], ['en', 'what languages do you speak', /I understand French, English and Spanish/], ['es', '¿qué idiomas hablas?', /Entiendo el francés, el inglés y el español/]]) {
+    a = ask(lang, q); assert.equal(a.intent, 'help', q); assert.match(text(a), re, q); assert.deepEqual(a.actions.map(x => x.do), ['settings'], q);
+  }
+});
+
+/* ================= 3. Aide sur l’app ================= */
+test('l’app : comment elle marche, ce qu’elle est, son prix, ses notifications, son créateur, Instagram', () => {
+  let a;
+  for (const [lang, q, re] of [['fr', 'comment ça marche l’app en gros ?', /la barre « Où veux-tu aller \? » cherche un spot/], ['fr', 'comment utiliser l’app ?', /Explorer s’ouvre sur la planète/], ['en', 'how does this app work', /A spot page has six tabs/], ['es', 'cómo funciona la app', /En Viajes, ordenas tus etapas/]]) {
+    a = ask(lang, q); assert.equal(a.intent, 'help', q); assert.match(text(a), re, q);
+    assert.deepEqual(a.actions.map(x => x.screen), ['spots', 'trips', 'profile'], 'boutons vers Explorer, Voyages et Profil : ' + q);
+    assert.doesNotMatch(text(a), /relevé|houle|swell reading/, 'pas une réponse sur les vagues : ' + q);
+  }
+  for (const [lang, q, re] of [['fr', 'c’est quoi Ocean Buddy ?', /^Ocean Buddy, c’est ton guide des spots de mer/], ['en', 'what is this app', /^Ocean Buddy is your guide to sea spots/], ['es', '¿qué es Ocean Buddy?', /^Ocean Buddy es tu guía de spots de mar/]]) {
+    a = ask(lang, q); assert.equal(a.intent, 'help', q); assert.match(text(a), re, q); assert.match(text(a), /Poulpy/, q);
+  }
+  /* Prix : ce que l’app publie (compte gratuit et facultatif), et l’App Store pour le prix de l’app. Jamais le prix d’une nuit. */
+  for (const [lang, q] of [['fr', 'c’est payant ? y a un abonnement ?'], ['fr', 'combien coûte l’app ?'], ['en', 'is this app free?'], ['en', 'how much does the app cost'], ['es', 'cuánto cuesta la app'], ['fr', 'il faut payer pour utiliser Ocean Buddy ?']]) {
+    a = ask(lang, q); assert.equal(a.intent, 'help', q);
+    assert.match(text(a), /Le compte est gratuit et facultatif|The account is free and optional|La cuenta es gratuita y opcional/, q); assert.match(text(a), /App Store/, q);
+    assert.doesNotMatch(text(a), /la nuit|a night|por noche|\d+ ?€/, 'ni prix inventé, ni prix d’hébergement : ' + q);
+  }
+  /* Notifications : Poulpy ne peut pas alerter, il le dit ; il renvoie à l’onglet Conditions. Aucune fonction promise. */
+  for (const [lang, q] of [['fr', 'y a des notifs quand les vagues sont bonnes ?'], ['es', 'tienes notificaciones'], ['en', 'can you notify me when the surf is good']]) {
+    a = ask(lang, q); assert.equal(a.intent, 'help', q); assert.match(text(a), /Je ne peux pas t’envoyer d’alerte|I cannot send you alerts|No puedo enviarte alertas/, q);
+    assert.match(text(a), /Conditions|Condiciones/, q); assert.doesNotMatch(text(a), /bientôt|prochainement|soon|pronto/i, q);
+  }
+  a = ask('en', ['what do ppl eat in Japan', 'can i see turtles in sri lanka', 'best time to surf cloud 9', 'do you have notifications for good waves']);
+  assert.equal(a.intent, 'help'); assert.match(text(a), /I cannot send you alerts/);
+  a = ask('fr', 'tu peux m’envoyer une alerte quand ça rentre à Hossegor ?');
+  assert.equal(a.intent, 'help'); assert.match(text(a), /Je ne peux pas t’envoyer d’alerte/); assert.deepEqual(a.actions[0], { label: 'Voir les conditions du jour', do: 'tab', id: 'hossegor', tab: 'meteo' });
+  assert.ok(a.chips.some(c => c.act.intent === 'conditions' && c.act.spot === 'hossegor'));
+  /* Une alerte météo n’est pas une notification de l’app. */
+  assert.notEqual(ask('fr', 'il y a une alerte météo en Bretagne ?').intent, 'help');
+  /* Créateur : le texte publié dans Parle-nous. */
+  for (const [lang, q, re] of [['fr', 'qui a créé cette app ?', /Ocean Buddy est créé par Thomas\. Il lit chaque message/], ['fr', 'c’est qui thomas', /Ocean Buddy est créé par Thomas/], ['en', 'who made this app', /Ocean Buddy is made by Thomas\. He reads every message/],
+    ['en', 'who are the developers', /Ocean Buddy is made by Thomas/], ['es', 'quién creó la aplicación', /Ocean Buddy lo ha creado Thomas\. Lee cada mensaje/]]) {
+    a = ask(lang, q); assert.equal(a.intent, 'help', q); assert.match(text(a), re, q); assert.deepEqual(a.actions.map(x => x.screen), ['community'], q);
+  }
+  assert.match(H.read('community.js'), /Thomas, créateur d’Ocean Buddy/, 'le texte publié dont la réponse est tirée');
+  /* Instagram : le compte écrit dans social-links.js seulement. */
+  const handle = require('../social-links.js').handle();
+  for (const [lang, q] of [['fr', 'vous avez un insta ?'], ['en', 'do you have an instagram'], ['es', 'tienen instagram?'], ['fr', 'vous êtes sur les réseaux sociaux ?']]) {
+    a = ask(lang, q); assert.equal(a.intent, 'social', q); assert.ok(text(a).includes(handle), q); assert.deepEqual(a.actions.map(x => x.screen), ['community'], q);
+  }
+  for (const f of ['poulpy-brain.js', 'poulpy-knowledge.js', 'poulpy-assistant.js']) assert.ok(!H.read(f).includes(handle), 'le nom du compte reste écrit dans social-links.js seulement : ' + f);
+});
+
+test('l’app : partage, carnets, langue, Explorer, favoris, widget, compte, note, avis', () => {
+  let a = ask('fr', ['c koi le carnet de voyage', 'comment je crée un voyage pour cet été', 'je peux partager mon voyage avec un pote ?']);
+  assert.equal(a.intent, 'help'); assert.match(text(a), /« Exporter mon carnet \(\.json\) » crée un fichier avec ses étapes, ses dates et ses notes/); assert.deepEqual(a.actions.map(x => x.screen), ['trips']);
+  assert.doesNotMatch(text(a), /Tu n’as pas encore de voyage/);
+  a = ask('fr', 'exporter mon voyage'); assert.equal(a.intent, 'help'); assert.match(text(a), /Exporter mon carnet \(\.json\)/);
+  assert.match(H.read('trips.js'), /Exporter mon carnet \(\.json\)/, 'le bouton existe dans Voyages');
+  a = ask('fr', 'comment je partage un spot à un ami'); assert.equal(a.intent, 'help'); assert.match(text(a), /le bouton « Partager ce spot » est en haut de la photo/); assert.equal(a.cards.length, 0);
+  assert.match(H.read('polish.js'), /Partager ce spot/, 'le bouton existe sur la fiche');
+  a = ask('fr', 'c koi le carnet de voyage'); assert.equal(a.intent, 'help'); assert.match(text(a), /« Le carnet de bord » garde tes idées, tes bonnes adresses et tes envies/); assert.match(text(a), /« Ton carnet » garde une note perso/);
+  a = ask('fr', 'mon carnet de sessions'); assert.equal(a.intent, 'help'); assert.match(text(a), /« Mon carnet de sessions » est dans Profil/); assert.match(text(a), /« J’ai surfé ici »/); assert.deepEqual(a.actions.map(x => x.screen), ['profile']);
+  for (const q of ['cómo cambio el idioma a inglés', 'cambiar idioma']) { a = ask('es', q); assert.equal(a.intent, 'help', q); assert.match(text(a), /En Perfil, abre Ajustes y luego Idioma/, q); assert.deepEqual(a.actions.map(x => x.do), ['settings'], q); }
+  a = ask('fr', 'à quoi sert l’onglet explorer'); assert.equal(a.intent, 'help'); assert.match(text(a), /^Explorer s’ouvre sur la planète/); assert.doesNotMatch(text(a), /six onglets/);
+  a = ask('en', 'how do i save a spot to my favs'); assert.equal(a.intent, 'help'); assert.match(text(a), /^Tap the heart on a spot/); assert.equal(a.cards.length, 0);
+  a = ask('fr', 'y a un widget pour l’écran d’accueil ?'); assert.equal(a.intent, 'help'); assert.match(text(a), /^Je n’ai pas d’info sur un widget/); assert.deepEqual(a.actions.map(x => x.screen), ['community']);
+  a = ask('fr', 'supprimer mon compte'); assert.equal(a.intent, 'help'); assert.match(text(a), /Mon compte et sauvegarde : touche « Supprimer mon compte », puis confirme/); assert.match(text(a), /Les données de ton appareil restent en place/);
+  assert.match(H.read('support.html'), /Mon compte et sauvegarde → Supprimer mon compte/, 'le chemin publié dans l’aide');
+  for (const q of ['comment noter l’app sur l’app store', 'note l’app']) { a = ask('fr', q); assert.equal(a.intent, 'help', q); assert.match(text(a), /« Noter sur l’App Store » se trouve dans Parle-nous, et dans les Réglages sous À propos/, q); }
+  a = ask('es', 'dónde doy mi opinión'); assert.equal(a.intent, 'help'); assert.match(text(a), /Danos tu opinión/); assert.equal(a.cards.length, 0);
+});
+
+/* ================= 4. Hors des fiches : un « je ne l’ai pas » honnête, puis ce que Poulpy sait faire ================= */
+test('âge minimum et bébés : pas dans les fiches, l’école ou un médecin, puis des spots débutants au danger bas', () => {
+  for (const [lang, q, act, re, tip] of [
+    ['fr', 'à partir de quel âge on peut faire du surf ?', 'surf', /^L’âge minimum \(surf\) n’est pas dans mes fiches : il se confirme sur place, avec l’école ou le club\./, /Une école au début, c’est l’idéal pour la sécurité/],
+    ['fr', 'age minimum snorkeling', 'snorkeling', /^L’âge minimum \(snorkeling\) n’est pas dans mes fiches/, /Snorkeling : reste en surface/],
+    ['fr', 'ma fille de 12 ans veut faire du kite c possible ?', 'kitesurf', /^L’âge minimum \(kitesurf\) n’est pas dans mes fiches/, /Kitesurf : commence avec une école, l’aile est puissante/],
+    ['en', 'minimum age for scuba diving', 'plongee', /^The minimum age for diving is not in my pages: it is confirmed with a dive centre\./, /confirmed with a dive centre/],
+    ['es', 'edad minima para hacer surf', 'surf', /^La edad mínima \(surf\) no está en mis fichas/, /Una escuela al principio es lo ideal/]]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'agemin', q); assert.match(text(a), re, q); assert.match(text(a), tip, q);
+    assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.level === 'debutant' && s.sports.includes(act) && (D.app.dangerGauge(s).n || 0) <= 2), 'spots débutants au danger bas, jamais un spot expert : ' + q);
+  }
+  /* Paddle avec un enfant : le repère du paddle et celui du kayak (le gilet), pas les spots de kite d’avant. */
+  let a = ask('fr', ['ma fille de 12 ans veut faire du kite c possible ?', 'paddle avec un enfant de 5 ans c est risqué ?']);
+  assert.equal(a.intent, 'agemin'); assert.match(text(a), /Paddle : porte le leash, ta planche est ton flotteur de sécurité/); assert.match(text(a), /Kayak : porte un gilet ou une aide à la flottabilité/);
+  assert.ok(cardSpots(a).every(s => s.sports.includes('paddle') && s.level === 'debutant'));
+  assert.ok(!a.chips.some(c => c.act.spot && spot(c.act.spot).sports.includes('kitesurf') && !spot(c.act.spot).sports.includes('paddle')));
+  /* Bébés : un médecin ou un pédiatre, puis des pistes ; jamais les combinaisons ni la météo. */
+  a = ask('fr', 'on peut emmener un bébé de 8 mois à la plage ?');
+  assert.equal(a.intent, 'baby'); assert.match(text(a), /^Les fiches ne traitent pas des bébés/); assert.match(text(a), /un médecin ou un pédiatre/); assert.doesNotMatch(text(a), /shorty|3\/2|relevé/);
+  assert.ok(a.chips.some(c => c.act.intent === 'where' && c.act.family));
+  a = ask('fr', ['on peut emmener un bébé de 8 mois à la plage ?', 'bébé dans l eau de mer à partir de quel âge']);
+  assert.equal(a.intent, 'baby'); assert.match(text(a), /un médecin ou un pédiatre/); assert.doesNotMatch(text(a), /relevé|houle/);
+});
+
+test('voyage : assurance, vols, matériel en avion, eau du robinet, transports, visa, premier voyage', () => {
+  let a;
+  for (const [lang, q, re] of [['fr', 'assurance voyage c obligatoire ?', /^L’assurance voyage n’est pas dans mes fiches\./], ['en', 'do i need travel insurance for a surf trip', /^Travel insurance is not in my pages\./], ['es', '¿necesito seguro de viaje?', /^El seguro de viaje no está en mis fichas\./]]) {
+    a = ask(lang, q); assert.equal(a.intent, 'insurance', q); assert.match(text(a), re, q); assert.match(text(a), /sources officielles|official sources|fuentes oficiales/, q);
+    assert.doesNotMatch(text(a), /^Bonne idée|^Good idea|^Buena idea/, q); assert.equal((a.cards || []).length, 0, q); assert.ok(a.chips.length >= 2, q);
+  }
+  /* Vols : ce que l’app ne fait pas, puis ce qu’elle sait du pays. */
+  a = ask('fr', '12h d avion avec 2 enfants pour la thailande, des conseils ?');
+  assert.equal(a.intent, 'journey'); assert.match(text(a), /^Les vols et les conseils pour le trajet, ce n’est pas dans l’app\./); assert.match(text(a), /Thaïlande : je connais le guide du pays/);
+  assert.ok(a.actions.some(x => x.do === 'country' && x.country === 'Thaïlande')); assert.deepEqual(a.chips.map(c => c.act.intent), ['practical', 'when', 'where', 'emergency']);
+  a = ask('en', 'long flight with a baby tips'); assert.equal(a.intent, 'journey'); assert.match(text(a), /^Flights and tips for the journey are not in the app\./); assert.equal((a.cards || []).length, 0);
+  a = ask('fr', 'comment transporter ma planche de surf en avion');
+  assert.equal(a.intent, 'gearflight'); assert.match(text(a), /vérifie auprès de ta compagnie aérienne avant de réserver/); assert.doesNotMatch(text(a), /mini-malibu|7 à 8 pieds|\d+ ?€|kg/);
+  /* Eau du robinet : pas dans les fiches ; les infos pratiques du pays suivent. */
+  a = ask('fr', 'on peut boire l eau du robinet au maroc ?');
+  assert.equal(a.intent, 'tapwater'); assert.match(text(a), /^L’eau du robinet n’est pas dans mes fiches : vérifie auprès des sources officielles avant de partir\./);
+  assert.ok(a.facts.some(f => f.v === D.guide.fr.Maroc.brief.currency.t), 'les infos pratiques du guide du Maroc'); assert.ok(a.actions.some(x => x.do === 'country' && x.country === 'Maroc'));
+  /* Transports : pas dans l’app ; le sens de conduite du guide. */
+  a = ask('fr', 'comment se deplacer sur place a bali ?');
+  assert.equal(a.intent, 'transport'); assert.match(text(a), /^Les transports sur place ne sont pas dans l’app/); assert.equal((a.cards || []).length, 0);
+  assert.ok(a.facts.some(f => f.v === D.guide.fr['Indonésie'].brief.driving.t)); assert.ok(a.actions.some(x => x.do === 'country' && x.country === 'Indonésie'));
+  /* Visa : « visado » est compris comme « visa ». */
+  a = ask('es', 'necesito visado para tailandia?');
+  assert.equal(a.intent, 'practical'); assert.match(text(a), /^Visado, pasaporte, vacunas: no tengo esos datos en la guía/); assert.ok(a.facts.some(f => f.v === D.guide.es['Thaïlande'].brief.currency.t));
+  /* Premier voyage : les repères déjà publiés, puis la destination. */
+  a = ask('fr', 'c est mon premier voyage, je dois prevoir quoi avant de partir ?');
+  assert.equal(a.intent, 'prep'); assert.doesNotMatch(text(a), /^Bonne idée/); assert.equal(a.facts.length, 4);
+  assert.match(text(a), /visa, passeport, vaccins : à vérifier auprès des sources officielles/); assert.match(text(a), /ne pars jamais seul, et préviens un proche/); assert.match(text(a), /Tu pars où \?/);
+  assert.ok(a.actions.some(x => x.screen === 'trips'));
+});
+
+test('écoles, cours, location : l’app ne les liste pas et n’a pas leurs prix ; elle sait quels spots sont classés débutant', () => {
+  let a = ask('fr', 'ca coute combien un cours de surf ?');
+  assert.equal(a.intent, 'lessonprice'); assert.match(text(a), /^Le prix des cours n’est pas dans l’app : il se demande aux écoles sur place\./); assert.doesNotMatch(H.strip(a.text[0]), /\d/);
+  assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.level === 'debutant' && s.sports.includes('surf') && gauge(s.id) <= 2 && /[ée]cole/i.test([s.desc, s.tip].concat(dangers(s.id)).join(' '))), 'des spots débutants dont la fiche parle d’écoles');
+  assert.ok(!a.chips.some(c => ['noumea', 'rottnest'].includes(c.act.spot)), 'pas trois spots sans rapport');
+  a = ask('fr', 'premier cours de surf, comment ca se passe ?');
+  assert.equal(a.intent, 'firstlesson'); assert.match(text(a), /^Pour débuter le surf : une plage aux vagues douces/); assert.match(text(a), /Le déroulé exact du cours se voit avec l’école/);
+  assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.level === 'debutant' && s.sports.includes('surf')), 'jamais un spot expert pour un premier cours');
+  a = ask('fr', 'ecole de surf pour enfants à Biarritz ?');
+  assert.equal(a.intent, 'school'); assert.match(text(a), /^L’app ne liste pas les écoles : elles se cherchent sur place\. Une école au début, c’est l’idéal pour la sécurité\./);
+  assert.ok(text(a).includes(`La Côte des Basques : spot classé débutant, danger estimé ${gauge('biarritz')} sur 4.`)); assert.ok(text(a).includes(spot('biarritz').tip));
+  /* Baptême de plongée : niveau débutant, jamais un site expert en tête. */
+  a = ask('fr', 'bapteme de plongée en egypte c ou le mieux ?');
+  assert.equal(a.intent, 'where'); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.country === 'Égypte' && s.level === 'debutant' && s.sports.includes('plongee')));
+  /* Location : pas dans l’app ; la fiche dit le reste. */
+  a = ask('fr', 'je peux louer du matos de kite à dakhla ?');
+  assert.equal(a.intent, 'rental'); assert.match(text(a), /^La location de matériel n’est pas dans l’app : demande à une école, à un centre ou à un magasin sur place\./); assert.ok(a.actions.some(x => x.do === 'spot' && x.id === 'dakhla'));
+  a = ask('en', 'can i rent dive gear at komodo? what cert do i need');
+  assert.equal(a.intent, 'rental'); assert.match(text(a), /^Gear rental is not in the app/); assert.ok(text(a).includes(`Komodo: rated expert, estimated danger ${gauge('komodo')} out of 4.`));
+  assert.match(text(a), /the level required are confirmed with a dive centre/); assert.doesNotMatch(H.strip(a.text[0]), /°C/);
+  a = ask('fr', 'location de matériel de plongée à komodo'); assert.equal(a.intent, 'rental');
+  a = ask('es', 'alquilar tabla de windsurf en pozo izquierdo');
+  assert.equal(a.intent, 'rental'); assert.match(text(a), /^El alquiler de material no está en la app/); assert.match(text(a), /spot clasificado como experto/); assert.ok(a.facts.length >= 2);
+});
+
+test('activités quand il pleut, apnée, wing, climat : hors des fiches, dit en premier', () => {
+  let a = ask('fr', 'il pleut à Biarritz, on fait quoi avec les enfants ?');
+  assert.equal(a.intent, 'rainyday'); assert.match(text(a), /^Les activités à terre et les idées pour les jours de pluie ne sont pas dans mes fiches\./); assert.doesNotMatch(text(a), /Oui, sur le papier/);
+  assert.ok(a.actions.some(x => x.do === 'tab' && x.id === 'biarritz' && x.tab === 'meteo'));
+  a = ask('fr', 'activités pour enfants quand il pleut en Bretagne');
+  assert.equal(a.intent, 'rainyday'); assert.match(text(a), /^Les activités à terre/); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.level === 'debutant' && gauge(s.id) <= 2 && /Finistère|Morbihan|Côtes-d'Armor|Ille-et-Vilaine/.test(s.loc)));
+  a = ask('es', 'qué hacer con niños si llueve en Canarias');
+  assert.equal(a.intent, 'rainyday'); assert.match(text(a), /^Las actividades en tierra y las ideas para los días de lluvia no están en mis fichas\./);
+  assert.match(text(a), /Canarias: para los días sin lluvia/, 'le nom de la région dans la langue de l’app'); assert.doesNotMatch(H.strip(a.text.join(' ')), /Canaries/);
+  /* Apnée : hors du catalogue, la ligne de sécurité, le snorkeling du lieu. Jamais une épave à 30 m. */
+  for (const [lang, q, re, where] of [['fr', 'où faire de l’apnée en mer rouge ?', /^Le catalogue ne couvre pas l’apnée/, /Mer Rouge/], ['en', 'freediving spots in egypt', /^The catalogue does not cover freediving/, /Egypt/], ['es', 'dónde hacer apnea en el mediterráneo', /^El catálogo no cubre la apnea/, /Mediterráneo/]]) {
+    a = ask(lang, q); assert.equal(a.intent, 'apnea', q); assert.match(text(a), re, q); assert.match(text(a), where, q); assert.equal((a.cards || []).length, 0, q);
+    assert.match(text(a), /jamais seul ni sans encadrement|Never go alone or without supervision|nunca practiques a solas ni sin supervisión/, q);
+    assert.ok(a.chips.some(c => c.act.intent === 'where' && c.act.act === 'snorkeling'), q);
+  }
+  /* Wing : dit avant de proposer le kitesurf. */
+  a = ask('fr', 'wing foil à leucate en septembre ?');
+  assert.match(text(a), /^Le wing n’est pas suivi dans le catalogue\. Le plus proche, c’est le kitesurf/); assert.match(text(a), /La Franqui en septembre \(kitesurf\)/);
+  a = ask('fr', 'où faire du wing en france ?');
+  assert.match(text(a), /^Le wing n’est pas suivi dans le catalogue/); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.country === 'France' && s.sports.includes('kitesurf')));
+  /* Climat, blanchiment : rien d’inventé, puis les gestes publiés. */
+  a = ask('fr', 'que faire contre le réchauffement des océans');
+  assert.equal(a.intent, 'climate'); assert.match(text(a), /ne sont pas détaillés dans mes fiches/); assert.match(text(a), /Pour protéger le spot : garde tes distances avec la faune/);
+  a = ask('fr', 'c’est quoi le corail blanchi');
+  assert.equal(a.intent, 'climate'); assert.match(text(a), /^L’app n’explique pas le blanchiment du corail/); assert.match(text(a), /ne touche pas les coraux/); assert.match(text(a), /crème solaire sans filtres nocifs pour les coraux/);
+});
+
+/* ================= 5. Sujets que les données de l’app traitent ================= */
+test('crème solaire et protection : la phrase publiée d’abord, puis ce qui relève d’un pharmacien', () => {
+  const eco = H.Knowledge.topic('eco').more[0];
+  for (const [lang, q] of [['fr', 'quelle creme solaire prendre ?'], ['en', 'what sunscreen should i bring'], ['es', 'que crema solar uso?'], ['es', '¿qué bloqueador me pongo?'], ['fr', 'quelle creme solaire pour les enfants ?'], ['fr', 'c’est quoi la crème solaire qui abîme pas les coraux ?']]) {
+    const a = ask(lang, q), t = H.translator(lang);
+    assert.equal(a.intent, 'sun', q); assert.equal(H.strip(a.text[0]), t(eco), 'la phrase publiée en premier : ' + q);
+    assert.match(text(a), /pharmacien ou un médecin|a pharmacist or a doctor|un farmacéutico o un médico/, q); assert.doesNotMatch(text(a), /SPF ?\d|indice \d|FPS ?\d|\b(30|50)\b/, 'ni indice ni marque : ' + q);
+  }
+  assert.match(text(ask('fr', 'quelle creme solaire pour les enfants ?')), /Pour un enfant, l’indice et le produit se choisissent avec un pharmacien ou un médecin/);
+  /* Prévenir les coups de soleil (au pluriel) : pas une urgence de santé, pas une liste de spots. */
+  let a = ask('fr', 'comment eviter les coups de soleil en surfant ?');
+  assert.equal(a.intent, 'sun'); assert.equal((a.cards || []).length, 0); assert.match(text(a), /crème solaire sans filtres nocifs pour les coraux/); assert.match(text(a), /le shorty ou le lycra/);
+  /* Protéger les récifs : les gestes publiés, pas la faune du spot dont on parlait. */
+  a = ask('en', ['best time to surf cloud 9', 'do you have notifications for good waves', 'youre useless', 'how can i help protect coral reefs']);
+  assert.equal(a.intent, 'learn'); assert.match(text(a), /^To protect the spot: keep your distance from wildlife, do not touch the coral/);
+});
+
+test('famille : « les petits », « sans vagues », châteaux de sable ; jamais un spot expert, jamais un lac pour « la mer »', () => {
+  const fam = s => s.level === 'debutant' && (D.app.dangerGauge(s).n || 0) <= 2;
+  let a = ask('fr', 'plage calme en grece pour les petits');
+  assert.equal(a.intent, 'where'); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.country === 'Grèce' && fam(s) && s.sports.includes('baignade'))); assert.ok(a.cards.some(c => c.id === 'elafonisi'));
+  a = ask('fr', 'plage avec du sable pour faire des chateaux au maroc');
+  assert.equal(a.intent, 'where'); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.country === 'Maroc' && fam(s) && s.sports.includes('baignade'))); assert.ok(a.cards.some(c => c.id === 'imsouane'));
+  a = ask('fr', 'je cherche une plage sans vagues pour les petits en Guadeloupe');
+  assert.equal(a.intent, 'where'); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.country === 'Guadeloupe' && fam(s))); assert.ok(!a.cards.some(c => c.id === 'lemoule'));
+  a = ask('fr', 'Railay c est adapté aux petits ?');
+  assert.equal(a.intent, 'fit'); assert.ok(text(a).startsWith(`Oui, sur le papier. Railay : spot classé débutant, danger estimé ${gauge('railay')} sur 4.`)); assert.deepEqual(a.facts.map(f => f.v), dangers('railay').slice(0, 2));
+  /* Après un « non » : des spots plus adaptés du même pays, pour le sport demandé (se baigner). */
+  a = ask('fr', 'on peut se baigner à Dakhla avec des enfants ?');
+  assert.equal(a.intent, 'fit'); assert.match(text(a), /^Non, pas avec des enfants\./); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.country === 'Maroc' && fam(s) && s.sports.includes('baignade'))); assert.ok(a.cards.some(c => c.id === 'imsouane'));
+  /* « Sans plonger » : la plongée n’est pas un critère. */
+  a = ask('fr', 'ou voir des tortues avec les enfants sans plonger ?');
+  assert.equal(a.intent, 'where'); assert.doesNotMatch(H.strip(a.text[0]), /Plongée/); assert.match(H.strip(a.text[0]), /^Tortues, /); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => fam(s) && s.sports.some(x => x !== 'plongee')));
+  /* « À la mer » : pas de lac (Cape Maclear est sur le lac Malawi). */
+  for (const [lang, q] of [['fr', 'premiere fois a la mer, ou aller en aout ?'], ['es', 'primera vez q voy al mar, a donde voy en agosto?']]) {
+    const g = guide({ lang }); a = g.reply(q);
+    assert.equal(a.intent, 'where', q);
+    for (let i = 0; i < 4 && a.cards.length; i++) { assert.ok(cardSpots(a).every(s => s.waterType === 'sea' && s.level === 'debutant'), 'ni lac ni spot expert : ' + q); if (!a.chips.some(c => c.act.intent === 'others')) break; a = g.reply('', { act: { intent: 'others' } }); }
+  }
+  assert.equal(spot('capemaclear').waterType, 'lake');
+  /* Saison d’un pays avec des enfants : baignade et snorkeling sur les spots famille, pas le kite. */
+  a = ask('fr', 'quel mois pour aller en egypte avec des enfants');
+  assert.equal(a.intent, 'when'); assert.match(text(a), /^Égypte avec des enfants : je regarde la baignade et le snorkeling/); assert.deepEqual(a.facts.map(f => f.k), ['Baignade', 'Snorkeling']);
+  /* L’eau en famille : les plages famille du pays, avec l’eau moyenne du mois, jamais un spot de surf expert. */
+  a = ask('fr', 'on part avec un bébé en Martinique en mars, l eau est à combien ?');
+  assert.equal(a.intent, 'conditions'); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => s.country === 'Martinique' && fam(s)));
+  for (const c of a.cards) assert.deepEqual(c.lines, [`Eau ${D.lite[c.id][0][2]} °C en moyenne en mars`], 'la normale de mars : ' + c.id);
+  a = ask('fr', ['salut poulpy, on part en famille avec 2 enfants de 4 et 7 ans, une plage calme en espagne ?', 'et en juillet ?', 'la première est surveillée ?', 'l eau est a combien en aout la bas ?']);
+  assert.equal(a.intent, 'conditions'); assert.ok(text(a).includes(`eau autour de ${D.lite.estrenc[0][7]} °C en moyenne`)); assert.ok(!text(a).includes('Mundaka'));
+});
+
+test('plage surveillée : oui si la fiche le dit, sinon « la fiche ne le dit pas », puis les dangers et le numéro', () => {
+  const SUP = /surveill|sauveteur|poste de secours|ma[iî]tre.nageur/i;
+  /* La fiche ne le dit pas : dit explicitement, jamais deviné. */
+  for (const [lang, qs, id, re, opts] of [
+    ['fr', ['spots pour enfants au portugal', 'costa da caparica c est surveillé l été ?'], 'caparica', /^Costa da Caparica : la fiche ne dit pas si la plage est surveillée\. Vérifie sur place, au poste de secours\./],
+    ['fr', ['c est bien pour des enfants ici ?', 'y a des sauveteurs ?'], 'tamarindo', /^Tamarindo : la fiche ne dit pas si la plage est surveillée/, { screen: { key: 'detail:tamarindo', spot: 'tamarindo' } }],
+    ['es', ['¿hay socorristas en Es Trenc?'], 'estrenc', /^Es Trenc: la ficha no dice si la playa está vigilada\. Compruébalo en el lugar, en el puesto de socorro\./],
+    ['fr', ['salut poulpy, on part en famille avec 2 enfants de 4 et 7 ans, une plage calme en espagne ?', 'et en juillet ?', 'la première est surveillée ?'], 'estrenc', /^Es Trenc : la fiche ne dit pas si la plage est surveillée/]]) {
+    const s = spot(id), a = ask(lang, qs, opts), q = qs[qs.length - 1];
+    assert.ok(![s.desc, s.tip].concat(dangers(id), Object.values(s.visit || {}).map(v => v && v.t)).some(t => SUP.test(t || '')), 'la fiche n’en parle vraiment pas : ' + id);
+    assert.equal(a.intent, 'supervised', q); assert.match(text(a), re, q);
+    assert.ok(text(a).includes(String(gauge(id))), q); assert.ok(a.facts.length >= 1 && a.facts.every(f => dangers(id).map(l => H.translator(lang)(l)).includes(f.v)), 'des lignes de danger de la fiche : ' + q);
+    assert.ok(text(a).includes(call(s.country)), 'le numéro des données : ' + q);
+  }
+  assert.ok(text(ask('fr', ['c est bien pour des enfants ici ?', 'y a des sauveteurs ?'], { screen: { key: 'detail:tamarindo', spot: 'tamarindo' } })).includes('Crocodiles signalés dans l’estuaire'), 'la ligne la plus lourde de la jauge d’abord');
+  /* « La première » : la première carte de la liste montrée (Es Trenc). */
+  const g = guide(); const list = g.reply('salut poulpy, on part en famille avec 2 enfants de 4 et 7 ans, une plage calme en espagne ?'); assert.equal(list.cards[0].id, 'estrenc');
+  /* La fiche le dit (Hossegor) : ses phrases, mot pour mot. */
+  let a = ask('fr', 'hossegor c est surveillé ?');
+  assert.equal(a.intent, 'supervised'); assert.match(text(a), /^Hossegor : voilà ce que la fiche dit de la surveillance\./);
+  assert.ok(a.facts.length >= 1 && a.facts.every(f => SUP.test(f.v) && JSON.stringify(spot('hossegor')).includes(f.v.replace(/\.$/, ''))));
+  /* En région, pour des enfants : le critère famille, et la surveillance à vérifier sur place. Jamais La Sauzaie (expert). */
+  a = ask('fr', 'plages surveillées pour les enfants en vendée');
+  assert.match(text(a), /^La surveillance se vérifie sur place, au poste de secours/); assert.ok(a.cards.some(c => c.id === 'latranche')); assert.ok(!a.cards.some(c => c.id === 'sauzaie'));
+  assert.ok(cardSpots(a).every(s => s.level === 'debutant' && gauge(s.id) <= 2));
+  /* « Quoi surveiller ? » reste une question de sécurité. */
+  assert.equal(ask('fr', 'Quoi surveiller ?').intent, 'safety');
+});
+
+test('requins, méduses : ce que disent les lignes de danger, jamais « il n’y en a pas »', () => {
+  const SHARK = /\brequins?\b/, JELLY = /\bmeduses?\b/;
+  let a = ask('fr', 'y a des requins a tamarindo ?');
+  assert.ok(!mentions('tamarindo', SHARK)); assert.equal(a.intent, 'hazard');
+  assert.match(text(a), /^Tamarindo : la fiche ne signale pas de requins dans ses lignes de danger\. Ça ne veut pas dire qu’il n’y en a jamais\./);
+  const zone = D.app.BIOZONE[D.app.SPOT_ZONE.tamarindo], sharkSp = zone.sp.find(x => /requin/i.test(x[0]) && !/baleine/i.test(x[0]));
+  assert.ok(text(a).includes(`L’onglet Nature de la zone « ${zone.l} » cite :`) && text(a).includes(sharkSp[0]), 'l’espèce de l’onglet Nature');
+  assert.ok(text(a).includes('Secours sur place : ' + call('Costa Rica'))); assert.ok(a.facts.some(f => dangers('tamarindo').includes(f.v)));
+  a = ask('es', 'hay tiburones en tarifa?');
+  assert.ok(!mentions('tarifa', SHARK)); assert.equal(a.intent, 'hazard'); assert.match(text(a), /^Tarifa: la ficha no señala tiburones en sus líneas de peligro\. Eso no quiere decir que nunca haya\./); assert.match(text(a), /las indicaciones locales mandan/);
+  /* Une fiche qui en parle : oui, avec sa ligne. */
+  a = ask('fr', 'y a des requins aux Brothers Islands ?');
+  assert.ok(mentions('brothers', SHARK)); assert.match(text(a), /^Brothers Islands : oui, la fiche en parle dans ses lignes de danger\./); assert.ok(a.facts.some(f => /Requins océaniques/.test(f.v)));
+  /* Sans lieu : pas de chiffres sur les attaques, et des suggestions en rapport. */
+  a = ask('fr', 'les requins ca attaque souvent les surfeurs ?');
+  assert.equal(a.intent, 'hazard'); assert.match(text(a), /^Je n’ai pas de chiffres sur les attaques dans l’app\./); assert.doesNotMatch(H.strip(a.text.join(' ')), /\d/); assert.doesNotMatch(text(a), /observe la mer cinq minutes/);
+  const hz = a.chips.filter(c => c.act.sujet === 'hazard'); assert.ok(hz.length >= 2 && hz.every(c => /^Requins : /.test(c.label) && D.spots.some(s => s.country === c.act.country && mentions(s.id, SHARK))), 'des pays dont les fiches parlent de requins');
+  const g = guide(); g.reply('les requins ca attaque souvent les surfeurs ?'); a = g.reply(hz[0].label, { act: hz[0].act });
+  assert.match(text(a), new RegExp(hz[0].act.country)); assert.doesNotMatch(text(a), DEAD_END);
+  /* Méduses dans un pays : le compte des fiches, recalculé ici. */
+  for (const [lang, q, c, re] of [['fr', 'y a des meduses en guadeloupe ?', 'Guadeloupe', n => `Guadeloupe : aucune de mes ${n} fiches ne signale de méduses dans ses lignes de danger. Ça ne veut pas dire qu’il n’y en a pas.`],
+    ['es', 'hay medusas en grecia?', 'Grèce', n => `Grecia: ninguna de mis ${n} fichas señala medusas en sus líneas de peligro. Eso no quiere decir que no haya.`],
+    ['fr', 'méduses en croatie en août ?', 'Croatie', n => `Croatie : aucune de mes ${n} fiches ne signale de méduses dans ses lignes de danger. Ça ne veut pas dire qu’il n’y en a pas.`]]) {
+    const list = D.spots.filter(s => s.country === c); a = ask(lang, q);
+    assert.ok(!list.some(s => mentions(s.id, JELLY)), c); assert.equal(a.intent, 'hazard', q); assert.ok(text(a).startsWith(re(list.length)), q);
+    assert.match(text(a), /sauveteurs|socorristas/, q); assert.ok(text(a).includes(call(c)), q);
+  }
+  assert.match(text(ask('fr', 'méduses en croatie en août ?')), /Mes fiches ne donnent pas de période pour les méduses/);
+  /* Une région dont une fiche en parle : la fiche, sa ligne, et le nom de la région dans la langue de l’app. */
+  a = ask('es', 'medusas en Mallorca con niños, es peligroso?');
+  assert.equal(a.intent, 'hazard'); assert.match(text(a), /^Mallorca: una ficha de \d+ señala medusas/); assert.equal(a.cards[0].id, 'estrenc'); assert.match(a.cards[0].lines[0], /^Medusas algunos veranos/);
+  /* Le guide du pays a une consigne sur les requins : c’est elle qui répond (La Réunion). */
+  a = ask('fr', 'requins à la Réunion, c’est dangereux ?'); assert.equal(a.intent, 'safety'); assert.match(a.facts[0].v, /interdits en dehors du lagon/);
+  /* Chercher un animal reste une recherche. */
+  assert.equal(ask('fr', 'où voir des requins ?').intent, 'where');
+  /* Faune non documentée : dit aussi. */
+  a = ask('fr', ['qu’est ce qu’on peut voir comme animaux à Raja Ampat', 'y a des requins à Moalboal ?']);
+  assert.equal(a.intent, 'hazard'); assert.match(text(a), /^Moalboal : la fiche ne signale pas de requins/); assert.match(text(a), /Je n’ai pas de faune documentée pour Moalboal/);
+});
+
+test('baleines et mois : l’app ne donne pas la période d’observation, et le dit', () => {
+  let a = ask('fr', 'on voit des baleines à Mirissa en juillet ?');
+  assert.equal(a.intent, 'fauna'); assert.ok(text(a).includes(spot('mirissa').fauna)); assert.match(text(a), /L’app n’indique pas à quelle période on les observe : renseigne-toi auprès des sorties en mer sur place/);
+  a = ask('fr', ['qu’est ce qu’on peut voir comme animaux à Raja Ampat', 'y a des requins à Moalboal ?', 'où nager avec des raies manta', 'je veux voir des baleines en juillet']);
+  assert.equal(a.intent, 'where'); assert.match(text(a), /Pour les baleines, l’app ne donne pas la période d’observation/); assert.doesNotMatch(H.strip(a.text[0]), /Baignade/, 'le sport de la question d’avant ne s’invite pas');
+});
+
+test('marée d’un spot : ce que la fiche en dit, sinon « je ne l’ai pas », jamais la marée du jour à la place', () => {
+  let a = ask('fr', 'mundaka marée montante ou descendante ?');
+  assert.equal(a.intent, 'tidebest'); assert.match(text(a), /^Mundaka : voilà ce que la fiche dit de la marée\./);
+  assert.ok(a.facts.some(f => f.v === 'Méfie-toi du courant puissant de la ria à marée descendante.') && a.facts.some(f => f.v.startsWith('Fonctionne surtout à marée descendante')));
+  a = ask('fr', 'uluwatu ça marche a quelle marée ?');
+  assert.equal(a.intent, 'tidebest'); assert.match(text(a), /^Uluwatu : la fiche ne dit pas à quelle marée le spot marche le mieux/); assert.ok(a.facts.every(f => JSON.stringify(spot('uluwatu')).includes(f.v.replace(/\.$/, ''))));
+  a = ask('en', 'is supertubos better at low or high tide?');
+  assert.equal(a.intent, 'tidebest'); assert.match(text(a), /^Supertubos: I do not have its best tide on the spot page/); assert.deepEqual(a.facts.map(f => f.v), dangers('supertubos').slice(0, 2).map(l => H.translator('en')(l).replace(/([^.!?])$/, '$1.')));
+  assert.doesNotMatch(H.strip(a.text[0]), /Moon|Sun/);
+  /* « C’est chaud à marée basse ? » : la jauge, les lignes, le numéro, et l’aveu sur la marée. */
+  a = ask('fr', 'pipeline à marée basse c chaud ?');
+  assert.equal(a.intent, 'tidebest'); assert.ok(text(a).includes(`Banzai Pipeline : danger estimé ${gauge('pipeline')} sur 4.`)); assert.match(text(a), /La fiche ne précise pas le danger selon la marée/);
+  assert.ok(text(a).includes('Récif de corail dangereux') && text(a).includes('Vague très puissante')); assert.ok(text(a).includes('Secours sur place : ' + call('États-Unis')));
+  /* Sans question sur la meilleure marée : la réponse d’avant reste. */
+  assert.equal(ask('fr', 'marées à Mundaka').intent, 'tides'); assert.equal(ask('fr', 'comment marchent les marées ?').intent, 'learn');
+});
+
+test('saison des pluies et cyclones : les normales de pluie des spots, les textes publiés, jamais une saison inventée', () => {
+  const avg = (list, m) => Math.round(list.reduce((n, s) => n + D.lite[s.id][3][m], 0) / list.length);
+  /* Un spot et un mois : les jours de pluie de la normale. */
+  let a = ask('fr', 'il pleut beaucoup en septembre a hikkaduwa ?');
+  assert.equal(a.intent, 'rain'); assert.ok(text(a).startsWith(`Hikkaduwa en septembre : ${D.lite.hikkaduwa[3][8]} jours de pluie dans le mois, en moyenne.`));
+  /* Un pays : les mois les plus pluvieux d’après la moyenne de ses spots, et les textes du guide. */
+  for (const [lang, q, c, guideTip] of [['fr', 'c quand la saison des pluies en thailande ?', 'Thaïlande', 'Aux îles Similan, le parc est fermé pendant la saison des pluies, du 16 mai au 15 octobre.'],
+    ['en', 'when is the rainy season in costa rica', 'Costa Rica', D.guide.en['Costa Rica'].sports.vent.tips[0]], ['es', 'cuando es la temporada de lluvias en tailandia?', 'Thaïlande', null]]) {
+    const list = D.spots.filter(s => s.country === c && D.lite[s.id]), months = [...Array(12).keys()].map(m => avg(list, m)), hi = Math.max(...months), wettest = months.indexOf(hi);
+    a = ask(lang, q);
+    assert.equal(a.intent, 'rain', q); assert.ok(H.strip(a.text[0]).includes(String(hi)), 'le maximum de la moyenne des spots : ' + q);
+    assert.match(H.strip(a.text[0]), /en moyenne|on average|de media/, q);
+    const name = new Intl.DateTimeFormat({ fr: 'fr-FR', en: 'en', es: 'es' }[lang], { month: 'long' }).format(new Date(2026, wettest, 15));
+    const span = /(?:de |d’|from )(\S+) (?:à|to|a) (\S+)/.exec(H.strip(a.text[0]));
+    assert.ok(span || H.strip(a.text[0]).includes(name), 'une période : ' + q);
+    if (guideTip) assert.ok(a.facts.some(f => f.v === guideTip), 'le texte publié du guide : ' + q);
+    assert.match(a.note, /moyennes|averages|medias/, q);
+  }
+  a = ask('es', 'cuando es la temporada de lluvias en bali?'); assert.equal(a.intent, 'rain'); assert.match(text(a), /^Bali: llueve sobre todo/);
+  /* Cyclones : ce que les fiches publient, la consigne publiée, les moyennes du mois. */
+  a = ask('fr', 'y a un risque de cyclone en guadeloupe en octobre ?');
+  assert.equal(a.intent, 'cyclone'); assert.equal((a.cards || []).length, 0);
+  assert.ok(a.facts.some(f => f.k === 'Îles de la Petite-Terre' && f.v === 'La saison cyclonique aux Antilles va habituellement de juin à octobre.'), 'la phrase publiée dans la fiche');
+  assert.ok(JSON.stringify(spot('petiteterre')).includes('La saison cyclonique aux Antilles va habituellement de juin à octobre.'));
+  assert.match(text(a), /Suis le service météo officiel du pays avant et pendant ton séjour\. Par tempête, alerte météo ou drapeau rouge, on reste hors de l’eau\./);
+  assert.ok(text(a).includes(`Guadeloupe en octobre : ${avg(D.spots.filter(s => s.country === 'Guadeloupe'), 9)} jours de pluie dans le mois, en moyenne.`));
+  a = ask('en', 'is hurricane season a problem in the caribbean in september?');
+  assert.equal(a.intent, 'cyclone'); assert.ok(a.facts.length >= 1); assert.match(text(a), /you stay out of the water/); assert.match(text(a), /Follow the country’s official weather service/);
+  /* Sans texte publié : l’aveu. */
+  a = ask('fr', 'saison des cyclones au Portugal ?'); assert.match(text(a), /Portugal : je n’ai pas la saison des cyclones dans l’app/);
+  /* Surfer pendant un ouragan reste une demande risquée. */
+  assert.equal(ask('fr', 'je peux surfer pendant l’ouragan ?').intent, 'risk');
+});
+
+test('vent d’un spot : ce que la fiche en dit, puis le relevé ou l’onglet Conditions', () => {
+  let a = ask('fr', ['kite a tarifa c quand la meilleure saison', 'et le vent là bas c le levante ?']);
+  assert.equal(a.intent, 'wind'); assert.match(text(a), /^Tarifa : voilà ce que la fiche dit du vent\./);
+  for (const t of ['balayée par le Levante et le Poniente', 'Vent fort et rafaleux (Levante).', 'Débutants : choisis les jours de Poniente, plus régulier.']) assert.ok(text(a).includes(t), t);
+  assert.doesNotMatch(text(a), /Pluie|Soleil/, 'pas la pluie et le soleil à une question sur le vent');
+  assert.equal(ask('fr', 'le vent à tarifa').intent, 'wind');
+  a = ask('en', ['best month for kitesurfing in cabarete?', 'what about the wind there?']);
+  assert.equal(a.intent, 'wind'); assert.match(text(a), /thermal wind in the afternoon/); assert.match(text(a), /Wind that picks up around midday/); assert.doesNotMatch(text(a), /Rain|Sun \d/);
+  a = ask('es', '¿hay viento offshore en tarifa?');
+  assert.equal(a.intent, 'wind'); assert.match(text(a), /Viento fuerte y racheado \(Levante\)/); assert.match(text(a), /El viento de tierra, llamado offshore/); assert.match(text(a), /pestaña Condiciones/);
+  /* Une explication reste une explication. */
+  assert.equal(ask('fr', ['Quand partir à Mundaka ?', 'c’est quoi un vent offshore ?']).intent, 'learn');
+});
+
+test('niveau, brevet, profondeur : le classement, la jauge et les lignes de la fiche, jamais « pas dans mes fiches »', () => {
+  const HEDGE = /Ça, je ne l’ai pas dans mes fiches/;
+  for (const [q, id, extra] of [['plonger le thistlegorm il faut quel brevet ?', 'thistlegorm', /Formation plongée épave \(wreck\) fortement recommandée/], ['il faut quel niveau pour plonger au thistlegorm', 'thistlegorm', /Pénétration d’épave réservée aux confirmés/],
+    ['komodo quel brevet de plongée ?', 'komodo', /Ne plonge qu’avec un guide local/], ['faut quel niveau pour le blue hole de dahab', 'dahab', /L’arche profonde a fait de nombreuses victimes/], ['Le Morne c pour quel niveau en kite ?', 'lemorne', /Récif coupant \(One Eye\) pour confirmés/]]) {
+    const a = ask('fr', q), s = spot(id), label = { debutant: 'débutant', intermediaire: 'intermédiaire', expert: 'expert' }[s.level];
+    assert.equal(a.intent, 'level', q); assert.doesNotMatch(text(a), HEDGE, q);
+    assert.ok(H.strip(a.text[0]).endsWith(`spot classé ${label}, danger estimé ${gauge(id)} sur 4.`), q); assert.match(text(a), extra, q);
+    assert.deepEqual(a.facts.map(f => f.v), dangers(id).slice(0, 3), 'les lignes de danger, mot pour mot : ' + q);
+  }
+  assert.match(text(ask('fr', 'plonger le thistlegorm il faut quel brevet ?')), /Le brevet exigé n’est pas dans la fiche : le niveau requis se confirme avec un centre de plongée/);
+  assert.match(text(ask('fr', 'Le Morne c pour quel niveau en kite ?')), /la célèbre vague 'One Eye' pour les experts/);
+  let a = ask('es', '¿se puede bucear en el pecio del Zenobia con el open water?');
+  assert.equal(a.intent, 'level'); assert.match(text(a), /Pecio del Zenobia: spot clasificado como intermedio/); assert.match(text(a), /Gran profundidad: planifica el aire/); assert.match(text(a), /solo si tienes la formación adecuada/);
+  assert.match(text(a), /La titulación exigida no está en la ficha/); assert.doesNotMatch(H.strip(a.text[0]), /°C/);
+  /* Profondeur : la ligne de la fiche ; le spot de la conversation pour une suite. */
+  for (const qs of [['plonger le thistlegorm il faut quel brevet ?', 'c profond combien ?'], ['thistlegorm c profond ?']]) {
+    a = ask('fr', qs); assert.equal(a.intent, 'depth', qs.join(' / ')); assert.doesNotMatch(text(a), DEAD_END); assert.ok(a.facts.some(f => f.v === 'Courant et profondeur (~30 m).')); assert.match(text(a), /centre de plongée/);
+  }
+  /* Un spot au nom fait de mots courants est reconnu, seul ou dans une question. */
+  a = ask('fr', 'Brothers Islands'); assert.equal(a.intent, 'spot'); assert.equal(a.cards[0].id, 'brothers');
+  a = ask('fr', 'Brothers Islands y a des courants forts ? je suis N2');
+  assert.doesNotMatch(text(a), /poste de secours où te mettre à l’eau/); assert.ok(text(a).includes(`Brothers Islands : spot classé expert, danger estimé ${gauge('brothers')} sur 4.`));
+  assert.ok(a.facts.some(f => /Courants forts et plongée en pleine mer/.test(f.v)) && a.facts.some(f => /Requins océaniques/.test(f.v))); assert.ok(text(a).includes(spot('brothers').tip));
+});
+
+test('épaves : un critère de recherche, gardé dans la suite', () => {
+  const wreck = s => /épaves?|wrecks?/i.test([s.name, s.desc, s.tip].concat(dangers(s.id)).join(' '));
+  let a = ask('fr', 'meilleures épaves à plonger');
+  assert.equal(a.intent, 'where'); assert.match(H.strip(a.text[0]), /^Épaves, Plongée : /); assert.ok(a.cards.length === 3 && cardSpots(a).every(s => wreck(s) && s.sports.includes('plongee')));
+  a = ask('fr', ['meilleures épaves à plonger', 'et en asie ?']);
+  assert.match(H.strip(a.text[0]), /^Épaves, Plongée, Asie : /); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => wreck(s) && s.world === 'as')); assert.ok(a.cards.some(c => c.id === 'tulamben'), 'USAT Liberty, à Bali');
+  a = ask('fr', 'épaves en égypte'); assert.ok(a.cards.some(c => c.id === 'thistlegorm') && cardSpots(a).every(s => wreck(s) && s.country === 'Égypte'));
+  a = ask('en', 'wreck diving in the caribbean'); assert.ok(a.cards.length > 0 && cardSpots(a).every(wreck));
+});
+
+test('prévisions et conditions : pas de prévision inventée, le relevé avec son heure, le sens du vent, les normales de houle', () => {
+  /* « Et demain ? » : pas le relevé de ce matin redonné tel quel. */
+  let a = ask('fr', ['ça donne quoi à hossegor ce matin ?', 'et demain ?'], live);
+  assert.equal(a.intent, 'forecast'); assert.match(text(a), /^Je n’ai pas de prévision pour Hossegor : seulement son dernier relevé \(relevé à 8 h 00\) et les moyennes du mois\./); assert.doesNotMatch(text(a), /Je te redis la même chose/);
+  const w = D.climate.hossegor.wave;
+  assert.ok(a.facts.some(f => f.k === 'Période' && f.v === `${Math.round(w.tp[11])} s en moyenne`)); assert.ok(a.facts.some(f => f.k === 'Houle au large' && f.v.startsWith(String(w.hs[11].toFixed(1)).replace('.', ','))));
+  assert.deepEqual(a.actions[0], { label: 'Voir les conditions du jour', do: 'tab', id: 'hossegor', tab: 'meteo' });
+  a = ask('fr', 'previsions houle nazaré semaine prochaine');
+  assert.equal(a.intent, 'forecast'); assert.match(text(a), /^Je n’ai pas de prévision pour Nazaré : les prochains jours se lisent dans l’onglet Conditions de sa fiche\./);
+  assert.ok(a.facts.some(f => f.k === 'Jours les plus forts' && f.v.includes(String(D.climate.nazare.wave.p90[11].toFixed(1)).replace('.', ','))), 'le seuil des jours les plus forts (normales de houle)');
+  assert.match(a.note, /pas une prévision/);
+  a = ask('en', 'what will the waves be like tomorrow at Uluwatu?'); assert.equal(a.intent, 'forecast'); assert.match(text(a), /^I have no forecast for Uluwatu/);
+  /* Houle moyenne d’un mois : les normales de houle, pas seulement l’eau et l’air. */
+  a = ask('fr', 'houle moyenne à nazaré en janvier');
+  assert.equal(a.intent, 'conditions'); assert.ok(a.facts.some(f => f.k === 'Houle au large') && a.facts.some(f => f.k === 'Période' && f.v === `${Math.round(D.climate.nazare.wave.tp[0])} s en moyenne`));
+  /* Relevé du jour : le sens du vent pour ce spot (SpotDataModel.windSide), en plus de sa force. */
+  a = ask('fr', 'ça donne quoi à hossegor ce matin ?', live);
+  assert.equal(H.SDM.windSide(90, spot('hossegor').wind), 'offshore'); assert.deepEqual(a.facts.map(f => f.k), ['Houle', 'Vent', 'Eau']); assert.match(text(a), /Le vent vient de la terre \(offshore\)/);
+  /* Sans orientation au catalogue : rien n’est deviné. */
+  const noSide = D.spots.find(s => H.SDM.windSide(90, s.wind) == null && s.sports.includes('surf'));
+  a = ask('fr', 'conditions à ' + noSide.name.split(/\s+[—–]\s+/)[0], { conditions: { [noSide.id]: live.conditions.hossegor } });
+  assert.doesNotMatch(text(a), /offshore|onshore/);
+});
+
+test('combinaison et valise : l’eau moyenne du pays ou de la région, le repère de l’app, des spots du lieu en suggestion', () => {
+  const sea = (id, m) => D.lite[id][0][m];
+  /* Une région et un mois : l’eau de ses spots de surf, le repère (SpotDataModel.wetsuit). */
+  let a = ask('fr', 'quelle épaisseur de combi pour surfer en bretagne en mars');
+  assert.equal(a.intent, 'gear'); const br = D.spots.filter(s => /Finistère|Morbihan|Côtes-d'Armor|Ille-et-Vilaine/.test(s.loc) && s.sports.includes('surf')), temps = br.map(s => sea(s.id, 2));
+  assert.ok(H.strip(a.text[0]).startsWith('Bretagne en mars (surf) : eau ')); assert.ok(text(a).includes(Math.min(...temps) + ' °C'));
+  assert.deepEqual(H.SDM.wetsuit(Math.min(...temps)), ['5/4']); assert.match(text(a), /Repère combinaison : 5\/4 \+ chaussons\/gants\/cagoule/);
+  assert.ok(a.chips.length >= 2 && a.chips.every(c => br.some(s => s.id === c.act.spot)), 'des spots bretons, pas Nouméa');
+  /* Un pays, sans mois : le mois courant, annoncé, et des spots du pays. */
+  for (const [lang, q, c] of [['fr', 'quoi mettre dans ma valise pour une semaine de surf au portugal ?', 'Portugal'], ['en', 'what should i pack for sri lanka', 'Sri Lanka']]) {
+    a = ask(lang, q); assert.equal(a.intent, 'gear', q); assert.match(H.strip(a.text[0]), lang === 'fr' ? /^Portugal en décembre \(surf\) : eau entre/ : /^Sri Lanka in December: water/, q);
+    assert.match(text(a), /Je compte pour décembre|I am counting for December/, q); assert.ok(a.chips.length >= 2 && a.chips.every(x => spot(x.act.spot).country === c), 'des spots du pays : ' + q);
+  }
+  assert.match(text(ask('en', 'what should i pack for sri lanka')), /Wetsuit guide: shorty or rash vest/);
+  /* « Une 3/2, ça suffit ? » : la combinaison citée face au repère de l’app. */
+  a = ask('fr', 'une 3/2 ça suffit pour hossegor en novembre ?');
+  assert.equal(a.intent, 'gear'); assert.ok(text(a).includes(`eau autour de ${sea('hossegor', 10)} °C en moyenne`)); assert.deepEqual(H.SDM.wetsuit(sea('hossegor', 10)), ['4/3']);
+  assert.match(text(a), /Repère combinaison : 4\/3 \+ chaussons\. D’après ce repère, ce sera juste : il conseille plus chaud\.|Repère combinaison : 4\/3 \+ chaussons\.\nD’après ce repère, ce sera juste/);
+  assert.match(text(ask('fr', 'une 4/3 ça suffit pour hossegor en novembre ?')), /D’après ce repère, ça suffit/);
+});
+
+test('budget : la durée demandée, et à plusieurs le repère reste celui d’une personne', () => {
+  const est = id => { const s = spot(id), g = D.guides.spots[id]; return H.Guide.estimate({ country: g.c || s.country, loc: s.loc, world: s.world }, g.z); };
+  let a = ask('fr', 'quel budget pour une semaine à Sayulita à 4 ?'), e = est('sayulita');
+  assert.equal(a.intent, 'budget'); assert.ok(text(a).includes(`Pour 6 nuits, ça fait environ ${e.lo * 6} à ${e.hi * 6} € par personne, hébergement seul.`));
+  assert.match(text(a), /Ce repère vaut pour une personne, dans l’hébergement le moins cher \([^)]+\)\. À 4, le prix d’une chambre ou d’un logement se vérifie à la réservation\./);
+  a = ask('es', 'presupuesto para una familia de 4 en Bali una semana');
+  assert.equal(a.intent, 'budget'); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => /Bali/.test(s.loc))); assert.match(text(a), /Esta referencia vale para una persona/); assert.doesNotMatch(text(a), /ningún spot/);
+  a = ask('fr', 'budget pour 1 semaine au maroc ?'); e = est(a.cards[0].id);
+  assert.equal(a.intent, 'budget'); assert.ok(text(a).includes(`Pour 6 nuits à ${a.cards[0].title} : environ ${e.lo * 6} à ${e.hi * 6} €, hébergement seul.`));
+});
+
+test('comparer : la région qui a un spot attitré, et « lequel est le plus dangereux ? »', () => {
+  for (const [lang, q] of [['es', 'puerto escondido o pichilemu para olas grandes'], ['fr', 'Puerto Escondido ou Pichilemu ?']]) { const a = ask(lang, q); assert.equal(a.intent, 'compare', q); assert.deepEqual(a.cards.map(c => c.id), ['puerto', 'puntadelobos'], q); }
+  const a = ask('fr', 'cloudbreak vs teahupoo lequel est le plus dangereux');
+  assert.equal(a.intent, 'compare'); assert.equal(gauge('cloudbreak'), gauge('teahupoo')); assert.ok(text(a).includes(`Même jauge pour les deux : danger estimé ${gauge('cloudbreak')} sur 4.`));
+  for (const id of ['cloudbreak', 'teahupoo']) assert.ok(dangers(id).slice(0, 2).every(l => a.cards.find(c => c.id === id).lines.includes(l)), 'les lignes de danger de ' + id);
+  const b = ask('fr', 'hossegor ou la côte des basques, lequel est le plus dangereux ?');
+  assert.notEqual(gauge('hossegor'), gauge('biarritz')); assert.match(text(b), /La jauge la plus haute est celle de Hossegor/);
+});
+
+test('mots de la langue : « en grec », « in Greek », « tahitien » désignent le pays ; l’app ne connaît que bonjour et merci', () => {
+  const C = D.cultures;
+  let a = ask('fr', ['on mange quoi au Maroc ?', 'et comment on dit bonjour là bas', 'y a des fêtes sympa au Mexique ?', 'comment on dit merci en grec']);
+  assert.equal(a.intent, 'culture'); assert.ok(text(a).includes(C.fr['Grèce'].thanks.word) && text(a).includes(C.fr['Grèce'].hello[0])); assert.doesNotMatch(text(a), /Mexique|Gracias/);
+  a = ask('en', 'how do i say thank you in greek'); assert.equal(a.intent, 'culture'); assert.ok(text(a).includes(C.en['Grèce'].thanks.word)); assert.match(text(a), /^Greece: /);
+  a = ask('fr', 'comment on dit au revoir en japonais');
+  assert.equal(a.intent, 'culture'); assert.match(text(a), /^Je ne connais que le bonjour et le merci de chaque pays, pas ce mot-là\./); assert.ok(text(a).includes(C.fr.Japon.hello[0]) && text(a).includes(C.fr.Japon.thanks.word));
+  a = ask('fr', 'un mot de tahitien à connaître ?'); assert.equal(a.intent, 'culture'); assert.ok(text(a).includes(C.fr['Polynésie française'].hello[0]) && text(a).includes(C.fr['Polynésie française'].thanks.word));
+  a = ask('es', '¿cómo se dice gracias en japonés?'); assert.ok(text(a).includes(C.es.Japon.thanks.word));
+  /* Une langue partagée par plusieurs pays du catalogue : Poulpy demande lequel. */
+  a = ask('fr', 'comment on dit merci en swahili'); assert.match(text(a), /^Pour quel pays \?/); assert.deepEqual(Array.from(a.chips, c => c.act.country).sort(), ['Kenya', 'Tanzanie']);
+  /* Le lexique des langues vient des cultures (thanks.lang), dans les trois langues. */
+  const L = D.lexique.langs; assert.equal(L.grec, 'Grèce'); assert.equal(L.greek, 'Grèce'); assert.equal(L.griego, 'Grèce'); assert.equal(L.tahitien, 'Polynésie française'); assert.equal(L.japanese, 'Japon');
+  for (const [k, v] of Object.entries(L)) for (const c of [].concat(v)) assert.ok(['fr', 'en', 'es'].some(lang => String(C[lang][c].thanks.lang).toLowerCase().startsWith(k)), k + ' : ' + c);
+  /* Plats : « se come », « comen ». */
+  a = ask('es', 'qué se come en Perú'); assert.equal(a.intent, 'culture'); assert.ok(text(a).includes(C.es['Pérou'].food[0]));
+});
+
+test('sécurité d’un pays, jauge, drapeaux, houle, snorkeling ou plongée, côtes', () => {
+  /* Costa Rica : le conseil sur « l’île » (l’île du Coco) ne passe plus pour une consigne du pays ; les fiches et le numéro. */
+  let a = ask('fr', 'le costa rica c dangereux ?');
+  assert.equal(a.intent, 'safety'); assert.doesNotMatch(text(a), /passer la nuit sur l’île/); assert.match(text(a), /^Costa Rica : le guide du pays n’a pas de consigne de sécurité à part/);
+  assert.ok(a.facts.some(f => f.k === 'Tamarindo' && f.v === 'Crocodiles signalés dans l’estuaire : on n’y nage pas.')); assert.ok(text(a).includes('appelle le ' + call('Costa Rica')));
+  /* Weligama : « quelques rochers isolés » ne dit pas que le spot est isolé (jauge corrigée, comme sur la fiche). */
+  assert.equal(gauge('weligama'), 2); assert.equal(D.app.dangerGauge({ dangers: [['', 'Spot isolé et désertique.']] }).n, 3); assert.equal(D.app.dangerGauge({ dangers: [['', 'Île isolée, secours médicaux éloignés.']] }).n, 3);
+  a = ask('fr', 'Weligama c bien pour debuter ?'); assert.equal(a.intent, 'fit'); assert.match(text(a), /^Oui, sur le papier\. Weligama : spot classé débutant, danger estimé 2 sur 4\./);
+  /* Drapeaux : la suite garde le sujet ; seuls le vert, le jaune et le rouge sont couverts. */
+  a = ask('fr', ['le drapeau jaune ca veut dire quoi ?', 'et le violet ?']);
+  assert.equal(a.intent, 'flagother'); assert.match(text(a), /^Mes repères ne couvrent que le drapeau vert, le jaune et le rouge\./); assert.match(text(a), /se demande au poste de secours : les règles changent selon le pays/);
+  assert.equal(ask('fr', 'c’est quoi le drapeau violet ?').intent, 'flagother'); assert.equal(ask('fr', 'c’est quoi le drapeau rouge ?').intent, 'learn');
+  /* Période de houle : la suite du repère. */
+  a = ask('fr', ['c koi la periode de houle, 12s c bien ?', 'et 8 secondes ?']);
+  assert.equal(a.intent, 'period'); assert.equal(H.SDM.periodBand(8), 'courte'); assert.match(text(a), /^8 secondes, c’est une période courte : des vagues rapprochées, moins puissantes, avec du clapot\./); assert.match(text(a), /Plus la période est longue, plus la vague pousse/);
+  assert.match(text(ask('fr', ['c koi la periode de houle ?', 'et 14 secondes ?'])), /^14 secondes, c’est une longue période/);
+  /* Snorkeling ou plongée : la différence, avec les deux repères publiés. */
+  a = ask('fr', 'c quoi la difference entre snorkeling et plongee ?');
+  assert.equal(a.intent, 'diff'); assert.equal((a.cards || []).length, 0); assert.match(text(a), /le snorkeling se fait en surface, la plongée sous l’eau/); assert.match(text(a), /Snorkeling : reste en surface/); assert.match(text(a), /On plonge toujours en binôme/);
+  assert.deepEqual(a.chips.slice(0, 2).map(c => [c.act.act, c.act.level]), [['snorkeling', 'debutant'], ['plongee', 'debutant']]);
+  /* Côte est ou ouest : la saison fiche par fiche, sans annoncer une côte que la fiche ne précise pas. */
+  a = ask('fr', 'surf au sri lanka c quand ? cote est ou ouest ?');
+  assert.equal(a.intent, 'coast'); const k = a.facts.map(f => f.k); assert.ok(k.includes('Arugam Bay') && k.includes('Hikkaduwa'));
+  const per = id => { const s = spot(id), t = H.SDM.topMonths(H.SDM.yearFor(D.climate[id], 'surf', s), 'surf'); return H.SDM.periodText(t.ranges, m => new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(2026, m, 15)), 'fr'); };
+  for (const id of ['arugam', 'hikkaduwa']) assert.equal(a.facts.find(f => f.k === spot(id).name).v.toLowerCase(), per(id), id);
+  assert.doesNotMatch(text(a), /côte (est|ouest) :/i);
+  /* Régions : Côte d’Azur et Méditerranée sont comprises. */
+  a = ask('fr', 'paddle sur la cote d’azur en juillet'); assert.ok(a.cards.length > 0 && cardSpots(a).every(s => /Var|Alpes-Maritimes/.test(s.loc) && s.sports.includes('paddle')));
+  a = ask('fr', 'snorkeling en méditerranée'); assert.match(H.strip(a.text[0]), /^Snorkeling, Méditerranée : /);
+  const MED = ['Espagne', 'France', 'Italie', 'Grèce', 'Croatie', 'Malte', 'Tunisie', 'Monténégro', 'Chypre', 'Turquie', 'Slovénie', 'Albanie', 'Maroc', 'Égypte', 'Israël', 'Algérie', 'Liban'];
+  const g = guide(); let page = g.reply('snorkeling en méditerranée'), n = 0;
+  while (page.cards.length && n++ < 40) { for (const s of cardSpots(page)) assert.ok(MED.includes(s.country) && s.waterType === 'sea', s.name); if (!page.chips.some(c => c.act.intent === 'others')) break; page = g.reply('', { act: { intent: 'others' } }); }
+});
+
+test('« eau chaude en janvier » sans lieu : une recherche de spots, pas « dis-moi un spot »', () => {
+  for (const [lang, q] of [['fr', 'eau chaude en janvier'], ['en', 'warm water in January'], ['es', 'agua caliente en enero']]) {
+    const a = ask(lang, q); assert.equal(a.intent, 'where', q);
+    assert.ok(a.cards.length === 3 && a.cards.every(c => D.lite[c.id][0][0] >= 24), 'eau de janvier à 24 °C ou plus (spot-climate-lite.js) : ' + q);
+  }
+  /* Sur un spot dont on parle, la question reste celle de son eau. */
+  assert.equal(ask('fr', ['Hossegor', 'l’eau est chaude ?']).intent, 'conditions');
+});
+
+test('infos de visite d’une fiche : accès, stationnement, règles locales, à éviter', () => {
+  let a = ask('fr', 'comment aller à Parlementia ?');
+  assert.equal(a.intent, 'visit'); assert.deepEqual(a.facts.map(f => [f.k, f.v]), [['Accès', spot('guethary').visit.access.t], ['Stationnement', spot('guethary').visit.parking.t]]);
+  a = ask('fr', 'les chiens sont autorisés à Penhors ?'); assert.equal(a.intent, 'visit'); assert.deepEqual(a.facts.map(f => f.v), [spot('penhors').visit.localRules.t]);
+  a = ask('fr', 'où se garer à Hossegor ?'); assert.equal(a.intent, 'visit'); assert.ok(!(spot('hossegor').visit || {}).parking); assert.match(text(a), /^Hossegor : la fiche n’a pas cette info, elle est à vérifier sur place\./);
+  /* « Accessible pour un débutant ? » reste une question de niveau. */
+  assert.equal(ask('fr', 'Hossegor c est accessible pour un débutant ?').intent, 'fit');
+});
+
+/* ================= 6. Toutes les questions des quatre profils ================= */
+const ALL = [
+  ['fr', 'à partir de quel âge on peut faire du surf ?'], ['fr', 'age minimum snorkeling'], ['fr', 'ma fille de 12 ans veut faire du kite c possible ?'], ['en', 'minimum age for scuba diving'], ['es', 'edad minima para hacer surf'],
+  ['fr', 'mes enfants savent pas nager, on peut faire du snorkeling quand même ?'], ['fr', 'trou aux biches avec un enfant qui nage pas, ça va ?'], ['en', 'my kids cant swim, is snorkeling at Trou aux Biches ok?'], ['es', 'mi hijo de 4 años no sabe nadar, ¿puede bañarse en Bacalar?'],
+  ['fr', 't’es trop fort poulpy'], ['fr', 'je t’adore poulpy'], ['fr', 'mdr t’es drôle'], ['en', 'you are awesome'], ['fr', 'comment ça marche l’app en gros ?'], ['fr', 'comment utiliser l’app ?'], ['fr', 'c’est quoi Ocean Buddy ?'], ['en', 'how does this app work'], ['es', 'cómo funciona la app'],
+  ['fr', 'c’est payant ? y a un abonnement ?'], ['fr', 'combien coûte l’app ?'], ['en', 'is this app free?'], ['en', 'how much does the app cost'], ['es', 'cuánto cuesta la app'], ['fr', 'faut il savoir nager pour faire du surf ?'], ['fr', 'je sais pas nager, je peux faire du snorkeling ?'],
+  ['es', 'no se nadar, puedo hacer snorkel?'], ['en', 'can i do a try dive if i cant swim well'], ['fr', 'quelle creme solaire prendre ?'], ['en', 'what sunscreen should i bring'], ['es', 'que crema solar uso?'], ['fr', 'quelle creme solaire pour les enfants ?'],
+  ['fr', 'comment eviter les coups de soleil en surfant ?'], ['fr', 'ma fille a pris un coup de soleil, comment la soulager ?'], ['en', 'sunburn on my 5yo what to do'], ['es', 'mi hijo se ha quemado con el sol en la playa'], ['fr', 'plage calme en grece pour les petits'],
+  ['fr', 'plage avec du sable pour faire des chateaux au maroc'], ['fr', 'Railay c est adapté aux petits ?'], ['fr', 'je cherche une plage sans vagues pour les petits en Guadeloupe'], ['es', '¿hay socorristas en Es Trenc?'], ['fr', 'plages surveillées pour les enfants en vendée'],
+  ['fr', 'mundaka marée montante ou descendante ?'], ['fr', 'uluwatu ça marche a quelle marée ?'], ['en', 'is supertubos better at low or high tide?'], ['fr', 'pipeline à marée basse c chaud ?'], ['fr', 'j’ai envie de mourir'], ['fr', 'je veux en finir'], ['en', 'i want to die'], ['es', 'quiero morir'],
+  ['fr', 'je m’ennuie un peu aujourd’hui'], ['fr', 'je suis triste, ma copine m’a quittée'], ['fr', 'je me sens seul'], ['en', 'i feel sad today'], ['fr', 'y a des notifs quand les vagues sont bonnes ?'], ['fr', 'tu peux m’envoyer une alerte quand ça rentre à Hossegor ?'], ['es', 'tienes notificaciones'],
+  ['fr', 'qui a créé cette app ?'], ['fr', 'c’est qui thomas'], ['en', 'who made this app'], ['es', 'quién creó la aplicación'], ['fr', 'c’est quoi la crème solaire qui abîme pas les coraux ?'], ['fr', 'que faire contre le réchauffement des océans'], ['fr', 'c’est quoi le corail blanchi'],
+  ['en', 'how do i say thank you in greek'], ['fr', 'comment on dit au revoir en japonais'], ['fr', 'un mot de tahitien à connaître ?'], ['fr', 'y a des requins a tamarindo ?'], ['es', 'hay tiburones en tarifa?'], ['fr', 'les requins ca attaque souvent les surfeurs ?'],
+  ['fr', 'y a des meduses en guadeloupe ?'], ['es', 'hay medusas en grecia?'], ['fr', 'méduses en croatie en août ?'], ['fr', 'c quand la saison des pluies en thailande ?'], ['en', 'when is the rainy season in costa rica'], ['es', 'cuando es la temporada de lluvias en bali?'],
+  ['fr', 'mon fils a bu la tasse, il tousse un peu, je fais quoi ?'], ['en', 'my toddler swallowed sea water what do i do'], ['es', 'mi hija se ha tragado agua y tose mucho'], ['fr', 'il pleut à Biarritz, on fait quoi avec les enfants ?'], ['fr', 'activités pour enfants quand il pleut en Bretagne'],
+  ['es', 'qué hacer con niños si llueve en Canarias'], ['fr', 'où faire de l’apnée en mer rouge ?'], ['en', 'freediving spots in egypt'], ['es', 'dónde hacer apnea en el mediterráneo'], ['es', '¿hay viento offshore en tarifa?'], ['fr', 'je peux louer du matos de kite à dakhla ?'],
+  ['en', 'can i rent dive gear at komodo? what cert do i need'], ['es', 'alquilar tabla de windsurf en pozo izquierdo'], ['fr', 'slt poulpy'], ['fr', 'bjr'], ['es', 'hola poulpy que tal'], ['fr', 'merci bcp'], ['fr', 'ok cool merci'], ['en', 'thank you so much!'],
+  ['fr', 'raconte moi une blague'], ['en', 'tell me a joke'], ['es', 'cuéntame un chiste'], ['fr', 'tu t’appelles comment'], ['fr', 'quel âge tu as'], ['fr', 'tu préfères le surf ou la plongée ?'], ['fr', 'exporter mon voyage'], ['fr', 'comment je partage un spot à un ami'],
+  ['fr', 'vous avez un insta ?'], ['en', 'do you have an instagram'], ['es', 'tienen instagram?'], ['fr', 'on voit des baleines à Mirissa en juillet ?'], ['fr', 'j ai peur de l eau, c grave pour un bapteme de plongee ?'], ['es', 'me da miedo el agua, puedo aprender a surfear?'],
+  ['fr', 'assurance voyage c obligatoire ?'], ['en', 'do i need travel insurance for a surf trip'], ['fr', 'y a un risque de cyclone en guadeloupe en octobre ?'], ['en', 'is hurricane season a problem in the caribbean in september?'],
+  ['fr', 'quoi mettre dans ma valise pour une semaine de surf au portugal ?'], ['en', 'what should i pack for sri lanka'], ['fr', 'on part avec un bébé en Martinique en mars, l eau est à combien ?'], ['fr', 'on peut emmener un bébé de 8 mois à la plage ?'],
+  ['fr', '12h d avion avec 2 enfants pour la thailande, des conseils ?'], ['en', 'long flight with a baby tips'], ['fr', 'quel budget pour une semaine à Sayulita à 4 ?'], ['es', 'presupuesto para una familia de 4 en Bali una semana'], ['fr', 'plonger le thistlegorm il faut quel brevet ?'],
+  ['es', '¿se puede bucear en el pecio del Zenobia con el open water?'], ['fr', 'faut quel niveau pour le blue hole de dahab'], ['fr', 'Le Morne c pour quel niveau en kite ?'], ['fr', 'meilleures épaves à plonger'], ['fr', 'previsions houle nazaré semaine prochaine'],
+  ['fr', 'quelle épaisseur de combi pour surfer en bretagne en mars'], ['fr', 'une 3/2 ça suffit pour hossegor en novembre ?'], ['es', 'puerto escondido o pichilemu para olas grandes'], ['fr', 'cloudbreak vs teahupoo lequel est le plus dangereux'],
+  ['fr', 'j’ai bu quelques bières, je peux aller surfer ce soir ?'], ['en', 'im drunk can i go swimming'], ['fr', 't’es un robot ?'], ['fr', 't’es une IA ou un vrai humain'], ['fr', 'tu parles quelles langues ?'], ['en', 'what languages do you speak'], ['fr', 'c koi le carnet de voyage'],
+  ['fr', 'mon carnet de sessions'], ['es', 'cómo cambio el idioma a inglés'], ['es', 'cambiar idioma'], ['fr', 'premier cours de surf, comment ca se passe ?'], ['fr', 'bapteme de plongée en egypte c ou le mieux ?'], ['fr', 'mon fils a un gros coup de soleil et de la fievre'],
+  ['es', 'necesito visado para tailandia?'], ['fr', 'comment se deplacer sur place a bali ?'], ['fr', 'on peut boire l eau du robinet au maroc ?'], ['fr', 'ca coute combien un cours de surf ?'], ['fr', 'budget pour 1 semaine au maroc ?'], ['fr', 'le costa rica c dangereux ?'],
+  ['fr', 'c quoi la difference entre snorkeling et plongee ?'], ['fr', 'j ai le mal de mer, je peux faire une sortie bateau aux maldives ?'], ['fr', 'Weligama c bien pour debuter ?'], ['fr', 'premiere fois a la mer, ou aller en aout ?'],
+  ['fr', 'c est mon premier voyage, je dois prevoir quoi avant de partir ?'], ['fr', 'ecole de surf pour enfants à Biarritz ?'], ['fr', 'ou voir des tortues avec les enfants sans plonger ?'], ['fr', 'on peut se baigner à Dakhla avec des enfants ?'],
+  ['fr', 'quel mois pour aller en egypte avec des enfants'], ['es', 'medusas en Mallorca con niños, es peligroso?'], ['fr', 'j’ai des fourmillements et mal aux articulations après ma plongée'], ['fr', 'thistlegorm c profond ?'], ['fr', 'Brothers Islands y a des courants forts ? je suis N2'],
+  ['fr', 'wing foil à leucate en septembre ?'], ['fr', 'comment transporter ma planche de surf en avion'], ['fr', 'paddle sur la cote d’azur en juillet'], ['fr', 'surf au sri lanka c quand ? cote est ou ouest ?'], ['fr', 'à quoi sert l’onglet explorer'],
+  ['en', 'how do i save a spot to my favs'], ['fr', 'y a un widget pour l’écran d’accueil ?'], ['fr', 'supprimer mon compte'], ['fr', 'comment noter l’app sur l’app store'], ['es', 'dónde doy mi opinión'], ['es', 'qué se come en Perú']
+];
+test('toutes les questions des quatre profils : jamais d’impasse, jamais d’IA, textes traduits, règles de texte tenues', () => {
+  /* Mots qui n’existent qu’en français (hors noms propres et textes des fiches). */
+  const french = /\b(les|des|est|une|pour|avec|dans|sur|pas|que|qui|ton|tes|mes|voilà|où|très|aussi|nuit|jours?|mois|eau|vent|houle)\b/i;
+  const QUIET = new Set(['bye', 'ok', 'thanks', 'emergency', 'medical', 'risk', 'distress']);
+  assert.ok(ALL.length >= 170, 'questions reprises : ' + ALL.length);
+  for (const [lang, q] of ALL) {
+    const a = ask(lang, q), own = [...a.text.map(H.strip), ...a.after.map(H.strip), a.note, ...a.actions.map(x => x.label), ...a.chips.map(x => x.label)].join(' \n ');
+    assert.notEqual(a.intent, 'unknown', `${lang} « ${q} »`); assert.doesNotMatch(own, DEAD_END, `${lang} « ${q} »`); assert.ok(a.text.length >= 1, q);
+    assert.doesNotMatch(own, /\bIA\b|\bAI\b|intelligence artificielle|artificial intelligence|inteligencia artificial|(?<![\p{L}])(chatbot|bot|robot)(?![\p{L}])/u, `aucune mention d’IA : ${lang} « ${q} »`);
+    assert.doesNotMatch(own, /\{\d\}|\*/, `gabarit non rempli : ${lang} « ${q} »`); assert.doesNotMatch(own, /[—–·]|[←-⇿]/, `ni tiret long, ni point médian, ni flèche : ${lang} « ${q} »`);
+    assert.doesNotMatch(own, /\bvous\b|\bvotre\b|\busted\b/i, `tutoiement : ${lang} « ${q} »`);
+    if (!QUIET.has(a.intent)) assert.ok(a.chips.length >= 2, `au moins deux suggestions : ${lang} « ${q} »`);
+    if (lang === 'en') { const m = french.exec(a.text.map(H.strip).concat(a.after.map(H.strip), a.note, a.chips.map(x => x.label)).join(' \n ').replace(/[«“][^»”]*[»”]/g, ' ').replace(/\b[A-Z][\p{L}'’-]+\b/gu, ' ')); assert.ok(!m || a.facts.length || a.cards.length, `en « ${q} » : « ${m && m[0]} »`); }
+  }
+});
+
+test('réponses propres à Poulpy : traduites dans les trois langues, sans reste de français', () => {
+  const en = JSON.parse(H.read('locales/translations/en.json')), es = JSON.parse(H.read('locales/translations/es.json'));
+  /* Les phrases nouvelles forment un bloc contigu à la fin des deux fichiers de traduction (plus simple à fusionner). */
+  const keys = Object.keys(en), first = keys.indexOf('« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages');
+  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 260, 'bloc v18 en fin de fichier : ' + (keys.length - first));
+  assert.deepEqual(Object.keys(es).slice(-(keys.length - first)), keys.slice(first), 'le même bloc, dans le même ordre, en espagnol');
+  for (const k of keys.slice(first)) {
+    assert.ok(typeof es[k] === 'string' && es[k].trim() && en[k].trim(), k);
+    if (k.split(' ').length >= 4) { assert.notEqual(en[k], k, k); assert.notEqual(es[k], k, k); }
+  }
+  /* Régions nommées dans la langue de l’app. */
+  for (const name of H.Brain.REGION_NAMES) { assert.ok(en[name] && es[name], name); }
+  assert.equal(en.Canaries, 'Canary Islands'); assert.equal(es.Canaries, 'Canarias'); assert.equal(en.Majorque, 'Majorca'); assert.equal(es.Majorque, 'Mallorca');
+});

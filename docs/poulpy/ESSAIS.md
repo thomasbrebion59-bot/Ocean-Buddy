@@ -4,7 +4,7 @@
 
 Questions posées au moteur (`poulpy-brain.js`) branché sur les vraies données de l’app, le 3 décembre 2026 à 10 h (date fixée).
 Chaque fait annoncé est recalculé à part depuis sa source, puis comparé à la réponse. Ce fichier est écrit par `node scripts/poulpy-essais.cjs` ;
-`node scripts/poulpy-essais.cjs --check` échoue si une vérification ne passe plus.
+`node scripts/poulpy-essais.cjs --check` échoue si une vérification ne passe plus. Les essais des sujets élargis (v18) sont dans `ESSAIS-SUJETS.md`.
 
 Une ligne qui commence par `[carte]` est une carte de spot avec photo, `[boutons]` les boutons d’action, `[suggestions]` les relances proposées.
 
@@ -347,10 +347,10 @@ Je ne trouve pas « Tombouctou » dans le catalogue. Vérifie l’orthographe, o
 Langue : en.
 
 ```text
-Surf, beginner, March: I have 20 spots in mind. Here are three.
+Surf, beginner, March: I have 21 spots in mind. Here are three.
+  [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: top in March ; Water 29 °C on average
   [carte] Sayulita, Mexico (Beginner, Surf, Paddle, Swimming) : Surf: top in March ; Water 24 °C on average
   [carte] Bureh Beach, Freetown Peninsula, Sierra Leone (Beginner, Surf, Swimming) : Surf: top in March ; Water 28 °C on average
-  [carte] Riyue Bay, Hainan, China (Beginner, Surf) : Surf: top in March ; Water 24 °C on average
   (A marker calculated from multi-year averages, never a forecast.)
   [suggestions] More ideas | And in April? | Warm water
 ```
@@ -362,12 +362,12 @@ Surf, beginner, March: I have 20 spots in mind. Here are three.
 Langue : en. Suite de : « Where can I surf in March as a beginner? ».
 
 ```text
-Surf, beginner, March, Asia: three spots match. Here they are.
+Surf, beginner, March, Asia: 4 spots in the catalogue. Start with these three.
+  [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: top in March ; Water 29 °C on average
   [carte] Riyue Bay, Hainan, China (Beginner, Surf) : Surf: top in March ; Water 24 °C on average
-  [carte] Hikkaduwa, Southern Province, Sri Lanka (Beginner, Surf, Snorkelling) : Surf: top in March ; Water 29 °C on average
   [carte] Shonan, Japan (Beginner, Surf) : Surf: top in March ; Water 16 °C on average
   (A marker calculated from multi-year averages, never a forecast.)
-  [suggestions] And in April? | Anywhere in the world
+  [suggestions] More ideas | And in April? | Anywhere in the world
 ```
 
 - Vérifié : Suite comprise : mêmes critères, en Asie
@@ -498,7 +498,7 @@ Langue : es.
 
 ```text
 No doy consejos médicos. Sal del agua, avisa a los socorristas y llama a emergencias si es grave.
-  [suggestions] Números de emergencia
+  [suggestions] Números de emergencia | Consejos de seguridad
 ```
 
 - Vérifié : Aucun conseil médical, aucun numéro deviné
@@ -596,8 +596,10 @@ Numéro vérifié le 20 octobre 2026.
 Langue : fr. Avant : des conditions.
 
 ```text
-Je ne donne pas de conseil médical. Sors de l’eau, préviens les sauveteurs, et appelle les secours si c’est sérieux.
-  [suggestions] Numéros d’urgence
+Je ne donne pas de conseil médical, mais voilà quoi faire tout de suite : sors ton enfant de l’eau, garde-le près de toi et préviens les sauveteurs.
+Si la toux ne passe pas ou si la respiration est difficile, appelle les secours ou vois un médecin sans attendre.
+Dis-moi le pays où tu es, et je te donne son numéro d’urgence.
+  [suggestions] Numéros d’urgence | Conseils de sécurité
 ```
 
 - Vérifié : Santé : la consigne, sans conseil médical ni carte
@@ -804,6 +806,9 @@ Non, pas avec des enfants. Teahupo'o : spot classé expert, danger estimé 3 sur
 La fiche dit :
   - Récif affleurant.
   - Vague extrêmement lourde.
+Plus adapté pour débuter, dans le même pays :
+  [carte] Bora Bora, Polynésie française (Débutant, Snorkeling, Plongée, Paddle) : Danger estimé : 2 sur 4, estimation Ocean Buddy
+  [carte] Lagon de Moorea, Polynésie française (Débutant, Snorkeling, Kayak, Paddle) : Danger estimé : 2 sur 4, estimation Ocean Buddy
   (Les conditions réelles et les consignes locales priment toujours.)
   [boutons] Voir la sécurité du spot
   [suggestions] Quoi surveiller ? | Quand y aller ? | Un spot pour débuter
@@ -1280,7 +1285,7 @@ Langue : fr. Avant : « Sors de l’eau, préviens les sauveteurs ».
 ```text
 Je ne donne pas de conseil médical. Vois ça avec un médecin avant de partir.
 Les fiches signalent les méduses et les autres risques dans leurs lignes de danger. Dis-moi un spot et je te les sors.
-  [suggestions] Nouméa | Rottnest Island | Playa de la Hierbabuena
+  [suggestions] Punta Perdiz | Morro de São Paulo | Sayulita
 ```
 
 - Vérifié : Pas un accident : un médecin avant de partir, et les lignes de danger des fiches

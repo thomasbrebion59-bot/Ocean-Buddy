@@ -246,7 +246,9 @@ function spotCardMeta(s){
 /* Jauge de danger calculée : le poids le plus fort parmi les lignes de danger, de 1 à 4 (barème validé le
    20 octobre 2026). Même normalisation que dangerWords : sans accents ni casse, mots entiers (« approche »
    n'est pas « roche »). Le champ s.danger du catalogue n'est plus lu. Lignes du catalogue, sinon celles du
-   carnet (basis « carnet », non vérifiées) ; aucune ligne : n vaut null (« non évalué », jamais « sans danger »). */
+   carnet (basis « carnet », non vérifiées) ; aucune ligne : n vaut null (« non évalué », jamais « sans danger »).
+   « Rochers isolés », « vagues isolées » : c'est le rocher qui est isolé, pas le spot ; ces mots ne comptent pas
+   pour l'isolement (Weligama, classé débutant, passait à 3 sur 4 pour « quelques rochers isolés »). */
 var DANGER_GAUGE=[
   [4,/\b(?:mortel|mortels|mortelle|mortelles|meurtriers?|meurtrieres?|victimes?|noyades?|tres dangereu(?:x|se|ses)|requins?|crocodiles?|alligators?|cubomeduses?|meduses?[- ]boites?|irukandji|baignade interdite|vagues? (?:geantes?|enormes?|xxl)|tow-?in|vagues? de (?:plus de )?\d+ (?:m|metres|pieds)|\d+ pieds|aucun secours|secours specialises?)\b/],
   [3,/\b(?:baines?|arrachement|courants? (?:forts?|violents?|puissants?|de passe)|shore[- ]?break|recifs? (?:tranchants?|coupants?|volcaniques?|a fleur d'eau|affleurants?|(?:tres )?peu profonds?)|recifs? (?:peu profond )?et coupants?|fonds? (?:de recif|de lave|rocheux|(?:tres )?peu profonds?)|fond rocheux peu profond|(?:vagues?|houles?|tubes?) (?:(?:extremement|tres) )?(?:lourdes?|puissantes?|creux|creuses?)|vagues? de gros|puissance elevee|tubes? (?:rapides?|puissants?)|courants? (?:tres |extremement )?(?:forts?|violents?|puissants?|extremes?)|tourbillons?|eau (?:glaciale|a [0-4]\b[^ ]*)|conditions arctiques|ferme brutalement|chute risquee|sauvetages? frequents?|grosse houle|forte houle|hypothermie|isole|isolee|isoles|isolees|secours eloignes?|cyclones?|typhons?|ouragans?|grottes?|cavites?|epaves?|pieges? de marees?)\b/],
@@ -258,6 +260,7 @@ function dangerGauge(s){
   var lines=own.length?own:notebook,n=null;
   for(var i=0;i<lines.length;i++){
     var d=Array.isArray(lines[i])?lines[i][1]:lines[i],t=String(d==null?'':d).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’‘`]/g,"'");
+    t=t.replace(/\b(rochers?|roches?|blocs?|cailloux|vagues?) isolee?s?\b/g,'$1');
     if(!t.trim())continue;
     var w=1;
     for(var k=0;k<DANGER_GAUGE.length;k++)if(DANGER_GAUGE[k][1].test(t)){w=DANGER_GAUGE[k][0];break;}
