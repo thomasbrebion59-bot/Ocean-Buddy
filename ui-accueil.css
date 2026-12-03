@@ -7,7 +7,10 @@
    Motion : transform et opacity seulement, une seule fois, rien en mouvement réduit ; aucune boucle.
    Passe d'amélioration du 23 novembre 2026 (PASSE-FABLE-23-NOV.md) : fond crème quel que soit le sport, noms entiers sur
    deux lignes, salut et pastille sur une ligne dans toutes les langues, repère de demain, illustrations (carte sans
-   favori, spots sans photo, tour du monde), rangée du mois tenue dans sa colonne, vie après l'entrée. */
+   favori, spots sans photo, tour du monde), rangée du mois tenue dans sa colonne, vie après l'entrée.
+   Accueil v17 (3 décembre 2026) : la photo d'un vrai lieu en plein cadre en haut (date, salut, pastille et recherche
+   dessus), puis la feuille crème : Mes spots compact, Pour toi sur une ligne, Où partir en <mois>, Les pays à découvrir,
+   Ton voyage et le carnet du mois. Sur ordinateur, la photo en grande carte et deux colonnes. */
 
 /* ---------- Fond chaud ----------
    Avec un sport choisi, la page était voilée de sa couleur (--t-veil à 6 %) et les cartes teintées de --t-main : en surf,
@@ -39,39 +42,105 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 .app-chrome .mobile-search{transition:opacity .2s}
 }
 
-/* ---------- Haut : date, salut, pastille, compte à rebours de Noël, recherche ---------- */
+/* ---------- Haut (accueil v17, 3 décembre 2026) : un vrai lieu en plein cadre ----------
+   La photo d'une des cinq destinations du mois (home-feed.js, topV2), jusqu'en haut de l'écran, à hauteur FIXE (elle ne
+   dépend que de la hauteur de l'écran). On passe d'une photo à l'autre au geste seulement (balayage, points ; liste sur
+   ordinateur). Sur la photo : en haut la date, le salut, la pastille « sport, niveau » et la recherche ; en bas la
+   saison, le nom, le pays, l'eau du mois et « Découvrir le spot ». Puis la feuille crème remonte de 24 px sur la photo. */
 .ocean-v2 .ac-top{margin:0}
-.ocean-v2 .ac-head{margin:6px 0 14px}
-.ocean-v2 .ac-date{margin:0 0 2px;font:500 var(--ui-label)/18px var(--body);color:var(--ui-soft)}
-/* Le salut et la pastille sur une ligne ; si la place manque (prénom, langue, téléphone étroit), la pastille passe dessous. */
+.ocean-v2 #home .ac-hero{--ac-hero-h:600px;position:relative;isolation:isolate;overflow:hidden;height:var(--ac-hero-h);background:var(--t-deep);color:var(--t-on-main)}
+@media(max-width:959px){
+  .ocean-v2 #home .ac-hero{--ac-hero-h:clamp(500px,68vh,660px);margin:calc(-8px - var(--as-top,0px)) calc(-1 * var(--as-gutter,16px)) 0!important;width:auto!important;max-width:none!important}
+  @supports(height:1svh){.ocean-v2 #home .ac-hero{--ac-hero-h:clamp(500px,68svh,660px)}}
+}
+.ocean-v2 .ac-hero.is-empty{--ac-hero-h:260px}
+/* Les photos, côte à côte, une par écran : balayage avec arrêt sur chaque photo, sans barre de défilement. */
+.ocean-v2 .ac-slides{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ocean-v2 .ac-slides::-webkit-scrollbar{display:none}
+.ocean-v2 .ac-slides.is-calm{scroll-behavior:auto}
+.ocean-v2 .ac-slide{position:relative;isolation:isolate;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-slide-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;background:var(--t-deep)}
+/* Voiles : un léger en haut (la date et le salut se lisent), un plus fort en bas (le nom, l'eau, le bouton). */
+.ocean-v2 .ac-slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 52%,transparent) 0,transparent 30%,transparent 42%,color-mix(in srgb,var(--t-scrim) 30%,transparent) 62%,color-mix(in srgb,var(--t-scrim) 82%,transparent) 100%)}
+.ocean-v2 .ac-slide-tx{position:absolute;left:20px;right:20px;bottom:58px;display:grid;justify-items:start;gap:8px;text-shadow:0 1px 10px color-mix(in srgb,var(--t-scrim) 45%,transparent)}
+.ocean-v2 .ac-slide-season{display:inline-flex;align-items:center;gap:7px;min-height:30px;margin:0;padding:0 12px 0 10px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 42%,transparent);font:600 13.5px/1 var(--body);text-shadow:none}
+.ocean-v2 .ac-slide-season[hidden]{display:none}
+.ocean-v2 .ac-slide-season svg{width:16px;height:16px;color:var(--t-sun)}
+.ocean-v2 .ac-slide-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;margin:2px 0 0;font:800 42px/1.02 var(--display);letter-spacing:-.035em;color:var(--t-on-main);text-transform:none}
+.ocean-v2 .ac-slide-country{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin:-4px 0 0 -2px;padding:0 2px;border:0;background:none;color:var(--t-on-main);font:600 17px/1.2 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-slide-country span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--t-on-main) 55%,transparent)}
+.ocean-v2 .ac-slide-country svg{width:18px;height:18px}
+.ocean-v2 .ac-slide-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;min-height:62px}
+.ocean-v2 .ac-slide-sea{display:grid;grid-template-columns:max-content 1fr;align-items:start;column-gap:3px;margin:0}
+.ocean-v2 .ac-slide-sea>b{font:800 50px/.95 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ocean-v2 .ac-slide-sea>span{padding-top:4px;font:700 19px/1 var(--display)}
+.ocean-v2 .ac-slide-sea>small{grid-column:1/-1;margin-top:4px;font:500 14px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+.ocean-v2 .ac-slide-acts{display:flex;gap:10px;margin:0}
+.ocean-v2 .ac-slide-acts>span{display:grid;justify-items:center;gap:5px;min-width:52px}
+.ocean-v2 .ac-slide-acts small{font:600 12.5px/1 var(--body);white-space:nowrap}
+.ocean-v2 .ac-slide-acts .ac-act-ic{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 70%,transparent);background:none;position:relative}
+.ocean-v2 .ac-act-ic{position:relative;display:inline-block;flex:none;width:18px;height:18px}
+.ocean-v2 .ac-act-ic::before{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.ocean-v2 .ac-slide-cta{display:flex;gap:10px;width:100%;margin-top:6px}
+.ocean-v2 .ac-go{flex:1;min-height:54px;border:0;border-radius:999px;background:var(--t-cream);color:var(--t-deep);font:700 17px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.ocean-v2 .ac-go:active{transform:scale(.98)}
+.ocean-v2 .ac-hero .ac-fav{position:static;flex:none;display:grid;place-items:center;width:54px;height:54px;margin:0;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 28%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 65%,transparent);color:var(--t-on-main);cursor:pointer}
+.ocean-v2 .ac-hero .ac-fav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9}
+.ocean-v2 .ac-credit{justify-self:end;margin:-2px 0 0;font:500 12px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 78%,transparent);text-shadow:0 1px 4px color-mix(in srgb,var(--t-scrim) 60%,transparent)}
+.ocean-v2 .ac-credit:empty{display:none}
+/* Haut de la photo : posé sur le voile, au-dessus des photos ; seuls ses boutons se touchent (le reste laisse passer le geste). */
+.ocean-v2 .ac-hero-top{position:absolute;z-index:2;left:16px;right:16px;top:calc(var(--as-top,0px) + 12px);pointer-events:none;color:var(--t-on-main);text-shadow:0 1px 8px color-mix(in srgb,var(--t-scrim) 50%,transparent)}
+.ocean-v2 .ac-hero-top button{pointer-events:auto}
+.ocean-v2 .ac-hero .ac-head{margin:0}
+.ocean-v2 .ac-hero .ac-date{margin:0 0 1px;font:600 14px/18px var(--body);color:color-mix(in srgb,var(--t-on-main) 90%,transparent)}
 .ocean-v2 .ac-hello{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;min-height:44px}
-.ocean-v2 .ac-hi{flex:0 1 auto;min-width:0;margin:0;font:800 34px/40px var(--display);letter-spacing:-.03em;color:var(--t-ink);overflow-wrap:anywhere;text-transform:none}
-.ocean-v2 .ac-me{flex:none;max-width:100%;min-height:44px;gap:8px;padding:0 15px 0 11px;background:color-mix(in srgb,var(--t-ink) 6%,var(--t-cream));font:600 var(--ui-label)/1 var(--body);color:var(--t-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-hi{flex:0 1 auto;min-width:0;margin:0;font:800 27px/34px var(--display);letter-spacing:-.025em;color:var(--t-on-main);overflow-wrap:anywhere;text-transform:none}
+@media(min-width:428px){.ocean-v2 .ac-hi{font-size:29px}}
+.ocean-v2 .ac-tools{display:flex;flex:none;gap:8px;max-width:100%}
+.ocean-v2 .ac-me,.ocean-v2 .ac-search{display:inline-flex;align-items:center;flex:none;min-height:44px;border:0;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 38%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t-on-main) 30%,transparent);color:var(--t-on-main);text-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-me{max-width:100%;gap:8px;padding:0 15px 0 11px;font:600 var(--ui-label)/1 var(--body)}
 .ocean-v2 .ac-me>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Grand écran de téléphone : le salut de la maquette, plus grand. */
-@media(min-width:428px){.ocean-v2 .ac-hi{font-size:38px;line-height:44px}}
+.ocean-v2 .ac-me-ic{flex:none;width:24px;height:24px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.ocean-v2 .ac-search{justify-content:center;width:44px;padding:0}
+.ocean-v2 .ac-search svg{flex:none;width:21px;height:21px}
+.ocean-v2 .ac-search-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Le salut et la pastille sur UNE ligne dans toutes les langues (data-ac-fit, posé par fitTop après mesure) :
    1 et 2, la pastille sur deux lignes (le sport, puis le niveau) ; 3 et 4, le sport seul ; 5, le pictogramme seul ;
    2, 4 et 5, le salut un peu plus petit. Le texte retiré de l'écran reste lu par les lecteurs d'écran. */
-.ocean-v2 .ac-hello:is([data-ac-fit="2"],[data-ac-fit="4"],[data-ac-fit="5"]) .ac-hi{font-size:29px}
+.ocean-v2 .ac-hello:is([data-ac-fit="2"],[data-ac-fit="4"],[data-ac-fit="5"]) .ac-hi{font-size:23px}
 .ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me{padding:0 14px 0 10px}
 .ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-tx{display:grid;gap:2px;overflow:visible}
 .ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-a{font:700 14px/1.1 var(--body)}
-.ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-b{font:500 12px/1.1 var(--body);color:var(--ui-soft)}
+.ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-b{font:500 12px/1.1 var(--body);color:color-mix(in srgb,var(--t-on-main) 85%,transparent)}
 .ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-b::first-letter{text-transform:uppercase}
 .ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-sep,.ocean-v2 .ac-hello:is([data-ac-fit="3"],[data-ac-fit="4"]) :is(.ac-me-sep,.ac-me-b),.ocean-v2 .ac-hello[data-ac-fit="5"] .ac-me-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ocean-v2 .ac-hello[data-ac-fit="5"] .ac-me{width:44px;padding:0;justify-content:center}
-@media(min-width:428px){.ocean-v2 .ac-hello:is([data-ac-fit="2"],[data-ac-fit="4"],[data-ac-fit="5"]) .ac-hi{font-size:32px}}
-.ocean-v2 .ac-me-ic{flex:none;width:24px;height:24px;background:var(--t-ink);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-/* Noël : le compte à rebours tient en une ligne discrète sous le salut ; la guirlande (image posée par noel.css sur
-   .hf-noel-garland) prend le reste de la ligne. Hauteur fixe : 20 px. */
-.ocean-v2 .ac-top .hf-noel-top{display:flex;align-items:center;gap:12px;height:20px;margin:-4px 0 14px}
-.ocean-v2 .ac-top .hf-noel-title{order:-1;flex:none;max-width:72%;font:600 var(--ui-note)/20px var(--body);letter-spacing:0;text-transform:none;color:var(--ui-soft)}
-.ocean-v2 .ac-top .hf-noel-garland{position:static;flex:1;min-width:0;height:20px;-webkit-mask-image:linear-gradient(90deg,transparent,black 18px,black calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,black 18px,black calc(100% - 18px),transparent)}
-/* Recherche : une seule ligne, comme un champ. */
-.ocean-v2 .ac-search{min-height:54px;margin:0;padding:6px 18px;gap:12px;border-color:var(--ui-hair);box-shadow:none}
-.ocean-v2 .ac-search svg{width:22px;height:22px;color:var(--t-ink)}
-.ocean-v2 .ac-search b{font:500 16.5px/1.2 var(--body);color:var(--ui-soft)}
+@media(min-width:428px){.ocean-v2 .ac-hello:is([data-ac-fit="2"],[data-ac-fit="4"],[data-ac-fit="5"]) .ac-hi{font-size:25px}}
+/* Noël : le compte à rebours, une ligne discrète sous le salut ; sur la photo, sans guirlande (le décor ne passe jamais
+   sur un lieu). Hauteur fixe : 20 px. */
+.ocean-v2 .ac-top .hf-noel-top{display:flex;align-items:center;gap:12px;height:20px;margin:0}
+.ocean-v2 .ac-top .hf-noel-title{flex:none;max-width:100%;font:600 var(--ui-note)/20px var(--body);letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--t-on-main) 90%,transparent)}
+.ocean-v2 .ac-top .hf-noel-garland{display:none}
+.ocean-v2 .ac-hero .ac-offline{width:fit-content;max-width:100%;margin:10px 0 0;border:0;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);color:var(--t-on-main);text-shadow:none}
+/* Points : un par destination, cible de 32 px ; le point de la photo affichée grossit (transform seulement). */
+.ocean-v2 .ac-dots{position:absolute;z-index:2;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:0}
+.ocean-v2 .ac-dot{display:grid;place-items:center;width:30px;height:28px;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-dot>i{display:block;width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--t-on-main) 55%,transparent);transition:transform .2s,opacity .2s}
+.ocean-v2 .ac-dot.on>i{background:var(--t-on-main);transform:scale(1.45)}
+.ocean-v2 .ac-hero-list{display:none}
+.ocean-v2 .ac-hero :focus-visible{outline:2px solid var(--t-on-main);outline-offset:3px}
+@media(max-width:389px){
+  .ocean-v2 .ac-slide-tx{left:16px;right:16px;gap:7px}
+  .ocean-v2 .ac-slide-name{font-size:36px}
+  .ocean-v2 .ac-slide-sea>b{font-size:44px}
+  .ocean-v2 .ac-slide-acts>span{min-width:46px}
+  .ocean-v2 .ac-slide-acts .ac-act-ic{width:38px;height:38px}
+  .ocean-v2 .ac-hi{font-size:25px}
+}
+/* La feuille crème remonte sur la photo : coins arrondis, le fond de la page. */
+@media(max-width:959px){
+  .ocean-v2 #home .hf-feed{position:relative;z-index:1;margin:-24px calc(-1 * var(--as-gutter,16px)) 0!important;padding:2px var(--as-gutter,16px) 0!important;border-radius:26px 26px 0 0;background:var(--t-page,var(--t-cream))}
+}
 
 /* ---------- Rubriques ---------- */
 .ocean-v2 .ac-sec{margin:calc(var(--ui-gap) + 4px) 0 0}
@@ -123,35 +192,176 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 #home .ui-cond>span{gap:4px}
 }
 
-/* « Mes spots » sans favori ni spot vu : une carte courte, son illustration (une côte et ses repères de spots, faite
-   pour cette carte : assets/ui/accueil-spots.webp) et le nombre de spots en grand, qui monte jusqu'à sa valeur. */
-.ocean-v2 .ac-empty{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:center;min-height:142px;padding:12px 16px 12px 12px}
-.ocean-v2 .ac-empty>img{display:block;width:118px;height:118px;border-radius:16px;object-fit:cover}
-.ocean-v2 .ac-empty-tx{display:grid;gap:12px;justify-items:start;min-width:0}
-.ocean-v2 .ac-empty-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0}
-.ocean-v2 .ac-empty .ui-num{font-size:46px}
-/* Le chiffre garde sa largeur finale pendant qu'il monte (OceanVerdict.animate) : rien ne bouge autour. */
-.ocean-v2 .ac-empty .ui-n{display:inline-block;text-align:start}
-.ocean-v2 .ac-empty .ui-btn{min-height:44px}
-@media(min-width:390px){
-  .ocean-v2 .ac-empty{grid-template-columns:136px minmax(0,1fr);gap:18px;min-height:160px}
-  .ocean-v2 .ac-empty>img{width:136px;height:136px;border-radius:18px}
-  .ocean-v2 .ac-empty .ui-num{font-size:52px}
+/* ---------- « Mes spots » compact (accueil v17) ----------
+   De petites cartes côte à côte juste sous la photo : la vignette, le nom, deux chiffres du moment (la houle et l'eau, ou
+   le vent et l'eau pour un sport de vent) et la pastille du verdict. Hauteur fixe : les conditions arrivent à leur place. */
+.ocean-v2 .ac-mine{margin-top:22px}
+.ocean-v2 .ac-minis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.ocean-v2 .ac-minis:not([data-n="1"]){grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * var(--as-gutter,16px));padding:0 var(--as-gutter,16px);scroll-padding-inline:var(--as-gutter,16px)}
+.ocean-v2 .ac-minis::-webkit-scrollbar{display:none}
+.ocean-v2 .ac-mini{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;align-items:center;box-sizing:border-box;height:98px;padding:12px 14px 12px 12px;border-radius:var(--ui-radius);background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);scroll-snap-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-mini>.ui-ph{position:relative;display:block;overflow:hidden;width:72px;height:72px;border-radius:14px;background:var(--ui-hair)}
+.ocean-v2 .ac-mini>.ui-ph>img{display:block;width:100%;height:100%;object-fit:cover}
+.ocean-v2 .ac-mini>div{display:grid;gap:5px;min-width:0}
+.ocean-v2 #home .ac-mini .ui-spot-name{display:block;margin:0;font:700 16px/20px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocean-v2 #home .ac-mini .ui-spot-name>span{display:inline;white-space:nowrap}
+.ocean-v2 #home .ac-mini .ui-live{min-height:44px;gap:5px}
+.ocean-v2 #home .ac-mini .ui-live.is-solo{min-height:20px}
+.ocean-v2 #home .ac-mini .ui-cond{gap:4px 12px;font-size:15px}
+.ocean-v2 .ac-mini:not([data-ac-wind]) .ui-cond>span:first-child:not(:last-child),.ocean-v2 .ac-mini[data-ac-wind] .ui-cond>span:nth-child(2):not(:last-child){display:none}
+.ocean-v2 .ac-mini :is(.ui-verdict>span,.ui-next,.ui-stamp){display:none}
+.ocean-v2 .ac-mini .ui-verdict>b{min-height:22px;padding:0 9px;font-size:12.5px}
+.ocean-v2 .ac-mini:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+
+/* ---------- « Pour toi aujourd'hui » sur une ligne (accueil v17) ----------
+   Trois vignettes rondes, le titre et les pays ; un toucher déplie les trois lignes juste dessous (geste volontaire). */
+.ocean-v2 .ac-good{margin-top:14px}
+.ocean-v2 .ac-mine[hidden]+.ac-good{margin-top:22px}
+.ocean-v2 .ac-fy{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;margin:0;padding:12px 16px 12px 12px;border:0;text-align:start;font:inherit;color:var(--t-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-fy-pics{display:flex;flex:none;padding-left:12px}
+.ocean-v2 .ac-fy-pics>*{flex:none;display:block;width:46px;height:46px;margin-left:-12px;border-radius:50%;object-fit:cover;background:var(--ui-hair);box-shadow:0 0 0 2.5px var(--t-card)}
+.ocean-v2 .ac-fy-tx{display:grid;gap:3px;flex:1;min-width:0}
+.ocean-v2 .ac-fy-tx>b{font:700 16.5px/1.2 var(--body)}
+.ocean-v2 .ac-fy-tx>small{font:500 14px/1.2 var(--body);color:var(--ui-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocean-v2 .ac-chev{flex:none;width:22px;height:22px;color:var(--t-main);transition:transform .22s}
+.ocean-v2 .ac-fy[aria-expanded=true] .ac-chev{transform:rotate(180deg)}
+.ocean-v2 .ac-fy:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.ocean-v2 .ac-fy-list{margin-top:10px}
+.ocean-v2 .ac-fy-list[hidden]{display:none}
+.ocean-v2 .ac-fy-list.ac-open{animation:ac-see .36s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards}
+.ocean-v2 .ac-fy-all{margin:6px 0 -6px 2px}
+
+/* ---------- Titres des rubriques v17 : un sous-titre court, le lien à droite quand il y en a un ---------- */
+.ocean-v2 .ac-sub-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-6px 0 12px}
+.ocean-v2 .ac-sub{min-width:0;margin:-6px 0 12px;font:500 14.5px/1.3 var(--body);color:var(--ui-soft)}
+.ocean-v2 .ac-sub-row>.ac-sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocean-v2 .ac-sub-row>.ui-link{flex:none;margin:-12px 0}
+.ocean-v2 .ac-sub-row>.ui-link[hidden]{display:none}
+
+/* ---------- « Où partir en <mois> » : le mois qu'on touche, cartes photo ----------
+   Le mois est souligné en pointillé, à la couleur des liens ; la liste native (select) est posée dessus, invisible. Le
+   titre tient sur une ligne avec le mois le plus long, dans les trois langues. */
+.ocean-v2 #home .ac-month .ui-title{font-size:clamp(20px,5.9vw,25px);white-space:nowrap}
+.ocean-v2 .ac-month-pick{position:relative;display:inline-flex;align-items:center;gap:2px;color:var(--t-main)}
+.ocean-v2 .ac-month-pick>span{text-decoration:underline dotted 2px;text-underline-offset:6px}
+.ocean-v2 .ac-month-pick>.ac-chev{width:20px;height:20px}
+.ocean-v2 .ac-month-pick>select{position:absolute;inset:-8px -6px;width:calc(100% + 12px);height:calc(100% + 16px);margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.ocean-v2 .ac-month-pick:focus-within{outline:2px solid var(--t-main);outline-offset:4px;border-radius:6px}
+.ocean-v2 .ac-row{grid-auto-columns:minmax(150px,44%);gap:10px;scroll-padding-inline:var(--as-gutter,16px)}
+.ocean-v2 .ac-row.ac-swap>*{animation:ac-see .36s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards}
+.ocean-v2 .ac-row.ac-swap>:nth-child(2){animation-delay:.05s}
+.ocean-v2 .ac-row.ac-swap>:nth-child(3){animation-delay:.1s}
+.ocean-v2 .ac-card{position:relative;display:block;overflow:hidden;isolation:isolate;aspect-ratio:3/4.1;margin:0;padding:0;border:0;border-radius:18px;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-card>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.ocean-v2 .ac-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 28%,transparent) 0,transparent 24%,transparent 50%,color-mix(in srgb,var(--t-scrim) 80%,transparent) 100%)}
+.ocean-v2 .ac-card-top{position:absolute;left:9px;right:9px;top:9px;display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+/* L'eau du mois : place réservée même quand les normales arrivent après (lateV2). */
+.ocean-v2 .ac-card-chips{display:flex;height:28px;min-width:0}
+.ocean-v2 .ac-card-chips>span{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 50%,transparent);font:700 13px/1 var(--body);color:var(--t-on-main);white-space:nowrap}
+.ocean-v2 .ac-card-chips svg{flex:none;width:14px;height:14px}
+.ocean-v2 .ac-card-act{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 50%,transparent)}
+.ocean-v2 .ac-card-act .ac-act-ic{position:relative;width:18px;height:18px}
+.ocean-v2 .ac-card-act .ac-act-ic::before{width:18px;height:18px}
+.ocean-v2 .ac-card-tx{position:absolute;left:12px;right:12px;bottom:12px;display:grid;gap:3px}
+.ocean-v2 .ac-card-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 17px/1.12 var(--body);letter-spacing:-.01em;color:var(--t-on-main)}
+.ocean-v2 .ac-card-tx>small{overflow:hidden;font:500 13.5px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 86%,transparent);white-space:nowrap;text-overflow:ellipsis}
+.ocean-v2 .ac-card:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+
+/* ---------- « Les pays à découvrir » ----------
+   Grandes cartes : la photo, le nombre de spots en saison en haut, le nom et le « bonjour » du pays en bas, l'eau
+   moyenne et ses activités. La dernière carte mène à l'onglet Pays. */
+.ocean-v2 #home .ac-pays-row{grid-auto-columns:80%}
+.ocean-v2 .ac-pays{position:relative;display:block;overflow:hidden;isolation:isolate;height:236px;margin:0;padding:0;border:0;border-radius:20px;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-pays>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.ocean-v2 .ac-pays::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent 36%,color-mix(in srgb,var(--t-scrim) 82%,transparent) 100%)}
+.ocean-v2 .ac-pays-n{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;background:var(--t-card);color:var(--t-ink);font:700 13px/1 var(--body)}
+.ocean-v2 .ac-pays-n svg{width:16px;height:16px;color:var(--t-warn)}
+.ocean-v2 .ac-pays-tx{position:absolute;left:16px;right:16px;bottom:14px;display:grid;justify-items:start;gap:3px}
+.ocean-v2 .ac-pays-tx>b{max-width:100%;overflow:hidden;font:800 29px/1.05 var(--display);letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
+.ocean-v2 .ac-pays-tx>q{max-width:100%;overflow:hidden;font:italic 500 16px/1.25 var(--body);white-space:nowrap;text-overflow:ellipsis;quotes:none}
+.ocean-v2 .ac-pays-tx>q::before,.ocean-v2 .ac-pays-tx>q::after{content:none}
+.ocean-v2 .ac-pays-tx>small{font:500 14px/1.25 var(--body);color:var(--ui-soft)}
+.ocean-v2 .ac-pays-meta{display:flex;align-items:center;gap:10px;margin-top:5px;height:24px;font:700 14px/1 var(--body)}
+.ocean-v2 .ac-pays-sea{display:inline-flex;align-items:center;gap:4px;padding-right:10px;border-right:1px solid color-mix(in srgb,var(--t-on-main) 40%,transparent)}
+.ocean-v2 .ac-pays-sea svg{width:16px;height:16px}
+.ocean-v2 .ac-pays-act{position:relative;display:inline-block;width:20px;height:20px}
+.ocean-v2 .ac-pays-act .ac-act-ic{position:absolute;inset:0;width:20px;height:20px}
+.ocean-v2 .ac-pays-act .ac-act-ic::before{width:20px;height:20px}
+.ocean-v2 .ac-pays-all{background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink)}
+.ocean-v2 .ac-pays-all::after{content:none}
+.ocean-v2 .ac-pays-all>img{position:absolute;inset:16px auto auto 16px;z-index:0;width:120px;height:120px;border-radius:20px}
+.ocean-v2 .ac-pays-all>.ac-pays-tx>b{font-size:26px;color:var(--t-ink)}
+.ocean-v2 .ac-pays:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+
+/* ---------- « Ton voyage » : le billet, ou la carte de Poulpy (même hauteur) ---------- */
+.ocean-v2 .ac-trip-box{height:156px}
+.ocean-v2 .ac-ticket{position:relative;display:grid;grid-template-columns:108px minmax(0,1fr) 86px;width:100%;height:156px;margin:0;padding:0;overflow:hidden;border:0;text-align:start;font:inherit;color:var(--t-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-ticket-ph{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--t-deep);color:var(--t-on-main)}
+.ocean-v2 .ac-ticket-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ocean-v2 .ac-ticket-ph svg,.ocean-v2 .ac-ticket-stub svg{width:28px;height:28px}
+.ocean-v2 .ac-ticket-tx{display:grid;align-content:center;gap:4px;min-width:0;padding:12px 10px 12px 14px}
+.ocean-v2 .ac-ticket-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 19px/1.12 var(--display);letter-spacing:-.02em}
+.ocean-v2 .ac-ticket-tx>small{overflow:hidden;font:500 13.5px/1.25 var(--body);color:var(--ui-soft);white-space:nowrap;text-overflow:ellipsis}
+.ocean-v2 .ac-ticket-sea{display:inline-flex;align-items:center;gap:4px;width:fit-content;margin-top:3px;padding:5px 10px 5px 8px;border-radius:999px;background:var(--ui-wash);font:700 13px/1 var(--body)}
+.ocean-v2 .ac-ticket-sea svg{width:14px;height:14px}
+/* Talon du billet : le compte à rebours, séparé par un pointillé et deux encoches. */
+.ocean-v2 .ac-ticket-stub{position:relative;display:grid;align-content:center;justify-items:center;gap:2px;border-left:2px dashed var(--ui-hair);color:var(--t-deep)}
+.ocean-v2 .ac-ticket-stub::before,.ocean-v2 .ac-ticket-stub::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--t-page,var(--t-cream))}
+.ocean-v2 .ac-ticket-stub::before{top:-9px}
+.ocean-v2 .ac-ticket-stub::after{bottom:-9px}
+.ocean-v2 .ac-ticket-stub>b{font:800 40px/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ocean-v2 .ac-ticket-stub>span{font:600 13px/1.1 var(--body);color:var(--ui-soft)}
+.ocean-v2 .ac-ticket:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .ac-poulpy{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:14px;box-sizing:border-box;height:156px;padding:12px 14px 12px 12px}
+.ocean-v2 .ac-poulpy>img{display:block;width:120px;height:120px;border-radius:16px;object-fit:cover}
+.ocean-v2 .ac-poulpy-tx{display:grid;justify-items:start;gap:6px;min-width:0}
+.ocean-v2 .ac-poulpy-tx>h3{margin:0;font:800 19px/1.15 var(--display);letter-spacing:-.02em;color:var(--t-ink)}
+.ocean-v2 .ac-poulpy-tx>p{margin:0;font:500 13.5px/1.3 var(--body);color:var(--ui-soft)}
+.ocean-v2 .ac-poulpy .ui-btn{min-height:40px;margin-top:2px;padding:0 16px;font-size:14.5px}
+@media(max-width:389px){
+  .ocean-v2 .ac-ticket{grid-template-columns:92px minmax(0,1fr) 76px}
+  .ocean-v2 .ac-ticket-stub>b{font-size:36px}
+  .ocean-v2 .ac-poulpy{grid-template-columns:104px minmax(0,1fr);gap:12px}
+  .ocean-v2 .ac-poulpy>img{width:104px;height:104px}
 }
 
-/* ---------- « En <mois> » : cartes photo ---------- */
-.ocean-v2 .ac-row{grid-auto-columns:minmax(138px,37.5%);gap:9px}
-.ocean-v2 .ac-card{position:relative;display:block;overflow:hidden;isolation:isolate;aspect-ratio:3/4;margin:0;padding:0;border:0;border-radius:16px;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ocean-v2 .ac-card>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
-.ocean-v2 .ac-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent 46%,color-mix(in srgb,var(--t-scrim) 80%,transparent) 100%)}
-.ocean-v2 .ac-card-tx{position:absolute;left:11px;right:11px;bottom:11px;display:grid;gap:7px}
-.ocean-v2 .ac-card-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 21px/1 var(--as-condensed);letter-spacing:.01em;text-transform:uppercase;color:var(--t-on-main)}
-/* Pastilles : hauteur réservée même quand l'eau du mois arrive après (normales chargées plus tard). */
-.ocean-v2 .ac-card-chips{display:flex;gap:5px;height:23px;overflow:hidden}
-.ocean-v2 .ac-card-chips>span{flex:0 1 auto;display:inline-flex;align-items:center;gap:4px;min-width:0;height:23px;padding:0 9px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 46%,transparent);font:600 12px/1 var(--body);color:var(--t-on-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ocean-v2 .ac-card-chips>.hf-data{flex:none}
-.ocean-v2 .ac-card-chips svg{flex:none;width:12px;height:12px}
-.ocean-v2 .ac-card:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+/* ---------- Le carnet du mois : trois cartes au plus ----------
+   La saison de vent (photo, grand chiffre, ruban des douze mois), puis le mot du jour et l'Avent côte à côte. */
+.ocean-v2 #home .ac-wind{display:grid;grid-template-rows:128px auto;width:100%;margin:0;padding:0;overflow:hidden;border:0;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-wind-ph{position:relative;display:block;overflow:hidden}
+.ocean-v2 .ac-wind-ph>img{display:block;width:100%;height:100%;object-fit:cover}
+.ocean-v2 .ac-wind-body{display:grid;gap:8px;padding:14px 16px 14px}
+.ocean-v2 .ac-wind-tag{display:inline-flex;align-items:center;gap:7px;width:fit-content;height:28px;padding:0 12px 0 10px;border-radius:999px;background:color-mix(in srgb,var(--t-on-main) 12%,transparent);font:600 13px/1 var(--body)}
+.ocean-v2 .ac-wind-tag svg{width:16px;height:16px}
+.ocean-v2 .ac-wind-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.ocean-v2 .ac-wind-name{display:grid;gap:2px;min-width:0}
+.ocean-v2 .ac-wind-name>b{overflow:hidden;font:800 22px/1.1 var(--display);letter-spacing:-.02em;white-space:nowrap;text-overflow:ellipsis}
+.ocean-v2 .ac-wind-name>small{font:500 14px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 80%,transparent)}
+.ocean-v2 .ac-wind-big{flex:none;display:flex;align-items:flex-start;gap:2px;color:var(--t-sun)}
+.ocean-v2 .ac-wind-big>b{font:800 48px/.9 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ocean-v2 .ac-wind-big>i{padding-top:3px;font:800 20px/1 var(--display);font-style:normal}
+.ocean-v2 .ac-wind-cap{font:500 14px/1.3 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+.ocean-v2 .ac-rib{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:2px}
+.ocean-v2 .ac-rib>i{display:grid;place-items:center;height:28px;border-radius:8px;background:color-mix(in srgb,var(--t-on-main) 12%,transparent);font:700 12px/1 var(--body);font-style:normal;color:color-mix(in srgb,var(--t-on-main) 70%,transparent)}
+.ocean-v2 .ac-rib>i.on{background:var(--t-sun);color:var(--t-deep)}
+.ocean-v2 .ac-rib>i.now{box-shadow:0 0 0 2px var(--t-on-main)}
+.ocean-v2 .ac-src{font:500 12px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 66%,transparent)}
+.ocean-v2 .ac-wind:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .ac-duo{display:grid;gap:12px;margin-top:12px}
+.ocean-v2 .ac-wind+.ac-duo{margin-top:12px}
+.ocean-v2 .ac-duo:first-child,.ocean-v2 .as-sec+.ac-duo{margin-top:0}
+.ocean-v2 .ac-duo.is-duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* Calendrier de l'Avent, petite carte (du 1er au 24 décembre) : la case du jour, la progression du mois, un bouton. */
+.ocean-v2 .ac-avent-mini{display:grid;grid-template-rows:64px auto auto auto 1fr;align-items:start;justify-items:start;gap:10px;box-sizing:border-box;height:250px;padding:14px}
+.ocean-v2 .ac-door{position:relative;isolation:isolate;display:grid;place-items:center;width:64px;height:64px;overflow:hidden;border-radius:16px;background:var(--t-deep);color:var(--t-on-main)}
+.ocean-v2 .ac-door>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.ocean-v2 .ac-door.is-open::after,.ocean-v2 .ac-door:has(img)::after{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--t-scrim) 42%,transparent)}
+.ocean-v2 .ac-door>b{font:800 30px/1 var(--display);letter-spacing:-.03em}
+.ocean-v2 .ac-avent-t{margin:0;font:600 var(--ui-label)/1.25 var(--body);color:var(--ui-soft)}
+.ocean-v2 .ac-avent-bar{display:block;width:100%;height:6px;overflow:hidden;border-radius:3px;background:color-mix(in srgb,var(--t-sun) 32%,var(--t-card))}
+.ocean-v2 .ac-avent-bar>i{display:block;height:100%;background:var(--t-sun);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.ocean-v2 .ac-avent-n{margin:-4px 0 0;font:600 13px/1.2 var(--body);color:var(--ui-soft);font-variant-numeric:tabular-nums}
+.ocean-v2 .ac-avent-go{align-self:end;min-height:40px;padding:0 16px;font-size:14.5px}
 
 /* ---------- « Cultures » : le mot du jour et le tour du monde, une seule carte ----------
    Le jeu vient de cultures.js (mêmes éléments .cult-quiz-*). Ici : fond clair et hauteur fixe de 128 px pour les quatre
@@ -246,9 +456,29 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 .ac-cult .cult-quiz-word{font-size:22px}
 }
 
-/* ---------- Calendrier de l'Avent : carte compacte (du 1er au 24 décembre) ---------- */
-.ocean-v2 .ac-avent{padding:10px 0}
-.ocean-v2 .ac-avent .hf-avent-row{margin:0;padding:4px 12px;scroll-padding-inline:12px}
+/* ---------- Mot du jour, petite carte (à côté de l'Avent, en décembre) ----------
+   Même jeu (cultures.js), même hauteur que la carte de l'Avent : 250 px pour les quatre états. Le cadre illustré en haut ;
+   ouvert, les trois réponses l'une sous l'autre prennent sa place ; avec le résultat, le tampon puis « Découvrir <pays> ».
+   Le compteur de tampons et la ligne « Tour du monde » restent sur la grande carte (et dans l'onglet Pays). */
+.ocean-v2 .ac-cult.is-mini{box-sizing:border-box;height:250px;padding:14px;overflow:hidden}
+.ocean-v2 .ac-cult.is-mini .ac-quiz{--ac-pic:0px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:64px auto;row-gap:10px;align-items:start;height:auto}
+.ocean-v2 .ac-cult.is-mini .ac-quiz-pic{width:64px;height:64px;border-radius:16px}
+.ocean-v2 .ac-cult.is-mini .ac-quiz-main{grid-template-rows:18px 50px 68px;row-gap:6px;height:auto;align-content:start}
+.ocean-v2 .ac-cult.is-mini .cult-quiz-meta{display:none}
+.ocean-v2 .ac-cult.is-mini .cult-quiz-word{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:50px;font-size:21px;line-height:25px;white-space:normal;overflow-wrap:anywhere}
+.ocean-v2 .ac-cult.is-mini .cult-quiz-word.is-long{font-size:18px}
+.ocean-v2 .ac-cult.is-mini .ac-guess{align-self:end;min-height:40px;padding:0 14px;font-size:14px}
+.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=done] .ac-quiz-pic{display:none}
+.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=open],[data-ac-quiz=done]){grid-template-rows:auto}
+.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=open],[data-ac-quiz=done]) .ac-quiz-main{grid-template-rows:18px 50px 142px}
+.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=open] .cult-quiz-choices{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,42px);align-self:start;gap:8px;height:142px}
+.ocean-v2 .ac-cult.is-mini .cult-choice{height:42px;border-radius:12px}
+.ocean-v2 .ac-cult.is-mini .cult-choice span{-webkit-line-clamp:2}
+.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=done] .cult-quiz-done{grid-template-columns:minmax(0,1fr);grid-template-rows:44px 40px;align-self:start;gap:10px;height:94px;margin-top:40px}
+.ocean-v2 .ac-cult.is-mini .cult-quiz-body:is(.is-done,.is-wait) .cult-quiz-q{grid-row:3;align-self:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:34px;font-size:13px;line-height:17px;white-space:normal;text-overflow:clip}
+.ocean-v2 .ac-cult.is-mini .cult-quiz-go{max-width:none;width:100%;padding:0 10px;font-size:13.5px}
+/* Le texte ne change pas de colonne dans la petite carte : pas de glissé de côté. */
+.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-move] :is(.ac-quiz-main,.cult-quiz-head>.ui-label,.cult-quiz-word,.cult-quiz-meta){animation:none}
 
 /* ---------- Vie : entrée des blocs, une seule fois ----------
    Classe ac-go posée sur #home à la levée du rideau (home-feed.js), retirée après l'entrée : fondu et glissé de 12 px,
@@ -263,12 +493,16 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 @keyframes ac-slide{from{transform:translate3d(var(--ac-dx,0),0,0)}}
 @keyframes ac-beat{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(3.4)}}
 @keyframes ac-pulse{40%{transform:scale(1.09)}}
-.ocean-v2 .ac-top{--s:0}.ocean-v2 .ac-mine{--s:1}.ocean-v2 .ac-good{--s:2}.ocean-v2 .ac-col+.ac-col .ac-sec{--s:3}.ocean-v2 .ac-col+.ac-col .cult-home{--s:4}
+.ocean-v2 .ac-top{--s:0}.ocean-v2 .ac-mine{--s:1}.ocean-v2 .ac-good{--s:2}.ocean-v2 .ac-month{--s:3}.ocean-v2 .ac-pays-sec{--s:4}.ocean-v2 .ac-col+.ac-col .ac-sec{--s:3}.ocean-v2 .ac-col+.ac-col .cult-home{--s:4}
 .ocean-v2 #home.ac-go .ac-in{animation:ac-in .44s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards;animation-delay:calc(var(--s,0) * 70ms + var(--i,0) * 35ms)}
 .ocean-v2 #home .ac-row-in{animation:ac-in .4s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards;animation-delay:calc(var(--i,0) * 40ms)}
-/* À l'entrée, les photos des lignes et des cartes se posent (léger recul) et l'illustration de la carte sans favori arrive. */
+/* À l'entrée, les photos des lignes et des cartes se posent (léger recul). */
 .ocean-v2 #home.ac-go .ac-in :is(.ui-ph,.ac-card)>img{animation:ac-zoom .5s ease-out backwards;animation-delay:calc(var(--s,0) * 70ms + var(--i,0) * 35ms)}
-.ocean-v2 #home.ac-go .ac-empty>img{animation:ac-pop .46s cubic-bezier(.2,.9,.25,1) .16s backwards}
+/* Photo du haut : UN zoom lent, une seule fois, à la levée du rideau (classe ac-zoom-once posée puis retirée par
+   home-feed.js, enterV2) ; transform seulement, sur la photo affichée ; aucun en mouvement réduit. C'est la seule
+   animation longue de l'accueil (décision du fondateur du 3 décembre 2026 : « zoom lent unique à la levée au plus »). */
+@keyframes ac-hero-zoom{from{transform:scale(1.06)}}
+.ocean-v2 #home .ac-slide-img.ac-zoom-once{animation:ac-hero-zoom 7s cubic-bezier(.2,.6,.35,1) both}
 
 /* ---------- Vie après l'entrée (passe du 23 novembre) ----------
    Au défilement : les blocs sous le premier écran attendent sans opacité (ac-wait, posée par watchSee) puis glissent en
@@ -283,38 +517,65 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 #home .ac-wake .ui-next>.ui-ic{animation:ac-pulse .44s cubic-bezier(.3,.7,.3,1);animation-delay:calc(300ms + var(--w,0) * 60ms)}
 @media (prefers-reduced-motion:reduce){
   .ocean-v2 #home.ac-go .ac-in,.ocean-v2 #home .ac-row-in,.ocean-v2 .ac-quiz .cult-quiz-choices,.ocean-v2 .ac-quiz .cult-quiz-done{animation:none}
-  .ocean-v2 .ac-quiz-pic>img,.ocean-v2 .app-chrome .mobile-search{transition:none}
-  .ocean-v2 #home.ac-go :is(.ui-ph,.ac-card,.ac-empty)>img,.ocean-v2 #home .ac-see,.ocean-v2 #home .ac-see img,.ocean-v2 #home .ac-wake .ui-verdict :is(b,.ui-ic),.ocean-v2 .ac-fresh.is-beat>i::after,.ocean-v2 .ac-quiz[data-ac-move] :is(.ac-quiz-main,.ui-label,.cult-quiz-meta,.cult-quiz-word,.ac-guess,.cult-choice,.cult-quiz-go){animation:none}
+  .ocean-v2 .ac-quiz-pic>img,.ocean-v2 .app-chrome .mobile-search,.ocean-v2 .ac-dot>i,.ocean-v2 .ac-chev,.ocean-v2 .ac-go,.ocean-v2 .ac-hero-pick{transition:none}
+  .ocean-v2 .ac-slides{scroll-behavior:auto}
+  .ocean-v2 #home .ac-slide-img.ac-zoom-once,.ocean-v2 #home .ac-row.ac-swap>*,.ocean-v2 .ac-fy-list.ac-open,.ocean-v2 #home.ac-go :is(.ui-ph,.ac-card,.ac-empty)>img,.ocean-v2 #home .ac-see,.ocean-v2 #home .ac-see img,.ocean-v2 #home .ac-wake .ui-verdict :is(b,.ui-ic),.ocean-v2 .ac-fresh.is-beat>i::after,.ocean-v2 .ac-quiz[data-ac-move] :is(.ac-quiz-main,.ui-label,.cult-quiz-meta,.cult-quiz-word,.ac-guess,.cult-choice,.cult-quiz-go){animation:none}
   .ocean-v2 #home .ac-wait{opacity:1}
   .ocean-v2 .ac-tour,.ocean-v2 .ac-cult .cult-choice{transition:none}
 }
 .ocean-v2.reduce-motion #home.ac-go .ac-in,.ocean-v2.reduce-motion #home .ac-row-in,.ocean-v2.reduce-motion .ac-quiz .cult-quiz-choices,.ocean-v2.reduce-motion .ac-quiz .cult-quiz-done{animation:none}
-.ocean-v2.reduce-motion .ac-quiz-pic>img,.ocean-v2.reduce-motion .app-chrome .mobile-search{transition:none}
-.ocean-v2.reduce-motion #home.ac-go :is(.ui-ph,.ac-card,.ac-empty)>img,.ocean-v2.reduce-motion #home .ac-see,.ocean-v2.reduce-motion #home .ac-see img,.ocean-v2.reduce-motion #home .ac-wake .ui-verdict :is(b,.ui-ic),.ocean-v2.reduce-motion .ac-fresh.is-beat>i::after,.ocean-v2.reduce-motion .ac-quiz[data-ac-move] :is(.ac-quiz-main,.ui-label,.cult-quiz-meta,.cult-quiz-word,.ac-guess,.cult-choice,.cult-quiz-go){animation:none}
+.ocean-v2.reduce-motion .ac-quiz-pic>img,.ocean-v2.reduce-motion .app-chrome .mobile-search,.ocean-v2.reduce-motion .ac-dot>i,.ocean-v2.reduce-motion .ac-chev,.ocean-v2.reduce-motion .ac-go,.ocean-v2.reduce-motion .ac-hero-pick{transition:none}
+.ocean-v2.reduce-motion .ac-slides{scroll-behavior:auto}
+.ocean-v2.reduce-motion #home .ac-slide-img.ac-zoom-once,.ocean-v2.reduce-motion #home .ac-row.ac-swap>*,.ocean-v2.reduce-motion .ac-fy-list.ac-open,.ocean-v2.reduce-motion #home.ac-go :is(.ui-ph,.ac-card,.ac-empty)>img,.ocean-v2.reduce-motion #home .ac-see,.ocean-v2.reduce-motion #home .ac-see img,.ocean-v2.reduce-motion #home .ac-wake .ui-verdict :is(b,.ui-ic),.ocean-v2.reduce-motion .ac-fresh.is-beat>i::after,.ocean-v2.reduce-motion .ac-quiz[data-ac-move] :is(.ac-quiz-main,.ui-label,.cult-quiz-meta,.cult-quiz-word,.ac-guess,.cult-choice,.cult-quiz-go){animation:none}
 .ocean-v2.reduce-motion #home .ac-wait{opacity:1}
 .ocean-v2.reduce-motion .ac-tour,.ocean-v2.reduce-motion .ac-cult .cult-choice{transition:none}
 
-/* ---------- Ordinateur (960 px et plus) : deux colonnes ----------
-   À gauche tes spots et « Bon aujourd'hui », à droite le mois et les cultures ; le haut garde la largeur d'une colonne. */
-/* Tablette et petite fenêtre d'ordinateur : une colonne de 640 px au centre, plutôt que des lignes étirées. */
+/* ---------- Tablette (700 à 959 px) et ordinateur (960 px et plus) ----------
+   Tablette : la photo reste en plein cadre ; ses textes et les rubriques tiennent dans une colonne de 640 px au centre. */
 @media(min-width:700px) and (max-width:959px){
-  .ocean-v2 #home .ac-top,.ocean-v2 #home .hf-feed{max-width:640px!important;margin-left:auto!important;margin-right:auto!important}
+  .ocean-v2 #home .hf-feed>.ac-col{max-width:640px;margin-left:auto;margin-right:auto}
+  .ocean-v2 .ac-slide-tx{left:max(20px,calc(50% - 320px));right:auto;width:min(600px,calc(100% - 40px))}
+  .ocean-v2 .ac-hero-top{left:max(16px,calc(50% - 320px));right:max(16px,calc(50% - 320px))}
 }
-/* Tablette : la rangée du mois ne dépasse plus de la colonne (elle allait jusqu'au bord droit de l'écran). Quatre
-   cartes entières et le début de la cinquième, qui s'efface vers le bord : on voit que la rangée continue. Le fondu
-   part quand la rangée est au bout (classe is-end, home-feed.js). Même fondu à droite sur ordinateur. */
+/* Tablette : les rangées ne dépassent plus de la colonne. Quatre cartes du mois entières et le début de la cinquième,
+   qui s'efface vers le bord : on voit que la rangée continue. Le fondu part quand la rangée est au bout (classe is-end,
+   home-feed.js). Même fondu à droite sur ordinateur. */
 @media(min-width:700px) and (max-width:959px){
   .ocean-v2 #home .ac-row{margin:0;padding:0;scroll-padding-inline:0;grid-auto-columns:calc((100% - 36px) / 4.42);gap:9px}
+  .ocean-v2 #home .ac-pays-row{grid-auto-columns:calc((100% - 10px) / 2.2)}
+  .ocean-v2 #home .ac-minis:not([data-n="1"]){margin:0;padding:0;grid-auto-columns:calc((100% - 10px) / 2)}
 }
 @media(min-width:700px){
   .ocean-v2 #home .ac-row:not(.is-end){-webkit-mask-image:linear-gradient(90deg,black calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,black calc(100% - 56px),transparent)}
 }
+/* Ordinateur : la photo en grande carte arrondie, avec à droite la liste des cinq destinations du mois (un clic y amène
+   la photo) ; dessous, deux colonnes : tes spots, « Pour toi », le mois et les pays à gauche ; ton voyage et le carnet à
+   droite. !important : design.css remet max-width:none sur chaque bloc direct d'un écran (sélecteur à identifiant). */
 @media(min-width:960px){
-  /* !important : design.css remet max-width:none sur chaque bloc direct d'un écran (sélecteur à identifiant). */
-  .ocean-v2 #home .ac-top{max-width:560px!important;margin-top:8px}
-  .ocean-v2 #home .ac-search{max-width:none}
-  .ocean-v2 #home .hf-feed{display:grid;grid-template-columns:repeat(2,minmax(0,560px));gap:0 48px;align-items:start}
+  .ocean-v2 #home .ac-hero{--ac-hero-h:500px;max-width:1168px!important;margin:8px 0 0!important;border-radius:28px}
+  .ocean-v2 .ac-slide::before{background:linear-gradient(90deg,color-mix(in srgb,var(--t-scrim) 55%,transparent) 0,transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 40%,transparent) 0,transparent 26%,transparent 50%,color-mix(in srgb,var(--t-scrim) 72%,transparent) 100%)}
+  .ocean-v2 .ac-slide-tx{left:40px;right:auto;bottom:36px;width:min(500px,calc(100% - 470px))}
+  .ocean-v2 .ac-slide-name{font-size:54px}
+  .ocean-v2 .ac-credit{position:absolute;right:-422px;bottom:-22px;justify-self:auto;white-space:nowrap}
+  .ocean-v2 .ac-hero-top{left:40px;right:28px;top:28px}
+  .ocean-v2 .ac-search{width:auto;min-width:260px;gap:10px;padding:0 20px 0 16px;justify-content:flex-start}
+  .ocean-v2 .ac-search-tx{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font:500 15.5px/1 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+  .ocean-v2 .ac-dots{display:none}
+  .ocean-v2 .ac-hero-list{position:absolute;z-index:2;right:28px;top:92px;width:340px;display:grid;align-content:start;gap:6px}
+  .ocean-v2 .ac-hero-list-t{margin:0 0 2px 4px;font:700 14px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 90%,transparent);text-shadow:0 1px 6px color-mix(in srgb,var(--t-scrim) 50%,transparent)}
+  .ocean-v2 .ac-hero-pick{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;height:60px;margin:0;padding:6px 16px 6px 6px;border:0;border-radius:16px;background:color-mix(in srgb,var(--t-scrim) 46%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t-on-main) 18%,transparent);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;transition:transform .12s}
+  .ocean-v2 .ac-hero-pick:active{transform:scale(.985)}
+  .ocean-v2 .ac-hero-pick>img{width:48px;height:48px;border-radius:11px;object-fit:cover}
+  .ocean-v2 .ac-hero-pick>span{display:grid;gap:2px;min-width:0}
+  .ocean-v2 .ac-hero-pick b{overflow:hidden;font:700 15.5px/1.2 var(--body);white-space:nowrap;text-overflow:ellipsis}
+  .ocean-v2 .ac-hero-pick small{overflow:hidden;font:500 13px/1.2 var(--body);opacity:.85;white-space:nowrap;text-overflow:ellipsis}
+  .ocean-v2 .ac-hero-pick em{font:700 15px/1 var(--body);font-style:normal}
+  .ocean-v2 .ac-hero-pick.on{background:var(--t-cream);box-shadow:none;color:var(--t-ink)}
+  .ocean-v2 #home .hf-feed{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 44px;align-items:start;max-width:1168px!important}
   .ocean-v2 #home .ac-row{margin:0;padding:0;grid-auto-columns:minmax(150px,31%)}
+  .ocean-v2 #home .ac-pays-row{grid-auto-columns:minmax(240px,64%)}
+  .ocean-v2 #home .ac-minis:not([data-n="1"]){grid-auto-flow:row;grid-template-columns:minmax(0,1fr);margin:0;padding:0;overflow:visible}
+  .ocean-v2 #home .ac-mine,.ocean-v2 #home .ac-mine[hidden]+.ac-good{margin-top:30px}
   .ocean-v2 #home .ac-cult .cult-quiz-go{max-width:260px}
 }
 

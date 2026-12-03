@@ -212,8 +212,10 @@ test('netteté : les cartes prennent la photo entière quand l’écran le deman
   assert.match(read('cultures-boot.js'), /\$\{window\.OceanPhotos\?\.sharp\?\.\(c\.p,'335px'\)\|\|''\} alt="" loading="lazy"/);
   assert.match(read('cultures.js'), /\$\{window\.OceanPhotos\?\.sharp\?\.\(x\.p,'344px'\)\|\|''\} alt="" loading="lazy" decoding="async"/);
   assert.match(read('spot-experience.js'), /\$\{window\.OceanPhotos\?\.sharp\?\.\(image,'400px'\)\|\|''\} alt="" loading="lazy"/);
-  /* Rien de plus au démarrage : la grande photo du haut de l’accueil reste la seule en priorité haute. */
-  assert.equal((home.match(/fetchpriority="high"/g) || []).length, 1);
+  /* Rien de plus au démarrage : la grande photo du haut de l’accueil reste la seule en priorité haute (accueil v17 : la
+     photo du haut de topV2 ; l’ancien carrousel heroBox, gardé dans le code, n’est plus affiché). */
+  const v2 = home.slice(home.indexOf('/* ================= Accueil v2'), home.indexOf('/* ================= Fin de l’accueil v2'));
+  assert.equal((v2.match(/fetchpriority="high"/g) || []).length, 1);
   /* Le jeu : canevas des personnages dessiné à la densité de l’écran. */
   assert.match(read('surf-tab.js'), /const px=Math\.min\(Math\.round\(cell\),Math\.round\(96\*\(window\.devicePixelRatio\|\|1\)\)\);/);
 });

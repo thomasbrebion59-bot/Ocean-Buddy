@@ -234,11 +234,13 @@
     d.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
     setTimeout(()=>$('.as-news-go',d)?.focus(),60);
   }
-  /* Barre d’état de l’app iOS : textes clairs sur fond sombre (Terre, photo du spot, première ouverture). */
+  /* Barre d’état de l’app iOS : textes clairs sur fond sombre (Terre, photo du spot, photo du haut de l’accueil v17 tant
+     que la page n’a pas défilé, première ouverture). */
   let bar='';
   function statusbar(){
     const onb=$('#onb'),onbOn=onb&&!onb.classList.contains('hide')&&onb.style.display!=='none';
-    const dark=onbOn||body.classList.contains('explore-immersive')||(body.dataset.screen==='detail'&&!body.classList.contains('is-scrolled')&&!body.classList.contains('fx-paged'));
+    const homePhoto=body.dataset.screen==='home'&&!body.classList.contains('is-scrolled')&&!!document.querySelector('#home .ac-hero:not(.is-empty)');
+    const dark=onbOn||homePhoto||body.classList.contains('explore-immersive')||(body.dataset.screen==='detail'&&!body.classList.contains('is-scrolled')&&!body.classList.contains('fx-paged'));
     const next=dark?'dark':'light';if(next===bar)return;bar=next;
     window.dispatchEvent(new CustomEvent('ocean:statusbar',{detail:next}));
   }

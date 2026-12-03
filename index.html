@@ -30,21 +30,15 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
 B.wait('shell');B.wait('feed');
 B.cap=setTimeout(function(){B.ready('timeout');},4000);
-/* Fond d’ambiance de l’accueil (élément LCP) : photo du spot de rêve du jour (même rotation que heroSpots() de home-feed.js),
-   demandée tout de suite (preload) puis posée sur l’image statique de #home dès que l’analyseur l’atteint, sans attendre les scripts ;
-   home-feed.js reprend ce fond et la première photo du carrousel est la même URL. Liste générée par scripts/build-home-ambient.py. */
-var A=/*ambient*/[['rajaampat','assets/spots/rajaampat.jpg'],['borabora','assets/spots/borabora.jpg'],['noronha','assets/spots/noronha.jpg'],['navagio','assets/spots/navagio.jpg'],['whitehaven','assets/spots/whitehaven.jpg'],['macarella','assets/spots/macarella.webp'],['tikehau','assets/spots/tikehau.webp'],['myrtos','assets/spots/myrtos.webp'],['nusapenida','assets/spots/nusapenida.webp'],['trunkbay','assets/spots/trunkbay.webp'],['pelosa','assets/spots/pelosa.webp'],['losroques','assets/spots/losroques.webp']]/*/ambient*/,mo;
-/* Interface v2 (20 novembre 2026) : l’accueil s’ouvre sur le salut, la recherche et « Mes spots », sans grande photo d’ambiance.
-   Rien n’est préchargé ni posé ; la liste ci-dessus reste pour le carrousel « Spot de rêve », gardé dans home-feed.js. */
-A=[];
-try{var sv=JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null');if(sv&&sv.sport&&sv.sport!=='all')A=[];}catch(e){}
-/* Sport enregistré : le carrousel suit ce sport (home-feed.js), la photo générale du jour n’est ni demandée ni posée. */
-if(A.length&&window.MutationObserver){(function(u){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=u;l.setAttribute('fetchpriority','high');document.head.appendChild(l);
-  mo=new MutationObserver(function(){var i=document.querySelector('#home>.hf-ambient>img');if(!i)return;mo.disconnect();if(!i.getAttribute('src'))i.src=u;});
-  mo.observe(d,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){mo.disconnect();});})(A[new Date().getDate()%A.length][1]);}
+/* Photo du haut de l’accueil (élément LCP, accueil v17 du 3 décembre 2026) : la destination du jour parmi les cinq du mois
+   (même rotation que heroSlides() de home-feed.js : jour du mois modulo 5), demandée tout de suite (preload, priorité haute),
+   pendant que les scripts se chargent ; home-feed.js pose la même adresse sur la première photo du haut, à hauteur fixe.
+   Une liste par mois (0 = janvier), générée par scripts/build-home-ambient.py (avec assets/data/home-mois.js). */
+var A=/*ambient*/[[['tobagocays','assets/spots/tobagocays.webp'],['saona','assets/spots/saona.webp'],['carneiros','assets/spots/carneiros.webp'],['cabodelavela','assets/spots/cabodelavela.webp'],['maafushi','assets/spots/maafushi.webp']],[['sanandres','assets/spots/sanandres-cover.webp'],['playarincon','assets/spots/playarincon-cover.webp'],['tobagocays','assets/spots/tobagocays.webp'],['carneiros','assets/spots/carneiros.webp'],['maafushi','assets/spots/maafushi.webp']],[['sanandres','assets/spots/sanandres-cover.webp'],['playarincon','assets/spots/playarincon-cover.webp'],['tobagocays','assets/spots/tobagocays.webp'],['maafushi','assets/spots/maafushi.webp'],['havelock','assets/spots/havelock.webp']],[['losroques','assets/spots/losroques.webp'],['sanandres','assets/spots/sanandres-cover.webp'],['playarincon','assets/spots/playarincon-cover.webp'],['alor','assets/spots/alor-cover.webp'],['trunkbay','assets/spots/trunkbay.webp']],[['borabora','assets/spots/borabora.jpg'],['losroques','assets/spots/losroques.webp'],['alor','assets/spots/alor-cover.webp'],['kailua','assets/spots/kailua-cover.webp'],['trunkbay','assets/spots/trunkbay.webp']],[['borabora','assets/spots/borabora.jpg'],['losroques','assets/spots/losroques.webp'],['alor','assets/spots/alor-cover.webp'],['beqa','assets/spots/beqa-cover.webp'],['kailua','assets/spots/kailua-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['myrtos','assets/spots/myrtos.webp'],['macarella','assets/spots/macarella.webp'],['alor','assets/spots/alor-cover.webp'],['taiba','assets/spots/taiba-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['myrtos','assets/spots/myrtos.webp'],['macarella','assets/spots/macarella.webp'],['alor','assets/spots/alor-cover.webp'],['taiba','assets/spots/taiba-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['myrtos','assets/spots/myrtos.webp'],['alor','assets/spots/alor-cover.webp'],['taiba','assets/spots/taiba-cover.webp'],['beqa','assets/spots/beqa-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['alor','assets/spots/alor-cover.webp'],['taiba','assets/spots/taiba-cover.webp'],['beqa','assets/spots/beqa-cover.webp'],['capegreco','assets/spots/capegreco.webp']],[['taiba','assets/spots/taiba-cover.webp'],['mouli','assets/spots/mouli.webp'],['rajaampat','assets/spots/rajaampat.jpg'],['sayulita','assets/spots/sayulita-cover.webp'],['phuquoc','assets/spots/phuquoc.webp']],[['taiba','assets/spots/taiba-cover.webp'],['saona','assets/spots/saona.webp'],['cabodelavela','assets/spots/cabodelavela.webp'],['colombier','assets/spots/colombier.webp'],['rajaampat','assets/spots/rajaampat.jpg']]]/*/ambient*/,N=new Date(),L=A[N.getMonth()]||[];
+if(L.length)try{var l=document.createElement('link');l.rel='preload';l.as='image';l.href=L[N.getDate()%L.length][1];l.setAttribute('fetchpriority','high');document.head.appendChild(l);}catch(e){}
 })();</script>
 <noscript><style>#obBoot{display:none}</style></noscript>
-<script src="i18n.js?v=f11c21d8d3b3"></script>
+<script src="i18n.js?v=39443afb04c3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
 <meta name="theme-color" content="#fef9eb">
@@ -95,7 +89,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <link rel="stylesheet" href="replis.css?v=77a2f8a11fa2">
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
 <link rel="stylesheet" href="ui-v2.css?v=e46b0a8cc35f">
-<link rel="stylesheet" href="ui-accueil.css?v=1da4c78a3a72">
+<link rel="stylesheet" href="ui-accueil.css?v=80488d8bcc89">
 <link rel="stylesheet" href="ui-nav.css?v=0b2412d59678">
 <link rel="stylesheet" href="ui-listes.css?v=9a5421b31090">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
@@ -760,15 +754,16 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <script src="badges.js?v=5dd0c97a7359"></script>
 <script src="noel-model.js?v=e20ee64f411f"></script>
 <script src="cultures-boot.js?v=325801170aea"></script>
-<script src="home-layout-model.js?v=8d77c0b3c9d2"></script>
-<script src="home-feed.js?v=c82e44548f2e"></script>
+<script src="assets/data/home-mois.js?v=be62c06adc9a"></script>
+<script src="home-layout-model.js?v=fd86c802334a"></script>
+<script src="home-feed.js?v=d6922ff52ebe"></script>
 <script src="passport.js?v=1807a8ddf71f"></script>
 <script src="surf-model.js?v=db29a0e31c9a"></script>
 <script src="surf-render.js?v=f094a635d338"></script>
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
-<script src="app-shell.js?v=f90c40be97cb"></script>
+<script src="app-shell.js?v=73ea5a8609a6"></script>
 <script src="ui-nav.js?v=e753ec688791"></script>
 <script src="native-glass-model.js?v=08dea8735a7b"></script>
 <script src="native-glass.js?v=1e031ad3005b"></script>
