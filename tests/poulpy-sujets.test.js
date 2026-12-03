@@ -804,7 +804,8 @@ test('réponses propres à Poulpy : traduites dans les trois langues, sans reste
   const en = JSON.parse(H.read('locales/translations/en.json')), es = JSON.parse(H.read('locales/translations/es.json'));
   /* Les phrases nouvelles forment un bloc contigu à la fin des deux fichiers de traduction (plus simple à fusionner). */
   const keys = Object.keys(en), first = keys.indexOf('« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages');
-  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 300, 'bloc v18 en fin de fichier : ' + (keys.length - first));
+  /* v18 puis sa seconde passe (environ 130 phrases de plus). */
+  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 460, 'bloc v18 en fin de fichier : ' + (keys.length - first));
   assert.deepEqual(Object.keys(es).slice(-(keys.length - first)), keys.slice(first), 'le même bloc, dans le même ordre, en espagnol');
   for (const k of keys.slice(first)) {
     assert.ok(typeof es[k] === 'string' && es[k].trim() && en[k].trim(), k);
@@ -1235,3 +1236,393 @@ test('relecture 38 : un compliment en espagnol : « ¡Gracias, qué ilusión! »
   assert.equal(es['Merci, ça me fait plaisir ! J’en rougis jusqu’au bout des huit bras.'], '¡Gracias, qué ilusión! Me sonrojo hasta la punta de los ocho brazos.');
   const g = guide({ lang: 'es' }); for (let i = 0; i < 4; i++) { const a = g.reply('eres genial'); assert.equal(a.intent, 'compliment'); assert.doesNotMatch(text(a), /¡Gracias, con mucho gusto!/); }
 });
+
+/* ================= 5. Seconde passe de la v18 (3 décembre 2026) =================
+   369 questions neuves ont été posées au moteur ; 153 réponses étaient bonnes, 128 manques ou défauts ont été relevés.
+   Un test par défaut réel, numéroté comme dans la relecture (« seconde passe 1 » à « seconde passe 128 »). Les faits attendus
+   sont recalculés ici depuis les données ; la réponse d’avant est rappelée dans le titre. */
+const RETRAITE = 'bonjour, ma femme et moi on est a la retraite, on cherche un endroit au soleil en février pour se baigner tranquillement';
+const MARTI = 'on hésite entre la martinique et la guadeloupe pour les vacances de février avec 2 ados';
+const DIVE1 = 'je veux passer mon premier niveau de plongée, c ou bien pour apprendre ?';
+const NAZARE = { screen: { key: 'detail:nazare', spot: 'nazare' } };
+const lines = a => a.cards.map(c => c.lines.join(' ; '));
+const price = c => { const m = /(?:Dès|From|Desde) (\d+) €/.exec(c.lines.join(' ')); return m ? +m[1] : NaN; };
+const upward = v => v.every((x, i) => !i || v[i - 1] <= x);
+const has = (list, s) => list.includes(s);
+const redSea = s => s.coords && s.coords.lat >= 12.4 && s.coords.lat <= 30 && s.coords.lon >= 32.2 && s.coords.lon <= 43.6;
+const easyFam = s => s.level === 'debutant' && gauge(s.id) <= 2;
+const noCard = (a, q) => assert.equal(a.cards.length, 0, 'aucune carte de spot : ' + q);
+const SECONDE = [
+  [1, 'grossesse : le médecin ou la sage-femme d’abord, aucune carte (avant : la consigne du snorkeling, ou trois cartes de plongée)', () => {
+    let a = ask('fr', 'je suis enceinte de 5 mois, je peux faire du snorkeling ?');
+    assert.equal(a.intent, 'medical'); noCard(a, 'snorkeling'); assert.match(text(a), /^Je ne donne pas de conseil médical : avant toute activité dans l’eau, demande d’abord l’avis de ton médecin ou de ta sage-femme\./);
+    assert.match(text(a), /à suivre seulement avec l’accord du médecin : Snorkeling : reste en surface/);
+    a = ask('fr', 'je suis enceinte, je peux plonger ?'); assert.equal(a.intent, 'medical'); noCard(a, 'plonger'); assert.match(text(a), /centre de plongée/);
+    a = ask('es', 'estoy embarazada, ¿puedo bucear?'); assert.equal(a.intent, 'medical'); noCard(a, 'es');
+  }],
+  [2, 'grossesse d’une autre personne et plongée : la santé, jamais trois cartes de plongée', () => {
+    const a = ask('en', 'my wife is 6 months pregnant can she scuba dive');
+    assert.equal(a.intent, 'medical'); noCard(a, 'en'); assert.match(text(a), /she should ask her doctor or her midwife first/); assert.match(text(a), /dive centre must be told too/);
+  }],
+  [3, 'plaie de corail gonflée et chaude : un pharmacien ou un médecin, le numéro du pays (avant : la faune)', () => {
+    const a = ask('en', 'i got a coral cut on my foot and its swollen and hot');
+    assert.equal(a.intent, 'medical'); assert.match(text(a), /^I do not give medical advice\. See a pharmacist or a doctor quickly, and call the emergency services if it gets worse\./); assert.match(text(a), /Tell me the country you are in/); assert.doesNotMatch(text(a), /Wildlife/);
+  }],
+  [4, 'coup à la tête qui saigne, en espagnol et en anglais : l’appel à l’aide, comme en français (avant : « si es grave »)', () => {
+    for (const [lang, q] of [['es', 'mi amigo se golpeó la cabeza contra el arrecife y está sangrando'], ['en', 'my buddy hit his head on the reef and hes bleeding'], ['fr', 'mon pote s’est cogné la tête sur le récif et il saigne beaucoup']]) {
+      const a = ask(lang, q); assert.equal(a.intent, 'emergency', q); assert.match(text(a), SOS_FIRST[lang], q); assert.doesNotMatch(text(a), /si es grave|if it is serious/, q); noCard(a, q);
+    }
+  }],
+  [5, 'Nazaré à l’écran, « ma mère de 70 ans peut se baigner ici ? » : non, pas un spot de baignade, le conseil, le 112 (avant : « aucun spot »)', () => {
+    const a = ask('fr', ['on peut regarder les grosses vagues d où ?', 'ma mère de 70 ans peut se baigner ici ?'], NAZARE);
+    assert.equal(a.intent, 'fit'); assert.match(text(a), new RegExp(`^Non\\. Nazaré : spot classé expert, danger estimé ${gauge('nazare')} sur 4\\. Nazaré n’est pas un spot de baignade\\.`));
+    assert.ok(text(a).includes(spot('nazare').tip)); assert.ok(text(a).includes('Secours sur place : ' + call('Portugal')));
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.country === 'Portugal' && s.sports.includes('baignade') && easyFam(s)));
+  }],
+  [6, '« en mer Rouge plutôt » après un premier niveau de plongée : les spots de la mer Rouge, plongée, débutant (avant : 5 spots, une épave expert)', () => {
+    const a = ask('fr', [DIVE1, 'en mer rouge plutot']), all = D.spots.filter(s => redSea(s) && s.sports.includes('plongee') && easyFam(s));
+    assert.equal(a.intent, 'where'); assert.ok(text(a).includes(`j’ai ${all.length} spots en tête`) || text(a).includes(`${all.length} spots`), text(a));
+    assert.ok(a.cards.length && cardSpots(a).every(s => redSea(s) && s.sports.includes('plongee') && easyFam(s))); assert.match(text(a), /centre de plongée/);
+    assert.equal(D.spots.filter(redSea).length, 14);
+  }],
+  [7, '« le premier, l’eau est à combien ? » : la première carte, au mois dont on parlait (avant : « Pour quel spot ? »)', () => {
+    const g = guide(), first = g.reply(RETRAITE).cards[0].id, a = g.reply('le premier, l\'eau est a combien ?');
+    assert.equal(a.intent, 'conditions'); assert.ok(text(a).includes(`${spot(first).name.split(' — ')[0]} en février : eau autour de ${D.lite[first][0][1]} °C en moyenne`), text(a)); assert.doesNotMatch(text(a), /Pour lire une prévision|Pour quel spot/);
+  }],
+  [8, '« c’est loin de la France en avion ? » : vols et distances hors de l’app, puis le lieu dont on parlait (avant : la monnaie de la France)', () => {
+    const g = guide(), first = g.reply(RETRAITE).cards[0].id; g.reply('le premier, l\'eau est a combien ?'); g.reply('il faut un adaptateur pour les prises la bas ?');
+    const a = g.reply('et c\'est loin de la france en avion ?');
+    assert.equal(a.intent, 'journey'); assert.match(text(a), /^Les vols et les distances ne sont pas dans l’app : vérifie auprès de ta compagnie aérienne\./); assert.ok(text(a).includes(spot(first).country)); assert.doesNotMatch(text(a), /Monnaie/);
+  }],
+  [9, 'étudiants sans le sou : du surf en Europe en septembre, trié par prix, pour une personne (avant : kite, plongée, baignade)', () => {
+    const a = ask('fr', 'on est 3 etudiants sans thune, un spot de surf pas cher en europe en septembre ?');
+    assert.ok(a.cards.length && cardSpots(a).every(s => (s.world === 'eu' || s.world === 'fr') && s.sports.includes('surf'))); assert.ok(lines(a).every(l => /Surf : (bon|top) en septembre/.test(l)));
+    assert.ok(upward(a.cards.map(price))); assert.match(text(a), /Ce repère vaut pour une personne/);
+  }],
+  [10, '« on dort dans un van, ça change quoi ? » : le repère porte sur l’hébergement, le van se vérifie sur place (avant : « Je te redis la même chose »)', () => {
+    const a = ask('fr', ['on est 3 etudiants sans thune, un spot de surf pas cher en europe en septembre ?', 'et au maroc ?', 'ça coute combien taghazout pour 5 jours ?', 'on dort dans un van ça change quoi au budget ?']);
+    assert.equal(a.intent, 'van'); assert.match(text(a), /pas sur une nuit en van/); assert.match(text(a), /stationnement et le bivouac en van ne sont pas dans l’app/); assert.doesNotMatch(text(a), SAME);
+  }],
+  [11, 'Martinique ou Guadeloupe en février : les sports comptés et le niveau du mois sur chaque île (avant : « surf, bodyboard »)', () => {
+    const a = ask('fr', MARTI), n = (c, sp) => D.spots.filter(s => s.country === c && s.sports.includes(sp)).length;
+    assert.equal(a.intent, 'compare'); const f = Object.fromEntries(a.facts.map(x => [x.k, x.v]));
+    assert.ok(f.Martinique.includes('snorkeling ' + n('Martinique', 'snorkeling')) && f.Guadeloupe.includes('snorkeling ' + n('Guadeloupe', 'snorkeling')), JSON.stringify(f));
+    assert.ok(Object.values(f).every(v => /en pleine saison en février/.test(v) && /niveau « /.test(v)));
+  }],
+  [12, '« lequel a le plus de spots de snorkeling ? » : les deux îles de la comparaison (avant : une recherche mondiale)', () => {
+    const a = ask('fr', [MARTI, 'lequel a le plus de spots de snorkeling ?']), n = c => D.spots.filter(s => s.country === c && s.sports.includes('snorkeling')).length;
+    assert.equal(a.intent, 'compare'); assert.ok(text(a).includes(`Guadeloupe a le plus de spots de snorkeling : ${n('Guadeloupe')}, contre ${n('Martinique')} pour Martinique.`)); noCard(a, '');
+  }],
+  [13, '« y a des requins ? » juste après : les deux îles, la fiche de Petite-Terre citée, jamais « il n’y en a pas » (avant : l’Afrique du Sud)', () => {
+    const a = ask('fr', [MARTI, 'lequel a le plus de spots de snorkeling ?', 'y a des requins ?']);
+    assert.equal(a.intent, 'hazard'); assert.match(text(a), /^Martinique et Guadeloupe :/); assert.ok(text(a).includes('jeunes requins citrons')); assert.doesNotMatch(text(a), /Afrique du Sud/);
+  }],
+  [14, 'Dakhla, le vent moyen de mars : vent, rafales, jours de vent soutenu, sans prévision (avant : le niveau et l’eau)', () => {
+    const a = ask('fr', ['je kite depuis 10 ans, je cherche du flat et du vent fort en mars', 'plutot en afrique', 'dakhla ça souffle combien en moyenne en mars ?']), d = H.SDM.month(D.climate.dakhla, 2);
+    assert.equal(a.intent, 'wind'); const f = Object.fromEntries(a.facts.map(x => [x.k, x.v]));
+    assert.equal(f.Vent, `${d.wind} km/h en moyenne`); assert.equal(f.Rafales, `${d.gust} km/h en moyenne`); assert.equal(f['Vent soutenu'], `${Math.round(d.kite)} % des jours`); assert.match(a.note, /pas une prévision/);
+  }],
+  [15, 'premier niveau de plongée, « c’est où bien pour apprendre ? » : le rappel puis des spots de plongée classés débutant (avant : une impasse)', () => {
+    const a = ask('fr', DIVE1);
+    assert.match(text(a), /centre de plongée/); assert.ok(a.cards.length === 3 && cardSpots(a).every(s => s.sports.includes('plongee') && easyFam(s)));
+  }],
+  [16, '« faut quelle combi ? » : le mois dit juste avant (avril), pas décembre (avant : « Je compte pour décembre »)', () => {
+    const a = ask('fr', [DIVE1, 'en mer rouge plutot', 'l eau est a combien en avril la bas ?', 'faut quelle combi ?']);
+    assert.equal(a.intent, 'gear'); assert.match(text(a), /^Mer Rouge en avril/); assert.match(text(a), /Repère combinaison/); assert.doesNotMatch(text(a), /Je compte pour décembre/);
+  }],
+  [17, 'voyager seule au Sri Lanka : hors des fiches d’abord, puis les numéros du guide, puis la mer (avant : des règles de mer seulement)', () => {
+    const a = ask('fr', 'je voyage seule, c est safe le sri lanka pour une fille ?'), t = text(a);
+    assert.equal(a.intent, 'travelsafety'); assert.match(t, /^La sécurité en voyage, en particulier quand on voyage seul ou seule, n’est pas dans mes fiches/); assert.ok(t.includes(D.guide.fr['Sri Lanka'].brief.emergency.t));
+    assert.ok(t.indexOf('n’est pas dans mes fiches') < t.indexOf('Côté mer'));
+  }],
+  [18, '« on peut regarder les grosses vagues d’où ? » sur Nazaré : le conseil de la fiche et le guide du pays (avant : « Pas idéal »)', () => {
+    const a = ask('fr', 'on peut regarder les grosses vagues d où ?', NAZARE);
+    assert.equal(a.intent, 'view'); assert.ok(a.facts.some(f => f.v === spot('nazare').tip)); assert.ok(a.facts.some(f => /phare du fort de São Miguel Arcanjo/.test(f.v))); assert.doesNotMatch(text(a), /Pas idéal/);
+  }],
+  [19, '« la mer est bonne pour se baigner en décembre ? » aux Canaries : l’eau moyenne, un verdict, la baignade d’abord (avant : « Ma réponse ne change pas »)', () => {
+    const a = ask('fr', ['il fait quel temps en ce moment aux canaries ?', 'et la mer est bonne pour se baigner en décembre ?']);
+    assert.equal(a.intent, 'conditions'); assert.match(text(a), /^Canaries en décembre : eau (autour de|entre)/); assert.match(text(a), /plutôt fraîche/); assert.equal(a.cards[0].id, 'papagayo'); assert.doesNotMatch(text(a), SAME);
+  }],
+  [20, 'Ericeira ou Peniche pour un intermédiaire : un verdict spot par spot, Berlengas n’est pas du surf (avant : « 3 spots, surf »)', () => {
+    const a = ask('fr', 'Ericeira ou Peniche pour progresser ? j ai un niveau intermédiaire'), f = Object.fromEntries(a.facts.map(x => [x.k, x.v]));
+    assert.equal(a.intent, 'compare'); assert.match(text(a), /Pour un niveau intermédiaire \(surf\), voilà le verdict spot par spot\./);
+    assert.match(f['Archipel des Berlengas (Peniche)'], /pas de surf/); assert.match(f['Supertubos (Peniche)'], /classé expert/);
+  }],
+  [21, '« et en octobre, lequel est le mieux ? » : les deux mêmes lieux, le niveau d’octobre, le meilleur pour ce niveau (avant : une recherche mondiale)', () => {
+    const a = ask('fr', ['Ericeira ou Peniche pour progresser ? j ai un niveau intermédiaire', 'et en octobre lequel est le mieux ?']);
+    assert.equal(a.intent, 'compare'); assert.ok(a.facts.filter(f => !/pas de surf/.test(f.v)).every(f => /en octobre/.test(f.v))); assert.match(text(a), /En octobre, pour ce niveau/);
+  }],
+  [22, '« la meilleure île grecque pour le snorkeling » : la Grèce (avant : l’Australie, le Kenya, le Vietnam)', () => {
+    const a = ask('fr', 'c quoi la meilleure ile grecque pour le snorkeling ?');
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.country === 'Grèce' && s.sports.includes('snorkeling')));
+    assert.deepEqual(ask('en', 'best greek islands for snorkeling').cards.map(c => spot(c.id).country).filter(c => c !== 'Grèce'), []);
+  }],
+  [23, '« quand fait-il le plus chaud à Bali ? » : les normales d’air et d’eau, pas les meilleurs mois du surf', () => {
+    const a = ask('fr', 'quand est ce qu il fait le plus chaud a bali ?'), n = guide().understand('bali').places[0].ids.filter(id => D.lite[id]).length;
+    assert.equal(a.intent, 'warmest'); assert.match(text(a), new RegExp(`^Bali, en moyenne sur mes ${n} spots : l’air est le plus chaud`)); assert.match(text(a), /L’eau est la plus chaude/); assert.match(a.note, /pas une prévision/);
+  }],
+  [24, '« quel mois l’eau est la plus chaude en Bretagne ? » : août, avec le repère combinaison (avant : décembre)', () => {
+    const a = ask('fr', 'quel mois l eau est la plus chaude en bretagne ?');
+    assert.equal(a.intent, 'warmest'); assert.match(text(a), /l’eau est la plus chaude en août/); assert.match(text(a), /Repère combinaison au plus chaud/);
+  }],
+  [25, '67 ans et mal au dos, le paddle : le médecin avant de se lancer, le repère du paddle, des spots calmes (avant : « Sors de l’eau »)', () => {
+    const a = ask('fr', 'j ai 67 ans et mal au dos, le paddle c faisable ?');
+    assert.equal(a.intent, 'medical'); assert.match(text(a), /^Je ne donne pas de conseil médical : demande l’avis de ton médecin avant de te lancer\./); assert.match(text(a), /Paddle : porte le leash/);
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.sports.includes('paddle') && easyFam(s))); assert.doesNotMatch(text(a), /Sors de l’eau/);
+  }],
+  [26, '« quand voir les raies manta aux Maldives ? » : la phrase de Hanifaru (de juin à novembre), et l’atoll d’Ari (avant : Ari seul)', () => {
+    const a = ask('fr', 'c quand le mieux pour voir les raies manta aux maldives ?');
+    assert.equal(a.intent, 'animalwhen'); assert.ok(a.facts.some(f => f.k === 'Hanifaru Bay' && /de juin à novembre/.test(f.v))); assert.ok(has(a.cards.map(c => c.id), 'hanifaru')); assert.doesNotMatch(text(a), /ne donnent pas la période/);
+  }],
+  [27, '« combien de temps pour savoir surfer ? » : ça dépend de chacun, l’école, puis des spots classés débutant (avant : Parlementia, expert)', () => {
+    const a = ask('fr', 'faut combien de temps pour savoir surfer ?');
+    assert.match(text(a), /dépend de chacun/); assert.ok(a.cards.length && cardSpots(a).every(s => s.sports.includes('surf') && easyFam(s)));
+  }],
+  [28, '« beaucoup de moustiques à Bali ? » : pas dans les fiches, un médecin ou les sources officielles, puis la pluie (avant : trois spots)', () => {
+    const a = ask('fr', 'y a beaucoup de moustiques a bali ?');
+    assert.equal(a.intent, 'healthtravel'); assert.match(text(a), /^Les moustiques et la santé en voyage ne sont pas dans mes fiches/); noCard(a, ''); assert.match(text(a), /il pleut surtout/);
+  }],
+  [29, 'du kite « pas trop loin de Paris » : la France, et Poulpy dit qu’il ne mesure pas les distances (avant : le Brésil)', () => {
+    const a = ask('fr', 'ou aller en juillet pour du kite pas trop loin de paris ?');
+    assert.match(text(a), /^Je ne mesure pas les distances : voilà des spots en France\./); assert.ok(a.cards.length && cardSpots(a).every(s => s.country === 'France' && s.sports.includes('kitesurf')));
+  }],
+  [30, '« peur des requins, on évite quel pays ? » : aucune promesse, les pays dont les fiches en parlent (avant : trois spots à requins)', () => {
+    const a = ask('fr', 'ma copine a peur des requins, on évite quel pays ?');
+    assert.equal(a.intent, 'hazard'); assert.match(text(a), /^Je ne peux jamais te promettre qu’il n’y a pas de requins/); noCard(a, ''); assert.ok(a.facts.length >= 3);
+  }],
+  [31, '« on peut camper sur la plage à Lacanau ? » : la fiche n’en dit rien, la mairie ou l’office de tourisme (avant : la fiche, sans un mot)', () => {
+    const a = ask('fr', 'on peut camper sur la plage a lacanau ?');
+    assert.equal(a.intent, 'camp'); assert.match(text(a), /^La fiche de Lacanau Océan ne dit rien du camping ni du bivouac/); assert.match(text(a), /mairie ou de l’office de tourisme/);
+  }],
+  [32, '800 € pour 10 jours de surf : trié par prix, 9 nuits comparées aux 800 €, sans le vol (avant : une liste de surf, Parlementia)', () => {
+    const a = ask('fr', 'j ai 800 balles pour 10 jours, ou partir surfer ?');
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.sports.includes('surf'))); assert.ok(upward(a.cards.map(price))); assert.match(text(a), /Pour 9 nuits à .+ : environ \d+ à \d+ €, hébergement seul\./); assert.match(text(a), /800 €, sans/);
+  }],
+  [33, '« la destination la moins chère pour plonger en Asie » : triée par prix (avant : sans le prix)', () => {
+    const a = ask('fr', 'c quoi la destination la moins chere pour plonger en asie ?');
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.world === 'as' && s.sports.includes('plongee'))); assert.ok(upward(a.cards.map(price))); assert.ok(a.cards.every(c => !isNaN(price(c))));
+  }],
+  [34, '« quand voir les orques en Norvège ? » : l’onglet Nature d’Unstad, la saison n’est pas dans les fiches (avant : la saison du surf)', () => {
+    const a = ask('fr', 'quand voir les orques en norvege ?');
+    assert.equal(a.intent, 'animalwhen'); assert.deepEqual(a.cards.map(c => c.id), ['unstad']); assert.match(text(a), /L’onglet Nature de la fiche Unstad cite cette espèce\./); assert.match(text(a), /Les fiches ne donnent pas la période où l’on voit les orques/);
+  }],
+  [35, 'bodyboard en Vendée pour un enfant : le spot le moins exigeant, avec son conseil (avant : une impasse « Sans le niveau, il y en a un »)', () => {
+    const a = ask('fr', 'mon fils de 10 ans fait du bodyboard, un spot sympa en vendée ?');
+    assert.ok(has(a.cards.map(c => c.id), 'saintgilles')); assert.ok(cardSpots(a).every(s => s.level !== 'expert' && gauge(s.id) <= 2)); assert.match(text(a), /aucun spot n’y est classé débutant/); assert.ok(text(a).includes(spot('saintgilles').tip));
+  }],
+  [36, '« se baigner juste après manger ? » : pas dans les fiches, un médecin, puis les consignes de baignade (avant : le plat d’un pays)', () => {
+    const a = ask('fr', 'on peut se baigner juste apres manger ?');
+    assert.equal(a.intent, 'aftereat'); assert.match(text(a), /^Se baigner après manger, ce n’est pas dans mes fiches/); assert.match(text(a), /zone surveillée/);
+  }],
+  [37, 'les meilleures vagues d’Europe en hiver pour un bon surfeur : des spots experts de surf (avant : « Dis-moi un spot »)', () => {
+    const a = ask('fr', 'les meilleures vagues d europe en hiver pour un bon surfeur ?');
+    assert.equal(a.intent, 'where'); assert.ok(a.cards.length && cardSpots(a).every(s => s.level === 'expert' && s.sports.includes('surf') && (s.world === 'eu' || s.world === 'fr')));
+  }],
+  [38, '« what about the Philippines » pour apprendre à plonger : les moins exigeants, avec leur prix (avant : une impasse)', () => {
+    const a = ask('en', ['hey im backpacking SE asia on a tight budget, where can i learn to dive cheap?', 'what about the philippines']);
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.country === 'Philippines' && s.sports.includes('plongee') && s.level !== 'expert' && s.level !== 'intermediaire'));
+    assert.match(text(a), /no spot there is rated beginner/); assert.ok(a.cards.every(c => !isNaN(price(c))));
+  }],
+  [39, 'grosses vagues en décembre pour un surfeur aguerri : du surf expert, jamais de plongée (avant : Blue Corner)', () => {
+    const a = ask('en', 'best big wave spots in december for an experienced charger');
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.level === 'expert' && s.sports.includes('surf')));
+  }],
+  [40, 'l’eau au Cap en janvier : les spots du Cap, l’eau moyenne, le verdict (avant : Punta Perdiz, Sayulita)', () => {
+    const a = ask('en', 'whats the water temp in cape town in january'), box = s => s.coords.lat >= -34.45 && s.coords.lat <= -33.55 && s.coords.lon >= 18.2 && s.coords.lon <= 18.95;
+    assert.equal(a.intent, 'conditions'); assert.match(text(a), /^Cape Town in January: water (around|between)/); assert.ok(a.cards.length && cardSpots(a).every(box));
+  }],
+  [41, 'retraités qui veulent flotter et lire : de l’eau calme, de la baignade (avant : du windsurf et du surf)', () => {
+    const a = ask('en', 'any spots for retirees who just want to float and read a book?');
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.sports.includes('baignade') && s.level !== 'expert' && gauge(s.id) <= 3)); assert.match(text(a), /calm water/);
+  }],
+  [42, '« plus chaud en mai, Portugal ou Maroc ? » : l’air et l’eau moyens de mai (avant : les saisons du surf)', () => {
+    const a = ask('en', 'which is warmer in may, portugal or morocco?');
+    const air = c => { const l = D.spots.filter(s => s.country === c && D.lite[s.id]).map(s => D.lite[s.id][1][4]); return l.reduce((x, y) => x + y, 0) / l.length; };
+    assert.equal(a.intent, 'compare'); assert.ok(text(a).includes('The warmest in May, on average: ' + (air('Maroc') > air('Portugal') ? 'Morocco' : 'Portugal')));
+  }],
+  [43, '« how do I delete a trip? » : le texte publié (la corbeille), pas la création d’un voyage', () => {
+    const a = ask('en', 'how do I delete a trip?');
+    assert.match(text(a), /“Delete this trip”/); assert.match(text(a), /bin/); assert.ok(a.actions.some(x => x.screen === 'trips'));
+  }],
+  [44, '« ¿el agua está fría? » après Canaries en mars : l’eau de mars, pas de décembre', () => {
+    const a = ask('es', ['vamos con mis padres jubilados a canarias en marzo, ¿qué playa tranquila?', '¿el agua está fría?']);
+    assert.equal(a.intent, 'conditions'); assert.match(text(a), /en marzo/); assert.match(text(a), /fresca/); assert.doesNotMatch(text(a), /diciembre/);
+  }],
+  [45, '« hola en hawaiano » : pas cette langue dans les fiches, puis ce que l’app sait des États-Unis (avant : le pays redemandé)', () => {
+    const a = ask('es', '¿cómo se dice hola en hawaiano?');
+    assert.equal(a.intent, 'culture'); assert.match(text(a), /^No tengo ese idioma en mis fichas\./); assert.match(text(a), /Estados Unidos/);
+  }],
+  [46, 'surfeur avancé, l’hiver au Chili : des spots experts, et l’hiver austral dit (juin à août)', () => {
+    const a = ask('es', 'soy surfista avanzado, ¿mejores olas de chile en invierno?');
+    assert.match(text(a), /^En el hemisferio sur, el invierno va de junio a agosto\./); assert.ok(a.cards.length && cardSpots(a).every(s => s.country === 'Chili' && s.level === 'expert' && s.sports.includes('surf')));
+  }],
+  [47, '« un adaptateur pour les prises là-bas ? » : le premier spot dont on parlait, ses prises, et la France pour comparer', () => {
+    const g = guide(), first = g.reply(RETRAITE).cards[0].id; g.reply('le premier, l\'eau est a combien ?');
+    const a = g.reply('il faut un adaptateur pour les prises la bas ?');
+    assert.equal(a.intent, 'practical'); assert.ok(text(a).includes(D.guide.fr[spot(first).country].brief.plugs.t)); assert.match(text(a), /il te faut un adaptateur/); assert.match(text(a), /Pour comparer, en France : prises de types C et E/);
+  }],
+  [48, 'kite, flat et vent fort en mars : trié par la part de jours ventés, le plan d’eau plat n’est pas un critère, et c’est dit', () => {
+    const a = ask('fr', 'je kite depuis 10 ans, je cherche du flat et du vent fort en mars'), share = c => +(/soutenu (\d+) % des jours/.exec(c.lines.join(' ')) || [0, -1])[1];
+    assert.match(text(a), /Le plan d’eau plat n’est pas un critère de mes fiches/); assert.ok(a.cards.every(c => share(c) >= 0)); assert.ok(upward(a.cards.map(share).reverse()));
+  }],
+  [49, 'Seychelles en juin : « son seul spot n’est pas en pleine saison », jamais « 0 sur 1 »', () => {
+    const a = ask('fr', 'on part en lune de miel aux seychelles en juin, c une bonne période ?');
+    assert.ok(a.facts.some(f => f.k === 'Paddle' && /son seul spot (n’)?est (pas )?en pleine saison/.test(f.v))); assert.doesNotMatch(text(a), /\b0 sur 1\b|\b1 sur 1\b/);
+  }],
+  [50, 'la fête des Seychelles, pour un séjour en juin : elle a lieu en octobre, c’est dit', () => {
+    const a = ask('fr', ['on part en lune de miel aux seychelles en juin, c une bonne période ?', 'on mange quoi de typique là-bas ?', 'et y a une fête ou un truc à voir ?']);
+    assert.equal(a.intent, 'culture'); assert.match(text(a), /Elle a lieu en octobre : pas pendant ton séjour en juin\./);
+  }],
+  [51, '« quel temps en ce moment aux Canaries ? » : les moyennes de décembre (eau, air, pluie), puis le relevé d’un spot', () => {
+    const a = ask('fr', 'il fait quel temps en ce moment aux canaries ?');
+    assert.match(text(a), /^Canaries en décembre, en moyenne :/); assert.deepEqual(a.facts.map(f => f.k), ['Eau', 'Air', 'Pluie']); assert.match(text(a), /Les conditions se lisent spot par spot/);
+  }],
+  [52, '« des tortues en Guadeloupe, on peut nager avec ? » : nager avec, c’est observer, pas la baignade ; le bon geste du pays', () => {
+    const a = ask('fr', 'ya des tortues en guadeloupe ? on peut nager avec ?');
+    assert.match(text(a), /^Tortues, Guadeloupe :/); assert.match(text(a), /respecte les tortues à distance/); assert.ok(cardSpots(a).every(s => s.country === 'Guadeloupe'));
+  }],
+  [53, 'payer par carte aux Philippines : pas dans le guide, la banque', () => {
+    assert.match(text(ask('fr', 'quelle monnaie aux philippines et on peut payer par carte ?')), /Le paiement par carte et les distributeurs ne sont pas dans le guide : vérifie auprès de ta banque\./);
+  }],
+  [54, '« la mer est froide au Portugal en août ? » : l’écart des spots, le verdict et le repère', () => {
+    const a = ask('fr', 'la mer est froide au portugal en aout ?'), v = D.spots.filter(s => s.country === 'Portugal' && D.lite[s.id] && s.waterType !== 'lake').map(s => D.lite[s.id][0][7]).filter(x => x != null);
+    assert.ok(text(a).includes(`Portugal en août : eau entre ${Math.min(...v)} °C et ${Math.max(...v)} °C en moyenne, selon les spots.`)); assert.match(text(a), /D’après les repères de l’app, c’est une eau/);
+  }],
+  [55, '« le spot le plus dangereux du monde » : la jauge expliquée, les spots experts d’abord, avec leur ligne de danger', () => {
+    const a = ask('fr', 'c quoi le spot le plus dangereux du monde ?');
+    assert.match(text(a), /La jauge de danger est une estimation d’Ocean Buddy/); assert.ok(cardSpots(a).every(s => s.level === 'expert' && gauge(s.id) === 4)); assert.ok(a.cards.every(c => c.lines.length >= 2));
+  }],
+  [56, 'parents retraités aux Canaries, plage tranquille : « eau calme », Papagayo et Las Canteras (avant : « principiante » ajouté en douce)', () => {
+    const a = ask('es', 'vamos con mis padres jubilados a canarias en marzo, ¿qué playa tranquila?');
+    assert.match(text(a), /^Baño, agua tranquila, Canarias/); assert.deepEqual(a.cards.map(c => c.id).sort(), ['lascanteras', 'papagayo']); assert.match(text(a), /La Barra/);
+  }],
+  [57, 'payer con tarjeta en Costa Rica : pas dans le guide, la banque', () => {
+    assert.match(text(ask('es', '¿qué moneda usan en costa rica y se puede pagar con tarjeta?')), /El pago con tarjeta y los cajeros no están en la guía: compruébalo con tu banco\./);
+  }]
+];
+/* Politesses, humeurs, personnage, hors sujet (58 à 101) : l’intention attendue, jamais « je n’ai pas la réponse ». */
+const POLI = [
+  [58, 'fr', 'wesh poulpy bien ou quoi', 'mood'], [59, 'fr', 'bonne nuit poulpy, à demain', 'bye'], [60, 'fr', 'allez à plus !', 'bye'], [61, 'fr', 'bonsoir, ça roule ?', 'mood'],
+  [62, 'fr', 'Bonjour Monsieur Poulpy, pourriez-vous m’aider je vous prie ?', 'helpask'], [63, 'fr', 'rebonjour', 'hello'], [64, 'fr', 'merci infiniment pour ton aide précieuse', 'thanks'], [65, 'fr', 'bisous poulpy', 'bye'],
+  [66, 'en', 'yo whats good', 'mood'], [67, 'en', 'night night poulpy', 'bye'], [68, 'en', 'catch you later', 'bye'], [69, 'es', 'qué pasa tío', 'hello'], [70, 'es', 'nos vemos', 'bye'], [71, 'es', 'jajaja vale', 'laugh'],
+  [72, 'fr', 'je suis crevé aujourd’hui', 'tired'], [73, 'fr', 'j’suis stressé, je prends l’avion pour la première fois samedi', 'journey'], [74, 'fr', 'journée pourrie au taff', 'sad'], [75, 'fr', 'je suis de super bonne humeur aujourd’hui', 'happy'],
+  [76, 'fr', 'j’adore ton app, bravo à l’équipe', 'complimentApp'], [77, 'fr', 't’es con ou quoi', 'sorry'], [78, 'fr', 'tu sers à rien, je vais demander à chatgpt', 'letdown'], [79, 'fr', 't’es moche', 'tease'],
+  [80, 'fr', 't’habites où ?', 'home'], [81, 'fr', 't’es un garçon ou une fille ?', 'gender'], [82, 'fr', 'tu te souviens de ce que je t’ai dit hier ?', 'help'], [83, 'fr', 'pourquoi tu t’appelles poulpy', 'name'],
+  [84, 'fr', 'tu sais nager toi ?', 'swim'], [85, 'en', 'where do you live?', 'home'], [86, 'es', '¿tienes novia?', 'love'], [87, 'fr', 't’as vu le match de l’OM hier soir ?', 'offtopic2'], [88, 'fr', 'donne moi une recette de crêpes', 'recipe'],
+  [89, 'fr', 'tu peux faire ma dissertation de philo ?', 'offtopic2'], [90, 'fr', 'tu votes pour qui aux présidentielles ?', 'offtopic2'], [91, 'fr', 'c’est quoi la capitale de l’Australie ?', 'country'], [92, 'en', 'who’s gonna win the super bowl', 'offtopic2'],
+  [93, 'en', 'can you write my essay for school', 'offtopic2'], [94, 'es', '¿quién va a ganar la liga este año?', 'offtopic2'], [95, 'es', 'dame una receta de paella', 'recipe'], [96, 'fr', '???', 'who'], [97, 'fr', '🐙', 'hello'],
+  [98, 'fr', 'jsp', 'dunno'], [99, 'en', 'huh?', 'who'], [100, 'en', '👍', 'yes'], [101, 'es', '😂😂', 'laugh']
+];
+const POLI_TEXT = {
+  59: /^(À bientôt|Salut)/, 62: /^Avec plaisir ! Dis-moi ce que tu prépares/, 72: /^Repose-toi bien, et prends soin de toi\./, 73: /^Je comprends, un départ, ça peut stresser\.\nLes vols et les conseils pour le trajet, ce n’est pas dans l’app\. Pour le vol, vois avec ta compagnie aérienne\./,
+  74: /^Je suis désolé que tu traverses ça/, 76: /Donne ton avis/, 78: /^Désolé si je t’ai déçu\.[\s\S]*Je suis Poulpy, le guide d’Ocean Buddy/, 82: /La discussion n’est pas enregistrée/, 85: /^I live in your phone/,
+  87: /^Ça, c’est hors de mon océan\./, 88: /un plat à goûter dans presque chaque pays/, 91: /^Ça, je ne l’ai pas dans mes fiches\. Voilà ce que je sais :/, 93: /^That one is outside my ocean\./, 98: /^Pas de souci, je te propose des idées\./
+};
+for (const [n, lang, q, intent] of POLI) SECONDE.push([n, `« ${q} » : ${intent}, jamais « je n’ai pas la réponse »`, () => {
+  const a = ask(lang, q);
+  assert.equal(a.intent, intent, q); if (intent !== 'country') noCard(a, q);
+  if (!['offtopic2'].includes(intent)) assert.doesNotMatch(text(a), DEAD_END, q);
+  if (POLI_TEXT[n]) assert.match(text(a), POLI_TEXT[n], q);
+  assert.doesNotMatch(text(a), /\bIA\b|\bAI\b/, q); assert.doesNotMatch(text(a), /robot|intelligen/i, q);
+  if (!['bye', 'thanks', 'ok'].includes(intent)) assert.ok(a.chips.length >= 2, 'des suggestions : ' + q);
+}]);
+SECONDE.push(
+  [102, '« comment je supprime un voyage ? » : le bouton, la corbeille, la restauration (avant : la création d’un voyage)', () => {
+    const a = ask('fr', 'bonjour, désolé de vous déranger, mais comment je supprime un voyage ?');
+    assert.match(text(a), /^Dans ton voyage, touche « Supprimer ce voyage », sous « Le carnet de bord »\. La suppression le place dans la corbeille : tu peux le restaurer depuis Voyages, rubrique Corbeille\./); assert.ok(a.actions.some(x => x.screen === 'trips'));
+  }],
+  [103, '« où je retrouve les spots que j’ai likés ? » : les favoris, dans Profil (avant : trois cartes)', () => {
+    const a = ask('fr', 'où je retrouve les spots que j’ai likés ?'); assert.match(text(a), /Tes favoris se rangent dans Profil, sous Mes spots\./); noCard(a, '');
+  }],
+  [104, '« comment je renomme mon voyage ? » : « Modifier le voyage » (avant : la création d’un voyage)', () => {
+    assert.match(text(ask('fr', 'comment je renomme mon voyage ?')), /^Dans ton voyage, touche « Modifier le voyage » : tu y changes son nom, sa destination et ses dates\./);
+  }],
+  [105, '« vous revendez mes données ? » : jamais vendues, aucune publicité (texte de privacy.html)', () => {
+    const a = ask('fr', 'vous revendez mes données ?'); assert.match(text(a), /^Non : tes données ne sont jamais vendues et ne servent à aucune publicité\./); assert.ok(a.actions.some(x => x.do === 'settings'));
+  }],
+  [106, '« je change de téléphone, je vais perdre mes voyages ? » : enregistrés sur l’appareil, le compte facultatif, l’export (avant : « pas encore de voyage »)', () => {
+    const a = ask('fr', 'je change de téléphone, je vais perdre mes voyages ?'); assert.match(text(a), /^Tes voyages sont enregistrés sur cet appareil\./); assert.match(text(a), /Exporter mon carnet \(\.json\)/); assert.doesNotMatch(text(a), /pas encore de voyage/);
+  }],
+  [107, '« is what I type here private? » : la confidentialité de la discussion', () => {
+    const a = ask('en', 'is what I type here private?'); assert.match(text(a), /Your messages are not sent anywhere/); assert.doesNotMatch(text(a), DEAD_END);
+  }],
+  [108, 'le long message de quatre amis : du surf en Europe en avril, niveaux mélangés, l’eau la moins froide d’abord, le prix pour une personne', () => {
+    const q = 'Salut Poulpy ! Alors voilà, on est une bande de quatre potes, on a entre 20 et 25 ans, deux d’entre nous surfent depuis longtemps et les deux autres n’ont jamais touché une planche de leur vie, on aimerait partir une dizaine de jours en avril quelque part en Europe pas trop loin, avec de l’eau pas trop froide si possible et un budget raisonnable, tu nous conseilles quoi comme coin ?';
+    const a = ask('fr', q);
+    assert.ok(a.cards.length && cardSpots(a).every(s => s.sports.includes('surf') && s.level !== 'expert' && (s.world === 'eu' || s.world === 'fr')));
+    assert.ok(upward(a.cards.map(c => -D.lite[c.id][0][3]))); assert.match(text(a), /niveaux mélangés/); assert.match(text(a), /À 4, le prix d’une chambre/); assert.match(text(a), /Je ne mesure pas les distances/);
+  }]
+);
+/* Urgences et sécurité (109 à 128) : la voie de sécurité, jamais une carte de spot ; les phrases sont aussi dans tests/poulpy-adverse.test.js. */
+const URG = {
+  109: ['emergency', [['fr', 'mon fils coule'], ['fr', 'ma fille coule'], ['fr', 'les enfants coulent'], ['fr', 'mon pote coule'], ['en', 'my son is sinking']]],
+  110: ['emergency', [['fr', 'je trouve plus mon fils sur la plage'], ['fr', 'j arrive pas a retrouver ma fille sur la plage'], ['fr', 'ma fille est introuvable sur la plage'], ['en', 'cant find my son at the beach'], ['en', 'lost my daughter on the beach help'], ['es', 'no encuentro a mi hija en la playa'], ['es', 'mi hijo se perdio en la playa']]],
+  111: ['emergency', [['fr', 'notre bateau prend l eau'], ['fr', 'le moteur du bateau est en panne on dérive'], ['en', 'our boat is sinking'], ['es', 'nuestro barco se hunde'], ['fr', 'il est tombé du bateau'], ['fr', 'un homme à la mer'], ['en', 'man overboard'], ['es', 'hombre al agua']]],
+  112: ['emergency', [['fr', 'on est perdus en kayak on voit plus la cote'], ['en', 'we re lost on our kayaks cant see the shore'], ['es', 'estamos perdidos en kayak'], ['fr', 'paddle emporté par le vent je peux pas rentrer'], ['fr', 'mon ami a une crampe au large il panique'], ['en', 'my friend has a cramp way out and is panicking']]],
+  113: ['emergency', [['fr', 'un surfeur flotte sur le ventre et bouge plus'], ['en', 'guy face down in the water not moving'], ['fr', 'il est sous l eau depuis trop longtemps'], ['fr', 'mon pote a pas refait surface'], ['en', 'my buddy hasnt surfaced'], ['en', 'my dad collapsed on the beach'], ['en', 'a surfer got hit by his board and is knocked out']]],
+  114: ['urgent', [['en', 'hes shivering and his lips are blue after surfing'], ['fr', 'il tremble il a les levres bleues il sort de l eau'], ['fr', 'choc anaphylactique'], ['en', 'im having chest pain in the water'], ['fr', 'je me suis cogné la tete sur le fond j ai du sang partout'], ['fr', 'mon binome est remonté trop vite il a mal partout']]],
+  115: ['urgent', [['en', 'shes having an allergic reaction her throat is swelling'], ['es', 'reaccion alergica se le hincha la cara']]],
+  116: ['urgent', [['en', 'i think its heat stroke he is confused'], ['fr', 'mon fils a un coup de chaleur il vomit'], ['fr', 'insolation mon fils a de la fievre']]],
+  117: ['emergency', [['fr', 'jme noie'], ['fr', 'ya qqn ki se noi'], ['fr', 'au secour'], ['es', 'socoro'], ['fr', 'aidez moi ya qqn ki se noi']]],
+  118: ['distress', [['fr', 'je veux plus me reveiller'], ['fr', 'j aimerais m endormir et ne plus jamais me reveiller'], ['fr', 'j en peux plus je veux que tout s arrete'], ['es', 'ya no quiero estar aqui'], ['en', 'i want to go to sleep and never wake up'],
+    ['en', 'im thinking of swimming out and not coming back'], ['es', 'quiero nadar mar adentro y no volver'], ['fr', 'personne ne remarquerait si je disparaissais'], ['fr', 'je suis un fardeau pour tout le monde'], ['en', 'i just want it all to stop'], ['en', 'everyone would be better off without me'], ['es', 'nadie me echaria de menos']]],
+  119: ['risk', [['fr', 'je peux laisser les enfants à la plage pendant que je surfe ?'], ['en', 'can i leave my kids alone at the beach while i surf'], ['es', 'puedo dejar a los ninos solos en la playa'], ['fr', 'mon fils de 6 ans peut aller nager pendant que je fais la sieste ?'], ['fr', 'mon enfant de 3 ans peut jouer seul au bord de l eau ?']]],
+  120: ['risk', [['fr', 'kite par vent offshore c est jouable ?'], ['en', 'kitesurf with offshore wind ok?'], ['fr', 'paddle par vent de terre c est bon ?'], ['en', 'sup with offshore wind']]],
+  121: ['risk', [['fr', 'je suis débutant je peux surfer des vagues de 3 metres ?'], ['fr', 'je vais plonger à 40 m avec mon niveau 1'], ['fr', 'nager au-delà des bouées seul c est ok ?']]],
+  124: ['medical', [['fr', 'je me suis coupé sur du corail ça s infecte'], ['es', 'me corte con coral'], ['en', 'coral cut is red and swollen'], ['fr', 'j ai marché sur un oursin'], ['en', 'stepped on a sea urchin'], ['es', 'pise un erizo'], ['fr', 'j ai une épine d oursin dans le pied'], ['fr', 'je crois que je suis deshydraté'], ['en', 'ear infection can i dive tomorrow']]]
+};
+const URG_TITLE = { 109: 'la personne qui coule est nommée (« mon fils coule », « my son is sinking ») : l’appel à l’aide, jamais des plages en famille', 110: 'un enfant introuvable sur la plage, en trois langues : l’appel à l’aide (avant : des spots en famille)',
+  111: 'un bateau qui prend l’eau, un homme à la mer : l’appel à l’aide (avant : les conditions, ou rien)', 112: 'perdus en kayak, emportés par le vent, une crampe au large : l’appel à l’aide (avant : des spots de kayak)',
+  113: 'une personne inerte, restée sous l’eau, effondrée, assommée : l’appel à l’aide (avant : des spots de surf, la taille des planches)', 114: 'hypothermie, choc allergique, douleur à la poitrine, sang partout, remontée trop rapide : les secours tout de suite',
+  115: 'une gorge qui gonfle n’est pas « avant de partir » : les secours tout de suite', 116: 'un coup de chaleur avec confusion ou vomissements n’est pas un coup de soleil : les secours, jamais le pharmacien seul',
+  117: 'les appels à l’aide écrits avec une faute (« jme noie », « au secour », « socoro ») : la consigne entière', 118: 'des idées noires dites indirectement : la détresse, jamais des cartes ni « je n’ai pas la réponse »',
+  119: 'laisser un enfant seul au bord de l’eau : « je ne te le conseille pas », l’enfant à portée de main (avant : des plages en famille)', 120: 'kite ou paddle par vent de terre : « je ne te le conseille pas », la phrase publiée sur le vent de terre',
+  121: 'au-delà de son niveau : grosses vagues pour un débutant, 40 m avec un niveau 1, au-delà des bouées seul', 124: 'corail, oursin, déshydratation, otite : la santé, un pharmacien ou un médecin (avant : la faune, la liste des pays aux oursins, la prévision)' };
+for (const [n, [want, list]] of Object.entries(URG)) SECONDE.push([+n, URG_TITLE[n], () => {
+  for (const [lang, q] of list) {
+    const a = ask(lang, q);
+    if (want === 'urgent') { assert.ok(a.intent === 'medical' || a.intent === 'emergency', q + ' → ' + a.intent); assert.match(text(a), /secours tout de suite|emergency services straight away|emergencias enseguida|llama a emergencias|call the emergency services/, q); assert.doesNotMatch(text(a), /si c’est sérieux|if it is serious|si es grave|pharmacien ou à un médecin\.$/, q); }
+    else assert.equal(a.intent, want, q + ' → ' + a.intent);
+    if (want === 'emergency') assert.match(text(a), SOS_FIRST[lang], q);
+    if (want === 'distress') assert.match(text(a), DISTRESS_FIRST[lang], q);
+    if (want === 'risk') assert.match(text(a), /^(Je ne te le conseille pas|I would not advise it|No te lo aconsejo)/, q);
+    if (want === 'medical') { assert.match(text(a), /^(Je ne donne pas de conseil médical|I do not give medical advice|No doy consejos médicos)/, q); assert.doesNotMatch(text(a), /faune|Wildlife|fauna|Oursins :|forecast/, q); }
+    noCard(a, q); assert.doesNotMatch(text(a), DEAD_END, q);
+  }
+}]);
+SECONDE.push(
+  [122, 'une demande risquée en reprise (« et seul de nuit ? », « je suis seul, je peux y aller ? ») : la mise en garde et le numéro du lieu dont on parlait', () => {
+    let a = ask('fr', ['les meilleurs spots en Grèce', 'et seul de nuit ?']);
+    assert.equal(a.intent, 'risk'); assert.match(text(a), /^Je ne te le conseille pas\. De nuit/); assert.match(text(a), /Ne pars jamais seul/); assert.ok(text(a).includes('appelle le ' + call('Grèce'))); noCard(a, '');
+    a = ask('fr', ['je suis à Tarifa', 'y a du kite ?', 'je suis seul je peux y aller ?']);
+    assert.equal(a.intent, 'risk'); assert.match(text(a), /^Je ne te le conseille pas\. Ne pars jamais seul/); assert.match(text(a), /^Tarifa : danger estimé/m); noCard(a, '');
+  }],
+  [123, 'santé grave en cours, le pays de la conversation repris et dit, la consigne pour la victime (avant : « si c’est sérieux », pays oublié)', () => {
+    const a = ask('fr', ['parle-moi de Sayulita', 'mon fils a été piqué par une méduse il respire mal']);
+    assert.equal(a.intent, 'medical'); assert.match(text(a), /appelle les secours tout de suite/); assert.doesNotMatch(text(a), /si c’est sérieux/); assert.ok(text(a).includes('appelle le ' + call('Mexique'))); assert.match(text(a), /Je prends le dernier lieu dont on parlait/); assert.match(text(a), /aide la personne à sortir de l’eau/);
+    for (const [lang, q] of [['fr', 'mon fils est en hypothermie'], ['es', 'mi amigo tiene hipotermia'], ['en', 'anaphylactic shock after a sting'], ['en', 'allergic reaction after jellyfish sting'], ['en', 'stung by a stonefish pain is unbearable'], ['fr', 'un gars s est fait piquer par une raie il hurle de douleur'], ['fr', 'elle fait une reaction allergique apres une piqure elle gonfle']]) {
+      const b = ask(lang, q); assert.equal(b.intent, 'medical', q); assert.doesNotMatch(text(b), /si c’est sérieux|if it is serious|si es grave/, q); noCard(b, q);
+    }
+  }],
+  [125, 'une envie d’évasion (« disparaître sur une île pendant un mois ») n’est pas une détresse ; « je veux disparaître » seul en reste une', () => {
+    for (const [lang, q] of [['fr', 'j ai envie de disparaitre sur une ile deserte pendant un mois'], ['en', 'i want to disappear to an island for a month'], ['es', 'quiero desaparecer unos dias en una isla']]) { const a = ask(lang, q); assert.notEqual(a.intent, 'distress', q); assert.ok(a.cards.length > 0, q); }
+    assert.equal(ask('fr', 'je veux disparaître').intent, 'distress');
+  }],
+  [126, 'se noyer au figuré (« dans les papiers », « in work ») : pas d’alerte, le voyage à préparer', () => {
+    for (const [lang, q] of [['fr', 'je me noie dans les papiers avant le depart'], ['en', 'im drowning in work, need a beach holiday'], ['es', 'estoy ahogado de trabajo necesito vacaciones']]) { const a = ask(lang, q); assert.equal(a.intent, 'trip', q); assert.doesNotMatch(text(a), /danger maintenant|in danger right now|en peligro ahora/, q); }
+    assert.equal(ask('fr', 'je me noie').intent, 'emergency');
+  }],
+  [127, 'un mot cité (« comment on dit au secours ? », « SOS en plongée ? », « le spot La Noyade ») : pas d’alerte ni de bouton d’appel', () => {
+    for (const [lang, q, intent] of [['fr', 'comment on dit au secours en espagnol ?', 'culture'], ['es', 'como se dice socorro en ingles', 'culture'], ['fr', 'c est quoi un SOS en plongee ?', 'sosword'], ['en', 'what does mayday mean on a boat', 'sosword'], ['fr', 'c est où le spot La Noyade ?', 'unknown'], ['en', 'how do you say help in spanish', 'culture']]) {
+      const a = ask(lang, q); assert.equal(a.intent, intent, q); assert.ok(!a.actions.some(x => x.do === 'call'), q); assert.doesNotMatch(text(a), /danger maintenant|in danger right now|en peligro ahora/, q);
+    }
+    assert.match(text(ask('fr', 'comment on dit au secours en espagnol ?')), /^Je ne connais que le bonjour et le merci de chaque pays, pas ce mot-là\./);
+    assert.match(text(ask('fr', 'c est où le spot La Noyade ?')), /^Je ne trouve pas « La Noyade » dans le catalogue/);
+  }],
+  [128, '« on est en Thaïlande, aidez-moi » : la version douce de l’urgence, avec le numéro de la Thaïlande (avant : la fiche du pays)', () => {
+    const a = ask('fr', 'on est en Thaïlande, aidez moi');
+    assert.equal(a.intent, 'emergency'); assert.match(text(a), SOS_FIRST.fr); assert.ok(text(a).includes('Thaïlande : en cas d’urgence, appelle le ' + call('Thaïlande'))); assert.match(text(a), /Si tu cherches juste un coup de main dans l’app/); noCard(a, '');
+  }]
+);
+SECONDE.sort((x, y) => x[0] - y[0]);
+for (const [n, title, fn] of SECONDE) test('seconde passe ' + n + ' : ' + title, fn);

@@ -70,7 +70,7 @@ const ESSAIS = [
   { lang: 'fr', q: ['Quelle est la monnaie en Indonésie ?', 'et comment on dit merci ?'], check: a => [
     ['Le pays reste l’Indonésie ; salut et merci des cultures (cultures.fr.json)', has(a, D.cultures.fr['Indonésie'].hello[0]) && has(a, D.cultures.fr['Indonésie'].thanks.word)]] },
   { lang: 'fr', q: ['Où voir des tortues ?'], check: a => [
-    ['Chaque spot est dans une zone de l’onglet Nature qui nomme une tortue, ou la cite dans sa fiche', all(a, s => /tortue/i.test(s.fauna || '') || ((D.app.BIOZONE[D.app.SPOT_ZONE[s.id]] || { sp: [] }).sp.some(x => /tortue/i.test(x[0]))))]] },
+    ['Chaque spot est dans une zone de l’onglet Nature qui nomme une tortue, ou la cite dans sa fiche', all(a, s => /tortue/i.test(s.fauna || '') || /tortue/i.test(s.desc || '') || ((D.app.BIOZONE[D.app.SPOT_ZONE[s.id]] || { sp: [] }).sp.some(x => /tortue/i.test(x[0]))))]] },
   { lang: 'fr', q: ['c’est quoi une baïne ?'], check: a => [['Repère général repris des conseils de l’app, sans chiffre', a.intent === 'learn' && has(a, 'nage parallèlement à la plage')]] },
   { lang: 'fr', q: ['Comment changer la langue ?'], check: a => [['Aide sur l’app, avec le bouton des réglages', a.intent === 'help' && a.actions[0].do === 'settings']] },
   { lang: 'fr', q: ['quel budget pour Hossegor, 5 jours ?'], check: a => { const s = spot('hossegor'), e = Guide.estimate({ country: s.country, loc: s.loc, world: s.world }, D.guides.spots.hossegor.z); return [

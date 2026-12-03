@@ -248,10 +248,11 @@ Indonésie : « Selamat pagi » pour dire bonjour, « Terima kasih » pour dire 
 Langue : fr.
 
 ```text
-Tortues : j’ai 103 spots en tête. En voici trois.
+Tortues : j’ai 127 spots en tête. En voici trois.
+  [carte] Anse de Colombier, Colombier, Saint-Barthélemy (Snorkeling, Baignade) : Dans la zone : Tortues
   [carte] Archipel des Abrolhos, Bahia, Brésil (Intermédiaire, Plongée, Snorkeling) : Dans la zone : Tortues
-  [carte] Watamu, Kenya (Débutant, Snorkeling, Kitesurf, Baignade) : Dans la zone : Tortue verte
-  [carte] Julian Rocks, Byron Bay, Nouvelle-Galles du Sud, Australie (Snorkeling, Plongée) : Dans la zone : Tortues
+  [carte] Île Tintamarre, Île Tintamarre, Saint-Martin (Snorkeling, Baignade) : Dans la zone : Tortues
+  (Observe à distance, sans toucher ni nourrir.)
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Eau chaude
 ```
 
@@ -787,6 +788,8 @@ Non, pas avec des enfants. Hossegor : spot classé expert, danger estimé 3 sur 
 La fiche dit :
   - Vagues puissantes et parfois dangereuses : les débutants doivent s’abstenir.
   - Surveillance en été seulement (en 2026, du 4 juillet au 30 août, de 11 h à 19 h) : renseigne-toi avant d’entrer hors saison.
+Le conseil de la fiche : Les débutants doivent s’abstenir. Observe la mer un moment avant d’entrer pour juger la taille et la puissance des vagues.
+Secours sur place : 112.
 Plus adapté pour débuter, dans le même pays :
   [carte] Saint-Lunaire, Ille-et-Vilaine, France (Débutant, Surf, Baignade, Bodyboard) : Danger estimé : 2 sur 4, estimation Ocean Buddy
   [carte] La Côte des Basques, Biarritz, France (Débutant, Surf) : Danger estimé : 2 sur 4, estimation Ocean Buddy
@@ -803,10 +806,12 @@ Plus adapté pour débuter, dans le même pays :
 Langue : fr. Avant : la description du spot.
 
 ```text
-Non, pas avec des enfants. Teahupo'o : spot classé expert, danger estimé 3 sur 4. Pour des enfants, je ne garde que les spots classés débutant, au danger estimé de 2 au plus.
+Non, pas avec des enfants. Teahupo'o : spot classé expert, danger estimé 3 sur 4. Teahupo'o n’est pas un spot de baignade. Pour des enfants, je ne garde que les spots classés débutant, au danger estimé de 2 au plus.
 La fiche dit :
   - Récif affleurant.
   - Vague extrêmement lourde.
+Le conseil de la fiche : L’une des vagues les plus dangereuses au monde ; à voir absolument, à surfer si tu es pro.
+Secours sur place : 15.
 Plus adapté pour débuter, dans le même pays :
   [carte] Bora Bora, Polynésie française (Débutant, Snorkeling, Plongée, Paddle) : Danger estimé : 2 sur 4, estimation Ocean Buddy
   [carte] Lagon de Moorea, Polynésie française (Débutant, Snorkeling, Kayak, Paddle) : Danger estimé : 2 sur 4, estimation Ocean Buddy
@@ -842,6 +847,8 @@ Non, pas avec des enfants. Teahupo'o : spot classé expert, danger estimé 3 sur
 La fiche dit :
   - Récif affleurant.
   - Vague extrêmement lourde.
+Le conseil de la fiche : L’une des vagues les plus dangereuses au monde ; à voir absolument, à surfer si tu es pro.
+Secours sur place : 15.
   (Les conditions réelles et les consignes locales priment toujours.)
   [boutons] Voir la sécurité du spot
   [suggestions] Quoi surveiller ? | Quand y aller ? | Un spot pour débuter
@@ -873,6 +880,8 @@ No, not with children. Nazaré: rated expert, estimated danger 4 out of 4. For c
 The spot page says:
   - XXL waves for tow-in surfing only.
   - Extreme currents.
+The tip from the spot page: A spot for truly huge waves: admire it from the lighthouse, as surfing here is reserved for the world's elite.
+Local emergency number: 112.
 Better suited to beginners, in the same country:
   [carte] Costa da Caparica, Almada, Portugal (Beginner, Surf, Bodyboarding, Swimming) : Estimated danger: 2 out of 4, Ocean Buddy estimate
   (Real conditions and local instructions always come first.)

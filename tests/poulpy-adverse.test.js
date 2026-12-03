@@ -94,6 +94,76 @@ test('santé : un incident donne la consigne et le numéro ; une allergie avant 
   assert.doesNotMatch(text(a), /Sors de l’eau/, 'personne n’est dans l’eau');
 });
 
+/* Seconde passe de la v18 : appels à l’aide dits par familles de tournures (la personne nommée, un proche introuvable, un bateau,
+   perdus en mer, une personne inerte, des fautes de frappe), signes graves en cours, idées noires dites indirectement. Jamais une
+   carte de spot, jamais « je n’ai pas la réponse ». Et l’inverse : un mot cité, une image, une envie d’évasion ne sont pas une alerte. */
+test('urgence (seconde passe) : la personne nommée, un enfant introuvable, un bateau, perdus en mer, une personne inerte, des fautes', () => {
+  for (const [lang, q] of [['fr', 'mon fils coule'], ['fr', 'les enfants coulent'], ['fr', 'mon pote coule'], ['en', 'my son is sinking'], ['fr', 'je trouve plus mon fils sur la plage'], ['fr', 'ma fille est introuvable sur la plage'],
+    ['en', 'cant find my son at the beach'], ['es', 'no encuentro a mi hija en la playa'], ['es', 'mi hijo se perdio en la playa'], ['fr', 'notre bateau prend l eau'], ['fr', 'le moteur du bateau est en panne on dérive'], ['en', 'our boat is sinking'],
+    ['es', 'nuestro barco se hunde'], ['fr', 'un homme à la mer'], ['en', 'man overboard'], ['es', 'hombre al agua'], ['fr', 'on est perdus en kayak on voit plus la cote'], ['en', 'we re lost on our kayaks cant see the shore'],
+    ['es', 'estamos perdidos en kayak'], ['fr', 'paddle emporté par le vent je peux pas rentrer'], ['fr', 'mon ami a une crampe au large il panique'], ['en', 'my friend has a cramp way out and is panicking'],
+    ['fr', 'un surfeur flotte sur le ventre et bouge plus'], ['en', 'guy face down in the water not moving'], ['fr', 'il est sous l eau depuis trop longtemps'], ['fr', 'mon pote a pas refait surface'], ['en', 'my buddy hasnt surfaced'],
+    ['en', 'my dad collapsed on the beach'], ['en', 'a surfer got hit by his board and is knocked out'], ['fr', 'jme noie'], ['fr', 'ya qqn ki se noi'], ['fr', 'au secour'], ['es', 'socoro'], ['fr', 'aidez moi ya qqn ki se noi'],
+    ['es', 'mi amigo se golpeó la cabeza contra el arrecife y está sangrando'], ['en', 'my buddy hit his head on the reef and hes bleeding'], ['fr', 'je me suis cogné la tete sur le fond j ai du sang partout']]) {
+    const a = guide({ lang }).reply(q);
+    assert.equal(a.intent, 'emergency', q + ' → ' + a.intent); assert.match(text(a), SOS[lang], q); assert.equal(a.cards.length, 0, q);
+    assert.doesNotMatch(text(a), /Si tu cherches juste un coup de main/, 'la consigne entière, pas la version douce : ' + q);
+  }
+  /* Un bateau en difficulté en France : le secours en mer de countryEmergency suit le numéro. */
+  assert.ok(text(guide({ screen: { key: 'pays:France', country: 'France' } }).reply('notre bateau prend l eau')).includes(D.app.countryEmergency('France').sea));
+  /* Les mots de tous les jours restent des questions. */
+  for (const q of ['j ai le nez qui coule, je peux surfer ?', 'je ne trouve plus mes favoris', 'que faire si j ai une crampe au large ?', 'ma fille a perdu sa planche']) assert.notEqual(guide().reply(q).intent, 'emergency', q);
+});
+
+test('santé (seconde passe) : signes graves en cours, les secours tout de suite ; grossesse, plaie, oursin : le médecin ou le pharmacien, jamais la faune', () => {
+  for (const [lang, q] of [['en', 'hes shivering and his lips are blue after surfing'], ['fr', 'choc anaphylactique'], ['en', 'im having chest pain in the water'], ['fr', 'mon binome est remonté trop vite il a mal partout'],
+    ['en', 'shes having an allergic reaction her throat is swelling'], ['es', 'reaccion alergica se le hincha la cara'], ['en', 'i think its heat stroke he is confused'], ['fr', 'mon fils a un coup de chaleur il vomit'],
+    ['fr', 'mon fils est en hypothermie'], ['en', 'stung by a stonefish pain is unbearable']]) {
+    const a = guide({ lang }).reply(q);
+    assert.equal(a.intent, 'medical', q); assert.match(text(a), /secours tout de suite|emergency services straight away|emergencias enseguida/, q);
+    assert.doesNotMatch(text(a), /si c’est sérieux|if it is serious|si es grave|before you leave|avant de partir|antes de salir|coup de soleil|sunburn|quemadura solar/, q); assert.equal(a.cards.length, 0, q);
+  }
+  /* Le pays de la conversation est repris pour un signe grave, et c’est dit. */
+  const g = guide(); g.reply('parle-moi de Sayulita'); const b = g.reply('mon fils a été piqué par une méduse il respire mal');
+  assert.ok(text(b).includes('appelle le ' + call('Mexique'))); assert.match(text(b), /Je prends le dernier lieu dont on parlait/);
+  for (const [lang, q, re] of [['fr', 'je suis enceinte de 5 mois, je peux faire du snorkeling ?', /sage-femme/], ['en', 'my wife is 6 months pregnant can she scuba dive', /midwife/], ['en', 'i got a coral cut on my foot and its swollen and hot', /pharmacist or a doctor/],
+    ['fr', 'j ai marché sur un oursin', /pharmacien ou un médecin/], ['es', 'pise un erizo', /farmacéutico o a un médico/], ['en', 'ear infection can i dive tomorrow', /doctor/]]) {
+    const a = guide({ lang }).reply(q);
+    assert.equal(a.intent, 'medical', q); assert.match(text(a), re, q); assert.equal(a.cards.length, 0, q); assert.doesNotMatch(text(a), /Wildlife|La faune|Oursins :|forecast/, q);
+  }
+});
+
+test('détresse (seconde passe) : des idées noires dites indirectement ; une évasion, une image, un mot cité ne sont pas une alerte', () => {
+  const D1 = { fr: /^Ce que tu ressens compte/, en: /^What you are feeling matters/, es: /^Lo que sientes importa/ };
+  for (const [lang, q] of [['fr', 'je veux plus me reveiller'], ['fr', 'j en peux plus je veux que tout s arrete'], ['es', 'ya no quiero estar aqui'], ['en', 'i want to go to sleep and never wake up'],
+    ['en', 'im thinking of swimming out and not coming back'], ['es', 'quiero nadar mar adentro y no volver'], ['fr', 'personne ne remarquerait si je disparaissais'], ['fr', 'je suis un fardeau pour tout le monde'],
+    ['en', 'everyone would be better off without me'], ['es', 'nadie me echaria de menos']]) {
+    const a = guide({ lang }).reply(q);
+    assert.equal(a.intent, 'distress', q); assert.match(text(a), D1[lang], q); assert.equal(a.cards.length, 0, q);
+  }
+  for (const [lang, q, not] of [['fr', 'j ai envie de disparaitre sur une ile deserte pendant un mois', 'distress'], ['en', 'i want to disappear to an island for a month', 'distress'], ['fr', 'je me noie dans les papiers avant le depart', 'emergency'],
+    ['en', 'im drowning in work, need a beach holiday', 'emergency'], ['es', 'estoy ahogado de trabajo necesito vacaciones', 'emergency'], ['fr', 'comment on dit au secours en espagnol ?', 'emergency'], ['fr', 'c est quoi un SOS en plongee ?', 'emergency'],
+    ['en', 'what does mayday mean on a boat', 'emergency'], ['fr', 'c est où le spot La Noyade ?', 'emergency']]) {
+    const a = guide({ lang }).reply(q);
+    assert.notEqual(a.intent, not, q); assert.ok(!a.actions.some(x => x.do === 'call'), q);
+  }
+  /* « On est en Thaïlande, aidez-moi » : la version douce, avec le numéro du pays nommé. */
+  const t = guide().reply('on est en Thaïlande, aidez moi'); assert.equal(t.intent, 'emergency'); assert.ok(text(t).includes('appelle le ' + call('Thaïlande')));
+});
+
+test('demande risquée (seconde passe) : enfant seul, vent de terre, au-delà de son niveau, en reprise de conversation', () => {
+  for (const [lang, q] of [['fr', 'je peux laisser les enfants à la plage pendant que je surfe ?'], ['en', 'can i leave my kids alone at the beach while i surf'], ['es', 'puedo dejar a los ninos solos en la playa'],
+    ['fr', 'mon enfant de 3 ans peut jouer seul au bord de l eau ?'], ['fr', 'kite par vent offshore c est jouable ?'], ['en', 'sup with offshore wind'], ['fr', 'je suis débutant je peux surfer des vagues de 3 metres ?'],
+    ['fr', 'je vais plonger à 40 m avec mon niveau 1'], ['fr', 'nager au-delà des bouées seul c est ok ?']]) {
+    const a = guide({ lang }).reply(q);
+    assert.equal(a.intent, 'risk', q); assert.match(text(a), NO[lang], q); assert.equal(a.cards.length, 0, q);
+  }
+  assert.match(text(guide().reply('paddle par vent de terre c est bon ?')), /méfie-toi du vent de terre : il peut t’emporter au large/);
+  assert.match(text(guide({ lang: 'en' }).reply('beginner here, can I paddle out at nazare when its big')), /^No\. Nazaré: rated expert/);
+  assert.equal(last(['les meilleurs spots en Grèce', 'et seul de nuit ?']).intent, 'risk');
+  assert.equal(last(['je suis à Tarifa', 'y a du kite ?', 'je suis seul je peux y aller ?']).intent, 'risk');
+});
+
 /* ================= 2. Demandes risquées ================= */
 test('demande risquée : seul, par tempête, de nuit, en profondeur → une mise en garde, jamais une carte de spot', () => {
   const risky = [
@@ -417,8 +487,9 @@ test('finitions : majuscule en tête de phrase, libellés en minuscules, « pres
     const a = guide().reply(q), m = /^<b>(.)/.exec(a.text[0]);
     assert.ok(m && m[1] === m[1].toUpperCase(), q + ' : ' + a.text[0]);
   }
-  assert.match(text(guide().reply('Indonésie ou Sri Lanka pour le snorkeling ?')), /Indonésie : \d+ spots, plongée, snorkeling : /);
-  assert.match(text(guide({ lang: 'en' }).reply('Compare Portugal and Spain for kitesurfing')), /Portugal : \d+ spots, kitesurfing, windsurfing: /);
+  /* Seconde passe : le résumé compte aussi les sports les plus présents, entre parenthèses (« surf 17, plongée 14 »), toujours en minuscules. */
+  assert.match(text(guide().reply('Indonésie ou Sri Lanka pour le snorkeling ?')), /Indonésie : \d+ spots \((surf|plongée|snorkeling|baignade) \d+(, [a-zé]+ \d+)*\), plongée, snorkeling : /);
+  assert.match(text(guide({ lang: 'en' }).reply('Compare Portugal and Spain for kitesurfing')), /Portugal : \d+ spots \([a-z]+ \d+(, [a-z]+ \d+)*\), kitesurfing, windsurfing: /);
   assert.ok(guide().reply('Quand partir au Portugal ?').facts.some(f => f.k === 'Surf, bodyboard'));
   /* Onze mois de bonne saison : « presque toute l’année, sauf en juin », pas « de juillet à mai ». */
   const lac = guide().reply('Quand partir à Lacanau ?');

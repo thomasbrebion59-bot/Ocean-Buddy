@@ -35,9 +35,10 @@ test('entités : pays en français, en anglais et en espagnol, alias et fautes ;
   for (const [q, c] of [['Espagne', 'Espagne'], ['Spain', 'Espagne'], ['España', 'Espagne'], ['au Maroc', 'Maroc'], ['Morocco', 'Maroc'], ['Marruecos', 'Maroc'],
     ['USA', 'États-Unis'], ['united states', 'États-Unis'], ['Indonesia', 'Indonésie'], ['indonsie', 'Indonésie'], ['portugual', 'Portugal'], ['New Zealand', 'Nouvelle-Zélande'],
     ['Sudáfrica', 'Afrique du Sud'], ['Brazil', 'Brésil'], ['the Philippines', 'Philippines']]) assert.deepEqual(U(q).countries, [c], q);
-  for (const [q, k] of [['à Bali', 'bali'], ['Hawaii', 'hawai'], ['Canary Islands', 'canaries'], ['mar rojo', 'mer rouge'], ['dans les Landes', 'landes']]) assert.deepEqual(U(q).places.map(p => p.key), [k], q);
+  for (const [q, k] of [['à Bali', 'bali'], ['Hawaii', 'hawai'], ['Canary Islands', 'canaries'], ['dans les Landes', 'landes']]) assert.deepEqual(U(q).places.map(p => p.key), [k], q);
   for (const [q, w] of [['en Asie', 'as'], ['in Europe', 'eu'], ['África', 'af'], ['south america', 'sa'], ['Océanie', 'oc']]) assert.equal(U(q).world, w, q);
-  for (const [q, grp] of [['aux Caraïbes', 'caraibes'], ['Caribbean', 'caraibes'], ['Southeast Asia', 'asie-se'], ['en Bretagne', 'bretagne']]) assert.equal(U(q).group, grp, q);
+  /* Seconde passe : la mer Rouge se lit dans les coordonnées (14 spots, pas seulement les 5 dont la fiche porte le nom). */
+  for (const [q, grp] of [['aux Caraïbes', 'caraibes'], ['Caribbean', 'caraibes'], ['Southeast Asia', 'asie-se'], ['en Bretagne', 'bretagne'], ['mar rojo', 'mer-rouge'], ['Red Sea', 'mer-rouge'], ['en mer Rouge', 'mer-rouge']]) assert.equal(U(q).group, grp, q);
   /* Chaque pays du catalogue est reconnu par son nom dans les trois langues. */
   for (const [fr, [en, es]] of Object.entries(D.lexique.countries)) for (const name of [fr, en, es]) assert.deepEqual(U(name).countries, [fr], name);
 });
@@ -396,7 +397,8 @@ test('budget, comparaison, faune : les repères de la fiche', () => {
   assert.ok(H.strip(a.text[0]).includes(zone.l) && H.strip(a.text[0]).includes(zone.s));
   assert.ok(a.facts.length && a.facts.every(x => zone.sp.some(sp => sp[0] === x.k && sp[4] === x.v)), 'espèces de la zone, mot pour mot');
   const turtles = guide().reply('Où voir des tortues ?');
-  assert.ok(turtles.cards.length === 3 && turtles.cards.every(c => { const sp = spot(c.id), zz = D.app.BIOZONE[D.app.SPOT_ZONE[sp.id]]; return /tortue/i.test(sp.fauna || '') || (zz && zz.sp.some(x => /tortue/i.test(x[0]))); }));
+  /* Seconde passe : la description de la fiche compte aussi (« des centaines de raies manta se rassemblent… » à Hanifaru). */
+  assert.ok(turtles.cards.length === 3 && turtles.cards.every(c => { const sp = spot(c.id), zz = D.app.BIOZONE[D.app.SPOT_ZONE[sp.id]]; return /tortue/i.test(sp.fauna || '') || /tortue/i.test(sp.desc || '') || (zz && zz.sp.some(x => /tortue/i.test(x[0]))); }));
 });
 
 /* ================= Chargement à la demande ================= */
