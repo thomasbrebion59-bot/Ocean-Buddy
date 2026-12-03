@@ -391,7 +391,10 @@
     else if(!noel.on&&band)band.remove();
     if(noel.on&&!sky){
       sky=document.createElement('canvas');sky.className='hf-noel-sky';sky.setAttribute('aria-hidden','true');
-      (home.querySelector(':scope>.hf-ambient')||home.firstElementChild)?.after(sky);
+      /* Juste après le fond d’ambiance, sinon tout en tête de l’accueil : jamais entre le grand titre (.as-large) et
+         l’ouverture (.hf-top). Posé entre les deux, il faisait déplacer l’ouverture par order() au montage, ce qui rejouait
+         son entrée (fadeUp, base.css) : sur le site, l’en-tête restait transparent juste après la levée du rideau. */
+      const amb=home.querySelector(':scope>.hf-ambient');if(amb)amb.after(sky);else home.prepend(sky);
       watchSky();
     }else if(!noel.on&&sky){stopSky();sky.remove();sky=null;}
   }
