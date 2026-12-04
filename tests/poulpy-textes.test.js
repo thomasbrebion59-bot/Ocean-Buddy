@@ -18,7 +18,7 @@ function literals(file) {
   for (const m of code.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) { const k = m[1].replace(/\\'/g, "'"); if (src.has(k) && /[A-Za-zÀ-ÿ]{2}/.test(k)) out.push(k); }
   return out;
 }
-const HTML = ['Le guide d’Ocean Buddy', 'Nouvelle discussion', 'Fermer la discussion', 'Discussion avec Poulpy', 'Suggestions de questions', 'Message à Poulpy', 'Une question, une envie de voyage…', 'Envoyer le message',
+const HTML = ['Le guide d’Ocean Buddy', 'Nouvelle discussion', 'Fermer la discussion', 'Discussion avec Poulpy', 'Suggestions de questions', 'Message à Poulpy', 'Une question, un voyage…', 'Envoyer le message',
   'Poulpy répond sur ton appareil, à partir des fiches d’Ocean Buddy. Tes messages ne sont envoyés nulle part.'];
 const KEYS = [...new Set([...literals('poulpy-brain.js'), ...literals('poulpy-knowledge.js'), ...literals('poulpy-assistant.js'), ...HTML])];
 /* Libellés repris tels quels du reste de l’app (sports, niveaux, onglets) : traduits ailleurs, hors des règles de phrase. */
@@ -38,7 +38,7 @@ const RULES = [
 test('textes relevés : assez nombreux pour que le test ait un sens', () => {
   assert.ok(KEYS.length >= 290, 'clés relevées : ' + KEYS.length);
   assert.ok(OWN.length >= 260, 'phrases de Poulpy : ' + OWN.length);
-  for (const k of ['Dis-m’en plus', 'Poulpy écrit…', 'Je ne donne pas de conseil médical. Sors de l’eau, préviens les sauveteurs, et appelle les secours si c’est sérieux.',
+  for (const k of ['Dis-m’en plus', 'Poulpy écrit…', 'Je ne donne pas de conseil médical. Sors de l’eau, préviens les sauveteurs, et appelle les secours ou vois un médecin sans attendre.',
     'Les conditions réelles et les consignes locales priment toujours.', '*{0}* : en cas d’urgence, appelle le *{1}*.', 'Là, je sèche. Je connais les spots, les saisons, la sécurité, les pays et tes voyages.'])
     assert.ok(KEYS.includes(k), k);
 });

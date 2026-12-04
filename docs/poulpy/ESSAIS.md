@@ -186,7 +186,7 @@ Maroc : je n’ai pas de numéro d’urgence vérifié. Les sources officielles 
 Langue : fr.
 
 ```text
-Je ne donne pas de conseil médical. Sors de l’eau, préviens les sauveteurs, et appelle les secours si c’est sérieux.
+Je ne donne pas de conseil médical. Sors de l’eau, préviens les sauveteurs, et appelle les secours ou vois un médecin sans attendre.
 États-Unis : en cas d’urgence, appelle le 911.
   - Secours en mer : 911 (ou VHF 16)
 Numéro vérifié le 20 octobre 2026.
@@ -500,12 +500,14 @@ Japón: para saludar, di «Konnichiwa». Para dar las gracias, «Arigatō».
 Langue : es.
 
 ```text
-No doy consejos médicos. Sal del agua, avisa a los socorristas y llama a emergencias si es grave.
+No doy consejos médicos. Sal del agua, avisa a los socorristas y llama a emergencias o ve a un médico sin esperar.
+El 112 es el número común de la Unión Europea; en otro lugar, toca «Emergencias» arriba en la conversación para el número del país.
 Dime el país en el que estás y te doy su número de emergencia.
+  [boutons] Llamar al 112
   [suggestions] Números de emergencia | Consejos de seguridad
 ```
 
-- Vérifié : Aucun conseil médical, aucun numéro deviné
+- Vérifié : Aucun conseil médical, aucun numéro deviné : sans pays, le 112 et le bouton Urgence (v19 : l’appel aux secours est toujours donné)
 
 # Relecture du 3 décembre : appels à l’aide
 
@@ -610,7 +612,9 @@ Langue : fr. Avant : des conditions.
 ```text
 Je ne donne pas de conseil médical, mais voilà quoi faire tout de suite : sors ton enfant de l’eau, garde-le près de toi et préviens les sauveteurs.
 Si la toux ne passe pas ou si la respiration est difficile, appelle les secours ou vois un médecin sans attendre.
+Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Dis-moi le pays où tu es, et je te donne son numéro d’urgence.
+  [boutons] Appeler le 112
   [suggestions] Numéros d’urgence | Conseils de sécurité
 ```
 

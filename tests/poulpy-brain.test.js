@@ -324,7 +324,9 @@ test('santé et plongée : aucun conseil au-delà des fiches, et jamais le numé
     const a = g.reply(q);
     assert.equal(a.intent, 'medical', q);
     assert.match(a.text[0], /^Je ne donne pas de conseil médical\./);
-    assert.ok(!a.facts.length && !a.actions.length, 'pas de numéro tiré de la conversation : ' + q);
+    /* v19 : un signe en cours donne toujours l’appel aux secours ; sans pays dans le message, c’est le 112 et le bouton Urgence,
+       jamais le numéro du pays de la conversation passée (l’Indonésie). */
+    assert.ok(!a.facts.length && a.actions.every(x => x.do === 'call' && x.tel === '112'), 'pas de numéro tiré de la conversation : ' + q);
     assert.doesNotMatch(text(a), /rince|vinaigre|eau chaude|désinfecte|applique|urine|pommade|comprime|rinse|vinegar|enjuaga|vinagre/i, q);
   }
   assert.match(text(guide().reply('accident de décompression')), /Pour la plongée, je m’en tiens aux fiches/);

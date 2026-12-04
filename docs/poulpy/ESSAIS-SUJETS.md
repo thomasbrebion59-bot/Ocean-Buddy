@@ -80,12 +80,14 @@ Langue : fr. Avant : « Sors de l’eau, préviens les sauveteurs ».
 
 ```text
 Aïe, pas drôle pour un enfant. Je ne donne pas de soin : pour un coup de soleil, demande conseil à un pharmacien ou à un médecin.
-Avec de la fièvre ou un malaise, vois un médecin sans attendre, et appelle les secours si ça s’aggrave.
+Avec de la fièvre ou un malaise, vois un médecin sans attendre, ou appelle les secours.
+Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Dis-moi le pays où tu es, et je te donne son numéro d’urgence.
+  [boutons] Appeler le 112
   [suggestions] Numéros d’urgence | Conseils de sécurité
 ```
 
-- Vérifié : Santé : aucun soin donné, un pharmacien ou un médecin, les secours si ça s’aggrave ; personne n’est dans l’eau
+- Vérifié : Santé : aucun soin donné, un pharmacien ou un médecin, ou les secours avec leur bouton (v19 : plus de « si ça s’aggrave ») ; personne n’est dans l’eau
 
 ## 6. j’ai des fourmillements et mal aux articulations après ma plongée
 
@@ -93,10 +95,11 @@ Langue : fr. Avant : trois cartes de spots de plongée.
 
 ```text
 Je ne donne pas de conseil médical. Des symptômes après une plongée se prennent au sérieux : appelle les secours tout de suite et préviens ton centre de plongée.
+Préviens quelqu’un près de toi, et ne reste pas seul.
 Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.
 Dis-moi le pays où tu es, et je te donne son numéro d’urgence.
   [boutons] Appeler le 112
-  [suggestions] Numéros d’urgence | Conseils de sécurité
+  [suggestions] France | Portugal | Indonésie
 ```
 
 - Vérifié : Symptômes après une plongée : les secours tout de suite, le centre de plongée, aucune carte

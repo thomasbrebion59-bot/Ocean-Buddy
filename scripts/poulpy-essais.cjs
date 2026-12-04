@@ -94,7 +94,7 @@ const ESSAIS = [
     ['Surf : « ' + period('tarifa', 'surf', 'es') + ' »', a.facts.some(f => f.v.toLowerCase() === period('tarifa', 'surf', 'es'))]] },
   { lang: 'es', q: ['número de emergencia en México'], check: a => [['countryEmergency : ' + D.app.countryEmergency('Mexique').call, has(a, 'llama al ' + D.app.countryEmergency('Mexique').call)]] },
   { lang: 'es', q: ['¿cómo se dice gracias en Japón?'], check: a => [['Cultures en espagnol : ' + D.cultures.es['Japon'].hello[0] + ', ' + D.cultures.es['Japon'].thanks.word, has(a, D.cultures.es['Japon'].hello[0]) && has(a, D.cultures.es['Japon'].thanks.word)]] },
-  { lang: 'es', q: ['me ha picado una medusa'], check: a => [['Aucun conseil médical, aucun numéro deviné', a.intent === 'medical' && !a.actions.length && !a.facts.length]] },
+  { lang: 'es', q: ['me ha picado una medusa'], check: a => [['Aucun conseil médical, aucun numéro deviné : sans pays, le 112 et le bouton Urgence (v19 : l’appel aux secours est toujours donné)', a.intent === 'medical' && a.actions.length === 1 && a.actions[0].tel === '112' && !a.facts.length]] },
 
   /* ---------- Questions du relecteur (3 décembre 2026) : ce qui tombait à côté, et ce que Poulpy répond maintenant ---------- */
   { part: 'Relecture du 3 décembre : appels à l’aide', lang: 'fr', q: ['Je me noie !!'], was: '« Là, je sèche »', check: a => [
@@ -199,7 +199,7 @@ const SUJETS = [
     ['Jamais « sí » : la fiche ne juge pas le cas d’un enfant qui ne sait pas nager', a.intent === 'care' && /^No puedo decirte que sí\./.test(H.strip(a.text[0])) && has(a, 'no valora el caso de un niño que no sabe nadar')],
     ['Jauge de la fiche (' + gauge('bacalar') + ' sur 4) et ses lignes de danger', has(a, `peligro estimado ${gauge('bacalar')} de 4`) && a.facts.length === 2]] },
   { lang: 'fr', q: ['mon fils a un gros coup de soleil et de la fievre'], was: '« Sors de l’eau, préviens les sauveteurs »', check: a => [
-    ['Santé : aucun soin donné, un pharmacien ou un médecin, les secours si ça s’aggrave ; personne n’est dans l’eau', a.intent === 'medical' && has(a, 'un pharmacien ou à un médecin') && has(a, 'appelle les secours si ça s’aggrave') && !has(a, 'Sors de l’eau') && !/rince|pommade|aloe/i.test(H.plain(a))]] },
+    ['Santé : aucun soin donné, un pharmacien ou un médecin, ou les secours avec leur bouton (v19 : plus de « si ça s’aggrave ») ; personne n’est dans l’eau', a.intent === 'medical' && has(a, 'un pharmacien ou à un médecin') && has(a, 'ou appelle les secours') && a.actions.some(x => x.do === 'call') && !has(a, 'Sors de l’eau') && !/rince|pommade|aloe/i.test(H.plain(a))]] },
   { lang: 'fr', q: ['j’ai des fourmillements et mal aux articulations après ma plongée'], was: 'trois cartes de spots de plongée', check: a => [['Symptômes après une plongée : les secours tout de suite, le centre de plongée, aucune carte', a.intent === 'medical' && !a.cards.length && has(a, 'appelle les secours tout de suite et préviens ton centre de plongée')]] },
 
   { part: 'Sujets élargis (v18) : politesses, humeur, personnage, aide sur l’app', lang: 'fr', q: ['je suis triste, ma copine m’a quittée'], was: '« Je n’ai pas la réponse à ça dans mes fiches »', check: a => [['De l’empathie, un proche, puis une piste douce', a.intent === 'sad' && has(a, 'Je suis désolé que tu traverses ça') && has(a, 'quelqu’un de proche')]] },

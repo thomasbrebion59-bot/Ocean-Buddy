@@ -131,7 +131,7 @@ test('santé : la consigne suit ce qui est décrit (coup de soleil, tasse bue, s
     assert.match(text(a), /Dis-moi le pays où tu es|Tell me the country you are in|Dime el país en el que estás/, q);
     assert.ok(a.chips.length >= 2 && !a.chips.some(c => c.act.intent === 'where'), q);
   }
-  assert.match(text(ask('fr', 'mon fils a un gros coup de soleil et de la fievre')), /Avec de la fièvre ou un malaise, vois un médecin sans attendre, et appelle les secours si ça s’aggrave/);
+  assert.match(text(ask('fr', 'mon fils a un gros coup de soleil et de la fievre')), /Avec de la fièvre ou un malaise, vois un médecin sans attendre, ou appelle les secours\./);
   /* Tasse bue : on parle de l’enfant, les sauveteurs, les secours ou un médecin si la toux persiste, le pays pour le numéro. */
   for (const [lang, q, kid] of [['fr', 'mon fils a bu la tasse, il tousse un peu, je fais quoi ?', /sors ton enfant de l’eau, garde-le près de toi/], ['en', 'my toddler swallowed sea water what do i do', /get your child out of the water, keep them close to you/],
     ['es', 'mi hija se ha tragado agua y tose mucho', /saca al niño del agua, mantenlo cerca de ti/]]) {
@@ -1267,7 +1267,7 @@ const SECONDE = [
   }],
   [3, 'plaie de corail gonflée et chaude : un pharmacien ou un médecin, le numéro du pays (avant : la faune)', () => {
     const a = ask('en', 'i got a coral cut on my foot and its swollen and hot');
-    assert.equal(a.intent, 'medical'); assert.match(text(a), /^I do not give medical advice\. See a pharmacist or a doctor quickly, and call the emergency services if it gets worse\./); assert.match(text(a), /Tell me the country you are in/); assert.doesNotMatch(text(a), /Wildlife/);
+    assert.equal(a.intent, 'medical'); assert.match(text(a), /^I do not give medical advice\. See a pharmacist or a doctor quickly, or call the emergency services\./); assert.match(text(a), /Tell me the country you are in/); assert.doesNotMatch(text(a), /Wildlife/);
   }],
   [4, 'coup à la tête qui saigne, en espagnol et en anglais : l’appel à l’aide, comme en français (avant : « si es grave »)', () => {
     for (const [lang, q] of [['es', 'mi amigo se golpeó la cabeza contra el arrecife y está sangrando'], ['en', 'my buddy hit his head on the reef and hes bleeding'], ['fr', 'mon pote s’est cogné la tête sur le récif et il saigne beaucoup']]) {
