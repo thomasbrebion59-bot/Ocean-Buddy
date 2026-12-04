@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'a3b8a7a71146';
+  const POULPY_V = 'd553e39e6aae';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -158,6 +158,8 @@
       else if (a.do === 'countries') go('pays');
     } catch (e) {}
   }
+  /* v19, quatrième passe : une espace insécable entre un nombre et son unité (« 16 °C ») et dans « VHF 16 » : jamais coupés en fin de ligne. */
+  const nb = s => String(s == null ? '' : s).replace(/\d °[CF]|\bVHF \d/g, m => m.replace(' ', '\u00a0'));
   function cardNode(c) {
     const b = el('button', 'pc-card'); b.type = 'button';
     const ph = el('span', 'pc-card-ph'), src = typeof spotPhotoUrl === 'function' ? spotPhotoUrl(c.id, 480) : null;
@@ -166,7 +168,7 @@
     /* Le nom du bouton est son contenu entier (lieu, niveau, saison, eau), précédé de son action pour un lecteur d’écran. */
     tx.append(el('span', 'sr-only', t('Ouvrir la fiche') + (lang() === 'fr' ? ' : ' : ': ')), el('b', '', c.title), el('small', '', c.sub));
     if (c.tags.length) tx.append(el('span', 'pc-card-tags', c.tags.join(', ')));
-    for (const line of c.lines) tx.append(el('span', 'pc-card-line', line));
+    for (const line of c.lines) tx.append(el('span', 'pc-card-line', nb(line)));
     b.append(ph, tx);
     b.addEventListener('click', () => run({ do: 'spot', id: c.id }));
     return b;
@@ -191,7 +193,7 @@
   function botMessage(ans) {
     const m = el('div', 'msg.bot.pc-msg'), stack = NO_I18N(el('div', 'pc-stack')), parts = [];
     const bubble = el('div', 'bubble2');
-    const para = html => { const p = el('p'); p.innerHTML = html; bubble.append(p); parts.push(p); };
+    const para = html => { const p = el('p'); p.innerHTML = nb(html); bubble.append(p); parts.push(p); };
     const calls = (ans.actions || []).filter(a => a.do === 'call' && a.tel);
     const early = calls.length && ans.text.length && (ans.net || ans.prudent || SAFETY.has(ans.intent)) ? Math.max(1, Math.min(ans.text.length, ans.callAt || 1)) : 0;
     ans.text.forEach((html, i) => {
@@ -200,7 +202,7 @@
     });
     if (ans.facts.length) {
       const ul = el('ul', 'pc-facts');
-      for (const f of ans.facts) { const li = el('li'); if (f.k) li.append(el('b', '', f.k), document.createTextNode(' ')); li.append(el('span', '', f.v)); ul.append(li); }
+      for (const f of ans.facts) { const li = el('li'); if (f.k) li.append(el('b', '', f.k), document.createTextNode(' ')); li.append(el('span', '', nb(f.v))); ul.append(li); }
       bubble.append(ul); parts.push(ul);
     }
     (ans.after || []).forEach(para);
@@ -271,12 +273,12 @@
   function sosRender(d) {
     const nodes = [];
     /* La consigne et le numéro, puis les boutons d’appel tout de suite, puis les autres lignes (secours en mer, d’où vient le pays). */
-    for (const html of d.text) { const p = el('p'); p.innerHTML = html; nodes.push(p); }
+    for (const html of d.text) { const p = el('p'); p.innerHTML = nb(html); nodes.push(p); }
     const row = el('div', 'pc-actions');
     for (const a of d.actions) { const b = el('a', a.secondary ? 'pc-act.is-call2' : 'pc-act.is-call', a.label); b.href = 'tel:' + a.tel; row.append(b); }
     if (row.childNodes.length) nodes.push(row);
-    if (d.facts.length) { const ul = el('ul', 'pc-facts'); for (const f of d.facts) ul.append(el('li', '', f.v)); nodes.push(ul); }
-    for (const html of d.after) { const p = el('p', 'pc-sos-small'); p.innerHTML = html; nodes.push(p); }
+    if (d.facts.length) { const ul = el('ul', 'pc-facts'); for (const f of d.facts) ul.append(el('li', '', nb(f.v))); nodes.push(ul); }
+    for (const html of d.after) { const p = el('p', 'pc-sos-small'); p.innerHTML = nb(html); nodes.push(p); }
     if (d.countries.length) {
       const pick = el('div', 'pc-sos-pick'), lab = el('label', '', t('Choisir le pays')), sel = el('select');
       lab.htmlFor = sel.id = 'chatSosCountry';

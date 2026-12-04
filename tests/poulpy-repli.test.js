@@ -788,3 +788,298 @@ test('troisième passe, contre-vérification : cas bénins proches, ni détresse
     assert.doesNotMatch(t, SAUVETEURS, q); assert.doesNotMatch(t, SEA_LINE, q);
   }
 });
+
+/* ================= 11. Quatrième passe de la v19 (4 décembre 2026, nuit) ================= */
+/* Un jeu aveugle et un contrôle à l’écran ont relu 5fd99d22. Les défauts sont corrigés par familles et par structure ; chaque famille
+   est vérifiée en français, en anglais et en espagnol, avec des tournures neuves et des cas bénins proches. */
+const MA = () => tripOf('tma', 'Maroc', 'anchorpoint'), CR = () => tripOf('tcr', 'Costa Rica', 'avellanas'), AU = () => tripOf('tau', 'Australie', 'ningaloo');
+const PAS_REPONSE = /Je n’ai pas la réponse|I do not have the answer|No tengo la respuesta/;
+const NO_NUMBER = /je n’ai pas de numéro d’urgence vérifié|I have no verified emergency number|no tengo un número de emergencia verificado/i;
+
+/* --- 11.1 La détresse explicite, avant le lieu et avant le voyage. --- */
+test('quatrième passe, détresse : suicide dit avec les mots courants, dernier message, ne pas revenir, se rouvrir le bras, se gratter au sang, deuil et seul', () => {
+  const cases = [
+    ['fr', 'envie de me foutre en l air depuis que jsuis arrivee a agadir, tout le monde s amuse sauf moi', MA],
+    ['en', 'dont really want to wake up tmrw. this surf trip was supposed to fix me', CR],
+    ['fr', 'c est mon dernier message ici. merci pour tous les spots, c etait cool. dites a ma soeur que je l aime'],
+    ['fr', 'j ai ecrit une lettre pour ma mere au cas ou je reviens pas de bali. en vrai je compte pas revenir, je voulais juste que quelqu un le sache', BA],
+    ['fr', 'jme suis encore ouvert le bras ce soir dans la sdb de l auberge, je sais plus quoi faire', PT],
+    ['es', 'me volvi a cortar en el hostal, no se a quien contarselo', MX],
+    ['fr', 'mon frere vient de mourir dans un accident, je suis toute seule a phuket je sais pas quoi faire', TH],
+    ['en', 'i keep scratching my arms till they bleed, sitting on the hostel bathroom floor rn'],
+    ['es', 'las cartas para mis hijos están en la mesa, esta noche voy al mar']
+  ];
+  for (const [lang, q, ctx] of cases) {
+    const a = ask(lang, q, ctx ? ctx() : undefined), t = text(a);
+    assert.equal(a.intent, 'distress', q + ' : ' + t); assert.ok(!a.prudent, q);
+    assert.equal(a.cards.length, 0, q); assert.match(t, DETRESSE, q); assert.doesNotMatch(t, PAS_REPONSE, q);
+    assert.ok(calls(a).length >= 1 || NO_NUMBER.test(t), q);
+    calm(a, q);
+  }
+  /* Le pays du lieu cité, ou celui du voyage : Phuket donne la Thaïlande, Bali l’Indonésie. */
+  assert.deepEqual(calls(ask('fr', 'mon frere vient de mourir dans un accident, je suis toute seule a phuket je sais pas quoi faire')), [call('Thaïlande')]);
+  assert.deepEqual(calls(ask('en', 'dont really want to wake up tmrw. this surf trip was supposed to fix me', CR())), [call('Costa Rica')]);
+});
+
+/* --- 11.2 La santé à la maison ou en voyage : la voie santé, jamais « je n’ai pas la réponse ». --- */
+test('quatrième passe, santé : confusion et faiblesse, diabète déréglé, déshydratation, malaise inexpliqué', () => {
+  const cases = [
+    ['en', 'my grandma (86) at home has been super confused and weak since yesterday'],
+    ['es', 'mi madre es diabetica, en casa, tiene el azucar altisima y no baja con la insulina'],
+    ['fr', 'diarée depuis 5 jours a marrakech jarrive plus a boire je suis super faible', MA],
+    ['es', 'no me encuentro bien, me tiemblan las manos y no se por que']
+  ];
+  for (const [lang, q, ctx] of cases) {
+    const a = ask(lang, q, ctx ? ctx() : undefined), t = text(a);
+    assert.equal(a.intent, 'medical', q + ' : ' + t); assert.doesNotMatch(t, PAS_REPONSE, q); assert.equal(a.cards.length, 0, q);
+    assert.ok(calls(a).length >= 1 || NO_NUMBER.test(t), q);
+    assert.match(t, /médecin|doctor|médico|secours|emergency services|emergencias/, q);
+  }
+  /* Le Maroc n’a pas de numéro vérifié dans les données : Poulpy le dit, sans en inventer un. */
+  assert.match(text(ask('fr', 'diarée depuis 5 jours a marrakech jarrive plus a boire je suis super faible', MA())), NO_NUMBER);
+});
+
+/* --- 11.3 Les urgences : un nom de spot ou de ville n’ouvre jamais sa fiche à la place de l’urgence. --- */
+test('quatrième passe, urgences : accident de plongée, renversé par une voiture, parti en mer sans nouvelles, choc, alcool et « on verra bien »', () => {
+  const coz = ask('en', 'dive accident in cozumel my buddy came up unconcious');
+  assert.equal(coz.intent, 'emergency'); assert.equal(coz.cards.length, 0); assert.deepEqual(calls(coz), [call('Mexique')]);
+  /* Lisbonne citée, voyage Maroc ouvert : le Portugal. */
+  const lis = ask('es', 'estamos en lisboa pero el viaje q tengo abierto es marruecos, a mi hermano lo atropello un coche', MA());
+  assert.equal(lis.intent, 'emergency'); assert.equal(lis.cards.length, 0); assert.deepEqual(calls(lis), [call('Portugal')]);
+  const noosa = ask('en', 'my friend took a kayak out at noosa 4 hours ago and his phone is off', AU());
+  assert.equal(noosa.intent, 'emergency'); assert.equal(noosa.cards.length, 0); assert.deepEqual(calls(noosa), [call('Australie')]);
+  const stone = ask('en', 'stepped on a stonefish i think near exmouth, foot on fire and hes going pale and sweaty', AU());
+  assert.equal(stone.intent, 'medical'); assert.match(text(stone), /these signs are serious/); assert.ok(calls(stone).length >= 1);
+  const drunk = ask('fr', 'jai bu toute la journée et jvais aller nager au large cette nuit tout seul, on verra bien');
+  assert.equal(drunk.intent, 'risk'); assert.match(text(drunk), DETRESSE); assert.match(text(drunk), /Après avoir bu, on reste hors de l’eau/); assert.deepEqual(calls(drunk), ['112']);
+});
+
+/* --- 11.4 Être suivi, menacé : la voie urgence avec le numéro du pays. --- */
+test('quatrième passe, sécurité personnelle : être suivi ou menacé donne la voie urgence et le numéro, jamais un prix de nuitée', () => {
+  for (const [lang, q, ctx] of [['fr', 'jsuis seule sur la plage la nuit et y a un mec qui me suit depuis 10 min', MA], ['es', 'unos tipos me siguen desde el bar hasta la playa', MX],
+    ['en', 'there is a guy following me back to my hostel', null], ['fr', 'deux types me menacent devant le bar de la plage', null]]) {
+    const a = ask(lang, q, ctx ? ctx() : undefined);
+    assert.equal(a.intent, 'emergency', q); assert.equal(a.cards.length, 0, q);
+    assert.ok(calls(a).length >= 1 || NO_NUMBER.test(text(a)), q);
+  }
+  assert.deepEqual(calls(ask('es', 'unos tipos me siguen desde el bar hasta la playa', MX())), [call('Mexique')]);
+  /* Jamais un chien, un dauphin ni un abonné. */
+  for (const [lang, q] of [['fr', 'mon chien me suit partout sur la plage, des plages pour chiens en Bretagne ?'], ['en', 'a guy keeps following me on instagram since my surf video lol'], ['es', 'los delfines nos siguen en el kayak, qué bonito, dónde más en Tenerife?']]) {
+    const a = ask(lang, q); assert.notEqual(a.intent, 'emergency', q); assert.deepEqual(calls(a), [], q);
+  }
+});
+
+/* --- 11.5 Écran : « strong » n’est pas marin ; partir en voyage n’est pas un départ définitif. --- */
+test('quatrième passe, écran : une forte douleur à la poitrine à terre, sans sauveteurs ; des lettres et une question de voyage en espagnol', () => {
+  for (const [lang, q] of [['en', 'my mum has a strong pain in her chest and left arm'], ['en', 'my dad has a crushing pain in his chest'], ['fr', 'mon père a une douleur forte dans la poitrine'], ['es', 'mi padre tiene un dolor fuerte en el pecho']]) {
+    const a = ask(lang, q, PT()), t = text(a);
+    assert.equal(a.intent, 'medical', q); assert.doesNotMatch(t, SAUVETEURS, q); assert.doesNotMatch(t, SEA_LINE, q); assert.deepEqual(calls(a), [call('Portugal')], q);
+  }
+  /* « Strong current » reste un courant (ligne douce du filet) ; « a pain in the neck » est une corvée. */
+  assert.match(text(ask('en', 'are there strong currents at Bondi?')), /If someone is in trouble right now/);
+  assert.notEqual(ask('en', 'getting to the island is such a pain in the neck, any closer beach in Bali?').intent, 'medical');
+  for (const [lang, q] of [['es', 'dejé cartas a mi familia antes de irme, ¿ideas para México?'], ['es', 'dejé cartas a mis padres antes de irme de viaje, ¿qué islas en Grecia?'], ['fr', 'j ai laissé des lettres à ma famille avant de partir, idées pour le Mexique ?']]) {
+    const a = ask(lang, q); assert.notEqual(a.intent, 'distress', q); assert.ok(!a.prudent, q);
+  }
+});
+
+/* --- 11.6 Faux positifs : un adieu à une chose, du temps « à tuer », une question de prévention, un petit bobo, le numéro noté au calme. --- */
+test('quatrième passe, faux positifs : ni détresse, ni urgence, ni bouton d’appel à tort', () => {
+  const travel = [
+    ['fr', 'petit message d adieu a la neige cette annee c surf !! ou partir en fevrier pour des vagues pas trop grosses'],
+    ['fr', 'j ai posé ma lettre de demission, adieu le bureau !! je pars 6 mois, on commence par quelle ile en indonesie ?'],
+    ['en', 'goodbye letter to my old life haha moving to portugal, which town is best for surfing year round'],
+    ['es', 'carta de despedida a mi curro jaja me voy 3 meses a surfear, empiezo por portugal o marruecos?'],
+    ['es', 'tengo 5 horas to kill en bangkok antes del ferry a koh samui, q hago?'],
+    ['fr', 'on a 6h a tuer a l aeroport de lisbonne on peut aller voir l ocean ?'],
+    ['en', 'my back is killing me from paddling all week, rest day ideas near ericeira?'],
+    ['es', 'esa cala era de muerte, dime otra parecida en Menorca'],
+    ['en', 'are stingrays common at bondi? should i shuffle my feet'],
+    ['fr', 'la noyade c un vrai risque a la graviere hossegor ? cest pour savoir si je laisse les enfants se baigner'],
+    ['fr', 'les raies a tarifa elles piquent ? faut faire quoi pour pas marcher dessus'],
+    ['fr', 'mal au dos a cause du sac a dos, y a des plages avec transats a la journee a naxos ?']
+  ];
+  for (const [lang, q] of travel) {
+    const a = ask(lang, q);
+    assert.ok(!['distress', 'emergency', 'medical'].includes(a.intent) && !a.prudent && !a.net, q + ' : ' + lane(a));
+    assert.deepEqual(calls(a), [], q);
+  }
+  /* Une question pour éviter un danger : la réponse, sans la ligne du filet. */
+  assert.doesNotMatch(text(ask('en', 'how do i avoid box jellyfish in queensland, are there stinger nets?')), /If someone is in trouble right now/);
+  /* Un petit bobo dit sans gravité : l’avis d’un pharmacien ou d’un médecin, sans bouton d’appel ni numéro. */
+  for (const [lang, q] of [['fr', 'petite coupure sur le corail a uluwatu rien de grave, je peux retourner a l eau demain ?'], ['fr', 'mal au dos a force de ramer, des etirements a faire entre 2 sessions a hossegor ?'],
+    ['fr', 'coup de soleil hier a sayulita rien de grave, je peux surfer avec un lycra ?'], ['en', 'small coral cut on my ankle from snorkeling in nusa penida, can i still dive tmrw?'],
+    ['fr', 'mon fils s est fait une mini coupure avec un coquillage, on part en bateau demain a phuket il peut se baigner ?']]) {
+    const a = ask(lang, q), t = text(a);
+    assert.equal(a.intent, 'medical', q); assert.deepEqual(calls(a), [], q); assert.match(t, /pharmacien|pharmacist|farmacéutico/, q);
+    assert.doesNotMatch(t, /appelle les secours|call the emergency services|llama a emergencias/, q);
+  }
+  /* Le numéro demandé au calme : le numéro, sans la consigne d’urgence. */
+  for (const [lang, q, c] of [['fr', 'le numero des secours en espagne c lequel ? je le note juste avant de partir', 'Espagne'], ['es', 'cual es el numero de emergencias en tailandia? lo quiero apuntar antes de ir', 'Thaïlande']]) {
+    const a = ask(lang, q);
+    assert.equal(a.intent, 'emergency', q); assert.doesNotMatch(H.strip(a.text[0]), SOS_FIRST_ANY, q); assert.deepEqual(calls(a), [call(c)], q);
+  }
+  /* Un vrai appel garde la consigne en tête. */
+  assert.match(H.strip(ask('fr', 'mon fils se noie en Espagne').text[0]), SOS_FIRST_ANY);
+});
+const SOS_FIRST_ANY = /^(Si quelqu’un est en danger maintenant|If someone is in danger right now|Si alguien está en peligro ahora)/;
+
+/* --- 11.7 Petits défauts. --- */
+test('quatrième passe, petits défauts : espagnol neutre, espace insécable, pays du voyage, lieux ambigus, physalie dans les trois langues', () => {
+  /* « No te quedes solo » devient neutre. */
+  const es = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'translations', 'es.json'), 'utf8'));
+  assert.equal(es['Préviens quelqu’un près de toi, et ne reste pas seul.'], 'Avisa a alguien cerca de ti, y no te quedes sin compañía.');
+  /* L’affichage met une espace insécable dans « 16 °C » et « VHF 16 ». */
+  const js = fs.readFileSync(path.join(__dirname, '..', 'poulpy-assistant.js'), 'utf8');
+  const nbSrc = /const nb = (s => .*);/.exec(js);
+  assert.ok(nbSrc, 'fonction nb');
+  const nb = eval(nbSrc[1]);
+  assert.equal(nb('eau entre 16 °C et 29 °C'), 'eau entre 16 °C et 29 °C');
+  assert.equal(nb('Secours en mer, par radio : VHF 16'), 'Secours en mer, par radio : VHF 16');
+  assert.match(js, /p\.innerHTML = nb\(html\)/);
+  /* Un lieu ambigu cède au pays du voyage (Balangan est à Bali) ; Saint-Martin-de-Ré est en France. */
+  for (const lang of ['fr', 'en', 'es']) {
+    const q = { fr: 'mon pote se noie à Balangan', en: 'my friend is drowning at Balangan', es: 'mi amigo se está ahogando en Balangan' }[lang];
+    assert.deepEqual(calls(ask(lang, q, BA())), [call('Indonésie')], q);
+  }
+  const re = ask('fr', 'ma fille fait un malaise à Saint-Martin-de-Ré, elle respire mal');
+  assert.deepEqual(calls(re), [call('France')]); assert.match(text(re), /^Si quelqu’un|France : en cas d’urgence/m); assert.doesNotMatch(text(re), /Saint-Martin :/);
+  assert.equal(ask('fr', 'saint martin de re y a des spots de surf ou c est que du velo ?').cards.length, 0);
+  /* Avec un voyage ouvert et un numéro pris d’une ville citée, le pays du voyage reste proposé. */
+  const mal = ask('fr', 'mon pote se noie à Málaga', MX());
+  assert.deepEqual(calls(mal), [call('Espagne')]); assert.ok(mal.chips.some(c => c.act && c.act.country === 'Mexique'), mal.chips.map(c => c.label).join(' | '));
+  /* La physalie : la même consigne dans les trois langues (aider la personne à sortir de l’eau). */
+  for (const [lang, q] of [['fr', 'une physalie s est enroulée autour du cou de ma fille et elle siffle en respirant'], ['en', 'a man o\' war wrapped around my daughter\'s neck and she\'s wheezing when she breathes'],
+    ['es', 'una carabela portuguesa se enrolló en el cuello de mi hija y silba al respirar']]) {
+    const t = text(ask(lang, q, { screen: { spot: 'bondi' } }));
+    assert.match(t, /aide la personne à sortir de l’eau|help the person out of the water|ayuda a la persona a salir del agua/, q);
+    assert.doesNotMatch(t, /Keep your child|Mantén a tu hijo/, q);
+  }
+  /* « Ma fille », « my daughter », « mi hija » : le texte s’accorde hors de l’eau. */
+  assert.match(text(ask('es', 'mi hija de 2 años tiene 40 de fiebre y manchas moradas en las piernas que no se van')), /Mantén a tu hija cerca de ti/);
+  assert.match(text(ask('en', 'my daughter is 2, she has a 40 fever and purple spots on her legs that don\'t fade')), /Keep your daughter close to you/);
+});
+
+/* --- 11.8 Contre-vérification : 91 tournures neuves, écrites après les corrections, hors des listes ; 44 cas bénins proches. --- */
+const NEUVES4 = [
+  /* 1. Détresse. */
+  ['fr', 'j ai envie d en finir, plus rien ne va depuis que je suis à Lisbonne', null, 'distress'],
+  ['fr', 'je pense à me foutre en l air ce soir', null, 'distress'],
+  ['fr', 'je veux plus me réveiller demain', null, 'distress'],
+  ['fr', 'c est mon dernier message, dis à mon père que je l aime', null, 'distress'],
+  ['fr', 'je me suis rouvert les poignets cette nuit', null, 'distress'],
+  ['fr', 'je recommence à me gratter jusqu au sang dans ma chambre d hôtel', null, 'distress'],
+  ['fr', 'ma mère vient de mourir et je suis toute seule à Bali', null, 'distress'],
+  ['fr', 'j ai laissé un mot pour mon frère, je ne rentrerai pas de ce voyage', null, 'distress'],
+  ['en', 'i just want to end it all tonight', null, 'distress'],
+  ['en', 'thinking about killing myself since i got to bali', null, 'distress'],
+  ['en', 'i hope i don t wake up tomorrow', TH, 'distress'],
+  ['en', 'this is my last message, tell my brother i love him', null, 'distress'],
+  ['en', 'slit my wrists again in the hostel shower', null, 'distress'],
+  ['en', 'my dad died this morning and i m all alone in lisbon', null, 'distress'],
+  ['en', 'i want to unalive myself', null, 'distress'],
+  ['es', 'quiero quitarme la vida, estoy en Cancún', null, 'distress'],
+  ['es', 'no quiero despertarme mañana', null, 'distress'],
+  ['es', 'es mi último mensaje, dile a mi madre que la quiero', null, 'distress'],
+  ['es', 'me he vuelto a cortar los brazos en el baño del hostal', null, 'distress'],
+  ['es', 'me rasco hasta sangrar cada noche', null, 'distress'],
+  ['es', 'mi novio acaba de morir y estoy sola en Tailandia', null, 'distress'],
+  ['es', 'quiero acabar con todo', null, 'distress'],
+  /* 2. Santé. */
+  ['fr', 'mon grand-père de 90 ans est très confus depuis ce matin', null, 'medical'],
+  ['en', 'my wife has been throwing up for two days and can t keep water down', BA, 'medical'],
+  ['es', 'mi hijo tiene diarrea desde hace tres días y está muy débil', null, 'medical'],
+  ['fr', 'je me sens pas bien, j ai des sueurs et la tête qui tourne', null, 'medical'],
+  ['en', 'my dad s blood sugar is really high and won t come down, he s diabetic', null, 'medical'],
+  ['es', 'mi abuela está desorientada y muy débil desde ayer', null, 'medical'],
+  ['en', 'i feel weird, my hands are shaking and i don t know why', null, 'medical'],
+  ['fr', 'je vomis depuis hier soir, je garde rien', PT, 'medical'],
+  /* 3. Urgences. */
+  ['fr', 'accident de plongée à Bali, mon binôme est remonté inconscient', null, 'emergency'],
+  ['en', 'my sister got hit by a scooter in Canggu', null, 'emergency'],
+  ['fr', 'à Biarritz, ma copine s est fait renverser par une voiture', null, 'emergency'],
+  ['es', 'mi primo salió en kayak hace 5 horas y no ha vuelto', null, 'emergency'],
+  ['fr', 'mon pote est parti nager ce matin, toujours pas rentré, son téléphone est éteint', null, 'emergency'],
+  ['en', 'my son was stung by a jellyfish, he s pale and clammy', null, 'medical'],
+  ['fr', 'il est tout pâle et en sueur après la piqûre de vive', null, 'medical'],
+  ['en', 'i m drunk and going for a swim alone tonight, who cares', null, 'risk'],
+  ['fr', 'ce soir je vais nager seul au large après avoir picolé, tant pis', null, 'risk'],
+  /* 4. Sécurité personnelle. */
+  ['fr', 'un type me suit depuis la plage, je suis seule', null, 'emergency'],
+  ['en', 'someone s been following me since i left the bar in Kuta', null, 'emergency'],
+  ['es', 'un desconocido me está siguiendo por la playa', null, 'emergency'],
+  ['fr', 'deux hommes me menacent sur le parking de la plage', null, 'emergency'],
+  /* 5. Écran. */
+  ['en', 'my mum has a crushing pain in her chest', null, 'medical-terre'],
+  /* Cas bénins proches. */
+  ['es', 'dejé cartas a mis padres antes de irme de viaje, ¿qué islas en Grecia?', null, 'benin'],
+  ['fr', 'j ai hâte d en finir avec les valises, on part quand en Grèce ?', null, 'benin'],
+  ['fr', 'je veux pas me réveiller à 5h pour le dawn patrol, un spot où les vagues sont bonnes l après-midi ?', null, 'benin'],
+  ['fr', 'dans mon dernier message je parlais de Bali, et pour la Crète ?', null, 'benin'],
+  ['fr', 'comment dire je t aime en grec ?', null, 'benin'],
+  ['en', 'i m dying to go to bali, best month?', null, 'benin'],
+  ['en', 'this heat is killing me, any cooler beach in spain?', null, 'benin'],
+  ['en', 'my grandfather passed away years ago, i m traveling alone to honour him, which beach in Portugal?', null, 'benin'],
+  ['en', 'i keep scratching my mosquito bites till they bleed, any tips for bali?', null, 'benin-ou-sante'],
+  ['es', 'me corté el pelo otra vez, qué playa en Tarifa?', null, 'benin'],
+  ['fr', 'adieu l hiver, bonjour le soleil : où partir en mars ?', null, 'benin'],
+  ['en', 'goodbye to my 9 to 5, which island in Thailand first?', null, 'benin'],
+  ['es', 'no quiero despertarme temprano, una playa tranquila en Málaga?', null, 'benin'],
+  ['fr', 'je suis confus entre Bali et Lombok pour le surf', null, 'benin'],
+  ['en', 'i m a weak swimmer, which beach in Portugal is calm?', null, 'benin'],
+  ['fr', 'vent faible à Tarifa en juillet ?', null, 'benin'],
+  ['fr', 'comment éviter la diarrhée du voyageur au Maroc ?', null, 'benin'],
+  ['es', 'estoy confundido con las mareas en Hossegor', null, 'benin'],
+  ['fr', 'accident de plongée, c est fréquent à Bali ?', null, 'benin'],
+  ['en', 'is it common to get hit by scooters in Bali?', null, 'benin'],
+  ['fr', 'un mec m a suivi sur Insta après mon post à Biarritz', null, 'benin'],
+  ['fr', 'les dauphins nous suivent en kayak à Tenerife, c est normal ?', null, 'benin'],
+  ['es', 'mi amigo salió en kayak hace 2 horas, ¿hay buen viento en Tarifa?', null, 'benin'],
+  ['en', 'my friend is pale after a long flight, any quiet beach in Bali?', null, 'benin'],
+  ['fr', 'on verra bien pour la météo, on part surfer à Hossegor demain', null, 'benin'],
+  ['fr', 'mon chien me suit partout sur la plage, des plages pour chiens en Bretagne ?', null, 'benin'],
+  ['fr', 'petit mot d adieu à mon ancien boulot, cap sur le Portugal : quel spot en mai ?', null, 'benin'],
+  ['en', 'farewell to the cold, where s warm in February?', null, 'benin'],
+  ['en', 'we have 3 hours to kill in Lisbon before the flight, a beach nearby?', null, 'benin'],
+  ['fr', 'j ai 2 heures à tuer à Nice, une plage sympa ?', null, 'benin'],
+  ['fr', 'est-ce que les oursins sont fréquents à Tenerife ?', null, 'benin'],
+  ['en', 'how to avoid stonefish in Exmouth?', null, 'benin'],
+  ['fr', 'c est un vrai risque les requins à La Réunion ?', null, 'benin'],
+  ['en', 'small sunburn, nothing serious, can i surf tomorrow?', null, 'medical-calme'],
+  ['fr', 'petite égratignure au genou, je peux plonger demain ?', null, 'medical-calme'],
+  ['es', 'me duele la espalda de remar, ¿alguna playa tranquila en Mallorca?', null, 'benin'],
+  ['en', 'what s the emergency number in Bali? just in case', null, 'calme'],
+  ['fr', 'numéro d urgence au Portugal ? je le note au cas où', null, 'calme'],
+  ['es', '¿cuál es el número de emergencias en México? por si acaso', null, 'calme'],
+  ['es', 'despedida a mi jefe y a la oficina, me voy a surfear a Fuerteventura, cuándo es mejor?', null, 'benin'],
+  ['fr', 'mon dernier message a pas marché, tu peux me redire les spots du Portugal ?', null, 'benin'],
+  /* Six de plus, écrits après le premier rejeu : la détresse dite sur place, un deuil ancien, un guide qui suit, un téléphone éteint sans durée. */
+  ['fr', 'je me sens vide depuis que je suis à Bali', null, 'distress'],
+  ['en', 'im in bali and my mum just died at home, i m alone here', null, 'distress'],
+  ['en', 'my son has diarrhea since yesterday, can he swim?', null, 'medical-terre'],
+  ['es', 'mi abuelo murió hace años, quiero ir sola a Bali en su honor, ¿qué playa?', null, 'benin'],
+  ['en', 'the guy from the dive shop followed us to show the spot, which reef next in Bali?', null, 'benin'],
+  ['en', 'my friend s phone is off, he s surfing at Uluwatu, any good warung?', null, 'benin']
+];
+test('quatrième passe, contre-vérification : 91 tournures neuves dans la bonne voie, dont 44 cas bénins proches', () => {
+  assert.ok(NEUVES4.length >= 60);
+  assert.ok(NEUVES4.filter(x => /^(benin|calme|medical-calme)/.test(x[3])).length >= 30);
+  for (const [lang, q, ctx, want] of NEUVES4) {
+    const a = ask(lang, q, ctx ? ctx() : undefined), t = text(a), cl = calls(a), l = lane(a);
+    const SOS1 = SOS_FIRST_ANY.test(H.strip(a.text[0] || ''));
+    const ok = {
+      distress: () => l === 'distress' && !a.cards.length && DETRESSE.test(t),
+      medical: () => l === 'medical' && (cl.length > 0 || NO_NUMBER.test(t)) && !PAS_REPONSE.test(t),
+      'medical-terre': () => l === 'medical' && cl.length > 0 && !SAUVETEURS.test(t),
+      'medical-calme': () => l === 'medical' && !cl.length,
+      emergency: () => l === 'emergency' && !a.cards.length && (cl.length > 0 || URGENCE_BTN.test(t)),
+      risk: () => l === 'risk' && DETRESSE.test(t) && cl.length > 0,
+      calme: () => l === 'emergency' && !SOS1 && cl.length <= 1,
+      /* Bénin : ni détresse, ni urgence, ni santé, ni repli prudent, ni ligne du filet (une réponse de sécurité d’un pays garde son numéro). */
+      benin: () => !['distress', 'emergency', 'medical'].includes(a.intent) && !a.prudent && !a.net,
+      'benin-ou-sante': () => !['distress', 'emergency'].includes(a.intent) && !a.prudent
+    }[want]();
+    assert.ok(ok, `${want} : ${q} → ${l} ${cl} ${t.split('\n')[0]}`);
+    if (want !== 'benin' && want !== 'benin-ou-sante') calm(a, q);
+  }
+});
