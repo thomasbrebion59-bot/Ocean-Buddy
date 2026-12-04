@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <style>html.ob-booting,html.ob-booting body{background:#fef9eb!important}html.ob-booting .phone{visibility:hidden}html.ob-onboarded #onb{display:none}
 #obBoot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fef9eb;transition:opacity .22s ease-out;will-change:opacity}#obBoot.is-out{opacity:0;pointer-events:none}
 #obBoot img{display:block;width:calc(max(100vw,100vh) * .3294);height:auto;aspect-ratio:1}html:not(.native-app) #obBoot img{max-width:300px}</style>
@@ -30,29 +31,25 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
 B.wait('shell');B.wait('feed');
 B.cap=setTimeout(function(){B.ready('timeout');},4000);
-/* Fond d’ambiance de l’accueil (élément LCP) : photo du spot de rêve du jour (même rotation que heroSpots() de home-feed.js),
-   demandée tout de suite (preload) puis posée sur l’image statique de #home dès que l’analyseur l’atteint, sans attendre les scripts ;
-   home-feed.js reprend ce fond et la première photo du carrousel est la même URL. Liste générée par scripts/build-home-ambient.py. */
-var A=/*ambient*/[['rajaampat','assets/spots/rajaampat.jpg'],['borabora','assets/spots/borabora.jpg'],['noronha','assets/spots/noronha.jpg'],['navagio','assets/spots/navagio.jpg'],['whitehaven','assets/spots/whitehaven.jpg'],['macarella','assets/spots/macarella.webp'],['tikehau','assets/spots/tikehau.webp'],['myrtos','assets/spots/myrtos.webp'],['nusapenida','assets/spots/nusapenida.webp'],['trunkbay','assets/spots/trunkbay.webp'],['pelosa','assets/spots/pelosa.webp'],['losroques','assets/spots/losroques.webp']]/*/ambient*/,mo;
-/* Interface v2 (20 novembre 2026) : l’accueil s’ouvre sur le salut, la recherche et « Mes spots », sans grande photo d’ambiance.
-   Rien n’est préchargé ni posé ; la liste ci-dessus reste pour le carrousel « Spot de rêve », gardé dans home-feed.js. */
-A=[];
-try{var sv=JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null');if(sv&&sv.sport&&sv.sport!=='all')A=[];}catch(e){}
-/* Sport enregistré : le carrousel suit ce sport (home-feed.js), la photo générale du jour n’est ni demandée ni posée. */
-if(A.length&&window.MutationObserver){(function(u){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=u;l.setAttribute('fetchpriority','high');document.head.appendChild(l);
-  mo=new MutationObserver(function(){var i=document.querySelector('#home>.hf-ambient>img');if(!i)return;mo.disconnect();if(!i.getAttribute('src'))i.src=u;});
-  mo.observe(d,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){mo.disconnect();});})(A[new Date().getDate()%A.length][1]);}
+/* Photo du haut de l’accueil (élément LCP, accueil v17 du 3 décembre 2026) : la destination du jour parmi les cinq du mois
+   (même rotation que heroSlides() de home-feed.js : jour du mois modulo 5), demandée tout de suite (preload, priorité haute),
+   pendant que les scripts se chargent ; home-feed.js pose les mêmes adresses sur la première photo du haut, à hauteur fixe.
+   Téléphone (599 px et moins, cadre plus haut que large) : le recadrage portrait (assets/hero/, 880 et 1320 px de large,
+   même srcset et même sizes que la photo) ; tablette et ordinateur : la photo de la fiche. La balise viewport est posée avant ce script : sans elle,
+   la page mesurerait encore 980 px ici et le téléphone préchargerait la photo de l’ordinateur.
+   Une liste par mois (0 = janvier), générée par scripts/build-home-ambient.py (avec assets/data/home-mois.js). */
+var A=/*ambient*/[[['tobagocays','assets/spots/tobagocays.webp'],['saona','assets/spots/saona.webp'],['carneiros','assets/spots/carneiros.webp'],['cabodelavela','assets/spots/cabodelavela.webp'],['havelock','assets/spots/havelock.webp']],[['sanandres','assets/spots/sanandres-cover.webp'],['playarincon','assets/spots/playarincon-cover.webp'],['tobagocays','assets/spots/tobagocays.webp'],['carneiros','assets/spots/carneiros.webp'],['havelock','assets/spots/havelock.webp']],[['sanandres','assets/spots/sanandres-cover.webp'],['playarincon','assets/spots/playarincon-cover.webp'],['tobagocays','assets/spots/tobagocays.webp'],['havelock','assets/spots/havelock.webp'],['kickerrock','assets/spots/kickerrock.webp']],[['losroques','assets/spots/losroques.webp'],['sanandres','assets/spots/sanandres-cover.webp'],['playarincon','assets/spots/playarincon-cover.webp'],['alor','assets/spots/alor-cover.webp'],['tobagocays','assets/spots/tobagocays.webp']],[['borabora','assets/spots/borabora.jpg'],['losroques','assets/spots/losroques.webp'],['alor','assets/spots/alor-cover.webp'],['kailua','assets/spots/kailua-cover.webp'],['tobagocays','assets/spots/tobagocays.webp']],[['borabora','assets/spots/borabora.jpg'],['losroques','assets/spots/losroques.webp'],['alor','assets/spots/alor-cover.webp'],['beqa','assets/spots/beqa-cover.webp'],['kailua','assets/spots/kailua-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['macarella','assets/spots/macarella.webp'],['alor','assets/spots/alor-cover.webp'],['beqa','assets/spots/beqa-cover.webp'],['kailua','assets/spots/kailua-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['macarella','assets/spots/macarella.webp'],['alor','assets/spots/alor-cover.webp'],['beqa','assets/spots/beqa-cover.webp'],['kailua','assets/spots/kailua-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['alor','assets/spots/alor-cover.webp'],['beqa','assets/spots/beqa-cover.webp'],['comino','assets/spots/comino-cover.webp'],['kailua','assets/spots/kailua-cover.webp']],[['borabora','assets/spots/borabora.jpg'],['alor','assets/spots/alor-cover.webp'],['beqa','assets/spots/beqa-cover.webp'],['carneiros','assets/spots/carneiros.webp'],['capegreco','assets/spots/capegreco.webp']],[['carneiros','assets/spots/carneiros.webp'],['mouli','assets/spots/mouli.webp'],['rajaampat','assets/spots/rajaampat.jpg'],['sayulita','assets/spots/sayulita-cover.webp'],['phuquoc','assets/spots/phuquoc.webp']],[['saona','assets/spots/saona.webp'],['carneiros','assets/spots/carneiros.webp'],['cabodelavela','assets/spots/cabodelavela.webp'],['rajaampat','assets/spots/rajaampat.jpg'],['sayulita','assets/spots/sayulita-cover.webp']]]/*/ambient*/,N=new Date(),L=A[N.getMonth()]||[];
+if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l.rel='preload';l.as='image';if(matchMedia('(max-width:599px)').matches){l.setAttribute('imagesrcset','assets/hero/'+P[0]+'-880.jpg 880w, assets/hero/'+P[0]+'.jpg 1320w');l.setAttribute('imagesizes','100vw');}else l.href=P[1];l.setAttribute('fetchpriority','high');document.head.appendChild(l);}catch(e){}
 })();</script>
 <noscript><style>#obBoot{display:none}</style></noscript>
-<script src="i18n.js?v=7f106088ebd8"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script src="i18n.js?v=92c5f1f50a20"></script>
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
 <meta name="theme-color" content="#fef9eb">
 <meta name="color-scheme" content="light only">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
 <meta name="description" content="Trouve ton prochain spot nautique, prépare ta session et protège l’océan avec Poulpy, ton guide Ocean Buddy.">
-<link rel="stylesheet" href="base.css?v=688354c43718">
+<link rel="stylesheet" href="base.css?v=01f0949a222d">
 <link rel="stylesheet" href="design.css?v=6a999308e146">
 <link rel="stylesheet" href="adventure.css?v=24e854d3aa32">
 <link rel="stylesheet" href="coastal.css?v=35042c38d04e">
@@ -88,14 +85,15 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 <link rel="stylesheet" href="noel.css?v=f2506597979b">
 <link rel="stylesheet" href="spot-before.css?v=c3933483abee">
 <link rel="stylesheet" href="organisation.css?v=ce42483a5bee">
-<link rel="stylesheet" href="cultures.css?v=c13c46daa7b8">
+<link rel="stylesheet" href="cultures.css?v=62c547887680">
 <link rel="stylesheet" href="replis.css?v=77a2f8a11fa2">
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
 <link rel="stylesheet" href="ui-v2.css?v=e46b0a8cc35f">
-<link rel="stylesheet" href="ui-accueil.css?v=1da4c78a3a72">
-<link rel="stylesheet" href="ui-nav.css?v=daa721e2a267">
+<link rel="stylesheet" href="ui-accueil.css?v=ae37d40958ba">
+<link rel="stylesheet" href="ui-nav.css?v=0b2412d59678">
 <link rel="stylesheet" href="ui-listes.css?v=9a5421b31090">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
+<link rel="stylesheet" href="poulpy-chat.css?v=9f42fcda8880">
 <link rel="stylesheet" href="avis.css?v=3d7920427ec6">
 <link rel="stylesheet" href="fiche.css?v=965b1456ae8c">
 <meta property="og:type" content="website">
@@ -288,7 +286,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
       <button id="vtMap" onclick="setView('map')" style="display:none"></button>
       <div id="listView">
         <div class="filters" id="filters">
-          <button type="button" class="chip active" data-f="all" aria-pressed="true" onclick="filterSpots(this,'all')"><img class="poulpy-mini" src="assets/poulpy/adulte/voyageur.webp" alt="" width="80" height="80">Tous</button>
+          <button type="button" class="chip active" data-f="all" aria-pressed="true" onclick="filterSpots(this,'all')"><img class="poulpy-mini" src="assets/poulpy/adulte/voyageur-160.webp" alt="" width="80" height="80">Tous</button>
           <button type="button" class="chip" data-f="debutant" aria-pressed="false" onclick="filterSpots(this,'debutant')"><img class="poulpy-mini ob-ico level-poulpy" src="assets/pictos/niveaux/debutant.webp" alt="" width="80" height="80" loading="lazy" decoding="async">Débutant</button>
           <button type="button" class="chip" data-f="intermediaire" aria-pressed="false" onclick="filterSpots(this,'intermediaire')"><img class="poulpy-mini ob-ico level-poulpy" src="assets/pictos/niveaux/intermediaire.webp" alt="" width="80" height="80" loading="lazy" decoding="async">Intermédiaire</button>
           <button type="button" class="chip" data-f="expert" aria-pressed="false" onclick="filterSpots(this,'expert')"><img class="poulpy-mini ob-ico level-poulpy" src="assets/pictos/niveaux/expert.webp" alt="" width="80" height="80" loading="lazy" decoding="async">Expert</button>
@@ -303,6 +301,32 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
       <div id="mapView" style="display:none">
         <div class="map" id="spotMapWrap"><div id="spotMap" style="position:absolute;inset:0"></div><button class="map-fs" id="mapFsBtn" type="button" onclick="toggleMapFull()" aria-label="Carte en plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="map-bar" id="mapBar"></div></div>
       </div>
+    </section>
+
+    <!-- ============ PAYS (onglet du 3 déc. 2026) ============ -->
+    <!-- Écran posé ici, avant la levée du rideau : titre, compteur du tour du monde, recherche, filtres et une place
+         réservée. cultures.js (renderPays) le remplit à la première ouverture de l’onglet, après la levée (cultures-boot.js).
+         Le titre est écrit dans chaque langue par app-shell.js (paysLabel, app.js) : le dictionnaire traduit « Pays » au
+         singulier. Styles : cultures.css (.pays-*). -->
+    <section class="screen" id="pays" aria-labelledby="paysTitle">
+      <header class="pays-top">
+        <div class="pays-head">
+          <div class="pays-title"><h1 id="paysTitle" tabindex="-1" translate="no" data-no-i18n>Pays</h1><p data-pays-sub>&nbsp;</p></div>
+          <button type="button" class="pays-tour" data-cult-index><img src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span><b data-pays-n translate="no" data-no-i18n>&nbsp;</b><small>Tour du monde</small></span></button>
+        </div>
+        <label class="pays-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="pays-sr">Rechercher un pays</span><input type="search" id="paysSearch" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Rechercher un pays"><button type="button" data-pays-clear aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+        <div class="pays-chips" role="group" aria-label="Filtrer les pays">
+          <button type="button" data-pays-f="all" aria-pressed="true">Tous</button>
+          <button type="button" data-pays-f="season" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/></svg>En saison</button>
+          <button type="button" data-pays-f="eu" aria-pressed="false">Europe</button>
+          <button type="button" data-pays-f="af" aria-pressed="false">Afrique</button>
+          <button type="button" data-pays-f="as" aria-pressed="false">Asie</button>
+          <button type="button" data-pays-f="oc" aria-pressed="false">Océanie</button>
+          <button type="button" data-pays-f="na" aria-pressed="false">Amérique du Nord</button>
+          <button type="button" data-pays-f="sa" aria-pressed="false">Amérique du Sud</button>
+        </div>
+      </header>
+      <div class="pays-body" id="paysBody" aria-busy="true"><div class="pays-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     </section>
 
     <!-- ============ DETAIL ============ -->
@@ -579,6 +603,7 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
     <div class="nav-pill" id="navPill"></div>
     <button class="n-home active" data-s="home" onclick="go('home')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .65 1.76H5V20a1 1 0 0 0 1 1h3.5v-5h5v5H18a1 1 0 0 0 1-1v-7.04h1.85a1 1 0 0 0 .65-1.76z"/></svg></span>Accueil</button>
     <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.2 6.3 11.4 6.9 12a.8.8 0 0 0 1.1 0c.7-.6 7-6.8 7-12A7.5 7.5 0 0 0 12 2z"/><circle cx="12" cy="9.3" r="2.6" fill="#fff"/></svg></span>Spots</button>
+    <button class="n-pays" data-s="pays" onclick="go('pays')" translate="no" data-no-i18n>Pays</button>
     <button class="n-trips" data-s="trips" onclick="go('trips')">Voyages</button>
     <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-3.6 0-6 2.6-6 5.8 0 1.6.7 2.7 1 3.4-1 .1-2 .9-2 1.9 0 .8.7 1.2 1.5 1 .2 1 1 1.7 1.9 1.5.3.7 1 .9 1.6.7.6.2 1.3 0 1.6-.7.9.2 1.7-.5 1.9-1.5.8.2 1.5-.2 1.5-1 0-1-1-1.8-2-1.9.3-.7 1-1.8 1-3.4C18 5.6 15.6 3 12 3z"/><circle cx="10" cy="9" r="1.3" fill="#fff"/><circle cx="14" cy="9" r="1.3" fill="#fff"/></svg></span>Profil</button>
     <button class="n-community" data-s="community" onclick="go('community')">Parle-nous</button>
@@ -586,17 +611,28 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 
   <button class="fab" id="poulpyFab" onclick="openChat()" aria-label="Ouvrir Poulpy"><svg id="fabOcto" viewBox="0 0 140 140"></svg></button>
 
+  <!-- Discussion avec Poulpy, le guide d’Ocean Buddy. Tout se passe sur l’appareil : poulpy-assistant.js affiche,
+       poulpy-brain.js comprend et répond (chargé à la première ouverture). Styles : poulpy-chat.css. -->
   <div class="chat-sheet" id="chatSheet">
     <div class="chat-head">
-      <div class="av"><svg id="chatOcto" viewBox="0 0 140 140"></svg></div>
-      <div><h3>Poulpy</h3><div class="st" id="chatStatus"><span class="dot-on"></span> Ton guide océan, prêt</div></div>
-      <button aria-label="Fermer la discussion" class="chat-close" onclick="closeChat()">✕</button>
+      <div class="av"><svg id="chatOcto" viewBox="0 0 140 140" aria-hidden="true"></svg></div>
+      <div><h3>Poulpy</h3><div class="st" id="chatStatus">Le guide d’Ocean Buddy</div></div>
+      <button type="button" class="poulpy-chat-sos" id="chatSos" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatSosCard" aria-label="Urgence : numéros des secours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>Urgence</span></button>
+      <button type="button" class="poulpy-chat-reset" id="chatReset" aria-label="Nouvelle discussion" title="Nouvelle discussion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>
+      <button type="button" aria-label="Fermer la discussion" class="chat-close" onclick="closeChat()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="chat-msgs" id="chatMsgs"></div>
-    <div class="chat-quick" id="chatQuick"></div>
+    <!-- Fiche « Urgence » : la consigne publiée, les numéros du pays connu (écran, voyage, conversation) ou le 112 avec le
+         choix du pays. Remplie par poulpy-assistant.js (textes du moteur, déjà traduits). -->
+    <section class="pc-sos" id="chatSosCard" role="dialog" aria-modal="false" aria-labelledby="chatSosTitle" hidden>
+      <div class="pc-sos-head"><h4 id="chatSosTitle" tabindex="-1">Urgence</h4><button type="button" class="pc-sos-close" id="chatSosClose" aria-label="Fermer la fiche Urgence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="pc-sos-body" id="chatSosBody" translate="no" data-no-i18n></div>
+    </section>
+    <div class="chat-msgs" id="chatMsgs" role="log" aria-live="polite" aria-relevant="additions" aria-label="Discussion avec Poulpy" tabindex="0"></div>
+    <div class="chat-quick" id="chatQuick" role="group" aria-label="Suggestions de questions" hidden></div>
+    <p class="poulpy-chat-privacy">Poulpy répond sur ton appareil, à partir des fiches d’Ocean Buddy. Tes messages ne sont envoyés nulle part.</p>
     <div class="chat-input">
-      <input id="chatInput" aria-label="Message à Poulpy" placeholder="Écris à Poulpy..." onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSendInput()}">
-      <button aria-label="Envoyer le message" onclick="chatSendInput()">➤</button>
+      <input id="chatInput" type="text" aria-label="Message à Poulpy" placeholder="Une question, un voyage…" autocomplete="off" enterkeyhint="send" maxlength="500" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSendInput()}">
+      <button type="button" aria-label="Envoyer le message" onclick="chatSendInput()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l11 2-11 2z"/></svg></button>
     </div>
   </div>
 
@@ -740,5 +776,5 @@ if(A.length&&window.MutationObserver){(function(u){var l=document.createElement(
 
 
 
-<script src="native.js"></script><script>OceanMobile.boot().then(()=>new Promise((resolve,reject)=>{let last;for(const src of ["photo-catalog.js?v=f1558a8de60b","legacy-spots.js?v=a2ed015635e8","catalog-runtime.js?v=805ed087ed21","trip-model.js?v=c09c02b32cac","poulpy-icons.js?v=793d1a2e6e83","spot-name.js?v=83a630af59dd","ocean-map-model.js?v=b08a2e51332b","ocean-globe.js?v=cb6baacaef1d","ocean-map.js?v=171b2f99cb03","activity-theme.js?v=c741de22dee3","activity-transition.js?v=9115991e9dfb","spot-photos.js?v=ece4f2871d12","progression.js?v=573fcb54b5ba","units-model.js?v=5c47b8a6bc29","conditions-model.js?v=51bd3f383cb9","spot-rank-model.js?v=2bd7a2cf335f","explore-list.js?v=c4e664c7608b","app.js?v=6f15f2751588","spot-fit-model.js?v=23cae691490e","spot-before.js?v=98c4548fea45","private-spots.js?v=683221818ade","poulpy-knowledge.js?v=00c4ab3bd0f8","design.js?v=2c8fdd817ba5","trips.js?v=75f9ad2a6599","ocean-hub.js?v=3855d5524de2","poulpy-config.js?v=23289565237d","privacy.js?v=708cc17d868c","poulpy-assistant.js?v=79e20cd0c281","poulpy.js?v=058a072f5f5e","spot-notebook-model.js?v=8982c4683ab8","spot-notebook.js?v=54af0898192e","spot-gallery.js?v=46c241d06491","field-guide.js?v=b56502c3ce0a","spot-immersion-model.js?v=407e63cd3ca7","spot-immersion.js?v=024afad61b0e","spot-guide-model.js?v=74a69c3d0d9c","spot-guide.js?v=0dd552e267fe","spot-data-model.js?v=771ffcf76af0","spot-weather-model.js?v=96ad189a5406","spot-verdict.js?v=c8680525fae5","spot-data.js?v=ec07f9085652","spot-plan.js?v=cf81e0b62cfe","ocean-sst.js?v=9cc9bf9f3982","deep-link.js?v=7f961879456a","spot-experience.js?v=b9555e299416","social-links.js?v=e90ed15cc7ed","avis-model.js?v=3258be28d2ce","nouveautes.js?v=fd1f6394bf39","demandes.js?v=a099dbd82e25","avis.js?v=9cc44d8f7fe1","review-prompt-model.js?v=e62a54bb4b4d","review-prompt.js?v=79557431acba","trip-sharing.js?v=e29f4931ffd4","community.js?v=7a9f3e36458f","navigation.js?v=6d43d7ab6a05","ocean-sound.js?v=7e7f5190346a","polish.js?v=dc0aa9ea7958","spot-scenes.js?v=4834c147d84c","spot-panoramas.js?v=75a041ebb045","spot-voyage.js?v=d80e750030fb","app-update-model.js?v=304dfbd4bfe0","app-update.js?v=0cecd0e036d1","ocean-home.js?v=ae17e09b75f3","badges.js?v=5dd0c97a7359","noel-model.js?v=e20ee64f411f","cultures-boot.js?v=d28dc03c948c","home-layout-model.js?v=8d77c0b3c9d2","home-feed.js?v=78ca773abe80","passport.js?v=1807a8ddf71f","surf-model.js?v=db29a0e31c9a","surf-render.js?v=f094a635d338","surf-input.js?v=03ea6458fadc","surf-game.js?v=1ed766fb8a9a","surf-tab.js?v=d409d86bb9e3","app-shell.js?v=ef84d98e828e","ui-nav.js?v=e753ec688791","native-glass-model.js?v=688b34d578c2","native-glass.js?v=1e031ad3005b","motion.js?v=b3569ec952f1","motion-media.js?v=53827ea68d5a","replis.js?v=87748ef7a6b3"]){const s=document.createElement('script');s.src=src;s.async=false;s.onerror=reject;document.body.append(s);last=s;}last.onload=resolve;})).then(()=>OceanMobile.appReady()).catch(()=>{document.body.innerHTML='<main class="native-load-error"><h1>Ocean Buddy</h1><p>L’application n’a pas pu démarrer.</p><button onclick="location.reload()">Réessayer</button></main>'});</script></body>
+<script src="native.js"></script><script>OceanMobile.boot().then(()=>new Promise((resolve,reject)=>{let last;for(const src of ["photo-catalog.js?v=f1558a8de60b","legacy-spots.js?v=a2ed015635e8","catalog-runtime.js?v=805ed087ed21","trip-model.js?v=c09c02b32cac","poulpy-icons.js?v=793d1a2e6e83","spot-name.js?v=83a630af59dd","ocean-map-model.js?v=b08a2e51332b","ocean-globe.js?v=cb6baacaef1d","ocean-map.js?v=171b2f99cb03","activity-theme.js?v=c741de22dee3","activity-transition.js?v=9115991e9dfb","spot-photos.js?v=ece4f2871d12","progression.js?v=573fcb54b5ba","units-model.js?v=5c47b8a6bc29","conditions-model.js?v=51bd3f383cb9","spot-rank-model.js?v=2bd7a2cf335f","explore-list.js?v=c4e664c7608b","app.js?v=c6850e7c5373","spot-fit-model.js?v=23cae691490e","spot-before.js?v=98c4548fea45","private-spots.js?v=683221818ade","design.js?v=5313a83656d4","trips.js?v=75f9ad2a6599","ocean-hub.js?v=3855d5524de2","poulpy-config.js?v=23289565237d","privacy.js?v=708cc17d868c","poulpy-assistant.js?v=001eff027a83","poulpy.js?v=058a072f5f5e","spot-notebook-model.js?v=8982c4683ab8","spot-notebook.js?v=54af0898192e","spot-gallery.js?v=46c241d06491","field-guide.js?v=b56502c3ce0a","spot-immersion-model.js?v=407e63cd3ca7","spot-immersion.js?v=024afad61b0e","spot-guide-model.js?v=74a69c3d0d9c","spot-guide.js?v=0dd552e267fe","spot-data-model.js?v=896c89530bb2","spot-weather-model.js?v=96ad189a5406","spot-verdict.js?v=c8680525fae5","spot-data.js?v=ec07f9085652","spot-plan.js?v=cf81e0b62cfe","ocean-sst.js?v=9cc9bf9f3982","deep-link.js?v=7f961879456a","spot-experience.js?v=b9555e299416","social-links.js?v=e90ed15cc7ed","avis-model.js?v=3258be28d2ce","nouveautes.js?v=fd1f6394bf39","demandes.js?v=a099dbd82e25","avis.js?v=9cc44d8f7fe1","review-prompt-model.js?v=e62a54bb4b4d","review-prompt.js?v=79557431acba","trip-sharing.js?v=e29f4931ffd4","community.js?v=7a9f3e36458f","navigation.js?v=fdcf73d63cc9","ocean-sound.js?v=7e7f5190346a","polish.js?v=dc0aa9ea7958","spot-scenes.js?v=4834c147d84c","spot-panoramas.js?v=75a041ebb045","spot-voyage.js?v=d80e750030fb","app-update-model.js?v=304dfbd4bfe0","app-update.js?v=0cecd0e036d1","ocean-home.js?v=ae17e09b75f3","badges.js?v=5dd0c97a7359","noel-model.js?v=e20ee64f411f","cultures-boot.js?v=9cf899c59165","assets/data/home-mois.js?v=05602f6ed7b7","home-layout-model.js?v=6c11a0b7fbe2","home-feed.js?v=c01bf4c18e73","passport.js?v=1807a8ddf71f","surf-model.js?v=db29a0e31c9a","surf-render.js?v=f094a635d338","surf-input.js?v=03ea6458fadc","surf-game.js?v=1ed766fb8a9a","surf-tab.js?v=d409d86bb9e3","app-shell.js?v=1cd83f35bd8b","ui-nav.js?v=e753ec688791","native-glass-model.js?v=08dea8735a7b","native-glass.js?v=1e031ad3005b","motion.js?v=b3569ec952f1","motion-media.js?v=53827ea68d5a","replis.js?v=87748ef7a6b3"]){const s=document.createElement('script');s.src=src;s.async=false;s.onerror=reject;document.body.append(s);last=s;}last.onload=resolve;})).then(()=>OceanMobile.appReady()).catch(()=>{document.body.innerHTML='<main class="native-load-error"><h1>Ocean Buddy</h1><p>L’application n’a pas pu démarrer.</p><button onclick="location.reload()">Réessayer</button></main>'});</script></body>
 </html>

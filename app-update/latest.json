@@ -1,7 +1,7 @@
 {
-  "seq": 202612041524,
+  "seq": 202612041648,
   "native_min": "1.4.0",
-  "manifest": "manifests/202612041524.json",
+  "manifest": "manifests/202612041648.json",
   "download_files": 726,
-  "download_bytes": 127597565
+  "download_bytes": 127651844
 }
