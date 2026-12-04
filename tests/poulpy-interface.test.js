@@ -14,7 +14,7 @@ test('accessibilité : journal de discussion annoncé, boutons nommés, saisie �
   assert.match(sheet, /<div class="chat-quick" id="chatQuick" role="group" aria-label="Suggestions de questions" hidden><\/div>/);
   assert.match(sheet, /<button type="button" class="poulpy-chat-reset" id="chatReset" aria-label="Nouvelle discussion" title="Nouvelle discussion">/);
   assert.match(sheet, /<button type="button" aria-label="Fermer la discussion" class="chat-close" onclick="closeChat\(\)">/);
-  assert.match(sheet, /<input id="chatInput" type="text" aria-label="Message à Poulpy" placeholder="Une question, une envie de voyage…" autocomplete="off" enterkeyhint="send" maxlength="500"/);
+  assert.match(sheet, /<input id="chatInput" type="text" aria-label="Message à Poulpy" placeholder="Une question, un voyage…" autocomplete="off" enterkeyhint="send" maxlength="500"/);
   assert.match(sheet, /<button type="button" aria-label="Envoyer le message" onclick="chatSendInput\(\)">/);
   assert.match(sheet, /<div class="st" id="chatStatus">Le guide d’Ocean Buddy<\/div>/);
   /* Les pictogrammes sont décoratifs : le nom vient de l’étiquette du bouton. */
