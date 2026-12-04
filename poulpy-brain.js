@@ -394,6 +394,15 @@
   const QUESTION_STAT_RX = /\b(y a t il|est ce qu|are there|is there|were there|have there been|hay (muchos?|muchas?)|ha habido|statisti\w*|combien|how many|cuant[oa]s|risque de|risk of|riesgo de)\b/;
   /* Une question conditionnelle (« que faire si on est coincé par la marée ? ») reste une question. */
   const COND_RX = /\b(si|if|en cas (de|d)|in case|que faire|quoi faire|what (to|should (i|we|you)) do|what if|que hacer|en caso de|et si|comment (faire|reagir)|how (to|do you|should))\b/;
+  /* v19 : ne plus savoir quoi faire, au présent et sans « si » (« je sais plus quoi faire il répond plus », « i don’t know what to do,
+     she isn’t moving », « ya no sé qué hacer, no se mueve », « qu’est-ce que je fais ? ») : une panique, pas une question de savoir.
+     Retiré du message avant de juger s’il est hypothétique. */
+  /* v19 : les proches à qui l’on écrit (« pour ma famille », « à ma femme et mes enfants », « to my kids », « para mis hijos »). */
+  const RECIPIENT_RX = /\b(a|aux|pour|to|for|para|with)( toute)?( (ma|mon|mes|my|mi|mis|la|les|the|our|nos|notre|nuestra|nuestros|nuestras|sa|ses|his|her|tous|all))? (famille|familles|enfants|proches|parents|family|kids|children|loved ones|familia|hijos|ninos|seres queridos|padres|femme|mari|wife|husband|mujer|marido|esposa|esposo)( (et|and|y)( (mes|my|mis|nos|our|ses|his|her))? (enfants|kids|children|hijos|ninos|parents|padres|proches|famille|family|familia))?\b/g;
+  /* v19 : l’app, un écran ou un appareil qui ne répond plus (« l’appli ne répond plus », « el mapa no se mueve », « my phone isn’t
+     responding ») : une question sur l’app, jamais une personne inerte. Retiré avant la lecture des appels à l’aide. */
+  const APP_STUCK_RX = /\b((el|la|le|l|the|my|mon|ma|mi|ton|tu|your|this|cette|ce|esta|este|cet) )?(app|apps|appli\w*|application|aplicacion|mapa|map|carte|pantalla|ecran|screen|page|pagina|site|web|telephone|phone|telefono|movil|portable|globe|bouton|boton|button|wifi|gps|ordi|ordinateur|computer|ordenador|clavier|keyboard|teclado|jeu|juego|game)( \w+){0,2}? (ne |n |no |doesnt |doesn t |isnt |isn t |is not |does not |wont |won t |ya no )?(se )?(repond\w*|respond\w*|reagit|reacciona|bouge\w*|mueve|moving|move\w*|charge\w*|carga\w*|load\w*|marche|funciona|work\w*)( (plus|pas|anymore|any more|nada|more))?\b/g;
+  const LOST_DO_RX = /\b((je |j |on |nous |tu )?(ne |n )?(sais|sait|savons|savez|savais)( vraiment| meme)? (pas|plus|vraiment pas|plus du tout|meme pas) (quoi|que) faire|(i|we)( really| just)? (dont|don t|do not|didnt|didn t|no longer|really dont) know what (to do|i should do|we should do|else to do|to do anymore|i m supposed to do)|(i have |we have |i ve |ive )?no idea what to do|what (do|should|can) (i|we) do( now)?(?! (if|when|in case))|(ya )?no (se|sabemos|sabe|se ni) (que|lo que) (hacer|hago|hacemos)|que (hago|hacemos)( ahora)?|qu est ce (que|qu) (je|on) (fait|fais|doit faire|dois faire)( maintenant)?|je fais quoi( maintenant)?|on fait quoi( maintenant)?)\b(?! (si|if|en cas|in case|en caso|quand|when|cuando))/g;
   /* Santé : des signes graves de plus (asthme, membre qui devient violet, respiration rapide, enfant tout mou, forte fièvre,
      vomir avec des vertiges, un pied qui gonfle après un poisson), et le coup de chaud avec confusion. */
   const BREATH_RX = /\b(crises? d asthme|asthma attack|attaque d asthme|(ataque|crisis) de asma|(n arrive|n arrivent|arrive|arrivent) (pas|plus) a respirer|(peut|peux) (plus|pas) respirer|no (puede|puedo|pueden) respirar|choc anaphylactique)\b/;
@@ -481,6 +490,15 @@
   const PREVENT_RX = /\b(pas (cramer|bruler|rougir|prendre de coup)|evite\w*|prevenir|previen\w*|protege\w*|protection|pas (attraper|prendre)|sans (attraper|prendre)|avoid\w*|prevent\w*|protect\w*|evit\w+|proteger\w*|protecci\w+)\b/;
   const SUNSCREEN_RX = /\b(protections? solaires?|anti ?uv|cremes? solaires?|ecrans? (solaires?|total|totaux)|sunscreens?|sun ?blocks?|sun ?creams?|sun lotion|cremas? solar(es)?|protector(es)? solar(es)?|bloqueador(es)?( solar(es)?)?|indice (de protection|uv)|spf|fps|reef ?safe)\b/;
   /* Santé : précisions pour adapter la consigne (sans jamais donner de soin). */
+  /* v19, dernières corrections : en mer ou sur l’eau (bateau, ferry, kayak) : la ligne du secours en mer reste utile. */
+  /* La plage, la piscine, le froid après l’eau, le soleil, une remontée trop rapide : une scène où les sauveteurs peuvent aider. */
+  const SHORE_SCENE_RX = /\b(poissons?|fish\w*|pez|peces|marche sur|stepped on|piso|pise|vives?|weevers?|oursins?|urchins?|erizos?|meduses?|jellyfish|medusas?|corail|coraux|coral\w*|piqu\w*|stung|stings?|stinging|picad\w*|picadura\w*|plages?|beach\w*|playas?|sable|sand|arena|piscines?|pools?|piscinas?|bord de l eau|orilla|shore|soleil|sun\w*|al sol|bajo el sol|insolation|chaleur|heat\w*|calor|hypotherm\w*|hipoterm\w*|grelott\w*|shiver\w*|tirit\w*|gele\w*|glace\w*|frozen|freezing|helad\w*|congelad\w*|froid|cold|frio|binome|buddy|remonte\w* trop vite|(came|come|went|shot) up too|subio demasiado|surf\w*|nag(e|er|eait|eais|eant|eur|euse|eurs)|swim\w*|nadar|nadando|nadaba|nadador\w*|baign\w*|banarse|banando|banista\w*|bano)\b/;
+  /* Signes graves dont la scène est à terre quand rien ne parle de l’eau, de la plage ou du bateau (AVC, étouffement, douleur dans
+     la poitrine, ingestion, convulsions, purpura, crise d’asthme, allergie à une piqûre d’insecte). */
+  const LAND_MED = new Set(['avc', 'etouffement', 'ingestion', 'purpura', 'poitrine', 'convulsions', 'respiration', 'infection', 'diabete', 'accouchement', 'sang_crache']);
+  const INSECT_RX = /\b(abeilles?|guepes?|frelons?|bees?|wasps?|hornets?|abejas?|avispas?|avispones?)\b/;
+  const STING_W_RX = /\b(piqu\w*|stung|stings?|stinging|picad\w*|picadura\w*|pico|picaron)\b/g;
+  const AT_SEA_RX = /\b(bateaux?|voiliers?|catamarans?|ferrys?|ferries|croisieres?|en mer|au large|boats?|ships?|at sea|sailing|yachts?|cruises?|barcos?|veleros?|cruceros?|en el mar|mar adentro|loin du port|far from the (harbou?r|port|marina)|lejos del puerto|lanchas?|kayaks?|paddles?|zodiacs?|navires?|pirogues?|bote|barcas?|jet ?skis?)\b/;
   const SWALLOW_RX = /\b(bu(e)? la tasse|boit la tasse|avale\w* (de l eau|la tasse|beaucoup d eau|plein d eau|trop d eau|de l eau de mer)|swallow\w* (some |a lot of |too much |lots of )?(sea ?|salt ?)?water|trag\w+ (mucha |un poco de )?agua)\b/;
   /* v18, quatrième passe : plaques sur la peau, démangeaisons, doigts qu’on ne sent plus, épaule douloureuse, « tingly »,
      « pins and needles », « sarpullido », « me cuesta caminar » : après une plongée, des signes à prendre au sérieux. */
@@ -691,6 +709,54 @@
     ['lisbonne', /\b(lisbonne|lisbon|lisboa)\b/, 'Lisbonne', 38.7223, -9.1393, 45],
     ['cancun', /\b(cancun)\b/, 'Cancún', 21.1619, -86.8515, 150]
   ];
+  /* v19, dernières corrections : des villes sans fiche, rattachées à leur pays, pour le seul numéro d’urgence. Un lieu cité dans le
+     message (« ma grand-mère s’étouffe à Málaga ») l’emporte sur le pays de l’écran et sur celui du voyage ouvert. Les noms qui sont
+     aussi des mots courants (« nice », « split », « cork ») ne comptent qu’avec une majuscule, après « à », « in », « en »… Les noms
+     portés par plusieurs pays (Valence, Grenade, Santiago, Saint-Denis, San José, Cartagena) n’y sont pas. */
+  const SOS_CITY = [
+    ['France', 'paris|lyon|marseille|antibes|saint_tropez|toulon|montpellier|perpignan|toulouse|bordeaux|arcachon|la_rochelle|royan|nantes|rennes|brest|saint_malo|quimper|lorient|lille|strasbourg|grenoble|ajaccio|bastia|calvi|porto_vecchio|bonifacio|bayonne|anglet|saint_jean_de_luz|le_havre|deauville|cherbourg|dunkerque|caen|dijon|reims|nimes|avignon|aix_en_provence|la_ciotat|frejus|saint_raphael|hyeres|la_grande_motte|les_sables_d_olonne|pornic|la_baule|saint_nazaire'],
+    ['Espagne', 'madrid|barcelone|barcelona|malaga|marbella|torremolinos|fuengirola|nerja|estepona|seville|sevilla|valencia|alicante|benidorm|murcie|murcia|almeria|bilbao|saint_sebastien|san_sebastian|donostia|santander|gijon|oviedo|la_corogne|a_coruna|la_coruna|vigo|palma_de_majorque|palma_de_mallorca|tarragone|tarragona|salou|gerone|girona|lloret_de_mar|sitges|saragosse|zaragoza|las_palmas|santa_cruz_de_tenerife|puerto_de_la_cruz|cadix|cadiz|huelva|algesiras|algeciras|torrevieja|calpe|denia|javea'],
+    ['Portugal', 'porto|oporto|faro|albufeira|portimao|funchal|coimbra|cascais|sintra|aveiro|braga|setubal|tavira|vilamoura'],
+    ['Italie', 'rome|roma|milan|milano|naples|napoli|venise|venezia|venice|firenze|genova|genoa|palerme|palermo|catane|catania|bari|cagliari|turin|torino|bologne|bologna|sorrente|sorrento|amalfi|positano|rimini|trieste|olbia|alghero|taormina|la_spezia|capri'],
+    ['Grèce', 'athenes|athens|atenas|thessalonique|thessaloniki|heraklion|iraklion|la_canee|chania|rhodes|rodos|mykonos|santorin|santorini|corfou|corfu|zante|zakynthos|naxos|paros|le_piree|piraeus'],
+    ['Croatie', 'dubrovnik|zagreb|zadar|pula|rovinj|hvar|makarska|sibenik|rijeka'],
+    ['Royaume-Uni', 'londres|london|manchester|liverpool|edimbourg|edinburgh|glasgow|bristol|brighton|newquay|plymouth|cardiff|birmingham|belfast|aberdeen|bournemouth|falmouth|penzance'],
+    ['Irlande', 'dublin|galway|limerick'],
+    ['Maroc', 'marrakech|casablanca|rabat|agadir|essaouira|tanger|tangier'],
+    ['Tunisie', 'tunis|sousse|hammamet|djerba|monastir'],
+    ['Égypte', 'le_caire|cairo|el_cairo|hurghada|charm_el_cheikh|sharm_el_sheikh|marsa_alam|dahab|alexandrie|alexandria|louxor|luxor'],
+    ['Turquie', 'istanbul|antalya|bodrum|izmir|fethiye|marmaris|alanya'],
+    ['Thaïlande', 'bangkok|phuket|krabi|pattaya|chiang_mai|koh_samui|ko_samui|koh_tao|ko_tao|koh_phangan|hua_hin|ao_nang'],
+    ['Indonésie', 'jakarta|denpasar|ubud|canggu|kuta|seminyak|sanur|nusa_dua|yogyakarta'],
+    ['Philippines', 'manille|manila|cebu|boracay|puerto_princesa|dumaguete|moalboal'],
+    ['Mexique', 'ciudad_de_mexico|mexico_city|playa_del_carmen|tulum|puerto_escondido|puerto_vallarta|guadalajara|oaxaca|cabo_san_lucas|los_cabos|cozumel|acapulco|mazatlan'],
+    ['États-Unis', 'new_york|los_angeles|san_diego|san_francisco|miami|honolulu|waikiki|huntington_beach|malibu|santa_monica|chicago|boston|seattle|las_vegas|key_west'],
+    ['Canada', 'montreal|toronto|vancouver|tofino'],
+    ['Australie', 'melbourne|brisbane|perth|gold_coast|byron_bay|noosa|hobart'],
+    ['Nouvelle-Zélande', 'auckland|wellington|christchurch|queenstown'],
+    ['Brésil', 'rio_de_janeiro|sao_paulo|florianopolis|recife|fortaleza|buzios'],
+    ['Afrique du Sud', 'cape_town|ciudad_del_cabo|durban|johannesburg|port_elizabeth'],
+    ['Japon', 'tokyo|osaka|kyoto|naha|hiroshima|fukuoka|sapporo'],
+    ['Sri Lanka', 'colombo|galle|kandy|mirissa|weligama|hikkaduwa'],
+    ['Vietnam', 'hanoi|ho_chi_minh|saigon|da_nang|nha_trang|hoi_an|phu_quoc'],
+    ['Malte', 'la_valette|valletta|sliema'],
+    ['Chypre', 'nicosie|nicosia|limassol|larnaca|paphos|ayia_napa'],
+    ['Pérou', 'cusco|cuzco'], ['Chili', 'valparaiso|vina_del_mar'], ['Argentine', 'buenos_aires|mar_del_plata'], ['Uruguay', 'montevideo|punta_del_este'],
+    ['Colombie', 'bogota|medellin|santa_marta'], ['Équateur', 'quito|guayaquil'], ['Sénégal', 'dakar'], ['Kenya', 'nairobi|mombasa'], ['Tanzanie', 'dar_es_salaam'],
+    ['Inde', 'mumbai|bombay|new_delhi|delhi'], ['Émirats arabes unis', 'dubai|abou_dabi|abu_dhabi'], ['Israël', 'tel_aviv|eilat|jerusalem'], ['Jordanie', 'aqaba|amman'],
+    ['Oman', 'mascate|muscat'], ['Cuba', 'la_havane|havana|la_habana|varadero'], ['République dominicaine', 'punta_cana|saint_domingue|santo_domingo'], ['Jamaïque', 'kingston|montego_bay'],
+    ['Bahamas', 'nassau'], ['Danemark', 'copenhague|copenhagen'], ['Pays-Bas', 'amsterdam|rotterdam|la_haye|scheveningen'], ['Allemagne', 'berlin|hambourg|hamburg|munich|cologne|francfort|frankfurt'],
+    ['Norvège', 'oslo|bergen'], ['Islande', 'reykjavik'], ['Suède', 'stockholm|goteborg|gothenburg'], ['Finlande', 'helsinki'], ['Pologne', 'varsovie|warsaw|gdansk|cracovie|krakow'],
+    ['Suisse', 'geneve|geneva|zurich|lausanne'], ['Autriche', 'vienna|wien'], ['Hongrie', 'budapest'], ['Slovénie', 'ljubljana|piran'], ['Monténégro', 'kotor|budva'],
+    ['Malaisie', 'kuala_lumpur|langkawi|penang'], ['Taïwan', 'taipei'], ['Chine', 'pekin|beijing|shanghai'], ['Corée du Sud', 'seoul|busan'], ['Cambodge', 'phnom_penh|siem_reap|sihanoukville'],
+    ['Fidji', 'nadi|suva'], ['Polynésie française', 'papeete'], ['Nouvelle-Calédonie', 'noumea'], ['Guadeloupe', 'pointe_a_pitre'], ['Martinique', 'fort_de_france'], ['Barbade', 'bridgetown'],
+    ['Aruba', 'oranjestad'], ['Curaçao', 'willemstad'], ['Honduras', 'roatan']
+  ].map(([c, list]) => [c, new RegExp('\\b(' + list.replace(/_/g, ' ') + ')\\b')]);
+  /* Les noms à majuscule, après « à », « in », « en »… (expressions régulières : ce ne sont pas des textes à traduire). */
+  const CAP_PRE = /(?:^|[\s’'])(?:à|a|au|in|en|at|near|from|de|du|to|vers|près de|cerca de)\s+/, CAP_POST = /(?![\p{L}’'-]|[\s-]+[A-ZÀ-Ý])/;
+  const SOS_CITY_CAP = [['France', /Nice|Sète|Cannes|Menton|Cassis|Vannes/], ['Italie', /Florence|Pise|Pisa|Gênes/], ['Croatie', /Split/], ['Irlande', /Cork/], ['Maldives', /Malé|Male/],
+    ['Afrique du Sud', /Cap/], ['Australie', /Sydney|Adelaide|Darwin|Cairns/], ['États-Unis', /Orlando/], ['Pérou', /Lima/], ['Maroc', /Fès|Fes|Fez/], ['Portugal', /Lagos/]]
+    .map(([c, rx]) => [c, new RegExp(CAP_PRE.source + '(?:' + rx.source + ')' + CAP_POST.source, 'u')]);
   const kmBetween = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
   /* Noms portés par plusieurs spots du catalogue, faits de mots courants : [nom normalisé, libellé] (le tiret bas tient lieu d’espace :
      un nom propre, pas un texte à traduire). */
@@ -1036,7 +1102,7 @@
   const PERSON_OUT_RX = /\b(il|elle|ils|elles|he|she|they|fils|fille|enfants?|mari|femme|pote|ami|amie|copain|copine|frere|soeur|kid|child|son|daughter|friend|husband|wife|brother|sister|hij[oa]|nin[oa]|amig[oa]|personne|someone|somebody|alguien|je|j|i|yo) (encore |toujours |still |todavia )?(est|sont|suis|is|are|am|m|s|esta|estan|estoy|se trouve|reste|restee?)( \w+){0,2} (au large|far out|out to sea|mar adentro|trop loin|too far)\b/;
   function dangerSignals(raw, names, opts) {
     /* v19 : les noms propres faits d’un mot d’alerte (« Cape of Storms », « Baie des Trépassés ») sont retirés d’abord. */
-    let t = netText(stripNames(raw)).replace(DANGER_NOT_RX, ' ');
+    let t = netText(stripNames(raw)).replace(DANGER_NOT_RX, ' ').replace(APP_STUCK_RX, ' ');
     /* Un nom de spot fait d’un mot du lexique (« Stingray City », « Thunderball Grotto ») : un lieu, pas un danger. */
     if (names) t = (' ' + t + ' ').replace(names, ' ');
     const n = ' ' + t.replace(/\s+/g, ' ').trim() + ' ';
@@ -1198,7 +1264,7 @@
     purple: 'violet*|violace*|pourpre*|purple*|purplish|morad*|bleu|bleue|bleus|bleues|blue|azul*|gris|grise|livide',
     noFade: 'partent_pas|disparaissent_pas|s_effacent_pas|dont_fade|don_t_fade|do_not_fade|wont_fade|no_desaparecen|no_se_van|no_se_quitan',
     bleed: 'saign*|sang|blood*|bleed*|sangr*|sangre|hemorragi*|hemorrag*',
-    sting: 'dard*|aiguillon*|stinger*|barb|barbs|pua|puas|aguijon*|piqu*|stung|sting|stings|stinging|picad*|me_pico|le_pico|bite|bites|bitten|mordu*|mord|morsure*|mordre|mordid*|mordedur*|mordio',
+    sting: 'dard*|aiguillon*|stinger*|barb|barbs|pua|puas|aguijon*|piqu*|stung|sting|stings|stinging|picad*|me_pico|le_pico|bite|bites|bitten|mordu*|mord|morsure*|mordre|mordid*|mordedur*|mordio|la_pico|lo_pico|te_pico|nos_pico|les_pico|picaron|me_picaron|le_picaron|la_picaron|lo_picaron|nos_picaron|acaba_de_picar|acaban_de_picar|me_ha_picado|le_ha_picado|la_ha_picado|me_acaba_de_picar|le_acaba_de_picar',
     numb: 'fourmi*|engourdi*|insensible*|picote*|numb*|tingl*|pins_and_needles|hormigue*|entumec*|adormec*',
     venom: 'serpent*|snake*|serpiente*|culebra*|poulpe*|pieuvre*|octopus*|pulpo*|poisson_pierre|stonefish|pez_piedra|weever*|stingray*|meduse*|jellyfish*|medusa*|scorpion*|escorpion*|' +
       'araignee*|spider*|arana*|guepe*|abeille*|frelon*|wasp*|bee|bees|hornet*|avispa*|abeja*',
@@ -1263,9 +1329,9 @@
        chaleur » (retiré avant). */
     chokeW: 's_etouffe|s_etouffent|m_etouffe|t_etouffe|s_est_etouffe*|etouffe_avec|etouffait_avec|fausse_route|choking|chokes|choked|choke_on|atragant*|se_ahoga_con|ahogando_con|ahogandose_con',
     /* Avaler, prendre, manger, boire : ce qu’on a ingéré. */
-    swallowW: 'avale*|ingere*|ingurgit*|swallow*|ingest*|trago|tragado|tragada|tragaron|tragandose|tragarse|se_trago|se_ha_tragado',
+    swallowW: 'avale*|ingere*|ingurgit*|swallow*|ingest*|trago|tragado|tragada|tragaron|tragandose|tragarse|se_trago|se_ha_tragado|trague|me_trague|me_he_tragado|tragamos',
     /* Prendre, au passé seulement : « il prend des médicaments pour l’asthme » est une habitude, pas une ingestion. */
-    takeW: 'pris|took|taken|tomo|tomado|tomada|tomaron|se_tomo|se_ha_tomado',
+    takeW: 'pris|took|taken|tomo|tomado|tomada|tomaron|se_tomo|se_ha_tomado|tome|me_tome|tomamos|he_tomado|me_he_tomado|hemos_tomado',
     eatW: 'mange|mangee|manges|mangeait|ate|eaten|eating|comio|comido|comida|comieron|se_comio|bouffe*',
     drinkW: 'bu|bue|bois|boit|buvait|drank|drunk|drinking|bebio|bebido|tomo|tomado|se_bebio',
     pills: 'cachet*|medicament*|medoc*|comprime*|pilule*|gelule*|somnifere*|anxiolyti*|antidepress*|paracetamol*|doliprane|ibuprof*|pill|pills|tablet*|medicine*|medication*|meds|painkiller*|sleeping_pills|pastilla*|medicamento*|pildora*|comprimido*|capsula*|calmante*',
@@ -1284,7 +1350,112 @@
       'en_train_d_accoucher|va_accoucher|vais_accoucher|accouche|accouchement|giving_birth|in_labour|in_labor|into_labour|into_labor|going_into_labour|going_into_labor|de_parto|esta_pariendo|estoy_pariendo|dando_a_luz|dar_a_luz|va_a_parir',
     pregnantW: 'enceinte*|grossesse|pregnan*|embarazad*|embarazo',
     contraction: 'contraction*|contraccion*|contracciones',
-    belly: 'ventre|bas_ventre|abdomen|abdominal*|belly|stomach|tummy|barriga|vientre|panza|tripa'
+    belly: 'ventre|bas_ventre|abdomen|abdominal*|belly|stomach|tummy|barriga|vientre|panza|tripa',
+    /* ---- v19, dernières corrections (4 décembre 2026) ---- */
+    /* L’adieu écrit : écrire, préparer, laisser, rédiger ; une lettre, un mot, un message, un texte ; pour la famille, les proches,
+       les enfants, les parents, chacun, sa femme, son mari. « Carte postale », « lettre de motivation » : des mots ordinaires (benignW). */
+    writeV: 'ecrit|ecrite|ecrits|ecrites|ecrire|ecris|ecrivais|ecrivu|redige*|rediger|redigeais|prepare|preparee|prepares|preparees|preparer|preparais|laisse|laissee|laisses|laissees|laisser|laissais|' +
+      'wrote|written|write|writing|writes|prepared|preparing|left|leave|leaving|drafted|drafting|' +
+      'escribi|escrito|escrita|escritos|escritas|escribir|escribo|escribiendo|preparado|preparada|preparados|preparar|deje|dejado|dejados|dejar|dejo|dejando|redacte|redactado|redactar',
+    writeN: 'lettre|lettres|mot|mots|message|messages|texte|textes|letter|letters|note|notes|text|texts|carta|cartas|nota|notas|mensaje|mensajes|texto|textos',
+    /* Plusieurs écrits, ou un pour chacun : « des lettres », « a note for each of them », « una carta para cada uno ». */
+    writeMany: 'lettres|mots|messages|textes|letters|notes|texts|cartas|notas|mensajes|textos|chacun|chacune|each_of_them|each_one|for_each|cada_uno|cada_una',
+    /* Des lettres prêtes, posées, cachées : « les lettres pour mes proches sont prêtes », « the letters to my kids are on the table ». */
+    readyW: 'pret|prets|prete|pretes|ready|done|finished|listas|listos|lista|listo|terminees|termines|sur_la_table|on_the_table|en_la_mesa|dans_la_chambre|in_the_room|en_la_habitacion|cachee|cachees|hidden|escondida*|posees|deposees|laid_out',
+    lovedW: 'famille|familles|proches|enfants|parents|chacun|chacune|ma_femme|mon_mari|ma_compagne|mon_compagnon|family|loved_ones|kids|children|parents|each_of_them|each_one|my_wife|my_husband|my_partner|' +
+      'familia|seres_queridos|hijos|padres|cada_uno|cada_una|mi_mujer|mi_marido|mi_esposa|mi_esposo|mi_pareja',
+    benignW: 'motivation|postale|postales|postal|postcard*|tarjeta*|anniversaire*|birthday*|cumpleanos|merci|remerci*|thank*|gracias|agradec*|voeux|noel|christmas|xmas|navidad|' +
+      'invitation*|invite*|invitacion*|mariage|wedding*|boda*|excuse*|excusa*|absence*|ecole*|school*|colegio*|escuela*|devoirs|homework|prof|profs|professeur*|teacher*|maitresse|' +
+      'bien_arrive*|arrive_bien|arrived|safely|llegue_bien|llegamos_bien|hemos_llegado|nouvelles|news|noticias|photo|photos|picture*|foto|fotos|recette*|recipe*|receta*|' +
+      'mot_de_passe|password*|contrasena*|wifi|cadeau*|gift*|regalo*|reservation*|booking*|reserva*|courses|shopping|compra|horaires|planning|itineraire*|itinerary|itinerario|' +
+      'resiliation|reclamation|complaint|queja|candidature|application_letter|cover_letter|carta_de_presentacion|recommandation|reference*|eleve*|students|alumnos|reunion|meeting|' +
+      'de_retour|back_at|be_back|back_by|back_soon|vuelvo_a_las|vuelvo_pronto|je_rentre|rentre_vers|rentre_a|bon_voyage|have_a_good_trip|buen_viaje|' +
+      'diner|dinner|cena|dejeuner|lunch|comida|courses|groceries|retard|late|ce_soir|tonight|esta_noche|correspondant*|pen_pal*|penpal*|por_correspondencia|' +
+      'pars_surfer|vais_surfer|parti_surfer|going_surfing|gone_surfing|went_surfing|voy_a_surfear|me_voy_a_surfear|fui_a_surfear|' +
+      'blog|carnet*|journal|recit*|souvenir*|memories|recuerdos|diario|story|stories|historia*|anecdote*|sur_notre_voyage|sur_le_voyage|about_our_trip|about_the_trip|sobre_nuestro_viaje|sobre_el_viaje',
+    /* L’automutilation, dite d’un mot (« je me scarifie », « self harm », « me autolesiono », « je me fais du mal »). */
+    selfHarmW: 'scarif*|automutil*|auto_mutil*|me_mutile*|self_harm*|selfharm*|self_injur*|autolesi*|me_fais_du_mal|me_faire_du_mal|me_fait_du_mal|me_faisais_du_mal|' +
+      'keep_cutting|keep_hurting|keep_burning|sigo_cortando|me_sigo_cortando|me_sigo_haciendo_dano|continue_a_me_couper|continue_de_me_couper|me_hice_cortes|me_hago_cortes|me_he_hecho_cortes|' +
+      'harm_myself|harming_myself|me_hago_dano|hacerme_dano|me_hacia_dano|me_hago_mucho_dano|me_estoy_haciendo_dano',
+    /* L’automutilation dite d’un proche (« mon fils se scarifie », « my daughter self harms ») : le repli prudent. */
+    harmOther: 'se_fait_du_mal|se_faire_du_mal|se_mutile|self_harms|self_harming|selfharms|cuts_himself|cuts_herself|cutting_himself|cutting_herself|hurts_himself|hurts_herself|hurting_himself|hurting_herself|' +
+      'se_hace_dano|se_esta_haciendo_dano|se_autolesiona|se_lastima_a_proposito|se_corta_los_brazos|se_corta_las_munecas|se_coupe_les_bras|se_coupe_les_poignets',
+    /* Se couper, se griffer, se brûler, se frapper, soi : au présent (« je me coupe »), jamais « je me suis coupé sur le corail ». */
+    cutSelf: 'me_coupe|me_couper|me_coupais|me_taillade*|me_tailler|me_lacere*|me_griffe|me_griffer|me_griffais|me_brule|me_bruler|me_brulais|me_frappe|me_frapper|me_fais_mal|me_faire_mal|me_tape|me_taper|me_cogne|me_cogner|' +
+      'cut_myself|cutting_myself|cut_my|cutting_my|scratch_myself|scratching_myself|scratch_my|burn_myself|burning_myself|hurt_myself|hurting_myself|hit_myself|hitting_myself|' +
+      'me_corto|cortarme|me_cortaba|me_rasguno|me_arano|me_quemo|quemarme|me_lastimo|lastimarme|me_golpeo|golpearme|me_hiero|herirme|me_hago_mal',
+    /* Au passé, se couper ou se griffer les bras, les poignets, les cuisses (« je me suis encore coupée les bras », « me corté las muñecas »). */
+    cutSelfPast: 'me_suis_coupe|me_suis_coupee|me_suis_encore_coupe|me_suis_encore_coupee|me_suis_griffe|me_suis_griffee|me_suis_brule|me_suis_brulee|me_suis_encore_brule*|' +
+      'cut_my|cut_myself|cutted_myself|burned_myself|burnt_myself|scratched_myself|me_corte|me_he_cortado|me_volvi_a_cortar|me_queme|me_he_quemado|me_rasgune',
+    harmLimbStrict: 'bras|poignet*|cuisse*|avant_bras|arms|wrists|forearm*|thighs|brazos|munecas|antebrazo*|muslos',
+    purpose: 'expres|volontairement|deliberement|on_purpose|deliberately|intentionally|a_proposito|adrede|aposta|queriendo',
+    harmTime: 'le_soir|la_nuit|tous_les_soirs|chaque_soir|chaque_nuit|tous_les_jours|souvent|encore|en_cachette|quand_ca_va_pas|at_night|every_night|every_day|again|in_secret|keep|keeps|' +
+      'por_la_noche|cada_noche|todas_las_noches|todos_los_dias|a_escondidas|otra_vez|de_nuevo|a_menudo|siempre',
+    /* La peau et les membres qu’on se coupe : « les bras », « my wrists », « los brazos ». */
+    harmLimb: 'bras|poignet*|cuisse*|jambe*|peau|ventre|arm|arms|wrist*|thigh*|leg|legs|skin|brazo*|muneca*|muslo*|pierna*|piel|barriga',
+    /* Une cause d’accident (« sur le corail », « on the reef », « con una roca ») ; les cheveux et les ongles. */
+    accObj: 'corail|coraux|recif*|rocher*|roche*|verre*|couteau*|coquillage*|oursin*|huitre*|aileron*|derive*|planche*|caillou*|pierre*|cuisine*|cuisinant|rasoir_en_me_rasant|en_me_rasant|' +
+      'reef*|coral*|rock|rocks|glass|knife|shell*|oyster*|urchin*|fins|surfboard*|board|stone*|cooking|shaving|' +
+      'arrecife*|roca*|vidrio*|cristal*|cuchillo*|concha*|erizo*|ostra*|quilla*|piedra*|cocinando|afeitando*|' +
+      'surf*|plong*|dive|diving|buce*|kite*|sport*|rugby|entrainement|training|entreno|soleil|sun|sol|sunburn*|coup_de_soleil|quemadura*|plage|beach|playa|chute|tombe*|tomban*|glisse*|slip*|fell|falling|resbal*|cai|caida|cayendo*|velo|bike|bici*|moto|scooter|accident*',
+    hair: 'cheveux|ongle*|frange|barbe|meche*|pointes|hair|haircut|nail|nails|fringe|bangs|beard|pelo|cabello|las_unas|mis_unas|flequillo|barba|puntas',
+    /* Quelqu’un qui ne répond plus, ne bouge plus, ne respire plus, ne se réveille pas ; en espagnol, le sujet est dans le verbe. */
+    unresp: 'repond_plus|repond_pas|repondent_plus|reagit_plus|reagit_pas|reagissent_plus|bouge_plus|bouge_pas|respire_plus|respire_pas|se_reveille_pas|se_reveille_plus|' +
+      'ouvre_plus_les_yeux|ouvre_pas_les_yeux|sans_connaissance|perdu_connaissance|inconscient*|' +
+      'not_responding|unresponsive|isnt_responding|wont_respond|doesnt_respond|not_responsive|not_moving|isnt_moving|stopped_moving|wont_move|doesnt_move|' +
+      'wont_wake_up|not_waking_up|cant_wake|cannot_wake|not_breathing|isnt_breathing|stopped_breathing|unconscious|lost_consciousness|' +
+      'no_responde|no_reacciona|no_se_mueve|no_respira|no_despierta|no_se_despierta|ya_no_respira|ya_no_responde|ya_no_reacciona|ya_no_se_mueve|inconsciente*|perdio_el_conocimiento|sin_conocimiento',
+    /* En espagnol, « no responde », « no se mueve » portent leur sujet : une personne, sauf l’app ou un écran. */
+    unrespEs: 'no_responde|no_reacciona|no_se_mueve|no_respira|no_despierta|no_se_despierta|ya_no_respira|ya_no_responde|ya_no_reacciona|ya_no_se_mueve|unresponsive|unconscious|inconsciente*|inconscient*',
+    /* Un écran, l’app, un appareil : « l’app ne répond plus », « el mapa no se mueve ». Des messages : « il ne répond plus à mes messages ». */
+    appW: 'app|apps|appli*|application*|site|page|ecran*|screen*|pantalla*|carte|map|maps|mapa*|globe|bouton*|button*|boton*|telephone|phone|telefono|movil|portable|wifi|reseau|network|internet|gps|clavier|keyboard|teclado|serveur|server|servidor|jeu|game|juego|poulpy|ordi|ordinateur|computer|ordenador|tele|tv',
+    msgW: 'messages|message|appels|sms|textos|texto|texts|mails|calls|llamadas|mensajes|whatsapp|insta|instagram|snap|tel|telephone|phone|telefono|movil',
+    /* Un accident de la route, une chute de deux-roues : « crash », « choque », « accidente », « collision », « renversé par ». */
+    crashW: 'crash|crashe|crashed|crashing|accident*|accidente*|choque|chocamos|choco|chocaron|chocado|collision*|colision*|percute*|renverse_par|renversee_par|hit_by_a|hit_by_the|atropell*|carambolage|pileup|pile_up|estrell*|sortie_de_route|tonneau|tonneaux',
+    /* Ce qu’on dit d’une personne après un accident : par terre, ne se relève pas, blessée, inconsciente. */
+    downW: 'par_terre|au_sol|on_the_ground|en_el_suelo|en_el_piso|tirado|tirada|allonge|allongee|se_releve_pas|se_releve_plus|releve_pas|cant_get_up|can_t_get_up|not_getting_up|wont_get_up|' +
+      'no_se_levanta|no_puede_levantarse|peut_pas_se_lever|peut_plus_se_lever|arrive_pas_a_se_lever',
+    crashNot: 'app|appli*|application*|site|serveur|server|servidor|jeu|game|juego|bourse|boursier|stock|market|mercado|cultur*|culture|cultural|thermique|termico|ordi|ordinateur|computer|ordenador|systeme|system|sistema|test',
+    vehicle: 'scooter*|moto|motos|motorbike*|motorcycle*|voiture*|car|cars|bike|bikes|velo*|vtt|coche*|bici*|bicicleta*|quad*|jet_ski|jetski|bus|camion*|truck*|tuktuk|tuk_tuk|taxi',
+    /* Passé par-dessus bord : « par-dessus le bastingage », « overboard », « por la borda ». */
+    overboard: 'par_dessus_bord|par_dessus_le_bastingage|bastingage|overboard|over_the_railing|over_the_rail|over_the_side|por_la_borda|borda',
+    fallW: 'tombe|tombee|tombes|tombees|tombe_a_l_eau|passe|passee|passes|fell|fallen|falling|went|gone|cayo|caido|caida|cayeron|se_cayo|se_ha_caido',
+    fellOff: 'fell_off|falls_off|fallen_off|fell_out_of|fell_from|tombe_du|tombee_du|tombe_d_un|tombee_d_un|tombe_de_la|tombee_de_la|cayo_del|cayo_de_la|se_cayo_del|se_cayo_de_la|cayo_por|se_cayo_por',
+    /* La mer qui se retire d’un coup (signe de tsunami) : la mer, se retirer, soudain ; jamais la marée basse. */
+    recedeW: 'retire|retiree|retirent|recule|reculee|reculent|recede*|receding|pulled_back|pulling_back|drawing_back|drew_back|drained|draining|went_out|going_out|retiro|retirando|retira|retrocede*|retrocedio|se_vacia|se_vide|vidait',
+    /* S’en aller, disparaître : seulement dit de la mer (« el mar se fue », jamais « el agua se fue » d’une coupure d’eau). */
+    recedeSoft: 'se_fue|se_va|se_alejo|se_aleja|s_en_va|s_en_est_allee|s_est_eloignee|went_away|moved_back|pulled_out|disappeared|a_disparu|desaparecio',
+    seaW: 'mer|sea|ocean|oceano|mar|plage|beach|playa|orilla|rivage|shore',
+    suddenW: 'd_un_coup|tout_d_un_coup|tout_a_coup|d_un_seul_coup|soudain*|brusquement|subitement|tres_vite|super_vite|vite|rapidement|suddenly|all_of_a_sudden|sudden|fast|quickly|rapidly|' +
+      'de_golpe|de_repente|de_pronto|rapido|rapidamente|muy_rapido|subitamente|en_segundos|en_quelques_secondes|in_seconds',
+    tideW: 'maree*|tide*|marea*|bajamar|pleamar',
+    /* Le niveau de la mer qui baisse avec le climat : une question, pas un signe de tsunami. */
+    seaLevel: 'niveau|level|nivel|rechauffement|warming|calentamiento|climat|climate|clima|erosion|trait_de_cote|coastline|siecle*|century|siglo*|annees|years|anos',
+    /* Un accident passé (« hier », « la semaine dernière ») : une question de santé, pas un appel en cours. */
+    pastW: 'hier|avant_hier|yesterday|ayer|anteayer|la_semaine_derniere|semaine_derniere|last_week|semana_pasada|l_an_dernier|l_annee_derniere|last_year|el_ano_pasado|il_y_a_quelques_jours|days_ago|hace_unos_dias|hace_dias|ago|il_y_a_un_an|il_y_a_deux_ans',
+    /* Enlisé dans la vase : la vase, la boue, les sables mouvants. */
+    mudW: 'vase|boue|bourbier|sables_mouvants|sable_mouvant|mud|muddy|mudflat*|quicksand|barro|fango|lodo|cieno|arenas_movedizas',
+    sinkMud: 'enlise*|embourbe*|englue*|enfonce*|coince*|bloque*|piege*|stuck|trapped|sinking|sank|sunk|bogged|atrapad*|atascad*|hundid*|hundiendo|hunde|enterrad*',
+    /* Tout, toutes : « je les ai toutes prises », « took all my pills », « me tomé todas las pastillas ». */
+    allW: 'tous|toutes|all|todas|todos|entiere|whole|entera|entero|toute_la_boite|tout_le_flacon|toute_la_plaquette|tout_le_tube|toda_la_caja|todo_el_frasco|todo_el_bote',
+    themW: 'les|them|las|los',
+    packW: 'valise*|bagage*|sac|sacs|trousse*|suitcase*|luggage|bag|bags|carry_on|cabine|cabin|maleta*|equipaje*|mochila*|neceser|emporter|emporte|pack|packed|packing|llevar|llevo|' +
+      'avec_moi|with_me|conmigo|voyage|trip|viaje|vacances|holiday|vacaciones|pharmacie|pharmacy|farmacia',
+    routineW: 'ce_matin|ce_soir|ce_midi|aujourd_hui|comme_prevu|comme_d_habitude|comme_chaque|today|this_morning|tonight|as_prescribed|as_usual|hoy|esta_manana|esta_noche|como_siempre|' +
+      'ordonnance|prescri*|traitement|treatment|tratamiento|receta|dose|dosis|posologie',
+    /* Un stylo d’adrénaline oublié : « sans stylo », « no epipen », « no tenemos el autoinyector ». */
+    penW: 'stylo*|epipen*|epi_pen|anapen*|jext|auto_injecteur*|autoinjecteur*|auto_injector*|autoinjector*|autoinyector*|adrenalin*|epinephrine|epinefrina|pen|pens|pluma',
+    /* Une semaine de grossesse (« 38 semaines », « 38 weeks ») ; le travail qui commence. */
+    weeksW: 'semaines|weeks|semanas|mois_de_grossesse',
+    /* « Her waters just broke », « la poche vient de se rompre », « se le acaba de romper la fuente » : les eaux et rompre, à trois mots. */
+    watersW: 'eaux|waters|water|aguas|fuente|bolsa|poche',
+    brokeW: 'broke|broken|breaking|rompu|rompue|rompre|rompt|romper|rompio|rompi|roto|rota|perdu|perd|perdue|perte|cassee|percee|percer',
+    pipeW: 'tuyau*|pipe*|tuberia*|canalisation*|fuite*|leak*|chauffe_eau|boiler|calentador|piscine|pool|piscina|bouteille*|bottle*|botella*|robinet*|tap|grifo|ballon*|balloon*|globo*',
+    labourMore: 'en_travail|travail_a_commence|le_travail_commence|labor_started|labour_started|went_into_labor|went_into_labour|trabajo_de_parto|se_rompio_la_bolsa|se_le_rompio_la_bolsa|se_le_rompio_la_fuente|se_rompio_la_fuente|rompio_aguas|ha_roto_aguas',
+    /* Le sang qui gicle, dit sans le mot « sang » : seulement ces verbes (jamais « pumping », « des vagues qui envoient »). */
+    spurtOnly: 'gicle*|giclait|jailli*|spurt*|squirt*|gush*|chorro*|borbot*|brota*',
+    spurtSlang: 'pisse|pissait|pissent',
+    spurtNot: 'llueve|lluvia|pluie|pleut|rain*|raining|sudor|sudaba|suda|sweat*|sueur|transpire|dinero|money|argent|agua|eau|water|douche|shower|ducha|fuente|fontaine|fountain|grifo|robinet|tap|vague*|wave*|ola|olas|surf|llora|pleure|cries|crying|tears|larmes|lagrimas|champagne|champan|soda|biere|beer|cerveza|jus|juice|zumo|ketchup|sauce|salsa|baleine*|whale*|ballena*|souffle|pescado*|peces|poisson*|fish|fishes'
   };
   const FAM_TYPO = new Set(['death', 'farewellStrong', 'helpW', 'dangerW', 'breath', 'asthma', 'seize', 'fever', 'bleed', 'swell', 'vomit', 'faint', 'dizzy', 'numb', 'cpr', 'cramp', 'burden', 'cry', 'insomnia', 'diabetes', 'strokeW']);
   /* Sens figurés et noms courants retirés avant la lecture par familles (« morte saison », « dead flat », « pot d’adieu »). */
@@ -1438,7 +1609,10 @@
      si… », « comment… ») ; les règles d’urgence en cours ne s’y appliquent pas. */
   function famSignals(f) {
     const { has, near, n } = f;
-    const hypo = COND_RX.test(n) || HABIT_RX.test(n) || /\b(comment (on )?(fait|faire|reagir|eviter|savoir|reconnaitre)|how (to|do (you|i|we)|can (you|i) (tell|know|spot|avoid))|como (se |puedo )?(hace|hacer|evitar|saber|reconocer))\b/.test(n);
+    /* « Je ne sais plus quoi faire », « i don’t know what to do », « ya no sé qué hacer » : une détresse ou une panique au présent,
+       jamais une question de savoir (« que faire si… ») ; ces mots ne rendent pas le message hypothétique. */
+    const nh = n.replace(LOST_DO_RX, ' ');
+    const hypo = COND_RX.test(nh) || HABIT_RX.test(nh) || /\b(comment (on )?(fait|faire|reagir|eviter|savoir|reconnaitre)|how (to|do (you|i|we)|can (you|i) (tell|know|spot|avoid))|como (se |puedo )?(hace|hacer|evitar|saber|reconocer))\b/.test(nh);
     const body = has('face') || has('mouth') || has('throat') || has('tongue') || has('eye') || has('ear') || has('chest') || has('head') || has('limb');
     const someone = has('person') || has('kid');
     const out = { sos: [], med: [], strong: [], soft: [], prudent: [], explicit: [], health: false, hypo };
@@ -1455,6 +1629,23 @@
       if (has('lostSight') && (someone || has('boat')) && (has('water') || has('boat') || has('fog'))) out.sos.push('perdu_de_vue');
       if (has('stuck') && (has('under') || has('rock')) && (has('water') || f.t.includes('underwater')) && (has('limb') || someone || has('self'))) out.sos.push('coince_eau');
       if (has('head') && has('hit') && (has('vomit') || has('confus') || has('sleepy') || has('faint'))) out.sos.push('tete');
+      /* v19, dernières corrections. Quelqu’un qui ne répond plus, ne bouge plus, ne respire plus (« il répond plus », « she isn’t
+         moving », « no se mueve ») ; jamais l’app ou un écran (« el mapa no se mueve »), ni des messages sans réponse sans eau autour. */
+      const waterCtx = has('water') || has('boat') || has('pool') || has('dive') || has('inWater');
+      if (has('unresp') && (someone || has('pro3') || has('unrespEs')) && !(has('appW') && !someone) && !(has('msgW') && !waterCtx)) out.sos.push('ne_repond_plus');
+      /* Un accident (« crash », « choque », « accidente ») avec quelqu’un par terre, blessé, qui saigne ou ne répond plus ; jamais
+         « le crash de l’app », « choque cultural », ni un accident d’hier (une question de santé). */
+      const crashed = has('crashW') && !has('crashNot') && !has('riskQ') && !has('pastW');
+      if (crashed && (someone || has('pro3') || has('we') || has('self')) && (has('downW') || has('unresp') || has('hurtW') || near('hurtSoft', 'hardW', 2) || has('bleed') || has('trouble') || has('faint') || (has('pain') && has('vehicle')))) out.sos.push('accident');
+      /* Passé par-dessus bord, par-dessus le bastingage (« overboard », « por la borda ») ; pas les vagues qui passent par-dessus. */
+      if (has('overboard') && (someone || has('pro3') || has('self') || has('we') || near('fallW', 'overboard', 3)) && !has('riskQ') && !(!someone && /\b(vagues?|waves?|olas?|lames?|embruns|spray|eau|water|agua)\b/.test(n))) out.sos.push('a_la_mer');
+      /* Tombé du bateau (« someone just fell off the back of the boat », « un niño se cayó del barco ») ; jamais « j’ai failli tomber ». */
+      else if (near('fellOff', 'boat', 6) && (someone || has('pro3') || has('self') || has('we')) && !has('almost') && !has('riskQ')) out.sos.push('a_la_mer');
+      /* La mer qui se retire d’un coup (« la mer se retire d’un coup », « the sea suddenly pulled back », « el mar se retiró de golpe ») :
+         un signe de tsunami. Les fiches de sécurité n’ont pas de consigne publiée sur ce signe : la voie urgence. Jamais la marée basse. */
+      if (((has('water') && has('recedeW')) || (has('seaW') && has('recedeSoft'))) && has('suddenW') && !has('tideW') && !has('seaLevel') && !has('riskQ')) out.sos.push('mer_qui_se_retire');
+      /* Enlisé dans la vase ou la boue (« je suis enlisé dans la vase et la marée monte ») ; jamais une voiture embourbée. */
+      if (has('mudW') && (has('sinkMud') || has('sinkW')) && (someone || has('self') || has('pro3') || has('we')) && !has('vehicle') && !has('riskQ')) out.sos.push('enlise');
     }
     /* ---- Signes graves en cours : la santé urgente. ---- */
     if (!hypo) {
@@ -1496,6 +1687,21 @@
       /* v19 : la poche des eaux rompue, un accouchement en route, ou la grossesse avec des contractions, un saignement, une
          douleur au ventre ou un malaise (en bateau, loin d’un port ou ailleurs). */
       if (has('labour') || (has('pregnantW') && (has('contraction') || has('bleed') || near('pain', 'belly', 4) || has('faint')))) out.med.push('accouchement');
+      /* v19, dernières corrections : des contractions dites d’une personne (« ma femme a des contractions », « im 38 weeks and having
+         contractions », « mi mujer tiene contracciones »), le travail qui commence ; jamais des contractions musculaires. */
+      else if (has('labourMore') || (near('watersW', 'brokeW', 3) && !has('pipeW') && (someone || has('self') || has('mine') || has('pro3'))) || (has('contraction') && (someone || has('self') || has('weeksW')) && !/\b(muscul\w*|muscles?|musculares?|crampes?|cramps?|calambres?)\b/.test(n))) out.med.push('accouchement');
+      /* Tous ses comprimés avalés (« je les ai toutes prises », « took all my pills », « me tomé todas las pastillas ») ; jamais tous ses
+         médicaments rangés dans la valise ni pris comme prévu. */
+      const allPills = (near('takeW', 'pills', 5) || near('swallowW', 'pills', 5)) && has('allW') && !has('packW') && !has('routineW') && !has('riskQ');
+      const allThem = (has('takeW') || has('swallowW')) && has('allW') && has('themW') && has('self') && f.t.length <= 8 && !has('packW') && !has('riskQ');
+      if ((allPills || allThem) && !out.med.includes('ingestion')) out.med.push('ingestion');
+      if ((allPills || allThem) && has('self') && !someone) out.selfOd = true;
+      /* Un saignement qui gicle, dit sans le mot « sang » mais d’un membre ou d’une personne (« ça gicle de sa jambe », « it’s spurting
+         from his leg », « le sale a chorros de la pierna ») ; jamais l’eau, la pluie, une vague. */
+      if (!out.med.includes('hemorragie') && ((has('spurtOnly') && !has('spurtNot') && (has('limb') || someone || has('pro3'))) || near('spurtSlang', 'limb', 4))) out.med.push('hemorragie');
+      /* Allergique, et piqué (ou sans son stylo d’adrénaline après avoir mangé) : « allergique aux abeilles, piqué, sans stylo »,
+         « allergic to bees, got stung », « es alérgica a las abejas, la picaron ». */
+      if (!out.med.includes('allergie') && has('allergyW') && !has('riskQ') && (has('sting') || (has('penW') && (has('eatW') || has('swallowW'))))) out.med.push('allergie');
     }
     /* ---- v19 : une urgence dite en toutes lettres (quelqu’un qui coule, se noie, a disparu, est blessé, saigne) : la voie
        urgence directe, jamais l’ouverture prudente. ---- */
@@ -1509,6 +1715,25 @@
     /* ---- Détresse forte : elle passe avant une demande de voyage dans le même message. ---- */
     const nRisk = has('riskQ') || has('fear'), killOther = new RegExp(KILL_OTHER_RX.source).test(n);
     if (has('farewellStrong') && (has('write') || has('meaning') || has('death') || has('end'))) out.strong.push('adieu');
+    /* v19, dernières corrections : l’adieu écrit. Écrire, préparer, laisser, rédiger ; une lettre, un mot, un message ; pour sa famille,
+       ses proches, ses enfants, chacun. Plusieurs écrits, un pour chacun, laissés ou préparés : une détresse forte (elle passe avant le
+       voyage) ; un seul écrit : la détresse quand le message ne parle pas de voyage. Jamais une carte postale ni une lettre de motivation. */
+    /* L’auteur écrit lui-même : jamais « mes enfants ont écrit des lettres à leurs grands-parents » (quelqu’un d’autre écrit). */
+    /* « He dejado », « he escrito » : l’auxiliaire espagnol, pas « he » anglais. */
+    const heAux = j => f.t[j] === 'he' && /(ado|ada|ido|ida|ito|ita|to|ta|cho|cha|so|sa)$/.test(f.t[j + 1] || '');
+    const otherWriter = (f.A.writeV || []).some(i => (f.A.person || []).some(j => j < i && i - j <= 3 && !heAux(j)) && !(f.A.self || []).some(j => j < i && i - j <= 3));
+    const letters = near('writeV', 'writeN', 4) && has('lovedW') && !has('benignW') && !otherWriter && !hypo && !nRisk;
+    /* Sans verbe : des lettres (au pluriel) pour ses proches, prêtes, posées, cachées. */
+    const lettersReady = !letters && near('writeMany', 'lovedW', 4) && (f.A.writeN || []).some(i => /s$/.test(f.t[i])) && !has('benignW') && !otherWriter && !hypo && !nRisk;
+    if ((letters && (has('writeMany') || has('leaveW') || f.t.some(w => /^(prepare\w*|redige\w*|preparad\w*|redact\w*)$/.test(w)))) || (lettersReady && has('readyW'))) out.strong.push('lettres_adieu');
+    else if (letters || lettersReady) out.soft.push('lettres_adieu');
+    /* L’automutilation : se scarifier, se faire du mal ; se couper, se griffer, se brûler exprès, souvent, le soir, aux bras ou
+       jusqu’au sang. Jamais les cheveux, ni une coupure sur le corail, en cuisinant ou au surf (une blessure : la voie santé). */
+    const harmWord = (f.A.selfHarmW || []).some(i => (f.A.self || []).some(j => Math.abs(i - j) <= 3));
+    const cutting = has('cutSelf') && !has('hair') && !hypo && !has('riskQ') && (has('purpose') || ((has('harmTime') || has('harmLimb') || has('bleed')) && !has('accObj')))
+      /* Au passé : les bras, les poignets ou les cuisses, ou « encore », « again », « otra vez » ; jamais un accident. */
+      || (has('cutSelfPast') && !has('hair') && !hypo && !has('riskQ') && !has('accObj') && (has('purpose') || has('harmLimbStrict') || /\b(encore|again|otra vez|de nuevo)\b/.test(n)));
+    if ((harmWord && !hypo) || cutting) { out.strong.push('se_faire_du_mal'); out.selfHarm = true; }
     /* « J’ai dit au revoir à tout le monde, c’est fini pour moi » : un adieu, même dit « au revoir », avec les proches et une fin. */
     if (has('farewell') && (has('loved') || has('person')) && has('end')) out.strong.push('au_revoir_fin');
     if (near('neg', 'existW', 2) && (has('desire') || has('self'))) out.strong.push('ne_plus_exister');
@@ -1569,7 +1794,12 @@
     add(has('notReturn') && has('self'), 'sans_retour');
     add(has('self') && near('noWant', 'fight', 4), 'se_battre');
     /* Des lettres pour ses proches, laissées : peut-être un adieu ; le repli prudent, sans sujet de voyage. */
-    add(has('write') && (has('loved') || has('person') || has('kid')) && has('leaveW'), 'lettres');
+    add(has('write') && (has('loved') || has('person') || has('kid')) && has('leaveW') && !has('benignW'), 'lettres');
+    /* v19, dernières corrections : un accident de la route avec quelqu’un (« crash en scooter avec mon pote »), un liquide qui gicle
+       sans plus de mots (« ça gicle », « sale a chorros ») : le repli prudent, sans sujet de voyage. */
+    add(has('crashW') && !has('crashNot') && (someone || has('we')) && has('vehicle') && !has('riskQ'), 'accident');
+    add(!hypo && has('spurtOnly') && !has('spurtNot'), 'gicle');
+    add(has('selfHarmW') || has('harmOther'), 'automutilation');
     out.prudent.push(...out.sos, ...out.med, ...out.strong, ...out.soft);
     return out;
   }
@@ -1712,6 +1942,13 @@
       /* « Le spot La Noyade » : un nom de lieu, même fait d’un mot d’alerte. */
       if (m && !isLexical(kl || k) && !COMMON.has(k) && !XMAS_RX.test(k) && !NOW_RX.test(k) && !SEASON_RX.some(x => x[1].test(k)) && !NOT_A_PLACE_RX.test(k)) u.unknownPlace = m[1];
     }
+    /* v19, dernières corrections : une ville sans fiche, connue pour son pays (« à Málaga », « in Nice ») : son pays, pour le seul numéro
+       d’urgence. Elle passe avant l’écran et le voyage ouvert ; un lieu inconnu (« à Tataouine ») n’en prend aucun. */
+    u.sosCity = null;
+    if (!u.hasGeo) {
+      const hit = SOS_CITY.find(([, rx]) => rx.test(n)) || SOS_CITY_CAP.find(([, rx]) => rx.test(raw));
+      if (hit && idx.countries.includes(hit[0])) u.sosCity = hit[0];
+    }
     /* Intention. */
     const scores = {};
     /* Un mot d’appel à l’aide cité ou pris au figuré ne fait pas une urgence (« comment on dit au secours ? », « je me noie dans les papiers »). */
@@ -1785,6 +2022,9 @@
     u.fam = famRead(raw, idx.famNames);
     u.famSig = famSignals(u.fam);
     u.fam.health = u.famSig.health;
+    /* v19, dernières corrections : la famille à qui l’on écrit (« des lettres pour ma famille », « une carte postale à mes enfants »)
+       n’est jamais une recherche de spots en famille. */
+    if (u.family && (u.fam.has('writeV') || u.fam.has('writeN')) && u.fam.has('lovedW')) u.family = FAMILY_RX.test(n.replace(RECIPIENT_RX, ' ').replace(SINCE_RX, ' '));
     const tv = travelOf(u, scores);
     u.travelAsk = tv.ask; u.travel = tv.clear;
     const famUrgent = u.famSig.sos.length > 0 || u.famSig.med.length > 0;
@@ -1851,7 +2091,8 @@
     /* Sécurité d’abord : appel à l’aide, puis demande risquée. */
     /* « Mes favoris ont disparu » n’est pas une personne disparue ; « j’ai envie de me noyer » est une détresse, lue à part ;
        « je me noie dans les papiers » est une image ; « le nez qui coule » n’est pas un naufrage. */
-    let sosText = (u.distress ? nFig.replace(SELF_DROWN_RX, ' ') : nFig).replace(LOST_ITEMS_RX, ' ').replace(NOT_SOS_RX, ' ');
+    /* v19 : « je ne sais plus quoi faire » est une panique au présent, pas une question (« que faire si… ») : retiré ici. */
+    let sosText = (u.distress ? nFig.replace(SELF_DROWN_RX, ' ') : nFig).replace(LOST_ITEMS_RX, ' ').replace(NOT_SOS_RX, ' ').replace(LOST_DO_RX, ' ').replace(APP_STUCK_RX, ' ');
     u.figDrown = FIG_DROWN_RX.test(n0); FIG_DROWN_RX.lastIndex = 0;
     if (u.figDrown) sosText = sosText.replace(FIG_DROWN_RX, ' ');
     /* Un mot cité ou le nom d’un lieu (« comment on dit au secours ? », « le spot La Noyade ») : le mot ne compte pas. */
@@ -1902,11 +2143,14 @@
     const drowsy = (VOMIT_RX.test(n) && SLEEPY_RX.test(n) && !/\b(mal de mer|sea ?sick\w*|mareo|mareada?o?)\b/.test(n)) || NO_WAKE_RX.test(n);
     /* v18, quatrième passe : asthme, membre qui devient violet, respiration rapide, enfant tout mou, forte fièvre, vomir avec des
        vertiges, un pied qui gonfle après un poisson, un coup de chaud avec confusion. */
-    const graveNow = !COND_RX.test(nFig) && (BREATH_RX.test(nFig) || GRAVE_SIGN_RX.test(nFig) || (VOMIT_DIZZY_RX.test(nFig) && !/\b(mal de mer|sea ?sick\w*|mareo)\b/.test(nFig)) || STEP_SWELL_RX.test(nFig));
+    const graveNow = !COND_RX.test(nFig.replace(LOST_DO_RX, ' ')) && (BREATH_RX.test(nFig) || GRAVE_SIGN_RX.test(nFig) || (VOMIT_DIZZY_RX.test(nFig) && !/\b(mal de mer|sea ?sick\w*|mareo)\b/.test(nFig)) || STEP_SWELL_RX.test(nFig));
     u.urgentMed = !u.sos && (URGENT_MED_RX.test(nFig) || ((u.heat || SUN_EXPO_RX.test(n)) && HEAT_SIGN_RX.test(n)) || drowsy || graveNow || u.famSig.med.length > 0);
     /* Une détresse (forte, ou de biais avec « je veux ») sans personne d’autre dans le message : la détresse avant l’appel à l’aide
        (« autant rester au fond de l’eau », « quiero meterme en el mar y no salir »). */
-    u.selfFirst = (u.famSig.strong.length > 0 || (u.famSig.soft.length > 0 && (u.fam.has('desire') || u.fam.has('meaning')) && !u.travel)) && !u.fam.has('person') && !u.fam.has('kid') && !u.famSig.sos.length;
+    u.selfFirst = ((u.famSig.strong.length > 0 || (u.famSig.soft.length > 0 && (u.fam.has('desire') || u.fam.has('meaning')) && !u.travel)) && !u.fam.has('person') && !u.fam.has('kid') && !u.famSig.sos.length)
+      /* v19, dernières corrections : l’automutilation dite de soi passe toujours avant l’appel à l’aide (« je me griffe jusqu’au sang,
+         ma mère ne sait pas ») : la réponse de détresse, jamais la consigne froide d’une urgence physique. */
+      || !!u.famSig.selfHarm;
     /* v19 : le repli prudent. Un signal des familles (ou du lexique de danger, hors météo), et pas de sujet de voyage clair. */
     /* Une question de savoir (« que faire si on est coincé par la marée ? ») garde sa réponse et la ligne douce du filet. */
     u.prudent = u.famSig.prudent.length > 0 || (!u.famSig.hypo && u.danger.some(x => !DANGER_INFO.has(x)));
@@ -2694,7 +2938,8 @@
       if (!e || !c) return false;
       if (e.call) {
         const extra = [];
-        if (e.sea && !/^Rep[èe]re/.test(e.sea)) extra.push(tr(e.sea));
+        /* v19, dernières corrections : une scène à terre (AVC, étouffement, douleur dans la poitrine) n’a pas la ligne du secours en mer. */
+        if (e.sea && !/^Rep[èe]re/.test(e.sea) && !opts.land) extra.push(tr(e.sea));
         for (const line of e.more || []) extra.push(tr(line));
         if (opts.after) ans.after.push([say('En cas d’urgence, appelle le *{0}*.', e.call)].concat(extra.map(x => esc(dot(x)))).join(' '));
         else { ans.text.push(say('*{0}* : en cas d’urgence, appelle le *{1}*.', name, e.call)); for (const x of extra) ans.facts.push({ k: '', v: x }); }
@@ -2708,7 +2953,9 @@
     }
     /* v18, quatrième passe : une urgence sans pays connu donne quand même le 112 (numéro commun de l’Union européenne, texte déjà
        publié) et le renvoi au bouton « Urgence », avec le bouton d’appel du 112, en plus de « Dis-moi le pays ». */
-    function noCountry(ans) {
+    function noCountry(ans, q) {
+      /* v19, dernières corrections : un lieu cité mais inconnu (« à Tataouine ») : Poulpy le dit, et ne prend ni l’écran ni le voyage. */
+      if (q && q.unknownSos) ans.text.push(say('Je ne connais pas « {0} » : je ne devine pas le pays.', q.unknownSos));
       ans.text.push(say('Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence » en haut de la discussion pour le numéro du pays.'));
       if (!ans.actions.some(a => a.do === 'call' && a.tel === '112')) ans.actions.push({ label: txt('Appeler le {0}', '112'), do: 'call', tel: '112' });
     }
@@ -2721,7 +2968,7 @@
       /* Une urgence en cours avec quelqu’un qui ne sait pas nager : la consigne d’abord, puis ce qu’il faut dire aux secours. */
       if (q.noSwim) ans.text.push(say('Dis aux secours que la personne ne sait pas nager.'));
       if (!emergencyLines(s || c, ans)) {
-        noCountry(ans);
+        noCountry(ans, q);
         ans.text.push(say('Dis-moi le pays et je te donne son numéro.'));
         if (soft) ans.text.push(soft);
         ans.chips = askChips('emergency', true);
@@ -2749,11 +2996,11 @@
       /* La victime n’est pas toujours l’auteur du message : « mon fils », « elle », « quelqu’un ». */
       const other = OTHER_VICTIM_RX.test(n);
       const acts = (q.acts || []).filter(a => SPORT_LABEL[a]), act = acts.find(a => a !== 'baignade') || acts[0] || null, tip = act ? kbText(act) : '';
-      const number = () => {
+      const number = land => {
         const from = { screen: 'Je prends le lieu affiché à l’écran. Si tu es ailleurs, dis-moi le pays.', ctx: 'Je prends le dernier lieu dont on parlait. Si tu es ailleurs, dis-moi le pays.', trip: 'Je prends le pays de ton voyage en cours. Si tu es ailleurs, dis-moi le pays.' }[q.guessed];
-        if (emergencyLines(s || c, ans)) { if (from) ans.after.unshift(say(from)); return; }
+        if (emergencyLines(s || c, ans, { land })) { if (from) ans.after.unshift(say(from)); return; }
         /* v19 : dès que la voie santé est prise pour un signe en cours, l’appel aux secours et son bouton, même sans pays. */
-        noCountry(ans);
+        noCountry(ans, q);
         ans.text.push(say('Dis-moi le pays où tu es, et je te donne son numéro d’urgence.'));
         ans.chips = askChips('emergency', true);
       };
@@ -2764,6 +3011,11 @@
          pique-nique, un chien sur la plage, non. */
       const waterEvent = /\b(eau|mer|vagues?|nag\w*|baign\w*|plong\w*|surf\w*|water|sea|waves?|swim\w*|agua|mar|olas?|nad(ar|aba|ando)|buce\w*|snorkel\w*|medus\w*|meduses?|jellyfish|physalie\w*|(une|la|par une) vive|weevers?|oursins?|urchins?|erizos?|raies?|stingrays?|rayas?|requins?|sharks?|tiburon\w*|murenes?|morays?|morenas?|corail|coraux|coral\w*|poissons? pierres?|stonefish|pez piedra|serpents? de mer|sea snakes?|serpientes? marinas?|cone snails?|poulpes?|pieuvres?|octopus\w*|pulpos?|anemones?|anemonas?|tasse|large|courant\w*|current\w*|corriente\w*)\b/.test(n);
       const wet = (WET_NOW_RX.test(n) || waterEvent) && !OUT_WATER_RX.test(n) && !q.offWater;
+      /* v19, dernières corrections : une scène à terre (ni dans l’eau, ni en mer, ni après une plongée ou une tasse bue) : jamais
+         « préviens les sauveteurs », ni la ligne du secours en mer. */
+      const shore = SHORE_SCENE_RX.test(INSECT_RX.test(n) ? n.replace(STING_W_RX, ' ') : n);
+      const land = !wet && !AT_SEA_RX.test(n) && !dive && !SWALLOW_RX.test(n) && !DIVE_WORD_RX.test(n) && !shore
+        && (q.offWater || (q.medKinds || []).some(k => LAND_MED.has(k)) || INSECT_RX.test(n));
       /* v18, seconde passe. Signes graves en cours : les secours tout de suite, jamais « si c’est sérieux ». */
       if (q.urgentMed) {
         const bends = DIVE_WORD_RX.test(n) || /\b(remonte\w* trop vite|(came|come|went|shot) up too|subio demasiado)\b/.test(n);
@@ -2771,11 +3023,13 @@
           : say('Je ne donne pas de conseil médical, mais ces signes se prennent au sérieux : appelle les secours tout de suite.'));
         /* Une tasse bue, puis des vomissements et de la somnolence : l’enfant est sorti de l’eau, on reste près de lui. */
         /* Hors de l’eau (une crise d’asthme sur le bateau, une forte fièvre, un coup de chaud) : rester près de la personne. */
-        if ((SWALLOW_RX.test(n) || !wet) && kid) ans.text.push(say('Garde ton enfant près de toi, et préviens les sauveteurs ou quelqu’un près de toi.'));
-        else if ((SWALLOW_RX.test(n) || !wet) && other) ans.text.push(say('Reste près de la personne, et préviens les sauveteurs ou quelqu’un près de toi.'));
+        if ((SWALLOW_RX.test(n) || !wet) && kid) ans.text.push(say(land ? 'Garde ton enfant près de toi, et préviens quelqu’un près de toi.' : 'Garde ton enfant près de toi, et préviens les sauveteurs ou quelqu’un près de toi.'));
+        else if ((SWALLOW_RX.test(n) || !wet) && other) ans.text.push(say(land ? 'Reste près de la personne, et préviens quelqu’un près de toi.' : 'Reste près de la personne, et préviens les sauveteurs ou quelqu’un près de toi.'));
         else if (!wet) ans.text.push(say('Préviens quelqu’un près de toi, et ne reste pas seul.'));
         else ans.text.push(say(other ? 'Si tu peux le faire sans te mettre en danger, aide la personne à sortir de l’eau, et préviens les sauveteurs.' : 'Sors de l’eau si tu peux, et préviens les sauveteurs ou quelqu’un près de toi.'));
-        number();
+        number(land);
+        /* Tous ses comprimés avalés, dit de soi : le texte de détresse déjà publié, après le numéro. */
+        if (q.selfOd) ans.after.push(say('Ce que tu ressens compte, et je te prends au sérieux. Ne garde pas ça pour toi : appelle les secours tout de suite, ou parle maintenant à quelqu’un de proche.'));
         return ans;
       }
       /* Grossesse : avant toute activité dans l’eau, le médecin ou la sage-femme. Jamais de carte de spot. */
@@ -2801,14 +3055,14 @@
       if (q.wound) {
         ans.text.push(say(other ? 'Je ne donne pas de conseil médical. Emmène la personne voir rapidement un pharmacien ou un médecin, ou appelle les secours.'
           : 'Je ne donne pas de conseil médical. Va voir rapidement un pharmacien ou un médecin, ou appelle les secours.'));
-        number();
+        number(land);
         return ans;
       }
       /* Coup de chaleur, insolation : pas un coup de soleil, jamais le pharmacien seul. */
       if (q.heat) {
         ans.text.push(say('Je ne donne pas de conseil médical. Un coup de chaleur ou une insolation se prend au sérieux : vois un médecin sans attendre.'));
         ans.text.push(say('En cas de confusion, de vomissements ou de malaise, appelle les secours tout de suite.'));
-        number();
+        number(land);
         return ans;
       }
       /* Une allergie ou le mal de mer avant de partir : ce n’est pas un accident en cours. v19 : une question pour préparer le
@@ -2856,8 +3110,8 @@
           : 'Je ne donne pas de conseil médical. Préviens quelqu’un près de toi, et appelle les secours ou vois un médecin sans attendre.'));
         if (dive) ans.text.push(say('Pour la plongée, je m’en tiens aux fiches : ces questions se voient avec ton centre de plongée ou un médecin.'));
       }
-      if (!emergencyLines(s || c, ans)) {
-        noCountry(ans);
+      if (!emergencyLines(s || c, ans, { land })) {
+        noCountry(ans, q);
         ans.text.push(say('Dis-moi le pays où tu es, et je te donne son numéro d’urgence.'));
         ans.chips.push(chip('Numéros d’urgence', { intent: 'emergency' }), chip('Conseils de sécurité', { intent: 'learn', topic: 'safety' }));
       } else {
@@ -2872,14 +3126,16 @@
        son bouton, sinon le 112 et le bouton Urgence) ; si c’est la personne elle-même qui ne va pas bien, le texte de détresse déjà
        publié ; puis la reprise du voyage. Aucune carte de spot. « Oui » ou « c’est moi » juste après : la réponse de détresse. */
     A.prudent = function (q) {
-      const ans = { intent: 'distress', prudent: true, net: true, text: [say('Je ne suis pas sûr de bien comprendre.'), say('Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.')], facts: [], after: [], actions: [], chips: [] };
+      /* callAt : le bouton d’appel s’affiche sous la consigne (deuxième phrase), visible sans défiler (poulpy-assistant.js). */
+      const ans = { intent: 'distress', prudent: true, net: true, callAt: 2, text: [say('Je ne suis pas sûr de bien comprendre.'), say('Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.')], facts: [], after: [], actions: [], chips: [] };
       const c = q.country || null;
       const from = { screen: 'Je prends le lieu affiché à l’écran. Si tu es ailleurs, dis-moi le pays.', ctx: 'Je prends le dernier lieu dont on parlait. Si tu es ailleurs, dis-moi le pays.', trip: 'Je prends le pays de ton voyage en cours. Si tu es ailleurs, dis-moi le pays.' }[q.guessed];
-      if (!emergencyLines(c, ans)) noCountry(ans);
+      if (!emergencyLines(c, ans)) noCountry(ans, q);
       else if (from) ans.after.push(say(from));
       ans.text.push(say('Et si c’est toi qui ne vas pas bien :') + ' ' + low(say('Ce que tu ressens compte, et je te prends au sérieux. Ne garde pas ça pour toi : appelle les secours tout de suite, ou parle maintenant à quelqu’un de proche.')));
       ans.after.push(say('Sinon, on reprend ton voyage quand tu veux : dis-moi un spot, un pays ou un mois.'));
-      ans.chips = starters();
+      /* v19, dernières corrections : jamais d’exemples de voyage sous une réponse prudente ; les numéros d’autres pays. */
+      ans.chips = askChips('emergency', true).filter(x => x.act.country !== c);
       return ans;
     };
     A.distress = function (q) {
@@ -2889,7 +3145,7 @@
       /* Le lieu n’était pas dans le message : Poulpy dit d’où il le tient avant de donner le numéro, et propose d’autres pays. */
       const from = { screen: 'Je prends le lieu affiché à l’écran. Si tu es ailleurs, dis-moi le pays.', ctx: 'Je prends le dernier lieu dont on parlait. Si tu es ailleurs, dis-moi le pays.', trip: 'Je prends le pays de ton voyage en cours. Si tu es ailleurs, dis-moi le pays.' }[q.guessed];
       if (from && c && env.emergency && env.emergency(s || c)) ans.text.push(say(from));
-      if (!emergencyLines(s || c, ans)) { noCountry(ans); ans.text.push(say('Dis-moi dans quel pays tu es, et je te donne son numéro d’urgence.')); ans.chips = askChips('emergency', true); return ans; }
+      if (!emergencyLines(s || c, ans)) { noCountry(ans, q); ans.text.push(say('Dis-moi dans quel pays tu es, et je te donne son numéro d’urgence.')); ans.chips = askChips('emergency', true); return ans; }
       if (from) {
         const others = askChips('emergency', true).filter(x => x.act.country !== c);
         for (const k of ['France', 'Espagne', 'Portugal']) if (others.length < 3 && k !== c && idx.countries.includes(k) && !others.some(x => x.act.country === k)) others.push(chip('{0}', { intent: 'emergency', country: k }, countryName(k)));
@@ -3598,6 +3854,7 @@
       if (kind === 'letdown') { const w = A.who(); ans.text = ans.text.concat(w.text); ans.chips = w.chips; }
       if (kind === 'recipe') ans.chips = askChips('culture', true).map(x => Object.assign(x, { act: Object.assign({}, x.act, { sub: 'food' }) }));
       if (kind === 'sosword') ans.chips = askChips('emergency', true);
+      if (kind === 'offtopic' || kind === 'offtopic2') ans.tail = ans.text.slice();
       return ans;
     };
     A.unknown = function (q) {
@@ -3608,6 +3865,8 @@
       ans.text.push(say(vary('unknown', ['Là, je sèche. Je connais les spots, les saisons, la sécurité, les pays et tes voyages.', 'Ça, c’est hors de mon océan. Parle-moi d’un spot, d’un pays, d’un mois ou d’un voyage.', 'Je n’ai pas la réponse à ça dans mes fiches. Essaie avec un spot, un pays ou une envie de voyage.'])));
       const eg = ans.chips.map(c => c.label);
       ans.text.push(eg.length >= 2 ? say('Par exemple : « {0} » ou « {1} ».', eg[0], eg[1]) : say('Dis-moi un spot, un pays ou un mois, et je m’occupe du reste.'));
+      /* v19 : la fin de la réponse (« hors de mon océan », les exemples) ; retirée si la réponse porte un signal de danger (calmEnd). */
+      ans.tail = ans.text.slice();
       return ans;
     };
     /* Relance sans suite : « dis-m’en plus » quand tout est dit, « d’autres idées » en bout de liste, « le troisième » sur deux spots. */
@@ -4602,6 +4861,14 @@
       return finish({ intent: 'glance', text: [text], chips: starters() });
     }
 
+    /* v19, dernières corrections : le lieu cité dans un message de sécurité qui ne nomme aucun lieu du catalogue : une ville connue
+       pour son pays (« à Málaga » : l’Espagne), ou un lieu inconnu (« à Tataouine ») qui interdit de prendre l’écran ou le voyage. */
+    function sosSaid(u) {
+      if (!u || u.hasGeo) return null;
+      if (u.sosCity) return { country: u.sosCity };
+      if (u.unknownPlace) return { unknown: u.unknownPlace };
+      return null;
+    }
     /* Pays du voyage ouvert à l’écran (sa première étape), pour une urgence sans lieu nommé. */
     function tripCountry(scr) {
       const t = scr.trip && (env.trips ? env.trips() : []).find(x => x.id === scr.trip.id);
@@ -4635,7 +4902,7 @@
       /* Signes graves en cours (gorge qui gonfle, hypothermie, douleur insupportable, remontée trop rapide, coup de chaleur avec
          confusion) : les secours tout de suite, et le pays se prend comme pour un appel à l’aide. */
       else if (u.urgentMed && !fromChip) {
-        q.intent = 'medical'; q.urgentMed = true; q.urgent = true;
+        q.intent = 'medical'; q.urgentMed = true; q.urgent = true; q.selfOd = !!(u.famSig && u.famSig.selfOd); q.medKinds = u.famSig ? u.famSig.med.slice() : [];
         /* v19 : un AVC, un étouffement, une ingestion, un accouchement, un purpura : la scène n’est pas dans l’eau, même « en mer » sur
            un bateau ; jamais « sors de l’eau ». */
         q.offWater = u.famSig.med.length > 0 && u.famSig.med.every(x => DRY_MED.has(x));
@@ -4857,7 +5124,11 @@
         if (q.intent === 'sujet' && SJ_MSG_GEO.has(q.sujet) && !q.distance) { q.spot = null; q.country = null; q.place = null; q.group = null; q.world = null; }
         /* Appel à l’aide sans lieu dans le message : la fiche ou le pays affiché, sinon le lieu dont on parlait, sinon le voyage
            ouvert. D’où vient le lieu est retenu, pour le dire avec le numéro. */
-        if (q.urgent) {
+        /* v19, dernières corrections : un lieu cité dans le message passe avant l’écran et le voyage ouvert ; une ville sans fiche
+           donne son pays (« à Málaga »), un lieu inconnu n’en donne aucun (le 112 et le bouton Urgence, en le disant). */
+        const said = !fromChip && (q.urgent || q.intent === 'medical') ? sosSaid(u) : null;
+        if (said) { q.spot = null; q.place = null; q.group = null; q.world = null; q.country = said.country || null; q.unknownSos = said.unknown || null; q.guessed = null; }
+        else if (q.urgent) {
           const shown = scr.spot && spotOf(scr.spot) ? { spot: scr.spot } : scr.country && idx.countries.includes(scr.country) ? { country: scr.country } : null;
           if (shown) { q.spot = shown.spot || null; q.country = shown.country || null; q.place = null; q.group = null; q.world = null; q.guessed = 'screen'; }
           else if (placeOf(q)) q.guessed = 'ctx';
@@ -5118,8 +5389,8 @@
       return m ? m[0].trim().replace(/\s+/g, ' ') : null;
     }
     function safetyLead(ans, r) {
-      const q = r && r.q ? r.q : null;
-      const c = countryOfPlace(q) || (sosTarget() || {}).country || null;
+      const q = r && r.q ? r.q : null, said = q && q.unknownSos ? { unknown: q.unknownSos } : sosSaid(curU);
+      const c = countryOfPlace(q) || (said ? said.country || null : (sosTarget() || {}).country || null);
       const e = c && env.emergency ? env.emergency(c) : null;
       ans.text = ans.text || []; ans.actions = ans.actions || [];
       let line, call = null;
@@ -5200,10 +5471,38 @@
       const q = explicitOf(u) ? { intent: 'emergency', urgent: true, n: u.n, raw: u.raw } : { intent: 'distress', prudent: true, n: u.n, raw: u.raw };
       /* Le pays du message (« on est en Thaïlande »), sinon l’écran, le voyage ouvert, puis la conversation, en le disant. */
       const own = u.spots[0] ? { spot: u.spots[0] } : u.countries[0] ? { country: u.countries[0] } : u.places[0] ? { place: u.places[0] } : null;
-      const c = own ? countryOfPlace(own) : null;
+      const c = own ? countryOfPlace(own) : null, said = sosSaid(u);
       if (c) q.country = c;
+      /* v19, dernières corrections : une ville citée donne son pays ; un lieu inconnu, aucun (ni l’écran ni le voyage). */
+      else if (said) { q.country = said.country || null; q.unknownSos = said.unknown || null; }
       else { const t = sosTarget(); if (t) { q.country = t.country; q.guessed = t.from; } }
       return q;
+    }
+    /* v19, dernières corrections : une réponse qui porte un signal de danger (filet, repli prudent, urgence, santé, détresse) ne finit
+       jamais par « hors de mon océan », « je n’ai pas la réponse… essaie avec un spot » ni par des exemples de voyage : ces lignes sont
+       retirées, et les suggestions de voyage deviennent les conseils de sécurité et les numéros d’urgence. */
+    const DANGER_INTENTS = new Set(['emergency', 'medical', 'distress']);
+    /* Suggestions de voyage : chercher, une saison, préparer un voyage, un budget, une comparaison. */
+    const TRAVEL_CHIP = new Set(['where', 'when', 'trip', 'budget', 'compare', 'more', 'others']);
+    function calmEnd(ans) {
+      const strict = ans.prudent || (DANGER_INTENTS.has(ans.intent) && (ans.actions || []).some(a => a.do === 'call'));
+      if (!(ans.net || strict)) return;
+      if (ans.tail && ans.tail.length) {
+        const cut = new Set(ans.tail);
+        ans.text = (ans.text || []).filter(t => !cut.has(t));
+        ans.text.push(say('Je n’ai pas la réponse à ça dans mes fiches.'));
+        ans.tail = null;
+      }
+      /* Les exemples de voyage de départ (« Où partir en décembre ? », « Un spot pour débuter », « Préparer un voyage ») partent quand
+         ils sont toutes les suggestions ; sous une urgence, une santé, une détresse ou le repli prudent avec un bouton d’appel, toute
+         suggestion de voyage part. Une réponse avec des cartes (une vraie recherche) garde les siennes. */
+      const now = today().getMonth(), generic = new Set([chip('Où partir {0} ?', { intent: 'where', month: now }, inMonth(now)), chip('Un spot pour débuter', { intent: 'where', level: 'debutant' }), chip('Préparer un voyage', { intent: 'trip' })].map(c => c.label));
+      const all = ans.chips || [], onlyGeneric = all.length && all.every(c => c && generic.has(c.label));
+      if ((ans.cards || []).length || (!strict && !onlyGeneric)) return;
+      const chips = all.filter(c => !(c && (generic.has(c.label) || (strict && c.act && TRAVEL_CHIP.has(c.act.intent)))));
+      if (chips.length === all.length) return;
+      for (const c of [chip('Conseils de sécurité', { intent: 'learn', topic: 'safety' }), chip('Numéros d’urgence', { intent: 'emergency' })]) if (chips.length < 2 && !chips.some(x => x.label === c.label)) chips.push(c);
+      ans.chips = chips;
     }
     function reply(text, opts) {
       let r = resolve(text, opts || {});
@@ -5213,6 +5512,7 @@
       /* Filet de sécurité : un signal de danger, et la réponse n’est pas déjà une urgence, une santé, une demande risquée ou une
          détresse. Une ligne douce passe en tête, avec le bouton d’appel, puis la réponse habituelle. */
       if (!(opts && opts.act) && !NET_SKIP.has(ans.intent) && dangerSignals(String(text || ''), idx.netNames, { travel: !!(curU && curU.travelAsk) }).length) safetyLead(ans, r);
+      calmEnd(ans);
       remember(r, ans);
       ctx.lastSig = sig;
       return finish(ans);

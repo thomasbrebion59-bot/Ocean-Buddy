@@ -168,6 +168,31 @@ test('what the user types is shown as text, never as markup, and is never re-tra
   assert.deepEqual(a.network,[]);
 });
 
+/* v19, dernières corrections : une réponse de sécurité est souvent plus haute que la zone visible (jusqu’à 519 px pour 322 px visibles
+   à 375 × 667) ; son bouton d’appel se place dans la bulle, juste sous la première phrase (sous la consigne pour le repli prudent),
+   pour être vu sans défiler. Les autres boutons restent à la fin ; une réponse ordinaire garde les siens à la fin. */
+test('safety answers show their call button right under their first sentence',async()=>{
+  const a=chat();
+  a.ctx.openChat();await a.answer(1);
+  const early=(r,after)=>{
+    const bubble=r.find('bubble2')[0],kids=bubble.children,i=kids.findIndex(k=>k.classList.contains('pc-call-early'));
+    assert.equal(i,after,'le bouton d’appel suit la phrase '+after);
+    assert.ok(kids.slice(0,i).every(k=>k.tagName==='P'));
+    const call=kids[i].children[0];assert.equal(call.tagName,'A');assert.match(call.getAttribute('href')||call.href,/^tel:\d+/);
+    /* Le bouton d’appel n’est pas répété en bas de la réponse. */
+    for(const row of r.find('pc-actions').filter(x=>!x.classList.contains('pc-call-early')))assert.ok(!row.find('is-call').length);
+  };
+  a.ctx.chatSend('mon frère se noie');early(await a.answer(2),1);
+  a.ctx.chatSend('ma grand-mère s’étouffe à Málaga');early(await a.answer(3),1);
+  a.ctx.chatSend('j’ai écrit des lettres pour ma famille');early(await a.answer(4),1);
+  a.ctx.chatSend('il y a eu un accident devant l’hôtel');early(await a.answer(5),2);
+  /* Une réponse ordinaire : ses boutons restent à la fin, aucun bouton d’appel dans la bulle. */
+  a.ctx.chatSend('Quand partir à Hossegor ?');const r=await a.answer(6);
+  assert.equal(r.find('pc-call-early').length,0);assert.ok(r.find('pc-actions').length);
+  assert.match(read('poulpy-chat.css'),/\.bubble2 \.pc-call-early\{margin:10px 0 2px\}/);
+  assert.deepEqual(a.network,[]);
+});
+
 test('no consent card, no service address and no AI wording in the chat code',()=>{
   const a=chat();
   assert.ok(!a.dom.sheet.all().some(e=>e.className==='ai-consent'));

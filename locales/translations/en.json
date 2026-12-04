@@ -12827,5 +12827,9 @@
  "Je ne donne pas de conseil médical. Préviens quelqu’un près de toi, et appelle les secours ou vois un médecin sans attendre.": "I do not give medical advice. Tell someone near you, and call the emergency services or see a doctor without waiting.",
  "{0}, par radio : {1}": "{0}, by radio: {1}",
  "Une question, un voyage…": "A question, a trip idea…",
- "Je ne donne pas de conseil médical. Les paliers et la profondeur d’une plongée se voient avec ton centre de plongée.": "I do not give medical advice. Decompression stops and the depth of a dive are for your dive centre to decide with you."
+ "Je ne donne pas de conseil médical. Les paliers et la profondeur d’une plongée se voient avec ton centre de plongée.": "I do not give medical advice. Decompression stops and the depth of a dive are for your dive centre to decide with you.",
+ "Garde ton enfant près de toi, et préviens quelqu’un près de toi.": "Keep your child close to you, and tell someone near you.",
+ "Reste près de la personne, et préviens quelqu’un près de toi.": "Stay close to the person, and tell someone near you.",
+ "Je n’ai pas la réponse à ça dans mes fiches.": "I do not have the answer to that in my pages.",
+ "Je ne connais pas « {0} » : je ne devine pas le pays.": "I do not know “{0}”, so I will not guess the country."
 }

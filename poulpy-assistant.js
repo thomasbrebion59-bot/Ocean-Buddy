@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'e51b0b49a401';
+  const POULPY_V = '433a1b8d50bc';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -121,8 +121,11 @@
      (offsetTop se mesure depuis la feuille, en-tête compris, et cachait les premières lignes de la réponse). */
   function scrollTo(node) {
     const room = msgs.clientHeight;
-    const top = (node.getBoundingClientRect && msgs.getBoundingClientRect ? node.getBoundingClientRect().top - msgs.getBoundingClientRect().top + msgs.scrollTop : node.offsetTop) - 10;
-    msgs.scrollTo({ top: node.offsetHeight > room ? top : msgs.scrollHeight, behavior: reduced() ? 'auto' : 'smooth' });
+    const at = n => (n.getBoundingClientRect && msgs.getBoundingClientRect ? n.getBoundingClientRect().top - msgs.getBoundingClientRect().top + msgs.scrollTop : n.offsetTop);
+    let top = node.offsetHeight > room ? at(node) - 10 : msgs.scrollHeight;
+    /* v19 : le bouton d’appel d’une réponse de sécurité reste dans la vue, même si la réponse est plus haute que la fenêtre. */
+    if (node.callRow && node.offsetHeight > room) { const bottom = at(node.callRow) + node.callRow.offsetHeight + 10; if (bottom > top + room) top = bottom - room; }
+    msgs.scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
   }
   function userBubble(text) {
     const m = el('div', 'msg.user'), b = NO_I18N(el('div', 'bubble2', text));
@@ -168,11 +171,33 @@
     b.addEventListener('click', () => run({ do: 'spot', id: c.id }));
     return b;
   }
+  /* Une ligne de boutons d’action : les appels sont des liens tel:, les autres ouvrent un écran de l’app. */
+  function actionRow(list, cls) {
+    const row = el('div', cls || 'pc-actions');
+    for (const a of list) {
+      let b;
+      if (a.do === 'call' && a.tel) { b = el('a', 'pc-act.is-call', a.label); b.href = 'tel:' + a.tel; }
+      else { b = el('button', 'pc-act', a.label); b.type = 'button'; b.addEventListener('click', () => run(a)); }
+      row.append(b);
+    }
+    return row;
+  }
+  /* v19, dernières corrections : une réponse de sécurité (urgence, santé, détresse, repli prudent, filet) est souvent plus haute que
+     la zone visible (mesuré dans Chrome : des réponses de 297 à 519 px pour 322 px visibles à 375 × 667, le bouton d’appel était
+     hors de la vue 6 fois sur 8, et 2 fois sur 8 à 390 × 844). Son bouton d’appel se place juste sous sa première
+     phrase (sous la consigne pour le repli prudent : ans.callAt), dans la bulle : il se voit sans défiler, la discussion se plaçant
+     en haut de la réponse. */
+  const SAFETY = new Set(['emergency', 'medical', 'distress']);
   function botMessage(ans) {
     const m = el('div', 'msg.bot.pc-msg'), stack = NO_I18N(el('div', 'pc-stack')), parts = [];
     const bubble = el('div', 'bubble2');
     const para = html => { const p = el('p'); p.innerHTML = html; bubble.append(p); parts.push(p); };
-    ans.text.forEach(para);
+    const calls = (ans.actions || []).filter(a => a.do === 'call' && a.tel);
+    const early = calls.length && ans.text.length && (ans.net || ans.prudent || SAFETY.has(ans.intent)) ? Math.max(1, Math.min(ans.text.length, ans.callAt || 1)) : 0;
+    ans.text.forEach((html, i) => {
+      para(html);
+      if (early && i === early - 1) { const row = actionRow(calls, 'pc-actions.pc-call-early'); bubble.append(row); parts.push(row); m.callRow = row; }
+    });
     if (ans.facts.length) {
       const ul = el('ul', 'pc-facts');
       for (const f of ans.facts) { const li = el('li'); if (f.k) li.append(el('b', '', f.k), document.createTextNode(' ')); li.append(el('span', '', f.v)); ul.append(li); }
@@ -182,16 +207,8 @@
     if (bubble.childNodes.length) stack.append(bubble);
     if (ans.cards.length) { const row = el('div', 'pc-cards'); ans.cards.forEach(c => row.append(cardNode(c))); stack.append(row); parts.push(row); }
     if (ans.note) { const n = el('p', 'pc-note', ans.note); stack.append(n); parts.push(n); }
-    if (ans.actions.length) {
-      const row = el('div', 'pc-actions');
-      for (const a of ans.actions) {
-        let b;
-        if (a.do === 'call' && a.tel) { b = el('a', 'pc-act.is-call', a.label); b.href = 'tel:' + a.tel; }
-        else { b = el('button', 'pc-act', a.label); b.type = 'button'; b.addEventListener('click', () => run(a)); }
-        row.append(b);
-      }
-      stack.append(row); parts.push(row);
-    }
+    const rest = early ? ans.actions.filter(a => !calls.includes(a)) : ans.actions;
+    if (rest.length) { const row = actionRow(rest); stack.append(row); parts.push(row); }
     /* Arrivée progressive : chaque partie avec un léger décalage. Avec « Poulpy écrit… » (300 ms), le dernier décalage
        (300 ms) et l’animation (240 ms), la réponse est entièrement là en moins d’une seconde. */
     if (!reduced()) parts.forEach((p, i) => { p.classList.add('pc-in'); p.style.animationDelay = Math.min(i * 60, 300) + 'ms'; });

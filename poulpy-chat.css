@@ -109,6 +109,9 @@
 .ocean-v2 #chatSheet .pc-act.is-call{border-color:var(--t-danger);background:var(--t-danger);color:var(--t-on-alert)}
 .ocean-v2 #chatSheet .pc-act.is-call2{border-color:var(--t-danger);background:transparent;color:var(--t-danger)}
 .ocean-v2 #chatSheet .pc-act:active{transform:scale(.97)}
+/* Bouton d’appel d’une réponse de sécurité, juste sous sa première phrase, dans la bulle : visible sans défiler (v19). */
+.ocean-v2 #chatSheet .bubble2 .pc-call-early{margin:10px 0 2px}
+.ocean-v2 #chatSheet .bubble2 .pc-call-early+p,.ocean-v2 #chatSheet .bubble2 .pc-call-early+ul{margin-top:10px}
 
 /* ---------- Suggestions ---------- */
 .ocean-v2 #chatSheet .chat-quick{flex:0 0 auto;display:flex;gap:8px;padding:8px 14px 10px;overflow-x:auto;background:var(--t-page);scrollbar-width:none}
