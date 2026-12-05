@@ -1674,11 +1674,15 @@ html .ocean-v2 #detail .dcat[data-cat="activites"]>:is(#fieldSac,#guideCost,#gui
 body.reduce-motion #detail .sac-it{transition:none}
 /* Coût sur place : libellé à gauche, chiffre et jauge fine à droite. */
 #detail .guide-cost{margin:0 0 20px!important}
-#detail .gl-cost{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;padding:14px 16px;border-radius:var(--fiche-radius);background:var(--t-card);box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
-#detail .gl-cost-k{max-width:6.5em;margin:0;padding:0 14px 0 0;border-right:1px solid var(--fiche-hair);font:800 var(--fiche-text)/1.15 var(--body);color:var(--t-ink)}
+#detail .gl-cost{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;row-gap:8px;padding:14px 16px;border-radius:var(--fiche-radius);background:var(--t-card);box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
+#detail .gl-cost-k{margin:0;padding:0;font:800 var(--fiche-text)/1.15 var(--body);color:var(--t-ink)}
 #detail .gl-cost-v{display:grid;gap:7px;min-width:0}
 #detail .gl-cost-n{margin:0;font:600 var(--fiche-label)/1.25 var(--body);color:var(--t-ink)}
-#detail .gl-cost-n .fx-num{font-size:calc(var(--fiche-num) * .52);white-space:nowrap}
+#detail .gl-cost-n .fx-num{font-size:calc(var(--fiche-num) * .52);white-space:normal}
+#detail .gl-cost-n span{white-space:nowrap}
+#detail .gl-cost-type,#detail .gl-cost-peak{margin:-3px 0 0;font:400 calc(var(--fiche-note) * .92)/1.35 var(--body);color:var(--fiche-soft)}
+#detail .gl-cost-peak b{font-weight:700;color:var(--t-ink);white-space:nowrap}
+#detail .gl-cost-tier{margin:6px 0 0;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-ink)}
 #detail .gl-cost .gl-track{height:6px;background:color-mix(in srgb,var(--t-main) 14%,var(--t-card))}
 #detail .gl-cost .gl-pin{width:12px;height:12px;border-width:2px;background:var(--t-main)}
 #detail .gl-cost .gl-rank{margin:0;font-size:calc(var(--fiche-note) * .92)}

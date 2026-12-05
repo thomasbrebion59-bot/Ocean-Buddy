@@ -213,7 +213,7 @@
      pour la largeur de la carte sur un écran ×3. Les illustrations de genre (420 px) restent en vignette. */
   const HERO=k=>`<img class="gl-hero" src="assets/fiche/${k}.webp" alt="" width="1080" height="810" loading="lazy" decoding="async" draggable="false">`;
   const nf=(v,d=0)=>{try{return Number(v).toLocaleString(window.OB_LOCALE||'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});}catch(_){return String(v);}};
-  /* Niveau des prix du pays (Banque mondiale, WDI PA.NUS.PRVT.PLI, États-Unis = 100) et sa place parmi les pays du guide.
+  /* Niveau des prix du pays (Banque mondiale, WDI PA.NUS.PRVT.PLI) : seulement sa place parmi les pays du guide, jamais l’indice brut.
      Un pays sans valeur n’a ni échelle ni chiffre : jamais de valeur de remplacement. */
   function priceLevel(name){
     const d=window.OCEAN_SPOT_EXTRAS?.prix,v=d?.c?.[name];if(!Array.isArray(v)||!Number.isFinite(v[0]))return null;
@@ -264,13 +264,45 @@
      (Dormir, Manger, École, Location), chacune une recherche publique sur la carte autour du spot. Les adresses
      OpenStreetMap, le camping, Booking.com, Hostelworld, Airbnb, la carte du spot et Comparer restent un toucher plus bas
      (« Adresses et réservations », replis.js). Ce bloc n’est plus dans Le coin : aucun doublon entre les deux pages. */
-  function costHTML(ctry){
-    const pl0=priceLevel(ctry);if(!pl0)return '';
-    /* Curseur au rang du pays parmi les pays du guide, comme la phrase qui le suit. */
-    const pos=Math.max(3,Math.min(97,pl0.pricier>=50?100-pl0.pricier:pl0.cheaper));
-    const rank=pl0.pricier>=50?`<p class="gl-rank"><span>Moins cher que</span> <b${NT}>${pl0.pricier}&nbsp;%</b> <span>des pays du guide</span></p>`:`<p class="gl-rank"><span>Plus cher que</span> <b${NT}>${pl0.cheaper}&nbsp;%</b> <span>des pays du guide</span></p>`;
-    return `<div class="gl-cost"><h3 class="gl-cost-k">Coût sur place</h3><div class="gl-cost-v"><p class="gl-cost-n"><b class="fx-num"${NT}>${nf(Math.round(pl0.index))}&nbsp;%</b> <span>des États-Unis</span></p><i class="gl-track" aria-hidden="true"><i class="gl-pin" style="--p:${pos.toFixed(1)}%"></i></i>${rank}</div>
-      <p class="fx-note gl-pli-src"><span>Niveau des prix de la consommation des ménages, États-Unis = 100 :</span> <span>${esc(ctry)}</span>, <a href="${escUrl(pl0.meta.url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(pl0.meta.name)}</a> <span${NT}>${pl0.year}</span>, <span>licence CC BY 4.0, consultée le</span> <span${NT}>${esc(frDate(pl0.meta.consulted))}</span>.</p></div>`;
+  /* « Coût sur place » (5 déc. 2026, retour du fondateur : « les gens ne vont pas comprendre… pas en fonction des États-Unis ») :
+     un vrai budget en argent, la nuit la moins chère près du spot pour une personne (nos estimations, comme « Nuits à petit
+     prix » des voyages), dans la devise de la personne (CurrencyModel : compte, sinon région de l’appareil, sinon euro,
+     taux de référence BCE datés). Puis le pays situé parmi les pays du guide (indice de la Banque mondiale), en mots.
+     Pas de repas : nous n’avons aucune base de prix de repas sourcée, la note le dit. */
+  function userCurrency(){
+    const C=window.CurrencyModel;if(!C)return 'EUR';
+    let langs=[];try{langs=(navigator.languages&&navigator.languages.length?[...navigator.languages]:[navigator.language]).filter(Boolean);}catch(_){}
+    try{const loc=Intl.DateTimeFormat().resolvedOptions().locale;if(loc)langs.push(loc);}catch(_){}
+    return C.pick({preferred:window.OB_CURRENCY,languages:langs});
+  }
+  /* Date en toutes lettres dans la langue de l’app (« 4 décembre 2026 », « December 4, 2026 ») : jamais 04/12 ambigu en anglais. */
+  const longDate=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString(window.OB_LOCALE||'fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return frDate(d);}};
+  function money(r){
+    const C=window.CurrencyModel,loc=window.OB_LOCALE||'fr-FR';
+    if(C)return C.range(r,userCurrency(),loc,LG());
+    return {lo:r.lo,hi:r.hi,cur:'EUR',text:M.euros(r)};
+  }
+  function costHTML(ctry,e){
+    const pl0=priceLevel(ctry),night=e&&Number.isFinite(e.lo)&&Number.isFinite(e.hi)?e:null;
+    if(!pl0&&!night)return '';
+    const parts=[],notes=[];
+    if(night){
+      const low=money({lo:night.lo,hi:night.hi}),peak=Array.isArray(night.peak)&&night.peak.length&&Number.isFinite(night.peakLo)?money({lo:night.peakLo,hi:night.peakHi}):null;
+      parts.push(`<p class="gl-cost-n"><b class="fx-num"${NT}>${esc(low.text)}</b> <span>par nuit et par personne</span></p><p class="gl-cost-type"><span>${lab(night)}</span>${peak?', <span>hors haute saison</span>':''}</p>`);
+      if(peak)parts.push(`<p class="gl-cost-peak"><span>Haute saison</span> <span${NT}>(${esc(M.monthsLabel(night.peak,LG()))})</span> <b${NT}>${esc(peak.text)}</b></p>`);
+      notes.push(`<span>Estimation indicative : une nuit à petit prix près du spot, pour une personne, d’après nos relevés de septembre 2026. Repas, transport et activités non compris.</span>`);
+      if(low.cur!=='EUR'&&window.CurrencyModel)notes.push(`<span>Montants convertis depuis l’euro au taux de référence de la Banque centrale européenne du</span> <span${NT}>${esc(longDate(window.CurrencyModel.RATES_DATE))}</span>.`);
+    }
+    if(pl0){
+      /* Curseur au rang du pays parmi les pays du guide, comme la phrase qui le suit. */
+      const pos=Math.max(3,Math.min(97,pl0.pricier>=50?100-pl0.pricier:pl0.cheaper));
+      const tier=pl0.pricier>=60?'Plutôt bon marché':pl0.cheaper>=60?'Plutôt cher':'Dans la moyenne';
+      const rank=pl0.pricier>=50?`<p class="gl-rank"><span>Moins cher que</span> <b${NT}>${pl0.pricier}&nbsp;%</b> <span>des pays du guide</span></p>`:`<p class="gl-rank"><span>Plus cher que</span> <b${NT}>${pl0.cheaper}&nbsp;%</b> <span>des pays du guide</span></p>`;
+      parts.push(`<p class="gl-cost-tier">${tier}</p><i class="gl-track" aria-hidden="true"><i class="gl-pin" style="--p:${pos.toFixed(1)}%"></i></i>${rank}`);
+      notes.push(`<span>Rang parmi les pays du guide selon le niveau des prix de la consommation des ménages :</span> <span>${esc(ctry)}</span>, <a href="${escUrl(pl0.meta.url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(pl0.meta.name)}</a> <span${NT}>${pl0.year}</span>, <span>licence CC BY 4.0, consultée le</span> <span${NT}>${esc(frDate(pl0.meta.consulted))}</span>.`);
+    }
+    return `<div class="gl-cost"><h3 class="gl-cost-k">Coût sur place</h3><div class="gl-cost-v">${parts.join('')}</div>
+      <p class="fx-note gl-pli-src">${notes.join(' ')}</p></div>`;
   }
   function practicalHTML(s,e,ctry){
     const lg=LG(),pl=place(s,e),dates=tripDates(s),links=M.searchLinks(pl,{checkin:dates?.checkin,checkout:dates?.checkout,coords:coordsOf(s.id),lang:lg});
@@ -390,7 +422,7 @@
     section.live.innerHTML=liveHTML(s);
     section.live.hidden=!section.live.firstElementChild;
     /* Préparer : coût sur place et « Sur place », mêmes données (niveau des prix, lieux) que la culture du coin. */
-    if(section.cost){const ctry=country(s),h=costHTML(ctry);section.cost.innerHTML=h;section.cost.hidden=!h;}
+    if(section.cost){const ctry=country(s),h=costHTML(ctry,s.custom?null:estimate(s));section.cost.innerHTML=h;section.cost.hidden=!h;}
     if(section.prep)section.prep.innerHTML=practicalHTML(s,estimate(s),country(s));
     window.OceanNotebook?.sync?.();
     if(animate){section.live.classList.remove('gl-in');void section.live.offsetWidth;section.live.classList.add('gl-in');countUp(section.live);}

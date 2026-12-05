@@ -151,16 +151,16 @@ function guideBlocks(culture,cultures,over={}){
   const src=text('spot-guide.js'),i=src.indexOf('  const ILLU=k=>'),j=src.indexOf('  /* Les chiffres comptent jusqu’à leur valeur');
   assert.ok(i>0&&j>i,'liveHTML introuvable');
   const est={type:'camping',label:'Camping',lo:12,hi:25,peakLo:16,peakHi:30,peak:[7,8],alt:{label:'Auberge de jeunesse',lo:25,hi:40},town:''};
-  const ctx=vm.createContext({culture:()=>culture,country:()=>over.country||'France',esc:v=>String(v??''),escUrl:v=>String(v??''),NT:' translate="no" data-no-i18n',svg:()=>'<svg></svg>',P:{},lab:e=>e.label,LG:()=>'fr',
+  const ctx=vm.createContext({culture:()=>culture,country:()=>over.country||'France',esc:v=>String(v??''),escUrl:v=>String(v??''),NT:' translate="no" data-no-i18n',svg:()=>'<svg></svg>',P:{},lab:e=>e.label,LG:()=>over.lang||'fr',
     estimate:()=>('est' in over?over.est:est),allSpots:()=>[{id:'a'},{id:'b'},{id:'c'},{id:'d',custom:true}],coordsOf:()=>({lat:43.66,lon:-1.44}),place:()=>'Hossegor, France',tripDates:()=>null,
     M:{monthName:()=>'novembre',monthsLabel:()=>'juillet et août',euros:r=>r.lo===r.hi?`${r.lo} €`:`${r.lo}–${r.hi} €`,cheaperThan:(v,all)=>Math.round(all.filter(x=>x>v).length/all.length*100),EDITION:'septembre 2026',
       searchQueries:(lang,sport)=>({hotels:'hôtels pas chers',school:('école '+sport).trim(),rental:('location matériel '+sport).trim(),restaurants:'restaurants'}),
       searchLinks:()=>({booking:'https://www.booking.com/searchresults.html?ss=Hossegor',camping:'https://www.google.com/maps/search/camping',google:'https://www.google.com/travel/search?q=h%C3%B4tels'})},
-    window:{OB_LOCALE:'fr-FR',OCEAN_SPOT_EXTRAS:over.extras},
+    window:{OB_LOCALE:over.locale||'fr-FR',OCEAN_SPOT_EXTRAS:over.extras,CurrencyModel:require('../currency-model.js'),OB_CURRENCY:over.currency},
     OceanCultures:cultures,Date,Number,Math,encodeURIComponent,SPORTMAP:{surf:{label:'Surf'}},spotSports:()=>['surf']});
   vm.runInContext(src.slice(i,j)+';this.liveHTML=liveHTML;this.practicalHTML=practicalHTML;this.costHTML=costHTML;',ctx);
   const s={id:over.id||'x',waterType:over.water||'sea',sports:['surf']},e='est' in over?over.est:est;
-  return {live:ctx.liveHTML(s),prep:ctx.practicalHTML(s,e,over.country||'France'),cost:ctx.costHTML(over.country||'France')};
+  return {live:ctx.liveHTML(s),prep:ctx.practicalHTML(s,e,over.country||'France'),cost:ctx.costHTML(over.country||'France',over.costEst)};
 }
 const liveBlock=(c,cu,over)=>guideBlocks(c,cu,over).live;
 test('Le coin : la saison se lit dans Saisons ; « Ici, on vit comme ça » porte la phrase du carnet, le mot du coin et le plat ; la page du pays est la carte du guide',()=>{
@@ -238,14 +238,16 @@ test('Préparer, « Coût sur place » et adresses : niveau des prix du pays sou
   const c={hello:['Bonjour'],food:['Plat'],grounded:true};
   const {cost,prep:html}=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor'});
   /* France 82,8 : deux pays moins chers sur quatre (50 %), un plus cher (25 %). */
-  assert.match(cost,/<h3 class="gl-cost-k">Coût sur place<\/h3><div class="gl-cost-v"><p class="gl-cost-n"><b class="fx-num" translate="no" data-no-i18n>83&nbsp;%<\/b> <span>des États-Unis<\/span><\/p>/);
+  /* 5 déc. : plus d’indice « % des États-Unis » ; le pays est situé parmi les pays du guide, en mots. */
+  assert.match(cost,/<h3 class="gl-cost-k">Coût sur place<\/h3><div class="gl-cost-v"><p class="gl-cost-tier">Dans la moyenne<\/p>/);
+  assert.doesNotMatch(cost,/États-Unis|= 100|83&nbsp;%/);
   /* Le curseur est au rang du pays, comme la phrase qui suit : « plus cher que 50 % » = curseur à 50 %. */
   assert.match(cost,/<i class="gl-pin" style="--p:50\.0%"><\/i>/);
   const low=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Indonésie'}).cost;
   assert.match(low,/<i class="gl-pin" style="--p:25\.0%"><\/i>/);
   assert.match(low,/<span>Moins cher que<\/span> <b translate="no" data-no-i18n>75&nbsp;%<\/b>/);
   assert.match(cost,/<span>Plus cher que<\/span> <b translate="no" data-no-i18n>50&nbsp;%<\/b> <span>des pays du guide<\/span>/);
-  assert.match(cost,/<p class="fx-note gl-pli-src">.*<span>France<\/span>.*href="https:\/\/data\.worldbank\.org\/indicator\/PA\.NUS\.PRVT\.PLI".*<span translate="no" data-no-i18n>2025<\/span>.*licence CC BY 4\.0, consultée le<\/span> <span translate="no" data-no-i18n>20\/11\/2026<\/span>/);
+  assert.match(cost,/<p class="fx-note gl-pli-src">.*Rang parmi les pays du guide.*<span>France<\/span>.*href="https:\/\/data\.worldbank\.org\/indicator\/PA\.NUS\.PRVT\.PLI".*<span translate="no" data-no-i18n>2025<\/span>.*licence CC BY 4\.0, consultée le<\/span> <span translate="no" data-no-i18n>20\/11\/2026<\/span>/);
   assert.doesNotMatch(cost+html,/gl-src|gl-prices|Estimation indicative/);
   /* Lieux (dans « Adresses et réservations ») : par catégorie présente, nom hors traduction, étiquette connue, distance « à environ », lien OSM. */
   assert.match(html,/<b>Autour du spot<\/b><a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>Données OpenStreetMap<\/a>/);
@@ -320,4 +322,53 @@ test('build-spot-extras : lieux valides seulement (lien OSM, distance, aucun cha
   for(const [n,v] of Object.entries(d.prix.c)){assert.ok(Number.isFinite(v[0])&&v[0]>0,n);assert.ok(Number.isInteger(v[1]),n);}
   for(const n of ['La Réunion','Guadeloupe','Martinique']) assert.ok(!(n in d.prix.c),'pays sans valeur absent : '+n);
   assert.match(d.osm.license,/ODbL/);
+});
+
+/* 5 déc. 2026 : « Coût sur place » en vrai budget, dans la devise de la personne, sans aucune mention des États-Unis. */
+test('Coût sur place : nuit par personne dans la devise de la personne, rang en mots parmi les pays du guide, jamais les États-Unis',()=>{
+  const C=require('../currency-model.js');
+  /* Devise : compte, sinon région de l’appareil, sinon euro ; devise hors table = euro. */
+  assert.equal(C.pick({languages:['fr-FR']}),'EUR');
+  assert.equal(C.pick({languages:['en-US']}),'USD');
+  assert.equal(C.pick({languages:['en-GB']}),'GBP');
+  assert.equal(C.pick({languages:['es-MX']}),'MXN');
+  assert.equal(C.pick({languages:['es-AR']}),'EUR','peso argentin absent de la table BCE');
+  assert.equal(C.pick({languages:['fr']}),'EUR','sans région : euro');
+  assert.equal(C.pick({languages:['es-419','en-US']}),'USD','première étiquette avec une région');
+  assert.equal(C.pick({}),'EUR');
+  assert.equal(C.pick({preferred:'GBP',languages:['en-US']}),'GBP','la devise du compte passe avant l’appareil');
+  assert.equal(C.pick({preferred:'XYZ',languages:['en-US']}),'USD');
+  assert.equal(C.convert(20,'XYZ'),20,'devise inconnue : euros');
+  assert.equal(C.convert(12,'EUR'),12);
+  assert.equal(C.RATES_DATE,'2026-12-04');assert.equal(C.RATES.USD,1.0801);
+  assert.match(C.format(12,'EUR','fr-FR'),/^12\s€$/);
+  assert.match(C.format(13,'USD','en-US'),/^\$13$/);
+  assert.ok(C.range({lo:12,hi:25},'JPY','ja-JP','en').text.includes(' to '));
+  const est={type:'camping',label:'Camping',lo:12,hi:25,peakLo:16,peakHi:30,peak:[7,8]};
+  const c={hello:['Bonjour'],food:['Plat'],grounded:true};
+  const fr=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',costEst:est,currency:undefined}).cost;
+  const flat=fr.replace(/<[^>]+>/g,' ');
+  assert.doesNotMatch(flat,/États-Unis|United States|Estados Unidos|= 100/);
+  assert.match(fr,/<p class="gl-cost-n"><b class="fx-num" translate="no" data-no-i18n>12\s€ à 25\s€<\/b> <span>par nuit et par personne<\/span><\/p>/);
+  assert.match(fr,/<span>Camping<\/span>, <span>hors haute saison<\/span>/);
+  assert.match(fr,/<span>Haute saison<\/span> <span translate="no" data-no-i18n>\(juillet et août\)<\/span> <b translate="no" data-no-i18n>16\s€ à 30\s€<\/b>/);
+  assert.match(fr,/Estimation indicative : une nuit à petit prix près du spot, pour une personne.*Repas, transport et activités non compris\./);
+  assert.doesNotMatch(fr,/convertis depuis l’euro/,'en euros, aucune conversion annoncée');
+  /* Dollar : montants convertis, date des taux BCE dans la note. */
+  const us=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',costEst:est,currency:'USD',locale:'en-US',lang:'en'}).cost;
+  assert.match(us,/<b class="fx-num" translate="no" data-no-i18n>\$13 to \$27<\/b>/);
+  assert.match(us,/taux de référence de la Banque centrale européenne du<\/span> <span translate="no" data-no-i18n>December 4, 2026<\/span>/);
+  assert.doesNotMatch(us.replace(/<[^>]+>/g,' '),/États-Unis/);
+  /* Devise hors table : euros. */
+  const xx=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',costEst:est,currency:'XYZ'}).cost;
+  assert.match(xx,/12\s€ à 25\s€/);
+  /* Rang en mots : Indonésie, la moins chère des quatre ; Suisse, la plus chère. */
+  assert.match(guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Indonésie'}).cost,/<p class="gl-cost-tier">Plutôt bon marché<\/p>/);
+  assert.match(guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Suisse'}).cost,/<p class="gl-cost-tier">Plutôt cher<\/p>/);
+  /* Pays sans indice mais nuit estimée : le budget seul ; ni l’un ni l’autre : rien. */
+  const only=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Tikehau',costEst:est}).cost;
+  assert.match(only,/par nuit et par personne/);assert.doesNotMatch(only,/gl-pin|pays du guide/);
+  /* Le code de la fiche et Poulpy ne parlent plus d’un indice « États-Unis = 100 ». */
+  for(const f of ['spot-guide.js','poulpy-brain.js','poulpy-knowledge.js','poulpy-assistant.js'])assert.doesNotMatch(text(f),/des États-Unis<\/span>|États-Unis = 100 :/,f);
+  assert.match(text('index.html'),/<script src="currency-model\.js[^"]*"><\/script>\s*<script src="spot-guide-model\.js/);
 });
