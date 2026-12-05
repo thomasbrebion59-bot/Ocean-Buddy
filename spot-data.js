@@ -121,7 +121,7 @@
   function rangeText(ranges, sep = ', ') {
     if (!ranges.length) return '';
     if (ranges.length === 1 && ranges[0][0] === 0 && ranges[0][1] === 11) return 'toute l’année';
-    return ranges.map(([a, b]) => a === b ? monthName(a) : `${monthName(a)} – ${monthName(b)}`).join(sep);
+    return ranges.map(([a, b]) => a === b ? monthName(a) : `${monthName(a)} ${({en:'to',es:'a'})[String(lang()).slice(0,2)]||'à'} ${monthName(b)}`).join(sep);
   }
   /* Faune et calendrier des Saisons : la période s’écrit en toutes lettres, dans la langue de l’app (SpotDataModel.periodText). */
   const uiLang = () => (window.OB_I18N && OB_I18N.lang) || 'fr';

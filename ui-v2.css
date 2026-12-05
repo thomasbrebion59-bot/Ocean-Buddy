@@ -154,3 +154,9 @@
 /* Le mois n'est plus coupé : si « eau, moyenne en novembre » ne tient pas à côté du chiffre, il passe à la ligne entier. */
 .ocean-v2 .ui-clim .ui-clim-m{white-space:normal;min-width:0;overflow-wrap:anywhere}
 .ocean-v2 .ui-verdict.ui-season{min-height:26px}
+
+/* Surtitres de région et slogan en casse normale (5 déc. 2026, captures App Store) : « Océanie », « Polynésie française »,
+   « L’océan, à tes côtés. » se lisent comme une phrase, jamais en capitales ; l’espacement des lettres suit. */
+html .ocean-v2 .detail-hero .eyebrow,html .ocean-v2 .world-place,html .ocean-v2 .hf-card-tx small,html .ocean-v2 .voyage-id small{text-transform:none;letter-spacing:.2px}
+html .ocean-v2 .detail-hero .eyebrow{font-size:12.5px;font-weight:700}
+html .ocean-v2 .sidebar-brand small{text-transform:none;letter-spacing:.2px;font-size:12px}

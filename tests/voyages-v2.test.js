@@ -69,7 +69,14 @@ test('dates courtes : « 5 au 7 décembre », mois abrégés à cheval sur deux 
     const r = c2.f({ start: '2026-12-05', end: '2026-12-07' }), single = c2.f({ start: '2026-12-05', end: '' });
     assert.match(r, want, lang + ' : ' + r); assert.doesNotMatch(r, /décembre| au /, lang + ' : ' + r);
     assert.match(single, want, lang + ' (un seul jour) : ' + single);
+    assert.doesNotMatch(r + single, /–/, lang + ' : pas de tiret demi-cadratin');
   }
+  /* Les intervalles s’écrivent en mots : « December 5 to 7 », « Mar 29 to Apr 11 », « del 5 al 7 de diciembre ». */
+  const rng = (lang, t) => { const c = vm.createContext({ window: { OB_I18N: { lang }, OB_LOCALE: lang }, Intl, Date, String }); vm.runInContext(`const todayKey=()=>'2026-11-20';const D=v=>new Date(v+'T12:00:00');const dayMonth=(v,month='long')=>D(v).toLocaleDateString('fr-FR',{day:'numeric',month});${fnSource(src, 'shortRange')};this.f=shortRange;`, c); return c.f(t); };
+  assert.equal(rng('en', { start: '2026-12-05', end: '2026-12-07' }), 'December 5 to 7');
+  assert.equal(rng('en', { start: '2027-03-29', end: '2027-04-11' }), 'Mar 29 to Apr 11');
+  assert.equal(rng('es', { start: '2026-12-05', end: '2026-12-07' }), 'del 5 al 7 de diciembre');
+  assert.match(rng('es', { start: '2027-03-29', end: '2027-04-11' }), /^del 29 mar\.? al 11 abr\.?$/);
 });
 
 test('vie : barre qui se remplit, jours qui montent une fois, ronds l’un après l’autre ; rien en mouvement réduit', () => {
@@ -154,8 +161,9 @@ test('repère d’une idée : écrit dans la langue choisie, jamais passé au tr
   const run = (lang, tag) => { const c = vm.createContext({ window: { OB_I18N: { lang }, OB_LOCALE: tag }, Intl: vm.runInNewContext('Intl'), Date, String }); vm.runInContext(`${fnSource(src, 'ideaFact')};this.f=ideaFact;`, c); return c.f; };
   const fr = run('fr', 'fr-FR'), en = run('en', 'en'), es = run('es', 'es');
   assert.equal(fr(ideas[0]), 'Nov. à mars'); assert.equal(fr(ideas[1]), '22 à 29 °C'); assert.equal(fr(ideas[2]), '26 à 29 °C'); assert.equal(fr(ideas[3]), '');
-  assert.match(en(ideas[0]), /^Nov\s?[–-]\s?Mar$/); assert.equal(en(ideas[2]), '26–29 °C');
-  assert.match(es(ideas[0]), /^Nov\.?\s?[–-]\s?mar\.?$/); assert.equal(es(ideas[1]), '22–29 °C');
+  /* 5 déc. 2026 : plus de tiret demi-cadratin, des mots (« Nov to Mar », « 22 a 29 °C »). */
+  assert.match(en(ideas[0]), /^Nov to Mar$/); assert.equal(en(ideas[2]), '26 to 29 °C');
+  assert.match(es(ideas[0]), /^Nov\.? a mar\.?$/); assert.equal(es(ideas[1]), '22 a 29 °C');
   assert.match(src, /\$\{fact\?`<span class="tv-idea-fact" translate="no" data-no-i18n>\$\{esc\(fact\)\}<\/span>`:''\}/);
   /* Le mot de liaison n’est pas une clé de traduction (un gabarit « {0} à {1} » attraperait d’autres phrases). */
   const fr0 = JSON.parse(read('locales/source/fr.json'));

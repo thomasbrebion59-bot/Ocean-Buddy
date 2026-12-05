@@ -19,7 +19,7 @@
   const labels = {home:'Accueil',spots:'Explorer',pays:PAYS,challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu',detail:'Le spot'};
   const short = {home:'Accueil',spots:'Spots',pays:PAYS,challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu'};
   const nav = $('.nav');
-  nav.insertAdjacentHTML('afterbegin', `<a class="sidebar-brand" href="#home" aria-label="Ocean Buddy — Accueil"><img src="assets/brand/poulpy-logo-256.png" alt="" width="47" height="47" loading="lazy" decoding="async"><span>OCEAN <b>BUDDY</b><small>L’OCÉAN, À TES CÔTÉS.</small></span></a><div class="sidebar-label">TON TERRAIN DE JEU</div>`);
+  nav.insertAdjacentHTML('afterbegin', `<a class="sidebar-brand" href="#home" aria-label="Ocean Buddy — Accueil"><img src="assets/brand/poulpy-logo-256.png" alt="" width="47" height="47" loading="lazy" decoding="async"><span>OCEAN <b>BUDDY</b><small>L’océan, à tes côtés.</small></span></a><div class="sidebar-label">TON TERRAIN DE JEU</div>`);
   $('.sidebar-brand').addEventListener('click', e => {e.preventDefault();go('home')});
   nav.querySelectorAll('button[data-s]').forEach(button => {
     const page = button.dataset.s;

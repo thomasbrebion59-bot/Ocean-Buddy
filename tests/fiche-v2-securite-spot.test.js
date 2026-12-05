@@ -168,7 +168,7 @@ test('Le spot : description, repères pratiques et culture du pays en casse de p
   assert.match(read('replis.css'), />#dLogBtn\{order:95\}/);
   const btn = spot.match(/>#dLogBtn\{([^}]*)\}/);
   assert.ok(btn && /white-space:normal/.test(btn[1]) && /overflow:visible/.test(btn[1]), 'libellé jamais coupé');
-  for (const [k, en, es] of [['Repères pratiques', 'Practical guidance', 'Referencias prácticas'], ['Le mot du coin :', 'Local lingo:', 'La palabra local:'], ['À goûter :', 'Must-try:', 'Para probar:'], ['Source du catalogue', 'Catalogue source', 'Fuente del catálogo']]) {
+  for (const [k, en, es] of [['Repères pratiques', 'Practical guidance', 'Referencias prácticas'], ['Le mot du coin :', 'Local lingo:', 'La palabra local:'], ['À goûter :', 'Must-try:', 'Para probar:'], ['Source du catalogue', 'Catalog source', 'Fuente del catálogo']]) {
     assert.equal(JSON.parse(read('locales/translations/en.json'))[k], en, k);
     assert.equal(JSON.parse(read('locales/translations/es.json'))[k], es, k);
   }

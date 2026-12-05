@@ -77,9 +77,23 @@
     const year=gap<-1&&ref.getFullYear()!==today.getFullYear()||gap>335?' '+ref.getFullYear():'';
     const one=!t.start||!t.end||t.end===t.start;
     const a=D(t.start||t.end),b=D(t.end||t.start),same=a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
-    /* Hors du français : la langue choisie (OB_LOCALE) écrit elle-même la date ou l’intervalle (« Dec 5 – 7 », « 5–7 dic »). */
-    if((window.OB_I18N?.lang||'fr')!=='fr'){
-      try{const f=new Intl.DateTimeFormat(window.OB_LOCALE||'en',{day:'numeric',month:one||same?'long':'short',...(year?{year:'numeric'}:{})});return one?f.format(a):f.formatRange(a,b);}catch(_){}
+    /* Hors du français : dates écrites par la langue choisie (OB_LOCALE), reliées par des mots et jamais par un tiret
+       demi-cadratin (5 déc. 2026) : « March 29 to April 11 », « Dec 5 to 7 », « del 29 mar al 11 abr », « del 5 al 7 de diciembre ». */
+    const lg=window.OB_I18N?.lang||'fr';
+    if(lg!=='fr'){
+      try{
+        const loc=window.OB_LOCALE||'en',F=o=>new Intl.DateTimeFormat(loc,o),yr=year?ref.getFullYear():null;
+        if(one)return F({day:'numeric',month:'long',...(year?{year:'numeric'}:{})}).format(a);
+        if(lg==='es'){
+          if(same)return ['del',a.getDate(),'al',F({day:'numeric',month:'long'}).format(b)].join(' ')+(yr?' de '+yr:'');
+          return ['del',F({day:'numeric',month:'short'}).format(a),'al',F({day:'numeric',month:'short'}).format(b)].join(' ')+(yr?' de '+yr:'');
+        }
+        if(lg==='en'){
+          if(same)return [F({day:'numeric',month:'long'}).format(a),'to',b.getDate()].join(' ')+(yr?', '+yr:'');
+          return [F({day:'numeric',month:'short'}).format(a),'to',F({day:'numeric',month:'short'}).format(b)].join(' ')+(yr?', '+yr:'');
+        }
+        const f=F({day:'numeric',month:same?'long':'short',...(year?{year:'numeric'}:{})});return f.formatRange(a,b);
+      }catch(_){}
     }
     if(one)return dayMonth(t.start||t.end)+year;
     const link=' au ';
@@ -103,12 +117,12 @@
   /* Repère d’une idée (« Nov. à mars », « 26 à 29 °C »), écrit ici dans la langue choisie et jamais passé au traducteur de
      page (data-no-i18n) : un gabarit « {0} à {1} » attraperait d’autres phrases. Hors du français, l’intervalle de la langue. */
   function ideaFact(x){
-    const fr=(window.OB_I18N?.lang||'fr')==='fr',link=' à ';
-    if(x.sea)return fr?x.sea[0]+link+x.sea[1]+' °C':x.sea[0]+'–'+x.sea[1]+' °C';
+    const lg=window.OB_I18N?.lang||'fr',fr=lg==='fr',link=lg==='en'?' to ':lg==='es'?' a ':' à ';
+    if(x.sea)return x.sea[0]+link+x.sea[1]+' °C';
     if(!x.months)return '';
     const a=new Date(2026,x.months[0],15),b=new Date(x.months[1]<x.months[0]?2027:2026,x.months[1],15);
     let text='';
-    try{const f=new Intl.DateTimeFormat(fr?'fr-FR':window.OB_LOCALE||'en',{month:'short'});text=fr?f.format(a)+link+f.format(b):f.formatRange(a,b);}catch(_){return '';}
+    try{const f=new Intl.DateTimeFormat(fr?'fr-FR':window.OB_LOCALE||'en',{month:'short'});text=fr||lg==='en'||lg==='es'?f.format(a)+link+f.format(b):f.formatRange(a,b);}catch(_){return '';}
     return text.charAt(0).toUpperCase()+text.slice(1);
   }
   const sportMark=id=>window.PoulpyIcons?.mono?`<i class="exl-mark" style="--m:url('${esc(PoulpyIcons.mono(id))}')"></i>`:'';

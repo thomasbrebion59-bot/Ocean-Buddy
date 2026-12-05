@@ -36,7 +36,7 @@
       while(set.has((m+1)%12)&&!seen.has((m+1)%12)){m=(m+1)%12;run.push(m);seen.add(m);}
       runs.push(run);
     }
-    return runs.map(r=>r.length===1?monthName(r[0],'short'):`${monthName(r[0],'short')} – ${monthName(r[r.length-1],'short')}`).join(', ');
+    return runs.map(r=>r.length===1?monthName(r[0],'short'):`${monthName(r[0],'short')} ${({en:'to',es:'a'})[lang()]||'à'} ${monthName(r[r.length-1],'short')}`).join(', ');
   }
   /* Tirage du jour : stable dans la journée, différent le lendemain. */
   function daily(list,salt){
@@ -1164,12 +1164,12 @@
   function ticketHTML(next){
     const tk=Layout?.ticket?Layout.ticket(next):null;if(!tk)return '';
     const t=next.trip,steps=(t.steps||[]).map(x=>spotOf(x&&x.spotId)).filter(Boolean),lead=steps.find(s=>photo(s)),p=lead&&photo(lead);
-    const title=t.destination||t.name||'Mon voyage',where=steps.slice(0,2).map(shortName).join(', ');
+    const title=t.destination||t.name||'Mon voyage',where=steps.slice(0,2).map(s=>window.SpotName?.label?SpotName.label(s.name):shortName(s)).join(', ');
     /* « Du 14 au 28 janv. » dans le même mois, « Du 19 déc. au 2 janv. » sinon. */
     const same=lang()!=='en'&&t.start&&t.end&&t.start.slice(0,7)===t.end.slice(0,7),d0=same?String(+t.start.slice(8,10)):t.start?dayShort(t.start):'';
     const dates=t.start&&t.end?`Du ${d0} au ${dayShort(t.end)}`:t.start?`Départ le ${dayShort(t.start)}`:'';
     const m=t.start?new Date(t.start+'T12:00:00').getMonth():new Date().getMonth(),sea=lead?val(lead,'sea',m):null,tp=sea!=null?tempParts(sea):null;
-    const stub=tk.state==='upcoming'?`<b>${tk.big}</b><span>${tk.big===1?'jour':'jours'}</span>`:tk.state==='ongoing'?`<span>Jour</span><b>${tk.big}</b>`:`<i>${PLANE}</i><span>À dater</span>`;
+    const stub=tk.state==='upcoming'?`<span>Dans</span><b>${tk.big}</b><span>${tk.big===1?'jour':'jours'}</span>`:tk.state==='ongoing'?`<span>Jour</span><b>${tk.big}</b>`:`<i>${PLANE}</i><span>À dater</span>`;
     return `<button type="button" class="ui-card ac-ticket" data-hf-trip="${esc(t.id)}" aria-label="${esc(title)}">
       <span class="ac-ticket-ph">${p?`<img src="${esc(p.thumb)}"${sharp(p,'240px')} alt="" loading="lazy" decoding="async">`:`<i>${PLANE}</i>`}</span>
       <span class="ac-ticket-tx"><b translate="no" data-no-i18n>${esc(title)}</b>${where?`<small translate="no" data-no-i18n>${esc(where)}</small>`:''}${dates?`<small>${esc(dates)}</small>`:''}${tp?`<span class="ac-ticket-sea">${ICO.sea}${esc(`Eau ${`${num(tp.n)}\u00a0${tp.u}`}`)}</span>`:''}</span>
