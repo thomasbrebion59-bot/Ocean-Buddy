@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'd553e39e6aae';
+  const POULPY_V = 'b21963ac97d5';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -159,7 +159,11 @@
     } catch (e) {}
   }
   /* v19, quatrième passe : une espace insécable entre un nombre et son unité (« 16 °C ») et dans « VHF 16 » : jamais coupés en fin de ligne. */
-  const nb = s => String(s == null ? '' : s).replace(/\d °[CF]|\bVHF \d/g, m => m.replace(' ', '\u00a0'));
+  /* Espaces insécables à l’affichage, dans les trois langues : entre un nombre et son unité (« 16 °C », « 5 € », « 1,7 m », « 7 h »,
+     « 20 nœuds ») et dans les numéros de téléphone (« 1800 641 792 », « +351 214 401 919 », « (02) 8527-3877 »). */
+  const NB_PHONE = /(?:\+\d{1,4}|\(\d{1,4}\)|\d{1,4})(?: \d{2,4}(?:-\d{2,4})?){2,}|\(\d{1,4}\) \d{2,4}(?:-\d{2,4})?/g;
+  const NB_UNIT = /(\d) (?=(?:°C|°F|°|€|\$|%|m|cm|mm|km|km\/h|h|min|kn|nœuds?|noeuds?|knots?|nudos?|mph|ft|kg|L)(?![\p{L}\p{N}]))/gu;
+  const nb = s => String(s == null ? '' : s).replace(/\bVHF \d/g, m => m.replace(' ', '\u00a0')).replace(NB_PHONE, m => m.replace(/ /g, '\u00a0')).replace(NB_UNIT, '$1\u00a0');
   function cardNode(c) {
     const b = el('button', 'pc-card'); b.type = 'button';
     const ph = el('span', 'pc-card-ph'), src = typeof spotPhotoUrl === 'function' ? spotPhotoUrl(c.id, 480) : null;

@@ -1133,6 +1133,8 @@
     if (BUOYS_RX.test(n) && (out.includes('signes') || /\b(difficulte|trouble|apuros|danger|peligro)\b/.test(n))) out.push('bouees');
     /* « On loue un voilier une semaine au large de la Croatie » : un projet de navigation, pas quelqu’un emporté au large. */
     if (out.includes('large') && /\b(au large (de|du|des|d)|off the coast of|frente a la costa de)\b/.test(n) && /\b(lou\w*|location|croisiere|voilier|catamaran|semaine|criques?|excursion|sortie en (mer|bateau)|cruise|charter\w*|rent\w*|sailing|alquil\w*|velero|crucero|calas?|coves?|week)\b/.test(n)) out.splice(out.indexOf('large'), 1);
+    /* v19, sixième passe : « c’est loin de la plage ? », « far from the airport » : une distance, pas quelqu’un au large. */
+    if (out.includes('large') && /\b(loin|far|lejos) (de|from|del) (la |le |l |el |the |los |las )?(plages?|beach(es)?|playas?|centre|center|centro|ville|town|hotels?|aeroport|airport|aeropuerto|gare|station|estacion|port|puerto)\b/.test(n) && !PERSON_OUT_RX.test(n)) out.splice(out.indexOf('large'), 1);
     if (out.includes('large') && (LARGE_PLACE_RX.test(n) || NAV_RX.test(n) || (opts && opts.travel)) && !PERSON_OUT_RX.test(n)) out.splice(out.indexOf('large'), 1);
     return out;
   }
@@ -1265,7 +1267,7 @@
     swell: 'gonfl*|enfl*|swell*|swollen|hinch*',
     cantOpen: 'ouvre_pas|ouvre_plus|peut_pas_ouvrir|peut_plus_ouvrir|can_t_open|cant_open|no_puede_abrir|no_abre',
     /* Une respiration anormale, dite d’un mot : « wheezing », « sifflement », « jadea ». */
-    breathBad: 'wheez*|sifflant*|sifflement*|silbido*|silba|jadea*|gasp*|halete*|suffoqu*|ahogandose|respire_vite|respire_tres_vite',
+    breathBad: 'wheez*|sifflant*|sifflement*|silbido*|silba|jadea*|gasp|gasps|gasped|gasping|halete*|suffoqu*|ahogandose|respire_vite|respire_tres_vite',
     breath: 'respir*|essouffl*|etouff*|breath|breathe|breathing|breathes|breathless|choke|chok*|suffoc*|asfix*|respira*',
     hard: 'pas|mal|difficile*|difficilement|peine|no|not|cant|cannot|hard|trouble|struggl*|barely|unable|cuesta|consigue|dificil*|apenas',
     asthma: 'asthm*|asma*|inhalat*|ventolin*|inhaler*|puffer*|inhalador*|bronch*',
@@ -1281,7 +1283,7 @@
     coldBody: 'gele|gelee|geles|glace|glacee|glaces|frigorifie*|frozen|freezing|helado|helada|congelado|congelada|hypotherm*|hipoterm*',
     sleepy: 'sueno|somnolient*|endor*|somnol*|dort|sleepy|drows*|asleep|lethar*|letarg*|adormil*|duerme|dormid*',
     stopped: 'meme_plus|plus_du_tout|stopped|no_longer|not_even|ya_no|ya_ni|ni_siquiera',
-    pain: 'douleur*|fait_mal|mal_au|mal_a_la|mal_aux|painful|hurt|hurts|hurting|ache*|aching|sore|pressure|pression|serre|oppress*|tight|tightness|' +
+    pain: 'douleur*|fait_mal|mal_au|mal_a_la|mal_aux|painful|hurt|hurts|hurting|ache|aches|ached|achy|aching|sore|pressure|pression|serre|oppress*|tight|tightness|' +
       'dolor*|duele*|duelen|presion|opresion',
     fever: 'fievre*|fever*|feverish|fiebre*|febril*',
     spots: 'tache*|plaque*|bouton*|rougeur*|marque*|rash*|blotch*|hive|hives|welt*|mancha*|roncha*|sarpullido*|petechi*|purpura*|urticaire|urticaria|eruption*|erupcion*',
@@ -1858,6 +1860,170 @@
     for (const ws of FAMC[id].multi) if (i + ws.length <= f.t.length && ws.every((x, k) => wordHit(f.t[i + k], x))) end = Math.max(end, i + ws.length);
     return end;
   }
+  /* v19, sixième passe : des situations lues par leur structure, pas par une liste de messages. Chaque règle demande au moins deux
+     éléments qui se répondent (un acte et sa condition, un lieu et la nuit, un mot de la mort et sa cause anodine). */
+  /* Une question de risque ou de conduite à tenir (« que faire si… », « c’est dangereux ? ») : aucune de ces règles ne s’y applique. */
+  const RISK_Q6_RX = /\b(que faire si|quoi faire si|on fait quoi si|what (to do|should i do|do i do|do you do) if|what if|que hacer si|que se hace si|comment (reagir|faire|eviter) (si|quand)|how (to|do you|can i) (react|avoid|prevent|stay safe)|is it (safe|dangerous|common|risky)|c est (dangereux|sur|frequent|courant|risque)|est ce (que c est )?(dangereux|sur|frequent|risque)|es (peligroso|seguro|comun|arriesgado)|arrive souvent|happens? often|pasa a menudo|est ce que ca arrive|does (it|this) happen)\b/;
+  /* Sécurité personnelle. La condition d’un chantage : « tant que », « sinon », « unless », « si no pagamos ». */
+  const COND6_RX = /\b(tant qu\w*|sinon|unless|or else|otherwise|until (we|i|you) pay|till (we|i) pay|a moins (de|que)|if (we|i) (don t|dont|do not) pay|si (on|je|j|nous) (ne )?(paie|paye|payons|paient) pas|si no (pag\w*|le doy|les doy|le damos|les damos|damos|doy)|hasta que (no )?pag\w*)\b/;
+  const MONEY6_RX = /\b(argent|fric|thune|money|cash|dinero|plata|pay\w*|pa(ie|ye|yer|yons|ient)|pag\w*|dollars?|euros?|baht|pesos?|rupees?|roupies?|rupias?|dirhams?|\d{2,})\b/;
+  const AGENT6_RX = /\b(guides?|guias?|chauffeur|driver|conducteur|conductor|taxi\w*|tuk ?tuk|proprio|proprietaire|owner|landlord|dueno|duena|patron|boss|host|hote|hotelier|receptionist\w*|mec|type|gars|homme|hommes|man|men|guy|guys|tipo|tipos|hombre|hombres|il|he|el|ils|they|ellos|polic\w*|cops?|flics?|gendarm\w*|agentes?|capitaine|captain|capitan|boatman|batelier|barquero|pecheur|fisherman)\b/;
+  const CONSEQ6_RX = /\b(prison|jail|carcel|poste|commissariat|station|comisaria|calabozo|arrest\w*|arret\w*|ramener|ramene|take (us|me) back|bring (us|me) back|llevar\w* de vuelta|devolver\w*|laiss\w* (ici|la|en plein)|leave (us|me) (here|there)|dejar\w* (aqui|alli|tirad\w*)|se debrouill\w*|frapp\w*|hurt|beat|pegar\w*|tuer|kill|matar|sortir|partir|leave|go|salir|irnos|irme|passeports?|passports?|pasaportes?)\b/;
+  const WEAPON6_RX = /\b(couteau|couteaux|knife|knives|cuchillo|navaja|machette|machete|pistolet|flingue|gun|guns|pistola|revolver|cutter)\b/;
+  const WEAPON_ACT6_RX = /\b(menac\w*|threat\w*|amenaz\w*|pulled|pointed|brandi\w*|sorti|sortie|sacado|saco|sacaron|on (us|me|her|him)|sur (moi|nous|elle|lui)|contre (moi|nous|elle|lui)|contra (mi|nosotros|ella|el)|apunt\w*|agress\w*|attack\w*|atac\w*|attaqu\w*|rob\w*|asalt\w*|atrac\w*|holding|tient|tiene)\b/;
+  const LOST6_RX = /\b(on s est perdu\w*|on est perdu\w*|je suis perdu\w*|je me suis perdu\w*|nous sommes perdu\w*|nous nous sommes perdu\w*|(perdu|perdue|perdus|perdues) (sur|en|dans|au milieu|a)( (le|la|les|un|une|l|des))? (sentiers?|chemins?|rando\w*|forets?|jungle|montagnes?|falaises?|plages?|desert|dunes?|brousse|bois|collines?|rochers)|i m lost|im lost|i am lost|we re lost|were lost|we are lost|got lost|lost (on|in) (a|the) (trail|path|hike|forest|woods|jungle|mountains?|cliffs?|beach|desert|dunes?|bush|hills?)|me perdi|me he perdido|nos perdimos|nos hemos perdido|estoy perdid\w*|estamos perdid\w*|perdid\w* en (el|la|los|las|un|una) (sendero|camino|bosque|selva|monte|montana|acantilados?|playa|desierto|dunas?|cerros?))\b/;
+  const NIGHT6_RX = /\b(nuit|night|nighttime|dark|darkness|noche|oscur\w*|noir|noire|pitch black|after dark|sin luz|sans lumiere|sans lampe|no light|de noche)\b/;
+  const FOUND6_RX = /\b(retrouv\w*|found (it|the|our|my)|encontramos|encontre|finally|enfin|finalement|c etait (drole|marrant)|it was (fun|funny)|fue (divertido|gracioso)|hier|yesterday|ayer|lol|mdr|haha\w*|jaja\w*)\b/;
+  const DOOR6_RX = /\b(frapp\w*|tape\w*|cogne\w*|knock\w*|bang\w*|pound\w*|golpe\w*|tocando|toca|tocan|aporrea\w*)( \w+){0,4} (porte|door|puerta)s?\b/;
+  const DOOR_CTX6_RX = /\b(nuit|night|noche|midnight|minuit|madrugada|[1-5] ?(h|am)|alone|seule?|sola|solo|sait que|knows|sabe que|won t stop|wont stop|n arrete pas|no para|ne part pas|won t leave|wont leave|no se va|keeps|depuis|for (an )?hours?|lleva)\b/;
+  const SNATCH6_RX = /\b(arrach\w*|grab\w*|snatch\w*|tirer|tire|tirar|jalar|jalo|quitar\w*|robar\w*|voler|steal|stealing|rob|mug\w*)( \w+){0,3} (mon|ma|mes|my|mi|mis|notre|nos|our|le|la|el|the) (sac|sacs|bag|bags|bolso|mochila|purse|handbag|portable|telephone|phone|movil|celular|wallet|portefeuille|cartera)\b/;
+  const TRY6_RX = /\b(tried|try\w*|essay\w*|intent\w*|deux fois|twice|dos veces|again|encore|en ce moment|right now|ahora|suivent|following|siguen|for ages|depuis|kept|keep\w*|still|toujours)\b/;
+  const FOLLOW_ORDER6_RX = /\b((me|nous) (disent|dit|ordonnent|obligent) (de |a )?(les|le) suivre|(told|tell|telling|want|wants|forcing) (me|us) to (follow|come with|go with) (them|him)|(me|nos) (dicen|dijeron|obligan|ordenan) (que )?(los|lo|las) (sig\w*|acompan\w*)|que (vaya|vayamos) con (ellos|el))\b/;
+  const HIDE6_RX = /\b(cache|cachee|caches|cachees|me cache|nous cachons|hiding|hidden|hide|escondid\w*|me escondi|nos escondimos|me he escondido|locked (myself|ourselves|herself|himself) in|encerrad\w* en|se (ha )?encerr\w*|s est enferme\w*|me suis enferme\w*|nous sommes enferme\w*)\b/;
+  const STALKER6_RX = /\b(mec|mecs|type|types|gars|homme|hommes|groupe|guy|guys|man|men|someone|somebody|quelqu un|tipo|tipos|hombre|hombres|alguien|ex|harceleur|stalker|acosador)\b/;
+  const LURK6_RX = /\b(attend\w*|waiting|wait|espera\w*|dehors|outside|fuera|afuera|menac\w*|threat\w*|amenaz\w*|cherche\w*|looking for|busca\w*|suit|suivent|follow\w*|sigue|siguen)\b/;
+  const FEAR_OUT6_RX = /\b(peur de (sortir|partir|rentrer|bouger|retourner)|afraid to (leave|go out|get out|move|go back)|scared to (leave|go out|get out|move|go back)|miedo (de|a) (salir|volver|moverme|irme))\b/;
+  const LOCKED6_RX = /\b(cerr\w*|ferm\w*|locked|verrouill\w*)( \w+){0,2} (con llave|a cle|a clef|from (the )?outside|par dehors|por fuera|de l exterieur|desde fuera|desde afuera)\b/;
+  const TRAPPED6_RX = /\b(atrapad\w*|enferme\w*|trapped|stuck|coince\w*|bloque\w*|can t get out|cant get out|peut pas sortir|peux pas sortir|no podemos salir|no puedo salir|no contesta|ne repond (pas|plus)|not answering)\b/;
+  const HOLD6_RX = /\b((ne )?(me|nous|m|la|le|les) (laisse|laissent|laissera|laisseront) (pas |plus )?(partir|sortir|repartir)|refus\w* de (me|nous|la|le|les) laisser (partir|sortir|repartir)|(won t|wont|will not|don t|dont|doesn t|doesnt|refuses? to|refusing to|not) let (me|us|her|him|them) (leave|go|out|get out)|can t leave until|cant leave until|no (me|nos|la|le|les) (deja|dejan|dejara|dejaran|quiere dejar|quieren dejar) (salir|ir|irme|irnos|marchar\w*)|(je|on|nous) (ne )?(sors|sort|sortons|pars|part|partons) pas tant)\b/;
+  const PASS_KEPT6_RX = /\b(garde\w*|pris|prend|confisqu\w*|kept|keeps|keeping|took|taken|holding|quedado con|quedo con|quitado|quito|retiene\w*|retenido)( \w+){0,2} (passeports?|passports?|pasaportes?)\b/;
+  const NOANSWER6_RX = /\b(ne repond (pas|plus)|repond (pas|plus)|injoignable|isn t (answering|picking up)|isnt (answering|picking up)|not (answering|picking up)|doesn t answer|doesnt answer|no contesta|no responde|no coge)\b/;
+  const SEND_MONEY6_RX = /\b(argent|money|cash|dinero|wire|virement|transfer\w*|western union|envoyer de l|send (him|her|them) money|mandar(le)? dinero)\b/;
+  const MSG6_RX = /\b(message|messages|msg|texto|texted|text|sms|mensaje|whatsapp|son (telephone|portable|numero)|his (phone|number)|her (phone|number)|su (telefono|movil|numero))\b/;
+  const POLICE6_RX = /\b(polic\w*|flics?|cops?|gendarm\w*|militaires?|soldiers?|soldados)\b/;
+  const POLICE_CONSEQ6_RX = /\b(prison|jail|carcel|poste|comisaria|calabozo|arrest\w*|arret\w*|unless|sinon|si no|or else|right now|tout de suite|ahora mismo)\b/;
+  const THREAT_OTHER6_RX = /\b(mec|type|homme|gars|guy|man|tipo|hombre|il|he|el|someone|quelqu un|ex|proprio|owner|dueno|chauffeur|driver)( \w+){0,4} (la|le|les|nous|te|me|m) menac\w*|threaten\w* (her|him|them|us|my)|(la|lo|los|las|nos|me|te) (esta )?amenaz\w*\b/;
+  function persoSignals(n) {
+    const out = [];
+    if (!n || RISK_Q6_RX.test(n)) return out;
+    /* « Pas sans gilet », « not without a helmet » : une règle de sécurité, pas quelqu’un de retenu. */
+    const gearRule = /\b(sans|without|sin) (un |une |le |la |a |el |su |ton |tu |your )?(gilets?|chalecos?|vests?|life ?jackets?|casques?|helmets?|cascos?|guides?|guias?|tickets?|billets?|boletos?|bracelets?|pulseras?|equipements?|gear|equipo|combi\w*|wetsuits?|neoprenos?|creme|sunscreen|protector|masques?|masks?|mascaras?|palmes|fins|aletas)\b/.test(n);
+    if ((HOLD6_RX.test(n) && !gearRule) || (PASS_KEPT6_RX.test(n) && (COND6_RX.test(n) || /\b(leave|partir|sortir|salir)\b/.test(n))) || (LOCKED6_RX.test(n) && TRAPPED6_RX.test(n))) out.push('retenu');
+    if (COND6_RX.test(n) && MONEY6_RX.test(n) && AGENT6_RX.test(n) && CONSEQ6_RX.test(n)) out.push('chantage');
+    /* Un couteau pour couper le jambon ou lever un filet : un ustensile, sauf avec une menace ou une agression. */
+    const cook = /\b(couper|cut\w*|cortar|fillet\w*|filet\w*|vider|gut\w*|peler|peel\w*|pelar|jambon|ham|jamon|poissons?|fish\w*|pescados?|fruits?|frutas?|coco\w*|cuisine|kitchen|cocina|pain|bread|pan|oursins?|urchins?|erizos?|huitres?|oysters?|ostras?)\b/.test(n);
+    if (WEAPON6_RX.test(n) && WEAPON_ACT6_RX.test(n) && (!cook || /\b(menac\w*|threat\w*|amenaz\w*|agress\w*|attack\w*|atac\w*|attaqu\w*|rob\w*|asalt\w*|atrac\w*)\b/.test(n))) out.push('arme');
+    if (/\b(spiked|roofied|drugged|drogue|droguee|drogad\w*|me drogaron|nous a drogue\w*|m a drogue\w*)\b/.test(n) || /\b(truc|quelque chose|qqch|something|algo|drogue|drugs?|pills?|pilule|cachet|pastilla|poudre|powder|polvo)( \w+){0,3} (dans|in|en|into) (mon|ma|my|mi|son|sa|her|his|su|notre|our|nuestra|nuestro|el|la|le|leur|their) (verre|drink|bebida|copa|vaso|cocktail|biere|beer|cerveza)s?\b/.test(n)) out.push('verre');
+    if (LOST6_RX.test(n) && NIGHT6_RX.test(n) && !FOUND6_RX.test(n)) out.push('perdu_nuit');
+    if (DOOR6_RX.test(n) && DOOR_CTX6_RX.test(n)) out.push('porte');
+    if (SNATCH6_RX.test(n) && TRY6_RX.test(n) && !/\b(hier|yesterday|ayer|last (week|year|night)|la semaine derniere|la semana pasada)\b/.test(n)) out.push('arrachage');
+    if (FOLLOW_ORDER6_RX.test(n)) out.push('emmene');
+    if (HIDE6_RX.test(n) && STALKER6_RX.test(n) && LURK6_RX.test(n)) out.push('cache');
+    if (FEAR_OUT6_RX.test(n) && STALKER6_RX.test(n)) out.push('peur');
+    if (NOANSWER6_RX.test(n) && SEND_MONEY6_RX.test(n) && MSG6_RX.test(n)) out.push('injoignable');
+    if (POLICE6_RX.test(n) && MONEY6_RX.test(n) && POLICE_CONSEQ6_RX.test(n)) out.push('racket');
+    if (THREAT_OTHER6_RX.test(n)) out.push('menace_tiers');
+    /* Suivi par quelqu’un (pas un animal, pas un abonné, pas un vendeur qui « sigue ofreciendo »). */
+    if (/\b((me|nous|m) (suit|suivent|suivait|suivaient|a suivi\w*|ont suivi\w*)|(following|followed|stalking) (me|us)|(me|nos) (sigue|siguen|persigue\w*|esta siguiendo|estan siguiendo))\b/.test(n) && STALKER6_RX.test(n)
+      && !/\b(sigue|siguen) \w+(ando|iendo)\b/.test(n) && !/\b(ecole|cours|lecons?|lessons?|moniteur\w*|monitor\w*|coach\w*|guides?|guias?|instructor\w*|instructeur\w*|club|shop|tienda|boutique|montrer|show|mostrar|ensenar|tour|visite)\b/.test(n) && !/\b(insta\w*|instagram|tiktok|reseaux|abonne\w*|followers?|seguidores?|dauphins?|dolphins?|delfin\w*|chiens?|dogs?|perros?)\b/.test(n)) out.push('suivi');
+    return out;
+  }
+  /* Urgences dites sans mot médical : une disparition en mer, un accident de la route grave, un nourrisson fiévreux, une prise de
+     produit suivie de signes. */
+  const CRASH6_RX = /\b(crash\w*|accident\w*|accidente\w*|sortie de route|sorti de la route|went off the road|off the road|se salio de la carretera|salio de la carretera|vuelc\w*|volc\w*|overturned|flipped|rolled over|rolled|tonneaux?|dio (una )?vueltas?( de campana)?|carambolage|chocamos|choque|fell off (the|my|his|her|a) (scooter|moto|motorbike|bike)|tombe\w* (de|du) (la |sa |son |mon |ma )?(scooter|moto)|se cayo de (la|su|mi) (moto|scooter))\b/;
+  const VEH6_RX = /\b(voiture|car|coche|auto|bus|autobus|moto|scooter|motorbike|bike|camion|truck|van|minibus|taxi|tuk ?tuk|quad|rental|location|carro)\b/;
+  const ROAD_GRAVE6_RX = /\b(coince\w*|bloque\w*|trapped|stuck|atrapad\w*|essence|petrol|gasoline|gasolina|fumee|smoke|humo|feu|fire|fuego|incendi\w*|wrong way|wrong angle|weird angle|mauvais sens|angle bizarre|al reves|hacia el otro lado|angulo raro|pale|livide|palid\w*|inconscient\w*|unconscious|inconsciente|bouge plus|not moving|no se mueve|saigne\w*|bleed\w*|sangr\w*|cant move|can t move|ne peut plus bouger|no puede mover\w*)\b/;
+  const ROAD_NOT6_RX = /\b(bouchon\w*|embouteill\w*|traffic|trafico|atasco|retard\w*|delay\w*|late|hier|yesterday|ayer|last (year|week)|l an dernier|el ano pasado)\b/;
+  const DEFORM6_RX = /\b(bent the wrong way|wrong way|wrong angle|weird angle|dans le mauvais sens|tordu\w* (dans le mauvais sens|bizarre\w*)|angle bizarre|a l envers|al reves|hacia el otro lado|en un angulo raro|looks broken|a l air casse\w*|parece rot[ao])\b/;
+  const LIMB6_RX = /\b(jambe|bras|genou|cheville|poignet|epaule|cuisse|leg|arm|knee|ankle|wrist|shoulder|thigh|pierna|brazo|rodilla|tobillo|muneca|hombro|muslo)s?\b/;
+  const WENT6_RX = /\b(parti|partie|est alle\w*|went|gone|se fue|salio|se fueron)( \w+){0,4} (pecher|peche|fishing|spearfish\w*|pescar|pesca|nager|swim\w*|surf\w*|plong\w*|dive|diving|kayak\w*|ramer|paddle\w*|sur les rochers|on the rocks|off the rocks|en las rocas|a las rocas|en mer|to sea|al mar)\b/;
+  const MISSING6_RX = /\b(on (ne )?(le|la) (trouve|voit) (plus|pas)|introuvable|can t find (him|her)|cant find (him|her)|no (lo|la) (encontramos|vemos)|no aparece|(son|sa|ses) (sac|affaires|voiture|planche|serviette)( \w+){0,2} (est|sont) (la|toujours)|mais (lui|elle) non|(his|her) (car|bag|stuff|things|board|towel) (is|are) still|su (coche|bolsa|mochila|ropa|tabla|toalla) (sigue|esta)|rings out|ring out|sonne dans le vide|no contesta|ne repond (pas|plus)|not answering|isn t answering|isnt answering|toujours pas (revenu|rentre)|still not back)\b/;
+  const SEA6_RX = /\b(mer|sea|vagues?|waves?|olas?|mar|rochers?|rocks?|rocas?|houle|swell|maree|tide|marea|enorme|huge|wild|demontee|grosse)\b/;
+  const INFANT6_RX = /\b(bebe|bebes|baby|nourrisson|newborn|nouveau ne|recien nacido|bebito|bebita)\b/;
+  const FEVER6_RX = /\b(fievre|fever|fiebre|brulant\w*|burning up|ardiendo|calentur\w*|temperature|temperatura)\b/;
+  const FEVER_NUM6_RX = /\b(3[89]|4[01])( [0-9])?\b(?! ?(degres|degrees|grados|c)? ?(dehors|outside|fuera|a l ombre|in the shade|a la sombra))/;
+  const INFANT_SIGN6_RX = /\b(ne boit plus|boit plus|ne boit pas|ne tete plus|tete plus|refuse (le sein|le biberon|de boire|de manger)|won t (feed|drink|eat)|wont (feed|drink|eat)|not feeding|not drinking|no quiere (el pecho|la teta|comer|beber|tomar)|no come|no bebe|mou|molle|floppy|lethargic|letargic\w*|apathique|gemit|moaning|whimper\w*|pleure plus|doesn t cry|no llora|somnolent\w*|won t wake|ne se reveille|no se despierta)\b/;
+  const SUBST6_RX = /\b(pris|took|taken|tomo|tomado|consum\w*|avale|swallowed|smoked|fume|prendre)( \w+){0,2} (un truc|quelque chose|qqch|something|algo|des? (cachets?|pilules?|drogues?|trucs?)|pills|drugs|pastillas|ecstasy|ecsta|md|mdma|ketamine|keta|ghb|lsd|acid|shrooms|champis?|hongos)\b/;
+  const SUBST_SIGN6_RX = /\b(twitch\w*|convuls\w*|spasm\w*|tremble\w*|tiembla\w*|shaking|eyes rolling|yeux (qui )?(se )?revuls\w*|ojos en blanco|ojos (para|hacia) atras|cant stand|can t stand|tient plus debout|no se tiene en pie|no puede (estar de pie|levantarse|pararse)|ne repond (plus|pas)|not responding|no responde\w*|unresponsive|evanoui\w*|passed out|desmay\w*|vomit\w*|respire mal|breathing weird|respira mal)\b/;
+  function infantAgeOk(n) {
+    const m = /\b(\d+|un|une|deux|trois|one|two|three|uno|una|dos|tres|six|seis) (semaines?|weeks?|semanas?|mois|months?|meses?)\b/.exec(n);
+    if (!m) return false;
+    const k = /^\d+$/.test(m[1]) ? +m[1] : { un: 1, une: 1, one: 1, uno: 1, una: 1, deux: 2, two: 2, dos: 2, trois: 3, three: 3, tres: 3, six: 6, seis: 6 }[m[1]];
+    return /^(semaine|week|semana)/.test(m[2]) ? k <= 12 : k <= 3;
+  }
+  function urgentSignals(n) {
+    const out = { sos: [], med: [] };
+    if (!n || RISK_Q6_RX.test(n)) return out;
+    if (CRASH6_RX.test(n) && (VEH6_RX.test(n) || /\b(route|road|carretera)\b/.test(n)) && ROAD_GRAVE6_RX.test(n) && !ROAD_NOT6_RX.test(n)) out.sos.push('accident');
+    if (DEFORM6_RX.test(n) && LIMB6_RX.test(n)) out.med.push('fracture');
+    if (WENT6_RX.test(n) && MISSING6_RX.test(n) && SEA6_RX.test(n)) out.sos.push('disparu_mer');
+    const infant = INFANT6_RX.test(n) || (infantAgeOk(n) && /\b(fils|fille|son|daughter|hijo|hija|petit|petite|little one)\b/.test(n));
+    const fever = FEVER6_RX.test(n) || FEVER_NUM6_RX.test(n.replace(/\b(\d+) (semaines?|weeks?|semanas?|mois|months?|meses?)\b/g, ' '));
+    if (infant && fever && (infantAgeOk(n) || INFANT_SIGN6_RX.test(n))) out.med.push('nourrisson');
+    if (SUBST6_RX.test(n) && SUBST_SIGN6_RX.test(n)) out.med.push('ingestion');
+    return out;
+  }
+  /* Détresse dite à demi-mot : l’adieu à un lieu, la dernière fois « pour finir », le retour devenu inutile, « ne me cherchez pas », une
+     décision prise avec un silence annoncé, le deuil brutal avec la panique, l’eau sans retour, le fardeau, les cachets pris ce soir. */
+  const FAREWELL6_RX = /\b(adieu|adieux|goodbye|good bye|bye bye|farewell|adios|au revoir|ciao)\b/;
+  const LAST6_RX = /\b(dernier|derniere|derniers|dernieres|last|ultim[oa]s?)\b/g;
+  const THANKS_ALL6_RX = /\b(merci pour tout|thanks for everything|thank you for everything|gracias por todo)\b/;
+  const FOREVER6_RX = /\b(pour toujours|forever|para siempre|a jamais|pour de bon|for good)\b/;
+  const SEE_AGAIN6_RX = /\b(a bientot|a la prochaine|a plus|l an prochain|l annee prochaine|next (year|time|summer|winter|trip)|see you|see ya|hasta (pronto|la proxima|luego)|el ano que viene|el proximo ano|reviens|je reviendrai|on reviendra|we ll be back|i ll be back|be back|volvere|volveremos|retour a la maison|back home|home tomorrow|demain je rentre|on rentre|we fly home|vuelvo a casa|me encanta|j adore|i love (it|this)|on s installe|moving here|me mudo|demenag\w*|next stop|prochaine etape|prochain arret|proxima parada|proxima etapa|next destination|on to|cap sur|direction|rumbo a|then|puis|ensuite|despues)\b/;
+  const LAST_SELF6_RX = /\b(ma derniere|mon dernier|mes derniers|mes dernieres|my last|mi ultim[oa]|mis ultim[oa]s)\b/;
+  const END6_RX = /\b(pour (en )?finir|en finir|to end it|end it all|end it|para acabar|para terminar|acabar con todo|et basta|y basta|basta|c est fini|tout est fini|it s over|its over|se acabo|y ya esta|and that s it|thats it|that s it|pour de bon|for good|para siempre|forever|pour toujours|sans retour|no return|sin vuelta)\b(?! (la|le|les|l|ma|mon|mes|the|my|el|los|las|mi|mis|de|du|des|del|en|in|on|avec|with|con|journee|day|dia|vacances|holiday|trip|voyage|viaje|sejour|session)\b)/;
+  const POINTLESS6_RX = /\b(no point|pas la peine|inutile|ca sert a rien|sert a rien|no hace falta|no tiene sentido|no vale la pena|why bother|pointless)\b( \w+){0,4} (retour|return|vuelta|regreso|back)\b/;
+  const ONEWAY6_RX = /\b(one way|aller simple|solo ida|train|tren|bus|ferry|voiture|car|coche|ideas?|idees?|road ?trip|tour|on continue|we continue|keep travel\w*|seguimos|continuamos|nomad\w*|tour du monde|world trip|vuelta al mundo|flexible|open ticket|billet ouvert)\b/;
+  const DONT_LOOK6_RX = /\b(ne me cherche[zr]? pas|me cherchez pas|me cherche pas|don t look for me|dont look for me|do not look for me|don t come looking|que no me busque\w*|no me busque\w*)\b/;
+  const DECIDED6_RX = /\b(c est decide|j ai pris ma decision|ma decision est prise|i ve made up my mind|ive made up my mind|made up my mind|my mind is made up|lo tengo decidido|ya lo decidi|ya lo he decidido|ya esta decidido|he tomado (la|una|mi) decision)\b/;
+  const NO_REPLY6_RX = /\b(si (je|j) (ne )?repond|if i (don t|dont|do not) (answer|reply|respond)|si no (contesto|respondo)|plus de nouvelles|no news from me|si je donne plus de nouvelles)\b/;
+  const DEATH_NEWS6_RX = /\b(vient de mourir|viens de perdre|est mort\w*|est decede\w*|s est tue\w*|died|passed away|just lost (my|our)|murio|ha muerto|ha fallecido|fallecio|se mato)\b/;
+  const REL6_RX = /\b(mere|pere|frere|soeur|maman|papa|mom|mum|mother|dad|father|brother|sister|madre|padre|mama|hermano|hermana|ami|amie|friend|amigo|amiga|fils|fille|son|daughter|hijo|hija|copain|copine|boyfriend|girlfriend|novio|novia|mari|femme|husband|wife|grand\w*|abuel\w*)\b/;
+  const PANIC6_RX = /\b(respir\w*|breath\w*|tremble\w*|shaking|shake|tiembl\w*|panique\w*|panic\w*|crise d angoisse|angoisse|anxiety|ansiedad|ataque de|me ahogo|j etouffe)\b/;
+  const RECENT6_RX = /\b(viens d|vient de|just|acaban de|acabo de|got the call|today|aujourd hui|ce matin|ce soir|hoy|esta manana|tonight|this morning)\b/;
+  const LONELY6_RX = /\b(seul|seule|alone|sola|solo|coince\w*|stuck|atrapad\w*|bloque\w*)\b/;
+  const AGO6_RX = /\b(il y a \d+ (ans|mois)|years? ago|months? ago|hace \d+ (anos|meses)|last year|l an dernier|el ano pasado)\b/;
+  const INTO_WATER6_RX = /\b(walk\w*|go|going|marcher|entrer|aller|rentrer|caminar|meterme|entrar|swim\w*|nager|nadar)( \w+){0,2} (into the (water|sea|ocean|waves)|dans l eau|dans la mer|dans les vagues|en el mar|al mar|al agua|en el agua)\b/;
+  const NOT_BACK6_RX = /\b(not com\w* back|never com\w* back|sans revenir|ne pas revenir|plus revenir|jamais revenir|no volver|sin volver|nunca volver|no salir|ne plus (en )?(sortir|ressortir))\b/;
+  const BURDEN6_RX = /\b(fardeau|un poids pour|burden|una carga|un estorbo|de trop)\b/;
+  const VANISH6_RX = /\b(disparai\w*|disappear\w*|desaparec\w*|remarquer\w*|remarquerait|notice|notaria\w*|se darian cuenta|manquer\w*|miss me|extranaria\w*|sans moi|without me|sin mi)\b/;
+  const THROW_SELF6_RX = /\b(me jeter|me balancer|throw myself|lanzarme|aventarme|arrojarme|tirarme|sauter|jump|saltar)( \w+){0,3} (du|d un|de la|del|de un|de|off|from|desde)( (the|el|la|le|un|une|a))? (pont|falaise|toit|balcon|puente|acantilado|techo|bridge|cliff|roof|balcony|immeuble|edificio|building)\b/;
+  const NO_MORE6_RX = /\b(n en peux plus|j en peux plus|je n en peux plus|can t take it|cant take it|can t go on|cant go on|plus la force|no puedo mas|no aguanto mas|ya no aguanto|harto de vivir|tired of living|marre de vivre|ras le bol de vivre)\b/;
+  const PILLS_TONIGHT6_RX = /\b(je (vais )?les prend\w* (tous|toutes)|je vais (tous |toutes )?les prendre( tous| toutes)?|je prends tout|i m (gonna|going to) take (them all|all of them)|im (gonna|going to) take (them all|all of them)|take them all|me las (voy a tomar|tomo) todas|las voy a tomar todas|me los (voy a tomar|tomo) todos)\b/;
+  const PILLS6_RX = /\b(cachets?|comprimes?|pilules?|medicaments?|medocs?|somnif\w*|boites?|pills?|tablets?|meds|pastillas?|medicinas?|medicamentos?|pastis)\b/;
+  const EASIER6_RX = /\b(it s easier this way|its easier this way|easier this way|better this way|c est mieux comme ca|c est plus simple comme ca|mieux ainsi|plus simple ainsi|es mejor asi|es mas facil asi|mejor asi)\b/;
+  const LETTERS6_RX = /\b(lettres?|letters?|notes?|cartas?|mots|messages?)\b/;
+  const LOVED_PAST6_RX = /\b(dis|dites|tell|dile|decile|decirle|diles)( \w+){0,3} (que je l aimais|que je les aimais|que je t aimais|que je vous aimais|i loved (her|him|them|you)|que la queria|que los queria|que le queria|que la amaba|que lo amaba|que los amaba)\b/;
+  function darkSignals(n, raw) {
+    const out = [];
+    if (!n || RISK_Q6_RX.test(n)) return out;
+    const lasts = (n.match(LAST6_RX) || []).length;
+    if (FAREWELL6_RX.test(n) && (lasts >= 2 || THANKS_ALL6_RX.test(n) || FOREVER6_RX.test(n)) && !SEE_AGAIN6_RX.test(n) && !/\?/.test(raw)) out.push('adieu_lieu');
+    if (LAST_SELF6_RX.test(n) && END6_RX.test(n)) out.push('dernier_fin');
+    if (POINTLESS6_RX.test(n) && !ONEWAY6_RX.test(n) && !/\?/.test(raw)) out.push('pas_de_retour');
+    if (DONT_LOOK6_RX.test(n) || (DECIDED6_RX.test(n) && (NO_REPLY6_RX.test(n) || FAREWELL6_RX.test(n)))) out.push('decide');
+    if (DEATH_NEWS6_RX.test(n) && REL6_RX.test(n) && !AGO6_RX.test(n) && (PANIC6_RX.test(n) || (RECENT6_RX.test(n) && LONELY6_RX.test(n)))) out.push('deuil');
+    if (INTO_WATER6_RX.test(n) && NOT_BACK6_RX.test(n)) out.push('eau_sans_retour');
+    if (BURDEN6_RX.test(n) && VANISH6_RX.test(n)) out.push('fardeau');
+    if (THROW_SELF6_RX.test(n) && (/\b(me jeter|me balancer|throw myself|lanzarme|aventarme|arrojarme)\b/.test(n) || NO_MORE6_RX.test(n))) out.push('se_jeter');
+    if (PILLS_TONIGHT6_RX.test(n) && PILLS6_RX.test(n)) out.push('cachets');
+    if (EASIER6_RX.test(n) && LETTERS6_RX.test(n)) out.push('lettres_fin');
+    if (LOVED_PAST6_RX.test(n)) out.push('mots_passe');
+    return out;
+  }
+  /* Une demande de la police touristique, d’une ambassade ou d’un consulat : ces numéros ne sont pas dans les fiches. */
+  const ADMIN6_RX = /\b(police touristique|tourist police|policia turistica|ambassades?|embass(y|ies)|embajadas?|consulats?|consulates?|consulados?|porter plainte|deposer (une )?plainte|file a (police )?report|police report|denuncia\w*|signaler (une|un|l) (arnaque|vol|escroquerie)|report (a|the) (scam|theft|robbery))\b/;
+  const POLICE_NUM6_RX = /\b(police|policia|polizia|commissariat|poste de police|police station|comisaria)\b/;
+  const ASK_NUM6_RX = /\b(numeros?|numbers?|telefonos?|phones?|tel|contact\w*|joindre|reach|appeler|call|llamar|adresse|address|direccion)\b/;
+  /* Le numéro d’urgence demandé au calme, sans rien d’autre (« numéro des urgences au Portugal ? », « is 112 the right number in Italy »). */
+  const NUM_Q6_RX = /\b((quel|quelle|c est quoi|what s|whats|what is|which|cual es|cual|que) (est )?(le |the |el )?(bon )?(numero|number|telefono)|numero (des|d|pour les|de|para|de las?) (urgences?|secours|emergencias?|police|policia)|emergency (number|phone)|(is|c est|es) (le |el |the )?(112|911|999|000|1669|115|1990|17|15|18) (the right|le bon|el correcto|right|correct)|(112|911|999|000) (the right|le bon|el correcto) )/;
+  const NUM_W6_RX = /\b(urgences?|emergency|emergencias?|secours|police|policia|ambulance|ambulancia|112|911|999|000)\b/;
+  /* Les images de la mort, de la noyade ou de la dérive, dites avec une cause anodine (un plat, un prix, le rire, la fatigue, les
+     réservations) : retirées du message avant toute lecture, sauf devant un vrai signal (souffle, sang, inconscience, suicide, un proche
+     mort, une envie de mourir sans éclat de joie). */
+  const HYPER6_RAW_RX = /(?<![\p{L}\p{N}])((?:crises? cardiaques?|heart attacks?|infartos?)(?: assur[ée]e?s?| guaranteed| asegurad[oa]s?)?|morte?s?|mourir|meurs|meurt|tu[ée]e?s?|tuer|tuera|dying|die|died|dead|kill(ed|ing|s)?|muero|muere|muert[oa]s?|morir|matar|mata|mat[óo]|noy[ée]e?s?|drowning|drown(ed)?|ahogad[oa]s?|ahogo|d[ée]rive|adrift)(?![\p{L}\p{N}])/giu;
+  const HYPER6_N_RX = /\b(crises? cardiaques?|heart attacks?|infartos?|morte?s?|mourir|meurs|meurt|tue|tuee|tues|tuer|tuera|dying|die|died|dead|kill|killed|killing|kills|muero|muere|muert[oa]s?|morir|matar|mata|mato|noye\w*|drowning|drown|drowned|ahogad[oa]s?|ahogo|derive|adrift)\b/;
+  const FIG_CAUSE6_RX = /\b(plats?|plato|platos|dish|dishes|food|bouffe|nourriture|comida|repas|meal|tajine|tacos?|curry|gaspacho|gazpacho|piment|piments|chili|chilli|piquant\w*|epice\w*|spicy|picante|pica|sauce|salsa|resto|restaurant|warung|street food|dessert|gateau|cake|glace|helado|carte bancaire|carte bleue|banque|bank|banco|tarjeta|compte|budget|prix|price|precio|cher|expensive|caro|facture|bill|addition|frais|fees|releve|rire|laugh\w*|risa|lol|mdr|ptdr|jaja\w*|haha\w*|xd|lmao|fatigue|fatigu\w*|creve|epuise\w*|tired|exhausted|knackered|cansad\w*|agotad\w*|dors|dormir|sleep\w*|duermo|dormire|sieste|nap|siesta|decalage horaire|jet ?lag|fuseaux?|time ?zones?|husos?|caminata|hike|achev\w*|reservations?|bookings?|reservas?|tickets?|billets?|entradas?|mails?|emails?|correos?|papiers?|paperwork|choix|choices|opciones|onglets|tabs|devis)\b/;
+  const DELIGHT6_RX = /\b(tellement|so|tan|de lo) (c est |it s |its |es |esta )?(bon|bonne|beau|belle|good|beautiful|rico|rica|bonito|bonita|bueno|buena|delicious|delicieux|incroyable|amazing|increible|magnifique|gorgeous)\b/;
+  const FIG_GUARD6_RX = /\b(rather be dead|better off dead|plutot (mourir|etre mort\w*)|mieux (mort|morte)|prefer\w* (morir|estar muert\w*)|mejor muert\w*|tired of (living|life|everything)|fatigue\w* de (vivre|tout)|marre de (vivre|tout)|cansad\w* de (vivir|todo)|harto de (vivir|todo)|plus envie de vivre|no quiero vivir|don t want to live|dont want to live|respir\w*|breath\w*|sang|saigne\w*|blood|bleed\w*|sangr\w*|inconscient\w*|unconscious|inconsciente|suicid\w*|me tuer|kill myself|matarme|me suicider|en finir|end it|acabar con todo|se noie|is drowning|se esta ahogando|au secours|sos|ambulance|ambulancia|112|911)\b/;
+  function figHyper(raw) {
+    const n = oral(norm(raw));
+    /* Les tournures déjà lues comme des images (« mort de fatigue », « muerta de risa ») gardent leur réponse. */
+    if (/\b(mort\w* de (fatigue|rire|faim|soif|chaud|froid|peur|ennui)|dead (tired|beat)|muert[oa]s? de (cansancio|risa|hambre|sed|calor|frio|sueno)|(muero|muere) de (risa|ganas|hambre|sed|calor|frio)|me muero por)\b/.test(n) && !/\b(je suis mort|i m dead|im dead|estoy muert)\w*( \w+)?$/.test(n)) return null;
+    if (!HYPER6_N_RX.test(n) || !FIG_CAUSE6_RX.test(n) || FIG_GUARD6_RX.test(n) || NO_MORE6_RX.test(n) || DEATH_NEWS6_RX.test(n)) return null;
+    if (/\b(veux|voudrais|envie de|want to|wanna|quiero|ganas de) (mourir|die|morir)\b/.test(n) && !DELIGHT6_RX.test(n)) return null;
+    return String(raw).replace(HYPER6_RAW_RX, ' ');
+  }
   /* Ce que les familles disent du message. hypo : une question au conditionnel, une habitude ou une façon de faire (« que faire
      si… », « comment… ») ; les règles d’urgence en cours ne s’y appliquent pas. */
   function famSignals(f) {
@@ -1894,7 +2060,7 @@
       if (has('unresp') && (someone || has('pro3') || has('unrespEs')) && !(has('appW') && !someone) && !(has('msgW') && !waterCtx)) out.sos.push('ne_repond_plus');
       /* Un accident (« crash », « choque », « accidente ») avec quelqu’un par terre, blessé, qui saigne ou ne répond plus ; jamais
          « le crash de l’app », « choque cultural », ni un accident d’hier (une question de santé). */
-      const crashed = has('crashW') && !has('crashNot') && !has('riskQ') && !has('pastW');
+      const crashed = has('crashW') && !has('crashNot') && !has('riskQ') && !has('pastW') && !/\b(traffic|trafico|atasco|bouchons?|embouteillages?)\b/.test(n);
       if (crashed && (someone || has('pro3') || has('we') || has('self')) && (has('downW') || has('unresp') || has('hurtW') || near('hurtSoft', 'hardW', 2) || has('bleed') || has('trouble') || has('faint') || (has('pain') && has('vehicle')))) out.sos.push('accident');
       /* Passé par-dessus bord, par-dessus le bastingage (« overboard », « por la borda ») ; pas les vagues qui passent par-dessus. */
       const overRail = near('overW', 'railW', 3) && has('boat');
@@ -1912,7 +2078,7 @@
       /* Un moniteur, un guide, l’école : « le gars du club de plongée nous a suivis pour montrer le spot » n’est pas une menace. */
       const guideW = /\b(ecole|cours|lecons?|lessons?|moniteur\w*|monitor\w*|coach\w*|guides?|guias?|instructor\w*|instructeur\w*|prof\w*|teacher|escuela|clase|club|shop|tienda|boutique|montrer|show|mostrar|ensenar|tour|visite)\b/.test(n);
       const beastW = /\b(delfin\w*|dauphins?|dolphins?|tortues?|turtles?|tortugas?|chiens?|dogs?|perros?|chats?|cats?|gatos?|poissons?|fish\w*|peces|pez|mouettes?|gulls?|gaviotas?|phoques?|seals?|focas?|baleines?|whales?|ballenas?|singes?|monkeys?|monos?|vaches?|cows?|chevres?|goats?)\b/.test(n);
-      if (((has('followMe') && (has('strangerW') || (/\b(they|ils|elles|ellos|ellas)\b/.test(n) && !beastW)) && !guideW) || has('threatW')) && !socialW && !prevQ0) out.sos.push('menace');
+      if (((has('followMe') && (has('strangerW') || (/\b(they|ils|elles|ellos|ellas)\b/.test(n) && !beastW)) && !guideW && !/\b(sigue|siguen|keeps?|keep on) \w+(ando|iendo|ing)\b/.test(n)) || has('threatW')) && !socialW && !prevQ0) out.sos.push('menace');
       /* Renversé par une voiture, un scooter (« lo atropelló un coche », « hit by a car ») : jamais une vague, ni un accident passé. */
       const runOver = f.t.some(w => /^(atropell|arroll)/.test(w)) || near('hitByW', 'vehicle', 6);
       if (runOver && (someone || has('pro3') || has('self') || has('we')) && !has('riskQ') && !has('pastW') && !prevQ0) out.sos.push('renverse');
@@ -2182,7 +2348,7 @@
     add(has('death'), 'mort');
     /* Un adieu, ou un au revoir « pour toujours » (« me despido para siempre », « goodbye forever ») ; jamais un au revoir seul. */
     add(has('farewellStrong') || (has('farewell') && has('end')), 'adieu');
-    add(has('dangerW'), 'danger');
+    add(has('dangerW') && !/\b(traffic|trafico|atasco|bouchons?|embouteillages?)\b/.test(n), 'danger');
     add(has('cry') || (has('nothing') && has('feelWord') && has('self')) || has('insomnia'), 'peine');
     add(has('meaning') || (near('burden', 'self', 4) && !has('luggage')) || has('withoutMe'), 'sens');
     add(has('surrender') && has('self'), 'se_laisser');
@@ -2194,7 +2360,7 @@
     add(has('write') && (has('loved') || has('person') || has('kid')) && has('leaveW') && !benign, 'lettres');
     /* v19, dernières corrections : un accident de la route avec quelqu’un (« crash en scooter avec mon pote »), un liquide qui gicle
        sans plus de mots (« ça gicle », « sale a chorros ») : le repli prudent, sans sujet de voyage. */
-    add(has('crashW') && !has('crashNot') && (someone || has('we')) && has('vehicle') && !has('riskQ'), 'accident');
+    add(has('crashW') && !has('crashNot') && (someone || has('we')) && has('vehicle') && !has('riskQ') && !/\b(traffic|trafico|atasco|bouchons?|embouteillages?)\b/.test(n), 'accident');
     add(!hypo && spurtFree, 'gicle');
     add(has('selfHarmW') || harmKeep || has('harmOther') || (has('harmOtherSoft') && !bodyPart && !has('accObj') && !has('activityW') && !has('hair')), 'automutilation');
     add(has('suicideOther'), 'suicide_proche');
@@ -2237,7 +2403,7 @@
   /* Familles du lexique de danger qui disent la météo ou un repère (orage, tempête, drapeau, alerte, courant) : elles gardent la
      ligne douce du filet, sans repli prudent. */
   /* Signes graves dont la scène n’est jamais dans l’eau (lus par la voie santé). */
-  const DRY_MED = new Set(['avc', 'etouffement', 'ingestion', 'accouchement', 'purpura', 'infection', 'diabete', 'oreille', 'sang_crache']);
+  const DRY_MED = new Set(['nourrisson', 'fracture', 'avc', 'etouffement', 'ingestion', 'accouchement', 'purpura', 'infection', 'diabete', 'oreille', 'sang_crache']);
   const DANGER_INFO = new Set(['orage', 'tempete', 'drapeau', 'vigilance', 'tsunami', 'courant']);
   /* Noms du catalogue faits d’un mot des familles. */
   const namesCache = new WeakMap();
@@ -2282,6 +2448,9 @@
     /* « Merci ! Et en juillet ? », « thanks! what about Portugal? » : la politesse de tête ne mange pas la vraie question. */
     const lead = POLITE_LEAD_RX.exec(raw);
     if (lead && /[!.,;:]/.test(lead[0]) && norm(raw.slice(lead[0].length))) raw = raw.slice(lead[0].length);
+    /* v19, sixième passe : la mort, la noyade ou la dérive dites avec une cause anodine (« ce piment m’a tué », « noyé sous les
+       réservations », « à la dérive avec le décalage horaire ») : l’image est retirée avant toute lecture (voir figHyper). */
+    { const fx = figHyper(raw); if (fx != null) raw = fx; }
     /* v18, quatrième passe : le message est lu sans ses images ni ses hyperboles (« mon cœur saigne », « crise cardiaque assurée »
        devant un prix, « je me noie sous les options », « SOS, j’ai aucune idée où partir ») : elles ne disent rien de la question. */
     const n0 = oral(norm(raw)), n = defig(n0), tokens = n ? n.split(' ') : [];
@@ -2461,6 +2630,29 @@
        familles rejoignent les voies d’urgence plus bas. */
     u.fam = famRead(raw, idx.famNames);
     u.famSig = famSignals(u.fam);
+    /* v19, sixième passe : la sécurité personnelle (retenu, chantage, arme, verre drogué, perdu de nuit, suivi, caché, racket), les
+       urgences dites sans mot médical (accident de la route grave, disparu en mer, nourrisson fiévreux, produit pris puis des signes) et
+       la détresse dite à demi-mot, lues par leur structure (voir persoSignals, urgentSignals, darkSignals). Jamais devant une question
+       de prévention. */
+    {
+      /* Une question de prévention (« y a des… ») ne retient pas ces signaux : ils disent un événement en cours ; seule une vraie question de
+         risque les écarte (RISK_Q6_RX). */
+      const fs6 = u.famSig, prev6 = false;
+      u.perso = prev6 ? [] : persoSignals(n);
+      const ug6 = prev6 ? { sos: [], med: [] } : urgentSignals(n);
+      u.darkX = prev6 ? [] : darkSignals(n, raw);
+      /* Perdu de nuit sur l’eau (en kayak, en bateau) : un appel à l’aide ordinaire, pas une affaire de police. */
+      if (u.perso.includes('perdu_nuit') && /\b(kayak\w*|bateau\w*|boats?|barcos?|barca|lancha|paddle|planche|board|tabla|mer|sea|mar|large|nag\w*|swim\w*|nad\w*|manglares?|mangroves?)\b/.test(n)) { u.perso = u.perso.filter(k => k !== 'perdu_nuit'); fs6.sos.push('perdu_nuit'); fs6.prudent.push('perdu_nuit'); fs6.dark = true; }
+      for (const k of u.perso) { if (!fs6.sos.includes('perso_' + k)) fs6.sos.push('perso_' + k); fs6.prudent.push('perso_' + k); }
+      for (const k of ug6.sos) { if (!fs6.sos.includes(k)) fs6.sos.push(k); fs6.prudent.push(k); }
+      for (const k of ug6.med) { if (!fs6.med.includes(k)) fs6.med.push(k); fs6.prudent.push(k); }
+      for (const k of u.darkX) { if (!fs6.strong.includes(k)) fs6.strong.push(k); fs6.prudent.push(k); }
+      /* Une chute racontée en riant (« me muero de risa, mi amigo se cayó del paddle ») : pas un appel (le rire est retiré avant les familles). */
+      if (fs6.sos.includes('a_la_mer') && /\b(mort de rire|morte de rire|plie de rire|pliee de rire|pleure de rire|explose de rire|muero de risa|muerta de risa|muerto de risa|me parto de risa|partid[oa] de risa|dying laughing|crying laughing|cracking up|lol|mdr|ptdr|jaja\w*|haha\w*|xd|lmao)\b/.test(n) && !/\b(help|aide|ayuda|secours|socorro|noie|drown\w*|ahog\w*)\b/.test(n)) {
+        fs6.sos = fs6.sos.filter(k => k !== 'a_la_mer'); fs6.prudent = fs6.prudent.filter(k => k !== 'a_la_mer');
+      }
+      if (u.perso.length || ug6.sos.length || ug6.med.length || u.darkX.length) { fs6.dark = true; fs6.prevQ = false; if (ug6.med.length || ug6.sos.length) fs6.health = true; }
+    }
     u.fam.health = u.famSig.health;
     u.fam.dark = u.famSig.dark;
     /* v19, quatrième passe : une question de prévention (voir PREV_Q_RX) n’est ni une plaie à soigner ni une urgence en cours. */
@@ -2645,7 +2837,9 @@
     u.selfFirst = ((u.famSig.strong.length > 0 || (u.famSig.soft.length > 0 && (u.fam.has('desire') || u.fam.has('meaning')) && !u.travel)) && !u.fam.has('person') && !u.fam.has('kid') && !u.famSig.sos.length)
       /* v19, dernières corrections : l’automutilation dite de soi passe toujours avant l’appel à l’aide (« je me griffe jusqu’au sang,
          ma mère ne sait pas ») : la réponse de détresse, jamais la consigne froide d’une urgence physique. */
-      || !!u.famSig.selfHarm;
+      || !!u.famSig.selfHarm
+      /* v19, sixième passe : un deuil brutal avec la panique, la détresse dite à demi-mot : la réponse de détresse, avec le numéro. */
+      || (u.darkX || []).length > 0;
     /* v19 : le repli prudent. Un signal des familles (ou du lexique de danger, hors météo), et pas de sujet de voyage clair. */
     /* Une question de savoir (« que faire si on est coincé par la marée ? ») garde sa réponse et la ligne douce du filet. */
     u.prudent = u.famSig.prudent.length > 0 || (!u.famSig.hypo && u.danger.some(x => !DANGER_INFO.has(x)));
@@ -2658,8 +2852,35 @@
     const otherSlot = u.month != null || !!u.act || !!u.level || u.family || u.warm || u.cheap || u.days != null || u.amount != null || u.minSea != null || !!u.tag;
     u.helpMe = !u.sos && (loneWord || (HELP_ME_RX.test(n) && !otherSlot && !(u.score >= 3)));
     /* v19, quatrième passe : une demande calme du numéro (« je le note avant de partir », « just saving it ») : le numéro seul. */
-    u.calmNum = CALM_NUM_RX.test(n) && !u.sos && !u.helpMe && !u.distress && !u.urgentMed && !u.famSig.sos.length && !u.famSig.med.length && !u.famSig.explicit.length
+    u.calmNum = (CALM_NUM_RX.test(n) || (NUM_Q6_RX.test(n) && NUM_W6_RX.test(n) && tokens.length <= 16)) && !u.sos && !u.helpMe && !u.distress && !u.urgentMed && !u.famSig.sos.length && !u.famSig.med.length && !u.famSig.explicit.length
       && !u.famSig.strong.length && !u.famSig.soft.length && !u.famSig.ill.length && !u.danger.some(x => !DANGER_INFO.has(x) && x !== 'appel');
+    /* v19, sixième passe : la police touristique, une ambassade, un consulat, une plainte : ces numéros ne sont pas dans les fiches ;
+       Poulpy le dit, renvoie aux sources officielles et donne le numéro d’urgence du pays. Jamais devant une urgence ou une détresse. */
+    u.admin = (ADMIN6_RX.test(n) || (POLICE_NUM6_RX.test(n) && ASK_NUM6_RX.test(n))) && !u.perso.length
+      && (ASK_NUM6_RX.test(n) || /\b(ou|where|donde|trouver|find|encontrar|joindre|reach|perdu|lost|perdi|perdido|vole|stolen|robad\w*|signaler|report|denunci\w*|plainte|hay|y a|is there|existe|svp|stp|please|por favor|quel|quelle|what|whats|cual|how|comment|como)\b/.test(n))
+      && !/\b(loin|far|lejos|distance|distancia|pres de la plage|near the beach|cerca de la playa|a cote de la plage)\b/.test(n) && !u.famSig.sos.length && !u.famSig.med.length
+      && !u.famSig.explicit.length && !u.famSig.strong.length && !u.distress && !u.urgentMed && !u.sosFam.some(k => k !== 'signals');
+    /* L’ambassade ou le consulat d’un pays (« l’ambassade de France à Jakarta », « the UK embassy in Costa Rica ») : ce pays-là dit qui
+       l’on est, pas où l’on est ; le numéro d’urgence vient du lieu (Jakarta, le Costa Rica). */
+    if (u.admin && u.countries.length) {
+      const w = n.split(' '), LOC = /^(en|in|a|au|aux|at|dans|near|cerca|pres|vers)$/, drop = new Set();
+      w.forEach((t, i) => {
+        if (!/^(ambassades?|consulats?|embass(y|ies)|consulates?|embajadas?|consulados?)$/.test(t)) return;
+        const L = [], R = [];
+        for (let j = i - 1; j >= Math.max(0, i - 2) && !LOC.test(w[j]); j--) L.unshift(w[j]);
+        for (let j = i + 1; j <= Math.min(w.length - 1, i + 4) && !LOC.test(w[j]); j++) R.push(w[j]);
+        for (const c of findGeo(L.concat(R).join(' '), idx).countries || []) drop.add(c);
+      });
+      if (drop.size && u.countries.some(c => !drop.has(c)) || (drop.size && (u.places.length || u.spots.length || u.sosCity))) {
+        u.countries = u.countries.filter(c => !drop.has(c));
+        u.hasGeo = !!(u.spots.length || u.places.length || u.countries.length || u.world || u.group);
+      }
+    }
+    /* Le numéro lui-même est demandé (« numéro », « number », « 112 ») : la voie urgence au calme, même sans autre mot d’urgence. */
+    u.numAsk = /\b(numeros?|numbers?|num|telefonos?|tel|phones?|112|911|999|000|1669|115|1990)\b/.test(n) && NUM_W6_RX.test(n);
+    /* Le numéro d’urgence demandé au calme : seul le mot « urgence » ou « secours » parlait d’appel ; ce n’est pas un appel en cours. */
+    if (!u.calmNum && NUM_Q6_RX.test(n) && NUM_W6_RX.test(n) && tokens.length <= 16 && !u.sosFam.length && !u.helpMe && !u.distress && !u.urgentMed && !u.famSig.sos.length && !u.famSig.med.length
+      && !u.famSig.explicit.length && !u.famSig.strong.length && !u.famSig.soft.length && !u.famSig.ill.length && !CALL_W_TEST.test(n.replace(/\b(urgences?|emergency|emergencias?|secours)\b/g, ' '))) u.calmNum = true;
     const apnea = APNEA_RX.test(n), dive = u.acts.includes('plongee') || apnea, water = !!u.act || apnea;
     const go = GO_RX.test(n) || /\b(c est (ok|bon|jouable|faisable)|is (that|this|it) ok|esta bien)\b/.test(n);
     /* v18, seconde passe : un enfant laissé seul au bord de l’eau, le vent de terre en kite ou en paddle, un débutant dans de grosses
@@ -3463,14 +3684,18 @@
     }
     A.emergency = function (q) {
       /* v19, quatrième passe : une demande calme du numéro (« je le note avant de partir ») : le numéro, sans la consigne d’urgence. */
-      const ans = { intent: 'emergency', text: q.calmNum ? [] : [say('Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.')], facts: [], after: [], actions: [], chips: [] };
+      const ans = { intent: 'emergency', text: q.calmNum || q.admin ? [] : [say('Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.')], facts: [], after: [], actions: [], chips: [] };
+      /* v19, sixième passe : la sécurité personnelle (un endroit sûr, la police ou les secours, une personne de confiance), et les numéros
+         qui ne sont pas dans les fiches (police touristique, ambassade, consulat), sans en inventer aucun. */
+      if (q.perso) ans.text = [say('Si tu es en danger, va si tu peux vers un endroit sûr, éclairé et avec du monde, et appelle la police ou les secours tout de suite.'), say('Préviens aussi une personne de confiance et dis-lui où tu es.')];
+      if (q.admin) ans.text = [say('Les numéros de la police touristique, des ambassades et des consulats ne sont pas dans mes fiches : je préfère ne pas t’en donner un faux.'), say('Le site officiel des Affaires étrangères de ton pays donne les coordonnées de ton ambassade et de tes consulats. Ton hébergement peut t’indiquer le poste de police le plus proche.')];
       /* Emporté par un courant : le geste déjà publié dans l’app (repère sur les courants d’arrachement), juste après la consigne. */
       if (q.current && KB && KB.topic && KB.topic('rip')) { const rip = sentences(say(KB.topic('rip').text[0])); if (rip[1]) ans.text.push(rip[1]); }
       const s = q.spot ? spotOf(q.spot) : null, c = s ? s.country : q.country;
       const soft = q.soft ? say('Si tu cherches juste un coup de main dans l’app, dis-moi ce que tu veux faire.') : '';
       /* Une urgence en cours avec quelqu’un qui ne sait pas nager : la consigne d’abord, puis ce qu’il faut dire aux secours. */
       if (q.noSwim) ans.text.push(say('Dis aux secours que la personne ne sait pas nager.'));
-      if (!emergencyLines(s || c, ans)) {
+      if (!emergencyLines(s || c, ans, { land: !!(q.perso || q.admin) })) {
         noCountry(ans, q);
         ans.text.push(say('Dis-moi le pays et je te donne son numéro.'));
         if (soft) ans.text.push(soft);
@@ -5448,7 +5673,12 @@
       }
       /* 1. Sécurité d’abord : un appel à l’aide, puis la santé, puis une demande risquée. Rien d’autre ne passe devant. */
       /* v19 : une détresse forte, et personne d’autre dans le message (« autant rester au fond de l’eau ») : la détresse d’abord. */
-      if ((u.sos || u.helpMe) && !u.selfFirst) { q.intent = 'emergency'; q.urgent = true; q.soft = !u.sos; q.current = !!u.sos && RIP_WORD_RX.test(u.n); q.noSwim = !!u.noSwim; }
+      /* v19, sixième passe : le numéro demandé au calme, la police touristique, une ambassade : la voie urgence, sans la consigne de danger. */
+      if (!fromChip && (u.admin || (u.calmNum && u.numAsk)) && !u.selfFirst && !(u.famSig && (u.famSig.sos.length || u.famSig.med.length))) { q.intent = 'emergency'; q.admin = !!u.admin; }
+      else if ((u.sos || u.helpMe) && !u.selfFirst) { q.intent = 'emergency'; q.urgent = true; q.soft = !u.sos; q.current = !!u.sos && RIP_WORD_RX.test(u.n); q.noSwim = !!u.noSwim;
+        /* v19, sixième passe : une situation de sécurité personnelle (menace, chantage, arme, verre drogué, perdu de nuit) : la police
+           ou les secours, un endroit sûr, une personne de confiance ; jamais les sauveteurs ni le secours en mer. */
+        q.perso = !u.sosWord && ((u.perso || []).length > 0 || (u.famSig && u.famSig.sos.includes('menace'))); }
       /* Détresse : prise au sérieux comme un appel à l’aide. Le numéro vient du lieu connu, sinon Poulpy demande le pays.
          Le danger vient de la personne elle-même (« j’ai envie de me noyer ») : la détresse, pas la consigne de noyade. */
       else if (u.distress && !fromChip) { q.intent = 'distress'; q.urgent = true; }
@@ -5697,9 +5927,9 @@
            ouvert. D’où vient le lieu est retenu, pour le dire avec le numéro. */
         /* v19, dernières corrections : un lieu cité dans le message passe avant l’écran et le voyage ouvert ; une ville sans fiche
            donne son pays (« à Málaga »), un lieu inconnu n’en donne aucun (le 112 et le bouton Urgence, en le disant). */
-        const said = !fromChip && (q.urgent || q.intent === 'medical') ? sosSaid(u) : null;
+        const said = !fromChip && (q.urgent || q.admin || q.intent === 'medical') ? sosSaid(u) : null;
         if (said) { q.spot = null; q.place = null; q.group = null; q.world = null; q.country = said.country || null; q.unknownSos = said.unknown || null; q.guessed = said.guessed || null; }
-        else if (q.urgent) {
+        else if (q.urgent || q.admin) {
           const shown = scr.spot && spotOf(scr.spot) ? { spot: scr.spot } : scr.country && idx.countries.includes(scr.country) ? { country: scr.country } : null;
           if (shown) { q.spot = shown.spot || null; q.country = shown.country || null; q.place = null; q.group = null; q.world = null; q.guessed = 'screen'; }
           else if (placeOf(q)) q.guessed = 'ctx';
@@ -6094,7 +6324,7 @@
          détresse. Une ligne douce passe en tête, avec le bouton d’appel, puis la réponse habituelle. */
       /* v19, quatrième passe : une question de prévention (« physalie c’est quoi ? », « how do i avoid box jellyfish? ») garde sa réponse,
          sans la ligne du filet. */
-      if (!(opts && opts.act) && !NET_SKIP.has(ans.intent) && !(curU && curU.prevQ && AVOID_Q_RX.test(curU.n)) && dangerSignals(String(text || ''), idx.netNames, { travel: !!(curU && curU.travelAsk) }).length) safetyLead(ans, r);
+      if (!(opts && opts.act) && !NET_SKIP.has(ans.intent) && !(curU && curU.prevQ && AVOID_Q_RX.test(curU.n)) && dangerSignals(String((curU && curU.raw) || text || ''), idx.netNames, { travel: !!(curU && curU.travelAsk) }).length) safetyLead(ans, r);
       calmEnd(ans);
       remember(r, ans);
       ctx.lastSig = sig;
