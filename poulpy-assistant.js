@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = '592f2f0cdfbc';
+  const POULPY_V = '5957934da57d';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -223,8 +223,17 @@
   }
   function chips(list) {
     quick.replaceChildren(...list.map(c => { const b = NO_I18N(el('button', 'qchip', c.label)); b.type = 'button'; b.addEventListener('click', () => chatSend(c.label, { act: c.act })); return b; }));
-    quick.hidden = !list.length; quick.scrollLeft = 0;
+    quick.hidden = !list.length; quick.scrollLeft = 0; edges(); if (window.requestAnimationFrame) requestAnimationFrame(edges);
   }
+  /* v19, neuvième passe : un fondu au bord de la rangée de suggestions qui cache encore des puces (poulpy-chat.css). */
+  function edges() {
+    if (!quick.classList || quick.scrollWidth == null) return;
+    const more = quick.scrollWidth - quick.clientWidth > 2;
+    quick.classList.toggle('pc-more-r', more && quick.scrollLeft + quick.clientWidth < quick.scrollWidth - 2);
+    quick.classList.toggle('pc-more-l', more && quick.scrollLeft > 2);
+  }
+  if (typeof quick.addEventListener === 'function') quick.addEventListener('scroll', edges, { passive: true });
+  if (typeof window.addEventListener === 'function') window.addEventListener('resize', edges, { passive: true });
   /* Les suggestions d’abord (elles changent la hauteur de la discussion), puis le défilement vers la réponse. */
   function show(ans) { typing(false); const m = botMessage(ans); chips(ans.chips); scrollTo(m); }
   function failed() {
@@ -247,6 +256,7 @@
     const wasOpen = sheet.classList.contains('open');
     if (!wasOpen && sosCard) sosHide(false);
     if (typeof baseOpen === 'function') baseOpen();
+    if (window.requestAnimationFrame) requestAnimationFrame(edges);
     if (!seeded) greet();
     /* Rouverte depuis un autre écran : Poulpy dit ce qu’il voit et propose les questions de cet écran, sans effacer le fil. */
     else if (!wasOpen && brain) next(() => { const seen = brain.glance(); if (seen) show(seen); });

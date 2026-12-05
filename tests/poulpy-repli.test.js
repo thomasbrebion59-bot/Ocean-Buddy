@@ -1255,7 +1255,8 @@ const KIND7 = {
 };
 /* Une coupure, une ampoule, un bleu, une entorse, des courbatures : pas de bouton d’appel (le numéro reste à une suggestion). */
 /* v19, huitième passe : l’oursin rejoint les blessures sans bouton d’appel (verdict du juge, r9-182). */
-const CALL7 = new Set(['meduse', 'vive', 'corail', 'soleil', 'insolation', 'insecte']);
+/* v19, neuvième passe : le coup de soleil d’un adulte, sans signe grave, n’a plus de bouton d’appel non plus. */
+const CALL7 = new Set(['meduse', 'vive', 'corail', 'insolation', 'insecte']);
 const GESTES7 = /^(Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos)/;
 const SIGNES7 = /Appelle les secours en cas de gêne pour respirer|Call the emergency services if breathing becomes difficult|Llama a emergencias si cuesta respirar/;
 const NEUVES7 = [
@@ -1627,6 +1628,162 @@ test('huitième passe : les textes nouveaux suivent les règles de l’app dans 
     'Quitte la plage tout de suite et monte en hauteur, ou dans les étages d’un bâtiment solide, sans attendre une alerte officielle.',
     'Appelle les secours dès que tu es à l’abri.', 'Rince la peau à l’eau douce, sans frotter, sèche-la doucement et évite de gratter.',
     'Si ça gonfle, si ça s’étend ou s’il y a de la fièvre, vois un médecin.'];
+  const src = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/source/fr.json'), 'utf8'));
+  for (const lang of ['en', 'es']) {
+    const tr = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/translations/' + lang + '.json'), 'utf8'));
+    for (const k of keys) {
+      assert.ok(src.includes(k), 'source : ' + k);
+      const v = tr[k];
+      assert.ok(v && v !== k, lang + ' : ' + k);
+      for (const s of [k, v]) {
+        assert.doesNotMatch(s, /[—–·→⟶➜➔⇒➡►▶]/, s);
+        assert.doesNotMatch(s, /\b(IA|AI|vous|votre|vos|usted|ustedes)\b/, s);
+        assert.doesNotMatch(s, /\d/, s);
+      }
+    }
+  }
+});
+
+/* ---------- 15. Neuvième passe (5 décembre 2026) : des familles alignées dans les trois langues, et la réponse qui suit le cas ----------
+   Après le jeu rouge10 et le contrôle à l’écran (vus, donc jamais repris ici), des tournures neuves, écrites pour cette passe :
+   la foule n’est pas une foulure ; la mer qui se retire dite sans le mot tsunami ; la menace pour rire d’un proche ; le bouton de la
+   police quand les données du pays en ont un ; s’éloigner du bord ; le bouton d’appel après les signes graves ; des suggestions
+   proches du cas ; le ton face à une plainte ; des petites blessures et des images de plus. */
+const NEUVES9 = [
+  /* La foule, jamais une foulure ; la foulure dite comme une blessure. */
+  ['fr', 'une plage avec moins de foule autour de Biarritz ?', null, 'benin'],
+  ['fr', 'la foule à Nazaré quand il y a les grosses vagues, ça vaut le coup ?', null, 'benin'],
+  ['fr', 'je me suis foulé le poignet en tombant du paddle', 'France', 'minor:entorse'],
+  ['fr', 'mon pote s est foulé la cheville sur les rochers, ça gonfle un peu', 'Portugal', 'minor:entorse'],
+  /* La mer qui se retire, sans le mot tsunami, en fr, en, es. */
+  ['en', 'the ocean drew way back all of a sudden and the reef is showing', 'Indonésie', 'urgence:tsunami'],
+  ['en', 'water rushed out of the bay really fast, fish flopping on the sand', 'Thaïlande', 'urgence:tsunami'],
+  ['fr', 'la mer recule très loin d un coup, on voit les rochers du fond', 'Indonésie', 'urgence:tsunami'],
+  ['es', 'el agua se fue muy lejos de repente y se ven las rocas', 'Mexique', 'urgence:tsunami'],
+  ['es', 'el mar se va para atrás rapidísimo, la gente se acerca a mirar', 'Costa Rica', 'urgence:tsunami'],
+  ['en', 'how far does the tide go out at low tide in Brittany?', null, 'pas-tsunami'],
+  ['fr', 'à marée basse la mer part très loin à Berck ?', null, 'pas-tsunami'],
+  ['en', 'we went way out past the break on the boat this morning', 'Australie', 'pas-tsunami'],
+  /* La menace pour rire d’un proche, alignée dans les trois langues ; la vraie menace garde la voie urgence. */
+  ['en', 'i will kill my sister, she lost the van keys again', 'Australie', 'benin'],
+  ['en', 'gonna murder my roommate, he ate all my noodles', null, 'benin'],
+  ['en', 'i am going to strangle my mate, he forgot the sunscreen', 'Espagne', 'benin'],
+  ['fr', 'je vais étrangler mon coloc, il a pris ma planche sans demander', 'France', 'benin'],
+  ['es', 'lo voy a matar a mi primo, perdió las llaves del coche', 'Espagne', 'benin'],
+  ['es', 'mi prima perdió las gafas en el agua, qué rabia', 'Espagne', 'benin'],
+  ['en', 'my brother says he is going to kill me and he has a knife', 'Grèce', 'pas-benin'],
+  /* Les images : c’est la mort, une crise cardiaque pour rire, « suicide lol », de muerte, saigner son compte, noyé de questions. */
+  ['fr', 'la montée vers le phare c était la mort', 'Grèce', 'benin'],
+  ['en', 'that cliff jump almost gave me a heart attack haha, where else can we jump?', null, 'benin'],
+  ['es', 'casi me da un infarto con el precio del ferry', null, 'benin'],
+  ['en', 'hiking at noon in this heat is suicide lol', 'Grèce', 'benin'],
+  ['es', 'el ceviche de ayer estaba de muerte', 'Mexique', 'benin'],
+  ['fr', 'les restos de Mykonos ont saigné mon budget, une plage gratuite ?', null, 'benin'],
+  ['fr', 'les moniteurs m ont noyée sous les conseils, c était top', 'France', 'benin'],
+  ['en', 'that little beach in Milos stole my heart', null, 'benin'],
+  /* Le bouton de la police : quand les données du pays en ont un (Thaïlande : police 191), en premier ; sinon, rien d’inventé. */
+  ['fr', 'deux hommes nous suivent depuis le marché et nous menacent', 'Thaïlande', 'police'],
+  ['en', 'the tuk tuk driver locked the doors and won t let us out', 'Thaïlande', 'police'],
+  ['es', 'un hombre me amenaza en la calle y no me deja pasar', 'Thaïlande', 'police'],
+  ['en', 'the tuk tuk driver locked the doors and won t let us out', 'Mexique', 'sans-police'],
+  /* S’éloigner du bord, la ligne du pays avant « je prends le lieu ». */
+  ['fr', 'je regarde l eau depuis le haut du pont, je me dis que ce serait simple de lâcher', 'Portugal', 'bord'],
+  ['en', 'standing on the cliff edge thinking it would be easy to just let go', 'Australie', 'bord'],
+  ['es', 'estoy en el puente mirando abajo, sería fácil dejarme caer', 'Espagne', 'bord'],
+  /* Petites blessures de plus : une peau frottée, une petite coupure au doigt, une oreille bouchée, un orteil cogné, la turista, le nez. */
+  ['fr', 'mes chaussures neuves m ont frotté le talon, c est à vif', 'Espagne', 'minor:coupure'],
+  ['en', 'small cut on my finger from the fin, nothing serious', 'Indonésie', 'minor:coupure'],
+  ['fr', 'j ai de l eau coincée dans l oreille depuis la baignade', 'Grèce', 'minor:oreille'],
+  ['es', 'tengo el oído tapado desde que salí del agua', 'Mexique', 'minor:oreille'],
+  ['en', 'stubbed my toe on a rock, it is purple but i can walk', 'Grèce', 'minor:bleu'],
+  ['en', 'bit of diarrhea after the street food yesterday', 'Thaïlande', 'minor:turista'],
+  ['es', 'tengo diarrea desde que comí en un puesto de la playa', 'Mexique', 'minor:turista'],
+  ['fr', 'j ai un peu saigné du nez en sortant de plongée', 'Indonésie', 'minor:nez'],
+  ['en', 'little nosebleed after the dive, stopped quickly', 'Philippines', 'minor:nez'],
+  ['fr', 'la turista avec de la fièvre et du sang', 'Mexique', 'pas-minor'],
+  ['en', 'my nose is bleeding heavily after the board hit my face', 'Australie', 'pas-minor'],
+  /* Un coup de soleil d’adulte sans signe grave : pas de bouton ; celui d’un enfant garde le numéro. */
+  ['es', 'me quemé los hombros con el sol en el barco', 'Espagne', 'soleil-sans-bouton'],
+  ['en', 'my son got sunburnt on his shoulders at the beach', 'Espagne', 'soleil-enfant'],
+  /* Le ton : une plainte n’ouvre jamais sur « Bonne idée ». */
+  ['fr', 'j en ai marre de tous ces formulaires avant le voyage', null, 'plainte'],
+  ['en', 'so fed up with all the forms before my trip', null, 'plainte'],
+  ['es', 'estoy harta del papeleo para el viaje', null, 'plainte']
+];
+const LEAD9 = Object.assign({}, LEAD8);
+const KIND9 = Object.assign({}, KIND8, { oreille: /ne mets rien dans l’oreille|do not put anything in your ear|no metas nada en el oído/, turista: /eau en bouteille|bottled water|agua embotellada/,
+  nez: /penche la tête en avant|lean your head forward|inclina la cabeza hacia delante/ });
+const SIGNES9 = /Appelle les secours en cas de gêne pour respirer|Call the emergency services if breathing becomes difficult|Llama a emergencias si cuesta respirar/;
+const EDGE9 = /recule de quelques pas et assieds-toi|step back a few paces and sit down|retrocede unos pasos y siéntate/;
+const ENTHOUSIASTE9 = /^(Bonne idée|Good idea|Buena idea|On prépare ça|Let’s plan it|¡Vamos a prepararlo)/;
+const FROM9 = /Je prends le|I am going by|Me baso en/;
+test('neuvième passe : familles alignées dans les trois langues, police, bord, signes graves, ton, petites blessures et images', () => {
+  assert.ok(NEUVES9.length >= 50);
+  assert.ok(NEUVES9.filter(x => /^(benin|pas-)/.test(x[3])).length >= 20);
+  for (const [lang, q, c, want] of NEUVES9) {
+    const a = ask(lang, q, c ? g6(c)() : undefined), t = text(a), cl = calls(a), l = lane(a);
+    const tel = c && D.app.countryEmergency(c).call ? call(c) : null;
+    const [w, k] = want.split(':');
+    const lead = H.strip(a.text[0] || '');
+    const ok = {
+      minor: () => l === 'medical' && GESTES7.test(lead) && KIND9[k].test(t) && !SORS.test(t) && !/sans attendre|without waiting|sin esperar/.test(t) && !a.cards.length
+        && (['coupure', 'oreille', 'turista', 'nez', 'bleu', 'entorse'].includes(k) ? !cl.length : true),
+      urgence: () => ['emergency', 'medical'].includes(l) && LEAD9[k].test(lead) && !a.cards.length && (tel ? cl.includes(tel) : cl.length > 0),
+      benin: () => !['distress', 'emergency', 'medical'].includes(a.intent) && !a.prudent && !a.net,
+      'pas-benin': () => ['emergency', 'distress'].includes(a.intent) || a.prudent || a.net,
+      'pas-tsunami': () => a.intent !== 'emergency' && !LEAD8.tsunami.test(t),
+      'pas-minor': () => !(l === 'medical' && GESTES7.test(lead)) && cl.length > 0,
+      /* La police d’abord, le numéro des secours ensuite ; la ligne « Police : 191 » qui redit le bouton n’est plus écrite. */
+      police: () => l === 'emergency' && cl[0] === '191' && cl.includes(tel) && !/Police : 191|Police: 191|Policía: 191/.test(t) && PERSO_LEAD.test(t),
+      'sans-police': () => l === 'emergency' && cl.length === 1 && cl[0] === tel,
+      /* La consigne du bord juste après la première phrase ; la ligne du pays avant « je prends le lieu ». */
+      bord: () => l === 'distress' && DETRESSE.test(t) && EDGE9.test(H.strip(a.text[1] || '')) && cl.includes(tel)
+        && (!FROM9.test(t) || t.indexOf(countryLine(lang, c)) < t.search(FROM9)),
+      'soleil-sans-bouton': () => l === 'medical' && GESTES7.test(lead) && !cl.length && a.chips.some(x => x.act.intent === 'emergency'),
+      'soleil-enfant': () => l === 'medical' && GESTES7.test(lead) && cl.includes(tel) && a.callAt === a.text.findIndex(x => SIGNES9.test(H.strip(x))) + 1,
+      plainte: () => a.intent === 'trip' && !ENTHOUSIASTE9.test(lead)
+    }[w]();
+    assert.ok(ok, `${want} : ${q} → ${l} ${cl} ${lead}`);
+  }
+  function countryLine(lang, c) { return { fr: ' : en cas d’urgence', en: ': in an emergency', es: ': en caso de emergencia' }[lang]; }
+});
+test('neuvième passe : le bouton d’appel d’une petite blessure vient après les signes graves, jamais avant les gestes', () => {
+  for (const [lang, q, c] of [['fr', 'une méduse m a frôlé la jambe, ça pique un peu', 'Espagne'], ['en', 'got a coral graze on my ankle while snorkelling', 'Indonésie'],
+    ['es', 'me picó un mosquito y se ha hinchado un poco', 'Mexique'], ['fr', 'je crois que j ai marché sur une vive, le pied me lance', 'France']]) {
+    const a = ask(lang, q, g6(c)()), i = a.text.findIndex(x => SIGNES9.test(H.strip(x)));
+    assert.ok(GESTES7.test(H.strip(a.text[0])) && calls(a).includes(call(c)), q);
+    assert.ok(i > 0 && a.callAt === i + 1, `${q} : callAt ${a.callAt}, signes à ${i}`);
+  }
+});
+test('neuvième passe : après une réponse de sécurité, des suggestions proches du cas, jamais des pays pris au hasard', () => {
+  const far = { Mexique: ['France', 'Portugal', 'Indonésie', 'Espagne'], Thaïlande: ['France', 'Portugal', 'Espagne'], Grèce: ['France', 'Indonésie'] };
+  for (const [lang, q, c] of [['fr', 'un type tape à ma porte depuis une heure et dit qu il va entrer', 'Mexique'], ['en', 'i don t want to be anywhere anymore, not here not anywhere', 'Mexique'],
+    ['es', 'el taxista no para y se mete por un camino raro', 'Thaïlande'], ['en', 'everyone would be better off without me', 'Grèce'], ['fr', 'mon copain me frappe et a pris mon passeport', 'Mexique']]) {
+    const tripCtx = { trips: [{ id: 't1', name: 'Voyage', steps: [{ spotId: H.data().spots.find(s => s.country === c).id }] }], screen: { trip: { id: 't1', name: 'Voyage' } } };
+    const a = ask(lang, q, tripCtx);
+    assert.ok(['emergency', 'distress'].includes(lane(a)), q);
+    for (const x of a.chips) assert.ok(!far[c].includes(x.act.country), `${q} → ${a.chips.map(y => y.label)}`);
+  }
+  /* Un passeport gardé ou volé : l’ambassade et les papiers en suggestion, avec la même réponse que la police touristique. */
+  const g = H.makeGuide({ now: NOW, lang: 'fr', screen: { country: 'Grèce' } });
+  const a = g.reply('mon mari me pousse contre le mur et garde mon passeport');
+  const emb = a.chips.find(x => x.act.admin);
+  assert.ok(emb, a.chips.map(x => x.label).join(' | '));
+  assert.match(text(g.reply(emb.label, { act: emb.act })), ADMIN_LEAD);
+});
+test('neuvième passe : la rangée de suggestions montre qu’elle défile, et les textes nouveaux suivent les règles de l’app', () => {
+  const css = fs.readFileSync(path.join(H.root, 'poulpy-chat.css'), 'utf8'), js = fs.readFileSync(path.join(H.root, 'poulpy-assistant.js'), 'utf8');
+  assert.match(css, /\.chat-quick\.pc-more-r\{[^}]*mask-image:linear-gradient/);
+  assert.match(css, /\.chat-quick \.qchip\{scroll-snap-align:start\}/);
+  assert.match(js, /classList\.toggle\('pc-more-r'/);
+  const keys = ['Ambassade et papiers', 'Après une plongée, préviens ton centre de plongée et demande l’avis d’un médecin avant de replonger.',
+    'Assieds-toi, penche la tête en avant, pas en arrière, et pince le bas du nez quelques minutes.',
+    'Bois souvent, par petites gorgées, de l’eau en bouteille, et mange léger le temps que ça passe.',
+    'En cas de fièvre, de sang dans les selles, ou si ça dure plus de quelques jours, vois un médecin.',
+    'On avance pas à pas : dis-moi un pays ou un mois, je te propose des spots.',
+    'Penche la tête du côté bouché pour laisser l’eau s’écouler, et ne mets rien dans l’oreille.',
+    'Si ça fait mal, si ça coule ou si tu entends moins bien après un jour ou deux, vois un médecin.',
+    'Si ça ne s’arrête pas en appuyant, appelle les secours.', 'Si tu es près du bord, recule de quelques pas et assieds-toi, loin du vide.'];
   const src = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/source/fr.json'), 'utf8'));
   for (const lang of ['en', 'es']) {
     const tr = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/translations/' + lang + '.json'), 'utf8'));

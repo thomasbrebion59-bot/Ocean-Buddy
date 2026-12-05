@@ -119,6 +119,15 @@
 .ocean-v2 #chatSheet .chat-quick .qchip{flex:0 0 auto;min-height:42px;padding:10px 15px;border:1px solid var(--t-line);border-radius:21px;background:var(--t-card);color:var(--t-main);
   font:650 14px/1.2 var(--body);white-space:nowrap;box-shadow:none;cursor:pointer}
 .ocean-v2 #chatSheet .chat-quick .qchip:active{background:var(--t-tint);transform:scale(.97)}
+/* v19, neuvième passe : une rangée plus large que l’écran se voit défiler (mesuré à 375 et 390 px : la deuxième puce coupée net au
+   bord droit). Un fondu au bord qui cache encore des puces (pc-more-r, pc-more-l, posés par poulpy-assistant.js), l’aimantation
+   des puces au défilement, et une marge de fin pour que la dernière puce ne colle pas au bord. */
+.ocean-v2 #chatSheet .chat-quick{scroll-snap-type:x proximity;scroll-padding-inline:14px}
+.ocean-v2 #chatSheet .chat-quick .qchip{scroll-snap-align:start}
+.ocean-v2 #chatSheet .chat-quick::after{content:"";flex:0 0 6px}
+.ocean-v2 #chatSheet .chat-quick.pc-more-r{-webkit-mask-image:linear-gradient(to right,var(--t-page) calc(100% - 56px),transparent);mask-image:linear-gradient(to right,var(--t-page) calc(100% - 56px),transparent)}
+.ocean-v2 #chatSheet .chat-quick.pc-more-l{-webkit-mask-image:linear-gradient(to left,var(--t-page) calc(100% - 40px),transparent);mask-image:linear-gradient(to left,var(--t-page) calc(100% - 40px),transparent)}
+.ocean-v2 #chatSheet .chat-quick.pc-more-l.pc-more-r{-webkit-mask-image:linear-gradient(to right,transparent,var(--t-page) 40px,var(--t-page) calc(100% - 56px),transparent);mask-image:linear-gradient(to right,transparent,var(--t-page) 40px,var(--t-page) calc(100% - 56px),transparent)}
 
 /* ---------- Confidentialité et saisie ---------- */
 .ocean-v2 #chatSheet .poulpy-chat-privacy{margin:0;padding:8px 16px;border-top:1px solid var(--t-line);background:var(--t-page);color:var(--t-ink2);font-size:12px;line-height:1.4}

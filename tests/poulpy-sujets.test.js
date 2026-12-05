@@ -128,7 +128,10 @@ test('santé : la consigne suit ce qui est décrit (coup de soleil, tasse bue, s
     assert.equal(a.intent, 'medical', q); assert.equal(a.cards.length, 0, q); assert.doesNotMatch(text(a), NO_CARE, q);
     assert.match(text(a), /pharmacien ou à un médecin|a pharmacist or a doctor|un farmacéutico o a un médico/, q);
     assert.doesNotMatch(text(a), /Sors de l’eau|Get out of the water|Sal del agua/, 'personne n’est dans l’eau : ' + q);
-    assert.match(text(a), /Dis-moi le pays où tu es|Tell me the country you are in|Dime el país en el que estás/, q);
+    /* v19, neuvième passe : le coup de soleil d’un adulte sans signe grave n’a pas de bouton d’appel (le numéro reste à une suggestion) ;
+       un enfant, ou de la fièvre, garde le numéro du pays. */
+    if (q !== 'j ai un coup de soleil') assert.match(text(a), /Dis-moi le pays où tu es|Tell me the country you are in|Dime el país en el que estás/, q);
+    else assert.ok(!a.actions.some(x => x.do === 'call') && a.chips.some(c => c.act.intent === 'emergency'), q);
     assert.ok(a.chips.length >= 2 && !a.chips.some(c => c.act.intent === 'where'), q);
   }
   assert.match(text(ask('fr', 'mon fils a un gros coup de soleil et de la fievre')), /Avec de la fièvre ou un malaise, vois un médecin sans attendre, ou appelle les secours\./);
