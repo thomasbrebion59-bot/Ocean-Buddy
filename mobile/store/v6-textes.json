@@ -1,79 +1,82 @@
 {
- "_note": "Textes App Store v6 d’Ocean Buddy (plan du 5 déc. 2026, app au commit 23af1892). Comptes en caractères. Chiffres comptés dans data/catalog.json : 774 spots, 118 pays. Rien n’est envoyé par ce fichier : voir scripts/asc-texte-promo.mjs (texte promotionnel, sans revue) ; le reste demande une nouvelle version.",
+ "_note": "Textes App Store v6 d’Ocean Buddy (plan du 5 déc. 2026, app au commit 23af1892). Comptes en caractères. Chiffres comptés dans data/catalog.json : 774 spots, 118 entrées pays, dont 19 territoires (d’où « 118 pays et territoires »). Mots-clés comptés aussi en octets (limite Apple : 100 octets, accents = 2 octets). Rien n’est envoyé par ce fichier : voir scripts/asc-texte-promo.mjs (texte promotionnel, sans revue) ; le reste demande une nouvelle version.",
  "locales": {
   "fr-FR": {
    "subtitle": "Spots de surf et de plongée",
-   "keywords": "snorkeling,kitesurf,kite,windsurf,paddle,kayak,plage,vague,houle,marée,météo,saison,quand,partir,île",
-   "promotionalText": "Trouve le bon spot de surf, de plongée ou de snorkeling, et le bon mois pour y aller : 774 spots dans 118 pays, leurs saisons et ton voyage au même endroit.",
-   "description": "Trouve le spot de surf, de plongée ou de snorkeling qui te fait rêver, et le bon mois pour y aller.\n\n774 spots dans 118 pays pour le surf, la plongée, le snorkeling, le kitesurf, le windsurf, le paddle, le kayak, le bodyboard et la baignade. Chaque spot a sa fiche en images, avec ses repères de niveau, son accès, ses points d’attention et une carte. Les informations encore en cours de vérification sont signalées.\n\nSache quand partir\nPour chaque spot, les saisons mois par mois : température de l’eau, soleil, pluie et vent, calculés sur des moyennes de plusieurs années. Sur l’accueil, les spots en saison ce mois-ci.\n\nFais tourner la planète\nOuvre Explorer, fais tourner la planète et plonge vers le spot qui t’attire. Les conditions météo datées complètent ta préparation lorsque tu es connecté.\n\nVoyage à travers les cultures\nChacun des 118 pays a sa page : des mots de la langue locale, un plat à goûter, un bon geste, une tradition de la mer ou une fête, avec la source de chaque fait. Et l’essentiel du départ : monnaie, prises, côté de la route, numéros d’urgence. Chaque jour, un mot à deviner pour gagner le tampon de son pays.\n\nPrépare ton voyage\nCrée ton itinéraire, ajoute des étapes, organise les dates et garde tes notes au même endroit. Enregistre tes favoris et partage une copie de ton voyage.\n\nDemande à Poulpy\nPoulpy répond à tes questions directement dans l’app, à partir des fiches et des guides d’Ocean Buddy, même sans connexion. Son bouton Urgence te donne le numéro des secours du pays. Ses conseils ne remplacent pas les informations locales.\n\nUn compte, si tu veux\nLe compte est gratuit et facultatif : l’app reste entièrement utilisable sans. Avec ton adresse e-mail (un code t’est envoyé, sans mot de passe), retrouve tes favoris, tes voyages, tes notes et ta progression sur un autre appareil. Tu peux tout exporter ou supprimer ton compte depuis les Réglages. Réservé aux personnes de 15 ans et plus.\n\nGarde ton carnet avec toi\nLe catalogue et les photos embarquées restent consultables sans connexion. Sans compte, tes favoris, voyages et notes restent sur ton appareil. La météo, les tuiles de la carte et le compte nécessitent internet.\n\nOcean Buddy aide à préparer une sortie. Les conditions réelles, les consignes locales et ton encadrement priment toujours. L’app ne réserve pas de prestations et ne remplace ni les qualifications nécessaires, ni un outil de navigation maritime ou de plongée.",
-   "whatsNew": "Un nouvel accueil : une grande photo du spot du moment, la température de l’eau et tes spots en un coup d’œil. Un onglet Pays pour parcourir les 118 pays et voir ce qui est en saison. Pose ta question à Poulpy (« Bora Bora, c’est bien en avril ? ») : il répond à partir des fiches, même sans connexion. Et un bouton Urgence qui te donne le bon numéro du pays.",
+   "keywords": "snorkeling,kitesurf,kite,windsurf,paddle,kayak,plage,vague,houle,marée,météo,saison,partir,île",
+   "promotionalText": "Trouve ton spot de surf, de plongée ou de snorkeling, et le bon mois pour y aller : 774 spots dans 118 pays et territoires, leurs saisons et ton voyage au même endroit.",
+   "description": "Trouve le spot de surf, de plongée ou de snorkeling qui te fait rêver, et le bon mois pour y aller.\n\n774 spots dans 118 pays et territoires pour le surf, la plongée, le snorkeling, le kitesurf, le windsurf, le paddle, le kayak, le bodyboard et la baignade. Chaque spot a sa fiche en images, avec ses repères de niveau, son accès, ses points d’attention et une carte. Les informations encore en cours de vérification sont signalées.\n\nSache quand partir\nPour chaque spot, les saisons mois par mois : soleil, pluie, vent et, presque partout, température de l’eau, calculés sur des moyennes de plusieurs années. Sur l’accueil, les spots en saison ce mois-ci.\n\nFais tourner la planète\nOuvre Explorer, fais tourner la planète et plonge vers le spot qui t’attire. Les conditions météo datées complètent ta préparation lorsque tu es connecté.\n\nVoyage à travers les cultures\nChacun des 118 pays et territoires a sa page : des mots de la langue locale et, selon le pays, un plat à goûter, un bon geste, une tradition de la mer ou une fête, avec la source de chaque fait. Et l’essentiel du départ : monnaie, prises, côté de la route, numéros d’urgence. Chaque jour, un mot à deviner pour gagner le tampon de son pays.\n\nPrépare ton voyage\nCrée ton itinéraire, ajoute des étapes, organise les dates et garde tes notes au même endroit. Enregistre tes favoris et partage une copie de ton voyage.\n\nDemande à Poulpy\nPoulpy répond à tes questions directement dans l’app, à partir des fiches et des guides d’Ocean Buddy, même sans connexion. Son bouton Urgence te donne le numéro des secours du pays. Ses conseils ne remplacent pas les informations locales.\n\nUn compte, si tu veux\nLe compte est gratuit et facultatif : l’app reste entièrement utilisable sans. Avec ton adresse e-mail (un code t’est envoyé, sans mot de passe), retrouve tes favoris, tes voyages, tes notes et ta progression sur un autre appareil. Tu peux tout exporter ou supprimer ton compte depuis les Réglages. Réservé aux personnes de 15 ans et plus.\n\nGarde ton carnet avec toi\nLe catalogue et les photos embarquées restent consultables sans connexion. Sans compte, tes favoris, voyages et notes restent sur ton appareil. La météo, les tuiles de la carte et le compte nécessitent internet.\n\nOcean Buddy aide à préparer une sortie. Les conditions réelles, les consignes locales et ton encadrement priment toujours. L’app ne réserve pas de prestations et ne remplace ni les qualifications nécessaires, ni un outil de navigation maritime ou de plongée.",
+   "whatsNew": "Un nouvel accueil : une grande photo du spot du moment, la température de l’eau et tes spots en un coup d’œil. Un onglet Pays pour parcourir les 118 pays et territoires et voir ce qui est en saison. Pose ta question à Poulpy (« Bora Bora, c’est bien en avril ? ») : il répond à partir des fiches, même sans connexion. Et un bouton Urgence qui te donne le bon numéro du pays.",
    "captions": {
     "01-accueil": "Trouve ton prochain spot de rêve",
-    "02-planete": "774 spots de surf et de plongée",
+    "02-planete": "774 spots dans le monde",
     "03-fiche": "Chaque spot en un coup d’œil",
     "04-saisons": "Sache quand partir, mois par mois",
-    "05-pays": "118 pays et ce qui est en saison",
+    "05-pays": "Chaque pays et ce qui est en saison",
     "06-poulpy": "Demande à Poulpy où snorkeler",
     "07-securite": "Les dangers et le numéro des secours",
     "08-voyage": "Prépare ton voyage, étape par étape",
-    "09-carnet": "Le bon mois pour le windsurf"
+    "09-carnet": "Le bon mois pour le vent"
    },
    "_comptes": {
     "subtitle": 27,
-    "keywords": 100,
-    "promotionalText": 156,
-    "description": 2434,
-    "whatsNew": 359
+    "keywords": 94,
+    "promotionalText": 168,
+    "description": 2500,
+    "whatsNew": 374,
+    "keywordsOctets": 98
    }
   },
   "en-US": {
    "subtitle": "Surf & Dive Spots Worldwide",
    "keywords": "snorkeling,scuba,kitesurf,kite,windsurf,paddle,kayak,beach,wave,swell,tide,weather,season,island",
-   "promotionalText": "Find the right surf, dive or snorkeling spot, and the right month to go: 774 spots in 118 countries, their seasons and your trip, all in one place.",
-   "description": "Find the surf, diving or snorkeling spot you dream of, and the right month to go.\n\n774 spots in 118 countries for surfing, diving, snorkeling, kitesurfing, windsurfing, paddleboarding, kayaking, bodyboarding and swimming. Every spot has its own page with images, skill level guidance, access, things to watch out for and a map. Information still being verified is clearly marked.\n\nKnow when to go\nFor every spot, the seasons month by month: water temperature, sunshine, rain and wind, calculated from multi-year averages. On the home screen, the spots in season this month.\n\nSpin the planet\nOpen Explore, spin the planet and dive toward the spot that calls to you. Weather conditions with timestamps help you prepare when you're online.\n\nTravel through cultures\nEach of the 118 countries has its own page: words in the local language, a dish to try, the right thing to do, a sea tradition or a festival, with the source of every fact. Plus the essentials for the trip: currency, plugs, driving side, emergency numbers. Every day, a word to guess to earn the stamp of its country.\n\nPlan your trip\nCreate an itinerary, add stops, organize dates and keep your notes in one place. Save your favorites and share a copy of your trip.\n\nAsk Poulpy\nPoulpy answers your questions right in the app, from Ocean Buddy's spot pages and guides, even offline. Its Emergency button gives you the rescue number for the country. Its tips do not replace local information.\n\nAn account, if you like\nThe account is free and optional: the app stays fully usable without it. With your email address (we send you a code, no password), find your favorites, trips, notes and progress on another device. You can export everything or delete your account from Settings. Reserved for people aged 15 and over.\n\nKeep your journal with you\nThe catalog and included photos remain available offline. Without an account, your favorites, trips and notes stay on your device. Weather, map tiles and the account require an internet connection.\n\nOcean Buddy helps you plan an outing. Actual conditions, local guidance and your instructors or guides always take priority. The app does not book services and does not replace required qualifications or a marine navigation or diving tool.",
-   "whatsNew": "A new home screen: a big photo of the spot of the moment, the water temperature and your spots at a glance. A Countries tab to browse all 118 countries and see what’s in season. Ask Poulpy a question (\"Is Bora Bora good in April?\"): it answers from the spot guides, even offline. And an Emergency button that gives you the right number for the country.",
+   "promotionalText": "Find the right surf, dive or snorkeling spot, and the right month to go: 774 spots in 118 countries and territories, their seasons and your trip, all in one place.",
+   "description": "Find the surf, diving or snorkeling spot you dream of, and the right month to go.\n\n774 spots in 118 countries and territories for surfing, diving, snorkeling, kitesurfing, windsurfing, paddleboarding, kayaking, bodyboarding and swimming. Every spot has its own page with images, skill level guidance, access, things to watch out for and a map. Information still being verified is clearly marked.\n\nKnow when to go\nFor every spot, the seasons month by month: sunshine, rain, wind and, almost everywhere, water temperature, calculated from multi-year averages. On the home screen, the spots in season this month.\n\nSpin the planet\nOpen Explore, spin the planet and dive toward the spot that calls to you. Weather conditions with timestamps help you prepare when you're online.\n\nTravel through cultures\nEach of the 118 countries and territories has its own page: words in the local language and, depending on the country, a dish to try, a local etiquette tip, a sea tradition or a festival, with the source of every fact. Plus the essentials for the trip: currency, plugs, driving side, emergency numbers. Every day, a word to guess to earn the stamp of its country.\n\nPlan your trip\nCreate an itinerary, add stops, organize dates and keep your notes in one place. Save your favorites and share a copy of your trip.\n\nAsk Poulpy\nPoulpy answers your questions right in the app, from Ocean Buddy's spot pages and guides, even offline. Its Emergency button gives you the rescue number for the country. Its tips do not replace local information.\n\nAn account, if you like\nThe account is free and optional: the app stays fully usable without it. With your email address (we send you a code, no password), find your favorites, trips, notes and progress on another device. You can export everything or delete your account from Settings. For ages 15 and up.\n\nKeep your journal with you\nThe catalog and included photos remain available offline. Without an account, your favorites, trips and notes stay on your device. Weather, map tiles and the account require an internet connection.\n\nOcean Buddy helps you plan an outing. Actual conditions, local guidance and your instructors or guides always take priority. The app does not book services, and it does not replace the required qualifications, marine navigation equipment or diving instruments.",
+   "whatsNew": "A new home screen: a big photo of the spot of the moment, the water temperature and your spots at a glance. A Countries tab to browse all 118 countries and territories and see what’s in season. Ask Poulpy a question (\"Is Bora Bora good in April?\"): it answers from the spot guides, even offline. And an Emergency button that gives you the right number for the country.",
    "captions": {
     "01-accueil": "Find your next dream spot",
-    "02-planete": "774 surf and dive spots",
+    "02-planete": "774 spots worldwide",
     "03-fiche": "Every spot at a glance",
     "04-saisons": "Know when to go, month by month",
-    "05-pays": "118 countries, and what’s in season",
+    "05-pays": "Every country and what’s in season",
     "06-poulpy": "Ask Poulpy where to snorkel",
     "07-securite": "Local hazards and the rescue number",
     "08-voyage": "Plan your trip, stop by stop",
-    "09-carnet": "The best month for windsurfing"
+    "09-carnet": "The best month for wind"
    },
    "_comptes": {
     "subtitle": 27,
     "keywords": 96,
-    "promotionalText": 147,
-    "description": 2244,
-    "whatsNew": 352
+    "promotionalText": 163,
+    "description": 2329,
+    "whatsNew": 368,
+    "keywordsOctets": 96
    }
   },
   "es-ES": {
    "subtitle": "Spots de surf, buceo y snorkel",
-   "keywords": "kitesurf,kite,windsurf,paddle,kayak,bodyboard,playa,olas,marea,tiempo,temporada,isla,cuándo,ir,ruta",
-   "promotionalText": "Encuentra el spot de surf, buceo o snorkel ideal y el mejor mes para ir: 774 spots en 118 países, sus temporadas y tu viaje en un solo lugar.",
-   "description": "Encuentra el spot de surf, buceo o snorkel con el que sueñas, y el mejor mes para ir.\n\n774 spots en 118 países para surf, buceo, snorkel, kitesurf, windsurf, paddle, kayak, bodyboard y baño. Cada spot tiene su ficha con imágenes, referencias sobre el nivel, acceso, aspectos a tener en cuenta y un mapa. La información que aún está en proceso de verificación aparece señalada.\n\nSabe cuándo ir\nPara cada spot, las temporadas mes a mes: temperatura del agua, sol, lluvia y viento, calculados con medias de varios años. En el inicio, los spots en temporada este mes.\n\nHaz girar el planeta\nAbre Explorar, haz girar el planeta y sumérgete hacia el spot que te atrae. Cuando tienes conexión, la información meteorológica con fecha completa tu preparación.\n\nViaja por las culturas\nCada uno de los 118 países tiene su página: palabras del idioma local, un plato para probar, un gesto correcto, una tradición del mar o una fiesta, con la fuente de cada dato. Y lo esencial para el viaje: moneda, enchufes, lado de conducción, números de emergencia. Cada día, una palabra por adivinar para ganar el sello de su país.\n\nPrepara tu viaje\nCrea tu itinerario, añade etapas, organiza las fechas y guarda tus notas en un mismo lugar. Guarda tus favoritos y comparte una copia de tu viaje.\n\nPregúntale a Poulpy\nPoulpy responde a tus preguntas directamente en la app, con las fichas y guías de Ocean Buddy, incluso sin conexión. Su botón Emergencias te da el número de rescate del país. Sus consejos no sustituyen la información local.\n\nUna cuenta, si quieres\nLa cuenta es gratuita y opcional: la app se puede usar por completo sin ella. Con tu correo electrónico (te enviamos un código, sin contraseña), recupera tus favoritos, tus viajes, tus notas y tu progreso en otro dispositivo. Puedes exportarlo todo o eliminar tu cuenta desde los Ajustes. Reservada a personas de 15 años o más.\n\nLleva tu cuaderno contigo\nPuedes consultar el catálogo y las fotos incluidas sin conexión. Sin cuenta, tus favoritos, viajes y notas se guardan en tu dispositivo. La información meteorológica, los mapas y la cuenta requieren internet.\n\nOcean Buddy te ayuda a preparar una salida. Las condiciones reales, las indicaciones locales y la supervisión adecuada siempre tienen prioridad. La app no reserva servicios ni sustituye las cualificaciones necesarias, una herramienta de navegación marítima o una de buceo.",
-   "whatsNew": "Un nuevo inicio: una gran foto del spot del momento, la temperatura del agua y tus spots de un vistazo. Una pestaña Países para recorrer los 118 países y ver qué está en temporada. Pregúntale a Poulpy («¿Bora Bora está bien en abril?»): responde a partir de las fichas, incluso sin conexión. Y un botón Emergencias que te da el número correcto del país.",
+   "keywords": "kitesurf,kite,windsurf,paddle,kayak,bodyboard,playa,olas,marea,tiempo,temporada,isla,cuándo,ruta",
+   "promotionalText": "Encuentra el spot de surf, buceo o snorkel ideal y el mejor mes para ir: 774 spots en 118 países y territorios, sus temporadas y tu viaje en un solo lugar.",
+   "description": "Encuentra el spot de surf, buceo o snorkel con el que sueñas, y el mejor mes para ir.\n\n774 spots en 118 países y territorios para surf, buceo, snorkel, kitesurf, windsurf, paddle, kayak, bodyboard y baño. Cada spot tiene su ficha con imágenes, referencias sobre el nivel, acceso, aspectos a tener en cuenta y un mapa. La información que aún está en proceso de verificación aparece señalada.\n\nDescubre cuándo ir\nPara cada spot, las temporadas mes a mes: sol, lluvia, viento y, casi en todas partes, temperatura del agua, calculados con medias de varios años. En el inicio, los spots en temporada este mes.\n\nHaz girar el planeta\nAbre Explorar, haz girar el planeta y acércate al spot que te atrae. Cuando tienes conexión, la información meteorológica con fecha completa tu preparación.\n\nViaja por las culturas\nCada uno de los 118 países y territorios tiene su página: palabras del idioma local y, según el país, un plato para probar, un gesto de cortesía, una tradición del mar o una fiesta, con la fuente de cada dato. Y lo esencial para el viaje: moneda, enchufes, lado de conducción, números de emergencia. Cada día, una palabra por adivinar para ganar el sello de su país.\n\nPrepara tu viaje\nCrea tu itinerario, añade etapas, organiza las fechas y guarda tus notas en un mismo lugar. Guarda tus favoritos y comparte una copia de tu viaje.\n\nPregúntale a Poulpy\nPoulpy responde a tus preguntas directamente en la app, con las fichas y guías de Ocean Buddy, incluso sin conexión. Su botón Emergencias te da el número de rescate del país. Sus consejos no sustituyen la información local.\n\nUna cuenta, si quieres\nLa cuenta es gratuita y opcional: la app se puede usar por completo sin ella. Con tu correo electrónico (te enviamos un código, sin contraseña), recupera tus favoritos, tus viajes, tus notas y tu progreso en otro dispositivo. Puedes exportarlo todo o eliminar tu cuenta desde los Ajustes. Solo a partir de 15 años.\n\nLleva tu cuaderno contigo\nPuedes consultar el catálogo y las fotos incluidas sin conexión. Sin cuenta, tus favoritos, viajes y notas se guardan en tu dispositivo. La información meteorológica, los mapas y la cuenta requieren internet.\n\nOcean Buddy te ayuda a preparar una salida. Las condiciones reales, las indicaciones locales y la supervisión adecuada siempre tienen prioridad. La app no reserva servicios ni sustituye las cualificaciones necesarias, ni una herramienta de navegación marítima o de buceo.",
+   "whatsNew": "Un nuevo inicio: una gran foto del spot del momento, la temperatura del agua y tus spots de un vistazo. Una pestaña Países para recorrer los 118 países y territorios y ver qué está en temporada. Pregúntale a Poulpy («¿Bora Bora está bien en abril?»): responde a partir de las fichas, incluso sin conexión. Y un botón Emergencias que te da el número correcto del país.",
    "captions": {
     "01-accueil": "Encuentra tu próximo spot de ensueño",
-    "02-planete": "774 spots de surf y buceo",
+    "02-planete": "774 spots en todo el mundo",
     "03-fiche": "Cada spot de un vistazo",
-    "04-saisons": "Sabe cuándo ir, mes a mes",
-    "05-pays": "118 países y lo que está en temporada",
+    "04-saisons": "Descubre cuándo ir, mes a mes",
+    "05-pays": "Cada país y lo que está en temporada",
     "06-poulpy": "Pregunta a Poulpy dónde hacer snorkel",
     "07-securite": "Los peligros y el número de rescate",
     "08-voyage": "Prepara tu viaje, etapa por etapa",
-    "09-carnet": "El mejor mes para el windsurf"
+    "09-carnet": "El mejor mes para el viento"
    },
    "_comptes": {
     "subtitle": 30,
-    "keywords": 99,
-    "promotionalText": 141,
-    "description": 2378,
-    "whatsNew": 353
+    "keywords": 96,
+    "promotionalText": 155,
+    "description": 2432,
+    "whatsNew": 367,
+    "keywordsOctets": 97
    }
   }
  },
@@ -94,17 +97,28 @@
   ],
   "promotionalText": {
    "fr-FR": {
-    "texte": "Le spot de tes rêves existe, et Ocean Buddy te dit quand y aller : surf, plongée, snorkeling, kitesurf. 774 spots dans 118 pays, gratuit et sans compte.",
-    "caracteres": 152
+    "texte": "Le spot de tes rêves existe, et Ocean Buddy te dit quand y aller : surf, plongée, snorkeling, kitesurf. 774 spots dans 118 pays et territoires, gratuit et sans compte.",
+    "caracteres": 167
    },
    "en-US": {
-    "texte": "Your dream spot exists, and Ocean Buddy tells you when to go: surf, diving, snorkeling, kitesurf. 774 spots in 118 countries, free, no account needed.",
-    "caracteres": 150
+    "texte": "Your dream spot exists. Ocean Buddy tells you when to go: surfing, diving, snorkeling, kitesurfing. 774 spots in 118 countries and territories, free, no account needed.",
+    "caracteres": 168
    },
    "es-ES": {
-    "texte": "El spot de tus sueños existe, y Ocean Buddy te dice cuándo ir: surf, buceo, snorkel, kitesurf. 774 spots en 118 países, gratis y sin cuenta.",
-    "caracteres": 140
+    "texte": "El spot de tus sueños existe, y Ocean Buddy te dice cuándo ir: surf, buceo, snorkel, kitesurf. 774 spots en 118 países y territorios, gratis y sin cuenta.",
+    "caracteres": 154
    }
-  }
+  },
+  "capturesIpad": [
+   "01-accueil",
+   "02-planete",
+   "03-fiche",
+   "04-saisons",
+   "05-pays",
+   "06-poulpy",
+   "07-securite",
+   "08-voyage"
+  ],
+  "notesRevue": "The screens shown (home screen, Countries tab, Emergency button in Poulpy) are in the current app. Home: first tab. Countries: Countries tab, In season filter. Poulpy: the Poulpy button at the bottom right, then type a question; Emergency is the red button at the top of the Poulpy sheet. Trips: Trips tab. Spot pages: Explore, then tap any spot."
  }
 }

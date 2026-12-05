@@ -1,5 +1,5 @@
 // Captures App Store v6 (légende au-dessus de l'écran) : copie de asc-screenshots.mjs pointée sur la série v6.
-// Source : mobile/store/screenshots/v6/<locale>/<iphone-69|ipad-13>/NN-nom.png (9 par appareil et par langue).
+// Source : mobile/store/screenshots/v6/<locale>/<iphone-69|ipad-13>/NN-nom.png (9 sur iPhone, 8 sur iPad : 09 iPad retiré en v6b, il refaisait l’accueil de 01).
 // Cible : la version --version (défaut 1.6.1). La page par défaut ne prend de nouvelles captures qu'avec une version
 // modifiable (donc un build) ; la page produit personnalisée Meta se remplit dans App Store Connect.
 // Lecture seule par défaut (GET uniquement) ; n'écrit qu'avec --apply, et seulement sur une version modifiable.
