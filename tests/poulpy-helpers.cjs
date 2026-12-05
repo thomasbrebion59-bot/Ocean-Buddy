@@ -107,7 +107,7 @@ function makeEnv(opts = {}) {
     social: () => ({ instagram: Social && Social.handle ? Social.handle() : null }),
     budgetReady: () => state.budget,
     budget: s => {
-      const g = D.guides.spots[s.id] || {}, e = Guide.estimate({ country: g.c || s.country, loc: s.loc, world: s.world }, state.budget ? g.z : null);
+      const g = D.guides.spots[s.id] || {}, e = Guide.estimate({ country: g.c || s.country, loc: s.loc, world: s.world, name: s.name, id: s.id }, state.budget ? g.z : null);
       return e ? { lo: e.lo, hi: e.hi, peakLo: e.peakLo, peakHi: e.peakHi, peak: e.peak, label: e.label } : null;
     }
   };

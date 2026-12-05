@@ -74,7 +74,7 @@ const ESSAIS = [
   { lang: 'fr', q: ['c’est quoi une baïne ?'], check: a => [['Repère général repris des conseils de l’app, sans chiffre', a.intent === 'learn' && has(a, 'nage parallèlement à la plage')]] },
   { lang: 'fr', q: ['Comment changer la langue ?'], check: a => [['Aide sur l’app, avec le bouton des réglages', a.intent === 'help' && a.actions[0].do === 'settings']] },
   { lang: 'fr', q: ['quel budget pour Hossegor, 5 jours ?'], check: a => { const s = spot('hossegor'), e = Guide.estimate({ country: s.country, loc: s.loc, world: s.world }, D.guides.spots.hossegor.z); return [
-    ['Repère de la fiche (SpotGuideModel.estimate) : ' + e.lo + ' à ' + e.hi + ' € la nuit, ' + e.peakLo + ' à ' + e.peakHi + ' € en haute saison', has(a, String(e.lo)) && has(a, String(e.hi)) && has(a, `plutôt ${e.peakLo} à ${e.peakHi} €`)],
+    ['Repère de la fiche (SpotGuideModel.estimate) : ' + e.lo + ' à ' + e.hi + ' € la nuit, haute saison sans montant', has(a, String(e.lo)) && has(a, String(e.hi)) && has(a, 'En haute saison, c’est plus cher')],
     ['4 nuits : ' + e.lo * 4 + ' à ' + e.hi * 4 + ' €', has(a, `environ ${e.lo * 4} à ${e.hi * 4} €`)]]; } },
   { lang: 'fr', q: ['Quelle est la capitale de l’Australie ?'], check: a => [
     ['Hors de ses fiches : Poulpy le dit, puis donne ce qu’il sait', /^Ça, je ne l’ai pas dans mes fiches/.test(H.strip(a.text[0]))],

@@ -1682,6 +1682,8 @@ body.reduce-motion #detail .sac-it{transition:none}
 #detail .gl-cost-n span{white-space:nowrap}
 #detail .gl-cost-type,#detail .gl-cost-peak{margin:-3px 0 0;font:400 calc(var(--fiche-note) * .92)/1.35 var(--body);color:var(--fiche-soft)}
 #detail .gl-cost-peak b{font-weight:700;color:var(--t-ink);white-space:nowrap}
+/* Relecture du 5 déc. 2026 : « Estimation, repas non compris » se lit sous le chiffre, jamais rangé dans les précisions. */
+#detail .gl-cost-est{margin:-3px 0 0;font:600 calc(var(--fiche-note) * .92)/1.35 var(--body);color:var(--t-ink2,var(--fiche-soft))}
 #detail .gl-cost-tier{margin:6px 0 0;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-ink)}
 #detail .gl-cost .gl-track{height:6px;background:color-mix(in srgb,var(--t-main) 14%,var(--t-card))}
 #detail .gl-cost .gl-pin{width:12px;height:12px;border-width:2px;background:var(--t-main)}

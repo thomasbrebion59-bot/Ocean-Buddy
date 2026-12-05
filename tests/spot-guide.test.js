@@ -107,3 +107,14 @@ test('the Spanish guide mirrors the French one: every spot, same places, same gr
   assert.equal(M.monthsLabel([7,8],'es'),'julio y agosto');
   assert.equal(M.monthsLabel([12,1,2],'es'),'de diciembre a febrero');
 });
+test('relecture du 5 déc. 2026 : la région se lit aussi dans le nom et l’identifiant, aucun montant de haute saison calculé', () => {
+  /* Bora Bora a pour lieu « Polynésie française » : sans son nom, il recevait la moyenne du pays. */
+  const bora=M.estimate({country:'Polynésie française',loc:'Polynésie française',world:'oc',name:'Bora Bora',id:'borabora'});
+  assert.equal(bora.basis,'region');assert.equal(bora.area,'Bora Bora');assert.equal(bora.ref,'region');
+  for(const [country,name,id,area] of [['Indonésie','Lance\'s Right — Mentawai','mentawai','Mentawai'],['Italie','Capri','capri','Côtes huppées d’Italie'],['Canada','Tofino — Cox Bay','tofino','Tofino'],['Australie','Byron Bay — The Pass','byronbay','Byron Bay']])
+    assert.equal(M.estimate({country,loc:country,world:'eu',name,id}).area,area,id);
+  assert.equal(M.PEAK_FACTOR,undefined,'plus de coefficient de haute saison');
+  assert.equal(bora.peakLo,bora.lo);assert.equal(bora.peakHi,bora.hi);
+  assert.deepEqual(M.nightly(bora,8),{lo:bora.lo,hi:bora.hi,peak:true});
+  assert.equal(M.estimate({country:'Nulle part',loc:'',world:'af'}).ref,'world');
+});

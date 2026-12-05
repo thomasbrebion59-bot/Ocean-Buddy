@@ -5,11 +5,12 @@
   'use strict';
   const EDITION='septembre 2026';
   const TYPES=['camping','hostel','surfcamp','guest','hotel'];
-  const PEAK_FACTOR=1.35;
   /* c = camping (emplacement pour une tente, une personne), h = lit en dortoir,
      s = surf camp en dortoir (sans cours), g = chambre simple chez l’habitant ou en pension,
      t = chambre dans un hôtel ou motel économique. Basse et moyenne saison.
-     d = option la moins chère généralement disponible près des spots, p = mois de haute saison. */
+     d = option la moins chère généralement disponible près des spots, p = mois de haute saison.
+     Aucun montant de haute saison : nos relevés ne couvrent que la basse et la moyenne saison (relecture du 5 déc. 2026,
+     l’ancien coefficient de 1,35 n’était pas relevé). On dit seulement quels mois sont plus chers. */
   const C={
     'France':{c:[12,24],h:[25,40],s:[35,55],g:[55,85],t:[55,80],d:'camping',p:[7,8]},
     'Portugal':{c:[9,18],h:[18,32],s:[25,45],g:[35,60],t:[45,70],d:'camping',p:[7,8]},
@@ -161,9 +162,11 @@
   const round=v=>v<20?Math.round(v):Math.round(v/5)*5;
   const clean=r=>Array.isArray(r)&&r.length===2&&r.every(n=>Number.isFinite(n)&&n>0)&&r[0]<=r[1]?r:null;
 
-  /* Table de référence d’un lieu : région reconnue, puis pays, puis continent. */
-  function baseline(country,loc,world){
-    const region=REGIONS.find(r=>r.country===country&&r.re.test(String(loc||'')));
+  /* Table de référence d’un lieu : région reconnue, puis pays, puis continent. La région se cherche dans le lieu, le nom
+     et l’identifiant du spot (Bora Bora a pour lieu « Polynésie française » : sans son nom, il recevait la moyenne du pays). */
+  function baseline(country,loc,world,name,id){
+    const where=[loc,name,id].filter(Boolean).map(String).join(' ');
+    const region=REGIONS.find(r=>r.country===country&&r.re.test(where));
     const base=C[country];
     if(region)return {table:{...(base||{}),...region.v},basis:'region',area:region.name};
     if(base)return {table:base,basis:'country',area:country};
@@ -185,7 +188,7 @@
   /* spot = {country, loc, world}, guide = entrée facultative de data/spot-guides.json :
      {k: type principal, k2: alternative sans tente, f: facteur local, p: mois de haute saison, town, lbl}. */
   function estimate(spot,guide){
-    const {table,basis,area}=baseline(spot?.country,spot?.loc,spot?.world);
+    const {table,basis,area}=baseline(spot?.country,spot?.loc,spot?.world,spot?.name,spot?.id);
     const g=guide&&typeof guide==='object'?guide:{};
     const factor=Number.isFinite(g.f)&&g.f>0.3&&g.f<5?g.f:1;
     let type=TYPES.includes(g.k)&&rangeFor(table,g.k)?g.k:(TYPES.includes(table.d)&&rangeFor(table,table.d)?table.d:cheapestType(table));
@@ -194,17 +197,17 @@
     const altType=TYPES.includes(g.k2)&&g.k2!==type&&rangeFor(table,g.k2)?g.k2:(type==='camping'?(['hostel','surfcamp','guest','hotel'].find(t=>rangeFor(table,t))):null);
     if(altType){const r=rangeFor(table,altType);alt={type:altType,label:LABELS[altType],lo:scaled(r,factor)[0],hi:scaled(r,factor)[1]};}
     const peak=validMonths(g.p)||validMonths(table.p)||[];
-    const low=scaled(base,factor),high=scaled(base,factor*PEAK_FACTOR);
+    const low=scaled(base,factor);
     const custom=typeof g.lbl==='string'&&!!g.lbl.trim();
     return {type,label:custom?g.lbl.trim().slice(0,40):LABELS[type],labelCustom:custom,detail:DETAILS[type],
-      lo:low[0],hi:low[1],peakLo:high[0],peakHi:high[1],peak,alt,basis:guide&&g.k?'spot':basis,area,factor,
+      lo:low[0],hi:low[1],peakLo:low[0],peakHi:low[1],peak,alt,basis:guide&&g.k?'spot':basis,ref:basis,area,factor,
       town:typeof g.town==='string'?g.town.trim().slice(0,60):''};
   }
-  /* Fourchette applicable à un mois donné (1-12) ou à la basse saison si le mois est inconnu. */
+  /* Fourchette d’un mois donné (1-12) : toujours celle relevée ; peak dit si le mois tombe en haute saison (plus cher, non chiffré). */
   function nightly(est,month){
     if(!est)return null;
     const isPeak=Number.isInteger(month)&&est.peak.includes(month);
-    return {lo:isPeak?est.peakLo:est.lo,hi:isPeak?est.peakHi:est.hi,peak:isPeak};
+    return {lo:est.lo,hi:est.hi,peak:isPeak};
   }
   function monthOf(date){const m=/^\d{4}-(\d{2})-\d{2}$/.exec(String(date||''));return m?Number(m[1]):null;}
   /* Mois de haute saison sous forme lisible : « juillet et août », « de décembre à mars ». */
@@ -273,5 +276,5 @@
     const camping=`https://www.google.com/maps/search/${encodeURIComponent('camping')}${c?`/@${(+c.lat).toFixed(4)},${(+c.lon).toFixed(4)},12z`:encodeURIComponent(' '+q)}`;
     return {booking,hostelworld,airbnb,google,camping};
   }
-  return {EDITION,TYPES,LABELS,DETAILS,PEAK_FACTOR,COUNTRIES:C,REGIONS,WORLD,baseline,estimate,nightly,monthOf,monthsLabel,cheaperThan,euros,searchLinks,searchQueries,sourceLabel,round,monthName};
+  return {EDITION,TYPES,LABELS,DETAILS,COUNTRIES:C,REGIONS,WORLD,baseline,estimate,nightly,monthOf,monthsLabel,cheaperThan,euros,searchLinks,searchQueries,sourceLabel,round,monthName};
 });

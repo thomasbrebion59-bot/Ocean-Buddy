@@ -4,9 +4,9 @@
 (() => {
   'use strict';
   const M=window.SpotGuideModel;if(!M)return;
-  const DATA_URL='assets/data/spot-guides.js?v=b051d045f824';
+  const DATA_URL='assets/data/spot-guides.js?v=256d24e24cc2';
   const DATA_URL_EN='assets/data/spot-guides.en.js?v=a1690ab7f923';
-  const DATA_URL_ES='assets/data/spot-guides.es.js?v=a4123f481904';
+  const DATA_URL_ES='assets/data/spot-guides.es.js?v=fc0b99914217';
   /* Culture locale sourcée, par zone (scripts/build-culture-zones.cjs) : chargée à l’ouverture d’une fiche, jamais au démarrage. */
   const ZONES_URL='assets/data/culture-zones.js?v=85a2b2a35343';
   /* Traductions des faits de culture locale (titre, texte, nom de zone) : une par langue, chargée avec la zone. */
@@ -108,7 +108,7 @@
     const c=d?.countries?.[country(s)]||null,g=d?.spots?.[s.id]||{};
     return {lang:g.l||c?.lang||'',hello:g.h||c?.hello||null,food:g.f||c?.food||null,respect:g.r||c?.respect||'',vibe:g.v||'',season:g.s||(s.editorialStatus==='reviewed'?s.visit?.bestPeriod:'')||'',grounded:!!g.v};
   }
-  function estimate(s){if(!s)return null;return M.estimate({country:country(s),loc:s.loc,world:world(s)},entry(s.id)?.z);}
+  function estimate(s){if(!s)return null;return M.estimate({country:country(s),loc:s.loc,world:world(s),name:s.name,id:s.id},entry(s.id)?.z);}
   function priceFor(id,month){const s=spotById(id);if(!s||s.custom)return null;const e=estimate(s);return e?M.nightly(e,month):null;}
   function place(s,e){
     const town=e?.town||String(s.loc||'').split(',')[0]||s.name.split(' — ')[0];
@@ -287,17 +287,23 @@
     if(!pl0&&!night)return '';
     const parts=[],notes=[];
     if(night){
-      const low=money({lo:night.lo,hi:night.hi}),peak=Array.isArray(night.peak)&&night.peak.length&&Number.isFinite(night.peakLo)?money({lo:night.peakLo,hi:night.peakHi}):null;
-      parts.push(`<p class="gl-cost-n"><b class="fx-num"${NT}>${esc(low.text)}</b> <span>par nuit et par personne</span></p><p class="gl-cost-type"><span>${lab(night)}</span>${peak?', <span>hors haute saison</span>':''}</p>`);
-      if(peak)parts.push(`<p class="gl-cost-peak"><span>Haute saison</span> <span${NT}>(${esc(M.monthsLabel(night.peak,LG()))})</span> <b${NT}>${esc(peak.text)}</b></p>`);
-      notes.push(`<span>Estimation indicative : une nuit à petit prix près du spot, pour une personne, d’après nos relevés de septembre 2026. Repas, transport et activités non compris.</span>`);
-      if(low.cur!=='EUR'&&window.CurrencyModel)notes.push(`<span>Montants convertis depuis l’euro au taux de référence de la Banque centrale européenne du</span> <span${NT}>${esc(longDate(window.CurrencyModel.RATES_DATE))}</span>.`);
+      /* Relecture du 5 déc. 2026 : « Estimation » se lit à côté du chiffre, pas seulement dans « Sources et précisions » ;
+         la haute saison n’a pas de montant (aucun relevé), seulement ses mois. */
+      const low=money({lo:night.lo,hi:night.hi}),peak=Array.isArray(night.peak)&&night.peak.length;
+      parts.push(`<p class="gl-cost-n"><b class="fx-num"${NT}>${esc(low.text)}</b> <span>par nuit et par personne</span></p><p class="gl-cost-type"><span>${lab(night)}</span>${peak?', <span>hors haute saison</span>':''}</p><p class="gl-cost-est">Estimation, repas non compris</p>`);
+      if(peak)parts.push(`<p class="gl-cost-peak"><span>Plus cher en haute saison</span> <span${NT}>(${esc(M.monthsLabel(night.peak,LG()))})</span>. <span>Vérifie les prix avant de réserver.</span></p>`);
+      notes.push(night.ref==='world'
+        ?`<span>Estimation indicative : une nuit à petit prix pour une personne, moyenne de cette grande région du monde d’après nos relevés de septembre 2026 (pas de relevé pour ce pays). Repas, transport et activités non compris.</span>`
+        :`<span>Estimation indicative : une nuit à petit prix près du spot, pour une personne, d’après nos relevés de septembre 2026. Repas, transport et activités non compris.</span>`);
+      if(low.cur!=='EUR'&&window.CurrencyModel){const src=window.CurrencyModel.SOURCE;notes.push(`<span>Montants convertis depuis l’euro au taux de référence de la Banque centrale européenne du</span> <span${NT}>${esc(longDate(window.CurrencyModel.RATES_DATE))}</span>${src&&src.url?` (<a href="${escUrl(src.url)}" target="_blank" rel="noopener noreferrer"${NT}>ecb.europa.eu</a>)`:''}.`);}
     }
     if(pl0){
       /* Curseur au rang du pays parmi les pays du guide, comme la phrase qui le suit. */
       const pos=Math.max(3,Math.min(97,pl0.pricier>=50?100-pl0.pricier:pl0.cheaper));
       const tier=pl0.pricier>=60?'Plutôt bon marché':pl0.cheaper>=60?'Plutôt cher':'Dans la moyenne';
-      const rank=pl0.pricier>=50?`<p class="gl-rank"><span>Moins cher que</span> <b${NT}>${pl0.pricier}&nbsp;%</b> <span>des pays du guide</span></p>`:`<p class="gl-rank"><span>Plus cher que</span> <b${NT}>${pl0.cheaper}&nbsp;%</b> <span>des pays du guide</span></p>`;
+      /* « 72 % » en français et en espagnol, « 72% » en anglais. */
+      const pct=n=>`${n}${LG()==='en'?'':'&nbsp;'}%`;
+      const rank=pl0.pricier>=50?`<p class="gl-rank"><span>Moins cher que</span> <b${NT}>${pct(pl0.pricier)}</b> <span>des pays du guide</span></p>`:`<p class="gl-rank"><span>Plus cher que</span> <b${NT}>${pct(pl0.cheaper)}</b> <span>des pays du guide</span></p>`;
       parts.push(`<p class="gl-cost-tier">${tier}</p><i class="gl-track" aria-hidden="true"><i class="gl-pin" style="--p:${pos.toFixed(1)}%"></i></i>${rank}`);
       notes.push(`<span>Rang parmi les pays du guide selon le niveau des prix de la consommation des ménages :</span> <span>${esc(ctry)}</span>, <a href="${escUrl(pl0.meta.url)}" target="_blank" rel="noopener noreferrer"${NT}>${esc(pl0.meta.name)}</a> <span${NT}>${pl0.year}</span>, <span>licence CC BY 4.0, consultée le</span> <span${NT}>${esc(frDate(pl0.meta.consulted))}</span>.`);
     }
@@ -533,7 +539,7 @@
     if(!s||s.custom)return 'Estimation indisponible pour un spot privé.';
     if(!data){load().then(()=>window.OceanNotebook?.refresh?.()).catch(()=>{});return '<span class="guide-compare-wait">Estimation en cours…</span>';}
     const e=estimate(s);
-    return `<span class="guide-compare-price"><b>${M.euros({lo:e.lo,hi:e.hi})}</b><small>${lab(e)}, hors haute saison</small>${e.peak.length?`<small>Haute saison (${months(e.peak)}) : ${M.euros({lo:e.peakLo,hi:e.peakHi})}</small>`:''}</span>`;
+    return `<span class="guide-compare-price"><b>${M.euros({lo:e.lo,hi:e.hi})}</b><small>${lab(e)}, hors haute saison</small>${e.peak.length?`<small>Haute saison (${months(e.peak)}) : plus cher</small>`:''}</span>`;
   }
   function compareCheapest(ids){
     if(!data||ids.length<2)return null;
@@ -562,7 +568,7 @@
       if(!step.perNight||!s){host.innerHTML='';return;}
       const e=estimate(s);
       const nightsText=step.nights===null?'Ajoute la date de l’étape pour estimer le total.':step.nights===0?'Pas de nuit prévue ici : une étape à la journée.':(step.nights===1?`1 nuit : ${M.euros(step.total)} au total.`:step.basis==='split'?`${step.nights} nuits (réparties à parts égales) : ${M.euros(step.total)} au total.`:`${step.nights} nuits : ${M.euros(step.total)} au total.`);
-      host.innerHTML=`<span class="trip-lodging-icon">${icon(e.type)}</span><span><b>${lab(e)}, ${M.euros(step.perNight)} la nuit${step.perNight.peak?' (haute saison)':''}</b><small>${esc(nightsText)}</small></span>${est.cheapest&&est.cheapest.stepId===step.stepId?'<em>Le moins cher</em>':''}`;
+      host.innerHTML=`<span class="trip-lodging-icon">${icon(e.type)}</span><span><b>${lab(e)}, ${M.euros(step.perNight)} la nuit${step.perNight.peak?' (haute saison, souvent plus cher)':''}</b><small>${esc(nightsText)}</small></span>${est.cheapest&&est.cheapest.stepId===step.stepId?'<em>Le moins cher</em>':''}`;
       host.classList.toggle('is-cheapest',!!est.cheapest&&est.cheapest.stepId===step.stepId);
     });
     if(!panel)return;

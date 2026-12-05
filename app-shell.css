@@ -119,7 +119,7 @@
    bouton de recherche (Défis en anglais et en espagnol). Retrait intérieur à la place (bouton de 40 px + air) ; l’accueil n’est pas touché. */
 .ocean-v2 .screen:not(#home)>.as-large{padding-right:48px}
 .as-large h1{margin:0;font:800 34px/1.05 var(--body);letter-spacing:-.8px;color:var(--as-ink)}
-.as-large p{margin:4px 0 0;font:650 13px/1.3 var(--body);color:var(--as-ink2);text-transform:uppercase;letter-spacing:.6px}
+.as-large p{margin:4px 0 0;font:650 13px/1.3 var(--body);color:var(--as-ink2);letter-spacing:0}
 .as-large .as-large-act{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--as-accent) 12%,var(--t-card));color:var(--as-accent);font:700 13px var(--body);cursor:pointer}
 @media(min-width:960px){.as-large{display:none}}
 .as-sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 2px 12px}
@@ -341,7 +341,7 @@ body.explore-immersive .ex-regions{display:flex}
   background:linear-gradient(150deg,var(--t-deep) 0%,var(--t-main2) 100%);box-shadow:0 22px 50px -28px color-mix(in srgb,var(--t-shadow) 90%,transparent);position:relative;overflow:hidden}
 .pp::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--t-card) 4%,transparent) 0 2px,transparent 2px 9px);pointer-events:none}
 .pp-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.pp-head small{display:block;font:700 11px var(--body);letter-spacing:1.6px;text-transform:uppercase;color:var(--t-acc)}
+.pp-head small{display:block;font:700 11px var(--body);letter-spacing:0;color:var(--t-acc)}
 .pp-head h2{margin:4px 0 0;font:800 30px/1 var(--as-condensed);text-transform:uppercase;letter-spacing:-.3px}
 .pp-stamp{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--t-acc) 80%,transparent);color:var(--t-acc);font:900 26px var(--as-condensed);transform:rotate(-12deg)}
 .pp-map{position:relative;margin:14px 0 8px;border-radius:16px;overflow:hidden;aspect-ratio:1200/473;background:var(--t-deep);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t-card) 12%,transparent)}

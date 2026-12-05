@@ -384,7 +384,7 @@ test('budget, comparaison, faune : les repères de la fiche', () => {
   const s = spot('hossegor'), e = Guide.estimate({ country: s.country, loc: s.loc, world: s.world }, D.guides.spots.hossegor.z);
   let a = guide().reply('quel budget pour Hossegor, 5 jours ?');
   assert.match(a.text[0], new RegExp(`Hossegor</b> : (compte ${e.lo} à ${e.hi} € la nuit|la nuit coûte entre ${e.lo} et ${e.hi} €) \\(camping\\)\\.`));
-  assert.match(text(a), new RegExp(`En haute saison, plutôt ${e.peakLo} à ${e.peakHi} €\\.`)); assert.match(text(a), new RegExp(`Pour 4 nuits, ça fait environ ${e.lo * 4} à ${e.hi * 4} €, hébergement seul\\.`));
+  assert.match(text(a), /En haute saison, c’est plus cher : vérifie les prix avant de réserver\./); assert.doesNotMatch(text(a), /plutôt \d+ à \d+ €/); assert.match(text(a), new RegExp(`Pour 4 nuits, ça fait environ ${e.lo * 4} à ${e.hi * 4} €, hébergement seul\\.`));
   assert.match(a.note, /pas un prix en direct/);
   /* Repère de prix pas encore chargé : le moteur le demande au lieu de donner un chiffre approché. */
   const g = guide({ budget: false }); assert.deepEqual(g.needs('quel budget pour Hossegor ?'), ['budget']);

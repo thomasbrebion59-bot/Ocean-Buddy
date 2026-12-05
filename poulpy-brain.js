@@ -4864,7 +4864,8 @@
         const b = env.budget ? env.budget(s, m) : null;
         if (!b) { ans.text.push(say('Je n’ai pas de repère de prix pour *{0}*.', shortName(s))); ans.actions.push(open(s)); return ans; }
         ans.text.push(say(vary('budget', ['*{0}* : compte {1} à {2} € la nuit ({3}).', '*{0}* : la nuit coûte entre {1} et {2} € ({3}).']), shortName(s), b.lo, b.hi, low(tr(b.label))));
-        if (b.peak && b.peak.length && (b.peakLo !== b.lo || b.peakHi !== b.hi)) ans.text.push(say('En haute saison, plutôt {0} à {1} €.', b.peakLo, b.peakHi));
+        /* Pas de montant de haute saison : aucun relevé (relecture du 5 déc. 2026). */
+        if (b.peak && b.peak.length) ans.text.push(say('En haute saison, c’est plus cher : vérifie les prix avant de réserver.'));
         /* Une seule nuit : le prix de la nuit vient d’être dit, pas de total à répéter. */
         if (q.days && q.days - 1 >= 2) { const nights = q.days - 1; ans.text.push(say(q.party ? 'Pour {0} nuits, ça fait environ {1} à {2} € par personne, hébergement seul.' : 'Pour {0} nuits, ça fait environ {1} à {2} €, hébergement seul.', nights, b.lo * nights, b.hi * nights)); }
         else if (q.amount && b.hi > 0 && q.amount >= b.hi) ans.text.push(say('Avec {0} €, ça paie {1} à {2} nuits, hébergement seul.', q.amount, Math.floor(q.amount / b.hi), Math.floor(q.amount / b.lo)));

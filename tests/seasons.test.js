@@ -351,13 +351,22 @@ test('Coût sur place : nuit par personne dans la devise de la personne, rang en
   assert.doesNotMatch(flat,/États-Unis|United States|Estados Unidos|= 100/);
   assert.match(fr,/<p class="gl-cost-n"><b class="fx-num" translate="no" data-no-i18n>12\s€ à 25\s€<\/b> <span>par nuit et par personne<\/span><\/p>/);
   assert.match(fr,/<span>Camping<\/span>, <span>hors haute saison<\/span>/);
-  assert.match(fr,/<span>Haute saison<\/span> <span translate="no" data-no-i18n>\(juillet et août\)<\/span> <b translate="no" data-no-i18n>16\s€ à 30\s€<\/b>/);
+  /* Relecture du 5 déc. 2026 : « Estimation » à côté du chiffre, haute saison sans montant (aucun relevé). */
+  assert.match(fr,/<p class="gl-cost-est">Estimation, repas non compris<\/p>/);
+  assert.match(fr,/<span>Plus cher en haute saison<\/span> <span translate="no" data-no-i18n>\(juillet et août\)<\/span>\. <span>Vérifie les prix avant de réserver\.<\/span>/);
+  assert.doesNotMatch(fr,/16\s€ à 30\s€/,'aucun montant de haute saison calculé');
   assert.match(fr,/Estimation indicative : une nuit à petit prix près du spot, pour une personne.*Repas, transport et activités non compris\./);
   assert.doesNotMatch(fr,/convertis depuis l’euro/,'en euros, aucune conversion annoncée');
   /* Dollar : montants convertis, date des taux BCE dans la note. */
   const us=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',costEst:est,currency:'USD',locale:'en-US',lang:'en'}).cost;
   assert.match(us,/<b class="fx-num" translate="no" data-no-i18n>\$13 to \$27<\/b>/);
-  assert.match(us,/taux de référence de la Banque centrale européenne du<\/span> <span translate="no" data-no-i18n>December 4, 2026<\/span>/);
+  assert.match(us,/taux de référence de la Banque centrale européenne du<\/span> <span translate="no" data-no-i18n>December 4, 2026<\/span> \(<a href="https:\/\/www\.ecb\.europa\.eu\/[^"]+" target="_blank" rel="noopener noreferrer" translate="no" data-no-i18n>ecb\.europa\.eu<\/a>\)\./);
+  /* Pourcentage à l’américaine en anglais (« 72% »), avec une espace insécable en français. */
+  assert.match(guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Indonésie',lang:'en'}).cost,/<b translate="no" data-no-i18n>\d+%<\/b>/);
+  assert.match(guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',country:'Indonésie'}).cost,/<b translate="no" data-no-i18n>\d+&nbsp;%<\/b>/);
+  /* Pays sans relevé : la note dit « grande région du monde », pas « près du spot ». */
+  const w=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',costEst:{...est,ref:'world'}}).cost;
+  assert.match(w,/moyenne de cette grande région du monde/);assert.doesNotMatch(w,/près du spot/);
   assert.doesNotMatch(us.replace(/<[^>]+>/g,' '),/États-Unis/);
   /* Devise hors table : euros. */
   const xx=guideBlocks(c,undefined,{extras:EXTRAS,id:'hossegor',costEst:est,currency:'XYZ'}).cost;

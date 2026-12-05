@@ -39,7 +39,7 @@ html .cult-card-word[data-fit="5"]:not(:empty)::before,html .cult-card-word[data
 .cult-card.no-word .cult-card-name{font:800 22px/1 var(--as-condensed);letter-spacing:0}
 /* Nom du pays entier, jamais « … » : corps et interlettrage réduits, ou plusieurs lignes, selon sa longueur (data-fit,
    cultures-boot.js nameFit). Coupures aux espaces et après les traits d’union seulement ; la carte garde sa hauteur. */
-.cult-card-name{font:700 11.5px/1.2 var(--body);letter-spacing:.9px;text-transform:uppercase;color:color-mix(in srgb,var(--t-on-main) 88%,transparent);white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none}
+.cult-card-name{font:700 11.5px/1.2 var(--body);letter-spacing:0;color:color-mix(in srgb,var(--t-on-main) 88%,transparent);white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none}
 .cult-card-name[data-fit="1"]{font-size:11px;letter-spacing:.4px}
 .cult-card-name[data-fit="2"]{font-size:10.5px;letter-spacing:.2px}
 .cult-card-name[data-fit="3"]{font-size:10px;letter-spacing:0}
@@ -55,7 +55,7 @@ html .cult-card-word[data-fit="5"]:not(:empty)::before,html .cult-card-word[data
   box-shadow:0 22px 44px -28px color-mix(in srgb,var(--t-shadow) 90%,transparent)}
 .cult-quiz::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--t-card) 4%,transparent) 0 2px,transparent 2px 9px)}
 .cult-quiz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px}
-.cult-quiz-kicker{display:inline-flex;align-items:center;gap:8px;font:800 12px/1 var(--body);letter-spacing:1.3px;text-transform:uppercase;color:var(--t-sun)}
+.cult-quiz-kicker{display:inline-flex;align-items:center;gap:8px;font:800 12px/1 var(--body);letter-spacing:0;color:var(--t-sun)}
 .cult-quiz-kicker img{width:28px;height:28px}
 .cult-quiz-meta{font:700 12.5px/1 var(--body);color:color-mix(in srgb,var(--t-on-main) 82%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cult-quiz-body{display:flex;flex-direction:column}
@@ -144,7 +144,7 @@ html.cult-open{overflow:hidden}
 .cult-icon svg{width:21px;height:21px}
 .cult-icon:focus-visible{outline:2px solid var(--t-sun);outline-offset:2px}
 .cult-hero-tx{position:relative;padding:0 20px 46px;max-width:720px;width:100%;box-sizing:border-box;margin:0 auto}
-.cult-kicker{display:inline-block;padding:6px 11px;border-radius:999px;background:color-mix(in srgb,var(--t-sun) 92%,transparent);color:var(--t-deep);font:800 11px/1 var(--body);letter-spacing:1.2px;text-transform:uppercase}
+.cult-kicker{display:inline-block;padding:6px 11px;border-radius:999px;background:color-mix(in srgb,var(--t-sun) 92%,transparent);color:var(--t-deep);font:800 11px/1 var(--body);letter-spacing:0}
 .cult-hero h1{margin:12px 0 6px;font:900 58px/.9 var(--as-condensed);letter-spacing:-.6px;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere;color:var(--t-on-main);
   text-shadow:0 4px 26px color-mix(in srgb,var(--t-shadow) 45%,transparent)}
 .cult-langs{margin:0;font:600 15px/1.4 var(--body);color:color-mix(in srgb,var(--t-on-main) 92%,transparent)}
@@ -158,7 +158,7 @@ html.cult-open{overflow:hidden}
 .cult-word,.cult-block,.cult-tile{box-sizing:border-box;min-width:0;border-radius:var(--as-r-l,22px);background:var(--t-card);border:1px solid color-mix(in srgb,var(--t-line) 55%,transparent);
   box-shadow:0 14px 30px -24px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
 .cult-word{padding:14px 14px 12px}
-.cult-label,.cult-word small{display:block;font:800 11px/1.2 var(--body);letter-spacing:1.1px;text-transform:uppercase;color:var(--t-ink2)}
+.cult-label,.cult-word small{display:block;font:800 11px/1.2 var(--body);letter-spacing:0;color:var(--t-ink2)}
 /* Le mot et ses guillemets restent ensemble (espaces insécables) : jamais de coupure n’importe où, qui envoyait le
    « » » de « Dhanyavād » seul à la ligne ; un mot trop long prend un corps plus petit (cultures.js, fitWords). */
 .cult-word b{display:block;margin:8px 0 6px;font:800 28px/1 var(--as-condensed);letter-spacing:-.2px;color:var(--t-main);overflow-wrap:normal;word-break:normal;hyphens:none}
@@ -203,7 +203,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   background:linear-gradient(150deg,var(--t-deep) 0%,var(--t-main2) 100%);color:var(--t-on-main);box-shadow:0 18px 36px -24px color-mix(in srgb,var(--t-shadow) 85%,transparent)}
 .cult-next img{flex:none;width:76px;height:76px;border-radius:16px;object-fit:cover}
 .cult-next>span{display:grid;gap:4px;min-width:0}
-.cult-next small{font:800 11px/1 var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--t-sun)}
+.cult-next small{font:800 11px/1 var(--body);letter-spacing:0;color:var(--t-sun)}
 .cult-next b{font:800 26px/1 var(--as-condensed);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cult-next em{font:600 14px/1.2 var(--body);font-style:normal;color:color-mix(in srgb,var(--t-on-main) 86%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cult-foot{margin:4px 4px 0;font:500 12.5px/1.45 var(--body);color:var(--t-ink2)}
@@ -241,7 +241,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cult-pp{position:relative;margin:14px 0 6px;padding:18px 16px 16px;border-radius:var(--as-r-xl,28px);background:var(--t-card);color:var(--t-ink);border:1px solid color-mix(in srgb,var(--t-line) 70%,transparent);
   box-shadow:0 18px 40px -30px color-mix(in srgb,var(--t-shadow) 80%,transparent)}
 .cult-pp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
-.cult-pp-head small{display:block;font:800 11px var(--body);letter-spacing:1.4px;text-transform:uppercase;color:var(--t-ink2)}
+.cult-pp-head small{display:block;font:800 11px var(--body);letter-spacing:0;color:var(--t-ink2)}
 .cult-pp-head h2{margin:4px 0 0;font:800 28px/1 var(--as-condensed);text-transform:uppercase;letter-spacing:-.3px;color:var(--t-main)}
 .cult-pp-count{margin:0;white-space:nowrap;font:700 15px var(--body);color:var(--t-ink2)}
 .cult-pp-count b{font:900 38px/1 var(--as-condensed);color:var(--t-main)}
@@ -260,7 +260,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cult-ex[hidden]{display:none}
 .cult-ex img{flex:none;width:56px;height:56px;border-radius:14px;object-fit:cover}
 .cult-ex>span{display:grid;gap:2px;flex:1;min-width:0}
-.cult-ex small{font:800 10.5px/1.1 var(--body);letter-spacing:1.1px;text-transform:uppercase;color:var(--t-ink2)}
+.cult-ex small{font:800 10.5px/1.1 var(--body);letter-spacing:0;color:var(--t-ink2)}
 .cult-ex b{font:800 19px/1.05 var(--as-condensed);text-transform:uppercase;color:var(--t-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cult-ex em{font:600 13px/1.2 var(--body);font-style:normal;color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cult-ex-ok{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-right:4px;border-radius:50%;background:var(--t-sun);color:var(--t-deep);transform:rotate(-10deg)}
@@ -272,7 +272,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   background:linear-gradient(150deg,var(--t-deep) 0%,var(--t-main2) 100%);color:var(--t-on-main);box-shadow:0 14px 28px -20px color-mix(in srgb,var(--t-shadow) 80%,transparent)}
 .guide-cult img{flex:none;width:44px;height:44px}
 .guide-cult>span{display:grid;gap:3px;min-width:0}
-.guide-cult small{font:800 10.5px/1.1 var(--body);letter-spacing:1.1px;text-transform:uppercase;color:var(--t-sun)}
+.guide-cult small{font:800 10.5px/1.1 var(--body);letter-spacing:0;color:var(--t-sun)}
 .guide-cult b{font:800 21px/1.05 var(--as-condensed);text-transform:uppercase;overflow-wrap:anywhere}
 .guide-cult:focus-visible,.cult-ex:focus-visible,.cult-next:focus-visible,.cult-ix:focus-visible,.cult-spot:focus-visible,.cult-pp-go:focus-visible,.cult-pp-stamp:focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
 

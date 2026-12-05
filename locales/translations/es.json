@@ -12910,5 +12910,14 @@
  "Plutôt cher": "Bastante caro",
  "Rang parmi les pays du guide selon le niveau des prix de la consommation des ménages :": "Posición entre los países de la guía según el nivel de precios del consumo de los hogares:",
  "L’océan, à tes côtés.": "El océano, a tu lado.",
- "Dans": "En"
+ "Dans": "En",
+ "(haute saison, souvent plus cher)": "(temporada alta, suele ser más caro)",
+ "Berber": "bereber",
+ "berbère": "bereber",
+ "En haute saison, c’est plus cher : vérifie les prix avant de réserver.": "En temporada alta es más caro: revisa los precios antes de reservar.",
+ "Estimation indicative : une nuit à petit prix pour une personne, moyenne de cette grande région du monde d’après nos relevés de septembre 2026 (pas de relevé pour ce pays). Repas, transport et activités non compris.": "Estimación orientativa: una noche económica para una persona, media de esta gran región del mundo según nuestros datos de septiembre de 2026 (sin datos para este país). Comidas, transporte y actividades no incluidos.",
+ "Estimation, repas non compris": "Estimación, comidas no incluidas",
+ "Haute saison ({0}) : plus cher": "Temporada alta ({0}): más caro",
+ "Plus cher en haute saison": "Más caro en temporada alta",
+ "Vérifie les prix avant de réserver.": "Revisa los precios antes de reservar."
 }
