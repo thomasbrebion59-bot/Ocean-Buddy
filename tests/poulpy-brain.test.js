@@ -323,11 +323,13 @@ test('santé et plongée : aucun conseil au-delà des fiches, et jamais le numé
     const g = guide(); g.reply('Quelle est la monnaie en Indonésie ?');
     const a = g.reply(q);
     assert.equal(a.intent, 'medical', q);
-    assert.match(a.text[0], /^Je ne donne pas de conseil médical\./);
+    /* v19, septième passe : une petite blessure (méduse, plaie de corail) donne d’abord les gestes simples. */
+    assert.match(a.text[0], /^(Je ne donne pas de conseil médical\.|Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos)/);
     /* v19 : un signe en cours donne toujours l’appel aux secours ; sans pays dans le message, c’est le 112 et le bouton Urgence,
        jamais le numéro du pays de la conversation passée (l’Indonésie). */
     assert.ok(!a.facts.length && a.actions.every(x => x.do === 'call' && x.tel === '112'), 'pas de numéro tiré de la conversation : ' + q);
-    assert.doesNotMatch(text(a), /rince|vinaigre|eau chaude|désinfecte|applique|urine|pommade|comprime|rinse|vinegar|enjuaga|vinagre/i, q);
+    /* v19, septième passe : les gestes simples (rincer, désinfecter) sont permis ; jamais de produit, de pommade, de médicament ni de dose. */
+    assert.doesNotMatch(text(a), /vinaigre|urine|pommade|comprim|\bmg\b|vinegar|ointment|tablet|vinagre|pomada|pastilla/i, q);
   }
   assert.match(text(guide().reply('accident de décompression')), /Pour la plongée, je m’en tiens aux fiches/);
   /* Avec le pays dans la question, ou la fiche ouverte : le numéro des données. */

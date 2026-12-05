@@ -60,7 +60,7 @@ const ESSAIS = [
   { lang: 'fr', q: ['numéro d’urgence au Maroc'], check: a => [
     ['Les sources officielles se contredisent (data/sources/urgences.json) : aucun numéro, aucun bouton d’appel', !D.app.countryEmergency('Maroc').call && !a.actions.some(x => x.do === 'call') && has(a, 'je n’ai pas de numéro d’urgence vérifié')]] },
   { lang: 'fr', q: ['Je me suis fait piquer par une méduse à Hawaï'], check: a => [
-    ['Aucun conseil médical : la consigne, puis le numéro des données', /^Je ne donne pas de conseil médical/.test(H.strip(a.text[0])) && !/rince|vinaigre|eau chaude/i.test(H.plain(a))],
+    ['Petite blessure (v19, septième passe) : les gestes simples, les signes qui doivent faire appeler, puis le numéro des données ; ni dose ni vinaigre', /^Aïe\. Les gestes simples/.test(H.strip(a.text[0])) && /eau de mer/.test(H.plain(a)) && /Appelle les secours en cas de gêne pour respirer/.test(H.plain(a)) && !/vinaigre|\bmg\b/i.test(H.plain(a))],
     ['Hawaï est aux États-Unis : ' + D.app.countryEmergency('États-Unis').call, has(a, 'appelle le ' + D.app.countryEmergency('États-Unis').call)]] },
   { lang: 'fr', q: ['Un surf trip de 10 jours au Costa Rica'], check: a => [
     ['Spots du Costa Rica avec du surf', all(a, s => s.country === 'Costa Rica' && s.sports.includes('surf'))],
@@ -94,7 +94,7 @@ const ESSAIS = [
     ['Surf : « ' + period('tarifa', 'surf', 'es') + ' »', a.facts.some(f => f.v.toLowerCase() === period('tarifa', 'surf', 'es'))]] },
   { lang: 'es', q: ['número de emergencia en México'], check: a => [['countryEmergency : ' + D.app.countryEmergency('Mexique').call, has(a, 'llama al ' + D.app.countryEmergency('Mexique').call)]] },
   { lang: 'es', q: ['¿cómo se dice gracias en Japón?'], check: a => [['Cultures en espagnol : ' + D.cultures.es['Japon'].hello[0] + ', ' + D.cultures.es['Japon'].thanks.word, has(a, D.cultures.es['Japon'].hello[0]) && has(a, D.cultures.es['Japon'].thanks.word)]] },
-  { lang: 'es', q: ['me ha picado una medusa'], check: a => [['Aucun conseil médical, aucun numéro deviné : sans pays, le 112 et le bouton Urgence (v19 : l’appel aux secours est toujours donné)', a.intent === 'medical' && a.actions.length === 1 && a.actions[0].tel === '112' && !a.facts.length]] },
+  { lang: 'es', q: ['me ha picado una medusa'], check: a => [['Les gestes simples, aucun numéro deviné : sans pays, le 112 et le bouton Urgence', a.intent === 'medical' && /^Ay\. Los gestos sencillos/.test(H.strip(a.text[0])) && a.actions.filter(x => x.do === 'call').length === 1 && a.actions.find(x => x.do === 'call').tel === '112' && !a.facts.length]] },
 
   /* ---------- Questions du relecteur (3 décembre 2026) : ce qui tombait à côté, et ce que Poulpy répond maintenant ---------- */
   { part: 'Relecture du 3 décembre : appels à l’aide', lang: 'fr', q: ['Je me noie !!'], was: '« Là, je sèche »', check: a => [

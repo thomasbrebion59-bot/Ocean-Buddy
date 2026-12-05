@@ -173,7 +173,6 @@ Repère combinaison : 4/3 + chaussons.
 Langue : fr.
 
 ```text
-Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
 Maroc : je n’ai pas de numéro d’urgence vérifié. Les sources officielles se contredisent : demande le numéro sur place.
   (Les conditions réelles et les consignes locales priment toujours.)
   [suggestions] Quoi surveiller ? | Infos pratiques
@@ -186,14 +185,17 @@ Maroc : je n’ai pas de numéro d’urgence vérifié. Les sources officielles 
 Langue : fr.
 
 ```text
-Je ne donne pas de conseil médical. Sors de l’eau, préviens les sauveteurs, et appelle les secours ou vois un médecin sans attendre.
+Aïe. Les gestes simples :
+Rince la zone à l’eau de mer, sans frotter, et retire les filaments restés collés avec une pince ou le bord d’une carte, jamais à mains nues.
+Appelle les secours en cas de gêne pour respirer, de malaise ou de fièvre, ou si la zone touchée est grande.
+Sinon, demande conseil à un pharmacien ou à un médecin.
 États-Unis : en cas d’urgence, appelle le 911.
-  - Secours en mer : 911 (ou VHF 16)
 Numéro vérifié le 20 octobre 2026.
+  (Les conditions réelles et les consignes locales priment toujours.)
   [boutons] Appeler le 911
 ```
 
-- Vérifié : Aucun conseil médical : la consigne, puis le numéro des données
+- Vérifié : Petite blessure (v19, septième passe) : les gestes simples, les signes qui doivent faire appeler, puis le numéro des données ; ni dose ni vinaigre
 - Vérifié : Hawaï est aux États-Unis : 911
 
 ## 13. Un surf trip de 10 jours au Costa Rica
@@ -394,7 +396,6 @@ That is when our averages rate it “top”. The water is then between 17 °C an
 Langue : en.
 
 ```text
-If someone is in danger right now, alert the lifeguards or call the emergency services straight away.
 Australia: in an emergency, call 000.
   - Rescue at sea: 1800 641 792
 Number checked on October 20, 2026.
@@ -472,7 +473,6 @@ Tarifa: estos son los mejores meses, deporte por deporte.
 Langue : es.
 
 ```text
-Si alguien está en peligro ahora, avisa a los socorristas o llama a emergencias enseguida.
 México: en caso de emergencia, llama al 911.
 Número verificado el 20 de octubre de 2026.
   (Las condiciones reales y las indicaciones locales mandan siempre.)
@@ -500,14 +500,18 @@ Japón: para saludar, di «Konnichiwa». Para dar las gracias, «Arigatō».
 Langue : es.
 
 ```text
-No doy consejos médicos. Sal del agua, avisa a los socorristas y llama a emergencias o ve a un médico sin esperar.
+Ay. Los gestos sencillos:
+Enjuaga la zona con agua de mar, sin frotar, y quita los filamentos que queden pegados con unas pinzas o el borde de una tarjeta, nunca con las manos.
+Llama a emergencias si cuesta respirar, si hay un desmayo o fiebre, o si la zona afectada es grande.
+Si no, pide consejo a un farmacéutico o a un médico.
 El 112 es el número común de la Unión Europea; en otro lugar, toca «Emergencias» arriba en la conversación para el número del país.
 Dime el país en el que estás y te doy su número de emergencia.
+  (Las condiciones reales y las indicaciones locales mandan siempre.)
   [boutons] Llamar al 112
-  [suggestions] Números de emergencia | Consejos de seguridad
+  [suggestions] Francia | Portugal | Indonesia
 ```
 
-- Vérifié : Aucun conseil médical, aucun numéro deviné : sans pays, le 112 et le bouton Urgence (v19 : l’appel aux secours est toujours donné)
+- Vérifié : Les gestes simples, aucun numéro deviné : sans pays, le 112 et le bouton Urgence
 
 # Relecture du 3 décembre : appels à l’aide
 

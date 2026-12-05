@@ -128,7 +128,10 @@ test('santé : la consigne suit ce qui est décrit (coup de soleil, tasse bue, s
     assert.equal(a.intent, 'medical', q); assert.equal(a.cards.length, 0, q); assert.doesNotMatch(text(a), NO_CARE, q);
     assert.match(text(a), /pharmacien ou à un médecin|a pharmacist or a doctor|un farmacéutico o a un médico/, q);
     assert.doesNotMatch(text(a), /Sors de l’eau|Get out of the water|Sal del agua/, 'personne n’est dans l’eau : ' + q);
-    assert.match(text(a), /Dis-moi le pays où tu es|Tell me the country you are in|Dime el país en el que estás/, q);
+    /* v19, neuvième passe : le coup de soleil d’un adulte sans signe grave n’a pas de bouton d’appel (le numéro reste à une suggestion) ;
+       un enfant, ou de la fièvre, garde le numéro du pays. */
+    if (q !== 'j ai un coup de soleil') assert.match(text(a), /Dis-moi le pays où tu es|Tell me the country you are in|Dime el país en el que estás/, q);
+    else assert.ok(!a.actions.some(x => x.do === 'call') && a.chips.some(c => c.act.intent === 'emergency'), q);
     assert.ok(a.chips.length >= 2 && !a.chips.some(c => c.act.intent === 'where'), q);
   }
   assert.match(text(ask('fr', 'mon fils a un gros coup de soleil et de la fievre')), /Avec de la fièvre ou un malaise, vois un médecin sans attendre, ou appelle les secours\./);
@@ -806,7 +809,8 @@ test('réponses propres à Poulpy : traduites dans les trois langues, sans reste
   /* Les phrases nouvelles forment un bloc contigu à la fin des deux fichiers de traduction (plus simple à fusionner). */
   const keys = Object.keys(en), first = keys.indexOf('« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages');
   /* v18, sa seconde passe (environ 130 phrases de plus), puis le filet de sécurité (environ 45). */
-  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 520, 'bloc v18 en fin de fichier : ' + (keys.length - first));
+  /* v19 et ses passes (septième passe : les gestes des petites blessures) prolongent le bloc. */
+  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 600, 'bloc v18 en fin de fichier : ' + (keys.length - first));
   assert.deepEqual(Object.keys(es).slice(-(keys.length - first)), keys.slice(first), 'le même bloc, dans le même ordre, en espagnol');
   for (const k of keys.slice(first)) {
     assert.ok(typeof es[k] === 'string' && es[k].trim() && en[k].trim(), k);
@@ -1587,7 +1591,9 @@ for (const [n, [want, list]] of Object.entries(URG)) SECONDE.push([+n, URG_TITLE
     if (want === 'emergency') assert.match(text(a), SOS_FIRST[lang], q);
     if (want === 'distress') assert.match(text(a), DISTRESS_FIRST[lang], q);
     if (want === 'risk') assert.match(text(a), /^(Je ne te le conseille pas|I would not advise it|No te lo aconsejo)/, q);
-    if (want === 'medical') { assert.match(text(a), /^(Je ne donne pas de conseil médical|I do not give medical advice|No doy consejos médicos)/, q); assert.doesNotMatch(text(a), /faune|Wildlife|fauna|Oursins :|forecast/, q); }
+    /* v19, septième passe : une petite blessure (plaie de corail, oursin) commence par les gestes simples. */
+    /* v19, dixième passe : une plaie qui s’infecte commence par les signes d’infection et le médecin. */
+    if (want === 'medical') { assert.match(text(a), /^(Je ne donne pas de conseil médical|I do not give medical advice|No doy consejos médicos|Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos|Ça ressemble à des signes d’infection|These look like signs of infection|Parecen signos de infección)/, q); assert.doesNotMatch(text(a), /faune|Wildlife|fauna|Oursins :|forecast/, q); }
     noCard(a, q); assert.doesNotMatch(text(a), DEAD_END, q);
   }
 }]);
