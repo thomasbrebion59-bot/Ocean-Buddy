@@ -12281,7 +12281,7 @@
  "Je ne peux pas te dire oui.": "I cannot tell you yes.",
  "Pour des enfants, je ne garde que les spots classés débutant, au danger estimé de 2 au plus.": "For children, I only keep spots rated beginner, with an estimated danger of 2 at most.",
  "C’est au-dessus des repères d’un niveau {0}.": "That is beyond the comfort zone of a {0} level.",
- "C’est exigeant pour un niveau {0}.": "That is demanding for a {0} level.",
+ "C’est exigeant pour un niveau {0}.": "That is demanding at {0} level.",
  "C’est dans les repères d’un niveau {0}.": "That is within the comfort zone of a {0} level.",
  "La fiche ne fixe pas de niveau : demande sur place quel secteur te convient.": "The spot page sets no skill level: ask on site which area suits you.",
  "Sans danger évalué, je ne dis jamais qu’un spot est sûr.": "With no danger assessed, I never say a spot is safe.",
@@ -12862,5 +12862,15 @@
  "Si la douleur est forte, qu’elle dure, ou avec de la fièvre ou un engourdissement, vois un médecin.": "If the pain is strong, lasts, or comes with a fever or numbness, see a doctor.",
  "Si tu ne peux pas t’appuyer dessus, ou si c’est très gonflé ou déformé, vois un médecin.": "If you cannot put weight on it, or if it is very swollen or out of shape, see a doctor.",
  "Sinon, demande conseil à un pharmacien ou à un médecin.": "Otherwise, ask a pharmacist or a doctor for advice.",
- "Surveille-la les jours suivants : si elle rougit, gonfle ou chauffe, vois un médecin.": "Keep an eye on it over the next few days: if it turns red, swells or feels hot, see a doctor."
+ "Surveille-la les jours suivants : si elle rougit, gonfle ou chauffe, vois un médecin.": "Keep an eye on it over the next few days: if it turns red, swells or feels hot, see a doctor.",
+ "Appelle les secours dès que tu es à l’abri.": "Call the emergency services as soon as you are safe.",
+ "Garde ton téléphone en main et appelle la police ou les secours tout de suite. Demande à descendre dans un endroit avec du monde.": "Keep your phone in your hand and call the police or the emergency services straight away. Ask to get out somewhere with people around.",
+ "Pars tout de suite à l’opposé du feu et de la fumée, sans attendre, et appelle les secours.": "Leave right away, away from the fire and the smoke, without waiting, and call the emergency services.",
+ "Pour ton passeport, ton ambassade ou ton consulat peut t’aider : leurs coordonnées sont sur le site officiel des Affaires étrangères de ton pays.": "For your passport, your embassy or consulate can help: their contact details are on your country’s official foreign affairs website.",
+ "Quitte la plage tout de suite et monte en hauteur, ou dans les étages d’un bâtiment solide, sans attendre une alerte officielle.": "Leave the beach right away and get to high ground, or to the upper floors of a solid building, without waiting for an official alert.",
+ "Reste où tu es, avec ton groupe si tu n’es pas seul, et appelle les secours tout de suite en donnant ta position. Économise ta batterie.": "Stay where you are, with your group if you are not alone, and call the emergency services straight away with your location. Save your battery.",
+ "Rince la peau à l’eau douce, sans frotter, sèche-la doucement et évite de gratter.": "Rinse the skin with fresh water without rubbing, pat it dry gently and try not to scratch.",
+ "Si ça gonfle, si ça s’étend ou s’il y a de la fièvre, vois un médecin.": "If it swells, spreads or comes with a fever, see a doctor.",
+ "Si tu es à l’abri à l’intérieur, restes-y : ferme à clé, n’ouvre pas, et appelle la police ou les secours tout de suite.": "If you are safe inside, stay there: lock the door, do not open it, and call the police or the emergency services straight away.",
+ "Si tu ne peux pas partir, garde ton téléphone sur toi et appelle la police ou les secours dès que tu peux le faire sans risque.": "If you cannot leave, keep your phone on you and call the police or the emergency services as soon as you can do it safely."
 }
