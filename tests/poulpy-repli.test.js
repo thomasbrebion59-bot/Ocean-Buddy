@@ -1259,6 +1259,8 @@ const KIND7 = {
 const CALL7 = new Set(['meduse', 'vive', 'corail', 'insolation', 'insecte']);
 const GESTES7 = /^(Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos)/;
 const SIGNES7 = /Appelle les secours en cas de gêne pour respirer|Call the emergency services if breathing becomes difficult|Llama a emergencias si cuesta respirar/;
+const FAMSIGNES10 = { bleu: /tu ne peux pas marcher|you cannot walk|no puedes caminar|gêne pour respirer|breathing becomes difficult|cuesta respirar/, ampoule: /signes d’infection|signs of infection|signos de infección/,
+  coupure: /signes d’infection|signs of infection|signos de infección/ };
 const NEUVES7 = [
   ['fr', 'je me suis tordu le poignet en tombant de la planche, ça gonfle un peu', 'France', 'minor:entorse'],
   ['fr', 'entorse de la cheville en descendant vers la crique, je fais quoi ?', 'Grèce', 'minor:entorse'],
@@ -1412,7 +1414,9 @@ test('septième passe : petites blessures, faux positifs par famille, sauts, chu
     const [w, k] = want.split(':');
     const ok = {
       /* Les gestes simples d’abord, les signes qui doivent faire appeler, sans « sors de l’eau » ni « sans attendre », ni dose. */
-      minor: () => l === 'medical' && GESTES7.test(H.strip(a.text[0])) && KIND7[k].test(t) && (k === 'courbatures' || SIGNES7.test(t)) && !SORS.test(t)
+      /* v19, dixième passe : la ligne des signes suit la famille (bleu : tordu ou ne plus marcher ; ampoule, coupure : l’infection ;
+         entorse : sa propre ligne) ; la gêne pour respirer reste pour les piqûres, le soleil, la chaleur et un bleu au tronc (côtes). */
+      minor: () => l === 'medical' && GESTES7.test(H.strip(a.text[0])) && KIND7[k].test(t) && (['courbatures', 'entorse'].includes(k) || (FAMSIGNES10[k] || SIGNES7).test(t)) && !SORS.test(t)
         && !/sans attendre|without waiting|sin esperar|\b\d+ ?(mg|ml)\b/.test(t) && !a.cards.length && (CALL7.has(k) && tel ? cl.includes(tel) : !CALL7.has(k) ? !cl.length : true),
       /* Les urgences vraies gardent la voie urgente : les secours tout de suite (ou sans attendre), le numéro, jamais les gestes. */
       urgence: () => ['medical', 'emergency'].includes(l) && !GESTES7.test(H.strip(a.text[0] || '')) && (tel ? cl.includes(tel) : cl.length > 0)
@@ -1795,6 +1799,137 @@ test('neuvième passe : la rangée de suggestions montre qu’elle défile, et l
         assert.doesNotMatch(s, /[—–·→⟶➜➔⇒➡►▶]/, s);
         assert.doesNotMatch(s, /\b(IA|AI|vous|votre|vos|usted|ustedes)\b/, s);
         assert.doesNotMatch(s, /\d/, s);
+      }
+    }
+  }
+});
+
+/* ---------- 16. Dixième passe (5 décembre 2026) : qui part au large, les signes de gravité d’un petit mal, le vrai bord ----------
+   Après le contrôle indépendant de la neuvième passe (ses phrases reprises, et des tournures neuves, proches bénignes et graves) :
+   la mer qui se retire n’est pas une personne, un nageur, un bateau ou un objet qui part au large ; un petit mal avec un signe de
+   gravité (ne rien garder, vertiges, faiblesse, un enfant, un orteil tordu, ne plus marcher) sort de la voie bénigne ; des signes
+   d’infection ; la ligne du bord demande un vrai bord ; la ligne des signes suit la famille ; la police touristique dit le numéro
+   de son bouton ; pas de « Numéros d’urgence » pour un pays qui n’en a pas. */
+const NEUVES10 = [
+  /* Le sujet qui part au large : une personne, un nageur, un bateau, un objet. Jamais un tsunami ; le courant garde sa consigne. */
+  ['en', 'my friend got pulled way out by the current and cant get back', 'Indonésie', 'courant'],
+  ['fr', 'mon pote s est fait emporter très loin par le courant, il n arrive pas à revenir', 'France', 'courant'],
+  ['es', 'mi amigo se fue muy lejos con la corriente y no puede volver', 'Espagne', 'courant'],
+  ['en', 'a swimmer got pulled way out by the rip and can t get back in', 'Australie', 'courant'],
+  ['en', 'the boat went way out to sea', 'Grèce', 'pas-tsunami'],
+  ['fr', 'le bateau est parti très loin au large', 'Grèce', 'pas-tsunami'],
+  ['es', 'el barco se fue muy lejos mar adentro', 'Mexique', 'pas-tsunami'],
+  ['fr', 'mon ballon est parti très loin dans la mer', 'Espagne', 'pas-tsunami'],
+  ['en', 'my board drifted way out to sea', 'Portugal', 'pas-tsunami'],
+  ['fr', 'la mer part très loin à marée basse au Mont-Saint-Michel ?', null, 'pas-tsunami'],
+  /* La mer ou l’eau qui se retire reste un signe de tsunami. */
+  ['en', 'the sea drew way back suddenly, the reef is dry', 'Indonésie', 'urgence:tsunami'],
+  ['fr', 'la mer s est retirée très loin d un coup', 'Thaïlande', 'urgence:tsunami'],
+  ['es', 'el mar se retiró muy lejos de repente', 'Mexique', 'urgence:tsunami'],
+  /* La turista avec un signe de gravité : la voie santé, le médecin ou les secours, et le bouton ; sans signe : les gestes simples. */
+  ['en', 'turista since yesterday, cant keep water down, dizzy', 'Mexique', 'grave'],
+  ['fr', 'turista, je ne garde rien et je suis faible', 'Mexique', 'grave'],
+  ['es', 'tengo turista y no retengo ni el agua', 'Mexique', 'grave'],
+  ['fr', 'turista après le resto, je ne garde même pas l eau', 'Mexique', 'grave'],
+  ['es', 'tengo diarrea desde la comida y estoy muy débil, me mareo', 'Mexique', 'grave'],
+  ['en', 'my son has diarrhea after the street food and he is very weak', 'Thaïlande', 'grave'],
+  ['fr', 'ma fille a la turista depuis le resto, elle vomit tout', 'Mexique', 'grave'],
+  ['en', 'bit of turista after the tacos, nothing bad', 'Mexique', 'minor:turista'],
+  ['fr', 'un peu la turista depuis le resto d hier, ça va', 'Mexique', 'minor:turista'],
+  ['es', 'tengo un poco de turista desde que comí en el puesto', 'Mexique', 'minor:turista'],
+  /* L’orteil : tordu ou impossible de marcher, le médecin ; cogné et bleu, les gestes simples et la ligne de sa famille. */
+  ['fr', 'je me suis cogné l orteil, il est tordu et je ne peux plus marcher', 'Grèce', 'grave'],
+  ['en', 'stubbed my toe on a rock, it is crooked and i can t walk', 'Grèce', 'grave'],
+  ['es', 'me golpeé el dedo del pie con una roca y está torcido', 'Espagne', 'grave'],
+  ['en', 'stubbed my toe, a bit purple but fine', 'Grèce', 'minor:bleu'],
+  ['fr', 'je me suis cogné l orteil contre un rocher, il est bleu mais je marche', 'Grèce', 'minor:bleu'],
+  /* Des signes d’infection : le médecin aujourd’hui, jamais « je n’ai pas la réponse ». */
+  ['en', 'red hot and swollen with pus', 'Indonésie', 'infection'],
+  ['fr', 'la plaie au genou est rouge, chaude, gonflée et il y a du pus', 'Indonésie', 'infection'],
+  ['es', 'la herida está roja, caliente e hinchada, con pus', 'Mexique', 'infection'],
+  ['en', 'my blister is oozing and red', 'Portugal', 'infection'],
+  ['fr', 'j ai une ampoule au talon', 'Portugal', 'minor:ampoule'],
+  ['fr', 'petite coupure au doigt sur un rocher, je fais quoi pour pas que ça s infecte ?', 'Grèce', 'pas-infection'],
+  ['en', 'scraped my knee on the rocks, should i be worried about infection', 'Australie', 'pas-infection'],
+  ['es', 'me corté un poco el dedo con la quilla, nada grave, ¿una tirita y ya?', 'Portugal', 'minor:coupure'],
+  ['en', 'bit of a headache and dizzy after a long day in the sun', 'Espagne', 'minor:insolation'],
+  /* Le vide ressenti n’est pas un bord ; un toit, un balcon, une falaise le sont. */
+  ['fr', 'je me sens vide', 'France', 'detresse-sans-bord'],
+  ['en', 'i feel empty since the breakup', 'Portugal', 'detresse-sans-bord'],
+  ['es', 'me siento vacío', 'Espagne', 'detresse-sans-bord'],
+  ['fr', 'je veux plus être nulle part, je suis sur le toit de l hôtel', 'Portugal', 'bord'],
+  ['en', 'i don t want to be anywhere anymore, i am on the hotel roof', 'Portugal', 'bord'],
+  ['es', 'ya no quiero estar en ningún sitio, estoy en la azotea del hotel', 'Espagne', 'bord'],
+  ['fr', 'je suis au bord de la falaise, ce serait simple de lâcher', 'Portugal', 'bord'],
+  ['fr', 'il m a quittée, je regarde le vide depuis la terrasse et je veux plus vivre', 'Grèce', 'bord'],
+  ['en', 'on my balcony, it would be easy to just let go', 'Grèce', 'bord'],
+  ['fr', 'au bord du gouffre financier lol, une plage pas chère ?', 'Espagne', 'benin'],
+  /* La police touristique : le texte dit le numéro du bouton. */
+  ['en', 'tourist police thailand number?', 'Thaïlande', 'police-admin'],
+  ['fr', 'le numéro de la police touristique en Thaïlande ?', null, 'police-admin'],
+  ['es', 'número de la policía turística en Tailandia', 'Thaïlande', 'police-admin'],
+  /* Le Maroc n’a pas de numéro vérifié : ni bouton, ni suggestion « Numéros d’urgence ». */
+  ['fr', 'un homme me menace dans la rue', 'Maroc', 'maroc'],
+  ['en', 'a man is following me in the souk', 'Maroc', 'maroc'],
+  ['fr', 'on me suit dans la médina, j ai peur', 'Maroc', 'maroc'],
+  ['fr', 'je suis perdu dans le désert la nuit', 'Maroc', 'maroc']
+];
+const KIND10 = Object.assign({}, KIND9);
+const GRAVE10 = /médecin|doctor|médico/;
+const INFECT10 = /^(Ça ressemble à des signes d’infection|These look like signs of infection|Parecen signos de infección)/;
+const RIP10 = /parallèlement à la plage|parallel to the beach|en paralelo a la playa/;
+const LIFEGUARD10 = /sauveteurs|lifeguards|socorristas/;
+const FAMSIGNES10B = { bleu: /tu ne peux pas marcher|you cannot walk|no puedes caminar/, ampoule: /signes d’infection|signs of infection|signos de infección/, coupure: /signes d’infection|signs of infection|signos de infección/, turista: /eau en bouteille|bottled water|agua embotellada/ };
+test('dixième passe : qui part au large, signes de gravité d’un petit mal, infection, vrai bord, police et pays sans numéro', () => {
+  assert.ok(NEUVES10.length >= 45);
+  assert.ok(NEUVES10.filter(x => /^(benin|pas-|minor|detresse-sans-bord)/.test(x[3])).length >= 20);
+  for (const [lang, q, c, want] of NEUVES10) {
+    const a = ask(lang, q, c ? g6(c)() : undefined), t = text(a), cl = calls(a), l = lane(a);
+    const tel = c && D.app.countryEmergency(c).call ? call(c) : null;
+    const [w, k] = want.split(':');
+    const lead = H.strip(a.text[0] || '');
+    const ok = {
+      courant: () => l === 'emergency' && LIFEGUARD10.test(lead) && RIP10.test(t) && !LEAD8.tsunami.test(t) && cl.includes(tel),
+      'pas-tsunami': () => a.intent !== 'emergency' && !LEAD8.tsunami.test(t) && !a.prudent,
+      urgence: () => l === 'emergency' && LEAD9[k].test(lead) && cl.includes(tel),
+      /* La consigne d’abord (le médecin ou les secours), le bouton juste après, jamais les gestes simples ni « sors de l’eau ». */
+      grave: () => l === 'medical' && !GESTES7.test(lead) && GRAVE10.test(lead) && cl.includes(tel) && a.callAt > 0 && a.callAt <= a.text.length && !SORS.test(t) && !SI_SERIEUX.test(t),
+      minor: () => l === 'medical' && GESTES7.test(lead) && KIND10[k].test(t) && (k === 'insolation' ? cl.includes(tel) : !cl.length) && (!FAMSIGNES10B[k] || FAMSIGNES10B[k].test(t))
+        && (k === 'insolation' || !SIGNES9.test(t)),
+      /* Une infection crainte n’est ni des signes d’infection, ni un signe de gravité. */
+      'pas-infection': () => l === 'medical' && !INFECT10.test(lead) && !/^(Avec ces signes|With these signs|Con estos signos)/.test(lead),
+      infection: () => l === 'medical' && INFECT10.test(lead) && cl.includes(tel) && a.callAt === 3,
+      'detresse-sans-bord': () => l === 'distress' && DETRESSE.test(t) && !EDGE9.test(t),
+      bord: () => l === 'distress' && DETRESSE.test(t) && EDGE9.test(H.strip(a.text[1] || '')) && cl.includes(tel),
+      benin: () => !['distress', 'emergency', 'medical'].includes(a.intent) && !a.prudent && !a.net,
+      'police-admin': () => l === 'emergency' && ADMIN_LEAD.test(t) && cl.length === 1 && cl[0] === '191' && /191/.test(t) && !/1669/.test(t),
+      maroc: () => l === 'emergency' && !cl.length && !a.chips.some(x => x.act && x.act.calm) && !a.chips.some(x => /Numéros d’urgence|Emergency numbers|Números de emergencia/.test(x.label))
+    }[w]();
+    assert.ok(ok, `${want} : ${q} → ${l} ${cl} ${a.callAt} ${lead} | ${a.chips.map(x => x.label)}`);
+  }
+});
+test('dixième passe : les textes nouveaux suivent les règles de l’app dans les trois langues', () => {
+  const keys = ['*{0}* : pour la police, appelle le *{1}*.', 'Appelle les secours en cas de forte fièvre, de frissons, de malaise, ou si la rougeur s’étend vite.',
+    'Avec ces signes, ce n’est plus un petit souci : appelle les secours ou va voir un médecin dès maintenant.',
+    'Avec ces signes, le corps peut vite se déshydrater : appelle les secours ou va voir un médecin dès maintenant.',
+    'Ça ressemble à des signes d’infection : fais voir la zone par un médecin aujourd’hui.',
+    'En attendant, bois de toutes petites gorgées d’eau en bouteille, souvent, et allonge-toi au frais.',
+    'En attendant, garde la zone propre et couverte, sans percer ni presser.',
+    'En attendant, ne t’appuie pas dessus, mets du froid enveloppé dans un linge et surélève la zone.',
+    'Si c’est tordu, très gonflé, ou si tu ne peux pas marcher ou t’appuyer dessus, vois un médecin.',
+    'Si ça devient rouge, chaud, gonflé ou qu’il y a du pus, vois un médecin : ce sont des signes d’infection.',
+    'Tordu, déformé, ou impossible de marcher dessus : ça peut être une fracture. Fais-le voir par un médecin dès aujourd’hui.'];
+  const src = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/source/fr.json'), 'utf8'));
+  for (const lang of ['en', 'es']) {
+    const tr = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/translations/' + lang + '.json'), 'utf8'));
+    for (const k of keys) {
+      assert.ok(src.includes(k), 'source : ' + k);
+      const v = tr[k];
+      assert.ok(v && v !== k, lang + ' : ' + k);
+      for (const s of [k, v]) {
+        assert.doesNotMatch(s, /[—–·→⟶➜➔⇒➡►▶]/, s);
+        assert.doesNotMatch(s, /\b(IA|AI|vous|votre|vos|usted|ustedes)\b/, s);
+        assert.doesNotMatch(s.replace(/\{\d\}/g, ''), /\d/, s);
       }
     }
   }

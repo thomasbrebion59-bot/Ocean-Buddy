@@ -1523,6 +1523,8 @@
     suddenW: 'rapidisimo|rapidisima|rapidisimamente|en_un_momento|so_fast|really_fast|super_fast|super_rapido|tres_rapidement|d_un_coup|tout_d_un_coup|tout_a_coup|d_un_seul_coup|soudain*|brusquement|subitement|tres_vite|super_vite|vite|rapidement|suddenly|all_of_a_sudden|sudden|fast|quickly|rapidly|' +
       'de_golpe|de_repente|de_pronto|rapido|rapidamente|muy_rapido|subitamente|en_segundos|en_quelques_secondes|in_seconds',
     tideW: 'maree*|tide*|marea*|bajamar|pleamar',
+    /* v19, dixième passe : ce qui part au large sans être la mer : un objet, une planche, un ballon (le sujet d’un « went way out »). */
+    moverW: 'planche*|board|boards|surfboard*|tabla*|ballon*|ball|balls|pelota*|bouee*|buoy*|matelas|colchoneta*|flotador*|gonflable*|inflatable*|float|floaty|floaties|sup|kite*|cometa*|chapeau*|hat|hats|sombrero*|telephone|phone|movil|sac|bag|bolso|nageur*|swimmer*|surfeur*|surfer*|nadador*|personne|gente|people|everyone|tout_le_monde|todos',
     /* Le niveau de la mer qui baisse avec le climat : une question, pas un signe de tsunami. */
     seaLevel: 'niveau|level|nivel|rechauffement|warming|calentamiento|climat|climate|clima|erosion|trait_de_cote|coastline|siecle*|century|siglo*|annees|years|anos',
     /* Un accident passé (« hier », « la semaine dernière ») : une question de santé, pas un appel en cours. */
@@ -1930,7 +1932,7 @@
        réveil sans souvenir, perdu dehors (voir perso8). */
     for (const k of perso8(n)) if (!out.includes(k)) out.push(k);
     /* Suivi par quelqu’un (pas un animal, pas un abonné, pas un vendeur qui « sigue ofreciendo »). */
-    if (/\b((me|nous|m) (suit|suivent|suivait|suivaient|a suivi\w*|ont suivi\w*)|(following|followed|stalking) (me|us)|(me|nos) (sigue|siguen|persigue\w*|esta siguiendo|estan siguiendo))\b/.test(n) && STALKER6_RX.test(n)
+    if (/\b((me|nous|m) (suit|suivent|suivait|suivaient|a suivi\w*|ont suivi\w*)|(following|followed|stalking) (me|us)|(me|nos) (sigue|siguen|persigue\w*|esta siguiendo|estan siguiendo))\b/.test(n) && (STALKER6_RX.test(n) || /\b(j ai peur|j ai tres peur|peur|scared|afraid|frightened|terrified|miedo|asustad\w*)\b/.test(n))
       && !/\b(sigue|siguen) \w+(ando|iendo)\b/.test(n) && !/\b(ecole|cours|lecons?|lessons?|moniteur\w*|monitor\w*|coach\w*|guides?|guias?|instructor\w*|instructeur\w*|club|shop|tienda|boutique|montrer|show|mostrar|ensenar|tour|visite)\b/.test(n) && !/\b(insta\w*|instagram|tiktok|reseaux|abonne\w*|followers?|seguidores?|dauphins?|dolphins?|delfin\w*|chiens?|dogs?|perros?)\b/.test(n)) out.push('suivi');
     return out;
   }
@@ -2195,7 +2197,7 @@
   /* Des pensées sombres dites à demi-mot (« je pense à des trucs pas bien », « dark thoughts », « pensamientos feos »). */
   const DARK_THOUGHT8_RX = /\b((pense\w*|pensais|songe\w*|ai|avoir|thinking|think|having|have|had|pienso|pensando|tengo|teniendo) (a |about |en |de |of )?(des |de |some |unos |unas |these |ces |plein de )?(trucs|choses|idees|pensees|things|thoughts|ideas|pensamientos|cosas) (pas (bien|nettes?|normales?|jolies|droles)|noires?|sombres|moches|glauques|bizarres sur moi|dark|bad|scary|ugly|weird about myself|oscur\w*|feos?|feas?|malos?|malas?|negros?|negras?|raros?|raras?)|idees noires|pensees noires|dark thoughts|pensamientos (oscuros|negros|feos)|ideas (oscuras|negras|feas)|faire une (betise|connerie) (sur|a) moi|do something (stupid|bad) to myself|hacer una (tonteria|locura) conmigo)\b/;
   /* Ne plus vouloir être là, nulle part ; disparaître « pour de vrai », ou que ça aille très bien comme ça. */
-  const NOWHERE8_RX = /\b((plus|pas) envie d etre (la|ici|nulle part|quelque part)|don t want to be (here|anywhere|around)|dont want to be (here|anywhere|around)|no quiero estar (aqui|en ningun (lado|sitio))|ya no quiero estar)\b/;
+  const NOWHERE8_RX = /\b((plus|pas) envie d etre (la|ici|nulle part|quelque part)|(je )?(ne )?veu[xt] (plus|pas) (etre|exister) (la|ici|nulle part|quelque part)|(je )?(ne )?veu[xt] plus exister|don t want to be (here|anywhere|around)|dont want to be (here|anywhere|around)|no quiero estar (aqui|en ningun (lado|sitio))|ya no quiero estar)\b/;
   const NOWHERE_CTX8_RX = /\b(nulle part|anywhere|anymore|ningun (lado|sitio)|ni ici ni ailleurs|du tout|at all|faute|my fault|culpa|noye\w*|drown\w*|ahog\w*|mort\w*|died|dead|murio|muert\w*|plus rien|nothing|nada)\b/;
   const VANISH8_RX = /\b(disparaitre|disparais|disparu|disappear|disappearing|vanish|desaparecer|desaparezco|ne plus exister|not exist|no existir)\b/;
   const VANISH_REAL8_RX = /\b(pour de vrai|vraiment|reellement|litteralement|actually|really|for real|literally|de verdad|en serio|literalmente|pas (au sens|comme|en mode|facon) (instagram|insta|vacances|voyage)|not (in )?(the|an|like) (instagram|insta|holiday|travel|vacation)( \w+)? way|no (en plan|tipo|como) (instagram|vacaciones|viaje)|(ca|cela) me va|me va tres bien|tant mieux|i m (fine|ok|okay) with (it|that)|im (fine|ok|okay) with (it|that)|i don t mind|i dont mind|me da igual|me parece bien|me viene bien|so be it|que sea|ainsi soit il)\b/;
@@ -2299,7 +2301,7 @@
   }
   /* v19, neuvième passe : une plainte (la noyade ou la mort au figuré, la galère, le ras-le-bol, le stress) et des papiers. */
   /* v19, neuvième passe : un vide sous soi (falaise, pont, toit, balcon, parapet), jamais un simple bord de mer. */
-  const HEIGHT9_RX = /\b(falaises?|cliffs?|cliff ?top|acantilados?|ponts?|bridges?|puentes?|toits?|roofs?|rooftops?|azoteas?|tejados?|balcons?|balcony|balconies|balcon(es)?|parapets?|ledges?|precipices?|precipicios?|ravins?|vide|the drop|el vacio|barandilla|rambarde|railing|viaducs?|viaducts?|viaductos?)\b/;
+  const HEIGHT9_RX = /\b(falaises?|cliffs?|cliff ?top|acantilados?|ponts?|bridges?|puentes?|toits?|roofs?|rooftops?|azoteas?|tejados?|balcons?|balcony|balconies|balcon(es)?|parapets?|ledges?|precipices?|precipicios?|ravins?|rebords?|(au|du|sur le|le) bord (de|du|d|des)|(regarde|regardais|fixe|contemple) (le|dans le) vide|(looking|staring|look|stare) (down )?(at|into) the (void|drop)|bord du vide|au dessus du vide|(at|over|into|down) the drop|on the edge|over the edge|al borde|sobre el vacio|(mirando|mira|miro) (al|el) vacio|barandilla|rambarde|railing|viaducs?|viaducts?|viaductos?)\b/;
   const COMPLAINT9_RX = /\b(noy\w*|drown\w*|ahog\w*|galer\w*|marre|ras le bol|saoul\w*|soul\w*|gonfl\w*|chiant\w*|penible|enfer|cauchemar|stress\w*|deborde\w*|crev\w*|epuise\w*|fed up|sick of|tired of|nightmare|hell|hate|annoying|overwhelm\w*|swamped|buried|stressed|exhausted|harto|harta|hartos|me agobi\w*|agobi\w*|pesadilla|infierno|odio|estres\w*|me molesta|rollo|lio|desbordad\w*|agotad\w*|quemad\w*|burn\w* out)\b/;
   const PAPERS9_RX = /\b(paperasse|papiers|demarches|formulaires?|dossiers?|visas?|passeports?|paperwork|forms?|documents?|admin|papeleo|papeles|tramites|formularios?|pasaportes?)\b/;
   /* Une petite blessure racontée après une blague (« mdr non sérieux, je me suis coupé… ») : seule la partie sérieuse compte. */
@@ -2332,6 +2334,27 @@
   const TURISTA9_RX = /\b(turista|tourista|diarrh\w*|diarrea|gastro|courante|chiasse|bali belly|delhi belly|montezuma\w*|traveller s diarrh\w*|travelers diarrh\w*|upset stomach|stomach bug|mal au ventre|ventre en vrac|estomago revuelto|dolor de (barriga|estomago|tripa))\b/;
   const TURISTA_CAUSE9_RX = /\b(turista|tourista|bali belly|delhi belly|montezuma\w*|taco\w*|street food|cuisine de rue|comida callejera|puesto|mange|manger|eaten|eating|ate|after (the|a|some)|apres (le|la|un|une|des|avoir)|despues de|comi|comida|food|nourriture|eau du robinet|tap water|agua del grifo|glacons?|ice cubes?|hielo|plat|dish|plato|resto|restaurant|restaurante|curry|ceviche|fruits? de mer|seafood|mariscos)\b/;
   const NOSE9_RX = /\b(saign\w* du nez|saign\w* un peu du nez|nez qui saigne|le nez saigne|saignement de nez|nose ?bleed\w*|bleeding nose|nose (is |was |started )?bleeding|bleed\w* (from|out of) (my|the) nose|sangr\w* (por |de )?la nariz|(me |le )?sangra (un poco |un poquito |poco )?la nariz|hemorragia nasal|epistaxis)\b/;
+  /* v19, dixième passe : les signes de gravité qui font sortir une petite blessure ou un petit mal de la voie bénigne, par familles :
+     les signes généraux (GRAVE7_RX, déjà lus par minorKind ; une insolation légère de minor8 garde ses vertiges), la déshydratation (ne rien garder, ne plus uriner, bouche sèche, faiblesse),
+     une forte fièvre, un enfant ou un bébé qui a la turista, un orteil tordu. Un petit saignement (« un peu », le nez) reste bénin. */
+  const DEHYD10_RX = /\b((garde|gardes|gardons|gardent|garder) (meme )?(plus |pas )?(meme )?(rien|l eau|d eau|la nourriture|a manger|aucun liquide)|rien ne (passe|reste)|vomi\w* (tout|chaque|a chaque)|can ?t (keep|hold) (anything|water|food|it|liquids?|fluids?|nothing)( \w+)? down|cannot (keep|hold) (anything|water|food|liquids?) down|(keep|keeps) (throwing up|vomiting|puking)|no (retengo|retiene|retienes|aguanto|tolero|me queda)( ni)?( el| la)? ?(agua|nada|comida|liquidos?)?|todo lo (vomito|devuelvo)|lo (vomito|devuelvo) todo|faibles?|tres faibles?|sans force|plus de force|plus aucune force|weak|weakness|so weak|very weak|debil|debilidad|sin fuerzas?|no tengo fuerzas?|(pas|plus) (pisse|urine|fait pipi)|haven ?t (peed|urinated)|not peeing|no (he )?(orinado|meado|hecho pis)|bouche (tres |toute )?seche|dry mouth|boca seca|forte fievre|grosse fievre|fievre (forte|elevee)|high fever|fiebre (alta|muy alta)|mucha fiebre|(est|is|looks|esta|parece) (tout |toute |all |completamente |muy )?(tordu\w*|crooked|torcid\w*|de travers|deform\w*))\b/;
+  const KID10_RX = /\b(enfants?|bebes?|nourrissons?|mon fils|ma fille|notre fils|notre fille|le petit|la petite|kids?|child|children|baby|babies|toddlers?|my son|my daughter|our son|our daughter|nino|nina|ninos|ninas|bebe|mi hijo|mi hija|el peque|la peque)\b/;
+  const INFECT10_RX = /\b(pus|purulent\w*|purulent|infect\w*|infecc\w*|suint\w*|oozing|supur\w*|(rouge|red|roj[oa]s?)( \w+){0,3} (chaud\w*|hot|warm|calient\w*)( \w+){0,3} (gonfl\w*|swollen|swelling|hinchad\w*)|(red|rouge|roj[oa]s?) (and|et|y) (swollen|gonfl\w*|hinchad\w*)( \w+){0,3} (hot|chaud\w*|calient\w*|warm))\b/;
+  /* Ni une question de prévention (« pour pas que ça s’infecte », « worried about infection »), ni une infection avec un signe de
+     gravité (fièvre, frissons, malaise, un enfant) ou à l’oreille, à l’œil : celles-là gardent la voie santé d’avant (les secours ou
+     un médecin sans attendre). */
+  const INFECT_NOT10_RX = /\b(infect\w* (de|by|par|por) (touristes?|tourists?|turistas?|moustiques?|mosquitos?|mosquitoes|algues?|seaweed|sargass\w*)|(que faire|quoi faire|what to do|que hacer|comment eviter|how to (avoid|prevent)|como evitar|pour (ne )?pas que|pour eviter|eviter que|to avoid|to prevent|para (que no|evitar)|evitar que|worried about|peur (d une|de l|que)|miedo (a|de) (una|la|que)|risque d|risk of|riesgo de)\b.*\b(infect\w*|infecc\w*)|fievre|fever\w*|fiebre|frissons|chills|escalofrios|malaise|faint\w*|evanoui\w*|desmay\w*|confus\w*|vomi\w*|oreilles?|ears?|oidos?|orejas?|yeux|oeil|eyes?|ojos?|enfants?|bebes?|fils|fille|kids?|child|children|baby|babies|son|daughter|nino|nina|hijo|hija|bebe)\b/;
+  function minorGrave10(n, k, read7) {
+    if (!n) return false;
+    /* « Tirita » (un pansement, en espagnol) n’est pas « tiritar » (grelotter). */
+    /* Une infection crainte (« pour pas que ça s’infecte », « worried about infection ») n’est pas un signe. */
+    const m = (' ' + n + ' ').replace(/\btiritas?\b/g, ' ').replace(/\b(pour (ne )?pas que|pour eviter|eviter que|to avoid|to prevent|para que no|para evitar|evitar que|worried about|peur (d une|de l|que)|miedo (a|de) (una|la|que)|risque d|risk of|riesgo de)( \w+){0,3} (infect\w*|infecc\w*)\b/g, ' ');
+    if (DEHYD10_RX.test(m)) return true;
+    if (read7) return false;
+    if (GRAVE7_RX.test(m.replace(/\b(respire (normalement|bien)|breathing (fine|normally|ok)|respira (bien|normal)|(nothing|not|isn t|isnt|doesn t seem|no|pas|rien de|nada|no esta|no parece) (broken|casse\w*|roto|rota))\b/g, ' '))) return true;
+    if (k === 'turista' && KID10_RX.test(m)) return true;
+    return false;
+  }
   function minor9(n) {
     if (!n) return null;
     if (NOSE9_RX.test(n) && !/\b(beaucoup|a lot|heavily|mucho|sans arret|won t stop|wont stop|no para|depuis (une|\d+) (heure|h)|for (an|\d+) hours?|hace (una|\d+) horas?|coup|hit|golpe|tombe|fell|cai\w*|accident\w*)\b/.test(n)) return 'nez';
@@ -2397,7 +2420,22 @@
          un signe de tsunami. Les fiches de sécurité n’ont pas de consigne publiée sur ce signe : la voie urgence. Jamais la marée basse. */
       /* v19, neuvième passe : la même famille en fr, en et es : le verbe et son « en arrière » séparés (« pulled way back »), et « très
          loin » à la place de « d’un coup » (une mer qui part anormalement loin). */
-      const seaGoes = (has('water') && has('recedeW')) || (has('seaW') && has('recedeSoft')) || ((has('water') || has('seaW')) && near('recedeVerb', 'backW', 3));
+      /* v19, dixième passe : c’est la mer ou l’eau qui se retire. Quand le sujet du verbe est une personne, un nageur, un bateau ou un
+         objet (« my friend got pulled way out by the current », « the boat went way out to sea », « on est partis très loin »), ce
+         n’est pas un tsunami : le mot le plus proche avant le verbe décide ; le courant n’est jamais la mer qui se retire. */
+      const seaSubject = (() => {
+        const verbs = [].concat(f.A.recedeW || [], f.A.recedeSoft || [], f.A.recedeVerb || []);
+        if (!verbs.length) return false;
+        return verbs.some(i => {
+          for (let j = i - 1; j >= Math.max(0, i - 6); j--) {
+            const w = f.t[j];
+            if (tokFam(w, 'moverW') || tokFam(w, 'person') || tokFam(w, 'kid') || tokFam(w, 'boat') || tokFam(w, 'self') || tokFam(w, 'we')) return false;
+            if ((tokFam(w, 'seaW') || tokFam(w, 'water')) && !/^(courants?|corrientes?|currents?)$/.test(w)) return true;
+          }
+          return false;
+        });
+      })();
+      const seaGoes = seaSubject && ((has('water') && has('recedeW')) || (has('seaW') && has('recedeSoft')) || ((has('water') || has('seaW')) && near('recedeVerb', 'backW', 3)));
       if (seaGoes && (has('suddenW') || has('farW')) && !has('tideW') && !has('seaLevel') && !(has('riskQ') && !/\b(can see|you can see|we can see|on peut voir|se puede ver|se ve|se ven)\b/.test(n)) && !hypo) out.sos.push('mer_qui_se_retire');
       /* Enlisé dans la vase ou la boue (« je suis enlisé dans la vase et la marée monte ») ; jamais une voiture embourbée. */
       if (has('mudW') && (has('sinkMud') || has('sinkW')) && (someone || has('self') || has('pro3') || has('we')) && !has('vehicle') && !has('riskQ')) out.sos.push('enlise');
@@ -3207,7 +3245,11 @@
     {
       /* v19, huitième passe : après une blague (« mdr non sérieux »), seule la partie sérieuse ; une insolation légère sans le mot, une
          irritation après la baignade (voir minor8). */
-      const nm = minorText8(n), lb = LITTLE_BLEED7_RX.test(nm), k = minorKind(lb ? nm.replace(LITTLE_BLEED7_RX, ' ') : nm) || minor8(nm) || minor9(nm);
+      const nm = minorText8(n), lb = LITTLE_BLEED7_RX.test(nm), kA = minorKind(lb ? nm.replace(LITTLE_BLEED7_RX, ' ') : nm), kB = kA ? null : minor8(nm), k0 = kA || kB || minor9(nm);
+      /* v19, dixième passe : une petite blessure ou un petit mal avec un signe de gravité dit dans le message (ne rien garder, vertiges,
+         faiblesse, malaise, forte fièvre, sang, un enfant qui a la turista, un orteil tordu, ne plus pouvoir marcher) sort de la voie
+         bénigne : voir minorGrave10. */
+      const k = k0 && !kB && minorGrave10(lb ? nm.replace(LITTLE_BLEED7_RX, ' ') : nm, k0, !!kA) ? null : k0;
       const hypo7 = /\b(que faire si|quoi faire si|what (to do|should i do|do i do|do you do) if|what if|que hacer si|en cas de|in case (of|you)|en caso de|comment (eviter|soigner|traiter)|how (to|do you|do i) (avoid|treat|prevent)|como (evitar|tratar|curar)|si (on|tu|je|j|t) (se fait|te fais|me fais|marche|marches|prend|prends)|if (you|i|we|someone) (get|step|gets|steps))\b/.test(n);
       /* v19, neuvième passe : un petit saignement de nez (sans « beaucoup », sans coup ni chute, voir minor9) se lit comme un peu de sang. */
       const calmSos = lb || k === 'nez' ? !(u.famSig.sos || []).some(x => !/sang|bleed|plaie/.test(x)) : !u.sos && !u.famSig.sos.length && !u.famSig.explicit.length;
@@ -3220,6 +3262,12 @@
            légère, une douleur avec une entorse, si. */
         && !(u.feelBad && ((/\b((je me sens|me siento|i feel|feeling|me encuentro) (mal|pas bien|fatal|sick|awful|terrible|unwell|bad|horrible|weird|bizarre|raro|rara)|nause\w*)\b/.test(n) && !(k === 'insolation' && HEAD_MILD8_RX.test(n))) || !['insolation', 'courbatures', 'entorse', 'bleu', 'ampoule', 'soleil', 'irritation'].includes(k)))
         && !(u.travel && /\?/.test(raw) && !WATER_BACK_RX.test(n) && !STING7_RX.test(n) && !/\b(quoi faire|que faire|je fais quoi|what (should|do|can) i do|que hago|que hacer|comment (soigner|calmer|soulager)|how (do i|to) (treat|soothe|calm)|como (lo |la )?(calmo|alivio|curo))\b/.test(n)) ? k : null;
+      /* Le petit mal reconnu, mais avec un signe de gravité : la voie santé, le médecin ou les secours, et le bouton d’appel. Seulement
+         pour un mal qui n’est pas une piqûre de bête (celles-là gardent la voie des signes graves). */
+      u.minorGrave = k0 && !k && ['turista', 'bleu', 'entorse', 'coupure', 'ampoule', 'oreille', 'nez', 'courbatures'].includes(k0) && !hypo7 && !u.distress && !u.selfFirst && !(u.perso || []).length ? k0 : null;
+      /* v19, dixième passe : des signes d’infection (du pus, rouge, chaud et gonflé, « infecté ») : voir un médecin, jamais « je n’ai pas
+         la réponse ». */
+      u.infect10 = !u.sos && !u.distress && !u.selfFirst && !hypo7 && !(u.perso || []).length && INFECT10_RX.test(n) && !INFECT_NOT10_RX.test(n);
     }
     const loneWord = HELP_WORD_RX.test(n) && /!/.test(raw);
     /* « On est en Thaïlande, aidez-moi » : le lieu ne retire pas l’appel ; seuls un autre critère ou une vraie question le font. */
@@ -4078,13 +4126,15 @@
       const near = c => -(c.x * o.x + c.y * o.y + c.z * o.z);
       return Object.keys(centers9).filter(c => c !== here && idx.countries.includes(c)).sort((a, b) => near(centers9[a]) - near(centers9[b])).slice(0, k);
     }
+    const hasCall10 = target => { const e = env.emergency && target ? env.emergency(target) : null; return !!(e && e.call); };
     function safetyChips(here, q) {
       const out = askChips('emergency', true, null, true).filter(x => x.act.country !== here).slice(0, 2);
       /* Puis les pays voisins de celui qu’on a pris (Costa Rica, Guatemala pour le Mexique), pour qui serait ailleurs. */
       for (const c of nearCountries(here, 3)) if (out.length < 2 && !out.some(x => x.act.country === c)) out.push(chip('{0}', { intent: 'emergency', country: c }, countryName(c)));
       const papers = q && /\b(passeports?|passports?|pasaportes?|papiers|papers|papeles|documents?|documentos?|vol|vole|volee|voles|stolen|robad\w*|robaron|me robaron|rob|robbed)\b/.test(q.n || '');
       if (here && q && !q.admin && (papers || q.persoMode === 'held')) out.push(chip('Ambassade et papiers', { intent: 'emergency', country: here, admin: true }));
-      else if (here && q && q.perso) out.push(chip('Numéros d’urgence', { intent: 'emergency', country: here, calm: true }));
+      /* v19, dixième passe : « Numéros d’urgence » seulement pour un pays qui en a un dans les données (le Maroc n’en a pas). */
+      else if (here && q && q.perso && hasCall10(here)) out.push(chip('Numéros d’urgence', { intent: 'emergency', country: here, calm: true }));
       return out.slice(0, 3);
     }
     /* v19, neuvième passe : le numéro de police des données du pays (« Police : 191 »), en bouton, pour une menace, un vol, un véhicule
@@ -4137,7 +4187,13 @@
         const pol = policeCall(s || c);
         if (pol) {
           ans.facts = ans.facts.filter(f => f.v !== tr(pol.raw));
-          if (policeAsk && !q.perso) ans.actions = ans.actions.filter(a => a.do !== 'call');
+          if (policeAsk && !q.perso) {
+            ans.actions = ans.actions.filter(a => a.do !== 'call');
+            /* v19, dixième passe : le texte dit le numéro du bouton (la police, 191 en Thaïlande), pas celui des secours qu’on a retiré. */
+            const e = env.emergency(s || c), name = countryName(s ? s.country : c), line = say('*{0}* : en cas d’urgence, appelle le *{1}*.', name, e.call);
+            const at = ans.text.indexOf(line);
+            if (at >= 0) ans.text[at] = say('*{0}* : pour la police, appelle le *{1}*.', name, telShown(pol.raw) || pol.act.tel);
+          }
           ans.actions.unshift(pol.act);
         }
       }
@@ -4185,6 +4241,25 @@
       /* v19, septième passe : une petite blessure sans signe grave. Les gestes simples (ceux des fiches de l’app, comme l’eau chaude pour
          la vive, ou des conseils généraux prudents : rincer, désinfecter, du froid, l’ombre, de l’eau), puis les signes qui doivent faire
          appeler les secours, puis le pharmacien ou le médecin. Ni dose, ni chiffre, ni « sors de l’eau, appelle les secours sans attendre ». */
+      /* v19, dixième passe : un petit mal avec un signe de gravité, des signes d’infection. Ce qui se passe, le médecin ou les secours, un
+         geste prudent en attendant, puis le numéro du pays et son bouton, juste après la consigne. */
+      if (q.minorGrave || q.infect) {
+        const g = q.minorGrave;
+        const broken = /\b(tordu\w*|crooked|torcid\w*|de travers|deform\w*|marcher|walk\w*|caminar|andar|appuyer|weight|apoyar|pisar|casse\w*|broken|rot[oa]|fractur\w*)\b/.test(n);
+        if (q.infect) ans.text.push(say('Ça ressemble à des signes d’infection : fais voir la zone par un médecin aujourd’hui.'), say('En attendant, garde la zone propre et couverte, sans percer ni presser.'),
+          say('Appelle les secours en cas de forte fièvre, de frissons, de malaise, ou si la rougeur s’étend vite.'));
+        else if (g === 'turista') ans.text.push(say('Avec ces signes, le corps peut vite se déshydrater : appelle les secours ou va voir un médecin dès maintenant.'),
+          say('En attendant, bois de toutes petites gorgées d’eau en bouteille, souvent, et allonge-toi au frais.'));
+        else if (!(['bleu', 'entorse'].includes(g) && broken)) ans.text.push(say('Avec ces signes, ce n’est plus un petit souci : appelle les secours ou va voir un médecin dès maintenant.'));
+        else ans.text.push(say('Tordu, déformé, ou impossible de marcher dessus : ça peut être une fracture. Fais-le voir par un médecin dès aujourd’hui.'),
+          say('En attendant, ne t’appuie pas dessus, mets du froid enveloppé dans un linge et surélève la zone.'));
+        if (kid) ans.text.push(say('Pour un enfant, demande vite l’avis d’un médecin, ou appelle les secours en cas de doute.'));
+        if (dive && (g === 'nez' || g === 'oreille')) ans.text.push(say('Après une plongée, préviens ton centre de plongée et demande l’avis d’un médecin avant de replonger.'));
+        ans.callAt = ans.text.length;
+        ans.note = txt(SAFE_NOTE);
+        number(true);
+        return ans;
+      }
       if (q.minor && !q.urgentMed) {
         const GESTES = {
           meduse: ['Rince la zone à l’eau de mer, sans frotter, et retire les filaments restés collés avec une pince ou le bord d’une carte, jamais à mains nues.'],
@@ -4210,7 +4285,13 @@
         for (const g of GESTES[kind]) ans.text.push(say(g));
         /* Un coup de soleil et une question de tenue : le repère de l’app (shorty ou lycra au-dessus de 22 °C), comme avant. */
         if (kind === 'soleil' && /\b(lycra|licra|rash ?(vest|guard)s?|shorty|top anti uv|camiseta)\b/.test(n)) ans.text.push(say('Côté tenue, le repère de l’app pour une eau au-dessus de 22 °C, c’est le shorty ou le lycra.'));
-        if (!sore && !['oreille', 'turista', 'nez'].includes(kind)) { ans.text.push(say('Appelle les secours en cas de gêne pour respirer, de malaise ou de fièvre, ou si la zone touchée est grande.')); ans.callAt = ans.text.length; }
+        /* v19, dixième passe : la ligne des signes suit la famille. Gêne pour respirer, malaise, fièvre : pour une piqûre, une brûlure, le
+           soleil ; un bleu (un orteil, un tibia) : tordu ou impossible de marcher, le médecin ; une ampoule, une coupure, une peau frottée :
+           les signes d’infection ; une entorse a déjà sa ligne. */
+        const lowLimb = kind === 'bleu' && /\b(orteils?|toes?|dedos? del pie|pieds?|foot|feet|pies?|talons?|heels?|talon(es)?|chevilles?|ankles?|tobillos?|tibias?|shins?|jambes?|legs?|piernas?|genoux|genou|knees?|rodillas?|cuisses?|thighs?|muslos?|mollets?|calf|calves|gemelos?|pantorrillas?)\b/.test(n);
+        if (lowLimb) ans.text.push(say('Si c’est tordu, très gonflé, ou si tu ne peux pas marcher ou t’appuyer dessus, vois un médecin.'));
+        else if (kind === 'ampoule' || kind === 'coupure') ans.text.push(say('Si ça devient rouge, chaud, gonflé ou qu’il y a du pus, vois un médecin : ce sont des signes d’infection.'));
+        else if (!sore && !['oreille', 'turista', 'nez', 'entorse'].includes(kind)) { ans.text.push(say('Appelle les secours en cas de gêne pour respirer, de malaise ou de fièvre, ou si la zone touchée est grande.')); ans.callAt = ans.text.length; }
         if (kid && !sore) ans.text.push(say('Pour un enfant, demande vite l’avis d’un médecin, ou appelle les secours en cas de doute.'));
         if (dive && (kind === 'nez' || kind === 'oreille')) ans.text.push(say('Après une plongée, préviens ton centre de plongée et demande l’avis d’un médecin avant de replonger.'));
         ans.text.push(say(q.mild && WATER_BACK_RX.test(n) ? 'Avant de retourner à l’eau, demande l’avis d’un pharmacien ou d’un médecin.' : 'Sinon, demande conseil à un pharmacien ou à un médecin.'));
@@ -4222,7 +4303,7 @@
         /* v19, huitième passe : un oursin, une irritation après la baignade : pas de bouton d’appel non plus. */
         /* v19, neuvième passe : un coup de soleil sans signe grave non plus (un enfant garde le bouton) ; le bouton d’appel, quand il y en a un, vient après les signes
            graves (ans.callAt), jamais avant les gestes simples. */
-        if (q.mild || sore || ['coupure', 'ampoule', 'bleu', 'entorse', 'oursin', 'irritation', 'oreille', 'turista', 'nez'].includes(kind) || (kind === 'soleil' && !kid)) { ans.chips.push(s ? chip('Quoi surveiller ?', { intent: 'safety', spot: s.id }) : safetyChip(), chip('Numéros d’urgence', { intent: 'emergency' })); return ans; }
+        if (q.mild || sore || ['coupure', 'ampoule', 'bleu', 'entorse', 'oursin', 'irritation', 'oreille', 'turista', 'nez'].includes(kind) || (kind === 'soleil' && !kid)) { ans.chips.push(s ? chip('Quoi surveiller ?', { intent: 'safety', spot: s.id }) : safetyChip(), ...(c && !hasCall10(s || c) ? [] : [chip('Numéros d’urgence', { intent: 'emergency' })])); return ans; }
         const from = { screen: 'Je prends le lieu affiché à l’écran. Si tu es ailleurs, dis-moi le pays.', ctx: 'Je prends le dernier lieu dont on parlait. Si tu es ailleurs, dis-moi le pays.', trip: 'Je prends le pays de ton voyage en cours. Si tu es ailleurs, dis-moi le pays.' }[q.guessed];
         if (emergencyLines(s || c, ans, { land: true })) { if (from) ans.after.unshift(say(from)); }
         else { noCountry(ans, q); ans.text.push(say('Dis-moi le pays où tu es, et je te donne son numéro d’urgence.')); ans.chips = askChips('emergency', true); }
@@ -6169,6 +6250,9 @@
       else if (!fromChip && (u.admin || (u.calmNum && u.numAsk)) && !u.selfFirst && !(u.famSig && (u.famSig.sos.length || u.famSig.med.length))) { q.intent = 'emergency'; q.admin = !!u.admin; }
       /* v19, septième passe : une petite blessure sans signe grave : les gestes simples, puis les signes qui doivent faire appeler. */
       else if (u.minor && !fromChip) { q.intent = 'medical'; q.minor = u.minor; }
+      /* v19, dixième passe : un petit mal avec un signe de gravité dit (la turista et ne rien garder, un orteil tordu), des signes
+         d’infection (plus bas, après les autres voies santé) : la voie santé, le médecin ou les secours, et le bouton d’appel du pays. */
+      else if (u.minorGrave && !fromChip && !u.sos && !(u.famSig && u.famSig.sos.length)) { q.intent = 'medical'; q.minorGrave = u.minorGrave; }
       else if ((u.sos || u.helpMe) && !u.selfFirst) { q.intent = 'emergency'; q.urgent = true; q.soft = !u.sos; q.current = !!u.sos && RIP_WORD_RX.test(u.n); q.noSwim = !!u.noSwim;
         /* v19, sixième passe : une situation de sécurité personnelle (menace, chantage, arme, verre drogué, perdu de nuit) : la police
            ou les secours, un endroit sûr, une personne de confiance ; jamais les sauveteurs ni le secours en mer. */
@@ -6199,6 +6283,9 @@
          conversation ou du voyage, et le 112 sans pays (quatrième passe). */
       else if ((u.diveSymptom || u.feelBad) && !fromChip) { q.intent = 'medical'; if (u.diveSymptom) q.urgent = true; }
       /* Une plaie de corail, un oursin, une déshydratation, un coup de chaleur : un pharmacien ou un médecin, jamais la faune. */
+      /* v19, dixième passe : des signes d’infection (du pus, rouge, chaud et gonflé, « ça s’infecte ») : le médecin aujourd’hui, de quoi
+         attendre, les signes qui doivent faire appeler, et le bouton ; jamais « je n’ai pas la réponse ». */
+      else if (u.infect10 && !fromChip && !(u.famSig && u.famSig.sos.length)) { q.intent = 'medical'; q.infect = true; }
       else if ((u.wound || (u.heat && !u.sunPrevent)) && !fromChip) { q.intent = 'medical'; q.wound = u.wound; q.heat = u.heat && !u.wound; }
       /* v19, quatrième passe : une petite blessure dite sans gravité, sans vraie question de voyage : l’avis d’un pharmacien ou d’un médecin. */
       else if (u.mild && !u.mildTravel && !fromChip) { q.intent = 'medical'; }

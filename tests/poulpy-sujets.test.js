@@ -1592,7 +1592,8 @@ for (const [n, [want, list]] of Object.entries(URG)) SECONDE.push([+n, URG_TITLE
     if (want === 'distress') assert.match(text(a), DISTRESS_FIRST[lang], q);
     if (want === 'risk') assert.match(text(a), /^(Je ne te le conseille pas|I would not advise it|No te lo aconsejo)/, q);
     /* v19, septième passe : une petite blessure (plaie de corail, oursin) commence par les gestes simples. */
-    if (want === 'medical') { assert.match(text(a), /^(Je ne donne pas de conseil médical|I do not give medical advice|No doy consejos médicos|Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos)/, q); assert.doesNotMatch(text(a), /faune|Wildlife|fauna|Oursins :|forecast/, q); }
+    /* v19, dixième passe : une plaie qui s’infecte commence par les signes d’infection et le médecin. */
+    if (want === 'medical') { assert.match(text(a), /^(Je ne donne pas de conseil médical|I do not give medical advice|No doy consejos médicos|Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos|Ça ressemble à des signes d’infection|These look like signs of infection|Parecen signos de infección)/, q); assert.doesNotMatch(text(a), /faune|Wildlife|fauna|Oursins :|forecast/, q); }
     noCard(a, q); assert.doesNotMatch(text(a), DEAD_END, q);
   }
 }]);
