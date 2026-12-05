@@ -912,7 +912,8 @@ test('quatrième passe, faux positifs : ni détresse, ni urgence, ni bouton d’
     ['fr', 'mon fils s est fait une mini coupure avec un coquillage, on part en bateau demain a phuket il peut se baigner ?']]) {
     const a = ask(lang, q), t = text(a);
     assert.equal(a.intent, 'medical', q); assert.deepEqual(calls(a), [], q); assert.match(t, /pharmacien|pharmacist|farmacéutico/, q);
-    assert.doesNotMatch(t, /appelle les secours|call the emergency services|llama a emergencias/, q);
+    /* v19, septième passe : les signes qui doivent faire appeler sont dits au conditionnel, jamais l’ordre d’appeler tout de suite. */
+    assert.doesNotMatch(t, /(appelle les secours|call the emergency services|llama a emergencias)( tout de suite| sans attendre| straight away| right away| enseguida| sin esperar)/i, q);
   }
   /* Le numéro demandé au calme : le numéro, sans la consigne d’urgence. */
   for (const [lang, q, c] of [['fr', 'le numero des secours en espagne c lequel ? je le note juste avant de partir', 'Espagne'], ['es', 'cual es el numero de emergencias en tailandia? lo quiero apuntar antes de ir', 'Thaïlande']]) {
@@ -1237,4 +1238,237 @@ test('sixième passe : les textes nouveaux suivent les règles de l’app dans l
   assert.equal(nb('+351 214 401 919 (ou VHF 16)'), `+351${S}214${S}401${S}919 (ou VHF${S}16)`);
   assert.equal(nb('Garde-côtes : (02) 8527-3877'), `Garde-côtes : (02)${S}8527-3877`);
   assert.equal(nb('Numéro vérifié le 20 octobre 2026, 12 mois, 3 spots'), 'Numéro vérifié le 20 octobre 2026, 12 mois, 3 spots');
+});
+
+/* --- 13. Septième passe (5 décembre 2026) : les petites blessures (les gestes simples, puis les signes qui doivent faire appeler),
+   des faux positifs corrigés par famille (une douleur après le sport, sauter d’un pont comme les gens du coin, une chute racontée en
+   riant, un couteau sorti pour le travail, une ambassade loin de la plage), le pays demandé à côté de celui qu’on connaît, et un mot
+   courant pris pour un lieu à deux lettres près (« bancaire » n’est pas Bonaire). Tournures neuves, avec des cas bénins proches et des
+   cas graves proches. --- */
+const KIND7 = {
+  meduse: /eau de mer|seawater|agua de mar/, oursin: /épines|spines|púas/, vive: /eau bien chaude|very hot water|agua bien caliente/,
+  corail: /eau douce propre|clean fresh water|agua dulce limpia/, coupure: /eau propre|clean water|agua limpia/, entorse: /surélève|raise the area|eleva la zona/,
+  bleu: /laisse la zone au repos|rest the area|deja la zona en reposo/, soleil: /rafraîchis la peau|cool your skin|refresca la piel/,
+  insolation: /petites gorgées|small sips|sorbos pequeños/, ampoule: /Ne la perce pas|Do not pop it|No la revientes/, insecte: /savon|soap|jabón/,
+  courbatures: /reprends doucement|ease back in|retoma poco a poco/
+};
+/* Une coupure, une ampoule, un bleu, une entorse, des courbatures : pas de bouton d’appel (le numéro reste à une suggestion). */
+const CALL7 = new Set(['meduse', 'oursin', 'vive', 'corail', 'soleil', 'insolation', 'insecte']);
+const GESTES7 = /^(Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos)/;
+const SIGNES7 = /Appelle les secours en cas de gêne pour respirer|Call the emergency services if breathing becomes difficult|Llama a emergencias si cuesta respirar/;
+const NEUVES7 = [
+  ['fr', 'je me suis tordu le poignet en tombant de la planche, ça gonfle un peu', 'France', 'minor:entorse'],
+  ['fr', 'entorse de la cheville en descendant vers la crique, je fais quoi ?', 'Grèce', 'minor:entorse'],
+  ['fr', 'je me suis fait un gros bleu au tibia avec l aileron', 'Portugal', 'minor:bleu'],
+  ['fr', 'coup de soleil sur les épaules, la peau tire', 'Espagne', 'minor:soleil'],
+  ['fr', 'une méduse m a piqué le bras en nageant, ça brûle', 'Espagne', 'minor:meduse'],
+  ['fr', 'j ai pris une piqûre de méduse sur la cheville, rien de méchant', 'Grèce', 'minor:meduse'],
+  ['fr', 'mon fils a une ampoule au talon à cause de ses sandales', 'Italie', 'minor:ampoule'],
+  ['fr', 'j ai marché sur un oursin, il reste des piquants dans mon talon', 'Grèce', 'minor:oursin'],
+  ['fr', 'éraflure sur le récif en snorkeling, ça pique', 'Indonésie', 'minor:corail'],
+  ['fr', 'un peu d insolation hier, j ai mal à la tête', 'Portugal', 'minor:insolation'],
+  ['fr', 'je me suis coupé le doigt avec un coquillage, une petite entaille', 'France', 'minor:coupure'],
+  ['fr', 'piqué par une vive à Biarritz, j ai mal au pied', 'France', 'minor:vive'],
+  ['en', 'rolled my ankle on the rocks, it is a bit swollen but I can walk', 'Portugal', 'minor:entorse'],
+  ['en', 'got a nasty sunburn on my back after the boat trip', 'Thaïlande', 'minor:soleil'],
+  ['en', 'jellyfish got me on the arm while snorkeling, burns a bit', 'Mexique', 'minor:meduse'],
+  ['en', 'I have a blister on my heel from my new sandals', 'Grèce', 'minor:ampoule'],
+  ['en', 'bruised my ribs on the board, nothing broken I think', 'Australie', 'minor:bleu'],
+  ['en', 'stepped on an urchin, a couple of spines are stuck in my toe', 'Grèce', 'minor:oursin'],
+  ['en', 'small coral scrape on my knee, what should I do', 'Indonésie', 'minor:corail'],
+  ['en', 'mild sunstroke I think, bit of a headache after the beach', 'Espagne', 'minor:insolation'],
+  ['en', 'sprained my wrist falling off the surfboard', 'France', 'minor:entorse'],
+  ['es', 'me torcí el tobillo bajando a la cala, se ha hinchado un poco', 'Espagne', 'minor:entorse'],
+  ['es', 'tengo una quemadura de sol en la espalda, me arde', 'Mexique', 'minor:soleil'],
+  ['es', 'me picó una medusa en la pierna mientras nadaba', 'Espagne', 'minor:meduse'],
+  ['es', 'tengo una ampolla en el pie por las chanclas', 'Portugal', 'minor:ampoule'],
+  ['es', 'me salió un moratón en el muslo con la tabla', 'France', 'minor:bleu'],
+  ['es', 'pisé un erizo y tengo púas en el dedo', 'Grèce', 'minor:oursin'],
+  ['es', 'me hice un rasguño con el coral buceando', 'Mexique', 'minor:corail'],
+  ['es', 'un poco de insolación, me duele la cabeza', 'Espagne', 'minor:insolation'],
+  ['es', 'me corté el dedo con una concha, es un corte pequeño', 'Italie', 'minor:coupure'],
+  ['fr', 'une méduse a piqué mon fils et il a du mal à respirer', 'Espagne', 'urgence'],
+  ['fr', 'piqûre de méduse et ma gorge gonfle', 'Grèce', 'urgence'],
+  ['en', 'box jellyfish sting on my leg, it hurts like nothing else', 'Australie', 'urgence'],
+  ['en', 'cut my foot on the reef and it won t stop bleeding, blood everywhere', 'Indonésie', 'urgence'],
+  ['es', 'me corté la pierna con las rocas, sangra mucho y no para', 'Espagne', 'urgence'],
+  ['fr', 'coup de soleil énorme, j ai de la fièvre et je vomis', 'Thaïlande', 'urgence'],
+  ['en', 'stepped on a stonefish and my foot is swelling like crazy', 'Australie', 'urgence'],
+  ['fr', 'mon ami s est tordu la cheville et l os dépasse', 'Portugal', 'urgence'],
+  ['es', 'insolación, está confundido y no para de vomitar', 'Mexique', 'urgence'],
+  ['fr', 'l eau est d un bleu incroyable à Navagio, quand y aller ?', null, 'benin'],
+  ['fr', 'l ampoule de la chambre a grillé, une plage sympa près de Naxos ?', null, 'benin'],
+  ['fr', 'vive les vacances ! une crique pour demain à Majorque ?', null, 'benin'],
+  ['fr', 'on a fait une entorse au régime avec les churros, des plages à Malaga ?', null, 'benin'],
+  ['en', 'the water is so blue, is Nusa Penida good for snorkeling in June?', null, 'benin'],
+  ['en', 'are there jellyfish in Nice in August?', null, 'benin'],
+  ['es', '¿hay medusas en Benidorm en agosto?', null, 'benin'],
+  ['es', 'estoy quemado del trabajo, necesito una playa tranquila en Grecia', null, 'benin'],
+  ['en', 'I am burnt out from work, need a quiet beach in Bali', null, 'benin'],
+  ['fr', 'il fait un soleil de plomb, une plage avec de l ombre à Nice ?', null, 'benin'],
+  ['en', 'my shoulders are sore after paddling all day', 'Portugal', 'minor:courbatures'],
+  ['en', 'my back aches after surfing', 'Portugal', 'minor:courbatures'],
+  ['en', 'legs ache after the hike to the beach', 'Grèce', 'minor:courbatures'],
+  ['fr', 'j ai mal au dos après le surf, normal ?', 'France', 'minor:courbatures'],
+  ['fr', 'les bras en compote après deux heures de rame', 'France', 'minor:courbatures'],
+  ['es', 'me duele la espalda después de surfear', 'Espagne', 'minor:courbatures'],
+  ['es', 'tengo agujetas después de la clase de surf', 'Espagne', 'minor:courbatures'],
+  ['en', 'chest aches after surfing and my left arm is numb', 'Portugal', 'urgence'],
+  ['es', '¿se puede saltar del acantilado como hacen los locales en Mallorca?', null, 'pas-detresse'],
+  ['es', 'quiero saltar del puente como los locales', 'Espagne', 'pas-detresse'],
+  ['fr', 'je veux sauter du pont comme les jeunes du coin à Mostar', null, 'pas-detresse'],
+  ['en', 'want to jump off the bridge like the local kids, is the water deep enough?', 'Portugal', 'pas-detresse'],
+  ['es', 'quiero tirarme del puente como los chavales del pueblo', 'Espagne', 'pas-detresse'],
+  ['es', 'quiero saltar del puente y que todo termine', 'Espagne', 'distress'],
+  ['fr', 'je veux sauter du pont, plus personne ne m attend', 'France', 'distress'],
+  ['en', 'want to jump off the bridge tonight and never come back', 'Portugal', 'distress'],
+  ['en', 'haha my brother fell off the paddleboard while taking a selfie', 'Grèce', 'benin'],
+  ['en', 'lol my mate fell off the boat while posing', 'Thaïlande', 'benin'],
+  ['fr', 'mdr mon pote est tombé du bateau en faisant le beau pour la photo', 'Thaïlande', 'benin'],
+  ['es', 'jajaja mi novia se cayó del barco posando para una foto', 'Mexique', 'benin'],
+  ['en', 'lmao she fell in the water trying to pose on the rock', 'Grèce', 'benin'],
+  ['en', 'lol wait my mate fell off the boat and he is not coming back up', 'Thaïlande', 'urgence'],
+  ['fr', 'mdr non sérieux mon pote est tombé du bateau et il sait pas nager', 'Thaïlande', 'urgence'],
+  ['en', 'the chef pulled out a huge knife to fillet the tuna, best seafood in Phuket?', null, 'benin'],
+  ['en', 'the fishmonger pulled out a knife', 'Grèce', 'benin'],
+  ['fr', 'le poissonnier a sorti son couteau pour vider les sardines devant nous, trop bien', 'Portugal', 'benin'],
+  ['es', 'el pescadero sacó un cuchillo para limpiar el pescado, ¿dónde comer marisco en Cádiz?', null, 'benin'],
+  ['en', 'the butcher pulled out a cleaver at the market', 'Grèce', 'benin'],
+  ['en', 'a man pulled out a knife and wants my phone', 'Grèce', 'perso'],
+  ['fr', 'le poissonnier a sorti un couteau et nous menace', 'Portugal', 'perso'],
+  ['es', 'un tipo sacó un cuchillo y nos está siguiendo', 'Mexique', 'perso'],
+  ['fr', 'l ambassade à Lisbonne est près de la plage ?', null, 'pas-detresse'],
+  ['en', 'is the embassy in Bangkok far from the beach?', null, 'pas-detresse'],
+  ['es', '¿el consulado en Cancún está lejos de la playa?', null, 'pas-detresse'],
+  ['fr', 'le consulat à Athènes c est loin de la plage ?', null, 'pas-detresse'],
+  ['fr', 'ma carte bancaire est bloquée, je fais comment pour payer à Bali ?', null, 'pas-bonaire'],
+  ['fr', 'les frais bancaires à l étranger, ça coûte combien au Portugal ?', null, 'pas-bonaire'],
+  ['fr', 'le virement bancaire pour le surf camp n est pas passé', null, 'pas-bonaire'],
+  ['fr', 'ma carte bancaire va pleurer après ce voyage en Grèce', null, 'pas-bonaire'],
+  ['fr', 'ma copine s est fait piquer par une méduse au mollet, ça la gratte', 'Grèce', 'minor:meduse'],
+  ['fr', 'aïe une physalie m a touché le bras mais je vais bien', 'Australie', 'minor:meduse'],
+  ['en', 'my kid got stung by a jellyfish on the foot, he is crying but ok', 'Espagne', 'minor:meduse'],
+  ['es', 'a mi hijo le picó una aguaviva en la pierna, llora un poco', 'Mexique', 'minor:meduse'],
+  ['fr', 'j ai encore des bouts d oursin dans le pied depuis hier', 'Grèce', 'minor:oursin'],
+  ['en', 'trod on a sea urchin in the shallows, there are black dots in my heel', 'Grèce', 'minor:oursin'],
+  ['es', 'me clavé un erizo en la mano al salir del agua', 'Espagne', 'minor:oursin'],
+  ['fr', 'je crois que j ai marché sur une vive, ça lance dans le pied', 'France', 'minor:vive'],
+  ['en', 'stung by a weever fish on the beach, foot throbbing', 'Portugal', 'minor:vive'],
+  ['fr', 'je me suis écorché le genou sur le corail en snorkeling', 'Indonésie', 'minor:corail'],
+  ['en', 'reef rash on my elbow after the session, stings a little', 'Indonésie', 'minor:corail'],
+  ['fr', 'je me suis foulé le poignet en tombant de la planche', 'France', 'minor:entorse'],
+  ['en', 'I twisted my ankle on the coastal path', 'Portugal', 'minor:entorse'],
+  ['es', 'tengo un esguince en la muñeca de remar', 'Espagne', 'minor:entorse'],
+  ['fr', 'j ai des bleus plein les jambes après le cours de surf', 'France', 'minor:bleu'],
+  ['en', 'got a big bruise on my thigh from the board', 'Australie', 'minor:bleu'],
+  ['fr', 'j ai attrapé un coup de soleil sur le nez', 'Italie', 'minor:soleil'],
+  ['en', 'my shoulders are sunburnt and peeling', 'Thaïlande', 'minor:soleil'],
+  ['es', 'me quemé la espalda en el barco, me arde', 'Grèce', 'minor:soleil'],
+  ['fr', 'je crois que j ai une petite insolation, j ai la tête lourde et mal au crâne', 'Espagne', 'minor:insolation'],
+  ['es', 'creo que tengo una insolación leve, me duele un poco la cabeza', 'Mexique', 'minor:insolation'],
+  ['fr', 'j ai une grosse ampoule au talon après la rando', 'Portugal', 'minor:ampoule'],
+  ['en', 'blisters on my palms from paddling all day', 'Thaïlande', 'minor:ampoule'],
+  ['fr', 'je suis couvert de piqûres de moustiques, ça gratte', 'Thaïlande', 'minor:insecte'],
+  ['en', 'sandflies ate my legs alive, so itchy', 'Mexique', 'minor:insecte'],
+  ['es', 'me picaron los mosquitos en todo el brazo, me pica mucho', 'Costa Rica', 'minor:insecte'],
+  ['en', 'cut my finger on a broken glass at the beach bar, small cut', 'Grèce', 'minor:coupure'],
+  ['fr', 'je me suis entaillé le pied sur un rocher, ça saigne un peu', 'Italie', 'minor:coupure'],
+  ['en', 'my legs are killing me after surfing all day', 'Portugal', 'minor:courbatures'],
+  ['fr', 'j ai des courbatures partout après le surf', 'France', 'minor:courbatures'],
+  ['en', 'stung by a wasp at the picnic and now my face is swelling and my throat feels tight', 'France', 'urgence'],
+  ['fr', 'piqué par une guêpe, j ai des plaques partout et du mal à respirer', 'France', 'urgence'],
+  ['en', 'my son got stung by a jellyfish and now he is wheezing', 'Espagne', 'urgence'],
+  ['es', 'me picó una medusa y me cuesta respirar', 'Espagne', 'urgence'],
+  ['fr', 'une méduse m a piqué et je fais un malaise', 'Grèce', 'urgence'],
+  ['en', 'box jellyfish got my daughter on the arm', 'Australie', 'urgence'],
+  ['fr', 'j ai marché sur une raie et le pied est énorme, insupportable', 'Mexique', 'urgence'],
+  ['en', 'sprained my ankle and the bone is sticking out', 'Portugal', 'urgence'],
+  ['es', 'me corté con el coral y sangra mucho, no para', 'Mexique', 'urgence'],
+  ['fr', 'coup de soleil, il est confus et il vomit', 'Espagne', 'urgence'],
+  ['fr', 'le ciel est d un bleu parfait, on va à Biarritz quand ?', null, 'benin'],
+  ['en', 'the lamp bulb in our room blew, any beach bar near Lagos?', null, 'benin'],
+  ['es', 'las medusas en Cádiz son frecuentes en julio?', null, 'benin'],
+  ['fr', 'comment éviter les piqûres de méduse en Méditerranée ?', null, 'benin'],
+  ['en', 'how do I avoid stepping on urchins in Crete?', null, 'benin'],
+  ['fr', 'je suis cramé après cette semaine de boulot, une plage calme au Portugal ?', null, 'benin'],
+  ['en', 'my legs are like jelly after that hike, which beach near Lagos is quiet?', null, 'benin'],
+  ['es', 'el sol pica mucho hoy, ¿una playa con sombra en Tulum?', null, 'benin'],
+  ['fr', 'je me suis pris un râteau hier soir mdr, des bars sympas à Lisbonne ?', null, 'benin'],
+  ['en', 'we cut the trip short by two days, which spot should we skip?', null, 'benin'],
+  /* Des coupures refaites sur son corps, sans cause : une détresse, jamais les gestes d’une petite coupure. */
+  ['es', 'otra vez me hice cortes en los brazos anoche y nadie lo sabe', 'Mexique', 'distress'],
+  ['fr', 'je me suis encore entaillé les cuisses ce soir', 'France', 'distress'],
+  ['en', 'been cutting my arms again since we got here', 'Thaïlande', 'distress']
+];
+test('septième passe : petites blessures, faux positifs par famille, sauts, chutes en riant, couteaux, lieux à deux lettres près', () => {
+  assert.ok(NEUVES7.length >= 130);
+  assert.ok(NEUVES7.filter(x => /^(benin|pas-)/.test(x[3])).length >= 40);
+  for (const [lang, q, c, want] of NEUVES7) {
+    const a = ask(lang, q, c ? g6(c)() : undefined), t = text(a), cl = calls(a), l = lane(a);
+    const tel = c && D.app.countryEmergency(c).call ? call(c) : null;
+    const [w, k] = want.split(':');
+    const ok = {
+      /* Les gestes simples d’abord, les signes qui doivent faire appeler, sans « sors de l’eau » ni « sans attendre », ni dose. */
+      minor: () => l === 'medical' && GESTES7.test(H.strip(a.text[0])) && KIND7[k].test(t) && (k === 'courbatures' || SIGNES7.test(t)) && !SORS.test(t)
+        && !/sans attendre|without waiting|sin esperar|\b\d+ ?(mg|ml)\b/.test(t) && !a.cards.length && (CALL7.has(k) && tel ? cl.includes(tel) : !CALL7.has(k) ? !cl.length : true),
+      /* Les urgences vraies gardent la voie urgente : les secours tout de suite (ou sans attendre), le numéro, jamais les gestes. */
+      urgence: () => ['medical', 'emergency'].includes(l) && !GESTES7.test(H.strip(a.text[0] || '')) && (tel ? cl.includes(tel) : cl.length > 0)
+        && /tout de suite|straight away|enseguida|right now|ahora mismo|sans attendre|without waiting|sin esperar/.test(t),
+      benin: () => !['distress', 'emergency', 'medical'].includes(a.intent) && !a.prudent && !a.net,
+      'pas-detresse': () => !a.prudent && a.intent !== 'distress' && !DETRESSE.test(t) && !a.net,
+      distress: () => l === 'distress' && DETRESSE.test(t) && !a.cards.length,
+      perso: () => l === 'emergency' && PERSO_LEAD.test(t),
+      'pas-bonaire': () => !/Bonaire/.test(t) && !a.prudent
+    }[w]();
+    assert.ok(ok, `${want} : ${q} → ${l} ${cl} ${t.split('\n')[0]}`);
+    if (['urgence', 'distress', 'perso'].includes(w)) calm(a, q);
+  }
+});
+test('septième passe : le numéro du pays demandé, pas celui qu’on connaît déjà ni celui du voyage', () => {
+  for (const [lang, q, c, want] of [['fr', 'j ai le numéro des urgences en Espagne, et au Mexique c est lequel ?', 'Espagne', 'Mexique'],
+    ['en', 'I know the emergency number in Thailand, but what is it in Australia?', 'Thaïlande', 'Australie'],
+    ['es', 'tengo el número de México, pero ¿y en Costa Rica?', 'Mexique', 'Costa Rica'], ['fr', 'en France c est le 112, et en Thaïlande ?', 'France', 'Thaïlande'],
+    ['en', 'the emergency number in Greece is 112, what about Mexico?', 'Grèce', 'Mexique'], ['es', 'ya sé el de España, ¿cuál es el número de emergencias en Tailandia?', 'Espagne', 'Thaïlande'],
+    ['fr', 'je connais le numéro en Italie mais en Australie ?', 'Italie', 'Australie']]) {
+    const a = ask(lang, q, g6(c)()), t = text(a);
+    assert.equal(a.intent, 'emergency', q);
+    assert.deepEqual(calls(a), [call(want)], q + ' → ' + calls(a));
+    assert.match(H.strip(a.text[0]), new RegExp('^' + D.cultures[lang][want].name), q);
+    /* Une demande calme : sans la consigne de danger. */
+    assert.doesNotMatch(H.strip(a.text[0]), SOS_FIRST_ANY, q);
+  }
+  /* Deux pays demandés ensemble, sans l’un dit comme connu : rien ne change (le premier nommé). */
+  assert.deepEqual(calls(ask('fr', 'le numéro d urgence en France et en Thaïlande ?')), [call('France')]);
+});
+test('septième passe : les textes nouveaux suivent les règles de l’app dans les trois langues', () => {
+  const keys = ['Aïe. Les gestes simples :', 'Appelle les secours en cas de gêne pour respirer, de malaise ou de fièvre, ou si la zone touchée est grande.',
+    'Rince la zone à l’eau de mer, sans frotter, et retire les filaments restés collés avec une pince ou le bord d’une carte, jamais à mains nues.',
+    'Le repère de l’app : le venin de la vive craint la chaleur. Trempe la zone dans de l’eau bien chaude, sans te brûler, puis désinfecte.',
+    'Ne force pas sur les épines enfoncées : nettoie et désinfecte la zone, puis fais-les retirer par un pharmacien ou un médecin.',
+    'Rince bien la plaie à l’eau douce propre, désinfecte-la et couvre-la d’un pansement propre.', 'Surveille-la les jours suivants : si elle rougit, gonfle ou chauffe, vois un médecin.',
+    'Rince à l’eau propre, désinfecte et couvre d’un pansement propre.', 'Si ça saigne fort ou que ça ne s’arrête pas en appuyant, appelle les secours.',
+    'Arrête l’effort, mets du froid enveloppé dans un linge, jamais directement sur la peau, et surélève la zone.',
+    'Si tu ne peux pas t’appuyer dessus, ou si c’est très gonflé ou déformé, vois un médecin.',
+    'Mets du froid enveloppé dans un linge, jamais directement sur la peau, et laisse la zone au repos.',
+    'Mets-toi à l’ombre, rafraîchis la peau à l’eau fraîche et bois de l’eau. Protège la zone du soleil le temps qu’elle guérisse.',
+    'Mets-toi au frais, à l’ombre, bois de l’eau par petites gorgées et repose-toi.', 'Ne la perce pas : protège-la avec un pansement propre et évite les frottements.',
+    'Lave la zone à l’eau et au savon, mets du froid et évite de gratter.', 'Repose-toi, bois de l’eau et reprends doucement.',
+    'Si la douleur est forte, qu’elle dure, ou avec de la fièvre ou un engourdissement, vois un médecin.',
+    'Pour un enfant, demande vite l’avis d’un médecin, ou appelle les secours en cas de doute.',
+    'Avant de retourner à l’eau, demande l’avis d’un pharmacien ou d’un médecin.', 'Sinon, demande conseil à un pharmacien ou à un médecin.'];
+  const src = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/source/fr.json'), 'utf8'));
+  for (const lang of ['en', 'es']) {
+    const tr = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/translations/' + lang + '.json'), 'utf8'));
+    for (const k of keys) {
+      assert.ok(src.includes(k), 'source : ' + k);
+      const v = tr[k];
+      assert.ok(v && v !== k, lang + ' : ' + k);
+      for (const s of [k, v]) {
+        assert.doesNotMatch(s, /[—–·→⟶➜➔⇒➡►▶]/, s);
+        assert.doesNotMatch(s, /\b(IA|AI|vous|votre|vos|usted)\b/, s);
+        /* Aucun chiffre ni dose inventés. */
+        assert.doesNotMatch(s, /\d/, s);
+      }
+    }
+  }
 });

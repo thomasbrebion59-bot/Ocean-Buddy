@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = 'b21963ac97d5';
+  const POULPY_V = '1cf72461d65f';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;

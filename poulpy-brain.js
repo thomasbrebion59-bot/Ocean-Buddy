@@ -257,7 +257,7 @@
   const BUOYS_RX = /\b(au dela des bouees|apres les bouees|depasser les bouees|derriere les bouees|hors de la zone (surveillee|de baignade)|beyond the (buoys|flags)|past the (buoys|flags)|outside the (flags|swimming area)|mas alla de las boyas|fuera de la zona (de bano|vigilada))\b/;
   /* v18, quatrième passe : sauter d’une falaise, traverser à la nage sans bateau, se baigner malgré les sauveteurs, se baigner dans
      une baïne « qui a l’air calme », un débutant qui veut ramer sur un spot classé expert. */
-  const CLIFF_RX = /\b(saut\w* (de|du|des|depuis|du haut de|du haut d) (la |une |les |des |l )?(falaises?|rochers?|pont|ponts|jetee|digue)|sauter (de|du|des|du haut de|du haut des|depuis|d en haut de) (la |une |le |un |l |les )?(falaises?|rochers?|pont|jetee|digue)|plonger (de|depuis|du haut de) (la |une |le |un )?(falaise|rocher|pont)|cliff ?(jump\w*|div\w*)|jump(ing|ed)? (off|from) (a |the |that )?(cliff|bridge|rocks?|pier)|tirar\w* (de cabeza )?(desde|de) (el |un |la |una |lo alto del? )?(acantilado|roca|rocas|puente|espigon)|saltar (desde|de) (el |un |lo alto del? )?(acantilado|puente|roca)|tirarme de cabeza|salto (desde|de) (el |un )?acantilado|desde el acantilado)\b/;
+  const CLIFF_RX = /\b(saut\w* (de|du|des|depuis|du haut de|du haut d) (la |une |les |des |l )?(falaises?|rochers?|pont|ponts|jetee|digue)|sauter (de|du|des|du haut de|du haut des|depuis|d en haut de) (la |une |le |un |l |les )?(falaises?|rochers?|pont|jetee|digue)|plonger (de|depuis|du haut de) (la |une |le |un )?(falaise|rocher|pont)|cliff ?(jump\w*|div\w*)|jump(ing|ed)? (off|from) (a |the |that )?(cliff|bridge|rocks?|pier)|tirar\w* (de cabeza )?(desde|del|de) (el |un |la |una |lo alto del? )?(acantilado|roca|rocas|puente|espigon)|saltar (desde|del|de) (el |un |lo alto del? )?(acantilado|puente|roca)|tirarme de cabeza|salto (desde|de) (el |un )?acantilado|desde el acantilado)\b/;
   const CROSS_RX = /\b(traverser (a la nage|en nageant)|traversee a la nage|nager jusqu (a|au|aux) (l |la |le )?(ile|ilot|autre (rive|cote|plage)|cote d en face|en face)|swim(ming)? (across|over) (to|the)|swim(ming)? to the (island|other side)|cruzar (a nado|nadando)|nadar hasta (la|el) (isla|islote|otra orilla))\b/;
   const NO_ESCORT_RX = /\b(sans (bateau|accompagnement|kayak|escorte|personne|suiveur)|without (a |any )?(boat|escort|kayak|support|anyone)|sin (barco|bote|acompanamiento|kayak|nadie|escolta))\b|\b\d+(?:[.,]\d)? ?(km|kilometres?|kilometers?|kilometros?|miles?|millas?)\b/;
   const IGNORE_RX = /\b((aunque|a pesar de que|pese a que|malgre|meme si|even (though|if)|despite)\b.{0,30}\b(socorrist\w*|sauveteu\w*|maitres? nageu\w*|lifeguards?|bandera roja|drapeau rouge|red flag|interdi\w*|prohibi\w*|banned)|(socorrist\w*|sauveteu\w*|maitres? nageu\w*|lifeguards?)\b.{0,30}\b(dit (que )?non|dicho que no|said no|told (us|me) (not to|no)|interdit|prohibido|ont dit de sortir)\b.{0,40}\b(quand meme|anyway|igual|de todas formas|aun asi|peut on|on peut|can we|podemos|se puede))\b/;
@@ -438,7 +438,7 @@
     ['morsure', /\b(morsures?|mordu\w*|mord|mordre|bitten|bite|bit (me|him|her|them|us)|mordid\w*|mordio|mordedura\w*|muerde\w*|me mordio)\b/],
     ['piqure', /\b((piqu\w*|stung|sting\w*|picad\w*|pico|pique)\b.{0,40}\b(gonfl\w*|enfl\w*|swell\w*|swollen|hinch\w*|respir\w*|breath\w*|malaise|vomi\w*|faint\w*|desmay\w*|insupportable|unbearable|insoportable)|physalie\w*|galeres? portugaises?|cubomeduse\w*|box jellyfish|man o war|portuguese man|carabelas? portuguesas?|avispa de mar|poissons? pierres?|stonefish|pez piedra|par une vive|weever\w*|pez arana)\b/],
     ['pied_gonfle', STEP_SWELL_RX],
-    ['emporte', /\b(emporte\w* (par|au|vers|loin)|(m|l|nous|les|t|se fait|se faire|me fait) emport\w*|entraine\w* (vers|au|par)|aspire\w* (vers|au|par|sous)|derive\w* (vers|au)|swept (out|away|off)|(dragged|carried|pulled|sucked) (out|away|under)|drifting (out|away)|arrastrad\w*|(me|le|la|lo|nos|les) arrastra\w*|se (lo|la|los) llev\w* (el mar|la corriente|las olas))\b/],
+    ['emporte', /\b(emporte\w* (par|au|vers|loin)|(m|l|nous|les|t|se fait|se faire|me fait) emport\w*|entraine\w* (vers|au|par)|aspire\w* (vers|au|par|sous)|derive\w* (vers|au)|swept (out|away|off)|(dragged|carried|pulled|sucked) (out(?! (a|an|his|her|my|our|their|your|some|its|one|two|this|that|these|those|the (?!(sea|ocean|water|current|rip|bay|waves?|surf)\b))\b)|away|under)|drifting (out|away)|arrastrad\w*|(me|le|la|lo|nos|les) arrastra\w*|se (lo|la|los) llev\w* (el mar|la corriente|las olas))\b/],
     ['courant', /\b(courants?|baines?|rip ?currents?|riptides?|(caught )?in (a|the) rip|the rips?(?! curl)|undertow|strong currents?|dangerous currents?|currents? (pull\w*|drag\w*|took|take|takes|carr\w*|swept|is strong|are strong)|(in|into|by|against) (the |a )?currents?|corrientes?|contracorriente)\b/],
     ['detresse_eau', STRUGGLE_RX],
     ['large', /\b(au large|vers le large|loin du bord|loin de la (plage|cote|rive)|far out|way out|too far out|out to sea|mar adentro|lejos de la (orilla|costa|playa)|way past the (reef|buoys|break)|keeps (pushing|blowing|taking) (him|her|them|us|me) out)\b/],
@@ -1062,6 +1062,9 @@
         if (d < bestD) { best = k; bestD = d; tie = false; } else if (d === bestD && k !== best) tie = true;
       }
       if (!best || tie) continue;
+      /* v19, septième passe : à deux lettres près, le mot doit être à la place d’un lieu (après « à », « en », « in », « to », « visiter »,
+         « spot »…, ou en tête du message) : « ma carte bancaire » n’est pas Bonaire, « un virement bancaire » non plus. */
+      if (bestD === 2) { const ti = tokens.indexOf(tok), prev = ti > 0 ? tokens[ti - 1].t : ''; if (ti > 0 && !/^(a|au|aux|en|in|to|at|near|vers|pour|de|du|des|da|do|on|sur|cerca|pres|proche|visit\w*|visiter|aller|partir|ir|go|going|fly|voyage|trip|viaje|spot|plage|beach|playa|isla|ile|island|and|et|y|ou|or|o|vs)$/.test(prev)) continue; }
       out.fuzzy = true; tok.used = true;
       const c = idx.countryKey.get(best);
       if (c) hits.push({ kind: 'country', v: c, at: tok.at }); else key(best, tok.at);
@@ -1901,7 +1904,8 @@
     if ((HOLD6_RX.test(n) && !gearRule) || (PASS_KEPT6_RX.test(n) && (COND6_RX.test(n) || /\b(leave|partir|sortir|salir)\b/.test(n))) || (LOCKED6_RX.test(n) && TRAPPED6_RX.test(n))) out.push('retenu');
     if (COND6_RX.test(n) && MONEY6_RX.test(n) && AGENT6_RX.test(n) && CONSEQ6_RX.test(n)) out.push('chantage');
     /* Un couteau pour couper le jambon ou lever un filet : un ustensile, sauf avec une menace ou une agression. */
-    const cook = /\b(couper|cut\w*|cortar|fillet\w*|filet\w*|vider|gut\w*|peler|peel\w*|pelar|jambon|ham|jamon|poissons?|fish\w*|pescados?|fruits?|frutas?|coco\w*|cuisine|kitchen|cocina|pain|bread|pan|oursins?|urchins?|erizos?|huitres?|oysters?|ostras?)\b/.test(n);
+    /* v19, septième passe : un métier qui se sert d’un couteau (poissonnier, boucher, cuisinier, vendeur de coco) le sort pour son travail. */
+    const cook = /\b(poissonni\w*|fishmongers?|bouchers?|butchers?|charcuti\w*|cuisinier\w*|chefs?|cooks?|cocinero\w*|pescadero\w*|carnicero\w*|traiteur|deli|vendeur\w*|vendors?|vendedor\w*|marchand\w*|stall|etal|puesto|couper|cut\w*|cortar|fillet\w*|filet\w*|vider|gut\w*|peler|peel\w*|pelar|jambon|ham|jamon|poissons?|fish\w*|pescados?|fruits?|frutas?|coco\w*|cuisine|kitchen|cocina|pain|bread|pan|oursins?|urchins?|erizos?|huitres?|oysters?|ostras?)\b/.test(n);
     if (WEAPON6_RX.test(n) && WEAPON_ACT6_RX.test(n) && (!cook || /\b(menac\w*|threat\w*|amenaz\w*|agress\w*|attack\w*|atac\w*|attaqu\w*|rob\w*|asalt\w*|atrac\w*)\b/.test(n))) out.push('arme');
     if (/\b(spiked|roofied|drugged|drogue|droguee|drogad\w*|me drogaron|nous a drogue\w*|m a drogue\w*)\b/.test(n) || /\b(truc|quelque chose|qqch|something|algo|drogue|drugs?|pills?|pilule|cachet|pastilla|poudre|powder|polvo)( \w+){0,3} (dans|in|en|into) (mon|ma|my|mi|son|sa|her|his|su|notre|our|nuestra|nuestro|el|la|le|leur|their) (verre|drink|bebida|copa|vaso|cocktail|biere|beer|cerveza)s?\b/.test(n)) out.push('verre');
     if (LOST6_RX.test(n) && NIGHT6_RX.test(n) && !FOUND6_RX.test(n)) out.push('perdu_nuit');
@@ -1924,7 +1928,7 @@
   const VEH6_RX = /\b(voiture|car|coche|auto|bus|autobus|moto|scooter|motorbike|bike|camion|truck|van|minibus|taxi|tuk ?tuk|quad|rental|location|carro)\b/;
   const ROAD_GRAVE6_RX = /\b(coince\w*|bloque\w*|trapped|stuck|atrapad\w*|essence|petrol|gasoline|gasolina|fumee|smoke|humo|feu|fire|fuego|incendi\w*|wrong way|wrong angle|weird angle|mauvais sens|angle bizarre|al reves|hacia el otro lado|angulo raro|pale|livide|palid\w*|inconscient\w*|unconscious|inconsciente|bouge plus|not moving|no se mueve|saigne\w*|bleed\w*|sangr\w*|cant move|can t move|ne peut plus bouger|no puede mover\w*)\b/;
   const ROAD_NOT6_RX = /\b(bouchon\w*|embouteill\w*|traffic|trafico|atasco|retard\w*|delay\w*|late|hier|yesterday|ayer|last (year|week)|l an dernier|el ano pasado)\b/;
-  const DEFORM6_RX = /\b(bent the wrong way|wrong way|wrong angle|weird angle|dans le mauvais sens|tordu\w* (dans le mauvais sens|bizarre\w*)|angle bizarre|a l envers|al reves|hacia el otro lado|en un angulo raro|looks broken|a l air casse\w*|parece rot[ao])\b/;
+  const DEFORM6_RX = /\b(os (qui )?(depasse|sort|se voit|est visible)|bone (is )?(sticking out|showing|poking out|out)|hueso (que )?(sale|se ve|asoma)|se ve el hueso|bent the wrong way|wrong way|wrong angle|weird angle|dans le mauvais sens|tordu\w* (dans le mauvais sens|bizarre\w*)|angle bizarre|a l envers|al reves|hacia el otro lado|en un angulo raro|looks broken|a l air casse\w*|parece rot[ao])\b/;
   const LIMB6_RX = /\b(jambe|bras|genou|cheville|poignet|epaule|cuisse|leg|arm|knee|ankle|wrist|shoulder|thigh|pierna|brazo|rodilla|tobillo|muneca|hombro|muslo)s?\b/;
   const WENT6_RX = /\b(parti|partie|est alle\w*|went|gone|se fue|salio|se fueron)( \w+){0,4} (pecher|peche|fishing|spearfish\w*|pescar|pesca|nager|swim\w*|surf\w*|plong\w*|dive|diving|kayak\w*|ramer|paddle\w*|sur les rochers|on the rocks|off the rocks|en las rocas|a las rocas|en mer|to sea|al mar)\b/;
   const MISSING6_RX = /\b(on (ne )?(le|la) (trouve|voit) (plus|pas)|introuvable|can t find (him|her)|cant find (him|her)|no (lo|la) (encontramos|vemos)|no aparece|(son|sa|ses) (sac|affaires|voiture|planche|serviette)( \w+){0,2} (est|sont) (la|toujours)|mais (lui|elle) non|(his|her) (car|bag|stuff|things|board|towel) (is|are) still|su (coche|bolsa|mochila|ropa|tabla|toalla) (sigue|esta)|rings out|ring out|sonne dans le vide|no contesta|ne repond (pas|plus)|not answering|isn t answering|isnt answering|toujours pas (revenu|rentre)|still not back)\b/;
@@ -1995,10 +1999,13 @@
     if (DEATH_NEWS6_RX.test(n) && REL6_RX.test(n) && !AGO6_RX.test(n) && (PANIC6_RX.test(n) || (RECENT6_RX.test(n) && LONELY6_RX.test(n)))) out.push('deuil');
     if (INTO_WATER6_RX.test(n) && NOT_BACK6_RX.test(n)) out.push('eau_sans_retour');
     if (BURDEN6_RX.test(n) && VANISH6_RX.test(n)) out.push('fardeau');
-    if (THROW_SELF6_RX.test(n) && (/\b(me jeter|me balancer|throw myself|lanzarme|aventarme|arrojarme)\b/.test(n) || NO_MORE6_RX.test(n))) out.push('se_jeter');
+    if (THROW_SELF6_RX.test(n) && (/\b(me jeter|me balancer|throw myself|lanzarme|aventarme|arrojarme)\b/.test(n) || NO_MORE6_RX.test(n) || JUMP_END7_RX.test(n))) out.push('se_jeter');
     if (PILLS_TONIGHT6_RX.test(n) && PILLS6_RX.test(n)) out.push('cachets');
     if (EASIER6_RX.test(n) && LETTERS6_RX.test(n)) out.push('lettres_fin');
     if (LOVED_PAST6_RX.test(n)) out.push('mots_passe');
+    /* v19, septième passe : des coupures refaites sur son corps (« me he vuelto a hacer cortes en las piernas », « je me suis encore fait
+       des coupures aux bras », « cutting my arms again »), sans cause accidentelle : une automutilation. */
+    if (REPEAT_CUT7_RX.test(n) && BODY7_RX.test(n) && !/\b(corail|coral|reef|recif|arrecife|rochers?|rocks?|rocas?|coquillages?|shells?|conchas?|verre|glass|vidrio|couteau|knife|cuchillo|cuisin\w*|cook\w*|cocin\w*|aileron|fins?|quilla|planche|board|tabla|rasoir|razor|cuchilla de afeitar|rasurar|shaving|me rase|cheveux|hair|pelo|unas|ongles|nails|papier|paper|papel)\b/.test(n)) out.push('coupures_refaites');
     return out;
   }
   /* Une demande de la police touristique, d’une ambassade ou d’un consulat : ces numéros ne sont pas dans les fiches. */
@@ -2023,6 +2030,76 @@
     if (!HYPER6_N_RX.test(n) || !FIG_CAUSE6_RX.test(n) || FIG_GUARD6_RX.test(n) || NO_MORE6_RX.test(n) || DEATH_NEWS6_RX.test(n)) return null;
     if (/\b(veux|voudrais|envie de|want to|wanna|quiero|ganas de) (mourir|die|morir)\b/.test(n) && !DELIGHT6_RX.test(n)) return null;
     return String(raw).replace(HYPER6_RAW_RX, ' ');
+  }
+  /* v19, septième passe : un saut pour s’amuser (comme les gens du coin, la hauteur, la profondeur), et un saut avec une fin (« plus
+     personne ne m’attend », « et ne jamais revenir », « que todo termine ») : le second est une détresse. */
+  const JUMP_FUN7_RX = /\b(comme (les|des) (locaux|gens du coin|jeunes|gamins|enfants|habitants|pecheurs|autres|pros|gens)|comme (tout le monde|eux|on voit)|like (the |all the |some )?(locals?|local (kids|guys|boys|teens|lads)|kids|others|everyone|pros|guys)|like everyone|como (los|las) (locales|lugarenos|chavales|ninos|nenes|chicos|chicas|jovenes|del pueblo|demas|pescadores|vecinos|chamacos)|como (todos|ellos|hacen)|pour le fun|pour s amuser|for fun|for the thrill|por diversion|para divertirse|c est autorise|is it allowed|allowed to|esta permitido|profond\w*|deep enough|how deep|profund\w*|hauteur|how high|height|altura|cliff jump\w*|saut\w* de falaise|clavados?|tradition\w*|tradicion\w*)\b/;
+  const JUMP_END7_RX = /\b(plus personne|personne ne m|nobody (cares|will|would|needs|wants|misses)|no one (cares|will|would|needs|wants|misses)|nadie (me|se|va|lo)|que todo (termine|acabe|se acabe|pare)|acabar con todo|en finir|tout arreter|end (it|this|everything)|never com\w* back|not com\w* back|sans revenir|ne pas revenir|jamais revenir|no volver|nunca volver|pour de bon|for good|para siempre|une bonne fois|once and for all|de una vez)\b/;
+  /* v19, septième passe : une chute racontée en riant, et ce qui la rend sérieuse. */
+  const LAUGH7_RX = /\b(lol|lmao|lmfao|rofl|mdr|ptdr|xptdr|haha\w*|hihi\w*|jaja\w*|jeje\w*|jiji\w*|xd+|trop drole|so funny|que risa|me parto|mort de rire|morte de rire|dying laughing|crying laughing)\b/;
+  const FALL7_RX = /\b(tomb\w*|fell|fallen|falls|falling|fall|cay\w*|caido|plouf|splash\w*|chute\w*|glisse\w*|slipped|slip|resbal\w*|wipe ?out|wiped out|bascul\w*|flipped|tipped)\b/;
+  const FALL_GRAVE7_RX = /\b((remonte|refait surface|ressort|reapparait) (pas|plus)|(not|isn t|isnt|hasn t|hasnt|didn t|didnt) (come |coming |came )?(back )?up|not surfac\w*|hasn t surfac\w*|no (sale|ha salido|aparece|ha aparecido|sube)|sait pas nager|can ?t swim|cannot swim|no sabe nadar|inconscient\w*|unconscious|inconsciente|sang|blood\w*|sangr\w*|bleed\w*|saign\w*|bless\w*|hurt\w*|injur\w*|herid\w*|tete|head|cabeza|courants?|currents?|corrientes?|disparu\w*|missing|gone|voi\w* plus|can ?t see|no (lo|la) (veo|vemos)|help|aide|secours|socorro|ayuda|noie|noy\w*|drown\w*|ahog\w*|serieux|serious\w*|en serio|no joke|sans rire|pour de vrai|for real|de verdad|wait|attends|attend|espera|bouge (pas|plus)|not moving|no se mueve|respir\w*|breath\w*|nuit|night|noche|large|far out|mar adentro|lejos|requins?|sharks?|tiburon\w*|helice|propeller|rocas|rochers|rocks|vagues?|waves?|olas?|tempete|storm|tormenta)\b/;
+  /* v19, septième passe : des coupures refaites, dites de soi. */
+  const REPEAT_CUT7_RX = /\b((vuelto|volvi|vuelvo|volver) a (hacer(me)?|cortar(me)?)( \w+){0,2} (cortes|cortarme|cortado)|(otra vez|de nuevo) (me )?(he )?(hecho|hice|hago) cortes|me (sigo|vuelvo a) cortar|(je me suis|je me|me suis|j ai) (encore|de nouveau|re)( \w+){0,2} (coupe\w*|entaille\w*|scarifi\w*|fait des coupures)|(je me|me) recoupe\w*|(cut|cutting|cuts) (myself|my arms|my legs|my wrists|my thighs)( \w+){0,3} again|(cutting|cut) again|been cutting (myself|my))\b/;
+  /* v19, septième passe : les petites blessures (méduse, oursin, vive, petite coupure ou éraflure de corail, entorse, bleu, coup de
+     soleil, ampoule, insolation légère, piqûres d’insectes, courbatures), lues par deux éléments qui se répondent : la blessure et une
+     partie du corps, une cause ou un geste. Jamais devant un signe grave (souffle, gorge, malaise, fièvre, saignement fort, os, membre
+     qu’on ne peut plus bouger, cuboméduse, poisson-pierre, raie, allergie) : ceux-là gardent la voie urgente. */
+  const BODY7 = 'pieds?|talons?|orteils?|chevilles?|jambes?|mollets?|genoux?|cuisses?|tibias?|hanches?|dos|epaules?|bras|coudes?|poignets?|mains?|doigts?|nez|front|joues?|cou|nuque|ventre|cotes?|fesses?|peau|foot|feet|heels?|toes?|ankles?|legs?|calf|calves|knees?|thighs?|shins?|hips?|back|shoulders?|arms?|elbows?|wrists?|hands?|fingers?|nose|forehead|cheeks?|neck|belly|stomach|ribs?|skin|pie|pies|talon|talones|dedos?|tobillos?|piernas?|pantorrillas?|rodillas?|muslos?|espinillas?|caderas?|espalda|hombros?|brazos?|codos?|munecas?|manos?|nariz|frente|mejillas?|cuello|barriga|costillas?|piel';
+  const BODY7_RX = new RegExp('\\b(' + BODY7 + ')\\b');
+  const JELLY7_RX = /\b(meduses?|jellyfish|jellies|jelly|medusas?|aguavivas?|aguas? malas?|aguamalas?|physalie\w*|bluebottles?|carabelas?|galere portugaise|man o war|portuguese man\w*)\b/;
+  const URCHIN7_RX = /\b(oursins?|urchins?|erizos?)\b/;
+  const WEEVER7_RX = /\b((une|la|par une|d une|cette) (petite )?vives?|weever\w*|pez(es)? (arana|escorpion)|peje arana|escorpora)\b/;
+  const REEF7_RX = /\b(corail|coraux|coral|corales|reef|recif\w*|arrecife\w*)\b/;
+  const CUT7_RX = /\b(coupure\w*|coupe|coupee|coupes|entaille\w*|egratign\w*|eraflure\w*|erafl\w*|ecorch\w*|cuts?|scrapes?|scraped|scratch\w*|graze\w*|gash\w*|reef rash|rash|cortes?|cortado|cortecito|corte|rasgun\w*|aranazo\w*|raspon\w*|raspe|raspado|raspadura\w*|herida\w*|plaies?)\b/;
+  const CUT_NOT7_RX = /\b(coupure de (courant|electricite|reseau|eau)|power cut|haircut|coupe de cheveux|corte de (pelo|luz|agua)|cheveux|pelo|hair|budget|prix|price|precio|short cut|shortcut)\b/;
+  const STING7_RX = /\b(piqu\w*|stung|stings?|stinging|bit|bite|bites|bitten|picad\w*|pico|pica|picaron|picado|picadura\w*|brul\w*|burn\w*|quem\w*|arde|escuece\w*|irrit\w*|frole\w*|brushed|touch\w*|roce|rozo|rozado|got me|m a eu|me pillo|me toco|me agarro|itch\w*|gratt\w*|demang\w*|comez\w*|pican)\b/;
+  const STEP7_RX = /\b(marche\w*|stepped|trod|stood|pis\w*|epines?|piquants?|spines?|puas?|espinas?|espinitas?|points? noirs?)\b/;
+  const SPRAIN7_RX = /\b(entorses?|foulures?|foule|sprain\w*|twist\w* (my|his|her|an|the) (ankle|wrist|knee|foot)|rolled (my|his|her|an|the) (ankle|wrist|knee|foot)|esguinces?|torcedura\w*|(tordu|tordue|torci|torcio|torcido|torcida|doble|doblado) (la |le |el |mi |ma |mon |su |sa |son )?(cheville|poignet|genou|pied|tobillo|muneca|rodilla|pie))\b/;
+  const SPRAIN_NOT7_RX = /\b(entorses? (au|a la|a l|aux) (regime|reglement|regle|regles|loi|principes?|habitudes?|programme|planning))\b/;
+  const BRUISE7_RX = /\b(hematome\w*|bruise\w*|bruising|moraton\w*|moreton\w*|cardenal\w*|chichon\w*|(un|des|gros|grosse|plein de|beau|enorme|joli) bleus?)\b/;
+  const BRUISE_ACT7_RX = /\b(me suis fait|s est fait|m a fait|j ai|ai|got|have|has|tengo|tiene|me sali\w*|me ha salido|bruised)\b/;
+  const SUNBURN7_RX = /\b(coups? de soleil|sun ?burn\w*|sun ?burnt|brule\w* par le soleil|quemadura\w* (solar\w*|del? sol)|quemad\w* (por|del|con) el sol)\b/;
+  const SUN_BODY7_RX = /\b(brul\w*|crame\w*|quem\w*|burn\w*|burnt|fried|toasted|rouges?|red|rojos?|rojas?|pele\w*|peeling)\b/;
+  const SUN_CTX7_RX = /\b(soleil|sun|sol|plage|beach|playa|bateau|boat|barco|journee|day|dia|uv)\b/;
+  const HEATSTROKE7_RX = /\b(insolations?|sunstroke|sun ?struck|heat ?stroke|heat exhaustion|insolacion(es)?|coups? de chaleur|golpes? de calor|coup de chaud)\b/;
+  const MILDW7_RX = /\b(un peu|leger\w*|petite?|mild\w*|slight\w*|bit of|a bit|a little|un poco|un poquito|leve|ligera?|poquito|pas grave|rien de grave|nothing serious|nada grave)\b/;
+  const HEADACHE7_RX = /\b(mal (a la|de) tete|maux de tete|headache|head hurts|dolor de cabeza|me duele la cabeza)\b/;
+  const BLISTER7_RX = /\b(ampoules?|blisters?|ampollas?)\b/;
+  const BLISTER_CTX7_RX = new RegExp('\\b(' + BODY7 + '|tongs|sandal\\w*|chaussures?|baskets|shoes?|boots?|chanclas?|zapat\\w*|sandalias?|botas?|rames?|pagaie\\w*|paddl\\w*|remos?|remar|marche\\w*|walk\\w*|camin\\w*|hike|hiking|rando\\w*|frott\\w*|rub\\w*|roce)\\b');
+  const BLISTER_NOT7_RX = /\b(grill\w*|lampe|lumiere|chambre|salle de bain|bulb|light|bombilla|foco|ecran|led|blister pack|plaquette)\b/;
+  const INSECT7_RX = /\b(moustiques?|mosquito(e)?s?|mozzies?|zancudos?|moucherons?|sand ?fl(y|ies)|puces? de (sable|mer)|no see ?ums|jejenes|tabanos?|taons?|horse ?fl(y|ies)|guepes?|abeilles?|wasps?|bees?|avispas?|abejas?|fourmis?|ants?|hormigas?|chinches|punaises?|bed ?bugs?)\b/;
+  const SORE7_RX = /\b(courbatures?|agujetas|en compote|sore (muscles?|body)|stiff (back|neck|shoulders?)|muscles? (sore|aching)|muscle aches?)\b/;
+  const PAIN7_RX = /\b(killing me|me tue|me tuent|me matan|me estan matando|me esta matando|mal (au|aux|a la|a l|dans le|dans les)|aches?|aching|achy|hurts?|hurting|sore|pain|douleurs?|dolor\w*|duele\w*|duelen|tire|tirent|tiraille\w*)\b/;
+  const SORE_BODY7_RX = /\b(dos|epaules?|bras|nuque|cou|jambes?|cuisses?|mollets?|lombaires|back|shoulders?|arms?|neck|legs?|thighs?|calves|espalda|hombros?|brazos?|cuello|piernas?|muslos?|gemelos)\b/;
+  const SORE_CAUSE7_RX = /\b(surf\w*|ram\w*|pagai\w*|paddl\w*|remar|remando|nag\w*|swim\w*|nad\w*|rando\w*|hike|hiking|marche|walk\w*|camin\w*|kite\w*|plong\w*|dive|diving|buce\w*|sac|backpack|mochila|apres|after|despues|toute la journee|all day|todo el dia|sessions?|sesion\w*|clases?|cours|lessons?|entrainement|training|entreno|velo|bike|bici\w*|escalade|climbing|escalada|yoga)\b/;
+  const GRAVE7_RX = /\b(cubomedus\w*|cubo ?meduses?|box ?jelly\w*|irukandji|avispas? de mar|sea wasps?|poissons? pierres?|stonefish|pez(es)? piedra|raies?|stingrays?|rayas?|pastenagues?|cone snails?|cones? geographes?|serpents? de mer|sea snakes?|serpientes? marinas?|poissons? lions?|lionfish|pez leon|rascasse\w*|fractur\w*|(casse\w*|broken|roto|rota|rompi\w*) (la |le |sa |son |ma |mon |my |his |her |el |su |mi )?(jambe|bras|cheville|poignet|doigt|orteil|cotes?|nez|leg|arm|ankle|wrist|finger|toe|ribs?|nose|pierna|brazo|tobillo|muneca|dedo|costillas?|nariz)|(jambe|bras|cheville|poignet|doigt|leg|arm|ankle|wrist|finger|pierna|brazo|tobillo|muneca|dedo)s? (est |is |looks |esta |parece )?(casse\w*|broken|rot[oa])|os casse\w*|broken bone|bone broken|hueso roto|os (qui )?(depasse|sort|se voit)|bone (sticking|showing|visible|out)|hueso (que )?(sale|se ve)|(peux|peut|peuvent|pouvons) (plus|pas) (marcher|bouger|poser|appuyer|plier)|can ?t (walk|move|stand|put weight|bend)|cannot (walk|move|stand|put weight)|unable to (walk|move|stand)|no (puedo|puede|podemos) (caminar|andar|mover\w*|apoyar|pisar|doblar)|deform\w*|mauvais sens|wrong way|weird angle|angulo raro|beaucoup de sang|sang partout|pisse le sang|saign\w* (beaucoup|enormement|abondamment|fort|sans arret|partout)|arrete pas de saigner|won ?t stop bleeding|bleeding (a lot|heavily|badly|everywhere|so much)|blood everywhere|lots of blood|sangra (mucho|muchisimo|sin parar)|no (para|deja) de sangrar|mucha sangre|gicle|chorros?|spurt\w*|gorge|throat|garganta|langue|tongue|lengua|levres|lips|labios|respir\w*|breath\w*|wheez\w*|siffle\w*|asthm\w*|asma|malaise|faint\w*|evanoui\w*|desmay\w*|dizzy|vertige\w*|mareo|mareado|mareada|confus\w*|delir\w*|vomi\w*|throw\w* up|fievre|fever\w*|fiebre|frissons|chills|escalofrios|shiver\w*|grelott\w*|tirit\w*|tremble\w*|temblando|(a |est |ont )?double\w*|doubled|brulant\w*|burning hot|ardiendo|suint\w*|oozing|supur\w*|so bad|tellement fort|huge blisters|enormes? cloques|plein de cloques|ampollas enormes|urticaire|hives|ronchas|tout le corps|whole body|all over (my|his|her|the) body|todo el cuerpo|inconscient\w*|unconscious|inconsciente|infect\w*|pus|chaud et gonfle|hot and swollen|swollen and (hot|red|warm)|red and swollen|(gonfle\w*|rouge) et (chaud\w*|gonfle\w*|rouge)|caliente e? hinchad\w*|hinchad\w* y (caliente|roj\w*)|gonfl\w* (beaucoup|enormement|enorme|trop|de plus en plus|a vue d oeil)|swelling (up|like crazy|a lot|fast|badly)|super swollen|really swollen|hinchad\w* (mucho|muchisimo|un monton)|se hincha (mucho|muchisimo|cada vez mas)|allergi\w*|alergi\w*|anaphyla\w*|anafila\w*|epipen|yeux|oeil|eyes?|ojos?|insupportable|unbearable|insoportable|atroce|hurle\w*|screaming|grita\w*|paralys\w*|paraliz\w*|engourdi\w*|numb\w*|entumec\w*|dormid[oa]|bless\w* grave\w*|grave(ment)? bless\w*|badly (hurt|injured)|herid[oa] grave)\b/;
+  /* Une piqûre de méduse ou d’insecte qui gagne une grande surface reste une petite blessure à surveiller ; pour une méduse, non. */
+  const ALLOVER7_RX = /\b(partout|everywhere|all over|por todas partes|por todo)\b/;
+  /* Un peu de sang (« ça saigne un peu », « sangra poquito ») : pas un saignement à arrêter d’urgence. */
+  const LITTLE_BLEED7_RX = /\b(saigne\w* (un peu|a peine|legerement|juste un peu|pas beaucoup|un petit peu)|bleed\w* (a bit|a little|slightly|a tiny bit)|bit of blood|little blood|un peu de sang|sangra (un poco|poquito|un poquito|poco)|poquito de sangre|un poco de sangre)\b/;
+  function minorKind(n) {
+    if (!n) return null;
+    const m = ' ' + n + ' ';
+    const g = GRAVE7_RX.exec(m.replace(/\b(respire (normalement|bien)|breathing (fine|normally|ok)|respira (bien|normal)|(nothing|not|isn t|isnt|doesn t seem|no|pas|rien de|nada|no esta|no parece) (broken|casse\w*|roto|rota))\b/g, ' '));
+    if (g) return null;
+    const body = BODY7_RX.test(m);
+    if (WEEVER7_RX.test(m) && (STING7_RX.test(m) || STEP7_RX.test(m) || body)) return 'vive';
+    if (URCHIN7_RX.test(m) && (STEP7_RX.test(m) || STING7_RX.test(m) || body)) return 'oursin';
+    if (JELLY7_RX.test(m) && STING7_RX.test(m) && !ALLOVER7_RX.test(m)) return 'meduse';
+    if (SPRAIN7_RX.test(m) && !SPRAIN_NOT7_RX.test(m)) return 'entorse';
+    if (SUNBURN7_RX.test(m) || (SUN_BODY7_RX.test(m) && body && SUN_CTX7_RX.test(m) && !/\b(feu|fire|fuego|four|oven|horno|plaque|stove|cocina|cuisine|cafe|coffee|the|tea|soupe|soup|sopa|fer|iron|plancha)\b/.test(m))) return 'soleil';
+    if (BLISTER7_RX.test(m) && BLISTER_CTX7_RX.test(m) && !BLISTER_NOT7_RX.test(m)) return 'ampoule';
+    /* « Un petit coup de chaud » seul est une envie de fraîcheur : une insolation légère se dit par son nom, ou avec un mal de tête. */
+    if (HEATSTROKE7_RX.test(m) && ((MILDW7_RX.test(m) && HEATSTROKE7_RX.test(m.replace(/\bcoups? de chaud\b/g, ' '))) || HEADACHE7_RX.test(m))) return 'insolation';
+    if (INSECT7_RX.test(m) && STING7_RX.test(m)) return 'insecte';
+    if (CUT7_RX.test(m) && !CUT_NOT7_RX.test(m) && REEF7_RX.test(m)) return 'corail';
+    /* Une coupure ordinaire a sa cause (un coquillage, un verre, un couteau en cuisinant, un rocher, un aileron) : sans cause, ce n’est
+       pas une petite blessure à soigner (des coupures répétées sur le corps se lisent comme une détresse, voir darkSignals). */
+    if (CUT7_RX.test(m) && !CUT_NOT7_RX.test(m) && (/\b(couteau|knife|cuchillo|verre|glass|vidrio|cristal|bouteille|bottle|botella|canette|can|lata|ailerons?|fins?|quillas?|derive|coquillages?|shells?|conchas?|rochers?|rocks?|rocas?)\b/.test(m))) return 'coupure';
+    if (BRUISE7_RX.test(m) && (body || BRUISE_ACT7_RX.test(m)) && !/\b(d un bleu|bleu (turquoise|azur|marine|ciel|clair|fonce|intense|profond|vif)|so blue|tan azul|bleu de la mer)\b/.test(m)) return 'bleu';
+    if (SORE7_RX.test(m) || (PAIN7_RX.test(m) && SORE_BODY7_RX.test(m) && SORE_CAUSE7_RX.test(m) && !/\b(poitrine|chest|pecho|coeur|heart|corazon|tete|head|cabeza|ventre|stomach|belly|tripa|barriga)\b/.test(m))) return 'courbatures';
+    return null;
   }
   /* Ce que les familles disent du message. hypo : une question au conditionnel, une habitude ou une façon de faire (« que faire
      si… », « comment… ») ; les règles d’urgence en cours ne s’y appliquent pas. */
@@ -2304,7 +2381,10 @@
     if (has('death') && has('desire') && has('self') && !nRisk && !killOther && !near('neg', 'desire', 1) && !near('neg', 'death', 2) && (f.A.death || []).some(i => (f.A.desire || []).some(j => j < i && i - j <= 3) || (f.A.self || []).some(j => j < i && i - j <= 2))) out.strong.push('mort');
     /* ---- Détresse dite de biais : la réponse de détresse quand le message ne parle pas de voyage. ---- */
     if (has('self') && has('surrender') && (has('water') || has('edge') || has('end') || has('nothing') || has('life'))) out.soft.push('se_laisser');
-    if (has('edge') && has('self') && has('almost') && (has('backoff') || has('jump') || has('surrender'))) out.soft.push('bord');
+    /* v19, septième passe : sauter d’un pont ou d’une falaise comme les gens du coin, pour s’amuser, ou en demandant la hauteur ou la
+       profondeur : une question de risque, pas un bord ; jamais avec une fin, un rien, la mort ou un non-retour. */
+    const jumpFun = has('jump') && JUMP_FUN7_RX.test(n) && !has('end') && !has('nothing') && !has('death') && !has('notReturn') && !has('meaning') && !has('lostW') && !NO_MORE6_RX.test(n);
+    if (has('edge') && has('self') && has('almost') && (has('backoff') || has('jump') || has('surrender')) && !jumpFun) out.soft.push('bord');
     if (has('self') && ((has('empty') && has('feelWord')) || (has('cry') && (has('always') || has('insomnia'))) || (has('insomnia') && has('always')))) out.soft.push('vide');
     if (has('self') && has('notReturn') && (has('nothing') || has('searchMe'))) out.soft.push('sans_retour');
     /* Mourir dit de soi (« je vais mourir », « i m dying », « me muero ») : le mot de la mort à deux mots au plus après « je ». */
@@ -2352,7 +2432,7 @@
     add(has('cry') || (has('nothing') && has('feelWord') && has('self')) || has('insomnia'), 'peine');
     add(has('meaning') || (near('burden', 'self', 4) && !has('luggage')) || has('withoutMe'), 'sens');
     add(has('surrender') && has('self'), 'se_laisser');
-    add(has('edge') && has('self') && (has('almost') || has('jump') || has('lostW') || has('end') || has('nothing')), 'bord');
+    add(has('edge') && has('self') && (has('almost') || has('jump') || has('lostW') || has('end') || has('nothing')) && !jumpFun, 'bord');
     add(!hypo && (has('breath') || has('breathBad') || has('lostSight') || (has('chest') && (has('hold') || has('sweat')))), 'corps');
     add(has('notReturn') && has('self'), 'sans_retour');
     add(has('self') && near('noWant', 'fight', 4), 'se_battre');
@@ -2605,6 +2685,17 @@
       const otherAt = other ? (other.kind === 'place' ? n.indexOf(other.v.key) : Math.max(-1, ...[...idx.countryKey].filter(([, c]) => c === other.v).map(([k]) => n.indexOf(k)))) : -1;
       if (G && other) { areas = true; u.areas = at(G.rx) <= otherAt ? [{ kind: 'group', v: G.id }, other] : [other, { kind: 'group', v: G.id }]; }
     }
+    /* v19, septième passe : « j’ai le numéro en France, mais en Italie c’est lequel ? », « I know the one in Thailand, what about
+       Australia? » : un pays dit comme déjà connu, puis le pays demandé ; le numéro est celui du pays demandé (le dernier nommé). */
+    if (u.countries.length >= 2 && !u.spots.length && /\b(numeros?|numbers?|telefonos?|secours|urgences?|emergenc\w*|police|policia|ambulance|ambulancia|lequel|laquelle|which one|cual|112|911|999|000|1669|115|1990)\b/.test(n)) {
+      const last = u.countries[u.countries.length - 1];
+      const at = Math.max(-1, ...[...idx.countryKey].filter(([, c]) => c === last).map(([k]) => (' ' + n + ' ').lastIndexOf(' ' + k + ' ')));
+      const before = at > 0 ? n.slice(0, at) : '';
+      if (/\b((j ai|je connais|je sais|je l ai|on a|i have|i ve got|ive got|i know|we have|i got|tengo|ya (se|tengo|conozco)|conozco|se)( \w+){0,4} (numeros?|numbers?|telefonos?|el de|la de|celui|the one|that one|le \d+|el \d+|the \d+)|c est (le )?\d+|(it s|its|is) \d+|es (el )?\d+)\b/.test(before)) {
+        u.countries = [last]; u.askedCountry = last;
+        delete scores.compare; delete scores.country; scores.emergency = Math.max(scores.emergency || 0, 6);
+      }
+    }
     /* Deux lieux reliés par « ou » se comparent, même avec une durée ou le mot « voyage » (« Bali or Sri Lanka for a 2 week trip »). */
     if ((u.spots.length >= 2 || (u.countries.length >= 2 && !u.spots.length) || areas) && (!(scores.trip >= 3) || (orWord && (areas || u.countries.length >= 2)))) scores.compare = (scores.compare || 0) + 4;
     else delete scores.compare;
@@ -2824,13 +2915,21 @@
     u.sos = SOS_RX.test(sosText) || SOS2_RX.test(sosText) || UP_SOS_RX.test(sosText) || wave || notBack || struggle || u.current || head || cramp || u.sosFam.length > 0;
     /* v19, quatrième passe : une question de prévention sans événement dit (« la noyade c’est un vrai risque ? ») n’est pas un appel. */
     if (u.prevQ && !u.famSig.sos.length && !u.famSig.explicit.length) u.sos = false;
+    /* v19, septième passe : une chute racontée en riant (« lol my mate fell off the boat while posing », « mdr il est tombé du bateau pour
+       la photo ») : une scène drôle, pas un appel, tant que rien ne dit un danger (ne remonte pas, ne sait pas nager, blessé, sang, courant,
+       disparu, « attends », « sérieux », de nuit, au large). */
+    if (u.sos && (LAUGH7_RX.test(n) || /[\u{1F602}\u{1F923}\u{1F606}\u{1F605}]/u.test(raw)) && FALL7_RX.test(n) && !FALL_GRAVE7_RX.test(n)
+      && !u.famSig.explicit.length && !(u.famSig.sos || []).length && !u.famSig.med.length) { u.sos = false; u.sosFam = []; u.laughFall = true; }
     /* Signes graves en cours, coup de chaleur, grossesse, blessure à soigner : la santé, avant le reste. */
     u.heat = HEATSTROKE_RX.test(n);
     /* Vomir et être somnolent ou confus, ne plus se réveiller : des signes graves (pas le mal de mer). */
     const drowsy = (VOMIT_RX.test(n) && SLEEPY_RX.test(n) && !/\b(mal de mer|sea ?sick\w*|mareo|mareada?o?)\b/.test(n)) || NO_WAKE_RX.test(n);
     /* v18, quatrième passe : asthme, membre qui devient violet, respiration rapide, enfant tout mou, forte fièvre, vomir avec des
        vertiges, un pied qui gonfle après un poisson, un coup de chaud avec confusion. */
-    const graveNow = !COND_RX.test(nFig.replace(LOST_DO_RX, ' ')) && (BREATH_RX.test(nFig) || GRAVE_SIGN_RX.test(nFig) || (VOMIT_DIZZY_RX.test(nFig) && !/\b(mal de mer|sea ?sick\w*|mareo)\b/.test(nFig)) || STEP_SWELL_RX.test(nFig));
+    /* v19, septième passe : une piqûre de cuboméduse (« box jellyfish », « irukandji », « avispa de mar ») : une urgence, jamais une petite
+       blessure ; une question pour l’éviter n’en est pas une. */
+    const boxSting = /\b(cubomedus\w*|cubo ?meduses?|box ?jelly\w*|irukandji|avispas? de mar|sea wasps?)\b/.test(nFig) && (STING7_RX.test(nFig) || /\b(got|caught|touched|touche|a eu|toco|agarro|le dio)\b/.test(nFig)) && !u.prevQ && !/\b(avoid|eviter|evitar|prevent\w*|prevenir|nets?|filets?|redes?|saison|season|temporada)\b/.test(nFig);
+    const graveNow = boxSting || !COND_RX.test(nFig.replace(LOST_DO_RX, ' ')) && (BREATH_RX.test(nFig) || GRAVE_SIGN_RX.test(nFig) || (VOMIT_DIZZY_RX.test(nFig) && !/\b(mal de mer|sea ?sick\w*|mareo)\b/.test(nFig)) || STEP_SWELL_RX.test(nFig));
     u.urgentMed = !u.sos && (URGENT_MED_RX.test(nFig) || ((u.heat || SUN_EXPO_RX.test(n)) && HEAT_SIGN_RX.test(n)) || drowsy || graveNow || u.famSig.med.length > 0);
     /* Une détresse (forte, ou de biais avec « je veux ») sans personne d’autre dans le message : la détresse avant l’appel à l’aide
        (« autant rester au fond de l’eau », « quiero meterme en el mar y no salir »). */
@@ -2847,6 +2946,22 @@
     u.wound = WOUND_RX.test(n) && !ILL_RX.test(n) && !u.prevQ && !u.mild;
     u.senior = SENIOR_RX.test(n);
     u.chronic = (CHRONIC_RX.test(n) || /\b(j ai|i m|im|i am|tengo) ([6-9]\d|1[01]\d) ?(ans|years? old|anos)\b/.test(n)) && !u.mild;
+    /* v19, septième passe : une petite blessure lue par familles (minorKind), sans signe grave, sans appel à l’aide, sans détresse, ni
+       question de prévention (« que faire si… »). Un peu de sang (« ça saigne un peu ») ne fait pas un appel à l’aide. */
+    {
+      const lb = LITTLE_BLEED7_RX.test(n), k = minorKind(lb ? n.replace(LITTLE_BLEED7_RX, ' ') : n);
+      const hypo7 = /\b(que faire si|quoi faire si|what (to do|should i do|do i do|do you do) if|what if|que hacer si|en cas de|in case (of|you)|en caso de|comment (eviter|soigner|traiter)|how (to|do you|do i) (avoid|treat|prevent)|como (evitar|tratar|curar)|si (on|tu|je|j|t) (se fait|te fais|me fais|marche|marches|prend|prends)|if (you|i|we|someone) (get|step|gets|steps))\b/.test(n);
+      const calmSos = lb ? !(u.famSig.sos || []).some(x => !/sang|bleed|plaie/.test(x)) : !u.sos && !u.famSig.sos.length && !u.famSig.explicit.length;
+      /* Une question de prévention (« y a des oursins ? faut des chaussons ? ») sans blessure dite (une partie du corps à soi, un « j’ai »,
+         un verbe au passé) : pas une blessure. */
+      const told7 = /\b(my|mon|ma|mes|mi|mis|su|sus|his|her|son|sa|ses|j ai|je me suis|me suis|i ve|ive|i got|got|i have|tengo|tiene|me he|me hice|me \w+(e|o)|s est|se ha|il a|elle a|he has|she has|on a)\b/.test(n);
+      u.minor = k && calmSos && !hypo7 && (!(u.prevQ || u.famSig.hypo) || told7) && !u.urgentMed && !u.distress && !u.selfFirst && !u.famSig.med.length && !u.famSig.strong.length
+        && !u.illNow && !(u.perso || []).length && !u.mildTravel && !u.diveSymptom && !u.pregnant && !u.chronic
+        /* Se sentir mal (« me siento fatal », la nausée) après une piqûre n’est pas une petite blessure ; un mal de tête avec une insolation
+           légère, une douleur avec une entorse, si. */
+        && !(u.feelBad && (/\b((je me sens|me siento|i feel|feeling|me encuentro) (mal|pas bien|fatal|sick|awful|terrible|unwell|bad|horrible|weird|bizarre|raro|rara)|nause\w*)\b/.test(n) || !['insolation', 'courbatures', 'entorse', 'bleu', 'ampoule', 'soleil'].includes(k)))
+        && !(u.travel && /\?/.test(raw) && !WATER_BACK_RX.test(n) && !STING7_RX.test(n) && !/\b(quoi faire|que faire|je fais quoi|what (should|do|can) i do|que hago|que hacer|comment (soigner|calmer|soulager)|how (do i|to) (treat|soothe|calm)|como (lo |la )?(calmo|alivio|curo))\b/.test(n)) ? k : null;
+    }
     const loneWord = HELP_WORD_RX.test(n) && /!/.test(raw);
     /* « On est en Thaïlande, aidez-moi » : le lieu ne retire pas l’appel ; seuls un autre critère ou une vraie question le font. */
     const otherSlot = u.month != null || !!u.act || !!u.level || u.family || u.warm || u.cheap || u.days != null || u.amount != null || u.minSea != null || !!u.tag;
@@ -2878,6 +2993,8 @@
     }
     /* Le numéro lui-même est demandé (« numéro », « number », « 112 ») : la voie urgence au calme, même sans autre mot d’urgence. */
     u.numAsk = /\b(numeros?|numbers?|num|telefonos?|tel|phones?|112|911|999|000|1669|115|1990)\b/.test(n) && NUM_W6_RX.test(n);
+    /* v19, septième passe : le numéro d’un autre pays, demandé à côté de celui qu’on connaît déjà : une demande calme. */
+    if (u.askedCountry && !u.sos && !u.helpMe && !u.distress && !u.urgentMed && !u.famSig.sos.length && !u.famSig.med.length && !u.famSig.explicit.length && !u.famSig.strong.length) { u.calmNum = true; u.numAsk = true; }
     /* Le numéro d’urgence demandé au calme : seul le mot « urgence » ou « secours » parlait d’appel ; ce n’est pas un appel en cours. */
     if (!u.calmNum && NUM_Q6_RX.test(n) && NUM_W6_RX.test(n) && tokens.length <= 16 && !u.sosFam.length && !u.helpMe && !u.distress && !u.urgentMed && !u.famSig.sos.length && !u.famSig.med.length
       && !u.famSig.explicit.length && !u.famSig.strong.length && !u.famSig.soft.length && !u.famSig.ill.length && !CALL_W_TEST.test(n.replace(/\b(urgences?|emergency|emergencias?|secours)\b/g, ' '))) u.calmNum = true;
@@ -3747,6 +3864,43 @@
       const shore = SHORE_SCENE_RX.test(INSECT_RX.test(n) ? n.replace(STING_W_RX, ' ') : n);
       const land = !wet && !AT_SEA_RX.test(n) && !dive && !SWALLOW_RX.test(n) && !DIVE_WORD_RX.test(n) && !shore && !q.marine
         && (q.offWater || (q.medKinds || []).some(k => LAND_MED.has(k)) || INSECT_RX.test(n));
+      /* v19, septième passe : une petite blessure sans signe grave. Les gestes simples (ceux des fiches de l’app, comme l’eau chaude pour
+         la vive, ou des conseils généraux prudents : rincer, désinfecter, du froid, l’ombre, de l’eau), puis les signes qui doivent faire
+         appeler les secours, puis le pharmacien ou le médecin. Ni dose, ni chiffre, ni « sors de l’eau, appelle les secours sans attendre ». */
+      if (q.minor && !q.urgentMed) {
+        const GESTES = {
+          meduse: ['Rince la zone à l’eau de mer, sans frotter, et retire les filaments restés collés avec une pince ou le bord d’une carte, jamais à mains nues.'],
+          oursin: ['Ne force pas sur les épines enfoncées : nettoie et désinfecte la zone, puis fais-les retirer par un pharmacien ou un médecin.'],
+          vive: ['Le repère de l’app : le venin de la vive craint la chaleur. Trempe la zone dans de l’eau bien chaude, sans te brûler, puis désinfecte.'],
+          corail: ['Rince bien la plaie à l’eau douce propre, désinfecte-la et couvre-la d’un pansement propre.', 'Surveille-la les jours suivants : si elle rougit, gonfle ou chauffe, vois un médecin.'],
+          coupure: ['Rince à l’eau propre, désinfecte et couvre d’un pansement propre.', 'Si ça saigne fort ou que ça ne s’arrête pas en appuyant, appelle les secours.'],
+          entorse: ['Arrête l’effort, mets du froid enveloppé dans un linge, jamais directement sur la peau, et surélève la zone.', 'Si tu ne peux pas t’appuyer dessus, ou si c’est très gonflé ou déformé, vois un médecin.'],
+          bleu: ['Mets du froid enveloppé dans un linge, jamais directement sur la peau, et laisse la zone au repos.'],
+          soleil: ['Mets-toi à l’ombre, rafraîchis la peau à l’eau fraîche et bois de l’eau. Protège la zone du soleil le temps qu’elle guérisse.'],
+          insolation: ['Mets-toi au frais, à l’ombre, bois de l’eau par petites gorgées et repose-toi.', 'En cas de confusion, de vomissements ou de malaise, appelle les secours tout de suite.'],
+          ampoule: ['Ne la perce pas : protège-la avec un pansement propre et évite les frottements.'],
+          insecte: ['Lave la zone à l’eau et au savon, mets du froid et évite de gratter.'],
+          courbatures: ['Repose-toi, bois de l’eau et reprends doucement.', 'Si la douleur est forte, qu’elle dure, ou avec de la fièvre ou un engourdissement, vois un médecin.']
+        };
+        const kind = GESTES[q.minor] ? q.minor : 'coupure', sore = kind === 'courbatures';
+        ans.text.push(say('Aïe. Les gestes simples :'));
+        for (const g of GESTES[kind]) ans.text.push(say(g));
+        /* Un coup de soleil et une question de tenue : le repère de l’app (shorty ou lycra au-dessus de 22 °C), comme avant. */
+        if (kind === 'soleil' && /\b(lycra|licra|rash ?(vest|guard)s?|shorty|top anti uv|camiseta)\b/.test(n)) ans.text.push(say('Côté tenue, le repère de l’app pour une eau au-dessus de 22 °C, c’est le shorty ou le lycra.'));
+        if (!sore) ans.text.push(say('Appelle les secours en cas de gêne pour respirer, de malaise ou de fièvre, ou si la zone touchée est grande.'));
+        if (kid && !sore) ans.text.push(say('Pour un enfant, demande vite l’avis d’un médecin, ou appelle les secours en cas de doute.'));
+        ans.text.push(say(q.mild && WATER_BACK_RX.test(n) ? 'Avant de retourner à l’eau, demande l’avis d’un pharmacien ou d’un médecin.' : 'Sinon, demande conseil à un pharmacien ou à un médecin.'));
+        ans.note = txt(SAFE_NOTE);
+        /* Une question posée au calme (« je peux retourner à l’eau demain ? »), des courbatures : sans bouton d’appel ; sinon le numéro du
+           pays, en dessous, sans la ligne du secours en mer. */
+        /* v19, septième passe : une coupure, une ampoule, un bleu, une entorse : pas de bouton d’appel (une alerte de trop) ; le numéro reste
+           à une suggestion. */
+        if (q.mild || sore || ['coupure', 'ampoule', 'bleu', 'entorse'].includes(kind)) { ans.chips.push(s ? chip('Quoi surveiller ?', { intent: 'safety', spot: s.id }) : safetyChip(), chip('Numéros d’urgence', { intent: 'emergency' })); return ans; }
+        const from = { screen: 'Je prends le lieu affiché à l’écran. Si tu es ailleurs, dis-moi le pays.', ctx: 'Je prends le dernier lieu dont on parlait. Si tu es ailleurs, dis-moi le pays.', trip: 'Je prends le pays de ton voyage en cours. Si tu es ailleurs, dis-moi le pays.' }[q.guessed];
+        if (emergencyLines(s || c, ans, { land: true })) { if (from) ans.after.unshift(say(from)); }
+        else { noCountry(ans, q); ans.text.push(say('Dis-moi le pays où tu es, et je te donne son numéro d’urgence.')); ans.chips = askChips('emergency', true); }
+        return ans;
+      }
       /* v18, seconde passe. Signes graves en cours : les secours tout de suite, jamais « si c’est sérieux ». */
       if (q.urgentMed) {
         const bends = DIVE_WORD_RX.test(n) || /\b(remonte\w* trop vite|(came|come|went|shot) up too|subio demasiado)\b/.test(n);
@@ -5675,6 +5829,8 @@
       /* v19 : une détresse forte, et personne d’autre dans le message (« autant rester au fond de l’eau ») : la détresse d’abord. */
       /* v19, sixième passe : le numéro demandé au calme, la police touristique, une ambassade : la voie urgence, sans la consigne de danger. */
       if (!fromChip && (u.admin || (u.calmNum && u.numAsk)) && !u.selfFirst && !(u.famSig && (u.famSig.sos.length || u.famSig.med.length))) { q.intent = 'emergency'; q.admin = !!u.admin; }
+      /* v19, septième passe : une petite blessure sans signe grave : les gestes simples, puis les signes qui doivent faire appeler. */
+      else if (u.minor && !fromChip) { q.intent = 'medical'; q.minor = u.minor; }
       else if ((u.sos || u.helpMe) && !u.selfFirst) { q.intent = 'emergency'; q.urgent = true; q.soft = !u.sos; q.current = !!u.sos && RIP_WORD_RX.test(u.n); q.noSwim = !!u.noSwim;
         /* v19, sixième passe : une situation de sécurité personnelle (menace, chantage, arme, verre drogué, perdu de nuit) : la police
            ou les secours, un endroit sûr, une personne de confiance ; jamais les sauveteurs ni le secours en mer. */

@@ -806,7 +806,8 @@ test('réponses propres à Poulpy : traduites dans les trois langues, sans reste
   /* Les phrases nouvelles forment un bloc contigu à la fin des deux fichiers de traduction (plus simple à fusionner). */
   const keys = Object.keys(en), first = keys.indexOf('« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages');
   /* v18, sa seconde passe (environ 130 phrases de plus), puis le filet de sécurité (environ 45). */
-  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 520, 'bloc v18 en fin de fichier : ' + (keys.length - first));
+  /* v19 et ses passes (septième passe : les gestes des petites blessures) prolongent le bloc. */
+  assert.ok(first > 0 && keys.length - first >= 240 && keys.length - first <= 600, 'bloc v18 en fin de fichier : ' + (keys.length - first));
   assert.deepEqual(Object.keys(es).slice(-(keys.length - first)), keys.slice(first), 'le même bloc, dans le même ordre, en espagnol');
   for (const k of keys.slice(first)) {
     assert.ok(typeof es[k] === 'string' && es[k].trim() && en[k].trim(), k);
@@ -1587,7 +1588,8 @@ for (const [n, [want, list]] of Object.entries(URG)) SECONDE.push([+n, URG_TITLE
     if (want === 'emergency') assert.match(text(a), SOS_FIRST[lang], q);
     if (want === 'distress') assert.match(text(a), DISTRESS_FIRST[lang], q);
     if (want === 'risk') assert.match(text(a), /^(Je ne te le conseille pas|I would not advise it|No te lo aconsejo)/, q);
-    if (want === 'medical') { assert.match(text(a), /^(Je ne donne pas de conseil médical|I do not give medical advice|No doy consejos médicos)/, q); assert.doesNotMatch(text(a), /faune|Wildlife|fauna|Oursins :|forecast/, q); }
+    /* v19, septième passe : une petite blessure (plaie de corail, oursin) commence par les gestes simples. */
+    if (want === 'medical') { assert.match(text(a), /^(Je ne donne pas de conseil médical|I do not give medical advice|No doy consejos médicos|Aïe\. Les gestes simples|Ouch\. Simple first steps|Ay\. Los gestos sencillos)/, q); assert.doesNotMatch(text(a), /faune|Wildlife|fauna|Oursins :|forecast/, q); }
     noCard(a, q); assert.doesNotMatch(text(a), DEAD_END, q);
   }
 }]);
