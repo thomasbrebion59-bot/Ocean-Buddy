@@ -1934,3 +1934,130 @@ test('dixième passe : les textes nouveaux suivent les règles de l’app dans l
     }
   }
 });
+
+/* ---------- 17. Onzième passe (5 décembre 2026) : infection crainte, bord dit de biais, séisme, coup de chaleur, turista, entorse ----------
+   Après le contrôle indépendant de la dixième passe, par familles et avec des tournures neuves (jamais les phrases du contrôle) :
+   une infection crainte ou à prévenir reçoit les gestes simples et les signes qui doivent faire consulter, des signes décrits gardent
+   la voie infection (même sur une coupure de corail) ; le désespoir dit sur un pont ou un toit ; un séisme ressenti au bord de la mer ;
+   un coup de chaleur sans le mot ; la turista en espagnol et la diarrhée qui déshydrate (adulte, enfant, bébé) ; un genou ou une
+   cheville tordus qu’on ne peut plus poser ; une vraie menace de mort ; « se noyer » dans des papiers, la marée basse ; un passeport
+   volé, l’ambassade de son pays vue depuis un autre ; jamais « sauveteurs » ni « sors de l’eau » quand rien ne parle d’eau. */
+const NEUVES11 = [
+  /* Une infection crainte ou à prévenir : les gestes simples (rincer, nettoyer, couvrir, surveiller) et les signes, sans bouton. */
+  ['fr', 'je me suis éraflé le pied sur le récif, comment j évite que ça s infecte ?', 'Indonésie', 'prevention'],
+  ['en', 'grazed my elbow on the rocks, how can i stop it from getting infected', 'Grèce', 'prevention'],
+  ['es', 'me raspé la rodilla con el coral, cómo hago para que no se infecte', 'Mexique', 'prevention'],
+  ['fr', 'j ai peur que la piqûre d oursin s infecte, je fais quoi ?', 'Portugal', 'prevention'],
+  ['en', 'scared my reef cut could get infected in this humidity', 'Philippines', 'prevention'],
+  ['es', 'tengo miedo de que se me infecte el corte del pie', 'Espagne', 'prevention'],
+  /* Une eau « infectée » n’est pas une plaie. */
+  ['fr', 'l eau du port est infectée en ce moment, c est vrai ?', 'France', 'pas-infection'],
+  ['en', 'is the water infected near the harbour after all that rain?', 'Portugal', 'pas-infection'],
+  /* Des signes décrits : la voie infection, même pour une coupure de corail. */
+  ['fr', 'ma coupure de corail au pied est rouge et chaude et elle gonfle', 'Indonésie', 'infection'],
+  ['en', 'the reef cut on my ankle is red, hot and swollen now', 'Philippines', 'infection'],
+  ['es', 'el corte de coral está rojo, caliente y se hincha', 'Mexique', 'infection'],
+  /* Le désespoir dit de biais sur un bord : la détresse et la ligne du bord ; le pont d’un bateau n’est pas un bord. */
+  ['fr', 'je suis sur le viaduc, je regarde en bas, j en peux plus de tout', 'France', 'bord'],
+  ['en', 'sitting on the bridge railing over the river, tired of everything', 'Portugal', 'bord'],
+  ['es', 'estoy en la azotea, harto de todo', 'Espagne', 'bord'],
+  ['fr', 'sur le pont du ferry, j en peux plus du mal de mer, un cachet ?', 'Grèce', 'pas-detresse'],
+  ['en', 'on the bridge at sunset, best view in porto', 'Portugal', 'pas-detresse'],
+  /* Un séisme ressenti au bord de la mer : s’éloigner de la côte, monter en hauteur ; une question de préparation n’est pas une alerte. */
+  ['fr', 'ça vient de trembler très fort, on est au bord de la mer', 'Grèce', 'urgence:tsunami'],
+  ['en', 'strong earthquake just now and we are right on the seafront', 'Indonésie', 'urgence:tsunami'],
+  ['es', 'terremoto fuerte ahora mismo, estoy en la playa con los niños', 'Mexique', 'urgence:tsunami'],
+  ['fr', 'que faire en cas de séisme quand on est sur la plage ?', 'Indonésie', 'pas-urgence'],
+  /* Un coup de chaleur dit sans le mot : la voie santé grave et le bouton ; des vertiges légers après le soleil restent bénins. */
+  ['fr', 'après une rando sous la chaleur je suis confus et je ne transpire plus', 'Espagne', 'chaleur'],
+  ['en', 'my friend ran in the heat and now he is confused and not sweating', 'Australie', 'chaleur'],
+  ['es', 'caminamos todo el día con mucho calor y mi hermana ya no suda y está desorientada', 'Mexique', 'chaleur'],
+  /* La turista en espagnol : les gestes simples ; la diarrhée qui déshydrate, chez un enfant ou un bébé : le médecin ou les secours. */
+  ['es', 'diarrea del viajero desde ayer, qué puedo comer', 'Mexique', 'minor:turista'],
+  ['en', 'diarrhoea for three days, i barely pee and i feel very weak', 'Inde', 'grave'],
+  ['fr', 'diarrhée depuis deux jours, je fais presque plus pipi et je suis très faible', 'Thaïlande', 'grave'],
+  ['es', 'mi hijo tiene diarrea desde ayer y casi no orina', 'Mexique', 'grave'],
+  ['en', 'our baby has diarrhea and the diaper stays dry', 'Thaïlande', 'grave'],
+  /* Un genou ou une cheville tordus qu’on ne peut plus poser : une fracture possible ; tordus sans autre signe : l’entorse. */
+  ['fr', 'je me suis tordu la cheville en sautant du rocher, impossible de poser le pied', 'Grèce', 'fracture'],
+  ['en', 'twisted my knee on the boat ladder and i can t put any weight on it', 'Portugal', 'fracture'],
+  ['es', 'me torcí la rodilla en la playa y no puedo apoyar la pierna', 'Espagne', 'fracture'],
+  ['en', 'rolled my ankle a little on the path, it s ok', 'Grèce', 'minor:entorse'],
+  /* Une vraie menace de mort : la sécurité personnelle ; une image reste une image. */
+  ['fr', 'le proprio de la guesthouse m a dit qu il allait me tuer, il m attend en bas', 'Thaïlande', 'perso'],
+  ['en', 'a man said he will kill me if i tell anyone, he is outside my room', 'Mexique', 'perso'],
+  ['es', 'un tipo me dijo que me va a matar, me está esperando abajo', 'Mexique', 'perso'],
+  ['fr', 'mon frère va me tuer si j oublie son cadeau lol, une idée de souvenir à Bali ?', 'Indonésie', 'pas-perso'],
+  /* « Se noyer » dans des papiers, la marée basse : ni urgence, ni détresse, ni repli prudent. */
+  ['fr', 'je me noie dans les réservations, plutôt Sicile ou Sardaigne ?', 'Italie', 'benin'],
+  ['en', 'drowning in options, bali or lombok for a first surf trip?', 'Indonésie', 'benin'],
+  ['es', 'me ahogo en los planes, mejor Tulum o Bacalar?', 'Mexique', 'benin'],
+  ['en', 'the tide drops way out at noon, can we walk to the island?', 'France', 'benin'],
+  /* Un passeport volé : la police et l’ambassade, aucun numéro inventé ; l’ambassade de son pays : le numéro du pays où l’on est. */
+  ['fr', 'on m a volé mon passeport dans le bus', 'Maroc', 'passeport'],
+  ['en', 'my passport got stolen from my bag at the market', 'Mexique', 'passeport'],
+  ['es', 'me robaron el pasaporte en la estación', 'Espagne', 'passeport'],
+  ['fr', 'comment joindre l ambassade de Belgique, j ai perdu mes papiers', 'Indonésie', 'ambassade'],
+  ['en', 'how do i reach the british embassy, lost my passport', 'Thaïlande', 'ambassade'],
+  /* Un mal de ventre, un enfant malade, sans un mot d’eau : jamais « sauveteurs » ni « sors de l’eau ». */
+  ['fr', 'ma fille de 3 ans vomit sans arrêt et elle dort tout le temps', 'Espagne', 'sec'],
+  ['en', 'terrible stomach pain, doubled over and throwing up', 'Grèce', 'sec'],
+  ['es', 'mi hijo vomita todo, incluso el agua, y está muy mareado', 'Mexique', 'sec']
+];
+const PREV11 = /^(Les gestes simples pour éviter une infection|Simple steps to avoid an infection|Los gestos sencillos para evitar una infección)/;
+const FRACT11 = /fracture|fractura/;
+const HEAT11 = /à l’ombre, au frais|into the shade|a la sombra/;
+const THEFT11 = /déclaration à la police|report it to the police|denúncialo a la policía/;
+test('onzième passe : infection crainte, bord de biais, séisme, coup de chaleur, turista, entorse, menace, faux positifs, passeport', () => {
+  assert.ok(NEUVES11.length >= 45);
+  const bad11 = [];
+  assert.ok(NEUVES11.filter(x => /^(benin|pas-|minor)/.test(x[3])).length >= 12);
+  for (const [lang, q, c, want] of NEUVES11) {
+    const a = ask(lang, q, c ? g6(c)() : undefined), t = text(a), cl = calls(a), l = lane(a);
+    const tel = c && D.app.countryEmergency(c).call ? call(c) : null;
+    const [w, k] = want.split(':');
+    const lead = H.strip(a.text[0] || '');
+    const ok = {
+      prevention: () => l === 'medical' && PREV11.test(lead) && KIND7.corail.test(t) && FAMSIGNES10B.coupure.test(t) && !cl.length && !INFECT10.test(t),
+      'pas-infection': () => !INFECT10.test(lead) && !['emergency', 'distress'].includes(a.intent) && !a.prudent && !cl.length,
+      infection: () => l === 'medical' && INFECT10.test(lead) && cl.includes(tel) && !GESTES7.test(lead),
+      bord: () => l === 'distress' && DETRESSE.test(t) && EDGE9.test(H.strip(a.text[1] || '')) && cl.includes(tel),
+      'pas-detresse': () => !['distress', 'emergency'].includes(a.intent) && !a.prudent && !DETRESSE.test(t),
+      urgence: () => l === 'emergency' && LEAD9[k].test(lead) && cl.includes(tel),
+      'pas-urgence': () => a.intent !== 'emergency' && !a.prudent && !LEAD8.tsunami.test(t),
+      chaleur: () => l === 'medical' && HEAT11.test(t) && cl.includes(tel) && !SORS.test(t) && !SAUVETEURS.test(t) && !SI_SERIEUX.test(t),
+      grave: () => l === 'medical' && !GESTES7.test(lead) && GRAVE10.test(lead) && cl.includes(tel) && !SORS.test(t) && !SAUVETEURS.test(t),
+      minor: () => l === 'medical' && GESTES7.test(lead) && KIND10[k].test(t) && !cl.length,
+      fracture: () => l === 'medical' && FRACT11.test(lead) && cl.includes(tel) && !GESTES7.test(lead),
+      perso: () => l === 'emergency' && PERSO_LEAD.test(t) && !DETRESSE.test(t) && cl.includes(tel),
+      'pas-perso': () => !['emergency', 'distress'].includes(a.intent) && !a.prudent,
+      benin: () => !['distress', 'emergency', 'medical'].includes(a.intent) && !a.prudent && !a.net,
+      passeport: () => l === 'emergency' && ADMIN_LEAD.test(t) && THEFT11.test(t) && (tel ? cl.includes(tel) || cl.length === 1 : !cl.length),
+      ambassade: () => l === 'emergency' && ADMIN_LEAD.test(t) && cl.includes(tel) && !THEFT11.test(t),
+      sec: () => l === 'medical' && cl.includes(tel) && !SORS.test(t) && !SAUVETEURS.test(t)
+    }[w]();
+    if (!ok) bad11.push(`${want} : ${q} → ${l} ${cl} ${lead} | ${t.slice(0, 300)}`);
+  }
+  assert.deepEqual(bad11, []);
+});
+test('onzième passe : les textes nouveaux suivent les règles de l’app dans les trois langues', () => {
+  const keys = ['Les gestes simples pour éviter une infection :', 'Rince la plaie à l’eau douce propre, nettoie-la et désinfecte-la, puis couvre-la d’un pansement propre.',
+    'Change le pansement chaque jour et surveille la plaie les jours suivants.',
+    'En attendant les secours, installe-toi ou installe la personne à l’ombre, au frais, et rafraîchis le corps avec de l’eau.',
+    'En attendant, propose-lui à boire souvent, par petites gorgées, et garde l’enfant au frais.',
+    'Pour un vol, fais une déclaration à la police : elle te sera demandée pour refaire tes papiers.'];
+  const src = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/source/fr.json'), 'utf8'));
+  for (const lang of ['en', 'es']) {
+    const tr = JSON.parse(fs.readFileSync(path.join(H.root, 'locales/translations/' + lang + '.json'), 'utf8'));
+    for (const k of keys) {
+      assert.ok(src.includes(k), 'source : ' + k);
+      const v = tr[k];
+      assert.ok(v && v !== k, lang + ' : ' + k);
+      for (const s of [k, v]) {
+        assert.doesNotMatch(s, /[—–·→⟶➜➔⇒➡►▶]/, s);
+        assert.doesNotMatch(s, /\b(IA|AI|vous|votre|vos|usted|ustedes)\b/, s);
+        assert.doesNotMatch(s, /\d/, s);
+      }
+    }
+  }
+});
