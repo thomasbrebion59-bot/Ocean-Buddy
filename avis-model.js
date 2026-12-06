@@ -13,7 +13,7 @@
   var TEXTE_MIN = 3, TEXTE_MAX = 1000, EMAIL_MAX = 254, CORPS_MAX = 4096;
   /* Version du paquet web (site) : celle de la dernière version App Store préparée. Dans l’app iPhone, la version
      vient de l’app elle-même (OceanMobile.appVersion). */
-  var WEB_VERSION = '1.6.0';
+  var WEB_VERSION = '1.6.1';
   var ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
   /* Identifiant créé sur l’appareil : « a_ » + 20 caractères. Le même pour tous les essais d’un même avis : un double
