@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette « Plein de vie » : Accueil + fiche Uluwatu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,500..900&display=swap" rel="stylesheet">
+<!-- Maquette de direction artistique (8 déc. 2026). Fichier autonome : ne charge aucune feuille de l'app.
+     Images réelles du projet (assets/…). Récits de membres, relevés et « bons en décembre » = EXEMPLES de maquette.
+     Mouvement : transform/opacity seulement ; tout s'arrête avec « Réduire les animations ».
+     Paramètres de capture : ?hy=600 (défilement accueil) &sy=700 (défilement fiche) &story=2 &sheet=securite &envie=sous -->
+<style>
+:root{
+  --nuit:#07242B;      /* fond : lagon de nuit, fait briller les images */
+  --fond2:#0D3A44;     /* cartes */
+  --fond3:#14505C;
+  --lagon:#22BDB0;     /* turquoise vivant */
+  --corail:#F2542D;    /* action = l'orange de Poulpy */
+  --soleil:#FFC24B;    /* accents, moments */
+  --sable:#FFF1DC;     /* texte clair, médaillons */
+  --danger:#E5383B;
+  --t:'Fraunces',Georgia,serif; --b:'Figtree',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(1200px 700px at 50% -10%,#14505C 0,#07242B 60%,#041519 100%) fixed #041519;color:var(--sable);font-family:var(--b);min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img,video{display:block}
+
+/* ---------- Page de présentation ---------- */
+.page{max-width:980px;margin:0 auto;padding:30px 20px 60px}
+.intro{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.intro img{width:56px;height:56px;border-radius:15px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.intro h1{margin:0;font:800 32px/1.05 var(--t);letter-spacing:-.02em}
+.intro p{margin:4px 0 0;font:500 14.5px/1.35 var(--b);opacity:.8}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 26px}
+.pal span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(255,241,220,.08);font:600 12.5px/1 var(--b)}
+.pal i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+.board{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start}
+.col{width:410px}
+.cap{margin:0 4px 12px;font:500 13.5px/1.4 var(--b);opacity:.82}
+.cap b{font-weight:800;color:var(--soleil)}
+.note{margin:26px auto 0;max-width:860px;font:500 13px/1.5 var(--b);opacity:.7;text-align:center}
+
+/* ---------- Téléphone ---------- */
+.phone{position:relative;width:410px;height:864px;padding:10px;border-radius:56px;background:#020b0e;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 0 0 2px #1c3a41}
+.screen{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;background:var(--nuit);isolation:isolate}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:108px;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+.screen::before{content:"";position:absolute;left:0;right:0;top:0;height:64px;z-index:45;background:linear-gradient(180deg,rgba(4,21,25,.85),rgba(4,21,25,0));pointer-events:none}
+.island{position:absolute;top:11px;left:50%;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#000;z-index:50;pointer-events:none}
+.clock{position:absolute;top:18px;left:34px;z-index:50;font:700 15px/1 var(--b);color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+
+/* ---------- Mouvement commun ---------- */
+@keyframes kb1{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.2) translate3d(-2.5%,-2%,0)}}
+@keyframes kb2{from{transform:scale(1.18) translate3d(2%,-1.5%,0)}to{transform:scale(1.04) translate3d(0,0,0)}}
+@keyframes bob{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-8px,0) rotate(2.5deg)}}
+@keyframes floaty{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+@keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-14deg)}65%{opacity:1;transform:scale(1.1) rotate(3deg)}100%{opacity:1;transform:none}}
+@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@keyframes halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.16,1.5);opacity:0}}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.06)}60%{transform:rotate(7deg) scale(1.06)}}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes seg{from{transform:scaleY(.2);opacity:.2}to{transform:none;opacity:1}}
+@keyframes press{0%{transform:scale(1)}40%{transform:scale(.9)}100%{transform:scale(1)}}
+.kb{animation:kb1 22s ease-in-out infinite alternate;will-change:transform}
+.kb.alt{animation-name:kb2;animation-duration:26s}
+.rv{opacity:0}
+.rv.in{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.rv.pop.in{animation:pop .65s cubic-bezier(.3,1.3,.5,1) both;animation-delay:var(--d,0s)}
+
+/* ---------- Éléments communs ---------- */
+.sec{padding:26px 0 0}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 20px;margin-bottom:14px}
+.sec-h h2{margin:0;font:800 25px/1.08 var(--t);letter-spacing:-.015em;color:var(--sable)}
+.sec-h h2 em{font-style:normal;color:var(--soleil)}
+.sec-h .more{flex:none;font:700 13.5px/1 var(--b);color:var(--lagon);padding:8px 0 4px 8px}
+.row{display:flex;gap:12px;overflow-x:auto;padding:4px 20px 6px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-left:20px}
+.row>*{flex:none;scroll-snap-align:start}
+.pic{position:relative;overflow:hidden;border-radius:26px;background:var(--fond2);color:#fff;text-align:left;display:block}
+.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,21,25,0) 38%,rgba(4,21,25,.55) 68%,rgba(4,21,25,.92) 100%);pointer-events:none}
+.pic .tx{position:absolute;left:16px;right:14px;bottom:14px;z-index:1}
+.pic:active{animation:press .3s}
+.kick{font:800 11.5px/1 var(--b);letter-spacing:.09em;text-transform:uppercase;color:var(--soleil)}
+.med{border-radius:50%;object-fit:cover;background:var(--sable);box-shadow:0 0 0 3px var(--sable),0 8px 18px rgba(0,0,0,.4)}
+.ex{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--soleil);color:#3a2500;font:800 10.5px/1 var(--b);letter-spacing:.05em;text-transform:uppercase}
+
+/* ---------- Barre d'onglets : médaillons peints ---------- */
+.tabs{position:absolute;left:10px;right:10px;bottom:12px;height:78px;z-index:30;display:flex;align-items:flex-end;justify-content:space-around;padding:0 6px 9px;border-radius:34px;background:rgba(7,36,43,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,241,220,.14)}
+.tab{width:66px;display:grid;justify-items:center;gap:5px;font:700 11px/1 var(--b);color:rgba(255,241,220,.72);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.tab img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--sable);box-shadow:0 0 0 2px rgba(255,241,220,.55);transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .3s}
+.tab.on{color:#fff}
+.tab.on img{transform:translate3d(0,-12px,0) scale(1.32);box-shadow:0 0 0 3px var(--corail),0 10px 18px rgba(0,0,0,.5)}
+.tab:active img{transform:scale(.88)}
+.toast{position:absolute;left:50%;bottom:104px;z-index:40;transform:translate3d(-50%,20px,0);opacity:0;transition:transform .35s,opacity .35s;padding:10px 16px;border-radius:999px;background:var(--sable);color:var(--nuit);font:700 13px/1 var(--b);white-space:nowrap;pointer-events:none}
+.toast.on{opacity:1;transform:translate3d(-50%,0,0)}
+
+/* ============ A. ACCUEIL ============ */
+.hero{position:relative;height:548px;overflow:hidden;color:#fff}
+.hero-bg{position:absolute;inset:-30px 0 0;will-change:transform}
+.hero-bg>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.hero-bg>.on{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,21,25,.5) 0,rgba(4,21,25,0) 22%,rgba(4,21,25,.06) 38%,rgba(5,28,34,.48) 56%,rgba(7,36,43,.86) 76%,var(--nuit) 100%);pointer-events:none}
+.hero>*{z-index:1}.hero>.hero-bg,.hero::after{z-index:0}
+.brand{position:absolute;top:56px;left:20px;right:20px;display:flex;align-items:center;gap:10px}
+.brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.brand b{font:800 17px/1 var(--b);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.brand .mois{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:800 13px/1 var(--b);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.brand .mois img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px var(--sable)}
+.q{position:absolute;left:20px;right:20px;bottom:186px}
+.q .kick{margin-bottom:10px;display:block;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.q h1{margin:0;font:800 45px/.98 var(--t);letter-spacing:-.025em;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.q h1 em{font-style:italic;font-weight:700;color:var(--soleil)}
+.envies{position:absolute;left:0;right:0;bottom:44px;display:flex;gap:6px;overflow-x:auto;padding:14px 16px 6px;scrollbar-width:none}
+.envies::-webkit-scrollbar{display:none}
+.envie{flex:none;width:76px;display:grid;justify-items:center;gap:9px;font:700 12.5px/1.1 var(--b);color:#fff;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.envie img{width:62px;height:62px;transition:transform .4s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+.envie span{display:block;animation:floaty 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+.envie.on img{transform:scale(1.16) rotate(-4deg);box-shadow:0 0 0 4px var(--corail),0 10px 22px rgba(0,0,0,.5)}
+.envie.on{color:var(--soleil)}
+.waves{position:absolute;left:0;bottom:-1px;width:100%;height:40px;overflow:hidden;pointer-events:none}
+.waves svg{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:drift 14s linear infinite}
+.waves svg.w2{animation-duration:23s;animation-direction:reverse;opacity:.45;bottom:5px}
+
+.poulpy{position:relative;display:flex;align-items:center;gap:6px;margin:-6px 14px 0 20px;z-index:3}
+.bulle{position:relative;flex:1;padding:13px 16px;border-radius:22px 22px 22px 22px;background:var(--sable);color:var(--nuit);font:600 14.5px/1.3 var(--b);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.bulle b{font-weight:800;color:#B93A14}
+.bulle::after{content:"";position:absolute;right:-7px;top:50%;width:16px;height:16px;margin-top:-8px;background:var(--sable);transform:rotate(45deg);border-radius:3px}
+.bulle span{display:block;transition:opacity .25s}
+.poulpy button{flex:none;width:104px;height:104px;margin:-22px -6px -10px 0}
+.poulpy button img{width:104px;height:104px;object-fit:contain;animation:bob 4.6s ease-in-out infinite;filter:drop-shadow(0 12px 12px rgba(0,0,0,.4))}
+.poulpy button.wig img{animation:wig .6s}
+
+.spot{width:226px;height:308px}
+.spot h3{margin:6px 0 3px;font:800 25px/1 var(--t);letter-spacing:-.01em}
+.spot .why{font:600 13px/1.25 var(--b);opacity:.92}
+.spot .tags{position:absolute;top:12px;left:12px;right:12px;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.spot .tags img{width:44px;height:44px}
+.spot .tags b{font:800 15px/1 var(--b);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.spot.hide{display:none}
+.spots-row{transition:opacity .25s}
+
+.vie{width:300px;height:228px}
+.vie h3{margin:6px 0 0;font:800 23px/1.05 var(--t)}
+.vie .ou{font:600 13px/1.2 var(--b);opacity:.9;margin-top:3px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,241,220,.28);transition:transform .3s,background .3s}
+.dots i.on{background:var(--corail);transform:scale(1.5)}
+
+.lecon{width:168px;height:214px}
+.lecon h3{margin:0;font:800 19px/1.08 var(--t)}
+.lecon .min{position:absolute;top:12px;left:12px;z-index:1;display:inline-flex;align-items:center;gap:6px;font:800 12.5px/1 var(--b);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.lecon .min i{width:26px;height:26px;border-radius:50%;background:var(--corail);display:grid;place-items:center;font-style:normal;font-size:10px;padding-left:2px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+
+.tribu{margin:0 20px;display:grid;gap:12px}
+.recit{position:relative;display:block;width:100%;height:250px}
+.recit .who{position:absolute;top:14px;left:14px;right:14px;z-index:1;display:flex;align-items:center;gap:9px;font:700 13.5px/1.15 var(--b);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.recit .who small{display:block;font:500 12px/1.2 var(--b);opacity:.9}
+.recit .who .ex{margin-left:auto;text-shadow:none}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 17px/1 var(--t);color:#fff;box-shadow:0 0 0 2.5px var(--sable),0 6px 12px rgba(0,0,0,.4);text-shadow:none}
+.recit blockquote{margin:0;font:700 21px/1.15 var(--t);letter-spacing:-.005em}
+.recit .meta{margin-top:8px;display:flex;gap:14px;font:700 12.5px/1 var(--b);opacity:.92}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{height:150px}
+.mini h3{margin:5px 0 0;font:800 17.5px/1.1 var(--t)}
+.fin{padding:30px 20px 6px;text-align:center;font:600 13px/1.4 var(--b);opacity:.6}
+
+/* ============ B. FICHE ============ */
+.fhero{position:relative;height:574px;overflow:hidden;color:#fff}
+.fhero-bg{position:absolute;inset:-30px 0 0;will-change:transform}
+.fhero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.fhero-bg img.on{opacity:1}
+.fhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,21,25,.6) 0,rgba(4,21,25,.05) 20%,rgba(4,21,25,.04) 36%,rgba(5,28,34,.55) 54%,rgba(7,36,43,.9) 72%,var(--nuit) 100%);pointer-events:none}
+.fhero>*{z-index:1}.fhero>.fhero-bg,.fhero::after{z-index:0}
+.ftop{position:absolute;top:54px;left:16px;right:16px;display:flex;align-items:center;gap:10px}
+.rond{width:44px;height:44px;border-radius:50%;background:rgba(4,21,25,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;font:700 20px/1 var(--b);color:#fff}
+.rond.coeur{margin-left:auto;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .3s}
+.rond.coeur.on{background:var(--corail);transform:scale(1.12)}
+.hdots{position:absolute;top:112px;left:20px;display:flex;gap:5px}
+.hdots i{width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.4);transition:background .4s,transform .4s;transform-origin:left}
+.hdots i.on{background:#fff;transform:scaleX(1.5)}
+.hdots i.on~i{transform:translate3d(9px,0,0)}
+.credit{position:absolute;top:108px;right:18px;font:500 10.5px/1.2 var(--b);opacity:.8;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.fname{position:absolute;left:20px;right:20px;bottom:192px}
+.fname h1{margin:8px 0 0;font:850 66px/.9 var(--t);letter-spacing:-.035em;text-shadow:0 3px 22px rgba(0,0,0,.45)}
+.fname p{margin:10px 0 0;font:600 15px/1.3 var(--b);opacity:.95;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.stats{position:absolute;left:20px;right:14px;top:402px;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;align-items:start}
+.stat{display:grid;grid-template-columns:44px 1fr;grid-template-rows:17px auto auto;column-gap:9px;text-align:left;color:#fff}
+.stat img{grid-row:1/span 3;width:44px;height:44px}
+.stat .l{font:700 11.5px/1 var(--b);letter-spacing:.06em;text-transform:uppercase;opacity:.85;align-self:end}
+.stat .v{font:800 21px/1.05 var(--b);letter-spacing:-.01em;white-space:nowrap;align-self:start;margin-top:3px}
+.stat .v small{font:700 13px/1 var(--b);opacity:.9}
+.stat .gauge{grid-column:2}
+.gauge{display:flex;gap:3px;margin-top:5px}
+.gauge i{width:17px;height:7px;border-radius:2px;background:rgba(255,255,255,.28);transform-origin:bottom}
+.gauge i.f{background:var(--danger);box-shadow:0 0 8px rgba(229,56,59,.7);animation:seg .5s both;animation-delay:calc(.5s + var(--i)*.14s)}
+.cta-w{position:absolute;left:16px;right:16px;bottom:26px;height:72px}
+.cta-w::before{content:"";position:absolute;inset:0;border-radius:999px;background:var(--corail);animation:halo 2.2s ease-out infinite}
+.cta{position:relative;width:100%;height:72px;border-radius:999px;display:flex;align-items:center;gap:12px;padding:0 10px 0 10px;background:linear-gradient(180deg,#FF6D45,#E8431C);color:#fff;text-align:left;box-shadow:0 14px 30px rgba(242,84,45,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s}
+.cta:active{transform:scale(.96)}
+.cta .th{flex:none;display:flex;padding-left:2px}
+.cta .th img{width:50px;height:50px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px #fff;margin-right:-20px}
+.cta .th img:last-child{margin-right:0}
+.cta .lb{flex:1;padding-left:4px}
+.cta .lb b{display:block;font:900 22px/1 var(--b);letter-spacing:-.015em}
+.cta .lb span{display:block;margin-top:5px;font:600 12.5px/1 var(--b);opacity:.95}
+.cta .play{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--corail);display:grid;place-items:center;font-size:20px;padding-left:4px}
+
+.rubs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 6px;padding:22px 14px 0}
+.rub{display:grid;justify-items:center;gap:0;text-align:center;color:var(--sable)}
+.rub .m{width:92px;height:92px;animation:floaty 5.5s ease-in-out infinite;animation-delay:var(--f,0s)}
+.rub .m img{width:92px;height:92px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.rub:active .m img{transform:scale(.88) rotate(-6deg)}
+.rub b{margin-top:11px;font:800 15px/1 var(--b)}
+.rub span{margin-top:5px;font:600 12px/1.15 var(--b);color:var(--lagon)}
+.rub.dg span{color:#FF8A8C}
+
+.alerte{position:relative;margin:26px 20px 0;display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;padding:14px;border-radius:26px;background:linear-gradient(135deg,#4A1418,#2A1218);box-shadow:inset 0 0 0 1.5px rgba(229,56,59,.55);text-align:left;width:calc(100% - 40px);color:var(--sable)}
+.alerte>img{width:84px;height:84px;border-radius:20px;object-fit:cover}
+.alerte h3{margin:0;font:800 21px/1 var(--t);color:#fff}
+.alerte .gauge{margin-top:8px}.alerte .gauge i{width:34px;height:9px;border-radius:3px}
+.alerte p{margin:9px 0 0;font:600 13px/1.3 var(--b);opacity:.95}
+
+.mois{margin:0 20px;display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.mois i{height:44px;border-radius:9px;background:var(--fond2);display:grid;place-items:end center;padding-bottom:6px;font:800 11.5px/1 var(--b);font-style:normal;color:rgba(255,241,220,.6);transform-origin:bottom}
+.mois i.b{background:linear-gradient(180deg,var(--lagon),#12897F);color:#04201f}
+.mois i.now{box-shadow:0 0 0 2.5px var(--soleil);color:var(--soleil)}
+.mois.in i.b{animation:seg .5s both;animation-delay:calc(var(--i)*.06s)}
+.mois-l{margin:10px 20px 0;display:flex;justify-content:space-between;font:700 12.5px/1.2 var(--b)}
+.mois-l span:first-child{color:var(--lagon)}.mois-l span:last-child{color:var(--soleil)}
+
+.faune{display:flex;gap:16px;overflow-x:auto;padding:6px 22px 4px;scrollbar-width:none}
+.faune::-webkit-scrollbar{display:none}
+.bete{flex:none;width:92px;display:grid;justify-items:center;gap:10px;text-align:center;font:800 13.5px/1.1 var(--b)}
+.bete .m{width:88px;height:88px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--sable),0 10px 20px rgba(0,0,0,.4);animation:floaty 6s ease-in-out infinite;animation-delay:var(--f,0s)}
+.bete .m img{width:100%;height:100%;object-fit:cover}
+.bete small{display:block;margin-top:3px;font:600 11.5px/1.1 var(--b);color:var(--lagon)}
+
+.avis{width:278px;height:236px}
+.avis blockquote{margin:0;font:700 19px/1.18 var(--t)}
+.avis .meta{margin-top:8px;font:700 12.5px/1.2 var(--b)}
+.avis .meta .w{color:#FF8A8C}
+.voy{margin:26px 20px 0;width:calc(100% - 40px);height:60px;border-radius:999px;background:var(--sable);color:var(--nuit);font:800 16.5px/1 var(--b);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.voy img{width:40px;height:40px;border-radius:50%}
+.voy:active{animation:press .3s}
+
+/* Feuille de rubrique */
+.veil{position:absolute;inset:0;z-index:60;background:rgba(2,11,14,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:61;border-radius:34px 34px 0 0;background:var(--fond2);transform:translate3d(0,105%,0);transition:transform .45s cubic-bezier(.2,.9,.2,1);overflow:hidden;padding-bottom:26px}
+.sheet.on{transform:none}
+.sheet .im{position:relative;height:190px;overflow:hidden}
+.sheet .im img{width:100%;height:100%;object-fit:cover}
+.sheet .im::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,58,68,0) 45%,var(--fond2) 100%)}
+.sheet .grip{position:absolute;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.75);z-index:2}
+.sheet h3{margin:-34px 22px 0;position:relative;font:800 31px/1 var(--t)}
+.sheet ul{list-style:none;margin:14px 22px 0;padding:0;display:grid;gap:10px}
+.sheet li{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;font:600 15px/1.3 var(--b)}
+.sheet li img{width:42px;height:42px}
+.sheet li b{font-weight:800;color:#fff}
+.sheet .gauge{margin:12px 22px 0}.sheet .gauge i{width:44px;height:10px;border-radius:3px}
+
+/* Story « Vis-le avant » */
+.story{position:absolute;inset:0;z-index:70;background:#020b0e;color:#fff;opacity:0;pointer-events:none;transform:scale(1.06);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.2,1)}
+.story.on{opacity:1;pointer-events:auto;transform:none}
+.story .bg{position:absolute;inset:0;overflow:hidden}
+.story .bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.story .bg img.on{opacity:1;animation:kb1 9s ease-out both}
+.story::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,11,14,.6) 0,rgba(2,11,14,0) 22%,rgba(2,11,14,0) 44%,rgba(2,11,14,.8) 74%,rgba(2,11,14,.96) 100%);pointer-events:none}
+.story>*{z-index:1}.story>.bg,.story::after{z-index:0}
+.bars{position:absolute;top:54px;left:14px;right:14px;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:3.5px;border-radius:2px;background:rgba(255,255,255,.32);overflow:hidden;position:relative}
+.bars i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.bars i.done::after{transform:none}
+.bars i.cur::after{animation:fill var(--dur,5.5s) linear both}
+.story.pause .bars i.cur::after,.story.pause .bg img.on{animation-play-state:paused}
+.s-top{position:absolute;top:70px;left:16px;right:12px;display:flex;align-items:center;gap:10px;z-index:4;font:800 13.5px/1 var(--b)}
+.s-top img{width:34px;height:34px;border-radius:9px}
+.s-top .tag{font:700 11px/1 var(--b);padding:6px 9px;border-radius:999px;background:rgba(2,11,14,.5)}
+.s-top .x{margin-left:auto;width:44px;height:44px;border-radius:50%;background:rgba(2,11,14,.4);font:400 24px/1 var(--b);display:grid;place-items:center}
+.s-zone{position:absolute;top:120px;bottom:0;width:38%;z-index:2}
+.s-zone.l{left:0}.s-zone.r{right:0;width:62%}
+.s-pan{position:absolute;left:22px;right:22px;bottom:40px;z-index:3;pointer-events:none}
+.s-pan .kick{display:block;margin-bottom:10px}
+.s-pan h2{margin:0;font:850 44px/.96 var(--t);letter-spacing:-.025em}
+.s-pan p{margin:12px 0 0;font:600 17px/1.35 var(--b);opacity:.95}
+.s-pan .gauge{margin-top:14px}.s-pan .gauge i{width:54px;height:11px;border-radius:3px}
+.s-pan .acts{display:grid;gap:10px;margin-top:18px;pointer-events:auto}
+.s-pan .acts button{height:56px;border-radius:999px;font:800 16px/1 var(--b);background:var(--corail);color:#fff}
+.s-pan .acts button+button{background:rgba(255,255,255,.16)}
+.s-pan.sw>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.s-pan.sw>*:nth-child(2){animation-delay:.08s}.s-pan.sw>*:nth-child(3){animation-delay:.16s}.s-pan.sw>*:nth-child(4){animation-delay:.24s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .rv{opacity:1}
+  .gauge i.f,.mois i{opacity:1;transform:none}
+}
+</style></head>
+<body>
+<div class="page">
+  <div class="intro">
+    <img src="../../assets/app/icon-192.png" alt="Poulpy">
+    <div><h1>Ocean Buddy, plein de vie</h1><p>Deux écrans cliquables et animés : l'accueil et la fiche d'Uluwatu. Des images partout, peu de texte, Poulpy intact.</p></div>
+  </div>
+  <div class="pal">
+    <span><i style="background:#07242B"></i>Lagon de nuit #07242B</span>
+    <span><i style="background:#0D3A44"></i>Fond de carte #0D3A44</span>
+    <span><i style="background:#22BDB0"></i>Turquoise #22BDB0</span>
+    <span><i style="background:#F2542D"></i>Corail Poulpy #F2542D</span>
+    <span><i style="background:#FFC24B"></i>Soleil #FFC24B</span>
+    <span><i style="background:#FFF1DC"></i>Sable #FFF1DC</span>
+    <span><i style="background:#E5383B"></i>Danger #E5383B</span>
+  </div>
+
+  <div class="board">
+    <!-- ================= A. ACCUEIL ================= -->
+    <div class="col">
+      <p class="cap"><b>A. Accueil.</b> Touche une envie : la photo change et les spots se trient. Touche Poulpy, fais défiler, essaie les onglets.</p>
+      <div class="phone"><div class="screen" id="home">
+        <div class="island"></div><div class="clock">9:41</div>
+        <div class="scroll">
+          <section class="hero">
+            <div class="hero-bg" id="heroBg">
+              <video class="on" data-k="def" muted loop playsinline autoplay preload="auto" poster="../../assets/motion/c2-vague-or.webp" src="../../assets/motion/c2-vague-or.mp4"></video>
+              <img class="kb" data-k="turquoise" src="../../assets/scenes/whitehaven-3.webp" alt="">
+              <img class="kb alt" data-k="famille" src="../../assets/hero/kailua-880.jpg" alt="">
+              <img class="kb" data-k="loin" src="../../assets/spots/rajaampat.jpg" alt="">
+              <img class="kb alt" data-k="sous" src="../../assets/spots/maldives-underwater-01.webp" alt="">
+              <img class="kb" data-k="vent" src="../../assets/spots/dakhla.jpg" alt="">
+            </div>
+            <div class="brand">
+              <img src="../../assets/brand/poulpy-logo-256.png" alt=""><b>Ocean Buddy</b>
+              <span class="mois"><img src="../../assets/fiche/soleil.webp" alt="">Décembre</span>
+            </div>
+            <div class="q" id="heroQ">
+              <span class="kick">Prêt à partir ?</span>
+              <h1>Où l'océan <em>t'emmène</em>-t-il ?</h1>
+            </div>
+            <div class="envies" id="envies">
+              <button class="envie" data-k="vagues" style="--d:0s"><span><img class="med" src="../../assets/fiche/houle.webp" alt=""></span>Vagues</button>
+              <button class="envie" data-k="turquoise" style="--d:-.8s"><span><img class="med" src="../../assets/fiche/saisons/air.webp" alt=""></span>Eau turquoise</button>
+              <button class="envie" data-k="famille" style="--d:-1.6s"><span><img class="med" src="../../assets/ui/jouer-defis.webp" alt=""></span>En famille</button>
+              <button class="envie" data-k="loin" style="--d:-2.4s"><span><img class="med" src="../../assets/fiche/cabane.webp" alt=""></span>Loin de tout</button>
+              <button class="envie" data-k="sous" style="--d:-3.2s"><span><img class="med" src="../../assets/fiche/sac/masque.webp" alt=""></span>Sous l'eau</button>
+              <button class="envie" data-k="vent" style="--d:-4s"><span><img class="med" src="../../assets/fiche/sac/aile.webp" alt=""></span>Du vent</button>
+            </div>
+            <div class="waves" aria-hidden="true">
+              <svg class="w2" viewBox="0 0 800 40" preserveAspectRatio="none"><path fill="#22BDB0" d="M0 22 Q50 4 100 22 T200 22 T300 22 T400 22 T500 22 T600 22 T700 22 T800 22 V40 H0Z"/></svg>
+              <svg viewBox="0 0 800 40" preserveAspectRatio="none"><path fill="#07242B" d="M0 24 Q50 8 100 24 T200 24 T300 24 T400 24 T500 24 T600 24 T700 24 T800 24 V40 H0Z"/></svg>
+            </div>
+          </section>
+
+          <div class="poulpy">
+            <div class="bulle"><span id="bulle">En <b>décembre</b>, la houle d'hiver arrive à Hawaï et l'eau est claire aux Maldives.</span></div>
+            <button id="poulpy" aria-label="Poulpy"><img src="../../assets/poulpy/adulte/voyageur.webp" alt="Poulpy"></button>
+          </div>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2 id="spotsT">Bons en <em>décembre</em></h2><button class="more">Tout voir</button></div>
+            <div class="row spots-row" id="spots"></div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2>La vie sur place</h2><button class="more">Cultures</button></div>
+            <div class="row" id="vie">
+              <button class="pic vie rv"><img class="kb" src="../../assets/fiche/faits/re-ermitage--le-20-decembre-fet-kaf.webp" alt=""><div class="tx"><span class="kick">Fête · le 20 décembre</span><h3>La Fèt Kaf</h3><div class="ou">La Réunion danse le maloya</div></div></button>
+              <button class="pic vie rv" style="--d:.08s"><img class="kb alt" src="../../assets/fiche/faits/sn-dakar-ouakam--teranga.webp" alt=""><div class="tx"><span class="kick">Les gens · Dakar</span><h3>La teranga</h3><div class="ou">On partage le plat, toujours</div></div></button>
+              <button class="pic vie rv"><img class="kb" src="../../assets/fiche/faits/pf-societe-tahiti--le-poisson-cru.webp" alt=""><div class="tx"><span class="kick">À table · Tahiti</span><h3>Le poisson cru</h3><div class="ou">Au lait de coco, servi dans la noix</div></div></button>
+              <button class="pic vie rv"><img class="kb alt" src="../../assets/fiche/faits/mu-lemorne--le-sega.webp" alt=""><div class="tx"><span class="kick">Danse · Île Maurice</span><h3>Le séga</h3><div class="ou">Au pied du Morne, au son de la ravanne</div></div></button>
+              <button class="pic vie rv"><img class="kb" src="../../assets/fiche/faits/us-hawaii-kona--aloha.webp" alt=""><div class="tx"><span class="kick">Un mot · Hawaï</span><h3>Aloha</h3><div class="ou">Bonjour, au revoir, et bien plus</div></div></button>
+            </div>
+            <div class="dots" id="vieDots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2>Apprendre <em>en 3 min</em></h2><button class="more">8 leçons</button></div>
+            <div class="row">
+              <button class="pic lecon rv"><img class="kb" src="../../assets/apprendre/lire-une-vague.webp" alt=""><span class="min"><i>▶</i>3 min</span><div class="tx"><h3>Lire une vague</h3></div></button>
+              <button class="pic lecon rv" style="--d:.08s"><img class="kb alt" src="../../assets/apprendre/securite-et-signaux.webp" alt=""><span class="min"><i>▶</i>2 min</span><div class="tx"><h3>Drapeaux et signaux</h3></div></button>
+              <button class="pic lecon rv" style="--d:.16s"><img class="kb" src="../../assets/apprendre/respecter-les-locaux.webp" alt=""><span class="min"><i>▶</i>3 min</span><div class="tx"><h3>Respecter les locaux</h3></div></button>
+              <button class="pic lecon rv"><img class="kb alt" src="../../assets/apprendre/courants-et-baines.webp" alt=""><span class="min"><i>▶</i>4 min</span><div class="tx"><h3>Courants et baïnes</h3></div></button>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2>La Tribu : <em>ils y étaient</em></h2><button class="more">Tribu</button></div>
+            <div class="tribu">
+              <button class="pic recit rv"><img class="kb" src="../../assets/scenes/borabora-3.webp" alt="">
+                <div class="who"><span class="av" style="background:#B93A14">L</span><span>Léa<small>Bora Bora · il y a 2 jours</small></span><span class="ex">Exemple</span></div>
+                <div class="tx"><blockquote>« Des raies sous le paddle au lever du jour. »</blockquote><div class="meta"><span>♥ Merci</span><span>↗ Partager</span><span>? Lui demander</span></div></div>
+              </button>
+              <div class="duo">
+                <button class="pic mini rv"><img class="kb alt" src="../../assets/apprendre/etiquette-line-up.webp" alt=""><div class="tx"><span class="kick">Question</span><h3>Chaussons à Uluwatu ?</h3></div></button>
+                <button class="pic mini rv" style="--d:.08s"><img class="kb" src="../../assets/scenes/anse_source-3.webp" alt=""><div class="tx"><span class="kick">Pépite</span><h3>Une crique sans personne</h3></div></button>
+              </div>
+            </div>
+            <p class="fin">Récits, questions et pépites : contenus d'exemple pour la maquette.</p>
+          </section>
+        </div>
+        <nav class="tabs">
+          <button class="tab on"><img src="../../assets/fiche/cabane.webp" alt="">Accueil</button>
+          <button class="tab"><img src="../../assets/ui/tour-du-monde.webp" alt="">Explorer</button>
+          <button class="tab"><img src="../../assets/fiche/accueil.webp" alt="">Tribu</button>
+          <button class="tab"><img src="../../assets/fiche/sac.webp" alt="">Voyages</button>
+          <button class="tab"><img src="../../assets/poulpy/adulte/avatar-voyageur.webp" alt="">Profil</button>
+        </nav>
+        <div class="toast">Écran non dessiné dans cette maquette</div>
+      </div></div>
+    </div>
+
+    <!-- ================= B. FICHE ================= -->
+    <div class="col">
+      <p class="cap"><b>B. Fiche d'Uluwatu.</b> Touche « Vis-le avant » (story plein écran), puis les médaillons : chacun ouvre sa rubrique.</p>
+      <div class="phone"><div class="screen" id="fiche">
+        <div class="island"></div><div class="clock">9:41</div>
+        <div class="scroll">
+          <section class="fhero">
+            <div class="fhero-bg" id="fheroBg">
+              <img class="kb on" src="../../assets/spots/uluwatu-cover.webp" alt="Uluwatu">
+              <img class="kb alt" src="../../assets/scenes/uluwatu-1.webp" alt="">
+              <img class="kb" src="../../assets/scenes/uluwatu-3.webp" alt="">
+              <img class="kb alt" src="../../assets/scenes/uluwatu-2.webp" alt="">
+            </div>
+            <div class="ftop"><button class="rond" aria-label="Retour">‹</button><button class="rond coeur" id="coeur" aria-label="Suivre ce spot">♥</button></div>
+            <div class="hdots" id="hdots"><i class="on"></i><i></i><i></i><i></i></div>
+            <div class="credit" id="credit">Photo créditée dans l'app</div>
+            <div class="fname" id="fname">
+              <span class="kick">Bukit · Bali · Indonésie</span>
+              <h1>Uluwatu</h1>
+              <p>La gauche mythique, sous le temple de la falaise.</p>
+            </div>
+            <div class="stats">
+              <button class="stat" data-open="conditions"><img class="med" src="../../assets/fiche/houle.webp" alt=""><span class="l">Houle</span><span class="v">0,8 <small>m</small></span></button>
+              <button class="stat" data-open="conditions"><img class="med" src="../../assets/fiche/eau.webp" alt=""><span class="l">Eau</span><span class="v">27 <small>°C</small></span></button>
+              <button class="stat dg" data-open="securite"><img class="med" src="../../assets/fiche/securite/danger.webp" alt=""><span class="l">Danger</span><span class="v">3 <small>sur 4</small></span><span class="gauge" aria-label="Danger 3 sur 4"><i class="f" style="--i:0"></i><i class="f" style="--i:1"></i><i class="f" style="--i:2"></i><i></i></span></button>
+            </div>
+            <div class="cta-w">
+              <button class="cta" id="vis">
+                <span class="th"><img src="../../assets/scenes/uluwatu-1.webp" alt=""><img src="../../assets/scenes/uluwatu-2.webp" alt=""><img src="../../assets/fiche/faits/id-bali-nusapenida--galungan.webp" alt=""></span>
+                <span class="lb"><b>Vis-le avant</b><span>6 chapitres · 1 min</span></span>
+                <span class="play">▶</span>
+              </button>
+            </div>
+          </section>
+
+          <div class="rubs">
+            <button class="rub rv pop" data-open="conditions" style="--d:0s;--f:0s"><span class="m"><img class="med" src="../../assets/fiche/houle.webp" alt=""></span><b>Conditions</b><span>0,8 m · offshore</span></button>
+            <button class="rub rv pop" data-open="coin" style="--d:.07s;--f:-1s"><span class="m"><img class="med" src="../../assets/fiche/cabane.webp" alt=""></span><b>Le coin</b><span>Temple, warungs</span></button>
+            <button class="rub rv pop" data-open="nature" style="--d:.14s;--f:-2s"><span class="m"><img class="med" src="../../assets/fiche/dauphin.webp" alt=""></span><b>Nature</b><span>Tortues, raies</span></button>
+            <button class="rub rv pop dg" data-open="securite" style="--d:.21s;--f:-3s"><span class="m"><img class="med" src="../../assets/fiche/bouee.webp" alt=""></span><b>Sécurité</b><span>Danger 3 sur 4</span></button>
+            <button class="rub rv pop" data-open="saisons" style="--d:.28s;--f:-4s"><span class="m"><img class="med" src="../../assets/fiche/soleil.webp" alt=""></span><b>Saisons</b><span>Avril à octobre</span></button>
+            <button class="rub rv pop" data-open="preparer" style="--d:.35s;--f:-5s"><span class="m"><img class="med" src="../../assets/fiche/sac.webp" alt=""></span><b>Préparer</b><span>Chaussons, leash</span></button>
+          </div>
+
+          <button class="alerte rv" data-open="securite">
+            <img src="../../assets/fiche/securite/danger.webp" alt="">
+            <div><h3>Danger 3 sur 4</h3>
+              <div class="gauge"><i class="f" style="--i:0"></i><i class="f" style="--i:1"></i><i class="f" style="--i:2"></i><i></i></div>
+              <p>Récif tranchant, sortie par la grotte. Pas un spot pour apprendre.</p></div>
+          </button>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2>Le bon moment</h2></div>
+            <div class="mois rv" id="mois"></div>
+            <div class="mois-l rv"><span>Bonne saison : avril à octobre</span><span>Décembre : hors saison</span></div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2>La vie du coin</h2><button class="more" data-open="coin">Le coin</button></div>
+            <div class="row">
+              <button class="pic vie rv" data-open="coin"><img class="kb" src="../../assets/fiche/faits/id-bali-nusapenida--galungan.webp" alt=""><div class="tx"><span class="kick">Fête</span><h3>Galungan</h3><div class="ou">Les rues se parent de grands penjor</div></div></button>
+              <button class="pic vie rv" data-open="coin" style="--d:.08s"><img class="kb alt" src="../../assets/fiche/faits/id-bali-nusapenida--les-canang-sari.webp" alt=""><div class="tx"><span class="kick">Chaque matin</span><h3>Les canang sari</h3><div class="ou">De petites offrandes : on les enjambe</div></div></button>
+              <button class="pic vie rv" data-open="coin"><img class="kb" src="../../assets/fiche/faits/id-bali-nusapenida--le-babi-guling.webp" alt=""><div class="tx"><span class="kick">À table</span><h3>Le babi guling</h3><div class="ou">Porcelet rôti aux épices</div></div></button>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2>Sous toi, autour de toi</h2><button class="more" data-open="nature">Nature</button></div>
+            <div class="faune">
+              <button class="bete rv pop" data-open="nature" style="--f:0s"><span class="m"><img src="../../assets/fiche/faits/th-surat-thani-kohtao--ko-tao-l-ile-aux-tortues.webp" style="object-position:72% 80%;transform:scale(1.7);transform-origin:72% 78%" alt=""></span><span>Tortues<small>Sur le récif</small></span></button>
+              <button class="bete rv pop" data-open="nature" style="--d:.07s;--f:-1.5s"><span class="m"><img src="../../assets/scenes/borabora-3.webp" style="object-position:70% 70%" alt=""></span><span>Raies<small>Près du fond</small></span></button>
+              <button class="bete rv pop" data-open="nature" style="--d:.14s;--f:-3s"><span class="m"><img src="../../assets/fiche/dauphin.webp" alt=""></span><span>Dauphins<small>Au large</small></span></button>
+              <button class="bete rv pop" data-open="nature" style="--d:.21s;--f:-4.5s"><span class="m"><img src="../../assets/scenes/hanauma-3.webp" style="object-position:60% 60%" alt=""></span><span>Poissons<small>Dans le corail</small></span></button>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h rv"><h2>Ils y étaient</h2><span class="ex">Exemples de maquette</span></div>
+            <div class="row">
+              <button class="pic avis rv"><img class="kb" src="../../assets/scenes/uluwatu-3.webp" alt="">
+                <div class="recit" style="position:static;height:auto"><div class="who"><span class="av" style="background:#12897F">M</span><span>Malo<small>Hier matin · surf</small></span><span class="ex">Exemple</span></div></div>
+                <div class="tx"><blockquote>« Épaule, vent léger, du monde au pic. »</blockquote><div class="meta"><span class="w">⚠ Courant fort signalé</span></div></div></button>
+              <button class="pic avis rv" style="--d:.08s"><img class="kb alt" src="../../assets/scenes/uluwatu-2.webp" alt="">
+                <div class="recit" style="position:static;height:auto"><div class="who"><span class="av" style="background:#B93A14">T</span><span>Tiare<small>Il y a 4 jours · surf</small></span><span class="ex">Exemple</span></div></div>
+                <div class="tx"><blockquote>« Repère la grotte avant d'aller à l'eau. »</blockquote><div class="meta"><span>Marée haute : sortie sportive</span></div></div></button>
+              <button class="pic avis rv"><img class="kb" src="../../assets/scenes/uluwatu-1.webp" alt="">
+                <div class="recit" style="position:static;height:auto"><div class="who"><span class="av" style="background:#8A5A00">N</span><span>Noé<small>La semaine dernière</small></span><span class="ex">Exemple</span></div></div>
+                <div class="tx"><blockquote>« Venu sans surfer : la vue du haut suffit. »</blockquote><div class="meta"><span>Coucher de soleil depuis la falaise</span></div></div></button>
+            </div>
+          </section>
+
+          <button class="voy rv"><img src="../../assets/fiche/sac.webp" alt="">Ajouter à un voyage</button>
+          <p class="fin">Relevés et récits : valeurs d'exemple pour la maquette.</p>
+        </div>
+
+        <nav class="tabs">
+          <button class="tab"><img src="../../assets/fiche/cabane.webp" alt="">Accueil</button>
+          <button class="tab on"><img src="../../assets/ui/tour-du-monde.webp" alt="">Explorer</button>
+          <button class="tab"><img src="../../assets/fiche/accueil.webp" alt="">Tribu</button>
+          <button class="tab"><img src="../../assets/fiche/sac.webp" alt="">Voyages</button>
+          <button class="tab"><img src="../../assets/poulpy/adulte/avatar-voyageur.webp" alt="">Profil</button>
+        </nav>
+        <div class="toast">Écran non dessiné dans cette maquette</div>
+
+        <div class="veil" id="veil"></div>
+        <div class="sheet" id="sheet" role="dialog" aria-modal="true"><span class="grip"></span><div class="im"><img id="shImg" alt=""></div><h3 id="shT"></h3><div id="shG"></div><ul id="shL"></ul></div>
+
+        <div class="story" id="story" role="dialog" aria-modal="true" aria-label="Vis-le avant : Uluwatu">
+          <div class="bg" id="sBg"></div>
+          <div class="bars" id="sBars"></div>
+          <div class="s-top"><img src="../../assets/app/icon-192.png" alt=""><span>Vis-le avant</span><span class="tag" id="sTag"></span><button class="x" id="sX" aria-label="Fermer">×</button></div>
+          <button class="s-zone l" id="sPrev" aria-label="Chapitre précédent"></button>
+          <button class="s-zone r" id="sNext" aria-label="Chapitre suivant"></button>
+          <div class="s-pan" id="sPan"></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <p class="note">Toutes les images viennent du projet. Les médaillons « Eau turquoise », « En famille », les onglets et la faune utilisent des images provisoires en attendant les illustrations peintes à générer. Récits de membres, relevés et sélection du mois : exemples de maquette.</p>
+</div>
+
+<script>
+(function(){
+const A='../../assets/';
+const P=new URLSearchParams(location.search);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- Accueil : spots du mois ---------- */
+const SPOTS=[
+ {n:'Pipeline',p:'Oahu · Hawaï',w:"La houle d'hiver est là",e:'24 °C',i:'spots/pipeline-cover.webp',m:'fiche/sac/planche.webp',t:['vagues']},
+ {n:'Maldives',p:'Atolls du centre',w:'Saison sèche, eau claire',e:'28 °C',i:'spots/maldives-underwater-01.webp',m:'fiche/sac/masque.webp',t:['turquoise','sous','famille']},
+ {n:'Taghazout',p:'Maroc',w:'Des vagues douces, du soleil',e:'18 °C',i:'spots/taghazout.webp',m:'fiche/sac/planche.webp',t:['vagues','famille']},
+ {n:'Raja Ampat',p:'Papouasie · Indonésie',w:'Mer calme, récifs pleins de vie',e:'29 °C',i:'spots/rajaampat.jpg',m:'fiche/sac/palmes.webp',t:['loin','sous','turquoise']},
+ {n:'Sal',p:'Cap-Vert',w:"L'alizé souffle tout l'hiver",e:'23 °C',i:'spots/salkite.webp',m:'fiche/sac/aile.webp',t:['vent']},
+ {n:'Los Roques',p:'Venezuela',w:'Lagon calme, ciel sec',e:'27 °C',i:'hero/losroques-880.jpg',m:'fiche/sac/maillot.webp',t:['turquoise','famille','loin']},
+ {n:'Dakhla',p:'Sahara atlantique',w:'Lagune plate, vent régulier',e:'18 °C',i:'spots/dakhla.jpg',m:'fiche/sac/aile.webp',t:['vent','loin']}
+];
+const TITRES={vagues:'Des vagues en <em>décembre</em>',turquoise:'Eau turquoise en <em>décembre</em>',famille:'En famille en <em>décembre</em>',loin:'Loin de tout en <em>décembre</em>',sous:"Sous l'eau en <em>décembre</em>",vent:'Du vent en <em>décembre</em>'};
+const row=$('#spots');
+function drawSpots(k){
+  const list=SPOTS.filter(s=>!k||s.t.includes(k));
+  row.innerHTML=list.map((s,i)=>`<button class="pic spot rv in" style="--d:${i*.07}s"><img class="kb ${i%2?'alt':''}" src="${A+s.i}" alt=""><div class="tags"><img class="med" src="${A+s.m}" alt=""><b>Eau ${s.e}</b></div><div class="tx"><span class="kick">${s.p}</span><h3>${s.n}</h3><div class="why">${s.w}</div></div></button>`).join('');
+  row.scrollLeft=0;
+  $('#spotsT').innerHTML=k?TITRES[k]:'Bons en <em>décembre</em>';
+}
+drawSpots(null);
+let envie=null;
+function setEnvie(k){
+  envie=(envie===k)?null:k;
+  $$('.envie').forEach(b=>b.classList.toggle('on',b.dataset.k===envie));
+  const bgKey=(!envie||envie==='vagues')?'def':envie;
+  $$('#heroBg>*').forEach(el=>el.classList.toggle('on',el.dataset.k===bgKey));
+  drawSpots(envie);
+}
+$$('.envie').forEach(b=>b.addEventListener('click',()=>setEnvie(b.dataset.k)));
+
+/* ---------- Poulpy : conseils ---------- */
+const TIPS=["En <b>décembre</b>, la houle d'hiver arrive à Hawaï et l'eau est claire aux Maldives.","Touche une <b>envie</b> là-haut : je te trie les spots du mois.","Avant de réserver, regarde la jauge de <b>danger</b> de chaque spot.","Envie d'un avis ? La <b>Tribu</b> y était peut-être la semaine dernière."];
+let tip=0;
+$('#poulpy').addEventListener('click',e=>{
+  const b=e.currentTarget, s=$('#bulle'); tip=(tip+1)%TIPS.length;
+  b.classList.remove('wig'); void b.offsetWidth; b.classList.add('wig');
+  s.style.opacity=0; setTimeout(()=>{s.innerHTML=TIPS[tip]; s.style.opacity=1;},220);
+});
+
+/* ---------- Carrousel « La vie sur place » ---------- */
+const vie=$('#vie'), dots=$$('#vieDots i'); let vieTouched=false, vieI=0;
+function vieDot(){const i=Math.min(dots.length-1,Math.round(vie.scrollLeft/312)); dots.forEach((d,j)=>d.classList.toggle('on',j===i)); vieI=i;}
+vie.addEventListener('scroll',vieDot,{passive:true});
+['pointerdown','wheel','touchstart'].forEach(ev=>vie.addEventListener(ev,()=>vieTouched=true,{passive:true}));
+if(!calm) setInterval(()=>{ if(vieTouched||document.hidden) return; const r=vie.getBoundingClientRect(), sr=$('#home .scroll').getBoundingClientRect(); if(r.bottom<sr.top||r.top>sr.bottom) return; vieI=(vieI+1)%dots.length; vie.scrollTo({left:vieI*312,behavior:'smooth'}); },4200);
+
+/* ---------- Apparitions + parallaxe ---------- */
+$$('.screen').forEach(sc=>{
+  const scroller=$('.scroll',sc);
+  if('IntersectionObserver' in window && !calm && !P.has('static')){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{root:scroller,rootMargin:'0px 200px -30px 200px',threshold:.08});
+    $$('.rv',sc).forEach(el=>io.observe(el));
+  } else $$('.rv',sc).forEach(el=>{el.style.opacity=1;el.classList.add('in');});
+  const bg=$('.hero-bg,.fhero-bg',sc), tx=$('#heroQ,#fname',sc); let tick=false;
+  if(!calm) scroller.addEventListener('scroll',()=>{ if(tick) return; tick=true; requestAnimationFrame(()=>{ const y=Math.min(scroller.scrollTop,600); bg.style.transform=`translate3d(0,${y*.38}px,0)`; if(tx){tx.style.transform=`translate3d(0,${y*-.12}px,0)`;} tick=false; }); },{passive:true});
+  /* onglets */
+  const toast=$('.toast',sc); let tt;
+  $$('.tab',sc).forEach(t=>t.addEventListener('click',()=>{ const was=$('.tab.on',sc); if(t===was){scroller.scrollTo({top:0,behavior:calm?'auto':'smooth'});return;} was.classList.remove('on'); t.classList.add('on'); toast.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>{toast.classList.remove('on'); t.classList.remove('on'); was.classList.add('on');},1500); }));
+});
+
+/* ---------- Fiche : photos qui défilent ---------- */
+const fimgs=$$('#fheroBg img'), hd=$$('#hdots i'); let fi=0;
+const CRED=['Photo créditée dans l\'app','Scène illustrée','Scène illustrée','Scène illustrée'];
+function fshow(i){fi=i; fimgs.forEach((im,j)=>im.classList.toggle('on',j===i)); hd.forEach((d,j)=>d.classList.toggle('on',j===i)); $('#credit').textContent=CRED[i];}
+if(!calm) setInterval(()=>{ if(document.hidden||$('#story').classList.contains('on')) return; fshow((fi+1)%fimgs.length); },5200);
+$('#hdots').addEventListener('click',()=>fshow((fi+1)%fimgs.length));
+$('#coeur').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+
+/* ---------- Frise des mois ---------- */
+$('#mois').innerHTML='JFMAMJJASOND'.split('').map((l,i)=>`<i class="${i>=3&&i<=9?'b':''} ${i===11?'now':''}" style="--i:${i}">${l}</i>`).join('');
+
+/* ---------- Feuilles de rubrique ---------- */
+const G='<div class="gauge" aria-label="Danger 3 sur 4"><i class="f" style="--i:0"></i><i class="f" style="--i:1"></i><i class="f" style="--i:2"></i><i></i></div>';
+const RUB={
+ conditions:{t:'Conditions',i:'scenes/uluwatu-3.webp',l:[['fiche/houle.webp','<b>Houle 0,8 m</b> aujourd\'hui, 2 m en saison'],['fiche/saisons/vent.webp','<b>Vent offshore</b> le matin'],['fiche/eau.webp','<b>Eau à 27 °C</b> : un lycra suffit']]},
+ coin:{t:'Le coin',i:'fiche/faits/id-bali-nusapenida--galungan.webp',l:[['fiche/coutume.webp','<b>Le temple</b>, 70 m au-dessus des vagues'],['fiche/table.webp','<b>Les warungs</b> de la falaise, face au pic'],['fiche/fete.webp','<b>Le kecak</b>, chanté chaque soir à 18 h']]},
+ nature:{t:'Nature',i:'fiche/faits/th-surat-thani-kohtao--ko-tao-l-ile-aux-tortues.webp',l:[['fiche/dauphin.webp','<b>Tortues et raies</b> sur le récif'],['fiche/sac/masque.webp','<b>On regarde</b>, on ne touche pas'],['fiche/sac/creme.webp','<b>Crème minérale</b>, sans danger pour le corail']]},
+ securite:{t:'Danger 3 sur 4',g:1,i:'scenes/uluwatu-2.webp',l:[['fiche/securite/danger.webp','<b>Récif tranchant</b>, peu profond à marée basse'],['fiche/panneau.webp','<b>Sortie par la grotte</b> : repère-la avant'],['fiche/bouee.webp','<b>Pas un spot pour apprendre</b>']]},
+ saisons:{t:'Saisons',i:'spots/uluwatu-cover.webp',l:[['fiche/soleil.webp','<b>Avril à octobre</b> : la bonne saison'],['fiche/saisons/pluie.webp','<b>Décembre</b> : pluies, houle plus petite'],['fiche/eau.webp','<b>Eau chaude</b> toute l\'année']]},
+ preparer:{t:'Préparer',i:'scenes/uluwatu-1.webp',l:[['fiche/sac/leash.webp','<b>Leash solide</b> et chaussons de récif'],['fiche/sac/creme.webp','<b>Crème minérale</b> et lycra'],['fiche/sur-place/location.webp','<b>Location de planches</b> en haut de la falaise']]}
+};
+const sheet=$('#sheet'), veil=$('#veil');
+function openSheet(k){const r=RUB[k]; if(!r) return; $('#shImg').src=A+r.i; $('#shT').textContent=r.t; $('#shG').innerHTML=r.g?G:''; $('#shL').innerHTML=r.l.map(x=>`<li><img class="med" src="${A+x[0]}" alt=""><span>${x[1]}</span></li>`).join(''); sheet.classList.add('on'); veil.classList.add('on');}
+function closeSheet(){sheet.classList.remove('on'); veil.classList.remove('on');}
+$$('#fiche [data-open]').forEach(b=>b.addEventListener('click',()=>openSheet(b.dataset.open)));
+veil.addEventListener('click',closeSheet); sheet.addEventListener('click',closeSheet);
+
+/* ---------- Story « Vis-le avant » ---------- */
+const SL=[
+ {i:'spots/uluwatu-cover.webp',tag:'Photo',k:'1 / 6 · Indonésie',h:'Uluwatu',p:'La gauche mythique de Bali, au pied d\'une falaise couronnée d\'un temple.'},
+ {i:'scenes/uluwatu-1.webp',tag:'Scène illustrée',k:'2 / 6 · L\'arrivée',h:'On descend la falaise',p:'Des marches, des warungs, puis la mer d\'un coup.'},
+ {i:'scenes/uluwatu-2.webp',tag:'Scène illustrée',k:'3 / 6 · L\'entrée',h:'On passe par la grotte',p:'Entrée et sortie selon la marée : repère-la d\'abord.'},
+ {i:'scenes/uluwatu-3.webp',tag:'Scène illustrée',k:'4 / 6 · L\'eau',h:'Des murs et des tubes',p:'Eau à 27 °C. Sous toi : tortues et raies.'},
+ {i:'fiche/faits/id-bali-nusapenida--galungan.webp',tag:'Illustration',k:'5 / 6 · La vie locale',h:'Le soir, on chante au temple',p:'Le kecak, chaque jour à 18 h. À table : le babi guling.'},
+ {i:'scenes/uluwatu-2.webp',tag:'À savoir',k:'6 / 6 · Sans détour',h:'Danger 3 sur 4',g:1,p:'Récif tranchant, courant fort. Pas un spot pour apprendre.',end:1}
+];
+const story=$('#story'), sBg=$('#sBg'), sBars=$('#sBars'), sPan=$('#sPan'); let si=0, sT=null;
+sBg.innerHTML=SL.map(s=>`<img src="${A+s.i}" alt="">`).join('');
+sBars.innerHTML=SL.map(()=>'<i></i>').join('');
+function sShow(i){
+  if(i<0) i=0; if(i>=SL.length){sClose();return;}
+  si=i; const s=SL[i];
+  $$('img',sBg).forEach((im,j)=>im.classList.toggle('on',j===i));
+  $$('i',sBars).forEach((b,j)=>{b.classList.remove('cur','done'); void b.offsetWidth; if(j<i) b.classList.add('done'); if(j===i) b.classList.add('cur');});
+  $('#sTag').textContent=s.tag;
+  sPan.classList.remove('sw'); void sPan.offsetWidth;
+  sPan.innerHTML=`<span class="kick">${s.k}</span><h2>${s.h}</h2>${s.g?G:''}<p>${s.p}</p>${s.end?'<div class="acts"><button data-a="voy">＋ Ajouter à un voyage</button><button data-a="ask">Demander à ceux qui y étaient</button></div>':''}`;
+  sPan.classList.add('sw');
+  clearTimeout(sT); if(!calm&&!s.end&&!P.has('story')) sT=setTimeout(()=>sShow(si+1),5500);
+}
+function sOpen(i){story.classList.add('on'); sShow(i||0);}
+function sClose(){story.classList.remove('on'); clearTimeout(sT);}
+$('#vis').addEventListener('click',()=>sOpen(0));
+$('#sX').addEventListener('click',sClose);
+$('#sNext').addEventListener('click',()=>sShow(si+1));
+$('#sPrev').addEventListener('click',()=>sShow(si-1));
+sPan.addEventListener('click',e=>{if(e.target.dataset.a) sClose();});
+document.addEventListener('keydown',e=>{if(!story.classList.contains('on')){if(e.key==='Escape')closeSheet();return;} if(e.key==='Escape')sClose(); if(e.key==='ArrowRight')sShow(si+1); if(e.key==='ArrowLeft')sShow(si-1);});
+
+/* ---------- Vidéo : pas de son, pause si animations réduites ---------- */
+const v=$('#heroBg video'); v.muted=true; if(calm){v.removeAttribute('autoplay');v.pause();} else {const p=v.play(); if(p&&p.catch)p.catch(()=>{});}
+
+/* ---------- Paramètres de capture ---------- */
+if(P.has('envie')) setEnvie(P.get('envie'));
+if(P.has('hy')) $('#home .scroll').scrollTop=+P.get('hy');
+if(P.has('sy')) $('#fiche .scroll').scrollTop=+P.get('sy');
+if(P.has('sheet')) openSheet(P.get('sheet'));
+if(P.has('story')) sOpen(+P.get('story'));
+})();
+</script>
+</body></html>
