@@ -527,10 +527,13 @@
   }
   const meHTML=()=>{const [a,b]=meText();return `<span class="ac-me-a">${esc(a)}</span>${b?`<span class="ac-me-sep">, </span><span class="ac-me-b">${esc(b)}</span>`:''}`;};
   const meIcon=()=>`url('assets/pictos/sports/${curSport()==='all'?'all':curSport()}-mono.webp')`;
-  /* Hors connexion : seulement quand l'appareil le dit (navigator.onLine). Posé avec le haut, sous le rideau ; ensuite il
-     apparaît ou part quand la connexion change. Un service météo qui répond mal ne le fait pas apparaître : il ne déplacerait
-     l'accueil qu'après la levée du rideau. Le point de fraîcheur du titre dit alors l'heure du relevé affiché. */
+  /* Hors connexion : seulement quand l'appareil le dit (navigator.onLine). Le seul message est la pilule du kit
+     (OBKit.reseau, DIRECTION.md § 4.10) : plus de bandeau hors connexion dans le héros
+     (lot 0b, recette : trois messages superposés). Quand l'app DÉMARRE hors ligne, l'accueil réserve 44 px en tête, au
+     montage (sous le rideau) : le haut du héros descend sous la pilule, et la réserve reste pour toute la session.
+     Le point de fraîcheur du titre dit l'heure du relevé affiché. */
   const offlineNow=()=>{try{return navigator.onLine===false;}catch(_){return false;}};
+  const bootOffline=offlineNow();
 
   /* ---------- Haut (accueil v17, 3 décembre 2026) : un vrai lieu en plein cadre ----------
      Cinq destinations du mois (assets/data/home-mois.js, scripts/build-home-ambient.py) : en saison, eau chaude, vraie
@@ -606,7 +609,7 @@
   }
   function topV2(){
     const list=heroSlides();
-    return `<section class="hf-top ac-top ac-hero${list.length?'':' is-empty'}" aria-label="Trouve ton spot" data-ac-hero>
+    return `<section class="hf-top ac-top ac-hero${list.length?'':' is-empty'}${bootOffline?' ac-hero--hors':''}" aria-label="Trouve ton spot" data-ac-hero>
       <div class="ac-slides" role="list" data-ac-slides>${list.map((x,i)=>heroSlide(x,i,list.length)).join('')}</div>
       <div class="ac-hero-top">
         <header class="ac-head ac-in"${rise(0)}>
@@ -614,7 +617,6 @@
           <div class="ac-hello" data-ac-hello><h1 class="ac-hi" data-ac-hi data-no-i18n>${esc(helloText())}</h1>
             <span class="ac-tools"><button type="button" class="ui-pill ac-me" data-ac-me title="Modifier mon sport et mon niveau"><span class="ac-me-ic" data-ac-me-ic style="--ic:${esc(meIcon())}" aria-hidden="true"></span><span class="ac-me-tx" data-ac-me-tx data-no-i18n>${meHTML()}</span></button><button type="button" class="ac-search" data-hf-search aria-label="Où veux-tu aller ?" title="Où veux-tu aller ?">${ICO.search}<span class="ac-search-tx">Où veux-tu aller ?</span></button></span></div>
         </header>
-        <p class="ac-offline" data-ac-offline role="status"${offlineNow()?'':' hidden'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 19H17a4 4 0 0 0 1.2-7.8 6 6 0 0 0-10.9-1.6A4.6 4.6 0 0 0 7.5 19z"/><path d="m3.5 3.5 17 17"/></svg><span>Hors connexion. Derniers relevés gardés.</span></p>
       </div>
       ${list.length>1?`<div class="ac-dots" role="group" aria-label="Destinations du mois">${list.map(({s},i)=>`<button type="button" class="ac-dot${i?'':' on'}" data-ac-pick="${i}" aria-label="${esc(shortName(s))}" aria-pressed="${!i}"><i></i></button>`).join('')}</div>`:''}
       ${list.length>1?heroList(list):''}
@@ -1321,13 +1323,8 @@
     wrap.addEventListener('touchend',end,{passive:true});
     wrap.addEventListener('touchcancel',()=>{on=false;dy=0;pullHide();},{passive:true});
   }
-  /* Connexion perdue ou revenue : le bandeau du haut suit ; au retour, les conditions sont redemandées (sans forcer). */
-  function syncOffline(){
-    const el=$('[data-ac-offline]',home);if(!el)return;
-    const off=offlineNow();if(el.hidden===off)el.hidden=!off;
-  }
-  window.addEventListener('offline',syncOffline);
-  window.addEventListener('online',()=>{syncOffline();if(built&&onScreen())loadLive();});
+  /* Connexion revenue : les conditions sont redemandées (sans forcer). Le message hors ligne est la pilule du kit. */
+  window.addEventListener('online',()=>{if(built&&onScreen())loadLive();});
   /* Unités changées (Réglages : nœuds, pieds, °F) : les lignes de conditions et les repères du mois sont réécrits sur place. */
   document.addEventListener('ocean:units',()=>{
     if(!V2||!built)return;

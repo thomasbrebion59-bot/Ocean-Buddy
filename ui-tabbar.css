@@ -16,8 +16,11 @@
    dans la barre après la levée du rideau (AGENTS.md). Sélecteurs par #obOnglets : ils passent devant les règles de
    l’ancienne barre (app-shell.css, base.css, motion.css), sans les réécrire. */
 @media(max-width:959px){
+  /* Place de Poulpy dans la rangée de la barre (app-shell.css, .tab-poulpy) : bouton de 62 px + 8 px d’air. La pilule se
+     raccourcit d’autant ; sa hauteur (64 px) et sa position verticale ne changent pas. */
+  :root{--ob-rangee-poulpy:70px}
   .ocean-v2 #obOnglets,html[data-act] .ocean-v2 #obOnglets{
-    position:fixed;z-index:80;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));top:auto;
+    position:fixed;z-index:80;left:12px;right:calc(12px + var(--ob-rangee-poulpy));bottom:calc(12px + env(safe-area-inset-bottom,0px));top:auto;
     width:auto;max-width:560px;height:64px!important;margin:0 auto;padding:0 4px!important;
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:0;
     border:0;border-radius:var(--ob-r-pastille);overflow:visible;

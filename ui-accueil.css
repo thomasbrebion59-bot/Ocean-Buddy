@@ -116,7 +116,9 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-sep,.ocean-v2 .ac-hello:is([data-ac-fit="3"],[data-ac-fit="4"]) :is(.ac-me-sep,.ac-me-b),.ocean-v2 .ac-hello[data-ac-fit="5"] .ac-me-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ocean-v2 .ac-hello[data-ac-fit="5"] .ac-me{width:44px;padding:0;justify-content:center}
 @media(min-width:428px){.ocean-v2 .ac-hello:is([data-ac-fit="2"],[data-ac-fit="4"],[data-ac-fit="5"]) .ac-hi{font-size:25px}}
-.ocean-v2 .ac-hero .ac-offline{width:fit-content;max-width:100%;margin:10px 0 0;border:0;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);color:var(--t-on-main);text-shadow:none}
+/* Démarrage hors ligne (DIRECTION.md § 4.10) : 44 px réservés en tête, posés au montage, gardés toute la session. Le haut
+   du héros est en position absolue dans un héros de hauteur fixe : rien d'autre ne bouge. */
+@media(max-width:959px){.ocean-v2 .ac-hero--hors .ac-hero-top{top:calc(var(--as-top,0px) + 12px + 44px)}}
 /* Points : un par destination, zone touchable de 44 × 44 px (le rond reste de 7 px, les zones se touchent) ; le point de
    la photo affichée grossit (transform seulement). La rangée garde sa place : son centre est là où étaient les points. */
 .ocean-v2 .ac-dots{position:absolute;z-index:2;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:0}
@@ -542,11 +544,8 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 }
 
 /* ================= Lot 1 (26 novembre 2026) : conditions d'abord, jamais vides (home-feed.js) =================
-   Bandeau « Hors connexion » : crème foncé discret (la page à peine assombrie), jamais une alerte orange.
+   Le bandeau « Hors connexion » de l'accueil est retiré au lot 0b (un seul message : la pilule du kit, § 4.10).
    Pastille « tirer pour rafraîchir » : fixe, au-dessus de tout, elle ne déplace rien. L'heure du relevé touchable. */
-.ocean-v2 .ac-offline{display:flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 12px;border:1px solid var(--ui-hair);border-radius:12px;background:var(--ui-wash);color:var(--t-ink2);font:600 var(--ui-note)/1.25 var(--body)}
-.ocean-v2 .ac-offline[hidden]{display:none}
-.ocean-v2 .ac-offline>svg{flex:none;width:18px;height:18px}
 .ocean-v2 .ac-fresh{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ocean-v2 .ac-fresh:focus-visible{outline:2px solid var(--t-main);outline-offset:4px;border-radius:6px}
 .ocean-v2 .ac-fresh[data-old]>i{background:color-mix(in srgb,var(--t-ink) 35%,transparent)}
@@ -555,5 +554,5 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ac-pull[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.ac-pull{transition:none}}
 .ocean-v2.reduce-motion .ac-pull{transition:none}
-/* Le bandeau du haut dit déjà « Hors connexion » sur l'accueil : la pastille en capitales de la barre (polish.css) s'y efface. */
+/* La pastille en capitales de la barre (polish.css) ne s'affiche pas : la pilule du kit est le seul message (ob-kit.css). */
 body.ocean-v2[data-screen="home"].is-offline .app-chrome::after{content:none}
