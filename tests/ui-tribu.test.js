@@ -33,3 +33,14 @@ test('les adresses de photo dangereuses sont refusées', () => {
   assert.strictEqual(safe('assets/hero/a.jpg'), 'assets/hero/a.jpg');
   assert.strictEqual(typeof sandbox.window.OBUI.retourCard, 'function');
 });
+
+test('seules les alertes de sécurité prennent la couleur prudence', () => {
+  const sandbox = { window: {}, document: {}, console };
+  vm.runInNewContext(js, sandbox);
+  const L = sandbox.window.OBUI._labels;
+  const securite = ['courant_fort', 'baine', 'rochers', 'oursins', 'meduses', 'bateaux', 'eau_sale', 'vent_rafaleux'];
+  assert.deepStrictEqual(Object.keys(L.ALERTES_SECURITE).sort(), securite.slice().sort());
+  for (const k of securite) assert.ok(L.ALERTES[k], `libellé manquant : ${k}`);
+  for (const k of ['taille', 'visibilite', 'surface', 'vent', 'eau', 'combi', 'foule', 'courant']) assert.ok(L.CHOIX[k] && L.VALEURS[k], k);
+  assert.ok(/\.obt-alerte\.is-info\{[^}]*--obt-wash/.test(css));
+});

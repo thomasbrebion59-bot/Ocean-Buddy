@@ -10,11 +10,11 @@
 var m=document.getElementById('m'),log=function(){console.log.apply(console,['[demo]'].concat([].slice.call(arguments)))};
 var cb={onMerci:function(r,b){log('merci',r.id)},onSignaler:function(r){log('signaler',r.id)},onMasquer:function(r){log('masquer',r.id)},onAuteur:function(r){log('auteur',r.id)}};
 var d=new Date();d.setDate(d.getDate()-1);var hier=d.toISOString().slice(0,10);
-m.appendChild(OBUI.retourCard({id:'r1',auteur:{h:'a',pseudo:'Léa',niveau:'intermediaire',photo:null,fondateur:true},date:hier,moment:'matin',activite:'surf',
- choix:{taille:'moyen',vent:'offshore',eau:'fraiche',foule:'bonde'},note:4,ressenti:'cordes',points:['vagues_propres'],alertes:['courant_fort','meduses'],
- conseil:'Rentre par la gauche du chenal, le courant tire fort à marée descendante.',photos:[{url:'../../assets/hero/alor-880.jpg',l:1024,h:1024}],merci:12,monMerci:true},cb));
-m.appendChild(OBUI.retourCard({id:'r2',auteur:{h:'b',pseudo:null,niveau:'debutant'},date:'2026-10-02',moment:'soir',activite:'plongee',
- choix:{visibilite:'excellente',eau:'chaude',courant:'faible'},ressenti:'limite',points:[],alertes:[],conseil:null,photos:[],merci:0,monMerci:false},cb));
+m.appendChild(OBUI.retourCard({id:'r1',auteur:{h:'a',pseudo:'Léa',niveau:'intermediaire',fondateur:true},date:hier,moment:'matin',activite:'surf',
+ choix:{taille:'epaule',vent:'leger',eau:'fraiche',foule:'bonde'},note:4,ressenti:'cordes',points:['vagues_propres'],alertes:['courant_fort','baine','parking_payant'],
+ conseil:'Rentre par la gauche du chenal, le courant tire fort à marée descendante.',photos:[{id:'p1',url:'../../assets/hero/alor-880.jpg',l:1024,h:1024}],mercis:12,monMerci:true},cb));
+m.appendChild(OBUI.retourCard({id:'r2',auteur:{h:'b',pseudo:null,niveau:'debutant',fondateur:false},date:'2026-10-02',moment:'soir',activite:'plongee',
+ choix:{visibilite:'10a20',eau:'chaude',courant:'leger',combi:'3/2'},ressenti:'limite',points:[],alertes:[],conseil:null,photos:[],mercis:0,monMerci:false},cb));
 var s=OBUI.slot('ils-y-etaient');m.appendChild(s);
 m.appendChild(OBUI.emptyState({onAction:function(){log('raconter')}}));
 m.appendChild(OBUI.emptyState({compact:true}));
