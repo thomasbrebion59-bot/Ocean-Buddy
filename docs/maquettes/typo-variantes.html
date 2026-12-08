@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typographie de la story : 3 variantes</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Barlow+Condensed:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--i-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M6 11c0-4 3-7 7-7 2 0 3.5 1 4 2.5-2-1-4.5 0-4.5 2.5'/%3E%3C/svg%3E");
+--i-wind:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10a3 3 0 1 0-3-3'/%3E%3Cpath d='M3 12h15a3 3 0 1 1-3 3'/%3E%3Cpath d='M3 16h7'/%3E%3C/svg%3E");
+--i-temp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z'/%3E%3C/svg%3E");
+--i-turtle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='12' rx='5' ry='6'/%3E%3Cpath d='M12 6V3.5M7.5 9 4.5 7.5M16.5 9l3-1.5M7.5 15l-3 1.5M16.5 15l3 1.5M12 18v2'/%3E%3C/svg%3E");
+--i-speech:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3Cpath d='M8 9.5h8M8 12.5h5'/%3E%3C/svg%3E");
+--i-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E");
+--i-food:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16a8 8 0 0 1-16 0z'/%3E%3Cpath d='M9 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4'/%3E%3C/svg%3E");}
+*{box-sizing:border-box}body{margin:0;background:#e9e4d8;font-family:Figtree,sans-serif;color:#10262e}
+.row{display:flex;gap:24px;padding:10px 28px 30px;align-items:flex-start}
+h3.t{margin:26px 28px 0;font:700 20px/1.2 Figtree} p.d{margin:4px 28px 0;font:500 14px/1.4 Figtree;color:#4a5a5f;max-width:900px}
+.phone{position:relative;width:375px;height:780px;border-radius:34px;overflow:hidden;background:#04141b;color:#fff;box-shadow:0 20px 50px rgba(10,31,39,.22);flex:none}
+.phone .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 10s ease-out both alternate infinite}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.14) translate3d(-2%,-2%,0)}}
+.phone::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1}
+.phone>*:not(.bg){position:relative;z-index:2}
+.bars{position:absolute!important;top:14px;left:14px;right:14px;display:flex;gap:4px}.bars i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.35)}.bars i.on{background:#fff}.bars i.cur{background:linear-gradient(90deg,#fff 50%,rgba(255,255,255,.35) 50%)}
+.top{position:absolute!important;top:28px;left:18px;right:14px;display:flex;align-items:center;font:600 13px/1 Figtree;opacity:.9}.top .x{margin-left:auto;font:300 26px/1 Figtree}
+.info{position:absolute!important;right:16px;bottom:16px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:italic 600 12px/1 Georgia,serif;z-index:3!important}
+.illu{position:absolute!important;top:62px;left:18px;font:500 11px/1 Figtree;opacity:.75;letter-spacing:.02em}
+.panel{position:absolute!important;left:0;right:0;bottom:0;padding:0 22px 44px}
+.ic{display:inline-block;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;flex:none}
+.k{margin:0 0 8px} h1,h2{margin:0} .sub{margin:10px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr;margin-top:18px}
+.f{display:grid;grid-template-columns:26px 1fr;column-gap:10px;padding:12px 0}.f .ic{grid-row:1/span 2;margin-top:2px}
+.cult{display:grid;margin-top:16px}.c{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:12px 0}.c b{display:block}.c span{display:block;margin-top:3px}.c em{display:block;font-style:normal;margin-top:5px}
+.src{margin:10px 0 0;font:500 11px/1.3 Figtree;opacity:.6}
+
+/* ===== V1 Éditorial : serif d'affichage, texte posé sur l'image, filets fins ===== */
+.v1::after{background:linear-gradient(180deg,rgba(4,20,27,.45) 0,rgba(4,20,27,0) 20%,rgba(4,20,27,0) 38%,rgba(4,20,27,.75) 66%,rgba(4,20,27,.94) 100%)}
+.v1 .k{font:500 13px/1 Figtree;letter-spacing:.14em;text-transform:uppercase;color:#f3d49a}
+.v1 h1{font:400 58px/.95 Fraunces,serif;letter-spacing:-.02em}.v1 h2{font:400 36px/1.02 Fraunces,serif;letter-spacing:-.015em}
+.v1 .sub{font:400 17px/1.45 Fraunces,serif;font-style:italic;opacity:.92}
+.v1 .tags span{font:500 13px/1 Figtree;opacity:.85}.v1 .tags span+span::before{content:"—";margin-right:14px;opacity:.5}
+.v1 .f{border-top:1px solid rgba(255,255,255,.22)}.v1 .f:nth-child(odd){padding-right:12px}
+.v1 .f .l{font:500 12px/1.2 Figtree;opacity:.75}.v1 .f .v{font:400 26px/1.1 Fraunces,serif}
+.v1 .c{border-top:1px solid rgba(255,255,255,.22)}.v1 .c b{font:400 21px/1.15 Fraunces,serif}.v1 .c span{font:400 14px/1.4 Figtree;opacity:.85}.v1 .c em{font:600 12.5px/1 Figtree;color:#f3d49a}
+
+/* ===== V2 Verre sombre : sans-serif fine, panneaux de verre dépoli sombre ===== */
+.v2::after{background:linear-gradient(180deg,rgba(4,20,27,.4) 0,rgba(4,20,27,0) 22%,rgba(4,20,27,0) 50%,rgba(4,20,27,.55) 100%)}
+.v2 .panel{margin:0 12px 12px;left:0;right:0;bottom:0;padding:20px 18px 22px;border-radius:26px;background:rgba(6,24,32,.42);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.12)}
+.v2 .k{font:600 12.5px/1 "Inter Tight";color:#9fd8e6}
+.v2 h1{font:600 46px/1 "Inter Tight";letter-spacing:-.035em}.v2 h2{font:600 30px/1.08 "Inter Tight";letter-spacing:-.03em}
+.v2 .sub{font:400 16px/1.45 "Inter Tight";opacity:.88}
+.v2 .tags span{font:500 13px/1 "Inter Tight";padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.1)}
+.v2 .f .l{font:400 12.5px/1.2 "Inter Tight";opacity:.7}.v2 .f .v{font:600 22px/1.15 "Inter Tight";letter-spacing:-.02em}
+.v2 .c+.c{border-top:1px solid rgba(255,255,255,.12)}.v2 .c b{font:600 16px/1.2 "Inter Tight"}.v2 .c span{font:400 13.5px/1.4 "Inter Tight";opacity:.8}.v2 .c em{font:600 12px/1 "Inter Tight";color:#9fd8e6}
+.v2 .ic{color:#9fd8e6}
+
+/* ===== V3 Grand titre condensé : Barlow Condensed (déjà dans l'app), chiffres très grands, rien d'encadré ===== */
+.v3::after{background:linear-gradient(180deg,rgba(4,20,27,.5) 0,rgba(4,20,27,0) 22%,rgba(4,20,27,0) 40%,rgba(4,20,27,.85) 72%,#04141b 100%)}
+.v3 .k{font:600 14px/1 "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;color:#fdbb53}
+.v3 h1{font:700 76px/.86 "Barlow Condensed";text-transform:uppercase;letter-spacing:-.01em}.v3 h2{font:700 44px/.92 "Barlow Condensed";text-transform:uppercase}
+.v3 .sub{font:400 16px/1.45 Figtree;opacity:.9}
+.v3 .tags span{font:600 15px/1 "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;color:#fdbb53}
+.v3 .f .l{font:500 12.5px/1.2 Figtree;opacity:.7}.v3 .f .v{font:700 34px/1 "Barlow Condensed"}.v3 .ic{color:#fdbb53}
+.v3 .c b{font:700 22px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.02em}.v3 .c span{font:400 14px/1.4 Figtree;opacity:.85}.v3 .c em{font:600 12.5px/1 Figtree;color:#fdbb53}
+@media (prefers-reduced-motion:reduce){.phone .bg{animation:none}}
+</style></head><body>
+<h3 class="t">Variante 1 · Éditorial</h3><p class="d">Serif d’affichage élégant (Fraunces), texte posé directement sur l’image avec un dégradé sombre, séparations par filets fins. Aucun encadré.</p><div class="row">
+<div class="phone v1"><img class="bg" src="../../assets/spots/uluwatu-cover.webp" alt=""><div class="bars"><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="top"><span>Vis-le avant</span><b class="x">×</b></div><button class="info">i</button>
+ <div class="panel"><p class="k">Indonésie</p><h1>Uluwatu</h1><p class="sub">La gauche mythique de Bali, au pied d’une falaise couronnée d’un temple.</p>
+ <div class="tags"><span>Surf</span><span>Confirmés</span><span>7 chapitres</span></div></div></div>
+<div class="phone v1"><img class="bg" src="../../assets/scenes/uluwatu-3.webp" alt=""><div class="bars"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i></div><div class="top"><span>L’eau</span><b class="x">×</b></div><span class="illu">Scène illustrée</span>
+ <div class="panel"><p class="k">3 / 7</p><h2>Des murs et des tubes</h2><div class="facts"><div class="f"><i class="ic" style="--ic:var(--i-wave)"></i><span class="l">Houle typique</span><span class="v">2,0 m</span></div><div class="f"><i class="ic" style="--ic:var(--i-temp)"></i><span class="l">Eau</span><span class="v">28 °C</span></div><div class="f"><i class="ic" style="--ic:var(--i-wind)"></i><span class="l">Vent idéal</span><span class="v">Offshore</span></div><div class="f"><i class="ic" style="--ic:var(--i-turtle)"></i><span class="l">Sous toi</span><span class="v">Tortues, raies</span></div></div>
+ <div class="tags"><span>The Peak · confirmés</span><span>Temples · intermédiaires</span></div></div></div>
+<div class="phone v1"><img class="bg" src="../../assets/scenes/uluwatu-2.webp" alt=""><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i></div><div class="top"><span>Les gens d’ici</span><b class="x">×</b></div><span class="illu">Scène illustrée</span>
+ <div class="panel"><p class="k">4 / 7</p><h2>Le soir, on chante au temple</h2><div class="cult"><div class="c"><i class="ic" style="--ic:var(--i-speech)"></i><div><b>Le kecak</b><span>Danse chantée par un chœur d’hommes.</span><em>Chaque jour à 18 h</em></div></div><div class="c"><i class="ic" style="--ic:var(--i-cal)"></i><div><b>Nyepi, le jour du silence</b><span>Plages et rues vides, l’aéroport ferme.</span></div></div><div class="c"><i class="ic" style="--ic:var(--i-food)"></i><div><b>Le babi guling</b><span>Porcelet rôti aux épices, spécialité de Bali.</span></div></div></div><p class="src">Wikipédia : Kecak, Nyepi, Babi guling</p></div></div></div>
+<h3 class="t">Variante 2 · Verre sombre</h3><p class="d">Sans-serif fine et moderne (Inter Tight), un seul panneau de verre dépoli sombre et discret en bas, pictos bleu clair.</p><div class="row">
+<div class="phone v2"><img class="bg" src="../../assets/spots/uluwatu-cover.webp" alt=""><div class="bars"><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="top"><span>Vis-le avant</span><b class="x">×</b></div><button class="info">i</button>
+ <div class="panel"><p class="k">Indonésie</p><h1>Uluwatu</h1><p class="sub">La gauche mythique de Bali, au pied d’une falaise couronnée d’un temple.</p>
+ <div class="tags"><span>Surf</span><span>Confirmés</span><span>7 chapitres</span></div></div></div>
+<div class="phone v2"><img class="bg" src="../../assets/scenes/uluwatu-3.webp" alt=""><div class="bars"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i></div><div class="top"><span>L’eau</span><b class="x">×</b></div><span class="illu">Scène illustrée</span>
+ <div class="panel"><p class="k">3 / 7</p><h2>Des murs et des tubes</h2><div class="facts"><div class="f"><i class="ic" style="--ic:var(--i-wave)"></i><span class="l">Houle typique</span><span class="v">2,0 m</span></div><div class="f"><i class="ic" style="--ic:var(--i-temp)"></i><span class="l">Eau</span><span class="v">28 °C</span></div><div class="f"><i class="ic" style="--ic:var(--i-wind)"></i><span class="l">Vent idéal</span><span class="v">Offshore</span></div><div class="f"><i class="ic" style="--ic:var(--i-turtle)"></i><span class="l">Sous toi</span><span class="v">Tortues, raies</span></div></div>
+ <div class="tags"><span>The Peak · confirmés</span><span>Temples · intermédiaires</span></div></div></div>
+<div class="phone v2"><img class="bg" src="../../assets/scenes/uluwatu-2.webp" alt=""><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i></div><div class="top"><span>Les gens d’ici</span><b class="x">×</b></div><span class="illu">Scène illustrée</span>
+ <div class="panel"><p class="k">4 / 7</p><h2>Le soir, on chante au temple</h2><div class="cult"><div class="c"><i class="ic" style="--ic:var(--i-speech)"></i><div><b>Le kecak</b><span>Danse chantée par un chœur d’hommes.</span><em>Chaque jour à 18 h</em></div></div><div class="c"><i class="ic" style="--ic:var(--i-cal)"></i><div><b>Nyepi, le jour du silence</b><span>Plages et rues vides, l’aéroport ferme.</span></div></div><div class="c"><i class="ic" style="--ic:var(--i-food)"></i><div><b>Le babi guling</b><span>Porcelet rôti aux épices, spécialité de Bali.</span></div></div></div><p class="src">Wikipédia : Kecak, Nyepi, Babi guling</p></div></div></div>
+<h3 class="t">Variante 3 · Grand titre condensé</h3><p class="d">Titres condensés en capitales (Barlow Condensed, déjà dans l’app), chiffres très grands, accents soleil. Aucun encadré.</p><div class="row">
+<div class="phone v3"><img class="bg" src="../../assets/spots/uluwatu-cover.webp" alt=""><div class="bars"><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="top"><span>Vis-le avant</span><b class="x">×</b></div><button class="info">i</button>
+ <div class="panel"><p class="k">Indonésie</p><h1>Uluwatu</h1><p class="sub">La gauche mythique de Bali, au pied d’une falaise couronnée d’un temple.</p>
+ <div class="tags"><span>Surf</span><span>Confirmés</span><span>7 chapitres</span></div></div></div>
+<div class="phone v3"><img class="bg" src="../../assets/scenes/uluwatu-3.webp" alt=""><div class="bars"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i></div><div class="top"><span>L’eau</span><b class="x">×</b></div><span class="illu">Scène illustrée</span>
+ <div class="panel"><p class="k">3 / 7</p><h2>Des murs et des tubes</h2><div class="facts"><div class="f"><i class="ic" style="--ic:var(--i-wave)"></i><span class="l">Houle typique</span><span class="v">2,0 m</span></div><div class="f"><i class="ic" style="--ic:var(--i-temp)"></i><span class="l">Eau</span><span class="v">28 °C</span></div><div class="f"><i class="ic" style="--ic:var(--i-wind)"></i><span class="l">Vent idéal</span><span class="v">Offshore</span></div><div class="f"><i class="ic" style="--ic:var(--i-turtle)"></i><span class="l">Sous toi</span><span class="v">Tortues, raies</span></div></div>
+ <div class="tags"><span>The Peak · confirmés</span><span>Temples · intermédiaires</span></div></div></div>
+<div class="phone v3"><img class="bg" src="../../assets/scenes/uluwatu-2.webp" alt=""><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i></div><div class="top"><span>Les gens d’ici</span><b class="x">×</b></div><span class="illu">Scène illustrée</span>
+ <div class="panel"><p class="k">4 / 7</p><h2>Le soir, on chante au temple</h2><div class="cult"><div class="c"><i class="ic" style="--ic:var(--i-speech)"></i><div><b>Le kecak</b><span>Danse chantée par un chœur d’hommes.</span><em>Chaque jour à 18 h</em></div></div><div class="c"><i class="ic" style="--ic:var(--i-cal)"></i><div><b>Nyepi, le jour du silence</b><span>Plages et rues vides, l’aéroport ferme.</span></div></div><div class="c"><i class="ic" style="--ic:var(--i-food)"></i><div><b>Le babi guling</b><span>Porcelet rôti aux épices, spécialité de Bali.</span></div></div></div><p class="src">Wikipédia : Kecak, Nyepi, Babi guling</p></div></div></div>
+</body></html>
