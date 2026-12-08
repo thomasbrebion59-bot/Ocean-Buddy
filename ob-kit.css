@@ -1,0 +1,357 @@
+/* @creme-tokens */
+/* Ocean Buddy : kit de composants (DIRECTION.md § 4, lot 0a). Fichier des lots 0a et 0b seulement.
+   - Aucune couleur écrite en dur : jetons --ob-* d'activity-theme.css (test cream-tokens). Aucune taille de police en px :
+     jetons --ob-fs-* et unité --ob-u d'ob-type.css (test typo-rem). Aucune animation « backwards » : l'état de repos de
+     chaque élément est visible, c'est l'animation qui part d'un état caché (§ 5.4).
+   - Cibles : l'élément cliquable lui-même mesure au moins 44 x 44 px (--ob-cible), le visuel plus petit est centré dedans.
+   - Zones d'immersion : chaque composant posé sur une photo porte .ob-immersion (jetons de page en valeur Nuit).
+   - Mouvement : uniquement transform (translate, scale) et opacity. Boucles de la liste fermée du § 5.6 seulement, en pause
+     tant que OBKit.vivant() ne les a pas vues à l'écran (.ob-vu). Tout s'arrête avec « réduire les animations ». */
+
+:root{--ob-r-carte:22px;--ob-r-pastille:999px;--ob-r-feuille:28px;--ob-cible:44px;--ob-marge:20px;--ob-gouttiere:12px}
+/* Couleurs dérivées (--ob-fond-page, --ob-ombre-page, --ob-voile-plateau, --ob-voile-haut, --ob-sur-actif) : déclarées
+   dans activity-theme.css, seul fichier de jetons de couleur. */
+
+/* ---------- Voiles ---------- */
+.ob-voile{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,var(--ob-voile-plateau) 0 40%,transparent 62%)}
+.ob-voile--haut{inset:0 0 auto;height:110px;background:linear-gradient(to bottom,var(--ob-voile-haut),transparent)}
+
+/* ---------- Glyphes (§ 4.16) : 20 px, trait de 2,5 px à bouts ronds, ou plein ---------- */
+.ob-glyphe{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ob-glyphe .p{fill:currentColor;stroke:none}
+
+/* ---------- Médaillon (§ 4.3) : conteneur neutre ; disque, filet et ombre sont des variables facultatives ---------- */
+.ob-medal{--t:44px;--ob-medal-fond:transparent;--ob-medal-filet:transparent;--ob-medal-ombre:none;position:relative;flex:none;display:inline-grid;place-items:center;
+  width:var(--t);height:var(--t);border-radius:50%;background:var(--ob-medal-fond);box-shadow:var(--ob-medal-ombre);outline:1.5px solid var(--ob-medal-filet);outline-offset:-1.5px;
+  transition:scale var(--ob-t-moyen) var(--ob-ease-out)}
+.ob-medal img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;-webkit-user-drag:none;user-select:none}
+.ob-medal--xs{--t:24px}.ob-medal--s{--t:32px}.ob-medal--sm{--t:36px}.ob-medal--m{--t:44px}.ob-medal--l{--t:64px}.ob-medal--xl{--t:72px}
+/* Peinture carrée du dépôt (repli) et photo : recadrées en rond, petit liseré sable pour se détacher d'une photo. */
+.ob-medal--peint,.ob-medal--photo{--ob-medal-fond:var(--ob-carte-2);--ob-medal-ombre:0 0 0 1.5px var(--ob-sable),0 3px 8px var(--ob-ombre-page)}
+.ob-medal--peint img,.ob-medal--photo img{object-fit:cover}
+/* Pictogramme plein de l'ancien jeu (repli) : posé sur un disque sable, jamais en trait fin. */
+.ob-medal--plat{--ob-medal-fond:var(--ob-sable);--ob-medal-ombre:0 2px 6px var(--ob-ombre-page)}
+.ob-medal--plat img{width:72%;height:72%;border-radius:0}
+.ob-medal--actif{scale:1.12;--ob-medal-ombre:0 0 0 2.5px var(--ob-sport),0 4px 10px var(--ob-ombre-page)}
+.ob-medal--danger{--ob-medal-filet:var(--ob-danger)}
+.ob-medal--chargement,.ob-medal--manque{--ob-medal-fond:var(--ob-carte-2);--ob-medal-ombre:none}
+.ob-medal--manque img{visibility:hidden}
+.ob-medal-lib{display:inline-flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;padding:4px 2px;border:0;background:none;color:var(--ob-encre);text-align:center;
+  -webkit-tap-highlight-color:transparent;transition:scale var(--ob-t-press) var(--ob-ease-out)}
+button.ob-medal-lib{min-height:var(--ob-cible);cursor:pointer}
+button.ob-medal-lib:active{scale:.94}
+.ob-medal-lib__lib{font:600 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);text-wrap:balance}
+.ob-medal-lib__sous{font:500 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);color:var(--ob-encre-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ob-medal-lib[aria-pressed="true"] .ob-medal{scale:1.12;--ob-medal-ombre:0 0 0 2.5px var(--ob-sport),0 4px 10px var(--ob-ombre-page)}
+.ob-medal-lib{animation:ob-kit-cascade calc(220ms + var(--i,0) * 40ms) var(--ob-ease-out)}
+
+/* ---------- Bande de houle (§ 4.2) : morsure couleur de page + lagon à 35 % ; vit seulement avec une vraie donnée ---------- */
+.ob-houle{position:absolute;left:0;right:0;bottom:-1px;height:28px;overflow:hidden;pointer-events:none;z-index:2}
+.ob-houle__trace{position:absolute;left:0;bottom:0;width:200%;height:100%;transform-origin:50% 100%;scale:1 var(--houle-hauteur,1)}
+.ob-houle__trace--avant{fill:var(--ob-fond-page)}
+.ob-houle__trace--arriere{fill:color-mix(in srgb,var(--ob-lagon) 35%,transparent);bottom:4px}
+/* Un cycle = la période réelle du relevé (bornée 5 à 18 s) : la crête avance d'une longueur d'onde par période. */
+.ob-houle[data-vivante].ob-vu .ob-houle__trace--avant{animation:ob-houle-a var(--houle-periode,9s) linear infinite}
+.ob-houle[data-vivante].ob-vu .ob-houle__trace--arriere{animation:ob-houle-b calc(var(--houle-periode,9s) * 1.5) linear infinite}
+@keyframes ob-houle-a{from{translate:0 0}to{translate:-25% 0}}
+@keyframes ob-houle-b{from{translate:-33.333% 0}to{translate:0 0}}
+
+/* ---------- Zoom lent (Ken Burns, § 5.6) : une image à la fois, à l'écran seulement ---------- */
+.ob-kb{animation:ob-kb 14s ease-in-out infinite alternate;animation-play-state:paused;transform-origin:50% 62%}
+.ob-kb.ob-vu{animation-play-state:running}
+@keyframes ob-kb{from{scale:1}to{scale:1.06}}
+
+/* ---------- Grand visuel héros (§ 4.1) ---------- */
+.ob-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:min(58svh,560px);background:var(--dom,var(--ob-nuit-2));color:var(--ob-sable)}
+.ob-hero--plein{min-height:min(64svh,560px)}
+.ob-hero--fiche{min-height:min(58svh,560px)}
+.ob-hero--bandeau{min-height:200px}
+.ob-hero--compact{min-height:120px}
+.ob-hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.ob-img--manque{visibility:hidden}
+.ob-hero__haut{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 0}
+.ob-hero__espace{flex:1}
+.ob-hero__mention{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 58px);right:14px}
+/* Le texte du bas est toujours sur le plateau du voile : le voile suit la boîte du texte (80 % dessous, fondu de 64 px
+   au-dessus), pour qu'aucune ligne ne sorte du plateau quand le texte grossit. */
+.ob-hero__bas{position:relative;z-index:1;isolation:isolate;margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:0 var(--ob-marge) 46px}
+.ob-hero__bas>.ob-voile{inset:-64px 0 0;z-index:-1;background:linear-gradient(to top,var(--ob-voile-plateau) 0 calc(100% - 64px),transparent)}
+.ob-hero__texte{display:flex;flex-direction:column;gap:6px;max-width:640px}
+.ob-hero__kicker{margin:0;font:700 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);letter-spacing:.08em;text-transform:uppercase;color:var(--ob-soleil)}
+.ob-hero__titre{margin:0;font:700 var(--ob-fs-hero)/var(--ob-lh-hero) var(--ob-titre);letter-spacing:-.02em;text-wrap:balance;color:var(--ob-sable);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.06em}
+.ob-hero__titre em,.ob-carte-img__titre em{font-style:italic;color:var(--ob-soleil)}
+.ob-hero__phrase{margin:0;font:500 var(--ob-fs-texte)/var(--ob-lh-texte) var(--ob-texte);color:var(--ob-sable);text-wrap:pretty;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ob-hero__action{padding-top:4px}
+.ob-hero--bandeau .ob-hero__titre{font-size:var(--ob-fs-t1);line-height:var(--ob-lh-t1)}
+.ob-hero--compact .ob-hero__titre{font-size:var(--ob-fs-t2);line-height:var(--ob-lh-t2);-webkit-line-clamp:1}
+.ob-hero--bandeau .ob-hero__bas,.ob-hero--compact .ob-hero__bas{padding-bottom:36px}
+.ob-hero--chargement .ob-squel{position:absolute;inset:0;border-radius:0}
+html.ob-grand-texte .ob-hero__phrase{-webkit-line-clamp:1}
+
+/* ---------- Boutons (§ 4.7) ---------- */
+.ob-btn{position:relative;appearance:none;-webkit-appearance:none;margin:0;border:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-width:var(--ob-cible);min-height:var(--ob-cible);padding:0 20px;border-radius:var(--ob-r-pastille);font:700 var(--ob-fs-bouton)/var(--ob-lh-bouton) var(--ob-texte);
+  text-decoration:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale var(--ob-t-press) var(--ob-ease-out)}
+.ob-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ob-voile);opacity:0;pointer-events:none;transition:opacity var(--ob-t-press) var(--ob-ease-out)}
+.ob-btn:active:not(:disabled){scale:.97}
+.ob-btn:active:not(:disabled)::after{opacity:.08}
+.ob-btn:disabled{opacity:.5;cursor:default}
+.ob-btn__lib{min-width:0}
+.ob-btn--principal{display:flex;width:100%;min-height:52px;background:var(--ob-corail);color:var(--ob-sur-corail);box-shadow:0 8px 20px color-mix(in srgb,var(--ob-corail) 30%,transparent)}
+.ob-btn--clair{display:flex;width:100%;min-height:52px;background:var(--ob-sable);color:var(--ob-nuit)}
+.ob-btn--secondaire{background:var(--ob-carte-2);color:var(--ob-encre);box-shadow:inset 0 0 0 1px var(--ob-ligne-teinte)}
+.ob-btn--texte{padding:0 8px;background:none;color:var(--ob-lagon-texte);font-weight:700}
+.ob-btn--texte:hover{text-decoration:underline;text-underline-offset:3px}
+.ob-btn--danger{background:var(--ob-danger);color:var(--ob-sur-actif)}
+.ob-btn--rond{width:var(--ob-cible);height:var(--ob-cible);padding:0;background:var(--ob-carte);color:var(--ob-encre);box-shadow:inset 0 0 0 1px var(--ob-ligne)}
+.ob-btn--verre{background:var(--ob-verre);color:var(--ob-sable);box-shadow:none}
+/* « Vis-le avant » : corail foncé, titre Fraunces blanc (exception écrite du § 3), trois photos, disque lecture sable. */
+.ob-btn--lecture{display:flex;width:100%;min-height:64px;justify-content:flex-start;gap:12px;padding:0 8px 0 10px;text-align:left;color:var(--ob-blanc);
+  background:linear-gradient(100deg,var(--ob-corail-fonce),var(--ob-corail-fonce-2));box-shadow:0 10px 26px color-mix(in srgb,var(--ob-corail-fonce) 38%,transparent)}
+.ob-btn__photos{display:flex;flex:none}
+.ob-btn__photos .ob-medal{--ob-medal-ombre:0 0 0 2px var(--ob-corail-fonce)}
+.ob-btn__photos .ob-medal+.ob-medal{margin-left:-16px}
+.ob-btn__textes{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.ob-btn__titre{font:600 min(calc(1.375 * var(--ob-u)),30px)/1.1 var(--ob-titre);letter-spacing:-.01em}
+.ob-btn__sous{font:600 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);color:var(--ob-sable)}
+.ob-btn__lire{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ob-sable);color:var(--ob-corail-fonce-2)}
+.ob-btn__lire .ob-glyphe{width:22px;height:22px;translate:1px 0}
+.ob-btn__anneau{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;fill:none;stroke:var(--ob-soleil);stroke-width:3;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset var(--ob-t-zoom) var(--ob-ease-out)}
+/* Occupé : le libellé reste, trois points qui respirent à droite (jamais de roue). */
+.ob-btn__points{display:inline-flex;gap:4px}
+.ob-btn__points i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45;animation:ob-kit-point 1.2s ease-in-out infinite}
+.ob-btn__points i:nth-child(2){animation-delay:.16s}.ob-btn__points i:nth-child(3){animation-delay:.32s}
+@keyframes ob-kit-point{50%{opacity:1;scale:1.25}}
+.ob-btn-bloc{display:flex;flex-direction:column;gap:6px;width:100%}
+.ob-btn__raison{font:500 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);color:var(--ob-encre-2)}
+
+/* ---------- Pastilles (§ 4.6) : visuel 36 px dans une cible de 44 ---------- */
+.ob-pastille{appearance:none;-webkit-appearance:none;margin:0;border:0;padding:0;background:none;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  color:var(--ob-encre);font:600 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);-webkit-tap-highlight-color:transparent}
+button.ob-pastille{min-height:var(--ob-cible);min-width:var(--ob-cible);cursor:pointer}
+.ob-pastille__corps{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:var(--ob-r-pastille);background:var(--ob-carte-2);
+  box-shadow:inset 0 0 0 1px var(--ob-ligne-teinte);white-space:nowrap;transition:scale var(--ob-t-press) var(--ob-ease-out)}
+button.ob-pastille:active .ob-pastille__corps{scale:.95}
+.ob-pastille--filtre .ob-medal{margin-left:-12px}
+.ob-pastille--filtre[aria-pressed="true"] .ob-pastille__corps{background:var(--ob-lagon-texte);color:var(--ob-sur-actif);box-shadow:none;animation:ob-kit-ressort var(--ob-t-moyen) var(--ob-ease-out)}
+@keyframes ob-kit-ressort{0%{scale:.92}55%{scale:1.04}100%{scale:1}}
+.ob-pastille--donnee .ob-pastille__corps{gap:6px}
+.ob-pastille--donnee .ob-medal{margin-left:-8px}
+.ob-pastille b{font-weight:800}
+.ob-pastille--sur-photo .ob-pastille__corps{background:var(--ob-verre);color:var(--ob-sable);box-shadow:none}
+.ob-pastille--sur-photo .ob-source--inline{color:var(--ob-sable)}
+.ob-pastille--retirable .ob-pastille__corps{padding-right:0}
+.ob-pastille__retirer{appearance:none;border:0;margin:-4px -2px -4px -8px;padding:0;display:grid;place-items:center;width:var(--ob-cible);height:var(--ob-cible);border-radius:50%;
+  background:none;color:var(--ob-encre-2);cursor:pointer}
+.ob-pastille__retirer .ob-glyphe{width:18px;height:18px}
+.ob-verdict{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.ob-pastille--verdict{font-weight:700}
+.ob-pastille--bon .ob-pastille__corps{background:var(--ob-ok);color:var(--ob-sur-actif);box-shadow:none}
+.ob-pastille--possible .ob-pastille__corps{background:var(--ob-soleil);color:var(--ob-nuit);box-shadow:none}
+.ob-pastille--non .ob-pastille__corps{background:var(--ob-carte-2);color:var(--ob-encre-2);box-shadow:inset 0 0 0 1.5px var(--ob-ligne-teinte)}
+.ob-pastille--indicatif .ob-pastille__corps{min-height:24px;padding:0 10px;background:var(--ob-carte-2);color:var(--ob-soleil-texte);box-shadow:none;font:700 var(--ob-fs-mention)/1.2 var(--ob-texte);letter-spacing:.02em}
+
+/* ---------- Source et date (critère 16★) ---------- */
+.ob-source{margin:0;font:600 var(--ob-fs-mention)/var(--ob-lh-mention) var(--ob-texte);color:var(--ob-encre-2);font-variant-numeric:tabular-nums}
+.ob-source--photo{color:var(--ob-sable)}
+.ob-source--inline{font-weight:600;color:inherit;opacity:1}
+.ob-source--inline::before{content:"· "}
+
+/* ---------- Chiffres (§ 4.15) ---------- */
+.ob-chiffres{display:flex;flex-direction:column;gap:8px}
+.ob-chiffres__liste{display:flex;flex-wrap:wrap;gap:10px 18px}
+.ob-chiffre{display:flex;align-items:center;gap:8px;min-width:0}
+.ob-chiffre__txt{display:flex;flex-direction:column;gap:2px}
+.ob-chiffre__lib{font:700 var(--ob-fs-mention)/1.15 var(--ob-texte);letter-spacing:.08em;text-transform:uppercase;color:var(--ob-encre-2)}
+.ob-chiffre__val{font:800 var(--ob-fs-chiffre)/1 var(--ob-texte);color:var(--ob-encre);font-variant-numeric:tabular-nums lining-nums}
+.ob-unite{font-size:.6em;font-weight:600;margin-left:.15em}
+.ob-chiffres__pied{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ob-chiffres--photo .ob-chiffre__lib{color:var(--ob-soleil)}
+.ob-chiffres--photo .ob-chiffre__val{color:var(--ob-sable)}
+
+/* ---------- Jauge de danger (§ 4.15) ---------- */
+.ob-jauge{display:inline-flex;align-items:center;gap:8px}
+.ob-jauge__segs{display:inline-flex;gap:3px}
+.ob-jauge__seg{width:14px;height:6px;border-radius:3px;background:var(--ob-carte-2);box-shadow:inset 0 0 0 1.5px var(--ob-ligne-teinte)}
+.ob-jauge__seg--plein{background:var(--ob-danger);box-shadow:none;animation:ob-kit-segment calc(240ms + var(--i,0) * 80ms) var(--ob-ease-out)}
+@keyframes ob-kit-segment{0%{opacity:.25;scale:.4 1}70%{opacity:.25;scale:.4 1}100%{opacity:1;scale:1}}
+.ob-jauge__txt{font:800 var(--ob-fs-label)/1 var(--ob-texte);color:var(--ob-encre)}
+.ob-chiffre .ob-jauge{flex-direction:column;align-items:flex-start;gap:5px}
+.ob-chiffre .ob-jauge__txt{font-size:var(--ob-fs-chiffre);order:-1}
+.ob-chiffres--photo .ob-jauge__txt{color:var(--ob-sable)}
+
+/* ---------- Mention « Scène illustrée » et crédit (i) (§ 4.15) ---------- */
+.ob-mention{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:var(--ob-r-pastille);background:var(--ob-verre);color:var(--ob-sable);
+  font:600 var(--ob-fs-mention)/var(--ob-lh-mention) var(--ob-texte);white-space:nowrap}
+.ob-mention__texte[hidden]{display:none}
+.ob-mention-credit{display:inline-flex;flex-direction:row-reverse;align-items:center;gap:6px}
+.ob-mention--credit{appearance:none;border:0;justify-content:center;width:var(--ob-cible);height:var(--ob-cible);min-height:var(--ob-cible);padding:0;border-radius:50%;cursor:pointer}
+.ob-mention--credit .ob-glyphe{width:18px;height:18px}
+
+/* ---------- Carte image (§ 4.4) ---------- */
+.ob-carte-img{position:relative;isolation:isolate;flex:none;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-radius:var(--ob-r-carte);
+  background:var(--dom,var(--ob-nuit-2));color:var(--ob-sable);box-shadow:0 10px 24px var(--ob-ombre-page);transition:scale var(--ob-t-press) var(--ob-ease-out)}
+.ob-carte-img:has(.ob-carte-img__lien:active){scale:.97}
+.ob-carte-img--portrait{width:200px;min-height:280px}
+.ob-carte-img--mini{width:150px;min-height:200px}
+.ob-carte-img--paysage{width:300px;min-height:190px}
+.ob-carte-img--large,.ob-carte-img--cine{width:100%;min-height:0;aspect-ratio:16/10}
+.ob-carte-img__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.ob-carte-img>.ob-voile{z-index:-1}
+.ob-carte-img__lien{position:absolute;inset:0;z-index:1;appearance:none;border:0;margin:0;padding:0;background:none;border-radius:inherit;cursor:pointer}
+.ob-carte-img__haut{position:absolute;z-index:2;top:8px;left:8px;right:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.ob-carte-img__haut>*{pointer-events:auto}
+.ob-carte-img__haut .ob-pastille{min-width:0;flex:0 1 auto}
+.ob-carte-img__haut .ob-pastille__corps{max-width:100%;overflow:hidden}
+.ob-carte-img__haut .ob-pastille__corps{min-height:32px;gap:5px;padding:0 10px 0 12px;font-size:var(--ob-fs-mention)}
+.ob-carte-img__coeur{appearance:none;border:0;margin:0;padding:0;display:grid;place-items:center;flex:none;width:var(--ob-cible);height:var(--ob-cible);border-radius:50%;
+  background:var(--ob-verre);cursor:pointer;transition:scale var(--ob-t-press) var(--ob-ease-out)}
+.ob-carte-img__coeur:active{scale:.9}
+.ob-carte-img__coeur .ob-medal{--t:30px}
+.ob-carte-img__coeur--plein .ob-medal{--ob-medal-fond:var(--ob-corail)}
+.ob-carte-img__mention{position:absolute;z-index:2;top:10px;right:10px;pointer-events:none}
+.ob-carte-img:has(.ob-carte-img__coeur) .ob-carte-img__mention{top:58px}
+.ob-carte-img__texte{position:relative;z-index:0;isolation:isolate;display:flex;flex-direction:column;gap:4px;padding:14px 14px 14px;pointer-events:none}
+.ob-carte-img__texte::before{content:"";position:absolute;inset:-56px 0 0;z-index:-1;background:linear-gradient(to top,var(--ob-voile-plateau) 0 calc(100% - 56px),transparent)}
+.ob-carte-img__kick{margin:0;font:700 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);letter-spacing:.08em;text-transform:uppercase;color:var(--ob-soleil)}
+.ob-carte-img__titre{margin:0;font:600 var(--ob-fs-t3)/var(--ob-lh-t3) var(--ob-titre);color:var(--ob-sable);text-wrap:balance;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ob-carte-img__phrase{margin:0;font:500 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);color:var(--ob-sable);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ob-carte-img--portrait .ob-carte-img__phrase{-webkit-line-clamp:1}
+.ob-carte-img--large .ob-carte-img__titre,.ob-carte-img--cine .ob-carte-img__titre{font-size:var(--ob-fs-t2);line-height:var(--ob-lh-t2)}
+.ob-carte-img__lecture{position:absolute;z-index:1;top:50%;left:50%;translate:-50% -62%;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;
+  background:var(--ob-soleil);color:var(--ob-nuit);box-shadow:0 8px 22px var(--ob-ombre);pointer-events:none}
+.ob-carte-img__lecture .ob-glyphe{width:24px;height:24px;translate:2px 0}
+.ob-carte-fin{appearance:none;border:0;margin:0;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:150px;min-height:var(--ob-cible);
+  padding:16px 12px;border-radius:var(--ob-r-carte);background:var(--ob-carte);color:var(--ob-lagon-texte);box-shadow:inset 0 0 0 1px var(--ob-filet);
+  font:700 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);text-align:center;cursor:pointer}
+.ob-carte-fin img{width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 6px 16px var(--ob-ombre-page)}
+.ob-carte-fin__txt{text-wrap:balance}
+
+/* ---------- Rangée à aimantation (§ 4.5) ---------- */
+.ob-rangee{display:flex;flex-direction:column;gap:10px}
+.ob-rangee__tete{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--ob-marge)}
+.ob-rangee__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);color:var(--ob-encre);text-wrap:balance}
+.ob-rangee__titre em{font-style:italic;color:var(--ob-corail-texte)}
+.ob-immersion .ob-rangee__titre em,html[data-theme="nuit"] .ob-rangee__titre em{color:var(--ob-soleil)}
+.ob-rangee__tout{appearance:none;border:0;margin:0 -8px 0 0;padding:0 8px;min-height:var(--ob-cible);min-width:var(--ob-cible);background:none;color:var(--ob-lagon-texte);
+  font:700 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);white-space:nowrap;cursor:pointer}
+.ob-rangee>.ob-source{padding:0 var(--ob-marge);margin-top:-6px}
+.ob-rangee__liste{display:flex;gap:var(--ob-gouttiere);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--ob-marge);
+  padding:4px var(--ob-marge) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ob-rangee__liste::-webkit-scrollbar{display:none}
+.ob-rangee__liste>*{flex:none;display:flex;scroll-snap-align:start}
+.ob-rangee--portrait .ob-rangee__liste{min-height:302px}
+.ob-rangee--mini .ob-rangee__liste{min-height:222px}
+.ob-rangee--paysage .ob-rangee__liste{min-height:212px}
+.ob-rangee__item{animation:ob-kit-cascade 280ms var(--ob-ease-out)}
+
+/* ---------- Squelettes (§ 4.9) : gabarit exact, reflet qui glisse, petite vague peinte en filigrane ---------- */
+.ob-squel{position:relative;flex:none;overflow:hidden;border-radius:var(--ob-r-carte);background:var(--ob-carte-2)}
+.ob-squel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,color-mix(in srgb,var(--ob-carte) 60%,transparent) 50%,transparent 80%);
+  translate:-100% 0;animation:ob-kit-reflet 1.4s ease-in-out infinite}
+@keyframes ob-kit-reflet{to{translate:100% 0}}
+.ob-squel--carte-img-portrait,.ob-squel--carte-img-mini,.ob-squel--carte-img-paysage,.ob-squel--carte-img-large,.ob-squel--hero{display:grid;place-items:center}
+.ob-squel--carte-img-portrait::before,.ob-squel--carte-img-mini::before,.ob-squel--carte-img-paysage::before,.ob-squel--carte-img-large::before,.ob-squel--hero::before{
+  content:"";width:64px;height:64px;border-radius:50%;background:url("assets/fiche/houle.webp") center/cover;opacity:.22;mix-blend-mode:multiply}
+.ob-squel--carte-img-portrait{width:200px;height:280px}
+.ob-squel--carte-img-mini{width:150px;height:200px}
+.ob-squel--carte-img-paysage{width:300px;height:190px}
+.ob-squel--carte-img-large{width:100%;aspect-ratio:16/10}
+.ob-squel--hero{width:100%;height:100%;min-height:200px;border-radius:0}
+.ob-squel--pastille{width:96px;height:36px;border-radius:var(--ob-r-pastille);margin:4px 0}
+.ob-squel--ligne-spot{display:flex;align-items:center;gap:12px;width:100%;height:72px;padding:0;background:none;border-radius:0}
+.ob-squel__vignette{width:72px;height:72px;flex:none;border-radius:16px;background:var(--ob-carte-2)}
+.ob-squel__lignes{display:flex;flex-direction:column;gap:8px;flex:1}
+.ob-squel__ligne{display:block;height:12px;width:70%;border-radius:6px;background:var(--ob-carte-2)}
+.ob-squel__ligne--courte{width:40%}
+.ob-squel--medals-6{display:grid;grid-template-columns:repeat(6,64px);gap:14px;width:max-content;max-width:100%;overflow:hidden;background:none;border-radius:0;padding:4px 0}
+.ob-squel__rond{display:block;width:64px;height:64px;border-radius:50%;background:var(--ob-carte-2)}
+.ob-squel--chiffres-3{display:flex;gap:20px;width:100%;height:44px;background:none;border-radius:0}
+.ob-squel__chiffre{display:flex;align-items:center;gap:8px}
+.ob-squel__chiffre .ob-squel__rond{width:36px;height:36px}
+.ob-squel__chiffre .ob-squel__ligne{width:48px}
+.ob-immersion .ob-squel{background:var(--ob-nuit-3)}
+
+/* ---------- État vide illustré (§ 4.11) et état d'erreur (§ 4.12) ---------- */
+.ob-vide{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 var(--ob-marge)}
+.ob-vide__scene{position:relative;margin-bottom:26px}
+.ob-vide__img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--ob-r-carte);background:var(--ob-carte-2);box-shadow:0 12px 30px var(--ob-ombre-page)}
+/* Poulpy posé par-dessus, débordant du coin bas droit : la scène reste intacte, Poulpy aussi (jamais redessiné). */
+.ob-vide__poulpy{position:absolute;right:-6px;bottom:-30px;width:96px;height:96px;object-fit:contain;animation:ob-kit-respire 4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes ob-kit-respire{50%{scale:1.02}}
+.ob-vide__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);color:var(--ob-encre);text-wrap:balance;padding-right:72px}
+.ob-vide__titre em,.ob-feuille__titre em{font-style:italic;color:var(--ob-corail-texte)}
+.ob-immersion :is(.ob-vide__titre,.ob-feuille__titre) em,html[data-theme="nuit"] :is(.ob-vide__titre,.ob-feuille__titre) em{color:var(--ob-soleil)}
+.ob-vide__phrase{margin:0;font:400 var(--ob-fs-texte)/var(--ob-lh-texte) var(--ob-texte);color:var(--ob-encre-2);text-wrap:pretty}
+.ob-vide__action{margin-top:6px}
+.ob-erreur{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 12px;border-radius:var(--ob-r-carte);background:var(--ob-carte);color:var(--ob-encre);
+  box-shadow:inset 0 0 0 1px var(--ob-filet),0 6px 18px var(--ob-ombre-page)}
+.ob-erreur__poulpy{width:56px;height:56px;flex:none;object-fit:contain}
+.ob-erreur__corps{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.ob-erreur__phrase{margin:0;font:600 var(--ob-fs-texte)/var(--ob-lh-texte) var(--ob-texte)}
+.ob-erreur--conditions{display:block;padding:0;background:none;box-shadow:none}
+.ob-erreur--conditions .ob-erreur__phrase{font:700 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);color:var(--ob-encre)}
+.ob-erreur__saison{margin:4px 0 0;font:500 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);color:var(--ob-encre-2)}
+.ob-erreur--photo .ob-erreur__phrase,.ob-erreur--photo .ob-erreur__saison{color:var(--ob-sable)}
+
+/* ---------- Feuille du bas (§ 4.8), version minimale sans geste ---------- */
+.ob-feuille-voile{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ob-voile) 45%,transparent);transition:opacity var(--ob-t-sheet) var(--ob-ease-out)}
+.ob-feuille-voile--entree,.ob-feuille-voile--sortie{opacity:0}
+.ob-feuille{position:fixed;left:0;right:0;bottom:0;z-index:51;display:flex;flex-direction:column;max-height:calc(100svh - 48px);
+  padding:0 var(--ob-marge) calc(20px + env(safe-area-inset-bottom));border-radius:var(--ob-r-feuille) var(--ob-r-feuille) 0 0;background:var(--ob-carte);color:var(--ob-encre);
+  box-shadow:0 -14px 40px var(--ob-ombre-page);outline:none;transition:translate var(--ob-t-sheet) var(--ob-ease-out)}
+.ob-feuille--entree,.ob-feuille--sortie{translate:0 100%}
+.ob-feuille--sortie{transition-duration:var(--ob-t-exit);transition-timing-function:var(--ob-ease-in)}
+.ob-feuille--moitie{min-height:50svh}
+.ob-feuille--pleine{height:calc(100svh - 48px)}
+.ob-feuille--photo{background:var(--ob-nuit-2)}
+.ob-feuille__poignee{flex:none;width:36px;height:4px;margin:10px auto 4px;border-radius:2px;background:var(--ob-ligne)}
+.ob-feuille__tete{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}
+.ob-feuille__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);text-wrap:balance}
+.ob-feuille__fermer{margin-right:-6px}
+.ob-feuille__corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font:400 var(--ob-fs-texte)/var(--ob-lh-texte) var(--ob-texte)}
+@media (min-width:700px){
+  .ob-feuille{left:50%;right:auto;bottom:auto;top:50%;width:520px;translate:-50% -50%;border-radius:var(--ob-r-feuille);max-height:min(80svh,720px)}
+  .ob-feuille--entree,.ob-feuille--sortie{translate:-50% -46%;opacity:0}
+  .ob-feuille{transition:translate var(--ob-t-sheet) var(--ob-ease-out),opacity var(--ob-t-sheet) var(--ob-ease-out)}
+}
+
+/* ---------- Toast (§ 4.13), version minimale ---------- */
+.ob-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom) + 16px);z-index:30;display:flex;align-items:center;gap:10px;
+  max-width:min(calc(100vw - 32px),420px);padding:6px 6px 6px 7px;border-radius:var(--ob-r-pastille);background:var(--ob-nuit-2);color:var(--ob-sable);
+  font:600 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);box-shadow:0 12px 30px var(--ob-ombre-page);translate:-50% 0;
+  transition:opacity var(--ob-t-exit) var(--ob-ease-out),translate var(--ob-t-moyen) var(--ob-ease-out)}
+.ob-toast--entree,.ob-toast--sortie{opacity:0;translate:-50% 16px}
+.ob-toast__txt{padding-right:10px;min-width:0}
+.ob-toast__action{appearance:none;border:0;margin:0;min-height:var(--ob-cible);min-width:var(--ob-cible);padding:0 14px;border-radius:var(--ob-r-pastille);background:var(--ob-nuit-3);
+  color:var(--ob-soleil);font:700 var(--ob-fs-label)/1 var(--ob-texte);cursor:pointer}
+
+/* ---------- Entrées (visibles au repos : aucune ne part d'un état gardé) ---------- */
+@keyframes ob-kit-cascade{from{opacity:0;translate:0 10px}}
+
+/* ---------- Focus ---------- */
+:is(.ob-btn,.ob-pastille,.ob-pastille__retirer,.ob-carte-img__lien,.ob-carte-img__coeur,.ob-rangee__tout,.ob-carte-fin,.ob-mention--credit,.ob-medal-lib,.ob-toast__action):focus-visible{
+  outline:3px solid var(--ob-lagon-texte);outline-offset:2px}
+.ob-carte-img__lien:focus-visible{outline-offset:-3px}
+
+/* ---------- Contraste accru (§ 11) ---------- */
+@media (prefers-contrast:more){
+  .ob-pastille__corps,.ob-btn--secondaire,.ob-btn--rond{box-shadow:inset 0 0 0 2px var(--ob-encre)}
+  .ob-pastille--non .ob-pastille__corps{box-shadow:inset 0 0 0 2px var(--ob-encre);color:var(--ob-encre)}
+  .ob-medal--actif,.ob-medal-lib[aria-pressed="true"] .ob-medal{--ob-medal-ombre:0 0 0 3px var(--ob-sport)}
+}
+
+/* ---------- Réduire les animations (§ 5.4) : plus de zoom, de houle animée, de cascade, de rebond ni de reflet ---------- */
+@media (prefers-reduced-motion:reduce){
+  .ob-kb,.ob-hero__img,.ob-carte-img__img,.ob-houle__trace,.ob-squel::after,.ob-btn__points i,.ob-vide__poulpy,.ob-jauge__seg--plein,.ob-medal-lib,.ob-rangee__item,
+  .ob-pastille--filtre[aria-pressed="true"] .ob-pastille__corps{animation:none}
+  .ob-feuille,.ob-toast{transition:opacity 140ms linear}
+  .ob-feuille--entree,.ob-feuille--sortie,.ob-toast--entree,.ob-toast--sortie{translate:none;opacity:0}
+}
+body.reduce-motion :is(.ob-kb,.ob-hero__img,.ob-carte-img__img,.ob-houle__trace,.ob-btn__points i,.ob-vide__poulpy,.ob-jauge__seg--plein,.ob-medal-lib,.ob-rangee__item){animation:none}
+body.reduce-motion .ob-squel::after,body.reduce-motion .ob-pastille--filtre[aria-pressed="true"] .ob-pastille__corps{animation:none}
+body.reduce-motion :is(.ob-feuille,.ob-toast){transition:opacity 140ms linear}
+body.reduce-motion :is(.ob-feuille--entree,.ob-feuille--sortie,.ob-toast--entree,.ob-toast--sortie){translate:none;opacity:0}

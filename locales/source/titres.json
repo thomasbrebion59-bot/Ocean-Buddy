@@ -1,0 +1,9 @@
+{
+ "_": "Titres d’écran balisés : un seul groupe de mots en italique entre astérisques, dans les trois langues (DIRECTION.md § 3). OBKit.titre(chaîne) traduit la chaîne entière puis pose le <em>. Chaque lot ajoute ici ses titres balisés, avec leur clé dans fr.json et leurs traductions ; test : tests/titres-trois-langues.test.js.",
+ "titres": [
+  "Où l’océan *t’emmène*-t-il ?",
+  "Ceux qui *y étaient*",
+  "Où veux-tu aller *un jour* ?",
+  "L’océan *t’appelle*."
+ ]
+}

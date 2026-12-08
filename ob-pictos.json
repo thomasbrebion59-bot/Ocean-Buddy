@@ -1,0 +1,789 @@
+{
+ "_": "Généré par scripts/build-pictos.mjs : ne pas modifier à la main. Chemin final de chaque picto (livré, ou repli peint choisi à la main). DIRECTION.md § 4.3 et § 10.2.",
+ "tailles": {
+  "onglets": {
+   "repos": 28,
+   "actif": 44
+  },
+  "envies": {
+   "accueil": 64
+  },
+  "sports": {
+   "pastille": 32,
+   "onboarding": 72
+  },
+  "niveaux": {
+   "pastille": 32,
+   "profil": 44
+  },
+  "fiche": {
+   "onglets": 32
+  },
+  "chiffres": {
+   "chiffre": 36
+  },
+  "faits": {
+   "story": 44,
+   "fiche": 28
+  },
+  "actions": {
+   "fin": 64
+  },
+  "tribu": {
+   "choix": 44,
+   "carte": 24
+  },
+  "pepites": {
+   "liste": 44
+  },
+  "voyages": {
+   "liste": 44
+  },
+  "sac": {
+   "liste": 44
+  },
+  "alertes": {
+   "carte": 24
+  },
+  "profil": {
+   "liste": 36
+  }
+ },
+ "pictos": {
+  "onglets/accueil": {
+   "src": "assets/fiche/cabane.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/explorer": {
+   "src": "assets/ui/tour-du-monde.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/tribu": {
+   "src": "assets/fiche/fete.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/voyages": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/profil": {
+   "src": "assets/fiche/sac/serviette.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/accueil-actif": {
+   "src": "assets/fiche/cabane.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/explorer-actif": {
+   "src": "assets/ui/tour-du-monde.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/tribu-actif": {
+   "src": "assets/fiche/fete.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/voyages-actif": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "onglets/profil-actif": {
+   "src": "assets/fiche/sac/serviette.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/vagues": {
+   "src": "assets/fiche/houle.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/eau-turquoise": {
+   "src": "assets/fiche/saisons/air.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/en-famille": {
+   "src": "assets/ui/sports/baignade.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/loin-de-tout": {
+   "src": "assets/fiche/cabane.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/sous-l-eau": {
+   "src": "assets/ui/sports/snorkeling.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/du-vent": {
+   "src": "assets/ui/sports/kitesurf.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/au-calme": {
+   "src": "assets/ui/sports/paddle.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "envies/culture": {
+   "src": "assets/fiche/marche.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/surf": {
+   "src": "assets/ui/sports/surf.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/bodyboard": {
+   "src": "assets/ui/sports/bodyboard.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/baignade": {
+   "src": "assets/ui/sports/baignade.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/paddle": {
+   "src": "assets/ui/sports/paddle.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/kayak": {
+   "src": "assets/ui/sports/kayak.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/snorkeling": {
+   "src": "assets/ui/sports/snorkeling.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/plongee": {
+   "src": "assets/ui/sports/plongee.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/kitesurf": {
+   "src": "assets/ui/sports/kitesurf.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/windsurf": {
+   "src": "assets/ui/sports/windsurf.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sports/all": {
+   "src": "assets/fiche/houle.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "niveaux/debutant": {
+   "src": "assets/fiche/saisons/air.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "niveaux/intermediaire": {
+   "src": "assets/fiche/houle.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "niveaux/expert": {
+   "src": "assets/fiche/securite/danger.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "fiche/conditions": {
+   "src": "assets/fiche/houle.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "fiche/le-coin": {
+   "src": "assets/fiche/cabane.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "fiche/nature": {
+   "src": "assets/fiche/dauphin.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "fiche/securite": {
+   "src": "assets/fiche/bouee.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "fiche/saisons": {
+   "src": "assets/fiche/soleil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "fiche/preparer": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/houle": {
+   "src": "assets/fiche/houle.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/vent": {
+   "src": "assets/fiche/saisons/vent.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/eau": {
+   "src": "assets/fiche/eau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/maree": {
+   "src": "assets/apprendre/la-maree.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/danger": {
+   "src": "assets/fiche/securite/danger.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/foule": {
+   "src": "assets/apprendre/respecter-les-locaux.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/acces": {
+   "src": "assets/fiche/panneau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "chiffres/niveau": {
+   "src": "assets/apprendre/lire-une-vague.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/aeroport": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/conduite": {
+   "src": "assets/fiche/panneau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/temperature-eau": {
+   "src": "assets/fiche/eau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/combinaison": {
+   "src": "assets/fiche/sac/combinaison.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/saison": {
+   "src": "assets/fiche/soleil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/jauge-danger": {
+   "src": "assets/fiche/securite/danger.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/recif": {
+   "src": "assets/ui/sports/snorkeling.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/sortie-grotte": {
+   "src": "assets/apprendre/la-maree.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/acces": {
+   "src": "assets/fiche/panneau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/bonjour": {
+   "src": "assets/fiche/accueil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/merci": {
+   "src": "assets/fiche/accueil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/a-gouter": {
+   "src": "assets/fiche/table.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/la-fete": {
+   "src": "assets/fiche/fete.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/la-coutume": {
+   "src": "assets/fiche/coutume.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/niveau": {
+   "src": "assets/apprendre/lire-une-vague.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/especes": {
+   "src": "assets/fiche/dauphin.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/oursin": {
+   "src": "assets/pictos/pictos/oursin.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "faits/meduse": {
+   "src": "assets/pictos/pictos/meduse.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "faits/requin": {
+   "src": "assets/pictos/pictos/requin.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "faits/courant": {
+   "src": "assets/apprendre/courants-et-baines.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/vue-360": {
+   "src": "assets/ui/tour-du-monde.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/parler": {
+   "src": "assets/apprendre/respecter-les-locaux.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "faits/respect": {
+   "src": "assets/apprendre/respecter-les-locaux.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "actions/voyage": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "actions/tribu": {
+   "src": "assets/fiche/fete.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "actions/pepites": {
+   "src": "assets/fiche/marche.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "actions/vue-360": {
+   "src": "assets/ui/tour-du-monde.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "actions/securite": {
+   "src": "assets/fiche/bouee.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "actions/raconter": {
+   "src": "assets/apprendre/lire-une-vague.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/fil": {
+   "src": "assets/fiche/fete.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/questions": {
+   "src": "assets/ui/jouer-quiz.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/apprendre": {
+   "src": "assets/apprendre/lire-une-vague.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/pepites": {
+   "src": "assets/fiche/marche.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/raconter": {
+   "src": "assets/apprendre/etiquette-line-up.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/merci": {
+   "src": "assets/fiche/accueil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/repondre": {
+   "src": "assets/apprendre/respecter-les-locaux.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "tribu/signaler": {
+   "src": "assets/pictos/pictos/drapeau_attention.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "pepites/manger": {
+   "src": "assets/fiche/table.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "pepites/se-changer": {
+   "src": "assets/fiche/sac/serviette.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "pepites/coucher-soleil": {
+   "src": "assets/fiche/soleil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "pepites/avec-enfants": {
+   "src": "assets/ui/sports/baignade.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "pepites/abri-vent": {
+   "src": "assets/fiche/saisons/vent.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "pepites/reparer": {
+   "src": "assets/fiche/sur-place/location.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "pepites/secret": {
+   "src": "assets/pictos/pictos/cadenas.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/courant-fort": {
+   "src": "assets/pictos/pictos/spirale.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/baine": {
+   "src": "assets/pictos/pictos/wave.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/rochers": {
+   "src": "assets/pictos/pictos/rocher.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/oursins": {
+   "src": "assets/pictos/pictos/oursin.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/meduses": {
+   "src": "assets/pictos/pictos/meduse.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/foule-tendue": {
+   "src": "assets/pictos/pictos/affluence.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/bateaux": {
+   "src": "assets/pictos/pictos/bateau.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/eau-sale": {
+   "src": "assets/pictos/pictos/bouteille.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/vent-rafaleux": {
+   "src": "assets/pictos/pictos/vent.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/acces-difficile": {
+   "src": "assets/pictos/pictos/marche.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "alertes/parking-payant": {
+   "src": "assets/pictos/pictos/interdit.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "voyages/nouveau-voyage": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "voyages/compte-a-rebours": {
+   "src": "assets/fiche/soleil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "voyages/sac": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "voyages/itineraire": {
+   "src": "assets/ui/accueil-spots.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "voyages/carnet": {
+   "src": "assets/ui/tampon-vague.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "voyages/partager": {
+   "src": "assets/fiche/accueil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sac/passeport": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sac/gourde": {
+   "src": "assets/fiche/sac/gourde.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sac/creme": {
+   "src": "assets/fiche/sac/creme.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sac/assurance": {
+   "src": "assets/fiche/bouee.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sac/transport": {
+   "src": "assets/fiche/panneau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "sac/hebergement": {
+   "src": "assets/fiche/cabane.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/mes-spots": {
+   "src": "assets/ui/accueil-spots.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/favoris": {
+   "src": "assets/pictos/pictos/coeur.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "profil/carnet-tampons": {
+   "src": "assets/ui/tampon-vague.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/reglages": {
+   "src": "assets/fiche/sac/lignes.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/langue": {
+   "src": "assets/fiche/accueil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/unites": {
+   "src": "assets/fiche/eau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/parle-nous": {
+   "src": "assets/apprendre/respecter-les-locaux.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/donnees": {
+   "src": "assets/pictos/pictos/cadenas.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "profil/hors-ligne": {
+   "src": "assets/fiche/sac.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/compte": {
+   "src": "assets/pictos/pictos/cadenas.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "profil/aide": {
+   "src": "assets/fiche/bouee.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/apparence": {
+   "src": "assets/fiche/soleil.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/auteurs-masques": {
+   "src": "assets/fiche/coutume.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "profil/regles": {
+   "src": "assets/fiche/panneau.webp",
+   "forme": "peint",
+   "livre": false
+  },
+  "actions/coeur": {
+   "src": "assets/pictos/pictos/coeur.webp",
+   "forme": "plat",
+   "livre": false
+  },
+  "etats/rien-trouve": {
+   "src": "assets/ui/mes-spots-vide.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "etats/vide-voyages": {
+   "src": "assets/ui/accueil-spots.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "etats/vide-tribu": {
+   "src": "assets/apprendre/etiquette-line-up.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "etats/hors-ligne": {
+   "src": "assets/fiche/sac/serviette.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "etats/erreur": {
+   "src": "assets/fiche/cabane.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "etats/erreur-serveur": {
+   "src": "assets/fiche/cabane.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "etats/erreur-carte": {
+   "src": "assets/ui/tour-du-monde.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "etats/profil-sans-favori": {
+   "src": "assets/fiche/sac/serviette.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "ui/planete-fin": {
+   "src": "assets/ui/tour-du-monde.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "ui/immersion": {
+   "src": "assets/ui/sports/plongee.webp",
+   "forme": "scene",
+   "livre": false
+  },
+  "scenes/surf": {
+   "src": "assets/ui/sports/surf.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/bodyboard": {
+   "src": "assets/ui/sports/bodyboard.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/baignade": {
+   "src": "assets/ui/sports/baignade.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/paddle": {
+   "src": "assets/ui/sports/paddle.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/kayak": {
+   "src": "assets/ui/sports/kayak.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/snorkeling": {
+   "src": "assets/ui/sports/snorkeling.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/plongee": {
+   "src": "assets/ui/sports/plongee.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/kitesurf": {
+   "src": "assets/ui/sports/kitesurf.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/windsurf": {
+   "src": "assets/ui/sports/windsurf.webp",
+   "forme": "scene",
+   "livre": true
+  },
+  "scenes/all": {
+   "src": "assets/ui/accueil-spots.webp",
+   "forme": "scene",
+   "livre": true
+  }
+ }
+}

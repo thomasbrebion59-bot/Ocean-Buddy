@@ -1,0 +1,612 @@
+/* Ocean Buddy : kit de composants (DIRECTION.md § 4, lot 0a). Fichier des lots 0a et 0b seulement : un besoin de
+   composant est une demande à l'intégrateur, pas une copie locale.
+   - Aucun composant ne s'insère seul dans un écran : c'est le propriétaire de l'écran qui appelle le kit. Les
+     fonctions de rendu (OBKit.hero, .carteImg, .chiffres…) sont PURES : elles renvoient du HTML, sans toucher au DOM.
+   - Au chargement, le kit ne fait que deux choses, sans rien insérer ni déplacer : il pose html.ob-grand-texte quand la
+     base du texte dépasse 1,3 fois la normale (mesure faite avant le premier rendu, § 3), et il écoute en capture les
+     images en échec pour les remplacer DANS LA MÊME BOÎTE (chaîne data-replis, puis fond plein ; jamais de noir).
+   - Chaque rendu accepte quatre états : complet, { chargement: true } (squelette de même gabarit), { erreur: true }
+     et vide (données absentes : la section rend moins, ou rien, mais jamais « undefined », « NaN » ni « [object »).
+   - Toute donnée de mer porte sa source (critère 16★) : .ob-chiffre, .ob-houle[data-vivante] et pastille de verdict
+     sont rendus avec un .ob-source dans le même bloc ([data-ob-bloc]). Test : tests/source-partout.test.js.
+   - Symboles : uniquement les 12 glyphes de OBKit.glyphe (§ 4.16) ; tout le reste passe par un médaillon peint
+     (OBKit.picto, table résolue par scripts/build-pictos.mjs). */
+(function (W) {
+  'use strict';
+  var D = W.document;
+
+  /* Table des pictos : écrite par scripts/build-pictos.mjs (ne pas modifier à la main). « famille/nom » → [chemin, forme]. */
+  var PICTOS = /*@pictos*/{"onglets/accueil":["assets/fiche/cabane.webp","peint"],"onglets/explorer":["assets/ui/tour-du-monde.webp","peint"],"onglets/tribu":["assets/fiche/fete.webp","peint"],"onglets/voyages":["assets/fiche/sac.webp","peint"],"onglets/profil":["assets/fiche/sac/serviette.webp","peint"],"onglets/accueil-actif":["assets/fiche/cabane.webp","peint"],"onglets/explorer-actif":["assets/ui/tour-du-monde.webp","peint"],"onglets/tribu-actif":["assets/fiche/fete.webp","peint"],"onglets/voyages-actif":["assets/fiche/sac.webp","peint"],"onglets/profil-actif":["assets/fiche/sac/serviette.webp","peint"],"envies/vagues":["assets/fiche/houle.webp","peint"],"envies/eau-turquoise":["assets/fiche/saisons/air.webp","peint"],"envies/en-famille":["assets/ui/sports/baignade.webp","peint"],"envies/loin-de-tout":["assets/fiche/cabane.webp","peint"],"envies/sous-l-eau":["assets/ui/sports/snorkeling.webp","peint"],"envies/du-vent":["assets/ui/sports/kitesurf.webp","peint"],"envies/au-calme":["assets/ui/sports/paddle.webp","peint"],"envies/culture":["assets/fiche/marche.webp","peint"],"sports/surf":["assets/ui/sports/surf.webp","peint"],"sports/bodyboard":["assets/ui/sports/bodyboard.webp","peint"],"sports/baignade":["assets/ui/sports/baignade.webp","peint"],"sports/paddle":["assets/ui/sports/paddle.webp","peint"],"sports/kayak":["assets/ui/sports/kayak.webp","peint"],"sports/snorkeling":["assets/ui/sports/snorkeling.webp","peint"],"sports/plongee":["assets/ui/sports/plongee.webp","peint"],"sports/kitesurf":["assets/ui/sports/kitesurf.webp","peint"],"sports/windsurf":["assets/ui/sports/windsurf.webp","peint"],"sports/all":["assets/fiche/houle.webp","peint"],"niveaux/debutant":["assets/fiche/saisons/air.webp","peint"],"niveaux/intermediaire":["assets/fiche/houle.webp","peint"],"niveaux/expert":["assets/fiche/securite/danger.webp","peint"],"fiche/conditions":["assets/fiche/houle.webp","peint"],"fiche/le-coin":["assets/fiche/cabane.webp","peint"],"fiche/nature":["assets/fiche/dauphin.webp","peint"],"fiche/securite":["assets/fiche/bouee.webp","peint"],"fiche/saisons":["assets/fiche/soleil.webp","peint"],"fiche/preparer":["assets/fiche/sac.webp","peint"],"chiffres/houle":["assets/fiche/houle.webp","peint"],"chiffres/vent":["assets/fiche/saisons/vent.webp","peint"],"chiffres/eau":["assets/fiche/eau.webp","peint"],"chiffres/maree":["assets/apprendre/la-maree.webp","peint"],"chiffres/danger":["assets/fiche/securite/danger.webp","peint"],"chiffres/foule":["assets/apprendre/respecter-les-locaux.webp","peint"],"chiffres/acces":["assets/fiche/panneau.webp","peint"],"chiffres/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/aeroport":["assets/fiche/sac.webp","peint"],"faits/conduite":["assets/fiche/panneau.webp","peint"],"faits/temperature-eau":["assets/fiche/eau.webp","peint"],"faits/combinaison":["assets/fiche/sac/combinaison.webp","peint"],"faits/saison":["assets/fiche/soleil.webp","peint"],"faits/jauge-danger":["assets/fiche/securite/danger.webp","peint"],"faits/recif":["assets/ui/sports/snorkeling.webp","peint"],"faits/sortie-grotte":["assets/apprendre/la-maree.webp","peint"],"faits/acces":["assets/fiche/panneau.webp","peint"],"faits/bonjour":["assets/fiche/accueil.webp","peint"],"faits/merci":["assets/fiche/accueil.webp","peint"],"faits/a-gouter":["assets/fiche/table.webp","peint"],"faits/la-fete":["assets/fiche/fete.webp","peint"],"faits/la-coutume":["assets/fiche/coutume.webp","peint"],"faits/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/especes":["assets/fiche/dauphin.webp","peint"],"faits/oursin":["assets/pictos/pictos/oursin.webp","plat"],"faits/meduse":["assets/pictos/pictos/meduse.webp","plat"],"faits/requin":["assets/pictos/pictos/requin.webp","plat"],"faits/courant":["assets/apprendre/courants-et-baines.webp","peint"],"faits/vue-360":["assets/ui/tour-du-monde.webp","peint"],"faits/parler":["assets/apprendre/respecter-les-locaux.webp","peint"],"faits/respect":["assets/apprendre/respecter-les-locaux.webp","peint"],"actions/voyage":["assets/fiche/sac.webp","peint"],"actions/tribu":["assets/fiche/fete.webp","peint"],"actions/pepites":["assets/fiche/marche.webp","peint"],"actions/vue-360":["assets/ui/tour-du-monde.webp","peint"],"actions/securite":["assets/fiche/bouee.webp","peint"],"actions/raconter":["assets/apprendre/lire-une-vague.webp","peint"],"tribu/fil":["assets/fiche/fete.webp","peint"],"tribu/questions":["assets/ui/jouer-quiz.webp","peint"],"tribu/apprendre":["assets/apprendre/lire-une-vague.webp","peint"],"tribu/pepites":["assets/fiche/marche.webp","peint"],"tribu/raconter":["assets/apprendre/etiquette-line-up.webp","peint"],"tribu/merci":["assets/fiche/accueil.webp","peint"],"tribu/repondre":["assets/apprendre/respecter-les-locaux.webp","peint"],"tribu/signaler":["assets/pictos/pictos/drapeau_attention.webp","plat"],"pepites/manger":["assets/fiche/table.webp","peint"],"pepites/se-changer":["assets/fiche/sac/serviette.webp","peint"],"pepites/coucher-soleil":["assets/fiche/soleil.webp","peint"],"pepites/avec-enfants":["assets/ui/sports/baignade.webp","peint"],"pepites/abri-vent":["assets/fiche/saisons/vent.webp","peint"],"pepites/reparer":["assets/fiche/sur-place/location.webp","peint"],"pepites/secret":["assets/pictos/pictos/cadenas.webp","plat"],"alertes/courant-fort":["assets/pictos/pictos/spirale.webp","plat"],"alertes/baine":["assets/pictos/pictos/wave.webp","plat"],"alertes/rochers":["assets/pictos/pictos/rocher.webp","plat"],"alertes/oursins":["assets/pictos/pictos/oursin.webp","plat"],"alertes/meduses":["assets/pictos/pictos/meduse.webp","plat"],"alertes/foule-tendue":["assets/pictos/pictos/affluence.webp","plat"],"alertes/bateaux":["assets/pictos/pictos/bateau.webp","plat"],"alertes/eau-sale":["assets/pictos/pictos/bouteille.webp","plat"],"alertes/vent-rafaleux":["assets/pictos/pictos/vent.webp","plat"],"alertes/acces-difficile":["assets/pictos/pictos/marche.webp","plat"],"alertes/parking-payant":["assets/pictos/pictos/interdit.webp","plat"],"voyages/nouveau-voyage":["assets/fiche/sac.webp","peint"],"voyages/compte-a-rebours":["assets/fiche/soleil.webp","peint"],"voyages/sac":["assets/fiche/sac.webp","peint"],"voyages/itineraire":["assets/ui/accueil-spots.webp","peint"],"voyages/carnet":["assets/ui/tampon-vague.webp","peint"],"voyages/partager":["assets/fiche/accueil.webp","peint"],"sac/passeport":["assets/fiche/sac.webp","peint"],"sac/gourde":["assets/fiche/sac/gourde.webp","peint"],"sac/creme":["assets/fiche/sac/creme.webp","peint"],"sac/assurance":["assets/fiche/bouee.webp","peint"],"sac/transport":["assets/fiche/panneau.webp","peint"],"sac/hebergement":["assets/fiche/cabane.webp","peint"],"profil/mes-spots":["assets/ui/accueil-spots.webp","peint"],"profil/favoris":["assets/pictos/pictos/coeur.webp","plat"],"profil/carnet-tampons":["assets/ui/tampon-vague.webp","peint"],"profil/reglages":["assets/fiche/sac/lignes.webp","peint"],"profil/langue":["assets/fiche/accueil.webp","peint"],"profil/unites":["assets/fiche/eau.webp","peint"],"profil/parle-nous":["assets/apprendre/respecter-les-locaux.webp","peint"],"profil/donnees":["assets/pictos/pictos/cadenas.webp","plat"],"profil/hors-ligne":["assets/fiche/sac.webp","peint"],"profil/compte":["assets/pictos/pictos/cadenas.webp","plat"],"profil/aide":["assets/fiche/bouee.webp","peint"],"profil/apparence":["assets/fiche/soleil.webp","peint"],"profil/auteurs-masques":["assets/fiche/coutume.webp","peint"],"profil/regles":["assets/fiche/panneau.webp","peint"],"actions/coeur":["assets/pictos/pictos/coeur.webp","plat"],"etats/rien-trouve":["assets/ui/mes-spots-vide.webp","scene"],"etats/vide-voyages":["assets/ui/accueil-spots.webp","scene"],"etats/vide-tribu":["assets/apprendre/etiquette-line-up.webp","scene"],"etats/hors-ligne":["assets/fiche/sac/serviette.webp","scene"],"etats/erreur":["assets/fiche/cabane.webp","scene"],"etats/erreur-serveur":["assets/fiche/cabane.webp","scene"],"etats/erreur-carte":["assets/ui/tour-du-monde.webp","scene"],"etats/profil-sans-favori":["assets/fiche/sac/serviette.webp","scene"],"ui/planete-fin":["assets/ui/tour-du-monde.webp","scene"],"ui/immersion":["assets/ui/sports/plongee.webp","scene"],"scenes/surf":["assets/ui/sports/surf.webp","scene"],"scenes/bodyboard":["assets/ui/sports/bodyboard.webp","scene"],"scenes/baignade":["assets/ui/sports/baignade.webp","scene"],"scenes/paddle":["assets/ui/sports/paddle.webp","scene"],"scenes/kayak":["assets/ui/sports/kayak.webp","scene"],"scenes/snorkeling":["assets/ui/sports/snorkeling.webp","scene"],"scenes/plongee":["assets/ui/sports/plongee.webp","scene"],"scenes/kitesurf":["assets/ui/sports/kitesurf.webp","scene"],"scenes/windsurf":["assets/ui/sports/windsurf.webp","scene"],"scenes/all":["assets/ui/accueil-spots.webp","scene"]}/*@/pictos*/;
+
+  /* ---------- Outils ---------- */
+  var ECH = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return s == null ? '' : String(s).replace(/[&<>"']/g, function (c) { return ECH[c]; }); }
+  function vrai(v) { return v != null && v !== '' && !(typeof v === 'number' && !isFinite(v)); }
+  function texte(v) { return vrai(v) && typeof v !== 'object' && typeof v !== 'function' ? String(v) : ''; }
+  var nId = 0;
+  function id(p) { nId += 1; return 'ob-' + (p || 'k') + '-' + nId; }
+
+  /* ---------- Langue : les mots du kit en français, anglais et espagnol ---------- */
+  function langue() {
+    var l = W.OB_I18N && W.OB_I18N.lang;
+    return !l || l === 'fr' ? 'fr' : l === 'es' ? 'es' : 'en';
+  }
+  var MOTS = {
+    fr: {
+      retour: 'Retour', fermer: 'Fermer', enregistrer: 'Enregistrer {0}', enregistre: 'Retirer {0} de tes spots', retirer: 'Retirer {0}', lire: 'Lire',
+      credit: 'Crédit photo', scene: 'Scène illustrée', toutVoir: 'Tout voir', voirTous: 'Voir tous les spots', reessayer: 'Réessayer',
+      erreur: 'On n’a pas pu charger ça.', conditionsKo: 'Conditions indisponibles pour l’instant', saison: 'Saison habituelle : {0}',
+      indicatif: 'indicatif', surQuatre: '{0} sur 4', danger: 'Danger {0} sur 4', bon: 'Bon', possible: 'Possible', pasAujourdhui: 'Pas aujourd’hui',
+      normale: 'normale de {0}', normaleV: 'normale d’{0}', normaleCourt: 'normale', prevision: 'Prévision du {0}, {1}', chargement: 'Chargement',
+      sansSource: 'Valeur indicative', photoDe: 'Photo de {0}', photoMembre: 'Photo de membre', menu: 'Plus d’options', partager: 'Partager',
+      occupe: 'En cours', annuler: 'Annuler', rechercher: 'Rechercher', verrouille: 'Spot secret'
+    },
+    en: {
+      retour: 'Back', fermer: 'Close', enregistrer: 'Save {0}', enregistre: 'Remove {0} from your spots', retirer: 'Remove {0}', lire: 'Play',
+      credit: 'Photo credit', scene: 'Illustrated scene', toutVoir: 'See all', voirTous: 'See all spots', reessayer: 'Try again',
+      erreur: 'We couldn’t load this.', conditionsKo: 'Conditions unavailable right now', saison: 'Usual season: {0}',
+      indicatif: 'indicative', surQuatre: '{0} of 4', danger: 'Danger {0} of 4', bon: 'Good', possible: 'Possible', pasAujourdhui: 'Not today',
+      normale: '{0} average', normaleV: '{0} average', normaleCourt: 'average', prevision: 'Forecast from {0}, {1}', chargement: 'Loading',
+      sansSource: 'Indicative value', photoDe: 'Photo of {0}', photoMembre: 'Member photo', menu: 'More options', partager: 'Share',
+      occupe: 'In progress', annuler: 'Cancel', rechercher: 'Search', verrouille: 'Secret spot'
+    },
+    es: {
+      retour: 'Volver', fermer: 'Cerrar', enregistrer: 'Guardar {0}', enregistre: 'Quitar {0} de tus spots', retirer: 'Quitar {0}', lire: 'Reproducir',
+      credit: 'Crédito de la foto', scene: 'Escena ilustrada', toutVoir: 'Ver todo', voirTous: 'Ver todos los spots', reessayer: 'Reintentar',
+      erreur: 'No pudimos cargar esto.', conditionsKo: 'Condiciones no disponibles por ahora', saison: 'Temporada habitual: {0}',
+      indicatif: 'orientativo', surQuatre: '{0} de 4', danger: 'Peligro {0} de 4', bon: 'Bueno', possible: 'Posible', pasAujourdhui: 'Hoy no',
+      normale: 'normal de {0}', normaleV: 'normal de {0}', normaleCourt: 'normal', prevision: 'Previsión del {0}, {1}', chargement: 'Cargando',
+      sansSource: 'Valor orientativo', photoDe: 'Foto de {0}', photoMembre: 'Foto de miembro', menu: 'Más opciones', partager: 'Compartir',
+      occupe: 'En curso', annuler: 'Cancelar', rechercher: 'Buscar', verrouille: 'Spot secreto'
+    }
+  };
+  function mot(k, args) {
+    var d = MOTS[langue()], s = d[k] != null ? d[k] : MOTS.fr[k];
+    return args ? s.replace(/\{(\d)\}/g, function (_, i) { return texte(args[+i]); }) : s;
+  }
+  function locale() { var l = langue(); return l === 'fr' ? 'fr-FR' : l === 'es' ? 'es-ES' : (W.OB_LOCALE || 'en'); }
+
+  /* ---------- Titres : un seul groupe en italique, balisé *…* dans les trois langues (§ 3) ---------- */
+  function titre(chaine) {
+    var s = texte(chaine);
+    if (!s) return '';
+    if (W.obT && langue() !== 'fr') { var t = W.obT(s); if (typeof t === 'string' && t) s = t; }
+    var e = esc(s), fait = false;
+    e = e.replace(/\*([^*]+)\*/g, function (_, g) { if (fait) return g; fait = true; return '<em>' + g + '</em>'; });
+    return e.replace(/\*/g, '');
+  }
+
+  /* ---------- Nombres, heures et sources (« Open-Meteo · 8 h 40 », « normale de décembre ») ---------- */
+  function nombre(v, dec) {
+    var n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.'));
+    if (!isFinite(n)) return '';
+    var d = dec == null ? (Math.round(n) === n ? 0 : 1) : dec;
+    try { return new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n); }
+    catch (e) { return n.toFixed(d); }
+  }
+  function heure(date) {
+    if (langue() === 'fr') { var h = date.getHours(), m = date.getMinutes(); return h + ' h' + (m ? ' ' + (m < 10 ? '0' : '') + m : ''); }
+    try { return date.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }); } catch (e) { return date.getHours() + ':' + date.getMinutes(); }
+  }
+  function nomMois(m) {
+    try { return new Intl.DateTimeFormat(locale(), { month: 'long' }).format(new Date(2026, m, 15)); } catch (e) { return String(m + 1); }
+  }
+  /* Texte de la source. s = { fournisseur, date } (relevé) | { mois: 0..11 } (climat) | chaîne déjà écrite. */
+  /* court : version de carte (« normale », « 8 h 40 »), la source complète étant sous l'en-tête de la rangée. */
+  function texteSource(s, court) {
+    if (!s) return '';
+    if (typeof s === 'string') return s;
+    if (typeof s !== 'object') return '';
+    if (vrai(s.texte) && typeof s.texte === 'string') return s.texte;
+    if (typeof s.mois === 'number' && s.mois >= 0 && s.mois < 12) {
+      if (court) return mot('normaleCourt');
+      var nm = nomMois(s.mois);
+      if (langue() === 'en') nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+      return mot(langue() === 'fr' && /^[aeiouyàâéèêîôû]/i.test(nm) ? 'normaleV' : 'normale', [nm]);
+    }
+    var f = texte(s.fournisseur), dt = s.date != null ? new Date(s.date) : null;
+    if (dt && isFinite(dt.getTime())) {
+      var age = OBKit.maintenant() - dt.getTime();
+      if (age > 3 * 3600e3) {
+        var jour = '';
+        try { jour = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(dt); } catch (e) { jour = dt.getDate() + '/' + (dt.getMonth() + 1); }
+        return court ? jour : mot('prevision', [jour, heure(dt)]);
+      }
+      return f && !court ? f + ' · ' + heure(dt) : heure(dt);
+    }
+    return f;
+  }
+  function source(s, o) {
+    o = o || {};
+    var t = texteSource(s) || mot('sansSource');
+    return '<p class="ob-source' + (o.surPhoto ? ' ob-source--photo' : '') + '"' + (o.id ? ' id="' + esc(o.id) + '"' : '') + '>' + esc(t) + '</p>';
+  }
+
+  /* ---------- Glyphes pleins : la liste fermée du § 4.16 (12 glyphes ; la flèche de marée a deux sens) ---------- */
+  var G = {
+    retour: '<path d="M15 4.5 7.5 12l7.5 7.5"/>',
+    suite: '<path d="M9 4.5 16.5 12 9 19.5"/>',
+    croix: '<path d="M6 6l12 12M18 6 6 18"/>',
+    pause: '<rect x="6" y="4.5" width="4.2" height="15" rx="1.4" class="p"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4" class="p"/>',
+    lecture: '<path class="p" d="M8 5.2v13.6c0 .9 1 1.5 1.8 1l10.6-6.8c.7-.5.7-1.5 0-2L9.8 4.2C9 3.7 8 4.3 8 5.2z"/>',
+    menu: '<circle class="p" cx="5" cy="12" r="2.1"/><circle class="p" cx="12" cy="12" r="2.1"/><circle class="p" cx="19" cy="12" r="2.1"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle class="p" cx="12" cy="7.6" r="1.5"/>',
+    cadenas: '<path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><rect class="p" x="4.8" y="10" width="14.4" height="10.5" rx="2.6"/>',
+    'maree-montante': '<path d="M12 19.5V5M6 10.5 12 4.5l6 6"/>',
+    'maree-descendante': '<path d="M12 4.5V19M6 13.5l6 6 6-6"/>',
+    loupe: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.6 4.6"/>',
+    partage: '<path d="M12 14.5V3.8M7.6 8 12 3.6 16.4 8"/><path d="M5.5 11.5v7.2c0 .9.7 1.6 1.6 1.6h9.8c.9 0 1.6-.7 1.6-1.6v-7.2"/>',
+    coche: '<path d="m4.8 12.6 4.6 4.6L19.4 7.2"/>'
+  };
+  function glyphe(nom, o) {
+    var g = G[nom];
+    if (!g) return '';
+    o = o || {};
+    return '<svg class="ob-glyphe ob-glyphe--' + nom + (o.classe ? ' ' + o.classe : '') + '" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">' + g + '</svg>';
+  }
+
+  /* ---------- Pictos et médaillons (§ 4.3) ---------- */
+  var DEFAUT = ['assets/fiche/houle.webp', 'peint'];
+  function picto(nom) {
+    var p = PICTOS[nom];
+    return p ? { src: p[0], forme: p[1], connu: true } : { src: DEFAUT[0], forme: DEFAUT[1], connu: false };
+  }
+  var TAILLES_MEDAL = { xs: 24, s: 32, sm: 36, m: 44, l: 64, xl: 72 };
+  /* medal('chiffres/houle', { taille: 's', actif, danger, alt, chargement }) ; medal(null, { photo: src, alt }) */
+  function medal(nom, o) {
+    o = o || {};
+    var t = TAILLES_MEDAL[o.taille] ? o.taille : 'm', px = TAILLES_MEDAL[t];
+    var cls = 'ob-medal ob-medal--' + t + (o.actif ? ' ob-medal--actif' : '') + (o.danger ? ' ob-medal--danger' : '') + (o.classe ? ' ' + o.classe : '');
+    if (o.chargement) return '<span class="' + cls + ' ob-medal--chargement" aria-hidden="true"></span>';
+    var src, forme;
+    if (o.photo) { src = texte(o.photo); forme = 'photo'; }
+    else { var p = picto(nom); src = p.src; forme = p.forme === 'scene' ? 'peint' : p.forme; }
+    if (!src) return '<span class="' + cls + ' ob-medal--manque" aria-hidden="true"></span>';
+    var alt = texte(o.alt);
+    return '<span class="' + cls + ' ob-medal--' + forme + '"' + (alt ? '' : ' aria-hidden="true"') + (nom ? ' data-picto="' + esc(nom) + '"' : '') + '>' +
+      '<img src="' + esc(src) + '" alt="' + esc(alt) + '" width="' + px + '" height="' + px + '" decoding="async"' + (o.eager ? '' : ' loading="lazy"') + ' draggable="false"></span>';
+  }
+  /* Médaillon avec libellé (§ 4.3) : bouton si o.action, sinon simple bloc. */
+  function medalLib(nom, o) {
+    o = o || {};
+    var lib = texte(o.libelle), sous = texte(o.sous);
+    var corps = medal(nom, { taille: o.taille || 'l', actif: o.actif, chargement: o.chargement }) +
+      (lib ? '<span class="ob-medal-lib__lib">' + esc(lib) + '</span>' : '') + (sous ? '<span class="ob-medal-lib__sous">' + esc(sous) + '</span>' : '');
+    var st = o.rang != null ? ' style="--i:' + (+o.rang || 0) + '"' : '';
+    return o.action
+      ? '<button type="button" class="ob-medal-lib"' + st + (o.actif ? ' aria-pressed="true"' : ' aria-pressed="false"') + attrs(o.attrs) + '>' + corps + '</button>'
+      : '<span class="ob-medal-lib"' + st + '>' + corps + '</span>';
+  }
+  /* Attributs supplémentaires fournis par l'écran (data-*, aria-*, href…) : objet { nom: valeur }. */
+  function attrs(a) {
+    if (!a || typeof a !== 'object') return '';
+    var s = '';
+    for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k) && /^(data-[\w-]+|aria-[\w-]+|href|id|name|value|target|rel)$/.test(k) && vrai(a[k])) s += ' ' + k + '="' + esc(a[k]) + '"';
+    return s;
+  }
+
+  /* ---------- Bande de houle (§ 4.2, § 5.3) : animée seulement par une donnée réelle et sourcée ---------- */
+  var VAGUE_A = 'M0 14 C50 4 100 4 150 14 S250 24 300 14 S400 4 450 14 S550 24 600 14 S700 4 750 14 S850 24 900 14 S1000 4 1050 14 S1150 24 1200 14 V28 H0 Z';
+  var VAGUE_B = 'M0 17 C75 9 150 9 225 17 S375 25 450 17 S600 9 675 17 S825 25 900 17 S1050 9 1125 17 S1275 25 1350 17 V28 H0 Z';
+  /* houle({ periode (s), hauteur (m), source }) : vivante seulement avec une période, une hauteur ET une source. */
+  function houle(d) {
+    d = d || {};
+    var p = +d.periode, h = +d.hauteur, vivante = isFinite(p) && p > 0 && isFinite(h) && h >= 0 && !!texteSource(d.source) && !d.chargement && !d.erreur;
+    var st = '';
+    if (vivante) {
+      var per = Math.min(18, Math.max(5, p)), ech = Math.min(1.6, 0.4 + h * 0.4);
+      st = ' style="--houle-periode:' + per + 's;--houle-hauteur:' + Math.round(ech * 100) / 100 + '"';
+    }
+    return '<div class="ob-houle"' + (vivante ? ' data-vivante=""' : '') + st + ' aria-hidden="true">' +
+      '<svg class="ob-houle__trace ob-houle__trace--arriere" viewBox="0 0 1350 28" preserveAspectRatio="none"><path d="' + VAGUE_B + '"/></svg>' +
+      '<svg class="ob-houle__trace ob-houle__trace--avant" viewBox="0 0 1200 28" preserveAspectRatio="none"><path d="' + VAGUE_A + '"/></svg></div>';
+  }
+
+  /* ---------- Jauge de danger (§ 4.15) : toujours avec « 3 sur 4 » écrit ---------- */
+  function jauge(n, o) {
+    o = o || {};
+    var v = Math.round(+n);
+    if (!isFinite(v) || v < 0 || v > 4) return '';
+    var segs = '';
+    for (var i = 0; i < 4; i++) segs += '<span class="ob-jauge__seg' + (i < v ? ' ob-jauge__seg--plein' : '') + '" style="--i:' + i + '"></span>';
+    return '<span class="ob-jauge' + (o.surPhoto ? ' ob-jauge--photo' : '') + '" role="img" aria-label="' + esc(mot('danger', [v])) + '"><span class="ob-jauge__segs" aria-hidden="true">' + segs +
+      '</span><span class="ob-jauge__txt ob-num" aria-hidden="true">' + esc(mot('surQuatre', [v])) + '</span></span>';
+  }
+
+  /* ---------- Chiffres et leur source (§ 4.15, critères 16★ et 17) ---------- */
+  /* chiffre({ picto: 'chiffres/houle', libelle, valeur, unite, decimales, jauge }) : '' si la valeur manque. */
+  function chiffre(c) {
+    if (!c || typeof c !== 'object') return '';
+    var lib = texte(c.libelle), val;
+    if (c.jauge != null) { val = jauge(c.jauge, { surPhoto: c.surPhoto }); if (!val) return ''; }
+    else {
+      var n = nombre(c.valeur, c.decimales);
+      if (!n) return '';
+      val = '<span class="ob-chiffre__val ob-num">' + esc(n) + (texte(c.unite) ? '<small class="ob-unite">' + esc(c.unite) + '</small>' : '') + '</span>';
+    }
+    return '<div class="ob-chiffre">' + medal(c.picto || 'chiffres/houle', { taille: 'sm' }) +
+      '<span class="ob-chiffre__txt">' + (lib ? '<span class="ob-chiffre__lib">' + esc(lib) + '</span>' : '') + val + '</span></div>';
+  }
+  /* chiffres({ items: [...], source, indicatif, saison, surPhoto, chargement, erreur }) : la rangée et sa source,
+     obligatoire. Erreur : « Conditions indisponibles pour l'instant » et la saison habituelle. Vide : rien. */
+  function chiffres(d) {
+    d = d || {};
+    var ph = d.surPhoto ? ' ob-chiffres--photo' : '';
+    if (d.chargement) return squel('chiffres-3');
+    if (d.erreur) return erreur({ genre: 'conditions', saison: d.saison, surPhoto: d.surPhoto });
+    var items = Array.isArray(d.items) ? d.items : [], html = '';
+    for (var i = 0; i < items.length && i < 4; i++) html += chiffre(Object.assign({}, items[i], { surPhoto: d.surPhoto }));
+    if (!html) return '';
+    return '<div class="ob-chiffres' + ph + '" data-ob-bloc=""><div class="ob-chiffres__liste">' + html + '</div>' +
+      '<div class="ob-chiffres__pied">' + source(d.source, { surPhoto: d.surPhoto }) +
+      (d.indicatif ? '<span class="ob-pastille ob-pastille--indicatif"><span class="ob-pastille__corps">' + esc(mot('indicatif')) + '</span></span>' : '') + '</div></div>';
+  }
+
+  /* ---------- Mention « Scène illustrée » et crédit (i) (§ 4.15, § 10.1) ---------- */
+  function mention(o) {
+    o = o || {};
+    if (o.credit) {
+      var c = texte(o.credit);
+      if (!c) return '';
+      var i = id('credit');
+      return '<span class="ob-mention-credit"><button type="button" class="ob-mention ob-mention--credit" aria-expanded="false" aria-controls="' + i + '" aria-label="' + esc(mot('credit')) + '">' +
+        glyphe('info') + '</button><span class="ob-mention ob-mention__texte" id="' + i + '" hidden>' + esc(c) + '</span></span>';
+    }
+    if (o.membre) return '<span class="ob-mention">' + esc(mot('photoMembre')) + (texte(o.membre) && o.membre !== true ? ' · ' + esc(o.membre) : '') + '</span>';
+    return '<span class="ob-mention">' + esc(mot('scene')) + '</span>';
+  }
+
+  /* ---------- Squelettes (§ 4.9) : une variante par gabarit, aux dimensions du contenu ---------- */
+  var GABARITS = { 'carte-img-portrait': 1, 'carte-img-mini': 1, 'carte-img-paysage': 1, 'carte-img-large': 1, 'ligne-spot': 1, 'medals-6': 1, 'chiffres-3': 1, hero: 1, pastille: 1 };
+  function squel(g) {
+    var gab = GABARITS[g] ? g : 'carte-img-portrait', inner = '';
+    if (gab === 'medals-6') for (var i = 0; i < 6; i++) inner += '<span class="ob-squel__rond"></span>';
+    else if (gab === 'chiffres-3') for (var j = 0; j < 3; j++) inner += '<span class="ob-squel__chiffre"><span class="ob-squel__rond"></span><span class="ob-squel__ligne"></span></span>';
+    else if (gab === 'ligne-spot') inner = '<span class="ob-squel__vignette"></span><span class="ob-squel__lignes"><span class="ob-squel__ligne"></span><span class="ob-squel__ligne ob-squel__ligne--courte"></span></span>';
+    return '<div class="ob-squel ob-squel--' + gab + '" role="status" aria-label="' + esc(mot('chargement')) + '">' + inner + '</div>';
+  }
+
+  /* ---------- Boutons (§ 4.7) ---------- */
+  /* btn({ genre: principal|lecture|clair|secondaire|texte|rond|danger, texte, sous, photos[], picto, glyphe, label,
+           etat: occupe|desactive, raison, progression (0..1), attrs, href }) */
+  function btn(b) {
+    b = b || {};
+    var g = { principal: 1, lecture: 1, clair: 1, secondaire: 1, texte: 1, rond: 1, danger: 1 }[b.genre] ? b.genre : 'principal';
+    var t = texte(b.texte), lab = texte(b.label), occupe = b.etat === 'occupe', off = b.etat === 'desactive' || b.chargement;
+    var corps;
+    if (g === 'rond') {
+      corps = b.glyphe ? glyphe(b.glyphe) : medal(b.picto || 'actions/coeur', { taille: b.taille || 's' });
+      if (!lab) lab = t;
+    } else if (g === 'lecture') {
+      var ph = Array.isArray(b.photos) ? b.photos.slice(0, 3) : [], pile = '';
+      for (var i = 0; i < ph.length; i++) if (texte(ph[i])) pile += medal(null, { photo: ph[i], taille: 'm' });
+      var prog = +b.progression, anneau = isFinite(prog) && prog > 0 ? '<svg class="ob-btn__anneau" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="100" style="stroke-dashoffset:' + Math.round(100 - Math.min(1, prog) * 100) + '"/></svg>' : '';
+      corps = (pile ? '<span class="ob-btn__photos" aria-hidden="true">' + pile + '</span>' : '') +
+        '<span class="ob-btn__textes"><span class="ob-btn__titre">' + esc(t || '') + '</span>' + (texte(b.sous) ? '<span class="ob-btn__sous">' + esc(b.sous) + '</span>' : '') + '</span>' +
+        '<span class="ob-btn__lire" aria-hidden="true">' + anneau + glyphe('lecture') + '</span>';
+    } else {
+      corps = (b.picto ? medal(b.picto, { taille: 's' }) : b.glyphe ? glyphe(b.glyphe) : '') + '<span class="ob-btn__lib">' + esc(t) + '</span>';
+    }
+    if (occupe) corps += '<span class="ob-btn__points" aria-hidden="true"><i></i><i></i><i></i></span>';
+    var cls = 'ob-btn ob-btn--' + g + (occupe ? ' ob-btn--occupe' : '') + (b.classe ? ' ' + b.classe : '');
+    var a = (lab ? ' aria-label="' + esc(lab) + '"' : '') + (occupe ? ' aria-busy="true"' : '') + attrs(b.attrs);
+    var raisonId = off && texte(b.raison) ? id('raison') : '';
+    var el = b.href && !off
+      ? '<a class="' + cls + '" href="' + esc(b.href) + '"' + a + '>' + corps + '</a>'
+      : '<button type="button" class="' + cls + '"' + a + (off ? ' disabled' : '') + (raisonId ? ' aria-describedby="' + raisonId + '"' : '') + '>' + corps + '</button>';
+    return raisonId ? '<span class="ob-btn-bloc">' + el + '<span class="ob-btn__raison" id="' + raisonId + '">' + esc(b.raison) + '</span></span>' : el;
+  }
+
+  /* ---------- Pastilles (§ 4.6) ---------- */
+  /* pastille({ genre: filtre|donnee|verdict|retirable|surPhoto, texte, picto, actif, valeur, unite, verdict: bon|possible|non, source, attrs }) */
+  function pastille(p) {
+    p = p || {};
+    if (p.chargement) return squel('pastille');
+    var g = p.genre || 'filtre', t = texte(p.texte);
+    if (g === 'verdict') {
+      var v = { bon: 'bon', possible: 'possible', non: 'non' }[p.verdict];
+      if (!v || p.erreur) return '';
+      var mots = { bon: mot('bon'), possible: mot('possible'), non: mot('pasAujourdhui') };
+      return '<span class="ob-verdict" data-ob-bloc=""><span class="ob-pastille ob-pastille--verdict ob-pastille--' + v + '"><span class="ob-pastille__corps">' + esc(mots[v]) + '</span></span>' + source(p.source) + '</span>';
+    }
+    if (g === 'donnee') {
+      var n = nombre(p.valeur, p.decimales);
+      if (!n && !t) return '';
+      return '<span class="ob-pastille ob-pastille--donnee' + (p.surPhoto ? ' ob-pastille--sur-photo' : '') + '"><span class="ob-pastille__corps">' + (p.picto ? medal(p.picto, { taille: 'xs' }) : '') +
+        (t ? '<span>' + esc(t) + '</span>' : '') + (n ? ' <b class="ob-num">' + esc(n) + (texte(p.unite) ? '<small class="ob-unite">' + esc(p.unite) + '</small>' : '') + '</b>' : '') +
+        (p.source ? '<span class="ob-source ob-source--inline">' + esc(texteSource(p.source, p.court)) + '</span>' : '') + '</span></span>';
+    }
+    if (!t) return '';
+    if (g === 'retirable') {
+      return '<span class="ob-pastille ob-pastille--retirable"><span class="ob-pastille__corps"><span>' + esc(t) + '</span>' +
+        '<button type="button" class="ob-pastille__retirer" aria-label="' + esc(mot('retirer', [t])) + '"' + attrs(p.attrs) + '>' + glyphe('croix') + '</button></span></span>';
+    }
+    if (g === 'surPhoto') return '<span class="ob-pastille ob-pastille--sur-photo"><span class="ob-pastille__corps">' + (p.picto ? medal(p.picto, { taille: 'xs' }) : '') + '<span>' + esc(t) + '</span></span></span>';
+    return '<button type="button" class="ob-pastille ob-pastille--filtre" aria-pressed="' + (p.actif ? 'true' : 'false') + '"' + attrs(p.attrs) + '><span class="ob-pastille__corps">' +
+      (p.picto ? medal(p.picto, { taille: 's' }) : '') + '<span>' + esc(t) + '</span></span></button>';
+  }
+
+  /* ---------- Images : chaîne de repli dans la même boîte (§ 4.1, § 4.4) ---------- */
+  function scenePeinte(sport) { return picto('scenes/' + (PICTOS['scenes/' + sport] ? sport : 'all')).src; }
+  function image(d, cls, o) {
+    var liste = [].concat(d.images || d.image || []).map(texte).filter(Boolean);
+    var repli = scenePeinte(d.sport);
+    var src = liste[0] || repli, suite = liste.slice(1, 3).concat(liste[0] === repli ? [] : [repli]);
+    var alt = texte(d.alt) || (texte(d.lieu) ? mot('photoDe', [d.lieu]) : '');
+    return '<img class="' + cls + '" src="' + esc(src) + '" alt="' + esc(alt) + '"' + (suite.length ? ' data-replis="' + esc(suite.join('|')) + '"' : '') +
+      (o.eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"') + ' decoding="async" draggable="false">';
+  }
+  function dom(d) { return /^#[0-9a-f]{3,8}$/i.test(texte(d.dom)) ? ' style="--dom:' + d.dom + '"' : ''; }
+
+  /* ---------- Grand visuel héros (§ 4.1) ---------- */
+  /* hero({ taille: plein|fiche|bandeau|compact, images, alt, lieu, dom, sport, scene, credit, kicker, titre, phrase,
+            faits: [chiffre…], source, houle: { periode, hauteur }, action: { …btn }, retour, actions: [{ glyphe|picto, label, attrs }],
+            chargement, erreur }) */
+  function hero(d) {
+    d = d || {};
+    var t = { plein: 1, fiche: 1, bandeau: 1, compact: 1 }[d.taille] ? d.taille : 'fiche';
+    var cls = 'ob-hero ob-hero--' + t + ' ob-immersion';
+    if (d.chargement) return '<section class="' + cls + ' ob-hero--chargement"' + dom(d) + ' aria-busy="true">' + squel('hero') + houle({}) + '</section>';
+    var dd = d.erreur ? { sport: d.sport, alt: '' } : d;
+    var haut = '';
+    if (d.retour) haut += btn({ genre: 'rond', glyphe: 'retour', label: mot('retour'), classe: 'ob-btn--verre', attrs: d.retour.attrs || { 'data-ob-action': 'retour' } });
+    haut += '<span class="ob-hero__espace"></span>';
+    (Array.isArray(d.actions) ? d.actions : []).slice(0, 3).forEach(function (a) {
+      if (a && (a.glyphe || a.picto) && texte(a.label)) haut += btn({ genre: 'rond', glyphe: a.glyphe, picto: a.picto, label: a.label, classe: 'ob-btn--verre', attrs: a.attrs });
+    });
+    var ment = d.erreur ? '' : d.scene ? mention() : d.credit ? mention({ credit: d.credit }) : '';
+    var compact = t === 'bandeau' || t === 'compact';
+    var faits = compact || d.erreur ? '' : chiffres({ items: d.faits, source: d.source, surPhoto: true });
+    var hv = d.erreur ? {} : Object.assign({}, d.houle || {}, { source: d.source });
+    var hh = houle(hv), vivante = hh.indexOf('data-vivante') > 0;
+    var tx = '';
+    if (texte(d.kicker) && t !== 'compact') tx += '<p class="ob-hero__kicker">' + esc(d.kicker) + '</p>';
+    if (texte(d.titre)) tx += '<h1 class="ob-hero__titre">' + titre(d.titre) + '</h1>';
+    if (texte(d.phrase) && !compact) tx += '<p class="ob-hero__phrase">' + esc(d.phrase) + '</p>';
+    var bas = (tx ? '<div class="ob-hero__texte">' + tx + '</div>' : '') + (faits ? '<div class="ob-hero__faits">' + faits + '</div>' : '') +
+      (vivante && !faits ? source(d.source, { surPhoto: true }) : '') +
+      (d.action && !compact && !d.erreur ? '<div class="ob-hero__action">' + btn(d.action) + '</div>' : '');
+    return '<section class="' + cls + '"' + dom(d) + ' data-ob-bloc="">' + image(dd, 'ob-hero__img ob-kb', { eager: true }) +
+      '<div class="ob-voile ob-voile--haut" aria-hidden="true"></div>' +
+      '<div class="ob-hero__haut">' + haut + '</div>' + (ment ? '<div class="ob-hero__mention">' + ment + '</div>' : '') +
+      (bas ? '<div class="ob-hero__bas"><div class="ob-voile" aria-hidden="true"></div>' + bas + '</div>' : '') + hh + '</section>';
+  }
+
+  /* ---------- Carte image (§ 4.4) ---------- */
+  /* carteImg({ format: portrait|mini|paysage|large|cine, images, alt, lieu, sport, scene, kicker, titre, phrase,
+                donnee: { picto, texte, valeur, unite, source }, favori, id, attrs, label, chargement, erreur }) */
+  var FORMATS = { portrait: 1, mini: 1, paysage: 1, large: 1, cine: 1 };
+  function carteImg(d) {
+    d = d || {};
+    var f = FORMATS[d.format] ? d.format : 'portrait';
+    if (d.chargement) return squel('carte-img-' + (f === 'cine' ? 'large' : f));
+    var dd = d.erreur ? { sport: d.sport } : d;
+    var tit = texte(d.titre), lieu = texte(d.lieu) || tit;
+    /* Un seul arrêt pour le lecteur d'écran (§ 11) : « Uluwatu, Indonésie, Eau 27 °C, normale de décembre ». */
+    var dn = d.donnee && !d.erreur ? [texte(d.donnee.texte), nombre(d.donnee.valeur, d.donnee.decimales) + (texte(d.donnee.unite) ? ' ' + d.donnee.unite : '')].join(' ').trim() : '';
+    var etiquette = texte(d.label) || [tit.replace(/\*/g, ''), texte(d.kicker), dn, dn ? texteSource(d.donnee.source) : ''].filter(Boolean).join(', ');
+    var don = !d.erreur && d.donnee ? pastille(Object.assign({ genre: 'donnee', surPhoto: true, court: f === 'portrait' || f === 'mini' }, d.donnee, (f === 'portrait' || f === 'mini') && d.donnee.picto ? { texte: '' } : {})) : '';
+    var coeur = lieu && !d.sansCoeur ? '<button type="button" class="ob-carte-img__coeur' + (d.favori ? ' ob-carte-img__coeur--plein' : '') + '" aria-pressed="' + (d.favori ? 'true' : 'false') + '" aria-label="' +
+      esc(mot(d.favori ? 'enregistre' : 'enregistrer', [lieu])) + '"' + (d.id ? ' data-ob-fav="' + esc(d.id) + '"' : '') + '>' + medal('actions/coeur', { taille: 's' }) + '</button>' : '';
+    var tx = (texte(d.kicker) ? '<p class="ob-carte-img__kick">' + esc(d.kicker) + '</p>' : '') + (tit ? '<h3 class="ob-carte-img__titre">' + titre(tit) + '</h3>' : '') +
+      (texte(d.phrase) && f !== 'mini' ? '<p class="ob-carte-img__phrase">' + esc(d.phrase) + '</p>' : '');
+    var lien = etiquette ? '<button type="button" class="ob-carte-img__lien" aria-label="' + esc(etiquette) + '"' + (d.id ? ' data-ob-spot="' + esc(d.id) + '"' : '') + attrs(d.attrs) + '></button>' : '';
+    var lecture = f === 'cine' ? '<span class="ob-carte-img__lecture" aria-hidden="true">' + glyphe('lecture') + '</span>' : '';
+    return '<article class="ob-carte-img ob-carte-img--' + f + ' ob-immersion"' + dom(d) + '>' + image(dd, 'ob-carte-img__img', {}) +
+      '<div class="ob-voile" aria-hidden="true"></div>' + lien + lecture +
+      ((don || coeur) ? '<div class="ob-carte-img__haut">' + (don || '<span></span>') + coeur + '</div>' : '') +
+      (d.scene && !d.erreur ? '<div class="ob-carte-img__mention">' + mention() + '</div>' : '') +
+      (tx ? '<div class="ob-carte-img__texte">' + tx + '</div>' : '') + '</article>';
+  }
+  /* Carte de fin de rangée : planète peinte, « Voir tous les spots ». */
+  function carteFin(o) {
+    o = o || {};
+    return '<button type="button" class="ob-carte-fin"' + attrs(o.attrs) + '><img src="' + esc(picto('ui/planete-fin').src) + '" alt="" loading="lazy" decoding="async">' +
+      '<span class="ob-carte-fin__txt">' + esc(texte(o.texte) || mot('voirTous')) + '</span>' + glyphe('suite') + '</button>';
+  }
+
+  /* ---------- Rangée à aimantation (§ 4.5) ---------- */
+  /* rangee({ titre, toutVoir: { attrs } | false, source, cartes: [html…] | [données de carteImg…], fin: { … } | false, chargement, erreur, format }) */
+  function rangee(d) {
+    d = d || {};
+    var tid = id('rangee'), sid = d.source ? id('src') : '';
+    var tete = texte(d.titre) ? '<div class="ob-rangee__tete"><h2 class="ob-rangee__titre" id="' + tid + '">' + titre(d.titre) + '</h2>' +
+      (d.toutVoir ? '<button type="button" class="ob-rangee__tout"' + attrs(d.toutVoir.attrs) + '>' + esc(mot('toutVoir')) + '</button>' : '') + '</div>' : '';
+    var f = FORMATS[d.format] ? d.format : 'portrait', items = '';
+    if (d.chargement) { for (var i = 0; i < 3; i++) items += '<div role="listitem">' + squel('carte-img-' + f) + '</div>'; }
+    else if (d.erreur) return '<section class="ob-rangee" data-ob-bloc="">' + tete + erreur({ action: d.reessayer }) + '</section>';
+    else {
+      (Array.isArray(d.cartes) ? d.cartes : []).forEach(function (c) {
+        var h = typeof c === 'string' ? c : carteImg(Object.assign({ format: f }, c));
+        if (h) items += '<div class="ob-rangee__item" role="listitem">' + h + '</div>';
+      });
+      if (!items) return '';
+      if (d.fin !== false) items += '<div class="ob-rangee__item" role="listitem">' + carteFin(d.fin) + '</div>';
+    }
+    return '<section class="ob-rangee ob-rangee--' + f + '" data-ob-bloc=""' + (tete ? ' aria-labelledby="' + tid + '"' : '') + '>' + tete +
+      (sid ? source(d.source, { id: sid }) : '') +
+      '<div class="ob-rangee__liste" role="list"' + (sid ? ' aria-describedby="' + sid + '"' : '') + (d.chargement ? ' aria-busy="true"' : '') + '>' + items + '</div></section>';
+  }
+
+  /* ---------- États (§ 4.11, § 4.12) ---------- */
+  var POULPY = 'assets/poulpy/adulte/voyageur-160.webp';
+  /* vide({ scene: 'rien-trouve', titre, phrase, action: { …btn } }) : jamais « 0 », jamais d'encadré pointillé. */
+  function vide(d) {
+    d = d || {};
+    if (!texte(d.titre) && !texte(d.phrase)) return '';
+    var sc = picto('etats/' + (texte(d.scene) || 'rien-trouve')).src;
+    return '<section class="ob-vide" data-ob-bloc=""><div class="ob-vide__scene"><img class="ob-vide__img" src="' + esc(sc) + '" alt="" loading="lazy" decoding="async">' +
+      '<img class="ob-vide__poulpy" src="' + POULPY + '" alt="" width="96" height="96" loading="lazy" decoding="async"></div>' +
+      (texte(d.titre) ? '<h2 class="ob-vide__titre">' + titre(d.titre) + '</h2>' : '') + (texte(d.phrase) ? '<p class="ob-vide__phrase">' + esc(d.phrase) + '</p>' : '') +
+      (d.action && texte(d.action.texte) ? '<div class="ob-vide__action">' + btn(Object.assign({ genre: 'principal' }, d.action)) + '</div>' : '') + '</section>';
+  }
+  /* erreur({ phrase, action }) ; erreur({ genre: 'conditions', saison }) : jamais de terme technique. */
+  function erreur(d) {
+    d = d || {};
+    if (d.genre === 'conditions') {
+      return '<div class="ob-erreur ob-erreur--conditions' + (d.surPhoto ? ' ob-erreur--photo' : '') + '" role="status"><p class="ob-erreur__phrase">' + esc(mot('conditionsKo')) + '</p>' +
+        (texte(d.saison) ? '<p class="ob-erreur__saison">' + esc(mot('saison', [d.saison])) + '</p>' : '') + '</div>';
+    }
+    var a = Object.assign({ genre: 'secondaire', texte: mot('reessayer') }, d.action || {});
+    return '<div class="ob-erreur" role="alert"><img class="ob-erreur__poulpy" src="' + POULPY + '" alt="" width="56" height="56" loading="lazy" decoding="async">' +
+      '<div class="ob-erreur__corps"><p class="ob-erreur__phrase">' + esc(texte(d.phrase) || mot('erreur')) + '</p>' + btn(a) + '</div></div>';
+  }
+  /* etat(el, { genre: 'vide'|'erreur'|'chargement', … }) : remplit un conteneur de l'écran qui l'appelle. */
+  function etat(el, o) {
+    if (!el) return;
+    o = o || {};
+    el.innerHTML = o.genre === 'erreur' ? erreur(o) : o.genre === 'chargement' ? squel(o.gabarit) : vide(o);
+  }
+
+  /* ---------- DOM : feuille et toast minimaux (sans geste ; le lot 0b ajoute le glisser et le recul) ---------- */
+  function noeud(html) { var t = D.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+  function reduit() { return (D.body && D.body.classList.contains('reduce-motion')) || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  var FOCUSABLES = 'button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+
+  /* feuille({ titre, contenu (HTML ou nœud), hauteur: auto|moitie|pleine, surPhoto }) → { el, fermer } */
+  function feuille(o) {
+    o = o || {};
+    var avant = D.activeElement, tid = id('feuille');
+    var h = { auto: 1, moitie: 1, pleine: 1 }[o.hauteur] ? o.hauteur : 'auto';
+    var voile = noeud('<div class="ob-feuille-voile ob-feuille-voile--entree" aria-hidden="true"></div>');
+    var f = noeud('<div class="ob-feuille ob-feuille--' + h + ' ob-feuille--entree' + (o.surPhoto ? ' ob-immersion ob-feuille--photo' : '') + '" role="dialog" aria-modal="true"' +
+      (texte(o.titre) ? ' aria-labelledby="' + tid + '"' : '') + ' tabindex="-1"><div class="ob-feuille__poignee" aria-hidden="true"></div>' +
+      '<div class="ob-feuille__tete">' + (texte(o.titre) ? '<h2 class="ob-feuille__titre" id="' + tid + '">' + titre(o.titre) + '</h2>' : '<span></span>') +
+      btn({ genre: 'rond', glyphe: 'croix', label: mot('fermer'), classe: 'ob-feuille__fermer' }) + '</div><div class="ob-feuille__corps"></div></div>');
+    var corps = f.querySelector('.ob-feuille__corps');
+    if (o.contenu && o.contenu.nodeType) corps.appendChild(o.contenu); else corps.innerHTML = typeof o.contenu === 'string' ? o.contenu : '';
+    var ferme = false;
+    function cle(e) {
+      if (e.key === 'Escape') { e.preventDefault(); fermer(); return; }
+      if (e.key !== 'Tab') return;
+      var l = [].filter.call(f.querySelectorAll(FOCUSABLES), function (x) { return x.offsetParent !== null || x === D.activeElement; });
+      if (!l.length) { e.preventDefault(); return; }
+      if (e.shiftKey && (D.activeElement === l[0] || D.activeElement === f)) { e.preventDefault(); l[l.length - 1].focus(); }
+      else if (!e.shiftKey && D.activeElement === l[l.length - 1]) { e.preventDefault(); l[0].focus(); }
+    }
+    function fermer() {
+      if (ferme) return;
+      ferme = true;
+      D.removeEventListener('keydown', cle, true);
+      f.classList.add('ob-feuille--sortie'); voile.classList.add('ob-feuille-voile--sortie');
+      W.setTimeout(function () { f.remove(); voile.remove(); }, reduit() ? 0 : 360);
+      if (avant && avant.focus) try { avant.focus({ preventScroll: true }); } catch (e) { /* élément retiré */ }
+    }
+    voile.addEventListener('click', fermer);
+    f.querySelector('.ob-feuille__fermer').addEventListener('click', fermer);
+    D.addEventListener('keydown', cle, true);
+    D.body.appendChild(voile); D.body.appendChild(f);
+    /* L'état de repos est visible : la classe d'entrée est retirée à l'image suivante (si rien ne joue, la feuille est là). */
+    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { f.classList.remove('ob-feuille--entree'); voile.classList.remove('ob-feuille-voile--entree'); }); });
+    try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+    return { el: f, fermer: fermer };
+  }
+
+  /* toast({ picto, texte, action: { texte, faire }, poulpy }) : un seul à la fois, 2,4 s (6 s avec action). */
+  var toastEnCours = null;
+  function toast(o) {
+    o = o || {};
+    var t = texte(o.texte);
+    if (!t) return null;
+    if (toastEnCours) toastEnCours.fermer(true);
+    var ico = o.poulpy ? '<span class="ob-medal ob-medal--s ob-medal--photo ob-toast__poulpy" aria-hidden="true"><img src="assets/poulpy/adulte/avatar-voyageur.webp" alt="" width="32" height="32"></span>'
+      : medal(o.picto || 'actions/coeur', { taille: 's' });
+    var a = o.action && texte(o.action.texte) ? '<button type="button" class="ob-toast__action">' + esc(o.action.texte) + '</button>' : '';
+    var el = noeud('<div class="ob-toast ob-immersion ob-toast--entree" role="status" aria-live="polite">' + ico + '<span class="ob-toast__txt">' + esc(t) + '</span>' + a + '</div>');
+    var fini = false, minuteur;
+    var moi = {
+      el: el,
+      fermer: function (vite) {
+        if (fini) return;
+        fini = true; W.clearTimeout(minuteur);
+        if (toastEnCours === moi) toastEnCours = null;
+        if (vite || reduit()) { el.remove(); return; }
+        el.classList.add('ob-toast--sortie');
+        W.setTimeout(function () { el.remove(); }, 200);
+      }
+    };
+    if (a) el.querySelector('.ob-toast__action').addEventListener('click', function () { try { o.action.faire && o.action.faire(); } finally { moi.fermer(); } });
+    D.body.appendChild(el);
+    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { el.classList.remove('ob-toast--entree'); }); });
+    minuteur = W.setTimeout(moi.fermer, a ? 6000 : 2400);
+    toastEnCours = moi;
+    return moi;
+  }
+
+  /* ---------- Boucles permises (§ 5.6) : à l'écran seulement, 3 calques au plus (1 sur Android modeste) ---------- */
+  function vivant(racine) {
+    var r = racine || D;
+    if (!W.IntersectionObserver) return;
+    var max = W.navigator && W.navigator.deviceMemory && W.navigator.deviceMemory <= 4 ? 1 : 3;
+    var vus = [];
+    var io = new W.IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        var i = vus.indexOf(e.target);
+        if (e.isIntersecting && i < 0) vus.push(e.target);
+        if (!e.isIntersecting && i >= 0) vus.splice(i, 1);
+      });
+      [].forEach.call(r.querySelectorAll('.ob-kb,.ob-houle[data-vivante]'), function (el) {
+        var k = vus.indexOf(el);
+        el.classList.toggle('ob-vu', k >= 0 && k < max && !D.hidden);
+      });
+    }, { threshold: 0.35 });
+    [].forEach.call(r.querySelectorAll('.ob-kb,.ob-houle[data-vivante]'), function (el) { io.observe(el); });
+    return io;
+  }
+
+  /* Mesure de la règle de densité du héros (§ 4.1) : part de la hauteur sans texte ni contrôle (barre du haut exclue). */
+  function mesureHero(el) {
+    if (!el || !el.getBoundingClientRect) return null;
+    var h = el.getBoundingClientRect().height, bas = el.querySelector('.ob-hero__bas');
+    if (!h) return null;
+    var occupe = 0;
+    if (bas) [].forEach.call(bas.children, function (c) { if (!c.classList.contains('ob-voile')) occupe += c.getBoundingClientRect().height; });
+    var cs = bas ? W.getComputedStyle(bas) : null, gaps = cs ? (parseFloat(cs.rowGap) || 0) * Math.max(0, bas.children.length - 2) : 0;
+    return Math.round((1 - (occupe + gaps) / h) * 1000) / 1000;
+  }
+
+  /* ---------- Au chargement : texte agrandi et images en échec (rien n'est inséré) ---------- */
+  function grandTexte() {
+    try {
+      var b = parseFloat(W.getComputedStyle(D.documentElement).fontSize) || 16;
+      var u = W.CSS && W.CSS.supports && W.CSS.supports('font', '-apple-system-body') ? 17 : 16;
+      D.documentElement.classList.toggle('ob-grand-texte', b > u * 1.3);
+    } catch (e) { /* rien */ }
+  }
+  function surErreur(e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG') return;
+    var med = img.closest && img.closest('.ob-medal');
+    var reste = (img.getAttribute('data-replis') || '').split('|').filter(Boolean);
+    if (reste.length) {
+      img.setAttribute('data-replis', reste.slice(1).join('|'));
+      img.src = reste[0];
+      return;
+    }
+    if (med) med.classList.add('ob-medal--manque');
+    else if (img.closest && img.closest('.ob-hero,.ob-carte-img,.ob-vide,.ob-carte-fin')) img.classList.add('ob-img--manque');
+  }
+  function surClic(e) {
+    var b = e.target.closest && e.target.closest('.ob-mention--credit');
+    if (!b) return;
+    var t = D.getElementById(b.getAttribute('aria-controls')), ouvert = b.getAttribute('aria-expanded') === 'true';
+    b.setAttribute('aria-expanded', ouvert ? 'false' : 'true');
+    if (t) t.hidden = ouvert;
+  }
+  if (D && D.addEventListener) {
+    grandTexte();
+    D.addEventListener('error', surErreur, true);
+    D.addEventListener('click', surClic);
+  }
+
+  var OBKit = W.OBKit = {
+    version: 1,
+    maintenant: function () { return Date.now(); },
+    esc: esc, titre: titre, mot: mot, langue: langue, nombre: nombre,
+    picto: picto, pictos: function () { return Object.keys(PICTOS); }, glyphe: glyphe, GLYPHES: Object.keys(G),
+    medal: medal, medalLib: medalLib, houle: houle, jauge: jauge, chiffre: chiffre, chiffres: chiffres,
+    source: source, texteSource: texteSource, mention: mention, squel: squel, btn: btn, pastille: pastille,
+    hero: hero, carteImg: carteImg, carteFin: carteFin, rangee: rangee, vide: vide, erreur: erreur, etat: etat,
+    feuille: feuille, toast: toast, vivant: vivant, mesureHero: mesureHero, noeud: noeud
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

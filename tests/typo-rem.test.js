@@ -45,11 +45,12 @@ test('liste blanche : chaque fichier existe et est chargé par index.html', () =
   assert.ok(LISTE.length >= 1);
   for (const f of LISTE) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), f);
-    assert.match(html, new RegExp(`href="${f.replace('.', '\\.')}(\\?v=[^"]*)?"`), f + ' absent de index.html');
+    /* La liste porte aussi les scripts refaits (glyphes fermés, contenu visible sans animation) : chargés par src=. */
+    assert.match(html, new RegExp(`(?:href|src)="${f.replace('.', '\\.')}(\\?v=[^"]*)?"`), f + ' absent de index.html');
   }
 });
 
-for (const f of LISTE) {
+for (const f of LISTE.filter(f => f.endsWith('.css'))) {
   test(`${f} : aucune taille de police en px nus (rem, --ob-u, jetons ; px seulement comme plafond)`, () => {
     const all = sizes(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     assert.ok(all.length > 0, 'aucune taille trouvée : lecteur cassé ?');

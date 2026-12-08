@@ -19,7 +19,14 @@
   --ob-danger:#b42318;--ob-ok:#17693a;--ob-ombre:color-mix(in srgb,#0a1f27 18%,transparent);
   /* Accent du sport : sa couleur principale en jour ; --ob-sport-nuit (posé par chaque palette) en immersion.
      Sans sport : le lagon. */
-  --ob-sport:var(--t-main);--ob-sport-nuit:#22bdb0
+  --ob-sport:var(--t-main);--ob-sport-nuit:#22bdb0;
+  /* Dérivés pour le kit (ob-kit.css). Couleurs de la page figées à la racine : une zone d’immersion (héros) garde la
+     bonne couleur de « morsure » pour sa bande de houle, et une carte posée sur la page garde l’ombre de la page.
+     Voile à plateau (§ 2.3) : 80 % sous tout texte posé sur une photo (85 % avec « contraste accru », § 11). Texte posé
+     sur un fond actif plein (lagon, ok, danger) : blanc en jour, nuit en immersion. */
+  --ob-fond-page:var(--ob-fond);--ob-ombre-page:var(--ob-ombre);
+  --ob-voile-plateau:color-mix(in srgb,var(--ob-voile) 80%,transparent);--ob-voile-haut:color-mix(in srgb,var(--ob-voile) 45%,transparent);
+  --ob-sur-actif:var(--ob-blanc)
 }
 /* Mode Nuit au large et zones d’immersion : les jetons de page passent sur la nuit, et les alias --t-* de surface
    sont recalculés ici (une variable se résout là où elle est déclarée). */
@@ -28,11 +35,12 @@ html[data-theme="nuit"],.ob-immersion{
   --ob-filet:color-mix(in srgb,var(--ob-sable) 14%,transparent);--ob-lagon-texte:#22bdb0;--ob-corail-texte:#ff8a66;--ob-soleil-texte:#ffc24b;
   --ob-danger:#ff7a7c;--ob-ok:#6fd39a;--ob-ombre:color-mix(in srgb,#000000 40%,transparent);--ob-sport:var(--ob-sport-nuit);
   --t-page:var(--ob-fond);--t-card:var(--ob-carte);--t-ink:var(--ob-encre);--t-ink2:var(--ob-encre-2);--t-line:var(--ob-ligne);
-  --t-bar:var(--ob-carte);--t-tint:var(--ob-carte-2);--t-pill:var(--ob-carte-2)
+  --t-bar:var(--ob-carte);--t-tint:var(--ob-carte-2);--t-pill:var(--ob-carte-2);
+  --ob-sur-actif:var(--ob-nuit)
 }
 /* Réduire la transparence : le verre devient opaque. Contraste accru : le texte secondaire passe à l’encre. */
 @media (prefers-reduced-transparency:reduce){:root{--ob-verre:var(--ob-nuit-2)}}
-@media (prefers-contrast:more){:root,html[data-theme="nuit"],.ob-immersion{--ob-encre-2:var(--ob-encre)}}
+@media (prefers-contrast:more){:root,html[data-theme="nuit"],.ob-immersion{--ob-encre-2:var(--ob-encre)}:root{--ob-voile-plateau:color-mix(in srgb,var(--ob-voile) 85%,transparent)}}
 
 /* Anciens jetons --t-* : constantes de marque, palette par défaut (sans sport), 9 palettes de sport. */
 :root{

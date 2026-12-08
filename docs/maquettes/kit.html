@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr" data-act="surf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kit Ocean Buddy (lot 0a)</title>
+<!-- Page de démonstration du kit (DIRECTION.md § 4 et § 9.4, lot 0a). Toutes les images viennent du dépôt.
+     Paramètres : ?mode=jour|nuit|immersion  &grand=1 (texte agrandi)  &lang=en|es  &feuille=1  &toast=1  &mesure=1
+     La mesure écrit dans #ob-mesures les cibles de moins de 44 px, les cibles qui se chevauchent et la part libre de chaque héros. -->
+<base href="../../">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search), h = document.documentElement;
+    if (q.get('mode') === 'nuit') h.setAttribute('data-theme', 'nuit');
+    if (q.get('grand')) h.style.fontSize = '137.5%';
+    /* Captures sans écran : les animations n'y avancent pas ; on les fige à leur état final, comme le banc _h.html. */
+    if (q.get('fige')) document.write('<style>*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}</style>');
+    if (q.get('lang') === 'en' || q.get('lang') === 'es') { window.OB_I18N = { lang: q.get('lang') }; h.lang = q.get('lang'); }
+  })();
+</script>
+<link rel="stylesheet" href="ob-type.css">
+<link rel="stylesheet" href="activity-theme.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="ob-kit.css">
+<script src="ob-kit.js"></script>
+<style>
+  /* Mise en page de la planche seulement (hors kit). */
+  html{background:var(--ob-fond)}
+  body{margin:0;background:var(--ob-fond);color:var(--ob-encre);font-family:var(--ob-texte);-webkit-font-smoothing:antialiased}
+  .k-page{max-width:640px;margin:0 auto;padding-bottom:140px;background:var(--ob-fond);color:var(--ob-encre)}
+  .k-tete{padding:28px 20px 8px}
+  .k-tete h1{margin:0 0 6px;font:600 var(--ob-fs-t1)/var(--ob-lh-t1) var(--ob-titre);text-wrap:balance}
+  .k-tete h1 em{font-style:italic;color:var(--ob-corail-texte)}
+  .ob-immersion .k-tete h1 em,html[data-theme="nuit"] .k-tete h1 em{color:var(--ob-soleil)}
+  .k-tete p{margin:0;font:400 var(--ob-fs-texte)/var(--ob-lh-texte) var(--ob-texte);color:var(--ob-encre-2)}
+  .k-modes{display:flex;flex-wrap:wrap;gap:4px 6px;padding:12px 20px 4px}
+  .k-modes a{text-decoration:none}
+  .k-sec{padding:30px 0 6px}
+  .k-sec>h2{margin:0 20px 4px;font:700 var(--ob-fs-mention)/1.3 var(--ob-texte);letter-spacing:.1em;text-transform:uppercase;color:var(--ob-encre-2)}
+  .k-sec>p.k-note{margin:0 20px 14px;font:500 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);color:var(--ob-encre-2)}
+  .k-pad{padding:0 20px}
+  .k-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:0 20px}
+  .k-pile{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+  .k-carte{margin:0 20px;padding:16px;border-radius:var(--ob-r-carte);background:var(--ob-carte);box-shadow:inset 0 0 0 1px var(--ob-filet)}
+  .k-photo{position:relative;margin:0 20px;height:150px;border-radius:var(--ob-r-carte);overflow:hidden;display:flex;align-items:flex-end;gap:8px;padding:12px;flex-wrap:wrap}
+  .k-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+  .k-photo{isolation:isolate}
+  .k-bande{position:relative;height:96px;margin:0 20px;border-radius:var(--ob-r-carte) var(--ob-r-carte) 0 0;overflow:hidden}
+  .k-bande img{width:100%;height:100%;object-fit:cover;display:block}
+  .k-legende{font:600 var(--ob-fs-mention)/1.3 var(--ob-texte);color:var(--ob-encre-2);padding:6px 20px 0}
+  .k-glyphes{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px;padding:0 20px}
+  .k-glyphes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:var(--ob-carte);box-shadow:inset 0 0 0 1px var(--ob-filet)}
+  .k-glyphes figcaption{font:600 var(--ob-fs-mention)/1.2 var(--ob-texte);color:var(--ob-encre-2);text-align:center}
+  .k-glyphes .ob-glyphe{width:24px;height:24px;color:var(--ob-encre)}
+  .k-sur-nuit{margin:0 20px;padding:16px;border-radius:var(--ob-r-carte);background:var(--ob-nuit);display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+  #ob-mesures{margin:20px;white-space:pre-wrap;font:500 var(--ob-fs-mention)/1.4 ui-monospace,monospace;color:var(--ob-encre-2)}
+</style>
+</head>
+<body>
+<div id="k-racine"><main class="k-page" id="k-page"></main></div>
+<script>
+(function () {
+  'use strict';
+  var K = window.OBKit, q = new URLSearchParams(location.search), mode = q.get('mode') || 'jour';
+  var now = Date.now(), MIN = 60e3;
+  var SRC = { fournisseur: 'Open-Meteo', date: now - 22 * MIN };
+  var CLIMAT = { mois: new Date().getMonth() };
+  var page = document.getElementById('k-page');
+  if (mode === 'immersion') document.getElementById('k-racine').className = 'ob-immersion';
+
+  function sec(titre, note, html) {
+    return '<section class="k-sec"><h2>' + K.esc(titre) + '</h2>' + (note ? '<p class="k-note">' + K.esc(note) + '</p>' : '') + html + '</section>';
+  }
+  var lien = function (m, g, t) { var u = '?mode=' + m + (g ? '&grand=1' : ''); return K.pastille({ genre: 'filtre', texte: t, actif: m === mode && !!q.get('grand') === !!g, attrs: { 'data-href': u } }); };
+
+  var html = '';
+  html += '<header class="k-tete"><h1>' + K.titre('Le kit, *plein de vie*') + '</h1><p>Chaque composant du § 4, avec de vraies images du dépôt. Mode : ' + K.esc(mode) + (q.get('grand') ? ', texte agrandi' : '') + '.</p></header>';
+  html += '<nav class="k-modes">' + lien('jour', 0, 'Jour') + lien('nuit', 0, 'Nuit') + lien('immersion', 0, 'Immersion') + lien(mode, 1, 'Texte agrandi') + '</nav>';
+
+  /* 4.1 Héros */
+  html += sec('4.1 Héros plein (accueil)', 'Photo réelle, crédit derrière le (i), houle à la vraie période, un seul bouton.',
+    K.hero({ taille: 'plein', images: ['assets/hero/macarella-880.jpg'], lieu: 'Cala Macarella', dom: '#3d8fa0', sport: 'baignade', credit: 'Photo : Cala Macarella, Minorque (Wikimedia Commons)',
+      kicker: 'Prêt à partir ?', titre: 'Où l’océan *t’emmène*-t-il ?', phrase: 'Trois spots chauds ce mois-ci, à moins d’une journée de vol.',
+      houle: { periode: 12, hauteur: 1.1 }, source: SRC, action: { genre: 'principal', texte: 'Trouver mon spot' } }));
+  html += sec('4.1 Héros de fiche', 'Retour, partage et cœur sur verre à 66 %. Trois chiffres et leur source dans les 40 % bas.',
+    K.hero({ taille: 'fiche', images: ['assets/spots/uluwatu-cover.webp', 'assets/scenes/uluwatu-1.webp'], lieu: 'Uluwatu', dom: '#3b5f63', sport: 'surf',
+      credit: 'Photo : Uluwatu, Bali', retour: true, actions: [{ glyphe: 'partage', label: 'Partager' }, { picto: 'actions/coeur', label: 'Enregistrer Uluwatu' }],
+      kicker: 'Bukit · Bali · Indonésie', titre: 'Uluwatu', phrase: 'La gauche mythique, sous le temple de la falaise.',
+      faits: [{ picto: 'chiffres/houle', libelle: 'Houle', valeur: 0.8, unite: 'm' }, { picto: 'chiffres/eau', libelle: 'Eau', valeur: 27, unite: '°C' }, { picto: 'chiffres/danger', libelle: 'Danger', jauge: 3 }],
+      source: SRC, houle: { periode: 14, hauteur: 0.8 } }));
+  html += sec('4.1 Bandeau (Tribu) et compact', 'Scène peinte : la mention « Scène illustrée » est obligatoire.',
+    K.hero({ taille: 'bandeau', images: ['assets/apprendre/etiquette-line-up.webp'], scene: true, sport: 'surf', titre: 'Ceux qui *y étaient*', kicker: 'Tribu' }) +
+    '<div style="height:12px"></div>' + K.hero({ taille: 'compact', images: ['assets/spots/rajaampat.jpg'], lieu: 'Raja Ampat', sport: 'plongee', titre: 'Raja Ampat', retour: true }));
+  html += sec('4.1 Héros : chargement et image en échec', 'Chargement : couleur dominante et squelette. Échec : la scène peinte du sport prend la place, même hauteur.',
+    K.hero({ taille: 'bandeau', chargement: true, dom: '#2e6f86' }) + '<div style="height:12px"></div>' +
+    K.hero({ taille: 'bandeau', images: ['assets/introuvable.webp'], sport: 'kitesurf', kicker: 'Tarifa', titre: 'Le vent du *détroit*' }));
+
+  /* 4.7 Boutons */
+  html += sec('4.7 Boutons', 'Un seul corail par écran (ici, la planche les montre tous).',
+    '<div class="k-pile">' + K.btn({ genre: 'lecture', texte: 'Vis-le avant', sous: '6 chapitres · 1 min', progression: 0.35,
+      photos: ['assets/scenes/uluwatu-1.webp', 'assets/scenes/uluwatu-2.webp', 'assets/scenes/uluwatu-3.webp'] }) +
+    K.btn({ genre: 'principal', texte: 'Ajouter à un voyage', picto: 'actions/voyage' }) +
+    '<div class="k-sur-nuit ob-immersion">' + K.btn({ genre: 'clair', texte: 'Ajouter à un voyage' }) + '</div>' +
+    '<div class="k-ligne" style="padding:0">' + K.btn({ genre: 'secondaire', texte: 'Nouveau voyage' }) + K.btn({ genre: 'texte', texte: 'Tout voir' }) +
+    K.btn({ genre: 'rond', picto: 'actions/coeur', label: 'Enregistrer' }) + K.btn({ genre: 'rond', glyphe: 'menu', label: 'Plus d’options' }) + K.btn({ genre: 'danger', texte: 'Appeler les secours' }) + '</div>' +
+    K.btn({ genre: 'secondaire', texte: 'Envoi', etat: 'occupe' }) +
+    K.btn({ genre: 'principal', texte: 'Envoyer mon récit', etat: 'desactive', raison: 'Ajoute au moins une photo ou une phrase.' }) + '</div>');
+
+  /* 4.3 Médaillons */
+  var sports = ['surf', 'plongee', 'kitesurf', 'baignade', 'paddle'], noms = { surf: 'Surf', plongee: 'Plongée', kitesurf: 'Kitesurf', baignade: 'Baignade', paddle: 'Paddle' };
+  html += sec('4.3 Médaillons peints', 'Conteneur neutre. Tant que les pictos commandés ne sont pas livrés, ob-pictos.json pointe vers la peinture la plus proche (recadrée en rond) ou un pictogramme plein sur disque sable.',
+    '<div class="k-ligne">' + ['xs', 's', 'sm', 'm', 'l', 'xl'].map(function (t) { return K.medal('chiffres/houle', { taille: t }); }).join('') + '</div><div style="height:16px"></div>' +
+    '<div class="k-ligne">' + sports.map(function (s, i) { return K.medalLib('sports/' + s, { libelle: noms[s], sous: i === 0 ? 'Intermédiaire' : '', action: true, actif: i === 0, rang: i }); }).join('') + '</div><div style="height:12px"></div>' +
+    '<div class="k-ligne">' + K.medal('alertes/courant-fort', { taille: 'm', danger: true }) + K.medal('faits/oursin', { taille: 'm' }) + K.medal('faits/la-fete', { taille: 'm', actif: true }) +
+    K.medal(null, { photo: 'assets/spots/maldives-underwater-01.webp', taille: 'm' }) + K.medal('faits/especes', { taille: 'm', chargement: true }) + K.medal(null, { photo: 'assets/introuvable.webp', taille: 'm' }) + '</div>' +
+    '<p class="k-legende">Danger · plein sur sable · actif · photo · chargement · image manquante (disque, jamais de trait)</p>');
+
+  /* 4.6 Pastilles */
+  html += sec('4.6 Pastilles', 'Visuel de 36 px, cible de 44 px. Le verdict a toujours son mot et sa source.',
+    '<div class="k-ligne">' + K.pastille({ genre: 'filtre', texte: 'Surf', picto: 'sports/surf', actif: true }) + K.pastille({ genre: 'filtre', texte: 'Plongée', picto: 'sports/plongee' }) +
+    K.pastille({ genre: 'filtre', texte: 'Eau chaude' }) + K.pastille({ genre: 'retirable', texte: 'Indonésie' }) + K.pastille({ genre: 'donnee', texte: 'Eau', valeur: 24, unite: '°C', source: CLIMAT }) + '</div><div style="height:8px"></div>' +
+    '<div class="k-pile">' + K.pastille({ genre: 'verdict', verdict: 'bon', source: SRC }) + K.pastille({ genre: 'verdict', verdict: 'possible', source: SRC }) + K.pastille({ genre: 'verdict', verdict: 'non', source: CLIMAT }) + '</div><div style="height:12px"></div>' +
+    '<div class="k-photo ob-immersion"><img src="assets/scenes/borabora-1.webp" alt="">' + K.pastille({ genre: 'surPhoto', texte: 'Décembre', picto: 'faits/saison' }) +
+    K.pastille({ genre: 'donnee', surPhoto: true, picto: 'chiffres/eau', texte: 'Eau', valeur: 27, unite: '°C', source: CLIMAT }) + K.mention() + '</div>');
+
+  /* 4.15 Chiffres, jauge, source */
+  html += sec('4.15 Chiffres et source', 'Relevé daté de moins de 3 h, puis normale du mois, puis prévision ancienne et pastille « indicatif » au-delà de J+3.',
+    '<div class="k-carte">' + K.chiffres({ items: [{ picto: 'chiffres/houle', libelle: 'Houle', valeur: 1.4, unite: 'm' }, { picto: 'chiffres/vent', libelle: 'Vent', valeur: 12, unite: 'nds' }, { picto: 'chiffres/eau', libelle: 'Eau', valeur: 22.5, unite: '°C' }], source: SRC }) + '</div><div style="height:10px"></div>' +
+    '<div class="k-carte">' + K.chiffres({ items: [{ picto: 'chiffres/eau', libelle: 'Eau', valeur: 24, unite: '°C' }, { picto: 'chiffres/danger', libelle: 'Danger', jauge: 2 }], source: CLIMAT }) + '</div><div style="height:10px"></div>' +
+    '<div class="k-carte">' + K.chiffres({ items: [{ picto: 'chiffres/houle', libelle: 'Houle', valeur: 2.1, unite: 'm' }, { picto: 'chiffres/maree', libelle: 'Marée', valeur: 3.2, unite: 'm' }], source: { fournisseur: 'Open-Meteo', date: now - 26 * 3600e3 }, indicatif: true }) + '</div><div style="height:10px"></div>' +
+    '<div class="k-carte">' + K.chiffres({ erreur: true, saison: 'novembre à mars' }) + '</div><div style="height:10px"></div>' +
+    '<div class="k-ligne">' + K.jauge(1) + K.jauge(3) + K.jauge(4) + '</div>');
+
+  /* 4.5 Rangée + 4.4 cartes */
+  var cartes = [
+    { titre: 'Uluwatu', kicker: 'Indonésie', phrase: 'Gauche puissante sous la falaise.', images: ['assets/spots/uluwatu-cover.webp'], lieu: 'Uluwatu', sport: 'surf', id: 'uluwatu', donnee: { picto: 'chiffres/eau', texte: 'Eau', valeur: 27, unite: '°C', source: CLIMAT }, favori: true },
+    { titre: 'Raja Ampat', kicker: 'Indonésie', phrase: 'Récifs à perte de vue.', images: ['assets/spots/rajaampat.jpg'], lieu: 'Raja Ampat', sport: 'plongee', donnee: { picto: 'chiffres/eau', texte: 'Eau', valeur: 29, unite: '°C', source: CLIMAT } },
+    { titre: 'Dakhla', kicker: 'Maroc', phrase: 'Lagune plate, vent régulier.', images: ['assets/spots/dakhla.jpg'], lieu: 'Dakhla', sport: 'kitesurf', donnee: { picto: 'chiffres/vent', texte: 'Vent', valeur: 18, unite: 'nds', source: CLIMAT } }
+  ];
+  html += sec('4.5 Rangée à aimantation, 4.4 cartes portrait', 'Un seul .ob-source sous l’en-tête quand les cartes partagent la même source ; la dernière carte visible dépasse.',
+    K.rangee({ titre: 'Bons en *décembre*', toutVoir: { attrs: { 'data-x': '1' } }, source: CLIMAT, format: 'portrait', cartes: cartes }));
+  html += sec('4.4 Cartes de scènes peintes (paysage) et mini', 'Scène de culture : mention obligatoire.',
+    K.rangee({ titre: 'La vie *du coin*', format: 'paysage', fin: false, cartes: [
+      { titre: 'Galungan', kicker: 'Bali', phrase: 'Les penjor bordent les rues.', images: ['assets/fiche/faits/id-bali-nusapenida--galungan.webp'], scene: true, sport: 'surf', sansCoeur: true, label: 'Galungan, Bali' },
+      { titre: 'Le séga', kicker: 'Maurice', phrase: 'Ravanne et danse au bord de l’eau.', images: ['assets/fiche/faits/mu-lemorne--le-sega.webp'], scene: true, sport: 'kitesurf', sansCoeur: true, label: 'Le séga, Maurice' },
+      { titre: 'La teranga', kicker: 'Dakar', images: ['assets/fiche/faits/sn-dakar-ouakam--teranga.webp'], scene: true, sport: 'surf', sansCoeur: true, label: 'La teranga, Dakar' }] }) +
+    '<div style="height:8px"></div>' + K.rangee({ format: 'mini', fin: false, cartes: [
+      { titre: 'Bora Bora', images: ['assets/hero/borabora-880.jpg'], lieu: 'Bora Bora', sport: 'snorkeling' },
+      { titre: 'Kailua', images: ['assets/hero/kailua-880.jpg'], lieu: 'Kailua', sport: 'surf' },
+      { titre: 'Maldives', images: ['assets/spots/maldives-underwater-01.webp'], lieu: 'Maldives', sport: 'plongee' }] }));
+  html += sec('4.4 Carte large et ciné', '', '<div class="k-pile">' +
+    K.carteImg({ format: 'cine', titre: 'Plonge à *Hanauma*', kicker: 'Vis-le avant · 1 min', images: ['assets/scenes/hanauma-1.webp'], scene: true, sport: 'snorkeling', sansCoeur: true, label: 'Plonge à Hanauma, lire' }) +
+    K.carteImg({ format: 'large', titre: 'Nusa Penida', kicker: 'Indonésie', phrase: 'Raies manta et falaises blanches.', images: ['assets/scenes/borabora-3.webp'], lieu: 'Nusa Penida', sport: 'snorkeling', donnee: { picto: 'chiffres/eau', texte: 'Eau', valeur: 28, unite: '°C', source: CLIMAT } }) + '</div>');
+
+  /* 4.9 Squelettes */
+  html += sec('4.9 Squelettes', 'Même gabarit que le contenu, reflet qui glisse, petite vague en filigrane.',
+    '<div class="k-ligne" style="align-items:flex-start">' + K.squel('carte-img-mini') + '<div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:150px">' + K.squel('chiffres-3') + K.squel('ligne-spot') + K.squel('pastille') + '</div></div>' +
+    '<div style="height:12px"></div><div class="k-pad">' + K.squel('medals-6') + '</div>' +
+    '<div style="height:12px"></div>' + K.rangee({ titre: 'Près de *toi*', chargement: true, format: 'paysage' }));
+
+  /* 4.11 / 4.12 États */
+  html += sec('4.11 État vide illustré', 'Scène peinte, Poulpy posé par-dessus (dessin intact), un titre, une phrase, un bouton. Jamais « 0 ».',
+    K.vide({ scene: 'vide-voyages', titre: 'Où veux-tu aller *un jour* ?', phrase: 'Enregistre un spot avec le cœur pour commencer.', action: { texte: 'Explorer les spots' } }));
+  html += sec('4.12 État d’erreur', 'Sans terme technique.', '<div class="k-pad">' + K.erreur({}) + '</div>');
+
+  /* 4.2 Houle */
+  html += sec('4.2 Bande de houle', 'En haut : vivante (période 9 s, 1,2 m, sourcée). En bas : sans donnée, immobile.',
+    '<div data-ob-bloc=""><div class="k-bande ob-immersion"><img src="assets/scenes/nazare-1.webp" alt="">' + K.houle({ periode: 9, hauteur: 1.2, source: SRC }) + '</div><div class="k-legende">' + K.source(SRC) + '</div></div>' +
+    '<div style="height:12px"></div><div class="k-bande ob-immersion"><img src="assets/scenes/tarifa-2.webp" alt="">' + K.houle({}) + '</div>');
+
+  /* 4.15 Mention + 4.16 Glyphes */
+  html += sec('4.15 Mention et crédit', '', '<div class="k-photo ob-immersion"><img src="assets/scenes/navagio-2.webp" alt="">' + K.mention() + K.mention({ credit: 'Photo : Navagio, Zante (Wikimedia Commons)' }) + K.mention({ membre: 'Léa, 3 déc.' }) + '</div>');
+  html += sec('4.16 Glyphes : la liste fermée', '12 glyphes (la flèche de marée a deux sens). Tout autre symbole est un médaillon peint.',
+    '<div class="k-glyphes">' + K.GLYPHES.map(function (g) { return '<figure>' + K.glyphe(g) + '<figcaption>' + g + '</figcaption></figure>'; }).join('') + '</div>');
+
+  /* 4.8 / 4.13 Feuille et toast */
+  html += sec('4.8 et 4.13 Feuille et toast (versions minimales)', 'Sans geste : le glisser, le recul et l’empilement viennent au lot 0b.',
+    '<div class="k-ligne">' + K.btn({ genre: 'secondaire', texte: 'Ouvrir une feuille', attrs: { 'data-k': 'feuille' } }) + K.btn({ genre: 'secondaire', texte: 'Montrer un toast', attrs: { 'data-k': 'toast' } }) + '</div>');
+
+  html += '<pre id="ob-mesures" aria-hidden="true"></pre>';
+  page.innerHTML = html;
+
+  function feuille() {
+    return K.feuille({ titre: 'Ajouter à *un voyage*', hauteur: 'auto', contenu:
+      '<div style="display:flex;flex-direction:column;gap:12px">' + K.pastille({ genre: 'filtre', texte: 'Maroc en hiver', picto: 'voyages/carnet', actif: true }) +
+      K.pastille({ genre: 'filtre', texte: 'Bali en avril', picto: 'voyages/itineraire' }) + K.btn({ genre: 'principal', texte: 'Ajouter' }) + '</div>' });
+  }
+  function toast() { return K.toast({ texte: 'Ajouté à Maroc en hiver', action: { texte: 'Voir' }, picto: 'actions/voyage' }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-k]'); if (b) { if (b.getAttribute('data-k') === 'feuille') feuille(); else toast(); return; }
+    var m = e.target.closest('[data-href]'); if (m) location.search = m.getAttribute('data-href');
+  });
+  K.vivant(document);
+  if (q.get('feuille')) feuille();
+  if (q.get('toast')) { var t = toast(); }
+
+  /* Mesures : cibles, chevauchements, densité des héros. */
+  function mesurer() {
+    var els = [].slice.call(document.querySelectorAll('#k-page button, #k-page a[href], #k-page [role=button], .ob-feuille button, .ob-toast button'));
+    var boites = els.filter(function (el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[hidden]'); }).map(function (el) {
+      var r = el.getBoundingClientRect(), c = el.closest('.ob-feuille, .ob-toast');
+      /* Couche : la feuille et le toast flottent au-dessus de la page, on ne compare qu'au sein d'une même couche.
+         Rangée défilante : seule la partie visible de la cible compte. */
+      var sc = el.closest('.ob-rangee__liste'), v = r;
+      if (sc) { var s = sc.getBoundingClientRect(); v = { left: Math.max(r.left, s.left), right: Math.min(r.right, s.right), top: r.top, bottom: r.bottom }; }
+      return { el: el, r: r, v: v, couche: c ? c.className : 'page', nom: (el.className.baseVal != null ? '' : el.className) || el.tagName };
+    });
+    var petites = boites.filter(function (b) { return b.r.width < 43.5 || b.r.height < 43.5; }).map(function (b) { return b.nom + ' ' + Math.round(b.r.width) + 'x' + Math.round(b.r.height); });
+    var chev = [];
+    for (var i = 0; i < boites.length; i++) for (var j = i + 1; j < boites.length; j++) {
+      var a = boites[i], b = boites[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (/ob-carte-img__lien/.test(a.nom + b.nom) || a.couche !== b.couche) continue;
+      var x = Math.min(a.v.right, b.v.right) - Math.max(a.v.left, b.v.left), y = Math.min(a.v.bottom, b.v.bottom) - Math.max(a.v.top, b.v.top);
+      if (x > 0.5 && y > 0.5) chev.push(a.nom + ' / ' + b.nom);
+    }
+    var heros = [].map.call(document.querySelectorAll('.ob-hero'), function (h) { return { classe: h.className.replace(/ ?ob-immersion/, ''), hauteur: Math.round(h.getBoundingClientRect().height), libre: K.mesureHero(h) }; });
+    document.getElementById('ob-mesures').textContent = JSON.stringify({ mode: mode, grand: !!q.get('grand'), largeur: innerWidth, cibles: boites.length, petites: petites, chevauchements: chev, heros: heros }, null, 1);
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setTimeout(mesurer, q.get('mesure') ? 300 : 900); });
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
 {
-  "_": "Liste blanche des feuilles refaites (DIRECTION.md § 3 et § 5.4). Chaque lot y ajoute ses fichiers à la livraison ; le lot Z vide ce qui reste. typo-rem.test.js y refuse toute taille de police en px nue ; contenu-visible-sans-animation.test.js y refuse « backwards ».",
-  "fichiers": ["ob-type.css"]
+ "_": "Liste blanche des fichiers refaits (DIRECTION.md § 3, § 4.16 et § 5.4). Chaque lot y ajoute ses fichiers (feuilles et scripts) à la livraison ; le lot Z vide ce qui reste. typo-rem.test.js y refuse toute taille de police en px nue (feuilles) ; contenu-visible-sans-animation.test.js y refuse « backwards » ; glyphes-fermes.test.js y refuse tout <svg> d’icône hors d’ob-kit.js.",
+ "fichiers": ["ob-type.css", "ob-kit.css", "ob-kit.js"]
 }
