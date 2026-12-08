@@ -251,6 +251,7 @@ Règle absolue : une pépite publique n'a **qu'une distance au spot** (« 4 km �
 
 **Une lecture du voisinage**, `GET /api/v1/pepites/pres?lat=…&lon=…&rayon=…` *(route demandée, pour l'accueil et la carte)* :
 - Elle contredit la règle 13 de `TRIBU-CONTRAT.md` (« aucune route par carte ou par rectangle »). Il faut donc soit un **accord explicite de Thomas**, soit renoncer.
+- **Décidé (8 déc., accord du moteur) : on renonce à la lecture par position.** Seule la lecture par liste de spots est retenue ; elle respecte la règle 13.
 - Proposition qui reste dans la règle : une lecture par **liste de spots**, `GET /pepites?spots=a,b,c` (10 au plus). Elle rend seulement les pépites publiques, sans position ni zone : catégorie, texte, photo validée, `distanceKm`, spot.
 - Les « Merci » reçus se lisent par `GET /retours/miens` et `GET /pepites/miennes` (`mercis`). Il manque un total `GET /profil/moi` → `mercisRecus` *(demandé)* pour le Profil (lot H).
 
@@ -293,5 +294,5 @@ L'interface fournit les jetons et n'écrit dans aucune de ces feuilles. Si un é
 | Demande | État |
 |---|---|
 | M1 à M6 | proposées le 8 déc. 2026, **à valider par la session moteur** |
-| M5, lecture du voisinage | dépend d'une décision de Thomas (règle 13 de `TRIBU-CONTRAT.md`) |
+| M5, lecture du voisinage | tranché : lecture par liste de spots `GET /pepites?spots=…`, aucune lecture par position (règle 13 respectée) |
 | § 1 (`OceanApp`, événements) | livré par le lot 0a ; testé dans `tests/decoupage-lot0a.test.js` |
