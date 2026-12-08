@@ -1,0 +1,52 @@
+/* @creme-tokens */
+/* Tribu (lot 1, 8 décembre 2026) : en-tête Éditorial (Fraunces pour le titre seulement), rubriques en pastilles peintes,
+   leçons en grandes illustrations qui respirent. Couleurs : jetons du thème seulement. Mouvement : transform et opacity,
+   arrêté par « réduire les animations ». La refonte visuelle complète suivra l'étude UX (RECHERCHE-UX.md). */
+.ocean-v2 #tribu .tb-root{padding:8px 0 calc(110px + env(safe-area-inset-bottom,0px))}
+.ocean-v2 #tribu .tb-head{display:block;padding:6px 56px 16px 2px}
+.ocean-v2 #tribu .tb-k{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-main)}
+.ocean-v2 #tribu .tb-h{margin:0;font:400 clamp(32px,9vw,42px)/1.02 'Fraunces',Georgia,serif;letter-spacing:-.02em;color:var(--t-ink);text-wrap:balance}
+.ocean-v2 #tribu .tb-sub{margin:10px 0 0;max-width:34em;font:400 15px/1.45 var(--body);color:var(--t-ink2)}
+
+/* Rubriques : quatre pastilles peintes, défilables si l'écran est étroit. */
+.ocean-v2 #tribu .tb-tabs{display:flex;gap:8px;margin:0 -16px 18px;padding:2px 16px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ocean-v2 #tribu .tb-tabs::-webkit-scrollbar{display:none}
+.ocean-v2 #tribu .tb-tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 16px 4px 5px;border:1px solid var(--t-line);border-radius:999px;
+  background:var(--t-card);color:var(--t-ink);font:600 15px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,background-color .2s ease,border-color .2s ease}
+.ocean-v2 #tribu .tb-tab:active{transform:scale(.96)}
+.ocean-v2 #tribu .tb-tab-ic{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--t-tint)}
+.ocean-v2 #tribu .tb-tab.on{background:var(--t-main);border-color:var(--t-main);color:var(--t-on-main)}
+.ocean-v2 #tribu .tb-tab:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+
+.ocean-v2 #tribu .tb-panel{outline:none}
+.ocean-v2 #tribu .tb-panel.tb-in>*{animation:tbIn .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tbIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+
+/* Leçons : la première en grand, les autres en grille de deux. */
+.ocean-v2 #tribu .tb-sec{margin:6px 2px 12px;font:400 22px/1.1 'Fraunces',Georgia,serif;color:var(--t-ink)}
+.ocean-v2 #tribu .tb-learn .tb-sec:not(:first-child){margin-top:26px}
+.ocean-v2 #tribu .tb-lesson{display:grid;gap:10px;width:100%;padding:0;border:0;background:none;color:var(--t-ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 #tribu .tb-lesson-img{position:relative;display:block;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--t-tint);
+  box-shadow:0 12px 28px color-mix(in srgb,var(--t-shadow) 16%,transparent)}
+.ocean-v2 #tribu .tb-lesson-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03);transition:transform .5s ease}
+.ocean-v2 #tribu .tb-lesson.is-big .tb-lesson-img{aspect-ratio:16/11;border-radius:24px}
+.ocean-v2 #tribu .tb-lesson.is-big .tb-lesson-img img{animation:tbKb 18s ease-in-out infinite alternate}
+@keyframes tbKb{from{transform:scale(1.03)}to{transform:scale(1.12) translate3d(-2%,-1.5%,0)}}
+.ocean-v2 #tribu .tb-lesson:active .tb-lesson-img img{transform:scale(1.07)}
+.ocean-v2 #tribu .tb-illu{position:absolute;left:10px;bottom:9px;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);
+  color:var(--t-on-main);font:500 10.5px/1 var(--body);font-style:normal}
+.ocean-v2 #tribu .tb-lesson-txt{display:grid;gap:4px;padding:0 2px}
+.ocean-v2 #tribu .tb-lesson-txt b{font:600 16px/1.2 var(--body)}
+.ocean-v2 #tribu .tb-lesson.is-big .tb-lesson-txt b{font:400 25px/1.08 'Fraunces',Georgia,serif;letter-spacing:-.01em}
+.ocean-v2 #tribu .tb-lesson-txt small{font:500 13px/1.25 var(--body);color:var(--t-ink2)}
+.ocean-v2 #tribu .tb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+@media(min-width:700px){.ocean-v2 #tribu .tb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.ocean-v2 #tribu .tb-vide{display:grid;gap:6px;margin:0;padding:24px 4px;font:400 15px/1.45 var(--body);color:var(--t-ink2)}
+.ocean-v2 #tribu .tb-vide b{font:400 22px/1.1 'Fraunces',Georgia,serif;color:var(--t-ink)}
+.ocean-v2 #tribu .tb-more{display:block;margin:18px auto 0;min-height:44px;padding:0 6px;border:0;background:none;color:var(--t-main);font:600 15px/1 var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){
+  .ocean-v2 #tribu .tb-panel.tb-in>*,.ocean-v2 #tribu .tb-lesson.is-big .tb-lesson-img img{animation:none}
+}
+.reduce-motion #tribu .tb-lesson.is-big .tb-lesson-img img{animation:none}

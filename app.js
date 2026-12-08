@@ -2427,7 +2427,7 @@ const HEADBUB={home:'hb',profile:'pb',spots:'sb',challenges:'cb',community:'cb',
 function vibrate(pattern){try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;if(navigator.vibrate)navigator.vibrate(pattern);}catch(e){}}
 /* Ordre des écrans (sens du glissement) : celui de la barre d’onglets, Accueil, Explorer, Pays, Voyages, Profil ; Jeu et
    Défis s’ouvrent depuis le Profil (interface v2), donc après lui. */
-const SCREEN_ORDER={home:0,spots:1,detail:2,pays:2,trips:3,community:4,profile:5,surf:6,challenges:6};
+const SCREEN_ORDER={home:0,spots:1,pays:1.5,detail:2,tribu:2,trips:3,community:4,profile:5,surf:6,challenges:6};
 /* Onglet « Pays » (3 déc. 2026) : le dictionnaire de l’interface traduit « Pays » au singulier (« Country ») ; le nom de
    l’onglet et le titre de l’écran sont écrits ici dans chaque langue (même choix que COUNTRIES_LABEL, explore-list.js) et
    posés hors traduction (translate="no", data-no-i18n) par design.js, app-shell.js et navigation.js. */
@@ -2436,13 +2436,13 @@ function paysLabel(){const l=(window.OB_I18N&&OB_I18N.lang)||document.documentEl
 function resetScreenLive(el){el.classList.remove('sw-live');el.style.top='';el.style.left='';el.style.right='';el.style.maxWidth='';el.style.transform='';el.style.transformOrigin='';el.style.opacity='';el.style.transition='';}
 /* Interface v2 : la barre a quatre onglets. Jeu et Défis s’ouvrent depuis Profil > Jouer : pendant qu’ils sont affichés,
    l’onglet actif reste le Profil (barre d’onglets, menu latéral, barre native iOS). */
-const TAB_PARENT={surf:'profile',challenges:'profile'};
+const TAB_PARENT={surf:'profile',challenges:'profile',pays:'spots'};
 /* Parle-nous (#community) : sur téléphone, il s’ouvre depuis le Profil (pas d’onglet), qui reste actif ; sur ordinateur,
    il garde son entrée en bas du menu latéral. */
 const COMMUNITY_PHONE='(max-width:959px)';
 /* Écrans de la barre d’onglets : de l’un à l’autre, glissé court dans le sens de la barre (vers la gauche ou vers la
    droite, selon SCREEN_ORDER), avec fondu. */
-const TAB_ROOT={home:1,spots:1,pays:1,trips:1,community:1,profile:1};
+const TAB_ROOT={home:1,spots:1,tribu:1,trips:1,community:1,profile:1};
 function tabOf(s){return TAB_PARENT[s]||(s==='community'&&typeof window.matchMedia==='function'&&window.matchMedia(COMMUNITY_PHONE).matches?'profile':s);}
 /* Durée d’un changement d’écran (ms) : sous 350 ms, l’écran suivant répond tout de suite. TAB_GO_MS : d’un onglet à
    l’autre ; GO_MS : la fiche et les pages ouvertes depuis un onglet, poussée plus franche. Distances (px) : GO_TAB_IN

@@ -12,6 +12,7 @@
     spots:['magnifyingglass','magnifyingglass'],
     pays:['globe.europe.africa','globe.europe.africa.fill'],
     surf:['figure.surfing','figure.surfing'],
+    tribu:['person.3','person.3.fill'],
     trips:['suitcase','suitcase.fill'],
     challenges:['trophy','trophy.fill'],
     profile:['person','person.fill']

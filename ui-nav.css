@@ -255,3 +255,6 @@
 .ocean-v2.reduce-motion :is(.pv-avatar,.pv-spot,.pv-tile,.pv-tile-art>img,.pv-pass,.pv-seg>button,.pv-seg-ink,.pv-tabs>button,.pv-chrome-title),.ocean-v2.reduce-motion .pv-tabs>button::after{transition:none}
 .ocean-v2.reduce-motion :is(.pv-avatar,.pv-spot,.pv-tile,.pv-pass):active,.ocean-v2.reduce-motion .pv-tile:hover .pv-tile-art>img{transform:none}
 .ocean-v2.reduce-motion .pv-wait{opacity:1}
+
+/* Pays (8 déc. 2026) : page d'Explorer, avec le bouton Retour de la barre du haut ; le titre passe dessous. */
+@media(max-width:959px){body.has-app-back #pays .pays-top{padding-top:54px}}

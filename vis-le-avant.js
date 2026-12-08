@@ -196,8 +196,8 @@
     el.dataset.ch = 'fin';
     el.innerHTML = `${fond(m, 1)}<div class="vla-shade"></div>
       <div class="vla-panel">
-        <p class="vla-k">${esc(T('Et toi ?'))}</p>
-        <h2 class="vla-h">${esc(T('Tu t’y vois déjà ?'))}</h2>
+        <p class="vla-k">${esc(T(mode.finK || 'Et toi ?'))}</p>
+        <h2 class="vla-h">${esc(T(mode.finTitre || 'Tu t’y vois déjà ?'))}</h2>
         <div class="vla-acts">${acts.map((a, k) => `<button type="button" class="vla-act${k === 0 ? ' is-main' : ''}" data-act="${esc(a.id)}">${svg(ACTIONS[a.id])}<span>${esc(a.label)}</span></button>`).join('')}</div>
         <button type="button" class="vla-again" data-again>${esc(T('Revoir depuis le début'))}</button>
       </div>`;
@@ -225,13 +225,15 @@
   }
 
   /* ---------------- Lecteur ---------------- */
+  /* mode : textes propres à l'usage (story d'un spot par défaut ; une leçon d'Apprendre passe par jouer()). */
+  let mode = {};
   let root = null, slides = [], idx = 0, timer = 0, t0 = 0, restant = DUREE, paused = false, spotCur = null, opener = null;
   function build(model, spot) {
     root = document.createElement('div');
     root.className = 'vla-root';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', T('Vis-le avant') + ', ' + nomParts(spot).main);
+    root.setAttribute('aria-label', T(mode.nom || 'Vis-le avant') + ', ' + nomParts(spot).main);
     root.innerHTML = `<div class="vla-bars" aria-hidden="true"></div>
       <div class="vla-top"><span class="vla-chap"></span>
         <button type="button" class="vla-btn" data-pause aria-label="${esc(T('Mettre en pause'))}">${svg('pause')}</button>
@@ -298,7 +300,7 @@
     [...root.querySelectorAll('.vla-bars i')].forEach((b, k) => { b.className = k < n ? 'done' : k === n ? 'run' : ''; });
     const cur = slides[n];
     root.classList.toggle('is-light', cur.classList.contains('is-light'));
-    root.querySelector('.vla-chap').textContent = cur.dataset.ch === 'accroche' ? T('Vis-le avant') : cur.dataset.ch === 'fin' ? T('Et toi ?') : (cur.getAttribute('aria-label') || '');
+    root.querySelector('.vla-chap').textContent = cur.dataset.ch === 'accroche' ? T(mode.nom || 'Vis-le avant') : cur.dataset.ch === 'fin' ? T(mode.finK || 'Et toi ?') : (cur.getAttribute('aria-label') || '');
     /* Relance des entrées (transform/opacity) du chapitre affiché. */
     cur.classList.remove('in'); void cur.offsetWidth; cur.classList.add('in');
     const bar = root.querySelector('.vla-bars i.run b');
@@ -354,6 +356,7 @@
     if (root) close(true);
     opener = document.activeElement;
     document.documentElement.classList.add('vla-open', 'vla-loading');
+    mode = {};
     let niveau = null;
     try { niveau = (typeof myLevel === 'function' && myLevel()) || localStorage.getItem('oceanbuddy_level') || null; } catch (_) {}
     /* Retours « Ils y étaient » : OceanSpotRetours.lecture (spot-retours.js, branche tribu) ne lève jamais d'erreur ;
@@ -384,7 +387,20 @@
     else { r.classList.remove('is-in'); r.classList.add('is-out'); setTimeout(() => r.remove(), 320); }
     if (!silent && opener && opener.focus) try { opener.focus({ preventScroll: true }); } catch (_) {}
   }
-  window.OceanVisLeAvant = { open, close, isOpen: () => !!root };
+  /* Une story déjà construite (même forme que VisLeAvantModel.construire), par ex. une leçon d'Apprendre (tribu-screen.js).
+     opts : { nom, finK, finTitre } pour les textes du lecteur. */
+  function jouer(model, opts = {}) {
+    if (!model || !Array.isArray(model.chapitres) || !model.chapitres.length) return false;
+    if (root) close(true);
+    opener = document.activeElement;
+    mode = { nom: opts.nom, finK: opts.finK, finTitre: opts.finTitre };
+    document.documentElement.classList.add('vla-open');
+    spotCur = null; paused = false;
+    build(model, { name: (model.spot && model.spot.nom) || (model.accroche && model.accroche.titre) || '' });
+    requestAnimationFrame(() => { root.classList.add('is-in'); go(0); root.querySelector('[data-close]').focus({ preventScroll: true }); });
+    return true;
+  }
+  window.OceanVisLeAvant = { open, jouer, close, isOpen: () => !!root };
 
   /* ---------------- Fiche : bouton « Vis-le avant ▶ » et crédit (i) ---------------- */
   function spotCourant() {

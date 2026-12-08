@@ -92,12 +92,13 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
 <link rel="stylesheet" href="ui-v2.css?v=a6a19467cffe">
 <link rel="stylesheet" href="ui-accueil.css?v=25d447a9ac3e">
-<link rel="stylesheet" href="ui-nav.css?v=66bef5a66e51">
+<link rel="stylesheet" href="ui-nav.css?v=cb643e485a98">
 <link rel="stylesheet" href="ui-listes.css?v=9a5421b31090">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
 <link rel="stylesheet" href="poulpy-chat.css?v=25bc2310c264">
 <link rel="stylesheet" href="ui-tribu.css?v=41c063139752">
 <link rel="stylesheet" href="vis-le-avant.css?v=5c6c2f6a12e0">
+<link rel="stylesheet" href="tribu-screen.css?v=6acef701626f">
 <link rel="stylesheet" href="avis.css?v=3d7920427ec6">
 <link rel="stylesheet" href="fiche.css?v=d5ddcd10559d">
 <link rel="manifest" href="manifest.webmanifest">
@@ -601,6 +602,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
     </section>
 
     <!-- ============ SURF TRIPS ============ -->
+    <!-- Tribu (lot 1, 8 déc. 2026) : la communauté au centre de la barre. Fil, Questions, Apprendre, Pépites ; rempli par
+         tribu-screen.js (Apprendre : lecons-model.js ; le reste arrive avec la branche tribu). -->
+    <section class="screen" id="tribu" aria-labelledby="tribuTitle"><h1 class="sr-only" id="tribuTitle">Tribu</h1><div class="tb-root" id="tribuRoot"></div></section>
     <section class="screen" id="trips" aria-label="Mes voyages">
       <div id="tripContent"></div>
     </section>
@@ -611,7 +615,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
     <div class="nav-pill" id="navPill"></div>
     <button class="n-home active" data-s="home" onclick="go('home')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .65 1.76H5V20a1 1 0 0 0 1 1h3.5v-5h5v5H18a1 1 0 0 0 1-1v-7.04h1.85a1 1 0 0 0 .65-1.76z"/></svg></span>Accueil</button>
     <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.2 6.3 11.4 6.9 12a.8.8 0 0 0 1.1 0c.7-.6 7-6.8 7-12A7.5 7.5 0 0 0 12 2z"/><circle cx="12" cy="9.3" r="2.6" fill="#fff"/></svg></span>Spots</button>
-    <button class="n-pays" data-s="pays" onclick="go('pays')" translate="no" data-no-i18n>Pays</button>
+    <button class="n-tribu" data-s="tribu" onclick="go('tribu')">Tribu</button>
     <button class="n-trips" data-s="trips" onclick="go('trips')">Voyages</button>
     <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-3.6 0-6 2.6-6 5.8 0 1.6.7 2.7 1 3.4-1 .1-2 .9-2 1.9 0 .8.7 1.2 1.5 1 .2 1 1 1.7 1.9 1.5.3.7 1 .9 1.6.7.6.2 1.3 0 1.6-.7.9.2 1.7-.5 1.9-1.5.8.2 1.5-.2 1.5-1 0-1-1-1.8-2-1.9.3-.7 1-1.8 1-3.4C18 5.6 15.6 3 12 3z"/><circle cx="10" cy="9" r="1.3" fill="#fff"/><circle cx="14" cy="9" r="1.3" fill="#fff"/></svg></span>Profil</button>
     <button class="n-community" data-s="community" onclick="go('community')">Parle-nous</button>
@@ -719,11 +723,11 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="conditions-model.js?v=51bd3f383cb9"></script>
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="explore-list.js?v=c4e664c7608b"></script>
-<script src="app.js?v=c6850e7c5373"></script>
+<script src="app.js?v=0a7210111ac0"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>
 <script src="spot-before.js?v=98c4548fea45"></script>
 <script src="private-spots.js?v=683221818ade"></script>
-<script src="design.js?v=74f980205026"></script>
+<script src="design.js?v=670eb221e788"></script>
 <script src="trips.js?v=aa6bb0108dd6"></script>
 <script src="ocean-hub.js?v=3855d5524de2"></script>
 <script src="poulpy-config.js?v=23289565237d"></script>
@@ -735,7 +739,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="spot-gallery.js?v=46c241d06491"></script>
 <script src="ui-tribu.js?v=8654a1aa5fea"></script>
 <script src="vis-le-avant-model.js?v=6d2a3a4c168c"></script>
-<script src="vis-le-avant.js?v=d9b198a448b0"></script>
+<script src="vis-le-avant.js?v=8c11d6eeedf8"></script>
+<script src="lecons-model.js?v=1a757f674df1"></script>
+<script src="tribu-screen.js?v=0d4f84400a81"></script>
 <script src="field-guide.js?v=b56502c3ce0a"></script>
 <script src="spot-immersion-model.js?v=407e63cd3ca7"></script>
 <script src="spot-immersion.js?v=024afad61b0e"></script>
@@ -759,7 +765,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="review-prompt.js?v=79557431acba"></script>
 <script src="trip-sharing.js?v=e29f4931ffd4"></script>
 <script src="community.js?v=7a9f3e36458f"></script>
-<script src="navigation.js?v=fdcf73d63cc9"></script>
+<script src="navigation.js?v=ca27e04a1ee1"></script>
 <script src="ocean-sound.js?v=7e7f5190346a"></script>
 <script src="polish.js?v=dc0aa9ea7958"></script>
 <script src="spot-scenes.js?v=4834c147d84c"></script>
@@ -779,9 +785,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
-<script src="app-shell.js?v=70e01439a507"></script>
+<script src="app-shell.js?v=d18a35ff8ac6"></script>
 <script src="ui-nav.js?v=e753ec688791"></script>
-<script src="native-glass-model.js?v=08dea8735a7b"></script>
+<script src="native-glass-model.js?v=45409236cea0"></script>
 <script src="native-glass.js?v=1e031ad3005b"></script>
 <script src="motion.js?v=b3569ec952f1"></script>
 <script src="motion-media.js?v=53827ea68d5a"></script>

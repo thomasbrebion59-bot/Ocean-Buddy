@@ -12,10 +12,11 @@ const html = read('index.html'), shell = read('app-shell.js'), app = read('app.j
 const cultures = read('cultures.js'), boot = read('cultures-boot.js'), css = read('cultures.css');
 const json = f => JSON.parse(read(f));
 
-test('bouton Pays écrit en dur dans index.html, entre Explorer et Voyages : présent avant la levée du rideau', () => {
+test('Pays (8 déc. 2026) : plus d’onglet ; il s’ouvre depuis Explorer, écran présent avant la levée du rideau', () => {
   const at = html.indexOf('<nav class="nav"'), bar = html.slice(at, html.indexOf('</nav>', at));
-  assert.deepEqual([...bar.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'pays', 'trips', 'profile', 'community']);
-  assert.match(bar, /<button class="n-pays" data-s="pays" onclick="go\('pays'\)" translate="no" data-no-i18n>Pays<\/button>/);
+  assert.deepEqual([...bar.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'tribu', 'trips', 'profile', 'community']);
+  assert.doesNotMatch(bar, /n-pays/);
+  /* Explorer garde son sélecteur Planète · Liste · Pays (explore-list.js), qui ouvre l'écran Pays. */
   /* L’écran aussi est dans la page dès le départ (go('pays') le trouve), avec sa place réservée. */
   const mainAt = html.indexOf('<main class="screen-wrap"'), main = html.slice(mainAt, html.indexOf('</main>', mainAt));
   assert.match(main, /<section class="screen" id="pays" aria-labelledby="paysTitle">/);
@@ -25,7 +26,7 @@ test('bouton Pays écrit en dur dans index.html, entre Explorer et Voyages : pr�
   /* Aucun script ne crée ni ne déplace ce bouton après coup : seule la coque (sous le rideau) range la barre. */
   for (const f of ['home-feed.js', 'cultures.js', 'cultures-boot.js', 'ui-nav.js', 'motion.js', 'native-glass.js'])
     assert.doesNotMatch(read(f), /data-s="pays"|data-s=\\"pays\\"/, f);
-  assert.match(shell, /\['home','spots','pays','trips','profile'\]\.forEach\(id=>\{const b=\$\(`:scope>button\[data-s="\$\{id\}"\]`,nav\);if\(b\)nav\.append\(b\);\}\);/);
+  assert.match(shell, /\['home','spots','tribu','trips','profile'\]\.forEach\(id=>\{const b=\$\(`:scope>button\[data-s="\$\{id\}"\]`,nav\);if\(b\)nav\.append\(b\);\}\);/);
   assert.match(shell, /window\.OceanBoot\?\.done\('shell'\);/, 'la coque est une étape du rideau');
 });
 
@@ -43,17 +44,21 @@ test('nom de l’onglet écrit dans chaque langue, hors traduction (le dictionna
   assert.match(nav, /if\(scr==='pays'&&typeof paysLabel==='function'\)\{mobileTitle\.setAttribute\('data-no-i18n',''\);mobileTitle\.setAttribute\('translate','no'\);mobileTitle\.textContent=paysLabel\(\);\}/);
 });
 
-test('navigation : Pays est un écran racine de la barre (sans bouton Retour), rangé entre Explorer et Voyages', () => {
+test('navigation : Pays est une page d’Explorer (bouton Retour, onglet Explorer actif) ; Tribu est un écran racine', () => {
   const order = vm.runInNewContext('(' + app.match(/const SCREEN_ORDER=(\{[^}]+\});/)[1] + ')');
-  assert.ok(order.spots < order.pays && order.pays < order.trips && order.trips < order.profile, JSON.stringify(order));
-  assert.match(app, /const TAB_ROOT=\{home:1,spots:1,pays:1,trips:1,community:1,profile:1\};/);
-  assert.match(nav, /const screens=\['home','spots','pays',/);
-  assert.match(nav, /const isRoot=\['home','pays','challenges','community','profile','surf'\]\.includes\(scr\)/);
+  assert.ok(order.spots < order.pays && order.pays < order.trips && order.tribu < order.trips && order.trips < order.profile, JSON.stringify(order));
+  assert.match(app, /const TAB_ROOT=\{home:1,spots:1,tribu:1,trips:1,community:1,profile:1\};/);
+  assert.match(app, /const TAB_PARENT=\{surf:'profile',challenges:'profile',pays:'spots'\};/);
+  assert.match(nav, /const screens=\['home','spots','pays','tribu',/);
+  assert.match(nav, /const isRoot=\['home','tribu','challenges','community','profile','surf'\]\.includes\(scr\)/);
   assert.match(nav, /pays:'les pays'/);
 });
 
 test('barre native iOS : SYMBOLS.pays = globe.europe.africa, sans version App Store', () => {
   assert.deepEqual(G.SYMBOLS.pays, ['globe.europe.africa', 'globe.europe.africa.fill']);
+  /* Tribu (8 déc. 2026) : trois silhouettes, toujours sans version App Store (le natif lit la liste envoyée). */
+  assert.deepEqual(G.SYMBOLS.tribu, ['person.3', 'person.3.fill']);
+  assert.deepEqual(G.items(['home', 'spots', 'tribu', 'trips', 'profile'].map(id => ({ id, label: id }))).map(t => t.id), ['home', 'spots', 'tribu', 'trips', 'profile']);
   const ids = G.items(['home', 'spots', 'pays', 'trips', 'profile'].map(id => ({ id, label: id }))).map(t => t.id);
   assert.deepEqual(ids, ['home', 'spots', 'pays', 'trips', 'profile']);
   /* OceanGlass.swift lit une liste quelconque d’onglets envoyée par le web (aucun identifiant figé côté natif). */
