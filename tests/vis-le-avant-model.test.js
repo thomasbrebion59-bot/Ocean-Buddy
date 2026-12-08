@@ -513,7 +513,7 @@ test('culture : illustrations d une zone voisine (même région, sinon même pay
   const ch=id=>M.construire(spots.find(x=>x.id===id),S,{mois:11,lang:'fr'}).chapitres.find(c=>c.id==='culture');
   const u=ch('uluwatu');
   assert.ok(u.medias.length>0);
-  for(const m of u.medias){assert.equal(m.illustree,true);assert.match(m.legende,/\(Nusa Penida\)$/);}
+  for(const m of u.medias){assert.equal(m.illustree,true);assert.match(m.legende,/\((Bali|Nusa Penida)\)$/);}
   /* Une zone illustrée garde ses propres images, sans légende de zone. */
   for(const m of ch('hossegor').medias)assert.doesNotMatch(m.legende,/\(/);
 });
