@@ -69,7 +69,7 @@
   const L=(o)=>({illustration:{url:'assets/apprendre/'+o.id+'.webp',alt:'Scène illustrée',illustree:true},...o});
   const LECONS=[
     L({id:'securite-et-signaux',titre:'La sécurité et les signaux',niveau:'tous',sports:TOUS_SPORTS,duree:'3 min',
-      brief:'A lifeguard tower on a sandy European beach with green and red-and-yellow flags flying, realistic photo, calm summer morning.',
+      brief:'A lifeguard tower with one green flag, two red-over-yellow flags marking the supervised swimming zone, calm summer morning.',
       source:[S.snsmDrapeaux,S.servicePublic,S.snsmConseils,S.mer,S.nwsCourants],
       etapes:[
         e('Les drapeaux','Vert : baignade surveillée, sans danger apparent. Jaune : surveillée, mais dangereuse. Rouge : baignade interdite.',{refs:[0,1]}),
@@ -81,7 +81,7 @@
       ],
       astuces:['Préfère les zones surveillées et baigne-toi entre les drapeaux rouge et jaune.','Au poste de secours, demande les dangers du jour : courants, météo, température de l’eau.']}),
     L({id:'courants-et-baines',titre:'Les courants et les baïnes',niveau:'tous',sports:TOUS_SPORTS,duree:'3 min',
-      brief:'A calm channel of water between breaking waves on a wide Atlantic sandy beach, seen from the dunes, realistic photo.',
+      brief:'A darker, calmer rip channel between two sandbars where waves break, seen from a dune on an Atlantic beach.',
       source:[S.snsmBaines,S.nwsCourants,S.sports,S.snsmCourants],
       etapes:[
         e('La baïne','Une baïne est un creux dans le sable le long de la plage. Quand elle déborde, l’eau repart vers le large en formant un courant.',{refs:[0]}),
