@@ -199,3 +199,38 @@ test('fiche § 4 : chaque composant du kit est exposé par window.OBKit', () => 
   for (const f of ['titre', 'picto', 'glyphe', 'medal', 'medalLib', 'houle', 'hero', 'carteImg', 'carteFin', 'rangee', 'pastille', 'btn', 'squel', 'vide', 'erreur', 'etat',
     'jauge', 'chiffre', 'chiffres', 'source', 'texteSource', 'mention', 'feuille', 'toast', 'vivant', 'mesureHero']) assert.equal(typeof K[f], 'function', f);
 });
+
+/* Relectures du lot 0a : réglages du § 11, valeurs du § 4.7, budget des boucles du § 5.5. */
+test('§ 11 : « réduire la transparence » passe le voile de fond des feuilles de 45 à 70 %', () => {
+  const css = read('ob-kit.css').replace(/\/\*[\s\S]*?\*\//g, ' ');
+  assert.match(css, /\.ob-feuille-voile\{[^}]*color-mix\(in srgb,var\(--ob-voile\) 45%,transparent\)/, 'voile à 45 % par défaut');
+  assert.match(css, /@media \(prefers-reduced-transparency:reduce\)\{\s*\.ob-feuille-voile\{background:color-mix\(in srgb,var\(--ob-voile\) 70%,transparent\)\}/);
+  assert.match(read('activity-theme.css'), /@media \(prefers-reduced-transparency:reduce\)\{:root\{--ob-verre:var\(--ob-nuit-2\)\}\}/, 'le verre devient opaque');
+});
+
+test('§ 4.7 : bouton pressé = scale(.97) et assombri de 6 %', () => {
+  const css = read('ob-kit.css');
+  assert.match(css, /\.ob-btn:active:not\(:disabled\)::after\{opacity:\.06\}/);
+  assert.doesNotMatch(css, /\.ob-btn:active[^{]*::after\{opacity:\.08\}/);
+});
+
+test('§ 5.5 : OBKit.vivant coupe les boucles quand l’app passe en arrière-plan, respiration de Poulpy comprise', () => {
+  const ecoute = {}, els = [];
+  const el = () => { const n = { classes: new Set() }; n.classList = { toggle: (c, on) => on ? n.classes.add(c) : n.classes.delete(c) }; els.push(n); return n; };
+  const kb = el(), poulpy = el();
+  const doc = { hidden: false, querySelectorAll: () => els, addEventListener: (t, f) => { ecoute[t] = f; } };
+  let rappel;
+  const K2 = chargerKit({ document: doc, fenetre: { IntersectionObserver: function (f) { rappel = f; this.observe = () => {}; } } });
+  K2.vivant(doc);
+  assert.equal(typeof rappel, 'function', 'observateur posé');
+  rappel([{ target: kb, isIntersecting: true }, { target: poulpy, isIntersecting: true }]);
+  assert.ok(kb.classes.has('ob-vu') && poulpy.classes.has('ob-vu'), 'à l’écran : boucles en marche (Poulpy compris)');
+  assert.equal(typeof ecoute.visibilitychange, 'function', 'écoute visibilitychange');
+  doc.hidden = true; ecoute.visibilitychange();
+  assert.ok(!kb.classes.has('ob-vu') && !poulpy.classes.has('ob-vu'), 'arrière-plan : tout s’arrête');
+  doc.hidden = false; ecoute.visibilitychange();
+  assert.ok(kb.classes.has('ob-vu'), 'retour au premier plan : reprise');
+  const css = read('ob-kit.css');
+  assert.match(css, /\.ob-vide__poulpy\{[^}]*animation:ob-kit-respire 4s ease-in-out infinite paused/, 'Poulpy ne respire pas avant d’être vu');
+  assert.match(css, /\.ob-vide__poulpy\.ob-vu\{animation-play-state:running\}/);
+});

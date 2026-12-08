@@ -299,14 +299,17 @@
   }
   function arrive(s){
     if(!ARRIVE[s]||arrived.has(s))return;
-    if(!canAnimate||reduced()||blocked())return; /* pas encore joué : la première arrivée animée reste à venir */
+    /* pas encore joué (ou app en arrière-plan) : la première arrivée animée reste à venir */
+    if(!canAnimate||reduced()||blocked()||document.hidden)return;
     arrived.add(s);
     const screen=document.getElementById(s);if(!screen)return;
     blocks(screen).forEach((el,i)=>{
-      /* Pas de délai ni de « fill:'backwards' » (DIRECTION.md § 5.4) : l’attente du rang est tenue dans l’animation
-         elle-même (première image répétée), qui démarre tout de suite ; au repos, le bloc est visible. */
-      const d=280,w=i*26,k=w/(d+w),from={opacity:0,transform:'translate3d(0,14px,0)'};
-      try{el.animate([{...from,offset:0},{...from,offset:k,easing:M.snap},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:d+w});}catch(_){}
+      /* Aucun contenu ne dépend de l’animation pour être visible (DIRECTION.md § 5.4) : ni délai, ni « fill », ni
+         opacité. Le bloc monte seulement de 14 px ; l’attente du rang est tenue dans l’animation (première image
+         répétée), pendant laquelle il est déjà là, juste décalé. Si l’horloge des animations n’avance pas, il reste
+         lisible. */
+      const d=280,w=i*26,k=w/(d+w),from={transform:'translate3d(0,14px,0)'};
+      try{el.animate([{...from,offset:0},{...from,offset:k,easing:M.snap},{transform:'translate3d(0,0,0)'}],{duration:d+w});}catch(_){}
     });
   }
   M.arrive=arrive;

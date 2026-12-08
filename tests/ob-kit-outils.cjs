@@ -10,12 +10,14 @@ const { spawnSync } = require('node:child_process');
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
-/* ob-kit.js dans un contexte neuf. opts.lang : 'fr' | 'en' | 'es' ; opts.maintenant : horloge figée ; opts.document : faux DOM. */
+/* ob-kit.js dans un contexte neuf. opts.lang : 'fr' | 'en' | 'es' ; opts.maintenant : horloge figée ; opts.document : faux DOM ;
+   opts.fenetre : propriétés de window à simuler. */
 function chargerKit(opts = {}) {
   const ctx = { console, Intl, Date, Math, JSON, Object, Array, String, Number, RegExp, isFinite, parseFloat };
   ctx.window = ctx;
   if (opts.lang) ctx.OB_I18N = { lang: opts.lang };
   if (opts.obT) ctx.obT = opts.obT;
+  if (opts.fenetre) Object.assign(ctx, opts.fenetre); /* API de window à simuler (IntersectionObserver…) */
   if (opts.document) { ctx.document = opts.document; ctx.getComputedStyle = opts.getComputedStyle || (() => ({ fontSize: '16px' })); ctx.CSS = { supports: () => false }; }
   vm.createContext(ctx);
   vm.runInContext(read('ob-kit.js'), ctx, { filename: 'ob-kit.js' });

@@ -10,7 +10,7 @@ const CORE=['./','index.html','manifest.webmanifest','assets/app/icon-192.png','
 const SURF=['assets/surf/surfeur.webp?v=16','assets/surf/surfeuse.webp?v=16'];
 /* Polices embarquées (ob-type.css) : précachées dans le cache du code, jamais évincées, pour que le premier
    lancement hors ligne ne retombe pas sur une police du système (DIRECTION.md § 3). */
-const FONTS=['assets/fonts/fraunces-latin-opsz-normal.woff2','assets/fonts/figtree-latin-wght-normal.woff2','assets/fonts/fraunces-latin-opsz-italic.woff2'];
+const FONTS=['assets/fonts/figtree-latin-wght-normal.woff2','assets/fonts/barlow-condensed-latin-800-normal.woff2','assets/fonts/fraunces-latin-opsz-normal.woff2','assets/fonts/fraunces-latin-opsz-italic.woff2'];
 const CACHEABLE_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 
 self.addEventListener('install',event=>{

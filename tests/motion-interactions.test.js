@@ -164,22 +164,23 @@ test('petites touches : l’icône de l’onglet choisi fait un petit saut, une 
   assert.equal(e.anims.filter(a => a.el === e.icons.profile).length, 0, 'Jeu garde l’onglet Profil : pas de nouveau saut');
 });
 
-/* Entrée d’un bloc (arrive) : trois images, la première à opacité 0. */
-const arriving = a => Array.isArray(a.frames) && a.frames.length === 3 && +a.frames[0].opacity === 0 && a.frames[0].offset === 0;
+/* Entrée d’un bloc (arrive) : trois images, la première décalée de 14 px (jamais d’opacité : § 5.4). */
+const arriving = a => Array.isArray(a.frames) && a.frames.length === 3 && a.frames[0].transform === 'translate3d(0,14px,0)' && a.frames[0].offset === 0;
 test('petites touches : à la première arrivée sur Défis ou Jeu, les blocs entrent l’un après l’autre, une seule fois', () => {
   const e = motionEnv();
   e.window.go('challenges');
   const first = e.anims.filter(a => e.screens.challenges.children.includes(a.el));
   assert.equal(first.length, 7, 'les blocs de l’écran');
   /* DIRECTION.md § 5.4 : ni délai ni « fill:'backwards' » ; l’attente du rang est la première image tenue jusqu’à
-     son décalage (i × 26 ms), et au repos le bloc est visible. */
+     son décalage (i × 26 ms). Aucune image ne touche l’opacité : le bloc est visible pendant l’attente, et même si
+     l’horloge des animations n’avance pas (relecture du lot 0a). */
   first.forEach((a, i) => {
     assert.ok(!a.opts.delay && !a.opts.fill, 'aucun délai, aucun état gardé');
     assert.equal(a.opts.duration, 280 + i * 26, 'décalage court tenu dans l’animation');
     assert.ok(Math.abs(a.frames[1].offset * a.opts.duration - i * 26) < 0.01, 'première image tenue jusqu’au rang');
     assert.ok(a.opts.duration <= 600 && !a.opts.iterations, 'bref, sans boucle');
-    assert.ok(a.frames.every(f => Object.keys(f).every(k => k === 'transform' || k === 'opacity' || k === 'offset' || k === 'easing')));
-    assert.equal(+a.frames.at(-1).opacity, 1, 'finit visible');
+    assert.ok(a.frames.every(f => Object.keys(f).every(k => k === 'transform' || k === 'offset' || k === 'easing')), 'transform seulement, jamais d’opacité');
+    assert.equal(a.frames.at(-1).transform, 'translate3d(0,0,0)', 'finit au repos');
   });
   e.window.go('home'); e.anims.length = 0; e.window.go('challenges');
   assert.equal(e.anims.filter(a => e.screens.challenges.children.includes(a.el)).length, 0, 'pas de seconde entrée');

@@ -35,11 +35,23 @@
 @keyframes ob-rise{from{transform:translate3d(0,44px,0) scale(.96)}}
 @keyframes ob-sink-out{to{opacity:0;transform:translate3d(0,30px,0) scale(.97)}}
 
-/* ---------- Netteté : aucun texte au repos sur un calque transformé ----------
-   L’entrée des blocs d’un écran (fadeUp, base.css) gardait son état final « both » : chaque bloc restait un calque
-   transformé tant qu’on n’avait pas changé d’écran (accueil au premier lancement). « backwards » rend le texte au
-   calque de la page dès la fin de l’entrée ; le premier affichage est identique. Même chose pour « Ton espace ». */
-.screen.active>*,.ocean-hub{animation-fill-mode:backwards}
+/* ---------- Entrée des blocs d’un écran : visible au repos, aucun calque gardé ----------
+   L’entrée d’origine (fadeUp de base.css, « both », délais de 30 à 500 ms) partait d’une opacité 0 et la gardait
+   pendant le délai : si l’horloge des animations n’avance pas (app en arrière-plan, capture), le bloc restait
+   invisible (DIRECTION.md § 5.4 : l’audit a trouvé le Profil vide). Elle devient une montée seule, sans délai ni
+   état gardé : le bloc est visible à tout instant, simplement décalé de 16 px au départ, et rendu au calque de la
+   page à la fin (netteté du texte). La cascade tient dans les durées, de 280 à 380 ms selon le rang (§ 5.1).
+   Même chose pour « Ton espace » (hubIn d’ocean-hub.css). Mouvement réduit : animation:none!important (design.css,
+   base.css) passe toujours devant. */
+@keyframes ob-monte{from{transform:translate3d(0,16px,0)}}
+@keyframes ob-monte-hub{from{transform:translate3d(0,10px,0)}}
+:root .screen.active>*{animation:ob-monte var(--ob-t-tab) var(--ob-ease-out)}
+:root .screen.active>*:nth-child(2){animation-duration:.3s}
+:root .screen.active>*:nth-child(3){animation-duration:.32s}
+:root .screen.active>*:nth-child(4){animation-duration:.34s}
+:root .screen.active>*:nth-child(5){animation-duration:.36s}
+:root .screen.active>*:nth-child(n+6){animation-duration:var(--ob-t-zoom)}
+:root .ocean-hub{animation:ob-monte-hub var(--ob-t-page) var(--ob-ease-out)}
 
 /* ---------- Photo de la carte qui grandit vers la fiche, et retour (motion.js) ----------
    Un calque fixe posé sur le héros, animé en transform seulement ; les touchers le traversent. */
@@ -120,10 +132,10 @@ html.ob-tactile .ocean-v2 .tv-card:active, html.ob-tactile .ocean-v2 .tv-idea:ac
 /* Verdict « Bon pour toi » : la pastille se pose (elle arrive d’un peu plus haut, plus grande, et s’écrase d’un rien).
    Une fois, à l’arrivée des conditions (classe .ui-arrive posée par l’accueil et par Explorer). */
 @keyframes ob-land{0%{opacity:0;transform:translate3d(0,-9px,0) scale(1.2)}55%{opacity:1;transform:translate3d(0,1px,0) scale(.95)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-:root .ocean-v2 .ui-arrive .ui-verdict[data-v=bon]>b{animation:ob-land var(--ob-t-pop) var(--ob-ease-out) .1s backwards}
+:root .ocean-v2 .ui-arrive .ui-verdict[data-v=bon]>b{animation:ob-land var(--ob-t-pop) var(--ob-ease-out)}
 /* Tampon de culture gagné : il s’imprime (frappe courte, 360 ms). */
 @keyframes ob-stamp{0%{opacity:0;transform:scale(1.8) rotate(-24deg)}50%{opacity:1;transform:scale(.9) rotate(-8deg)}75%{transform:scale(1.04) rotate(-10deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
-:root .cult-stamp.is-fresh{animation:ob-stamp var(--ob-t-pop) var(--ob-ease-out) both}
+:root .cult-stamp.is-fresh{animation:ob-stamp var(--ob-t-pop) var(--ob-ease-out)}
 
 /* ---------- Indicateurs d’onglets qui coulissent (motion.js) ----------
    Barre du bas : la pastille déjà présente (#navPill) fait le trajet d’un onglet à l’autre ; au repos c’est le
@@ -138,7 +150,7 @@ html.ob-tactile .ocean-v2 .tv-card:active, html.ob-tactile .ocean-v2 .tv-idea:ac
 .ob-tab-ink{position:absolute;left:0;bottom:0;height:3px;border-radius:3px;background:var(--t-main);pointer-events:none;transform-origin:0 50%;opacity:0}
 #dTabs.ob-tab-move .dtab.active::after{opacity:0}
 /* Contenu de l’onglet : fondu court sans déplacement vertical (le contenu ne « tombe » plus à chaque onglet). */
-#detail .dcat{animation:ob-fade-in var(--ob-t-fade) var(--ob-ease-out) backwards}
+#detail .dcat{animation:ob-fade-in var(--ob-t-fade) var(--ob-ease-out)}
 
 /* ---------- Feuilles et fenêtres : montée en ressort, fond qui s’assombrit, sortie par le même chemin ---------- */
 /* Feuilles du bas (filtres d’Explorer, « Quand ? ») : elles montent avec le ressort léger et redescendent franchement.
@@ -158,12 +170,12 @@ body .oba.open .oba-card{transform:none;opacity:1;transition:transform var(--ob-
 /* Réglages, quiz et fenêtres du même gabarit : le voile s’assombrit, la carte monte en ressort ; à la fermeture
    (classe posée par motion.js) la carte redescend et les touchers passent déjà à l’écran du dessous. */
 .quiz-modal.open,.aqi.open{animation:ob-fade-in var(--ob-t-sheet) var(--ob-ease-out)}
-.quiz-modal.open>.quiz-card,.aqi.open>.aqi-card{animation:ob-fade-in var(--ob-t-fade) ease-out backwards,ob-rise var(--ob-t-sheet) var(--ob-spring) backwards}
+.quiz-modal.open>.quiz-card,.aqi.open>.aqi-card{animation:ob-fade-in var(--ob-t-fade) ease-out,ob-rise var(--ob-t-sheet) var(--ob-spring)}
 .quiz-modal.ob-closing,.aqi.ob-closing{animation:ob-fade-out var(--ob-t-exit) ease forwards;pointer-events:none}
 .quiz-modal.ob-closing>.quiz-card,.aqi.ob-closing>.aqi-card{animation:ob-sink-out var(--ob-t-exit) var(--ob-ease-in) forwards}
 /* Formulaire de voyage et fenêtres <dialog> : même montée, même voile. À la fermeture, motion.js laisse une copie
    inerte redescendre (.ob-ghost) pendant que le voile s’éclaircit (.ob-ghost-back). */
-:root .ocean-v2 .trip-dialog[open]{animation:ob-fade-in var(--ob-t-fade) ease-out backwards,ob-rise var(--ob-t-sheet) var(--ob-spring) backwards}
+:root .ocean-v2 .trip-dialog[open]{animation:ob-fade-in var(--ob-t-fade) ease-out,ob-rise var(--ob-t-sheet) var(--ob-spring)}
 :root .ocean-v2 .trip-dialog[open]::backdrop{animation:ob-fade-in var(--ob-t-sheet) var(--ob-ease-out)}
 :root .ocean-v2 dialog.trip-dialog.ob-ghost[open]{position:fixed;inset:0;z-index:3000;margin:auto;animation:none;pointer-events:none}
 .ob-ghost-back{position:fixed;inset:0;z-index:2999;pointer-events:none;background:color-mix(in srgb,var(--t-scrim) 66%,transparent)}
@@ -180,7 +192,7 @@ body .oba.open .oba-card{transform:none;opacity:1;transition:transform var(--ob-
 #detail .db-v.db-wait{position:relative;color:transparent;-webkit-user-select:none;user-select:none;min-height:18px}
 #detail .db-v.db-wait::before{content:"";position:absolute;left:0;top:50%;width:min(132px,78%);height:10px;margin-top:-5px;border-radius:5px;background:var(--t-tint);animation:ob-wait 1.3s ease-in-out infinite}
 /* La valeur arrivée se pose en fondu (une seule fois : la classe d’attente vient d’être retirée). */
-#detail .db-v:not(.db-wait){animation:ob-fade-in var(--ob-t-fade) var(--ob-ease-out) backwards}
+#detail .db-v:not(.db-wait){animation:ob-fade-in var(--ob-t-fade) var(--ob-ease-out)}
 
 /* ---------- Images : fond de couleur réservé pendant le chargement ---------- */
 .guide-spirit-cover{background-color:var(--t-tint)}
@@ -208,7 +220,7 @@ html.ob-touch :focus-visible:not(input):not(textarea):not(select):not([contented
   @keyframes ob-depth-x{from{translate:-4.5% 0}to{translate:4.5% 0}}
   @media (prefers-reduced-motion:no-preference){
     body:not(.reduce-motion) .tv-idea{view-timeline:--ob-idea inline}
-    body:not(.reduce-motion) .tv-idea>img{scale:1.1;animation:ob-depth-x linear both;animation-timeline:--ob-idea;animation-range:cover}
+    body:not(.reduce-motion) .tv-idea>img{scale:1.1;animation:ob-depth-x linear;animation-timeline:--ob-idea;animation-range:cover}
   }
 }
 

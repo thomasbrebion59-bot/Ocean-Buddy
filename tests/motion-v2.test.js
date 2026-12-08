@@ -46,7 +46,7 @@ test('jetons : les nouvelles règles passent par les courbes communes, jamais pa
     const [, y1, , y2] = m[1].split(',').map(Number);
     assert.ok(y1 <= 1 && y2 <= 1, 'courbe à rebond hors jeton : cubic-bezier(' + m[1] + ')');
   }
-  for (const use of ['.sd-sheet.in{transition:transform var(--ob-t-sheet) var(--ob-spring)}', 'ob-rise var(--ob-t-sheet) var(--ob-spring) backwards', 'transition:transform var(--ob-t-release) var(--ob-spring)'])
+  for (const use of ['.sd-sheet.in{transition:transform var(--ob-t-sheet) var(--ob-spring)}', 'ob-rise var(--ob-t-sheet) var(--ob-spring)', 'transition:transform var(--ob-t-release) var(--ob-spring)'])
     assert.ok(css.includes(use), use);
 });
 
@@ -248,7 +248,7 @@ test('mouvement réduit et rideau de démarrage : ni appui, ni onde, ni rebond, 
   assert.ok(css.includes('body.reduce-motion .sd-sheet:not(.in){opacity:0}'));
   /* La profondeur des photos ne s’applique ni au réglage du téléphone ni à celui de l’app. */
   const depth = css.slice(css.indexOf('@supports (view-timeline:--ob-idea inline)'));
-  assert.match(depth, /@media \(prefers-reduced-motion:no-preference\)\{\s*body:not\(\.reduce-motion\) \.tv-idea\{view-timeline:--ob-idea inline\}\s*body:not\(\.reduce-motion\) \.tv-idea>img\{scale:1\.1;animation:ob-depth-x linear both;animation-timeline:--ob-idea;animation-range:cover\}/);
+  assert.match(depth, /@media \(prefers-reduced-motion:no-preference\)\{\s*body:not\(\.reduce-motion\) \.tv-idea\{view-timeline:--ob-idea inline\}\s*body:not\(\.reduce-motion\) \.tv-idea>img\{scale:1\.1;animation:ob-depth-x linear;animation-timeline:--ob-idea;animation-range:cover\}/);
 });
 
 /* ---------- Récompenses ---------- */
@@ -279,8 +279,8 @@ test('favori : le cœur bat et éclate en huit particules courtes, une fois ; le
 
 test('verdict « Bon pour toi » qui se pose, tampon qui s’imprime : une fois, sous 380 ms', () => {
   assert.match(css, /@keyframes ob-land\{0%\{opacity:0;transform:translate3d\(0,-9px,0\) scale\(1\.2\)\}55%\{opacity:1;transform:translate3d\(0,1px,0\) scale\(\.95\)\}100%\{opacity:1;transform:translate3d\(0,0,0\) scale\(1\)\}\}/);
-  assert.match(css, /:root \.ocean-v2 \.ui-arrive \.ui-verdict\[data-v=bon\]>b\{animation:ob-land var\(--ob-t-pop\) var\(--ob-ease-out\) \.1s backwards\}/, 'seulement « bon », seulement à l’arrivée des conditions');
-  assert.match(css, /:root \.cult-stamp\.is-fresh\{animation:ob-stamp var\(--ob-t-pop\) var\(--ob-ease-out\) both\}/);
+  assert.match(css, /:root \.ocean-v2 \.ui-arrive \.ui-verdict\[data-v=bon\]>b\{animation:ob-land var\(--ob-t-pop\) var\(--ob-ease-out\)\}/, 'seulement « bon », seulement à l’arrivée des conditions ; sans délai ni « backwards » (§ 5.4)');
+  assert.match(css, /:root \.cult-stamp\.is-fresh\{animation:ob-stamp var\(--ob-t-pop\) var\(--ob-ease-out\)\}/);
   assert.match(css, /@keyframes ob-stamp\{0%\{opacity:0;transform:scale\(1\.8\) rotate\(-24deg\)\}/);
   /* Plus précises que les règles des écrans (ui-v2.css, ui-listes.css, cultures.css), chargées après motion.css. */
   assert.match(read('ui-listes.css'), /\.ocean-v2 \.exl-live\.ui-arrive>\.ui-verdict>b\{animation:exl-pop/);
@@ -313,8 +313,8 @@ test('feuilles et fenêtres : montée en ressort, fond qui s’assombrit, sortie
   assert.ok(css.includes('body .sd-sheet.in{transition:transform var(--ob-t-sheet) var(--ob-spring)}'));
   assert.match(css, /body \.sd-sheet\{transition:transform var\(--ob-t-exit\) var\(--ob-ease-in\);box-shadow:[^}]*,0 64px 0 0 var\(--t-card\)\}/, 'sortie franche ; le ressort ne laisse jamais voir le fond sous la feuille');
   assert.ok(css.includes('body .sd-sheet-back.in{transition:opacity var(--ob-t-sheet) var(--ob-ease-out)}'));
-  assert.ok(css.includes('.quiz-modal.open>.quiz-card,.aqi.open>.aqi-card{animation:ob-fade-in var(--ob-t-fade) ease-out backwards,ob-rise var(--ob-t-sheet) var(--ob-spring) backwards}'));
-  assert.ok(css.includes(':root .ocean-v2 .trip-dialog[open]{animation:ob-fade-in var(--ob-t-fade) ease-out backwards,ob-rise var(--ob-t-sheet) var(--ob-spring) backwards}'));
+  assert.ok(css.includes('.quiz-modal.open>.quiz-card,.aqi.open>.aqi-card{animation:ob-fade-in var(--ob-t-fade) ease-out,ob-rise var(--ob-t-sheet) var(--ob-spring)}'));
+  assert.ok(css.includes(':root .ocean-v2 .trip-dialog[open]{animation:ob-fade-in var(--ob-t-fade) ease-out,ob-rise var(--ob-t-sheet) var(--ob-spring)}'));
   assert.ok(css.includes(':root .ocean-v2 .trip-dialog[open]::backdrop{animation:ob-fade-in var(--ob-t-sheet) var(--ob-ease-out)}'));
   assert.match(css, /@keyframes ob-rise\{from\{transform:translate3d\(0,44px,0\) scale\(\.96\)\}\}/, 'la montée ne touche pas à l’opacité : passer en mouvement réduit fenêtre ouverte ne rejoue rien');
   /* Les feuilles d’Explorer sont retirées 320 ms après la fermeture : la sortie (200 ms) tient dedans. */

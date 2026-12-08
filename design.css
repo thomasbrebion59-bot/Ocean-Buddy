@@ -167,13 +167,13 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.6px}svg{flex-shrink:0}
   *,*::before,*::after{animation:none!important;scroll-behavior:auto!important;
     transition-property:opacity,color,background-color,border-color,fill,stroke,box-shadow,visibility!important;transition-duration:.16s!important;transition-delay:0s!important;transition-timing-function:ease-out!important}
   .ob-fade,.onb-step.active,.quiz-modal.open,.aqi.open,.quiz-modal.ob-closing,.aqi.ob-closing,.quiz-modal.open>.quiz-card,.aqi.open>.aqi-card,.quiz-modal.ob-closing>.quiz-card,.aqi.ob-closing>.aqi-card,.cult-sheet.is-in,#detail .dcat,#home .hcat,#detail .db-v:not(.db-wait),.obf-zone:not([hidden]),.hf-plus-body:not([hidden]),details.chal-why[open]>span,.msg{
-    animation:ob-fade-in .16s ease-out backwards!important}
+    animation:ob-fade-in .16s ease-out!important}
   .quiz-modal.ob-closing,.aqi.ob-closing,.quiz-modal.ob-closing>.quiz-card,.aqi.ob-closing>.aqi-card{animation:ob-fade-out .16s ease-out forwards!important}
 }
 .reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{animation:none!important;scroll-behavior:auto!important;
   transition-property:opacity,color,background-color,border-color,fill,stroke,box-shadow,visibility!important;transition-duration:.16s!important;transition-delay:0s!important;transition-timing-function:ease-out!important}
 .reduce-motion :is(.ob-fade,.onb-step.active,.quiz-modal.open,.aqi.open,.quiz-modal.open>.quiz-card,.aqi.open>.aqi-card,.cult-sheet.is-in,#detail .dcat,#home .hcat,#detail .db-v:not(.db-wait),.obf-zone:not([hidden]),.hf-plus-body:not([hidden]),details.chal-why[open]>span,.msg){
-  animation:ob-fade-in .16s ease-out backwards!important}
+  animation:ob-fade-in .16s ease-out!important}
 .reduce-motion :is(.quiz-modal.ob-closing,.aqi.ob-closing,.quiz-modal.ob-closing>.quiz-card,.aqi.ob-closing>.aqi-card){animation:ob-fade-out .16s ease-out forwards!important}
 /* Final interaction and responsive refinements. */
 .mobile-search{display:none}

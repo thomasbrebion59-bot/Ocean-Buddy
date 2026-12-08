@@ -10,11 +10,11 @@
  * (jamais un trait fin). OBKit.picto(nom) lit ensuite cette table de façon synchrone : aucun « onerror » en chaîne.
  *
  * Formes (elles disent au médaillon comment poser l'image) :
- *   medaillon : picto commandé, rond et peint, fond transparent (object-fit: contain) ;
- *   peint     : peinture carrée du dépôt (assets/fiche, assets/ui/sports…), recadrée en rond ;
- *   plat      : pictogramme plein de l'ancien jeu (assets/pictos/pictos), posé sur un disque sable : repli quand aucune
+ *   medaillon : picto commandé, scène peinte qui remplit le carré aux coins doux (§ 4.3, object-fit: cover) ;
+ *   peint     : peinture carrée du dépôt (assets/fiche, assets/ui/sports…), dans le carré aux coins doux du § 4.3 ;
+ *   plat      : pictogramme plein de l'ancien jeu (assets/pictos/pictos), posé sur fond sable : repli quand aucune
  *               peinture ne convient ; il reste plein, jamais un trait fin ;
- *   scene     : grande scène (états vides, cartes de fin), jamais recadrée en rond.
+ *   scene     : grande scène (états vides, cartes de fin), jamais recadrée en vignette.
  *
  * Fichiers déjà présents à l'adresse attendue mais qui sont l'ANCIEN jeu (sports et niveaux plats que PICTOS.md
  * remplace) : reconnus par leur empreinte (ANCIENS) et traités comme « pas encore livrés ».

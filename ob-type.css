@@ -2,9 +2,11 @@
 /* Typographie d'Ocean Buddy (DIRECTION.md § 3, lot 0a). Fichier des lots 0a et 0b seulement.
    - Polices embarquées dans assets/fonts/ (plus de Google Fonts) : Fraunces variable (axes opsz et wght, romain et
      italique) pour les titres, Figtree variable (wght) pour tout le reste. Sous-ensembles latin et latin étendu
-     (français, anglais, espagnol), chacun borné par son unicode-range. Deux préchargements dans index.html :
-     Fraunces romain et Figtree romain (latin). L'italique de Fraunces n'est pas préchargé.
-   - Barlow Condensed (700, 800, 900) reste déclarée, sans préchargement, pour les écrans pas encore refaits qui
+     (français, anglais, espagnol), chacun borné par son unicode-range. Deux préchargements dans index.html, des
+     polices que le premier affichage emploie : Figtree romain et Barlow Condensed 800 (rangée des cultures, attendue
+     par le rideau). Fraunces romain revient en préchargement avec l'accueil refait (lot A, DIRECTION.md § 12) ;
+     l'italique de Fraunces n'est jamais préchargé.
+   - Barlow Condensed (700, 800, 900) reste déclarée pour les écrans pas encore refaits qui
      l'appellent encore par son nom (jeu, carnet de voyage, guide, hub, canevas des badges) : sans elle ils
      retomberaient sur Arial ou Impact. Le lot Z la retire avec ses derniers usages.
    - Échelle : unité --ob-u (1rem, ou 16/17 rem sous iOS, où la base suit le réglage du téléphone), tailles de

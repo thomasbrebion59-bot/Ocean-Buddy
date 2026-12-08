@@ -57,7 +57,7 @@ test('mouvement réduit : les seules animations gardées sont des fondus purs de
   for (const css of [reduceMedia, reduceClass]) {
     const kept = [...css.matchAll(/animation:([^;}]+)!important/g)].map(m => m[1].trim()).filter(v => v !== 'none');
     assert.ok(kept.length >= 2, 'des fondus sont gardés');
-    for (const v of kept) assert.match(v, /^ob-fade-(in|out) \.16s ease-out (backwards|forwards)$/, 'fondu pur : ' + v);
+    for (const v of kept) assert.match(v, /^ob-fade-(in|out) \.16s ease-out( forwards)?$/, 'fondu pur, sans « backwards » (§ 5.4) : ' + v);
     for (const sel of ['.quiz-modal.open', '#detail .dcat', '.obf-zone:not([hidden])', '.cult-sheet.is-in', '.ob-fade'])
       assert.ok(css.includes(sel), 'fondu gardé pour ' + sel);
   }
@@ -192,7 +192,9 @@ test('polish.css : la parallaxe liée au défilement reste derrière @supports (
 /* ---------- Netteté ---------- */
 test('netteté : aucun bloc d’écran ne reste sur un calque transformé après son entrée', () => {
   assert.match(read('base.css'), /\.screen\.active>\*\{animation:fadeUp \.55s both/, 'règle d’origine (état final gardé)');
-  assert.match(motionCss, /\.screen\.active>\*,\.ocean-hub\{animation-fill-mode:backwards\}/, 'corrigée : l’état final n’est plus gardé');
+  /* Corrigée : montée seule, sans délai ni état gardé (ni « both », ni « backwards », DIRECTION.md § 5.4). */
+  assert.match(motionCss, /:root \.screen\.active>\*\{animation:ob-monte var\(--ob-t-tab\) var\(--ob-ease-out\)\}/, 'l’état final n’est plus gardé');
+  assert.match(motionCss, /:root \.ocean-hub\{animation:ob-monte-hub var\(--ob-t-page\) var\(--ob-ease-out\)\}/);
   const order = [...read('index.html').matchAll(/href="([\w-]+\.css)/g)].map(m => m[1]);
   assert.ok(order.indexOf('motion.css') > order.indexOf('base.css') && order.indexOf('motion.css') > order.indexOf('ocean-hub.css'), 'motion.css passe après');
 });

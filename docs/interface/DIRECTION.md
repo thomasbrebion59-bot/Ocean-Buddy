@@ -1068,6 +1068,15 @@ Points de la critique que je n'ai pas repris tels quels, avec la raison en une l
 | Bouton son de la story « absent ou coupé » | Coupé par défaut, bouton présent seulement si un son existe | C'est ce que dit VIS-LE-AVANT § 4. |
 | Zoom unique de l'accueil ou Ken Burns au glisser | Proposition : un tour automatique de 5 photos puis arrêt | Elle revient sur la décision du 3 décembre : elle attend l'accord de Thomas (question 2). |
 
+**Écarts du lot 0a relevés par les relectures (8 décembre) et tranchés ici :**
+
+| Règle écrite | Ce que fait le lot 0a | Pourquoi |
+|---|---|---|
+| § 3 : « deux préchargements (Fraunces romain, Figtree romain) » | Préchargés : Figtree romain et **Barlow Condensed 800** ; Fraunces romain n'est plus préchargé (toujours déclaré et précaché) | Aucun élément de l'accueil ni de la barre n'emploie encore Fraunces au premier affichage : son fichier (67 Ko) concurrençait la photo du héros pour rien. Barlow 800 est la police qu'attend le rideau (`home-feed.js`) pour la rangée des cultures. Le préchargement de Fraunces revient dans la livraison du lot A, quand l'accueil aura un titre en Fraunces ; la règle « deux au plus » est tenue. |
+| § 3 : `--as-condensed` devient Figtree 800 | `--as-condensed` reste Barlow Condensed (embarquée), **exception provisoire** | La rangée des cultures de l'accueil cale le corps de chaque mot sur les avances des lettres de Barlow (`cultures-boot.js`) : en Figtree, 65 mots sur 90 déborderaient. Le passage se fait avec le lot qui refait cette rangée (lot A). À confirmer par Thomas (question 9). |
+| § 9.1 : le lot 0a pose les balises des fichiers, « y compris ceux, vides, des lots suivants » ; règle de démarrage : « aucun lot ne charge de code ou de réseau au démarrage pour un écran qui n'est pas l'accueil » | Les balises vides restent (17 scripts et 2 feuilles de quelques centaines d'octets, que des commentaires) | Elles évitent que deux lots écrivent dans le `<head>` en même temps. Elles n'exécutent aucun code ; leur coût est mesuré nul (`check:boot` 5/5, rideau levé dans le bruit d'avant le lot). La règle de démarrage vise le code qui s'exécute : chaque lot qui remplit un de ces fichiers doit la tenir (chargement différé si l'écran n'est pas l'accueil), et le lot Z retire les balises restées vides. |
+| § 2.3 : « tout texte posé à nu tient dans les 40 % bas » | Dans le kit, le plateau du voile **suit la boîte du texte** (80 % sous le texte, fondu de 64 px au-dessus pour le héros, 56 px pour les cartes) | Même garantie de lecture, mesurée par `tests/photo-contraste.test.mjs` à 390 et 430 px, sur blanc et sur les images livrées (9,2:1 pour le sable, 6,4:1 pour le soleil) ; un titre de héros sur deux lignes ne tenait pas dans 40 %. La règle de densité du § 4.1 (45 % de photo libre) reste mesurée à part. La story n'a pas encore de gabarit dans le kit : elle entre dans ce test avec son lot. |
+
 ---
 
 ## 13. Questions pour Thomas
@@ -1082,6 +1091,7 @@ Aucune ne bloque le lot 0a. Ma recommandation est donnée à chaque fois.
 6. **Version App Store et Google Play** : « Continuer avec Apple » et l'ouverture directe des liens dans l'app demandent une nouvelle version native. À prévoir quand ?
 7. **Rubrique « Questions » de Tribu** : je la retire de l'écran tant qu'aucun service ne la sert. D'accord ?
 8. **Onglet actif à 44 px** (au lieu de 34 dans `PICTOS.md`) : le médaillon dépasse de la barre, c'est plus vivant. D'accord ?
+9. **Rangée des cultures en Barlow Condensed jusqu'au lot A** (`--as-condensed`, § 12) : en Figtree, 65 mots sur 90 déborderaient tant que la rangée n'est pas refaite. Recommandation : garder Barlow jusqu'au lot A, puis la retirer.
 
 ---
 

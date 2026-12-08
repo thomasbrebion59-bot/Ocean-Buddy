@@ -82,8 +82,10 @@ test('HTML entièrement lu : settle() attend toujours document.fonts.ready (nati
 });
 
 /* Lot 0a (DIRECTION.md § 3) : polices embarquées. Le premier affichage ne dépend plus de Google Fonts (le premier
-   lancement hors ligne ne retombe plus sur Georgia) ; deux préchargements au plus (Fraunces et Figtree romains),
-   l'italique de Fraunces jamais préchargé ; chaque police en font-display:swap, donc settle() ne bloque jamais sur
+   lancement hors ligne ne retombe plus sur Georgia) ; deux préchargements au plus, et seulement de polices que le
+   premier affichage emploie : Figtree romain, et Barlow Condensed 800 que le rideau attend (home-feed.js) pour la
+   rangée des cultures. Fraunces romain n'est pas préchargé tant que l'accueil n'a aucun titre en Fraunces (§ 12 :
+   il revient avec le lot A) ; l'italique de Fraunces jamais préchargé ; chaque police en font-display:swap, donc settle() ne bloque jamais sur
    un fichier absent ; les fichiers préchargés sont ceux que déclare ob-type.css (même adresse, pas de double
    téléchargement) et le service worker les garde. */
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -91,7 +93,12 @@ test('polices locales : aucune police distante, deux préchargements au plus, m�
   const html = read('index.html'), type = read('ob-type.css');
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   const pre = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin>/g)].map(m => m[1]);
-  assert.deepEqual(pre, ['assets/fonts/fraunces-latin-opsz-normal.woff2', 'assets/fonts/figtree-latin-wght-normal.woff2']);
+  assert.ok(pre.length <= 2, 'deux préchargements au plus');
+  assert.deepEqual(pre, ['assets/fonts/figtree-latin-wght-normal.woff2', 'assets/fonts/barlow-condensed-latin-800-normal.woff2']);
+  /* Chaque police préchargée est bien attendue par le rideau de l'accueil (sinon elle concurrence la photo du héros). */
+  const feed = read('home-feed.js');
+  assert.match(feed, /const FIG='700 16px "Figtree"'/);
+  assert.match(feed, /'800 24px "Barlow Condensed"'\]/, 'le rideau attend Barlow Condensed 800');
   assert.doesNotMatch(html, /rel="preload"[^>]*italic/, 'l’italique de Fraunces n’est pas préchargé');
   for (const f of pre) {
     assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);

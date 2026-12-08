@@ -29,7 +29,8 @@
 /* Peinture du dépôt (repli) et photo : même carré arrondi, sans liseré. */
 .ob-medal--peint,.ob-medal--photo{--ob-medal-fond:var(--ob-carte-2)}
 .ob-medal--peint img,.ob-medal--photo img{object-fit:cover}
-/* Pictogramme plein de l'ancien jeu (repli) : posé sur un disque sable, jamais en trait fin. */
+/* Pictogramme plein de l'ancien jeu (repli provisoire, tant que la scène commandée manque) : posé dans le même carré
+   aux coins doux (22 %), sur fond sable, jamais en trait fin. */
 .ob-medal--plat{--ob-medal-fond:var(--ob-sable);--ob-medal-ombre:0 2px 6px var(--ob-ombre-page)}
 .ob-medal--plat img{width:72%;height:72%;border-radius:0}
 .ob-medal--actif{scale:1.12;--ob-medal-ombre:0 0 0 2.5px var(--ob-sport),0 4px 10px var(--ob-ombre-page)}
@@ -96,7 +97,7 @@ html.ob-grand-texte .ob-hero__phrase{-webkit-line-clamp:1}
   text-decoration:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale var(--ob-t-press) var(--ob-ease-out)}
 .ob-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ob-voile);opacity:0;pointer-events:none;transition:opacity var(--ob-t-press) var(--ob-ease-out)}
 .ob-btn:active:not(:disabled){scale:.97}
-.ob-btn:active:not(:disabled)::after{opacity:.08}
+.ob-btn:active:not(:disabled)::after{opacity:.06}
 .ob-btn:disabled{opacity:.5;cursor:default}
 .ob-btn__lib{min-width:0}
 .ob-btn--principal{display:flex;width:100%;min-height:52px;background:var(--ob-corail);color:var(--ob-sur-corail);box-shadow:0 8px 20px color-mix(in srgb,var(--ob-corail) 30%,transparent)}
@@ -280,7 +281,9 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 .ob-vide__scene{position:relative;margin-bottom:26px}
 .ob-vide__img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--ob-r-carte);background:var(--ob-carte-2);box-shadow:0 12px 30px var(--ob-ombre-page)}
 /* Poulpy posé par-dessus, débordant du coin bas droit : la scène reste intacte, Poulpy aussi (jamais redessiné). */
-.ob-vide__poulpy{position:absolute;right:-6px;bottom:-30px;width:96px;height:96px;object-fit:contain;animation:ob-kit-respire 4s ease-in-out infinite;transform-origin:50% 90%}
+.ob-vide__poulpy{position:absolute;right:-6px;bottom:-30px;width:96px;height:96px;object-fit:contain;animation:ob-kit-respire 4s ease-in-out infinite paused;transform-origin:50% 90%}
+/* Respiration de Poulpy (§ 5.6) : seulement à l'écran et l'app au premier plan (.ob-vu, OBKit.vivant). */
+.ob-vide__poulpy.ob-vu{animation-play-state:running}
 @keyframes ob-kit-respire{50%{scale:1.02}}
 .ob-vide__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);color:var(--ob-encre);text-wrap:balance;padding-right:72px}
 .ob-vide__titre em,.ob-feuille__titre em{font-style:italic;color:var(--ob-corail-texte)}
@@ -342,6 +345,12 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
   .ob-pastille__corps,.ob-btn--secondaire,.ob-btn--rond{box-shadow:inset 0 0 0 2px var(--ob-encre)}
   .ob-pastille--non .ob-pastille__corps{box-shadow:inset 0 0 0 2px var(--ob-encre);color:var(--ob-encre)}
   .ob-medal--actif,.ob-medal-lib[aria-pressed="true"] .ob-medal{--ob-medal-ombre:0 0 0 3px var(--ob-sport)}
+}
+
+/* ---------- Réduire la transparence (§ 11) : le voile de fond des feuilles passe de 45 à 70 % ----------
+   (--ob-verre devient opaque dans activity-theme.css.) */
+@media (prefers-reduced-transparency:reduce){
+  .ob-feuille-voile{background:color-mix(in srgb,var(--ob-voile) 70%,transparent)}
 }
 
 /* ---------- Réduire les animations (§ 5.4) : plus de zoom, de houle animée, de cascade, de rebond ni de reflet ---------- */

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kit Ocean Buddy (lot 0a)</title>
 <!-- Page de démonstration du kit (DIRECTION.md § 4 et § 9.4, lot 0a). Toutes les images viennent du dépôt.
-     Paramètres : ?mode=jour|nuit|immersion  &grand=1 (texte agrandi)  &lang=en|es  &feuille=1  &toast=1  &mesure=1
+     Paramètres : ?mode=jour|nuit|immersion  &grand=1 (texte agrandi)  &lang=en|es  &feuille=1  &toast=1  &mesure=1  &contraste=1  &cadre=390
      La mesure écrit dans #ob-mesures les cibles de moins de 44 px, les cibles qui se chevauchent et la part libre de chaque héros. -->
 <base href="../../">
 <script>
@@ -66,6 +66,14 @@
   var SRC = { fournisseur: 'Open-Meteo', date: now - 22 * MIN };
   var CLIMAT = { mois: new Date().getMonth() };
   var page = document.getElementById('k-page');
+  /* ?cadre=390 : la planche est rendue dans un cadre de cette largeur (Chrome sans écran ne descend pas sous 500 px) ;
+     le cadre renvoie ses mesures de contraste à cette page, qui les écrit dans #ob-contraste. */
+  if (q.get('cadre')) {
+    var p = new URLSearchParams(location.search), W = +q.get('cadre'); p.delete('cadre');
+    document.body.innerHTML = '<iframe title="Planche" style="border:0;display:block;width:' + W + 'px;height:' + (+q.get('h') || 844) + 'px" src="docs/maquettes/kit.html?' + p + '"></iframe><pre id="ob-contraste" aria-hidden="true"></pre>';
+    addEventListener('message', function (e) { if (e.data && e.data.obContraste) document.getElementById('ob-contraste').textContent = e.data.obContraste; });
+    return;
+  }
   if (mode === 'immersion') document.getElementById('k-racine').className = 'ob-immersion';
 
   function sec(titre, note, html) {
@@ -108,12 +116,12 @@
 
   /* 4.3 Médaillons */
   var sports = ['surf', 'plongee', 'kitesurf', 'baignade', 'paddle'], noms = { surf: 'Surf', plongee: 'Plongée', kitesurf: 'Kitesurf', baignade: 'Baignade', paddle: 'Paddle' };
-  html += sec('4.3 Médaillons peints', 'Conteneur neutre. Tant que les pictos commandés ne sont pas livrés, ob-pictos.json pointe vers la peinture la plus proche (recadrée en rond) ou un pictogramme plein sur disque sable.',
+  html += sec('4.3 Médaillons peints', 'Style « 2 · Plus vivant » (§ 4.3) : carré aux coins doux (22 % du côté), scène en cover, sans liseré. Tant que les scènes commandées ne sont pas livrées, ob-pictos.json pointe vers la peinture la plus proche (même carré) ou un pictogramme plein sur fond sable.',
     '<div class="k-ligne">' + ['xs', 's', 'sm', 'm', 'l', 'xl'].map(function (t) { return K.medal('chiffres/houle', { taille: t }); }).join('') + '</div><div style="height:16px"></div>' +
     '<div class="k-ligne">' + sports.map(function (s, i) { return K.medalLib('sports/' + s, { libelle: noms[s], sous: i === 0 ? 'Intermédiaire' : '', action: true, actif: i === 0, rang: i }); }).join('') + '</div><div style="height:12px"></div>' +
     '<div class="k-ligne">' + K.medal('alertes/courant-fort', { taille: 'm', danger: true }) + K.medal('faits/oursin', { taille: 'm' }) + K.medal('faits/la-fete', { taille: 'm', actif: true }) +
     K.medal(null, { photo: 'assets/spots/maldives-underwater-01.webp', taille: 'm' }) + K.medal('faits/especes', { taille: 'm', chargement: true }) + K.medal(null, { photo: 'assets/introuvable.webp', taille: 'm' }) + '</div>' +
-    '<p class="k-legende">Danger · plein sur sable · actif · photo · chargement · image manquante (disque, jamais de trait)</p>');
+    '<p class="k-legende">Danger · plein sur sable · actif · photo · chargement · image manquante (carré vide, jamais de trait)</p>');
 
   /* 4.6 Pastilles */
   html += sec('4.6 Pastilles', 'Visuel de 36 px, cible de 44 px. Le verdict a toujours son mot et sa source.',
@@ -217,7 +225,123 @@
     var heros = [].map.call(document.querySelectorAll('.ob-hero'), function (h) { return { classe: h.className.replace(/ ?ob-immersion/, ''), hauteur: Math.round(h.getBoundingClientRect().height), libre: K.mesureHero(h) }; });
     document.getElementById('ob-mesures').textContent = JSON.stringify({ mode: mode, grand: !!q.get('grand'), largeur: innerWidth, cibles: boites.length, petites: petites, chevauchements: chev, heros: heros }, null, 1);
   }
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setTimeout(mesurer, q.get('mesure') ? 300 : 900); });
+  /* Contraste du texte posé sur photo (DIRECTION.md § 2.3, test tests/photo-contraste.test.mjs). Pour chaque gabarit
+     (héros, cartes image), chaque élément qui porte du texte est lu à sa boîte réelle. Sous le texte, en trois lignes
+     (haut, milieu, bas de la boîte) et cinq colonnes : l'image (blanc pur, puis le pixel le plus clair de l'image livrée
+     sous ces points), puis chaque voile qui couvre le point (.ob-voile et ::before des blocs de texte, dégradés lus dans
+     le style calculé), puis le fond des ancêtres (verre, bouton). On garde le pire rapport. */
+  function contraste() {
+    function couleur(s) {
+      var m = /rgba?\(([^)]+)\)/.exec(s), v;
+      if (m) { v = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [v[0] / 255, v[1] / 255, v[2] / 255, v.length > 3 ? v[3] : 1]; }
+      m = /color\(srgb ([^)]+)\)/.exec(s);
+      if (m) { v = m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; }
+      return null;
+    }
+    function lum(c) { var f = function (x) { return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+    function rapport(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+    function pose(fond, c) { return [0, 1, 2].map(function (i) { return c[i] * c[3] + fond[i] * (1 - c[3]); }); }
+    /* Dégradé linéaire vertical (to top / to bottom) : arrêts de couleur, positions en px, % ou calc(% ± px). */
+    function hors(s) { var out = [], p = 0, cur = ''; for (var i = 0; i < s.length; i++) { var ch = s[i]; if (ch === '(') p++; if (ch === ')') p--; if (ch === ',' && !p) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; }
+    function pos(t, h) {
+      var m = /^calc\(([\d.]+)%\s*([+-])\s*([\d.]+)px\)$/.exec(t); if (m) return h * m[1] / 100 + (m[2] === '-' ? -1 : 1) * m[3];
+      if (/%$/.test(t)) return h * parseFloat(t) / 100; if (/px$/.test(t)) return parseFloat(t); return null;
+    }
+    function degrade(img, h) {
+      var m = /^linear-gradient\((.*)\)$/.exec(img.trim()); if (!m) return null;
+      var parts = hors(m[1]), sens = 'bottom';
+      if (/^to (top|bottom)$/.test(parts[0])) { sens = parts.shift().slice(3); } else if (/^(\d|to |-)/.test(parts[0])) return null;
+      var arrets = [];
+      parts.forEach(function (p) {
+        var c = /^((?:rgba?|color)\([^)]*\)|transparent)\s*(.*)$/.exec(p); if (!c) return;
+        var col = c[1] === 'transparent' ? [0, 0, 0, 0] : couleur(c[1]), ps = c[2] ? c[2].match(/calc\([^)]*\)|[^\s]+/g) : [];
+        if (!ps.length) arrets.push({ c: col, p: null }); else ps.forEach(function (x) { arrets.push({ c: col, p: pos(x, h) }); });
+      });
+      if (!arrets.length) return null;
+      if (arrets[0].p == null) arrets[0].p = 0;
+      if (arrets[arrets.length - 1].p == null) arrets[arrets.length - 1].p = h;
+      for (var i = 1; i < arrets.length; i++) { if (arrets[i].p == null) { var j = i; while (arrets[j].p == null) j++; for (var k = i; k < j; k++) arrets[k].p = arrets[i - 1].p + (arrets[j].p - arrets[i - 1].p) * (k - i + 1) / (j - i + 1); } if (arrets[i].p < arrets[i - 1].p) arrets[i].p = arrets[i - 1].p; }
+      return { sens: sens, arrets: arrets };
+    }
+    /* Couleur (prémultipliée) du dégradé à la hauteur y comptée depuis le haut de la boîte. */
+    function au(g, y, h) {
+      var t = g.sens === 'top' ? h - y : y, a = g.arrets, A, B;
+      if (t <= a[0].p) A = B = a[0]; else if (t >= a[a.length - 1].p) A = B = a[a.length - 1];
+      else for (var i = 1; i < a.length; i++) if (t <= a[i].p) { A = a[i - 1]; B = a[i]; break; }
+      var u = B.p > A.p ? (t - A.p) / (B.p - A.p) : 0, al = A.c[3] + (B.c[3] - A.c[3]) * u;
+      var pm = [0, 1, 2].map(function (k) { return A.c[k] * A.c[3] + (B.c[k] * B.c[3] - A.c[k] * A.c[3]) * u; });
+      return al > 0 ? [pm[0] / al, pm[1] / al, pm[2] / al, al] : [0, 0, 0, 0];
+    }
+    /* Calques de voile du gabarit : éléments .ob-voile et pseudo-éléments ::before/::after peints d'un dégradé. */
+    function calques(gab) {
+      var out = [];
+      [gab].concat([].slice.call(gab.querySelectorAll('*'))).forEach(function (el) {
+        if (el.closest('.ob-btn')) return;
+        var cs = getComputedStyle(el), r = el.getBoundingClientRect();
+        if (el !== gab && /linear-gradient/.test(cs.backgroundImage) && el.classList.contains('ob-voile')) { var g = degrade(cs.backgroundImage, r.height); if (g) out.push({ r: r, g: g, o: +cs.opacity }); }
+        ['::before', '::after'].forEach(function (ps) {
+          var p = getComputedStyle(el, ps);
+          if (p.content === 'none' || p.position !== 'absolute' || !/linear-gradient/.test(p.backgroundImage) || +p.opacity === 0) return;
+          var top = r.top + (parseFloat(p.top) || 0), bottom = r.bottom - (parseFloat(p.bottom) || 0), rr = { left: r.left + (parseFloat(p.left) || 0), right: r.right - (parseFloat(p.right) || 0), top: top, bottom: bottom, height: bottom - top };
+          var g2 = degrade(p.backgroundImage, rr.height); if (g2) out.push({ r: rr, g: g2, o: +p.opacity });
+        });
+      });
+      return out;
+    }
+    /* Pixel le plus clair de l'image livrée sous ces points (object-fit:cover). null si l'image n'est pas lisible. */
+    var toile = document.createElement('canvas'); toile.width = toile.height = 1;
+    var ctx = toile.getContext('2d', { willReadFrequently: true });
+    function pixel(img, x, y) {
+      if (!img || !img.complete || !img.naturalWidth) return null;
+      var r = img.getBoundingClientRect(), s = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      var sx = (x - r.left - (r.width - img.naturalWidth * s) / 2) / s, sy = (y - r.top - (r.height - img.naturalHeight * s) / 2) / s;
+      try { ctx.clearRect(0, 0, 1, 1); ctx.drawImage(img, Math.max(0, Math.min(img.naturalWidth - 1, sx)), Math.max(0, Math.min(img.naturalHeight - 1, sy)), 1, 1, 0, 0, 1, 1); var d = ctx.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; } catch (e) { return null; }
+    }
+    var lignes = [], lues = 0;
+    [].forEach.call(document.querySelectorAll('#k-page .ob-hero, #k-page .ob-carte-img'), function (gab) {
+      var nom = (gab.className.match(/ob-(?:hero|carte-img)--[\w-]+/) || [gab.className.split(' ')[0]])[0];
+      if (gab.querySelector('.ob-squel') || gab.classList.contains('ob-hero--chargement')) return;
+      var img = gab.querySelector('.ob-hero__img, .ob-carte-img__img'), cal = calques(gab), gr = gab.getBoundingClientRect();
+      var w = document.createTreeWalker(gab, NodeFilter.SHOW_TEXT), n, vus = new Set();
+      while ((n = w.nextNode())) {
+        var el = n.parentElement;
+        if (!n.nodeValue.trim() || vus.has(el) || el.closest('[hidden],svg,.ob-sr')) continue;
+        vus.add(el);
+        var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+        if (r.width < 1 || r.height < 1 || cs.visibility === 'hidden' || r.bottom <= gr.top || r.top >= gr.bottom) continue;
+        /* Fonds des ancêtres, du gabarit (exclu : l'image le couvre) jusqu'au texte. */
+        var anc = [], a = el;
+        while (a && a !== gab) { anc.unshift(a); a = a.parentElement; }
+        var texte = couleur(cs.color), pire = null;
+        [0.02, 0.5, 0.98].forEach(function (fy) {
+          [0.1, 0.3, 0.5, 0.7, 0.9].forEach(function (fx) {
+            var x = r.left + r.width * fx, y = r.top + r.height * fy;
+            [[1, 1, 1], pixel(img, x, y)].forEach(function (base, i) {
+              if (!base) return; if (i) lues++;
+              var fond = base;
+              cal.forEach(function (c) { if (x >= c.r.left && x <= c.r.right && y >= c.r.top && y <= c.r.bottom) { var v = au(c.g, y - c.r.top, c.r.height); v[3] *= c.o; fond = pose(fond, v); } });
+              anc.forEach(function (e) {
+                var s = getComputedStyle(e), bg = couleur(s.backgroundColor);
+                if (bg && bg[3] > 0) fond = pose(fond, [bg[0], bg[1], bg[2], bg[3] * +s.opacity]);
+                if (/linear-gradient/.test(s.backgroundImage)) { var er = e.getBoundingClientRect(), g = degrade(s.backgroundImage, er.height); if (g) fond = pose(fond, au(g, y - er.top, er.height)); }
+              });
+              var t = texte[3] < 1 ? pose(fond, texte) : texte.slice(0, 3), k = rapport(t, fond);
+              if (!pire || k < pire.k) pire = { k: k, base: i ? 'image' : 'blanc', clair: lum(t) > lum(fond) };
+            });
+          });
+        });
+        var fs = parseFloat(cs.fontSize);
+        lignes.push({ gabarit: nom, texte: n.nodeValue.trim().slice(0, 40), classe: el.className || el.tagName, taille: Math.round(fs * 10) / 10, rapport: Math.round(pire.k * 100) / 100, seuil: fs >= 24 ? 3 : 4.5, base: pire.base, clair: pire.clair,
+          bas: Math.round((gr.bottom - r.top) / gr.height * 100) });
+      }
+    });
+    var json = JSON.stringify({ largeur: innerWidth, contrasteAccru: matchMedia('(prefers-contrast:more)').matches, pixelsLus: lues, textes: lignes }, null, 1);
+    document.getElementById('ob-contraste').textContent = json;
+    if (window.parent !== window) window.parent.postMessage({ obContraste: json }, '*');
+  }
+  if (q.get('contraste')) page.insertAdjacentHTML('beforeend', '<pre id="ob-contraste" aria-hidden="true"></pre>');
+
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setTimeout(mesurer, q.get('mesure') ? 300 : 900); if (q.get('contraste')) setTimeout(contraste, 600); });
 })();
 </script>
 </body>

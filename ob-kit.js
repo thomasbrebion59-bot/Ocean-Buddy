@@ -538,19 +538,25 @@
     var r = racine || D;
     if (!W.IntersectionObserver) return;
     var max = W.navigator && W.navigator.deviceMemory && W.navigator.deviceMemory <= 4 ? 1 : 3;
-    var vus = [];
+    var vus = [], SEL = '.ob-kb,.ob-houle[data-vivante],.ob-vide__poulpy';
+    /* .ob-vu : à l'écran, dans le budget, et l'app au premier plan (§ 5.5). Relu à chaque entrée ou sortie d'écran
+       et à chaque passage en arrière-plan ou retour (visibilitychange). */
+    function appliquer() {
+      [].forEach.call(r.querySelectorAll(SEL), function (el) {
+        var k = vus.indexOf(el);
+        el.classList.toggle('ob-vu', k >= 0 && k < max && !D.hidden);
+      });
+    }
     var io = new W.IntersectionObserver(function (entrees) {
       entrees.forEach(function (e) {
         var i = vus.indexOf(e.target);
         if (e.isIntersecting && i < 0) vus.push(e.target);
         if (!e.isIntersecting && i >= 0) vus.splice(i, 1);
       });
-      [].forEach.call(r.querySelectorAll('.ob-kb,.ob-houle[data-vivante]'), function (el) {
-        var k = vus.indexOf(el);
-        el.classList.toggle('ob-vu', k >= 0 && k < max && !D.hidden);
-      });
+      appliquer();
     }, { threshold: 0.35 });
-    [].forEach.call(r.querySelectorAll('.ob-kb,.ob-houle[data-vivante]'), function (el) { io.observe(el); });
+    [].forEach.call(r.querySelectorAll(SEL), function (el) { io.observe(el); });
+    if (D.addEventListener) D.addEventListener('visibilitychange', appliquer);
     return io;
   }
 
