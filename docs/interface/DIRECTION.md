@@ -31,7 +31,7 @@ Ce qui a été vérifié pour écrire ce document : la maquette, l'accueil et la
 
 1. **On voit le lieu avant de lire un chiffre.** Chaque écran s'ouvre sur une image qui occupe au moins 40 % de la hauteur : une vraie photo du spot, ou une scène peinte de gens et de culture. Le texte vient après, une phrase à la fois.
 2. **Deux matières, jamais mélangées au hasard.** La *photo réelle* dit « c'est comme ça là-bas ». La *peinture* (gouache chaude, personnages adultes, lumière de fin de journée) dit « voilà comment on y vit ». Les pictos sont de petites scènes vivantes en carré aux coins doux (§ 4.3), pas des traits.
-3. **La nuit du lagon porte les images.** Tout ce qui touche une image (héros, story, barre d'onglets, feuilles posées sur une photo, onboarding) est posé sur un bleu lagon de nuit qui fait briller photos et médaillons crème. Les pages de lecture restent sur un sable chaud le jour.
+3. **La nuit du lieu porte les images.** Toute l'app est posée sur une nuit profonde teintée par le lieu affiché (§ 2.1) : la photo coule dans la page et les vignettes brillent comme des fenêtres. Le réglage « Plein soleil » passe en papier chaud à aplats pour lire dehors.
 4. **Tout bouge pour une raison.** La houle bat à la vraie période du spot, la marée monte à la vraie heure, le J-x bascule, le tampon se pose. Les photos respirent (zoom lent), mais seulement à l'écran et dans la liste fermée du § 5.6.
 5. **Poulpy accompagne, il ne coupe jamais la parole.** Il réagit en moins d'une seconde aux gestes utiles, puis il s'efface.
 
@@ -53,16 +53,15 @@ Ce qui a été vérifié pour écrire ce document : la maquette, l'accueil et la
 
 ### 2.1 Décision
 
-> **Palette EN RÉVISION (8 déc., nuit)** : Thomas demande des « couleurs type océan et voyage » (bleus profonds, turquoises de lagon, sable chaud, lumière dorée de fin de journée, corail en accent). Le DA teste 2 ou 3 palettes sur l'accueil et la fiche réels, avec les vignettes « Plus vivant », contrastes vérifiés. Thomas choisit sur **échantillons** (une capture accueil et une capture fiche par palette) ; la palette retenue remplace les valeurs ci-dessous. Jusque-là, les lots codent **uniquement avec les jetons `--ob-*`** (jamais de hex), pour que le changement de palette soit un simple remplacement de valeurs dans `activity-theme.css`.
+> **DÉCIDÉ (8 déc., nuit) : « Nuit du lieu », avec un mode « Plein soleil »** (Thomas : « je te laisse entre tes mains », sur la recommandation de l'intégrateur, après 3 tours d'échantillons critiqués ; planche finale `ambiances-v3/planche.png`). Cette décision **remplace** le reste de ce § 2.1 (Jour par défaut, sable chaud) partout où ils divergent ; les valeurs du § 2.2 seront remplacées par le lot « Ambiance ». Les surcharges validées servent de référence exacte : `docs/interface/ambiance/_amb-nuitlieu.css` et `.js` (Nuit du lieu), `_amb-affiche.css` (Plein soleil).
 
-
-La palette de `plein-de-vie.html` (lagon de nuit, turquoise, corail, soleil, sable) **est gardée** : elle sert les images et Thomas l'a jugée « pas mal ». Elle devient la palette de marque, en deux modes :
-
-- **Jour** (clair) : pages sur sable chaud, texte encre. C'est le mode par défaut quand le téléphone n'exprime pas de préférence : l'app se lit dehors, en plein soleil.
-- **Nuit au large** (sombre) : exactement la maquette.
-- **Zones d'immersion, sombres dans les deux modes** : héros, story, barre d'onglets, aperçu de carte, feuilles ouvertes par-dessus une photo, toasts, barre basse de fiche, en-tête d'Explorer, onboarding, écran de recherche. C'est ce qui donne à l'app son identité, même en mode Jour. Chacune porte la classe de portée **`.ob-immersion`**, qui réaffecte tous les jetons de page sur leur valeur Nuit (`--ob-fond`, `--ob-carte`, `--ob-carte-2`, `--ob-encre`, `--ob-encre-2`, `--ob-ligne`, `--ob-ligne-teinte`, `--ob-filet`, `--ob-*-texte`, `--ob-danger`, `--ob-ok`, `--ob-ombre`) et pose `--ob-sport: var(--ob-sport-nuit)`. Sans cette classe, un lien `--ob-lagon-texte` de jour posé sur la nuit ferait 2,7:1 : c'est interdit, et `ob-palette.test.mjs` vérifie les couples à l'intérieur de `.ob-immersion`.
-
-Réglage dans Profil > Réglages : Jour / Auto / Nuit (`localStorage oceanbuddy_theme`, attribut `html[data-theme]`). Tant que le lot Z n'est pas passé, `Auto` se comporte comme `Jour` (les écrans non refaits ne sont pas prêts pour le sombre).
+- **Nuit du lieu, par défaut, partout** : page sombre et profonde dont la **teinte vient de la photo du lieu affiché** (comme Apple Music avec les pochettes). Uluwatu donne un bleu océan profond, Maafushi un lagon sarcelle, Raja Ampat un émeraude de jungle. La photo du haut **se fond** dans la page (plus clair et plus cyan sur 150 à 200 px, puis la teinte s'approfondit) ; jamais de coupure nette. La teinte se propage à toute la page : cartes en verre teinté, barre d'onglets, boutons du haut, bulle Poulpy.
+  - **Teinte** : `OBKit.teinte(img|dom)` (nouveau, lot Ambiance) échantillonne la mer ou la végétation plutôt que la moyenne, ou lit `dom` des données (photos du mois, `mois.json`) ; **planchers** de saturation et de luminosité (jamais d'ardoise ni de gris, jamais de violet) ; le pétrole profond sert de teinte plancher pour une photo terne. Elle pose les variables `--ob-lieu-*` sur l'écran ; tous les jetons de page en dérivent. Transition de teinte de 400 ms entre deux lieux, aucune en mouvement réduit.
+  - **Texte** : sable (jamais blanc pur) ; **corail brique à texte blanc** = l'unique accent d'action par écran ; **or** réservé à un seul élément par écran (le mot du mois). Contrastes mesurés sur la teinte la plus claire possible après plancher.
+  - Les vignettes « Plus vivant » restent dorées et nettes, sans aucun filtre ni voile.
+- **Plein soleil** (réglage Profil > Réglages : « Nuit du lieu / Plein soleil / Auto », `localStorage oceanbuddy_theme`) : la direction **Affiche de voyage**. Papier chaud, vrais aplats lagon profond, sable et ocre passé ; bord en vague sous la photo ; mêmes règles d'accent. Pour lire dehors, en plein soleil. `Auto` suit la préférence claire/sombre du téléphone.
+- **`.ob-immersion`** reste la portée des zones posées sur une image ; en Nuit du lieu elle ne change presque rien, en Plein soleil elle garde les zones d'image sombres.
+- Défauts connus à corriger au lot Ambiance (relevés par le DA) : un seul placement pour les badges des vignettes (« Bon », points de sécurité, « Top en décembre » sur une ligne) ; tuiles Houle/Eau/Danger en verre teinté du lieu (pas en dalle marine opaque) ; plancher bleu océan en bas de page (vers `#0e2a44`, pas de marine neutre) ; crédit photo avec 10 à 12 px d'air ; voile d'accueil allégé à gauche ; pastilles de température des cartes pas coupées par la barre.
 
 ### 2.2 Jetons
 

@@ -1,0 +1,331 @@
+/* Ambiance « Affiche de voyage » v3 (id affiche). Surcharge seule, injectée par le banc docs/maquettes/_h-amb-affiche.html.
+   Ne modifie aucun fichier de l'app. L'alternative CLAIRE, lisible en plein soleil : papier chaud, aplats raffinés et
+   légèrement passés (lagon profond, sable, ocre rosé), comme une affiche de voyage moderne. La photo se termine par une
+   vague (jamais une ligne droite) qui ouvre sur le papier ; un seul accent par écran : le corail brique, texte blanc. */
+
+/* 1. Jetons de la direction */
+html:root{
+  --af-papier:#f4ecdd;       /* fond de page : papier d'affiche */
+  --af-papier-clair:#fbf6ec; /* cartes posées sur le papier, barre d'onglets */
+  --af-sable:#e8d3a8;        /* aplat sable */
+  --af-sable-doux:#efe2c6;   /* cartes discrètes sur papier */
+  --af-sable-clair:#f7ecd6;  /* texte clair sur lagon / photo */
+  --af-ocre:#d9b07a;         /* aplat chaud OCRE JAUNE passé (v5 : plus de saumon, se distingue nettement du corail brique) : le 3e aplat de l'affiche, une grande surface par écran, jamais un bouton */
+  --af-bord:#8c7b5f;         /* bord taupe chaud des cartes claires (3,6:1 sur papier) */
+  --af-lagon:#1f5c64;        /* aplat lagon profond */
+  --af-lagon-nuit:#163f46;   /* fond de la photo, titres sur papier */
+  --af-encre:#15363c;--af-encre-2:#4a5856;--af-encre-ocre:#3b4a48;
+  --af-corail:#c4472b;       /* le seul accent : action principale (blanc 4,90:1) */
+  --af-verre:color-mix(in srgb,#0f2f35 44%,transparent); /* verre sombre sur photo */
+
+  --ob-nuit:#163f46;--ob-nuit-2:#1f5c64;--ob-nuit-3:#2a6d74;--ob-sable:#f7ecd6;--ob-lagon:#5fb3ad;--ob-corail:#c4472b;--ob-sur-corail:#ffffff;
+  --ob-soleil:#e0a35f;--ob-danger-vif:#c9372c;--ob-voile:#0f2f35;--ob-corail-fonce:#c4472b;--ob-corail-fonce-2:#a93a23;--ob-blanc:#ffffff;
+  --ob-sport-nuit:#5fb3ad;
+  --ob-fond:#f4ecdd;--ob-carte:#fbf6ec;--ob-carte-2:#efe2c6;--ob-encre:#15363c;--ob-encre-2:#4a5856;--ob-ligne:#7d8a80;--ob-ligne-teinte:#6d7d76;
+  --ob-lagon-texte:#1d5961;--ob-corail-texte:#a3391f;--ob-soleil-texte:#7d4d12;--ob-danger:#a8291c;--ob-ok:#2a6a3e;
+  --ob-ombre:color-mix(in srgb,#163f46 16%,transparent);
+  --t-cream:#f4ecdd;--t-petrol:#1f5c64;--t-sun:#e0a35f;--t-on-main:#f7ecd6;--t-shadow:#163f46;--t-scrim:#0f2f35;
+  --t-danger:#a8291c;--t-ok:#2a6a3e;--t-warn:#7d4d12;--t-alert:#a3391f;
+  --k-blue:#dfe6dc;--k-blue-ink:#1d5961;--k-navy:#dfe6dc;--k-navy-ink:#163f46;--k-sand:#e8d3a8;--k-sand-ink:#5e4318;--k-coral:#f0d6c4;--k-coral-ink:#a3391f;
+  --k-grey:#e9e0cc;--k-grey-ink:#4a5856;--k-stone:#e9dcc2;--k-stone-ink:#5e4c32;
+  --a-surf:#1d5961;
+  /* vague de fin de photo : papier devant, ocre rosé qui affleure derrière */
+  --af-vague:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12C70 1 130 1 200 11S330 23 390 9V24H0Z' fill='%23f4ecdd'/%3E%3C/svg%3E");
+  --af-vague-ocre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 32' preserveAspectRatio='none'%3E%3Cpath d='M0 9C60 20 140 21 210 10S340 0 390 6V32H0Z' fill='%23d9b07a'/%3E%3C/svg%3E");
+}
+
+/* 2. Accent du sport : le cobalt devient le lagon (jamais une 2e couleur vive) */
+html[data-act]:root,html:root,html #onb[data-act]{
+  --t-main:#1f5c64;--t-main2:#1a5159;--t-deep:#163f46;--t-deep2:#1f5c64;--t-bright:#1d5961;--t-deep-b:#1f5c64;
+  --t-nav-a:#5fb3ad;--t-nav-b:#1f5c64;--t-nav-c:#163f46;--t-acc:#e0a35f;--t-acc-ink:#15363c;--t-edge:#6d7d76;
+  --t-veil:#5fb3ad;--ob-sport-nuit:#5fb3ad;--t-glow:rgba(31,92,100,0.28);--t-wash:rgba(224,163,95,0.14);
+  --t-page:var(--ob-fond);--t-card:var(--ob-carte);--t-ink:var(--ob-encre);--t-ink2:var(--ob-encre-2);--t-line:var(--ob-ligne);
+  --t-bar:var(--ob-carte);--t-tint:var(--ob-carte-2);--t-pill:var(--ob-carte-2);--t-cta:var(--ob-corail);--t-cta-ink:var(--ob-sur-corail)
+}
+html[data-act]:root:has(body.ocean-v2[data-screen=home]){--t-page:var(--af-papier);--t-bar:var(--af-papier)}
+html[data-act] body.ocean-v2[data-screen=home][class]{--t-page:var(--af-papier);--as-page:var(--af-papier);--t-bar:var(--af-papier)}
+
+/* 3. Mode Nuit et zones d'immersion (non capturés ici, cohérents quand même) */
+html[data-theme="nuit"]:root,html:root .ob-immersion{
+  --ob-fond:#163f46;--ob-carte:#1f5c64;--ob-carte-2:#2a6d74;--ob-encre:#f7ecd6;--ob-encre-2:#c9d6cf;--ob-ligne:#8fb0ab;--ob-ligne-teinte:#8fb0ab;
+  --ob-lagon-texte:#9ad3cc;--ob-corail-texte:#f4a588;--ob-soleil-texte:#ecc08a;--ob-danger:#ff9a8e;--ob-ok:#8fd8a8;
+  --ob-ombre:color-mix(in srgb,#000 40%,transparent);--ob-sport:var(--ob-sport-nuit);
+  --t-page:var(--ob-fond);--t-card:var(--ob-carte);--t-ink:var(--ob-encre);--t-ink2:var(--ob-encre-2);--t-line:var(--ob-ligne);
+  --t-bar:var(--ob-carte);--t-tint:var(--ob-carte-2);--t-pill:var(--ob-carte-2)
+}
+
+/* ================================ ACCUEIL ================================ */
+html body.ocean-v2 .phone,html body.ocean-v2 #home{background:var(--af-papier)!important}
+/* Photo : pleine saturation sur le haut, appui sombre seulement derrière le texte ; elle se termine par la vague papier */
+html .ocean-v2 .ac-slide::before{background:
+  linear-gradient(90deg,color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 0,transparent 62%) left bottom/100% 46% no-repeat,
+  linear-gradient(180deg,transparent 0,transparent 52%,color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 62%,
+  color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent) 76%,color-mix(in srgb,var(--af-lagon-nuit) 86%,transparent) 89%,color-mix(in srgb,var(--af-lagon-nuit) 92%,transparent) 100%)!important}
+html .ocean-v2 .ac-slide-img{filter:saturate(1.08) contrast(1.03)!important}
+html .ocean-v2 #home .ac-hero{background:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-hero::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:24px;pointer-events:none;
+  background:var(--af-vague) left bottom/100% 24px no-repeat}
+/* Points du carrousel : entièrement dans la photo, alignés à gauche sous le bouton (le crédit garde la droite) */
+html .ocean-v2 #home .ac-dots{bottom:auto!important;top:500px!important;height:30px!important;left:20px!important;right:auto!important;width:auto!important;justify-content:flex-start!important;padding:0!important;margin:0!important;transform:none!important}
+html .ocean-v2 #home .ac-credit{margin-top:6px!important}
+html .ocean-v2 #home .ac-hero-top{text-shadow:0 1px 10px color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent)!important}
+/* Pastilles sur photo : verre sombre translucide, sans liseré */
+html .ocean-v2 #home .ac-me,html .ocean-v2 #home .ac-search,html .ocean-v2 #home .ac-slide-season{
+  background:var(--af-verre)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;border:0!important;box-shadow:none!important}
+html .ocean-v2 #home .ac-fav{background:var(--af-verre)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;border:0!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--af-sable-clair) 70%,transparent)!important}
+/* L'action principale : le seul corail de l'écran, sans liseré */
+html .ocean-v2 #home .ac-go{background:var(--af-corail)!important;color:#fff!important;box-shadow:0 10px 24px -12px color-mix(in srgb,#000 60%,transparent)!important;border:0!important}
+html .ocean-v2 #home .ac-dot i{background:color-mix(in srgb,var(--af-sable-clair) 62%,transparent)!important}
+html .ocean-v2 #home .ac-dot.on i{background:var(--af-sable-clair)!important}
+
+/* Le fil : papier */
+html .ocean-v2 #home .hf-feed{border-radius:0!important;background:var(--af-papier)!important;box-shadow:none!important;overflow:visible!important}
+/* Le fil passe devant la photo : la vague papier est portée par le fil lui-même (sinon ligne droite nette) */
+html .ocean-v2 #home .hf-feed::before{content:""!important;display:block!important;position:absolute!important;z-index:2!important;left:0!important;right:0!important;top:-25px!important;height:26px!important;
+  pointer-events:none!important;background:var(--af-vague) left bottom/100% 26px no-repeat!important;border:0!important;box-shadow:none!important;opacity:1!important;transform:none!important;border-radius:0!important;width:auto!important}
+html .ocean-v2 #home .hf-feed .hf-foryou{background:transparent!important;padding-top:0!important;margin-top:6px!important}
+/* « Pour toi aujourd'hui » : carte sable doux, texte lagon ; calme, ne concurrence pas le corail */
+html .ocean-v2 #home .ac-fy{background:var(--af-papier-clair)!important;border:1.5px solid var(--af-bord)!important;box-shadow:0 3px 8px -4px color-mix(in srgb,#6b4a22 45%,transparent)!important;border-radius:16px!important;color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-fy b,html .ocean-v2 #home .ac-fy svg,html .ocean-v2 #home .ac-fy span{color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-fy small{color:var(--af-encre-2)!important;opacity:1!important}
+html .ocean-v2 #home .ac-fy-pics>*{box-shadow:0 0 0 2.5px var(--af-papier-clair)!important}
+/* « Où partir en » : titres lagon profond sur papier */
+html .ocean-v2 #home #acMonthT,html .ocean-v2 #home #acMonthL,html .ocean-v2 #home #acMonthN,html .ocean-v2 #home .ac-month-pick,html .ocean-v2 #home .ac-month .ui-link,
+html .ocean-v2 #home .ac-sec .ui-title,html .ocean-v2 #home .ac-sec .ui-link{color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-sub{color:var(--af-encre-2)!important}
+/* « Où partir en décembre » : feuille ocre sable pleine largeur dès le premier écran (l'aplat chaud de l'affiche) */
+html .ocean-v2 #home .ac-month{background:var(--af-ocre)!important;margin:14px calc(-1 * var(--as-gutter,16px)) 0!important;padding:14px var(--as-gutter,16px) 52px!important;border-radius:26px 26px 0 0!important;position:relative}
+html .ocean-v2 #home .ac-month .ac-sub{color:var(--af-encre-ocre)!important;margin-bottom:10px!important}
+/* Fondu sous la barre flottante : les cartes du rail s'effacent dans l'ocre au lieu de dépasser à moitié */
+html body.ocean-v2[data-screen=home] .phone::after{content:"";position:fixed;z-index:79;left:0;right:0;bottom:0;height:92px;pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--af-ocre) 0%,transparent) 0,color-mix(in srgb,var(--af-ocre) 90%,transparent) 22%,var(--af-ocre) 34%)}
+html .ocean-v2 #home .ac-card{box-shadow:none!important;border-radius:16px!important}
+html .ocean-v2 #home .ui-card{box-shadow:none!important}
+/* « Les pays à découvrir » : bande lagon pleine, grand titre sable */
+html .ocean-v2 #home .ac-pays-sec{background:var(--af-lagon);margin-left:calc(-1 * var(--as-gutter,16px))!important;margin-right:calc(-1 * var(--as-gutter,16px))!important;
+  padding:28px var(--as-gutter,16px) 56px!important;margin-top:-26px!important;border-radius:26px 26px 0 0!important;position:relative;z-index:1}
+html .ocean-v2 #home .ac-pays-sec #acPaysT{color:var(--af-sable)!important;font-size:30px!important;line-height:1.02!important;letter-spacing:-.6px!important;max-width:11ch}
+html .ocean-v2 #home .ac-pays-sec .ui-head{align-items:flex-end!important}
+html .ocean-v2 #home .ac-pays-sec .ui-link{color:var(--af-sable)!important;text-decoration:underline;text-underline-offset:3px}
+html .ocean-v2 #home .ac-pays-sec .ac-sub{color:var(--af-sable-clair)!important}
+html .ocean-v2 #home .ac-pays-n{background:var(--af-sable)!important;color:var(--af-encre)!important;box-shadow:none!important}
+html .ocean-v2 #home .ac-pays-n *{color:var(--af-encre)!important}
+html .ocean-v2 #home .ac-pays{outline:0!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+/* « Ton voyage » : feuille sable, bas arrondi qui rend la main au papier */
+html .ocean-v2 #home .ac-trip{background:var(--af-sable);margin-left:calc(-1 * var(--as-gutter,16px))!important;margin-right:calc(-1 * var(--as-gutter,16px))!important;
+  padding:26px var(--as-gutter,16px) 30px!important;margin-top:-26px!important;border-radius:26px!important;position:relative;z-index:2}
+html .ocean-v2 #home .ac-trip .ui-card,html .ocean-v2 #home .ac-trip .ac-poulpy{background:var(--af-papier-clair)!important;box-shadow:none!important;border:0!important}
+html .ocean-v2 #home .ac-trip p{color:var(--af-encre-ocre)!important}
+html .ocean-v2 #home .ac-trip .ui-title,html .ocean-v2 #home .ac-trip .ui-link,html .ocean-v2 #home .ac-trip h3{color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-trip .ui-btn{background:transparent!important;color:var(--af-lagon-nuit)!important;border:1.5px solid var(--af-lagon-nuit)!important;box-shadow:none!important}
+/* Carnet du mois : aplat lagon plein, mois actifs sable clair */
+html .ocean-v2 #home .ac-carnet .ui-title{color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-wind{background:var(--af-lagon)!important;color:var(--af-sable-clair)!important;border-radius:16px!important;box-shadow:none!important}
+html .ocean-v2 #home .ac-wind-tag{background:#2a6d74!important;color:var(--af-sable-clair)!important}
+html .ocean-v2 #home .ac-wind-name>small,html .ocean-v2 #home .ac-wind-cap,html .ocean-v2 #home .ac-wind-big{color:var(--af-sable-clair)!important}
+html .ocean-v2 #home .ac-rib>i{background:#2a6d74!important;color:var(--af-sable-clair)!important}
+html .ocean-v2 #home .ac-rib>i.on{background:var(--af-sable-clair)!important;color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-rib>i.now{box-shadow:0 0 0 2px var(--af-lagon),0 0 0 4px var(--af-sable-clair)!important}
+html .ocean-v2 #home .ac-src{color:#d6ddd3!important}
+/* Mot du jour : carte papier clair, bouton lagon plein */
+html .ocean-v2 #home .ac-cult{background:var(--af-papier-clair)!important;border:0!important;box-shadow:none!important;border-radius:16px!important}
+html .ocean-v2 #home .ac-guess{background:var(--af-lagon)!important;color:var(--af-sable-clair)!important;border:0!important;box-shadow:none!important}
+html .ocean-v2 #home .ac-cult .ui-label,html .ocean-v2 #home .ac-cult .cult-quiz-meta{color:var(--af-encre-2)!important}
+html .ocean-v2 #home .ac-cult .cult-quiz-word,html .ocean-v2 #home .ac-cult .cult-quiz-word span{color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #home .ac-tour{color:var(--af-lagon-nuit)!important;border-top-color:color-mix(in srgb,var(--af-lagon) 18%,transparent)!important}
+
+/* En-tête collant (accueil défilé) : papier plein, aucun trait ni ombre ni liseré */
+html body.ocean-v2 .app-chrome,html body.ocean-v2 .app-chrome::after{box-shadow:none!important;border:0!important}
+html body.ocean-v2 .app-chrome::after{background:none!important}
+html body.ocean-v2 .app-chrome::before{background:var(--af-papier)!important;box-shadow:none!important;border:0!important;-webkit-mask:none!important;mask:none!important}
+html body.ocean-v2.is-scrolled .app-page-title{color:var(--af-lagon-nuit)!important;opacity:1!important;transform:none!important}
+html body.ocean-v2[data-screen=home].is-scrolled .app-chrome .mobile-search{background:var(--af-sable-doux)!important;border:0!important;color:var(--af-lagon-nuit)!important;box-shadow:none!important;opacity:1!important}
+html body.ocean-v2 .app-chrome .mobile-search svg{color:inherit!important;stroke:currentColor!important}
+
+/* Barre d'onglets : pilule papier clair opaque, ombre lagon ; onglet actif = icône et libellé lagon nuit sur un voile lagon à 12 % (plus de bloc plein) */
+html .ocean-v2 .nav,html[data-act] .ocean-v2 .nav{background:var(--af-papier-clair)!important;border:0!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--af-lagon-nuit) 10%,transparent),0 12px 28px -10px color-mix(in srgb,var(--af-lagon-nuit) 55%,transparent),0 2px 4px color-mix(in srgb,var(--af-lagon-nuit) 14%,transparent)!important}
+html .ocean-v2 .nav button .tab-label,html .ocean-v2 .nav button svg{color:var(--af-encre-2)!important}
+html[data-act]:root body.ocean-v2 .nav>button[data-s].active,html[data-act]:root body.ocean-v2 .nav>button[aria-current=page],
+html:root body.ocean-v2 .nav>button[data-s].active{background:color-mix(in srgb,var(--af-lagon) 12%,transparent)!important;color:var(--af-lagon-nuit)!important;border-radius:16px!important;box-shadow:none!important}
+html:root body.ocean-v2 .nav>button.active .tab-label,html:root body.ocean-v2 .nav>button.active svg,html:root body.ocean-v2 .nav>button[aria-current=page] .tab-label{color:var(--af-lagon-nuit)!important;letter-spacing:0!important;font-weight:800!important}
+html body.ocean-v2 .nav button.active::before{background:transparent!important}
+/* Bulle Poulpy : même pilule que la barre */
+html .ocean-v2 .tab-poulpy{background:var(--af-papier-clair)!important;border:0!important;z-index:90!important;overflow:visible!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--af-lagon-nuit) 10%,transparent),0 12px 28px -10px color-mix(in srgb,var(--af-lagon-nuit) 55%,transparent),0 2px 4px color-mix(in srgb,var(--af-lagon-nuit) 14%,transparent)!important}
+html .ocean-v2 .tab-poulpy img{background:radial-gradient(circle at 50% 38%,#2a6d74,var(--af-lagon-nuit))!important;box-shadow:0 0 0 2px var(--af-papier-clair)!important}
+html .ocean-v2 .tab-poulpy i{background:var(--ob-ok)!important;box-shadow:0 0 0 2px var(--af-papier-clair)!important}
+
+/* ================================ FICHE ================================ */
+/* Photo → vague → UN SEUL fond papier jusqu'en bas (titre, « Vis-le avant », vignettes posées dessus, actions) */
+html body.ocean-v2[data-screen=detail],html body.ocean-v2[data-screen=detail] .phone,html body.ocean-v2[data-screen=detail] .screen-wrap,
+html .ocean-v2 #detail,html .ocean-v2 #detail .detail-body{background:var(--af-papier)!important}
+html .ocean-v2 #detail #detailHero{border-radius:0!important;background-color:var(--af-lagon-nuit)!important;box-shadow:none!important}
+/* Photo plus haute (plus de ciel et de mer) : la fiche remplit l'écran, plus d'aplat mort en bas */
+html body.ocean-v2:not(.fx-paged) #detail #detailHero{min-height:500px!important}
+html .ocean-v2 #detail #detailHero .hero-photo{filter:saturate(1.2) contrast(1.06)!important}
+html .ocean-v2 #detail #detailHero::after{background:
+  linear-gradient(180deg,transparent 0%,transparent 54%,color-mix(in srgb,var(--af-lagon-nuit) 18%,transparent) 64%,
+  color-mix(in srgb,var(--af-lagon-nuit) 34%,transparent) 80%,color-mix(in srgb,var(--af-lagon-nuit) 42%,transparent) 100%)!important}
+html .ocean-v2 #detail #detailHero::before{content:"";position:absolute;z-index:3;left:0;right:0;bottom:-1px;height:14px;pointer-events:none;
+  background:var(--af-vague) left bottom/100% 14px no-repeat}
+html .ocean-v2 #detail .htxt{text-shadow:0 1px 10px color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent)}
+/* Retour, partage, « Voir la photo » : verre sombre translucide */
+html body.ocean-v2[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .app-back,html body[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .ocean-v2 .app-back,
+html .ocean-v2 .app-back,html .ocean-v2 #detail .hero-share,html .ocean-v2 #detail .hero-more,html .ocean-v2 #detail .hero-info{
+  background:var(--af-verre)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;border:0!important;box-shadow:none!important;color:var(--af-sable-clair)!important}
+html .ocean-v2 #detail .hero-more span,html .ocean-v2 #detail .hero-more b{color:var(--af-sable-clair)!important}
+/* Verre lagon nuit translucide + flou, 40 px (plus de disques opaques lourds sur le ciel) */
+html body.ocean-v2 #detail .hero-more,html body.ocean-v2 #detail .hero-share,html body.ocean-v2[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .app-back,html body[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .ocean-v2 .app-back{
+  background:color-mix(in srgb,var(--af-lagon-nuit) 56%,transparent)!important;-webkit-backdrop-filter:blur(14px) saturate(1.3)!important;backdrop-filter:blur(14px) saturate(1.3)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 16%,transparent)!important}
+html body.ocean-v2 #detail .hero-share,html body.ocean-v2[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .app-back{width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;border-radius:50%!important}
+html body.ocean-v2[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .app-back{margin-top:4px!important}
+html body.ocean-v2 #detail .hero-share{margin:2px 2px 0 0!important}
+html body.ocean-v2 #detail .hero-more{height:32px!important;min-height:0!important;padding:0 12px!important;border-radius:16px!important;background:color-mix(in srgb,var(--af-lagon-nuit) 66%,transparent)!important}
+/* Puces Expert / Surf et tuiles Houle / Eau / Danger : aplats de verre, aucun contour */
+html .ocean-v2 #detail .dfact,html .ocean-v2 #detail .hx-chip{
+  background:color-mix(in srgb,var(--af-lagon-nuit) 72%,transparent)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;
+  border:0!important;outline:0!important;box-shadow:none!important;color:var(--af-sable-clair)!important}
+html .ocean-v2 #detail .dfact img{box-shadow:none!important;border:0!important;outline:0!important}
+html .ocean-v2 #detail .hx-chip svg{color:var(--af-sable-clair)!important}
+/* Unités (m, °C, /4) et libellés des tuiles : sable clair plein (l'app les passait à 86-88 % d'opacité : 2,9:1 sur photo claire) */
+html .ocean-v2 #detail .hx-chip small,html .ocean-v2 #detail .hx-chip .hx-lab{color:var(--af-sable-clair)!important;opacity:1!important}
+html .ocean-v2 #detail .hx-chip .fx-dots i.on{background:var(--af-sable-clair)!important;box-shadow:none!important}
+html .ocean-v2 #detail .hx-chip .fx-dots i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--af-sable-clair)!important}
+/* « Ton voyage commence ici » : sur papier */
+html .ocean-v2 #detail #dStart{background:var(--af-papier)!important;margin:0 -16px!important;padding:20px 16px 0!important;box-shadow:none!important}
+html .ocean-v2 #detail #dStart .fx-title{color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #detail #dStart .vla-cta{margin-bottom:24px!important}
+/* « Vis-le avant » : le seul corail de la fiche ; bouton lecture en simple cercle blanc (aucun 2e aplat chaud) */
+html .ocean-v2 #detail .vla-cta{background:var(--af-corail)!important;color:#fff!important;border:0!important;box-shadow:0 12px 26px -14px color-mix(in srgb,#5a1d0e 70%,transparent)!important}
+html .ocean-v2 #detail .vla-cta-txt b,html .ocean-v2 #detail .vla-cta-txt small{color:#fff!important;opacity:1!important}
+html .ocean-v2 #detail .vla-cta-play{background:transparent!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px #fff!important;border:0!important}
+html .ocean-v2 #detail .vla-cta-play svg{color:#fff!important;fill:currentColor}
+/* Vignettes et actions posées sur le même papier (plus de feuille empilée) ; la droite des actions est réservée à la bulle Poulpy */
+html .ocean-v2 #detail #dStart .px-meds{background:transparent!important;margin:0 -16px!important;padding:6px 16px 10px!important;border-radius:0!important}
+html .ocean-v2 #detail #dStart .px-actions{background:transparent!important;margin:0 -16px!important;padding:8px calc(16px + 62px + 10px) 18px 16px!important;max-width:none!important;box-sizing:border-box;width:auto!important}
+html body .ocean-v2 #detail .px-med>span:not(.px-hint){color:var(--af-encre)!important;-webkit-text-fill-color:var(--af-encre);opacity:1!important}
+/* Vignettes « Plus vivant » : dorées, nettes, sans filtre ni voile */
+html .ocean-v2 #detail .px-med img{filter:none!important;opacity:1!important}
+/* Badges des vignettes : rentrés en bas au centre, pastille lagon nuit pleine (pas des notifications en haut à droite) */
+html #detail .px-med{position:relative!important;align-content:start!important}
+html #detail .px-med>.px-hint{position:absolute!important;grid-row:1!important;grid-column:1!important;left:50%!important;right:auto!important;top:44px!important;bottom:auto!important;transform:translateX(-50%)!important;margin:0!important;width:max-content!important;
+  background:var(--af-lagon-nuit)!important;color:var(--af-sable-clair)!important;box-shadow:0 0 0 1.5px var(--af-papier)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  font:700 9.5px/1 var(--body)!important;height:16px!important;min-height:0!important;padding:0 6px!important;border-radius:8px!important;white-space:nowrap!important;max-width:none!important;z-index:1}
+/* Saison (« Top en décembre », « Bon »…) : même pastille que ●●●○, à cheval sur le bord bas de la vignette (8 px sur l'image,
+   15 % de sa surface), une seule ligne ; la plus longue déborde dans les gouttières sous les coins arrondis des voisines */
+html #detail .px-med>.px-hint-season{font:700 8.5px/16px var(--body)!important;letter-spacing:-.25px!important;padding:0 3.5px!important;text-align:center!important;z-index:2!important}
+html #detail .px-med>.px-hint .fx-dots{gap:2px!important}
+html #detail .px-med>.px-hint .fx-dots i{width:4.5px!important;height:4.5px!important}
+html body.ocean-v2 #detail .px-med .px-hint .fx-dots i.on{background:var(--af-sable-clair)!important;box-shadow:none!important}
+html body.ocean-v2 #detail .px-med .px-hint .fx-dots i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1px var(--af-sable-clair)!important}
+/* Actions secondaires : contour lagon nuit sur l'ocre, jamais une 2e couleur pleine */
+html .ocean-v2 #detail .px-fav,html .ocean-v2 #detail .px-trip{background:transparent!important;color:var(--af-lagon-nuit)!important;border:1.5px solid var(--af-lagon-nuit)!important;box-shadow:none!important}
+html .ocean-v2 #detail .px-fav svg,html .ocean-v2 #detail .px-trip svg,html .ocean-v2 #detail .px-trip span{color:var(--af-lagon-nuit)!important}
+
+/* Panneaux (Conditions, Sécurité…) : la direction continue (papier, cartes sable doux, onglets papier, un seul corail) */
+html body.ocean-v2.fx-paged[data-screen=detail],html body.ocean-v2.fx-paged[data-screen=detail] .phone,html body.ocean-v2.fx-paged[data-screen=detail] .screen-wrap,
+html body.fx-paged .ocean-v2 #detail,html body.ocean-v2.fx-paged #detail,html body.ocean-v2.fx-paged #detail .detail-body,html body.ocean-v2.fx-paged #detail #dPages{background:var(--af-papier)!important}
+html body.ocean-v2 #detail .dtabs{background:var(--af-papier)!important;box-shadow:none!important;border:0!important}
+html body.ocean-v2 #detail .dtab.active{color:var(--af-lagon-nuit)!important}
+html body.ocean-v2 #detail .dtab .fx-dots i.on,html body.ocean-v2 #detail #dDanger .fx-dots i.on,html body.ocean-v2 #detail .dtab-dots i.on{background:var(--af-encre)!important}
+html body.ocean-v2 #detail .dtab .fx-dots i:not(.on),html body.ocean-v2 #detail #dDanger .fx-dots i:not(.on),html body.ocean-v2 #detail .dtab-dots i:not(.on),
+html body.ocean-v2 #detail .fx-alert .fx-dots i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--af-encre)!important}
+html body.ocean-v2 #detail #dDanger,html body.ocean-v2 #detail .fx-danger,html body.ocean-v2 #detail .svc,html body.ocean-v2 #detail .sd-rip-part,html body.ocean-v2 #detail .fx-alert,
+html body.ocean-v2 #detail .fx-pages .ui-card,html body.ocean-v2 #detail .fx-pages .card{background:var(--af-sable-doux)!important;border:0!important;box-shadow:none!important}
+html body.ocean-v2 #detail .fx-danger *:not(.on):not(i),html body.ocean-v2 #detail .fx-alert-top b{color:var(--af-encre)}
+html body.ocean-v2 #detail .fit-pill{background:var(--af-papier-clair)!important;color:var(--af-lagon-nuit)!important;border-color:var(--af-lagon-nuit)!important}
+html body.ocean-v2 #detail .sx-row-ic{background:var(--af-sable-doux)!important}
+html body.ocean-v2 #detail #dCall,html body.ocean-v2 #detail .sc-btn{background:var(--af-corail)!important;color:#fff!important;box-shadow:none!important}
+html .ocean-v2 .spot-bar{background:var(--af-papier-clair)!important;border:0!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--af-lagon-nuit) 10%,transparent),0 12px 28px -10px color-mix(in srgb,var(--af-lagon-nuit) 55%,transparent)!important}
+html .ocean-v2 .spot-bar-fav{background:transparent!important;border:1.5px solid var(--af-lagon-nuit)!important;color:var(--af-lagon-nuit)!important}
+html .ocean-v2 .spot-bar-trip{background:var(--af-lagon)!important;color:var(--af-sable-clair)!important}
+html .ocean-v2 .toast{background:color-mix(in srgb,var(--af-lagon-nuit) 94%,transparent)!important;border-color:transparent!important;color:var(--af-sable-clair)!important}
+
+/* Lisibilité mesurée (WCAG, sans compter les ombres portées) : voiles LOCAUX derrière les textes sur photo, le reste de l'image reste libre */
+html .ocean-v2 .ac-slide::after{content:"";position:absolute;inset:0 0 auto 0;height:150px;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--af-lagon-nuit) 58%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 55%,transparent 100%)}
+html .ocean-v2 #home .ac-slide-tx{isolation:isolate}
+html .ocean-v2 #home .ac-slide-tx::before{content:"";position:absolute;z-index:-1;left:-40px;right:-10px;top:-24px;height:200px;pointer-events:none;
+  background:radial-gradient(ellipse 62% 58% at 32% 50%,color-mix(in srgb,var(--af-lagon-nuit) 62%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 40%,transparent) 55%,transparent 100%)}
+html .ocean-v2 #detail #detailHero .htxt{isolation:isolate}
+html .ocean-v2 #detail #detailHero .htxt::before{content:"";position:absolute;z-index:-1;left:-30px;right:-10px;top:-34px;bottom:-30px;pointer-events:none;
+  background:radial-gradient(ellipse 84% 78% at 32% 54%,color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 52%,transparent) 58%,transparent 100%)}
+html body.ocean-v2 #detail .px-meds:has(.px-hint:not([hidden])) .px-med>span:not(.px-hint){margin-top:9px!important}
+/* v4 : appuis locaux mesurés. Pictos d'activité de la carte d'accueil (« Snorkeling » 4,41 sur l'eau claire) ;
+   puces de température des cartes du rail (« 22 °C » 3,16 sur ciel clair) ; lieu de la fiche sur lagon turquoise (4,27) */
+html .ocean-v2 #home .ac-slide-acts{position:relative;isolation:isolate}
+html .ocean-v2 #home .ac-slide-acts::before{content:"";position:absolute;z-index:-1;inset:-18px -14px -12px -22px;pointer-events:none;
+  background:radial-gradient(ellipse 60% 62% at 55% 62%,color-mix(in srgb,var(--af-lagon-nuit) 58%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 62%,transparent 100%)}
+html .ocean-v2 #home .ac-card .hf-data{background:color-mix(in srgb,var(--af-lagon-nuit) 76%,transparent)!important}
+html .ocean-v2 #detail #detailHero .htxt::before{background:radial-gradient(ellipse 84% 78% at 32% 54%,color-mix(in srgb,var(--af-lagon-nuit) 78%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 60%,transparent) 58%,transparent 100%)!important}
+/* v4 : sur les sous-pages (Sécurité, Conditions…) et la fiche défilée, le retour quitte le verre (gris sur papier) : disque papier clair, flèche lagon nuit */
+html body.ocean-v2.fx-paged .app-back,html body.fx-paged .ocean-v2 .app-back,html body.ocean-v2[data-screen=detail].is-scrolled .app-back{
+  background:var(--af-papier-clair)!important;color:var(--af-lagon-nuit)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--af-lagon-nuit) 14%,transparent),0 4px 10px -6px color-mix(in srgb,var(--af-lagon-nuit) 50%,transparent)!important}
+html body.ocean-v2.fx-paged .app-back svg,html body.ocean-v2[data-screen=detail].is-scrolled .app-back svg{color:var(--af-lagon-nuit)!important;stroke:currentColor}
+
+/* ============================ v5 (critique DA du 8 déc., 19 h 36) ============================ */
+/* ACCUEIL. Voile de photo allégé : le turquoise reste ; l'appui sombre ne vit que derrière le texte, à gauche, et s'éteint
+   avant les bords de sa boîte (closest-side : aucune ligne). Le bas de la photo garde un léger appui pour la vague. */
+html .ocean-v2 .ac-slide::before{background:
+  linear-gradient(180deg,transparent 0,transparent 58%,color-mix(in srgb,var(--af-lagon-nuit) 6%,transparent) 66%,
+  color-mix(in srgb,var(--af-lagon-nuit) 16%,transparent) 76%,color-mix(in srgb,var(--af-lagon-nuit) 28%,transparent) 88%,color-mix(in srgb,var(--af-lagon-nuit) 36%,transparent) 100%)!important}
+html .ocean-v2 #home .ac-slide-tx::before{left:-60px!important;right:-20px!important;top:-70px!important;height:auto!important;bottom:-40px!important;
+  background:radial-gradient(closest-side at 34% 52%,color-mix(in srgb,var(--af-lagon-nuit) 66%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 58%,transparent) 50%,
+  color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 78%,transparent 100%)!important}
+html .ocean-v2 #home .ac-slide-acts::before{background:radial-gradient(closest-side at 50% 58%,color-mix(in srgb,var(--af-lagon-nuit) 60%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 40%,transparent) 60%,transparent 100%)!important;inset:-26px -20px -20px -26px!important}
+/* Crédit photo : petite pastille de verre sombre (lisible quelle que soit l'image, sans voiler la photo) */
+html .ocean-v2 #home .ac-credit{background:color-mix(in srgb,var(--af-lagon-nuit) 62%,transparent)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+  padding:2px 8px!important;border-radius:9px!important;width:max-content!important;margin-left:auto!important;color:var(--af-sable-clair)!important;opacity:1!important}
+html .ocean-v2 #home .ac-credit *{color:var(--af-sable-clair)!important;opacity:1!important}
+/* « Pour toi » : fondu dans le papier, aucun contour ni carte (un fond clair de moins) */
+html .ocean-v2 #home .ac-fy{background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:4px!important}
+html .ocean-v2 #home .ac-fy-pics>*{box-shadow:0 0 0 2.5px var(--af-papier)!important}
+/* Ocre : sous-titre en encre (6,4:1) ; marges basses égales des blocs empilés (38 px visibles) */
+html .ocean-v2 #home .ac-month .ac-sub{color:var(--af-encre)!important}
+html .ocean-v2 #home .ac-month{padding-bottom:64px!important}
+html .ocean-v2 #home .ac-pays-sec{padding-bottom:64px!important}
+html .ocean-v2 #home .ac-trip{padding-bottom:38px!important}
+
+/* FICHE. Le voile ne tombe plus en marche : appui local en ellipse qui s'éteint avant les bords (aucune ligne), dégradé
+   global très léger, parti du transparent sur plus de 200 px. La falaise garde sa lumière. */
+html .ocean-v2 #detail #detailHero::after{background:linear-gradient(180deg,transparent 0,transparent 46%,
+  color-mix(in srgb,var(--af-lagon-nuit) 4%,transparent) 56%,color-mix(in srgb,var(--af-lagon-nuit) 12%,transparent) 68%,
+  color-mix(in srgb,var(--af-lagon-nuit) 22%,transparent) 82%,color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 100%)!important}
+html .ocean-v2 #detail #detailHero .htxt::before{left:-50px!important;right:0!important;top:-120px!important;bottom:-50px!important;
+  background:radial-gradient(closest-side at 32% 60%,color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 60%,transparent) 48%,
+  color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 76%,transparent 100%)!important}
+/* Retour, partage, « Voir la photo », « i » : verre lagon translucide à 50 % + flou, sans liseré ni ardoise */
+html body.ocean-v2 #detail .hero-more,html body.ocean-v2 #detail .hero-share,html body.ocean-v2 #detail .hero-info,
+html body.ocean-v2[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .app-back,html body[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .ocean-v2 .app-back{
+  background:color-mix(in srgb,var(--af-lagon) 50%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5)!important;backdrop-filter:blur(16px) saturate(1.5)!important;
+  box-shadow:none!important;border:0!important;color:#fff!important}
+html body.ocean-v2 #detail .hero-more span,html body.ocean-v2 #detail .hero-more b,html body.ocean-v2 #detail .hero-info *{color:#fff!important}
+/* Vignettes : un aplat ocre pleine largeur, même grand rayon que l'accueil (l'affiche continue sur la fiche) */
+html .ocean-v2 #detail #dStart .px-meds{background:var(--af-ocre)!important;margin:2px -16px 0!important;padding:16px 16px 14px!important;border-radius:26px!important}
+html body .ocean-v2 #detail .px-med>span:not(.px-hint){color:var(--af-encre)!important;-webkit-text-fill-color:var(--af-encre)}
+html body.ocean-v2 #detail .px-meds:has(.px-hint:not([hidden])) .px-med>span:not(.px-hint){margin-top:0!important}
+/* Badges entièrement DANS la vignette, en bas, 3 px de marge ; « Top en décembre » sur deux lignes serrées dans sa largeur */
+html #detail .px-med>.px-hint{top:auto!important;bottom:auto!important;top:calc(var(--af-med,52px) - 3px)!important;transform:translate(-50%,-100%)!important;box-shadow:none!important;max-width:calc(var(--af-med,52px) - 6px)!important}
+html #detail .px-med>.px-hint-season{white-space:normal!important;height:auto!important;font:700 8px/8.5px var(--body)!important;letter-spacing:-.2px!important;padding:2.5px 3px!important;border-radius:6px!important;width:max-content!important}
+/* Actions secondaires : aplat lagon très clair, sans filet */
+html .ocean-v2 #detail .px-fav,html .ocean-v2 #detail .px-trip{background:#d9e5e0!important;border:0!important;box-shadow:none!important;color:var(--af-lagon-nuit)!important}
+html .ocean-v2 #detail #dStart .px-actions{padding-top:14px!important}
+/* Le fondu ocre sous la barre ne vaut que pour le premier écran (sinon il repeint le lagon et le sable en ocre au défilement) */
+html body.ocean-v2[data-screen=home].is-scrolled .phone::after{display:none!important}
+/* Badges calés sur la largeur réelle de la vignette (image carrée = largeur du médaillon), quel que soit l'écran */
+html #detail .px-med{container-type:inline-size}
+html #detail .px-med>.px-hint{top:calc(min(100cqw,52px) - 3px)!important;max-width:calc(min(100cqw,52px) - 6px)!important}
+/* v5b : appuis locaux remesurés (ellipses en px, entièrement contenues dans leur boîte visible : aucune ligne) */
+html .ocean-v2 #home .ac-slide-tx::before{background:radial-gradient(260px 170px at 160px 182px,color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 60%,transparent) 45%,
+  color-mix(in srgb,var(--af-lagon-nuit) 30%,transparent) 76%,transparent 100%)!important}
+html .ocean-v2 #home .ac-slide-acts::before{background:radial-gradient(closest-side at 50% 60%,color-mix(in srgb,var(--af-lagon-nuit) 80%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent) 55%,transparent 100%)!important;inset:-30px -24px -24px -30px!important}
+html .ocean-v2 #detail #detailHero .htxt::before{left:-50px!important;right:-60px!important;top:-120px!important;bottom:-80px!important;
+  background:radial-gradient(250px 130px at 180px 172px,color-mix(in srgb,var(--af-lagon-nuit) 78%,transparent) 0,color-mix(in srgb,var(--af-lagon-nuit) 70%,transparent) 50%,
+  color-mix(in srgb,var(--af-lagon-nuit) 36%,transparent) 80%,transparent 100%)!important}
+/* « Voir la photo » porte du petit texte : verre plus dense (lagon nuit 64 %) ; les disques à icône restent à 50 % */
+html body.ocean-v2 #detail .hero-more{background:color-mix(in srgb,var(--af-lagon-nuit) 64%,transparent)!important}

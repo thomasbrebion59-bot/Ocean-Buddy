@@ -1,0 +1,206 @@
+/* Ambiance « Nuit du lieu » (id nuitlieu). Surcharge seule, injectée par docs/maquettes/_h-amb-nuitlieu.html.
+   Ne modifie aucun fichier de l'app. Exécution de « Nuit océane » (texte sable, corail brique à texte blanc pour
+   l'action principale, or réservé à UN élément, vignettes « Plus vivant » intactes, la photo coule dans la page)
+   + teinte de fond tirée de la photo du lieu (_amb-nuitlieu.js pose --nl-voile, --nl-fond, --nl-haut, --nl-carte,
+   --nl-carte2, --nl-filet, --nl-sable2 sur <html>). La teinte se propage à toute la page : fond, cartes, barre
+   d'onglets, boutons du haut, bulle de Poulpy. Sous la photo : plus clair et plus cyan sur ~190 px, puis la nuit. */
+
+@property --nl-voile{syntax:'<color>';inherits:true;initial-value:#071d26}
+@property --nl-fond{syntax:'<color>';inherits:true;initial-value:#0b2f3d}
+@property --nl-haut{syntax:'<color>';inherits:true;initial-value:#145566}
+@property --nl-carte{syntax:'<color>';inherits:true;initial-value:#10404f}
+@property --nl-carte2{syntax:'<color>';inherits:true;initial-value:#175064}
+@property --nl-filet{syntax:'<color>';inherits:true;initial-value:#3b6f7c}
+@property --nl-sable2{syntax:'<color>';inherits:true;initial-value:#cfc2a8}
+html:root{transition:--nl-voile .6s ease,--nl-fond .6s ease,--nl-haut .6s ease,--nl-carte .6s ease,--nl-carte2 .6s ease,--nl-filet .6s ease}
+
+/* Recettes communes */
+html:root{
+  --nl-sable:#f4e7cf;--nl-or:#e6c288;--nl-corail:#cc4427;--nl-corail-2:#bd391e;
+  /* Verre sombre teinté : translucide (la photo passe dessous, floutée), jamais une pastille opaque. */
+  /* v3 : 40 % de teinte seulement ; c'est le flou, la saturation et un léger assombrissement de l'arrière-plan qui
+     portent la lisibilité, pas un aplat. Filet clair de 1 px à 12 %. */
+  /* v4 : 28 % de teinte, filet clair intérieur de 1 px à 18 % et reflet en haut : on voit la translucidité. */
+  --nl-verre:color-mix(in srgb,color-mix(in srgb,var(--nl-haut) 60%,var(--nl-voile)) 28%,transparent);
+  --nl-verre-flou:blur(20px) saturate(1.7) brightness(.86);
+  --nl-verre-bord:inset 0 0 0 1px color-mix(in srgb,#ffffff 18%,transparent),inset 0 1px 0 color-mix(in srgb,#ffffff 30%,transparent);
+  --nl-verre-reflet:linear-gradient(180deg,color-mix(in srgb,#ffffff 14%,transparent) 0,color-mix(in srgb,#ffffff 0%,transparent) 55%);
+  --nl-page:linear-gradient(180deg,var(--nl-fond),var(--nl-fond))
+}
+
+/* 1. Jetons : la nuit du lieu partout (jour et immersion confondus). Plus de doré dans les jetons. */
+html:root,html[data-theme="nuit"]:root,html:root .ob-immersion{
+  --ob-nuit:var(--nl-voile);--ob-nuit-2:var(--nl-carte);--ob-nuit-3:var(--nl-carte2);--ob-sable:#f4e7cf;--ob-lagon:#f4e7cf;
+  --ob-corail:#cc4427;--ob-sur-corail:#ffffff;--ob-corail-fonce:#cc4427;--ob-corail-fonce-2:#bd391e;--ob-blanc:#ffffff;
+  --ob-soleil:#f4e7cf;--ob-danger-vif:#ff8a6e;--ob-voile:var(--nl-voile);--ob-sport-nuit:#f4e7cf;
+  --ob-fond:var(--nl-fond);--ob-carte:var(--nl-carte);--ob-carte-2:var(--nl-carte2);--ob-encre:#f4e7cf;--ob-encre-2:var(--nl-sable2);
+  --ob-ligne:var(--nl-filet);--ob-ligne-teinte:var(--nl-filet);--ob-filet:var(--nl-filet);
+  --ob-lagon-texte:#f4e7cf;--ob-corail-texte:#ff9a7a;--ob-soleil-texte:#f4e7cf;--ob-danger:#ff9a7a;--ob-ok:#f4e7cf;
+  --ob-ombre:color-mix(in srgb,#000000 45%,transparent);--ob-sport:#f4e7cf;--ob-sur-actif:var(--nl-voile);
+  --ob-fond-page:var(--nl-fond);--ob-verre:var(--nl-verre);
+  --t-cream:var(--nl-fond);--t-petrol:var(--nl-carte);--t-sun:var(--nl-carte2);--t-on-main:#f4e7cf;--t-shadow:#000000;--t-scrim:var(--nl-voile);
+  --t-danger:#ff9a7a;--t-ok:#f4e7cf;--t-warn:#f4e7cf;--t-alert:#ff9a7a;
+  --k-blue:var(--nl-carte2);--k-blue-ink:#f4e7cf;--k-navy:var(--nl-carte2);--k-navy-ink:#f4e7cf;--k-sand:var(--nl-carte2);--k-sand-ink:#f4e7cf;
+  --k-coral:var(--nl-carte2);--k-coral-ink:#ff9a7a;--k-grey:var(--nl-carte2);--k-grey-ink:var(--nl-sable2);--k-stone:var(--nl-carte2);--k-stone-ink:var(--nl-sable2);
+  --a-surf:#f4e7cf;
+  color-scheme:dark
+}
+html[data-act]:root,html:root,html #onb[data-act],html[data-act] body.ocean-v2,html[data-act] body.ocean-v2[data-screen=home],html[data-act]:root:has(body.ocean-v2[data-screen=home]){
+  --t-main:#f4e7cf;--t-main2:#f4e7cf;--t-deep:var(--nl-voile);--t-deep2:var(--nl-carte);--t-bright:#f4e7cf;--t-deep-b:var(--nl-carte);
+  --t-nav-a:#f4e7cf;--t-nav-b:var(--nl-carte2);--t-nav-c:var(--nl-voile);--t-acc:var(--nl-carte2);--t-acc-ink:#f4e7cf;--t-edge:var(--nl-filet);
+  --t-veil:var(--nl-haut);--ob-sport-nuit:#f4e7cf;--t-glow:transparent;--t-wash:transparent;
+  --t-page:var(--nl-fond);--as-page:var(--nl-fond);--t-card:var(--nl-carte);--t-ink:#f4e7cf;--t-ink2:var(--nl-sable2);--t-line:var(--nl-filet);
+  --t-bar:var(--nl-carte);--t-tint:var(--nl-carte2);--t-pill:var(--nl-carte2);--t-cta:#cc4427;--t-cta-ink:#ffffff
+}
+@media (prefers-contrast:more){html:root{--ob-encre-2:#f4e7cf;--t-ink2:#f4e7cf}}
+
+/* 2. Fond de page : la nuit du lieu. */
+html:root,html body.ocean-v2,html .ocean-v2 .phone{background:var(--nl-fond)!important;color:#f4e7cf}
+html body.ocean-v2 #screenWrap{background:var(--nl-fond)!important}
+html .ocean-v2 #detail,html body[data-screen=detail] #detail,html .ocean-v2 .detail-body,html .ocean-v2 #home .hf-feed{background:transparent!important;border-radius:0!important;box-shadow:none!important}
+
+/* 3. Accueil : la photo coule dans la page. Le voile finit exactement sur --nl-haut, la bande claire et cyan qui
+   prolonge la photo, puis le flux s'approfondit vers --nl-fond sur 190 px. */
+html .ocean-v2 #home .ac-hero{background:var(--nl-haut)!important}
+html .ocean-v2 .ac-slide::before{background:radial-gradient(72% 15% at 24% 50%,color-mix(in srgb,var(--nl-voile) 44%,transparent) 0,color-mix(in srgb,var(--nl-voile) 22%,transparent) 55%,transparent 100%),
+  radial-gradient(60% 9% at 20% 8%,color-mix(in srgb,var(--nl-voile) 30%,transparent) 0,transparent 100%),linear-gradient(180deg,
+  color-mix(in srgb,var(--nl-voile) 46%,transparent) 0,transparent 18%,transparent 36%,
+  color-mix(in srgb,var(--nl-voile) 30%,transparent) 50%,color-mix(in srgb,var(--nl-voile) 52%,transparent) 64%,
+  color-mix(in srgb,var(--nl-haut) 72%,var(--nl-voile)) 82%,color-mix(in srgb,var(--nl-haut) 92%,transparent) 92%,var(--nl-haut) 100%)!important}
+html .ocean-v2 #home .ac-slide-img{filter:saturate(1.15) contrast(1.06)!important}
+html .ocean-v2 #home .hf-feed{background:linear-gradient(180deg,var(--nl-haut) 0,var(--nl-haut) 50px,color-mix(in srgb,var(--nl-haut) 50%,var(--nl-fond)) 120px,var(--nl-fond) 210px)!important}
+html .ocean-v2 #home .ac-slide-tx h2,html .ocean-v2 #home .ac-slide-sea{text-shadow:0 1px 2px color-mix(in srgb,var(--nl-voile) 70%,transparent),0 2px 16px color-mix(in srgb,var(--nl-voile) 60%,transparent)}
+html .ocean-v2 #home .ac-slide small,html .ocean-v2 #home .ac-act span,html .ocean-v2 #home .ac-act small,html .ocean-v2 #home .ac-credit{color:#f4e7cf!important;
+  text-shadow:0 1px 2px color-mix(in srgb,var(--nl-voile) 90%,transparent),0 0 10px color-mix(in srgb,var(--nl-voile) 70%,transparent)!important}
+html .ocean-v2 #home .ac-credit{color:color-mix(in srgb,#f4e7cf 88%,transparent)!important}
+
+/* 4. L'action principale : corail brique, texte blanc. Seul aplat chaud de l'écran. */
+html .ocean-v2 .ac-go{background:linear-gradient(135deg,#cc4427,#bd391e)!important;color:#ffffff!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffd9c7 20%,transparent),0 12px 26px -10px color-mix(in srgb,#000 70%,transparent)!important}
+/* v3 : « Vis-le avant » plus bas (66 px) et un corail qui s'approfondit vers le bas : l'accent reste, sans crier. */
+html .ocean-v2 #detail .vla-cta{min-height:66px!important;height:66px!important;padding:9px 18px 9px 11px!important;border-radius:20px!important;
+  background:linear-gradient(180deg,#c94327 0,#b53a20 55%,#9f321b 100%)!important;color:#ffffff!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffd9c7 20%,transparent),0 12px 26px -10px color-mix(in srgb,#000 70%,transparent)!important}
+html .ocean-v2 #detail .vla-cta-txt small{opacity:1!important;color:#ffffff!important}
+/* Disque de lecture : contour blanc, fond à peine voilé (plus de second aplat sable). */
+html .ocean-v2 #detail .vla-cta-txt b{font-size:22px!important}
+html .ocean-v2 #detail .vla-cta-txt{gap:3px!important}
+html .ocean-v2 #detail .vla-cta-play{width:42px!important;height:42px!important;min-width:42px!important;background:color-mix(in srgb,#ffffff 12%,transparent)!important;color:#ffffff!important;
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#ffffff 85%,transparent)!important}
+html .ocean-v2 #detail .vla-cta-play svg{width:40%!important;height:40%!important}
+
+/* 5. Verre sombre teinté du lieu pour tout ce qui flotte sur une photo. */
+html .ocean-v2 :is(#detail .hero-more,#detail .hero-share,#detail .hero-info,#detail .back-btn,#detail .hero-immersion,.ac-slide-season,.ac-me,.ac-search,.ac-hero .ac-fav),html body #appBack{
+  background:var(--nl-verre-reflet),var(--nl-verre)!important;-webkit-backdrop-filter:var(--nl-verre-flou)!important;backdrop-filter:var(--nl-verre-flou)!important;
+  border:0!important;box-shadow:var(--nl-verre-bord),0 6px 18px -8px color-mix(in srgb,#000 55%,transparent)!important;color:#f4e7cf!important}
+/* « Voir la photo » porte du texte fin : verre un peu plus dense, toujours translucide. */
+/* v4 : même verre à 30 % ; la lisibilité vient du voile teinté posé sur le haut de la photo (section 7) et d'une ombre de texte. */
+html .ocean-v2 #detail .hero-more{background:var(--nl-verre-reflet),color-mix(in srgb,color-mix(in srgb,var(--nl-haut) 60%,var(--nl-voile)) 30%,transparent)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7) brightness(.8)!important;backdrop-filter:blur(20px) saturate(1.7) brightness(.8)!important;
+  color:#ffffff!important;text-shadow:0 1px 2px color-mix(in srgb,var(--nl-voile) 70%,transparent),0 0 8px color-mix(in srgb,var(--nl-voile) 45%,transparent)}
+html .ocean-v2 .ac-slide-season svg,html .ocean-v2 .ac-slide-season>span:first-child{color:#f4e7cf!important;stroke:currentColor}
+
+/* 6. Cartes : la teinte du lieu, filet sable très discret, aucun or. */
+html .ocean-v2 :is(.ui-card,.ac-fy,.ac-mini,.ui-spot,.ac-card){background:linear-gradient(180deg,var(--nl-carte2) 0,var(--nl-carte) 100%)!important;color:#f4e7cf!important;
+  border:1px solid color-mix(in srgb,#f4e7cf 10%,transparent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#ffffff 8%,transparent),0 14px 30px -12px color-mix(in srgb,#000 60%,transparent)!important}
+html .ocean-v2 .ac-wind-ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0,transparent 42%,color-mix(in srgb,var(--nl-carte2) 40%,transparent) 66%,color-mix(in srgb,var(--nl-carte2) 82%,transparent) 86%,var(--nl-carte2) 100%)}
+/* L'or : UN seul élément, le mois « décembre ». */
+html .ocean-v2 #home #acMonthN{color:#e6c288!important;text-decoration-color:color-mix(in srgb,#e6c288 60%,transparent)!important}
+html .ocean-v2 #home .ac-month-pick,html .ocean-v2 #home .ac-chev{color:#f4e7cf!important}
+html .ocean-v2 .ui-link{color:#f4e7cf!important}
+
+/* 7. Fiche : la photo brille comme une fenêtre, se fond dans --nl-haut ; la bande claire descend puis s'approfondit. */
+html .ocean-v2 #detail #detailHero{border-radius:0!important;background-color:var(--nl-haut)!important;box-shadow:none!important}
+html .ocean-v2 #detail #detailHero>svg.scene{visibility:hidden!important}
+html .ocean-v2 #detail #detailHero::after{background:linear-gradient(180deg,color-mix(in srgb,var(--nl-voile) 40%,transparent) 0,color-mix(in srgb,var(--nl-voile) 18%,transparent) 8%,transparent 17%,transparent 48%,
+  color-mix(in srgb,var(--nl-voile) 16%,transparent) 58%,color-mix(in srgb,var(--nl-voile) 34%,transparent) 68%,
+  color-mix(in srgb,var(--nl-haut) 60%,transparent) 80%,color-mix(in srgb,var(--nl-haut) 88%,transparent) 91%,var(--nl-haut) 100%)!important}
+html .ocean-v2 #detail #detailHero img.hero-photo{filter:saturate(1.2) contrast(1.06)!important}
+/* v3 : à partir de ~300 px, la photo prend la teinte du lieu (mode « couleur » : la luminance de la photo reste,
+   la brume grise devient la mer de la page) ; le haut de la photo n'est pas touché. */
+html .ocean-v2 #detail #detailHero::before{content:""!important;position:absolute!important;inset:0!important;z-index:2!important;pointer-events:none;mix-blend-mode:color;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--nl-haut) 40%,transparent) 0,color-mix(in srgb,var(--nl-haut) 16%,transparent) 14%,transparent 26%,transparent 55%,color-mix(in srgb,var(--nl-haut) 45%,transparent) 68%,color-mix(in srgb,var(--nl-haut) 80%,transparent) 84%,var(--nl-haut) 100%)!important;height:auto!important;display:block!important}
+html .ocean-v2 #detail #detailHero .htxt{position:relative;isolation:isolate;text-shadow:0 1px 2px color-mix(in srgb,var(--nl-voile) 70%,transparent),0 2px 18px color-mix(in srgb,var(--nl-voile) 55%,transparent)}
+/* v3 : voile local plus dense derrière le bloc titre (≈ 250 px de haut, de 240 à 490 px), fondu sur tous les bords :
+   le haut de la photo reste intact, les stries claires du lagon ne passent plus derrière le lien. */
+/* v4 : un tiers moins dense et resserré derrière le bloc texte à gauche (radial, plus de bande pleine largeur) ;
+   l'ombre de texte porte le reste. Le lagon à droite reste intact. */
+html .ocean-v2 #detail #detailHero .htxt::before{content:"";position:absolute;z-index:-1;left:-30px;right:-10px;top:-40px;bottom:-56px;pointer-events:none;
+  background:radial-gradient(ellipse 52% 46% at 26% 52%,color-mix(in srgb,var(--nl-voile) 50%,transparent) 0,color-mix(in srgb,var(--nl-voile) 42%,transparent) 42%,color-mix(in srgb,var(--nl-voile) 16%,transparent) 76%,transparent 100%)}
+html .ocean-v2 #detail #detailHero .loc-link,html .ocean-v2 #detail #detailHero .htxt :is(h1,h2,.hsub,small,p){text-shadow:0 1px 2px color-mix(in srgb,var(--nl-voile) 90%,transparent),0 0 3px color-mix(in srgb,var(--nl-voile) 75%,transparent),0 0 14px color-mix(in srgb,var(--nl-voile) 70%,transparent)}
+html .ocean-v2 #detail .detail-body{position:relative;isolation:isolate}
+/* Plus de bas de page mort : sur un téléphone haut, la photo prend la place libre (le sommaire finit au niveau de Poulpy). */
+@media(max-width:700px) and (min-height:741px){html .ocean-v2 #detail{--px-below:232px!important}}
+html .ocean-v2 #detail .detail-body::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;top:0;bottom:-400px;pointer-events:none;
+  background:linear-gradient(180deg,var(--nl-haut) 0,var(--nl-haut) 40px,color-mix(in srgb,var(--nl-haut) 50%,var(--nl-fond)) 120px,var(--nl-fond) 210px,var(--nl-fond) 100%)}
+
+/* 8. Tuiles Houle / Eau / Danger et puces Expert / Surf : plus de filet, un fond légèrement plus clair (verre). */
+html .ocean-v2 #detail :is(.hx-chip,.dfact){background:color-mix(in srgb,var(--nl-carte2) 70%,transparent)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.4)!important;backdrop-filter:blur(14px) saturate(1.4)!important;border:0!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffffff 9%,transparent),0 8px 20px -12px color-mix(in srgb,#000 70%,transparent)!important;color:#f4e7cf!important}
+html .ocean-v2 #detail .hx-chip svg{color:#f4e7cf!important}
+html .ocean-v2 #detail .hx-val,html .ocean-v2 #detail .hx-val>span,html .ocean-v2 #detail .hx-lab{color:#f4e7cf!important}
+html .ocean-v2 #detail .hx-val small{color:var(--nl-sable2)!important;opacity:1!important}
+html .ocean-v2 .fx-dots i,html .ocean-v2 .dtab-dots i{background:color-mix(in srgb,#f4e7cf 26%,transparent)!important;box-shadow:none!important}
+html .ocean-v2 .fx-dots i.on,html .ocean-v2 .dtab-dots i.on{background:#f4e7cf!important}
+html .ocean-v2 #detail .dfact.lv-expert img,html .ocean-v2 #detail .dfact img.level-poulpy{background:#f4e7cf!important;filter:none!important}
+html .ocean-v2 #detail .loc-link svg.oi{background:#f4e7cf!important;border-radius:50%;padding:2px;box-sizing:border-box;filter:none!important}
+
+/* 9. Vignettes « Plus vivant » : dorées, nettes, sans filtre, sans voile, sans halo coloré. Une ombre portée seule. */
+html .ocean-v2 .ob-vv-ic,html .ocean-v2 img.ob-vv{filter:none!important;opacity:1!important;box-shadow:0 8px 16px -8px color-mix(in srgb,#000 70%,transparent)!important}
+html .ocean-v2 #detail .px-med,html body.ocean-v2 #detail .px-med>span:not(.px-hint),html body.ocean-v2 #detail .px-start .px-med span:not(.px-hint),
+html body.ocean-v2 #detail .px-med:is(:hover,:focus,:focus-visible,:active,.on,.active) span:not(.px-hint){color:#f4e7cf!important;opacity:1!important;-webkit-text-fill-color:#f4e7cf}
+/* Pastilles des vignettes (●●●○, « Bon ») : v4, verre sombre teinté du lieu (même recette que les boutons du haut,
+   un peu plus dense car elles portent du texte fin), à cheval sur le bord bas avec 5 px seulement sur l'image. */
+html body.ocean-v2 #detail .px-med>.px-hint{background:var(--nl-verre-reflet),color-mix(in srgb,color-mix(in srgb,var(--nl-haut) 45%,var(--nl-voile)) 72%,transparent)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.6)!important;backdrop-filter:blur(14px) saturate(1.6)!important;color:#f4e7cf!important;
+  box-shadow:var(--nl-verre-bord),0 4px 10px -5px color-mix(in srgb,#000 60%,transparent)!important;font:700 10px/12px var(--body)!important;height:auto!important;min-height:16px!important;padding:2px 7px!important;border-radius:8px!important;
+  align-self:end!important;justify-self:center!important;max-width:100%!important;box-sizing:border-box!important;transform:translateY(calc(100% - 5px))!important;text-align:center!important;justify-content:center!important;margin:0!important;letter-spacing:0!important}
+/* « Top en décembre » sort de la vignette : 10,5 px, sur une ligne, sous le libellé « Saisons ». Rien ne déborde sur
+   la vignette voisine ; la rangée gagne la hauteur d'une ligne. */
+html body.ocean-v2 #detail .px-med>.px-hint.px-hint-season.l3{grid-row:3!important;align-self:start!important;white-space:nowrap!important;font-size:10.5px!important;line-height:13px!important;padding:2px 7px!important;
+  max-width:none!important;width:max-content!important;justify-self:start!important;margin:-1px 0 0 50%!important;transform:translateX(-50%)!important}
+html body.ocean-v2 #detail .px-med{grid-template-columns:minmax(0,1fr)!important}
+html body.ocean-v2 #detail .px-meds:has(.px-hint:not([hidden])) .px-med>span:not(.px-hint){margin-top:7px!important}
+html .ocean-v2 .px-hint .fx-dots i{width:5px!important;height:5px!important}
+
+/* 10. Boutons secondaires : surface du lieu, filet sable fin, jamais de halo ni de second aplat. */
+html .ocean-v2 :is(.ui-btn,#detail .px-trip,.spot-bar-trip,#detail .px-fav){background:var(--nl-carte2)!important;color:#f4e7cf!important;
+  border:1px solid color-mix(in srgb,#f4e7cf 24%,transparent)!important;box-shadow:0 8px 18px -12px color-mix(in srgb,#000 70%,transparent)!important}
+html .ocean-v2 :is(.ui-btn,#detail .px-trip,.spot-bar-trip,#detail .px-fav) svg{color:#f4e7cf}
+
+/* 11. Barre d'onglets et bulle de Poulpy : la nuit du lieu presque opaque, filet sable, ombre profonde.
+   Derrière elles, la page se referme en fondu : les cartes du dessous ne se confondent plus avec la barre. */
+/* v4 : même famille que la carte « Pour toi » (plus de quasi-noir), disque actif renforcé. */
+html .ocean-v2 .nav,html[data-act] .ocean-v2 .nav,html body .tab-poulpy{background:linear-gradient(180deg,color-mix(in srgb,var(--nl-carte2) 96%,transparent) 0,color-mix(in srgb,var(--nl-carte) 96%,transparent) 100%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important;
+  border:1px solid color-mix(in srgb,#f4e7cf 30%,transparent)!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#ffffff 10%,transparent),0 22px 44px -8px color-mix(in srgb,#000 90%,transparent),0 6px 14px color-mix(in srgb,#000 60%,transparent)!important}
+html .ocean-v2 .nav button{color:var(--nl-sable2)!important}
+html .ocean-v2 .nav button.active{color:#ffffff!important;background:color-mix(in srgb,#f4e7cf 20%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,#f4e7cf 34%,transparent)!important}
+html .ocean-v2 .nav button.active::before{background:transparent!important}
+html .ocean-v2 .nav button.active svg{color:#f4e7cf!important}
+html body .tab-poulpy img{box-shadow:none!important;background:transparent!important}
+html body .tab-poulpy i{background:#f4e7cf!important;box-shadow:0 0 0 2px var(--nl-carte)!important}
+/* v4 : plus de voile laiteux sous la barre : les cartes « Où partir » restent nettes jusqu'à elle ; la barre opaque,
+   filet sable et ombre profonde, suffit à la détacher. */
+/* v3 : sur la fiche, la bulle de Poulpy descend de 10 px : elle ne frôle plus « Préparer » ni la rangée du bas. */
+html body.ocean-v2[data-screen=detail] .tab-poulpy{transform:translateY(10px)!important}
+
+/* 12. Squelettes de chargement : teintés du lieu. */
+html .ocean-v2 #detail .hx-wait,html .ocean-v2 .skel{background:var(--nl-carte2)!important}
+html .ocean-v2 .skel::after{background:linear-gradient(90deg,transparent,color-mix(in srgb,#f4e7cf 10%,transparent),transparent)!important}
+/* v3 : la pastille ●●●○ se resserre pour laisser respirer « Top en décembre » sur une ligne. */
+html body.ocean-v2 #detail .px-med>.px-hint.px-hint-dots{padding:2px 5px!important}
+html body.ocean-v2 #detail .px-hint-dots .fx-dots{gap:2.5px!important}
+html .ocean-v2 #detail .px-hint-dots .fx-dots i{width:4.5px!important;height:4.5px!important}
+/* v4 : toutes les vignettes alignées en haut : le libellé « Saisons » reste sur la ligne des autres, la pastille
+   « Top en décembre » passe en dessous, sous la ligne des libellés. */
+html body.ocean-v2 #detail .px-meds{align-items:start!important}
+html body.ocean-v2 #detail .px-med{align-content:start!important}
+/* v4 : petit voile serré derrière la seule ligne fine du bloc (lieu souligné), plutôt qu'un voile large sur le lagon. */
+html .ocean-v2 #detail #detailHero .htxt .loc{position:relative;isolation:isolate}
+html .ocean-v2 #detail #detailHero .htxt .loc::before{content:"";position:absolute;z-index:-1;left:-14px;width:250px;top:-8px;bottom:-8px;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--nl-voile) 46%,transparent) 0,color-mix(in srgb,var(--nl-voile) 36%,transparent) 60%,transparent 100%)}
+html .ocean-v2 #detail #detailHero .htxt h2{position:relative;isolation:isolate}
+html .ocean-v2 #detail #detailHero .htxt h2::before{content:"";position:absolute;z-index:-1;left:-18px;width:230px;top:-4px;height:58px;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--nl-voile) 40%,transparent) 0,color-mix(in srgb,var(--nl-voile) 30%,transparent) 60%,transparent 100%)}
