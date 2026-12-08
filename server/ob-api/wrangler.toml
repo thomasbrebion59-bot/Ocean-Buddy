@@ -33,10 +33,25 @@ AVIS_MAIL_BUDGET = "10"
 # Adresse qui reçoit les avis (publique : affichée dans l'app) et expéditeur (domaine oceanbuddy.app, sans boîte).
 AVIS_DESTINATAIRE = "oceanbuddy.contact@gmail.com"
 AVIS_EXPEDITEUR = "avis@oceanbuddy.app"
+# « Ils y étaient » : retours des membres sur les spots, photos, profil public (src/retours.js, contrat RETOURS-CONTRAT.md,
+# mise en service : docs/retours/MISE-EN-SERVICE.md). Interrupteur : "1" = ouvert ; toute autre valeur = FERMÉ
+# (écritures 503 retours_fermes, lecture vide avec ouvert:false, l'app garde seulement le carnet privé).
+# Fermé tant que Thomas n'a pas appliqué la migration 0003_retours.sql, posé OWNER_SUB et donné son accord écrit.
+RETOURS_OUVERTS = "0"
+# Plafonds globaux par jour (tout le service) : retours publiés, puis 503 retours_pleins ; photos envoyées, puis 503 photos_pleines.
+RETOURS_BUDGET_JOUR = "300"
+RETOURS_PHOTOS_BUDGET_JOUR = "100"
+# Version des règles de la communauté à accepter avant de publier (changer la valeur redemande l'accord à tous).
+RETOURS_REGLES_VERSION = "2026-12"
+# Jour de l'ouverture publique (AAAA-MM-JJ). Vide = pas encore ouverte : tout profil créé reçoit le badge « Membre fondateur ».
+# Une fois rempli, seuls les comptes créés AVANT ce jour gardent le badge (à vie).
+OUVERTURE_PUBLIQUE = ""
 # Secrets (JAMAIS dans ce fichier) :
 #   npx wrangler secret put SUPABASE_PUBLISHABLE_KEY   (clé publique sb_publishable_…, gardée côté serveur quand même)
 #   npx wrangler secret put SUPABASE_SECRET_KEY        (clé secrète sb_secret_… : seulement pour supprimer un compte)
 #   npx wrangler secret put HASH_KEY                   (32 caractères aléatoires ou plus : openssl rand -hex 32)
+#   npx wrangler secret put OWNER_SUB                  (retours : identifiant de compte du fondateur, seul modérateur ;
+#                                                       absent = personne ne modère, les routes de modération répondent 404)
 #   npx wrangler secret put RESEND_API_KEY             (FACULTATIF, avis seulement : clé Resend « envoi seul », domaine
 #                                                       oceanbuddy.app ; inutile si la liaison AVIS_MAIL ci-dessous est active)
 
@@ -64,8 +79,16 @@ new_sqlite_classes = ["Guard"]
 name = "AVIS_MAIL"
 destination_address = "oceanbuddy.contact@gmail.com"
 
+# Photos des retours (R2, région UE) : à décommenter SEULEMENT après « npx wrangler r2 bucket create ob-retours-photos
+# --jurisdiction eu » (docs/retours/MISE-EN-SERVICE.md, étape 4). Sans cette liaison, les photos restent fermées
+# (503 photos_fermees) et les retours fonctionnent sans elles. Le seau reste PRIVÉ : les photos validées passent par le Worker.
+# [[r2_buckets]]
+# binding = "RETOURS_PHOTOS"
+# bucket_name = "ob-retours-photos"
+# jurisdiction = "eu"
+
 # Reprise des suppressions d'identité en attente, purge des suppressions de plus de 90 jours, avis (12 mois, e-mails 90 jours,
-# récapitulatif du matin).
+# récapitulatif du matin), retours (conseils sans décision après 7 jours, photos, effacement à 24 mois).
 [triggers]
 crons = ["17 3 * * *"]
 

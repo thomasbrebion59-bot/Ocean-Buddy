@@ -18,6 +18,9 @@ EMAIL_DAILY_BUDGET = "80"
 AVIS_OUVERTS = "1"
 AVIS_BUDGET_JOUR = "100"
 AVIS_MAIL_BUDGET = "10"
+# Retours des membres (« Ils y étaient ») : ouverts en essai local seulement (base et seau R2 simulés sur le Mac).
+# Pour essayer la modération en local : OWNER_SUB dans .dev.vars (identifiant de compte de l'essai, jamais suivi par git).
+RETOURS_OUVERTS = "1"
 
 [[d1_databases]]
 binding = "DB"
@@ -32,3 +35,8 @@ class_name = "Guard"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Guard"]
+
+# Photos des retours : seau simulé en local par wrangler dev (rien n'est envoyé chez Cloudflare).
+[[r2_buckets]]
+binding = "RETOURS_PHOTOS"
+bucket_name = "ob-retours-photos-essai"

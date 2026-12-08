@@ -5,6 +5,8 @@
 //   jetons rendus dans le corps (client:"native") puis gardés dans le Trousseau iOS, envoyés en Authorization: Bearer.
 // - Limites de débit partout (Durable Object Guard), journaux sans donnée personnelle, échec fermé si mal configuré.
 // - Avis sur l'app : POST /api/v1/avis (src/avis.js, src/notify.js), anonyme, jamais rattaché à un compte.
+// - « Ils y étaient » (retours des membres sur les spots, photos, profil public, modération) : src/retours.js,
+//   contrat RETOURS-CONTRAT.md, fermé par défaut (RETOURS_OUVERTS).
 // Règles : ~/Projects/REGLES-SECURITE-COMPTES.md ; plan : Ocean-Buddy-orga-docs/comptes/PLAN-COMPTE.md.
 
 import Model from "../../../account-sync-model.js";
@@ -12,6 +14,7 @@ import { verifyJwt, authTime, JwtError } from "./jwt.js";
 import { supabaseIdentity, devIdentity, IdpError } from "./identity.js";
 import { supabaseKeepAlive } from "./keepalive.js";
 import { routeAvis, avisNuit, erreurAvis } from "./avis.js";
+import { routesRetours, instructionsSuppression, exportRetours, retoursNuit, effacerPhotosR2 } from "./retours.js";
 export { Guard } from "./guard.js";
 
 const M = Model;
@@ -202,6 +205,12 @@ async function requireUser(ctx) {
   if (!token) throw new HttpError(401, "unauthenticated");
   const claims = await verifyAccess(ctx, token);
   return { claims, sub: claims.sub, token };
+}
+/** Compte facultatif (ex. signaler un retour) : sans jeton, null ; avec un jeton, il doit être valide. */
+async function optionalUser(ctx) {
+  const hasBearer = /^Bearer /.test(ctx.request.headers.get("authorization") ?? "");
+  if (!hasBearer && !readCookie(ctx.request, cookieNames(ctx.cfg).at)) return null;
+  return requireUser(ctx);
 }
 async function ensureAccount(ctx, sub) {
   await ctx.env.DB.prepare("INSERT INTO accounts (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(sub, ctx.now()).run();
@@ -460,6 +469,8 @@ async function exportData(ctx) {
     account: { email: typeof u.claims.email === "string" ? u.claims.email : null, createdAt: new Date(a.created_at).toISOString() },
     consent: a.consent_version ? { version: a.consent_version, at: new Date(a.consent_at).toISOString() } : null,
     items: results.map((r) => ({ kind: r.kind, id: r.item_id, data: JSON.parse(r.data), updatedAt: new Date(r.updated_at).toISOString() })),
+    // « Ils y étaient » : profil public, retours, photos (sans les fichiers), mercis, signalements, auteurs masqués.
+    retours: await exportRetours(ctx.env.DB, u.sub),
   };
   return json(200, body, { "content-disposition": 'attachment; filename="ocean-buddy-export.json"' });
 }
@@ -471,11 +482,14 @@ async function deleteAccount(ctx) {
   if (authTime(u.claims) < Math.floor(ctx.now() / 1000) - REAUTH_SECONDS) throw new HttpError(403, "reauth_required");
   const db = ctx.env.DB;
   await db.batch([
+    // Retours, photos, mercis, signalements, blocages, profil public : effacés dans le même lot (src/retours.js).
+    ...(await instructionsSuppression(db, u.sub, ctx.now())),
     db.prepare("DELETE FROM sync_items WHERE user_id = ?1").bind(u.sub),
     db.prepare("DELETE FROM apple_credentials WHERE user_id = ?1").bind(u.sub),
     db.prepare("DELETE FROM accounts WHERE user_id = ?1").bind(u.sub),
     db.prepare("INSERT INTO identity_deletions (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(u.sub, ctx.now()),
   ]);
+  await effacerPhotosR2(ctx.env, ctx.now, logEvent); // fichiers des photos dans R2 (sinon repris la nuit)
   let identity = "done";
   try {
     await ctx.cfg.idp.deleteUser(u.sub);
@@ -489,6 +503,8 @@ async function deleteAccount(ctx) {
 
 // Avis sur l'app (src/avis.js) : anonyme, jamais rattaché à un compte ; réponses {ok, error}.
 const avisPost = routeAvis({ json, limit, guardCall, readBody, HttpError, logEvent });
+// Retours des membres sur les spots (src/retours.js) : réponses {error} classiques, avec {raison} en plus pour certains refus.
+const RETOURS = routesRetours({ json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket });
 
 const ROUTES = {
   "GET /api/v1/health": ["health", async (ctx) => json(200, { ok: true, mode: ctx.cfg.dev ? "essai-local" : "production" }), { csrf: false }],
@@ -506,6 +522,7 @@ const ROUTES = {
   "GET /api/v1/account/export": ["export", exportData, { csrf: false }],
   "DELETE /api/v1/account": ["account_delete", deleteAccount],
   "POST /api/v1/avis": ["avis", avisPost, { okField: true }],
+  ...RETOURS,
 };
 
 /** Origines : liste fermée. Requêtes qui modifient : en-tête X-OB-CSRF + Origin autorisée, sauf app native (Bearer, sans Origin web). */
@@ -558,7 +575,7 @@ export function createWorker(overrides = {}) {
         if (!origin || !ctx.cfg.origins.includes(origin)) throw new HttpError(403, "forbidden_origin");
         response = new Response(null, {
           status: 204,
-          headers: { ...BASE_HEADERS, ...corsHeaders(ctx), "access-control-allow-methods": "GET, POST, DELETE", "access-control-allow-headers": "content-type, x-ob-csrf", "access-control-max-age": "600" },
+          headers: { ...BASE_HEADERS, ...corsHeaders(ctx), "access-control-allow-methods": "GET, POST, PUT, DELETE", "access-control-allow-headers": "content-type, x-ob-csrf", "access-control-max-age": "600" },
         });
       } else {
         const entry = ROUTES[`${request.method} ${url.pathname}`];
@@ -573,7 +590,7 @@ export function createWorker(overrides = {}) {
       const err = e instanceof HttpError ? e : new HttpError(500, "internal");
       if (!(e instanceof HttpError)) console.error(JSON.stringify({ evt: "error", route, kind: e?.name ?? "Error" }));
       reason = err.code;
-      response = json(err.status, opts.okField ? { ok: false, error: erreurAvis(err.code) } : { error: err.code }, err.headers);
+      response = json(err.status, opts.okField ? { ok: false, error: erreurAvis(err.code) } : { error: err.code, ...(err.extra ?? {}) }, err.headers);
       withCookies(response, err.cookies ?? []);
     }
     if (ctx.cfg) for (const [k, v] of Object.entries(corsHeaders(ctx))) response.headers.set(k, v);
@@ -608,6 +625,7 @@ export function createWorker(overrides = {}) {
     const db = env.DB;
     await db.prepare("DELETE FROM sync_items WHERE deleted = 1 AND updated_at < ?1").bind(deps.now() - TOMBSTONE_DAYS * DAY).run();
     await avisNuit(env, deps, logEvent);
+    await retoursNuit(env, deps, logEvent);
     let idp;
     try {
       idp = readConfig(env, new URL(env.OB_ENV === "local" ? "http://localhost/" : "https://oceanbuddy.app/"), deps).idp;
