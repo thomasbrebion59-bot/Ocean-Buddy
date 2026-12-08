@@ -74,8 +74,9 @@ test('ligneDuMoment : J-30 et plus, la saison ; J-7 le sac ; J-3 la salutation ;
 test('ligneDuMoment : Hossegor (France) et Teahupo’o, sans « Bonjour » ni ligne vide',()=>{
   const o={...SRC,maintenant:MAINTENANT.getTime()};
   const h=byId.hossegor;
-  const eauMars=Math.round(win.OCEAN_CLIMATE.spots.hossegor.sea[2]);
-  assert.equal(A.ligneDuMoment(7,h,{...o,date:'2027-03-05'}).texte,`Dans ton sac : une combinaison ${eauMars>=13?'4/3':'5/4'} (eau à ${eauMars} °C).`);
+  const brut=win.OCEAN_CLIMATE.spots.hossegor.sea[2];
+  /* Comme la fiche : seuils sur la valeur brute, chaussons dès 17 °C et moins. */
+  assert.equal(A.ligneDuMoment(7,h,{...o,date:'2027-03-05'}).texte,`Dans ton sac : une combinaison ${Math.round(brut*10)/10>=13?'4/3':'5/4'} et des chaussons (eau à ${Math.round(brut)} °C).`);
   /* En France, « Bonjour » n'apprend rien : J-3 reprend le sac. */
   assert.equal(A.ligneDuMoment(3,h,{...o,date:'2027-03-01'}).etape,'sac');
   const t=byId.teahupoo;
@@ -108,4 +109,43 @@ test('balayage du catalogue : chaque palier rend une ligne réelle ou null, jama
   t.diagnostic(JSON.stringify(compte));
   assert.equal(compte.meteo,1,'la météo seulement quand elle est fournie');
   assert.ok(compte.null<CAT.length*0.05);
+});
+
+/* ---------- relectures adverses du 8 déc. ---------- */
+test('ligneDuMoment : combinaison sur la valeur brute (Hossegor en janvier, 12,6 °C : une 5/4)',()=>{
+  assert.equal(win.OCEAN_CLIMATE.spots.hossegor.sea[0],12.6);
+  assert.equal(A.ligneDuMoment(7,byId.hossegor,{...SRC,mois:0}).texte,'Dans ton sac : une combinaison 5/4 et des chaussons (eau à 13 °C).');
+  /* Même conseil que la fiche (SpotDataModel.wetsuit) sur tout le catalogue et toute l'année. */
+  const SD=require('../spot-data-model.js');
+  const MOT={'lycra':'un lycra','lycra,3/2':'un lycra ou une 3/2','3/2':'une combinaison 3/2','3/2,4/3':'une combinaison 3/2 ou 4/3','4/3':'une combinaison 4/3','5/4':'une combinaison 5/4'};
+  for(const s of CAT)for(let m=0;m<12;m++){
+    const l=A.ligneDuMoment(7,s,{...SRC,mois:m});if(!l||l.etape!=='sac'||!/combinaison|lycra/.test(l.texte))continue;
+    const brut=win.OCEAN_CLIMATE.spots[s.id]?.sea?.[m]??win.OCEAN_CLIMATE_LITE[s.id]?.[0]?.[m];
+    assert.ok(l.texte.startsWith('Dans ton sac : '+MOT[SD.wetsuit(brut).join(',')]),s.id+' '+m+' '+l.texte);
+  }
+});
+
+test('ligneDuMoment : « approche » ou « proche » ne donnent pas de chaussons ; spot baignade ou kayak, aucune combinaison',()=>{
+  const chaud={climat:{spots:{x:{sea:Array(12).fill(26)}}},mois:6};
+  const courant={id:'x',country:'Danemark',sports:['surf'],dangers:[[2,'Courant très fort près de la jetée : ne t’en approche pas.']]};
+  assert.equal(A.ligneDuMoment(7,courant,chaud).texte,'Dans ton sac : un lycra (eau à 26 °C).');
+  const baignade={id:'x',country:'Italie',sports:['baignade'],dangers:[[2,'Courant fort à l’approche de la passe, reste proche du bord.']]};
+  assert.equal(A.ligneDuMoment(7,baignade,chaud).etape,'saison','ni combinaison ni chaussons inventés : le palier d’avant');
+  const recif={...baignade,dangers:[[3,'Récif tranchant à marée basse.']]};
+  assert.equal(A.ligneDuMoment(7,recif,chaud).texte,'Dans ton sac : des chaussons (récif, rochers ou oursins signalés).');
+  /* Sur le vrai catalogue. */
+  for(const id of ['hvidesande','oludeniz','vauville']){
+    const l=A.ligneDuMoment(7,byId[id],{...SRC,mois:7});
+    if(l&&l.etape==='sac'&&/chaussons/.test(l.texte)&&!/r[ée]cif|corail|oursin|roch|galet|lave/i.test(byId[id].dangers.map(d=>d[1]).join(' '))){
+      const brut=win.OCEAN_CLIMATE.spots[id]?.sea?.[7]??win.OCEAN_CLIMATE_LITE[id]?.[0]?.[7];
+      assert.ok(Math.round(brut*10)/10<=17,id+' : chaussons seulement par l’eau froide');
+    }
+  }
+  assert.equal(A.ligneDuMoment(7,byId.polignano,{...SRC,mois:6})?.etape==='sac'&&/combinaison|lycra/.test(A.ligneDuMoment(7,byId.polignano,{...SRC,mois:6}).texte),false);
+});
+
+test('ligneDuMoment : en anglais et en espagnol, « Bonjour » se montre aussi pour la France',()=>{
+  const h=byId.hossegor;
+  assert.equal(A.ligneDuMoment(2,h,{...SRC,mois:11,lang:'fr'}).etape,'sac');
+  for(const lang of ['en','es']){const l=A.ligneDuMoment(2,h,{...SRC,mois:11,lang});assert.equal(l.etape,'salutation',lang);assert.equal(l.mot,'Bonjour');}
 });

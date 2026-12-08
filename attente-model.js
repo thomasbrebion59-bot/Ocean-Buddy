@@ -65,18 +65,23 @@
   }
   function eauDuMois(id,s,m){
     const c=isObj(s.climat)&&isObj(s.climat.spots)?s.climat.spots[id]:null;
-    if(c&&Array.isArray(c.sea)&&num(c.sea[m]))return Math.round(c.sea[m]);
+    if(c&&Array.isArray(c.sea)&&num(c.sea[m]))return c.sea[m];
     const l=isObj(s.climatLite)?s.climatLite[id]:null;
-    return Array.isArray(l)&&Array.isArray(l[0])&&num(l[0][m])?Math.round(l[0][m]):null;
+    return Array.isArray(l)&&Array.isArray(l[0])&&num(l[0][m])?l[0][m]:null;
   }
-  /* Seuils de spot-data-model.js (wetsuit), repris de la réponse « combinaison » de Poulpy. */
+  /* Seuils de spot-data-model.js (wetsuit), sur la valeur BRUTE de l'eau (12,6 °C : une 5/4), comme la fiche.
+     La fiche ajoute des chaussons dès 17 °C et moins (spot-data.js, SUIT_TXT) : la ligne aussi. */
   function combi(t){
     const v=Math.round(t*10)/10;
-    if(v>22)return 'un lycra';if(v>21)return 'un lycra ou une 3/2';if(v>17)return 'une combinaison 3/2';if(v===17)return 'une combinaison 3/2 ou 4/3';
-    return v>=13?'une combinaison 4/3':'une combinaison 5/4';
+    if(v>22)return {txt:'un lycra',chaussons:false};if(v>21)return {txt:'un lycra ou une 3/2',chaussons:false};
+    if(v>17)return {txt:'une combinaison 3/2',chaussons:false};if(v===17)return {txt:'une combinaison 3/2 ou 4/3',chaussons:true};
+    return v>=13?{txt:'une combinaison 4/3',chaussons:true}:{txt:'une combinaison 5/4',chaussons:true};
   }
-  const SANS_COMBI=['baignade','kayak'];
-  const RECIF=/r[ée]cif|corail|oursin|rocher|roche|galet|lave/i;
+  /* Combinaison seulement pour les sports où la fiche la conseille (SpotDataModel.SUIT_ACTS), comme vis-le-avant-model.js. */
+  const SPORTS_COMBI=['surf','bodyboard','kitesurf','windsurf','wingfoil'];
+  /* Fond dur d'après les dangers du catalogue. « roch » et « lave » en début de mot : « approche », « proche » et
+     « enclave » ne disent rien du fond. */
+  const RECIF=/r[ée]cif|corail|oursin|(?<!\p{L})roch|galet|(?<!\p{L})lave\b/iu;
 
   function ligneSaison(spot,s,m,lang){
     const saison=isObj(s.saisons)&&Array.isArray(s.saisons[spot.id])?s.saisons[spot.id].filter(moisValide):[];
@@ -86,27 +91,30 @@
       return {etape:'saison',ic:'saison',texte:n===1?'Pleine saison un mois après ton arrivée.':`Pleine saison ${n} mois après ton arrivée.`,source:'saisons Ocean Buddy'};
     }
     const t=moisValide(m)?eauDuMois(spot.id,s,m):null;
-    if(num(t))return {etape:'saison',ic:'temperature',texte:`Eau à ${t} °C en moyenne en ${MOIS[lang][m]}.`,source:'NOAA OISST, normales 1991-2020'};
+    if(num(t))return {etape:'saison',ic:'temperature',texte:`Eau à ${Math.round(t)} °C en moyenne en ${MOIS[lang][m]}.`,source:'NOAA OISST, normales 1991-2020'};
     return null;
   }
   function ligneSac(spot,s,m){
     const t=moisValide(m)?eauDuMois(spot.id,s,m):null;
     const sports=Array.isArray(spot.sports)?spot.sports:[];
     const dangers=(Array.isArray(spot.dangers)?spot.dangers:[]).map(d=>Array.isArray(d)?str(d[1]):'').join(' ');
-    const chaussons=RECIF.test(dangers);
-    if(num(t)&&!(sports.length&&sports.every(x=>SANS_COMBI.includes(x)))){
-      return {etape:'sac',ic:'materiel',texte:chaussons?`Dans ton sac : ${combi(t)} et des chaussons (eau à ${t} °C).`:`Dans ton sac : ${combi(t)} (eau à ${t} °C).`,source:'NOAA OISST et catalogue Ocean Buddy'};
+    const fondDur=RECIF.test(dangers);
+    if(num(t)&&sports.some(x=>SPORTS_COMBI.includes(x))){
+      const c=combi(t),ch=c.chaussons||fondDur,e=Math.round(t);
+      return {etape:'sac',ic:'materiel',texte:ch?`Dans ton sac : ${c.txt} et des chaussons (eau à ${e} °C).`:`Dans ton sac : ${c.txt} (eau à ${e} °C).`,source:'NOAA OISST et catalogue Ocean Buddy'};
     }
-    if(chaussons)return {etape:'sac',ic:'materiel',texte:'Dans ton sac : des chaussons, le fond n’est pas tendre.',source:'catalogue Ocean Buddy'};
+    /* Sans combinaison : les chaussons seulement quand le catalogue nomme un fond dur (récif, corail, oursins, rochers). */
+    if(fondDur)return {etape:'sac',ic:'materiel',texte:'Dans ton sac : des chaussons (récif, rochers ou oursins signalés).',source:'catalogue Ocean Buddy'};
     return null;
   }
-  function ligneSalutation(spot,s){
+  function ligneSalutation(spot,s,lang){
     const g=isObj(s.guide)?s.guide:{},sp=isObj(g.spots)?g.spots[spot.id]:null,pays=isObj(g.countries)?g.countries[spot.country]:null;
     const h=(isObj(sp)&&(sp.h||sp.hello))||(isObj(pays)&&pays.hello);
     const mot=Array.isArray(h)?str(h[0]):'';
-    if(mot&&!(spot.country==='France'&&/^bonjour$/i.test(mot)))return {etape:'salutation',ic:'g-speech',texte:`Sur place, on dit « ${mot} ».`,mot,source:'carnet Ocean Buddy'};
+    /* « Bonjour » et « Merci » n'apprennent rien en français seulement : en anglais ou en espagnol, ils restent. */
+    if(mot&&!(lang==='fr'&&/^bonjour$/i.test(mot)))return {etape:'salutation',ic:'g-speech',texte:`Sur place, on dit « ${mot} ».`,mot,source:'carnet Ocean Buddy'};
     const c=isObj(s.cultures)?(isObj(s.cultures.countries)?s.cultures.countries:s.cultures):null,merci=c&&isObj(c[spot.country])&&isObj(c[spot.country].thanks)?str(c[spot.country].thanks.word):'';
-    if(merci&&!/^merci$/i.test(merci))return {etape:'salutation',ic:'g-speech',texte:`Merci se dit « ${merci} ».`,mot:merci,source:'fiche pays sourcée'};
+    if(merci&&!(lang==='fr'&&/^merci$/i.test(merci)))return {etape:'salutation',ic:'g-speech',texte:`Merci se dit « ${merci} ».`,mot:merci,source:'fiche pays sourcée'};
     return null;
   }
   /* Météo prévue : seulement ce que l'appelant fournit (prévision déjà chargée), jamais une normale déguisée. */
@@ -124,7 +132,7 @@
   function ligneDuMoment(jours,spot,sources){
     if(!num(jours)||jours<0||!isObj(spot)||typeof spot.id!=='string')return null;
     const s=isObj(sources)?sources:{},lang=['fr','en','es'].includes(s.lang)?s.lang:'fr',m=moisDuDepart(jours,s);
-    const paliers=[()=>ligneSaison(spot,s,m,lang),()=>ligneSac(spot,s,m),()=>ligneSalutation(spot,s),()=>ligneMeteo(s)];
+    const paliers=[()=>ligneSaison(spot,s,m,lang),()=>ligneSac(spot,s,m),()=>ligneSalutation(spot,s,lang),()=>ligneMeteo(s)];
     const palier=jours<=1?3:jours<=3?2:jours<=7?1:0;
     for(let i=palier;i>=0;i--){const l=paliers[i]();if(l&&l.texte)return l;}
     return null;

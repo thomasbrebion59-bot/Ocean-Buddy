@@ -38,7 +38,8 @@ const CUSTOM={id:'custom-ma-crique',name:'Ma crique',loc:'Finistère',world:'fr'
 /* ---------- contrôles communs à toute story ---------- */
 const ORDRE=['lieu','arrivee','eau','culture','moment','surprises','ils-y-etaient'];
 const TYPES=['photo','pano','scene','vue','video'];
-const PAS_UN_NOM=/:{2,}|=UT=|https?:|\b\d{4,5}\b|Plouzan|@/;
+const PAS_UN_NOM=/:{2,}|=UT=|https?:|\b\d{4,5}\b|Plouzan|@|^\(c\)|[|[\]]|Thank you|rights reserved|Erlaubnis|Mutter|^Nom\b|www\.|^Photo(?:graph)? by|\bfrom [A-Z]|uploader|Wikipedia$|^NOTE/;
+const CLES_MEDIA=['type','url','alt','credit','licence','page','illustree','mode'];
 function verifier(o,etiquette){
   assert.ok(o&&Array.isArray(o.chapitres),etiquette);
   const ids=o.chapitres.map(c=>c.id);
@@ -54,6 +55,10 @@ function verifier(o,etiquette){
     assert.ok(c.medias.length||c.faits.length||c.texte||c.fond||(c.retours&&c.retours.length),at+' : vide');
     for(const m of c.medias){
       assert.ok(TYPES.includes(m.type),at+' : type '+m.type);
+      /* Contrat : toutes les clés sur chaque média, illustree booléen, mode chaîne ou null. */
+      for(const k of CLES_MEDIA)assert.ok(k in m,at+' : clé '+k+' absente ('+m.type+')');
+      assert.equal(typeof m.illustree,'boolean',at);assert.ok(m.mode===null||typeof m.mode==='string',at);
+      if(m.type==='scene')assert.equal(m.alt,'Scène illustrée',at+' : alt d’une scène');
       assert.ok(typeof m.url==='string'&&m.url,at+' : url');
       if(m.type==='scene'){assert.equal(m.illustree,true,at+' : scène sans illustree');assert.equal(m.credit,null,at);}
       if(m.illustree)assert.equal(m.type,'scene',at);
@@ -69,8 +74,10 @@ function verifier(o,etiquette){
   }
   for(const a of o.fin.actions){assert.ok(a.id&&a.label,etiquette);assert.ok(win.PoulpyIcons.has(a.ic),etiquette+' : picto '+a.ic);}
   assert.ok(o.fin.actions.some(a=>a.id==='securite'),etiquette+' : lien Sécurité');
+  /* La jauge de danger est TOUJOURS le premier fait de « À quoi t'attendre », même sans jauge connue. */
   const s=o.chapitres.find(c=>c.id==='surprises');
-  if(s&&s.faits.length&&/^Jauge/.test(s.faits.find(f=>/^Jauge/.test(f.label))?.label||''))assert.match(s.faits[0].label,/^Jauge de danger/,etiquette+' : jauge en premier');
+  assert.ok(s,etiquette+' : surprises');assert.match(s.faits[0].label,/^Jauge de danger/,etiquette+' : jauge en premier');
+  assert.equal(s.faits.filter(f=>/^Jauge/.test(f.label)).length,1,etiquette);
   /* Jamais le mot IA, ni « généré », à l'écran. */
   const visible=JSON.stringify(o,(k,v)=>['url','page'].includes(k)?undefined:v);
   assert.doesNotMatch(visible,/\bIA\b|\bAI\b/,etiquette+' : mot interdit');
@@ -110,7 +117,7 @@ test('Uluwatu : 6 chapitres dans l’ordre, crédit brouillé retiré, scènes i
   assert.equal(culture.zone,'Uluwatu et Padang Padang');
   assert.deepEqual(culture.faits.slice(0,3).map(f=>[f.label,f.valeur]),[['Bonjour','Om Swastiastu'],['Merci','Terima kasih'],['À goûter','Le babi guling']]);
   const eau=o.chapitres.find(c=>c.id==='eau');
-  assert.deepEqual(eau.faits.slice(0,2),[{ic:'temperature',label:'Eau, moyenne du mois',valeur:'29 °C'},{ic:'materiel',label:'Combinaison conseillée',valeur:'Lycra'}]);
+  assert.deepEqual(eau.faits.slice(0,2),[{ic:'temperature',label:'Eau, moyenne du mois',valeur:'29 °C'},{ic:'materiel',label:'Combinaison conseillée',valeur:'shorty ou lycra'}]);
   assert.ok(eau.medias.filter(m=>m.espece).length>=3&&eau.medias.filter(m=>m.espece).length<=5);
   for(const m of eau.medias.filter(m=>m.espece)){assert.match(m.page,/^https:\/\/www\.inaturalist\.org\/taxa\/\d+$/);assert.match(m.licence,/^CC/);assert.ok(m.legende);}
   const moment=o.chapitres.find(c=>c.id==='moment');
@@ -191,12 +198,16 @@ test('Ils y étaient : ouverts mais aucun retour, une invitation à raconter (ja
   const lect=RM.lireLecture({ouvert:true,synthese:{retours:0},recents:[],recents24h:[]});
   const o=story('hossegor',{retoursOuverts:true},{...SRC,retoursLecture:lect});verifier(o,'hossegor ouvert');
   const c=o.chapitres.at(-1);
-  assert.equal(c.id,'ils-y-etaient');assert.deepEqual(c.retours,[]);assert.equal(c.total,0);assert.equal(c.etat,'leger');
+  assert.equal(c.id,'ils-y-etaient');assert.deepEqual(c.retours,[]);assert.equal(c.total,null,'jamais 0');assert.equal(c.etat,'leger');
   assert.equal(c.texte,'Personne n’a encore raconté ce spot.');assert.deepEqual(c.action,{id:'raconter',label:'Raconte ta session'});
   assert.doesNotMatch(JSON.stringify(c),/\b0 retour/);
   assert.equal(o.fin.actions.at(-1).id,'raconter');
-  /* Lecture pas encore arrivée (null) : même invitation, rien d'inventé. */
-  assert.deepEqual(story('hossegor',{retoursOuverts:true}).chapitres.at(-1).retours,[]);
+  /* Lecture pas encore arrivée (null) ou en échec : on ne sait rien, le chapitre n'existe pas (pas de « Personne… »). */
+  for(const x of [null,undefined]){
+    const sans=story('hossegor',{retoursOuverts:true},{...SRC,retoursLecture:x});
+    assert.ok(!sans.chapitres.some(c=>c.id==='ils-y-etaient'),String(x));assert.ok(!sans.fin.actions.some(a=>a.id==='raconter'));
+    assert.doesNotMatch(JSON.stringify(sans),/Personne n’a encore raconté/);
+  }
   assert.ok(!o.chapitres.find(c=>c.id==='surprises').faits.some(f=>f.label==='Foule'),'pas de foule sans retours');
 });
 
@@ -210,13 +221,15 @@ test('Ils y étaient : 3 retours au format OBUI.retourCard, total, foule seuleme
   const c=o.chapitres.at(-1);
   assert.equal(c.total,7);assert.equal(c.retours.length,3);assert.equal(c.etat,'plein');assert.equal(c.texte,'');
   const r=c.retours[0];
-  assert.deepEqual(Object.keys(r).sort(),['activite','alertes','auteur','choix','conseil','date','id','mercis','moment','photos','points','ressenti'].sort());
+  assert.deepEqual(Object.keys(r).sort(),['activite','alertes','auteur','conseil','date','id','mercis','moment','monMerci','photos','points','ressenti'].sort(),'sans grille de choix (§ 5b)');
+  assert.equal(r.monMerci,false);
   assert.deepEqual(r.auteur,{h:demo(1,3).auteur.h,pseudo:'lea_demo',niveau:'intermediaire',fondateur:true});
-  assert.equal(r.points.length,2,'2 étiquettes au plus');assert.deepEqual(r.photos,[{url:'/api/v1/retours/photo?id=p_demo00000000000001'}]);
+  assert.equal(r.points.length,2,'2 étiquettes au plus (§ 5b)');assert.deepEqual(r.photos,[{id:'p_demo00000000000001',url:'/api/v1/retours/photo?id=p_demo00000000000001'}]);
   assert.ok(r.conseil.length<=140);
   const s=o.chapitres.find(x=>x.id==='surprises');
   assert.match(s.faits[0].label,/^Jauge de danger/,'un retour ne passe jamais devant la jauge');
-  assert.deepEqual(s.faits.find(f=>f.label==='Foule'),{ic:'affluence',label:'Foule',valeur:'Du monde',n:4},'4 retours de moins de 90 jours, le plus ancien ignoré');
+  /* 4 retours de moins de 90 jours (le plus ancien ignoré) : monde, bondé, monde, quelques → « Du monde » par 2 voix sur 4. */
+  assert.deepEqual(s.faits.find(f=>f.label==='Foule'),{ic:'affluence',label:'Foule',valeur:'Du monde',n:2,sur:4});
   /* Deux retours récents seulement : pas de foule. */
   const deux=RM.lireLecture({ouvert:true,synthese:{retours:2},recents:[demo(1,3,'bonde'),demo(2,100,'bonde'),demo(3,5,'bonde')].slice(0,2)});
   assert.ok(!story('hossegor',{retoursOuverts:true},{...SRC,retoursLecture:deux}).chapitres.find(x=>x.id==='surprises').faits.some(f=>f.label==='Foule'));
@@ -261,7 +274,8 @@ test('textes : 200 caractères au plus, coupés à la phrase ; mois en clair',()
   assert.equal(M.moisEnClair([4,6,7],'fr'),'mai, juillet et août');
   assert.equal(M.moisEnClair([3,4,5,6,7,8,9],'en'),'April to October');
   assert.equal(M.moisAvant([8,9],11),9);assert.equal(M.moisAvant([11,0],11),0);assert.equal(M.moisAvant([],3),null);
-  assert.equal(M.combi(26),'Lycra');assert.equal(M.combi(17),'3/2 ou 4/3');assert.equal(M.combi(12),'5/4');assert.equal(M.combi(null),null);
+  assert.equal(M.combi(26),'shorty ou lycra');assert.equal(M.combi(17),'3/2 ou 4/3 + chaussons');assert.equal(M.combi(12),'5/4 + chaussons/gants/cagoule');assert.equal(M.combi(null),null);
+  assert.equal(M.combi(12.6),'5/4 + chaussons/gants/cagoule','valeur brute : 12,6 °C n’est pas 13 °C');
 });
 
 test('langues : noms d’espèces et carnet dans la langue demandée, libellés en français (clés de window.obT)',()=>{
@@ -277,9 +291,10 @@ test('langues : noms d’espèces et carnet dans la langue demandée, libellés 
 test('balayage de TOUT le catalogue, sans exception : aucun chapitre vide, ordre, scènes, crédits, textes',t=>{
   const repartition={},parChapitre={},sansEau=[];
   let medias=0,scenes=0,credits=0;
+  const lectVide=RM.lireLecture({ouvert:true,synthese:{retours:0},recents:[]});
   for(const s of CAT){
     for(const ouvert of [false,true]){
-      const o=M.construire(s,SRC,opts({retoursOuverts:ouvert,niveau:ouvert?'debutant':'intermediaire'}));
+      const o=M.construire(s,ouvert?{...SRC,retoursLecture:lectVide}:SRC,opts({retoursOuverts:ouvert,niveau:ouvert?'debutant':'intermediaire'}));
       verifier(o,s.id+(ouvert?' (ouverts)':''));
       assert.equal(o.chapitres[0].id,'lieu',s.id);
       assert.ok(o.chapitres.some(c=>c.id==='surprises'),s.id+' : surprises');
@@ -297,4 +312,183 @@ test('balayage de TOUT le catalogue, sans exception : aucun chapitre vide, ordre
   assert.ok(Math.min(...Object.keys(repartition).map(Number))>=4,'au moins 4 chapitres pour un spot du catalogue');
   assert.ok(parChapitre.culture>=CAT.length*0.95,'culture : zone ou pays');
   assert.ok(sansEau.length<CAT.length*0.15,'eau : vue, photo sous l’eau, espèces ou faune du milieu');
+});
+
+/* ---------- relectures adverses du 8 déc. : un test par défaut corrigé ---------- */
+const avecLecture=(lect,o={})=>story('hossegor',{retoursOuverts:true,...o},{...SRC,retoursLecture:lect});
+const ilsYEtaient=o=>o.chapitres.find(c=>c.id==='ils-y-etaient');
+
+test('Ils y étaient : des retours comptés mais aucun affichable, jamais « Personne n’a encore raconté »',()=>{
+  const c=ilsYEtaient(avecLecture(RM.lireLecture({ouvert:true,synthese:{retours:4},recents:[]})));
+  assert.equal(c.total,4);assert.deepEqual(c.retours,[]);
+  assert.notEqual(c.texte,'Personne n’a encore raconté ce spot.');assert.equal(c.texte,'Aucun retour récent à afficher.');
+});
+
+test('Ils y étaient : un auteur masqué disparaît des cartes ET de la foule',()=>{
+  const l=RM.lireLecture({ouvert:true,synthese:{retours:4},recents:[demo(1,1,'bonde'),demo(2,2,'bonde'),demo(3,3,'calme'),demo(4,4,'bonde')]});
+  const h=demo(1,1).auteur.h;
+  const o=avecLecture(l,{masques:[h]}),c=ilsYEtaient(o);
+  assert.ok(!c.retours.some(r=>r.auteur.h===h),'auteur masqué absent');
+  assert.ok(!o.chapitres.find(x=>x.id==='surprises').faits.some(f=>f.label==='Foule'),'2 retours visibles : pas de foule');
+  assert.ok(ilsYEtaient(avecLecture(l)).retours.some(r=>r.auteur.h===h),'sans masque, il est là');
+  /* Tous masqués : aucune carte, et pas « Personne n’a raconté ». */
+  const tous=ilsYEtaient(avecLecture(l,{masques:new Set([1,2,3,4].map(i=>demo(i,1).auteur.h))}));
+  assert.deepEqual(tous.retours,[]);assert.equal(tous.texte,'Aucun retour récent à afficher.');
+});
+
+test('Ils y étaient : photo affichable dans l’app et en démo (urlPhoto), id gardé, « Merci » déjà donné',()=>{
+  const l=RM.lireLecture({ouvert:true,synthese:{retours:1},recents:[demo(1,1,'monde')]});
+  const app=ilsYEtaient(avecLecture(l,{urlPhoto:p=>'https://oceanbuddy.app'+p.url,mesMercis:[demo(1,1).id]})).retours[0];
+  assert.deepEqual(app.photos,[{id:'p_demo00000000000001',url:'https://oceanbuddy.app/api/v1/retours/photo?id=p_demo00000000000001'}]);
+  assert.equal(app.monMerci,true);
+  /* En démo, l'interface retrouve la photo par son id ; une photo introuvable (adresse vide) n'est pas gardée. */
+  const d=ilsYEtaient(avecLecture(l,{urlPhoto:p=>p.id==='p_demo00000000000001'?'assets/demo/p1.webp':''})).retours[0];
+  assert.equal(d.photos[0].url,'assets/demo/p1.webp');
+  assert.deepEqual(ilsYEtaient(avecLecture(l,{urlPhoto:()=>''})).retours[0].photos,[]);
+  assert.ok(!('choix' in d),'la grille Vagues/Vent/Eau/Foule quitte la carte');
+});
+
+test('foule : « Personne » et « Quelques-uns » comptent ensemble pour « Calme »',()=>{
+  const l=RM.lireLecture({ouvert:true,synthese:{retours:7},recents:[demo(1,1,'personne'),demo(2,2,'personne'),demo(3,3,'quelques'),demo(4,4,'quelques'),
+    demo(5,5,'monde'),demo(6,6,'monde'),demo(7,7,'monde')]});
+  assert.deepEqual(avecLecture(l).chapitres.find(c=>c.id==='surprises').faits.find(f=>f.label==='Foule'),{ic:'affluence',label:'Foule',valeur:'Calme',n:4,sur:7});
+});
+
+test('jauge de danger : toujours en tête, « Non évaluée » quand dangerGauge manque ou échoue',()=>{
+  for(const g of [null,()=>{throw new Error('x');},()=>null]){
+    const s=M.construire(byId.uluwatu,{...SRC,dangerGauge:g},opts()).chapitres.find(c=>c.id==='surprises');
+    assert.deepEqual(s.faits[0],{ic:'vigilance',label:'Jauge de danger',valeur:'Non évaluée'});
+  }
+  const vide=M.construire(byId.uluwatu,M.collecterSources({}),opts());verifier(vide,'sources vides');
+});
+
+test('crédits relevés par la relecture : un nom ou rien',()=>{
+  const n=M.nettoyerCredit;
+  for(const [brut,attendu] of [['Thomei08 20px|ich bin ein Kiwi / Thomei08 at German Wikipedia','Thomei08'],['[//commons.wikimedia.org/wiki/ Trantuonglam]','Trantuonglam'],
+    ['(c) Bernard DUPONT, some rights reserved (CC BY-SA)','Bernard DUPONT'],['(c) jeyre, some rights reserved (CC BY)','jeyre'],
+    ['Prayitno / Thank you for (12 millions +) view from Los Angeles, USA','Prayitno'],['Meine Mutter (Erlaubnis liegt vor)',null],['Barbacha|Nicolas BOUTHORS','Barbacha'],
+    ['Nom (Ackles29 (talk))','Ackles29'],['Photograph by Mike Peel (www.mikepeel.net)','Mike Peel'],['Luis Ascenso from Lisbon, Portugal','Luis Ascenso'],
+    ['The original uploader was Triki-wiki at English Wikipedia.','Triki-wiki'],['Konstantinos Stampoulis (el:User:Geraki)','Konstantinos Stampoulis'],
+    ['User: (WT-shared) Inas at wts wikivoyage','Inas'],['NOTE: This image is a panorama consisting of multiple frames',null]])
+    assert.equal(n(brut),attendu,brut);
+  /* Toutes les photos, galeries, panoramas et vues du dépôt. */
+  const vp=SRC.viewpoints.s,auteurs=new Set();
+  for(const p of Object.values(win.SPOT_PHOTOS))auteurs.add(p.author);
+  for(const g of Object.values(win.SPOT_GALLERIES))for(const p of g)auteurs.add(p.author);
+  for(const l of Object.values(win.OCEAN_PANORAMAS))for(const p of l)auteurs.add(p.author);
+  for(const d of Object.values(vp))for(const r of d.p||[])auteurs.add(r[8]);
+  for(const a of auteurs){const c=n(a);if(c)assert.doesNotMatch(c,PAS_UN_NOM,String(a));}
+});
+
+test('Les gens d’ici : pas de « fête du pays » donnée pour locale ; scènes en « Scène illustrée », titre en légende',()=>{
+  for(const id of ['hossegor','uluwatu','pipeline','biarritz']){
+    if(!byId[id])continue;
+    const c=story(id).chapitres.find(x=>x.id==='culture');
+    assert.ok(!c.faits.some(f=>f.label==='La fête du pays'),id);
+    assert.doesNotMatch(JSON.stringify(c.faits),/Dunkerque|Nouvelle-Orléans|Bau Nyale/,id);
+  }
+  const h=story('hossegor').chapitres.find(x=>x.id==='culture');
+  assert.ok(h.medias.length);for(const m of h.medias){assert.equal(m.alt,'Scène illustrée');assert.ok(m.legende);}
+});
+
+test('zone de culture : la traduction suit le fait d’origine, même quand un fait est écarté',()=>{
+  const sp={id:'z1',name:'Z',country:'France'};
+  const src={cultureZones:{spots:{z1:'zz'},zones:{zz:{n:'Zone',f:[['inconnu','X','x'],['gout','Crêpe','c'],['fete','Fête du port','f',[7]]]}}},
+    cultureZonesEn:{zones:{zz:{n:'Zone',f:[['Unknown','u'],['Crepe','c'],['Harbour festival','f']]}}}};
+  const c=M.construire(sp,src,opts({lang:'en'})).chapitres.find(x=>x.id==='culture');
+  assert.equal(c.faits.find(f=>f.label==='À goûter').valeur,'Crepe');
+  assert.equal(c.faits.find(f=>f.label==='La fête').valeur,'Harbour festival · July');
+});
+
+test('accroche : jamais sans image ni fond (spots dont le lieu n’a que des vues Google)',()=>{
+  const p=story('pounta').accroche;
+  assert.equal(p.media,null);assert.deepEqual(p.fond,{ciel:byId.pounta.sky,mer:byId.pounta.sea});
+  for(const s of CAT){const a=M.construire(s,SRC,opts()).accroche;assert.ok(a.media||a.fond,s.id);}
+});
+
+test('pictogrammes de danger : « approche », « proche » ne sont pas des rochers',()=>{
+  const ic=id=>story(id).chapitres.find(c=>c.id==='surprises').faits.filter(f=>/^À savoir/.test(f.label));
+  assert.ok(ic('oludeniz').filter(f=>/approche/.test(f.valeur)).every(f=>f.ic!=='rocher'));
+  assert.equal(ic('vauville').find(f=>/raz Blanchard/.test(f.valeur)).ic,'repli_attention');
+});
+
+test('combinaison : sur la valeur brute, comme la fiche ; jamais pour un spot baignade ou kayak seulement',()=>{
+  const SD=require('../spot-data-model.js');
+  const SUIT={'lycra':'shorty ou lycra','lycra,3/2':'shorty, lycra ou 3/2','3/2':'3/2','3/2,4/3':'3/2 ou 4/3 + chaussons','4/3':'4/3 + chaussons','5/4':'5/4 + chaussons/gants/cagoule'};
+  const eauH=story('hossegor',{mois:0}).chapitres.find(c=>c.id==='eau');
+  assert.equal(win.OCEAN_CLIMATE.spots.hossegor.sea[0],12.6);
+  assert.deepEqual(eauH.faits.slice(0,2).map(f=>f.valeur),['13 °C','5/4 + chaussons/gants/cagoule']);
+  /* Tout le catalogue, tous les mois : la story dit ce que dit la fiche (SpotDataModel.wetsuit). */
+  for(const s of CAT)for(let m=0;m<12;m++){
+    const c=M.construire(s,SRC,opts({mois:m})).chapitres.find(x=>x.id==='eau'),f=c&&c.faits.find(x=>x.label==='Combinaison conseillée');
+    if(!f)continue;
+    const brut=win.OCEAN_CLIMATE.spots[s.id]?.sea?.[m]??win.OCEAN_CLIMATE_LITE[s.id]?.[0]?.[m];
+    assert.equal(f.valeur,SUIT[SD.wetsuit(brut).join(',')],s.id+' '+m);
+    assert.ok(s.sports.some(x=>SD.SUIT_ACTS.includes(x)),s.id+' : combinaison sans sport de glisse');
+  }
+  assert.ok(!story('polignano').chapitres.find(c=>c.id==='eau').faits.some(f=>f.label==='Combinaison conseillée'),'baignade seulement');
+});
+
+test('source du chapitre Dans l’eau : seulement les sources en jeu',()=>{
+  for(const s of CAT){
+    const c=M.construire(s,SRC,opts()).chapitres.find(x=>x.id==='eau');if(!c)continue;
+    const g=c.medias.some(m=>m.mode==='google'),w=c.medias.some(m=>(m.type==='vue'&&m.mode==='sphere')||(m.type==='photo'&&!m.espece));
+    assert.equal(/Google Street View/.test(c.source),g,s.id);assert.equal(/Wikimedia Commons/.test(c.source),w,s.id);
+  }
+});
+
+test('vues : alt = libellé français seul (clé de window.obT), nom du lieu en légende',()=>{
+  const VUES=['Le parking','Autour du spot','La plage','Le point de vue','Sur la jetée','Au bord de l’eau','Panorama 360°','Dans l’eau','Sous l’eau'];
+  const vues=story('uluwatu').chapitres.flatMap(c=>c.medias).filter(m=>m.type==='vue');
+  assert.ok(vues.length);for(const v of vues)assert.ok(VUES.includes(v.alt),v.alt);
+  assert.ok(vues.some(v=>v.legende));
+});
+
+test('360° : une vue annoncée dans le sous-titre a toujours son bouton « Explorer en 360° »',()=>{
+  for(const s of CAT){const o=M.construire(s,SRC,opts());assert.equal(o.fin.actions.some(a=>a.id==='explorer-360'),o.resume.vues360>0,s.id);}
+  assert.ok(story('somo').fin.actions.some(a=>a.id==='explorer-360'));
+});
+
+test('mois par défaut : le mois LOCAL de maintenant, comme AttenteModel',()=>{
+  const courant=d=>M.construire(byId.hossegor,SRC,{lang:'fr',maintenant:d}).chapitres.find(c=>c.id==='moment').annee.find(m=>m.courant).mois;
+  assert.equal(courant(new Date(2026,11,31,23,30)),11);assert.equal(courant(new Date(2027,0,1,0,30)),0);
+});
+
+test('langues : les textes du catalogue sont traduits EN ENTIER avant d’être coupés (options.traduire = window.obT)',()=>{
+  const obT=lang=>{
+    const noop=()=>{},doc={documentElement:{},readyState:'complete',getElementById:()=>null,addEventListener:noop,body:{},currentScript:null,write:noop,createTreeWalker:()=>({nextNode:()=>null}),querySelectorAll:()=>[],querySelector:()=>null};
+    const w={document:doc,location:{search:'?lang='+lang,href:'http://x/'},localStorage:{getItem:()=>null,setItem:noop},navigator:{languages:[lang]},
+      MutationObserver:function(){this.observe=noop;},NodeFilter:{},URLSearchParams,setTimeout,console};
+    w.window=w;w.OB_I18N_DICT=JSON.parse(read(`locales/translations/${lang}.json`));vm.createContext(w);vm.runInContext(read('i18n.js'),w);
+    return s=>w.obT(s);
+  };
+  for(const lang of ['en','es']){
+    const t=obT(lang),src=M.collecterSources(win,extras(lang));
+    let vus=0;
+    for(const s of CAT){
+      for(const d of (s.dangers||[]).filter(d=>Array.isArray(d)&&typeof d[1]==='string'&&d[1].trim()).slice(0,3)){
+        if(!Array.isArray(d)||typeof d[1]!=='string'||d[1].trim().length<=120||t(d[1].trim())===d[1].trim())continue;
+        const f=M.construire(s,src,opts({lang,traduire:t})).chapitres.find(c=>c.id==='surprises').faits.find(x=>x.ic&&/^À savoir/.test(x.label)&&x.valeur.startsWith(M.court(t(d[1].trim()),120).slice(0,40)));
+        assert.ok(f,`${lang} ${s.id} : danger long traduit puis coupé`);vus++;
+      }
+    }
+    assert.ok(vus>=20,lang+' : '+vus);
+    /* Le même spot sans traduire : le français coupé (ce que l'interface ne pourrait plus traduire). */
+    /* Conseil long (texte de « À quoi t'attendre ») : la traduction entière, puis coupée. */
+    const longs=CAT.filter(s=>typeof s.tip==='string'&&s.tip.trim().length>200&&t(s.tip.trim())!==s.tip.trim());
+    assert.ok(longs.length>=3,lang+' : conseils longs traduits');
+    for(const sp of longs){
+      const x=M.construire(sp,src,opts({lang,traduire:t})).chapitres.find(c=>c.id==='surprises').texte;
+      assert.equal(x,M.court(t(sp.tip.trim())),sp.id);assert.notEqual(x,M.court(sp.tip),sp.id);
+    }
+  }
+  /* En français, traduire n'est jamais appelé. */
+  let appels=0;M.construire(byId.hossegor,SRC,opts({traduire:s=>{appels++;return s;}}));assert.equal(appels,0);
+});
+
+test('manquantes : liste les globals chargés à la demande qui ne sont pas encore là',()=>{
+  assert.deepEqual(M.manquantes(SRC,'fr'),[]);
+  const m=M.manquantes(M.collecterSources({}),'en');
+  for(const g of ['OCEAN_SPOT_GUIDES','OCEAN_SPOT_GUIDES_EN','OCEAN_CULTURE_ZONES','OCEAN_CULTURE_ZONES_EN','OCEAN_CLIMATE','OCEAN_CLIMATE_LITE','OCEAN_ACCESS','OCEAN_WILDLIFE','dangerGauge','viewpoints.json'])
+    assert.ok(m.includes(g),g);
 });
