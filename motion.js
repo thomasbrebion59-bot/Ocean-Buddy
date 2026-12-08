@@ -36,8 +36,8 @@
   M.snap=linearOK?'linear('+SNAP.join(',')+')':'cubic-bezier(.2,.9,.25,1)';
   M.easeOut='cubic-bezier(.22,.8,.3,1)';
   const ZOOM_MS=380,TAB_MS=300,FOLD_MS=340,SP=String.fromCharCode(32);
-  /* Durées des interactions (ms), toutes entre 120 et 380 : appui, relâché, onde, récompense, page poussée. */
-  const PRESS_MS=120,RELEASE_MS=320,INK_MS=380,POP_MS=360,PAGE_MS=340;
+  /* Durées des interactions (ms), de 90 (appui, DIRECTION.md § 5.1) à 380 : appui, relâché, onde, récompense, page poussée. */
+  const PRESS_MS=90,RELEASE_MS=320,INK_MS=380,POP_MS=360,PAGE_MS=340;
   const canAnimate=typeof Element!=='undefined'&&typeof Element.prototype.animate==='function';
   /* Hauteur de l’écran, lue une fois puis à chaque redimensionnement : go() s’en sert pour faire reculer un écran
      autour du milieu de ce qu’on regarde, sans rien mesurer pendant la transition. */
@@ -303,7 +303,10 @@
     arrived.add(s);
     const screen=document.getElementById(s);if(!screen)return;
     blocks(screen).forEach((el,i)=>{
-      try{el.animate([{opacity:0,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:280,delay:i*26,easing:M.snap,fill:'backwards'});}catch(_){}
+      /* Pas de délai ni de « fill:'backwards' » (DIRECTION.md § 5.4) : l’attente du rang est tenue dans l’animation
+         elle-même (première image répétée), qui démarre tout de suite ; au repos, le bloc est visible. */
+      const d=280,w=i*26,k=w/(d+w),from={opacity:0,transform:'translate3d(0,14px,0)'};
+      try{el.animate([{...from,offset:0},{...from,offset:k,easing:M.snap},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:d+w});}catch(_){}
     });
   }
   M.arrive=arrive;

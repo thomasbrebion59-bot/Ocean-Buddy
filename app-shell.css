@@ -17,7 +17,10 @@
   --as-blur:none;
   --as-dark-glass:color-mix(in srgb,var(--t-scrim) 72%,transparent);--as-dark-border:color-mix(in srgb,var(--t-on-main) 16%,transparent);
   --as-r-xl:28px;--as-r-l:22px;--as-r-m:16px;--as-r-s:12px;
-  --as-gutter:16px;--as-condensed:'Barlow Condensed','Arial Narrow',sans-serif;
+  /* --as-condensed reste en Barlow Condensed, désormais embarquée (ob-type.css) : la rangée des cultures de l'accueil
+     règle le corps de chaque mot avec les avances des lettres de Barlow (cultures-boot.js) ; en Figtree, 65 mots sur 90
+     déborderaient. Passage en Figtree avec le lot qui refait cette rangée (DIRECTION.md § 3). */
+  --as-gutter:16px;--as-condensed:'Barlow Condensed',sans-serif;
   --as-tab-h:62px;--as-tab-bottom:max(14px,calc(env(safe-area-inset-bottom) - 6px));
   --as-top:env(safe-area-inset-top,0px);
   --as-spring:cubic-bezier(.32,1.28,.42,1);--as-ease:cubic-bezier(.25,.8,.25,1);

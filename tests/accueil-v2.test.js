@@ -557,8 +557,8 @@ test('fond chaud : le crème de la maquette quel que soit le sport, des cartes c
   const warm = '--t-bar:color-mix\\(in srgb,var\\(--t-sun\\) 13%,var\\(--t-cream\\)\\);--t-wash:color-mix\\(in srgb,var\\(--t-sun\\) 16%,transparent\\)';
   assert.match(css, new RegExp('html\\[data-act\\]:has\\(body\\.ocean-v2\\[data-screen=home\\]\\)\\{--t-page:var\\(--t-cream\\);' + warm + '\\}'));
   assert.match(css, new RegExp('html\\[data-act\\] body\\.ocean-v2\\[data-screen=home\\]\\{--t-page:var\\(--t-cream\\);--as-page:var\\(--t-cream\\);' + warm + '\\}'));
-  /* Sur ordinateur, le voile et les vagues de la couche d’ambiance lisent --t-wash : chauds eux aussi sur l’accueil. */
-  assert.match(read('activity-theme.css'), /\.aa-wash\{[^}]*var\(--t-wash\)/);
+  /* La couche d’ambiance (#actAmb, .aa-wash) est retirée (DIRECTION.md § 2.4) : plus rien à réchauffer derrière. */
+  assert.doesNotMatch(read('activity-theme.css'), /\.aa-wash\{/);
   /* Les barres (titre en haut, onglets en bas) lisent --t-bar : elles suivent la page. */
   assert.match(read('app-shell.css'), /\.ocean-v2 \.app-chrome\{background:var\(--t-bar\)\}/);
   assert.match(read('activity-theme.css'), /@property --t-bar\{syntax:'<color>'/);

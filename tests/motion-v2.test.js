@@ -49,11 +49,15 @@ test('jetons : les nouvelles règles passent par les courbes communes, jamais pa
     assert.ok(css.includes(use), use);
 });
 
-/* ---------- Durées : entre 120 et 380 ms ---------- */
-test('durées : tous les jetons et toutes les durées écrites tiennent entre 120 et 380 ms', () => {
-  const tokens = [...css.matchAll(/--ob-t-[\w-]+:(\.?\d*\.?\d+)s/g)].map(m => +m[1]);
-  assert.ok(tokens.length >= 9, 'jetons de durée : ' + tokens.length);
-  for (const t of tokens) assert.ok(t >= .12 && t <= .38, 'jeton de durée : ' + t + ' s');
+/* ---------- Durées : entre 120 et 380 ms (appui : 90 ms, DIRECTION.md § 5.1) ---------- */
+test('durées : tous les jetons et toutes les durées écrites tiennent entre 120 et 380 ms, l’appui à 90 ms', () => {
+  const tokens = [...css.matchAll(/(--ob-t-[\w-]+):(\.?\d*\.?\d+)s/g)].map(m => [m[1], +m[2]]);
+  assert.ok(tokens.length >= 10, 'jetons de durée : ' + tokens.length);
+  for (const [name, t] of tokens) if (name !== '--ob-t-press') assert.ok(t >= .12 && t <= .38, 'jeton de durée : ' + name + ' ' + t + ' s');
+  assert.equal(new Map(tokens).get('--ob-t-press'), .09, 'appui à 90 ms : réponse sous 100 ms');
+  /* Table du § 5.1 : nouveaux noms en alias des anciens, et le nouveau --ob-t-moyen. */
+  for (const [k, v] of [['tap', 'var(--ob-t-press)'], ['court', 'var(--ob-t-fade)'], ['long', 'var(--ob-t-zoom)'], ['moyen', '.26s']])
+    assert.ok(css.includes('--ob-t-' + k + ':' + v), '--ob-t-' + k);
   /* motion.css : durées écrites en dur dans une transition ou une animation. Seule exception : l’habillage d’attente
      d’une valeur en cours de chargement (ob-wait), qui n’est pas une réponse à un geste. */
   for (const m of css.matchAll(/(?:transition|animation)(?:-duration)?:([^;}]*)/g)) {
@@ -63,7 +67,8 @@ test('durées : tous les jetons et toutes les durées écrites tiennent entre 12
   /* motion.js : constantes et durées écrites en chiffres. */
   const consts = [...js.matchAll(/\b([A-Z]+_MS)=(\d+)/g)].map(m => [m[1], +m[2]]);
   assert.ok(consts.length >= 8);
-  for (const [name, v] of consts) if (name !== 'HOLD_MS') assert.ok(v >= 120 && v <= 380, name + ' = ' + v);
+  for (const [name, v] of consts) if (name !== 'HOLD_MS' && name !== 'PRESS_MS') assert.ok(v >= 120 && v <= 380, name + ' = ' + v);
+  assert.equal(new Map(consts).get('PRESS_MS'), 90, 'appui à 90 ms (DIRECTION.md § 5.1)');
   assert.equal(new Map(consts).get('HOLD_MS'), 70, 'attente avant l’appui au doigt (ce n’est pas une animation)');
   for (const m of js.matchAll(/duration:(\d+)/g)) assert.ok(+m[1] >= 120 && +m[1] <= 380, 'motion.js : durée ' + m[1]);
   /* go() : constantes de l’écran. */
@@ -106,14 +111,14 @@ function env({ booting = false, reduce = false, io = true } = {}) {
 }
 const scales = a => Array.from(a.frames, f => +f.scale); /* tableau du contexte de test (les images clés viennent de la machine virtuelle) */
 
-test('retour au toucher : appui franc en « scale » (0,96), relâché en ressort qui dépasse d’un rien, 120 puis 320 ms', () => {
+test('retour au toucher : appui franc en « scale » (0,96), relâché en ressort qui dépasse d’un rien, 90 puis 320 ms', () => {
   const e = env(), btn = e.pressable();
   e.pointer('pointerdown', btn);
   assert.equal(e.anims.length, 0, 'au doigt, l’appui attend : rien tant que le doigt peut partir en défilement');
   assert.equal(e.timers.at(-1).ms, 70);
   e.timers.at(-1).fn();
   assert.equal(e.anims.length, 1);
-  assert.deepEqual(scales(e.anims[0]), [1, .96]); assert.equal(e.anims[0].opts.duration, 120); assert.equal(e.anims[0].opts.fill, 'both');
+  assert.deepEqual(scales(e.anims[0]), [1, .96]); assert.equal(e.anims[0].opts.duration, 90); assert.equal(e.anims[0].opts.fill, 'both');
   e.pointer('pointerup', btn);
   assert.equal(e.anims.length, 2);
   const rel = scales(e.anims[1]);
@@ -128,7 +133,7 @@ test('retour au toucher : un toucher très bref joue quand même tout l’aller 
   e.pointer('pointerdown', btn); e.pointer('pointerup', btn);
   assert.equal(e.anims.length, 2, 'appui puis relâché');
   assert.deepEqual(scales(e.anims[0]), [1, .96]);
-  assert.ok(e.anims[1].opts.delay >= 100 && e.anims[1].opts.delay <= 120, 'le relâché attend la fin de l’appui (' + e.anims[1].opts.delay + ' ms)');
+  assert.ok(e.anims[1].opts.delay >= 70 && e.anims[1].opts.delay <= 90, 'le relâché attend la fin de l’appui (' + e.anims[1].opts.delay + ' ms)');
 });
 
 test('retour au toucher : rien quand le doigt part en défilement ; appui déjà parti, il se défait sans ressort', () => {

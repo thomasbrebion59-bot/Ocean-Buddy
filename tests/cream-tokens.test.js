@@ -91,3 +91,41 @@ test('tous les CSS d’interface sont migrés vers les jetons crème', () => {
   const left = uiCss().filter(f => !(f in MARK_EXEMPT)).filter(f => !fs.readFileSync(path.join(ROOT, f), 'utf8').includes(MARK));
   assert.deepEqual(left, []);
 });
+
+/* ---------- Palette de marque --ob-* (DIRECTION.md § 2.2, lot 0a) ---------- */
+const OB_FIXES = ['--ob-nuit', '--ob-nuit-2', '--ob-nuit-3', '--ob-sable', '--ob-lagon', '--ob-corail', '--ob-sur-corail', '--ob-soleil',
+  '--ob-danger-vif', '--ob-voile', '--ob-verre', '--ob-corail-fonce', '--ob-corail-fonce-2', '--ob-sport', '--ob-sport-nuit'];
+const OB_PAGE = ['--ob-fond', '--ob-carte', '--ob-carte-2', '--ob-encre', '--ob-encre-2', '--ob-ligne', '--ob-ligne-teinte', '--ob-filet',
+  '--ob-lagon-texte', '--ob-corail-texte', '--ob-soleil-texte', '--ob-danger', '--ob-ok', '--ob-ombre'];
+const T_SURFACES = ['--t-page', '--t-card', '--t-ink', '--t-ink2', '--t-line', '--t-bar', '--t-tint', '--t-pill'];
+function themeCss() { return fs.readFileSync(path.join(ROOT, 'activity-theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); }
+function blockOf(css, selectorRe) { const m = css.match(new RegExp(selectorRe + '\\s*\\{([^}]*)\\}')); return m ? new Set([...m[1].matchAll(/(--[\w-]+)\s*:/g)].map(x => x[1])) : null; }
+
+test('palette --ob-* : jetons fixes et jetons de page (jour) déclarés dans :root de activity-theme.css', () => {
+  const css = themeCss();
+  const root = new Set([...css.matchAll(/(?:^|\n):root\s*\{([^}]*)\}/g)].flatMap(m => [...m[1].matchAll(/(--[\w-]+)\s*:/g)].map(x => x[1])));
+  assert.deepEqual([...OB_FIXES, ...OB_PAGE].filter(k => !root.has(k)), []);
+});
+
+test('bloc sombre : html[data-theme="nuit"] et .ob-immersion réaffectent tous les jetons de page, l’accent du sport et les alias --t-*', () => {
+  const dark = blockOf(themeCss(), 'html\\[data-theme="nuit"\\],\\.ob-immersion');
+  assert.ok(dark, 'bloc html[data-theme="nuit"],.ob-immersion introuvable');
+  assert.deepEqual([...OB_PAGE, '--ob-sport', ...T_SURFACES].filter(k => !dark.has(k)), []);
+  assert.match(themeCss(), /\.ob-immersion\{[^}]*--ob-sport:var\(--ob-sport-nuit\)/);
+});
+
+test('mode Nuit pas activé par défaut (lot Z) : aucun script ne pose data-theme', () => {
+  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.doesNotMatch(src, /dataset\.theme\s*=|setAttribute\(\s*['"]data-theme['"]/, f);
+  }
+});
+
+test('un jeton --ob-* de couleur utilisé par une feuille est déclaré dans activity-theme.css', () => {
+  const css = themeCss();
+  const declared = new Set([...css.matchAll(/(--ob-[\w-]+)\s*:/g)].map(m => m[1]));
+  const used = new Set();
+  for (const f of uiCss()) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/var\((--ob-[\w-]+)/g)) used.add(m[1]);
+  const palette = [...used].filter(v => [...OB_FIXES, ...OB_PAGE].includes(v) || /^--ob-(nuit|sable|lagon|corail|soleil|fond|carte|encre|ligne|filet|danger|ok|ombre|voile|verre|sport)/.test(v));
+  assert.deepEqual(palette.filter(v => !declared.has(v)), []);
+});

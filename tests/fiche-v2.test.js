@@ -310,11 +310,15 @@ test('Prévisions et Conditions : un seul bloc météo, deux vues ; trois procha
 
 const pkg0 = () => JSON.parse(read('package.json')).dependencies;
 test('police : Figtree pour tout le texte, Barlow Condensed pour les noms en affiche, Fraunces pour les titres « Éditorial » (8 déc. 2026) ; Manrope et DM Sans sortis', () => {
-  assert.match(html, /family=Barlow\+Condensed:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&family=Fraunces:wght@400;600&display=swap/);
+  /* Lot 0a (DIRECTION.md § 3) : plus de Google Fonts ; polices embarquées dans assets/fonts/, déclarées par ob-type.css,
+     les mêmes sur le site et dans l’app (build-mobile.cjs copie assets/ et ne fabrique plus vendor/fonts). */
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
+  const type = read('ob-type.css');
+  for (const fam of ['Figtree', 'Fraunces', 'Barlow Condensed']) assert.match(type, new RegExp(`@font-face\\{font-family:'${fam}'[^}]*src:url\\('assets/fonts/`), fam);
   assert.match(read('design.css'), /--display:'Figtree',sans-serif;--body:'Figtree',sans-serif;/);
-  assert.match(read('scripts/build-mobile.cjs'), /\['barlow-condensed','Barlow Condensed',\[600,700,800,900\]\],\['figtree','Figtree',\[400,500,600,700,800\]\],\['fraunces','Fraunces',\[400,600\]\]\];/);
+  assert.doesNotMatch(read('scripts/build-mobile.cjs'), /vendor\/fonts|@fontsource/, 'l’app embarque les mêmes polices que le site (assets/fonts)');
+  assert.match(html, /<link rel="preload" href="assets\/fonts\/figtree-latin-wght-normal\.woff2" as="font" type="font\/woff2" crossorigin>/, 'préchargée avant le rideau');
   assert.equal(pkg0()['@fontsource/fraunces'], '5.3.1');
-  assert.match(read('scripts/build-mobile.cjs'), /'figtree-latin-700-normal'/, 'préchargée avant le rideau');
   const pkg = JSON.parse(read('package.json')).dependencies;
   assert.equal(pkg['@fontsource/figtree'], '5.3.0');
   assert.ok(!('@fontsource/dm-sans' in pkg) && !('@fontsource/manrope' in pkg));

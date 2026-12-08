@@ -4,7 +4,7 @@
  --foam:var(--t-deep);--ink:var(--t-tint);--card:var(--t-deep);--line:var(--t-deep);
  --ocean-deep:var(--t-deep);--ocean:var(--t-line);--aqua:var(--t-line);
  --coral:var(--t-cta);--coral-dark:var(--t-cta);--muted:var(--t-line);
- --display:'Figtree',sans-serif;--impact:'Barlow Condensed',Impact,sans-serif;
+ --display:'Figtree',sans-serif;--impact:'Figtree',sans-serif;
  --body:'Figtree',sans-serif;--radius:22px;
 }
 html,body.ocean-v2,.ocean-v2 .phone{background:var(--t-deep);color:color-mix(in srgb,var(--t-on-main) 86%,transparent)}

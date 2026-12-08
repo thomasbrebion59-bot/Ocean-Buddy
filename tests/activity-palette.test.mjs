@@ -1,7 +1,8 @@
-/* Palettes d’activité sur base crème (activity-theme.css) : chaque couple texte/fond réellement utilisé respecte WCAG AA.
-   Texte : 4,5:1. Icônes, bordures de champ, focus et grands éléments graphiques : 3:1. Le thème par défaut
-   (marque : crème, pétrole, soleil) est vérifié aussi. Les couples recopient ceux du script de contraste du chantier
-   creme-logo (54 couples par palette, 10 palettes).
+/* Palettes d’activité (activity-theme.css) : chaque couple texte/fond réellement utilisé respecte WCAG AA.
+   Texte : 4,5:1. Icônes, bordures de champ, focus et grands éléments graphiques : 3:1. Le thème par défaut est vérifié aussi.
+   Depuis le lot 0a (DIRECTION.md § 2.4) : le sport ne teinte plus les surfaces. --t-page, --t-card, --t-ink, --t-ink2,
+   --t-line, --t-bar, --t-tint, --t-pill, --t-cta, --t-cta-ink sont des alias des jetons --ob-* (fond, carte, encre,
+   encre-2, ligne, carte, carte-2, carte-2, corail, sur-corail), résolus ici avant le calcul ; le sport reste un accent.
    Lancer seul avec un tableau : node tests/activity-palette.test.mjs --table */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,15 +15,28 @@ const CREAM = '#fef9eb';
 
 function decls(body) {
   const out = {};
-  for (const m of body.matchAll(/(--t-[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim().toLowerCase();
+  for (const m of body.matchAll(/(--(?:t|ob)-[\w-]+)\s*:\s*([^;}]+)/g)) out[m[1]] = m[2].trim().toLowerCase();
   return out;
 }
-/* Bloc :root des jetons : le premier qui déclare --t-main (constantes de marque + palette par défaut). */
-function rootDecls() {
-  const root = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map(m => m[1]).find(b => /--t-main\s*:/.test(b));
-  assert.ok(root, 'bloc :root des jetons introuvable');
-  return decls(root);
+/* Blocs :root des jetons, hors @media (réduire la transparence, contraste accru) : --ob-* puis --t-*. */
+const TOP = css.replace(/@media\s*\([^)]*\)\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
+function rootRaw() {
+  const blocks = [...TOP.matchAll(/:root\s*\{([^}]*)\}/g)].map(m => m[1]);
+  assert.ok(blocks.some(b => /--t-main\s*:/.test(b)), 'bloc :root des jetons --t-* introuvable');
+  assert.ok(blocks.some(b => /--ob-fond\s*:/.test(b)), 'bloc :root des jetons --ob-* introuvable');
+  return Object.assign({}, ...blocks.map(decls));
 }
+/* Résout var(--x) (récursivement) dans une table de déclarations. */
+export function resolve(map) {
+  const out = {};
+  const get = (k, seen = new Set()) => {
+    let v = map[k]; if (v === undefined || seen.has(k)) return v; seen.add(k);
+    const m = /^var\((--[\w-]+)\)$/.exec(v); return m ? get(m[1], seen) : v;
+  };
+  for (const k of Object.keys(map)) out[k] = get(k);
+  return out;
+}
+function rootDecls() { return resolve(rootRaw()); }
 /* Bloc propre d’une activité : html[data-act="id"] (et, pour l’aperçu de l’onboarding, #onb[data-act="id"]). */
 function ownDecls(id) {
   const m = css.match(new RegExp(`html\\[data-act="${id}"\\](?:\\s*,\\s*#onb\\[data-act="${id}"\\])?\\s*\\{([^}]*)\\}`));
@@ -31,8 +45,8 @@ function ownDecls(id) {
 }
 /* Résolution : la palette de l’activité, puis les constantes et le défaut de :root. */
 export function palettes() {
-  const base = rootDecls(), out = { defaut: base };
-  for (const id of IDS) out[id] = { ...base, ...ownDecls(id) };
+  const raw = rootRaw(), out = { defaut: resolve(raw) };
+  for (const id of IDS) out[id] = resolve({ ...raw, ...ownDecls(id) });
   return out;
 }
 function rgb255(hex) {
@@ -84,14 +98,18 @@ export function table() {
   return rows;
 }
 
-const PALETTE_TOKENS = ['--t-main', '--t-main2', '--t-deep', '--t-deep2', '--t-tint', '--t-line', '--t-page', '--t-bright', '--t-deep-b',
-  '--t-nav-a', '--t-nav-b', '--t-nav-c', '--t-acc', '--t-acc-ink', '--t-cta', '--t-cta-ink', '--t-bar', '--t-pill', '--t-edge', '--t-veil'];
+/* Jetons propres au sport : chaque palette les déclare (accent, couleurs des surfaces sombres, barre). */
+const PALETTE_TOKENS = ['--t-main', '--t-main2', '--t-deep', '--t-deep2', '--t-bright', '--t-deep-b', '--t-nav-a', '--t-nav-b', '--t-nav-c',
+  '--t-acc', '--t-acc-ink', '--t-edge', '--ob-sport-nuit'];
+/* Surfaces : alias des jetons --ob-*, jamais redéclarées par un sport (DIRECTION.md § 2.4). */
+const ALIASES = { '--t-page': '--ob-fond', '--t-card': '--ob-carte', '--t-ink': '--ob-encre', '--t-ink2': '--ob-encre-2', '--t-line': '--ob-ligne',
+  '--t-bar': '--ob-carte', '--t-tint': '--ob-carte-2', '--t-pill': '--ob-carte-2', '--t-cta': '--ob-corail', '--t-cta-ink': '--ob-sur-corail' };
 const CONSTANTS = ['--t-cream', '--t-petrol', '--t-sun', '--t-ink', '--t-ink2', '--t-card', '--t-on-main', '--t-shadow', '--t-scrim',
   '--t-alert', '--t-on-alert', '--t-danger', '--t-ok', '--t-warn'];
 
-test('chaque activité et le thème par défaut déclarent les jetons de base en couleurs opaques', () => {
+test('chaque activité et le thème par défaut déclarent les jetons du sport en couleurs opaques', () => {
   for (const [id, pal] of Object.entries(palettes()))
-    for (const k of PALETTE_TOKENS) assert.match(pal[k] || '', /^#[0-9a-f]{6}$/i, `${id} ${k}`);
+    for (const k of [...PALETTE_TOKENS, ...Object.keys(ALIASES)]) assert.match(pal[k] || '', /^#[0-9a-f]{6}$/i, `${id} ${k}`);
 });
 
 test(':root déclare les constantes crème en couleurs opaques', () => {
@@ -102,7 +120,7 @@ test(':root déclare les constantes crème en couleurs opaques', () => {
   assert.equal(root['--t-sun'], '#fdbb53');
 });
 
-test('sans activité : palette de marque (crème, pétrole, soleil)', () => {
+test('sans activité : palette de marque (sable, pétrole, soleil)', () => {
   const d = palettes().defaut;
   assert.equal(d['--t-page'], CREAM);
   assert.equal(d['--t-main'], '#074459');
@@ -117,41 +135,35 @@ test('contrastes WCAG AA pour les 9 activités et le défaut', () => {
   assert.deepEqual(bad, []);
 });
 
-test('chaque palette d’activité déclare son --t-cta-ink', () => {
-  for (const id of IDS) assert.ok(ownDecls(id)['--t-cta-ink'], `${id} sans --t-cta-ink`);
+test('surfaces : alias des jetons --ob-* dans :root, jamais redéclarées par une palette de sport', () => {
+  const raw = rootRaw();
+  for (const [k, ob] of Object.entries(ALIASES)) assert.equal(raw[k], `var(${ob})`, `:root ${k}`);
+  for (const id of IDS) {
+    const own = ownDecls(id);
+    for (const k of Object.keys(ALIASES)) assert.ok(!(k in own), `${id} redéclare ${k}`);
+  }
 });
 
-test('le fond de page est le crème voilé de 4 à 10 % par la couleur de l’activité', () => {
-  for (const id of IDS) {
-    const p = palettes()[id], page = rgb255(p['--t-page']);
-    const lo = mix(p['--t-veil'], CREAM, 4), hi = mix(p['--t-veil'], CREAM, 10);
-    page.forEach((c, i) => {
-      const a = Math.min(lo[i], hi[i]) - 1, b = Math.max(lo[i], hi[i]) + 1;
-      assert.ok(c >= a && c <= b, `${id} --t-page ${p['--t-page']} canal ${i} = ${c} hors [${a.toFixed(1)}, ${b.toFixed(1)}]`);
-    });
-    assert.notEqual(p['--t-page'], CREAM, `${id} : le fond doit être teinté`);
-  }
+test('fin du voile par sport : le fond de page est le sable --ob-fond pour toutes les activités, --t-veil-pct à 0', () => {
+  for (const [id, p] of Object.entries(palettes())) assert.equal(p['--t-page'], CREAM, `${id} --t-page`);
   const pct = css.match(/:root\s*\{[^}]*--t-veil-pct\s*:\s*([\d.]+)%/);
   assert.ok(pct, '--t-veil-pct absent de :root');
-  assert.ok(+pct[1] >= 4 && +pct[1] <= 10, `--t-veil-pct = ${pct[1]} % hors de 4 à 10 %`);
-});
-
-test('bloc @supports : --t-page recalculé par color-mix à partir de --t-veil et --t-veil-pct', () => {
-  assert.match(css, /@supports\s*\(\s*color\s*:\s*color-mix\(in srgb,\s*red 50%,\s*blue\)\s*\)\s*\{\s*html\[data-act\]\s*,\s*#onb\[data-act\]\s*\{\s*--t-page\s*:\s*color-mix\(in srgb,\s*var\(--t-veil\)\s+var\(--t-veil-pct\)\s*,\s*var\(--t-cream\)\s*\)/);
+  assert.equal(+pct[1], 0);
+  assert.doesNotMatch(css, /--t-page\s*:\s*color-mix/, 'plus de fond recalculé à partir de la couleur du sport');
 });
 
 test('@property : initial-value = valeur par défaut de :root, et chaque jeton animé est en transition 0,4 s', () => {
   const root = rootDecls();
   const props = [...css.matchAll(/@property\s+(--t-[\w-]+)\s*\{([^}]*)\}/g)];
-  assert.ok(props.length >= 14, `${props.length} @property seulement`);
+  assert.ok(props.length >= 13, `${props.length} @property seulement`);
   const trans = (css.match(/(?:^|\n)html\s*\{\s*transition\s*:([^}]*)\}/) || [])[1] || '';
   for (const [, name, body] of props) {
     const iv = (body.match(/initial-value\s*:\s*([^;}]+)/) || [])[1];
     assert.ok(/syntax\s*:\s*'<color>'/.test(body), `${name} : syntax <color> attendue`);
-    assert.equal((iv || '').trim().toLowerCase(), root[name], `${name} : initial-value ≠ :root`);
+    assert.equal((iv || '').trim().toLowerCase(), root[name], `${name} : initial-value ≠ :root (résolu)`);
     assert.match(trans, new RegExp(`${name}\\s+\\.4s\\s+ease`), `${name} absent de la transition de html`);
   }
-  for (const k of ['--t-bar', '--t-pill', '--t-veil', '--t-edge']) assert.ok(props.some(p => p[1] === k), `@property ${k} manquant`);
+  for (const k of ['--t-bar', '--t-pill', '--t-page', '--t-edge']) assert.ok(props.some(p => p[1] === k), `@property ${k} manquant`);
 });
 
 test('activity-theme.js : couleur de barre d’état = --t-page de chaque palette', () => {

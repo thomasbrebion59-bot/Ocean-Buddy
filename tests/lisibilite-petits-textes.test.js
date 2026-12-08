@@ -98,3 +98,20 @@ test('surcharges de taille de ocean-blue.css et app-shell.css neutralisées', ()
   assert.doesNotMatch(communityJs, /community-share-step/, 'plus de dialogue de partage dans Parle-nous');
   assert.doesNotMatch(community, /community-share-step/);
 });
+
+/* Lot 0a (DIRECTION.md § 3) : l'échelle d'ob-type.css a un plancher de 0,75 u, soit 12 px à la taille de base
+   (--ob-u = 16 px, sur iOS comme ailleurs grâce au rapport 16/17). Les classes de l'échelle n'utilisent que ces jetons. */
+test('ob-type.css : aucun jeton de taille sous 12 px à la taille de base, classes de l’échelle sur les jetons', () => {
+  const css = strip(fs.readFileSync(path.join(ROOT, 'ob-type.css'), 'utf8'));
+  const tokens = [...css.matchAll(/(--ob-fs-[\w-]+):([^;}]+)/g)];
+  assert.ok(tokens.length >= 11, 'jetons de l’échelle : ' + tokens.length);
+  const U = 16;
+  for (const [, name, value] of tokens) {
+    /* Le plus petit terme relatif de la valeur (calc(N * var(--ob-u)) ou un vw borné par un calc au-dessus). */
+    const ns = [...value.matchAll(/calc\(([\d.]+) \* var\(--ob-u\)\)/g)].map(m => +m[1] * U);
+    assert.ok(ns.length, name + ' sans --ob-u');
+    assert.ok(Math.min(...ns) >= MIN_PX, `${name} = ${Math.min(...ns)} px`);
+  }
+  for (const d of declarations(fs.readFileSync(path.join(ROOT, 'ob-type.css'), 'utf8')).filter(d => d.prop === 'font' && d.value !== '-apple-system-body'))
+    assert.match(d.value, /var\(--ob-fs-[\w-]+\)/, d.selector);
+});

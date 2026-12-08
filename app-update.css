@@ -8,7 +8,7 @@
 @keyframes appUpdateBob{50%{transform:translateY(-7px) rotate(-3deg)}}
 /* « Mise à jour prête » : pastille en casse normale (plus de capitales espacées). */
 .app-update-kicker{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--t-acc);color:var(--t-acc-ink);font-size:13px;font-weight:700;letter-spacing:0;text-transform:none}
-.app-update-card h2{margin:10px 0 6px;font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800;line-height:1;text-transform:uppercase}
+.app-update-card h2{margin:10px 0 6px;font-family:var(--ob-titre);font-size:30px;font-weight:600;line-height:1.05}
 .app-update-card p{margin:0 0 18px;font-size:15px;line-height:1.5;color:var(--t-deep2)}
 .app-update-actions{display:grid;gap:8px}
 .app-update-actions button{min-height:50px;border:0;border-radius:16px;font:800 16px/1 var(--body,'Figtree',sans-serif);cursor:pointer}

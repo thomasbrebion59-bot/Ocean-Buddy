@@ -433,10 +433,15 @@ test('fenêtre « live » : le sur-titre « Mise à jour prête » n’est plus 
   assert.doesNotMatch(rule, /uppercase/);
 });
 
-/* Contraste AA, couleurs lues dans le fichier de jetons. */
+/* Contraste AA, couleurs lues dans le fichier de jetons. Depuis le lot 0a, --t-ink et --t-ink2 sont des alias des jetons
+   --ob-encre et --ob-encre-2 (DIRECTION.md § 2.4) : les blocs :root sont tous lus et les var() résolus. */
 function tokens() {
-  const root = /:root\{([^}]*)\}/.exec(read('activity-theme.css'))[1], out = {};
-  for (const m of root.matchAll(/(--[\w-]+):(#[0-9a-fA-F]{6})/g)) out[m[1]] = m[2];
+  const raw = {};
+  for (const [, root] of read('activity-theme.css').matchAll(/(?:^|\n):root\{([^}]*)\}/g))
+    for (const m of root.matchAll(/(--[\w-]+):([^;}]+)/g)) raw[m[1]] = m[2].trim();
+  const get = (k, n = 0) => { const v = raw[k] || ''; const m = /^var\((--[\w-]+)\)$/.exec(v); return m && n < 5 ? get(m[1], n + 1) : v; };
+  const out = {};
+  for (const k of Object.keys(raw)) { const v = get(k); if (/^#[0-9a-fA-F]{6}$/.test(v)) out[k] = v; }
   return out;
 }
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));

@@ -1,0 +1,4 @@
+{
+  "_": "Liste blanche des feuilles refaites (DIRECTION.md § 3 et § 5.4). Chaque lot y ajoute ses fichiers à la livraison ; le lot Z vide ce qui reste. typo-rem.test.js y refuse toute taille de police en px nue ; contenu-visible-sans-animation.test.js y refuse « backwards ».",
+  "fichiers": ["ob-type.css"]
+}

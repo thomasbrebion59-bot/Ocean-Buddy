@@ -25,7 +25,7 @@ test('retour au toucher : une règle commune couvre boutons, liens en forme de b
   assert.doesNotMatch(rule[3], /delay/, 'aucun délai');
   assert.doesNotMatch(rule[1], /input|textarea|select/, 'jamais un champ de saisie');
   assert.match(rule[2], /\[disabled\]/, 'un bouton désactivé ne répond pas');
-  assert.match(css, /--ob-t-press:\.12s;--ob-t-release:\.32s/, 'durées partagées');
+  assert.match(css, /--ob-t-press:\.09s;--ob-t-release:\.32s/, 'durées partagées (appui à 90 ms, DIRECTION.md § 5.1)');
   assert.match(design, /button,a\{transition:[^}]*scale var\(--ob-t-release,\.34s\) var\(--ob-snap,ease\)\}/, 'relâché souple des boutons et des liens');
   assert.match(css, /label\.set-toggle\{transition:scale var\(--ob-t-release\) var\(--ob-spring\)\}/, 'relâché souple des interrupteurs');
 });
@@ -164,20 +164,27 @@ test('petites touches : l’icône de l’onglet choisi fait un petit saut, une 
   assert.equal(e.anims.filter(a => a.el === e.icons.profile).length, 0, 'Jeu garde l’onglet Profil : pas de nouveau saut');
 });
 
+/* Entrée d’un bloc (arrive) : trois images, la première à opacité 0. */
+const arriving = a => Array.isArray(a.frames) && a.frames.length === 3 && +a.frames[0].opacity === 0 && a.frames[0].offset === 0;
 test('petites touches : à la première arrivée sur Défis ou Jeu, les blocs entrent l’un après l’autre, une seule fois', () => {
   const e = motionEnv();
   e.window.go('challenges');
   const first = e.anims.filter(a => e.screens.challenges.children.includes(a.el));
   assert.equal(first.length, 7, 'les blocs de l’écran');
+  /* DIRECTION.md § 5.4 : ni délai ni « fill:'backwards' » ; l’attente du rang est la première image tenue jusqu’à
+     son décalage (i × 26 ms), et au repos le bloc est visible. */
   first.forEach((a, i) => {
-    assert.equal(a.opts.delay, i * 26, 'décalage court');
-    assert.ok(a.opts.delay + a.opts.duration <= 600 && a.opts.fill === 'backwards' && !a.opts.iterations, 'bref, sans boucle, sans état gardé');
-    assert.ok(a.frames.every(f => Object.keys(f).every(k => k === 'transform' || k === 'opacity')));
+    assert.ok(!a.opts.delay && !a.opts.fill, 'aucun délai, aucun état gardé');
+    assert.equal(a.opts.duration, 280 + i * 26, 'décalage court tenu dans l’animation');
+    assert.ok(Math.abs(a.frames[1].offset * a.opts.duration - i * 26) < 0.01, 'première image tenue jusqu’au rang');
+    assert.ok(a.opts.duration <= 600 && !a.opts.iterations, 'bref, sans boucle');
+    assert.ok(a.frames.every(f => Object.keys(f).every(k => k === 'transform' || k === 'opacity' || k === 'offset' || k === 'easing')));
+    assert.equal(+a.frames.at(-1).opacity, 1, 'finit visible');
   });
   e.window.go('home'); e.anims.length = 0; e.window.go('challenges');
   assert.equal(e.anims.filter(a => e.screens.challenges.children.includes(a.el)).length, 0, 'pas de seconde entrée');
   e.window.go('surf');
-  const surf = e.anims.filter(a => a.opts.fill === 'backwards').map(a => a.el.tagName);
+  const surf = e.anims.filter(arriving).map(a => a.el.tagName);
   assert.deepEqual(surf, ['HEADER', 'SECTION', 'SECTION', 'SECTION'], 'un conteneur unique laisse entrer ses cartes');
   assert.match(motionJs, /const ARRIVE=\{challenges:1,surf:1,community:1\}/, 'les écrans qui ont déjà leur entrée ne sont pas doublés');
 });
@@ -193,7 +200,7 @@ test('rien avant la levée du rideau : aucune animation tant que html.ob-booting
   e.window.go('profile'); e.window.go('challenges');
   assert.equal(e.anims.length, 0, 'rien ne bouge sous le rideau');
   e.rootClasses.delete('ob-booting'); e.window.go('home'); e.anims.length = 0; e.window.go('challenges');
-  assert.equal(e.anims.filter(a => a.opts.fill === 'backwards').length, 7, 'la première arrivée visible est animée');
+  assert.equal(e.anims.filter(arriving).length, 7, 'la première arrivée visible est animée');
   assert.match(motionJs, /function blocked\(\)\{\s*return root\.classList\.contains\('ob-booting'\)/);
   for (const fn of ['hopTab', 'arrive']) {
     const body = motionJs.slice(motionJs.indexOf('function ' + fn + '('), motionJs.indexOf('\n  }', motionJs.indexOf('function ' + fn + '(')));

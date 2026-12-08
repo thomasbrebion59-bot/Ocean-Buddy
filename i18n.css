@@ -17,11 +17,11 @@
 :root:lang(ur){
   --urdu:"Geeza Pro","SF Arabic","Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma;
   --display:'Figtree',var(--urdu),sans-serif;
-  --impact:'Barlow Condensed',var(--urdu),sans-serif;
+  --impact:'Figtree',var(--urdu),sans-serif;
   --body:'Figtree',var(--urdu),sans-serif;
 }
 :root:lang(ur) body{font-family:var(--body)}
-:root:lang(ur) :is(.ob-dive-head h2,.ob-story-txt b,.ob-voyage-banner b,.sess-empty b,.hub-greet h2,.hub-level span,.hub-flame b,.hub-count b,.hub-trip-body>b,.voyage-walk-badge b,.voyage-id b,.voyage-card h2){font-family:'Barlow Condensed',var(--urdu),sans-serif}
+:root:lang(ur) :is(.ob-dive-head h2,.ob-story-txt b,.ob-voyage-banner b,.sess-empty b,.hub-greet h2,.hub-level span,.hub-flame b,.hub-count b,.hub-trip-body>b,.voyage-walk-badge b,.voyage-id b,.voyage-card h2){font-family:'Figtree',var(--urdu),sans-serif}
 :root:lang(ur) .voyage{font-family:var(--body)}
 :root:lang(ur) :is(input,select,textarea,button){font-family:inherit}
 

@@ -21,26 +21,20 @@ function themeEnv({ wide = true, covered = false } = {}) {
   return { ctx, htmlCls, cbs, dims };
 }
 
-test('le canevas des particules n’est réalloué qu’au premier choix, pas à chaque activité', () => {
-  const e = themeEnv();
-  e.ctx.OceanTheme.set('surf');
-  assert.equal(e.dims.sets, 2, 'width + height posés une fois');
-  assert.equal(e.dims.w, 2400);
-  e.ctx.OceanTheme.set('kayak');
-  e.ctx.OceanTheme.set('plongee');
-  assert.equal(e.dims.sets, 2, 'pas de nouvelle allocation à taille égale');
-  assert.ok(e.dims.clear >= 2, 'le canevas est effacé à la place');
-  e.ctx.innerWidth = 1000;
-  e.ctx.OceanTheme.set('surf');
-  assert.equal(e.dims.w, 2000, 'nouvelle taille prise en compte');
-});
-
-test('sur téléphone (< 960 px), le canevas ne tourne pas et n’est jamais dimensionné', () => {
-  const e = themeEnv({ wide: false });
-  e.ctx.OceanTheme.set('surf');
-  e.ctx.OceanTheme.set('kayak');
-  assert.equal(e.dims.sets, 0);
-  assert.equal(e.cbs.length, 0, 'aucune image de particules planifiée');
+/* DIRECTION.md § 2.4 et § 5.6 : la couche d’ambiance #actAmb (rayons, vagues, particules) est retirée. Changer
+   d’activité ne crée plus aucun calque, ne dimensionne aucun canevas et ne planifie aucune image en boucle. */
+test('changer d’activité ne crée ni couche d’ambiance, ni canevas, ni boucle d’images (#actAmb retiré)', () => {
+  for (const wide of [true, false]) {
+    const e = themeEnv({ wide });
+    let made = 0; e.ctx.document.createElement = () => { made++; return { setAttribute() {} }; };
+    e.ctx.OceanTheme.set('surf'); e.ctx.OceanTheme.set('kayak'); e.ctx.OceanTheme.set('plongee');
+    assert.equal(e.dims.sets, 0, 'aucun canevas dimensionné');
+    assert.equal(e.cbs.length, 0, 'aucune image planifiée');
+    assert.equal(made, 0, 'aucun élément créé (pas de #actAmb)');
+  }
+  const code = f => read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(code('activity-theme.js'), /actAmb|getContext|aa-rays|aa-waves/);
+  assert.doesNotMatch(code('activity-theme.css'), /#actAmb|\.aa-(wash|rays|waves|fx)\{|@keyframes aa-/);
 });
 
 test('sous la scène opaque, les couleurs se posent sans fondu puis le fondu revient', () => {
@@ -112,17 +106,13 @@ test('polish.js : une carte déjà vue n’est pas re-sondée', () => {
   assert.equal(e.probe.targets.size, 0);
 });
 
-test('« Réduire les animations » coché depuis les Réglages : particules arrêtées ET effacées', () => {
+test('« Réduire les animations » coché depuis les Réglages : refresh() existe toujours et ne relance rien', () => {
   const e = themeEnv();
   let reduce = false;
   e.ctx.document.body.classList.contains = c => c === 'reduce-motion' && reduce;
   e.ctx.OceanTheme.set('surf');
-  const planned = e.cbs.length, cleared = e.dims.clear;
-  reduce = true;
-  e.ctx.OceanTheme.refresh();
-  assert.equal(e.cbs.length, planned, 'aucune image planifiée après refresh');
-  assert.ok(e.dims.clear > cleared, 'la dernière image n’est pas laissée figée');
-  reduce = false;
-  e.ctx.OceanTheme.refresh();
-  assert.equal(e.cbs.length, planned + 1, 'décoché : les particules reprennent');
+  reduce = true; e.ctx.OceanTheme.refresh();
+  reduce = false; e.ctx.OceanTheme.refresh();
+  assert.equal(e.cbs.length, 0, 'le thème n’anime plus rien en continu');
+  assert.equal(e.dims.clear, 0);
 });

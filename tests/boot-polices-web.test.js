@@ -80,3 +80,33 @@ test('HTML entièrement lu : settle() attend toujours document.fonts.ready (nati
   await tick(30);
   assert.equal(isDone(), false);
 });
+
+/* Lot 0a (DIRECTION.md § 3) : polices embarquées. Le premier affichage ne dépend plus de Google Fonts (le premier
+   lancement hors ligne ne retombe plus sur Georgia) ; deux préchargements au plus (Fraunces et Figtree romains),
+   l'italique de Fraunces jamais préchargé ; chaque police en font-display:swap, donc settle() ne bloque jamais sur
+   un fichier absent ; les fichiers préchargés sont ceux que déclare ob-type.css (même adresse, pas de double
+   téléchargement) et le service worker les garde. */
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+test('polices locales : aucune police distante, deux préchargements au plus, mêmes fichiers que ob-type.css', () => {
+  const html = read('index.html'), type = read('ob-type.css');
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
+  const pre = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin>/g)].map(m => m[1]);
+  assert.deepEqual(pre, ['assets/fonts/fraunces-latin-opsz-normal.woff2', 'assets/fonts/figtree-latin-wght-normal.woff2']);
+  assert.doesNotMatch(html, /rel="preload"[^>]*italic/, 'l’italique de Fraunces n’est pas préchargé');
+  for (const f of pre) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
+    assert.ok(type.includes(`url('${f}')`), f + ' déclaré par ob-type.css à la même adresse');
+  }
+  const faces = [...type.matchAll(/@font-face\{([^}]*)\}/g)].map(m => m[1]);
+  assert.ok(faces.length >= 6);
+  for (const f of faces) {
+    assert.match(f, /font-display:swap/);
+    const url = /url\('([^']+)'\)/.exec(f)[1];
+    assert.ok(fs.existsSync(path.join(__dirname, '..', url)), url);
+  }
+  /* ob-type.css est la première feuille : les @font-face sont connues avant toute règle qui les demande. */
+  assert.ok(html.indexOf('href="ob-type.css') > 0 && html.indexOf('href="ob-type.css') < html.indexOf('href="base.css'));
+  const sw = read('sw.js');
+  for (const f of pre) assert.ok(sw.includes(`'${f}'`), 'précaché : ' + f);
+  assert.match(sw, /\/assets\/fonts\//);
+});

@@ -15,9 +15,11 @@
 :root{--ob-ease-out:cubic-bezier(.22,.8,.3,1);--ob-spring:cubic-bezier(.34,1.2,.64,1);--ob-snap:cubic-bezier(.2,.9,.25,1);--ob-pop:cubic-bezier(.34,1.56,.64,1);
   /* Sortie : départ franc, sans amorti (une feuille qui s’en va ne traîne pas). */
   --ob-ease-in:cubic-bezier(.5,0,.8,.4);
-  /* Durées partagées, toutes entre 120 et 380 ms : appui, relâché en ressort, feuilles et fenêtres, sorties, fondus,
-     vol de la photo, onglets, pages poussées, petites récompenses. */
-  --ob-t-press:.12s;--ob-t-release:.32s;--ob-t-sheet:.36s;--ob-t-exit:.2s;--ob-t-fade:.16s;--ob-t-zoom:.38s;--ob-t-tab:.28s;--ob-t-page:.34s;--ob-t-pop:.36s;
+  /* Durées partagées (DIRECTION.md § 5.1), toutes entre 90 et 380 ms : appui (90 ms, réponse sous 100 ms), relâché
+     en ressort, feuilles et fenêtres, sorties, fondus, vol de la photo, onglets, pages poussées, petites récompenses.
+     Les anciens noms restent ; les nouveaux (--ob-t-tap, -court, -moyen, -long) servent au kit et aux écrans refaits. */
+  --ob-t-press:.09s;--ob-t-release:.32s;--ob-t-sheet:.36s;--ob-t-exit:.2s;--ob-t-fade:.16s;--ob-t-zoom:.38s;--ob-t-tab:.28s;--ob-t-page:.34s;--ob-t-pop:.36s;
+  --ob-t-moyen:.26s;--ob-t-tap:var(--ob-t-press);--ob-t-court:var(--ob-t-fade);--ob-t-long:var(--ob-t-zoom);
   /* Onde au point de contact : encre du thème sur une carte claire, claire sur une photo. */
   --ob-ink:color-mix(in srgb,var(--t-main) 15%,transparent);--ob-ink-light:color-mix(in srgb,var(--t-on-main) 36%,transparent)}
 @supports (transition-timing-function:linear(0,1)){
@@ -47,10 +49,14 @@
 /* Pendant le vol, la vraie photo attend sous le calque (jamais deux fois la même image à l’écran). */
 html.ob-zoom-open #detailHero{visibility:hidden}
 html.ob-zoom-open #dHeroPhoto{transition:none}
-/* À l’arrivée, le calque devient la doublure de la photo sous le voile et le titre, qui se posent en fondu. */
+/* À l’arrivée, le calque devient la doublure de la photo sous le voile et le titre, qui se posent en fondu.
+   Transitions d’opacité dont l’état de repos est visible (DIRECTION.md § 5.4) : le contenu du héros n’est à 0 que
+   pendant le vol (héros caché), puis revient à 1 en fondu ; si rien ne s’anime, le titre est là. Retour vers une
+   carte : le nom et le cœur repartent d’un fondu court, sans « backwards » (au repos, ils sont visibles). */
 .ob-zoom.ob-zoom-rest{position:absolute;inset:0;z-index:1;border-radius:0;contain:none}
-html.ob-zoom-land #detailHero>:not(.ob-zoom,#dHeroPhoto,svg){animation:ob-fade-in .22s var(--ob-ease-out) backwards}
-.ob-zoom-landed>:not(img){animation:ob-fade-in .22s var(--ob-ease-out) backwards}
+html.ob-zoom-open #detailHero>:not(.ob-zoom,#dHeroPhoto,svg){opacity:0}
+html.ob-zoom-land #detailHero>:not(.ob-zoom,#dHeroPhoto,svg){transition:opacity .22s var(--ob-ease-out)}
+.ob-zoom-landed>:not(img){animation:ob-fade-in .22s var(--ob-ease-out)}
 
 /* ---------- Retour tactile : appui franc, relâché en ressort ----------
    motion.js joue l’appui et le relâché (propriété « scale », Web Animations) : un toucher bref montre quand même tout

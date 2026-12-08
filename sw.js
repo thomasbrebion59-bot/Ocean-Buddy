@@ -4,14 +4,17 @@
    Le code (JS/CSS) et les images vivent dans deux caches séparés : seul celui des images
    est borné, pour qu'une longue visite d'Explorer n'évince jamais app.js ni base.css.
    Météo, marées, cartes et services en ligne : jamais mis en cache ici. */
-const VERSION='ob-2026-12-02-1';
+const VERSION='ob-2026-12-08-1';
 const STATIC=VERSION+'-static', PAGES=VERSION+'-pages', IMAGES=VERSION+'-img';
 const CORE=['./','index.html','manifest.webmanifest','assets/app/icon-192.png','assets/app/splash-logo-poulpy.webp','assets/poulpy/adulte/voyageur.webp','assets/poulpy/adulte/voyageur-160.webp'];
 const SURF=['assets/surf/surfeur.webp?v=16','assets/surf/surfeuse.webp?v=16'];
+/* Polices embarquées (ob-type.css) : précachées dans le cache du code, jamais évincées, pour que le premier
+   lancement hors ligne ne retombe pas sur une police du système (DIRECTION.md § 3). */
+const FONTS=['assets/fonts/fraunces-latin-opsz-normal.woff2','assets/fonts/figtree-latin-wght-normal.woff2','assets/fonts/fraunces-latin-opsz-italic.woff2'];
 const CACHEABLE_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(PAGES).then(cache=>cache.addAll(CORE)).catch(()=>{}).then(()=>caches.open(IMAGES)).then(cache=>Promise.all(SURF.map(u=>cache.add(u).catch(()=>{})))).catch(()=>{}).then(()=>self.skipWaiting()));
+  event.waitUntil(caches.open(PAGES).then(cache=>cache.addAll(CORE)).catch(()=>{}).then(()=>caches.open(STATIC)).then(cache=>Promise.all(FONTS.map(u=>cache.add(u).catch(()=>{})))).catch(()=>{}).then(()=>caches.open(IMAGES)).then(cache=>Promise.all(SURF.map(u=>cache.add(u).catch(()=>{})))).catch(()=>{}).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>!k.startsWith(VERSION)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
@@ -66,8 +69,8 @@ self.addEventListener('fetch',event=>{
   if(url.origin===location.origin&&url.pathname.startsWith('/api/'))return; /* API du compte : jamais en cache (lien de connexion, session) */
   if(request.mode==='navigate'&&url.origin===location.origin){event.respondWith(networkFirst(request));return;}
   if(url.origin===location.origin){
-    /* Moteur de carte local (non versionné) : réponse immédiate, rafraîchie en arrière-plan. */
-    if(url.pathname.includes('/vendor/')){event.respondWith(staleWhileRevalidate(request,STATIC));return;}
+    /* Moteur de carte et polices locales (non versionnés) : réponse immédiate, rafraîchie en arrière-plan. */
+    if(url.pathname.includes('/vendor/')||url.pathname.includes('/assets/fonts/')){event.respondWith(staleWhileRevalidate(request,STATIC));return;}
     if(/\.(?:js|css)$/.test(url.pathname)&&/(?:^|&)v=/.test(url.search.slice(1))){event.respondWith(cacheFirst(request));return;}
     if(/\.(?:js|css|webmanifest|json|html)$/.test(url.pathname)){event.respondWith(networkFirst(request));return;}
     if(/\.(?:webp|png|jpe?g|svg|gif|woff2?)$/.test(url.pathname)){event.respondWith(staleWhileRevalidate(request));return;}

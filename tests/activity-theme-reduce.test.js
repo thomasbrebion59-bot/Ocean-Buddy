@@ -16,18 +16,21 @@ function env() {
   vm.runInContext(read('activity-theme.js'), ctx);
   return { ctx, cls, cbs, calls };
 }
-test('une image de frame() sous reduce-motion efface le canevas et ne replanifie rien', () => {
-  const e = env(); e.ctx.OceanTheme.set('surf');
-  assert.equal(e.cbs.length, 1, 'particules démarrées');
-  e.cls.add('reduce-motion');
-  e.cbs[0](100);
-  assert.equal(e.cbs.length, 1, 'aucune nouvelle image planifiée');
-  assert.ok(e.calls.clear >= 1);
+/* DIRECTION.md § 2.4 : #actAmb et ses particules sont retirés ; « Réduire les animations » n’a plus de boucle à couper
+   dans le thème. refresh() reste (appelé par les Réglages) et ne planifie rien. */
+test('sous reduce-motion comme sans, choisir une activité ne planifie aucune image', () => {
+  for (const rm of [false, true]) {
+    const e = env(); if (rm) e.cls.add('reduce-motion');
+    e.ctx.OceanTheme.set('surf'); e.ctx.OceanTheme.refresh();
+    assert.equal(e.cbs.length, 0);
+    assert.equal(e.calls.clear, 0);
+  }
 });
-test('OceanTheme.refresh redémarre les particules quand on décoche', () => {
-  const e = env(); e.ctx.OceanTheme.set('surf'); e.cls.add('reduce-motion'); e.cbs[0](100);
-  e.cls.delete('reduce-motion'); e.ctx.OceanTheme.refresh();
-  assert.equal(e.cbs.length, 2);
+test('OceanTheme.refresh est une fonction sans effet (aucune particule à relancer)', () => {
+  const e = env(); e.ctx.OceanTheme.set('surf');
+  e.cls.add('reduce-motion'); e.ctx.OceanTheme.refresh(); e.cls.delete('reduce-motion'); e.ctx.OceanTheme.refresh();
+  assert.equal(typeof e.ctx.OceanTheme.refresh, 'function');
+  assert.equal(e.cbs.length, 0);
 });
 test('toggleReduceMotion prévient le thème', () => {
   let n = 0; const c = load('app.js', ['toggleReduceMotion'], { document: { body: { classList: { toggle() {} } } }, localStorage: { setItem() {} }, window: { OceanTheme: { refresh() { n++; } } } });
