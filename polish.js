@@ -1,6 +1,6 @@
 /* Ocean Buddy — finitions d'immersion : apparition des cartes au défilement,
-   images en fondu, parallaxe du panorama, en-tête réactif, mode hors connexion
-   et installation sur l'écran d'accueil. Tout reste désactivé quand la
+   images en fondu, parallaxe du panorama, en-tête réactif et installation sur
+   l'écran d'accueil (le hors ligne est dans OBKit.reseau, lot 0b). Tout reste désactivé quand la
    personne a demandé moins d'animations. */
 (() => {
   'use strict';
@@ -120,11 +120,10 @@
     document.body.classList.remove('is-scrolled');
   });
 
-  /* ---- Connexion ---- */
+  /* ---- Connexion ----
+     Lot 0b (DIRECTION.md § 4.10) : le hors ligne a quitté ce fichier pour OBKit.reseau (ob-kit.js), qui pose
+     body.is-offline et la seule pilule de l'app. Ici, plus de toast au passage hors ligne ni au retour. */
   const say = msg => { try { toast(msg); } catch (_) {} };
-  window.addEventListener('offline', () => { document.body.classList.add('is-offline'); say('Hors connexion : tes spots, voyages et notes restent disponibles.'); });
-  window.addEventListener('online', () => { document.body.classList.remove('is-offline'); say('De retour en ligne. Les prévisions se mettent à jour.'); });
-  if (navigator.onLine === false) document.body.classList.add('is-offline');
 
   /* ---- Partager un spot ---- */
   const PUBLIC_URL = 'https://oceanbuddy.app/';

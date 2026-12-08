@@ -3,13 +3,19 @@
    page, calée sur la barre web (même place, mêmes onglets, même sélection). La barre web reste dans la
    page, transparente, et sert de source : ce fichier recopie son état vers le natif et renvoie les
    touchers natifs vers ses boutons. Ailleurs (site web, Android, iOS < 26, ?glass=off), rien ne change :
-   la barre CSS reste affichée. Chargé après app-shell.js. */
+   la barre CSS reste affichée. Chargé après app-shell.js.
+   Depuis le lot 0b (8 déc. 2026), le verre est désactivé par défaut : il ne s'active qu'avec ?glass=on. */
 (() => {
   'use strict';
+  /* Verre natif demandé explicitement : ?glass=on ou oceanbuddy_glass="on" (tests/onglets-peints.test.js). */
+  function glassWanted(search,stored){return /(?:^|[?&])glass=on(?:&|$)/.test(search||'')||stored==='on'||stored==='"on"';}
   const M=window.NativeGlassModel,cap=window.Capacitor;
   if(!M||!cap||typeof cap.isNativePlatform!=='function'||!cap.isNativePlatform()||cap.getPlatform?.()!=='ios')return;
   let stored=null;try{stored=localStorage.getItem('oceanbuddy_glass');}catch(_){}
   if(M.forcedOff(location.search,stored))return;
+  /* Lot 0b (DIRECTION.md § 8) : la barre web peinte partout ; le verre natif est COUPÉ PAR DÉFAUT et gardé en repli,
+     seulement sur demande (?glass=on, ou localStorage oceanbuddy_glass="on"). OceanGlass.swift n'est pas retiré. */
+  if(!glassWanted(location.search,stored))return;
   const plugin=cap.Plugins?.OceanGlass||cap.registerPlugin?.('OceanGlass');
   if(!plugin)return;
   const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];

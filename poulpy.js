@@ -1,3 +1,188 @@
+/* ---------- Lot 0b : Poulpy réagit, n'apparaît jamais en double, et sa discussion devient une feuille ----------
+   DIRECTION.md § 6.1, § 6.4 et § 7.14. Placé AVANT le reste du fichier : une erreur plus bas ne coupe pas les réactions.
+   OceanPoulpy.react(nom, {ancre, texte}) : une réaction à la fois, pas de file, pas plus d'une toutes les 4 s, rien avec
+   « réduire les animations » (le toast de l'app suffit). Ancrage, dans cet ordre : l'élément donné ; un Poulpy déjà à
+   l'écran (bulle de l'accueil, état vide : [data-ob-poulpy-present]) ; le bouton flottant ; le cœur de la barre basse de
+   fiche (mini-Poulpy de 40 px) ; sinon un toast dont le médaillon est Poulpy. Sans clip (assets/poulpy/anim/ n'existe
+   pas), chaque réaction est un mouvement CSS sur l'image validée (poulpy-adulte.css, .ob-reagit--<nom>). */
+(() => {
+  'use strict';
+  function poulpyReactions(W) {
+    const D = W.document;
+    const DUREES = { content: 600, inquiet: 500, salut: 700, reflechit: 1100 };
+    const PAUSE = 4000;
+    const PETIT = 'assets/poulpy/adulte/voyageur-160.webp';
+    const tr = k => { try { return typeof W.obT === 'function' ? W.obT(k) : k; } catch (e) { return k; } };
+    let dernier = -Infinity;
+    const maintenant = () => (W.OBKit && W.OBKit.maintenant ? W.OBKit.maintenant() : Date.now());
+    const reduit = () => !!((D.body && D.body.classList.contains('reduce-motion')) || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    function visible(el) {
+      if (!el || !el.isConnected || !el.getBoundingClientRect) return false;
+      const r = el.getBoundingClientRect(), cs = W.getComputedStyle ? W.getComputedStyle(el) : null;
+      if (!(r.width > 0 && r.height > 0) || r.bottom <= 0 || r.top >= (W.innerHeight || 0)) return false;
+      return !cs || (cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0.05);
+    }
+    const fab = () => D.querySelector('.tab-poulpy');
+    const fabVisible = () => { const f = fab(); return !!f && !f.classList.contains('ob-poulpy-fab--cache') && visible(f); };
+    /* Un Poulpy déjà posé à l'écran par un écran (bulle de l'accueil, état vide) : c'est lui qui réagit. */
+    const presents = new Set();
+    const present = () => { for (const el of presents) if (el.isConnected && visible(el)) return el; return null; };
+    function jouer(el, nom) {
+      const img = el && (el.tagName === 'IMG' ? el : el.querySelector && el.querySelector('img')) || el;
+      if (!img || !img.classList) return null;
+      Object.keys(DUREES).forEach(n => img.classList.remove('ob-reagit--' + n));
+      void img.offsetWidth;
+      img.classList.add('ob-reagit', 'ob-reagit--' + nom);
+      W.setTimeout(() => img.classList.remove('ob-reagit', 'ob-reagit--' + nom), DUREES[nom] + 80);
+      return img;
+    }
+    /* Mini-Poulpy de 40 px qui surgit d'un élément (cœur de la barre basse, jauge de danger), reste 1,2 s, puis rentre. */
+    function mini(el) {
+      const r = el.getBoundingClientRect(), m = D.createElement('span');
+      m.className = 'ob-poulpy-mini'; m.setAttribute('aria-hidden', 'true'); m.setAttribute('data-ob-poulpy', '');
+      m.innerHTML = '<img src="' + PETIT + '" alt="" width="40" height="40" decoding="async">';
+      m.style.left = Math.round(r.left + r.width / 2 - 20) + 'px';
+      m.style.top = Math.round(r.top - 44) + 'px';
+      (D.getElementById('obCouches') || D.body).appendChild(m);
+      W.requestAnimationFrame(() => W.requestAnimationFrame(() => m.classList.add('ob-poulpy-mini--la')));
+      W.setTimeout(() => { m.classList.remove('ob-poulpy-mini--la'); W.setTimeout(() => m.remove(), 400); }, 1200);
+      return m;
+    }
+    function texteAncien() { const t = D.getElementById('toast'); return t && t.classList.contains('show') ? String(t.textContent || '').trim() : ''; }
+    function ancre(o) {
+      if (o.ancre && o.ancre.nodeType === 1 && visible(o.ancre)) return { type: 'element', el: o.ancre };
+      const p = present(); if (p) return { type: 'element', el: p };
+      if (fabVisible()) return { type: 'fab', el: fab() };
+      const coeur = D.querySelector('.ob-barre-fiche [data-ob-coeur],.ob-barre-fiche .ob-barre-fiche__coeur');
+      if (coeur && visible(coeur)) return { type: 'coeur', el: coeur };
+      if (o.pres && o.pres.nodeType === 1 && visible(o.pres)) return { type: 'coeur', el: o.pres };
+      return { type: 'toast' };
+    }
+    function react(nom, o) {
+      o = o || {};
+      if (!Object.prototype.hasOwnProperty.call(DUREES, nom)) return null;
+      const t = maintenant();
+      if (t - dernier < PAUSE) return null;
+      if (reduit()) return { nom, ancre: 'aucune' };
+      const a = ancre(o);
+      if (a.type === 'toast') {
+        const texte = o.texte || texteAncien();
+        if (!texte || !W.OBKit || !W.OBKit.toast) return { nom, ancre: 'aucune' };
+        dernier = t;
+        W.OBKit.toast({ texte, poulpy: nom });
+        return { nom, ancre: 'toast' };
+      }
+      dernier = t;
+      if (a.type === 'coeur') jouer(mini(a.el), nom);
+      else jouer(a.el, nom);
+      return { nom, ancre: a.type };
+    }
+    function enregistrer(el) {
+      if (!el || presents.has(el)) return;
+      presents.add(el);
+      if (!W.IntersectionObserver) return;
+      io = io || new W.IntersectionObserver(entrees => {
+        entrees.forEach(e => { if (e.isIntersecting) vus.add(e.target); else vus.delete(e.target); });
+        const f = fab(); if (f) f.classList.toggle('ob-poulpy-fab--cache', [...vus].some(x => x.isConnected));
+      }, { threshold: 0.4 });
+      io.observe(el);
+    }
+    let io = null; const vus = new Set();
+    function scanner(racine) { (racine || D).querySelectorAll && (racine || D).querySelectorAll('[data-ob-poulpy-present]').forEach(enregistrer); }
+
+    /* ---------- Branchements (§ 6.4, critère 4 : au moins 5 gestes) ---------- */
+    const fichesVues = new Set();
+    let voyages = null;
+    function brancher() {
+      D.addEventListener('ocean:fav', e => {
+        if (!e.detail || !e.detail.favori) return;
+        /* Une image plus tard : le toast de l'app est alors posé, et sa phrase passe au toast de Poulpy s'il le faut. */
+        W.setTimeout(() => react('content', { texte: texteAncien() || tr('Enregistré') }), 0);
+      });
+      D.addEventListener('ocean:tampon', () => W.setTimeout(() => react('content', { texte: texteAncien() || tr('Tampon posé dans ton passeport') }), 0));
+      D.addEventListener('ocean:lecon-finie', e => react('content', { ancre: e.detail && e.detail.ancre, texte: tr('Leçon terminée') }));
+      D.addEventListener('ocean:voyage', e => {
+        const n = e.detail && +e.detail.nombre;
+        const plus = isFinite(n) && voyages != null && n > voyages;
+        if (isFinite(n)) voyages = n;
+        if (plus || (e.detail && e.detail.etape)) react('content', { texte: tr('Ajouté à ton voyage') });
+      });
+      D.addEventListener('ocean:retour-envoye', e => react('salut', { ancre: e.detail && e.detail.ancre, texte: (e.detail && e.detail.texte) || tr('Gardé ici · envoi au retour du réseau') }));
+      D.addEventListener('ocean:fiche', e => {
+        const id = e.detail && e.detail.id;
+        if (!id || fichesVues.has(id)) return;
+        const list = W.SPOTS || (typeof SPOTS !== 'undefined' ? SPOTS : []);
+        const s = Array.isArray(list) ? list.find(x => x && x.id === id) : null;
+        let n = null; try { n = s && typeof W.dangerGauge === 'function' ? W.dangerGauge(s).n : null; } catch (err) { n = null; }
+        if (!(n >= 3)) return;
+        fichesVues.add(id);
+        W.setTimeout(() => react('inquiet', { pres: D.querySelector('#detail .ob-jauge'), texte: tr('Spot exigeant : lis la sécurité avant d’y aller') }), 400);
+      });
+      D.addEventListener('ocean:reseau', e => {
+        if (!e.detail || !e.detail.enLigne) return;
+        const pil = W.OBKit && W.OBKit.reseau && W.OBKit.reseau.pilule && W.OBKit.reseau.pilule();
+        react('salut', { ancre: pil && pil.querySelector('.ob-horsligne__poulpy .ob-poulpy-medal') });
+      });
+      D.addEventListener('ocean:recherche-vide', e => react('reflechit', { ancre: e.detail && e.detail.ancre }));
+      D.addEventListener('ocean:home-ready', () => scanner());
+      W.addEventListener && W.addEventListener('ocean:home-ready', () => scanner());
+    }
+    return { react, present: enregistrer, scanner, brancher, _remettre: () => { dernier = -Infinity; } };
+  }
+
+  const W = window, D = document;
+  const R = poulpyReactions(W);
+  R.brancher();
+  W.OceanPoulpy = Object.assign(W.OceanPoulpy || {}, { react: R.react, present: R.present });
+
+  /* ---------- La discussion : feuille pleine (§ 7.14) ---------- */
+  const sheet = D.getElementById('chatSheet');
+  if (!sheet || typeof W.openChat !== 'function' || typeof W.closeChat !== 'function') return;
+  const telephone = () => !W.matchMedia || W.matchMedia('(max-width:959px)').matches;
+  const baseOpen = W.openChat, baseClose = W.closeChat;
+  let voile = null;
+  function poserVoile() {
+    if (!telephone()) return;
+    if (!voile) {
+      voile = D.createElement('div');
+      voile.className = 'ob-feuille-voile ob-chat-voile ob-feuille-voile--entree';
+      voile.setAttribute('aria-hidden', 'true');
+      voile.addEventListener('click', () => W.closeChat());
+      (D.getElementById('obCouches') || D.body).appendChild(voile);
+    }
+    voile.classList.remove('ob-feuille-voile--sortie');
+    W.requestAnimationFrame(() => W.requestAnimationFrame(() => voile && voile.classList.remove('ob-feuille-voile--entree')));
+  }
+  function oterVoile() {
+    if (!voile) return;
+    const v = voile; voile = null;
+    v.style.opacity = ''; v.classList.add('ob-feuille-voile--sortie');
+    W.setTimeout(() => v.remove(), 360);
+  }
+  W.openChat = function () {
+    const r = baseOpen.apply(this, arguments);
+    sheet.style.translate = '';
+    D.documentElement.classList.add('ob-chat-ouvert');
+    poserVoile();
+    return r;
+  };
+  W.closeChat = function () {
+    const r = baseClose.apply(this, arguments);
+    D.documentElement.classList.remove('ob-chat-ouvert');
+    sheet.style.translate = '';
+    oterVoile();
+    return r;
+  };
+  /* Glisser la poignée ou la tête vers le bas : la feuille suit, puis se ferme (plus de 80 px ou 0,5 px/ms). L'ancien
+     glisser de la fenêtre flottante (chatDragInit, app.js) est arrêté sur téléphone : il déplaçait la feuille. */
+  if (W.OBKit && W.OBKit.geste) {
+    W.OBKit.geste(sheet, {
+      prises: [sheet.querySelector('.ob-chat__poignee'), sheet.querySelector('.chat-head')],
+      capture: true, bloquer: true, fermer: () => W.closeChat(),
+      get voile() { return voile; }
+    });
+  }
+})();
 /* Poulpy: activity companions and a personal, locally saved profile avatar. */
 (() => {
   'use strict';
@@ -124,6 +309,7 @@
   new MutationObserver(syncOnboarding).observe($('#onb'),{attributes:true,attributeFilter:['style','class']});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&quickGate){e.preventDefault();cancelGate();}});
   window.addEventListener('ocean:navigate',refresh);
-  window.OceanPoulpy={refresh,src,svgImage,sportVariant,context,openWorlds,openWardrobe,decorateOnboarding,focusOnboarding};
+  /* Object.assign : react et present (lot 0b, plus haut) restent. */
+  window.OceanPoulpy=Object.assign(window.OceanPoulpy||{},{refresh,src,svgImage,sportVariant,context,openWorlds,openWardrobe,decorateOnboarding,focusOnboarding});
   refresh();syncOnboarding();
 })();

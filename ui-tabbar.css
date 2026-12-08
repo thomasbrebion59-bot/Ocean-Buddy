@@ -7,29 +7,64 @@
    opacity seulement, jamais en boucle, coupés en mouvement réduit (réglage du système et body.reduce-motion). Couleurs
    du thème actif (--t-*). » */
 
-/* ================= 1. Barre d’onglets (téléphone et tablette) ================= */
-/* Mêmes sélecteurs que app-shell.css, chargé avant : à poids égal, cette feuille l’emporte ; les règles de motion.css
-   pour l’indicateur qui coulisse (.nav.ob-tab-move), plus précises, restent prioritaires pendant le trajet. */
+/* ================= 1. Barre d’onglets peinte (téléphone et tablette), lot 0b ================= */
+/* DIRECTION.md § 8 : barre web peinte sur toutes les plateformes (verre natif coupé par défaut, native-glass.js).
+   Pilule flottante nuit-2 à 94 % (pas de flou ; opaque avec « réduire la transparence »), .ob-immersion, 64 px de haut,
+   marges 12 px, à 12 px + zone sûre du bas. Cinq colonnes : médaillon peint 28 px + libellé 12 px sable à 70 %.
+   Onglet actif : médaillon 44 px qui dépasse de 8 px vers le haut, anneau corail, libellé sable plein en gras, en
+   --ob-pop (260 ms). Cible : toute la colonne (64 px). Les médaillons sont écrits en dur dans index.html : rien ne change
+   dans la barre après la levée du rideau (AGENTS.md). Sélecteurs par #obOnglets : ils passent devant les règles de
+   l’ancienne barre (app-shell.css, base.css, motion.css), sans les réécrire. */
 @media(max-width:959px){
-  .ocean-v2 .nav,html[data-act] .ocean-v2 .nav{padding:5px!important;gap:2px;background:var(--t-card)!important}
-  .ocean-v2 .nav>button[data-s],html[data-act] .ocean-v2 .nav>button[data-s]{
-    min-width:0;padding:4px 0 3px;gap:1px;border-radius:999px;color:var(--t-ink)!important;
-    font:500 12px/1.35 var(--body);letter-spacing:0;transition:color .2s,transform .2s var(--as-spring)}
-  /* Onglet actif : le bleu de l’app (pictogramme plein, libellé gras) sur une pastille très légère, la même que
-     l’indicateur qui coulisse d’un onglet à l’autre (motion.js). */
-  .ocean-v2 .nav>button[data-s].active,.ocean-v2 .nav>button[aria-current=page]{color:var(--t-main)!important;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none!important;font-weight:700}
-  html[data-act] .ocean-v2 .nav>button[data-s].active,html[data-act] .ocean-v2 .nav>button[aria-current=page]{color:var(--t-main)!important;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none!important;font-weight:700}
-  .ocean-v2 .nav>button[data-s].active .tab-label,.ocean-v2 .nav>button[aria-current=page] .tab-label{margin-left:0;margin-right:0}
-  .ocean-v2 .nav .tab-label{padding:0 2px}
-  .ocean-v2 .nav.ob-tab-move>.nav-pill{top:5px;bottom:5px;border-radius:999px;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none}
-  @media(max-width:430px){.ocean-v2 .nav{padding:5px!important}.ocean-v2 .nav>button[data-s]{font-size:12px;letter-spacing:0}.ocean-v2 .nav .tab-label{padding:0 2px}}
-  /* Cinq onglets depuis le 3 déc. 2026 (Pays) : sur un téléphone étroit, les libellés gardent leur mot entier, jamais
-     « … » (« Voyages », « Countries » en gras à 375 px) : pas d’espace entre les onglets, corps et interlettrage un peu
-     réduits. */
-  @media(max-width:400px){.ocean-v2 .nav{gap:0}.ocean-v2 .nav>button[data-s]{font-size:11px;letter-spacing:-.2px}.ocean-v2 .nav .tab-label{padding:0}}
-  @media(max-width:370px){.ocean-v2 .nav>button[data-s]{font-size:10.5px}}
-  @media(max-width:359px){.ocean-v2 .nav>button[data-s]{font-size:10px}}
-  @media(max-width:340px){.ocean-v2 .nav>button[data-s]{font-size:9.6px;letter-spacing:-.3px}}
+  .ocean-v2 #obOnglets,html[data-act] .ocean-v2 #obOnglets{
+    position:fixed;z-index:80;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));top:auto;
+    width:auto;max-width:560px;height:64px!important;margin:0 auto;padding:0 4px!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:0;
+    border:0;border-radius:var(--ob-r-pastille);overflow:visible;
+    background:color-mix(in srgb,var(--ob-nuit-2) 94%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+    box-shadow:0 14px 34px -10px var(--ob-ombre-page),0 2px 6px var(--ob-ombre)!important;color:var(--ob-sable);
+    transform:none;transition:translate var(--ob-t-page) var(--ob-ease-out),scale var(--ob-t-page) var(--ob-ease-out),opacity var(--ob-t-court)}
+  .ocean-v2 #obOnglets>.nav-pill,.ocean-v2 #obOnglets.ob-tab-move>.nav-pill{display:none!important}
+  .ocean-v2 #obOnglets>button[data-s=community],.ocean-v2 #obOnglets>:not(button[data-s]){display:none!important}
+  .ocean-v2 #obOnglets>button[data-s],html[data-act] .ocean-v2 #obOnglets>button[data-s]{
+    position:relative;min-width:0;width:auto;height:64px;margin:0;padding:0 0 9px;border:0;border-radius:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;
+    background:transparent!important;box-shadow:none!important;color:color-mix(in srgb,var(--ob-sable) 70%,transparent)!important;
+    font:500 12px/1.15 var(--ob-texte);letter-spacing:0;transform:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+  .ocean-v2 #obOnglets>button[data-s]::before,.ocean-v2 #obOnglets>button[data-s]::after{display:none!important}
+  .ocean-v2 #obOnglets>button[data-s]>svg,.ocean-v2 #obOnglets .tab-ic,.ocean-v2 #obOnglets .desktop-label,.ocean-v2 #obOnglets .mobile-label,.ocean-v2 #obOnglets .nav-spark{display:none!important}
+  .ocean-v2 #obOnglets .tab-label{display:block;max-width:100%;margin:0!important;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    transition:color var(--ob-t-moyen) var(--ob-ease-out)}
+  /* Médaillon : une boîte de 44 px posée sur le libellé ; au repos, l’image est réduite à 28 px (scale .636) depuis son
+     pied ; active, elle passe à 44 px et monte de 3 px : son haut dépasse alors de 8 px au-dessus de la barre. */
+  .ocean-v2 #obOnglets .ob-onglet__m{position:relative;display:block;flex:none;width:44px;height:30px;pointer-events:none}
+  .ocean-v2 #obOnglets .ob-onglet__m img{position:absolute;left:0;bottom:0;width:44px;height:44px;margin:0;border-radius:22%;object-fit:cover;
+    transform-origin:50% 100%;scale:.636;translate:0 0;opacity:1;background:var(--ob-nuit-3);
+    box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ob-sable) 22%,transparent);
+    transition:scale var(--ob-t-moyen) var(--ob-pop),translate var(--ob-t-moyen) var(--ob-pop),opacity var(--ob-t-court) linear}
+  .ocean-v2 #obOnglets .ob-onglet__actif{opacity:0}
+  .ocean-v2 #obOnglets>button:is(.active,[aria-current=page]) .ob-onglet__m img{scale:1;translate:0 -3px;
+    box-shadow:0 0 0 2.5px var(--ob-corail),0 8px 18px -6px var(--ob-ombre-page)}
+  .ocean-v2 #obOnglets>button:is(.active,[aria-current=page]) .ob-onglet__actif{opacity:1}
+  .ocean-v2 #obOnglets>button:is(.active,[aria-current=page]) .ob-onglet__repos{opacity:0}
+  .ocean-v2 #obOnglets>button[data-s]:is(.active,[aria-current=page]),html[data-act] .ocean-v2 #obOnglets>button[data-s]:is(.active,[aria-current=page]){
+    color:var(--ob-sable)!important;font-weight:700;background:transparent!important;box-shadow:none!important}
+  /* Appui : le médaillon répond sous 100 ms (scale .94, 90 ms). */
+  .ocean-v2 #obOnglets>button[data-s]:active .ob-onglet__m{scale:.94;transition:scale var(--ob-t-tap) var(--ob-ease-out)}
+  .ocean-v2 #obOnglets>button[data-s]:focus-visible{outline:none}
+  .ocean-v2 #obOnglets>button[data-s]:focus-visible .ob-onglet__m img{box-shadow:0 0 0 3px var(--ob-soleil)}
+  .ocean-v2 #obOnglets .tab-badge{top:2px;left:calc(50% + 8px);box-shadow:0 0 0 2px var(--ob-nuit-2)}
+  /* Elle se rentre au défilement vers le bas (existant) ; disparaît sur la fiche, la story, la recherche, l’onboarding. */
+  body.tabs-tucked.ocean-v2 #obOnglets{transform:none;translate:0 8px;scale:.94}
+  /* Sous la barre, un dégradé de 80 px du fond de page estompe le contenu (calque #obCouches, sous la barre). */
+  body.ocean-v2:is([data-screen=home],[data-screen=spots],[data-screen=tribu],[data-screen=trips],[data-screen=profile]):not(.explore-immersive) #obCouches::before{
+    content:"";position:fixed;z-index:79;left:0;right:0;bottom:0;height:calc(80px + env(safe-area-inset-bottom,0px));pointer-events:none;
+    background:linear-gradient(to top,var(--ob-fond-page) 0 30%,color-mix(in srgb,var(--ob-fond-page) 0%,transparent))}
+  @media (prefers-reduced-transparency:reduce){.ocean-v2 #obOnglets,html[data-act] .ocean-v2 #obOnglets{background:var(--ob-nuit-2)!important}}
+  @media(prefers-reduced-motion:reduce){.ocean-v2 #obOnglets .ob-onglet__m img{transition:opacity 140ms linear}}
+  /* Libellés entiers sur un téléphone étroit (cinq onglets) : 12 px gardés, l’espacement seul se resserre. */
+  @media(max-width:400px){.ocean-v2 #obOnglets>button[data-s]{letter-spacing:-.2px}}
+  body.reduce-motion .ocean-v2 #obOnglets .ob-onglet__m img,body.reduce-motion.ocean-v2 #obOnglets .ob-onglet__m img{transition:opacity 140ms linear}
 
   /* Profil, Jeu, Défis : pas de loupe en haut à droite (la recherche est l’onglet Explorer). */
   body[data-screen=profile].ocean-v2 .app-chrome .mobile-search,body[data-screen=surf].ocean-v2 .app-chrome .mobile-search,body[data-screen=challenges].ocean-v2 .app-chrome .mobile-search{display:none!important}
@@ -45,6 +80,8 @@
 }
 @media(min-width:960px){
   .pv-chrome-title{display:none}
+  /* Menu latéral (ordinateur) : les pictogrammes de design.js restent ; le médaillon peint est celui de la barre du bas. */
+  .ocean-v2 .nav .ob-onglet__m{display:none}
   /* Menu latéral : Communauté rangée en bas, avec les Réglages (design.js). */
   .ocean-v2 .nav .sidebar-community{width:100%;height:32px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 6px;padding:0 14px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--t-ink);font:500 11px var(--body);cursor:pointer}
   .ocean-v2 .nav .n-community[hidden]{display:none!important}

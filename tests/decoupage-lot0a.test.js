@@ -166,7 +166,7 @@ test('index.html : un bloc par écran, bien formé, avec le bon lot (§ 9.1)', (
   assert.equal(pile.length, 0);
   const lotDe = sel => { const i = html.indexOf(sel); assert.ok(i > 0, sel); const b = blocs.find(x => x.a < i && i < x.b); return b && b.lot; };
   const attendu = { 'id="onb"': 'H', 'id="home"': 'A', 'id="spots"': 'B', 'id="pays"': 'B', 'id="detail"': 'D', 'id="challenges"': 'H',
-    'id="community"': 'H', 'id="profile"': 'H', 'id="surf"': 'H', 'id="tribu"': 'F', 'id="trips"': 'G', 'class="nav"': '0b',
+    'id="community"': 'H', 'id="profile"': 'H', 'id="surf"': 'H', 'id="tribu"': 'F', 'id="trips"': 'G', 'id="obOnglets"': '0b',
     'id="poulpyFab"': '0b', 'id="chatSheet"': '0b', 'id="quizModal"': 'H', 'id="settingsModal"': 'H' };
   for (const [sel, lot] of Object.entries(attendu)) assert.equal(lotDe(sel), lot, sel);
   /* Chaque écran (.screen) est dans un bloc ; la place de la recherche plein cadre (lot B) est réservée dans le bloc B. */
@@ -177,7 +177,7 @@ test('index.html : un bloc par écran, bien formé, avec le bon lot (§ 9.1)', (
 });
 
 const VIDES = {
-  'cache-spot.js': ['0b', 'trips.js'], 'wish-model.js': ['G', 'trips.js'], 'cache-trip.js': ['G', 'trips.js'], 'carnet.js': ['G', 'trips.js'],
+  'wish-model.js': ['G', 'trips.js'], 'cache-trip.js': ['G', 'trips.js'], 'carnet.js': ['G', 'trips.js'],
   'voyages-ecran.js': ['G', 'trips.js'], 'lecons-progression.js': ['F', 'lecons-model.js'], 'raconter-local.js': ['F', 'lecons-model.js'],
   'raconter.js': ['F', 'lecons-model.js'], 'share-card.js': ['I', 'deep-link.js'], 'search-model.js': ['B', 'navigation.js'], 'search.js': ['B', 'navigation.js'],
   'fiche-parcours.js': ['D', 'spot-voyage.js'], 'home-sections.js': ['A', 'home-layout-model.js'], 'home-semaine.js': ['A', 'home-layout-model.js'],
@@ -192,6 +192,9 @@ test('fichiers des lots suivants : posés et chargés à leur place, vides de co
     assert.equal(sansCommentaires(src).trim(), '', f + ' contient du code');
     assert.match(src, new RegExp('^/\\* Lot ' + lot + ' : '), f);
   }
+  /* cache-spot.js est rempli par le lot 0b (DIRECTION.md § 7.11) : toujours chargé après trips.js, et rien avant ocean:home-ready. */
+  assert.ok(scripts.indexOf('cache-spot.js') > scripts.indexOf('trips.js'));
+  assert.match(read('cache-spot.js'), /^\/\* Lot 0b : /);
   /* Les accueils : home-sections.js et home-semaine.js avant home-feed.js, seul propriétaire de #home. */
   for (const f of ['home-sections.js', 'home-semaine.js']) assert.ok(scripts.indexOf(f) < scripts.indexOf('home-feed.js'));
   for (const f of ['onboarding.css', 'search.css']) {

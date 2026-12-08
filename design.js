@@ -24,7 +24,9 @@
   $('.sidebar-brand').addEventListener('click', e => {e.preventDefault();go('home')});
   nav.querySelectorAll('button[data-s]').forEach(button => {
     const page = button.dataset.s;
-    button.innerHTML = `${icon(page)}<span class="desktop-label">${labels[page]}</span><span class="mobile-label">${short[page]}</span>${page==='challenges'?'<i class="nav-spark"></i>':''}`;
+    /* Médaillon peint de la barre (lot 0b, écrit en dur dans index.html) : gardé, app-shell.js le reprend. */
+    const medal = button.querySelector('.ob-onglet__m')?.outerHTML || '';
+    button.innerHTML = `${icon(page)}${medal}<span class="desktop-label">${labels[page]}</span><span class="mobile-label">${short[page]}</span>${page==='challenges'?'<i class="nav-spark"></i>':''}`;
     button.setAttribute('aria-label', labels[page]);
     if(button.classList.contains('active'))button.setAttribute('aria-current','page');
   });

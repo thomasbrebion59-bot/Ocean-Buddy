@@ -32,7 +32,10 @@
     const t=TABS[b.dataset.s];if(!t)continue;
     const desk=b.querySelector('.desktop-label')?.outerHTML||'';
     const deskIcon=b.querySelector(':scope>svg')?.outerHTML||'';
-    b.innerHTML=`${deskIcon}<span class="tab-ic">${svg(t.off,false)}${svg(t.on,true)}</span>${desk}<span class="tab-label">${t.label}</span>`;
+    /* Lot 0b (DIRECTION.md § 8) : barre peinte. Le médaillon écrit en dur dans index.html (repos 28 px, actif 44 px) est
+       gardé tel quel ; les pictogrammes au trait ne servent plus qu’à une ancienne page sans médaillon. */
+    const medal=b.querySelector('.ob-onglet__m')?.outerHTML||'';
+    b.innerHTML=`${deskIcon}${medal||`<span class="tab-ic">${svg(t.off,false)}${svg(t.on,true)}</span>`}${desk}<span class="tab-label">${t.label}</span>`;
     b.setAttribute('aria-label',t.label);
     /* Libellé déjà dans la langue de l’app (Pays) : le traducteur de page n’y touche pas. */
     if(t.own){b.setAttribute('translate','no');b.setAttribute('data-no-i18n','');}
@@ -42,11 +45,17 @@
   /* Titre de l’écran Pays (index.html, #paysTitle, hors traduction) : dans la langue de l’app, posé sous le rideau. */
   {const h=$('#paysTitle');if(h&&TABS.pays)h.textContent=TABS.pays.label;}
   nav.querySelector('.sidebar-bottom')&&nav.append(nav.querySelector('.sidebar-bottom'));
-  const poulpy=document.createElement('button');
-  poulpy.type='button';poulpy.className='tab-poulpy';poulpy.setAttribute('aria-label','Discuter avec Poulpy, ton guide océan');
-  poulpy.innerHTML='<img src="assets/poulpy/adulte/voyageur-160.webp" alt="" width="50" height="50" decoding="async"><i aria-hidden="true"></i>';
+  /* Bouton flottant Poulpy : écrit en dur dans index.html (lot 0b, calque #obCouches), sans pastille verte (§ 6.1).
+     Une ancienne page sans lui le reçoit ici, toujours sans pastille. */
+  let poulpy=$('.tab-poulpy');
+  if(!poulpy){
+    poulpy=document.createElement('button');
+    poulpy.type='button';poulpy.className='tab-poulpy ob-poulpy-fab';poulpy.setAttribute('aria-label','Discuter avec Poulpy, ton guide océan');
+    poulpy.innerHTML='<img src="assets/poulpy/adulte/voyageur-160.webp" alt="" width="50" height="50" decoding="async">';
+    nav.after(poulpy);
+  }
+  poulpy.removeAttribute('onclick');
   poulpy.onclick=()=>{if(typeof openChat==='function')openChat();};
-  nav.after(poulpy);
   /* ---------- Grands titres ---------- */
   const today=()=>new Intl.DateTimeFormat(document.documentElement.lang||'fr',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
   function greet(){
@@ -254,6 +263,8 @@
   /* ---------- Retour (navigateur, Android) : il ferme d’abord la fenêtre ouverte au premier plan ---------- */
   const visible=el=>!!el&&el.isConnected&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';
   function closeTopOverlay(){
+    /* Feuilles du kit (lot 0b, OBKit.feuille) : la plus haute d’abord. */
+    if(window.OBKit?.feuille?.fermerHaut?.())return true;
     /* Couches les plus hautes d’abord : confirmation (au-dessus des Réglages), mise à jour, feuille « Choisis ton mois ». */
     const conf=[...document.querySelectorAll('.as-confirm.open')].pop();if(conf){conf.querySelector('[data-v="0"]')?.click();return true;}
     const upd=$('.app-update.show');if(upd){upd.querySelector('.app-update-later')?.click();return true;}

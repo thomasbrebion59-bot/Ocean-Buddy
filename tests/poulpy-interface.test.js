@@ -7,7 +7,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const html = read('index.html'), css = read('poulpy-chat.css'), assistant = read('poulpy-assistant.js'), app = read('app.js');
-const sheet = html.slice(html.indexOf('<div class="chat-sheet" id="chatSheet">'), html.indexOf('<div class="quiz-modal" id="quizModal">'));
+const sheet = html.slice(html.indexOf('<div class="chat-sheet ob-chat" id="chatSheet">'), html.indexOf('<div class="quiz-modal" id="quizModal">'));
 
 test('accessibilité : journal de discussion annoncé, boutons nommés, saisie étiquetée', () => {
   assert.match(sheet, /<div class="chat-msgs" id="chatMsgs" role="log" aria-live="polite" aria-relevant="additions" aria-label="Discussion avec Poulpy" tabindex="0"><\/div>/);
@@ -16,7 +16,9 @@ test('accessibilité : journal de discussion annoncé, boutons nommés, saisie �
   assert.match(sheet, /<button type="button" aria-label="Fermer la discussion" class="chat-close" onclick="closeChat\(\)">/);
   assert.match(sheet, /<input id="chatInput" type="text" aria-label="Message à Poulpy" placeholder="Une question, un voyage…" autocomplete="off" enterkeyhint="send" maxlength="500"/);
   assert.match(sheet, /<button type="button" aria-label="Envoyer le message" onclick="chatSendInput\(\)">/);
-  assert.match(sheet, /<div class="st" id="chatStatus">Le guide d’Ocean Buddy<\/div>/);
+  /* Lot 0b (§ 7.14) : une ligne honnête sous le nom, plus de pastille « en ligne » ; bandeau hors ligne interne. */
+  assert.match(sheet, /<div class="st" id="chatStatus">Je réponds avec ce que l’app sait<\/div>/);
+  assert.match(sheet, /<p class="ob-chat__horsligne" id="chatHorsLigne">Hors ligne · réponses de base<\/p>/);
   /* Les pictogrammes sont décoratifs : le nom vient de l’étiquette du bouton. */
   for (const svg of sheet.match(/<svg[^>]*>/g)) assert.match(svg, /aria-hidden="true"/, svg);
   assert.doesNotMatch(sheet.replace(/<svg[\s\S]*?<\/svg>/g, ''), /[✕➤↺]/, 'plus de symbole écrit en guise d’icône');

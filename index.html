@@ -52,7 +52,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ob-type.css?v=60f88df10080">
-<link rel="stylesheet" href="ob-kit.css?v=7143bf3b5e24">
+<link rel="stylesheet" href="ob-kit.css?v=f9ba2534cf1f">
 <link rel="stylesheet" href="base.css?v=01f0949a222d">
 <link rel="stylesheet" href="design.css?v=b603589a22f4">
 <link rel="stylesheet" href="adventure.css?v=e516c80892df">
@@ -79,7 +79,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="home-feed.css?v=949cc02d82f0">
 <link rel="stylesheet" href="surf.css?v=7f9aab4ef4b3">
 <link rel="stylesheet" href="surf-tab.css?v=b8ebffc8da38">
-<link rel="stylesheet" href="app-shell.css?v=4853034a5a55">
+<link rel="stylesheet" href="app-shell.css?v=ff2a3aed9411">
 <link rel="stylesheet" href="native-glass.css?v=e71e87cb9e31">
 <link rel="stylesheet" href="motion.css?v=cbf18eebb49d">
 <link rel="stylesheet" href="motion-media.css?v=a9be06f20537">
@@ -93,13 +93,13 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
 <link rel="stylesheet" href="ui-v2.css?v=a6a19467cffe">
 <link rel="stylesheet" href="ui-accueil.css?v=25d447a9ac3e">
-<link rel="stylesheet" href="ui-tabbar.css?v=711f3abc657d">
+<link rel="stylesheet" href="ui-tabbar.css?v=ea640bf2ca42">
 <link rel="stylesheet" href="ui-profil.css?v=015440ba1ff9">
 <link rel="stylesheet" href="onboarding.css?v=a46c68566975">
 <link rel="stylesheet" href="ui-listes.css?v=9e0311e3a8ab">
 <link rel="stylesheet" href="ui-voyages.css?v=29ed1b473d96">
 <link rel="stylesheet" href="search.css?v=1df5f74c1416">
-<link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
+<link rel="stylesheet" href="poulpy-adulte.css?v=6b2b46b9ba3e">
 <link rel="stylesheet" href="poulpy-chat.css?v=25bc2310c264">
 <link rel="stylesheet" href="ui-tribu.css?v=41c063139752">
 <link rel="stylesheet" href="vis-le-avant.css?v=5c6c2f6a12e0">
@@ -107,7 +107,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="avis.css?v=3d7920427ec6">
 <link rel="stylesheet" href="fiche.css?v=d5ddcd10559d">
 <!-- Kit de composants (DIRECTION.md § 4) : après toutes les feuilles, pour mesurer la base du texte (html.ob-grand-texte) avant le premier rendu ; n’insère rien. -->
-<script src="ob-kit.js?v=053e5aca15f2"></script>
+<script src="ob-kit.js?v=9fe3fc1c230a"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ocean Buddy">
@@ -634,24 +634,34 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
   </main>
 
   <!-- lot:0b début -->
-  <nav class="nav" aria-label="Navigation principale">
+  <!-- Calque des éléments fixes (DIRECTION.md § 4.17) : barre d’onglets, Poulpy, discussion ; le kit y pose aussi les
+       toasts, la pilule hors ligne et les feuilles. Il ne fait pas de boîte (display:contents) et rien ne le transforme. -->
+  <div id="obCouches" class="ob-couches">
+  <!-- Barre d’onglets peinte (§ 8) : 5 médaillons, repos 28 px et actif 44 px. Les 10 chemins sont écrits ici en dur,
+       résolus à la fabrication (ob-pictos.json, scripts/build-pictos.mjs ; vérifiés par tests/onglets-peints.test.js) :
+       aucun onerror, aucune résolution à l’exécution, hauteur fixe. -->
+  <nav class="nav ob-onglets ob-immersion" id="obOnglets" aria-label="Navigation principale">
     <div class="nav-pill" id="navPill"></div>
-    <button class="n-home active" data-s="home" onclick="go('home')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .65 1.76H5V20a1 1 0 0 0 1 1h3.5v-5h5v5H18a1 1 0 0 0 1-1v-7.04h1.85a1 1 0 0 0 .65-1.76z"/></svg></span>Accueil</button>
-    <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.2 6.3 11.4 6.9 12a.8.8 0 0 0 1.1 0c.7-.6 7-6.8 7-12A7.5 7.5 0 0 0 12 2z"/><circle cx="12" cy="9.3" r="2.6" fill="#fff"/></svg></span>Spots</button>
-    <button class="n-tribu" data-s="tribu" onclick="go('tribu')">Tribu</button>
-    <button class="n-trips" data-s="trips" onclick="go('trips')">Voyages</button>
-    <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-3.6 0-6 2.6-6 5.8 0 1.6.7 2.7 1 3.4-1 .1-2 .9-2 1.9 0 .8.7 1.2 1.5 1 .2 1 1 1.7 1.9 1.5.3.7 1 .9 1.6.7.6.2 1.3 0 1.6-.7.9.2 1.7-.5 1.9-1.5.8.2 1.5-.2 1.5-1 0-1-1-1.8-2-1.9.3-.7 1-1.8 1-3.4C18 5.6 15.6 3 12 3z"/><circle cx="10" cy="9" r="1.3" fill="#fff"/><circle cx="14" cy="9" r="1.3" fill="#fff"/></svg></span>Profil</button>
+    <button class="n-home active" data-s="home" onclick="go('home')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/cabane.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/cabane.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Accueil</button>
+    <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/ui/tour-du-monde.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/ui/tour-du-monde.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Spots</button>
+    <button class="n-tribu" data-s="tribu" onclick="go('tribu')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/fete.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/fete.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Tribu</button>
+    <button class="n-trips" data-s="trips" onclick="go('trips')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/sac.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/sac.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Voyages</button>
+    <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/sac/serviette.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/sac/serviette.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Profil</button>
     <button class="n-community" data-s="community" onclick="go('community')">Parle-nous</button>
   </nav>
 
-  <button class="fab" id="poulpyFab" onclick="openChat()" aria-label="Ouvrir Poulpy"><svg id="fabOcto" viewBox="0 0 140 140"></svg></button>
+  <!-- Bouton flottant Poulpy (§ 6.1) : 62 px, au-dessus de la barre, à droite. Plus de pastille verte (faux signe de présence). -->
+  <button type="button" class="tab-poulpy ob-poulpy-fab" aria-label="Discuter avec Poulpy, ton guide océan" onclick="openChat()"><img src="assets/poulpy/adulte/voyageur-160.webp" alt="" width="50" height="50" decoding="async"><span class="ob-poulpy__z" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></button>
+  <button class="fab" id="poulpyFab" onclick="openChat()" aria-label="Ouvrir Poulpy" hidden><svg id="fabOcto" viewBox="0 0 140 140"></svg></button>
 
-  <!-- Discussion avec Poulpy, le guide d’Ocean Buddy. Tout se passe sur l’appareil : poulpy-assistant.js affiche,
-       poulpy-brain.js comprend et répond (chargé à la première ouverture). Styles : poulpy-chat.css. -->
-  <div class="chat-sheet" id="chatSheet">
+  <!-- Discussion avec Poulpy (§ 7.14) : une feuille pleine du kit (poignée, geste, Retour). Tout se passe sur l’appareil :
+       poulpy-assistant.js affiche, poulpy-brain.js comprend et répond (chargé à la première ouverture). Styles :
+       poulpy-chat.css, habillé par poulpy-adulte.css. -->
+  <div class="chat-sheet ob-chat" id="chatSheet">
+    <div class="ob-feuille__poignee ob-chat__poignee" title="Glisser vers le bas pour fermer"><span aria-hidden="true"></span></div>
     <div class="chat-head">
       <div class="av"><svg id="chatOcto" viewBox="0 0 140 140" aria-hidden="true"></svg></div>
-      <div><h3>Poulpy</h3><div class="st" id="chatStatus">Le guide d’Ocean Buddy</div></div>
+      <div><h3>Poulpy</h3><div class="st" id="chatStatus">Je réponds avec ce que l’app sait</div></div>
       <button type="button" class="poulpy-chat-sos" id="chatSos" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatSosCard" aria-label="Urgence : numéros des secours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>Urgence</span></button>
       <button type="button" class="poulpy-chat-reset" id="chatReset" aria-label="Nouvelle discussion" title="Nouvelle discussion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>
       <button type="button" aria-label="Fermer la discussion" class="chat-close" onclick="closeChat()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -662,6 +672,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       <div class="pc-sos-head"><h4 id="chatSosTitle" tabindex="-1">Urgence</h4><button type="button" class="pc-sos-close" id="chatSosClose" aria-label="Fermer la fiche Urgence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="pc-sos-body" id="chatSosBody" translate="no" data-no-i18n></div>
     </section>
+    <p class="ob-chat__horsligne" id="chatHorsLigne">Hors ligne · réponses de base</p>
     <div class="chat-msgs" id="chatMsgs" role="log" aria-live="polite" aria-relevant="additions" aria-label="Discussion avec Poulpy" tabindex="0"></div>
     <div class="chat-quick" id="chatQuick" role="group" aria-label="Suggestions de questions" hidden></div>
     <p class="poulpy-chat-privacy">Poulpy répond sur ton appareil, à partir des fiches d’Ocean Buddy. Tes messages ne sont envoyés nulle part.</p>
@@ -669,6 +680,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       <input id="chatInput" type="text" aria-label="Message à Poulpy" placeholder="Une question, un voyage…" autocomplete="off" enterkeyhint="send" maxlength="500" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();chatSendInput()}">
       <button type="button" aria-label="Envoyer le message" onclick="chatSendInput()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l11 2-11 2z"/></svg></button>
     </div>
+  </div>
   </div>
   <!-- lot:0b fin -->
 
@@ -755,9 +767,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="spot-fit-model.js?v=23cae691490e"></script>
 <script src="spot-before.js?v=98c4548fea45"></script>
 <script src="private-spots.js?v=683221818ade"></script>
-<script src="design.js?v=670eb221e788"></script>
+<script src="design.js?v=25ae2ac89299"></script>
 <script src="trips.js?v=aa6bb0108dd6"></script>
-<script src="cache-spot.js?v=85025ba27c06"></script>
+<script src="cache-spot.js?v=a6bf127c92b5"></script>
 <script src="wish-model.js?v=235d7cf57442"></script>
 <script src="cache-trip.js?v=f8eecff4e2a8"></script>
 <script src="carnet.js?v=13d10b594341"></script>
@@ -765,8 +777,8 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="ocean-hub.js?v=3855d5524de2"></script>
 <script src="poulpy-config.js?v=23289565237d"></script>
 <script src="privacy.js?v=708cc17d868c"></script>
-<script src="poulpy-assistant.js?v=1d532c93d661"></script>
-<script src="poulpy.js?v=058a072f5f5e"></script>
+<script src="poulpy-assistant.js?v=676c29aa1d9f"></script>
+<script src="poulpy.js?v=2a076f012611"></script>
 <script src="spot-notebook-model.js?v=8982c4683ab8"></script>
 <script src="spot-notebook.js?v=54af0898192e"></script>
 <script src="spot-gallery.js?v=46c241d06491"></script>
@@ -811,7 +823,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="search-model.js?v=045a4776bde4"></script>
 <script src="search.js?v=adcfe421af0e"></script>
 <script src="ocean-sound.js?v=7e7f5190346a"></script>
-<script src="polish.js?v=dc0aa9ea7958"></script>
+<script src="polish.js?v=40c8aafb584d"></script>
 <script src="spot-scenes.js?v=4834c147d84c"></script>
 <script src="spot-panoramas.js?v=75a041ebb045"></script>
 <script src="spot-voyage.js?v=d80e750030fb"></script>
@@ -832,13 +844,13 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
-<script src="app-shell.js?v=d18a35ff8ac6"></script>
+<script src="app-shell.js?v=becb634b8b90"></script>
 <script src="ui-nav.js?v=e753ec688791"></script>
 <script src="reglages.js?v=f61c012115e3"></script>
 <script src="hors-ligne.js?v=74e52bbadbd7"></script>
 <script src="export-donnees.js?v=70b61eb3445b"></script>
 <script src="native-glass-model.js?v=45409236cea0"></script>
-<script src="native-glass.js?v=1e031ad3005b"></script>
+<script src="native-glass.js?v=b670f4de8a85"></script>
 <script src="motion.js?v=46f1cb444c3b"></script>
 <script src="motion-media.js?v=53827ea68d5a"></script>
 <script src="replis.js?v=87748ef7a6b3"></script>

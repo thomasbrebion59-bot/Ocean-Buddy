@@ -23,7 +23,7 @@ function splitTop(list) {
 
 /* ---------- Barre d’onglets ---------- */
 test('barre d’onglets : cinq onglets dans l’ordre Accueil, Explorer, Tribu, Voyages, Profil (8 déc. 2026) ; plus de Jeu ni de Défis', () => {
-  const navAt = html.indexOf('<nav class="nav"'), nav = html.slice(navAt, html.indexOf('</nav>', navAt));
+  const navAt = html.indexOf('<nav class="nav'), nav = html.slice(navAt, html.indexOf('</nav>', navAt));
   assert.deepEqual([...nav.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'tribu', 'trips', 'profile', 'community']);
   const tabs = shell.slice(shell.indexOf('const TABS={'), shell.indexOf('for(const b of $$('));
   assert.deepEqual([...tabs.matchAll(/^\s{4}(\w+):\{label:'([^']+)'/gm)].map(m => m[1] + ':' + m[2]), ['home:Accueil', 'spots:Explorer', 'tribu:Tribu', 'trips:Voyages', 'profile:Profil']);
@@ -115,13 +115,13 @@ test('indicateur coulissant : motion.js inchangé le trouve avec quatre onglets 
   const motion = read('motion.js');
   assert.match(motion, /nav=document\.querySelector\('\.ocean-v2 \.nav'\);\s*const a=nav&&nav\.querySelector\('button\[data-s\]\.active'\),b=nav&&nav\.querySelector\('button\[data-s="'\+s\+'"\]'\);/);
   assert.match(motion, /if\(a&&b&&a!==b&&a\.getClientRects\(\)\.length&&b\.getClientRects\(\)\.length\)/, 'Jeu et Défis n’ont pas de bouton : pas de trajet vers eux');
-  const pill = css.match(/\.ocean-v2 \.nav\.ob-tab-move>\.nav-pill\{([^}]+)\}/);
-  assert.ok(pill, 'pastille en mouvement stylée par ui-nav.css');
-  const rest = css.match(/\.ocean-v2 \.nav>button\[data-s\]\.active,\.ocean-v2 \.nav>button\[aria-current=page\]\{([^}]+)\}/);
+  /* Lot 0b (DIRECTION.md § 4.3) : la barre peinte n’a plus de pastille ; l’onglet actif est son médaillon de 44 px,
+     cerclé de corail, et son libellé sable en gras. La pastille de motion.js reste cachée, même pendant le trajet. */
+  assert.match(css, /\.ocean-v2 #obOnglets>\.nav-pill,\.ocean-v2 #obOnglets\.ob-tab-move>\.nav-pill\{display:none!important\}/);
+  const rest = css.match(/\.ocean-v2 #obOnglets>button\[data-s\]:is\(\.active,\[aria-current=page\]\)[^{]*\{([^}]+)\}/);
   assert.ok(rest, 'onglet actif');
-  const bg = s => s.match(/background:([^;!]+)/)[1];
-  assert.equal(bg(pill[1]), bg(rest[1]), 'même fond au repos et en mouvement');
-  assert.match(rest[1], /color:var\(--t-main\)!important/, 'onglet actif dans le bleu de l’app');
+  assert.match(rest[1], /color:var\(--ob-sable\)/, 'libellé actif sable plein');
+  assert.match(css, /:is\(\.active,\[aria-current=page\]\) \.ob-onglet__m img\{scale:1/, 'médaillon actif à 44 px');
   /* Les règles de motion.css (plus précises) doivent garder la main pendant le trajet : mêmes sélecteurs qu’app-shell.css. */
   assert.doesNotMatch(noComments(css), /body\.ocean-v2 \.nav>button/);
   assert.ok(html.indexOf('href="ui-tabbar.css') > html.indexOf('href="motion.css'), 'ui-tabbar.css après motion.css');
@@ -219,7 +219,8 @@ test('mouvement : transform et opacity seulement, rien en boucle, rien en mouvem
   assert.doesNotMatch(c, /@keyframes|animation\s*:/, 'aucune animation CSS (donc aucune boucle)');
   for (const m of c.matchAll(/transition:([^;}]+)/g)) for (const part of splitTop(m[1])) {
     const prop = part.split(/\s+/)[0];
-    assert.ok(['transform', 'opacity', 'color', 'none'].includes(prop), 'transition sur « ' + prop + ' »');
+    /* translate, scale et rotate sont les propriétés de transformation séparées (lot 0b, barre peinte). */
+    assert.ok(['transform', 'translate', 'scale', 'rotate', 'opacity', 'color', 'none'].includes(prop), 'transition sur « ' + prop + ' »');
   }
   assert.doesNotMatch(j, /setInterval|iterations|Infinity/, 'aucune boucle');
   for (const m of j.matchAll(/\.animate\(\[\{([^}]+)\},\{([^}]+)\}\]/g)) for (const frame of [m[1], m[2]])
@@ -238,7 +239,7 @@ test('mouvement : transform et opacity seulement, rien en boucle, rien en mouvem
   const moving = new Set();
   for (const m of c.matchAll(/([^{}]+)\{[^}]*transition:(?!none)[^}]*\}/g)) for (const sel of m[1].split(',')) { const k = sel.match(/\.pv-[\w-]+(?:>button)?(?:::after)?/); if (k) moving.add(k[0]); }
   assert.ok(moving.size >= 7, [...moving].join(' '));
-  const media = c.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)[1], cls = c.slice(c.indexOf('.ocean-v2.reduce-motion :is('));
+  const media = [...c.matchAll(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).find(b => b.includes('.pv-')) || '', cls = c.slice(c.indexOf('.ocean-v2.reduce-motion :is('));
   for (const sel of moving) { assert.ok(media.includes(sel), 'réglage du système : ' + sel); assert.ok(cls.includes(sel), 'body.reduce-motion : ' + sel); }
 });
 
@@ -360,7 +361,7 @@ test('entrée des blocs : chacun entre en arrivant à l’écran, une fois ; jam
   assert.match(reveal, /^function reveal\(el,i\)\{\s*el\.classList\.remove\('pv-wait'\);\s*if\(calm\(\)\)return;/, 'le bloc redevient visible avant tout, même sans mouvement');
   /* Filet de sécurité en CSS : avec l’un ou l’autre réglage, un bloc en attente reste visible. */
   assert.match(css, /\.ocean-v2 \.pv-wait\{opacity:0\}/);
-  const media = css.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)[1];
+  const media = [...css.matchAll(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).find(b => b.includes('.pv-wait')) || '';
   assert.match(media, /\.ocean-v2 \.pv-wait\{opacity:1\}/);
   assert.match(css, /\.ocean-v2\.reduce-motion \.pv-wait\{opacity:1\}/);
   assert.match(css, /\.ocean-v2\.reduce-motion :is\([^)]*\.pv-tile-art>img[^)]*\)[^{]*\{transition:none\}/);

@@ -146,6 +146,8 @@
   function run(a) {
     try {
       if (a.do === 'call') return;
+      /* Lot 0b (§ 7.14) : « Réessayer » reste dans la discussion. */
+      if (a.do === 'retry') { retry(); return; }
       closeChat();
       if (a.do === 'spot') openSpot(a.id);
       else if (a.do === 'tab') { openSpot(a.id); if (typeof showDetailCat === 'function') showDetailCat(a.tab); }
@@ -236,10 +238,22 @@
   if (typeof window.addEventListener === 'function') window.addEventListener('resize', edges, { passive: true });
   /* Les suggestions d’abord (elles changent la hauteur de la discussion), puis le défilement vers la réponse. */
   function show(ans) { typing(false); const m = botMessage(ans); chips(ans.chips); scrollTo(m); }
+  /* Erreur (§ 7.14) : « Je n’ai pas réussi à répondre. » et « Réessayer » ; le message tapé n’est pas perdu (il revient dans
+     le champ, et Réessayer le renvoie sans le retaper). */
+  let lastAsk = null;
   function failed() {
     typing(false);
-    const m = botMessage({ text: [t('Je n’arrive pas à ouvrir mon carnet. Réessaie dans un instant.')], facts: [], cards: [], actions: [], note: '' });
+    const m = botMessage({ text: [t('Je n’ai pas réussi à répondre.')], facts: [], cards: [], actions: [{ label: t('Réessayer'), do: 'retry' }], note: '' });
+    m.classList.add('pc-erreur');
+    if (lastAsk && !input.value) input.value = lastAsk.text;
     chips([]); scrollTo(m);
+  }
+  function retry() {
+    if (!lastAsk) { greet(); return; }
+    const { text, opts } = lastAsk;
+    if (input.value === text) input.value = '';
+    msgs.querySelectorAll('.pc-erreur').forEach(n => n.remove());
+    ask(text, opts);
   }
 
   /* ---------- Conversation : une réponse à la fois ---------- */
@@ -250,7 +264,8 @@
     seeded = true; msgs.replaceChildren(); chips([]); typing(true);
     return next(() => Promise.all([start(), wait(pause())]).then(([b]) => show(b.greet())));
   }
-  window.setChatStatus = () => { const s = $('#chatStatus'); if (s) s.textContent = 'Le guide d’Ocean Buddy'; };
+  /* Une ligne honnête (§ 7.14), jamais de pastille « en ligne ». */
+  window.setChatStatus = () => { const s = $('#chatStatus'); if (s) s.textContent = t('Je réponds avec ce que l’app sait'); };
   const baseOpen = window.openChat;
   window.openChat = function () {
     const wasOpen = sheet.classList.contains('open');
@@ -268,13 +283,17 @@
     if (text.length > MAX) { if (typeof toast === 'function') toast('Raccourcis ta question à 500 caractères.'); return; }
     if (!sheet.classList.contains('open')) window.openChat();
     userBubble(text); chips([]);
+    ask(text, opts);
+  };
+  function ask(text, opts) {
+    lastAsk = { text, opts };
     next(() => { typing(true); const t0 = Date.now();
       return start().then(b => {
         const needs = b.needs(text, opts);
-        return Promise.race([load(needs), wait(needs.length ? 2500 : 0)]).then(() => wait(Math.max(0, pause() - (Date.now() - t0)))).then(() => show(b.reply(text, opts)));
+        return Promise.race([load(needs), wait(needs.length ? 2500 : 0)]).then(() => wait(Math.max(0, pause() - (Date.now() - t0)))).then(() => { show(b.reply(text, opts)); lastAsk = null; });
       });
     });
-  };
+  }
   window.chatSendInput = function () { const v = input.value; if (!v.trim()) return; input.value = ''; window.chatSend(v); input.focus(); };
 
   /* ---------- Bouton « Urgence » de l’en-tête (v18, filet de sécurité) ----------

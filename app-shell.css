@@ -21,7 +21,8 @@
      règle le corps de chaque mot avec les avances des lettres de Barlow (cultures-boot.js) ; en Figtree, 65 mots sur 90
      déborderaient. Passage en Figtree avec le lot qui refait cette rangée (DIRECTION.md § 3). */
   --as-gutter:16px;--as-condensed:'Barlow Condensed',sans-serif;
-  --as-tab-h:62px;--as-tab-bottom:max(14px,calc(env(safe-area-inset-bottom) - 6px));
+  /* Barre peinte (lot 0b, DIRECTION.md § 8) : 64 px, à 12 px + zone sûre du bas. */
+  --as-tab-h:64px;--as-tab-bottom:calc(12px + env(safe-area-inset-bottom,0px));
   --as-top:env(safe-area-inset-top,0px);
   --as-spring:cubic-bezier(.32,1.28,.42,1);--as-ease:cubic-bezier(.25,.8,.25,1);
 }
@@ -100,20 +101,22 @@
   @media(max-width:430px){.ocean-v2 .nav{padding:4px 2px!important}.ocean-v2 .nav>button[data-s]{font-size:9.8px;letter-spacing:-.25px}.ocean-v2 .nav .tab-label{padding:0}}
   .ocean-v2 .nav .tab-badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--t-alert);color:var(--t-on-alert);font:800 10px/16px var(--body);text-align:center;box-shadow:0 0 0 2px var(--t-bar)}
   .ocean-v2 .nav .tab-badge[hidden]{display:none}
-  /* Bouton Poulpy : rond, à droite de la barre, comme la recherche dans iOS 26. */
-  .tab-poulpy{position:fixed;z-index:80;right:16px;bottom:var(--as-tab-bottom);width:var(--as-tab-h);height:var(--as-tab-h);padding:0;border-radius:50%;cursor:pointer;
-    border:1px solid var(--t-line);background:var(--t-card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--as-glass-shadow);
-    display:grid;place-items:center;transition:transform .3s var(--as-spring),opacity .3s}
-  .tab-poulpy img{width:50px;height:50px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--t-card),0 4px 10px -4px color-mix(in srgb,var(--t-shadow) 50%,transparent)}
-  .tab-poulpy:active{transform:scale(.9)}
-  .tab-poulpy i{position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:var(--t-ok);box-shadow:0 0 0 2px var(--t-card)}
+  /* Bouton flottant Poulpy (lot 0b, § 6.1 et § 4.17) : 62 px, en bas à droite, AU-DESSUS de la barre (niveau 82), sans
+     pastille verte. Masqué par opacity et transform (jamais de changement de mise en page) quand un autre Poulpy est à
+     l’écran (.ob-poulpy-fab--cache, poulpy.js), et absent sur la fiche, la story, la recherche et l’onboarding. */
+  .tab-poulpy{position:fixed;z-index:82;right:14px;bottom:calc(var(--as-tab-bottom) + var(--as-tab-h) + 12px);width:62px;height:62px;padding:0;border-radius:50%;cursor:pointer;
+    border:0;background:var(--ob-nuit-2);box-shadow:0 0 0 2px color-mix(in srgb,var(--ob-sable) 85%,transparent),0 12px 26px -8px var(--ob-ombre-page);
+    display:grid;place-items:center;-webkit-tap-highlight-color:transparent;
+    transition:translate var(--ob-t-page) var(--ob-ease-out),scale var(--ob-t-page) var(--ob-ease-out),opacity var(--ob-t-court) var(--ob-ease-out)}
+  .tab-poulpy img{width:54px;height:54px;border-radius:50%;object-fit:cover;transform-origin:50% 85%}
+  .tab-poulpy:active{scale:.92;transition-duration:var(--ob-t-tap)}
+  .tab-poulpy.ob-poulpy-fab--cache{opacity:0;scale:.6;pointer-events:none}
+  body:is([data-screen=detail],[data-screen=surf]) .tab-poulpy,body.explore-immersive .tab-poulpy,html.ob-chat-ouvert .tab-poulpy{opacity:0;scale:.6;pointer-events:none}
   /* Au défilement vers le bas, la barre se fait discrète (comme dans iOS 26). */
   body.tabs-tucked .ocean-v2 .nav,body.ocean-v2.tabs-tucked .nav{transform:translateY(8px) scale(.94)}
-  body.tabs-tucked .tab-poulpy{transform:translateY(8px) scale(.94)}
+  body.tabs-tucked .tab-poulpy{transform:none;translate:0 8px;scale:.94}
   .ocean-v2 .fab,.ocean-v2 #poulpyFab{display:none!important}
-  /* La discussion avec Poulpy s’ouvre au-dessus de la barre. */
-  .ocean-v2 .chat-sheet{top:auto!important;bottom:calc(var(--as-tab-h) + var(--as-tab-bottom) + 10px)!important;left:12px!important;right:12px!important;height:min(600px,calc(100dvh - var(--as-tab-h) - var(--as-tab-bottom) - 30px - var(--as-top)))!important;
-    border-radius:var(--as-r-xl)!important;box-shadow:0 30px 80px -20px color-mix(in srgb,var(--t-shadow) 55%,transparent)!important}
+  /* La discussion avec Poulpy (lot 0b, § 7.14) : une feuille pleine, posée sur le bas de l’écran (poulpy-adulte.css). */
 }
 
 /* ================= Grands titres et sections ================= */

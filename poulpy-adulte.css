@@ -75,3 +75,93 @@ html body .trip-banner[style*="assets/poulpy/adulte/"]{background:radial-gradien
 @media (min-width:760px){
   html body .trip-banner[style*="assets/poulpy/adulte/"]{background:var(--trip-cover) right 5% center/auto 86% no-repeat,radial-gradient(circle at 85% 50%,var(--t-deep2),var(--t-deep))}
 }
+
+/* =================== Lot 0b : Poulpy vivant (DIRECTION.md § 6 et § 7.14) ===================
+   Les seules images sont les dessins validés de assets/poulpy/adulte (aucun redessin) ; tout le mouvement est en
+   transform (translate, scale, rotate), jamais sur le dessin lui-même. Rien de tout cela avec « réduire les animations ». */
+
+/* ---------- Réactions de repli, sans aucun clip (§ 6.4) ---------- */
+@keyframes ob-poulpy-content{0%{translate:0 0;scale:1}40%{translate:0 -10px;scale:1.08}70%{translate:0 0;scale:.98}100%{translate:0 0;scale:1}}
+@keyframes ob-poulpy-inquiet{0%{rotate:0deg;translate:0 0}45%{rotate:-8deg;translate:-3px 0}100%{rotate:0deg;translate:0 0}}
+@keyframes ob-poulpy-salut{0%{rotate:0deg}25%{rotate:-6deg}60%{rotate:6deg}100%{rotate:0deg}}
+@keyframes ob-poulpy-reflechit{0%{rotate:0deg}30%{rotate:10deg}85%{rotate:10deg}100%{rotate:0deg}}
+@keyframes ob-poulpy-respire{50%{scale:1.02}}
+@keyframes ob-poulpy-z{0%{opacity:0;translate:0 4px;scale:.7}35%{opacity:.95}100%{opacity:0;translate:6px -14px;scale:1.1}}
+.ob-reagit{transform-origin:50% 85%}
+.ob-reagit--content{animation:ob-poulpy-content 600ms var(--ob-pop) both}
+.ob-reagit--inquiet{animation:ob-poulpy-inquiet 500ms var(--ob-ease-out) both}
+.ob-reagit--salut{animation:ob-poulpy-salut 700ms var(--ob-ease-out) both}
+.ob-reagit--reflechit{animation:ob-poulpy-reflechit 1100ms var(--ob-ease-out) both}
+/* Endormi : respiration lente (boucle permise, § 5.6) et « z z z » qui montent en fondu. */
+.ob-poulpy--endormi>img,.ob-poulpy--endormi .ob-poulpy-medal img{animation:ob-poulpy-respire 4s ease-in-out infinite}
+.ob-poulpy__z,.ob-horsligne__z{position:absolute;top:-6px;right:-2px;width:18px;height:22px;pointer-events:none;display:none}
+.ob-poulpy__z i,.ob-horsligne__z i{position:absolute;left:0;bottom:0;font:italic 600 11px/1 var(--ob-titre);color:var(--ob-sable);opacity:0;
+  text-shadow:0 1px 2px var(--ob-ombre-page);animation:ob-poulpy-z 3s ease-out infinite}
+.ob-poulpy__z i:nth-child(2),.ob-horsligne__z i:nth-child(2){animation-delay:1s;font-size:9px}
+.ob-poulpy__z i:nth-child(3),.ob-horsligne__z i:nth-child(3){animation-delay:2s;font-size:13px}
+.tab-poulpy.ob-poulpy--endormi .ob-poulpy__z,.ob-horsligne.ob-poulpy--endormi .ob-horsligne__z{display:block}
+.tab-poulpy .ob-poulpy__z{top:0;right:2px}
+
+/* ---------- Mini-Poulpy qui surgit du cœur de la barre basse de fiche (§ 6.4, ancrage 2) ---------- */
+.ob-poulpy-mini{position:fixed;z-index:120;width:40px;height:40px;pointer-events:none;translate:0 8px;scale:.6;opacity:0;
+  transition:translate var(--ob-t-pop) var(--ob-pop),scale var(--ob-t-pop) var(--ob-pop),opacity var(--ob-t-court) linear}
+.ob-poulpy-mini.ob-poulpy-mini--la{translate:0 0;scale:1;opacity:1}
+.ob-poulpy-mini img{width:40px;height:40px;border-radius:50%}
+
+@media (prefers-reduced-motion:reduce){
+  .ob-reagit,.ob-poulpy--endormi>img,.ob-poulpy--endormi .ob-poulpy-medal img,.ob-poulpy__z i,.ob-horsligne__z i{animation:none!important}
+  .ob-poulpy__z i,.ob-horsligne__z i{opacity:.8}
+  .ob-poulpy__z i:nth-child(2),.ob-horsligne__z i:nth-child(2){translate:5px -8px}
+  .ob-poulpy__z i:nth-child(3),.ob-horsligne__z i:nth-child(3){translate:9px -16px}
+}
+body.reduce-motion :is(.ob-reagit,.ob-poulpy--endormi>img,.ob-poulpy--endormi .ob-poulpy-medal img,.ob-poulpy__z i,.ob-horsligne__z i){animation:none!important}
+body.reduce-motion :is(.ob-poulpy__z,.ob-horsligne__z) i{opacity:.8}
+body.reduce-motion :is(.ob-poulpy__z,.ob-horsligne__z) i:nth-child(2){translate:5px -8px}
+body.reduce-motion :is(.ob-poulpy__z,.ob-horsligne__z) i:nth-child(3){translate:9px -16px}
+
+/* Médaillons ronds de Poulpy (toast, pilule) : le dessin entier sur le fond profond, comme l’icône de l’app. */
+html body .ob-poulpy-medal{border-radius:50%;background:none}
+html body .ob-poulpy-medal img[src*="assets/poulpy/adulte/"]{border-radius:50%;padding:2px}
+
+/* ---------- Discussion de Poulpy : une feuille pleine (§ 7.14), téléphone et tablette ----------
+   Elle monte du bas (translate, --ob-t-sheet), sur un voile à 45 % ; poignée et tête se glissent vers le bas pour fermer
+   (OBKit.geste, poulpy.js) ; le Retour d’Android la ferme (app-shell.js). Au-delà de 959 px : la fenêtre flottante. */
+@media(max-width:959px){
+  html body.ocean-v2 #chatSheet.ob-chat{position:fixed;z-index:155;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-width:none!important;
+    height:calc(100svh - 48px)!important;max-height:none!important;margin:0;display:flex;flex-direction:column;
+    border:0!important;border-radius:var(--ob-r-feuille) var(--ob-r-feuille) 0 0!important;background:var(--ob-carte)!important;color:var(--ob-encre);
+    box-shadow:0 -14px 40px var(--ob-ombre-page)!important;transform:none!important;opacity:1;translate:0 100%;visibility:hidden;pointer-events:none;
+    transition:translate var(--ob-t-exit) var(--ob-ease-in),visibility 0s linear var(--ob-t-exit)!important}
+  html body.ocean-v2 #chatSheet.ob-chat.open{translate:0 0;visibility:visible;pointer-events:auto;transition:translate var(--ob-t-sheet) var(--ob-ease-out),visibility 0s!important}
+  html body.ocean-v2 #chatSheet.ob-chat.ob-feuille--geste{transition:none!important}
+  html body.ocean-v2 #chatSheet .ob-chat__poignee{display:grid;margin:0;background:var(--ob-carte)}
+  html body.ocean-v2 #chatSheet .chat-head{padding:0 14px 12px 20px;gap:12px;background:var(--ob-carte);color:var(--ob-encre);touch-action:none;border-bottom:1px solid var(--ob-ligne)}
+  html body.ocean-v2 #chatSheet .chat-head .av{width:56px;height:56px;flex:0 0 56px;background:none}
+  html body.ocean-v2 #chatSheet .chat-head .av svg{width:56px;height:56px}
+  html body.ocean-v2 #chatSheet .chat-head h3{margin:0;font:600 var(--ob-fs-t2)/1.1 var(--ob-titre);letter-spacing:0;color:var(--ob-encre)}
+  html body.ocean-v2 #chatSheet #chatStatus{display:block;position:static;width:auto;height:auto;clip-path:none;overflow:visible;margin-top:3px;font:500 var(--ob-fs-note)/1.3 var(--ob-texte);color:var(--ob-encre-2);white-space:normal}
+  html body.ocean-v2 #chatSheet :is(.chat-close,.poulpy-chat-reset){width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:var(--ob-carte-2);color:var(--ob-encre);border:0}
+  html body.ocean-v2 #chatSheet .poulpy-chat-sos{min-height:44px;background:color-mix(in srgb,var(--ob-danger) 12%,var(--ob-carte));color:var(--ob-danger);border:0}
+  html body.ocean-v2 #chatSheet :is(.chat-msgs,.chat-quick,.chat-input,.poulpy-chat-privacy){background:var(--ob-carte)}
+  html body.ocean-v2 #chatSheet .chat-msgs{padding:16px 20px 10px}
+  html body.ocean-v2 #chatSheet .msg-av{background:none}
+  html body.ocean-v2 #chatSheet .bubble2{border:0;background:var(--ob-sable);color:var(--ob-encre);font:500 17px/1.45 var(--ob-texte);border-radius:6px 20px 20px 20px}
+  html body.ocean-v2 #chatSheet .bubble2 b{color:var(--ob-lagon-texte)}
+  html body.ocean-v2 #chatSheet .msg.user .bubble2{background:var(--ob-carte-2);color:var(--ob-encre);border-radius:20px 20px 6px 20px}
+  html body.ocean-v2 #chatSheet .chat-quick{padding:8px 20px 10px}
+  html body.ocean-v2 #chatSheet .chat-quick .qchip{min-height:44px;border:1px solid var(--ob-ligne-teinte);background:var(--ob-carte-2);color:var(--ob-encre);font:600 var(--ob-fs-label)/1.2 var(--ob-texte)}
+  html body.ocean-v2 #chatSheet .poulpy-chat-privacy{border:0;padding:2px 20px 4px;color:var(--ob-encre-2);font:500 12px/1.4 var(--ob-texte)}
+  /* Pied : champ 48 px, envoyer en bouton rond ; la zone sûre du bas est gardée. Le clavier pousse la feuille (elle est
+     fixée en bas de la fenêtre visuelle), pas la page. */
+  html body.ocean-v2 #chatSheet .chat-input{padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px)) 20px}
+  html body.ocean-v2 #chatSheet .chat-input input{min-height:48px;border:1.5px solid var(--ob-ligne-teinte);border-radius:24px;background:var(--ob-carte-2);color:var(--ob-encre)}
+  html body.ocean-v2 #chatSheet .chat-input input:focus{border-color:var(--ob-lagon)}
+  html body.ocean-v2 #chatSheet .chat-input button{flex:0 0 48px;width:48px;height:48px;min-height:48px;background:var(--ob-corail);color:var(--ob-sur-corail)}
+}
+/* Bandeau interne hors ligne : il répond avec le savoir embarqué (poulpy-knowledge.js), et le dit. */
+.ocean-v2 #chatSheet .ob-chat__horsligne{display:none;margin:0;padding:8px 20px;background:var(--ob-carte-2);color:var(--ob-encre-2);font:600 var(--ob-fs-note)/1.3 var(--ob-texte)}
+body.is-offline.ocean-v2 #chatSheet .ob-chat__horsligne{display:block}
+.ocean-v2 #chatSheet .ob-chat__poignee{display:none}
+/* Le voile sous la discussion (posé par poulpy.js dans #obCouches) : sous la feuille (155), au-dessus de la barre. */
+.ob-chat-voile{z-index:150}
+@media(min-width:960px){.ob-chat-voile{display:none}}

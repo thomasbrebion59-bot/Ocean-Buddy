@@ -39,7 +39,10 @@
       indicatif: 'indicatif', surQuatre: '{0} sur 4', danger: 'Danger {0} sur 4', bon: 'Bon', possible: 'Possible', pasAujourdhui: 'Pas aujourd’hui',
       normale: 'normale de {0}', normaleV: 'normale d’{0}', normaleCourt: 'normale', prevision: 'Prévision du {0}, {1}', chargement: 'Chargement',
       sansSource: 'Valeur indicative', photoDe: 'Photo de {0}', photoMembre: 'Photo de membre', menu: 'Plus d’options', partager: 'Partager',
-      occupe: 'En cours', annuler: 'Annuler', rechercher: 'Rechercher', verrouille: 'Spot secret'
+      occupe: 'En cours', annuler: 'Annuler', rechercher: 'Rechercher', verrouille: 'Spot secret',
+      horsLigne: 'Hors ligne', horsLigneTexte: 'tes spots enregistrés restent disponibles', releves: 'relevés du {0}',
+      enLigne: 'De retour en ligne', attente: 'En attente d’envoi · {0}', rouvrir: 'Hors ligne : afficher le détail',
+      glisser: 'Glisser vers le bas pour fermer'
     },
     en: {
       retour: 'Back', fermer: 'Close', enregistrer: 'Save {0}', enregistre: 'Remove {0} from your spots', retirer: 'Remove {0}', lire: 'Play',
@@ -48,7 +51,10 @@
       indicatif: 'indicative', surQuatre: '{0} of 4', danger: 'Danger {0} of 4', bon: 'Good', possible: 'Possible', pasAujourdhui: 'Not today',
       normale: '{0} average', normaleV: '{0} average', normaleCourt: 'average', prevision: 'Forecast from {0}, {1}', chargement: 'Loading',
       sansSource: 'Indicative value', photoDe: 'Photo of {0}', photoMembre: 'Member photo', menu: 'More options', partager: 'Share',
-      occupe: 'In progress', annuler: 'Cancel', rechercher: 'Search', verrouille: 'Secret spot'
+      occupe: 'In progress', annuler: 'Cancel', rechercher: 'Search', verrouille: 'Secret spot',
+      horsLigne: 'Offline', horsLigneTexte: 'your saved spots are still available', releves: 'readings from {0}',
+      enLigne: 'Back online', attente: 'Waiting to send · {0}', rouvrir: 'Offline: show details',
+      glisser: 'Swipe down to close'
     },
     es: {
       retour: 'Volver', fermer: 'Cerrar', enregistrer: 'Guardar {0}', enregistre: 'Quitar {0} de tus spots', retirer: 'Quitar {0}', lire: 'Reproducir',
@@ -57,7 +63,10 @@
       indicatif: 'orientativo', surQuatre: '{0} de 4', danger: 'Peligro {0} de 4', bon: 'Bueno', possible: 'Posible', pasAujourdhui: 'Hoy no',
       normale: 'normal de {0}', normaleV: 'normal de {0}', normaleCourt: 'normal', prevision: 'Previsión del {0}, {1}', chargement: 'Cargando',
       sansSource: 'Valor orientativo', photoDe: 'Foto de {0}', photoMembre: 'Foto de miembro', menu: 'Más opciones', partager: 'Compartir',
-      occupe: 'En curso', annuler: 'Cancelar', rechercher: 'Buscar', verrouille: 'Spot secreto'
+      occupe: 'En curso', annuler: 'Cancelar', rechercher: 'Buscar', verrouille: 'Spot secreto',
+      horsLigne: 'Sin conexión', horsLigneTexte: 'tus spots guardados siguen disponibles', releves: 'datos del {0}',
+      enLigne: 'De nuevo en línea', attente: 'Pendiente de envío · {0}', rouvrir: 'Sin conexión: ver detalles',
+      glisser: 'Desliza hacia abajo para cerrar'
     }
   };
   function mot(k, args) {
@@ -458,61 +467,161 @@
     el.innerHTML = o.genre === 'erreur' ? erreur(o) : o.genre === 'chargement' ? squel(o.gabarit) : vide(o);
   }
 
-  /* ---------- DOM : feuille et toast minimaux (sans geste ; le lot 0b ajoute le glisser et le recul) ---------- */
+  /* ---------- DOM (lot 0b) : calque #obCouches, feuille à geste, toasts, réseau, file d'envoi ----------
+     Rien de ce bloc ne s'insère dans #home ni dans la barre d'onglets : tout ce qui est fixe vit dans le calque
+     #obCouches (§ 4.17), frère du contenu, que rien ne transforme. Sans document (tests), les fonctions DOM rendent null. */
   function noeud(html) { var t = D.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
-  function reduit() { return (D.body && D.body.classList.contains('reduce-motion')) || (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function reduit() { return !!D && ((D.body && D.body.classList.contains('reduce-motion')) || !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches)); }
+  /* Android modeste (§ 4.8) : pas de recul de l'écran. */
+  function modeste() {
+    var n = W.navigator || {};
+    return (n.deviceMemory && n.deviceMemory <= 4) || (/Android/i.test(n.userAgent || '') && n.hardwareConcurrency && n.hardwareConcurrency < 6);
+  }
   var FOCUSABLES = 'button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+  function couches() { return D ? D.getElementById('obCouches') || D.body : null; }
+  function visibleEl(e) {
+    if (!e || !e.isConnected) return false;
+    var r = e.getBoundingClientRect(), cs = W.getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0.05;
+  }
 
-  /* feuille({ titre, contenu (HTML ou nœud), hauteur: auto|moitie|pleine, surPhoto }) → { el, fermer } */
+  /* Glisser vers le bas pour fermer (§ 4.8) : plus de 80 px, ou plus de 0,5 px/ms au lâcher ; sinon retour élastique.
+     Le geste part de la poignée ou de la tête (touch-action:none) : le corps garde son défilement. */
+  function geste(el, o) {
+    if (!el || !el.addEventListener) return null;
+    o = o || {};
+    var prises = (o.prises || []).filter(Boolean), actif = false, pid = null, y0 = 0, dy = 0, ly = 0, lt = 0, vit = 0;
+    function dansPrise(t) { return prises.some(function (p) { return p === t || p.contains(t); }); }
+    function debut(e) {
+      if (e.button > 0 || !dansPrise(e.target)) return;
+      if (e.target.closest && e.target.closest('button,a,input,select,textarea') && !e.target.closest('.ob-feuille__poignee')) return;
+      actif = true; pid = e.pointerId; y0 = ly = e.clientY; lt = e.timeStamp || Date.now(); dy = 0; vit = 0;
+    }
+    function bouge(e) {
+      if (!actif || e.pointerId !== pid) return;
+      var d = e.clientY - y0;
+      if (!dy && d < 4) { if (d < -8) actif = false; return; }
+      if (!dy) { try { el.setPointerCapture(pid); } catch (_) { /* rien */ } el.classList.add('ob-feuille--geste'); if (o.voile) o.voile.classList.add('ob-feuille--geste'); }
+      dy = Math.max(1, d);
+      var t = e.timeStamp || Date.now();
+      if (t > lt) { vit = (e.clientY - ly) / (t - lt); ly = e.clientY; lt = t; }
+      el.style.translate = '0 ' + dy + 'px';
+      if (o.voile) o.voile.style.opacity = String(Math.max(0, 1 - dy / 420));
+      if (e.cancelable) e.preventDefault();
+    }
+    function fin(e) {
+      if (!actif || (e && e.pointerId !== pid)) return;
+      actif = false;
+      el.classList.remove('ob-feuille--geste'); if (o.voile) o.voile.classList.remove('ob-feuille--geste');
+      if (dy && (dy > 80 || vit > 0.5)) { if (o.fermer) o.fermer(); }
+      else { el.style.translate = ''; if (o.voile) o.voile.style.opacity = ''; }
+      dy = 0;
+    }
+    /* capture : le geste passe avant les écouteurs posés sur la tête elle-même (o.bloquer les arrête : ancien glisser). */
+    el.addEventListener('pointerdown', function (e) { debut(e); if (actif && o.bloquer) e.stopPropagation(); }, !!o.capture);
+    el.addEventListener('pointermove', bouge, { passive: false });
+    el.addEventListener('pointerup', fin);
+    el.addEventListener('pointercancel', fin);
+    prises.forEach(function (p) { p.style.touchAction = 'none'; });
+    return { actif: function () { return actif; } };
+  }
+
+  /* Pile des feuilles ouvertes : le Retour d'Android ferme la plus haute (app-shell.js, closeTopOverlay). */
+  var pile = [];
+  function fermerHaut() { var f = pile[pile.length - 1]; if (!f) return false; f.fermer(); return true; }
+  /* L'écran qui recule (scale .96) : seulement le conteneur de contenu de l'écran actif, jamais un ancêtre de la barre,
+     de Poulpy ou des toasts (§ 4.8). Un écran ancien sans .ob-ecran__contenu n'a que le voile. */
+  var recule = null;
+  function recul(on) {
+    if (!D) return;
+    if (on && !recule && !reduit() && !modeste()) {
+      recule = D.querySelector('.screen.active .ob-ecran__contenu');
+      if (recule) recule.classList.add('ob-recule');
+    } else if (!on && recule && !pile.length) { recule.classList.remove('ob-recule'); recule = null; }
+  }
+
+  /* feuille({ titre, contenu (HTML ou nœud), hauteur: auto|moitie|pleine, surPhoto, surFermer }) → { el, corps, fermer } */
   function feuille(o) {
     o = o || {};
+    if (!D || !D.body) return null;
     var avant = D.activeElement, tid = id('feuille');
     var h = { auto: 1, moitie: 1, pleine: 1 }[o.hauteur] ? o.hauteur : 'auto';
     var voile = noeud('<div class="ob-feuille-voile ob-feuille-voile--entree" aria-hidden="true"></div>');
     var f = noeud('<div class="ob-feuille ob-feuille--' + h + ' ob-feuille--entree' + (o.surPhoto ? ' ob-immersion ob-feuille--photo' : '') + '" role="dialog" aria-modal="true"' +
-      (texte(o.titre) ? ' aria-labelledby="' + tid + '"' : '') + ' tabindex="-1"><div class="ob-feuille__poignee" aria-hidden="true"></div>' +
+      (texte(o.titre) ? ' aria-labelledby="' + tid + '"' : ' aria-label="' + esc(texte(o.label) || mot('fermer')) + '"') + ' tabindex="-1">' +
+      '<div class="ob-feuille__poignee" title="' + esc(mot('glisser')) + '"><span aria-hidden="true"></span></div>' +
       '<div class="ob-feuille__tete">' + (texte(o.titre) ? '<h2 class="ob-feuille__titre" id="' + tid + '">' + titre(o.titre) + '</h2>' : '<span></span>') +
       btn({ genre: 'rond', glyphe: 'croix', label: mot('fermer'), classe: 'ob-feuille__fermer' }) + '</div><div class="ob-feuille__corps"></div></div>');
     var corps = f.querySelector('.ob-feuille__corps');
     if (o.contenu && o.contenu.nodeType) corps.appendChild(o.contenu); else corps.innerHTML = typeof o.contenu === 'string' ? o.contenu : '';
-    var ferme = false;
+    var ferme = false, moi = { el: f, corps: corps, fermer: fermer };
     function cle(e) {
-      if (e.key === 'Escape') { e.preventDefault(); fermer(); return; }
+      if (pile[pile.length - 1] !== moi) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); return; }
       if (e.key !== 'Tab') return;
       var l = [].filter.call(f.querySelectorAll(FOCUSABLES), function (x) { return x.offsetParent !== null || x === D.activeElement; });
       if (!l.length) { e.preventDefault(); return; }
       if (e.shiftKey && (D.activeElement === l[0] || D.activeElement === f)) { e.preventDefault(); l[l.length - 1].focus(); }
-      else if (!e.shiftKey && D.activeElement === l[l.length - 1]) { e.preventDefault(); l[0].focus(); }
+      else if (!e.shiftKey && (D.activeElement === l[l.length - 1] || !f.contains(D.activeElement))) { e.preventDefault(); l[0].focus(); }
     }
     function fermer() {
       if (ferme) return;
       ferme = true;
+      var i = pile.indexOf(moi); if (i >= 0) pile.splice(i, 1);
       D.removeEventListener('keydown', cle, true);
       f.classList.add('ob-feuille--sortie'); voile.classList.add('ob-feuille-voile--sortie');
+      f.style.translate = ''; voile.style.opacity = '';
+      recul(false);
       W.setTimeout(function () { f.remove(); voile.remove(); }, reduit() ? 0 : 360);
-      if (avant && avant.focus) try { avant.focus({ preventScroll: true }); } catch (e) { /* élément retiré */ }
+      if (avant && avant.focus && avant.isConnected) try { avant.focus({ preventScroll: true }); } catch (e) { /* élément retiré */ }
+      if (typeof o.surFermer === 'function') try { o.surFermer(); } catch (e) { /* rien */ }
     }
     voile.addEventListener('click', fermer);
     f.querySelector('.ob-feuille__fermer').addEventListener('click', fermer);
     D.addEventListener('keydown', cle, true);
-    D.body.appendChild(voile); D.body.appendChild(f);
+    var c = couches(); c.appendChild(voile); c.appendChild(f);
+    geste(f, { prises: [f.querySelector('.ob-feuille__poignee'), f.querySelector('.ob-feuille__tete')], voile: voile, fermer: fermer });
+    pile.push(moi);
+    recul(true);
     /* L'état de repos est visible : la classe d'entrée est retirée à l'image suivante (si rien ne joue, la feuille est là). */
     W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { f.classList.remove('ob-feuille--entree'); voile.classList.remove('ob-feuille-voile--entree'); }); });
     try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
-    return { el: f, fermer: fermer };
+    return moi;
+  }
+  feuille.fermerHaut = fermerHaut;
+  feuille.ouvertes = function () { return pile.length; };
+
+  /* Image de Poulpy pour un médaillon (toast, pilule) : petite image du voyageur, jamais un redessin (§ 6). */
+  var POULPY_PETIT = 'assets/poulpy/adulte/voyageur-160.webp';
+  function poulpyMedal(cls, px) {
+    return '<span class="ob-medal ob-medal--s ob-medal--photo ob-poulpy-medal ' + (cls || '') + '" data-ob-poulpy aria-hidden="true"><img src="' + POULPY_PETIT + '" alt="" width="' + px + '" height="' + px + '" decoding="async"></span>';
   }
 
-  /* toast({ picto, texte, action: { texte, faire }, poulpy }) : un seul à la fois, 2,4 s (6 s avec action). */
+  /* toast({ picto, texte, action: { texte, faire }, poulpy }) : un seul à la fois, 2,4 s (6 s avec action), au-dessus de ce
+     qui est fixe en bas et visible (barre d'onglets ou barre basse, Poulpy, « Raconter » : § 4.17). */
   var toastEnCours = null;
+  function basToast() {
+    var haut = W.innerHeight || 0, min = haut;
+    ['.nav', '.ob-barre-fiche', '.tab-poulpy', '.ob-raconter'].forEach(function (s) {
+      var e = D.querySelector(s);
+      if (!visibleEl(e)) return;
+      var r = e.getBoundingClientRect();
+      if (r.top < haut * 0.5 || r.top >= haut) return; /* menu latéral, ou rentré sous l'écran */
+      if (r.top < min) min = r.top;
+    });
+    return min < haut ? Math.round(haut - min + 16) + 'px' : 'calc(24px + env(safe-area-inset-bottom))';
+  }
   function toast(o) {
     o = o || {};
     var t = texte(o.texte);
-    if (!t) return null;
+    if (!t || !D || !D.body) return null;
     if (toastEnCours) toastEnCours.fermer(true);
-    var ico = o.poulpy ? '<span class="ob-medal ob-medal--s ob-medal--photo ob-toast__poulpy" aria-hidden="true"><img src="assets/poulpy/adulte/avatar-voyageur.webp" alt="" width="32" height="32"></span>'
-      : medal(o.picto || 'actions/coeur', { taille: 's' });
+    var ancien = D.getElementById('toast'); if (ancien) ancien.classList.remove('show'); /* un toast à la fois, ancien compris */
+    var reac = o.poulpy && typeof o.poulpy === 'string' ? o.poulpy : o.poulpy ? 'content' : '';
+    var ico = reac ? poulpyMedal('ob-toast__poulpy', 32) : medal(o.picto || 'actions/coeur', { taille: 's' });
     var a = o.action && texte(o.action.texte) ? '<button type="button" class="ob-toast__action">' + esc(o.action.texte) + '</button>' : '';
     var el = noeud('<div class="ob-toast ob-immersion ob-toast--entree" role="status" aria-live="polite">' + ico + '<span class="ob-toast__txt">' + esc(t) + '</span>' + a + '</div>');
+    el.style.bottom = basToast();
     var fini = false, minuteur;
     var moi = {
       el: el,
@@ -526,12 +635,229 @@
       }
     };
     if (a) el.querySelector('.ob-toast__action').addEventListener('click', function () { try { o.action.faire && o.action.faire(); } finally { moi.fermer(); } });
-    D.body.appendChild(el);
+    couches().appendChild(el);
     W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { el.classList.remove('ob-toast--entree'); }); });
+    /* Poulpy joue sa réaction dans le médaillon (§ 6.4), en transform seulement ; rien avec « réduire les animations ». */
+    if (reac && !reduit()) { var m = el.querySelector('.ob-toast__poulpy img'); if (m) m.classList.add('ob-reagit', 'ob-reagit--' + reac); }
     minuteur = W.setTimeout(moi.fermer, a ? 6000 : 2400);
     toastEnCours = moi;
     return moi;
   }
+
+  /* ---------- Stockage sûr ---------- */
+  function lireJson(cle) { try { var v = W.localStorage && W.localStorage.getItem(cle); var o = v ? JSON.parse(v) : null; return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
+  function ecrireJson(cle, v) { try { W.localStorage.setItem(cle, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function emettre(nom, detail) { try { if (D && W.CustomEvent) D.dispatchEvent(new W.CustomEvent(nom, { bubbles: true, detail: detail })); } catch (e) { /* rien */ } }
+
+  /* ---------- Manifeste des images gardées (ob_images_cache_v1) ----------
+     Écrit par cache-spot.js quand une image est réellement dans le cache ; lu de façon SYNCHRONE par home-feed.js pour
+     décider, avant la levée du rideau et hors ligne, quelles photos il peut montrer (§ 7.1). Forme :
+     { v:1, urls: { "<url>": { at, spots:["<id>", …] } } }. */
+  var CLE_IMAGES = 'ob_images_cache_v1', memoImages = null;
+  function manifeste() {
+    if (memoImages) return memoImages;
+    var m = lireJson(CLE_IMAGES);
+    memoImages = m && m.urls && typeof m.urls === 'object' && !Array.isArray(m.urls) ? { v: 1, urls: m.urls } : { v: 1, urls: {} };
+    return memoImages;
+  }
+  var images = {
+    CLE: CLE_IMAGES,
+    garde: function (url) { return !!(texte(url) && Object.prototype.hasOwnProperty.call(manifeste().urls, url)); },
+    noter: function (urls, spot) {
+      var m = manifeste(), at = OBKit.maintenant(), n = 0;
+      (Array.isArray(urls) ? urls : [urls]).forEach(function (u) {
+        if (!texte(u)) return;
+        var e = m.urls[u] || (n++, { at: at, spots: [] });
+        e.at = at;
+        if (texte(spot) && e.spots.indexOf(spot) < 0) e.spots.push(spot);
+        m.urls[u] = e;
+      });
+      ecrireJson(CLE_IMAGES, m);
+      return n;
+    },
+    /* Retire un spot ; une image qui n'est plus gardée pour aucun spot quitte le manifeste. Rend les URL libérées. */
+    oublier: function (spot) {
+      var m = manifeste(), libres = [];
+      Object.keys(m.urls).forEach(function (u) {
+        var e = m.urls[u], s = Array.isArray(e.spots) ? e.spots : [];
+        var i = s.indexOf(spot); if (i < 0) return;
+        s.splice(i, 1);
+        if (!s.length) { delete m.urls[u]; libres.push(u); }
+      });
+      ecrireJson(CLE_IMAGES, m);
+      return libres;
+    },
+    spots: function () {
+      var out = {}, m = manifeste();
+      Object.keys(m.urls).forEach(function (u) { (m.urls[u].spots || []).forEach(function (s) { out[s] = (out[s] || 0) + 1; }); });
+      return out;
+    },
+    relire: function () { memoImages = null; return manifeste(); }
+  };
+
+  /* ---------- File d'envoi locale (§ 9.3) : OBKit.envois ----------
+     ajouter({type, corps}) écrit dans localStorage ob_envois_v1. Au retour du réseau, chaque élément dont le type a un
+     traitement enregistré (traiter(type, fn), fn(corps) → promesse) est envoyé ; en cas d'échec, reprise espacée
+     (15 s, 30 s, 1 min… plafonnée à 15 min), sans setInterval. Sur la branche interface, AUCUN traitement n'est
+     enregistré : les récits restent en « Moi seul », la file prouve seulement que rien n'est perdu. */
+  var CLE_ENVOIS = 'ob_envois_v1', MAX_ENVOIS = 100, traitements = {}, enCours = false, relance = 0;
+  function file() { var f = lireJson(CLE_ENVOIS); return f && Array.isArray(f.items) ? f.items.filter(function (x) { return x && texte(x.id) && texte(x.type); }) : []; }
+  function ecrireFile(items) { var ok = ecrireJson(CLE_ENVOIS, { v: 1, items: items }); emettre('ocean:envois', { nombre: items.length }); return ok; }
+  function delai(essais) { return Math.min(15 * 60e3, 15e3 * Math.pow(2, Math.max(0, essais - 1))); }
+  function planifier() {
+    W.clearTimeout(relance); relance = 0;
+    var t = Infinity, now = OBKit.maintenant();
+    file().forEach(function (x) { if (traitements[x.type] && x.prochain < t) t = x.prochain; });
+    if (t === Infinity) return;
+    relance = W.setTimeout(vider, Math.max(1000, t - now));
+  }
+  function vider() {
+    if (enCours || !envoisEnLigne()) return Promise.resolve(0);
+    var now = OBKit.maintenant(), prets = file().filter(function (x) { return traitements[x.type] && (x.prochain || 0) <= now; });
+    if (!prets.length) { planifier(); return Promise.resolve(0); }
+    enCours = true;
+    var envoyes = 0;
+    return prets.reduce(function (p, x) {
+      return p.then(function () {
+        return Promise.resolve().then(function () { return traitements[x.type](x.corps, x); }).then(function () {
+          envoyes++;
+          ecrireFile(file().filter(function (y) { return y.id !== x.id; }));
+        }, function () {
+          ecrireFile(file().map(function (y) { if (y.id !== x.id) return y; y.essais = (y.essais || 0) + 1; y.prochain = OBKit.maintenant() + delai(y.essais); return y; }));
+        });
+      });
+    }, Promise.resolve()).then(function () { enCours = false; planifier(); return envoyes; }, function () { enCours = false; planifier(); return envoyes; });
+  }
+  function envoisEnLigne() { return !(W.navigator && W.navigator.onLine === false); }
+  var envois = {
+    CLE: CLE_ENVOIS,
+    ajouter: function (o) {
+      o = o || {};
+      if (!texte(o.type)) return null;
+      var items = file();
+      var x = { id: 'e' + OBKit.maintenant().toString(36) + Math.random().toString(36).slice(2, 7), type: String(o.type), corps: o.corps == null ? null : o.corps, at: OBKit.maintenant(), essais: 0, prochain: 0 };
+      items.push(x);
+      while (items.length > MAX_ENVOIS) items.shift();
+      if (!ecrireFile(items)) return null;
+      if (traitements[x.type]) vider();
+      return x.id;
+    },
+    traiter: function (type, fn) { if (!texte(type) || typeof fn !== 'function') return false; traitements[type] = fn; vider(); return true; },
+    liste: function () { return file().map(function (x) { return { id: x.id, type: x.type, at: x.at, essais: x.essais || 0, prochain: x.prochain || 0, traitable: !!traitements[x.type] }; }); },
+    nombre: function () { return file().length; },
+    retirer: function (id) { var a = file(), b = a.filter(function (x) { return x.id !== id; }); if (b.length === a.length) return false; ecrireFile(b); return true; },
+    /* « Réessayer » : remet le compteur à zéro et tente tout de suite. */
+    reessayer: function (id) { ecrireFile(file().map(function (x) { if (!id || x.id === id) { x.prochain = 0; } return x; })); return vider(); },
+    vider: vider
+  };
+
+  /* ---------- Réseau (§ 4.10) : OBKit.reseau ----------
+     Une seule pilule dans toute l'app, fixe sous la barre d'état, par-dessus le contenu : elle entre et sort en translateY
+     et fondu, elle ne pousse jamais la page (AGENTS.md). Au bout de 6 s, elle se réduit à un médaillon de 32 px (cible
+     44) qu'on touche pour la rouvrir. Au retour du réseau : « De retour en ligne » 2 s, puis elle sort.
+     Jamais deux Poulpy à l'écran (§ 6.1) : quand le bouton flottant est visible, c'est lui qui s'endort et la pilule
+     n'a pas de Poulpy. */
+  var pil = null, pilMin = 0, pilEtat = '';
+  function dernierReleve() {
+    var m = lireJson('ob_conditions_v1') || {}, max = 0;
+    Object.keys(m).forEach(function (k) { var a = m[k] && +m[k].at; if (isFinite(a) && a > max) max = a; });
+    return max || null;
+  }
+  function dateCourte(ms) {
+    var d = new Date(ms), j;
+    try { j = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(d); } catch (e) { j = d.getDate() + '/' + (d.getMonth() + 1); }
+    return j + ', ' + heure(d);
+  }
+  function fabVisible() { var f = D && D.querySelector('.tab-poulpy'); return visibleEl(f) && !f.classList.contains('ob-poulpy-fab--cache'); }
+  function pilule() {
+    if (pil && pil.isConnected) return pil;
+    pil = noeud('<div class="ob-horsligne ob-immersion ob-horsligne--sortie" role="status" aria-live="polite" hidden>' +
+      '<button type="button" class="ob-horsligne__corps"><span class="ob-horsligne__poulpy">' + poulpyMedal('', 24) + '<span class="ob-horsligne__z" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></span>' +
+      '<span class="ob-horsligne__textes"><span class="ob-horsligne__titre"></span><span class="ob-horsligne__sous"></span></span></button></div>');
+    pil.querySelector('.ob-horsligne__corps').addEventListener('click', function () { if (pil.classList.contains('ob-horsligne--mini')) deplier(); });
+    couches().appendChild(pil);
+    return pil;
+  }
+  function textePilule() {
+    var p = pilule(), n = envois.nombre(), r = dernierReleve();
+    var titre = pilEtat === 'retour' ? mot('enLigne') : mot('horsLigne') + ' · ' + mot('horsLigneTexte');
+    var sous = pilEtat === 'retour' ? '' : n ? mot('attente', [n]) : r ? mot('releves', [dateCourte(r)]) : '';
+    p.querySelector('.ob-horsligne__titre').textContent = titre;
+    p.querySelector('.ob-horsligne__titre').setAttribute('data-court', pilEtat === 'retour' ? mot('enLigne') : mot('horsLigne'));
+    p.querySelector('.ob-horsligne__sous').textContent = sous;
+    p.querySelector('.ob-horsligne__sous').hidden = !sous;
+    p.classList.toggle('ob-horsligne--attente', !!n && pilEtat !== 'retour');
+    p.classList.toggle('ob-horsligne--retour', pilEtat === 'retour');
+    /* Poulpy : dans la pilule seulement si le bouton flottant n'est pas là. */
+    var seul = !fabVisible();
+    p.classList.toggle('ob-horsligne--sans-poulpy', !seul);
+    var b = p.querySelector('.ob-horsligne__corps');
+    b.setAttribute('aria-label', p.classList.contains('ob-horsligne--mini') ? mot('rouvrir') : titre + (sous ? ', ' + sous : ''));
+    b.tabIndex = p.classList.contains('ob-horsligne--mini') ? 0 : -1;
+  }
+  function montrer() {
+    var p = pilule();
+    p.hidden = false;
+    textePilule();
+    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { p.classList.remove('ob-horsligne--sortie'); }); });
+  }
+  function cacher() {
+    var p = pil; if (!p) return;
+    p.classList.add('ob-horsligne--sortie');
+    W.setTimeout(function () { if (p.classList.contains('ob-horsligne--sortie')) p.hidden = true; }, reduit() ? 0 : 260);
+  }
+  function deplier() {
+    if (!pil) return;
+    pil.classList.remove('ob-horsligne--mini'); textePilule();
+    W.clearTimeout(pilMin); pilMin = W.setTimeout(replier, 6000);
+  }
+  function replier() { if (pil && pilEtat === 'hors') { pil.classList.add('ob-horsligne--mini'); textePilule(); } }
+  function poulpyDort(on) {
+    var f = D && D.querySelector('.tab-poulpy');
+    if (f) f.classList.toggle('ob-poulpy--endormi', !!on);
+    if (pil) pil.classList.toggle('ob-poulpy--endormi', !!on);
+  }
+  function passeHors(auDemarrage) {
+    if (!D || !D.body) return;
+    D.body.classList.add('is-offline');
+    pilEtat = 'hors'; montrer(); pil.classList.remove('ob-horsligne--mini');
+    poulpyDort(true);
+    W.clearTimeout(pilMin); pilMin = W.setTimeout(replier, 6000);
+    if (!auDemarrage) emettre('ocean:reseau', { enLigne: false });
+  }
+  function passeEn() {
+    if (!D || !D.body) return;
+    D.body.classList.remove('is-offline');
+    poulpyDort(false);
+    W.clearTimeout(pilMin);
+    if (pilEtat !== 'hors') return;
+    pilEtat = 'retour'; pil.classList.remove('ob-horsligne--mini'); montrer();
+    pilMin = W.setTimeout(function () { pilEtat = ''; cacher(); }, 2000);
+    emettre('ocean:reseau', { enLigne: true });
+    vider();
+  }
+  var reseau = {
+    enLigne: envoisEnLigne,
+    etat: function () { return envoisEnLigne() ? 'en-ligne' : 'hors-ligne'; },
+    dernierReleve: dernierReleve,
+    images: images,
+    pilule: function () { return pil; },
+    /* Pour le banc et les tests : simule un passage (le vrai vient des événements online/offline). */
+    simuler: function (hors) { if (hors) passeHors(false); else passeEn(); }
+  };
+  /* Au chargement, le kit ne fait qu'écouter (ob-kit.test.js) : la fenêtre seulement (les événements du document y
+     remontent), et rien n'est inséré tant que le réseau est là. */
+  function demarrerReseau() {
+    if (typeof W.addEventListener !== 'function') return;
+    W.addEventListener('offline', function () { passeHors(false); });
+    W.addEventListener('online', function () { passeEn(); });
+    W.addEventListener('ocean:envois', function () { if (pil && !pil.hidden) textePilule(); });
+    if (!envoisEnLigne()) passeHors(true);
+    else if (W.setTimeout) W.setTimeout(vider, 0);
+  }
+  if (D && D.addEventListener) {
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', demarrerReseau); else demarrerReseau();
+  } else if (W.addEventListener) W.addEventListener('online', function () { vider(); });
 
   /* ---------- Boucles permises (§ 5.6) : à l'écran seulement, 3 calques au plus (1 sur Android modeste) ---------- */
   function vivant(racine) {
@@ -613,6 +939,7 @@
     medal: medal, medalLib: medalLib, houle: houle, jauge: jauge, chiffre: chiffre, chiffres: chiffres,
     source: source, texteSource: texteSource, mention: mention, squel: squel, btn: btn, pastille: pastille,
     hero: hero, carteImg: carteImg, carteFin: carteFin, rangee: rangee, vide: vide, erreur: erreur, etat: etat,
-    feuille: feuille, toast: toast, vivant: vivant, mesureHero: mesureHero, noeud: noeud
+    feuille: feuille, toast: toast, vivant: vivant, mesureHero: mesureHero, noeud: noeud,
+    geste: geste, couches: couches, reseau: reseau, envois: envois, images: images
   };
 })(typeof window !== 'undefined' ? window : globalThis);

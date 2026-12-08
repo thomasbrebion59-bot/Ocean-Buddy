@@ -300,19 +300,31 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 .ob-erreur__saison{margin:4px 0 0;font:500 var(--ob-fs-note)/var(--ob-lh-note) var(--ob-texte);color:var(--ob-encre-2)}
 .ob-erreur--photo .ob-erreur__phrase,.ob-erreur--photo .ob-erreur__saison{color:var(--ob-sable)}
 
-/* ---------- Feuille du bas (§ 4.8), version minimale sans geste ---------- */
-.ob-feuille-voile{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ob-voile) 45%,transparent);transition:opacity var(--ob-t-sheet) var(--ob-ease-out)}
+/* ---------- Calque des éléments fixes (§ 4.17) ----------
+   #obCouches ne fait pas de boîte : ses enfants fixes gardent leur place, et rien ne le transforme jamais.
+   Niveaux, dans l'échelle de l'app : barre 80, Poulpy 82, pilule hors ligne 125, voile et feuilles 150, toast 160
+   (au-dessus des feuilles : un toast lancé depuis une feuille doit se voir), story, recherche et onboarding au-delà. */
+#obCouches{display:contents}
+
+/* ---------- Feuille du bas (§ 4.8) : geste, piège de focus, recul ---------- */
+.ob-feuille-voile{position:fixed;inset:0;z-index:150;background:color-mix(in srgb,var(--ob-voile) 45%,transparent);transition:opacity var(--ob-t-sheet) var(--ob-ease-out)}
 .ob-feuille-voile--entree,.ob-feuille-voile--sortie{opacity:0}
-.ob-feuille{position:fixed;left:0;right:0;bottom:0;z-index:51;display:flex;flex-direction:column;max-height:calc(100svh - 48px);
+.ob-feuille{position:fixed;left:0;right:0;bottom:0;z-index:151;display:flex;flex-direction:column;max-height:calc(100svh - 48px);
   padding:0 var(--ob-marge) calc(20px + env(safe-area-inset-bottom));border-radius:var(--ob-r-feuille) var(--ob-r-feuille) 0 0;background:var(--ob-carte);color:var(--ob-encre);
   box-shadow:0 -14px 40px var(--ob-ombre-page);outline:none;transition:translate var(--ob-t-sheet) var(--ob-ease-out)}
 .ob-feuille--entree,.ob-feuille--sortie{translate:0 100%}
 .ob-feuille--sortie{transition-duration:var(--ob-t-exit);transition-timing-function:var(--ob-ease-in)}
+/* Pendant le geste, la feuille suit le doigt sans retard ; au lâcher, la transition fait le retour élastique (ressort). */
+.ob-feuille.ob-feuille--geste,.ob-feuille-voile.ob-feuille--geste{transition:none;will-change:translate}
+.ob-feuille:not(.ob-feuille--geste):not(.ob-feuille--sortie){transition-timing-function:var(--ob-spring,var(--ob-ease-out))}
 .ob-feuille--moitie{min-height:50svh}
 .ob-feuille--pleine{height:calc(100svh - 48px)}
 .ob-feuille--photo{background:var(--ob-nuit-2)}
-.ob-feuille__poignee{flex:none;width:36px;height:4px;margin:10px auto 4px;border-radius:2px;background:var(--ob-ligne)}
-.ob-feuille__tete{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}
+/* Poignée 36 x 4 px dans une cible de 44 px de haut, sur toute la largeur : on la saisit sans viser. */
+.ob-feuille__poignee{flex:none;display:grid;place-items:center;height:var(--ob-cible);margin:0 calc(-1 * var(--ob-marge)) -14px;cursor:grab;touch-action:none}
+.ob-feuille__poignee>span{width:36px;height:4px;border-radius:2px;background:var(--ob-ligne)}
+.ob-feuille--photo .ob-feuille__poignee>span{background:color-mix(in srgb,var(--ob-sable) 40%,transparent)}
+.ob-feuille__tete{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px;touch-action:none}
 .ob-feuille__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);text-wrap:balance}
 .ob-feuille__fermer{margin-right:-6px}
 .ob-feuille__corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font:400 var(--ob-fs-texte)/var(--ob-lh-texte) var(--ob-texte)}
@@ -320,17 +332,53 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
   .ob-feuille{left:50%;right:auto;bottom:auto;top:50%;width:520px;translate:-50% -50%;border-radius:var(--ob-r-feuille);max-height:min(80svh,720px)}
   .ob-feuille--entree,.ob-feuille--sortie{translate:-50% -46%;opacity:0}
   .ob-feuille{transition:translate var(--ob-t-sheet) var(--ob-ease-out),opacity var(--ob-t-sheet) var(--ob-ease-out)}
+  .ob-feuille__poignee{visibility:hidden;height:20px;margin-bottom:-4px}
 }
+/* L'écran qui recule : seulement le conteneur de contenu de l'écran actif (jamais un ancêtre d'un élément fixe). */
+.ob-ecran__contenu{transition:scale var(--ob-t-sheet) var(--ob-ease-out),border-radius var(--ob-t-sheet) var(--ob-ease-out);transform-origin:50% 0}
+.ob-ecran__contenu.ob-recule{scale:.96;border-radius:var(--ob-r-carte);overflow:hidden}
 
-/* ---------- Toast (§ 4.13), version minimale ---------- */
-.ob-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom) + 16px);z-index:30;display:flex;align-items:center;gap:10px;
-  max-width:min(calc(100vw - 32px),420px);padding:6px 6px 6px 7px;border-radius:var(--ob-r-pastille);background:var(--ob-nuit-2);color:var(--ob-sable);
+/* ---------- Toast (§ 4.13) : posé par le kit au-dessus de ce qui est fixe en bas (style.bottom) ---------- */
+.ob-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom) + 16px);z-index:160;display:flex;align-items:center;gap:10px;
+  width:max-content;max-width:min(calc(100vw - 32px),420px);min-height:var(--ob-cible);padding:6px 6px 6px 7px;border-radius:var(--ob-r-pastille);background:var(--ob-nuit-2);color:var(--ob-sable);
   font:600 var(--ob-fs-label)/var(--ob-lh-label) var(--ob-texte);box-shadow:0 12px 30px var(--ob-ombre-page);translate:-50% 0;
   transition:opacity var(--ob-t-exit) var(--ob-ease-out),translate var(--ob-t-moyen) var(--ob-ease-out)}
 .ob-toast--entree,.ob-toast--sortie{opacity:0;translate:-50% 16px}
 .ob-toast__txt{padding-right:10px;min-width:0}
 .ob-toast__action{appearance:none;border:0;margin:0;min-height:var(--ob-cible);min-width:var(--ob-cible);padding:0 14px;border-radius:var(--ob-r-pastille);background:var(--ob-nuit-3);
   color:var(--ob-soleil);font:700 var(--ob-fs-label)/1 var(--ob-texte);cursor:pointer}
+/* Médaillon Poulpy : l'image validée, jamais recadrée dans le dessin (contain sur fond sable). */
+.ob-poulpy-medal{background:var(--ob-sable);overflow:visible}
+.ob-poulpy-medal img{object-fit:contain;transform-origin:50% 85%}
+
+/* ---------- Pilule hors ligne (§ 4.10) : fixe, par-dessus, ne pousse jamais la page ---------- */
+.ob-horsligne{position:fixed;z-index:125;top:calc(env(safe-area-inset-top) + 8px);left:50%;translate:-50% 0;width:max-content;max-width:calc(100vw - 24px);
+  transition:translate var(--ob-t-moyen) var(--ob-ease-out),opacity var(--ob-t-court) var(--ob-ease-out)}
+.ob-horsligne[hidden]{display:none}
+.ob-horsligne--sortie{translate:-50% -12px;opacity:0;pointer-events:none}
+.ob-horsligne__corps{appearance:none;border:0;margin:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 14px 5px 6px;border-radius:var(--ob-r-pastille);
+  background:var(--ob-nuit-2);color:var(--ob-sable);text-align:left;box-shadow:0 10px 26px var(--ob-ombre-page);cursor:default;font:inherit}
+.ob-horsligne__poulpy{position:relative;flex:none;display:grid;place-items:center;width:28px;height:28px}
+.ob-horsligne__poulpy .ob-medal{width:24px;height:24px}
+.ob-horsligne__textes{display:flex;flex-direction:column;min-width:0}
+.ob-horsligne__titre{font:600 var(--ob-fs-note)/1.25 var(--ob-texte)}
+.ob-horsligne__sous{font:500 var(--ob-fs-mention)/1.25 var(--ob-texte);color:color-mix(in srgb,var(--ob-sable) 78%,transparent)}
+.ob-horsligne__sous[hidden]{display:none}
+.ob-horsligne--sans-poulpy .ob-horsligne__poulpy{display:none}
+.ob-horsligne--sans-poulpy .ob-horsligne__corps{padding-left:16px}
+.ob-horsligne--retour .ob-horsligne__z{display:none}
+/* Réduite : un médaillon de 32 px (cible 44) qu'on touche pour rouvrir ; sans Poulpy (bouton flottant présent), le mot seul. */
+.ob-horsligne--mini .ob-horsligne__corps{min-width:var(--ob-cible);min-height:var(--ob-cible);padding:6px;justify-content:center;cursor:pointer}
+.ob-horsligne--mini .ob-horsligne__textes{display:none}
+.ob-horsligne--mini .ob-horsligne__poulpy,.ob-horsligne--mini .ob-horsligne__poulpy .ob-medal{width:32px;height:32px}
+.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__textes{display:flex}
+.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__titre{font-size:0}
+.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__titre::before{content:attr(data-court);font-size:var(--ob-fs-mention)}
+.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__sous{display:none}
+.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__corps{padding:6px 14px}
+.ob-horsligne__corps:focus-visible{outline:3px solid var(--ob-soleil);outline-offset:2px}
+/* L'ancienne étiquette « Hors connexion » de polish.css est remplacée par la pilule (une seule dans toute l'app). */
+body.is-offline .app-chrome::after{display:none!important}
 
 /* ---------- Entrées (visibles au repos : aucune ne part d'un état gardé) ---------- */
 @keyframes ob-kit-cascade{from{opacity:0;translate:0 10px}}
@@ -357,10 +405,14 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 @media (prefers-reduced-motion:reduce){
   .ob-kb,.ob-hero__img,.ob-carte-img__img,.ob-houle__trace,.ob-squel::after,.ob-btn__points i,.ob-vide__poulpy,.ob-jauge__seg--plein,.ob-medal-lib,.ob-rangee__item,
   .ob-pastille--filtre[aria-pressed="true"] .ob-pastille__corps{animation:none}
-  .ob-feuille,.ob-toast{transition:opacity 140ms linear}
+  .ob-feuille,.ob-toast,.ob-horsligne{transition:opacity 140ms linear}
   .ob-feuille--entree,.ob-feuille--sortie,.ob-toast--entree,.ob-toast--sortie{translate:none;opacity:0}
+  .ob-toast,.ob-horsligne,.ob-horsligne--sortie{translate:-50% 0}
+  .ob-ecran__contenu.ob-recule{scale:1}
 }
 body.reduce-motion :is(.ob-kb,.ob-hero__img,.ob-carte-img__img,.ob-houle__trace,.ob-btn__points i,.ob-vide__poulpy,.ob-jauge__seg--plein,.ob-medal-lib,.ob-rangee__item){animation:none}
 body.reduce-motion .ob-squel::after,body.reduce-motion .ob-pastille--filtre[aria-pressed="true"] .ob-pastille__corps{animation:none}
 body.reduce-motion :is(.ob-feuille,.ob-toast){transition:opacity 140ms linear}
 body.reduce-motion :is(.ob-feuille--entree,.ob-feuille--sortie,.ob-toast--entree,.ob-toast--sortie){translate:none;opacity:0}
+body.reduce-motion :is(.ob-toast,.ob-horsligne,.ob-horsligne--sortie){translate:-50% 0}
+body.reduce-motion .ob-horsligne{transition:opacity 140ms linear}

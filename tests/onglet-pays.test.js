@@ -13,7 +13,7 @@ const cultures = read('cultures.js'), boot = read('cultures-boot.js'), css = rea
 const json = f => JSON.parse(read(f));
 
 test('Pays (8 déc. 2026) : plus d’onglet ; il s’ouvre depuis Explorer, écran présent avant la levée du rideau', () => {
-  const at = html.indexOf('<nav class="nav"'), bar = html.slice(at, html.indexOf('</nav>', at));
+  const at = html.indexOf('<nav class="nav'), bar = html.slice(at, html.indexOf('</nav>', at));
   assert.deepEqual([...bar.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'tribu', 'trips', 'profile', 'community']);
   assert.doesNotMatch(bar, /n-pays/);
   /* Explorer garde son sélecteur Planète · Liste · Pays (explore-list.js), qui ouvre l'écran Pays. */
@@ -169,7 +169,8 @@ test('mise en page : marges de 16 px, rangée qui défile jusqu’au bord, mouve
   assert.doesNotMatch(block, /animation|rotate\(/, 'aucune animation d’entrée, tampon droit');
   for (const m of block.matchAll(/transition:([^;}]+)/g)) { assert.match(m[1], /^(none|transform )/, m[1]); assert.doesNotMatch(m[1], /\b(all|width|height|top|left|margin|padding)\b/, m[1]); }
   /* Libellés de la barre entiers sur un téléphone étroit (cinq onglets). */
-  assert.match(read('ui-tabbar.css'), /@media\(max-width:400px\)\{\.ocean-v2 \.nav\{gap:0\}\.ocean-v2 \.nav>button\[data-s\]\{font-size:11px;letter-spacing:-\.2px\}/);
+  /* Lot 0b : barre peinte, libellés à 12 px (DIRECTION.md § 4.3) ; seul l’espacement se resserre. */
+  assert.match(read('ui-tabbar.css'), /@media\(max-width:400px\)\{\.ocean-v2 #obOnglets>button\[data-s\]\{letter-spacing:-\.2px\}\}/);
 });
 
 test('aide de Poulpy : « où sont les pays ? » mène au nouvel onglet', () => {
