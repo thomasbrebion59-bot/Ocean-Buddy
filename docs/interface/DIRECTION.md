@@ -947,7 +947,7 @@ Format : nom de fichier · usage · ratio · consigne.
 - `assets/envies/en-famille.webp` · idem · 5:7 · trois générations sur une plage, une tortue au loin dans l'eau.
 - `assets/envies/belles-vagues.webp` · idem · 5:7 · surfeuse de dos, vague à la lumière rasante.
 - `assets/envies/eau-chaude-janvier.webp`, `vent-de-kite.webp`, `culture.webp` · envies de la recherche · 4:5 · baigneurs dans une eau turquoise en hiver ; aile de kite au-dessus d'une lagune ; marché de bord de mer au petit matin. (« Loin de la foule » est retirée de la commande : aucune donnée ne permet de tenir cette promesse.)
-- `assets/accueil/mois-<01..12>.webp` · héros embarqués, un par mois · 9:16 · **photos réelles** libres déjà au catalogue (pas de génération), recadrées, avec leur crédit.
+- `assets/accueil/mois-<01..12>.webp` · héros embarqués, un par mois · 9:16 · **photos réelles** libres déjà au catalogue (pas de génération), recadrées, avec leur crédit. **LIVRÉES** (commit 72f57dc1) avec `assets/accueil/mois.json` (fichier, spotId, credit, licence, licenceUrl, source, largeur, hauteur, dom). Licences CC BY / BY-SA : **crédit obligatoire** (auteur + licence) via le bouton (i) du héros et la page « Crédits photos ». `dom` sert de couleur de chargement (`data-dom`).
 - `assets/ui/immersion.webp` · repli de « Pars en immersion » · 16:10 · plongeur qui lève la tête vers la lumière.
 - `assets/ui/planete-fin.webp` · carte de fin de rangée · 1:1 · petite planète océan peinte, deux îles, fond transparent.
 - `assets/ui/bas-de-page.webp` · bande de fin d'écran · 390 x 160, raccord horizontal · dunes, herbes, écume, ton sable.
