@@ -395,7 +395,11 @@
       if(!saison.length)texte='Repère de l’eau mois par mois, d’après les normales.';
     }
     return {id:'moment',titre:TITRES.moment,etat:saison.length?'plein':'leger',medias:[],faits,texte:court(texte),
-      source:[saison.length?'saisons Ocean Buddy (carnet et normales)':'',eau?'NOAA OISST, normales 1991-2020':''].filter(Boolean).join(', '),annee};
+      source:[saison.length?'saisons Ocean Buddy (carnet et normales)':'',eau?'NOAA OISST, normales 1991-2020':''].filter(Boolean).join(', '),annee,
+      /* Frise de 12 mois de l'interface : mois numérotés de 1 à 12. « possibles » et « aEviter » restent vides tant
+         qu'aucune donnée sourcée ne les dit (jamais déduits). */
+      mois:{meilleurs:saison.map(m=>m+1),possibles:[],aEviter:[],courant:num(ctx.mois)?ctx.mois+1:null},
+      eauParMois:eau?eau.slice(0,12):null};
   }
 
   /* ---------- 6. À quoi t'attendre (surprises) ---------- */

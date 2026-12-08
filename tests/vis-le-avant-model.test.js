@@ -492,3 +492,15 @@ test('manquantes : liste les globals chargés à la demande qui ne sont pas enco
   for(const g of ['OCEAN_SPOT_GUIDES','OCEAN_SPOT_GUIDES_EN','OCEAN_CULTURE_ZONES','OCEAN_CULTURE_ZONES_EN','OCEAN_CLIMATE','OCEAN_CLIMATE_LITE','OCEAN_ACCESS','OCEAN_WILDLIFE','dangerGauge','viewpoints.json'])
     assert.ok(m.includes(g),g);
 });
+
+test('moment : mois numérotés de 1 à 12 pour la frise, rien de déduit (Uluwatu réel)',()=>{
+  const M=require('../vis-le-avant-model.js');
+  const cat=require('../data/catalog.json');const spots=cat.spots||cat;
+  const S=M.collecterSources({OCEAN_SEASONS:require('../data/seasons.json'),OCEAN_CLIMATE:require('../data/climate.json')});
+  const v=M.construire(spots.find(x=>x.id==='uluwatu'),S,{mois:11,lang:'fr'});
+  const ch=v.chapitres.find(c=>c.id==='moment');
+  assert.deepEqual(ch.mois.meilleurs,[4,5,6,7,8,9,10]);
+  assert.deepEqual(ch.mois.possibles,[]);assert.deepEqual(ch.mois.aEviter,[]);
+  assert.equal(ch.mois.courant,12);
+  assert.equal(ch.eauParMois.length,12);
+});
