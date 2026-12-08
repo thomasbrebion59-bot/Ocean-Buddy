@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo composants tribu</title>
+<link rel="stylesheet" href="../../base.css"><link rel="stylesheet" href="../../design.css">
+<link rel="stylesheet" href="../../activity-theme.css"><link rel="stylesheet" href="../../ui-v2.css"><link rel="stylesheet" href="../../ui-tribu.css">
+<style>body{margin:0;background:var(--t-page)}.demo{box-sizing:border-box;max-width:375px;margin:0 auto;padding:20px 16px;display:grid;gap:16px}</style>
+</head><body class="ocean-v2"><div id="m" class="demo"><h2 class="ui-title">Ils y étaient</h2></div>
+<script src="../../ui-tribu.js"></script>
+<script>
+var m=document.getElementById('m'),log=function(){console.log.apply(console,['[demo]'].concat([].slice.call(arguments)))};
+var cb={onMerci:function(r,b){log('merci',r.id)},onSignaler:function(r){log('signaler',r.id)},onMasquer:function(r){log('masquer',r.id)},onAuteur:function(r){log('auteur',r.id)}};
+var d=new Date();d.setDate(d.getDate()-1);var hier=d.toISOString().slice(0,10);
+m.appendChild(OBUI.retourCard({id:'r1',auteur:{h:'a',pseudo:'Léa',niveau:'intermediaire',photo:null,fondateur:true},date:hier,moment:'matin',activite:'surf',
+ choix:{taille:'moyen',vent:'offshore',eau:'fraiche',foule:'bonde'},note:4,ressenti:'cordes',points:['vagues_propres'],alertes:['courant_fort','meduses'],
+ conseil:'Rentre par la gauche du chenal, le courant tire fort à marée descendante.',photos:[{url:'../../assets/hero/alor-880.jpg',l:1024,h:1024}],merci:12,monMerci:true},cb));
+m.appendChild(OBUI.retourCard({id:'r2',auteur:{h:'b',pseudo:null,niveau:'debutant'},date:'2026-10-02',moment:'soir',activite:'plongee',
+ choix:{visibilite:'excellente',eau:'chaude',courant:'faible'},ressenti:'limite',points:[],alertes:[],conseil:null,photos:[],merci:0,monMerci:false},cb));
+var s=OBUI.slot('ils-y-etaient');m.appendChild(s);
+m.appendChild(OBUI.emptyState({onAction:function(){log('raconter')}}));
+m.appendChild(OBUI.emptyState({compact:true}));
+</script></body></html>

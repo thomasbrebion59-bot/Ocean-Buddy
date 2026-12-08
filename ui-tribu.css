@@ -1,0 +1,139 @@
+/* @creme-tokens */
+/* Tribu, composants d'interface (8 décembre 2026) : carte d'un retour « Ils y étaient », état vide « Sois le premier à
+   raconter », pastille « Membre fondateur », emplacements réservés [data-slot]. Rendu par ui-tribu.js (window.OBUI) ; les
+   données et les actions sont à la session tribu (spot-retours*, session-retour*).
+
+   RÈGLE OBLIGATOIRE : un retour complète la jauge de danger et le verdict du spot, il ne les remplace jamais. Donc ici :
+   carte neutre (fond de carte, filet), aucun vert « ça va », aucun grand chiffre, aucun mot de verdict. Seules les
+   alertes ont une couleur, celle de la prudence (--t-alert). Mêmes jetons que ui-v2.css et fiche.css, couleurs --t-* seulement.
+   Classes obt-* (préfixe propre) : utilisables dans #detail comme hors fiche. */
+
+.ocean-v2{
+  --obt-surface:var(--t-card);
+  --obt-hair:color-mix(in srgb,var(--t-ink) 12%,transparent);
+  --obt-wash:color-mix(in srgb,var(--t-ink) 6%,var(--t-page));
+  --obt-soft:var(--t-ink2);
+  --obt-alert:var(--t-alert);
+  --obt-alert-bg:color-mix(in srgb,var(--t-alert) 11%,var(--t-card));
+  --obt-gold:var(--t-warn);
+  --obt-i-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M6 11c0-4 3-7 7-7 2 0 3.5 1 4 2.5-2-1-4.5 0-4.5 2.5'/%3E%3C/svg%3E");
+  --obt-i-wind:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10a3 3 0 1 0-3-3'/%3E%3Cpath d='M3 12h15a3 3 0 1 1-3 3'/%3E%3Cpath d='M3 16h7'/%3E%3C/svg%3E");
+  --obt-i-temp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z'/%3E%3C/svg%3E");
+  --obt-i-suit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3h8l2 5-2 1v12h-3l-1-7-1 7H8V9L6 8z'/%3E%3C/svg%3E");
+  --obt-i-people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6'/%3E%3Ccircle cx='17' cy='9' r='2.4'/%3E%3Cpath d='M16 14c3 0 5 2.2 5 5'/%3E%3C/svg%3E");
+  --obt-i-current:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8c3-3 6 3 9 0s6 3 9 0'/%3E%3Cpath d='M3 16c3-3 6 3 9 0s6 3 9 0'/%3E%3Cpath d='M17 13l3 3-3 3'/%3E%3C/svg%3E");
+  --obt-i-eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3C/svg%3E");
+  --obt-i-dot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --obt-i-founder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z'/%3E%3C/svg%3E");
+  --obt-i-empty:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E");
+  --obt-i-merci:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 11v9H4v-9z'/%3E%3Cpath d='M7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7'/%3E%3C/svg%3E");
+  --obt-i-more:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='12' r='1.2'/%3E%3Ccircle cx='12' cy='12' r='1.2'/%3E%3Ccircle cx='19' cy='12' r='1.2'/%3E%3C/svg%3E");
+  --obt-i-alert:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3z'/%3E%3Cpath d='M12 10v4'/%3E%3Cpath d='M12 17.5v.01'/%3E%3C/svg%3E");
+}
+
+/* Pictogramme en trait, couleur du texte. */
+.ocean-v2 .obt-ic,.ocean-v2 .obt-founder-ic,.ocean-v2 .obt-empty-ic,.ocean-v2 .obt-merci-ic,.ocean-v2 .obt-more::before,.ocean-v2 .obt-alerte::before{
+  display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--obt-ic) center/contain no-repeat;mask:var(--obt-ic) center/contain no-repeat}
+.ocean-v2 .obt-ic-wave{--obt-ic:var(--obt-i-wave)}
+.ocean-v2 .obt-ic-wind{--obt-ic:var(--obt-i-wind)}
+.ocean-v2 .obt-ic-temp{--obt-ic:var(--obt-i-temp)}
+.ocean-v2 .obt-ic-suit{--obt-ic:var(--obt-i-suit)}
+.ocean-v2 .obt-ic-people{--obt-ic:var(--obt-i-people)}
+.ocean-v2 .obt-ic-current{--obt-ic:var(--obt-i-current)}
+.ocean-v2 .obt-ic-eye{--obt-ic:var(--obt-i-eye)}
+.ocean-v2 .obt-ic-dot{--obt-ic:var(--obt-i-dot)}
+
+/* ================= Emplacement réservé ================= */
+/* La tribu y monte son rendu. Vide, il ne prend aucune place (jamais d'écran vide) ; rempli, il garde l'écart des sections. */
+.ocean-v2 .obt-slot:empty{display:none}
+.ocean-v2 .obt-slot{display:grid;gap:12px;margin:0}
+
+/* ================= Pastille « Membre fondateur » ================= */
+.ocean-v2 .obt-founder{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 6px;border-radius:999px;
+  background:color-mix(in srgb,var(--t-sun) 26%,var(--t-card));color:var(--obt-gold);font:700 11.5px/1 var(--body);white-space:nowrap;vertical-align:middle}
+.ocean-v2 .obt-founder-ic{--obt-ic:var(--obt-i-founder);width:12px;height:12px}
+
+/* ================= État vide qui invite ================= */
+.ocean-v2 .obt-empty{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;align-items:center;padding:16px;
+  border-radius:18px;background:var(--obt-surface);border:1px dashed color-mix(in srgb,var(--t-ink) 22%,transparent)}
+.ocean-v2 .obt-empty-ic{--obt-ic:var(--obt-i-empty);width:44px;height:44px;border-radius:50%;background:none;position:relative}
+.ocean-v2 .obt-empty-ic{-webkit-mask:none;mask:none;background:var(--obt-wash)}
+.ocean-v2 .obt-empty-ic::after{content:"";position:absolute;inset:11px;background:var(--t-main);-webkit-mask:var(--obt-i-empty) center/contain no-repeat;mask:var(--obt-i-empty) center/contain no-repeat}
+.ocean-v2 .obt-empty-title{margin:0;font:700 16px/1.25 var(--display);color:var(--t-ink)}
+.ocean-v2 .obt-empty-text{margin:2px 0 0;font:400 13.5px/1.4 var(--body);color:var(--obt-soft)}
+.ocean-v2 .obt-empty .obt-btn{grid-column:1 / -1;margin-top:10px}
+.ocean-v2 .obt-empty.is-compact{padding:12px 14px;grid-template-columns:34px minmax(0,1fr)}
+.ocean-v2 .obt-empty.is-compact .obt-empty-ic{width:34px;height:34px}
+.ocean-v2 .obt-empty.is-compact .obt-empty-ic::after{inset:8px}
+.ocean-v2 .obt-empty.is-compact .obt-empty-text{display:none}
+
+/* Bouton principal (le même que les boutons pleins de l'app). */
+.ocean-v2 .obt-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:0;border-radius:999px;
+  font:700 15px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .obt-btn-main{background:var(--t-main);color:var(--t-on-main)}
+.ocean-v2 .obt-btn:active{transform:scale(.98)}
+
+/* ================= Carte d'un retour ================= */
+.ocean-v2 .obt-retour{position:relative;display:grid;gap:12px;padding:14px 14px 10px;border-radius:18px;background:var(--obt-surface);
+  border:1px solid var(--obt-hair);color:var(--t-ink);min-width:0}
+.ocean-v2 .obt-retour-head{display:flex;align-items:center;gap:8px;min-width:0}
+.ocean-v2 .obt-who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent}
+.ocean-v2 button.obt-who{cursor:pointer}
+.ocean-v2 .obt-avatar{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--obt-wash);
+  color:var(--t-main);font:800 16px/1 var(--display)}
+.ocean-v2 .obt-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ocean-v2 .obt-avatar.is-anon::after{content:"";width:18px;height:18px;background:var(--obt-soft);-webkit-mask:var(--obt-i-people) center/contain no-repeat;mask:var(--obt-i-people) center/contain no-repeat}
+.ocean-v2 .obt-who-id{display:grid;gap:2px;min-width:0}
+.ocean-v2 .obt-who-name{display:flex;align-items:center;gap:6px;min-width:0}
+.ocean-v2 .obt-pseudo{font:700 15px/1.2 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocean-v2 .obt-who-sub{font:400 13px/1.3 var(--body);color:var(--obt-soft)}
+.ocean-v2 .obt-more{flex:none;width:44px;height:44px;margin:-8px -8px -8px 0;border:0;background:none;color:var(--obt-soft);display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.ocean-v2 .obt-more::before{content:"";--obt-ic:var(--obt-i-more);width:22px;height:22px}
+.ocean-v2 .obt-menu{position:absolute;top:46px;right:10px;z-index:5;display:grid;min-width:190px;padding:6px;border-radius:14px;background:var(--t-card);
+  border:1px solid var(--obt-hair);box-shadow:0 12px 30px color-mix(in srgb,var(--t-shadow) 18%,transparent)}
+.ocean-v2 .obt-menu[hidden]{display:none}
+.ocean-v2 .obt-menu-item{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;font:600 15px/1 var(--body);color:var(--t-ink);cursor:pointer}
+.ocean-v2 .obt-menu-item:active{background:var(--obt-wash)}
+
+/* Alertes : la seule couleur de la carte, celle de la prudence. */
+.ocean-v2 .obt-alertes{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ocean-v2 .obt-alerte{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border-radius:999px;
+  background:var(--obt-alert-bg);color:var(--obt-alert);font:700 13px/1 var(--body)}
+.ocean-v2 .obt-alerte::before{content:"";--obt-ic:var(--obt-i-alert);width:15px;height:15px}
+
+/* Choix rapides : pictogramme, libellé, valeur ; posés sur le fond, sans cadre. */
+.ocean-v2 .obt-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px 12px;margin:0}
+.ocean-v2 .obt-choix-it{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;align-items:center;min-width:0}
+.ocean-v2 .obt-choix-it .obt-ic{grid-row:1 / span 2;width:22px;height:22px;color:var(--obt-soft)}
+.ocean-v2 .obt-choix-it dt{font:500 12.5px/1.2 var(--body);color:var(--obt-soft)}
+.ocean-v2 .obt-choix-it dd{margin:0;font:700 14.5px/1.2 var(--body);color:var(--t-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Ressenti et points : pastilles neutres. */
+.ocean-v2 .obt-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ocean-v2 .obt-tags li{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--obt-wash);font:600 13px/1 var(--body);color:var(--t-ink)}
+
+/* Conseil : la voix du membre, entre guillemets. */
+.ocean-v2 .obt-conseil{margin:0;font:400 15px/1.45 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+.ocean-v2 .obt-conseil::before{content:"« "}
+.ocean-v2 .obt-conseil::after{content:" »"}
+html[lang]:not([lang="fr"]) .ocean-v2 .obt-conseil::before{content:"“"}
+html[lang]:not([lang="fr"]) .ocean-v2 .obt-conseil::after{content:"”"}
+
+/* Photos : vignettes, une seule rangée, hauteur réservée (rien ne saute au chargement). */
+.ocean-v2 .obt-photos{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ocean-v2 .obt-photos.is-n1{grid-template-columns:1fr}
+.ocean-v2 .obt-photos.is-n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ocean-v2 .obt-photos img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--obt-wash);display:block}
+.ocean-v2 .obt-photos.is-n1 img{aspect-ratio:16 / 10}
+
+/* Pied : « Merci, ça m'a aidé ». */
+.ocean-v2 .obt-retour-foot{display:flex;align-items:center;border-top:1px solid var(--obt-hair);padding-top:4px}
+.ocean-v2 .obt-merci{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--obt-soft);
+  font:600 14px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .obt-merci:disabled{cursor:default}
+.ocean-v2 .obt-merci-ic{--obt-ic:var(--obt-i-merci);width:18px;height:18px}
+.ocean-v2 .obt-merci-n:empty{display:none}
+.ocean-v2 .obt-merci-n{font-variant-numeric:tabular-nums;color:var(--obt-soft)}
+.ocean-v2 .obt-merci.is-on{color:var(--t-main)}
+
+@media (prefers-reduced-motion:reduce){.ocean-v2 .obt-btn:active{transform:none}}
