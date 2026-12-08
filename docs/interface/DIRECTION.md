@@ -35,6 +35,11 @@ Ce qui a été vérifié pour écrire ce document : la maquette, l'accueil et la
 4. **Tout bouge pour une raison.** La houle bat à la vraie période du spot, la marée monte à la vraie heure, le J-x bascule, le tampon se pose. Les photos respirent (zoom lent), mais seulement à l'écran et dans la liste fermée du § 5.6.
 5. **Poulpy accompagne, il ne coupe jamais la parole.** Il réagit en moins d'une seconde aux gestes utiles, puis il s'efface.
 
+**Le juste milieu (consigne de Thomas, 8 déc., nuit, pour toute l'interface)** : « c'est vraiment l'ambiance de l'appli qui doit être vivante. On doit ressortir vivant sans être oppressé avec trop d'informations… pas trop de détails d'informations, mais assez pour que ça paraisse vivant. » Le ton est **professionnel, adulte, et fait rêver** : ni enfantin, ni « tableau de bord ». Règles pour chaque lot :
+- La vie passe par les **images et le mouvement** (grandes scènes, photos qui respirent, Poulpy, transitions), **jamais** par la quantité de texte ou de chiffres.
+- Par écran, **une seule idée forte** et **au plus 3 informations visibles d'emblée** ; le reste se découvre au toucher (feuille, dépli, page suivante).
+- **Critère « densité »** (ajouté à la grille, mesuré à 390 x 844 et 430 x 932, au repos, sans défilement) : nombre d'éléments de texte visibles au-dessus de la ligne de flottaison (chaque nœud texte distinct : titre, kicker, phrase, chiffre avec son unité, libellé ; les libellés de la barre d'onglets ne comptent pas). Cible : **accueil ≤ 8**, **fiche ≤ 7**. Le test `densite.test.mjs` du lot Z le mesure dans Chrome sans tête ; chaque lot A et D le vérifie sur ses captures.
+
 **Ce qui rend Ocean Buddy unique à l'œil** (aucun concurrent étudié ne l'a) :
 - la *scène peinte de culture* à côté de la donnée de mer (Surfline n'a que des chiffres, Polarsteps que des photos de l'utilisateur, AllTrails que des cartes) ;
 - le *médaillon peint* comme alphabet de toute l'app : onglets, sports, chiffres, faits, actions ;
@@ -47,6 +52,9 @@ Ce qui a été vérifié pour écrire ce document : la maquette, l'accueil et la
 ## 2. Palette
 
 ### 2.1 Décision
+
+> **Palette EN RÉVISION (8 déc., nuit)** : Thomas demande des « couleurs type océan et voyage » (bleus profonds, turquoises de lagon, sable chaud, lumière dorée de fin de journée, corail en accent). Le DA teste 2 ou 3 palettes sur l'accueil et la fiche réels, avec les vignettes « Plus vivant », contrastes vérifiés. Thomas choisit sur **échantillons** (une capture accueil et une capture fiche par palette) ; la palette retenue remplace les valeurs ci-dessous. Jusque-là, les lots codent **uniquement avec les jetons `--ob-*`** (jamais de hex), pour que le changement de palette soit un simple remplacement de valeurs dans `activity-theme.css`.
+
 
 La palette de `plein-de-vie.html` (lagon de nuit, turquoise, corail, soleil, sable) **est gardée** : elle sert les images et Thomas l'a jugée « pas mal ». Elle devient la palette de marque, en deux modes :
 
