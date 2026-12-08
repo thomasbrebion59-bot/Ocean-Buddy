@@ -34,10 +34,6 @@
   }
 
   /* ---------- Libellés ---------- */
-  var ACTIVITE_ANONYME = {
-    surf: 'Un surfeur', kite: 'Un kitesurfeur', windsurf: 'Un windsurfeur', plongee: 'Un plongeur',
-    snorkeling: 'Un nageur', paddle: 'Un paddleur', voile: 'Un navigateur'
-  };
   var NIVEAUX = { debutant: 'Débutant', intermediaire: 'Intermédiaire', expert: 'Confirmé' };
   var MOMENTS = { matin: 'le matin', midi: 'à midi', 'apres-midi': "l'après-midi", soir: 'le soir' };
   var RESSENTI = { cordes: 'Dans mes cordes', limite: 'À ma limite', trop: 'Trop fort pour moi' };
@@ -141,7 +137,7 @@
     who.appendChild(avatar(au));
     var id = el('span', 'obt-who-id');
     var nameRow = el('span', 'obt-who-name');
-    nameRow.appendChild(el('span', 'obt-pseudo', au.pseudo || T(ACTIVITE_ANONYME[r.activite] || 'Un membre')));
+    nameRow.appendChild(el('span', 'obt-pseudo', au.pseudo || T('Un membre')));
     if (au.fondateur) nameRow.appendChild(founderBadge());
     id.appendChild(nameRow);
     var niv = au.niveau && NIVEAUX[au.niveau] ? T(NIVEAUX[au.niveau]) : '';
