@@ -27,3 +27,9 @@ test('verre natif coupé par défaut', () => {
   assert.equal(ctx.glassWanted('?glass=on', null), true);
   assert.equal(ctx.glassWanted('', 'on'), true);
 });
+
+test('la barre peinte se range sur la fiche et la carte plein écran (même force que son display:grid)', () => {
+  const css = read('ui-tabbar.css');
+  assert.match(css, /body\.ocean-v2\[data-screen=detail\] #obOnglets[^{]*\{display:none!important\}/);
+  assert.match(css, /body\.mapfull\.ocean-v2 #obOnglets[^{]*\{display:none!important\}/);
+});

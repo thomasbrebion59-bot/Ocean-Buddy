@@ -78,9 +78,14 @@ test('au moins cinq gestes font réagir Poulpy, sans aucun clip (repli CSS sur l
     w.fabImg.ajouts.length = 0;
   }
   assert.ok(n >= 5, 'réactions vues : ' + n);
-  /* voyage : seulement quand le nombre augmente */
-  w.avancer(5000); w.emettre('ocean:voyage', { nombre: 1 }); assert.equal(w.fabImg.ajouts.length, 0, 'premier relevé : pas de réaction');
-  w.avancer(5000); w.emettre('ocean:voyage', { nombre: 2 }); assert.ok(w.fabImg.ajouts.includes('ob-reagit--content'));
+  /* voyage : le premier voyage de la session réagit (app.js envoie le nombre d'avant), une étape ajoutée aussi,
+     une suppression jamais. */
+  w.avancer(5000); w.emettre('ocean:voyage', { nombre: 1, avant: 0, etape: false }); assert.ok(w.fabImg.ajouts.includes('ob-reagit--content'), 'premier voyage');
+  w.fabImg.ajouts.length = 0;
+  w.avancer(5000); w.emettre('ocean:voyage', { nombre: 1, avant: 1, etape: true }); assert.ok(w.fabImg.ajouts.includes('ob-reagit--content'), 'étape ajoutée');
+  w.fabImg.ajouts.length = 0;
+  w.avancer(5000); w.emettre('ocean:voyage', { nombre: 0, avant: 1, etape: false }); assert.equal(w.fabImg.ajouts.length, 0, 'suppression : rien');
+  w.avancer(5000); w.emettre('ocean:voyage', { nombre: 2 }); assert.ok(w.fabImg.ajouts.includes('ob-reagit--content'), 'sans « avant » : comparé au dernier relevé');
   const src = read('poulpy.js');
   assert.doesNotMatch(src, /['"`]assets\/poulpy\/anim\//, 'aucun clip demandé');
   assert.doesNotMatch(src, /<video|\.webm|\.mp4/, 'aucun clip vidéo');

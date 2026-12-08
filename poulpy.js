@@ -101,11 +101,14 @@
       });
       D.addEventListener('ocean:tampon', () => W.setTimeout(() => react('content', { texte: texteAncien() || tr('Tampon posé dans ton passeport') }), 0));
       D.addEventListener('ocean:lecon-finie', e => react('content', { ancre: e.detail && e.detail.ancre, texte: tr('Leçon terminée') }));
+      /* app.js envoie {nombre, avant, etape} : nouveau voyage (le nombre monte) ou nouvelle étape. Jamais à la suppression. */
       D.addEventListener('ocean:voyage', e => {
-        const n = e.detail && +e.detail.nombre;
-        const plus = isFinite(n) && voyages != null && n > voyages;
+        const d = e.detail || {}, n = +d.nombre;
+        const avant = isFinite(+d.avant) && d.avant !== null && d.avant !== undefined ? +d.avant : voyages;
+        const plus = isFinite(n) && avant != null && n > avant;
+        const moins = isFinite(n) && avant != null && n < avant;
         if (isFinite(n)) voyages = n;
-        if (plus || (e.detail && e.detail.etape)) react('content', { texte: tr('Ajouté à ton voyage') });
+        if (plus || (d.etape && !moins)) react('content', { texte: tr('Ajouté à ton voyage') });
       });
       D.addEventListener('ocean:retour-envoye', e => react('salut', { ancre: e.detail && e.detail.ancre, texte: (e.detail && e.detail.texte) || tr('Gardé ici · envoi au retour du réseau') }));
       D.addEventListener('ocean:fiche', e => {
@@ -126,6 +129,15 @@
       D.addEventListener('ocean:recherche-vide', e => react('reflechit', { ancre: e.detail && e.detail.ancre }));
       D.addEventListener('ocean:home-ready', () => scanner());
       W.addEventListener && W.addEventListener('ocean:home-ready', () => scanner());
+      /* Un état vide ou d'erreur posé plus tard (OBKit.etat) : enregistré à son arrivée, pour masquer le bouton flottant. */
+      if (W.MutationObserver && D.body) {
+        new W.MutationObserver(recs => {
+          for (const r of recs) for (const n of r.addedNodes) {
+            if (n.nodeType !== 1) continue;
+            if (n.matches && n.matches('[data-ob-poulpy-present]')) enregistrer(n); else scanner(n);
+          }
+        }).observe(D.body, { childList: true, subtree: true });
+      }
     }
     return { react, present: enregistrer, scanner, brancher, _remettre: () => { dernier = -Infinity; } };
   }
@@ -174,11 +186,12 @@
     return r;
   };
   /* Glisser la poignée ou la tête vers le bas : la feuille suit, puis se ferme (plus de 80 px ou 0,5 px/ms). L'ancien
-     glisser de la fenêtre flottante (chatDragInit, app.js) est arrêté sur téléphone : il déplaçait la feuille. */
+     glisser de la fenêtre flottante (chatDragInit, app.js) est arrêté sur téléphone seulement (il déplaçait la feuille) ;
+     à partir de 960 px, le geste ne démarre pas et la fenêtre flottante se déplace comme avant. */
   if (W.OBKit && W.OBKit.geste) {
     W.OBKit.geste(sheet, {
       prises: [sheet.querySelector('.ob-chat__poignee'), sheet.querySelector('.chat-head')],
-      capture: true, bloquer: true, fermer: () => W.closeChat(),
+      capture: true, bloquer: true, actif: telephone, fermer: () => W.closeChat(),
       get voile() { return voile; }
     });
   }

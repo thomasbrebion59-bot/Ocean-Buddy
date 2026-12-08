@@ -355,6 +355,9 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 .ob-horsligne{position:fixed;z-index:125;top:calc(env(safe-area-inset-top) + 8px);left:50%;translate:-50% 0;width:max-content;max-width:calc(100vw - 24px);
   transition:translate var(--ob-t-moyen) var(--ob-ease-out),opacity var(--ob-t-court) var(--ob-ease-out)}
 .ob-horsligne[hidden]{display:none}
+/* Sous la barre d’état (§ 4.10). Dépliée, elle ne prend aucun toucher (Retour, Partager, la loupe restent joignables) :
+   seule la version réduite se touche (pour la rouvrir). */
+.ob-horsligne:not(.ob-horsligne--mini){pointer-events:none}
 .ob-horsligne--sortie{translate:-50% -12px;opacity:0;pointer-events:none}
 .ob-horsligne__corps{appearance:none;border:0;margin:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 14px 5px 6px;border-radius:var(--ob-r-pastille);
   background:var(--ob-nuit-2);color:var(--ob-sable);text-align:left;box-shadow:0 10px 26px var(--ob-ombre-page);cursor:default;font:inherit}
@@ -367,15 +370,18 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 .ob-horsligne--sans-poulpy .ob-horsligne__poulpy{display:none}
 .ob-horsligne--sans-poulpy .ob-horsligne__corps{padding-left:16px}
 .ob-horsligne--retour .ob-horsligne__z{display:none}
-/* Réduite : un médaillon de 32 px (cible 44) qu'on touche pour rouvrir ; sans Poulpy (bouton flottant présent), le mot seul. */
-.ob-horsligne--mini .ob-horsligne__corps{min-width:var(--ob-cible);min-height:var(--ob-cible);padding:6px;justify-content:center;cursor:pointer}
+/* Réduite : un médaillon de 32 px qu'on touche pour rouvrir ; sans Poulpy (bouton flottant présent), le mot seul sur
+   une pastille de 24 px. Le dessin reste petit pour ne pas couvrir le haut de l'écran (pastille d'activité de l'accueil) ;
+   la cible de 44 px est portée par un ::after transparent. */
+.ob-horsligne--mini .ob-horsligne__corps{position:relative;min-width:32px;min-height:32px;padding:0;justify-content:center;cursor:pointer}
+.ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--ob-cible));height:var(--ob-cible);translate:-50% -50%}
 .ob-horsligne--mini .ob-horsligne__textes{display:none}
 .ob-horsligne--mini .ob-horsligne__poulpy,.ob-horsligne--mini .ob-horsligne__poulpy .ob-medal{width:32px;height:32px}
 .ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__textes{display:flex}
 .ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__titre{font-size:0}
 .ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__titre::before{content:attr(data-court);font-size:var(--ob-fs-mention)}
 .ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__sous{display:none}
-.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__corps{padding:6px 14px}
+.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__corps{min-height:24px;padding:3px 12px}
 .ob-horsligne__corps:focus-visible{outline:3px solid var(--ob-soleil);outline-offset:2px}
 /* L'ancienne étiquette « Hors connexion » de polish.css est remplacée par la pilule (une seule dans toute l'app). */
 body.is-offline .app-chrome::after{display:none!important}

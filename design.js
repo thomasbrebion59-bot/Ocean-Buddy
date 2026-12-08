@@ -106,14 +106,18 @@
   $('#homeActivity').setAttribute('aria-label','Changer mon activité');
   $('.onb').setAttribute('aria-label','Bienvenue dans Ocean Buddy');
   const modalIds=['quizModal','settingsModal','ecoInfo','chatSheet'];
-  const closeHandlers={quizModal:closeQuiz,settingsModal:closeSettings,ecoInfo:closeEcoLog,chatSheet:closeChat};
+  /* Résolues à l’appel : poulpy.js enveloppe window.closeChat après ce fichier (voile, bouton flottant). */
+  const closeHandlers={quizModal:()=>window.closeQuiz(),settingsModal:()=>window.closeSettings(),ecoInfo:()=>window.closeEcoLog(),chatSheet:()=>window.closeChat()};
   const modalLabels={quizModal:'Le quiz de Poulpy',settingsModal:'Réglages',ecoInfo:'Mes gestes pour l’océan',chatSheet:'Discuter avec Poulpy'};
   let previousFocus=null;
   const focusables=el=>[...el.querySelectorAll('button,input,a[href],select,textarea,[tabindex="0"]')].filter(el=>el.offsetParent!==null&&!el.disabled);
   modalIds.forEach(id=>{
     const el=document.getElementById(id);el.setAttribute('role','dialog');el.setAttribute('aria-label',modalLabels[id]);el.setAttribute('aria-modal','true');el.inert=!el.classList.contains('open');
+    /* Seul le vrai passage fermé ↔ ouvert compte : une autre classe (geste de la feuille, lot 0b) ne déplace pas le focus. */
+    let wasOpen=el.classList.contains('open');
     new MutationObserver(()=>{
       const open=el.classList.contains('open');el.inert=!open;
+      if(open===wasOpen)return;wasOpen=open;
       if(open){previousFocus=document.activeElement;requestAnimationFrame(()=>{const items=focusables(el);(id==='chatSheet'?$('#chatInput'):items[0])?.focus()})}
       else if(previousFocus?.isConnected){previousFocus.focus();previousFocus=null}
     }).observe(el,{attributes:true,attributeFilter:['class']});

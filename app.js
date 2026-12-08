@@ -987,12 +987,15 @@ function renderProfile(){
 /* ocean:voyage {nombre} : la liste des voyages a changé. trips.js (moteur) ne l'annonce pas encore (demande M2 de
    CONTRAT-MOTEUR.md) ; en attendant, le profil, que trips.js redessine après chaque enregistrement réussi, compare la
    liste à la précédente. La première lecture sert de point de départ, sans événement. */
-var voyagesVus=null;
+/* detail : {nombre, avant, etape} ; etape vaut true quand le total des étapes a augmenté (Poulpy réagit, § 6.4). */
+var voyagesVus=null,voyagesNb=0,etapesNb=0;
 function annoncerVoyages(){
   if(!window.OceanTrips||typeof OceanTrips.list!=='function')return;
-  var sig;try{sig=JSON.stringify(OceanTrips.list());}catch(e){return;}
-  if(voyagesVus!==null&&sig!==voyagesVus){var n=0;try{n=OceanTrips.count();}catch(e){}obAnnonce('voyage',{nombre:n});}
-  voyagesVus=sig;
+  var l,sig;try{l=OceanTrips.list();sig=JSON.stringify(l);}catch(e){return;}
+  var n=Array.isArray(l)?l.length:0,et=0;
+  if(Array.isArray(l))l.forEach(function(t){et+=t&&Array.isArray(t.steps)?t.steps.length:0;});
+  if(voyagesVus!==null&&sig!==voyagesVus)obAnnonce('voyage',{nombre:n,avant:voyagesNb,etape:et>etapesNb});
+  voyagesVus=sig;voyagesNb=n;etapesNb=et;
 }
 function renderArchivedFavorites(){
   const host=document.getElementById('archivedFavorites');if(!host)return;
@@ -1711,7 +1714,7 @@ function logSession(){
 
 /* ================= UI ================= */
 let tt;
-function toast(msg,ms){const t=document.getElementById('toast');const m=String(window.obT?obT(String(msg)):msg);/* Poulpy en tête du message : sa petite image (base.css, .toast.has-poulpy), plus l’émoji pieuvre d’avant (aucun émoji dans les textes de l’app). Un message qui commence déjà par une image (émoji) n’en reçoit pas. */const mm=m.replace(/^🐙\s*/u,'');t.textContent=mm;t.classList.toggle('has-poulpy',!/^\p{Extended_Pictographic}/u.test(mm)&&!mm.includes('🐙'));/* Explorer : l’aperçu du spot occupe le bas de l’écran ; le message se pose juste au-dessus, jamais sur ses boutons (ocean-hub.css, .toast.is-lifted). Position de mise en page (offsetTop), sans la translation de l’arrivée de l’aperçu. */try{const c=document.body.dataset.screen==='spots'&&document.querySelector('#spotMapWrap .omap-card:not([hidden])'),p=c&&c.offsetParent;t.classList.toggle('is-lifted',!!p);if(p)t.style.setProperty('--toast-lift',Math.round(Math.min(innerHeight-90,Math.max(0,innerHeight-(p.getBoundingClientRect().top+c.offsetTop)+12)))+'px');}catch(e){}t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms||2600);}
+function toast(msg,ms){const t=document.getElementById('toast');const m=String(window.obT?obT(String(msg)):msg);/* Poulpy en tête du message : sa petite image (base.css, .toast.has-poulpy), plus l’émoji pieuvre d’avant (aucun émoji dans les textes de l’app). Un message qui commence déjà par une image (émoji) n’en reçoit pas. */const mm=m.replace(/^🐙\s*/u,'');t.textContent=mm;/* Un seul toast à l’écran (celui du kit se ferme) et jamais deux Poulpy (§ 6.1) : pas de Poulpy dans le message quand le bouton flottant est là. */try{window.OBKit?.toast?.fermer?.();}catch(e){}let fabOn=false;try{const f=document.querySelector('.tab-poulpy'),r=f&&f.getBoundingClientRect(),cs=f&&getComputedStyle(f);fabOn=!!(r&&r.width>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&parseFloat(cs.opacity)>.05&&!f.classList.contains('ob-poulpy-fab--cache'));}catch(e){}t.classList.toggle('has-poulpy',!fabOn&&!/^\p{Extended_Pictographic}/u.test(mm)&&!mm.includes('🐙'));/* Explorer : l’aperçu du spot occupe le bas de l’écran ; le message se pose juste au-dessus, jamais sur ses boutons (ocean-hub.css, .toast.is-lifted). Position de mise en page (offsetTop), sans la translation de l’arrivée de l’aperçu. */try{const c=document.body.dataset.screen==='spots'&&document.querySelector('#spotMapWrap .omap-card:not([hidden])'),p=c&&c.offsetParent;t.classList.toggle('is-lifted',!!p);if(p)t.style.setProperty('--toast-lift',Math.round(Math.min(innerHeight-90,Math.max(0,innerHeight-(p.getBoundingClientRect().top+c.offsetTop)+12)))+'px');}catch(e){}t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms||2600);}
 const HEADBUB={home:'hb',profile:'pb',spots:'sb',challenges:'cb',community:'cb',trips:'tb'};
 function vibrate(pattern){try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;if(navigator.vibrate)navigator.vibrate(pattern);}catch(e){}}
 /* Ordre des écrans (sens du glissement) : celui de la barre d’onglets, Accueil, Explorer, Pays, Voyages, Profil ; Jeu et

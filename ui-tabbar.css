@@ -56,6 +56,9 @@
   .ocean-v2 #obOnglets .tab-badge{top:2px;left:calc(50% + 8px);box-shadow:0 0 0 2px var(--ob-nuit-2)}
   /* Elle se rentre au défilement vers le bas (existant) ; disparaît sur la fiche, la story, la recherche, l’onboarding. */
   body.tabs-tucked.ocean-v2 #obOnglets{transform:none;translate:0 8px;scale:.94}
+  /* Même force que le display:grid!important ci-dessus (identifiant) : sans elle, la barre restait sur la fiche, par-dessus
+     sa barre d’actions (spot-before.css et base.css ne visent que .nav). */
+  body.ocean-v2[data-screen=detail] #obOnglets,body[data-screen=detail] .ocean-v2 #obOnglets,body.mapfull.ocean-v2 #obOnglets,body.mapfull .ocean-v2 #obOnglets{display:none!important}
   /* Sous la barre, un dégradé de 80 px du fond de page estompe le contenu (calque #obCouches, sous la barre). */
   body.ocean-v2:is([data-screen=home],[data-screen=spots],[data-screen=tribu],[data-screen=trips],[data-screen=profile]):not(.explore-immersive) #obCouches::before{
     content:"";position:fixed;z-index:79;left:0;right:0;bottom:0;height:calc(80px + env(safe-area-inset-bottom,0px));pointer-events:none;

@@ -65,6 +65,10 @@ test('calculs : photos en pleine qualité ET vignettes, données de la fiche, vo
   assert.equal(CS.typeReseau({ connection: { type: 'cellular' } }), 'mobile');
   assert.equal(CS.typeReseau({ connection: { saveData: true, type: 'wifi' } }), 'mobile');
   assert.equal(CS.typeReseau({}), 'inconnu');
+  /* Retirer le cœur n'ôte que la clé du favori : un spot encore dans un voyage daté reste gardé. */
+  assert.equal(CS.cleGarde('peniche', 'favori'), 'peniche');
+  assert.equal(CS.cleGarde('peniche', 'voyage'), 'voyage:peniche');
+  assert.deepEqual(CS.spotsGardes({ peniche: 3, 'voyage:peniche': 3, 'voyage:nazare': 2, 'lecon:securite': 1 }), ['peniche', 'nazare']);
 });
 
 test('mode avion : favori, voyage daté et leçon commencée sont servis, même après une nouvelle version', async () => {

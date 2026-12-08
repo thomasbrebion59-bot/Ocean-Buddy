@@ -445,7 +445,7 @@
     if (!texte(d.titre) && !texte(d.phrase)) return '';
     var sc = picto('etats/' + (texte(d.scene) || 'rien-trouve')).src;
     return '<section class="ob-vide" data-ob-bloc=""><div class="ob-vide__scene"><img class="ob-vide__img" src="' + esc(sc) + '" alt="" loading="lazy" decoding="async">' +
-      '<img class="ob-vide__poulpy" src="' + POULPY + '" alt="" width="96" height="96" loading="lazy" decoding="async"></div>' +
+      '<img class="ob-vide__poulpy" data-ob-poulpy-present="" src="' + POULPY + '" alt="" width="96" height="96" loading="lazy" decoding="async"></div>' +
       (texte(d.titre) ? '<h2 class="ob-vide__titre">' + titre(d.titre) + '</h2>' : '') + (texte(d.phrase) ? '<p class="ob-vide__phrase">' + esc(d.phrase) + '</p>' : '') +
       (d.action && texte(d.action.texte) ? '<div class="ob-vide__action">' + btn(Object.assign({ genre: 'principal' }, d.action)) + '</div>' : '') + '</section>';
   }
@@ -457,7 +457,7 @@
         (texte(d.saison) ? '<p class="ob-erreur__saison">' + esc(mot('saison', [d.saison])) + '</p>' : '') + '</div>';
     }
     var a = Object.assign({ genre: 'secondaire', texte: mot('reessayer') }, d.action || {});
-    return '<div class="ob-erreur" role="alert"><img class="ob-erreur__poulpy" src="' + POULPY + '" alt="" width="56" height="56" loading="lazy" decoding="async">' +
+    return '<div class="ob-erreur" role="alert"><img class="ob-erreur__poulpy" data-ob-poulpy-present="" src="' + POULPY + '" alt="" width="56" height="56" loading="lazy" decoding="async">' +
       '<div class="ob-erreur__corps"><p class="ob-erreur__phrase">' + esc(texte(d.phrase) || mot('erreur')) + '</p>' + btn(a) + '</div></div>';
   }
   /* etat(el, { genre: 'vide'|'erreur'|'chargement', … }) : remplit un conteneur de l'écran qui l'appelle. */
@@ -465,6 +465,9 @@
     if (!el) return;
     o = o || {};
     el.innerHTML = o.genre === 'erreur' ? erreur(o) : o.genre === 'chargement' ? squel(o.gabarit) : vide(o);
+    /* Le Poulpy de l'état masque le bouton flottant (§ 6.1). */
+    var pp = el.querySelector && el.querySelector('[data-ob-poulpy-present]');
+    if (pp && W.OceanPoulpy && typeof W.OceanPoulpy.present === 'function') W.OceanPoulpy.present(pp);
   }
 
   /* ---------- DOM (lot 0b) : calque #obCouches, feuille à geste, toasts, réseau, file d'envoi ----------
@@ -494,6 +497,7 @@
     function dansPrise(t) { return prises.some(function (p) { return p === t || p.contains(t); }); }
     function debut(e) {
       if (e.button > 0 || !dansPrise(e.target)) return;
+      if (typeof o.actif === 'function' && !o.actif()) return; /* ex. discussion de Poulpy : téléphone seulement */
       if (e.target.closest && e.target.closest('button,a,input,select,textarea') && !e.target.closest('.ob-feuille__poignee')) return;
       actif = true; pid = e.pointerId; y0 = ly = e.clientY; lt = e.timeStamp || Date.now(); dy = 0; vit = 0;
     }
@@ -589,6 +593,8 @@
     return moi;
   }
   feuille.fermerHaut = fermerHaut;
+  /* L'ancien toast d'app.js ferme celui du kit (un seul toast à l'écran, toutes sources confondues). */
+  toast.fermer = function () { if (toastEnCours) toastEnCours.fermer(true); };
   feuille.ouvertes = function () { return pile.length; };
 
   /* Image de Poulpy pour un médaillon (toast, pilule) : petite image du voyageur, jamais un redessin (§ 6). */
@@ -611,13 +617,19 @@
     });
     return min < haut ? Math.round(haut - min + 16) + 'px' : 'calc(24px + env(safe-area-inset-bottom))';
   }
+  /* Aucun émoji dans un toast du kit (certains messages de l'app en gardent un pour l'ancien toast). Construite à
+     l'exécution : un moteur sans \p{…} garde le texte tel quel au lieu de casser le fichier. */
+  var EMOJI = null;
+  try { EMOJI = new RegExp('\\s*[\\p{Extended_Pictographic}\\uFE0F\\u200D]+', 'gu'); } catch (e) { EMOJI = null; }
+  function sansEmoji(t) { return EMOJI ? t.replace(EMOJI, '').trim() : t; }
   function toast(o) {
     o = o || {};
-    var t = texte(o.texte);
+    var t = sansEmoji(texte(o.texte));
     if (!t || !D || !D.body) return null;
     if (toastEnCours) toastEnCours.fermer(true);
     var ancien = D.getElementById('toast'); if (ancien) ancien.classList.remove('show'); /* un toast à la fois, ancien compris */
     var reac = o.poulpy && typeof o.poulpy === 'string' ? o.poulpy : o.poulpy ? 'content' : '';
+    if (reac && fabVisible()) reac = ''; /* le bouton flottant est déjà Poulpy : jamais deux (§ 6.1) */
     var ico = reac ? poulpyMedal('ob-toast__poulpy', 32) : medal(o.picto || 'actions/coeur', { taille: 's' });
     var a = o.action && texte(o.action.texte) ? '<button type="button" class="ob-toast__action">' + esc(o.action.texte) + '</button>' : '';
     var el = noeud('<div class="ob-toast ob-immersion ob-toast--entree" role="status" aria-live="polite">' + ico + '<span class="ob-toast__txt">' + esc(t) + '</span>' + a + '</div>');
@@ -629,14 +641,15 @@
         if (fini) return;
         fini = true; W.clearTimeout(minuteur);
         if (toastEnCours === moi) toastEnCours = null;
-        if (vite || reduit()) { el.remove(); return; }
+        if (vite || reduit()) { el.remove(); recomptePilule(); return; }
         el.classList.add('ob-toast--sortie');
-        W.setTimeout(function () { el.remove(); }, 200);
+        W.setTimeout(function () { el.remove(); recomptePilule(); }, 200);
       }
     };
     if (a) el.querySelector('.ob-toast__action').addEventListener('click', function () { try { o.action.faire && o.action.faire(); } finally { moi.fermer(); } });
     couches().appendChild(el);
     W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { el.classList.remove('ob-toast--entree'); }); });
+    if (reac) recomptePilule();
     /* Poulpy joue sa réaction dans le médaillon (§ 6.4), en transform seulement ; rien avec « réduire les animations ». */
     if (reac && !reduit()) { var m = el.querySelector('.ob-toast__poulpy img'); if (m) m.classList.add('ob-reagit', 'ob-reagit--' + reac); }
     minuteur = W.setTimeout(moi.fermer, a ? 6000 : 2400);
@@ -769,6 +782,14 @@
     return j + ', ' + heure(d);
   }
   function fabVisible() { var f = D && D.querySelector('.tab-poulpy'); return visibleEl(f) && !f.classList.contains('ob-poulpy-fab--cache'); }
+  /* Un autre Poulpy à l'écran : le bouton flottant, un Poulpy posé par l'écran (bulle, état vide ou d'erreur) ou le
+     médaillon d'un toast. Si oui, la pilule n'a pas le sien (§ 6.1). */
+  function autrePoulpy() {
+    if (fabVisible()) return true;
+    var l = D ? D.querySelectorAll('[data-ob-poulpy-present],.ob-toast .ob-poulpy-medal,.ob-poulpy-mini') : [];
+    for (var i = 0; i < l.length; i++) if (visibleEl(l[i])) return true;
+    return false;
+  }
   function pilule() {
     if (pil && pil.isConnected) return pil;
     pil = noeud('<div class="ob-horsligne ob-immersion ob-horsligne--sortie" role="status" aria-live="polite" hidden>' +
@@ -789,11 +810,18 @@
     p.classList.toggle('ob-horsligne--attente', !!n && pilEtat !== 'retour');
     p.classList.toggle('ob-horsligne--retour', pilEtat === 'retour');
     /* Poulpy : dans la pilule seulement si le bouton flottant n'est pas là. */
-    var seul = !fabVisible();
+    var seul = !autrePoulpy();
     p.classList.toggle('ob-horsligne--sans-poulpy', !seul);
     var b = p.querySelector('.ob-horsligne__corps');
     b.setAttribute('aria-label', p.classList.contains('ob-horsligne--mini') ? mot('rouvrir') : titre + (sous ? ', ' + sous : ''));
     b.tabIndex = p.classList.contains('ob-horsligne--mini') ? 0 : -1;
+  }
+  /* Après la transition du bouton flottant (260 ms) : son opacité est alors stable. */
+  var pilCompte = 0;
+  function recomptePilule() {
+    if (!pil || pil.hidden) return;
+    W.clearTimeout(pilCompte);
+    pilCompte = W.setTimeout(function () { if (pil && !pil.hidden) textePilule(); }, reduit() ? 0 : 320);
   }
   function montrer() {
     var p = pilule();
@@ -852,6 +880,14 @@
     W.addEventListener('offline', function () { passeHors(false); });
     W.addEventListener('online', function () { passeEn(); });
     W.addEventListener('ocean:envois', function () { if (pil && !pil.hidden) textePilule(); });
+    /* Changement d'écran ou du bouton flottant : la pilule refait le compte des Poulpy (jamais deux, § 6.1). */
+    var recompte = function () { recomptePilule(); };
+    W.addEventListener('ocean:navigate', recompte);
+    if (W.MutationObserver && D.body) {
+      var mo = new W.MutationObserver(recompte);
+      mo.observe(D.body, { attributes: true, attributeFilter: ['data-screen'] });
+      var f = D.querySelector('.tab-poulpy'); if (f) mo.observe(f, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+    }
     if (!envoisEnLigne()) passeHors(true);
     else if (W.setTimeout) W.setTimeout(vider, 0);
   }

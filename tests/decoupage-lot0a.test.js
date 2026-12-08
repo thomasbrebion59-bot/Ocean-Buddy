@@ -126,13 +126,13 @@ test('ocean:tampon : une session notée pose son tampon ; nouveauPays seulement 
 test('ocean:voyage : annoncé quand la liste des voyages change, jamais à la première lecture ni sans changement', () => {
   let liste = [];
   const ctx = avecEvenements({ window: {} });
-  vm.runInContext('var voyagesVus=null;' + fnSource(app, 'annoncerVoyages'), ctx);
+  vm.runInContext('var voyagesVus=null,voyagesNb=0,etapesNb=0;' + fnSource(app, 'annoncerVoyages'), ctx);
   ctx.annoncerVoyages(); // trips.js pas encore chargé
   ctx.window.OceanTrips = ctx.OceanTrips = { list: () => liste, count: () => liste.length };
   ctx.annoncerVoyages(); ctx.annoncerVoyages();
   liste = [{ id: 't1', name: 'Bali', steps: [] }]; ctx.annoncerVoyages(); ctx.annoncerVoyages();
   liste = [{ id: 't1', name: 'Bali', steps: [{ spotId: 'uluwatu' }] }]; ctx.annoncerVoyages();
-  assert.deepEqual(ctx.annonces.map(e => e.type + ' ' + JSON.stringify(e.detail)), ['ocean:voyage {"nombre":1}', 'ocean:voyage {"nombre":1}']);
+  assert.deepEqual(ctx.annonces.map(e => e.type + ' ' + JSON.stringify(e.detail)), ['ocean:voyage {"nombre":1,"avant":0,"etape":false}', 'ocean:voyage {"nombre":1,"avant":1,"etape":true}']);
   /* Le profil, que trips.js redessine après chaque enregistrement réussi, fait la comparaison. */
   assert.match(fnSource(app, 'renderProfile'), /renderArchivedFavorites\(\);\n  annoncerVoyages\(\);\n\}$/);
 });

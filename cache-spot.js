@@ -4,7 +4,7 @@
      OceanCacheSpot.garderVoyage ; tant qu’il n’existe pas, ce fichier garde lui-même les voyages datés.
    - À l’ouverture d’une leçon (ocean:lecon-ouverte, ou un toucher sur [data-lecon]) : toutes ses étapes (son illustration ;
      le texte et le lecteur sont déjà dans l’app).
-   - Un favori retiré libère ses images (sauf celles qu’un autre spot garde).
+   - Un favori retiré libère ses images (sauf celles qu’un autre spot ou un voyage daté garde : clé « voyage:<id> »).
    Règles : rien avant ocean:home-ready (AGENTS.md) ; en Wi-Fi tout de suite, en données mobiles au repos et sous un
    plafond (« environ 150 Mo ») ; la qualité n’est JAMAIS réduite : on limite le nombre de spots, pas les images.
    Le cache « ob-gardes-v1 » est lu par sw.js quand le réseau manque ; il survit aux nouvelles versions de l’app. Une image
@@ -55,6 +55,13 @@
   function voyageDate(v) { return !!v && !v.archived && !v.deleted && (vrai(v.start) || (Array.isArray(v.steps) && v.steps.some(s => s && vrai(s.date)))); }
   function spotsVoyage(v) { return voyageDate(v) ? uniques((v.steps || []).map(s => s && s.spotId)) : []; }
   /* Plafond en nombre de spots (jamais en qualité). Wi-Fi : le plafond est large ; données mobiles : ~150 Mo. */
+  /* Clés du manifeste : un favori sous son identifiant (comme avant ce correctif), une étape de voyage daté sous
+     « voyage:<id> », une leçon sous « lecon:<id> ». Retirer le cœur n'ôte que la clé du favori : les photos d'un spot
+     encore dans un voyage daté restent gardées. spotsGardes compte les spots distincts (pour le plafond). */
+  function cleGarde(id, raison) { return raison === 'voyage' ? 'voyage:' + id : id; }
+  function spotsGardes(gardes) {
+    return uniques(Object.keys(gardes || {}).filter(k => !k.startsWith('lecon:')).map(k => k.startsWith('voyage:') ? k.slice(7) : k));
+  }
   function plafondSpots(reseau, plafondMo) {
     const mo = Number(plafondMo) > 0 ? Number(plafondMo) : PLAFOND_MO;
     return reseau === 'mobile' ? Math.max(1, Math.floor(mo / MO_PAR_SPOT)) : Math.max(1, Math.floor(Math.max(mo, 600) / MO_PAR_SPOT));
@@ -69,15 +76,19 @@
   }
   const local = u => !/^[a-z][a-z0-9+.-]*:/i.test(u) && !u.startsWith('//');
 
-  /* Garde réellement des URL dans le cache (navigateur). Rend la liste de celles qui y sont. */
-  async function mettreEnCache(W, urls) {
+  /* Garde réellement des URL dans le cache (navigateur). Rend la liste de celles qui y sont. rafraichir : retélécharge
+     même ce qui est déjà gardé (fichiers de données, sans ?v= : sinon le secours hors ligne resterait figé au premier
+     enregistrement) ; en cas d'échec, l'ancienne copie reste. */
+  async function mettreEnCache(W, urls, rafraichir) {
     if (!W.caches || !W.fetch) return [];
     const cache = await W.caches.open(CACHE), ok = [];
     for (const u of urls) {
       try {
-        if (await cache.match(u)) { ok.push(u); continue; }
+        const deja = await cache.match(u);
+        if (deja && !rafraichir) { ok.push(u); continue; }
+        if (deja) ok.push(u);
         const res = await W.fetch(u, local(u) ? { cache: 'no-cache' } : { mode: 'no-cors' });
-        if (res && (res.ok || res.type === 'opaque')) { await cache.put(u, res); ok.push(u); }
+        if (res && (res.ok || res.type === 'opaque')) { await cache.put(u, res); if (!ok.includes(u)) ok.push(u); }
       } catch (e) { /* hors ligne ou refusé : on réessaiera au prochain passage */ }
     }
     return ok;
@@ -93,6 +104,7 @@
     const photosDe = id => { try { return W.OceanPhotos && W.OceanPhotos.list ? W.OceanPhotos.list(id) : []; } catch (e) { return []; } };
     const plafondMo = () => { try { return +W.localStorage.getItem('ob_hors_ligne_plafond_mo') || PLAFOND_MO; } catch (e) { return PLAFOND_MO; } };
     let pret = false;
+    const donneesFraiches = new Set();
     const attente = [];
     let chaine = Promise.resolve();
 
@@ -109,12 +121,18 @@
       const s = spotDe(id);
       if (!s) return [];
       const gardes = W.OBKit && W.OBKit.images ? W.OBKit.images.spots() : {};
-      if (!gardes[id] && Object.keys(gardes).length >= plafondSpots(typeOf(), plafondMo())) return [];
+      const deja = spotsGardes(gardes);
+      if (!deja.includes(id) && deja.length >= plafondSpots(typeOf(), plafondMo())) return [];
       const u = urlsSpot(s, { photos: photosDe(id), lang: lang() });
       let ok;
       if (natif() || !avecSw()) ok = natif() ? u.images.filter(local) : [];
-      else { await mettreEnCache(W, u.donnees); ok = await mettreEnCache(W, u.images); }
-      if (ok.length && W.OBKit && W.OBKit.images) W.OBKit.images.noter(ok, id);
+      else {
+        /* Données : rafraîchies une fois par session et par langue (elles n'ont pas de ?v= ici). */
+        const l = lang(), frais = !donneesFraiches.has(l);
+        await mettreEnCache(W, u.donnees, frais); donneesFraiches.add(l);
+        ok = await mettreEnCache(W, u.images);
+      }
+      if (ok.length && W.OBKit && W.OBKit.images) W.OBKit.images.noter(ok, cleGarde(id, raison));
       if (raison && ok.length) try { D.dispatchEvent(new W.CustomEvent('ocean:garde', { detail: { id, images: ok.length, raison } })); } catch (e) { /* rien */ }
       return ok;
     }
@@ -171,5 +189,5 @@
     return { CACHE, garder, oublier, garderLecon, garderVoyage, urlsSpot, urlsLecon, spotsVoyage, rattraper };
   }
 
-  return { CACHE, DONNEES, MO_PAR_SPOT, PLAFOND_MO, donnees, urlsSpot, urlsLecon, voyageDate, spotsVoyage, plafondSpots, typeReseau, mettreEnCache, demarrer };
+  return { CACHE, DONNEES, MO_PAR_SPOT, PLAFOND_MO, donnees, urlsSpot, urlsLecon, voyageDate, spotsVoyage, cleGarde, spotsGardes, plafondSpots, typeReseau, mettreEnCache, demarrer };
 });
