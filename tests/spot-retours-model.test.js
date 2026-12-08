@@ -118,3 +118,9 @@ test('effacement des données : les anciennes et nouvelles clés partent',()=>{
   const js=lire('spot-retours.js');
   for(const k of ['oceanbuddy_retours_masques_v1','oceanbuddy_retours_mercis_v1'])assert.ok(js.includes(k),k);
 });
+
+test('OceanSpotRetours.lecture est exposée pour la story et ne lève jamais',()=>{
+  const src=lire('spot-retours.js');
+  assert.match(src,/async function lecture\(spot,niveau\)\{try\{return await lire\(spot,niveau\);\}catch\(_\)\{return \{ouvert:false\};\}\}/);
+  assert.match(src,/window\.OceanSpotRetours=\{[^}]*\blecture,/);
+});

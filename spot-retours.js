@@ -510,6 +510,9 @@
   /* Après une session racontée ou partagée, la liste se relit au prochain passage (cache vidé). */
   addEventListener('online',()=>lectures.clear());
 
-  window.OceanSpotRetours={mountSpot,ouvrirPasseport,ouvrirMonProfil,demonter,
+  /* Lecture d'un spot pour la story « Vis-le avant » (VisLeAvantModel, extras.retoursLecture) : même cache et même repli
+     hors ligne que la fiche ; {ouvert:false} si les retours sont fermés ou injoignables. Ne lève jamais. */
+  async function lecture(spot,niveau){try{return await lire(spot,niveau);}catch(_){return {ouvert:false};}}
+  window.OceanSpotRetours={mountSpot,ouvrirPasseport,ouvrirMonProfil,demonter,lecture,
     _test:{etatServeur,serveurPossible,demo,lire,cur:()=>cur}};
 })();
