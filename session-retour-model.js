@@ -87,10 +87,11 @@
     if(!isObj(s)||isObj(s.retour))return false;
     const j=jourSession(s);return !!j&&jourValide(j,now);
   }
-  /* État d'une session dans le carnet : « a_raconter », « prive », « file », « envoye », « refuse » ou null. */
+  /* État d'une session dans le carnet : « a_raconter », « prive », « file », « envoye », « masque », « refuse » ou null.
+     « masque » : partagée, puis masquée par la modération (lu dans GET /retours/miens). */
   function etatCarnet(s,now){
     if(!isObj(s))return null;
-    if(isObj(s.retour)){const p=s.retour.partage;return p&&['file','envoye','refuse'].includes(p.etat)?p.etat:'prive';}
+    if(isObj(s.retour)){const p=s.retour.partage;if(p&&p.etat==='envoye'&&p.masque===true)return 'masque';return p&&['file','envoye','refuse'].includes(p.etat)?p.etat:'prive';}
     return peutRaconter(s,now)?'a_raconter':null;
   }
 
@@ -125,11 +126,14 @@
     if(r&&isObj(r.partage))out.partage=normaliserPartage(r.partage);
     return out;
   }
+  const CONSEIL_ETATS=['aucun','attente','publie','refuse','masque'];
+  const MOTIFS=['danger','faux','insulte','perso','pub','hors_sujet','photo_personne','photo_qualite','delai','signalements','autre'];
   function normaliserPartage(p){
     const etat=['file','envoye','refuse'].includes(p.etat)?p.etat:'file';
     const out={etat,le:Number(p.le)||0};
     if(typeof p.raison==='string'&&p.raison.length<=40)out.raison=p.raison;
-    if(typeof p.conseil==='string'&&['aucun','attente','publie','refuse'].includes(p.conseil))out.conseil=p.conseil;
+    if(typeof p.conseil==='string'&&CONSEIL_ETATS.includes(p.conseil))out.conseil=p.conseil;
+    if(p.masque===true)out.masque=true;
     if(p.signe===true)out.signe=true;
     if(Number.isInteger(p.photos)&&p.photos>=0&&p.photos<=MAX.photos)out.photos=p.photos;
     return out;
@@ -171,6 +175,8 @@
     if(status===409)return {etat:'refuse',raison:'deja_publie'};
     if(status===0||status===408||(status>=500&&status!==503))return {etat:'file',raison:'reseau'};
     if(status===429)return {etat:'file',raison:'rate_limited'};
+    /* 503 : plafond du jour atteint (retours_pleins) → on réessaiera plus tard ; sinon le partage est en pause. */
+    if(status===503&&code==='retours_pleins')return {etat:'file',raison:'retours_pleins'};
     if(status===503)return {etat:'prive',raison:'retours_fermes'};
     if(status===401)return {etat:'prive',raison:'compte'};
     if(status===403&&['regles_requises','profil_requis','age_requis'].includes(code))return {etat:'prive',raison:'regles_requises'};
@@ -178,6 +184,33 @@
     if(status===422)return {etat:'prive',raison:'conseil_refuse',detail:isObj(body)&&typeof body.raison==='string'?body.raison:undefined};
     if(status===403)return {etat:'refuse',raison:code||'compte_restreint'};
     return {etat:'refuse',raison:code||'http_'+status};
+  }
+
+  /* ---------- état de MES retours partagés (GET /api/v1/retours/miens) ---------- */
+  /* { [id]: {etat:'visible'|'masque', motif, conseil, photos:{validees, attente, refusees:[motif…]}} } ; données douteuses ignorées. */
+  function lireMiens(data){
+    const out={};
+    if(!isObj(data)||!Array.isArray(data.retours))return out;
+    for(const r of data.retours.slice(0,200)){
+      if(!isObj(r)||typeof r.id!=='string'||!/^r_[a-z0-9]{16,32}$/.test(r.id))continue;
+      const ph={validees:0,attente:0,refusees:[]};
+      for(const p of Array.isArray(r.photos)?r.photos.slice(0,MAX.photos*2):[]){
+        if(!isObj(p))continue;
+        if(p.etat==='validee')ph.validees++;else if(p.etat==='attente')ph.attente++;
+        else if(p.etat==='refusee')ph.refusees.push(MOTIFS.includes(p.motif)?p.motif:'autre');
+      }
+      out[r.id]={etat:r.etat==='masque'?'masque':'visible',motif:MOTIFS.includes(r.motif)?r.motif:null,
+        conseil:CONSEIL_ETATS.includes(r.conseilEtat)?r.conseilEtat:'aucun',photos:ph};
+    }
+    return out;
+  }
+  /* Range l'état lu sur le serveur dans le partage du carnet (seulement ce qui change l'affichage). */
+  function appliquerStatut(partage,st){
+    if(!isObj(partage)||partage.etat!=='envoye'||!isObj(st))return partage;
+    const p={...partage};
+    if(st.etat==='masque')p.masque=true;else delete p.masque;
+    if(CONSEIL_ETATS.includes(st.conseil))p.conseil=st.conseil;
+    return p;
   }
 
   /* ---------- file d'envoi hors ligne (5 au plus, sans doublon d'id) ---------- */
@@ -230,7 +263,16 @@
       'err.retours_fermes':'Le partage est en pause. Ta session reste dans ton carnet.','err.rate_limited':'Trop d’envois d’un coup. Réessaie plus tard.',
       'err.compte_restreint':'Ton compte ne peut plus partager. Écris-nous.','err.regles_requises':'Coche la case pour partager.','err.compte':'Reconnecte ton compte pour partager.','err.pseudo_requis':'Choisis d’abord un pseudo dans ton profil.',
       'err.autre':'Le partage n’a pas marché. Ta session reste dans ton carnet.',
-      raconter:'Raconter','carnet.prive':'Racontée','carnet.file':'Envoi en attente','carnet.envoye':'Partagée','carnet.refuse':'Non publiée',
+      raconter:'Raconter','carnet.prive':'Privée','carnet.file':'Envoi en attente','carnet.envoye':'Partagée','carnet.refuse':'Non publiée','carnet.masque':'Masquée',
+      'err.retours_pleins':'Beaucoup de partages aujourd’hui. Ton retour partira tout seul plus tard.',conseilPrive:'Il reste dans ton carnet.',
+      statutTitre:'Partagée avec la tribu',statutSous:'Ce que voient ceux qui ouvrent la fiche du spot.',chargement:'Chargement…',statutIndispo:'État indisponible pour l’instant.',
+      'st.visible':'Visible sur la fiche du spot','st.masque':'Masquée : {0}','st.conseil.attente':'Conseil en relecture','st.conseil.publie':'Conseil publié',
+      'st.conseil.refuse':'Conseil non publié : {0}','st.conseil.masque':'Conseil masqué : {0}','st.photos.validees':'Photos visibles : {0}','st.photos.attente':'Photos en vérification : {0}',
+      'st.photos.refusee':'Photo non publiée : {0}',retirer:'Retirer de la tribu',retirerConfirmer:'Oui, retirer',retirerAide:'Il disparaît de la fiche du spot, photos comprises. Il reste dans ton carnet.',
+      retire:'Retiré de la tribu. Il reste dans ton carnet.',
+      'm.danger':'conseil jugé risqué','m.faux':'information fausse','m.insulte':'propos blessants','m.perso':'informations personnelles','m.pub':'publicité',
+      'm.hors_sujet':'hors sujet','m.photo_personne':'une personne est reconnaissable','m.photo_qualite':'photo peu lisible','m.delai':'pas relu à temps',
+      'm.signalements':'plusieurs signalements','m.autre':'contraire aux règles',
       maSession:'Ma session',aucunChoix:'Aucune condition notée'
     },
     en:{
@@ -265,7 +307,16 @@
       'err.retours_fermes':'Sharing is paused. Your session stays in your logbook.','err.rate_limited':'Too many at once. Try again later.',
       'err.compte_restreint':'Your account can no longer share. Write to us.','err.regles_requises':'Tick the box to share.','err.compte':'Sign in again to share.','err.pseudo_requis':'Choose a nickname in your profile first.',
       'err.autre':'Sharing didn’t work. Your session stays in your logbook.',
-      raconter:'Tell it','carnet.prive':'Logged','carnet.file':'Waiting to send','carnet.envoye':'Shared','carnet.refuse':'Not published',
+      raconter:'Tell it','carnet.prive':'Private','carnet.file':'Waiting to send','carnet.envoye':'Shared','carnet.refuse':'Not published','carnet.masque':'Hidden',
+      'err.retours_pleins':'Lots of shares today. Your report will go out by itself later.',conseilPrive:'It stays in your logbook.',
+      statutTitre:'Shared with the tribe',statutSous:'What people see when they open the spot page.',chargement:'Loading…',statutIndispo:'Status unavailable for now.',
+      'st.visible':'Visible on the spot page','st.masque':'Hidden: {0}','st.conseil.attente':'Tip being reviewed','st.conseil.publie':'Tip published',
+      'st.conseil.refuse':'Tip not published: {0}','st.conseil.masque':'Tip hidden: {0}','st.photos.validees':'Photos visible: {0}','st.photos.attente':'Photos being checked: {0}',
+      'st.photos.refusee':'Photo not published: {0}',retirer:'Remove from the tribe',retirerConfirmer:'Yes, remove it',retirerAide:'It leaves the spot page, photos included. It stays in your logbook.',
+      retire:'Removed from the tribe. It stays in your logbook.',
+      'm.danger':'tip judged risky','m.faux':'false information','m.insulte':'hurtful words','m.perso':'personal information','m.pub':'advertising',
+      'm.hors_sujet':'off topic','m.photo_personne':'a person can be recognized','m.photo_qualite':'photo hard to read','m.delai':'not reviewed in time',
+      'm.signalements':'several reports','m.autre':'against the rules',
       maSession:'My session',aucunChoix:'No conditions noted'
     },
     es:{
@@ -300,7 +351,16 @@
       'err.retours_fermes':'Compartir está en pausa. Tu sesión sigue en tu cuaderno.','err.rate_limited':'Demasiados envíos seguidos. Inténtalo más tarde.',
       'err.compte_restreint':'Tu cuenta ya no puede compartir. Escríbenos.','err.regles_requises':'Marca la casilla para compartir.','err.compte':'Vuelve a conectarte para compartir.','err.pseudo_requis':'Elige primero un apodo en tu perfil.',
       'err.autre':'No se pudo compartir. Tu sesión sigue en tu cuaderno.',
-      raconter:'Contar','carnet.prive':'Contada','carnet.file':'Envío pendiente','carnet.envoye':'Compartida','carnet.refuse':'No publicada',
+      raconter:'Contar','carnet.prive':'Privada','carnet.file':'Envío pendiente','carnet.envoye':'Compartida','carnet.refuse':'No publicada','carnet.masque':'Oculta',
+      'err.retours_pleins':'Muchas publicaciones hoy. Tu experiencia saldrá sola más tarde.',conseilPrive:'Se queda en tu cuaderno.',
+      statutTitre:'Compartida con la tribu',statutSous:'Lo que ven quienes abren la ficha del spot.',chargement:'Cargando…',statutIndispo:'Estado no disponible por ahora.',
+      'st.visible':'Visible en la ficha del spot','st.masque':'Oculta: {0}','st.conseil.attente':'Consejo en revisión','st.conseil.publie':'Consejo publicado',
+      'st.conseil.refuse':'Consejo no publicado: {0}','st.conseil.masque':'Consejo oculto: {0}','st.photos.validees':'Fotos visibles: {0}','st.photos.attente':'Fotos en revisión: {0}',
+      'st.photos.refusee':'Foto no publicada: {0}',retirer:'Retirar de la tribu',retirerConfirmer:'Sí, retirar',retirerAide:'Desaparece de la ficha del spot, fotos incluidas. Se queda en tu cuaderno.',
+      retire:'Retirada de la tribu. Se queda en tu cuaderno.',
+      'm.danger':'consejo considerado arriesgado','m.faux':'información falsa','m.insulte':'palabras hirientes','m.perso':'datos personales','m.pub':'publicidad',
+      'm.hors_sujet':'fuera de tema','m.photo_personne':'se reconoce a una persona','m.photo_qualite':'foto poco legible','m.delai':'no revisado a tiempo',
+      'm.signalements':'varias denuncias','m.autre':'contrario a las normas',
       maSession:'Mi sesión',aucunChoix:'Sin condiciones anotadas'
     }
   };
@@ -316,5 +376,5 @@
 
   return {V,ACTIVITES,NIVEAUX,MOMENTS,RESSENTIS,QUESTIONS,POINTS,ALERTES,MOTS_RASSURANTS,MAX,REGLES_VERSION,AGE_MIN,LANGS,TEXTES:T,CHAMPS_ENVOI,
     questionsPour,pointsPour,alertesPour,jour,estJour,hier,jourValide,ecartJours,momentDe,nouvelId,jourSession,peutRaconter,etatCarnet,
-    brouillon,nettoyerConseil,bascule,normaliser,manquants,valider,versServeur,lireReponse,fileAjouter,fileRetirer,tailleCible,photosRestantes,t,anonyme};
+    brouillon,nettoyerConseil,bascule,normaliser,manquants,valider,versServeur,lireReponse,lireMiens,appliquerStatut,MOTIFS,fileAjouter,fileRetirer,tailleCible,photosRestantes,t,anonyme};
 });

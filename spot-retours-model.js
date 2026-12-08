@@ -179,6 +179,7 @@
     return {ok:true,corps:out};
   }
   const pseudoValide=p=>typeof p==='string'&&PSEUDO.test(p);
+  const ridValide=id=>typeof id==='string'&&RID.test(id);
   /* Une session du carnet sur ce spot, encore à raconter (30 jours) : « Sois le premier à raconter » l'ouvre. */
   function sessionARaconter(sessions,spotId,now){
     if(!Array.isArray(sessions)||!SR)return null;
@@ -297,6 +298,6 @@
 
   return {ACTIVITES,NIVEAUX,MOMENTS,RESSENTIS,CHOIX,POINTS,ALERTES,MOTIFS,NOTE_MIN,PAGE,LANGS,TEXTES:T,
     retourPublic,lireLecture,lireEtat,synthese,sansMasques,parNiveau,ajouterPage,prudence,plusCite,questionTaille,chiffres,ressentiDe,
-    vueChapitre,carte24h,ligneSecurite,filtreDefaut,basculerMerci,lirePasseport,lireProfilMoi,corpsProfil,pseudoValide,sessionARaconter,
+    vueChapitre,carte24h,ligneSecurite,filtreDefaut,basculerMerci,lirePasseport,lireProfilMoi,corpsProfil,pseudoValide,ridValide,sessionARaconter,
     t,valeur,quand,nombre};
 });

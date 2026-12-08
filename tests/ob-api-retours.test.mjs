@@ -256,19 +256,57 @@ test('signalements : 3 comptes masquent le retour, les signalements sans compte 
   assert.equal((await s3.call('POST', '/api/v1/retours/signaler', { retour: y.id, motif: 'jaloux' })).status, 400);
 });
 
-test('masquer un auteur : par empreinte publique seulement, réversible, jamais soi-même', async () => {
+test('masquer un auteur : par l’id du retour, le serveur filtre la lecture, réversible, jamais soi-même', async () => {
   const w = createWorker(), env = await retEnv();
   const a = await membre(w, env, 'lea@example.com'), b = await membre(w, env, 'marco@example.com');
-  await a.call('POST', '/api/v1/retours', corps());
-  await b.call('POST', '/api/v1/retours', corps({ spot: SPOT_AUTRE }));
-  const h = (await lire(b)).data.recents[0].auteur.h;
-  assert.deepEqual((await b.call('POST', '/api/v1/blocages', { auteur: h })).data, { auteurs: [h] });
-  assert.deepEqual((await b.call('GET', '/api/v1/blocages')).data, { auteurs: [h] });
-  assert.deepEqual((await b.call('POST', '/api/v1/blocages', { auteur: h, masque: false })).data, { auteurs: [] });
-  const moi = (await lire(b, SPOT_AUTRE)).data.recents[0].auteur.h;
-  assert.equal((await b.call('POST', '/api/v1/blocages', { auteur: moi })).status, 400);
+  const x1 = corps(), x2 = corps({ spot: SPOT_AUTRE });
+  await a.call('POST', '/api/v1/retours', x1);
+  await a.call('POST', '/api/v1/retours', x2);
+  const y = corps({ spot: SPOT_AUTRE, date: '2026-12-06' });
+  await b.call('POST', '/api/v1/retours', y);
+  const avant = await lire(b);
+  assert.equal(avant.res.headers.get('cache-control'), 'private, no-store', 'avec un compte : jamais de cache partagé');
+  const bl = await b.call('POST', '/api/v1/blocages', { retour: x1.id });
+  assert.equal(bl.status, 200); assert.equal(bl.data.auteurs.length, 1);
+  const cle = bl.data.auteurs[0];
+  assert.match(cle, /^[0-9a-f]{20}$/);
+  assert.notEqual(cle, avant.data.recents[0].auteur.h, 'la clé de masque n’est jamais une empreinte publique');
+  assert.deepEqual((await b.call('GET', '/api/v1/blocages')).data, { auteurs: [cle] });
+  // Le serveur retire lui-même tous les retours (non signés) de cet auteur, sur tous les spots ; les siens restent.
+  assert.deepEqual((await lire(b)).data.recents, []);
+  assert.deepEqual((await lire(b, SPOT_AUTRE)).data.recents.map((r) => r.id), [y.id]);
+  const anon = device(w, env, { origin: null, ip: '203.0.113.77' });
+  assert.equal((await lire(anon)).data.recents.length, 1, 'les autres lecteurs voient toujours le retour');
+  assert.deepEqual((await b.call('POST', '/api/v1/blocages', { auteur: cle, masque: false })).data, { auteurs: [] });
+  assert.equal((await lire(b)).data.recents.length, 1);
+  await b.call('POST', '/api/v1/blocages', { retour: x1.id });
+  assert.deepEqual((await b.call('POST', '/api/v1/blocages', { tous: true, masque: false })).data, { auteurs: [] });
+  assert.equal((await b.call('POST', '/api/v1/blocages', { retour: y.id })).status, 400, 'jamais soi-même');
+  assert.equal((await b.call('POST', '/api/v1/blocages', { retour: rid() })).status, 404);
   assert.equal((await b.call('POST', '/api/v1/blocages', { auteur: 'pas-une-empreinte' })).status, 400);
+  assert.equal((await b.call('POST', '/api/v1/blocages', { auteur: avant.data.recents[0].auteur.h })).status, 400, 'une empreinte publique ne sert plus à masquer');
   assert.ok(!JSON.stringify(env.DB.raw.prepare('SELECT * FROM blocages').all()).includes(await subDe('lea@example.com')));
+});
+
+test('vie privée : un retour non signé ne partage AUCUN champ d’auteur avec les retours signés (ni avec les autres non signés)', async () => {
+  const w = createWorker(), env = await retEnv();
+  const a = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), b = await membre(w, env, 'marco@example.com');
+  const s1 = corps({ signe: true });
+  const n1 = corps({ date: '2026-12-05' }), n2 = corps({ spot: SPOT_AUTRE, date: '2026-12-05' });
+  for (const x of [s1, n1, n2]) assert.equal((await a.call('POST', '/api/v1/retours', x)).status, 201); // 3 par minute au plus
+  const anon = device(w, env, { origin: null, ip: '203.0.113.78' });
+  const tous = [...(await lire(anon)).data.recents, ...(await lire(anon, SPOT_AUTRE)).data.recents];
+  const par = Object.fromEntries(tous.map((r) => [r.id, r.auteur]));
+  assert.equal(par[s1.id].pseudo, 'Lea_surf');
+  for (const n of [n1, n2]) {
+    assert.equal(par[n.id].pseudo, null); assert.equal(par[n.id].fondateur, false);
+    assert.notEqual(par[n.id].h, par[s1.id].h);
+  }
+  assert.notEqual(par[n1.id].h, par[n2.id].h, 'deux retours anonymes de la même personne ne se relient pas');
+  // Masquer depuis un retour anonyme ne fait pas disparaître ses retours signés (sinon le masque trahirait le pseudo).
+  await b.call('POST', '/api/v1/blocages', { retour: n1.id });
+  const vus = [...(await lire(b)).data.recents, ...(await lire(b, SPOT_AUTRE)).data.recents].map((r) => r.id).sort();
+  assert.deepEqual(vus, [s1.id]);
 });
 
 test('profil public = passeport : pseudo unique, spots des retours SIGNÉS seulement, badge fondateur', async () => {
@@ -343,6 +381,9 @@ test('photos : fermées sans la liaison R2 ; sinon 1 à 3 par retour, type et ta
   assert.deepEqual(pub, [{ id: dem.data.photo, url: `/api/v1/retours/photo?id=${dem.data.photo}` }]);
   const img = await anon.call('GET', pub[0].url);
   assert.equal(img.status, 200); assert.equal(img.res.headers.get('content-type'), 'image/jpeg'); assert.equal(img.res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(img.res.headers.get('cross-origin-resource-policy'), 'cross-origin', 'lisible par l’app iPhone (capacitor://localhost)');
+  assert.equal(img.res.headers.get('cache-control'), 'public, max-age=300', 'une photo retirée ne reste pas une journée en cache');
+  assert.equal(vue.res.headers.get('cross-origin-resource-policy'), 'same-site', 'la file de modération reste du même site');
   // Trois au plus ; une photo refusée libère sa place.
   const d2 = await d.call('POST', '/api/v1/retours/photos/demande', { retour: x.id, type: 'image/png', octets: 10 });
   const d3 = await d.call('POST', '/api/v1/retours/photos/demande', { retour: x.id, type: 'image/webp', octets: 10 });
@@ -350,6 +391,8 @@ test('photos : fermées sans la liaison R2 ; sinon 1 à 3 par retour, type et ta
   assert.deepEqual((await d.call('POST', '/api/v1/retours/photos/demande', { retour: x.id, type: 'image/jpeg', octets: 10 })).data, { error: 'photos_completes' });
   await owner.call('POST', '/api/v1/moderation', { action: 'refuser_photo', cible: dem.data.photo, motif: 'photo_personne' });
   assert.equal(r2.m.size, 0, 'photo refusée effacée de R2');
+  const revalider = await owner.call('POST', '/api/v1/moderation', { action: 'valider_photo', cible: dem.data.photo });
+  assert.deepEqual([revalider.status, revalider.data.error], [409, 'photo_refusee'], 'une photo refusée (déjà effacée) ne se valide plus');
   assert.deepEqual((await lire(anon)).data.recents[0].photos, []);
   const miens = (await d.call('GET', '/api/v1/retours/miens')).data.retours[0].photos;
   assert.deepEqual(miens.map((p) => [p.etat, p.motif]), [['refusee', 'photo_personne']]);
@@ -411,8 +454,7 @@ test('suppression du compte : retours, photos (R2 compris), mercis, signalements
   await b.call('POST', '/api/v1/retours/merci', { retour: x.id });
   await d.call('POST', '/api/v1/retours/signaler', { retour: y.id, motif: 'faux' });
   await b.call('POST', '/api/v1/retours/signaler', { retour: x.id, motif: 'faux' });
-  const hb = (await lire(d, SPOT_AUTRE)).data.recents[0].auteur.h;
-  await d.call('POST', '/api/v1/blocages', { auteur: hb });
+  assert.equal((await d.call('POST', '/api/v1/blocages', { retour: y.id })).status, 200);
   const dem = await d.call('POST', '/api/v1/retours/photos/demande', { retour: x.id, type: 'image/jpeg', octets: 200 });
   await w.fetch(new Request('http://localhost:8787' + dem.data.envoi, { method: 'PUT', body: jpegAvecExif(),
     headers: { origin: ORIGIN, 'x-ob-csrf': '1', 'content-type': 'image/jpeg', cookie: Object.entries(d.jar).map(([k, v]) => `${k}=${v}`).join('; ') } }), env);

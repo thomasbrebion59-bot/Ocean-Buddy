@@ -1223,7 +1223,14 @@ function detailShowPage(page,o){
     document.body.classList.toggle('fx-paged',!!page);
     /* La rangée des sujets était cachée (accueil) : l'étiquette du sujet ouvert est ramenée dans le champ, sans glissé. */
     var bar=page&&document.getElementById('dTabs'),act=bar&&bar.querySelector('.dtab.active');
-    if(act&&bar.scrollTo&&bar.getClientRects().length)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:'auto'});
+    /* Jamais un onglet coupé en pleine lettre à gauche (« é ●●● ») : on cale le bord gauche sur le début de l'onglet
+       précédent s'il tient en entier avec l'onglet ouvert, sinon sur le début de l'onglet ouvert. */
+    if(act&&bar.scrollTo&&bar.getClientRects().length){
+      var br=bar.getBoundingClientRect(),pad=parseFloat(getComputedStyle(bar).paddingLeft)||0,x=function(el){return bar.scrollLeft+el.getBoundingClientRect().left-br.left-pad;};
+      var prev=act.previousElementSibling,left=x(act);
+      if(prev&&prev.classList.contains('dtab')&&prev.getClientRects().length&&act.getBoundingClientRect().right-prev.getBoundingClientRect().left<=bar.clientWidth-2*pad)left=x(prev);
+      bar.scrollTo({left:Math.max(0,Math.round(left)),behavior:'auto'});
+    }
   }
   function told(){try{window.dispatchEvent(new CustomEvent('ocean:fiche-page',{detail:page}));}catch(e){}}
   /* Lecteurs d'écran (revue du 29 nov. 2026) : la page d'un sujet est une région nommée par son titre (#dPageTitle, lu

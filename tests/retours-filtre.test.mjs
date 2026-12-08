@@ -149,6 +149,24 @@ test('photos : métadonnées retirées (EXIF, position GPS, commentaires, XMP) a
   assert.equal(w.octets[20] & 0x0c, 0); // drapeaux EXIF et XMP de VP8X remis à zéro
 });
 
+test('photos : JPEG coupé au premier EOI (image MPF, vidéo Motion Photo, bloc de fin avec EXIF GPS retirés)', () => {
+  const seg = (m, payload) => { const n = payload.length + 2; return [0xff, m, n >> 8, n & 0xff, ...payload]; };
+  // Deux balayages (JPEG progressif) avec un octet échappé FF00 et un marqueur RST dans les données, puis EOI,
+  // puis une deuxième image complète portant son propre EXIF GPS, puis un bloc de fin à la Samsung.
+  const suite = bytes([0xff, 0xd8], seg(0xe1, txt('Exif\0\0GPS 48.85 2.35')), seg(0xda, [1, 2]), [9, 0xff, 0xd9]);
+  const img = bytes([0xff, 0xd8], seg(0xe0, txt('JFIF\0\x01\x01\0\0\x01\0\x01\0\0')), seg(0xdb, new Array(20).fill(1)),
+    seg(0xda, [1, 2, 3]), [7, 0xff, 0x00, 7, 0xff, 0xd0, 7], seg(0xc4, [5, 5, 5]), seg(0xe1, txt('Exif\0\0GPS cache')), seg(0xda, [4, 5]), [8, 8],
+    [0xff, 0xd9], suite, txt('SEFHGPS 43.66 -1.44 Motion'));
+  const j = nettoyerImage(img, 'image/jpeg');
+  assert.ok(j.ok);
+  assert.ok(!contient(j.octets, 'GPS')); assert.ok(!contient(j.octets, 'Exif')); assert.ok(!contient(j.octets, 'SEFH'));
+  assert.deepEqual([...j.octets.subarray(-2)], [0xff, 0xd9]);
+  const fois = (motif) => { let n = 0; for (let i = 0; i + 1 < j.octets.length; i++) if (j.octets[i] === motif[0] && j.octets[i + 1] === motif[1]) n++; return n; };
+  assert.equal(fois([0xff, 0xd8]), 1, 'une seule image'); assert.equal(fois([0xff, 0xd9]), 1);
+  assert.equal(fois([0xff, 0xda]), 2, 'les deux balayages du JPEG progressif sont gardés');
+  assert.equal(fois([0xff, 0x00]), 1, 'octet échappé gardé'); assert.equal(fois([0xff, 0xd0]), 1, 'RST gardé');
+});
+
 test('liste des spots du serveur : identique au catalogue (relancer build-spot-ids.mjs sinon), danger inconnu = 4', async () => {
   const catalogue = JSON.parse(readFileSync(join(serverDir, '..', '..', 'data', 'catalog.json'), 'utf8'));
   assert.equal(readFileSync(join(serverDir, 'src', 'spots-retours.js'), 'utf8'), texteModule(construireSpots(catalogue)));

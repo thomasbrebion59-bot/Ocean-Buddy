@@ -190,7 +190,8 @@
         +ligne(t('points'),M.pointsPour(r.activite).map(id=>pastille('points',id,t('p.'+id),r.points.includes(id))).join(''),t('troisMax'));
     }else{
       const reste=M.MAX.conseil-M.nettoyerConseil(r.conseil).length;
-      corps=`<label class="sr-l" for="srConseil">${esc(t('conseil'))} <small>${esc(t('facultatif'))}</small></label>
+      /* Partage fermé : le conseil reste une note du carnet, et on le dit (personne d'autre ne le lira). */
+      corps=`<label class="sr-l" for="srConseil">${esc(t('conseil'))} <small>${esc(t('facultatif'))}${etat.ouvert?'':' · '+esc(t('conseilPrive'))}</small></label>
         <textarea id="srConseil" class="sr-conseil" maxlength="${M.MAX.conseil}" rows="2" placeholder="${esc(t('conseilExemple'))}">${esc(r.conseil)}</textarea>
         <div class="sr-compte" aria-live="polite">${reste}</div>`
         +(photosPossibles()?`<div class="sr-l">${esc(t('photos'))} <small>${etat.blobs.length} / ${M.MAX.photos}</small></div>
@@ -276,6 +277,7 @@
     if(a==='garder'||a==='partager'){const ok=await garder();if(!ok)return;if(a==='garder'){window.toast?.(t('enregistre'));fermer();}else vuePartage();return;}
     if(a==='connecter'){const after=etat.apres;etat.apres=null;fermer();try{window.OceanAccount?.open?.();}catch(_){}try{after?.();}catch(_){}return;}
     if(a==='envoyer'){await partager();return;}
+    if(a==='retirer'){await retirer(b);return;}
   }
 
   /* Range le retour dans la session du carnet (privé), avec le nombre de photos réellement gardées. */
@@ -352,7 +354,7 @@
       const plus=[s.retour.photos?t('photosVerif'):'',s.retour.conseil?t('conseilVerif'):''].filter(Boolean).join(' ');
       window.toast?.(t('envoye')+(plus?' '+plus:''),4200);fermer();return;
     }
-    if(res.etat==='file'){window.toast?.(t('enFile'),3600);fermer();return;}
+    if(res.etat==='file'){window.toast?.(res.raison==='retours_pleins'?t('err.retours_pleins'):t('enFile'),3600);fermer();return;}
     if(res.raison==='regles_requises'&&etat.profil)etat.profil.aJour=false;
     vuePartage(t('err.'+res.raison)!=='err.'+res.raison?t('err.'+res.raison):t('err.autre'));
   }
@@ -413,7 +415,7 @@
   function vider(){
     if(vidage||!serveurPossible()||!compteLie()||!navigator.onLine)return vidage;
     const file=readJSON(FILE_KEY,[]);if(!file.length)return null;
-    vidage=(async()=>{for(const it of file){const res=await envoyer(it);if(res.etat==='file'&&res.raison==='reseau')break;}})().finally(()=>{vidage=null;});
+    vidage=(async()=>{for(const it of file){const res=await envoyer(it);if(res.etat==='file'&&(res.raison==='reseau'||res.raison==='retours_pleins'))break;}})().finally(()=>{vidage=null;});
     return vidage;
   }
 
@@ -433,10 +435,95 @@
   }
   /* Après « J'ai surfé ici » : la feuille monte sur la fiche ; « apres » est appelé à la fermeture. */
   function proposer(session,opts){return ouvrir(session,opts);}
-  /* Depuis le carnet : session racontée → aperçu (et partage si ouvert) ; sinon la feuille. */
+  /* ---------- un retour déjà partagé : son état sur le serveur, et « Retirer de la tribu » ---------- */
+  let miensMem=null;
+  async function lireMiens(force){
+    if(!serveurPossible()||!compteLie())return null;
+    if(!force&&miensMem&&Date.now()-miensMem.t<6e4)return miensMem.v;
+    const r=await appel('/retours/miens');
+    if(r.status!==200)return null;
+    miensMem={t:Date.now(),v:M.lireMiens(r.data)};
+    return miensMem.v;
+  }
+  /* Range l'état lu (masqué, conseil refusé…) dans le carnet ; rend true si quelque chose a changé. */
+  function rangerStatuts(miens){
+    let change=false;
+    for(const s of carnet()){
+      const p=s&&s.retour&&s.retour.partage;if(!p||p.etat!=='envoye'||!miens[s.retour.id])continue;
+      const n=M.appliquerStatut(p,miens[s.retour.id]);
+      if(JSON.stringify(n)!==JSON.stringify(p)){s.retour.partage=n;change=true;}
+    }
+    return change;
+  }
+  /* Au passage sur le Profil : le carnet montre « Masquée » si la modération a masqué un retour partagé. */
+  async function majStatuts(){
+    if(!carnet().some(s=>s&&s.retour&&s.retour.partage&&s.retour.partage.etat==='envoye'))return;
+    const m=await lireMiens(false);if(m&&rangerStatuts(m))enregistrer();
+  }
+  addEventListener('ocean:navigate',e=>{if(e.detail==='profile')majStatuts().catch(()=>{});});
+
+  function statutHtml(st){
+    if(!st)return `<p class="sr-aide">${esc(t('statutIndispo'))}</p>`;
+    const m=x=>t('m.'+(x||'autre'));
+    const l=[];
+    l.push(st.etat==='masque'?`<li class="is-alerte">${esc(t('st.masque',m(st.motif)))}</li>`:`<li class="is-ok">${esc(t('st.visible'))}</li>`);
+    if(st.conseil==='attente'||st.conseil==='publie')l.push(`<li>${esc(t('st.conseil.'+st.conseil))}</li>`);
+    if(st.conseil==='refuse'||st.conseil==='masque')l.push(`<li class="is-alerte">${esc(t('st.conseil.'+st.conseil,m(st.motif)))}</li>`);
+    if(st.photos.validees)l.push(`<li>${esc(t('st.photos.validees',st.photos.validees))}</li>`);
+    if(st.photos.attente)l.push(`<li>${esc(t('st.photos.attente',st.photos.attente))}</li>`);
+    for(const x of st.photos.refusees)l.push(`<li class="is-alerte">${esc(t('st.photos.refusee',m(x)))}</li>`);
+    return `<ul class="sr-statut">${l.join('')}</ul>`;
+  }
+  function vueStatut(s){
+    cadre();
+    etat={cle:cle(s),spotId:s.id,nomSpot:nomSpot(s),activites:[],r:null,etape:6,blobs:[],urls:[],ouvert:null,age:false,signe:false,confirmer:false};
+    const lie=compteLie();
+    $('.sr-zone',wrap).innerHTML=`
+      <header class="sr-tete">
+        <div class="sr-sur"><span>${esc(etat.nomSpot)}</span></div>
+        <h2 id="srTitre" tabindex="-1">${esc(t('statutTitre'))}</h2>
+        <p class="sr-sous">${esc(t('statutSous'))}</p>
+        <button type="button" class="sr-x" data-act="fermer" aria-label="${esc(t('fermer'))}">${IC.x}</button>
+      </header>
+      <div class="sr-corps">${resume(s.retour)}<div class="sr-statut-zone" aria-live="polite">${lie?`<p class="sr-aide">${esc(t('chargement'))}</p>`:`<p class="sr-msg is-info">${esc(t('compteRequis'))}</p>`}</div>
+        <p class="sr-aide sr-retirer-aide" hidden>${esc(t('retirerAide'))}</p></div>
+      <footer class="sr-pied">${lie?`<button type="button" class="sr-cta is-doux" data-act="retirer">${esc(t('retirer'))}</button>`:`<button type="button" class="sr-cta" data-act="connecter">${esc(t('seConnecter'))}</button>`}<button type="button" class="sr-lien" data-act="fermer">${esc(t('fermer'))}</button></footer>`;
+    entrer();focusTitre();
+    if(!lie)return;
+    const k=etat.cle;
+    lireMiens(true).then(m=>{
+      if(!etat||etat.cle!==k||etat.etape!==6)return;
+      const st=m?m[s.retour.id]:null;
+      const z=$('.sr-statut-zone',wrap);if(z)z.innerHTML=statutHtml(st||null);
+      if(m&&rangerStatuts(m))enregistrer();
+    }).catch(()=>{});
+  }
+  /* Deux gestes : le premier montre ce qui va se passer, le second retire (POST /retours/retirer, photos comprises). */
+  async function retirer(b){
+    const s=trouver(etat.cle);if(!s||!s.retour)return;
+    if(!etat.confirmer){
+      etat.confirmer=true;b.textContent=t('retirerConfirmer');b.classList.remove('is-doux');b.classList.add('is-danger');
+      const a=$('.sr-retirer-aide',wrap);if(a)a.hidden=false;return;
+    }
+    b.disabled=true;b.classList.add('is-busy');
+    const r=await appel('/retours/retirer',{method:'POST',body:{id:s.retour.id}});
+    if(!wrap)return;
+    if(r.status===200||r.status===404){
+      delete s.retour.partage;
+      writeJSON(FILE_KEY,M.fileRetirer(readJSON(FILE_KEY,[]),s.retour.id));
+      miensMem=null;enregistrer();
+      window.toast?.(t('retire'),3600);fermer();return;
+    }
+    b.disabled=false;b.classList.remove('is-busy');
+    window.toast?.(r.status===401?t('err.compte'):t('err.autre'),3600);
+  }
+
+  /* Depuis le carnet : session partagée → son état et « Retirer de la tribu » ; racontée → aperçu (et partage si ouvert) ;
+     sinon la feuille. */
   async function depuisCarnet(k){
     const s=trouver(k);if(!s)return;
     if(!s.retour){if(M.peutRaconter(s,Date.now()))ouvrir(s);return;}
+    if(s.retour.partage&&s.retour.partage.etat==='envoye'){vueStatut(s);return;}
     ouvrir(s,{etape:4});
     const ok=await ouvert(s.id);
     if(!etat||etat.cle!==k)return;

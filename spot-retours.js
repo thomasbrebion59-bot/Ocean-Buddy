@@ -28,7 +28,10 @@
   const writeJSON=(k,v,st=localStorage)=>{try{st.setItem(k,JSON.stringify(v));}catch(_){}};
   /* Clés : préférences de la personne (suivent l'effacement des données « oceanbuddy_ ») ; cache de lecture en « ob_ »
      (trop gros pour la copie native, effacé par privacy.js). */
-  const MASQUES_KEY='oceanbuddy_retours_masques_v1',MERCIS_KEY='oceanbuddy_retours_mercis_v1',CACHE_KEY='ob_retours_cache_v1';
+  /* Masques : MASQUES_KEY garde les empreintes publiques masquées sur CET appareil (filtre immédiat, même sans compte) ;
+     ATTENTE_KEY les ids de retours masqués sans compte, envoyés à POST /blocages {retour} à la connexion. Le serveur
+     retrouve l'auteur lui-même et filtre la lecture : l'empreinte d'un retour non signé est propre à ce retour. */
+  const MASQUES_KEY='oceanbuddy_retours_masques_v1',ATTENTE_KEY='oceanbuddy_retours_masques_attente_v1',MERCIS_KEY='oceanbuddy_retours_mercis_v1',CACHE_KEY='ob_retours_cache_v1';
   const ETAT_KEY='ob_retours_ouvert_vue',DEMO_KEY='ob_retours_demo',ESSAI_KEY='ob_retours_essai';
   const reduced=()=>document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -103,13 +106,25 @@
     lectures.set(k,{t:Date.now(),v});
     return v;
   }
-  const masques=()=>readJSON(MASQUES_KEY,[]);
+  const masques=()=>{const l=readJSON(MASQUES_KEY,[]);return Array.isArray(l)?l.filter(h=>typeof h==='string'):[];};
+  const enAttente=()=>{const l=readJSON(ATTENTE_KEY,[]);return Array.isArray(l)?l.filter(x=>M.ridValide(x)):[];};
   const mesMercis=()=>new Set(readJSON(MERCIS_KEY,[]));
-  let blocagesLus=false;
+  /* Masques gardés par le serveur (clés opaques, jamais des empreintes publiques) : servent au compte et à « Tout réafficher ». */
+  let masquesServeur=[],blocagesLus=false;
   async function syncBlocages(){
-    if(blocagesLus||!compteLie())return;blocagesLus=true;
-    const r=await appel('/blocages');
-    if(r.status===200&&r.data&&Array.isArray(r.data.auteurs))writeJSON(MASQUES_KEY,r.data.auteurs.filter(h=>/^[0-9a-f]{20}$/.test(h)).slice(0,500));
+    if(!compteLie())return;
+    const attente=enAttente();
+    if(blocagesLus&&!attente.length)return;
+    blocagesLus=true;
+    let r=null;
+    for(const id of attente){
+      r=await appel('/blocages',{method:'POST',body:{retour:id,masque:true}});
+      if(r.status===0||r.status===401||r.status===429||r.status>=500)break;
+      writeJSON(ATTENTE_KEY,enAttente().filter(x=>x!==id));
+    }
+    if(attente.length)lectures.clear();
+    if(!r||r.status!==200)r=await appel('/blocages');
+    if(r.status===200&&r.data&&Array.isArray(r.data.auteurs))masquesServeur=r.data.auteurs.filter(h=>typeof h==='string'&&/^[0-9a-f]{20}$/.test(h)).slice(0,500);
   }
 
   /* ---------- contexte du spot ouvert ---------- */
@@ -314,12 +329,15 @@
     if(res.status===200&&res.data){writeJSON(MERCIS_KEY,M.basculerMerci([...mesMercis()],r.id,res.data.merci===true));poser(res.data.merci===true,Number(res.data.mercis)||0);r.mercis=Number(res.data.mercis)||0;}
     else{poser(!oui,avant);if(res.status===401)demanderCompte();else window.toast?.(t('erreur'));}
   }
+  /* Masquer marche aussi sans compte (lecture libre) : tout de suite sur cet appareil, puis envoyé au serveur dès qu'un
+     compte est connecté, pour que le masque suive la personne et couvre les autres retours de cet auteur. */
   async function masquer(r){
-    if(!compteLie()){demanderCompte();return;}
     writeJSON(MASQUES_KEY,[...new Set([...masques(),r.auteur.h])].slice(-500));
     remplirListe();window.toast?.(t('masque'),3200);
-    const res=await appel('/blocages',{method:'POST',body:{auteur:r.auteur.h,masque:true}});
-    if(res.status===200&&res.data&&Array.isArray(res.data.auteurs))writeJSON(MASQUES_KEY,[...new Set([...masques(),...res.data.auteurs])].slice(-500));
+    if(!compteLie()){writeJSON(ATTENTE_KEY,[...new Set([...enAttente(),r.id])].slice(-100));return;}
+    const res=await appel('/blocages',{method:'POST',body:{retour:r.id,masque:true}});
+    if(res.status===200&&res.data&&Array.isArray(res.data.auteurs)){masquesServeur=res.data.auteurs.slice(0,500);lectures.clear();}
+    else if(res.status===0||res.status===429||res.status>=500)writeJSON(ATTENTE_KEY,[...new Set([...enAttente(),r.id])].slice(-100));
   }
 
   /* ---------- feuilles (même cadre que « Raconte ta session », session-retour.css) ---------- */
@@ -423,7 +441,7 @@
     const p=moi.profil||{pseudo:null,activites:[],niveau:niveauPerso()};
     const etat={pseudo:p.pseudo||'',activites:new Set(p.activites),niveau:p.niveau,age:false};
     const cree=!!moi.profil,besoinAge=!cree||!moi.aJour;
-    const nMasques=masques().length;
+    const nMasques=Math.max(masques().length,masquesServeur.length);
     $('.sr-zone',w).innerHTML=`${tete(t('monProfil'),t('monProfilSous'))}
       <div class="sr-corps">
         <label class="srt-champ"><span class="sr-l">${esc(t('pseudo'))}</span><input class="sr-date srt-pseudo" type="text" inputmode="text" autocapitalize="off" autocomplete="nickname" spellcheck="false" maxlength="20" value="${esc(etat.pseudo)}"><small>${esc(t('pseudoAide'))} ${esc(t('sansPseudo'))}</small></label>
@@ -442,8 +460,8 @@
       const a=e.target.closest('[data-srt-act-p]');if(a){const k=a.dataset.srtActP;etat.activites.has(k)?etat.activites.delete(k):etat.activites.add(k);a.setAttribute('aria-pressed',String(etat.activites.has(k)));return;}
       const n=e.target.closest('[data-srt-niv-p]');if(n){etat.niveau=etat.niveau===n.dataset.srtNivP?null:n.dataset.srtNivP;$$('[data-srt-niv-p]',w).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.srtNivP===etat.niveau)));return;}
       if(e.target.closest('[data-srt-reafficher]')){
-        const hs=masques();writeJSON(MASQUES_KEY,[]);e.target.closest('p').remove();window.toast?.(t('reaffiches'));
-        for(const h of hs)appel('/blocages',{method:'POST',body:{auteur:h,masque:false}});
+        writeJSON(MASQUES_KEY,[]);writeJSON(ATTENTE_KEY,[]);masquesServeur=[];lectures.clear();e.target.closest('p').remove();window.toast?.(t('reaffiches'));
+        appel('/blocages',{method:'POST',body:{tous:true,masque:false}});
         remplirListe();return;
       }
       if(e.target.closest('[data-srt-mon-pass]')){const ps=p.pseudo;fermerFeuille(true);ouvrirPasseport(ps);return;}

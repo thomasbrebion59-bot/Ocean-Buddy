@@ -57,7 +57,7 @@ Origine et CSRF : comme le compte. Site : cookie HttpOnly, en-tête `X-OB-CSRF: 
 
 ## 3. Lecture : `GET /retours?spot=hossegor&niveau=intermediaire`
 
-Paramètres : `spot` (obligatoire, identifiant du catalogue), `niveau` (`debutant`, `intermediaire`, `expert`, ou absent / `tous`), `apres` (curseur donné par `suite`), `n` (1 à 20, 10 par défaut). Réponse cachable (`cache-control: public, max-age=60`).
+Paramètres : `spot` (obligatoire, identifiant du catalogue), `niveau` (`debutant`, `intermediaire`, `expert`, ou absent / `tous`), `apres` (curseur donné par `suite`), `n` (1 à 20, 10 par défaut). Réponse cachable (`cache-control: public, max-age=60`) quand la requête n'a pas de compte ; avec un compte, `private, no-store` (la réponse retire les auteurs que cette personne a masqués).
 
 ```json
 {
@@ -107,7 +107,7 @@ Lecture des champs :
 - `alertes` (« À savoir ») d'abord, en couleur d'alerte, puis `points` (« Points forts »). Sur un spot au-dessus des repères de la personne (`SpotFitModel.fit` rend `stretch` ou `above`), l'app ouvre le chapitre sur le bandeau de prudence, puis « À savoir » et le ressenti des débutants ; la moyenne et les points forts viennent après.
 - `securite` : `null`, ou **une** ligne à poser dans le chapitre Sécurité : « Signalé par des membres ce mois-ci : courant fort. Non vérifié. » Elle ajoute de la prudence, elle ne retire jamais rien.
 - `jour` : `null` sans retour depuis 24 h (pas de carte), sinon la carte « Sur place ces dernières 24 h » (sous le bandeau de danger, jamais au-dessus).
-- `auteur.h` : empreinte publique de l'auteur (20 caractères). Sert à « Masquer cet auteur » : l'app retire elle-même les retours des auteurs masqués (la réponse est la même pour tous, donc cachable). Elle ne permet pas de retrouver le compte.
+- `auteur.h` : empreinte publique (20 caractères), qui ne permet pas de retrouver le compte. Retour **signé** : la même sur tous les retours signés de cette personne (elle va déjà avec le pseudo). Retour **non signé** : propre à ce retour ; rien ne le relie au pseudo ni aux autres retours de la même personne. L'app s'en sert seulement pour cacher tout de suite, sur l'appareil, un retour qu'on vient de masquer.
 - `auteur.pseudo` : `null` si le retour n'est pas signé. `auteur.fondateur` : badge « Membre fondateur », seulement sur un retour signé.
 - `conseil` : `null` tant que le fondateur ne l'a pas validé.
 - `photos` : seulement les photos **validées**. L'URL est relative au site.
@@ -170,16 +170,17 @@ Textes d'erreur conseillés : lien, e-mail, téléphone, « @ », coordonnées �
 - `POST /retours/retirer {"id"}` → `200 {"ok":true}` ; `404 introuvable` si ce n'est pas le sien. Effacé pour de vrai, photos comprises. Marche même quand les retours sont fermés.
 - `POST /retours/merci {"retour", "merci": true|false}` → `{ok, merci, mercis}` ; `403 propre_retour` ; `404 introuvable`. 100 par jour.
 - `POST /retours/signaler {"retour", "motif", "precision"?}` → `202 {"ok":true}`. Motifs : `danger` (« Conseil dangereux »), `faux` (« Faux ou trompeur »), `insulte` (« Insulte ou harcèlement »), `perso` (« Donnée personnelle »), `pub` (« Pub ou spam »), `autre`. `precision` : 300 caractères au plus. Sans compte : 5 par jour et par IP, et ils ne masquent jamais seuls. Avec compte : 10 par heure, 30 par jour. Masquage automatique : 3 comptes différents masquent le retour ; sur un spot à 3 ou 4 sur 4, un seul « Conseil dangereux » masque le conseil (les choix restent).
-- `GET /blocages` → `{auteurs:["<h>", …]}` ; `POST /blocages {"auteur":"<h>", "masque": true|false}` → même réponse. 30 par jour, 500 au plus. La liste suit le compte ; l'app filtre `recents` avec.
+- « Masquer cet auteur » : `POST /blocages {"retour":"r_…"}` → `{auteurs:["<clé>", …]}`. Le serveur retrouve l'auteur lui-même ; `400` sur son propre retour, `404` si le retour n'existe pas. Les clés rendues sont **opaques** (jamais égales à une empreinte publique) : elles servent seulement à rétablir. Ensuite `GET /retours` avec ce compte ne contient plus ses retours. Masquer depuis un retour signé cache ses retours signés ; depuis un retour non signé, ses retours non signés : un masque ne fait jamais disparaître l'autre « visage » de la personne, sinon il trahirait qui a écrit le retour anonyme.
+- Rétablir : `POST /blocages {"auteur":"<clé>","masque":false}`, ou tout : `{"tous":true,"masque":false}`. `GET /blocages` → `{auteurs:[…]}`. 30 par jour, 500 au plus. Sans compte, l'app masque sur l'appareil et envoie le masque à la connexion.
 
 ## 6. Photos (1 à 3 par retour)
 
-Photos invisibles au public tant que le fondateur ne les a pas validées. Le serveur vérifie le type réel par les octets et **retire les métadonnées** (EXIF, position GPS, XMP, commentaires) avant de stocker. L'app compresse avant l'envoi (JPEG, environ 1600 px de large ; 2 Mo au plus).
+Photos invisibles au public tant que le fondateur ne les a pas validées. Le serveur vérifie le type réel par les octets et **retire les métadonnées** (EXIF, position GPS, XMP, commentaires) avant de stocker ; un JPEG est coupé après sa première image (images MPF, vidéo des Motion Photos et blocs de fin retirés). L'app compresse avant l'envoi (JPEG, environ 1600 px de large ; 2 Mo au plus).
 
 1. `POST /retours/photos/demande {"retour", "type": "image/jpeg"|"image/png"|"image/webp", "octets": 812345}` → `201 {"photo":"p_…","rang":1,"envoi":"/api/v1/retours/photos?id=p_…","type","maxOctets","expireLe"}`. Seulement sur son propre retour visible, dans les 7 jours qui suivent sa publication. Erreurs : `503 photos_fermees`, `415 photo_type`, `413 photo_trop_lourde`, `404 introuvable`, `403 photos_closes`, `409 photos_completes`, `503 photos_pleines`, `429`.
 2. `PUT <envoi>` avec le corps binaire et `content-type` identique au type demandé, dans l'heure → `200 {"photo","etat":"attente"}`. Erreurs : `415 photo_type` (type réel différent ou image illisible), `413`, `409 envoi_expire` (déjà envoyée ou trop tard).
 3. L'auteur suit l'état dans `GET /retours/miens` (`attente`, `validee`, `refusee` avec motif). Une photo refusée libère sa place. Sans décision après 30 jours : refusée (`delai`) et effacée.
-4. Public : `GET /retours/photo?id=` sert seulement une photo validée d'un retour visible (`cache-control: public, max-age=86400`).
+4. Public : `GET /retours/photo?id=` sert seulement une photo validée d'un retour visible (`cache-control: public, max-age=300` : une photo retirée ou refusée ne reste pas en cache ; `cross-origin-resource-policy: cross-origin` pour que l'app iPhone, servie depuis `capacitor://localhost`, puisse l'afficher).
 
 ## 7. Profil public = passeport
 
@@ -192,7 +193,7 @@ Photos invisibles au public tant que le fondateur ne les a pas validées. Le ser
 ## 8. Modération (le fondateur seul)
 
 - `GET /moderation` → `{aModerer, conseils:[{retour, spot, danger, niveau, activite, texte, etat, etiquettes, creeLe}], masques:[…], photos:[{photo, retour, rang, spot, url, creeLe}], signalements:[{retour, spot, motif, precision, avecCompte, etatRetour, conseil, creeLe}]}`. Étiquettes d'aide : `prudence` (mots qui minimisent le danger), `pub`.
-- `POST /moderation {"action", "cible", "motif"?}`. Actions sur un retour (`cible` = id du retour) : `publier_conseil`, `refuser_conseil`, `masquer`, `retablir`, `classer_signalements`, `restreindre` (l'auteur ne peut plus publier), `lever`. Sur une photo (`cible` = id de photo) : `valider_photo`, `refuser_photo` (effacée de R2). Sur un spot (`cible` = id du spot) : `fermer_spot`, `ouvrir_spot`. Tout est inscrit au journal (jamais d'identifiant de compte).
+- `POST /moderation {"action", "cible", "motif"?}`. Actions sur un retour (`cible` = id du retour) : `publier_conseil`, `refuser_conseil`, `masquer`, `retablir`, `classer_signalements`, `restreindre` (l'auteur ne peut plus publier), `lever`. Sur une photo (`cible` = id de photo) : `valider_photo`, `refuser_photo` (effacée de R2 ; une photo refusée ne se valide plus : `409 photo_refusee`). Sur un spot (`cible` = id du spot) : `fermer_spot`, `ouvrir_spot`. Tout est inscrit au journal (jamais d'identifiant de compte).
 - `GET /moderation/page` : page servie par le Worker sur le site (pas dans l'app). Une carte par élément, deux gros boutons, le motif en une touche.
 - Pour tout autre compte, ces routes répondent `404`.
 

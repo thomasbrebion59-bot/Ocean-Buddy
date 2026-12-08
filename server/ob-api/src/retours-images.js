@@ -1,7 +1,7 @@
 // Photos des retours : vérification du type RÉEL (octets de tête) et retrait des métadonnées (EXIF, position GPS, XMP,
 // commentaires) avant tout stockage. Une photo garde sinon l'endroit exact et l'appareil : un spot « secret » ou le
 // domicile de quelqu'un se retrouverait public. Fonctions PURES sur des Uint8Array, sans dépendance.
-// JPEG : segments APP1 à APP15 et COM retirés avant les données d'image. PNG : blocs tEXt, zTXt, iTXt, eXIf, tIME retirés.
+// JPEG : segments APP1 à APP15 et COM retirés, tout ce qui suit le premier EOI coupé (MPF, Motion Photos, blocs de fin). PNG : blocs tEXt, zTXt, iTXt, eXIf, tIME retirés.
 // WebP : blocs EXIF et XMP retirés, drapeaux VP8X remis à zéro, taille RIFF recalculée.
 
 export const TYPES_PHOTO = ["image/jpeg", "image/png", "image/webp"];
@@ -38,7 +38,22 @@ function jpeg(b) {
     if (i + 4 > b.length) return null;
     const len = (b[i + 2] << 8) | b[i + 3];
     if (len < 2 || i + 2 + len > b.length) return null;
-    if (m === 0xda) { parts.push(b.subarray(i)); return concat(parts); } // début des données : le reste est l'image
+    if (m === 0xda) {
+      // Données compressées d'un balayage : jusqu'au prochain vrai marqueur (FF00 = octet échappé, FFD0 à FFD7 = RST,
+      // FFFF = remplissage). Ensuite on reprend la lecture des segments : un JPEG progressif enchaîne plusieurs balayages.
+      // Tout ce qui suit le premier EOI (images MPF, vidéo des Motion Photos, blocs de fin avec leur EXIF/GPS) est coupé.
+      let j = i + 2 + len;
+      while (j < b.length) {
+        if (b[j] !== 0xff) { j++; continue; }
+        const n = b[j + 1];
+        if (n === 0x00 || (n >= 0xd0 && n <= 0xd7) || n === 0xff) { j += n === 0xff ? 1 : 2; continue; }
+        break;
+      }
+      parts.push(b.subarray(i, j));
+      if (j >= b.length) { parts.push(new Uint8Array([0xff, 0xd9])); return concat(parts); } // EOI absent : on le pose
+      i = j;
+      continue;
+    }
     const garder = !((m >= 0xe1 && m <= 0xef) || m === 0xfe);
     if (garder) parts.push(b.subarray(i, i + 2 + len));
     i += 2 + len;

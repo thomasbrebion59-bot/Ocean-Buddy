@@ -7,7 +7,11 @@
 //   - FERMÉ par défaut : RETOURS_OUVERTS doit valoir "1" exactement. Fermé : écritures 503 retours_fermes, lecture vide
 //     (200, ouvert:false), la modération du fondateur et le retrait de ses propres retours restent possibles ;
 //   - un retour ajoute de la prudence, jamais n'en retire (src/retours-synthese.js) : ni niveau, ni jauge, ni verdict ;
-//   - jamais de user_id, d'e-mail ni d'IP dans une réponse publique : l'auteur est une empreinte HMAC de 20 caractères ;
+//   - jamais de user_id, d'e-mail ni d'IP dans une réponse publique : l'auteur est une empreinte HMAC de 20 caractères,
+//     stable pour un retour SIGNÉ (elle va avec le pseudo), propre à chaque retour NON signé (jamais reliable au pseudo
+//     ni aux autres retours de la même personne) ;
+//   - « Masquer cet auteur » : l'app envoie l'id du retour, le serveur retrouve l'auteur et filtre lui-même la lecture
+//     (masque « signé » ou masque « anonyme » : un masque n'éclaire jamais l'autre visage de la personne) ;
 //   - photos invisibles au public tant que le fondateur ne les a pas validées ; métadonnées retirées avant stockage ;
 //   - publier = compte + profil public (règles acceptées, case « 15 ans et plus » cochée) ; lire = libre ;
 //   - limites atomiques par compte et par IP (Durable Object Guard) et plafonds globaux par jour ;
@@ -154,15 +158,36 @@ export function routesRetours(t) {
     }
     return cfg;
   }
-  /** Empreinte publique d'un auteur (20 caractères hexadécimaux) : ne permet pas de retrouver le compte. */
+  /**
+   * Empreintes HMAC (20 caractères hexadécimaux) : ne permettent pas de retrouver le compte.
+   *   - publique d'un retour signé : « auteur|sub », la même sur tous ses retours signés (elle va déjà avec le pseudo) ;
+   *   - publique d'un retour NON signé : « auteur|sub|id », propre à ce retour : rien ne le relie au pseudo ni aux autres ;
+   *   - de masque (jamais servies) : « bloc|sub » masque les retours signés, « bloc-anon|sub » les retours non signés.
+   */
   const memo = new Map();
-  async function empreinte(ctx, sub) {
-    const k = `${ctx.cfg.hashKey}|${sub}`;
+  async function hmac(ctx, texte) {
+    const k = `${ctx.cfg.hashKey}|${texte}`;
     if (!memo.has(k)) {
-      if (memo.size > 2000) memo.clear();
-      memo.set(k, await bucket(ctx.cfg, `auteur|${sub}`));
+      if (memo.size > 4000) memo.clear();
+      memo.set(k, await bucket(ctx.cfg, texte));
     }
     return memo.get(k);
+  }
+  const empreinte = (ctx, sub, retourId, signe) => hmac(ctx, signe ? `auteur|${sub}` : `auteur|${sub}|${retourId}`);
+  const cleMasque = (ctx, sub, signe) => hmac(ctx, signe ? `bloc|${sub}` : `bloc-anon|${sub}`);
+  /** Masques de la personne qui lit (vide sans compte) : un Set d'empreintes de masque. */
+  async function masquesDe(ctx) {
+    let u = null;
+    try { u = await optionalUser(ctx); } catch { return null; } // jeton périmé : lecture publique, sans filtre
+    if (!u) return null;
+    const { results } = await ctx.env.DB.prepare("SELECT auteur_masque FROM blocages WHERE user_id = ?1 LIMIT 500").bind(u.sub).all();
+    return new Set(results.map((r) => r.auteur_masque));
+  }
+  async function filtrerMasques(ctx, rows, masques) {
+    if (!masques || !masques.size) return rows;
+    const out = [];
+    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo))) out.push(r);
+    return out;
   }
   async function profil(ctx, sub) {
     return ctx.env.DB.prepare("SELECT * FROM profils_publics WHERE user_id = ?1").bind(sub).first();
@@ -211,7 +236,7 @@ export function routesRetours(t) {
       out.push({
         id: r.id,
         spot: r.spot_id,
-        auteur: { h: await empreinte(ctx, r.user_id), pseudo: signe ? r.pseudo : null, niveau: r.niveau, fondateur: signe && r.fondateur === 1 },
+        auteur: { h: await empreinte(ctx, r.user_id, r.id, signe), pseudo: signe ? r.pseudo : null, niveau: r.niveau, fondateur: signe && r.fondateur === 1 },
         date: r.date_session,
         moment: r.moment,
         activite: r.activite,
@@ -246,13 +271,16 @@ export function routesRetours(t) {
     }
     const n = entier(ctx.url.searchParams.get("n"), PAGE_DEFAUT, 1, PAGE_MAX);
     const cfg = configRetours(ctx.env);
+    // Avec un compte, la réponse dépend de ses masques : jamais gardée dans un cache partagé.
+    const avecCompte = /^Bearer /.test(ctx.request.headers.get("authorization") ?? "") || /(?:^|[;\s])(?:__Host-|__Secure-)?ob_(?:at|rt)=/.test(ctx.request.headers.get("cookie") ?? "");
+    const cache = avecCompte ? "private, no-store" : "public, max-age=60";
     const vide = { spot, ouvert: false, synthese: null, recents24h: [], recents: [], suite: null, genere: ctx.now() };
     if (!cfg.ouverts || !(await tablesPresentes(ctx.env.DB))) return json(200, vide);
     if (!spotConnu(spot)) throw new HttpError(404, "spot_inconnu");
     await limit(ctx, "retours-lire", ctx.ip, [[120, MIN]]);
     const db = ctx.env.DB, now = ctx.now();
     if (await db.prepare("SELECT 1 AS x FROM spots_sans_retours WHERE spot_id = ?1").bind(spot).first())
-      return json(200, { ...vide, ouvert: true, ferme: true }, { "cache-control": "public, max-age=60" });
+      return json(200, { ...vide, ouvert: true, ferme: true }, { "cache-control": cache });
     const args = [spot, jour(now - DUREE_PUBLIQUE_MS)];
     let where = "r.spot_id = ?1 AND r.etat = 'visible' AND r.date_session >= ?2";
     if (NIVEAUX.includes(niveau)) { args.push(niveau); where += ` AND r.niveau = ?${args.length}`; }
@@ -264,20 +292,21 @@ export function routesRetours(t) {
     const { results } = await db.prepare(`${SELECT_PUBLIC} WHERE ${where} ORDER BY r.date_session DESC, r.id DESC LIMIT ?${args.length}`).bind(...args).all();
     const page = results.slice(0, n);
     const suite = results.length > n ? `${page[page.length - 1].date_session}.${page[page.length - 1].id}` : null;
+    const masques = await masquesDe(ctx);
     let recents24h = [];
     if (!curseur) {
       const r24 = await db.prepare(`${SELECT_PUBLIC} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2 ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
-      recents24h = await publics(ctx, r24.results);
+      recents24h = await publics(ctx, await filtrerMasques(ctx, r24.results, masques));
     }
     return json(200, {
       spot,
       ouvert: true,
       synthese: await synthese(ctx, spot),
       recents24h,
-      recents: await publics(ctx, page),
+      recents: await publics(ctx, await filtrerMasques(ctx, page, masques)),
       suite,
       genere: now,
-    }, { "cache-control": "public, max-age=60" });
+    }, { "cache-control": cache });
   }
 
   async function etat(ctx) {
@@ -466,24 +495,40 @@ export function routesRetours(t) {
     if (!(await tablesPresentes(ctx.env.DB))) throw fermes();
     const u = await requireUser(ctx);
     const { results } = await ctx.env.DB.prepare("SELECT auteur_masque FROM blocages WHERE user_id = ?1 ORDER BY cree_le LIMIT 500").bind(u.sub).all();
+    // Des clés de masque opaques (jamais égales à une empreinte publique) : elles servent seulement à rétablir.
     return json(200, { auteurs: results.map((r) => r.auteur_masque) });
   }
+  /**
+   * POST /blocages : {retour, masque?} masque l'auteur de ce retour (le serveur le retrouve) ; {auteur:<clé de masque>,
+   * masque:false} rétablit un masque ; {tous:true, masque:false} les rétablit tous.
+   */
   async function blocagesEcrire(ctx) {
     if (!(await tablesPresentes(ctx.env.DB))) throw fermes();
     const u = await requireUser(ctx);
     const body = await lireCorps(ctx, 512);
-    if (typeof body.auteur !== "string" || !H_RE.test(body.auteur)) throw new HttpError(400, "champ_invalide");
     if (!absent(body.masque) && typeof body.masque !== "boolean") throw new HttpError(400, "champ_invalide");
-    if (body.auteur === (await empreinte(ctx, u.sub))) throw new HttpError(400, "champ_invalide");
+    const db = ctx.env.DB;
+    if (body.masque === false) {
+      if (body.tous === true) {
+        await limit(ctx, "retours-blocage", u.sub, [[30, DAY]]);
+        await db.prepare("DELETE FROM blocages WHERE user_id = ?1").bind(u.sub).run();
+        return blocagesLire(ctx);
+      }
+      if (typeof body.auteur !== "string" || !H_RE.test(body.auteur)) throw new HttpError(400, "champ_invalide");
+      await limit(ctx, "retours-blocage", u.sub, [[30, DAY]]);
+      await db.prepare("DELETE FROM blocages WHERE user_id = ?1 AND auteur_masque = ?2").bind(u.sub, body.auteur).run();
+      return blocagesLire(ctx);
+    }
+    if (typeof body.retour !== "string" || !RETOUR_ID_RE.test(body.retour)) throw new HttpError(400, "champ_invalide");
+    const r = await db.prepare("SELECT r.user_id, r.signe, p.pseudo FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1").bind(body.retour).first();
+    if (!r) throw new HttpError(404, "introuvable");
+    if (r.user_id === u.sub) throw new HttpError(400, "champ_invalide");
     await limit(ctx, "retours-blocage", u.sub, [[30, DAY]]);
     await ensureAccount(ctx, u.sub);
-    const db = ctx.env.DB;
-    if (body.masque === false) await db.prepare("DELETE FROM blocages WHERE user_id = ?1 AND auteur_masque = ?2").bind(u.sub, body.auteur).run();
-    else {
-      const { n } = await db.prepare("SELECT COUNT(*) AS n FROM blocages WHERE user_id = ?1").bind(u.sub).first();
-      if (n >= 500) throw new HttpError(413, "trop_de_blocages");
-      await db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, body.auteur, ctx.now()).run();
-    }
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM blocages WHERE user_id = ?1").bind(u.sub).first();
+    if (n >= 500) throw new HttpError(413, "trop_de_blocages");
+    const cle = await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo);
+    await db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, cle, ctx.now()).run();
     return blocagesLire(ctx);
   }
 
@@ -564,12 +609,14 @@ export function routesRetours(t) {
       status: 200,
       headers: {
         "content-type": p.type,
-        "cache-control": prive ? "no-store" : "public, max-age=86400",
+        // 5 minutes : une photo retirée, refusée ou effacée avec le compte ne traîne pas une journée dans un cache.
+        "cache-control": prive ? "no-store" : "public, max-age=300",
         "x-content-type-options": "nosniff",
         "referrer-policy": "no-referrer",
         "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
         "content-disposition": "inline",
-        "cross-origin-resource-policy": "same-site",
+        // Photo publique validée : lisible depuis l'app iPhone (capacitor://localhost, autre site). Modération : même site.
+        "cross-origin-resource-policy": prive ? "same-site" : "cross-origin",
       },
     });
   }
@@ -745,8 +792,10 @@ export function routesRetours(t) {
     }
     if (action === "valider_photo" || action === "refuser_photo") {
       if (!PHOTO_ID_RE.test(cible)) throw new HttpError(400, "champ_invalide");
-      const p = await db.prepare("SELECT id FROM retour_photos WHERE id = ?1 AND etat IN ('attente','validee','refusee')").bind(cible).first();
+      const p = await db.prepare("SELECT id, etat FROM retour_photos WHERE id = ?1 AND etat IN ('attente','validee','refusee')").bind(cible).first();
       if (!p) throw new HttpError(404, "introuvable");
+      // Une photo refusée est déjà en file d'effacement dans R2 : la valider laisserait une vignette cassée.
+      if (action === "valider_photo" && p.etat === "refusee") throw new HttpError(409, "photo_refusee");
       if (action === "valider_photo") await db.batch([db.prepare("UPDATE retour_photos SET etat = 'validee', motif = NULL, maj_le = ?2 WHERE id = ?1").bind(cible, now), journal(cible)]);
       else {
         await db.batch([

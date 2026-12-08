@@ -93,17 +93,31 @@
 .sr-mini-vagues{display:inline-flex;gap:3px}
 .sr-mini-vagues i{width:10px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--t-petrol) 18%,transparent)}
 .sr-mini-vagues i.on{background:var(--t-sun)}
-.sr-case{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--t-line);border-radius:16px;background:var(--t-card);font:600 15px/1.35 var(--body);color:var(--t-ink);cursor:pointer}
-.sr-case input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--t-petrol)}
+.sr-case{display:flex;align-items:flex-start;gap:12px;min-height:52px;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--t-line);border-radius:16px;background:var(--t-card);font:600 15px/1.35 var(--body);color:var(--t-ink);cursor:pointer}
+.sr-case input{flex:none;width:26px;height:26px;margin:-2px 0 0;accent-color:var(--t-petrol)}
 .sr-case small{display:block;margin-top:2px;font:500 13px/1.3 var(--body);color:var(--t-ink2)}
 .sr-case a{color:var(--t-petrol);font-weight:800}
+/* « Lire les règles » : 44 px de haut à toucher, sans écarter les lignes (la marge négative rend la place). */
+.sr-case a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;vertical-align:middle}
 .sr-msg{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--t-danger) 9%,var(--t-card));font:600 15px/1.4 var(--body);color:var(--t-ink)}
 .sr-msg.is-info{background:color-mix(in srgb,var(--t-sun) 22%,var(--t-card))}
 
 /* Carnet du Profil : bouton « Raconter » ou état du retour, en bout de ligne de session */
-.sr-carnet{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--t-petrol) 8%,transparent);color:var(--t-petrol);font:800 13px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sr-carnet{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--t-petrol) 8%,transparent);color:var(--t-petrol);font:800 13px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sr-carnet.is-raconter{background:var(--t-sun);color:var(--t-petrol)}
 .sr-carnet.is-refuse{color:var(--t-ink2)}
+.sr-carnet.is-masque{background:color-mix(in srgb,var(--t-alert) 11%,var(--t-card));color:var(--t-alert)}
+/* La date d'une session racontée ne passe jamais sur deux lignes (« 8 déc. »). */
+.sess.has-retour .sd{flex:none;white-space:nowrap}
+
+/* État d'un retour partagé (GET /retours/miens) et « Retirer de la tribu » */
+.sr-statut{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sr-statut li{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 14px;border-radius:14px;background:var(--t-card);font:600 15px/1.35 var(--body);color:var(--t-ink)}
+.sr-statut li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--t-petrol)}
+.sr-statut li.is-alerte{background:color-mix(in srgb,var(--t-alert) 10%,var(--t-card));color:var(--t-alert)}
+.sr-statut li.is-alerte::before{background:var(--t-alert)}
+.sr-cta.is-danger{background:var(--t-alert);color:var(--t-on-alert)}
+.sr-retirer-aide[hidden]{display:none}
 
 @media (prefers-reduced-motion:reduce){.sr-wrap,.sr-card,.sr-prog i,.sr-pill,.sr-vagues>button{transition:none}.sr-corps.is-entre>*,.sr-pill.is-pop{animation:none}}
 .reduce-motion .sr-wrap,.reduce-motion .sr-card{transition:none}

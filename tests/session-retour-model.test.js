@@ -219,3 +219,31 @@ test('branchement : feuille chargée, proposée après « J’ai surfé ici », 
   assert.match(read('session-retour.css'), /^\/\* @creme-tokens \*\//);
   assert.doesNotMatch(ui, /Rider [A-Z]|Léa|Marco/, 'aucun faux membre dans le code livré');
 });
+
+test('503 : plafond du jour = on réessaiera (file), interrupteur coupé = privé', () => {
+  assert.deepEqual(M.lireReponse(503, { error: 'retours_pleins' }), { etat: 'file', raison: 'retours_pleins' });
+  assert.deepEqual(M.lireReponse(503, { error: 'retours_fermes' }), { etat: 'prive', raison: 'retours_fermes' });
+  assert.deepEqual(M.lireReponse(503, null), { etat: 'prive', raison: 'retours_fermes' });
+});
+
+test('carnet : « Privée » tant que rien n’est partagé, « Masquée » si la modération a masqué le retour partagé', () => {
+  const now = Date.UTC(2026, 11, 8, 12);
+  const base = { ts: now - 864e5, id: 'hossegor', retour: { id: 'r_0011223344556677', note: 4 } };
+  assert.equal(M.etatCarnet(base, now), 'prive');
+  assert.equal(M.t('fr', 'carnet.prive'), 'Privée'); assert.equal(M.t('en', 'carnet.prive'), 'Private'); assert.equal(M.t('es', 'carnet.prive'), 'Privada');
+  const partage = { etat: 'envoye', le: now };
+  assert.equal(M.etatCarnet({ ...base, retour: { ...base.retour, partage } }, now), 'envoye');
+  const miens = M.lireMiens({ retours: [
+    { id: 'r_0011223344556677', etat: 'masque', motif: 'faux', conseilEtat: 'refuse', photos: [{ etat: 'validee' }, { etat: 'attente' }, { etat: 'refusee', motif: 'photo_personne' }] },
+    { id: 'pas-un-id', etat: 'visible' },
+  ] });
+  assert.deepEqual(Object.keys(miens), ['r_0011223344556677']);
+  assert.deepEqual(miens.r_0011223344556677, { etat: 'masque', motif: 'faux', conseil: 'refuse', photos: { validees: 1, attente: 1, refusees: ['photo_personne'] } });
+  const p2 = M.appliquerStatut(partage, miens.r_0011223344556677);
+  assert.deepEqual(p2, { etat: 'envoye', le: now, masque: true, conseil: 'refuse' });
+  assert.equal(M.etatCarnet({ ...base, retour: { ...base.retour, partage: p2 } }, now), 'masque');
+  assert.deepEqual(M.normaliser({ ...base.retour, activite: 'surf', partage: p2 }).partage, p2, 'l’état survit à la synchronisation du carnet');
+  assert.deepEqual(M.appliquerStatut(p2, { etat: 'visible', conseil: 'publie' }), { etat: 'envoye', le: now, conseil: 'publie' });
+  assert.deepEqual(M.lireMiens(null), {});
+  for (const l of ['fr', 'en', 'es']) for (const m of M.MOTIFS) assert.notEqual(M.t(l, 'm.' + m), 'm.' + m, `${l} m.${m}`);
+});

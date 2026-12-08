@@ -75,7 +75,14 @@
     }
     if (p === '/retours/merci') { const r = HOSSEGOR.find((x) => x.id === body.retour); if (!r) return ok({ error: 'introuvable' }, 404); r.mercis += body.merci === false ? -1 : 1; return ok({ ok: true, merci: body.merci !== false, mercis: r.mercis }); }
     if (p === '/retours/signaler') return ok({ ok: true }, 202);
-    if (p === '/blocages') { if (method === 'POST') masques = body.masque === false ? masques.filter((x) => x !== body.auteur) : [...new Set([...masques, body.auteur])]; return ok({ auteurs: masques }); }
+    if (p === '/blocages') {
+      // Comme le serveur : on masque par l'id du retour, la clé renvoyée est opaque ; {tous:true, masque:false} rétablit tout.
+      if (method === 'POST') {
+        if (body.masque === false) masques = body.tous === true ? [] : masques.filter((x) => x !== body.auteur);
+        else { const r = HOSSEGOR.find((x) => x.id === body.retour); if (!r) return ok({ error: 'introuvable' }, 404); masques = [...new Set([...masques, ('b' + r.id.replace(/[^0-9a-f]/g, '') + '0'.repeat(20)).slice(0, 20)])]; }
+      }
+      return ok({ auteurs: masques });
+    }
     if (p === '/profil') { const d = PROFILS[String(q.get('pseudo') || '').toLowerCase()]; return d ? ok(d) : ok({ error: 'profil_introuvable' }, 404); }
     if (p === '/profil/moi' && method === 'GET') return ok({ ouvert: true, profil: moi, regles: '2026-12', aJour: !!moi, ageMin: 15 });
     if (p === '/profil/moi' && method === 'PUT') {
