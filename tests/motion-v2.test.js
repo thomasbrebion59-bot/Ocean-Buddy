@@ -11,7 +11,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const motionCss = read('motion.css'), motionJs = read('motion.js'), app = read('app.js');
+const { appSource } = require('./src-extract.cjs');
+const motionCss = read('motion.css'), motionJs = read('motion.js'), app = appSource();
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const css = noComments(motionCss), js = noComments(motionJs);
 const between = (src, a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + a.length); assert.ok(i >= 0 && j > i, 'repères : ' + a + ' … ' + b); return src.slice(i, j); };
@@ -374,7 +375,7 @@ test('grand titre replié en barre : transform et opacity seulement, ressort lé
   for (const d of [...part.matchAll(/\{([^{}]*)\}/g)].flatMap(m => m[1].split(';')).filter(Boolean)) assert.match(d.split(':')[0].trim(), /^(transform|transform-origin|opacity|transition)$/, d);
   /* Plus précis que la règle de base de la barre, moins que la règle « défilé » : le titre se pose bien à sa place. */
   assert.match(read('app-shell.css'), /body\.is-scrolled \.ocean-v2 \.app-page-title,body\.ocean-v2\.is-scrolled \.app-page-title\{opacity:1;transform:none\}/);
-  assert.match(read('ui-nav.css'), /body\.is-scrolled\.pv-sub \.pv-chrome-title\{opacity:1;transform:none\}/);
+  assert.match(read('ui-tabbar.css'), /body\.is-scrolled\.pv-sub \.pv-chrome-title\{opacity:1;transform:none\}/);
 });
 
 test('double enfoncement évité : les composants de l’interface v2 laissent motion.js jouer l’appui', () => {

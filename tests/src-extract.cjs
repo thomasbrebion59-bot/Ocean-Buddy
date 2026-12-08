@@ -19,13 +19,20 @@ function fnSource(src, name) {
   }
   throw new Error('accolade non fermée : ' + name);
 }
-/* Charge les fonctions nommées de `file` dans un contexte vm muni de `globals`. */
+/* Lot 0a (DIRECTION.md § 9.1) : la fiche et l'onboarding sont sortis d'app.js, sans changer leur comportement, vers
+   fiche-app.js et onboarding.js, chargés juste avant lui (mêmes noms globaux). APP_FILES liste ces trois fichiers dans
+   l'ordre de chargement ; appSource() rend leur texte mis bout à bout, pour les tests qui lisent « le code d'app.js » sans
+   dépendre du fichier où vit chaque fonction. Les assertions, elles, ne changent pas. */
+const APP_FILES = ['onboarding.js', 'fiche-app.js', 'app.js'];
+function appSource() { return APP_FILES.map(read).join('\n'); }
+const srcOf = file => Array.isArray(file) ? file.map(read).join('\n') : read(file);
+/* Charge les fonctions nommées de `file` (ou d'une liste de fichiers, comme APP_FILES) dans un contexte vm muni de `globals`. */
 function load(file, names, globals) {
-  const src = read(file), ctx = vm.createContext(Object.assign({ console }, globals));
+  const src = srcOf(file), ctx = vm.createContext(Object.assign({ console }, globals));
   vm.runInContext(names.map(n => fnSource(src, n)).join('\n'), ctx);
   return ctx;
 }
-module.exports = { read, fnSource, load, root };
+module.exports = { read, fnSource, load, root, APP_FILES, appSource };
 /* Contexte vm avec le vrai moteur i18n.js et le dictionnaire de la langue (fr : sans dictionnaire). */
 function i18nContext(lang, globals) {
   const doc = { readyState: 'loading', documentElement: {}, currentScript: null, addEventListener() {}, getElementById() { return null; }, title: '', write() {} };
@@ -36,5 +43,5 @@ function i18nContext(lang, globals) {
   vm.runInContext(read('i18n.js'), ctx);
   return ctx;
 }
-function loadInto(ctx, file, names) { const src = read(file); vm.runInContext(names.map(n => fnSource(src, n)).join('\n'), ctx); return ctx; }
+function loadInto(ctx, file, names) { const src = srcOf(file); vm.runInContext(names.map(n => fnSource(src, n)).join('\n'), ctx); return ctx; }
 module.exports.i18nContext = i18nContext; module.exports.loadInto = loadInto;

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const { appSource } = require('./src-extract.cjs');
 const js = read('replis.js'), css = read('replis.css'), html = read('index.html');
 
 /* Groupes de la fiche, lus dans replis.js. */
@@ -87,7 +88,7 @@ test('profil, jeu, défis : replis à un toucher, rien de retiré', () => {
   assert.match(surf, /aria-controls="sfHowMore"/);
   assert.match(surf, /<ul class="sf-how obf-zone" id="sfHowMore" hidden>/);
   assert.match(css, /\.obf-zone\[hidden\]\{display:none!important\}/);
-  assert.match(read('app.js'), /<details class="chal-why"><summary>\$\{uic\('feuille'\)\}<b>Pourquoi ça compte<\/b><\/summary><span>\$\{ch\.why\}<\/span><\/details>/);
+  assert.match(appSource(), /<details class="chal-why"><summary>\$\{uic\('feuille'\)\}<b>Pourquoi ça compte<\/b><\/summary><span>\$\{ch\.why\}<\/span><\/details>/);
 });
 
 test('traductions : nouveaux textes en anglais et en espagnol', () => {
@@ -146,7 +147,7 @@ test('onglets : dangers, secours, urgence et avertissements ne sont jamais repli
   const page = read('fiches-organisation.css');
   assert.match(page, /\.dcat\[data-cat="meteo"\]>:is\(\.obf-head\[data-obf-group="lire"\],#sdCoach,#imWeatherHelp\)\{order:2\}/);
   /* Faune : les espèces « À connaître avant de te mettre à l’eau » sont rendues avant les listes repliables. */
-  const app = read('app.js'), fauneFn = app.slice(app.indexOf('function renderFaune'), app.indexOf('function bioCardToggle'));
+  const app = appSource(), fauneFn = app.slice(app.indexOf('function renderFaune'), app.indexOf('function bioCardToggle'));
   assert.ok(fauneFn.indexOf("À connaître avant de te mettre à l") < fauneFn.indexOf('id="bioObserve"'), 'danger avant « À observer »');
   /* 30 nov. : faune puis flore et fonds dans la même bande (#bioObserve). */
   assert.ok(!fauneFn.includes('id="bioFlore"'));
@@ -261,7 +262,7 @@ test('sécurité jamais repliée : « Si tu es emporté » et « Repérer une ba
   assert.match(html, /<div class="dcat" data-cat="securite"[^>]*>\s*<div class="block sx-watch"><h3 class="fx-title fx-title-s" id="dDangersTitle">À surveiller<\/h3><div id="dDangers"><\/div><\/div>/);
   /* Fiche v2 : la sécurité a son onglet, dont le panneau s’affiche en entier (aucune vue, aucun repli). */
   assert.match(html, /<button type="button" class="dtab" data-cat="securite" onclick="showDetailCat\('securite'\)">/);
-  assert.match(read('app.js'), /const DETAIL_TABS=\['meteo','previsions','securite','infos','saisons','activites','faune'\];/);
+  assert.match(appSource(), /const DETAIL_TABS=\['meteo','previsions','securite','infos','saisons','activites','faune'\];/);
   /* Aucune règle ne masque ni ne coupe la carte (hors [hidden], posé seulement quand le spot n’a ni surf ni bodyboard). */
   for (const cls of ['sd-rip', 'sd-rip-part']) assertNotCut(cls);
 });
@@ -312,7 +313,7 @@ test('« Avant d’y aller » : une seule invitation au niveau, d’un toucher, 
 });
 
 test('noms composés : un seul utilitaire, deux lignes sans tiret, données intactes', () => {
-  const nm = read('spot-name.js'), app = read('app.js'), map = read('ocean-map.js');
+  const nm = read('spot-name.js'), app = appSource(), map = read('ocean-map.js');
   assert.match(nm, /const SEP = ' — '/);
   assert.match(nm, /data-no-i18n/);
   assert.match(app, /SpotName\.set\(document\.getElementById\('dName'\),s\.name\)/);
@@ -409,6 +410,6 @@ test('retour vers une fiche déjà vue : mémoire bornée, jamais enregistrée s
   assert.equal(infosTab.dataset.open, 'lieu', 'une section qui n’existe pas n’est pas rouverte');
   assert.doesNotMatch(js, /localStorage|sessionStorage/);
   /* L’écouteur agit pendant « ocean:navigate », que go() envoie avant de rendre le défilement. */
-  const app = read('app.js'), sent = app.indexOf('new CustomEvent("ocean:navigate"');
+  const app = appSource(), sent = app.indexOf('new CustomEvent("ocean:navigate"');
   assert.ok(sent > 0 && sent < app.indexOf('wrap.scrollTop=window.OceanNavigation?.restoreScroll?.()||0;'), 'replis rouverts avant le défilement');
 });

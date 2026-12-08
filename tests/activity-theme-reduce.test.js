@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const vm = require('node:vm'), { read, load } = require('./src-extract.cjs');
+const vm = require('node:vm'), { read, load, APP_FILES } = require('./src-extract.cjs');
 /* jeu-poulpy-langues-9 : « Réduire les animations » arrête les particules en cours. */
 function env() {
   const cls = new Set(), cbs = [], calls = { clear: 0, cancel: 0 };
@@ -33,6 +33,6 @@ test('OceanTheme.refresh est une fonction sans effet (aucune particule à relanc
   assert.equal(e.cbs.length, 0);
 });
 test('toggleReduceMotion prévient le thème', () => {
-  let n = 0; const c = load('app.js', ['toggleReduceMotion'], { document: { body: { classList: { toggle() {} } } }, localStorage: { setItem() {} }, window: { OceanTheme: { refresh() { n++; } } } });
+  let n = 0; const c = load(APP_FILES, ['toggleReduceMotion'], { document: { body: { classList: { toggle() {} } } }, localStorage: { setItem() {} }, window: { OceanTheme: { refresh() { n++; } } } });
   c.toggleReduceMotion(true); assert.equal(n, 1);
 });

@@ -1,11 +1,16 @@
 /* @creme-tokens */
 /* Interface v2, écrans « listes » : Explorer (la liste d'abord) et Voyages. Maquettes validées le 19 novembre 2026 :
    ~/Projects/Ocean-Buddy-orga-docs/interface-v2/maquette-3-explorer.png et maquette-4-voyages.png. Composants communs : ui-v2.css.
-   Explorer : explore-list.js (classes exl-*) ; Voyages : trips.js (classes tv-*). Couleurs du thème actif seulement. */
+   Explorer : explore-list.js (classes exl-*) ; Voyages : trips.js (classes tv-*). Couleurs du thème actif seulement.
+   Depuis le 8 déc. 2026 (lot 0a, DIRECTION.md § 9.1), la partie Voyages est dans ui-voyages.css, chargée juste après :
+   ce fichier garde Explorer (lot B). */
 
 /* Cartes des deux écrans (lignes d'Explorer, cartes de voyage, carte « Pas encore de voyage », liste vide) : blanches à
    filet, comme la maquette et comme les cartes communes de ui-v2.css depuis la passe du 23 novembre (jeton --ui-surface,
    bordé de --ui-hair). Le repli var(--t-card) vaut tant que ce jeton n'est pas fusionné ici : c'est la même couleur. */
+
+/* Pays (venue de la fin de ui-nav.css, découpée le 8 déc. 2026 : même place dans la cascade, juste avant la suite). */
+@media(max-width:959px){body.has-app-back #pays .pays-top{padding-top:54px}}
 
 /* ================= Explorer : la liste d'abord ================= */
 /* Les anciens blocs de l'écran (fil d'étapes, affiche, grille des continents, barre de recherche, puces, légende) restent dans
@@ -175,132 +180,3 @@
 .ocean-v2.reduce-motion :is(.exl-tile,.exl-more,.exl-seg button){transition:none}
 .ocean-v2.reduce-motion .exl-seg::before,.ocean-v2.reduce-motion .exl-row>.exl-frame>img{transition:none}
 .ocean-v2.reduce-motion .exl-live.ui-arrive>.ui-cond,.ocean-v2.reduce-motion .exl-live.ui-arrive>.ui-verdict>b,.ocean-v2.reduce-motion .exl-live.ui-arrive>.ui-verdict>span{animation:none}
-
-/* ================= Voyages ================= */
-/* Plus de sur-titre en capitales au-dessus du grand titre. */
-.ocean-v2 #trips>.as-large p{display:none}
-.ocean-v2 .tv-h1{display:none}
-@media(min-width:960px){.ocean-v2 .tv-h1{display:block;margin:22px 0 20px;font:800 34px/1.05 var(--body);letter-spacing:-.8px;color:var(--t-ink);text-transform:none}}
-.ocean-v2 .tv{display:block}
-.ocean-v2 .tv .ui-head{margin:6px 2px 12px}
-.ocean-v2 .tv .tv-ideas-head{margin-top:var(--ui-gap)}
-.ocean-v2 .tv .tv-ideas-head .ui-title{font-size:20px}
-
-/* Une carte légère par voyage : photo de la première étape, nom, dates, étapes, liste « Avant de partir », et à droite les
-   jours avant le départ en grand chiffre. Toute la carte ouvre le voyage. */
-.ocean-v2 .tv-list{display:grid;gap:12px;margin:0 -8px}
-.ocean-v2 .tv-card{min-width:0;border-radius:var(--ui-radius);background:var(--ui-surface,var(--t-card));box-shadow:inset 0 0 0 1px var(--ui-hair);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1)}
-.ocean-v2 .tv-card:active{transform:scale(.985)}
-.ocean-v2 .tv-open{display:grid;grid-template-columns:clamp(92px,27vw,124px) minmax(0,1fr) auto;column-gap:14px;align-items:center;width:100%;margin:0;padding:10px 14px 10px 10px;border:0;border-radius:var(--ui-radius);background:none;color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ocean-v2 .tv-open:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px}
-.ocean-v2 .tv-photo{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;object-fit:cover;background:var(--ui-hair)}
-.ocean-v2 .tv-body{display:grid;gap:6px;min-width:0}
-.ocean-v2 .tv-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:800 18px/1.2 var(--body);letter-spacing:-.01em;color:var(--t-ink);overflow:hidden;overflow-wrap:anywhere}
-.ocean-v2 .tv-dates{margin-top:-3px;font:400 14px/1.2 var(--body);color:var(--ui-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ocean-v2 .tv-line{display:flex;align-items:center;gap:9px;min-width:0;font:600 14.5px/1.2 var(--body);color:var(--t-ink)}
-.ocean-v2 .tv-line svg{flex:none;width:19px;height:19px}
-.ocean-v2 .tv-bar{position:relative;display:block;flex:1;max-width:124px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--t-ink) 12%,transparent);overflow:hidden;-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--n) - 2px),transparent calc(100% / var(--n) - 2px) calc(100% / var(--n)));mask-image:repeating-linear-gradient(90deg,#000 0 calc(100% / var(--n) - 2px),transparent calc(100% / var(--n) - 2px) calc(100% / var(--n)))}
-.ocean-v2 .tv-bar>i{position:absolute;inset:0;background:var(--t-main);transform:scaleX(var(--p));transform-origin:0 50%}
-[dir=rtl] .ocean-v2 .tv-bar>i{transform-origin:100% 50%}
-.ocean-v2 .tv-frac{flex:none;font:600 14px/1 var(--body);color:var(--ui-soft);font-variant-numeric:tabular-nums}
-.ocean-v2 .tv-count{display:grid;justify-items:center;align-content:center;gap:2px;min-width:54px;text-align:center}
-.ocean-v2 .tv-count .ui-num{font-size:40px;min-width:1.2ch}
-.ocean-v2 .tv-count.is-open{color:color-mix(in srgb,var(--t-ink) 30%,transparent)}
-.ocean-v2 .tv-count.is-open svg{width:30px;height:30px}
-@media(max-width:399px){.ocean-v2 .tv-open{column-gap:12px;padding-right:12px}.ocean-v2 .tv-name{font-size:17px}.ocean-v2 .tv-count{min-width:48px}.ocean-v2 .tv-count .ui-num{font-size:36px}}
-
-/* Étapes du prochain voyage : ronds photo reliés par des points. */
-.ocean-v2 .tv-steps{display:flex;align-items:flex-start;justify-content:center;margin:0;padding:6px 12px 16px;list-style:none;--tv-round:clamp(56px,17vw,76px)}
-.ocean-v2 .tv-step{display:grid;justify-items:center;gap:7px;flex:none;width:calc(var(--tv-round) + 14px);min-width:0}
-.ocean-v2 .tv-step img,.ocean-v2 .tv-step .tv-ph{display:grid;place-items:center;width:var(--tv-round);height:var(--tv-round);border-radius:50%;object-fit:cover;background:var(--ui-hair)}
-.ocean-v2 .tv-step .tv-ph{box-sizing:border-box;background:none;border:2px dashed color-mix(in srgb,var(--t-ink) 28%,transparent);color:color-mix(in srgb,var(--t-ink) 45%,transparent);font:800 17px/1 var(--body)}
-.ocean-v2 .tv-step .tv-ph svg{width:24px;height:24px}
-.ocean-v2 .tv-step b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;font:700 13px/1.2 var(--body);color:var(--t-ink);text-align:center;overflow:hidden;overflow-wrap:anywhere}
-.ocean-v2 .tv-link{flex:1;min-width:10px;max-width:60px;height:0;margin-top:calc(var(--tv-round) / 2 - 2px);border-top:3px dotted color-mix(in srgb,var(--t-ink) 32%,transparent);transform-origin:0 50%}
-[dir=rtl] .ocean-v2 .tv-link{transform-origin:100% 50%}
-
-/* « Nouveau voyage » : pleine largeur, juste sous les voyages. */
-.ocean-v2 .tv-new{width:100%;min-height:52px;margin-top:14px;border-radius:var(--ui-radius);font-size:17px}
-.ocean-v2 .tv-new svg{width:22px;height:22px}
-
-/* Idées : des affiches à faire défiler (trois thèmes, puis trois destinations). Vraie photo d'une étape, sport en pastille,
-   repère chiffré s'il existe (mois de la saison, température de la mer), thème et lieu posés sur la photo. Sur téléphone,
-   deux affiches et le début de la troisième : on voit qu'il y en a d'autres. Sur ordinateur, les six sur une rangée. */
-.ocean-v2 .tv-ideas{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(148px,41vw,190px);gap:10px;margin:0 -16px;padding:0 16px 2px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none}
-.ocean-v2 .tv-ideas::-webkit-scrollbar{display:none}
-.ocean-v2 .tv-idea{position:relative;display:block;min-width:0;aspect-ratio:4/5;margin:0;padding:0;border:0;border-radius:var(--ui-radius);background:var(--ui-hair);color:var(--t-on-main);font:inherit;text-align:start;overflow:hidden;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1)}
-.ocean-v2 .tv-idea:active{transform:scale(.97)}
-.ocean-v2 .tv-idea>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
-.ocean-v2 .tv-idea::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 22%,transparent) 0%,transparent 30%,transparent 46%,color-mix(in srgb,var(--t-scrim) 78%,transparent) 100%);pointer-events:none}
-.ocean-v2 .tv-idea-sport{position:absolute;z-index:1;top:8px;left:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--t-card) 92%,transparent);color:var(--t-ink)}
-.ocean-v2 .tv-idea-sport .exl-mark{width:18px;height:18px}
-.ocean-v2 .tv-idea-fact{position:absolute;z-index:1;top:11px;right:8px;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 62%,transparent);color:var(--t-on-main);font:700 12px/1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ocean-v2 .tv-idea-tx{position:absolute;z-index:1;left:12px;right:10px;bottom:11px;display:grid;gap:3px}
-.ocean-v2 .tv-idea-tx b{font:800 17px/1.12 var(--body);letter-spacing:-.01em;text-wrap:balance}
-.ocean-v2 .tv-idea-tx small{font:600 13px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ocean-v2 .tv-idea:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px}
-@media(hover:hover){.ocean-v2 .tv-idea:hover>img{transform:scale(1.05)}}
-
-/* Sans voyage : une carte qui invite, « Nouveau voyage » en premier. */
-.ocean-v2 .tv-empty{display:grid;justify-items:center;gap:14px;margin:0 -8px;padding:10px 10px 16px;border-radius:var(--ui-radius);background:var(--ui-surface,var(--t-card));box-shadow:inset 0 0 0 1px var(--ui-hair);text-align:center}
-.ocean-v2 .tv-empty-art{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--ui-hair);overflow:hidden}
-.ocean-v2 .tv-empty-art>img{display:block;width:100%;height:100%;object-fit:cover}
-.ocean-v2 .tv-empty .tv-steps{padding:2px 0 0;--tv-round:48px}
-.ocean-v2 .tv-empty .tv-step{width:var(--tv-round)}
-.ocean-v2 .tv-empty .tv-step .tv-ph svg{width:20px;height:20px}
-.ocean-v2 .tv-empty .tv-link{flex:none;width:34px}
-.ocean-v2 .tv-empty .tv-new{width:calc(100% - 12px)}
-.ocean-v2 .tv-empty .ui-title{font-size:20px}
-.ocean-v2 .tv-empty .tv-new{margin-top:2px}
-.ocean-v2 .tv .trip-archives{margin-top:var(--ui-gap)}
-
-/* Ordinateur : l'écran prend toute la largeur utile. Les voyages se rangent en colonnes d'au moins 440 px, les six idées
-   tiennent sur une rangée ; sans voyage, l'illustration et l'invitation se partagent une carte large. */
-@media(min-width:960px){
-  .ocean-v2 .tv{max-width:1180px}
-  .ocean-v2 .tv-list{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));align-items:start;gap:16px;margin:0}
-  .ocean-v2 .tv-open{grid-template-columns:132px minmax(0,1fr) auto;column-gap:18px;padding:12px 20px 12px 12px}
-  .ocean-v2 .tv-bar{max-width:180px}
-  .ocean-v2 .tv-count{min-width:72px}
-  .ocean-v2 .tv-count .ui-num{font-size:48px}
-  .ocean-v2 .tv-steps{--tv-round:76px;padding-bottom:20px}
-  .ocean-v2 .tv-link{max-width:88px}
-  .ocean-v2 .tv-new{width:auto;min-width:320px;margin-top:18px}
-  .ocean-v2 .tv-ideas{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:0;padding:0;overflow:visible}
-  .ocean-v2 .tv-idea-tx{left:14px;right:12px;bottom:13px}
-  .ocean-v2 .tv-empty{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:32px;row-gap:16px;justify-items:center;max-width:none;margin:0;padding:12px 28px 12px 12px}
-  .ocean-v2 .tv-empty-art{grid-column:1;grid-row:1/-1}
-  .ocean-v2 .tv-empty>.tv-steps{grid-column:2;grid-row:2;--tv-round:56px}
-  .ocean-v2 .tv-empty>.ui-title{grid-column:2;grid-row:3;font-size:26px}
-  .ocean-v2 .tv-empty>.tv-new{grid-column:2;grid-row:4;width:auto;min-width:260px;margin-top:6px}
-}
-@media(min-width:960px) and (max-width:1199px){.ocean-v2 .tv-ideas{grid-template-columns:repeat(3,minmax(0,1fr))}.ocean-v2 .tv-idea{aspect-ratio:5/4}}
-@media (prefers-reduced-motion:reduce){.ocean-v2 :is(.tv-card,.tv-idea){transition:none}.ocean-v2 :is(.tv-card,.tv-idea):active{transform:none}
-  .ocean-v2 .tv-idea>img{transition:none}.ocean-v2 .tv-idea:hover>img{transform:none}}
-.ocean-v2.reduce-motion :is(.tv-card,.tv-idea),.ocean-v2.reduce-motion .tv-idea>img{transition:none}
-.ocean-v2.reduce-motion .tv-idea:hover>img{transform:none}
-
-/* Voyage ouvert : plus de sur-titre en capitales (la destination garde sa pastille, en casse normale). */
-.ocean-v2 #trips .trip-banner .trip-pill{text-transform:none;letter-spacing:0}
-/* Plus aucun titre en capitales : le nom du voyage sur sa bannière et le titre des fenêtres (« Nouveau voyage », « Les
-   détails du voyage », « Le prochain spot ? »…) s'écrivent en casse de phrase, dans la police des autres titres v2. */
-.ocean-v2 #trips .trip-banner h2{margin:12px 0 10px;font:800 32px/1.08 var(--body);letter-spacing:-.025em;text-transform:none;text-wrap:balance}
-/* Le titre d'une fenêtre s'arrête avant le médaillon de Poulpy : poulpy.css lui réserve déjà la place (padding-right). */
-.ocean-v2 .trip-dialog h2{margin:6px 0 14px;font:800 26px/1.12 var(--body);letter-spacing:-.02em;text-transform:none;color:var(--t-ink)}
-@media(max-width:479px){.ocean-v2 #trips .trip-banner h2{font-size:28px}.ocean-v2 .trip-dialog h2{font-size:24px}}
-/* Sur la bannière : le repère du départ (« J-81 », « Départ demain ») en casse normale, puis les dates, les étapes et la
-   durée en trois repères à pictogramme (plus de tiret ni de points médians). */
-.ocean-v2 #trips .trip-banner .trip-when{padding:6px 10px;font-size:13px;letter-spacing:0;text-transform:none}
-.ocean-v2 #trips .trip-banner .tv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0;font:600 14.5px/1.2 var(--body);color:var(--t-on-main)}
-.ocean-v2 #trips .trip-banner .tv-meta>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-.ocean-v2 #trips .trip-banner .tv-meta svg{flex:none;width:17px;height:17px}
-/* La fenêtre se pose en douceur (opacity et transform, une fois à l'ouverture). */
-@keyframes tv-dialog-in{from{opacity:0;transform:translate3d(0,14px,0) scale(.98)}}
-@keyframes tv-fade-in{from{opacity:0}}
-.ocean-v2 .trip-dialog[open]{animation:tv-dialog-in .28s cubic-bezier(.2,.9,.25,1)}
-.ocean-v2 .trip-dialog[open]::backdrop{animation:tv-fade-in .22s ease-out}
-@media (prefers-reduced-motion:reduce){.ocean-v2 .trip-dialog[open],.ocean-v2 .trip-dialog[open]::backdrop{animation:none}}
-.ocean-v2.reduce-motion .trip-dialog[open],.ocean-v2.reduce-motion .trip-dialog[open]::backdrop{animation:none}
-.ocean-v2 #trips .trip-switch .trip-switch-new{display:inline-flex;align-items:center;gap:6px}
-.ocean-v2 #trips .trip-switch .trip-switch-new svg{width:16px;height:16px}
-@media(min-width:960px){.ocean-v2 #trips.has-trip .trip-switch{margin-top:18px}}

@@ -96,7 +96,7 @@ test('the onboarding is hidden from the first paint only for people who finished
   assert.equal(boot({stored:'{broken'}).root.classList.contains('ob-onboarded'),false);
 });
 test('app.js applies the same rule, with or without the curtain script',()=>{
-  const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+  const app=require('./src-extract.cjs').appSource();
   const fn=app.match(/function isOnboarded\(d\)\{[^\n]*\}/)[0];
   const withBoot=vm.runInNewContext(fn+';isOnboarded',{window:{OceanBoot:boot().B},OceanBoot:boot().B});
   const without=vm.runInNewContext(fn+';isOnboarded',{window:{}});

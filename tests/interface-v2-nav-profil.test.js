@@ -6,10 +6,10 @@
    - aucun texte en dur hors de la chaîne de traduction ; mouvements en transform et opacity, coupés en mouvement réduit. */
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const { read } = require('./src-extract.cjs');
+const { read, appSource } = require('./src-extract.cjs');
 
-const html = read('index.html'), app = read('app.js'), shell = read('app-shell.js'), design = read('design.js');
-const js = read('ui-nav.js'), css = read('ui-nav.css');
+const html = read('index.html'), app = appSource(), shell = read('app-shell.js'), design = read('design.js');
+const js = read('ui-nav.js'), css = read('ui-tabbar.css') + read('ui-profil.css'); /* ui-nav.css, découpée au lot 0a (DIRECTION.md § 9.1) */
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const profile = html.slice(html.indexOf('<section class="screen" id="profile">'), html.indexOf('<!-- ============ JEU'));
 /* Profil court : tout ce qui précède le passeport complet. */
@@ -124,7 +124,7 @@ test('indicateur coulissant : motion.js inchangé le trouve avec quatre onglets 
   assert.match(rest[1], /color:var\(--t-main\)!important/, 'onglet actif dans le bleu de l’app');
   /* Les règles de motion.css (plus précises) doivent garder la main pendant le trajet : mêmes sélecteurs qu’app-shell.css. */
   assert.doesNotMatch(noComments(css), /body\.ocean-v2 \.nav>button/);
-  assert.ok(html.indexOf('href="ui-nav.css') > html.indexOf('href="motion.css'), 'ui-nav.css après motion.css');
+  assert.ok(html.indexOf('href="ui-tabbar.css') > html.indexOf('href="motion.css'), 'ui-tabbar.css après motion.css');
 });
 
 /* ---------- Profil court ---------- */
@@ -255,7 +255,7 @@ test('pas de saut de mise en page : la rangée « Mes spots » garde sa hauteur,
 test('ui-nav.js : chargé après la coque et les modules du Profil ; ui-nav.css avant fiche.css', () => {
   const at = f => { const i = html.indexOf(`<script src="${f}`); assert.ok(i > 0, f); return i; };
   for (const f of ['app.js', 'poulpy.js', 'passport.js', 'badges.js', 'app-shell.js']) assert.ok(at(f) < at('ui-nav.js'), f + ' avant ui-nav.js');
-  assert.ok(html.indexOf('href="ui-nav.css') < html.indexOf('href="fiche.css'));
+  for (const f of ['ui-tabbar.css', 'ui-profil.css']) assert.ok(html.indexOf('href="' + f) > 0 && html.indexOf('href="' + f) < html.indexOf('href="fiche.css'), f + ' avant fiche.css');
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/ui/monde-trait.svg')));
 });
 

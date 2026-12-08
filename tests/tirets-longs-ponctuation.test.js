@@ -1,9 +1,9 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const { read } = require('./src-extract.cjs');
+const { read, appSource } = require('./src-extract.cjs');
 /* Contrôle final 3 : tirets longs (—) employés comme ponctuation dans l’onboarding, les textes de « Préserver » et la note
    du circuit mondial (Défis). Remplacés par une virgule, un deux-points ou un point selon le sens ; traductions EN/ES
    reprises. Les noms de spots (« Hossegor — La Gravière ») restent tels quels : c’est au fondateur de trancher. */
-const html = read('index.html'), app = read('app.js');
+const html = read('index.html'), app = appSource();
 const tr = l => JSON.parse(read(`locales/translations/${l}.json`));
 
 test('onboarding et circuit mondial : plus de tiret long de ponctuation', () => {

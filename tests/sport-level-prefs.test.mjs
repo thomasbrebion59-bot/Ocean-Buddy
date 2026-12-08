@@ -6,11 +6,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+/* app.js et les fichiers qui en sont sortis au lot 0a (onboarding.js, fiche-app.js) : tests/src-extract.cjs, appSource. */
+const app = ['onboarding.js', 'fiche-app.js', 'app.js'].map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
 const slice = (from, to) => { const a = app.indexOf(from), b = app.indexOf(to, a); assert.ok(a >= 0 && b > a, `extrait introuvable : ${from}`); return app.slice(a, b); };
 const persistence = slice('const STORE_KEY=', '/* ================= RENDER');
 const sports = slice('function renderSportFilters(){', '/* ====== GÉOLOCALISATION');
-const onboarding = slice('/* ================= ONBOARDING', '/* ================= XP');
+/* L'état de l'onboarding (let onbStep, chosenSport…) reste dans app.js ; ses fonctions sont dans onboarding.js (lot 0a). */
+const onboarding = slice('/* ================= ONBOARDING', '/* ================= XP') + '\n' + fs.readFileSync(new URL('../onboarding.js', import.meta.url), 'utf8');
 const SPORT_IDS = ['surf', 'bodyboard', 'baignade', 'paddle', 'kayak', 'snorkeling', 'plongee', 'kitesurf', 'windsurf'];
 
 class MemoryStorage {

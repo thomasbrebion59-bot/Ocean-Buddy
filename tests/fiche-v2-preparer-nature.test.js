@@ -4,8 +4,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { read, fnSource } = require('./src-extract.cjs');
-const css = read('fiche.css'), app = read('app.js'), guide = read('spot-guide.js'), data = read('spot-data.js');
+const { read, fnSource, appSource } = require('./src-extract.cjs');
+const css = read('fiche.css'), app = appSource(), guide = read('spot-guide.js'), data = read('spot-data.js');
 const field = read('field-guide.js'), notebook = read('spot-notebook.js'), replis = read('replis.js');
 const section = (name, next) => css.slice(css.indexOf('ONGLET ' + name), css.indexOf('fin de la section ' + next));
 const prep = section('PRÉPARER', 'Préparer'), nature = section('NATURE', 'Nature');

@@ -5,8 +5,8 @@
    ligne vers la culture du pays, crédits, replis « Photos et carte », « J'ai surfé ici » en bas. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { read } = require('./src-extract.cjs');
-const html = read('index.html'), app = read('app.js'), css = read('fiche.css');
+const { read, appSource } = require('./src-extract.cjs');
+const html = read('index.html'), app = appSource(), css = read('fiche.css');
 /* Le panneau Sécurité s’arrête avant le pied « Sources et précisions », commun à tous les onglets (19 nov.). */
 const panel = html.slice(html.indexOf('<div class="dcat" data-cat="securite"'), html.indexOf('<!-- Sources et précisions'));
 const section = (name, next) => css.slice(css.indexOf('ONGLET ' + name), css.indexOf('fin de la section ' + next));
@@ -96,7 +96,7 @@ test('À surveiller, sur les 774 vrais spots : chaque phrase de danger est lisib
   const start = app.indexOf('var DANGER_FAMILY'), end = app.indexOf('/* Fin du bloc des dangers.');
   const ctx = { window: {} };
   vm.runInNewContext(read('poulpy-icons.js'), ctx);
-  vm.runInNewContext(read('app.js').slice(app.indexOf('function esc('), app.indexOf('\n', app.indexOf('function esc('))) + app.slice(start, end) + ';this.line=dangerLine;this.K=dangerSureKey;', ctx);
+  vm.runInNewContext(appSource().slice(app.indexOf('function esc('), app.indexOf('\n', app.indexOf('function esc('))) + app.slice(start, end) + ';this.line=dangerLine;this.K=dangerSureKey;', ctx);
   const F = require('../spot-fit-model.js');
   const catalog = JSON.parse(read('data/catalog.json'));
   assert.equal(catalog.length, 774);

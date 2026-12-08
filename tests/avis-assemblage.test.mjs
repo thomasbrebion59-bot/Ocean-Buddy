@@ -124,8 +124,9 @@ test('index.html : note native chargée après demandes.js et avis.js ; moments 
   const order = ['social-links.js', 'avis-model.js', 'demandes.js', 'avis.js', 'review-prompt-model.js', 'review-prompt.js', 'community.js', 'navigation.js']
     .map((f) => { const i = html.search(new RegExp('<script src="' + f.replace('.', '\\.') + '(\\?v=[0-9a-f]+)?"></script>')); assert.ok(i > 0, f + ' absent'); return i; });
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'ordre des scripts');
-  const app = read('app.js');
-  const log = app.slice(app.indexOf('function logSession(){'), app.indexOf('function logSession(){') + 900);
+  const app = ['onboarding.js', 'fiche-app.js', 'app.js'].map(read).join('\n'); /* app.js et les fichiers sortis au lot 0a */
+  /* Toute la fonction (le lot 0a y a ajouté l'événement ocean:tampon, DIRECTION.md § 9.1) : 900 caractères ne suffisaient plus. */
+  const log = app.slice(app.indexOf('function logSession(){'), app.indexOf('\n}\n', app.indexOf('function logSession(){')));
   assert.match(log, /sessions\.unshift\([\s\S]*window\.OceanNoteApp\?\.reussite\('session',\{total:sessions\.length\}\)/);
   const trips = read('trips.js');
   const persist = trips.slice(trips.indexOf('function persist(next){'), trips.indexOf('function update('));

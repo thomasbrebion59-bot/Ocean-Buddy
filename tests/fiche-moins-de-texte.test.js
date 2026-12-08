@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const { appSource } = require('./src-extract.cjs');
 const css = read('fiche.css'), replis = read('replis.js'), data = read('spot-data.js'), html = read('index.html');
 const M = require('../spot-data-model.js');
 
@@ -46,7 +47,7 @@ test('révéler d’un toucher : le bouton pose .is-detail sur son bloc et s’e
   assert.doesNotMatch(fn, /\.remove\(\)|innerHTML/);
   /* Les trois usages : consignes, liste « Avant de partir », gestes pour préserver. */
   assert.match(read('field-guide.js'), /<button type="button" class="fx-more field-check-more" data-fx-reveal="\.field-checklist">Voir le détail des étapes<\/button>/);
-  assert.match(read('app.js'), /<button type="button" class="fx-more pres-more" data-fx-reveal="#presBlock">Pourquoi ces gestes \?<\/button>/);
+  assert.match(appSource(), /<button type="button" class="fx-more pres-more" data-fx-reveal="#presBlock">Pourquoi ces gestes \?<\/button>/);
   assert.match(css, /\.field-checklist:not\(\.is-detail\) \.field-check small\{display:none\}/);
   assert.match(css, /#presBlock:not\(\.is-detail\) \.pres-tx p\{display:none\}/);
   /* Le lien « Voir le numéro d’urgence » de la liste reste toujours visible. */

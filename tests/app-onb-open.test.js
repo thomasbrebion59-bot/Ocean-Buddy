@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const { load } = require('./src-extract.cjs');
+const { load, APP_FILES } = require('./src-extract.cjs');
 /* jeu-poulpy-langues-1 : body.onb-open masque .app-back ; il doit tomber à la fermeture du choix d'activité. */
 function env() {
   const cls = s => ({ add: c => s.add(c), remove: c => s.delete(c), contains: c => s.has(c), toggle(c, f) { f ? s.add(c) : s.delete(c); } });
@@ -8,7 +8,7 @@ function env() {
   const doc = { body, getElementById: id => id === 'onb' ? onb : null, querySelectorAll: () => [] };
   const g = { document: doc, setTimeout: () => 0, quickGate: false, chosenSport: 'all', activeSport: null, onbDone: false, onbWatch: false,
     renderSportGuide() {}, showStep() {}, saveState() {}, setSport() {}, realHomeForecast() {}, window: {} };
-  const ctx = load('app.js', ['openActivityGate', 'finishOnb', 'syncOnbOpen'].filter(Boolean), g);
+  const ctx = load(APP_FILES, ['openActivityGate', 'finishOnb', 'syncOnbOpen'].filter(Boolean), g);
   return { ctx, body: bodyS, onb, onbS };
 }
 test('finishOnb retire onb-open (le bouton Retour réapparaît)', () => {

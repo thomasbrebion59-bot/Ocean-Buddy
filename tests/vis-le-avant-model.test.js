@@ -9,6 +9,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const { appSource } = require('./src-extract.cjs');
 const M=require('../vis-le-avant-model.js');
 const RM=require('../spot-retours-model.js');
 
@@ -18,7 +19,7 @@ for(const f of ['photo-catalog.js','legacy-spots.js','catalog-runtime.js','spot-
   'assets/data/spot-guides.js','assets/data/spot-guides.en.js','assets/data/spot-guides.es.js','assets/data/culture-zones.js','assets/data/culture-zones.en.js',
   'assets/data/culture-zones.es.js','assets/data/spot-climate.js','assets/data/spot-climate-lite.js','assets/data/spot-wildlife.js','assets/data/spot-access.js'])
   vm.runInContext(read(f),win,{filename:f});
-const app=read('app.js');
+const app=appSource();
 const morceau=(debut,fin)=>{const i=app.indexOf(debut);assert.ok(i>=0,debut);const j=app.indexOf(fin,i);assert.ok(j>i,fin);return app.slice(i,j);};
 vm.runInContext(morceau('var DANGER_GAUGE','function spotCard'),win);
 vm.runInContext(morceau('var BIOZONE=','\n')+'\n'+morceau('var SPOT_ZONE=','\n'),win);

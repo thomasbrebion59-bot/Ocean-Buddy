@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const { read, i18nContext, loadInto } = require('./src-extract.cjs');
+const { read, i18nContext, loadInto, appSource, APP_FILES } = require('./src-extract.cjs');
 /* Contrôle final 3 : en anglais et en espagnol, le champ « Ton prénom » des Réglages contenait « Explorateur ». Le prénom
    par défaut est montré dans la langue de l’interface ; un prénom saisi n’est jamais traduit ni remplacé. */
 function ctx(lang, name, value) {
@@ -7,7 +7,7 @@ function ctx(lang, name, value) {
   const c = i18nContext(lang, {});
   c.document.getElementById = id => els[id] || null;
   c.userName = name;
-  loadInto(c, 'app.js', ['shownName', 'greet', 'applyName', 'saveName']);
+  loadInto(c, APP_FILES, ['shownName', 'greet', 'applyName', 'saveName']);
   c.toast = () => {}; c.saveState = () => {}; c.closeSettings = () => {};
   return { c, els };
 }
@@ -30,7 +30,7 @@ test('prénom saisi : jamais traduit ; le défaut enregistré tel quel reste le 
   assert.equal(kept.c.userName, 'Explorateur', '« Explorer » enregistré sans changement : toujours le défaut');
   const typed = ctx('en', 'Explorateur', 'Maya'); typed.c.saveName();
   assert.equal(typed.c.userName, 'Maya');
-  const src = read('app.js');
+  const src = appSource();
   assert.match(src, /var i=document\.getElementById\('setName'\);if\(i\)i\.value=shownName\(\);/, 'Réglages');
   assert.match(src, /toast\(greet\('Bon retour, \{0\} ! L’océan t’attendait\.'\),2500\);/, 'Bon retour');
 });
@@ -39,5 +39,5 @@ test('profil : le titre (prénom) n’est jamais passé au dictionnaire, il reç
   /* Interface v2 : le titre du Profil est « Profil » ; le prénom reste dans la page (masqué) pour le menu latéral et la
      barre du haut, qui le recopient (design.js), toujours sans passer par le dictionnaire. */
   assert.match(read('index.html'), /<span id="profName" hidden translate="no" data-no-i18n>Explorateur<\/span>/);
-  assert.match(read('app.js'), /var pn=document\.getElementById\('profName'\);if\(pn\)pn\.textContent=nm;/);
+  assert.match(appSource(), /var pn=document\.getElementById\('profName'\);if\(pn\)pn\.textContent=nm;/);
 });

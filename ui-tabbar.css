@@ -1,0 +1,68 @@
+/* @creme-tokens */
+/* Barre d’onglets (téléphone et tablette) et menu latéral sur ordinateur, plus l’écran Parle-nous sur ordinateur.
+   Découpée de ui-nav.css le 8 déc. 2026 (lot 0a, DIRECTION.md § 9.1), sans changer une règle ni leur ordre : ui-tabbar.css
+   puis ui-profil.css se chargent à la place de ui-nav.css. Propriétaire ensuite : lot 0b. Ancien en-tête de ui-nav.css :
+   « Interface v2, écran nav (voir ~/Projects/Ocean-Buddy-orga-docs/interface-v2/BRIEF.md). Composants communs : ui-v2.css.
+   Maquette validée : maquette-5-profil.png. Le contenu est posé par index.html et ui-nav.js. Mouvements en transform et
+   opacity seulement, jamais en boucle, coupés en mouvement réduit (réglage du système et body.reduce-motion). Couleurs
+   du thème actif (--t-*). » */
+
+/* ================= 1. Barre d’onglets (téléphone et tablette) ================= */
+/* Mêmes sélecteurs que app-shell.css, chargé avant : à poids égal, cette feuille l’emporte ; les règles de motion.css
+   pour l’indicateur qui coulisse (.nav.ob-tab-move), plus précises, restent prioritaires pendant le trajet. */
+@media(max-width:959px){
+  .ocean-v2 .nav,html[data-act] .ocean-v2 .nav{padding:5px!important;gap:2px;background:var(--t-card)!important}
+  .ocean-v2 .nav>button[data-s],html[data-act] .ocean-v2 .nav>button[data-s]{
+    min-width:0;padding:4px 0 3px;gap:1px;border-radius:999px;color:var(--t-ink)!important;
+    font:500 12px/1.35 var(--body);letter-spacing:0;transition:color .2s,transform .2s var(--as-spring)}
+  /* Onglet actif : le bleu de l’app (pictogramme plein, libellé gras) sur une pastille très légère, la même que
+     l’indicateur qui coulisse d’un onglet à l’autre (motion.js). */
+  .ocean-v2 .nav>button[data-s].active,.ocean-v2 .nav>button[aria-current=page]{color:var(--t-main)!important;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none!important;font-weight:700}
+  html[data-act] .ocean-v2 .nav>button[data-s].active,html[data-act] .ocean-v2 .nav>button[aria-current=page]{color:var(--t-main)!important;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none!important;font-weight:700}
+  .ocean-v2 .nav>button[data-s].active .tab-label,.ocean-v2 .nav>button[aria-current=page] .tab-label{margin-left:0;margin-right:0}
+  .ocean-v2 .nav .tab-label{padding:0 2px}
+  .ocean-v2 .nav.ob-tab-move>.nav-pill{top:5px;bottom:5px;border-radius:999px;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none}
+  @media(max-width:430px){.ocean-v2 .nav{padding:5px!important}.ocean-v2 .nav>button[data-s]{font-size:12px;letter-spacing:0}.ocean-v2 .nav .tab-label{padding:0 2px}}
+  /* Cinq onglets depuis le 3 déc. 2026 (Pays) : sur un téléphone étroit, les libellés gardent leur mot entier, jamais
+     « … » (« Voyages », « Countries » en gras à 375 px) : pas d’espace entre les onglets, corps et interlettrage un peu
+     réduits. */
+  @media(max-width:400px){.ocean-v2 .nav{gap:0}.ocean-v2 .nav>button[data-s]{font-size:11px;letter-spacing:-.2px}.ocean-v2 .nav .tab-label{padding:0}}
+  @media(max-width:370px){.ocean-v2 .nav>button[data-s]{font-size:10.5px}}
+  @media(max-width:359px){.ocean-v2 .nav>button[data-s]{font-size:10px}}
+  @media(max-width:340px){.ocean-v2 .nav>button[data-s]{font-size:9.6px;letter-spacing:-.3px}}
+
+  /* Profil, Jeu, Défis : pas de loupe en haut à droite (la recherche est l’onglet Explorer). */
+  body[data-screen=profile].ocean-v2 .app-chrome .mobile-search,body[data-screen=surf].ocean-v2 .app-chrome .mobile-search,body[data-screen=challenges].ocean-v2 .app-chrome .mobile-search{display:none!important}
+  /* La barre du haut, transparente tant qu’on n’a pas défilé, recouvre la ligne du titre : sur le Profil, elle laisse
+     passer le toucher vers l’avatar (ses propres boutons restent actifs). Une fois opaque, elle le reprend. */
+  body[data-screen=profile]:not(.is-scrolled).ocean-v2 .app-chrome{pointer-events:none}
+  body[data-screen=profile]:not(.is-scrolled).ocean-v2 .app-chrome>button{pointer-events:auto}
+  /* Titre de la barre au défilement : celui de l’écran rattaché (Passeport, Mini-jeu, Défis), posé par ui-nav.js. */
+  body.pv-sub.ocean-v2 .app-page-title{display:none!important}
+  .ocean-v2 .pv-chrome-title{display:block;font:700 17px/1 var(--body);letter-spacing:-.2px;color:var(--as-ink);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  body.is-scrolled.pv-sub .pv-chrome-title{opacity:1;transform:none}
+  body:not(.pv-sub) .pv-chrome-title{display:none}
+}
+@media(min-width:960px){
+  .pv-chrome-title{display:none}
+  /* Menu latéral : Communauté rangée en bas, avec les Réglages (design.js). */
+  .ocean-v2 .nav .sidebar-community{width:100%;height:32px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 6px;padding:0 14px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--t-ink);font:500 11px var(--body);cursor:pointer}
+  .ocean-v2 .nav .n-community[hidden]{display:none!important}
+  .ocean-v2 .nav .sidebar-community>svg{width:16px;height:16px;flex:none}
+  .ocean-v2 .nav .sidebar-community .mobile-label{display:none}
+  .ocean-v2 .nav .sidebar-community:hover{color:var(--t-main)}
+  .ocean-v2 .nav .sidebar-community.active,.ocean-v2 .nav .sidebar-community[aria-current=page]{color:var(--t-main);font-weight:700}
+  /* Plus de sur-titre en capitales au-dessus des quatre entrées (« Ton terrain de jeu », posé par design.js). */
+  .ocean-v2 .nav .sidebar-label{display:none}
+}
+/* Communauté (ordinateur seulement) : elle garde son entrée en bas du menu, mais son écran prend le vocabulaire de
+   l’interface v2 : un titre simple à la place de la grande affiche sombre, plus de sur-titres en capitales, titres en
+   casse de phrase, cartes blanches à filet. Le contenu (community.js) ne change pas. */
+.ocean-v2 #community .community-kicker{display:none}
+.ocean-v2 #community .community-hero{padding:0 2px;border-radius:0;background:none;box-shadow:none;color:var(--t-ink)}
+.ocean-v2 #community .community-hero h1{margin:0 0 8px;font:800 34px/1.05 var(--body);letter-spacing:-.8px;text-transform:none;color:var(--t-ink)}
+.ocean-v2 #community .community-hero h1 br{display:none}
+.ocean-v2 #community .community-hero h1 b{margin-left:.24em;color:var(--t-main)}
+.ocean-v2 #community .community-hero p{max-width:none;font:400 var(--ui-text)/1.45 var(--body);color:var(--ui-soft)}
+.ocean-v2 #community .community-panel{border:0;border-radius:var(--ui-radius);background:var(--ui-surface);box-shadow:inset 0 0 0 1px var(--ui-hair)}
+.ocean-v2 #community .community-panel :is(h2,h3){margin:0 0 10px;font:800 var(--ui-title)/1.1 var(--display);letter-spacing:-.02em;text-transform:none;color:var(--t-ink)}

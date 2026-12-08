@@ -34,7 +34,7 @@ function windowData(file, name) { const ctx = { window: {} }; vm.runInNewContext
 let cache = null;
 function data() {
   if (cache) return cache;
-  const app = read('app.js');
+  const app = require('./src-extract.cjs').appSource(); /* app.js et les fichiers qui en sont sortis au lot 0a */
   const slice = (a, b) => { const i = app.indexOf(a); if (i < 0) throw Error('app.js : ' + a); const j = app.indexOf(b, i); if (j < 0) throw Error('app.js : ' + b); return app.slice(i, j + b.length); };
   const line = start => { const i = app.indexOf('\n' + start); if (i < 0) throw Error('app.js : ' + start); return app.slice(i + 1, app.indexOf('\n', i + 1)); };
   const ctx = {};

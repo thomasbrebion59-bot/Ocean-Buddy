@@ -280,6 +280,17 @@ for (const k of NOT_FRENCH) {
   if (files && [...files].every(f => f === 'spot-guide-model.js')) found.delete(k);
 }
 
+/* Chaînes d'un lot (locales/source/lot-<X>.json, DIRECTION.md § 9.1) : elles restent dans le fichier de leur lot, avec ses
+   traductions ; fr.json ne les reprend pas. i18n-build.cjs fusionne les deux. */
+const LOT_KEYS = new Set();
+{
+  const src = path.join(ROOT, 'locales', 'source');
+  if (fs.existsSync(src)) for (const f of fs.readdirSync(src)) if (/^lot-[A-Za-z0-9]+\.json$/.test(f)) {
+    const list = JSON.parse(fs.readFileSync(path.join(src, f), 'utf8'));
+    if (Array.isArray(list)) for (const k of list) LOT_KEYS.add(k);
+  }
+}
+for (const k of LOT_KEYS) found.delete(k);
 const keys = [...found.keys()].sort((a, b) => a.localeCompare(b, 'fr'));
 const outDir = path.join(ROOT, 'locales', 'source');
 fs.mkdirSync(outDir, { recursive: true });

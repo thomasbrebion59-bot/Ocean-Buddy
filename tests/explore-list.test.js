@@ -1,9 +1,9 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const { read, i18nContext } = require('./src-extract.cjs');
+const { read, i18nContext, appSource } = require('./src-extract.cjs');
 /* Interface v2, Explorer : la liste d’abord (explore-list.js, ui-listes.css). Calculs purs du module, branchement dans
    app.js et app-shell.js, respect du contrat de OceanVerdict, images, mouvement réduit et textes traduits. */
 const M = require('../explore-list.js');
-const src = read('explore-list.js'), css = read('ui-listes.css'), app = read('app.js'), shell = read('app-shell.js'), html = read('index.html');
+const src = read('explore-list.js'), css = read('ui-listes.css'), app = appSource(), shell = read('app-shell.js'), html = read('index.html');
 
 test('tri : bon, puis possible, puis le reste, sans changer l’ordre du classement dans un même rang', () => {
   const v = { b: 'bon', d: 'possible', e: 'bon', f: 'non', g: null };
@@ -272,12 +272,14 @@ test('retour d’une fiche : les lignes hors de l’écran sont mises de côté,
 });
 
 test('cartes des deux écrans : blanches à filet, par le jeton commun --ui-surface (repli tant qu’il n’est pas fusionné ici)', () => {
+  /* Voyages : ui-voyages.css, découpée de ui-listes.css au lot 0a (DIRECTION.md § 9.1). */
+  const deux = css + read('ui-voyages.css');
   for (const sel of ['.exl-row', '.exl-empty', '.tv-card', '.tv-empty']) {
-    const rule = css.match(new RegExp('\\.ocean-v2 \\' + sel + '\\{[^}]*\\}'));
+    const rule = deux.match(new RegExp('\\.ocean-v2 \\' + sel + '\\{[^}]*\\}'));
     assert.ok(rule, sel);
     assert.ok(rule[0].includes('background:var(--ui-surface,var(--t-card));box-shadow:inset 0 0 0 1px var(--ui-hair)'), sel + ' : ' + rule[0].slice(0, 80));
   }
-  assert.ok(!/box-shadow:0 10px 22px -20px/.test(css), 'plus d’ombre douce sous les cartes');
+  assert.ok(!/box-shadow:0 10px 22px -20px/.test(deux), 'plus d’ombre douce sous les cartes');
   /* ui-v2.css n’est pas modifiée ici : le jeton arrive par la fusion de la branche iv-nav. */
   assert.ok(!read('ui-v2.css').includes('--ui-surface') || /--ui-surface:var\(--t-card\)/.test(read('ui-v2.css')));
 });

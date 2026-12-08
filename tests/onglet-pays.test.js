@@ -4,11 +4,11 @@
    photos choisies par éclat sans trop de ciel, aide de Poulpy qui mène à l’onglet, textes traduits en anglais et en espagnol. */
 const test = require('node:test'), assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { read, i18nContext } = require('./src-extract.cjs');
+const { read, i18nContext, appSource } = require('./src-extract.cjs');
 const M = require('../cultures-model.js');
 const G = require('../native-glass-model.js');
 
-const html = read('index.html'), shell = read('app-shell.js'), app = read('app.js'), design = read('design.js'), nav = read('navigation.js');
+const html = read('index.html'), shell = read('app-shell.js'), app = appSource(), design = read('design.js'), nav = read('navigation.js');
 const cultures = read('cultures.js'), boot = read('cultures-boot.js'), css = read('cultures.css');
 const json = f => JSON.parse(read(f));
 
@@ -169,7 +169,7 @@ test('mise en page : marges de 16 px, rangée qui défile jusqu’au bord, mouve
   assert.doesNotMatch(block, /animation|rotate\(/, 'aucune animation d’entrée, tampon droit');
   for (const m of block.matchAll(/transition:([^;}]+)/g)) { assert.match(m[1], /^(none|transform )/, m[1]); assert.doesNotMatch(m[1], /\b(all|width|height|top|left|margin|padding)\b/, m[1]); }
   /* Libellés de la barre entiers sur un téléphone étroit (cinq onglets). */
-  assert.match(read('ui-nav.css'), /@media\(max-width:400px\)\{\.ocean-v2 \.nav\{gap:0\}\.ocean-v2 \.nav>button\[data-s\]\{font-size:11px;letter-spacing:-\.2px\}/);
+  assert.match(read('ui-tabbar.css'), /@media\(max-width:400px\)\{\.ocean-v2 \.nav\{gap:0\}\.ocean-v2 \.nav>button\[data-s\]\{font-size:11px;letter-spacing:-\.2px\}/);
 });
 
 test('aide de Poulpy : « où sont les pays ? » mène au nouvel onglet', () => {

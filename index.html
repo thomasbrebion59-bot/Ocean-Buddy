@@ -52,7 +52,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ob-type.css?v=7e50edcc515e">
-<link rel="stylesheet" href="ob-kit.css?v=1462819fdad9">
+<link rel="stylesheet" href="ob-kit.css?v=de45dbff3e1b">
 <link rel="stylesheet" href="base.css?v=01f0949a222d">
 <link rel="stylesheet" href="design.css?v=6a999308e146">
 <link rel="stylesheet" href="adventure.css?v=e516c80892df">
@@ -93,8 +93,12 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
 <link rel="stylesheet" href="ui-v2.css?v=a6a19467cffe">
 <link rel="stylesheet" href="ui-accueil.css?v=25d447a9ac3e">
-<link rel="stylesheet" href="ui-nav.css?v=cb643e485a98">
-<link rel="stylesheet" href="ui-listes.css?v=9a5421b31090">
+<link rel="stylesheet" href="ui-tabbar.css?v=711f3abc657d">
+<link rel="stylesheet" href="ui-profil.css?v=015440ba1ff9">
+<link rel="stylesheet" href="onboarding.css?v=a46c68566975">
+<link rel="stylesheet" href="ui-listes.css?v=9e0311e3a8ab">
+<link rel="stylesheet" href="ui-voyages.css?v=29ed1b473d96">
+<link rel="stylesheet" href="search.css?v=1df5f74c1416">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
 <link rel="stylesheet" href="poulpy-chat.css?v=25bc2310c264">
 <link rel="stylesheet" href="ui-tribu.css?v=41c063139752">
@@ -130,6 +134,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <div class="phone">
   <div class="ambiance" id="ambiance"></div>
 
+  <!-- lot:H début -->
   <!-- ============ ONBOARDING ============ -->
   <div class="onb" id="onb">
     <div id="onbBubbles"></div>
@@ -167,9 +172,11 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       <button class="onb-btn" onclick="finishOnb()">Plonger dans l'app 🌊</button>
     </div>
   </div>
+  <!-- lot:H fin -->
 
   <main class="screen-wrap" id="screenWrap" tabindex="-1">
 
+    <!-- lot:A début -->
     <!-- ============ HOME ============ -->
     <section class="screen active hf-on" id="home">
       <!-- Grand titre de l’accueil : place réservée dès le HTML, texte posé par app-shell.js (largeTitles). -->
@@ -261,7 +268,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       <p class="seo-browse" style="text-align:center;font-size:13px;margin:18px 16px 8px;opacity:.85"><a href="spots/" style="color:inherit;text-decoration:underline">Parcourir tous les spots Ocean Buddy</a>, <a href="https://apps.apple.com/fr/app/ocean-buddy/id6811870966" style="color:inherit;text-decoration:underline">Télécharger sur l’App Store</a></p>
       </div>
 </section>
+    <!-- lot:A fin -->
 
+    <!-- lot:B début -->
     <!-- ============ SPOTS ============ -->
     <section class="screen" id="spots">
       <nav class="explore-path" id="explorePath" aria-label="Étapes de l’exploration">
@@ -337,7 +346,10 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       </header>
       <div class="pays-body" id="paysBody" aria-busy="true"><div class="pays-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     </section>
+    <!-- Recherche plein cadre #search (lot B, DIRECTION.md § 7.3) : elle se pose ici, dans ce bloc. -->
+    <!-- lot:B fin -->
 
+    <!-- lot:D début -->
     <!-- ============ DETAIL ============ -->
     <section class="screen" id="detail">
       <div class="detail-hero" id="detailHero">
@@ -435,7 +447,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 
       </div>
     </section>
+    <!-- lot:D fin -->
 
+    <!-- lot:H début -->
     <!-- ============ CHALLENGES ============ -->
     <section class="screen" id="challenges">
       <header class="pv-sub-head"><h1 tabindex="-1">Défis</h1></header>
@@ -603,17 +617,23 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
         <div style="height:22px"></div>
       </div>
     </section>
+    <!-- lot:H fin -->
 
-    <!-- ============ SURF TRIPS ============ -->
+    <!-- lot:F début -->
     <!-- Tribu (lot 1, 8 déc. 2026) : la communauté au centre de la barre. Fil, Questions, Apprendre, Pépites ; rempli par
          tribu-screen.js (Apprendre : lecons-model.js ; le reste arrive avec la branche tribu). -->
     <section class="screen" id="tribu" aria-labelledby="tribuTitle"><h1 class="sr-only" id="tribuTitle">Tribu</h1><div class="tb-root" id="tribuRoot"></div></section>
+    <!-- lot:F fin -->
+    <!-- lot:G début -->
+    <!-- ============ SURF TRIPS ============ -->
     <section class="screen" id="trips" aria-label="Mes voyages">
       <div id="tripContent"></div>
     </section>
+    <!-- lot:G fin -->
 
   </main>
 
+  <!-- lot:0b début -->
   <nav class="nav" aria-label="Navigation principale">
     <div class="nav-pill" id="navPill"></div>
     <button class="n-home active" data-s="home" onclick="go('home')"><span class="nic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11.2a1 1 0 0 0 .65 1.76H5V20a1 1 0 0 0 1 1h3.5v-5h5v5H18a1 1 0 0 0 1-1v-7.04h1.85a1 1 0 0 0 .65-1.76z"/></svg></span>Accueil</button>
@@ -650,7 +670,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       <button type="button" aria-label="Envoyer le message" onclick="chatSendInput()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l11 2-11 2z"/></svg></button>
     </div>
   </div>
+  <!-- lot:0b fin -->
 
+  <!-- lot:H début -->
   <div class="quiz-modal" id="quizModal">
     <div class="quiz-card"><button class="quiz-x" aria-label="Fermer le quiz" onclick="closeQuiz()">✕</button><div id="quizBody"></div></div>
   </div>
@@ -697,6 +719,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       </section>
     </div>
   </div>
+  <!-- lot:H fin -->
 
 
   <div class="aqi" id="ecoInfo" onclick="if(event.target===this)closeEcoLog()">
@@ -726,12 +749,19 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="conditions-model.js?v=51bd3f383cb9"></script>
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="explore-list.js?v=c4e664c7608b"></script>
-<script src="app.js?v=0a7210111ac0"></script>
+<script src="onboarding.js?v=9fe064ef77ed"></script>
+<script src="fiche-app.js?v=9778e058c14e"></script>
+<script src="app.js?v=fbdffa2e3afe"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>
 <script src="spot-before.js?v=98c4548fea45"></script>
 <script src="private-spots.js?v=683221818ade"></script>
 <script src="design.js?v=670eb221e788"></script>
 <script src="trips.js?v=aa6bb0108dd6"></script>
+<script src="cache-spot.js?v=85025ba27c06"></script>
+<script src="wish-model.js?v=235d7cf57442"></script>
+<script src="cache-trip.js?v=f8eecff4e2a8"></script>
+<script src="carnet.js?v=13d10b594341"></script>
+<script src="voyages-ecran.js?v=b60d4eaa9b71"></script>
 <script src="ocean-hub.js?v=3855d5524de2"></script>
 <script src="poulpy-config.js?v=23289565237d"></script>
 <script src="privacy.js?v=708cc17d868c"></script>
@@ -749,6 +779,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="pepites-model.js?v=5e8899c96c09"></script>
 <script src="tribu-voyage-model.js?v=dd45bd811486"></script>
 <script src="lecons-model.js?v=1a757f674df1"></script>
+<script src="lecons-progression.js?v=cd14c9eba066"></script>
+<script src="raconter-local.js?v=b308d973613c"></script>
+<script src="raconter.js?v=b154b731ee0b"></script>
 <script src="tribu-screen.js?v=0d4f84400a81"></script>
 <script src="field-guide.js?v=b56502c3ce0a"></script>
 <script src="spot-immersion-model.js?v=407e63cd3ca7"></script>
@@ -763,6 +796,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="spot-plan.js?v=cf81e0b62cfe"></script>
 <script src="ocean-sst.js?v=9cc9bf9f3982"></script>
 <script src="deep-link.js?v=7f961879456a"></script>
+<script src="share-card.js?v=3e43f069596b"></script>
 <script src="spot-experience.js?v=b9555e299416"></script>
 <script src="social-links.js?v=e90ed15cc7ed"></script>
 <script src="avis-model.js?v=c2ca5d9339c7"></script>
@@ -774,11 +808,14 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="trip-sharing.js?v=e29f4931ffd4"></script>
 <script src="community.js?v=7a9f3e36458f"></script>
 <script src="navigation.js?v=ca27e04a1ee1"></script>
+<script src="search-model.js?v=045a4776bde4"></script>
+<script src="search.js?v=adcfe421af0e"></script>
 <script src="ocean-sound.js?v=7e7f5190346a"></script>
 <script src="polish.js?v=dc0aa9ea7958"></script>
 <script src="spot-scenes.js?v=4834c147d84c"></script>
 <script src="spot-panoramas.js?v=75a041ebb045"></script>
 <script src="spot-voyage.js?v=d80e750030fb"></script>
+<script src="fiche-parcours.js?v=64cc6d284002"></script>
 <script src="app-update-model.js?v=304dfbd4bfe0"></script>
 <script src="app-update.js?v=0cecd0e036d1"></script>
 <script src="ocean-home.js?v=ae17e09b75f3"></script>
@@ -786,6 +823,8 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="cultures-boot.js?v=9cf899c59165"></script>
 <script src="assets/data/home-mois.js?v=05602f6ed7b7"></script>
 <script src="home-layout-model.js?v=9507d23f240a"></script>
+<script src="home-sections.js?v=17fbabb7f291"></script>
+<script src="home-semaine.js?v=6a87e53b4508"></script>
 <script src="home-feed.js?v=d796dc7448da"></script>
 <script src="passport.js?v=1807a8ddf71f"></script>
 <script src="surf-model.js?v=db29a0e31c9a"></script>
@@ -795,6 +834,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
 <script src="app-shell.js?v=d18a35ff8ac6"></script>
 <script src="ui-nav.js?v=e753ec688791"></script>
+<script src="reglages.js?v=f61c012115e3"></script>
+<script src="hors-ligne.js?v=74e52bbadbd7"></script>
+<script src="export-donnees.js?v=70b61eb3445b"></script>
 <script src="native-glass-model.js?v=45409236cea0"></script>
 <script src="native-glass.js?v=1e031ad3005b"></script>
 <script src="motion.js?v=ea0592cb1870"></script>

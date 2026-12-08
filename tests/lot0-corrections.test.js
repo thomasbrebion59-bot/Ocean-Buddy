@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { i18nContext, load } = require('./src-extract.cjs');
+const { i18nContext, load, appSource, APP_FILES } = require('./src-extract.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -50,7 +50,7 @@ test('0.2 « 3 nuits » : gabarits entiers, traduits d’un bloc', () => {
 test('0.3 « Bon retour » et « C’est parti » : une phrase entière, le prénom posé après la traduction', () => {
   const run = (lang, name) => {
     const ctx = i18nContext(lang, {});
-    const g = load('app.js', ['shownName', 'greet'], { window: { obT: ctx.OB_I18N.t }, userName: name });
+    const g = load(APP_FILES, ['shownName', 'greet'], { window: { obT: ctx.OB_I18N.t }, userName: name });
     return [g.greet('Bon retour, {0} ! L’océan t’attendait.'), g.greet('C’est parti, {0} !', g.shownName())];
   };
   assert.deepEqual(run('en', 'Explorateur'), ['Welcome back, Explorer! The ocean was waiting for you.', 'Let\'s go, Explorer!']);
@@ -185,7 +185,7 @@ test('0.12 le lien du menu ne mène plus à une impasse : « Parle-nous » est l
   const js = read('community.js').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(js, /\.n-community'\)\.forEach\(b=>\{b\.hidden=true;\}\)/, 'entrée « Parle-nous » toujours visible');
   assert.doesNotMatch(js, /fetch\(|OCEAN_COMMUNITY_CONFIG|supabase/i, 'aucun serveur communautaire');
-  assert.match(read('ui-nav.css'), /\.n-community\[hidden\]\{display:none!important\}/);
+  assert.match(read('ui-tabbar.css'), /\.n-community\[hidden\]\{display:none!important\}/);
   assert.doesNotMatch(read('index.html'), /community-config\.js/, 'configuration de l’ancienne communauté plus chargée');
   assert.equal(read('community-config.js').includes("endpoint:''"), true);
 });
@@ -213,7 +213,7 @@ test('0.15 « Avant de partir » : le matériel suit le sport, le surf reste le 
 });
 test('0.16 Réglages : plancher à 13 px', () => {
   const css = read('design.css') + read('base.css');
-  assert.match(read('app.js'), /<h4 style="font-size:13px!important;line-height:1\.15/);
+  assert.match(appSource(), /<h4 style="font-size:13px!important;line-height:1\.15/);
   for (const re of [/\.set-lab,\.ocean-v2 \.set-toggle\{font-size:13px/, /\.set-reset\{[^}]*font-size:13px/, /\.set-about\{font-size:13px/, /\.set-card \.set-save,\.ocean-v2 \.set-card \.quiz-x,\.ocean-v2 \.set-card \.sport-card h4\{font-size:13px!important/, /\.set-lab\{display:block;font-size:13px/])
     assert.match(css, re);
 });

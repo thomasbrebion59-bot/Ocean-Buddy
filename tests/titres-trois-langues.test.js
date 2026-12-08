@@ -10,9 +10,12 @@ const path = require('node:path');
 const { ROOT, read, chargerKit, chromePath, domChrome } = require('./ob-kit-outils.cjs');
 
 const REG = JSON.parse(read('locales/source/titres.json')).titres;
-const FR = new Set(JSON.parse(read('locales/source/fr.json')));
-const EN = JSON.parse(read('locales/translations/en.json'));
-const ES = JSON.parse(read('locales/translations/es.json'));
+/* Sources et dictionnaires fusionnés comme les compile i18n-build.cjs : fr.json plus les chaînes des lots
+   (locales/source/lot-<X>.json, DIRECTION.md § 9.1). Un lot peut ainsi inscrire ses titres balisés dans le registre. */
+const FUSION = require('../scripts/i18n-lots.cjs').fusionner(ROOT);
+const FR = new Set(FUSION.source);
+const EN = FUSION.traductions.en;
+const ES = FUSION.traductions.es;
 const groupes = s => (s.match(/\*[^*]+\*/g) || []).length;
 const etoiles = s => (s.match(/\*/g) || []).length;
 
@@ -24,7 +27,7 @@ test('registre : au moins les 4 titres du lot 0a, sans doublon', () => {
 
 for (const t of REG) {
   test(`« ${t} » : clé de fr.json, traduit en anglais et en espagnol, un seul groupe en italique partout`, () => {
-    assert.ok(FR.has(t), 'absent de locales/source/fr.json');
+    assert.ok(FR.has(t), 'absent de locales/source/fr.json et des chaînes des lots');
     for (const [l, d] of [['fr', { [t]: t }], ['en', EN], ['es', ES]]) {
       const v = d[t];
       assert.ok(typeof v === 'string' && v.trim(), l + ' : traduction absente');

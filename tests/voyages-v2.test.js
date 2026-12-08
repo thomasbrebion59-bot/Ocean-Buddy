@@ -5,7 +5,7 @@ const { read, fnSource, i18nContext } = require('./src-extract.cjs');
    par voyage, « Nouveau voyage », puis les idées ; plus de grande affiche ni de titres en capitales.
    Passe du 23 novembre 2026 : six idées en affiches (trois thèmes vérifiés sur les données, trois destinations),
    illustration dédiée sans voyage, toute la largeur sur ordinateur, voyage ouvert et fenêtres en casse de phrase. */
-const src = read('trips.js'), css = read('ui-listes.css');
+const src = read('trips.js'), css = read('ui-voyages.css'); /* partie Voyages de ui-listes.css, découpée au lot 0a (DIRECTION.md § 9.1) */
 const overview = src.slice(src.indexOf('function overview(saved){'), src.indexOf('function tripDetail(t){'));
 const card = src.slice(src.indexOf('function tripCard(t,withSteps){'), src.indexOf('function render(){'));
 
@@ -213,9 +213,9 @@ test('ordinateur : toute la largeur utile, voyages en colonnes, carte vide parta
 test('voyage ouvert et fenêtres : plus aucun titre en capitales', () => {
   assert.match(css, /\.ocean-v2 #trips \.trip-banner h2\{[^}]*font:800 32px\/1\.08 var\(--body\);[^}]*text-transform:none/);
   assert.match(css, /\.ocean-v2 \.trip-dialog h2\{[^}]*font:800 26px\/1\.12 var\(--body\);[^}]*text-transform:none/);
-  /* ui-listes.css est chargée après trips.css (qui écrit ces titres en capitales) : sa règle l’emporte. */
+  /* ui-voyages.css est chargée après trips.css (qui écrit ces titres en capitales) : sa règle l’emporte. */
   const html = read('index.html');
-  assert.ok(html.indexOf('href="trips.css') > 0 && html.indexOf('href="trips.css') < html.indexOf('href="ui-listes.css'));
+  assert.ok(html.indexOf('href="trips.css') > 0 && html.indexOf('href="trips.css') < html.indexOf('href="ui-voyages.css'));
   for (const k of ['Nouveau voyage', 'Les détails du voyage']) assert.ok(src.includes(k));
   assert.match(css, /\.ocean-v2 #trips \.trip-banner \.trip-when\{[^}]*text-transform:none\}/, '« Départ demain », « Voyage terminé » en casse normale');
   /* Bannière : dates courtes, étapes et durée en repères à pictogramme ; plus de tiret ni de points médians. */
@@ -225,7 +225,7 @@ test('voyage ouvert et fenêtres : plus aucun titre en capitales', () => {
   assert.match(detail, /<h2>\$\{esc\(t\.name\)\}<\/h2>\$\{meta\}<\/div>/);
   assert.ok(!/range\(t\)\)\} <span>·<\/span>/.test(detail));
   assert.match(read('poulpy.css'), /\.trip-dialog h2 \{ padding-right:100px; \}/, 'le titre s’arrête avant le médaillon de Poulpy (place réservée par poulpy.css)');
-  assert.ok(!/\.ocean-v2 \.trip-dialog h2\{[^}]*padding/.test(css), 'ui-listes.css ne retire pas cette réserve');
+  assert.ok(!/\.ocean-v2 \.trip-dialog h2\{[^}]*padding/.test(css), 'ui-voyages.css ne retire pas cette réserve');
 });
 
 test('vie de la passe : cartes et idées qui entrent, itinéraire qui se trace, voyage ouvert et fenêtre qui arrivent ; rien en mouvement réduit', () => {
