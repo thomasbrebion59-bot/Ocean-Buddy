@@ -20,7 +20,7 @@ async function main(){
   fs.mkdirSync(path.join(dest,'vendor'),{recursive:true});
   fs.cpSync(path.join(root,'vendor/maplibre'),path.join(dest,'vendor/maplibre'),{recursive:true});
   fs.cpSync(path.join(root,'vendor/three'),path.join(dest,'vendor/three'),{recursive:true});
-  const fonts=[['barlow-condensed','Barlow Condensed',[600,700,800,900]],['figtree','Figtree',[400,500,600,700,800]]];
+  const fonts=[['barlow-condensed','Barlow Condensed',[600,700,800,900]],['figtree','Figtree',[400,500,600,700,800]],['fraunces','Fraunces',[400,600]]];
   let css='';
   fs.mkdirSync(path.join(dest,'vendor/fonts'),{recursive:true});
   for(const [pkg,family,weights] of fonts){

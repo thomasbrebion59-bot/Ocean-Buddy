@@ -308,10 +308,12 @@ test('Prévisions et Conditions : un seul bloc météo, deux vues ; trois procha
   assert.match(css, /#detail \.dcat\[data-cat="meteo"\]>:is\(#dCondHead,#dWeather,#sdVsNormal\)\{display:none!important\}/);
 });
 
-test('police : Figtree pour tout le texte, Barlow Condensed pour les noms en affiche ; Manrope et DM Sans sortis', () => {
-  assert.match(html, /family=Barlow\+Condensed:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap/);
+const pkg0 = () => JSON.parse(read('package.json')).dependencies;
+test('police : Figtree pour tout le texte, Barlow Condensed pour les noms en affiche, Fraunces pour les titres « Éditorial » (8 déc. 2026) ; Manrope et DM Sans sortis', () => {
+  assert.match(html, /family=Barlow\+Condensed:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&family=Fraunces:wght@400;600&display=swap/);
   assert.match(read('design.css'), /--display:'Figtree',sans-serif;--body:'Figtree',sans-serif;/);
-  assert.match(read('scripts/build-mobile.cjs'), /\['barlow-condensed','Barlow Condensed',\[600,700,800,900\]\],\['figtree','Figtree',\[400,500,600,700,800\]\]\];/);
+  assert.match(read('scripts/build-mobile.cjs'), /\['barlow-condensed','Barlow Condensed',\[600,700,800,900\]\],\['figtree','Figtree',\[400,500,600,700,800\]\],\['fraunces','Fraunces',\[400,600\]\]\];/);
+  assert.equal(pkg0()['@fontsource/fraunces'], '5.3.1');
   assert.match(read('scripts/build-mobile.cjs'), /'figtree-latin-700-normal'/, 'préchargée avant le rideau');
   const pkg = JSON.parse(read('package.json')).dependencies;
   assert.equal(pkg['@fontsource/figtree'], '5.3.0');
