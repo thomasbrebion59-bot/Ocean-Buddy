@@ -15,6 +15,7 @@ const SKIP_JS = new Set([
   'community 2.js',
   'currency-model.js', // modèle pur : taux et noms de devises, jamais traduits
   'cultures-model.js', // modèle pur : messages de validation (build-cultures) et mots de comparaison, jamais affichés
+  'lecons-model.js', // leçons « Apprendre » : ses textes viennent de textes() plus bas (briefs anglais et éditeurs exclus)
 ]);
 const HTML_FILES = ['index.html', 'support.html', 'privacy.html', 'community-rules.html', 'photos.html'];
 
@@ -247,6 +248,11 @@ const KEEP_KEYS = [
   'Australie-Occidentale',
 ];
 for (const k of KEEP_KEYS) add(k, 'app.js (conservé)', true);
+
+// Leçons « Apprendre » (lecons-model.js) : le modèle donne lui-même ses textes affichés (titres, étapes, astuces, durées
+// comme « 2 min », que le filtre des mesures écarterait). Les briefs d'illustration (en anglais) et les noms d'éditeurs
+// des sources ne sont pas des textes à traduire.
+for (const k of require(path.join(ROOT, 'lecons-model.js')).textes()) add(k, 'lecons-model.js (textes)', true);
 
 // Légendes et titres des photos (photo-catalog.js, ignoré plus haut car c'est surtout des données) : seuls les champs
 // « caption » et « label » sont des textes affichés (galerie et crédits du spot).
