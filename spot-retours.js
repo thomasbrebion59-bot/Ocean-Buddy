@@ -513,6 +513,20 @@
   /* Lecture d'un spot pour la story « Vis-le avant » (VisLeAvantModel, extras.retoursLecture) : même cache et même repli
      hors ligne que la fiche ; {ouvert:false} si les retours sont fermés ou injoignables. Ne lève jamais. */
   async function lecture(spot,niveau){try{return await lire(spot,niveau);}catch(_){return {ouvert:false};}}
-  window.OceanSpotRetours={mountSpot,ouvrirPasseport,ouvrirMonProfil,demonter,lecture,
+  /* Accès pour la façade window.OceanRecits (recits.js) : même chemin réseau (site, app iPhone, démo), même état « ouvert »
+     gardé 5 minutes, même cache de lecture. Rien de neuf ici : ces fonctions existaient déjà, elles sont seulement exposées. */
+  /* Auteur (empreinte publique) d'un récit déjà lu par la fiche ou la story : lectures en mémoire, puis dernière lecture
+     gardée pour le hors-ligne. null si ce récit n'a pas été lu sur cet appareil. */
+  function auteurDe(id){
+    if(!M.ridValide(id))return null;
+    const dans=v=>{if(!v||v.ouvert!==true)return null;for(const l of [v.recents24h,v.recents])for(const r of Array.isArray(l)?l:[])if(r&&r.id===id&&r.auteur&&typeof r.auteur.h==='string')return r.auteur.h;return null;};
+    for(const m of lectures.values()){const h=dans(m&&m.v);if(h)return h;}
+    const c=readJSON(CACHE_KEY,{});
+    for(const k of Object.keys(c&&typeof c==='object'?c:{})){let v=null;try{v=M.lireLecture(c[k]&&c[k].v);}catch(_){v=null;}const h=dans(v);if(h)return h;}
+    return null;
+  }
+  const moteur=Object.freeze({appel,etatServeur,compteLie,serveurPossible,lire,auteurDe,oublierLectures:()=>lectures.clear(),
+    cles:Object.freeze({masques:MASQUES_KEY,attente:ATTENTE_KEY,etat:ETAT_KEY})});
+  window.OceanSpotRetours={mountSpot,ouvrirPasseport,ouvrirMonProfil,demonter,lecture,moteur,
     _test:{etatServeur,serveurPossible,demo,lire,cur:()=>cur}};
 })();

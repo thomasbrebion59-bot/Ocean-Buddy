@@ -870,3 +870,28 @@ Migration **`0005_tribu_correctifs.sql`** (à appliquer après 0004 ; sans elle,
 
 Codes des lectures : `GET /questions` et `GET /pepites` d'un spot absent du catalogue répondent **`404 spot_inconnu`** (comme `GET /retours`) ; `400 spot_inconnu` reste celui des écritures.
 
+
+### F.1 Contrat moteur M5 (8 déc. 2026) : lecture par liste de spots, « Merci » reçus, Gardien dans le profil
+
+Demandes de la session interface (`docs/interface/CONTRAT-MOTEUR.md`, M5). La lecture « du voisinage » par position (`GET /pepites/pres?lat=&lon=&rayon=`) est **refusée** : elle contredirait la règle 13. Seule la lecture par **liste de spots** est ajoutée. Mêmes interrupteurs que la partie B (`PEPITES_OUVERTES`, `RETOURS_OUVERTS`, liaison R2, migrations 0004 et 0005). Tests : `tests/contrat-m5.test.mjs`.
+
+| Méthode et chemin | Qui | Paramètres | Réponse |
+|---|---|---|---|
+| `GET /pepites?spots=a,b,c` | tous | 1 à 10 identifiants de spots, séparés par des virgules (doublons retirés) ; jamais avec `?spot=` | `{spots, ouvert, pepites:[{id, spot, categorie, texte, distanceKm, photo, auteur, mercis, monMerci, mienne}], gardiens:{spot:{pseudo, mercis}}}` |
+| `GET /profil/moi` (ajout rétrocompatible) | compte | | en plus : `mercisRecus` (entier) et `gardien:["hossegor", …]` |
+
+`GET /pepites?spots=` :
+
+- **Pépites publiques seulement** : `type = 'pepite'`, `visibilite = 'public'`, `statut = 'publiee'`, photo validée. Jamais de secret, jamais de pépite « Ma tribu » ni « Moi seul », même pour un lecteur connecté qui y a droit (elles restent sur la fiche du spot, `?spot=`). Jamais de position, de zone ni de `user_id`.
+- 10 pépites au plus par spot, triées par « Merci » puis par date. Les auteurs masqués par le lecteur sont retirés.
+- Un spot absent du catalogue ou fermé par la modération (`spots_sans_retours`) est simplement absent, sans erreur.
+- `gardiens` ne contient que les spots qui ont un Gardien (§ B.7).
+- Cache : `public, max-age=60` sans compte ; `private, no-store` avec un compte. Limite : le compteur `pepites-lire` (120 par minute et par IP), commun avec `?spot=`.
+- Fermé : `200 {spots, ouvert:false, pepites:[], gardiens:{}}`. Erreur : `400 champ_invalide` (liste vide, plus de 10 spots, identifiant mal formé, ou `spot` et `spots` ensemble).
+- Ce n'est ni une liste globale, ni une recherche, ni une lecture par carte : la règle 13 tient (au plus 10 spots nommés par l'app).
+
+`GET /profil/moi` :
+
+- `mercisRecus` : tous les « Merci » reçus sur ses retours et sur ses pépites, signés ou non (c'est le membre qui lit ses propres données). Les « Merci » des pépites ne comptent que si les pépites sont ouvertes.
+- `gardien` : les spots dont le membre est Gardien (50 au plus), comme dans `GET /profil?pseudo=`.
+- Retours fermés, migration absente ou pas de profil : les deux champs sont absents. Le badge « Membre fondateur » reste `profil.fondateur`.

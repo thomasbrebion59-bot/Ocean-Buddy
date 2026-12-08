@@ -37,6 +37,9 @@ export const DELAI_RELECTURE_MS = 30 * DAY;
 export const DELAI_DEMANDE_MS = 30 * DAY;
 export const REFUS_DEMANDE_MS = 90 * DAY;
 export const DEMANDE_RETOURS_AGE_MS = 7 * DAY; // un retour compte pour « Demander à l'auteur » 7 jours après sa publication
+// Lecture par LISTE DE SPOTS (GET /pepites?spots=a,b,c, partie F) : jamais par carte ni par rectangle (règle 13).
+export const SPOTS_MAX = 10;
+export const PAR_SPOT_MAX = 10;
 const G_RE = idRe("g"), P_RE = idRe("p"), D_RE = idRe("d"), T_RE = idRe("t");
 
 const regionDe = (spot) => (Object.hasOwn(POSITIONS, spot) ? POSITIONS[spot][2] : null);
@@ -82,6 +85,28 @@ export async function gardienDe(db, spot) {
   const g = await db.prepare("SELECT p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id WHERE g.spot_id = ?1 AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL")
     .bind(spot).first();
   return g ? { pseudo: g.pseudo, mercis: g.mercis } : null;
+}
+
+/** Gardiens de plusieurs spots : { spot: { pseudo, mercis } }, seulement ceux qui ont un titre. */
+export async function gardiensDe(db, spots) {
+  if (!spots.length) return {};
+  const { results } = await db.prepare(
+    `SELECT g.spot_id, p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id
+     WHERE g.spot_id IN (${marques(spots.length)}) AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL`,
+  ).bind(...spots).all();
+  const out = {};
+  for (const r of results) out[r.spot_id] = { pseudo: r.pseudo, mercis: r.mercis };
+  return out;
+}
+
+/**
+ * « Merci » reçus sur ses pépites (pour GET /profil/moi, mercisRecus). Données privées du membre : signées ou non.
+ * Pépites fermées (même interrupteur que les routes) ou migration absente : 0.
+ */
+export async function mercisPepitesRecus(db, env, sub) {
+  if (!configCommunaute(env).pepites || !(await tablesCommunaute(db))) return 0;
+  const r = await db.prepare("SELECT COUNT(*) AS n FROM pepite_mercis m JOIN pepites g ON g.id = m.pepite_id WHERE g.user_id = ?1").bind(sub).first();
+  return r?.n ?? 0;
 }
 
 /** Validation pure du corps de POST /pepites. { ok: true, v } ou { ok: false, status, code }. */
@@ -195,7 +220,60 @@ export function routesPepites(t) {
       ageMin: AGE_MIN, demandeMinRetours: DEMANDE_MIN_RETOURS, gardienMin: GARDIEN_MIN }, { "cache-control": "public, max-age=60" });
   }
 
+  /**
+   * GET /pepites?spots=a,b,c (10 au plus) : les pépites PUBLIQUES de ces spots, pour l'accueil et la liste. Jamais de secret,
+   * jamais de pépite « tribu » ni « moi », jamais de position ni de zone : catégorie, texte, photo validée, distanceKm, spot.
+   * Un spot absent du catalogue ou fermé par la modération est simplement absent (aucune erreur).
+   */
+  async function lireSpots(ctx) {
+    const brut = ctx.url.searchParams.get("spots") ?? "";
+    const ids = [...new Set(brut.split(","))];
+    if (!brut || ids.length > SPOTS_MAX || !ids.every((s) => SPOT_RE.test(s))) throw new HttpError(400, "champ_invalide");
+    const cfg = configCommunaute(ctx.env);
+    const vide = { spots: ids, ouvert: false, pepites: [], gardiens: {} };
+    if (!cfg.pepites || !(await tablesCommunaute(ctx.env.DB))) return json(200, vide);
+    await limit(ctx, "pepites-lire", ctx.ip, [[120, MIN]]);
+    const cache = o.cacheLecture(ctx);
+    const db = ctx.env.DB;
+    const connus = ids.filter((s) => spotConnu(s));
+    const fermes = connus.length
+      ? new Set((await db.prepare(`SELECT spot_id FROM spots_sans_retours WHERE spot_id IN (${marques(connus.length)})`).bind(...connus).all()).results.map((r) => r.spot_id))
+      : new Set();
+    const lus = connus.filter((s) => !fermes.has(s));
+    if (!lus.length) return json(200, { ...vide, ouvert: true }, { "cache-control": cache });
+    const u = await o.lecteur(ctx);
+    const sub = u?.sub ?? null;
+    const n = lus.length, ps = `?${n + 1}`;
+    const { results } = await db.prepare(
+      `SELECT g.id, g.spot_id, g.user_id, g.categorie, g.texte, g.distance_km, g.signe, p.pseudo, p.verifie,
+         (SELECT COUNT(*) FROM pepite_mercis m WHERE m.pepite_id = g.id) AS mercis
+         ${sub ? `, EXISTS (SELECT 1 FROM pepite_mercis m WHERE m.pepite_id = g.id AND m.user_id = ${ps}) AS mon_merci` : ", 0 AS mon_merci"}
+       FROM pepites g LEFT JOIN profils_publics p ON p.user_id = g.user_id
+       WHERE g.spot_id IN (${marques(n)}) AND g.type = 'pepite' AND ${filtreVisible(null)}
+       ORDER BY mercis DESC, g.cree_le DESC LIMIT ${SPOTS_MAX * PAR_SPOT_MAX * 2}`,
+    ).bind(...lus, ...(sub ? [sub] : [])).all();
+    const rows = await o.filtrerMasques(ctx, results, await o.masquesDe(ctx, u));
+    const photos = await premierePhoto(db, rows.map((r) => r.id));
+    const parSpot = new Map(), pepites = [];
+    for (const r of rows) {
+      const photo = photos.get(r.id);
+      if (!photo) continue; // sans photo validée, rien n'est montré
+      const k = parSpot.get(r.spot_id) ?? 0;
+      if (k >= PAR_SPOT_MAX) continue;
+      parSpot.set(r.spot_id, k + 1);
+      const s = r.signe === 1 && !!r.pseudo;
+      pepites.push({ id: r.id, spot: r.spot_id, categorie: r.categorie, texte: r.texte, distanceKm: r.distance_km, photo,
+        auteur: { h: await o.empreinte(ctx, r.user_id, r.id, s), pseudo: s ? r.pseudo : null, verifie: s && r.verifie === 1 },
+        mercis: r.mercis, monMerci: r.mon_merci === 1, mienne: !!sub && r.user_id === sub });
+    }
+    return json(200, { spots: ids, ouvert: true, pepites, gardiens: await gardiensDe(db, lus) }, { "cache-control": cache });
+  }
+
   async function lire(ctx) {
+    if (ctx.url.searchParams.has("spots")) {
+      if (ctx.url.searchParams.has("spot")) throw new HttpError(400, "champ_invalide");
+      return lireSpots(ctx);
+    }
     const spot = ctx.url.searchParams.get("spot") ?? "";
     if (!SPOT_RE.test(spot)) throw new HttpError(400, "champ_invalide");
     const cfg = configCommunaute(ctx.env);

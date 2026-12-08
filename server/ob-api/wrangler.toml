@@ -80,6 +80,16 @@ TRIBUS_BUDGET_JOUR = "100"
 TRIBUS_ECRITURES_BUDGET_JOUR = "5000"
 # Écritures d'un même compte, toutes tribus confondues, par jour (un compte seul ne vide jamais le budget ci-dessus).
 TRIBUS_ECRITURES_COMPTE_JOUR = "500"
+# Verdicts de tous les spots (src/verdicts.js, contrat VERDICTS-CONTRAT.md) : GET /api/v1/verdicts, sans compte, en cache,
+# recalculés par la tâche horaire « 7 * * * * » ci-dessous. Interrupteur : "1" = ouvert ; toute autre valeur = FERMÉ
+# (503 verdicts_fermes, et la tâche horaire ne fait RIEN : aucun appel à Open-Meteo, aucune écriture). Demande aussi la
+# liaison KV VERDICTS_KV (plus bas, commentée). Fermé tant que Thomas n'a pas créé le KV et donné son accord écrit.
+VERDICTS_OUVERTS = "0"
+# Spots rafraîchis par heure, les plus anciens d'abord (un spot de mer = 2 appels Open-Meteo, un plan d'eau = 1).
+# 100 par heure ≈ 4 800 appels par jour (offre gratuite d'Open-Meteo : 10 000 par jour, usage non commercial) ;
+# un spot rafraîchi il y a plus de 3 h n'est pas servi. Couvrir les 774 spots en moins de 3 h demande 260 par heure,
+# soit environ 12 500 appels par jour : il faut alors la clé payante d'Open-Meteo (secret OPEN_METEO_CLE).
+VERDICTS_SPOTS_PAR_HEURE = "100"
 # Secrets (JAMAIS dans ce fichier) :
 #   npx wrangler secret put SUPABASE_PUBLISHABLE_KEY   (clé publique sb_publishable_…, gardée côté serveur quand même)
 #   npx wrangler secret put SUPABASE_SECRET_KEY        (clé secrète sb_secret_… : seulement pour supprimer un compte)
@@ -91,6 +101,8 @@ TRIBUS_ECRITURES_COMPTE_JOUR = "500"
 #   npx wrangler secret put TRIBUS_LIEN_CLE            (tribus de voyage : clé HMAC des liens d'invitation, 32 octets aléatoires
 #                                                       ou plus : openssl rand -hex 32 ; la changer invalide tous les liens ;
 #                                                       absente = tribus fermées)
+#   npx wrangler secret put OPEN_METEO_CLE             (FACULTATIF, verdicts seulement : clé de l'offre payante d'Open-Meteo ;
+#                                                       absente = serveurs gratuits, plafond de 10 000 appels par jour)
 
 # Données des comptes. Créer la base en UE : npx wrangler d1 create ob-comptes --jurisdiction eu
 # puis remplacer database_id par l'identifiant affiché. Retour arrière : D1 Time Travel (7 jours en gratuit).
@@ -124,10 +136,19 @@ destination_address = "oceanbuddy.contact@gmail.com"
 # bucket_name = "ob-retours-photos"
 # jurisdiction = "eu"
 
-# Reprise des suppressions d'identité en attente, purge des suppressions de plus de 90 jours, avis (12 mois, e-mails 90 jours,
-# récapitulatif du matin), retours (conseils sans décision après 7 jours, photos, effacement à 24 mois).
+# Verdicts de tous les spots (src/verdicts.js) : à décommenter SEULEMENT après « npx wrangler kv namespace create
+# ob-verdicts » (remplacer id par l'identifiant affiché). Sans cette liaison, la route répond 503 verdicts_indisponibles
+# et la tâche horaire ne fait rien, même avec VERDICTS_OUVERTS = "1". Une seule clé (verdicts:v1), écrite une fois par heure.
+# [[kv_namespaces]]
+# binding = "VERDICTS_KV"
+# id = "À_REMPLIR"
+
+# « 17 3 * * * » (la nuit) : reprise des suppressions d'identité en attente, purge des suppressions de plus de 90 jours, avis
+# (12 mois, e-mails 90 jours, récapitulatif du matin), retours (conseils sans décision après 7 jours, photos, effacement à 24 mois).
+# « 7 * * * * » (chaque heure) : verdicts des spots (src/verdicts.js), SANS EFFET tant que VERDICTS_OUVERTS n'est pas "1"
+# et que la liaison VERDICTS_KV n'existe pas ; la tâche de la nuit ne tourne jamais à cette occasion.
 [triggers]
-crons = ["17 3 * * *"]
+crons = ["17 3 * * *", "7 * * * *"]
 
 # Journaux : seuls les événements anonymes écrits par le Worker ; journal d'invocation automatique désactivé.
 [observability]

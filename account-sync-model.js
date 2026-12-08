@@ -169,6 +169,7 @@
     if(tripItems.length||isObj(tripsNow)){
       const order=isObj(tripsNow)&&Array.isArray(tripsNow.trips)?tripsNow.trips.map(t=>t&&t.id):[];
       const list=tripItems.slice().sort((a,b)=>{const ia=order.indexOf(a.id),ib=order.indexOf(b.id);if(ia>=0&&ib>=0)return ia-ib;if(ia>=0)return -1;if(ib>=0)return 1;return 0;});
+      /* version:1 : c'est aussi ce qu'écrit TripModel.save ; les champs facultatifs du contrat M2 sont gardés tels quels. */
       put(KEYS.trips,{...(isObj(tripsNow)?tripsNow:{}),version:1,trips:list});
     }
     /* notes du carnet (la sélection « comparer » reste propre à l'appareil) */
@@ -233,8 +234,12 @@
   /* ---------- fusion avec les éléments reçus du serveur ---------- */
   /* remote : [{kind,id,data,u,deleted,rev}] ; first : première connexion de cet appareil (l'ombre est vide :
      en cas de conflit la version du compte gagne et la version locale est gardée, voyage en Corbeille, note ajoutée).
+     fuseTrip (facultatif, TripModel.fusionnerDetail côté app) : règle de conflit des voyages du contrat moteur M2. Hors
+     première connexion, quand les deux versions d'un voyage portent « modifie », la dernière modifiée gagne et l'autre
+     entre dans son historique ; le résultat repart vers le compte. Si la perdante ne tient pas dans l'historique
+     (garde:false), ou sans fuseTrip, la règle d'avant s'applique (le compte gagne, copie locale dans la Corbeille).
      Renvoie {local, state, push:[…], summary}. */
-  function merge(local,remote,state,{now,first=false}={}){
+  function merge(local,remote,state,{now,first=false,fuseTrip=null}={}){
     const out={...local},s={...state,shadow:{...state.shadow},pend:{...state.pend}};
     const summary={fromAccount:{trips:0,favs:0,sessions:0,notes:0},keptLocal:{trips:0},copies:0,progress:false};
     let maxRev=s.lastRev||0;
@@ -251,6 +256,14 @@
         continue;
       }
       const remoteWins=!P||first||ru>=P.u,serverHash=r.deleted?null:hash(r.data);let keepPend=false;
+      if(r.kind==='trip'&&!first&&typeof fuseTrip==='function'&&P&&isObj(L)&&!r.deleted&&serverHash!==hash(L)&&Number.isFinite(L.modifie)&&Number.isFinite(r.data.modifie)){
+        let f=null;try{f=fuseTrip(L,r.data);}catch(_){f=null;}
+        if(f&&f.garde===true&&validItem('trip',r.id,f.voyage)){
+          out[key]=f.voyage;s.shadow[key]={h:serverHash,u:ru};
+          const h=hash(f.voyage);if(h!==serverHash)s.pend[key]={h,u:Math.max(now,ru+1)};else delete s.pend[key];
+          continue;
+        }
+      }
       if(remoteWins){
         if(P&&L&&!r.deleted&&hash(L)!==hash(r.data)){
           if(r.kind==='trip'){
@@ -314,10 +327,14 @@
     return null;
   }
 
+  /* Éléments à envoyer : un élément refusé d'avance (trop lourd, mal formé) reste sur l'appareil, en attente, sans faire
+     refuser au serveur tout le lot où il se trouve (400 invalid_item_<raison>). */
+  function sendable(items){return (Array.isArray(items)?items:[]).filter(it=>checkPushItem(it)===null);}
+
   /* Copie de sécurité de toutes les clés synchronisées, avant la première fusion. */
   function snapshot(storage){const raw={};for(const key of Object.values(KEYS)){try{const v=storage.getItem(key);if(v!=null)raw[key]=v;}catch(_){}}return raw;}
   function restoreSnapshot(storage,raw){for(const key of Object.values(KEYS)){if(raw&&typeof raw[key]==='string')storage.setItem(key,raw[key]);else storage.removeItem(key);}}
 
-  return {KEYS,KINDS,PROGRESS_IDS,PROGRESS_BASE,ID_RE,LIMITS,CULT,stable,hash,collect,apply,scan,merge,acknowledge,mergeProgress,validItem,checkPushItem,
+  return {KEYS,KINDS,PROGRESS_IDS,PROGRESS_BASE,ID_RE,LIMITS,CULT,stable,hash,collect,apply,scan,merge,acknowledge,mergeProgress,validItem,checkPushItem,sendable,
     freshState,snapshot,restoreSnapshot,keyOf,splitKey,cleanCultures,mergeCultures,serverAccepts,forServer};
 });

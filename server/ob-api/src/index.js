@@ -22,8 +22,9 @@ import { routesRetours, instructionsSuppression, exportRetours, retoursNuit, eff
 import { routesMcp } from "./mcp.js";
 import { configCommunaute, tablesCommunaute } from "./communaute.js";
 import { routesQuestions } from "./questions.js";
-import { routesPepites, recalculerGardien, gardienDe } from "./pepites.js";
+import { routesPepites, recalculerGardien, gardienDe, mercisPepitesRecus } from "./pepites.js";
 import { routesTribus } from "./tribus.js";
+import { routesVerdicts, rafraichirVerdicts, CRON_VERDICTS } from "./verdicts.js";
 import { aModererCommunaute, fileCommunaute, deciderCommunaute } from "./communaute-moderation.js";
 import { instructionsSuppressionCommunaute, exportCommunaute, communauteNuit, auteurContenu, gardienSpots } from "./communaute-compte.js";
 export { Guard } from "./guard.js";
@@ -526,6 +527,7 @@ const COMMUNAUTE = {
   recalculerGardien: async (db, spot, now) => { if (await tablesCommunaute(db)) await recalculerGardien(db, spot, now); },
   gardienDe: async (db, spot) => ((await tablesCommunaute(db)) ? gardienDe(db, spot) : undefined),
   gardienSpots,
+  mercisPepitesRecus,
   tribusOuvertes: (env) => configCommunaute(env).tribus,
   auteurContenu,
 };
@@ -556,6 +558,8 @@ const ROUTES = {
   ...routesQuestions(OUTILS),
   ...routesPepites(OUTILS),
   ...routesTribus(OUTILS),
+  // Verdicts de tous les spots (src/verdicts.js, VERDICTS-CONTRAT.md) : lecture seule, sans compte, fermé par défaut (VERDICTS_OUVERTS).
+  ...routesVerdicts({ json, HttpError }),
 };
 
 /** Origines : liste fermée. Requêtes qui modifient : en-tête X-OB-CSRF + Origin autorisée, sauf app native (Bearer, sans Origin web). */
@@ -680,7 +684,12 @@ export function createWorker(overrides = {}) {
 
   return {
     fetch: (request, env, ectx) => handle(request, env, ectx),
-    scheduled: (_event, env, ctx) => (ctx?.waitUntil ? ctx.waitUntil(scheduled(env)) : scheduled(env)),
+    // Tâche horaire des verdicts (CRON_VERDICTS) : seule, sans effet tant que VERDICTS_OUVERTS n'est pas "1" ; tout autre
+    // déclencheur (la nuit, ou un appel sans cron dans les tests) garde la tâche de la nuit d'avant.
+    scheduled: (event, env, ctx) => {
+      const task = event?.cron === CRON_VERDICTS ? rafraichirVerdicts(env, deps, logEvent) : scheduled(env);
+      return ctx?.waitUntil ? ctx.waitUntil(task) : task;
+    },
   };
 }
 

@@ -54,13 +54,29 @@
   const region=t=>t.steps.length?(SPOT_WORLD[t.steps[0].spotId]||t.steps[0].legacy?.world||'as'):'as';
   /* Sans étape, pas de paysage d'un autre continent : une vue d'océan neutre. */
   const cover=t=>t.steps.length&&spot(t.steps[0].spotId)?photo(t.steps[0].spotId):t.steps.length?WORLD_PHOTOS[region(t)]?.src||'assets/photos/hero.jpg':'assets/photos/hero.jpg';
+  /* Contrat moteur M2 : chaque enregistrement réussi annonce ocean:voyage {raison, id, nombre} sur document (propagé,
+     reçu aussi par window). Jamais émis quand l'enregistrement échoue. */
+  const announce=(before,next)=>{try{const c=M.changement(before,next);document.dispatchEvent(new CustomEvent('ocean:voyage',{bubbles:true,detail:{raison:c.raison,id:c.id,nombre:next.filter(t=>!t.archived&&!t.deleted).length}}));}catch(_){}};
+  let quiet=false; /* écritures publiques (OceanTrips.create…) : pas de toast, le résultat dit l'erreur */
   function persist(next){
-    if(loadError){toast(loadError);return false;}
-    try{const before=trips;M.save(localStorage,next);trips=next;renderProfile();
+    if(loadError){if(!quiet)toast(loadError);return false;}
+    /* Après M.save, rien ne peut plus faire croire à un échec : annonce, profil et note App Store ont chacun leur try. */
+    try{next=M.horodater(trips,next);const before=trips;M.save(localStorage,next);trips=next;announce(before,next);
+      try{renderProfile();}catch(_){}
       /* Note App Store (review-prompt.js) : un voyage qui atteint 2 spots arme une demande ; retirer, archiver ou supprimer ne compte pas. */
       try{window.OceanNoteApp?.reussite('voyage',{avant:before,apres:next});}catch(_){}
-      return true}catch(e){toast('Enregistrement impossible. Vérifie l’espace disponible ou l’accès au stockage de ton navigateur.');return false;}
+      return true}catch(e){if(!quiet)toast('Enregistrement impossible. Vérifie l’espace disponible ou l’accès au stockage de ton navigateur.');return false;}
   }
+  /* Écriture publique : le modèle pur décide, persist enregistre sans fenêtre ni toast, l'écran Voyages se redessine s'il est affiché. */
+  function write(result){
+    if(!result||!result.ok)return result&&result.erreur?{ok:false,erreur:result.erreur}:{ok:false,erreur:'stockage'};
+    let saved=false;quiet=true;try{saved=persist(result.trips);}catch(_){saved=false;}finally{quiet=false;}
+    if(!saved)return {ok:false,erreur:'stockage'};
+    try{if($('#trips')?.classList.contains('active'))render();}catch(_){}
+    const out={ok:true};if(result.noteId)out.noteId=result.noteId;else if(result.created)out.id=result.id;
+    return out;
+  }
+  const safe=fn=>(...a)=>{try{return write(fn(...a));}catch(_){return {ok:false,erreur:'stockage'};}};
   function update(fn,{draw=true}={}){const t=current();if(!t)return false;try{const next=fn(t);if(persist(trips.map(x=>x.id===t.id?next:x))){if(draw)render();return true}}catch(e){toast(e.message)}return false;}
   const badge=t=>{const n=t.steps.length,d=M.duration(t),spots=n>1?`${n} spots`:`${n} spot`;return d?spots+', '+(d>1?`${d} jours`:`${d} jour`):spots;};
   const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -347,9 +363,18 @@
   $('#tripContent').addEventListener('submit',e=>{if(e.target.id==='tripCheckForm'){e.preventDefault();const label=$('#newCheck').value.trim();if(label)update(t=>({...t,checklist:[...t.checklist,{id:M.uid(),label,done:false}]}));}});
   let lastScreen=document.body.dataset.screen||'home';
   window.addEventListener('ocean:navigate',e=>{const from=lastScreen;lastScreen=e.detail;if(e.detail==='trips'){if(from!=='trips')arriving=true;render();}});
-  /* Fiche spot : « Ajouter à un voyage » n’existe plus qu’une fois, dans la barre d’actions du bas (ocean-hub.js). */
-  const homeCTA=document.createElement('button');homeCTA.className='home-trip-link';homeCTA.innerHTML=I.route+' Préparer mon voyage';homeCTA.onclick=()=>go('trips');$('.hero-cta').after(homeCTA);
-  window.OceanTrips={count:()=>active().length,list:()=>active(),openTrip:id=>{if(!active().some(t=>t.id===id))return;selected=id;view='itinerary';go('trips');opening=true;render();$('#screenWrap').scrollTop=0;},fromSpot,open:()=>go('trips'),route:()=>({selected:current()?.id||null,view}),restoreRoute:r=>{selected=trips.some(t=>t.id===r?.selected&&!t.archived&&!t.deleted)?r.selected:null;view=r?.view==='map'?'map':'itinerary';}};
+  /* Fiche spot : « Ajouter à un voyage » n’existe plus qu’une fois, dans la barre d’actions du bas (ocean-hub.js).
+     Accueil : trips.js n’y insère plus rien (un seul propriétaire, home-feed.js). lienAccueil() fabrique le bouton
+     « Préparer mon voyage » sans le poser : c’est l’interface qui choisit où le mettre. */
+  function lienAccueil(){const b=document.createElement('button');b.type='button';b.className='home-trip-link';b.innerHTML=I.route+' Préparer mon voyage';b.onclick=()=>go('trips');return b;}
+  window.OceanTrips={count:()=>active().length,list:()=>active(),
+    get:id=>{try{return M.copie(trips,id);}catch(_){return null;}},
+    create:safe((fields,spotIds)=>{const r=M.creer(trips,fields,spotIds,knownIds(),{sport:sportFor(Array.isArray(spotIds)?spotIds[0]:null)});return r.ok?{...r,created:true}:r;}),
+    addStep:safe((id,spotId)=>M.ajouterEtape(trips,id,spotId,knownIds())),
+    reorder:safe((id,stepIds)=>M.reordonner(trips,id,stepIds)),
+    setDates:safe((id,start,end)=>M.changerDates(trips,id,start,end)),
+    addNote:safe((id,note)=>M.ajouterConseil(trips,id,note,knownIds())),
+    lienAccueil,openTrip:id=>{if(!active().some(t=>t.id===id))return;selected=id;view='itinerary';go('trips');opening=true;render();$('#screenWrap').scrollTop=0;},fromSpot,open:()=>go('trips'),route:()=>({selected:current()?.id||null,view}),restoreRoute:r=>{selected=trips.some(t=>t.id===r?.selected&&!t.archived&&!t.deleted)?r.selected:null;view=r?.view==='map'?'map':'itinerary';}};
   /* Démarrage : l’écran Voyages n’est construit qu’à sa première ouverture (ocean:navigate « trips » ci-dessus),
      sauf s’il est déjà l’écran affiché. */
   if($('#trips').classList.contains('active'))render();

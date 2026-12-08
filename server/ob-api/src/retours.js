@@ -693,6 +693,13 @@ export function routesRetours(t) {
     const cfg = configRetours(ctx.env);
     const p = await profil(ctx, u.sub);
     const out = { ouvert: cfg.ouverts, profil: profilPrive(p), regles: cfg.regles, aJour: !!p && p.regles_version === cfg.regles, ageMin: AGE_MIN };
+    // « Merci » reçus (retours et pépites, signés ou non : c'est le membre qui lit) et spots dont il est Gardien. Fermé : absents.
+    if (cfg.ouverts && p) {
+      const db = ctx.env.DB;
+      const r = await db.prepare("SELECT COUNT(*) AS n FROM retour_mercis m JOIN retours r ON r.id = m.retour_id WHERE r.user_id = ?1").bind(u.sub).first();
+      out.mercisRecus = (r?.n ?? 0) + (await surCommunaute((c) => (c.mercisPepitesRecus ? c.mercisPepitesRecus(db, ctx.env, u.sub) : 0), 0));
+      if (co) out.gardien = await surCommunaute((c) => c.gardienSpots(db, u.sub), []);
+    }
     if (cfg.owner && u.sub === cfg.owner) out.moderation = { aModerer: (await aModerer(ctx.env.DB)) + (await surCommunaute((c) => c.aModerer(ctx.env.DB), 0)) };
     return json(200, out);
   }

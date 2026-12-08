@@ -580,6 +580,37 @@
       chapitres,fin,resume:{etapes:chapitres.length,vues360}};
   }
 
+  /* ---------- lectures courtes (CONTRAT-MOTEUR.md, M1) ----------
+     Au-dessus de construire, sans rien changer à sa sortie. Mêmes arguments que construire. Jamais d'exception. */
+  /* Un id vide compte comme « pas d'id » (construire, lui, n'est pas changé). */
+  function lire(spot,sources,options){if(!isObj(spot)||typeof spot.id!=='string'||!spot.id)return null;try{return construire(spot,sources,options);}catch(_){return null;}}
+  /* construire(…).chapitres, ou [] (spot sans id, donnée de travers). */
+  function chapitres(spot,sources,options){
+    const r=lire(spot,sources,options);
+    return r&&Array.isArray(r.chapitres)?r.chapitres:[];
+  }
+  /* {images, etapes, vues360} : 3 images au plus, dans l'ordre des chapitres, jamais deux fois la même adresse.
+     Une vue Google (mode 'google') est une page à ouvrir, pas une image : elle n'est pas prise (comme l'accroche).
+     etapes et vues360 viennent de resume. null si le spot n'a pas d'id. */
+  function apercu(spot,sources,options){
+    const r=lire(spot,sources,options);if(!r)return null;
+    const images=[],vu=new Set();
+    for(const c of Array.isArray(r.chapitres)?r.chapitres:[]){
+      for(const m of isObj(c)&&Array.isArray(c.medias)?c.medias:[]){
+        if(images.length>=3)break;
+        if(!isObj(m)||!str(m.url)||m.mode==='google'||vu.has(m.url))continue;
+        vu.add(m.url);images.push(m);
+      }
+      if(images.length>=3)break;
+    }
+    const res=isObj(r.resume)?r.resume:{};
+    return {images,etapes:Number.isInteger(res.etapes)?res.etapes:0,vues360:Number.isInteger(res.vues360)?res.vues360:0};
+  }
+  /* Les titres des chapitres 'plein', 4 au plus, dans l'ordre : [{id, titre}] (titres français, clés de window.obT). */
+  function promesses(spot,sources,options){
+    return chapitres(spot,sources,options).filter(c=>isObj(c)&&c.etat==='plein'&&str(c.titre)).slice(0,4).map(c=>({id:c.id,titre:c.titre}));
+  }
+
   /* Les vrais globals du navigateur. Les données chargées à la demande (sans global) passent par extras :
      {viewpoints (assets/voyage/viewpoints.json), cultures (assets/data/cultures.<langue>.json), countryGuide
      (assets/data/country-guide.<langue>.json), retoursLecture (OceanSpotRetoursModel.lireLecture)}. */
@@ -595,7 +626,9 @@
       cultures:x.cultures||null,countryGuide:x.countryGuide||null,climat:get('OCEAN_CLIMATE')||null,climatLite:get('OCEAN_CLIMATE_LITE')||null,
       saisons:get('OCEAN_SEASONS')||null,faune:get('OCEAN_WILDLIFE')||null,biozones:get('BIOZONE')||null,spotZone:get('SPOT_ZONE')||null,
       acces:get('OCEAN_ACCESS')||null,dangerGauge:typeof get('dangerGauge')==='function'?get('dangerGauge'):null,spotFit:get('SpotFitModel')||null,
-      retoursLecture:x.retoursLecture===undefined?null:x.retoursLecture};
+      retoursLecture:x.retoursLecture===undefined?null:x.retoursLecture,
+      /* Catalogue (tableau de spots) : AttenteModel.ligneDuMoment(voyage, sources) y retrouve le spot d'un départ. */
+      catalogue:Array.isArray(get('OCEAN_CATALOG'))||isObj(get('OCEAN_CATALOG'))?get('OCEAN_CATALOG'):null};
   }
 
   /* Les sources attendues qui manquent encore (globals chargés à la demande, voir l'en-tête) : [] quand tout est là.
@@ -609,5 +642,5 @@
     return out;
   }
 
-  return {ORDRE,TITRES,TEXTE_MAX,construire,collecterSources,manquantes,nettoyerCredit,court,moisEnClair,moisAvant,combi,creditEspece};
+  return {ORDRE,TITRES,TEXTE_MAX,construire,chapitres,apercu,promesses,collecterSources,manquantes,nettoyerCredit,court,moisEnClair,moisAvant,combi,creditEspece};
 });

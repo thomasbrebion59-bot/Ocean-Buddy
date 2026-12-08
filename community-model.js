@@ -88,6 +88,13 @@
     champ_invalide:'Une information manque ou n’est pas valide.',
     erreur:'Ça n’a pas marché. Réessaie plus tard.'
   };
+  /* Reconnaissance d'un membre (Profil) : badge « Membre fondateur », « Merci » reçus, Gardien du spot. */
+  const RECONNAISSANCE={
+    fondateur:'Membre fondateur',
+    merci1:'1 « Merci » reçu',
+    mercis:'{0} « Merci » reçus',
+    gardien:'Gardien du spot'
+  };
   /* traduire(s, lang) → texte, ou s si rien d'utilisable ; {0}, {1}… remplis après traduction. */
   function traducteur(o){
     const f=isObj(o)&&typeof o.traduire==='function'?o.traduire:null,lang=isObj(o)?o.lang:undefined;
@@ -126,8 +133,27 @@
     }
     return {ok:false,etat:'refuse',code:code||'erreur',message:msg(code&&(msgs[code]||COMMUNS[code])?code:'erreur')};
   }
-  const textes=()=>[...new Set([...Object.values(RAISONS),...Object.values(COMMUNS)])];
+  /* ---------- reconnaissance (GET /profil/moi : profil.fondateur, mercisRecus, gardien) ----------
+     {ouvert:false} si la réponse ne dit pas exactement ouvert:true ou s'il n'y a pas de profil. mercisRecus : entier ou null
+     (absent = inconnu, jamais lu comme 0). gardien : les spots dont le membre est Gardien, 50 au plus. */
+  function lireReconnaissance(d){
+    if(!isObj(d)||d.ouvert!==true||!isObj(d.profil))return {ouvert:false};
+    const gardien=[...new Set((Array.isArray(d.gardien)?d.gardien:[]).filter(spotValide))].slice(0,50);
+    return {ouvert:true,fondateur:d.profil.fondateur===true,mercisRecus:entier(d.mercisRecus),gardien};
+  }
+  /* etat : « ferme » (rien), « vide » (rien à montrer, jamais « 0 »), « plein ». Chaque bloc vaut null s'il est vide. */
+  function vueReconnaissance(lect,o){
+    if(!isObj(lect)||lect.ouvert!==true)return {etat:'ferme'};
+    const tr=traducteur(o),n=entier(lect.mercisRecus);
+    const fondateur=lect.fondateur===true?{libelle:tr(RECONNAISSANCE.fondateur)}:null;
+    const mercis=n?{n,texte:n===1?tr(RECONNAISSANCE.merci1):tr(RECONNAISSANCE.mercis,n)}:null;
+    const spots=Array.isArray(lect.gardien)?lect.gardien.filter(spotValide):[];
+    const gardien=spots.length?{titre:tr(RECONNAISSANCE.gardien),spots}:null;
+    if(!fondateur&&!mercis&&!gardien)return {etat:'vide'};
+    return {etat:'plein',fondateur,mercis,gardien};
+  }
+  const textes=()=>[...new Set([...Object.values(RAISONS),...Object.values(COMMUNS),...Object.values(RECONNAISSANCE)])];
 
   return {AGE_MIN,PREFIXES,isObj,entier,idValide,nouvelId,spotValide,hValide,pseudoValide,jourValide,jourDe,nettoyer,longueur,
-    verifierTexte,texteRecu,auteurPublic,sansMasques,traducteur,issue,RAISONS,COMMUNS,textes};
+    verifierTexte,texteRecu,auteurPublic,sansMasques,traducteur,issue,lireReconnaissance,vueReconnaissance,RAISONS,COMMUNS,RECONNAISSANCE,textes};
 });
