@@ -93,7 +93,7 @@
 
   function credit(m) {
     if (!m) return '';
-    if (m.illustree) return `<span class="vla-illu">${esc(T('Scène illustrée'))}</span>`;
+    if (m.illustree) return `<span class="vla-illu">${esc(T('Scène illustrée'))}${m.legende ? ' · ' + esc(m.legende) : ''}</span>`;
     const parts = [m.credit, m.licence].filter(Boolean).join(', ');
     if (!parts && !m.page) return '';
     return `<button type="button" class="vla-info" data-info="${esc(parts)}" data-page="${esc(m.page || '')}" aria-label="${esc(T('Crédit photo'))}">i</button>`;
@@ -354,12 +354,15 @@
     if (root) close(true);
     opener = document.activeElement;
     document.documentElement.classList.add('vla-open', 'vla-loading');
-    return ensureData().then(extras => {
+    let niveau = null;
+    try { niveau = (typeof myLevel === 'function' && myLevel()) || localStorage.getItem('oceanbuddy_level') || null; } catch (_) {}
+    /* Retours « Ils y étaient » : OceanSpotRetours.lecture (spot-retours.js, branche tribu) ne lève jamais d'erreur ;
+       sans ce module, le chapitre n'apparaît pas (le modèle l'omet quand la lecture manque). */
+    const R = window.OceanSpotRetours;
+    const lectureP = R && typeof R.lecture === 'function' ? Promise.resolve(R.lecture(spot.id, niveau)).catch(() => undefined) : Promise.resolve(undefined);
+    return Promise.all([ensureData(), lectureP]).then(([extras, lecture]) => {
       document.documentElement.classList.remove('vla-loading');
-      const lecture = window.OceanSpotRetoursModel && typeof OceanSpotRetoursModel.lireLecture === 'function' && opts.retoursLecture !== undefined ? opts.retoursLecture : undefined;
-      const sources = M.collecterSources(window, { ...extras, retoursLecture: lecture });
-      let niveau = null;
-      try { niveau = (typeof myLevel === 'function' && myLevel()) || localStorage.getItem('oceanbuddy_level') || null; } catch (_) {}
+      const sources = M.collecterSources(window, { ...extras, retoursLecture: lecture || undefined });
       const model = M.construire(spot, sources, { mois: new Date().getMonth(), niveau, lang: lang(), retoursOuverts: !!opts.retoursOuverts, maintenant: Date.now() });
       if (!model || !model.chapitres || !model.chapitres.length) { document.documentElement.classList.remove('vla-open'); return false; }
       spotCur = spot; paused = false;

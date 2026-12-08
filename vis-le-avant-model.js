@@ -340,6 +340,33 @@
     });
     return faits.length?{nom:str(t&&t.n)||str(z.n),faits}:null;
   }
+  /* Illustrations des zones voisines : même région d'abord, puis même pays, à 600 km au plus, la plus proche en tête
+     (distance mesurée par les spots de chaque zone, src.coords = COORDS). Sans position connue, la région seule compte. */
+  const VOISIN_MAX_KM=600;
+  function km(a,b){const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.min(1,Math.sqrt(x)));}
+  const pos=p=>isObj(p)&&num(p.lat)&&num(p.lon)?p:null;
+  function illusVoisines(spot,src,lang){
+    const d=isObj(src.cultureZones)?src.cultureZones:null;if(!d||!isObj(d.zones)||spot.custom)return [];
+    const propre=isObj(d.spots)?d.spots[spot.id]:null,ici=propre&&isObj(d.zones[propre])?d.zones[propre]:null;
+    const region=ici?str(ici.r):'',pays=(ici&&str(ici.c))||str(spot.country);
+    const moi=pos(spot.coords)||(isObj(src.coords)?pos(src.coords[spot.id]):null);
+    const spotsDe={};if(isObj(d.spots))for(const [s,z] of Object.entries(d.spots))(spotsDe[z]=spotsDe[z]||[]).push(s);
+    const tr=lang==='en'?src.cultureZonesEn:lang==='es'?src.cultureZonesEs:null;
+    const cand=[];
+    for(const [id,z] of Object.entries(d.zones)){
+      if(id===propre||!isObj(z)||!Array.isArray(z.f))continue;
+      const memeRegion=!!region&&str(z.r)===region&&str(z.c)===pays,memePays=!!pays&&str(z.c)===pays;
+      if(!memeRegion&&!memePays)continue;
+      let dist=null;
+      if(moi&&isObj(src.coords))for(const s of spotsDe[id]||[]){const p=pos(src.coords[s]);if(p){const k=km(moi,p);if(dist===null||k<dist)dist=k;}}
+      if(!memeRegion&&(dist===null||dist>VOISIN_MAX_KM))continue;
+      const t=isObj(tr)&&isObj(tr.zones)?tr.zones[id]:null;
+      z.f.forEach((f,i)=>{if(Array.isArray(f)&&typeof f[7]==='string'&&/^[a-z0-9-]+$/.test(f[7])){
+        const x=t&&Array.isArray(t.f)&&Array.isArray(t.f[i])&&str(t.f[i][0])?t.f[i]:null;
+        cand.push({image:f[7],titre:x?str(x[0]):str(f[1]),zone:str(t&&t.n)||str(z.n),rang:memeRegion?0:1,dist:dist===null?0:dist});}});
+    }
+    return cand.sort((a,b)=>a.rang-b.rang||a.dist-b.dist);
+  }
   function culturesPays(spot,src){
     const c=isObj(src.cultures)?(isObj(src.cultures.countries)?src.cultures.countries:src.cultures):null;
     return c&&isObj(c[spot.country])?c[spot.country]:null;
@@ -365,6 +392,9 @@
     if(fete)faits.push({ic:'g-calendar',label:'La fête',valeur:fete.mois.length?`${fete.titre} · ${moisEnClair(fete.mois.map(m=>m-1),lang)}`:fete.titre});
     for(const k of ['coutume','lieu']){const f=zf(k);if(f&&faits.length<5)faits.push({ic:ZONE_IC[k],label:ZONE_LABEL[k],valeur:f.titre});}
     if(zone)for(const f of zone.faits)if(f.image&&medias.length<3)medias.push(scene('assets/fiche/faits/'+f.image+'.webp',f.titre));
+    /* Zone sans illustration : celles d'une zone voisine (même région d'abord, puis même pays), légendées avec le nom de
+       cette zone pour ne jamais faire passer une scène d'ailleurs pour une scène du spot. */
+    if(!medias.length)for(const v of illusVoisines(spot,src,lang))if(medias.length<3)medias.push(scene('assets/fiche/faits/'+v.image+'.webp',`${v.titre} (${v.zone})`));
     /* Le bon geste ; s'il redit le conseil du catalogue (déjà dans « À quoi t'attendre »), il n'est pas répété. */
     const texte=sobre(g.respect)&&sobre(g.respect)!==sobre(ctx.tr(spot.tip))&&sobre(g.respect)!==sobre(spot.tip)?court(g.respect):'';
     if(!faits.length&&!texte&&!medias.length)return null;
@@ -553,12 +583,15 @@
   /* Les vrais globals du navigateur. Les données chargées à la demande (sans global) passent par extras :
      {viewpoints (assets/voyage/viewpoints.json), cultures (assets/data/cultures.<langue>.json), countryGuide
      (assets/data/country-guide.<langue>.json), retoursLecture (OceanSpotRetoursModel.lireLecture)}. */
+  /* Positions des spots (OCEAN_CATALOG, le catalogue chargé par l'app) : id → {lat, lon}. */
+  function coordsDe(cat){const l=Array.isArray(cat)?cat:isObj(cat)&&Array.isArray(cat.spots)?cat.spots:null;if(!l)return null;
+    const o={};for(const s of l)if(isObj(s)&&str(s.id)&&pos(s.coords))o[s.id]=s.coords;return o;}
   function collecterSources(w,extras){
     const g=isObj(w)||typeof w==='function'?w:{},x=isObj(extras)?extras:{};
     const get=k=>{try{return g[k];}catch(_){return undefined;}};
     return {photos:get('SPOT_PHOTOS')||{},galeries:get('SPOT_GALLERIES')||{},panoramas:get('OCEAN_PANORAMAS')||{},scenes:get('OCEAN_SCENES')||{},
       viewpoints:x.viewpoints||null,guide:get('OCEAN_SPOT_GUIDES')||null,guideEn:get('OCEAN_SPOT_GUIDES_EN')||null,guideEs:get('OCEAN_SPOT_GUIDES_ES')||null,
-      cultureZones:get('OCEAN_CULTURE_ZONES')||null,cultureZonesEn:get('OCEAN_CULTURE_ZONES_EN')||null,cultureZonesEs:get('OCEAN_CULTURE_ZONES_ES')||null,
+      cultureZones:get('OCEAN_CULTURE_ZONES')||null,coords:x.coords||coordsDe(get('OCEAN_CATALOG')),cultureZonesEn:get('OCEAN_CULTURE_ZONES_EN')||null,cultureZonesEs:get('OCEAN_CULTURE_ZONES_ES')||null,
       cultures:x.cultures||null,countryGuide:x.countryGuide||null,climat:get('OCEAN_CLIMATE')||null,climatLite:get('OCEAN_CLIMATE_LITE')||null,
       saisons:get('OCEAN_SEASONS')||null,faune:get('OCEAN_WILDLIFE')||null,biozones:get('BIOZONE')||null,spotZone:get('SPOT_ZONE')||null,
       acces:get('OCEAN_ACCESS')||null,dangerGauge:typeof get('dangerGauge')==='function'?get('dangerGauge'):null,spotFit:get('SpotFitModel')||null,

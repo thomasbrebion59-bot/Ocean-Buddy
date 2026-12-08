@@ -504,3 +504,16 @@ test('moment : mois numérotés de 1 à 12 pour la frise, rien de déduit (Uluwa
   assert.equal(ch.mois.courant,12);
   assert.equal(ch.eauParMois.length,12);
 });
+
+test('culture : illustrations d une zone voisine (même région, sinon même pays à 600 km au plus), légendées avec leur zone',()=>{
+  const M=require('../vis-le-avant-model.js');const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
+  const w={};w.window=w;vm.createContext(w);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','assets/data/culture-zones.js'),'utf8'),w);
+  const cat=require('../data/catalog.json');const spots=cat.spots||cat;
+  const S=M.collecterSources({OCEAN_CULTURE_ZONES:w.OCEAN_CULTURE_ZONES,OCEAN_CATALOG:spots});
+  const ch=id=>M.construire(spots.find(x=>x.id===id),S,{mois:11,lang:'fr'}).chapitres.find(c=>c.id==='culture');
+  const u=ch('uluwatu');
+  assert.ok(u.medias.length>0);
+  for(const m of u.medias){assert.equal(m.illustree,true);assert.match(m.legende,/\(Nusa Penida\)$/);}
+  /* Une zone illustrée garde ses propres images, sans légende de zone. */
+  for(const m of ch('hossegor').medias)assert.doesNotMatch(m.legende,/\(/);
+});
