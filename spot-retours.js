@@ -207,7 +207,6 @@
   }
   function chiffreHtml(c){
     const L=lang();
-    if(c.id==='retours')return `<div class="srt-chiffre"><b>${c.valeur}</b><span>${esc(t(c.valeur>1?'c.retours':'c.retours1'))}</span></div>`;
     if(c.id==='foule')return `<div class="srt-chiffre"><b>${esc(M.valeur(L,'foule',c.valeur))}</b><span>${esc(t('c.foule'))}</span></div>`;
     if(c.id==='combi')return `<div class="srt-chiffre"><b>${esc(M.valeur(L,'combi',c.valeur))}</b><span>${esc(t(c.base==='mois'?'c.combi':'c.combiAnnee'))}</span></div>`;
     return `<div class="srt-chiffre"><b>${esc(M.valeur(L,c.id,c.valeur))}</b><span>${esc(t('c.'+c.id))}</span></div>`;
@@ -221,7 +220,7 @@
   const estSecurite=k=>securite().includes(k);
   const pastilles=(l,pre,alerte)=>(alerte?l.slice().sort((a,b)=>estSecurite(b.id)-estSecurite(a.id)):l).map(x=>{const sec=alerte&&estSecurite(x.id);return `<li class="srt-pastille${sec?' is-alerte':''}">${sec?IC.alerte:''}<span>${esc(t(pre+x.id))}</span><b>${x.n}</b></li>`;}).join('');
   function blocHtml(b,v){
-    if(b==='chiffres')return v.chiffres.length?noteLigneHtml(v)+`<div class="srt-chiffres">${v.chiffres.filter(c=>c.id!=='note').map(chiffreHtml).join('')}</div>`:'';
+    if(b==='chiffres')return v.chiffres.length?noteLigneHtml(v)+(v.chiffres.some(c=>c.id!=='note'&&c.id!=='retours')?`<div class="srt-chiffres">${v.chiffres.filter(c=>c.id!=='note'&&c.id!=='retours').map(chiffreHtml).join('')}</div>`:''):'';
     if(b==='alertes')return v.alertes.length?`<section class="srt-bloc"><h4>${esc(t('alertes'))}</h4><ul class="srt-pastilles">${pastilles(v.alertes,'a.',true)}</ul></section>`:'';
     if(b==='points')return v.points.length?`<section class="srt-bloc"><h4>${esc(t('points'))}</h4><ul class="srt-pastilles">${pastilles(v.points,'p.',false)}</ul></section>`:'';
     if(b==='ressenti'&&v.ressenti){const r=v.ressenti,pc=x=>Math.round(x/r.total*100);
@@ -492,7 +491,7 @@
     const tags=[c.taille?`<li>${esc(M.valeur(L,'taille',c.taille))}</li>`:'',c.foule?`<li>${esc(M.valeur(L,'foule',c.foule))}</li>`:'',c.alerte?(estSecurite(c.alerte)?`<li class="is-alerte">${IC.alerte}${esc(t('a.'+c.alerte))}</li>`:`<li>${esc(t('a.'+c.alerte))}</li>`):''].join('');
     box.innerHTML=`<button type="button" class="srt-24h-carte"><span class="srt-24h-tete"><b>${esc(t('sur24'))}</b><span>${esc(t(c.n>1?'n24.n':'n24.1',c.n))}</span></span>${tags?`<ul class="srt-24h-tags">${tags}</ul>`:''}<small>${esc(t('mesure'))}</small></button>`;
     $('button',box).addEventListener('click',()=>{if(typeof showDetailCat==='function')showDetailCat('retours');});
-    /* Sous « Maintenant » (ordre 1), avant les prochains jours (#spotWeek, même ordre 2, posé après dans le DOM). */
+    /* Sous « Maintenant » (ordre 1), après « Ton créneau » (ordre 5), avant les prochains jours (#spotWeek). */
     const week=$('#spotWeek',meteo);if(week)week.before(box);else meteo.append(box);
   }
   function poserSecurite(){

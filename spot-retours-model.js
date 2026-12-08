@@ -192,7 +192,7 @@
   const T={
     fr:{
       titre:'Ils y étaient',sur24:'Sur place ces dernières 24 h',mesure:'Ressenti, pas une mesure.',
-      'n24.1':'1 membre ces dernières 24 h','n24.n':'{0} membres ces dernières 24 h',
+      'n24.1':'1 membre','n24.n':'{0} membres',
       vide:'Sois le premier à raconter',videTexte:'Tes conditions du jour aideront ceux qui viennent après toi.',raconter:'Raconter ma session',
       spotFerme:'Les retours sont fermés sur ce spot.',
       'bandeau.titre':'Au-dessus de tes repères','bandeau.danger':'Danger {0} sur 4.','bandeau.texte':'Beaucoup de ces retours viennent de membres confirmés.',voirSecurite:'Voir la sécurité',
@@ -220,7 +220,7 @@
     },
     en:{
       titre:'They were there',sur24:'On site in the last 24 h',mesure:'How it felt, not a measurement.',
-      'n24.1':'1 member in the last 24 h','n24.n':'{0} members in the last 24 h',
+      'n24.1':'1 member','n24.n':'{0} members',
       vide:'Be the first to tell',videTexte:'Your conditions of the day will help those who come after you.',raconter:'Tell my session',
       spotFerme:'Reports are closed on this spot.',
       'bandeau.titre':'Above your comfort zone','bandeau.danger':'Danger {0} out of 4.','bandeau.texte':'Many of these reports come from experienced members.',voirSecurite:'See safety',
@@ -248,7 +248,7 @@
     },
     es:{
       titre:'Estuvieron allí',sur24:'En el lugar en las últimas 24 h',mesure:'Sensación, no una medición.',
-      'n24.1':'1 miembro en las últimas 24 h','n24.n':'{0} miembros en las últimas 24 h',
+      'n24.1':'1 miembro','n24.n':'{0} miembros',
       vide:'Sé el primero en contarlo',videTexte:'Tus condiciones del día ayudarán a quienes vengan después.',raconter:'Contar mi sesión',
       spotFerme:'Las experiencias están cerradas en este spot.',
       'bandeau.titre':'Por encima de tus referencias','bandeau.danger':'Peligro {0} de 4.','bandeau.texte':'Muchas de estas experiencias vienen de miembros con experiencia.',voirSecurite:'Ver la seguridad',

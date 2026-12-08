@@ -12,7 +12,7 @@
   const h = (i) => (i.toString(16) + 'a1b2c3d4e5f6a7b8c9d0').slice(0, 20).padEnd(20, '0');
   const rid = (i) => 'r_demo' + String(i).padStart(12, '0');
   const pid = (i) => 'p_demo' + String(i).padStart(12, '0');
-  const PHOTOS = { [pid(1)]: 'assets/spots/hossegor.jpg', [pid(2)]: 'assets/spots/biarritz-cover.webp' };
+  const PHOTOS = { [pid(1)]: 'assets/spots/anglet-cover.webp', [pid(2)]: 'assets/spots/biarritz-cover.webp' };
   const A = [
     { h: h(1), pseudo: 'lea_demo', niveau: 'intermediaire', fondateur: true },
     { h: h(2), pseudo: null, niveau: 'expert', fondateur: false },
