@@ -27,6 +27,29 @@ import { pageModeration } from "./retours-moderation-page.js";
 const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const RETOUR_MAX_OCTETS = 2048;
 export const PHOTO_MAX_OCTETS = 2 * 1024 * 1024; // 2 Mo après compression dans l'app (1600 px de large suffisent)
+
+/** Corps binaire lu par morceaux, coupé dès que `max` octets sont dépassés (un corps sans content-length n'est jamais lu
+ *  en entier en mémoire). Renvoie les octets, ou null si c'est trop lourd. */
+export async function lireOctetsBornes(request, max) {
+  if (!request.body) return new Uint8Array(0);
+  const lecteur = request.body.getReader();
+  const morceaux = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lecteur.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      try { await lecteur.cancel(); } catch { /* déjà fermé */ }
+      return null;
+    }
+    morceaux.push(value);
+  }
+  const out = new Uint8Array(total);
+  let i = 0;
+  for (const m of morceaux) { out.set(m, i); i += m.byteLength; }
+  return out;
+}
 export const PHOTOS_PAR_RETOUR = 3;
 export const AGE_MIN = 15;
 export const JOURS_PASSES_MAX = 30;
@@ -169,7 +192,9 @@ export function routesRetours(t) {
    * Empreintes HMAC (20 caractères hexadécimaux) : ne permettent pas de retrouver le compte.
    *   - publique d'un retour signé : « auteur|sub », la même sur tous ses retours signés (elle va déjà avec le pseudo) ;
    *   - publique d'un retour NON signé : « auteur|sub|id », propre à ce retour : rien ne le relie au pseudo ni aux autres ;
-   *   - de masque (jamais servies) : « bloc|sub » masque les retours signés, « bloc-anon|sub » les retours non signés.
+   *   - de masque (jamais servies) : « bloc|sub » masque les retours signés ; « bloc-anon|sub|id » masque CE retour non signé
+   *     seulement (une clé commune à tous les retours anonymes d'une personne dirait, en masquant deux retours, s'ils sont
+   *     du même auteur).
    */
   const memo = new Map();
   async function hmac(ctx, texte) {
@@ -181,7 +206,7 @@ export function routesRetours(t) {
     return memo.get(k);
   }
   const empreinte = (ctx, sub, retourId, signe) => hmac(ctx, signe ? `auteur|${sub}` : `auteur|${sub}|${retourId}`);
-  const cleMasque = (ctx, sub, signe) => hmac(ctx, signe ? `bloc|${sub}` : `bloc-anon|${sub}`);
+  const cleMasque = (ctx, sub, signe, id) => hmac(ctx, signe ? `bloc|${sub}` : `bloc-anon|${sub}|${id}`);
   /** Masques de la personne qui lit (vide sans compte) : un Set d'empreintes de masque. */
   async function masquesDe(ctx) {
     let u = null;
@@ -193,7 +218,7 @@ export function routesRetours(t) {
   async function filtrerMasques(ctx, rows, masques) {
     if (!masques || !masques.size) return rows;
     const out = [];
-    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo))) out.push(r);
+    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo, r.id))) out.push(r);
     return out;
   }
   async function profil(ctx, sub) {
@@ -535,10 +560,12 @@ export function routesRetours(t) {
     }
     let r;
     if (typeof body.retour === "string" && RETOUR_ID_RE.test(body.retour)) {
-      r = await db.prepare("SELECT r.user_id, r.signe, p.pseudo FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1").bind(body.retour).first();
+      // Seulement un retour que la personne voit (visible) : sinon 404, comme s'il n'existait pas.
+      r = await db.prepare("SELECT r.id, r.user_id, r.signe, p.pseudo FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1 AND r.etat = 'visible'").bind(body.retour).first();
     } else if (co && ["question", "reponse", "pepite"].some((k) => typeof body[k] === "string")) {
-      // Masquer l'auteur d'une question, d'une réponse ou d'une pépite : mêmes clés de masque que les retours.
-      r = await surCommunaute((c) => c.auteurContenu(db, body), null);
+      // Masquer l'auteur d'une question, d'une réponse ou d'une pépite : mêmes clés de masque que les retours, et seulement
+      // un contenu que cette personne voit.
+      r = await surCommunaute((c) => c.auteurContenu(db, body, u.sub), null);
       if (r === undefined) throw new HttpError(400, "champ_invalide");
     } else throw new HttpError(400, "champ_invalide");
     if (!r) throw new HttpError(404, "introuvable");
@@ -547,7 +574,7 @@ export function routesRetours(t) {
     await ensureAccount(ctx, u.sub);
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM blocages WHERE user_id = ?1").bind(u.sub).first();
     if (n >= 500) throw new HttpError(413, "trop_de_blocages");
-    const cle = await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo);
+    const cle = await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo, r.id);
     await db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, cle, ctx.now()).run();
     return blocagesLire(ctx);
   }
@@ -604,8 +631,8 @@ export function routesRetours(t) {
     const declared = Number(ctx.request.headers.get("content-length") ?? 0);
     if (declared > PHOTO_MAX_OCTETS) throw new HttpError(413, "photo_trop_lourde");
     await limit(ctx, "retours-photo-envoi", u.sub, [[20, HOUR]]);
-    const octets = new Uint8Array(await ctx.request.arrayBuffer());
-    if (octets.length > PHOTO_MAX_OCTETS) throw new HttpError(413, "photo_trop_lourde");
+    const octets = await lireOctetsBornes(ctx.request, PHOTO_MAX_OCTETS);
+    if (!octets) throw new HttpError(413, "photo_trop_lourde");
     if (!octets.length) throw new HttpError(400, "champ_invalide");
     const propre = nettoyerImage(octets, p.type);
     if (!propre.ok) {

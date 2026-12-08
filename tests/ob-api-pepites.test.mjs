@@ -10,7 +10,7 @@ import { construirePositions, texteModule } from '../server/ob-api/scripts/build
 import { distanceM } from '../server/ob-api/src/pepites-zone.js';
 import { serverDir } from './ob-api-helpers.mjs';
 import { jpegAvecExif } from './retours-fixtures.mjs';
-import { envOuvert, membre, retour, nid, compter, subDe, clock, devEnv, device, envoyer, fakeR2, SPOT, SPOT2, OWNER, DAY } from './communaute-helpers.mjs';
+import { envOuvert, membre, retour, vieillirRetours, nid, compter, subDe, clock, devEnv, device, envoyer, fakeR2, SPOT, SPOT2, OWNER, DAY } from './communaute-helpers.mjs';
 
 const [SLAT, SLON] = POSITIONS[SPOT];
 const VRAI = { lat: Math.round((SLAT + 0.012) * 1e5) / 1e5, lon: Math.round((SLON + 0.008) * 1e5) / 1e5 };
@@ -117,7 +117,7 @@ test('photo : type réel vérifié, métadonnées et GPS retirés avant stockage
   assert.deepEqual((await envoyer(w, env, lea, r2b.data.photo.envoi, jpegAvecExif())).data, { error: 'envoi_expire' });
 });
 
-test('position exacte : JAMAIS dans les listes ; 404 identique pour « n’existe pas » et « pas le droit » ; auteur et fondateur', async () => {
+test('position exacte : JAMAIS dans les listes ; 404 identique pour « n’existe pas » et « pas le droit » ; auteur, et fondateur pendant la relecture seulement', async () => {
   const w = createWorker(), env = await envOuvert();
   const owner = await membre(w, env, OWNER);
   const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), marco = await membre(w, env, 'marco@example.com');
@@ -132,6 +132,7 @@ test('position exacte : JAMAIS dans les listes ; 404 identique pour « n’exist
   assert.deepEqual(fp.position, VRAI, 'le fondateur voit la position exacte pour la relecture');
   assert.ok(fp.photo.url);
   assert.equal((await owner.call('GET', fp.photo.url)).status, 200, 'le fondateur voit la photo en attente');
+  assert.equal((await position(owner, s.id)).status, 200, 'le fondateur a la position pendant la relecture');
   await decider(owner, 'valider_pepite', s.id);
   await decider(owner, 'valider_pepite', p.id);
   const anon = device(w, env, { origin: null, ip: '203.0.113.90' });
@@ -148,13 +149,17 @@ test('position exacte : JAMAIS dans les listes ; 404 identique pour « n’exist
   assert.ok(!brut.includes('user_id') && !brut.includes(await subDe('lea@example.com')) && !brut.includes('lea@example.com'));
   // La photo validée est publique, sans métadonnées.
   const ph = await anon.call('GET', sec.photo.url);
-  assert.equal(ph.status, 200); assert.equal(ph.res.headers.get('cache-control'), 'public, max-age=300');
+  // Photo d'un secret : jamais dans un cache partagé (« Je suis du coin » doit la couper aussitôt) ; d'une pépite : 60 s.
+  assert.equal(ph.status, 200); assert.equal(ph.res.headers.get('cache-control'), 'private, no-store');
+  assert.equal((await anon.call('GET', l.data.pepites[0].photo.url)).res.headers.get('cache-control'), 'public, max-age=60');
   // Position : auteur oui ; anonyme, autre membre, id inconnu : la même réponse 404.
   const a = await position(lea, s.id);
   assert.deepEqual(a.data, { id: s.id, lat: VRAI.lat, lon: VRAI.lon }); assert.equal(a.res.headers.get('cache-control'), 'private, no-store');
   const refus = [await position(anon, s.id), await position(marco, s.id), await position(marco, nid('g')), await position(marco, 'n_importe'), await position(marco, p.id)];
   for (const r of refus) assert.deepEqual([r.status, r.data], [404, { error: 'introuvable' }]);
-  assert.equal((await position(owner, s.id)).status, 200);
+  assert.equal((await position(owner, s.id)).status, 404, 'relecture finie : le fondateur ne l’a plus (contrat § B.3)');
+  await marco.call('POST', '/api/v1/pepites/signaler', { pepite: s.id, motif: 'faux' });
+  assert.equal((await position(owner, s.id)).status, 200, 'signalée : de nouveau dans la file, le fondateur la revoit');
   // La zone ne change jamais d'une lecture à l'autre.
   assert.deepEqual((await lire(marco)).data.secrets[0].zone, sec.zone);
 });
@@ -173,10 +178,15 @@ test('demander à l’auteur : pseudo, 3 retours publiés et non signalés, nive
   assert.deepEqual((await demande(tom)).data, { error: 'demande_retours' });
   assert.equal((await lire(tom)).data.secrets[0].pourquoi, 'retours');
   for (const date of ['2026-12-07', '2026-12-06', '2026-12-05']) await retour(tom, SPOT2, date);
+  // Retours publiés à l'instant : ils ne comptent pas encore (7 jours), sinon un compte neuf remplirait la condition en 3 appels.
+  assert.deepEqual((await demande(tom)).data, { error: 'demande_retours' });
+  assert.equal((await lire(tom)).data.secrets[0].pourquoi, 'retours');
+  vieillirRetours(env);
   assert.equal((await lire(tom)).data.secrets[0].peutDemander, true);
   // Débutant : ne demande pas un secret « expert ».
   const deb = await membre(w, env, 'deb@example.com', { pseudo: 'Debutant1', niveau: 'debutant' });
   for (const date of ['2026-12-07', '2026-12-06', '2026-12-05']) await retour(deb, SPOT2, date);
+  vieillirRetours(env);
   assert.deepEqual((await demande(deb)).data, { error: 'demande_niveau' });
   assert.equal((await lire(deb)).data.secrets[0].pourquoi, 'niveau');
   assert.deepEqual((await demande(lea)).data, { error: 'propre_secret' });
@@ -205,6 +215,7 @@ test('demander à l’auteur : pseudo, 3 retours publiés et non signalés, nive
   const ana = await membre(w, env, 'ana@example.com', { pseudo: 'Ana_dive' });
   const ids = [];
   for (const date of ['2026-12-07', '2026-12-06', '2026-12-05']) ids.push(await retour(ana, SPOT2, date));
+  vieillirRetours(env);
   await tom.call('POST', '/api/v1/retours/signaler', { retour: ids[0], motif: 'faux' });
   assert.deepEqual((await demande(ana)).data, { error: 'demande_retours' });
 });
@@ -217,6 +228,7 @@ test('« Je suis du coin » : un appui rend la pépite discrète et suspend les 
   const s = corps();
   await deposer(w, env, lea, s, owner);
   for (const date of ['2026-12-07', '2026-12-06', '2026-12-05']) await retour(tom, SPOT2, date);
+  vieillirRetours(env);
   const d = (await tom.call('POST', '/api/v1/pepites/demandes', { id: nid('d'), secret: s.id })).data.id;
   await lea.call('POST', '/api/v1/pepites/demandes/decider', { demande: d, accepter: true });
   assert.equal((await position(tom, s.id)).status, 200);
@@ -355,6 +367,7 @@ test('tâche de nuit : relecture sans décision après 30 jours refusée, place 
   const s = corps({ texte: 'Gauche rapide derrière les rochers.' });
   await deposer(w, env, lea, s, owner);
   for (const date of ['2026-12-07', '2026-12-06', '2026-12-05']) await retour(tom, SPOT2, date);
+  vieillirRetours(env);
   assert.equal((await tom.call('POST', '/api/v1/pepites/demandes', { id: nid('d'), secret: s.id })).status, 201);
   c.t += 2 * 3_600_000;
   await w.scheduled({}, env);

@@ -16,7 +16,7 @@ test('fermé par défaut : sans TRIBUS_OUVERTES="1" ou sans le secret TRIBUS_LIE
   for (const extra of [{}, { TRIBUS_OUVERTES: '0' }, { TRIBUS_OUVERTES: '1' }, { TRIBUS_OUVERTES: '1', TRIBUS_LIEN_CLE: 'trop-courte' }, { TRIBUS_OUVERTES: 'vrai', TRIBUS_LIEN_CLE: CLE_LIEN }]) {
     const env = devEnv({ RETOURS_OUVERTS: '1', ...extra });
     const d = await membre(w, env, 'lea@example.com');
-    assert.deepEqual((await d.call('GET', '/api/v1/tribus')).data, { ouvert: false, tribus: [] });
+    assert.deepEqual((await d.call('GET', '/api/v1/tribus')).data, { ouvert: false, tribus: [], fermees: [] });
     assert.equal((await d.call('GET', '/api/v1/tribus/etat')).data.ouvert, false);
     const c = await creer(d);
     assert.deepEqual([c.status, c.data.error], [503, 'tribus_fermees']);
@@ -202,6 +202,11 @@ test('quitter, exclure, supprimer : rôle transmis au plus ancien, données de l
   assert.equal(ex.data.tribu.spots[0].pour, 0, 'son vote est effacé');
   assert.deepEqual(ex.data.tribu.dispos, []); assert.deepEqual(ex.data.tribu.sac, []);
   assert.equal((await une(ana, t)).status, 404, 'l’exclu perd l’accès tout de suite');
+  // Relecture adverse du 8 déc. : le lien qui l'a fait entrer a encore une place, mais l'exclu ne revient pas.
+  assert.deepEqual((await ana.call('POST', '/api/v1/tribus/apercu', { jeton: j })).data, { error: 'lien_revoque' });
+  assert.deepEqual((await rejoindre(ana, j, 'Ana')).data, { error: 'lien_revoque' });
+  assert.equal((await une(ana, t)).status, 404);
+  assert.equal(compter(env, 'tribu_exclus', 'tribu_id = ?', t), 1);
   // Le créateur part : le rôle passe au plus ancien membre.
   assert.deepEqual((await lea.call('POST', '/api/v1/tribus/quitter', { tribu: t })).data, { ok: true });
   const apres = (await une(tom, t)).data.tribu;
@@ -224,8 +229,13 @@ test('quitter, exclure, supprimer : rôle transmis au plus ancien, données de l
   const brut = JSON.stringify(file);
   for (const e of ['lea@example.com', 'tom@example.com']) assert.ok(!brut.includes(e) && !brut.includes(await subDe(e)));
   assert.equal((await owner.call('POST', '/api/v1/moderation', { action: 'masquer', cible: t3, motif: 'insulte' })).status, 200);
-  assert.equal((await une(lea, t3)).status, 404);
+  // Contrat § C.6 : chaque ancien membre lit « Cette tribu a été fermée par la modération. » (410 tribu_fermee), 30 jours.
+  assert.deepEqual([(await une(lea, t3)).status, (await une(lea, t3)).data], [410, { error: 'tribu_fermee' }]);
+  assert.equal((await une(tom, t3)).status, 410);
+  assert.equal((await une(ana, t3)).status, 404, 'qui n’y était pas : 404, comme toujours');
+  assert.deepEqual((await lea.call('GET', '/api/v1/tribus')).data.fermees, [t3]);
   assert.equal(compter(env, 'tribus'), 0);
+  assert.ok(!JSON.stringify(env.DB.raw.prepare('SELECT * FROM tribu_fermetures').all()).includes('Voyage douteux'), 'aucun texte de la tribu gardé');
 });
 
 test('limites : 3 tribus créées par jour, 20 tribus par membre, budget global (503 tribus_pleines)', async () => {
@@ -245,4 +255,38 @@ test('limites : 3 tribus créées par jour, 20 tribus par membre, budget global 
     env.DB.raw.prepare("INSERT INTO tribu_membres (tribu_id, user_id, role, surnom, rejoint_le) VALUES (?, ?, 'createur', 'Ana', 1)").run(id, sub);
   }
   assert.deepEqual((await creer(ana)).data, { error: 'tribus_max' });
+});
+
+test('compte restreint : plus d’écriture dans ses tribus (nom, sac, spots, votes, dates, liens) ; quitter reste possible', async () => {
+  const w = createWorker(), env = await envOuvert();
+  const lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com');
+  const t = (await creer(lea)).data.tribu.id;
+  await rejoindre(tom, jetonDe(await inviter(lea, t, { places: 2 })), 'Tom');
+  await tom.call('POST', '/api/v1/tribus/spots', { tribu: t, spot: SPOT });
+  env.DB.raw.prepare('UPDATE profils_publics SET restreint_le = 1 WHERE user_id IN (?, ?)').run(await subDe('lea@example.com'), await subDe('tom@example.com'));
+  const refus = [
+    await lea.call('PUT', `/api/v1/tribus/une?id=${t}`, { nom: 'Nouveau nom' }),
+    await lea.call('POST', '/api/v1/tribus/invitations', { tribu: t, places: 1 }),
+    await tom.call('POST', '/api/v1/tribus/sac', { tribu: t, action: 'ajouter', libelle: 'Wax' }),
+    await tom.call('POST', '/api/v1/tribus/spots', { tribu: t, spot: SPOT2 }),
+    await tom.call('POST', '/api/v1/tribus/votes', { tribu: t, spot: SPOT, pouce: 1 }),
+    await tom.call('POST', '/api/v1/tribus/dispos', { tribu: t, dispos: [] }),
+  ];
+  for (const r of refus) assert.deepEqual([r.status, r.data], [403, { error: 'compte_restreint' }]);
+  assert.equal((await une(lea, t)).data.tribu.nom, 'Portugal entre potes');
+  assert.deepEqual((await tom.call('POST', '/api/v1/tribus/quitter', { tribu: t })).data, { ok: true }, 'se protéger reste possible');
+});
+
+test('écritures : un plafond par jour et par compte, toutes tribus confondues (un compte ne vide pas le budget de toutes les tribus)', async () => {
+  const w = createWorker(), env = await envOuvert({ TRIBUS_ECRITURES_COMPTE_JOUR: '4' });
+  const lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com');
+  const t1 = (await creer(lea)).data.tribu.id, t2 = (await creer(lea, { nom: 'Bretagne' })).data.tribu.id;
+  const st = [];
+  for (const [t, pouce] of [[t1, null], [t1, 1], [t2, null], [t2, -1], [t1, 0]]) {
+    const r = pouce === null ? await lea.call('POST', '/api/v1/tribus/spots', { tribu: t, spot: SPOT }) : await lea.call('POST', '/api/v1/tribus/votes', { tribu: t, spot: SPOT, pouce });
+    st.push(r.status);
+  }
+  assert.deepEqual(st, [200, 200, 200, 200, 429]);
+  assert.equal((await tom.call('POST', '/api/v1/tribus', { id: nid('t'), nom: 'À moi', surnom: 'Tom' })).status, 201);
+  assert.equal((await tom.call('POST', '/api/v1/tribus/spots', { tribu: (await tom.call('GET', '/api/v1/tribus')).data.tribus[0].id, spot: SPOT })).status, 200, 'les autres comptes écrivent toujours');
 });

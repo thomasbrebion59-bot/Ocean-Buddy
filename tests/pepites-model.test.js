@@ -69,7 +69,7 @@ test('sécurité d un secret : niveau minimum, mention fixe, bandeau non fermabl
 test('demande à l auteur : bouton seulement si le serveur le permet, raison sinon, cadenas',()=>{
   const ferme=P.vueSecret(P.lireListe(liste()).secrets[0]);
   assert.equal(ferme.cadenas,true);assert.equal(ferme.emplacement,null);assert.equal(ferme.demande,null);
-  assert.equal(ferme.pourquoi,'Raconte au moins 3 sessions pour demander à l’auteur.');
+  assert.equal(ferme.pourquoi,'Il faut 3 sessions racontées depuis au moins 7 jours pour demander à l’auteur.');
   const peut=P.vueSecret(P.lireListe(liste({secrets:[sec({peutDemander:true,pourquoi:null})]})).secrets[0]);
   assert.equal(peut.demande.bouton,'Demander à l’auteur');
   for(const acces of ['accepte','tribu','auteur']){
@@ -160,6 +160,21 @@ test('je suis du coin, signalement, merci : corps du contrat',()=>{
   assert.deepEqual(P.corpsLocal('hossegor'),{ok:true,corps:{spot:'hossegor'}});
   assert.deepEqual(P.corpsSignalement(G1,'local'),{ok:true,corps:{pepite:G1,motif:'local'}});
   assert.deepEqual(P.corpsMerci(G1,true),{ok:true,corps:{pepite:G1,merci:true}});
-  const d=P.lireDemandes({recues:[{id:D1,secret:G2,demandeur:{pseudo:'Tom_x',niveau:'expert',retours:4,membreDepuis:'2026-12',verifie:false,email:'a@b.c'},creeLe:'2026-12-08'}],envoyees:[]});
+  const d=P.lireDemandes({ouvert:true,recues:[{id:D1,secret:G2,etat:'acceptee',demandeur:{pseudo:'Tom_x',niveau:'expert',retours:4,membreDepuis:'2026-12',verifie:false,email:'a@b.c'},creeLe:'2026-12-08'}],envoyees:[]});
   assert.deepEqual(Object.keys(d.recues[0].demandeur).sort(),['membreDepuis','niveau','pseudo','retours','verifie']);
+  /* L'état de chaque demande reçue est gardé : une demande acceptée ne se décide plus, elle se retire. */
+  assert.deepEqual([d.recues[0].etat,d.recues[0].aDecider,d.recues[0].accesOuvert],['acceptee',false,true]);
+  assert.deepEqual(P.lireDemandes({ouvert:false,recues:[],envoyees:[]}),{ouvert:false},'fermé : rien');
+  assert.equal(P.lireDemandes({ouvert:true,recues:[{id:D1,secret:G2,etat:'refusee',demandeur:{pseudo:'Tom_x'}}],envoyees:[]}).recues.length,0);
+});
+
+test('relectures du 8 déc. : photo de 2 Mo au plus (comme le serveur), spot fermé par la modération',()=>{
+  assert.equal(P.PHOTO_MAX_OCTETS,2*1024*1024);
+  const base={id:G1,spot:'hossegor',type:'pepite',categorie:'manger',texte:'Crêpes au comptoir.',position:{lat:43.66,lon:-1.44},visibilite:'public'};
+  assert.equal(P.corpsDepot({...base,photo:{type:'image/jpeg',octets:2500000}}).erreur,'photo_trop_lourde');
+  assert.equal(P.corpsDepot({...base,photo:{type:'image/jpeg',octets:2097152}}).ok,true);
+  assert.equal(P.MESSAGES.photo_trop_lourde,'Photo trop lourde : 2 Mo au plus.');
+  const f=P.lireListe({spot:'x-y',ouvert:true,ferme:true,pepites:[],secrets:[]},'x-y');
+  assert.equal(f.ferme,true);
+  assert.deepEqual(P.vueSpot(f),{etat:'spot_ferme',message:'Les pépites sont fermées sur ce spot.'});
 });

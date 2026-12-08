@@ -48,17 +48,21 @@ export function configCommunaute(env) {
     pepitesPhotosBudget: entier(env.PEPITES_PHOTOS_BUDGET_JOUR, 50, 1, 2000),
     pepitesFileMax: entier(env.PEPITES_FILE_MAX, 200, 1, 5000),
     demandesBudget: entier(env.DEMANDES_BUDGET_JOUR, 100, 1, 5000),
+    locauxBudget: entier(env.LOCAUX_BUDGET_JOUR, 100, 1, 5000),
     tribus: un(env.TRIBUS_OUVERTES) && cleLien.length >= 32,
     cleLien: cleLien.length >= 32 ? cleLien : null,
     tribusBudget: entier(env.TRIBUS_BUDGET_JOUR, 100, 1, 5000),
     tribusEcrituresBudget: entier(env.TRIBUS_ECRITURES_BUDGET_JOUR, 5000, 1, 100000),
+    // Plafond par compte et par jour, toutes tribus confondues : un seul compte ne vide jamais le budget global.
+    tribusEcrituresCompte: entier(env.TRIBUS_ECRITURES_COMPTE_JOUR, 500, 1, 5000),
   };
 }
 
-/** Les tables des migrations 0003 ET 0004 existent-elles ? Sinon les trois services restent fermés. */
+/** Les tables des migrations 0003, 0004 ET 0005 existent-elles ? Sinon les trois services restent fermés. */
 const vues = new WeakMap();
 const TABLES_0004 = ["reponse_mercis", "pepites", "pepite_photos", "pepite_tribus", "pepite_mercis", "secret_demandes", "alertes_locales",
-  "signalements_contenus", "gardiens_spots", "tribus", "tribu_membres", "tribu_invitations", "tribu_spots", "tribu_votes", "tribu_dispos", "tribu_sac"];
+  "signalements_contenus", "gardiens_spots", "tribus", "tribu_membres", "tribu_invitations", "tribu_spots", "tribu_votes", "tribu_dispos", "tribu_sac",
+  "tribu_exclus", "tribu_fermetures"]; // les deux dernières : migration 0005 (correctifs)
 export async function tablesCommunaute(db) {
   if (vues.get(db) === true) return true;
   try {
@@ -97,8 +101,10 @@ export function outilsCommunaute(t) {
   }
   /** Empreinte publique : la même que sur les retours signés ; propre au contenu sinon. */
   const empreinte = (ctx, sub, id, signe) => hmac(ctx, signe ? `auteur|${sub}` : `auteur|${sub}|${id}`);
-  /** Clé de masque (« Masquer cet auteur ») : celles des retours. */
-  const cleMasque = (ctx, sub, signe) => hmac(ctx, signe ? `bloc|${sub}` : `bloc-anon|${sub}`);
+  /** Clé de masque (« Masquer cet auteur ») : celles des retours. Contenu signé : « bloc|sub », la même pour tous ses contenus
+   *  signés. Contenu NON signé : « bloc-anon|sub|id », propre à ce contenu (sinon masquer deux contenus anonymes dirait
+   *  s'ils viennent de la même personne). */
+  const cleMasque = (ctx, sub, signe, id) => hmac(ctx, signe ? `bloc|${sub}` : `bloc-anon|${sub}|${id}`);
   /** Empreinte d'un membre DANS une tribu : n'a de sens que dans cette tribu. */
   const empreinteTribu = (ctx, tribu, sub) => hmac(ctx, `tribu|${tribu}|${sub}`);
 
@@ -111,11 +117,11 @@ export function outilsCommunaute(t) {
     const { results } = await ctx.env.DB.prepare("SELECT auteur_masque FROM blocages WHERE user_id = ?1 LIMIT 500").bind(u.sub).all();
     return new Set(results.map((r) => r.auteur_masque));
   }
-  /** rows : { user_id, signe, pseudo } ; retire les auteurs masqués par la personne qui lit. */
+  /** rows : { id, user_id, signe, pseudo } ; retire les auteurs masqués par la personne qui lit. */
   async function filtrerMasques(ctx, rows, masques) {
     if (!masques || !masques.size) return rows;
     const out = [];
-    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo))) out.push(r);
+    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo, r.id))) out.push(r);
     return out;
   }
   const avecCompte = (ctx) => /^Bearer /.test(ctx.request.headers.get("authorization") ?? "") || /(?:^|[;\s])(?:__Host-|__Secure-)?ob_(?:at|rt)=/.test(ctx.request.headers.get("cookie") ?? "");

@@ -1,9 +1,10 @@
 /* Zone floue des spots secrets (server/ob-api/src/pepites-zone.js, TRIBU-CONTRAT.md § B.2) : fonctions pures.
    Le vrai point est TOUJOURS dans le cercle, jamais au centre ; centre sur la grille de 0,01° ; rayon de 3 à 5 km ;
-   déterministe par secret (relire n'apprend rien) ; deux secrets voisins n'ont pas le même décalage. */
+   déterministe par lieu (relire ou redéposer n'apprend rien) ; deux lieux distincts n'ont pas le même décalage ; vrai point
+   réparti uniformément en surface. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zoneFloue, zoneDuSecret, tirages, distanceM, distanceKmArrondie, normaliserLon, RAYON_MIN, RAYON_MAX } from '../server/ob-api/src/pepites-zone.js';
+import { zoneFloue, zoneDuSecret, caseDe, tirages, distanceM, distanceKmArrondie, normaliserLon, RAYON_MIN, RAYON_MAX } from '../server/ob-api/src/pepites-zone.js';
 
 /** Générateur pseudo-aléatoire reproductible (mulberry32) : les essais sont identiques à chaque lancement. */
 function hasard(graine) {
@@ -39,18 +40,38 @@ test('tirage nul : même sans déplacement, l’arrondi à la grille garde le po
   }
 });
 
-test('déterministe par secret : relire cent fois donne la même zone (rien à moyenner) ; deux secrets voisins diffèrent', async () => {
+test('déterministe par LIEU : relire ou redéposer le même point donne la même zone (rien à moyenner, rien à recouper) ; deux lieux distincts diffèrent', async () => {
   const cle = 'cle-de-test-0123456789abcdef0123456789';
-  const a = await zoneDuSecret(cle, 'g_0000000000000001aa', 43.6721, -1.4432);
-  for (let i = 0; i < 100; i++) assert.deepEqual(await zoneDuSecret(cle, 'g_0000000000000001aa', 43.6721, -1.4432), a);
-  const b = await zoneDuSecret(cle, 'g_0000000000000002aa', 43.6722, -1.4431);
-  assert.notDeepEqual(a, b, 'deux secrets voisins n’ont pas le même décalage');
-  const c = await zoneDuSecret('une-autre-cle-de-test-0123456789abcd', 'g_0000000000000001aa', 43.6721, -1.4432);
+  const a = await zoneDuSecret(cle, 43.6721, -1.4432);
+  for (let i = 0; i < 100; i++) assert.deepEqual(await zoneDuSecret(cle, 43.6721, -1.4432), a);
+  // Relecture adverse du 8 déc. : la zone ne dépend plus de l'id du secret. Retirer puis redéposer, ou un autre membre qui
+  // publie le même coin, redonne le même cercle : impossible de recouper trois cercles pour resserrer la zone.
+  assert.deepEqual(await zoneDuSecret(cle, 43.67211, -1.44319), a, 'même case de 0,002° : même cercle');
+  const b = await zoneDuSecret(cle, 43.6821, -1.4532);
+  assert.notDeepEqual(a, b, 'deux lieux à plus d’un kilomètre n’ont pas le même décalage');
+  const c = await zoneDuSecret('une-autre-cle-de-test-0123456789abcd', 43.6721, -1.4432);
   assert.notDeepEqual(a, c, 'la zone dépend de la clé du serveur : impossible à recalculer sans elle');
-  // Les décalages de 50 secrets au même endroit sont tous différents.
+  assert.equal(caseDe(43.6721, -1.4432), caseDe(43.67211, -1.44319));
+  assert.notEqual(caseDe(43.6721, -1.4432), caseDe(43.6761, -1.4432));
+  // 50 lieux différents : des décalages tous différents.
   const vus = new Set();
-  for (let i = 0; i < 50; i++) vus.add(JSON.stringify(await zoneDuSecret(cle, `g_${String(i).padStart(18, '0')}`, 43.6721, -1.4432)));
-  assert.ok(vus.size >= 45);
+  for (let i = 0; i < 50; i++) vus.add(JSON.stringify(await zoneDuSecret(cle, 43.6 + i * 0.01, -1.44)));
+  assert.equal(vus.size, 50);
+});
+
+test('le vrai point est réparti uniformément EN SURFACE dans le disque utile (pas concentré près du centre)', () => {
+  const r = hasard(7);
+  let dansPetit = 0;
+  const N = 20_000;
+  for (let i = 0; i < N; i++) {
+    const lat = 43.6 + r() * 0.2, lon = -1.5 + r() * 0.2;
+    const z = zoneFloue(lat, lon, [r(), r(), r()]);
+    if (distanceM(lat, lon, z.lat, z.lon) < z.rayon / 2.5) dansPetit++;
+  }
+  // Disque central de rayon r/2,5 : environ 25 % du disque utile (r − 800 m), 16 % du cercle. Avant la correction, 49,8 %
+  // des vrais points y tombaient ; maintenant environ 25 %.
+  const part = dansPetit / N;
+  assert.ok(part < 0.3, `trop de vrais points près du centre : ${(part * 100).toFixed(1)} %`);
 });
 
 test('tirages : 3 nombres dans [0, 1[ ; distances arrondies au kilomètre, au moins 1 ; longitude normalisée', () => {

@@ -54,7 +54,8 @@ OUVERTURE_PUBLIQUE = ""
 MCP_OUVERT = "0"
 # Étape 2 de la communauté (contrat TRIBU-CONTRAT.md) : trois services FERMÉS par défaut. Seul "1" exactement ouvre ;
 # toute autre valeur = fermé (écritures 503 <service>_fermes, lecture vide avec ouvert:false). Sans la migration
-# 0004_tribu.sql, tout reste fermé. Fermés tant que Thomas n'a pas appliqué la migration 0004 et donné son accord écrit.
+# 0004_tribu.sql ET 0005_tribu_correctifs.sql, tout reste fermé. Fermés tant que Thomas n'a pas appliqué les migrations
+# 0004 et 0005 et donné son accord écrit.
 # Les questions et les pépites ne s'ouvrent pas sans personne pour la relecture quotidienne (risque 4 du concept).
 # A. Questions à ceux qui y étaient (src/questions.js) : demande aussi RETOURS_OUVERTS = "1".
 QUESTIONS_OUVERTES = "0"
@@ -71,10 +72,14 @@ PEPITES_PHOTOS_BUDGET_JOUR = "50"
 # Au-delà de 200 pépites en attente de relecture, les dépôts sont refusés (503 file_pleine).
 PEPITES_FILE_MAX = "200"
 DEMANDES_BUDGET_JOUR = "100"
+# « Je suis du coin » (un appui masque les secrets d'un spot jusqu'à l'examen) : 100 alertes par jour au plus, tous comptes.
+LOCAUX_BUDGET_JOUR = "100"
 # C. Tribus de voyage (src/tribus.js) : demande aussi le secret TRIBUS_LIEN_CLE (clé des liens d'invitation).
 TRIBUS_OUVERTES = "0"
 TRIBUS_BUDGET_JOUR = "100"
 TRIBUS_ECRITURES_BUDGET_JOUR = "5000"
+# Écritures d'un même compte, toutes tribus confondues, par jour (un compte seul ne vide jamais le budget ci-dessus).
+TRIBUS_ECRITURES_COMPTE_JOUR = "500"
 # Secrets (JAMAIS dans ce fichier) :
 #   npx wrangler secret put SUPABASE_PUBLISHABLE_KEY   (clé publique sb_publishable_…, gardée côté serveur quand même)
 #   npx wrangler secret put SUPABASE_SECRET_KEY        (clé secrète sb_secret_… : seulement pour supprimer un compte)

@@ -5,7 +5,7 @@
 import { tablesCommunaute, idRe } from "./communaute.js";
 import { effacerPhotosR2 } from "./retours.js";
 import { instructionsSuppressionQuestions, nuitQuestions, exportQuestions } from "./questions.js";
-import { instructionsSuppressionPepites, nuitPepites, exportPepites, recalculerGardien } from "./pepites.js";
+import { instructionsSuppressionPepites, nuitPepites, exportPepites, recalculerGardien, filtreVisible } from "./pepites.js";
 import { instructionsSuppressionTribus, nuitTribus, exportTribus } from "./tribus.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g");
@@ -18,6 +18,9 @@ export async function instructionsSuppressionCommunaute(db, sub, now) {
     ...instructionsSuppressionPepites(db, sub, now),
     ...instructionsSuppressionTribus(db, sub),
     db.prepare("DELETE FROM signalements_contenus WHERE auteur = ?1").bind(sub),
+    // Badge « vérifié » : le journal garde le pseudo (jamais l'identifiant) ; il part avec le compte. Avant l'effacement du
+    // profil (même lot, ordre gardé par index.js).
+    db.prepare("DELETE FROM journal_moderation WHERE action IN ('verifier','retirer_verifie') AND cible = (SELECT pseudo_cle FROM profils_publics WHERE user_id = ?1)").bind(sub),
   ];
 }
 
@@ -35,14 +38,22 @@ export async function exportCommunaute(db, sub) {
 
 /**
  * Auteur d'une question, d'une réponse ou d'une pépite, pour « Masquer cet auteur » (POST /blocages). Le serveur le retrouve
- * lui-même : l'app n'envoie que l'id du contenu. undefined = corps invalide ; null = introuvable.
+ * lui-même : l'app n'envoie que l'id du contenu. Seulement un contenu que la personne qui masque VOIT (sinon null, donc 404,
+ * comme s'il n'existait pas). undefined = corps invalide ; null = introuvable.
  */
-export async function auteurContenu(db, body) {
+export async function auteurContenu(db, body, sub) {
   if (!(await tablesCommunaute(db))) return null;
-  const sel = (table, id) => db.prepare(`SELECT x.user_id, x.signe, p.pseudo FROM ${table} x LEFT JOIN profils_publics p ON p.user_id = x.user_id WHERE x.id = ?1`).bind(id).first();
-  if (typeof body.question === "string") return Q_RE.test(body.question) ? sel("questions_spots", body.question) : undefined;
-  if (typeof body.reponse === "string") return A_RE.test(body.reponse) ? sel("reponses_questions", body.reponse) : undefined;
-  if (typeof body.pepite === "string") return G_RE.test(body.pepite) ? sel("pepites", body.pepite) : undefined;
+  const sel = (from, where, ...args) => db.prepare(`SELECT x.id, x.user_id, x.signe, p.pseudo FROM ${from} LEFT JOIN profils_publics p ON p.user_id = x.user_id WHERE ${where}`).bind(...args).first();
+  if (typeof body.question === "string") return Q_RE.test(body.question) ? sel("questions_spots x", "x.id = ?1 AND x.etat = 'visible'", body.question) : undefined;
+  if (typeof body.reponse === "string") {
+    return A_RE.test(body.reponse)
+      ? sel("reponses_questions x JOIN questions_spots q ON q.id = x.question_id", "x.id = ?1 AND x.etat = 'visible' AND q.etat = 'visible'", body.reponse)
+      : undefined;
+  }
+  if (typeof body.pepite === "string") {
+    if (!G_RE.test(body.pepite)) return undefined;
+    return sub ? sel("pepites g JOIN pepites x ON x.id = g.id", `g.id = ?1 AND ${filtreVisible("?2")}`, body.pepite, sub) : null;
+  }
   return undefined;
 }
 

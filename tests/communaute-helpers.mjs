@@ -57,6 +57,8 @@ export async function retour(d, spot = SPOT, date = '2026-12-07', extra = {}) {
   assert.equal(r.status, 201, JSON.stringify(r.data));
   return r.data.id;
 }
+/** Les retours déjà publiés ont 8 jours : « Demander à l'auteur » ne compte que les retours de 7 jours et plus. */
+export const vieillirRetours = (env, jours = 8) => env.DB.raw.prepare('UPDATE retours SET cree_le = cree_le - ?').run(jours * DAY);
 export const compter = (env, table, where = '1', ...args) => env.DB.raw.prepare(`SELECT COUNT(*) n FROM ${table} WHERE ${where}`).get(...args).n;
 /** Envoi binaire (PUT) avec les cookies de l'appareil. */
 export async function envoyer(w, env, d, path, octets, type = 'image/jpeg') {

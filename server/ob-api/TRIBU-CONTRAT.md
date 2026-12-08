@@ -8,15 +8,15 @@ Trois services, tous **FERMÉS par défaut** :
 
 Ce contrat prolonge `RETOURS-CONTRAT.md`. Tout ce qui n'est pas redit ici fonctionne comme pour les retours : origine et CSRF, forme des erreurs `{"error":"code"}`, limites par IP, journaux sans texte ni identifiant, Guard, empreintes HMAC, filtre des textes (`src/retours-filtre.js`), nettoyage des photos (`src/retours-images.js`), file et page de modération du fondateur.
 
-Conception : `Ocean-Buddy-orga-docs/ecosysteme/VIS-LE-AVANT.md`, sections 5, 6, 7 et 13. Code prévu : `src/questions.js`, `src/pepites.js` (et `src/pepites-zone.js`, fonctions pures), `src/tribus.js` (et `src/tribus-lien.js`, fonctions pures), `migrations/0004_tribu.sql`. Tests prévus : `tests/ob-api-questions.test.mjs`, `tests/ob-api-pepites.test.mjs`, `tests/ob-api-tribus.test.mjs`, `tests/pepites-zone.test.mjs`, `tests/tribus-lien.test.mjs`. Toutes les routes sont sous `https://oceanbuddy.app/api/v1`.
+Conception : `Ocean-Buddy-orga-docs/ecosysteme/VIS-LE-AVANT.md`, sections 5, 6, 7 et 13. Code prévu : `src/questions.js`, `src/pepites.js` (et `src/pepites-zone.js`, fonctions pures), `src/tribus.js` (et `src/tribus-lien.js`, fonctions pures), `migrations/0004_tribu.sql` et `migrations/0005_tribu_correctifs.sql`. Tests : `tests/ob-api-questions.test.mjs`, `tests/ob-api-pepites.test.mjs`, `tests/ob-api-tribus.test.mjs`, `tests/pepites-zone.test.mjs`, `tests/tribus-lien.test.mjs`. Toutes les routes sont sous `https://oceanbuddy.app/api/v1`.
 
-**État : contrat seulement.** Aucune route n'est encore exposée et la migration 0004 n'est pas encore écrite dans `migrations/`. Rien n'est déployé.
+**État (8 déc. 2026) : écrit et testé, FERMÉ, rien n'est déployé.** Les routes existent dans le Worker, derrière leurs interrupteurs à `"0"`. Les migrations 0004 et 0005 sont écrites mais pas appliquées en production. Les relectures adverses du 8 déc. ont été corrigées (partie F, `tests/ob-api-tribu-correctifs.test.mjs`).
 
 ---
 
 ## 0. Les règles communes aux trois services
 
-1. **Fermé par défaut.** Chaque service a son interrupteur dans `wrangler.toml`, livré à `"0"`. Seul `"1"` exactement ouvre le service. Fermé : écritures `503 <service>_fermes`, lectures `200` vides avec `ouvert:false`, l'app n'affiche **aucune** partie du service. Si la migration 0004 n'est pas appliquée, tout se comporte comme fermé, et la suppression du compte marche toujours.
+1. **Fermé par défaut.** Chaque service a son interrupteur dans `wrangler.toml`, livré à `"0"`. Seul `"1"` exactement ouvre le service. Fermé : écritures `503 <service>_fermes`, lectures `200` vides avec `ouvert:false`, l'app n'affiche **aucune** partie du service. Si la migration 0004 ou la migration 0005 n'est pas appliquée, tout se comporte comme fermé, et la suppression du compte marche toujours.
 2. **Dépendances.** A et B ne s'ouvrent que si `RETOURS_OUVERTS = "1"` (ils s'appuient sur les profils, les retours et la file de modération). C peut s'ouvrir seul. Pour B, la liaison R2 `RETOURS_PHOTOS` doit exister ; sinon les pépites restent fermées, car une pépite a toujours sa photo. Pour C, le secret `TRIBUS_LIEN_CLE` doit exister ; sinon les tribus restent fermées.
 3. **Qui peut écrire.** Il faut un **compte** (Se connecter avec Apple dans l'app iPhone, ou le lien magique sur le site : le même compte que pour les retours) **et un profil** (`PUT /profil/moi` : règles de la communauté acceptées, case « J'ai 15 ans ou plus » cochée). Sans profil : `403 profil_requis`. Règles périmées : `403 regles_requises`. Compte restreint par le fondateur : `403 compte_restreint`. Les tribus demandent aussi le profil, car rejoindre un groupe d'inconnus par un lien suppose d'avoir 15 ans ou plus. **Lire** les questions et les pépites publiques ne demande pas de compte.
 4. **Aucun faux contenu.** Le serveur ne crée jamais de membre, de question, de réponse, de pépite ni de tribu. Les exemples n'existent que dans `tests/`. Un service ouvert sans contenu renvoie des listes vides. L'app montre alors l'invitation à contribuer, jamais « 0 ».
@@ -28,7 +28,7 @@ Conception : `Ocean-Buddy-orga-docs/ecosysteme/VIS-LE-AVANT.md`, sections 5, 6, 
    - Contenu **signé** (pseudo affiché) : `auteur|<sub>`, la même que sur les retours signés.
    - Contenu **non signé** : `auteur|<sub>|<id du contenu>`. Elle est propre à ce contenu : rien ne le relie au pseudo ni aux autres contenus de la personne.
    - Membre d'une tribu : `tribu|<id de la tribu>|<sub>`. Elle n'a de sens que dans cette tribu et ne recoupe aucune empreinte publique.
-   - « Masquer cet auteur » (`POST /blocages`) accepte aussi `{"question":"q_…"}`, `{"reponse":"a_…"}` et `{"pepite":"g_…"}`. Les clés de masque sont celles des retours (`bloc|sub`, `bloc-anon|sub`). Masquer un auteur cache aussi ses questions, ses réponses et ses pépites (les signées ou les non signées, jamais les deux, comme pour les retours).
+   - « Masquer cet auteur » (`POST /blocages`) accepte aussi `{"question":"q_…"}`, `{"reponse":"a_…"}` et `{"pepite":"g_…"}`, seulement pour un contenu que la personne **voit** (sinon `404`, comme s'il n'existait pas). Les clés de masque sont celles des retours : `bloc|sub` pour un contenu **signé** (cache tous ses contenus signés : retours, questions, réponses, pépites) ; `bloc-anon|sub|<id>` pour un contenu **non signé** (cache **ce contenu seulement**). Une clé commune à tous les contenus anonymes d'une personne dirait, en masquant deux contenus, s'ils sont du même auteur (relecture du 8 déc.). Jamais le visage signé et le visage anonyme ensemble.
 10. **Pas de messagerie privée.** Aucune route n'envoie un message d'un membre à un autre. La « demande à l'auteur » (B) n'a **aucun texte libre**. La tribu (C) n'a pas de fil de discussion. Ses seuls textes sont le nom de la tribu, les surnoms et les objets du sac.
 11. **Pas de notification poussée** pour ces services à cette étape. L'app découvre les nouveautés en lisant (`GET /questions/miennes`, `GET /pepites/demandes`, `GET /tribus`). Un spot secret n'apparaît **jamais** dans une notification, même plus tard.
 12. **Hors du connecteur MCP, pour toujours** : pépites, spots secrets, demandes et tribus. `src/mcp.js` ne lit aucune de ces tables, et un test le vérifie en cherchant leurs noms dans le fichier. Les questions et les réponses restent aussi hors du MCP à cette étape.
@@ -463,18 +463,18 @@ Actions (`POST /moderation`) : `publier_question`, `refuser_question`, `publier_
 - **1 photo** obligatoire et **90 caractères** au plus, pour les deux types. Sans photo validée, rien n'est publié.
 - La position est donnée par l'app à la création. Elle doit être à **30 km au plus** du spot (`400 trop_loin`). Elle **ne se modifie jamais** : pour corriger, on retire puis on redépose. Sinon, des déplacements successifs permettraient de recouper les zones floues.
 - **Visibilité** : `public`, `tribu` (seulement les tribus choisies, dont l'auteur est membre) ou `moi`. Elle est rappelée sur l'écran final avant chaque publication.
-- **Position d'un secret.** La position exacte n'est **jamais** publique : la visibilité `public` ne concerne que la vignette floue. L'emplacement exact n'est montré qu'à l'auteur, aux membres que l'auteur a acceptés, aux membres des tribus choisies, et au fondateur pendant la relecture.
+- **Position d'un secret.** La position exacte n'est **jamais** publique : la visibilité `public` ne concerne que la vignette floue. L'emplacement exact n'est montré qu'à l'auteur, aux membres que l'auteur a acceptés, aux membres des tribus choisies **entrés dans la tribu avant le partage**, et au fondateur pendant la relecture (en attente, discrète, signalée, ou alerte « Je suis du coin » ouverte). En « Moi seul », à l'auteur seul, quoi qu'il y ait en base. Rendre un secret moins visible retire tout de suite les accès accordés et les demandes en cours (`retiree`).
 - **Relecture humaine OBLIGATOIRE** avant toute publication, pépite comme secret. Il n'y a jamais de publication automatique, quel que soit le réglage.
 
 ### B.2 La zone floue (`src/pepites-zone.js`, fonction pure testée)
 
 Calculée par le serveur **une seule fois**, à la création d'un secret. Elle est rangée dans `zone_lat`, `zone_lon` et `zone_rayon`, et n'est jamais recalculée.
 
-1. Trois nombres `u1`, `u2` et `u3` (entre 0 et 1) sont tirés de `HMAC(HASH_KEY, "zone|<id>")`. Ils ne dépendent pas de l'heure : deux lectures donnent la même zone.
+1. Trois nombres `u1`, `u2` et `u3` (entre 0 et 1) sont tirés de `HMAC(HASH_KEY, "zone|<case>")`, où `<case>` est la case de 0,002° (environ 220 m) qui contient le vrai point. Ils dépendent du **lieu**, ni de l'heure ni de l'id : deux lectures donnent la même zone, et redéposer le même lieu (corriger un dépôt, ou un autre membre qui publie le même coin) redonne le **même** cercle. On ne peut donc pas recouper plusieurs cercles.
 2. Le rayon vaut `r = 3000 + round(u1 × 2000)` mètres, donc entre 3 et 5 km.
-3. Le serveur déplace le vrai point d'une distance `d = u2 × (r − 800)` mètres, dans la direction `θ = u3 × 360°`.
+3. Le serveur déplace le vrai point d'une distance `d = (r − 800) × √u2` mètres, dans la direction `θ = u3 × 360°`. La racine rend le déplacement uniforme **en surface** : le vrai point n'est pas plus probable près du centre.
 4. Le centre ainsi obtenu est **arrondi à une grille de 0,01°** (environ 1,1 km). L'arrondi déplace le centre de 785 m au plus, et `d ≤ r − 800`. Le vrai point reste donc toujours **dans** le cercle, mais jamais au centre.
-5. Les tests vérifient, sur 10 000 points tirés (y compris près des pôles et de l'antiméridien), que le vrai point est dans le cercle, que le centre est sur la grille, que `3000 ≤ r ≤ 5000`, et que deux secrets voisins n'ont pas le même décalage.
+5. Les tests vérifient, sur 10 000 points tirés (y compris près des pôles et de l'antiméridien), que le vrai point est dans le cercle, que le centre est sur la grille, que `3000 ≤ r ≤ 5000`, que deux lieux distincts n'ont pas le même décalage, et que le vrai point n'est pas concentré près du centre.
 
 Une pépite publique n'a pas de zone. Elle n'expose que `distanceKm`, la distance au spot arrondie au kilomètre (au moins 1). Elle n'apparaît comme point sur aucune carte.
 
@@ -496,10 +496,10 @@ Une pépite publique n'a pas de zone. Elle n'expose que `distanceKm`, la distanc
 |---|---|---|---|
 | `GET /pepites/etat` | tous | | `{ouvert, categories, ambiances, dangers, texteMax:90, photoMaxOctets, typesPhoto, ageMin:15, demandeMinRetours:3, gardienMin:5}` |
 | `GET /pepites?spot=ID` | tous | | voir ci-dessous |
-| `GET /pepites/position?id=g_…` | auteur, membre accepté, membre d'une tribu choisie | | `{id, lat, lon}` (`cache-control: private, no-store`) ; tout autre cas : `404 introuvable` (jamais `403`, pour ne rien confirmer) |
+| `GET /pepites/position?id=g_…` | auteur ; membre accepté ou d'une tribu choisie (entré avant le partage), jamais en « Moi seul » ; fondateur pendant la relecture | | `{id, lat, lon}` (`cache-control: private, no-store`) ; tout autre cas : `404 introuvable` (jamais `403`, pour ne rien confirmer) |
 | `POST /pepites` | compte et profil | voir ci-dessous | `201 {id, statut:"en_attente", zone, photo:{envoi, expireLe}}` |
 | `PUT /pepites/photo?id=p_…` | auteur | corps binaire, même `content-type` que déclaré, dans l'heure | `200 {photo, etat:"attente"}` |
-| `GET /pepites/photo?id=p_…` | selon la visibilité | | photo **validée** seulement ; `public, max-age=300` si publique, `private, no-store` sinon |
+| `GET /pepites/photo?id=p_…` | selon la visibilité | | photo **validée** seulement ; `public, max-age=60` pour une pépite publique ; `private, no-store` pour un secret (même public) et pour tout le reste |
 | `POST /pepites/visibilite` | auteur | `{id, visibilite, tribus?}` | `200 {id, visibilite, statut}` |
 | `POST /pepites/retirer` | auteur | `{id}` | `200 {ok:true}` : effacée pour de vrai, avec sa photo, ses accès, ses demandes et ses « Merci » |
 | `GET /pepites/miennes` | compte | | `{ouvert, pepites:[{…tout, position, zone, statut, motif, photo:{id, etat, motif}, acces:n, demandes:n}]}` |
@@ -562,7 +562,7 @@ Lecture `GET /pepites?spot=hossegor` (`public, max-age=60` sans compte ; `privat
 ```
 
 - `acces` vaut `aucun`, `demande`, `accepte`, `tribu` ou `auteur`. Avec `accepte`, `tribu` ou `auteur`, l'app appelle `GET /pepites/position` à la demande, quand on touche « Voir l'emplacement ». La position n'est jamais dans cette liste.
-- `peutDemander` est `false` sans compte. `pourquoi` donne la raison : `compte`, `pseudo`, `retours` (moins de 3 retours publiés et non signalés), `niveau` (un débutant ne peut pas demander un secret de niveau `expert`), `refusee` (refus de moins de 90 jours) ou `deja`.
+- `peutDemander` est `false` sans compte. `pourquoi` donne la raison : `compte`, `pseudo`, `retours` (moins de 3 retours publiés depuis au moins 7 jours et non signalés), `niveau` (un débutant ne peut pas demander un secret de niveau `expert`), `refusee` (refus de moins de 90 jours) ou `deja`.
 - Mentions fixes que l'app affiche sur tout secret (textes ajoutés à `locales/` avec le rendu) : « Pas de surveillance connue. Jamais seul. » Le bandeau `prudence()`, non fermable, s'affiche si le niveau minimum dépasse celui du membre.
 - `gardien` vaut `null` si personne n'a 5 « Merci » sur ce spot (§ B.7).
 - Fermé : `{spot, ouvert:false, pepites:[], secrets:[], gardien:null}`.
@@ -596,7 +596,7 @@ publiee ──(3 signalements de comptes différents, ou fondateur)──▶ mas
 
 ### B.6 Demander à l'auteur
 
-- Le bouton n'est proposé qu'aux membres qui ont un **pseudo** et **au moins 3 retours publiés et non signalés**. Le demandeur doit aussi avoir un niveau compatible : un débutant ne demande pas un secret `expert`. Il n'y a **aucun déblocage automatique** : ni par points, ni par argent, ni par nombre de retours.
+- Le bouton n'est proposé qu'aux membres qui ont un **pseudo** et **au moins 3 retours publiés depuis au moins 7 jours et non signalés** (les 7 jours empêchent un compte neuf de remplir la condition en trois appels). Le demandeur doit aussi avoir un niveau compatible : un débutant ne demande pas un secret `expert`. Il n'y a **aucun déblocage automatique** : ni par points, ni par argent, ni par nombre de retours.
 - La demande ne porte **aucun texte**. L'auteur voit seulement le pseudo, le niveau, le nombre de retours publiés, le mois d'inscription et le badge vérifié du demandeur. Il **accepte ou refuse à la main**. Personne d'autre ne peut décider : ni le fondateur, ni une tribu.
 - Sans réponse après 30 jours, la demande expire (`expiree`). Après un refus, pas de nouvelle demande avant 90 jours. Le demandeur ne voit que `refusee`, sans motif.
 - L'auteur peut retirer un accès à tout moment (`POST /pepites/acces/retirer`).
@@ -610,7 +610,7 @@ publiee ──(3 signalements de comptes différents, ou fondateur)──▶ mas
 
 ### B.8 Budgets par jour (tout le service)
 
-50 dépôts (`PEPITES_BUDGET_JOUR`), 50 photos (`PEPITES_PHOTOS_BUDGET_JOUR`), 100 demandes (`DEMANDES_BUDGET_JOUR`). La file d'attente est plafonnée à 200 pépites (`PEPITES_FILE_MAX`).
+50 dépôts (`PEPITES_BUDGET_JOUR`), 50 photos (`PEPITES_PHOTOS_BUDGET_JOUR`), 100 demandes (`DEMANDES_BUDGET_JOUR`), 100 alertes « Je suis du coin » (`LOCAUX_BUDGET_JOUR`, au-delà `503 pepites_pleines`). La file d'attente est plafonnée à 200 pépites (`PEPITES_FILE_MAX`).
 
 ### B.9 Limites par membre (Guard)
 
@@ -654,7 +654,7 @@ Actions : `valider_pepite` (valide aussi la photo), `refuser_pepite` (avec `moti
 - Contenu : spots envisagés (catalogue seulement, 20 au plus) avec **vote par pouce** (haut ou bas) ; **disponibilités** de chacun (3 plages au plus) et **dates communes** calculées par le serveur ; dates arrêtées par le créateur (J-x commun) ; **sac commun** (60 objets au plus, « Je l'apporte », coché) ; pépites et secrets partagés avec la tribu (§ B).
 - Pas de fil de discussion, pas de photo, pas de message.
 - **Quitter** : tout membre. Si le créateur part, le rôle passe au plus ancien membre. Si le dernier membre part, la tribu est effacée.
-- **Exclure** : le créateur seul. L'exclu perd l'accès tout de suite. Ses votes, ses disponibilités et les objets qu'il a ajoutés sont effacés, et les accès aux secrets qu'il tenait de la tribu disparaissent avec.
+- **Exclure** : le créateur seul. L'exclu perd l'accès tout de suite, et un lien encore valable ne le fait pas revenir (`410 lien_revoque` à l'aperçu et pour rejoindre ; table `tribu_exclus`). Ses votes, ses disponibilités et les objets qu'il a ajoutés sont effacés, et les accès aux secrets qu'il tenait de la tribu disparaissent avec.
 - **Supprimer** : le créateur seul. Tout est effacé : membres, invitations, spots, votes, disponibilités, sac, partages de pépites.
 - Remplace `trip-sharing.js` (code mort aujourd'hui) au lot 5. Le voyage local (`trips.js`) reste propre à chacun. La tribu ne le copie qu'à la demande (« Mettre dans mon voyage »), du côté de l'app.
 
@@ -735,7 +735,7 @@ Erreurs :
 
 ### C.4 Budgets par jour (tout le service)
 
-100 tribus créées (`TRIBUS_BUDGET_JOUR`) et 5 000 écritures (`TRIBUS_ECRITURES_BUDGET_JOUR`).
+100 tribus créées (`TRIBUS_BUDGET_JOUR`) et 5 000 écritures (`TRIBUS_ECRITURES_BUDGET_JOUR`). Un même compte : 500 écritures par jour au plus, toutes tribus confondues (`TRIBUS_ECRITURES_COMPTE_JOUR`), pour qu'un seul compte ne vide pas le budget de toutes les tribus.
 
 ### C.5 Limites par membre (Guard)
 
@@ -744,7 +744,7 @@ Erreurs :
 | Créer une tribu | 3 par jour ; 20 tribus au plus par membre (créées ou rejointes) |
 | Créer un lien | 10 par jour et par tribu ; 5 liens actifs par tribu |
 | Aperçu et rejoindre | 10 par heure et par compte ; 20 par heure et par IP (essais de liens) |
-| Écritures dans une tribu | 20 par minute et par compte (règle commune), 300 par jour et par tribu |
+| Écritures dans une tribu | 20 par minute et 500 par jour et par compte, 300 par jour et par tribu ; compte restreint ou règles périmées : `403` (quitter et exclure restent possibles) |
 | Spots | 20 par tribu |
 | Sac | 60 objets par tribu |
 | Disponibilités | 3 plages par membre |
@@ -752,7 +752,7 @@ Erreurs :
 
 ### C.6 Modération
 
-Une tribu est privée : le fondateur ne la lit pas. Tous ses textes (nom, surnoms, objets) passent par le filtre (§ 0.7). `POST /tribus/signaler` met dans la file (`signalementsContenus`, `cibleType: "tribu"`) les seuls textes de la tribu, sans aucun identifiant de compte ni empreinte. Le fondateur peut alors `masquer` la tribu : elle est effacée, et chaque membre voit « Cette tribu a été fermée par la modération. » Les moyens de se protéger restent : quitter, et l'exclusion par le créateur.
+Une tribu est privée : le fondateur ne la lit pas. Tous ses textes (nom, surnoms, objets) passent par le filtre (§ 0.7). `POST /tribus/signaler` met dans la file (`signalementsContenus`, `cibleType: "tribu"`) les seuls textes de la tribu, sans aucun identifiant de compte ni empreinte. Le fondateur peut alors `masquer` la tribu : elle est effacée, et chaque ancien membre voit « Cette tribu a été fermée par la modération. » pendant 30 jours : `GET /tribus/une?id=` répond `410 tribu_fermee` (aux anciens membres seulement ; les autres : `404`), et `GET /tribus` ajoute `fermees:["t_…"]` (l'id seul ; table `tribu_fermetures`, aucun texte de la tribu gardé). Les moyens de se protéger restent : quitter, et l'exclusion par le créateur.
 
 ### C.7 Vie privée
 
@@ -784,7 +784,9 @@ DELETE FROM pepite_mercis WHERE user_id = ?1 OR pepite_id IN (SELECT id FROM pep
 DELETE FROM secret_demandes WHERE user_id = ?1 OR pepite_id IN (SELECT id FROM pepites WHERE user_id = ?1);
 DELETE FROM pepite_tribus WHERE pepite_id IN (SELECT id FROM pepites WHERE user_id = ?1);
 DELETE FROM signalements_contenus WHERE cible_type = 'pepite' AND cible_id IN (SELECT id FROM pepites WHERE user_id = ?1);
-DELETE FROM alertes_locales WHERE user_id = ?1 OR (cible_type = 'pepite' AND cible_id IN (SELECT id FROM pepites WHERE user_id = ?1));
+-- « Je suis du coin » : une alerte OUVERTE reste, SANS auteur, jusqu'à l'examen (elle protège un lieu) ; les closes partent.
+DELETE FROM alertes_locales WHERE (user_id = ?1 AND ouvert = 0) OR (cible_type = 'pepite' AND cible_id IN (SELECT id FROM pepites WHERE user_id = ?1));
+UPDATE alertes_locales SET user_id = NULL WHERE user_id = ?1;
 DELETE FROM pepites WHERE user_id = ?1;
 DELETE FROM gardiens_spots WHERE user_id = ?1;           -- recalculé la nuit pour les spots touchés
 -- C. Tribus : le rôle de créateur passe au plus ancien membre ; une tribu qui n'a plus que lui est effacée
@@ -799,9 +801,13 @@ DELETE FROM tribu_sac WHERE ajoute_par = ?1;
 UPDATE tribu_sac SET pris_par = NULL WHERE pris_par = ?1;
 DELETE FROM tribu_spots WHERE ajoute_par = ?1;
 DELETE FROM tribu_invitations WHERE cree_par = ?1;
+DELETE FROM tribu_exclus WHERE user_id = ?1;
+DELETE FROM tribu_fermetures WHERE user_id = ?1;
 DELETE FROM tribu_membres WHERE user_id = ?1;
 -- Commun
 DELETE FROM signalements_contenus WHERE auteur = ?1;
+-- Badge « vérifié » : le journal garde le pseudo (jamais l'identifiant) ; il part avec le compte (avant le profil).
+DELETE FROM journal_moderation WHERE action IN ('verifier','retirer_verifie') AND cible = (SELECT pseudo_cle FROM profils_publics WHERE user_id = ?1);
 ```
 
 Les clés étrangères (`ON DELETE CASCADE` sur `accounts`) sont un filet de sécurité. L'effacement reste **explicite**, comme pour les retours, et un test vérifie qu'après `DELETE /account` aucune ligne de ces tables ne contient le `user_id`.
@@ -812,7 +818,9 @@ Les clés étrangères (`ON DELETE CASCADE` sur `accounts`) sont un filet de sé
 
 - questions fermées à 30 jours, effacées à 12 mois ;
 - textes en attente depuis 7 jours : `delai` ;
-- pépites en attente depuis 30 jours : `refusee` (`delai`), photo effacée ;
+- pépites en attente depuis 30 jours, comptés depuis l'**entrée en relecture** (`maj_le` : dépôt, ou passage « plus visible ») : `refusee` (`delai`), photo effacée ;
+- alertes « Je suis du coin » sans auteur déjà examinées : effacées ;
+- avis « fermée par la modération » de plus de 30 jours : effacés ;
 - places de photo inutilisées depuis 1 heure : effacées, avec leur pépite ;
 - demandes en attente depuis 30 jours : `expiree` ;
 - invitations expirées depuis 7 jours : effacées ;
@@ -827,4 +835,38 @@ Les clés étrangères (`ON DELETE CASCADE` sur `accounts`) sont un filet de sé
 2. Ajouter les nouveaux chemins à la liste fermée `ACCOUNT_PATH` de `mobile/client.js`, et permettre `PUT` et `DELETE` pour `/tribus/une`.
 3. Ne jamais lire la position d'une photo. Ne jamais placer une pépite publique comme un point sur une carte. Pour un secret, dessiner le **cercle** reçu (`zone`), jamais un point.
 4. Rappeler la visibilité (Public / Ma tribu / Moi seul) sur l'écran final, avant chaque dépôt.
-5. Les chaînes visibles (libellés des catégories, mentions de sécurité, textes d'erreur conseillés dans ce contrat) sont ajoutées à `locales/source/fr.json`, `locales/translations/en.json` et `es.json` (avant le bloc Poulpy) **avec le code qui les affiche**, pas avant.
+5. Les chaînes visibles (libellés des catégories, mentions de sécurité, textes d'erreur conseillés dans ce contrat) sont dans `locales/source/fr.json`, `locales/translations/en.json` et `es.json` (avant le bloc Poulpy). Sur consigne de l'orchestrateur, elles y ont été ajoutées avec les modèles purs, avant le code d'affichage.
+
+---
+
+## F. Correctifs du 8 déc. 2026 (relectures adverses de l'étape 2)
+
+Migration **`0005_tribu_correctifs.sql`** (à appliquer après 0004 ; sans elle, les trois services restent fermés) :
+
+- `tribu_exclus (tribu_id, user_id, le)` : un exclu ne revient pas par un lien encore valable ;
+- `tribu_fermetures (tribu_id, user_id, le)` : « Cette tribu a été fermée par la modération. », 30 jours, l'id seul ;
+- `alertes_locales` reconstruite avec `user_id` facultatif (`ON DELETE SET NULL`) : une alerte ouverte survit à l'effacement du compte de celui qui l'a posée.
+
+| Défaut relevé | Correction |
+|---|---|
+| Secret passé en « Moi seul » : la position restait servie aux membres acceptés | `position` exige `visibilite <> 'moi'` hors auteur ; rendre moins visible retire les accès et les demandes (`retiree`) |
+| Exclu revenu par le même lien | `tribu_exclus`, vérifiée à l'aperçu et pour rejoindre (`410 lien_revoque`) |
+| Masquer deux contenus anonymes révélait le même auteur ; masquer un contenu invisible répondait 200 | clé `bloc-anon|sub|<id>` par contenu ; contenu invisible : `404` |
+| Pépite rendue plus visible après 30 jours : refusée la nuit suivante, photo effacée | délai compté depuis `maj_le` (entrée en relecture) |
+| Zone floue recalculée à chaque redépôt du même lieu (recoupement) | tirages liés à la case de 0,002° du lieu, plus à l'id |
+| Vrai point concentré près du centre | `d = (r − 800) × √u2` |
+| Effacer son compte levait son « Je suis du coin » avant l'examen | alerte gardée sans auteur |
+| Un compte pouvait vider le budget de toutes les tribus | 500 écritures par jour et par compte |
+| « Je suis du coin » sans plafond global | `LOCAUX_BUDGET_JOUR` (100) |
+| Curseur `apres` des questions : n'importe quelle question | question visible du même spot seulement |
+| Conditions de « Demander à l'auteur » remplies en 3 appels | retours de 7 jours et plus |
+| Compte restreint qui écrivait encore dans ses tribus | `403 compte_restreint` (nom, sac, spots, votes, dates, liens) |
+| Tribu masquée sans message aux membres | `410 tribu_fermee`, `fermees` dans `GET /tribus` |
+| Nouveau membre d'une tribu : position des secrets partagés avant lui | seulement les membres entrés avant le partage ; l'auteur partage à nouveau (`POST /pepites/visibilite`, même tribu, sans relecture) |
+| Fondateur : position exacte de toute pépite, à vie | seulement pendant la relecture |
+| Pseudo gardé au journal après l'effacement du compte | ligne `verifier` / `retirer_verifie` effacée avec le compte |
+| Photo d'un secret gardée 5 min par les caches | `private, no-store` |
+| Photo envoyée sans `content-length` lue en entier | lecture par morceaux, coupée à 2 Mio (retours et pépites) |
+
+Codes des lectures : `GET /questions` et `GET /pepites` d'un spot absent du catalogue répondent **`404 spot_inconnu`** (comme `GET /retours`) ; `400 spot_inconnu` reste celui des écritures.
+

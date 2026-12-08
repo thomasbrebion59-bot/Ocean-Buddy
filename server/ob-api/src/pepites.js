@@ -4,17 +4,19 @@
 // Règles tenues ici :
 //   - relecture humaine OBLIGATOIRE de chaque pépite et de chaque secret : jamais de publication automatique ;
 //   - la position EXACTE n'est jamais dans une liste : seule GET /pepites/position la donne, à l'auteur, aux membres que
-//     l'auteur a acceptés et aux membres des tribus choisies (secret seulement), et au fondateur. Tout autre cas : 404,
+//     l'auteur a acceptés et aux membres des tribus choisies entrés avant le partage (secret seulement, jamais en « Moi
+//     seul »), et au fondateur pendant la relecture. Tout autre cas : 404,
 //     sans distinguer « n'existe pas » de « pas le droit » ;
-//   - zone floue d'un secret calculée UNE fois à la création, de façon déterministe par secret (src/pepites-zone.js) :
-//     relire ne change rien, il n'y a rien à moyenner ; position jamais modifiable (retirer puis redéposer) ;
+//   - zone floue d'un secret calculée UNE fois à la création, de façon déterministe par LIEU (src/pepites-zone.js) :
+//     relire ne change rien, il n'y a rien à moyenner, et redéposer le même lieu redonne le même cercle ; position jamais
+//     modifiable (retirer puis redéposer) ;
 //   - photo : type réel vérifié par les octets, TOUTES les métadonnées retirées (GPS compris) avant stockage ;
 //   - « Je suis du coin » : un appui rend la pépite discrète et suspend les accès jusqu'à l'examen ;
 //   - « Demander à l'auteur » : aucun texte libre ; pseudo + 3 retours publiés et non signalés + niveau compatible ;
 //     l'auteur seul décide, à la main ; aucun déblocage automatique ;
 //   - jamais dans le connecteur MCP, une notification, un classement, une recherche ni un export public.
 
-import { spotConnu, PHOTO_MAX_OCTETS, effacerPhotosR2 } from "./retours.js";
+import { spotConnu, PHOTO_MAX_OCTETS, effacerPhotosR2, lireOctetsBornes } from "./retours.js";
 import { filtrerConseil } from "./retours-filtre.js";
 import { ACTIVITES, NIVEAUX } from "./retours-synthese.js";
 import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
@@ -34,13 +36,14 @@ export const DELAI_ENVOI_MS = HOUR;
 export const DELAI_RELECTURE_MS = 30 * DAY;
 export const DELAI_DEMANDE_MS = 30 * DAY;
 export const REFUS_DEMANDE_MS = 90 * DAY;
+export const DEMANDE_RETOURS_AGE_MS = 7 * DAY; // un retour compte pour « Demander à l'auteur » 7 jours après sa publication
 const G_RE = idRe("g"), P_RE = idRe("p"), D_RE = idRe("d"), T_RE = idRe("t");
 
 const regionDe = (spot) => (Object.hasOwn(POSITIONS, spot) ? POSITIONS[spot][2] : null);
 const rang = (v) => VISIBILITES.indexOf(v);
 
 /** Ce que voit un lecteur (sub ou null) d'une pépite : la même règle partout (liste, photo, merci, signalement). */
-function filtreVisible(param) {
+export function filtreVisible(param) {
   return `g.statut = 'publiee' AND (g.visibilite = 'public'
     ${param ? `OR g.user_id = ${param} OR (g.visibilite = 'tribu' AND EXISTS (SELECT 1 FROM pepite_tribus pt JOIN tribu_membres tm ON tm.tribu_id = pt.tribu_id WHERE pt.pepite_id = g.id AND tm.user_id = ${param}))` : ""})
     AND NOT (g.type = 'secret' ${param ? `AND g.user_id <> ${param}` : ""} AND EXISTS (SELECT 1 FROM alertes_locales al WHERE al.cible_type = 'spot' AND al.cible_id = g.spot_id AND al.ouvert = 1))`;
@@ -139,20 +142,29 @@ export function routesPepites(t) {
   async function visiblePour(db, id, sub) {
     return db.prepare(`SELECT g.* FROM pepites g WHERE g.id = ?1 AND ${filtreVisible(sub ? "?2" : null)}`).bind(...(sub ? [id, sub] : [id])).first();
   }
-  /** Accès d'un lecteur à un secret : auteur, tribu, accepte, demande ou aucun. */
+  /**
+   * Accès d'un lecteur à un secret : auteur, tribu, accepte, demande ou aucun. « Moi seul » : l'auteur seul, quoi qu'il y ait
+   * en base. « tribu » : membre d'une tribu choisie, ENTRÉ AVANT le partage (un nouveau venu n'a pas l'emplacement tant que
+   * l'auteur ne le partage pas à nouveau). « accepte » : demande acceptée par l'auteur.
+   */
   async function accesSecret(db, g, sub) {
     if (!sub) return "aucun";
     if (g.user_id === sub) return "auteur";
-    const tr = await db.prepare("SELECT 1 AS x FROM pepite_tribus pt JOIN tribu_membres tm ON tm.tribu_id = pt.tribu_id WHERE pt.pepite_id = ?1 AND tm.user_id = ?2 LIMIT 1").bind(g.id, sub).first();
+    if (g.visibilite === "moi") return "aucun";
+    const tr = await db.prepare(
+      "SELECT 1 AS x FROM pepite_tribus pt JOIN tribu_membres tm ON tm.tribu_id = pt.tribu_id WHERE pt.pepite_id = ?1 AND tm.user_id = ?2 AND tm.rejoint_le <= pt.cree_le LIMIT 1",
+    ).bind(g.id, sub).first();
     if (tr) return "tribu";
     const d = await db.prepare("SELECT etat FROM secret_demandes WHERE pepite_id = ?1 AND user_id = ?2").bind(g.id, sub).first();
     if (d?.etat === "acceptee") return "accepte";
     if (d?.etat === "attente") return "demande";
     return "aucun";
   }
-  /** Nombre de retours publiés (visibles) et jamais signalés : condition pour demander un secret. */
-  async function retoursPropres(db, sub) {
-    const r = await db.prepare("SELECT COUNT(*) AS n FROM retours r WHERE r.user_id = ?1 AND r.etat = 'visible' AND NOT EXISTS (SELECT 1 FROM retour_signalements s WHERE s.retour_id = r.id)").bind(sub).first();
+  /** Nombre de retours publiés (visibles) depuis 7 jours au moins et jamais signalés : condition pour demander un secret.
+   *  Les 7 jours empêchent un compte neuf de remplir la condition en trois appels. */
+  async function retoursPropres(db, sub, now) {
+    const r = await db.prepare("SELECT COUNT(*) AS n FROM retours r WHERE r.user_id = ?1 AND r.etat = 'visible' AND r.cree_le <= ?2 AND NOT EXISTS (SELECT 1 FROM retour_signalements s WHERE s.retour_id = r.id)")
+      .bind(sub, now - DEMANDE_RETOURS_AGE_MS).first();
     return r?.n ?? 0;
   }
   const niveauTropBas = (niveauMembre, niveauSecret) => niveauSecret === "expert" && (niveauMembre ?? "debutant") === "debutant";
@@ -210,7 +222,7 @@ export function routesPepites(t) {
     let lp = null, nRetours = 0;
     if (u && rows.some((r) => r.type === "secret" && r.user_id !== sub)) {
       lp = await o.profil(ctx, sub);
-      nRetours = await retoursPropres(db, sub);
+      nRetours = await retoursPropres(db, sub, now);
     }
     const pepites = [], secrets = [];
     for (const r of rows) {
@@ -233,7 +245,10 @@ export function routesPepites(t) {
     return json(200, { spot, ouvert: true, pepites, secrets, gardien: await gardienDe(db, spot) }, { "cache-control": cache });
   }
 
-  /** Position exacte : auteur, fondateur, ou (secret publié, sans alerte locale ouverte) membre accepté ou d'une tribu choisie. */
+  /**
+   * Position exacte : l'auteur ; le fondateur PENDANT la relecture (en attente, discrète, signalée, alerte locale ouverte) ;
+   * ou, pour un secret publié, pas en « Moi seul », sans alerte locale ouverte : membre accepté ou d'une tribu choisie.
+   */
   async function position(ctx) {
     const id = ctx.url.searchParams.get("id") ?? "";
     if (!G_RE.test(id)) throw introuvable();
@@ -244,13 +259,22 @@ export function routesPepites(t) {
     const db = ctx.env.DB;
     const g = await db.prepare("SELECT * FROM pepites WHERE id = ?1").bind(id).first();
     if (!g) throw introuvable();
-    let ok = g.user_id === u.sub || o.estFondateur(ctx, u);
-    if (!ok && configCommunaute(ctx.env).pepites && g.type === "secret" && g.statut === "publiee") {
+    let ok = g.user_id === u.sub || (o.estFondateur(ctx, u) && (await enRelecture(db, g)));
+    if (!ok && configCommunaute(ctx.env).pepites && g.type === "secret" && g.statut === "publiee" && g.visibilite !== "moi") {
       const alerte = await db.prepare("SELECT 1 AS x FROM alertes_locales WHERE cible_type = 'spot' AND cible_id = ?1 AND ouvert = 1 LIMIT 1").bind(g.spot_id).first();
       if (!alerte) ok = ["tribu", "accepte"].includes(await accesSecret(db, g, u.sub));
     }
     if (!ok) throw introuvable();
     return json(200, { id: g.id, lat: g.lat, lon: g.lon }, { "cache-control": "private, no-store" });
+  }
+
+  /** Une pépite est-elle dans la file du fondateur ? (en attente, discrète, signalée, ou alerte « Je suis du coin » ouverte) */
+  async function enRelecture(db, g) {
+    if (["en_attente", "discrete"].includes(g.statut)) return true;
+    return !!(await db.prepare(
+      `SELECT 1 AS x WHERE EXISTS (SELECT 1 FROM signalements_contenus WHERE cible_type = 'pepite' AND cible_id = ?1 AND ouvert = 1)
+         OR EXISTS (SELECT 1 FROM alertes_locales WHERE ouvert = 1 AND ((cible_type = 'pepite' AND cible_id = ?1) OR (cible_type = 'spot' AND cible_id = ?2)))`,
+    ).bind(g.id, g.spot_id).first());
   }
 
   // ---------- déposer ----------
@@ -309,7 +333,7 @@ export function routesPepites(t) {
       logEvent({ evt: "pepites", status: 503, reason: "plafond_photos" });
       throw new HttpError(503, "photos_pleines");
     }
-    const zone = v.type === "secret" ? await zoneDuSecret(ctx.cfg.hashKey, v.id, v.lat, v.lon) : null;
+    const zone = v.type === "secret" ? await zoneDuSecret(ctx.cfg.hashKey, v.lat, v.lon) : null;
     const photoId = idAleatoire("p_");
     const stmts = [
       db.prepare(`INSERT INTO pepites (id, spot_id, user_id, type, categorie, ambiance, activite, niveau_min, danger, texte, texte_norme, lat, lon, distance_km,
@@ -342,8 +366,8 @@ export function routesPepites(t) {
     if (type !== ph.type) throw new HttpError(415, "photo_type");
     if (Number(ctx.request.headers.get("content-length") ?? 0) > PHOTO_MAX_OCTETS) throw new HttpError(413, "photo_trop_lourde");
     await limit(ctx, "pepites-photo-envoi", u.sub, [[20, HOUR]]);
-    const octets = new Uint8Array(await ctx.request.arrayBuffer());
-    if (octets.length > PHOTO_MAX_OCTETS) throw new HttpError(413, "photo_trop_lourde");
+    const octets = await lireOctetsBornes(ctx.request, PHOTO_MAX_OCTETS); // corps par morceaux : coupé dès 2 Mio dépassés
+    if (!octets) throw new HttpError(413, "photo_trop_lourde");
     if (!octets.length) throw new HttpError(400, "champ_invalide");
     const propre = nettoyerImage(octets, ph.type); // EXIF, GPS, XMP, commentaires, MPF, vidéo des Motion Photos : retirés
     if (!propre.ok) {
@@ -365,7 +389,7 @@ export function routesPepites(t) {
     if (!(await tablesCommunaute(ctx.env.DB))) throw introuvable();
     await limit(ctx, "pepites-photo-lire", ctx.ip, [[300, MIN]]);
     const db = ctx.env.DB;
-    const ph = await db.prepare("SELECT p.id, p.cle_r2, p.type, p.etat, p.pepite_id, g.user_id, g.statut, g.visibilite FROM pepite_photos p JOIN pepites g ON g.id = p.pepite_id WHERE p.id = ?1").bind(id).first();
+    const ph = await db.prepare("SELECT p.id, p.cle_r2, p.type, p.etat, p.pepite_id, g.user_id, g.statut, g.visibilite, g.type AS genre FROM pepite_photos p JOIN pepites g ON g.id = p.pepite_id WHERE p.id = ?1").bind(id).first();
     if (!ph) throw introuvable();
     const u = await o.lecteur(ctx);
     let prive = true, ok = false;
@@ -374,7 +398,8 @@ export function routesPepites(t) {
       if (u && ph.user_id === u.sub && ph.statut !== "refusee") ok = true;
       else if (configCommunaute(ctx.env).pepites && (await visiblePour(db, ph.pepite_id, u?.sub ?? null))) {
         ok = true;
-        prive = ph.visibilite !== "public";
+        // La photo d'un secret n'est jamais gardée par un cache partagé : « Je suis du coin » doit la couper aussitôt.
+        prive = ph.visibilite !== "public" || ph.genre === "secret";
       }
     }
     if (!ok) throw introuvable();
@@ -383,7 +408,7 @@ export function routesPepites(t) {
     return new Response(obj.body, {
       status: 200,
       headers: {
-        "content-type": ph.type, "cache-control": prive ? "private, no-store" : "public, max-age=300", "x-content-type-options": "nosniff",
+        "content-type": ph.type, "cache-control": prive ? "private, no-store" : "public, max-age=60", "x-content-type-options": "nosniff",
         "referrer-policy": "no-referrer", "content-security-policy": "default-src 'none'; frame-ancestors 'none'", "content-disposition": "inline",
         "cross-origin-resource-policy": prive ? "same-site" : "cross-origin",
       },
@@ -415,9 +440,13 @@ export function routesPepites(t) {
     const { results: avant } = await db.prepare("SELECT tribu_id FROM pepite_tribus WHERE pepite_id = ?1").bind(g.id).all();
     const anciennes = new Set(avant.map((x) => x.tribu_id));
     const plus = rang(body.visibilite) > rang(g.visibilite) || tr.some((x) => !anciennes.has(x));
+    const moins = rang(body.visibilite) < rang(g.visibilite);
     const statut = plus && g.statut === "publiee" ? "en_attente" : g.statut;
     await db.batch([
+      // maj_le = entrée en relecture : la tâche de nuit compte les 30 jours à partir d'ici, jamais depuis la création.
       db.prepare("UPDATE pepites SET visibilite = ?2, statut = ?3, maj_le = ?4 WHERE id = ?1").bind(g.id, body.visibilite, statut, now),
+      // Moins visible : les accès accordés et les demandes en cours sont retirés tout de suite (comme « garder discret »).
+      ...(moins ? [db.prepare("UPDATE secret_demandes SET etat = 'retiree', decide_le = ?2 WHERE pepite_id = ?1 AND etat IN ('attente','acceptee')").bind(g.id, now)] : []),
       db.prepare("DELETE FROM pepite_tribus WHERE pepite_id = ?1").bind(g.id),
       ...tr.map((x) => db.prepare("INSERT INTO pepite_tribus (pepite_id, tribu_id, cree_le) VALUES (?1, ?2, ?3)").bind(g.id, x, now)),
     ]);
@@ -532,6 +561,10 @@ export function routesPepites(t) {
     } else throw new HttpError(400, "champ_invalide");
     await o.ecritures(ctx, u.sub);
     await limit(ctx, "pepites-local", u.sub, [[5, DAY]]);
+    if (!(await guardCall(ctx.env, `day:locaux:${jour(now)}`, "/budget", { limit: configCommunaute(ctx.env).locauxBudget })).ok) {
+      logEvent({ evt: "pepites", status: 503, reason: "plafond_locaux" });
+      throw new HttpError(503, "pepites_pleines");
+    }
     const stmts = [db.prepare("INSERT INTO alertes_locales (cible_type, cible_id, user_id, ouvert, cree_le) VALUES (?1, ?2, ?3, 1, ?4) ON CONFLICT(cible_type, cible_id, user_id) DO UPDATE SET ouvert = 1, cree_le = excluded.cree_le")
       .bind(type, cible, u.sub, now)];
     if (type === "pepite") {
@@ -561,7 +594,7 @@ export function routesPepites(t) {
     if (g.user_id === u.sub) throw new HttpError(400, "propre_secret");
     const acces = await accesSecret(db, g, u.sub);
     if (acces !== "aucun") throw new HttpError(409, "demande_existe");
-    if ((await retoursPropres(db, u.sub)) < DEMANDE_MIN_RETOURS) throw new HttpError(403, "demande_retours");
+    if ((await retoursPropres(db, u.sub, now)) < DEMANDE_MIN_RETOURS) throw new HttpError(403, "demande_retours");
     if (niveauTropBas(p.niveau, g.niveau_min)) throw new HttpError(403, "demande_niveau");
     const ancienne = await db.prepare("SELECT id, etat, decide_le FROM secret_demandes WHERE pepite_id = ?1 AND user_id = ?2").bind(g.id, u.sub).first();
     if (ancienne?.etat === "refusee" && (ancienne.decide_le ?? 0) > now - REFUS_DEMANDE_MS) throw new HttpError(409, "demande_refusee_recente");
@@ -684,26 +717,32 @@ export function instructionsSuppressionPepites(db, sub, now) {
     p(`DELETE FROM secret_demandes WHERE user_id = ?1 OR pepite_id IN (${miennes})`),
     p(`DELETE FROM pepite_tribus WHERE pepite_id IN (${miennes})`),
     p(`DELETE FROM signalements_contenus WHERE cible_type = 'pepite' AND cible_id IN (${miennes})`),
-    p(`DELETE FROM alertes_locales WHERE user_id = ?1 OR (cible_type = 'pepite' AND cible_id IN (${miennes}))`),
+    // « Je suis du coin » : les alertes OUVERTES de ce membre restent, sans auteur, jusqu'à l'examen (elles protègent un
+    // lieu) ; les closes partent. Celles qui visent ses propres pépites partent avec elles.
+    p(`DELETE FROM alertes_locales WHERE (user_id = ?1 AND ouvert = 0) OR (cible_type = 'pepite' AND cible_id IN (${miennes}))`),
+    p("UPDATE alertes_locales SET user_id = NULL WHERE user_id = ?1"),
     p("DELETE FROM pepites WHERE user_id = ?1"),
     p("DELETE FROM gardiens_spots WHERE user_id = ?1"),
   ];
 }
 
-/** Tâche de nuit : relecture sans décision après 30 jours (refusée, « delai »), places de photo inutilisées après 1 h
- *  (effacées avec leur pépite), demandes sans réponse après 30 jours (« expiree »). */
+/** Tâche de nuit : relecture sans décision 30 jours après l'ENTRÉE en relecture (maj_le, posé au dépôt et à chaque passage
+ *  « plus visible ») : refusée, « delai » ; places de photo inutilisées après 1 h (effacées avec leur pépite) ; demandes sans
+ *  réponse après 30 jours (« expiree ») ; alertes sans auteur déjà examinées. */
 export function nuitPepites(db, now) {
   const orphelines = "SELECT pepite_id FROM pepite_photos WHERE etat = 'envoi' AND cree_le < ?1";
+  const vieilles = "statut = 'en_attente' AND maj_le < ?1";
   return [
-    db.prepare("INSERT OR IGNORE INTO photos_a_effacer (cle_r2, cree_le) SELECT p.cle_r2, ?2 FROM pepite_photos p JOIN pepites g ON g.id = p.pepite_id WHERE g.statut = 'en_attente' AND g.cree_le < ?1").bind(now - DELAI_RELECTURE_MS, now),
-    db.prepare("UPDATE pepite_photos SET etat = 'refusee', motif = 'delai', maj_le = ?2 WHERE pepite_id IN (SELECT id FROM pepites WHERE statut = 'en_attente' AND cree_le < ?1)").bind(now - DELAI_RELECTURE_MS, now),
-    db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) SELECT id, 'delai', 'delai', ?2 FROM pepites WHERE statut = 'en_attente' AND cree_le < ?1").bind(now - DELAI_RELECTURE_MS, now),
-    db.prepare("UPDATE pepites SET statut = 'refusee', motif = 'delai', maj_le = ?2 WHERE statut = 'en_attente' AND cree_le < ?1").bind(now - DELAI_RELECTURE_MS, now),
+    db.prepare(`INSERT OR IGNORE INTO photos_a_effacer (cle_r2, cree_le) SELECT p.cle_r2, ?2 FROM pepite_photos p JOIN pepites g ON g.id = p.pepite_id WHERE g.statut = 'en_attente' AND g.maj_le < ?1`).bind(now - DELAI_RELECTURE_MS, now),
+    db.prepare(`UPDATE pepite_photos SET etat = 'refusee', motif = 'delai', maj_le = ?2 WHERE pepite_id IN (SELECT id FROM pepites WHERE ${vieilles})`).bind(now - DELAI_RELECTURE_MS, now),
+    db.prepare(`INSERT INTO journal_moderation (cible, action, motif, le) SELECT id, 'delai', 'delai', ?2 FROM pepites WHERE ${vieilles}`).bind(now - DELAI_RELECTURE_MS, now),
+    db.prepare(`UPDATE pepites SET statut = 'refusee', motif = 'delai', maj_le = ?2 WHERE ${vieilles}`).bind(now - DELAI_RELECTURE_MS, now),
     db.prepare(`INSERT OR IGNORE INTO photos_a_effacer (cle_r2, cree_le) SELECT cle_r2, ?2 FROM pepite_photos WHERE pepite_id IN (${orphelines})`).bind(now - DELAI_ENVOI_MS, now),
     db.prepare(`DELETE FROM pepite_tribus WHERE pepite_id IN (${orphelines})`).bind(now - DELAI_ENVOI_MS),
     db.prepare(`DELETE FROM pepites WHERE id IN (${orphelines})`).bind(now - DELAI_ENVOI_MS), // la photo part avec (ON DELETE CASCADE)
     db.prepare("DELETE FROM pepite_photos WHERE etat = 'envoi' AND cree_le < ?1").bind(now - DELAI_ENVOI_MS),
     db.prepare("UPDATE secret_demandes SET etat = 'expiree', decide_le = ?2 WHERE etat = 'attente' AND cree_le < ?1").bind(now - DELAI_DEMANDE_MS, now),
+    db.prepare("DELETE FROM alertes_locales WHERE user_id IS NULL AND ouvert = 0"),
   ];
 }
 

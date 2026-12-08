@@ -25,7 +25,7 @@
   const ACTIONS_SAC=['ajouter','prendre','lacher','cocher','decocher','retirer'];
   const MOTIFS=['insulte','perso','pub','autre'];
   const LIEN_BASE='https://oceanbuddy.app/tribu/#i=';
-  const CLE=/^[a-z][a-z0-9_]{0,39}$/;
+  const CLE=/^[a-z0-9][a-z0-9_-]{0,39}$/; /* la règle du serveur (CLE_SAC_RE de src/tribus.js) */
   const JETON=/^v1\.(i_[a-z0-9]{16,32})\.(\d{9,11})\.[A-Za-z0-9_-]{43}$/;
 
   /* « Dans ton sac » : copie exacte des tables de field-guide.js (fichier de rendu, non chargé hors de l'app). Le test
@@ -62,6 +62,7 @@
     lien_revoque:'Ce lien d’invitation n’est plus actif.',
     role_requis:'Seul le créateur de la tribu peut faire ça.',
     introuvable:'Cette tribu n’est plus disponible.',
+    tribu_fermee:'Cette tribu a été fermée par la modération.',
     tribu_complete:'Cette tribu est complète : 8 membres au plus.',
     deja_membre:'Tu fais déjà partie de cette tribu.',
     spots_complets:'La tribu a déjà 20 spots.',
@@ -82,7 +83,8 @@
   const date=v=>C.jourValide(v)?v:null;
   /* Dates arrêtées : une fin avant le début ne compte pas. */
   function plage(debut,fin){const d=date(debut),f=date(fin);return {debut:d,fin:d&&f&&f<d?null:f};}
-  /* GET /tribus : {ouvert, tribus:[{id, nom, membres, role, debut, fin, rev}]}. */
+  /* GET /tribus : {ouvert, tribus:[{id, nom, membres, role, debut, fin, rev}], fermees:[id]} (fermees : tribus fermées par
+     la modération ces 30 derniers jours, dont la personne était membre ; l'id seul). */
   function lireListe(data){
     if(!isObj(data)||data.ouvert!==true)return {ouvert:false};
     const vus=new Set(),tribus=[];
@@ -92,7 +94,8 @@
       vus.add(t.id);
       tribus.push({id:t.id,nom,membres:entier(t.membres,1,MEMBRES_MAX)||1,role:ROLES.includes(t.role)?t.role:'membre',...plage(t.debut,t.fin),rev:entier(t.rev)||0});
     }
-    return {ouvert:true,tribus:tribus.slice(0,TRIBUS_MAX)};
+    const fermees=[...new Set((Array.isArray(data.fermees)?data.fermees:[]).filter(x=>C.idValide('t',x)&&!vus.has(x)))].slice(0,TRIBUS_MAX);
+    return {ouvert:true,tribus:tribus.slice(0,TRIBUS_MAX),fermees};
   }
   /* Une tribu (GET, PUT /tribus/une, POST /tribus, /rejoindre, /spots, /exclure) : la forme du contrat § C.2, contrôlée
      champ par champ. Accepte {tribu:{…}} ou l'objet lui-même. null si elle n'a pas la bonne forme. */
@@ -123,7 +126,8 @@
       const cle=typeof o.cle==='string'&&CLE.test(o.cle)?o.cle:null,libelle=C.texteRecu(o.libelle,1,LIBELLE_MAX);
       if(!cle&&!libelle)continue;
       os.add(o.id);
-      sac.push({id:o.id,cle,libelle:cle&&SAC_CLES.includes(cle)?null:libelle,quantite:entier(o.quantite,1,QUANTITE_MAX)||1,prisPar:ms.has(o.prisPar)?o.prisPar:null,coche:o.coche===true});
+      sac.push({id:o.id,cle,libelle:cle&&SAC_CLES.includes(cle)?null:libelle,quantite:entier(o.quantite,1,QUANTITE_MAX)||1,prisPar:ms.has(o.prisPar)?o.prisPar:null,coche:o.coche===true,
+        ajoutePar:ms.has(o.ajoutePar)?o.ajoutePar:null});
     }
     return {id:t.id,nom,...plage(t.debut,t.fin),role:ROLES.includes(t.role)?t.role:'membre',membres,spots:spots.slice(0,SPOTS_MAX),dispos,
       datesCommunes:lireDatesCommunes(t),sac:sac.slice(0,SAC_MAX),
@@ -179,8 +183,10 @@
   /* Objets du sac prêts à afficher (copie). */
   function objetsSac(t,o){
     const tr=C.traducteur(o),m=moi(t);
+    /* peutRetirer : la règle du serveur (celui qui l'a ajouté, ou le créateur) ; sinon 403 role_requis. */
     return (t&&Array.isArray(t.sac)?t.sac:[]).map(x=>({...x,nom:x.cle&&SAC_CLES.includes(x.cle)?tr(SAC_LABEL[x.cle]):x.libelle||x.cle,
-      apporte:x.prisPar?tr(L.apportePar,surnomDe(t,x.prisPar,o)):tr(L.personne),parMoi:!!m&&x.prisPar===m.m}));
+      apporte:x.prisPar?tr(L.apportePar,surnomDe(t,x.prisPar,o)):tr(L.personne),parMoi:!!m&&x.prisPar===m.m,
+      peutRetirer:estCreateur(t)||(!!m&&x.ajoutePar===m.m)}));
   }
   function progressionSac(t){
     const l=t&&Array.isArray(t.sac)?t.sac:[];
@@ -256,10 +262,14 @@
     const now=Number.isFinite(maintenantMs)?maintenantMs:Date.now();
     return Number(m[2])*1000<=now;
   }
-  function corpsInvitation({tribu,jours,places}={}){
-    const j=jours===undefined?INVITATION_JOURS_DEFAUT:entier(jours,1,INVITATION_JOURS_MAX),p=entier(places,1,PLACES_MAX);
+  /* places : facultatif (le serveur prend alors les places libres). libres : places libres de la tribu (8 − membres), si
+     on la connaît : au-delà, le serveur répondrait 409 tribu_complete. */
+  function corpsInvitation({tribu,jours,places,libres}={}){
+    const j=jours===undefined?INVITATION_JOURS_DEFAUT:entier(jours,1,INVITATION_JOURS_MAX),p=places===undefined?undefined:entier(places,1,PLACES_MAX);
     if(!C.idValide('t',tribu)||j===null||p===null)return {ok:false,erreur:'champ_invalide'};
-    return {ok:true,corps:{tribu,jours:j,places:p}};
+    const l=libres===undefined?null:entier(libres,0,PLACES_MAX);
+    if(l!==null&&(l<1||(p!==undefined&&p>l)))return {ok:false,erreur:'tribu_complete'};
+    return {ok:true,corps:p===undefined?{tribu,jours:j}:{tribu,jours:j,places:p}};
   }
   /* Réponse de POST /tribus/invitations : {id, lien, expireLe, places}. Le lien doit être celui du contrat. */
   function lireInvitation(d){
@@ -338,9 +348,12 @@
   function vueListe(lect,o={}){
     const tr=C.traducteur(o);
     if(!lect||lect.ouvert!==true)return {etat:'ferme'};
-    if(!lect.tribus.length)return {etat:'vide',invitation:{texte:tr(L['vide.tribus']),bouton:tr(L.creer)}};
-    return {etat:'plein',titre:tr(L.titre),tribus:lect.tribus.map(t=>({...t,jx:compteARebours(t,o.maintenant,o)})),bouton:tr(L.creer)};
+    const fermees=(Array.isArray(lect.fermees)?lect.fermees:[]).map(id=>({id,message:tr(MESSAGES.tribu_fermee)}));
+    if(!lect.tribus.length)return {etat:'vide',invitation:{texte:tr(L['vide.tribus']),bouton:tr(L.creer)},fermees};
+    return {etat:'plein',titre:tr(L.titre),tribus:lect.tribus.map(t=>({...t,jx:compteARebours(t,o.maintenant,o)})),bouton:tr(L.creer),fermees};
   }
+  /* GET /tribus/une → 410 tribu_fermee : la tribu a été fermée par la modération (ses anciens membres seulement, 30 jours). */
+  const vueFermee=o=>({etat:'fermee',message:C.traducteur(o)(MESSAGES.tribu_fermee)});
   const libelle=(cle,o)=>Object.hasOwn(L,cle)?C.traducteur(o)(L[cle]):cle;
   const textes=()=>[...new Set([...Object.values(L),...Object.values(MESSAGES),...Object.values(SAC_LABEL)])];
 
@@ -352,5 +365,5 @@
     corpsDispos,compteARebours,ligneDuMoment,versVoyage,
     jetonDepuisLien,jetonExpire,corpsInvitation,lireInvitation,lireInvitations,lireApercu,
     corpsCreation,corpsModification,corpsRejoindre,corpsApercu,corpsSpot,corpsVote,corpsQuitter,corpsExclure,corpsRevoquer,corpsSignalement,
-    issue,vue,vueListe,libelle,textes};
+    issue,vue,vueListe,vueFermee,libelle,textes};
 });

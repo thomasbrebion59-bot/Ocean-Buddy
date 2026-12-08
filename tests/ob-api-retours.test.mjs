@@ -89,7 +89,7 @@ test('fermé : lecture vide (200, ouvert:false), écritures 503 retours_fermes, 
 test('migration 0003 absente (Worker déployé avant) : fermé proprement, la suppression du compte marche toujours', async () => {
   const w = createWorker(), env = await retEnv();
   // Sans 0003, il n'y a pas non plus 0004 (qui s'appuie sur elle) : on retire d'abord les tables de l'étape 2.
-  for (const t of ['tribu_sac', 'tribu_dispos', 'tribu_votes', 'tribu_spots', 'tribu_invitations', 'pepite_tribus', 'tribu_membres', 'tribus', 'gardiens_spots',
+  for (const t of ['tribu_exclus', 'tribu_fermetures', 'tribu_sac', 'tribu_dispos', 'tribu_votes', 'tribu_spots', 'tribu_invitations', 'pepite_tribus', 'tribu_membres', 'tribus', 'gardiens_spots',
     'signalements_contenus', 'alertes_locales', 'secret_demandes', 'pepite_mercis', 'pepite_photos', 'pepites', 'reponse_mercis'])
     env.DB.raw.exec(`DROP TABLE ${t}`);
   for (const t of ['reponses_questions', 'questions_spots', 'journal_moderation', 'spots_sans_retours', 'syntheses_spots', 'blocages', 'retour_signalements', 'retour_mercis', 'photos_a_effacer', 'retour_photos', 'retours', 'profils_publics'])
@@ -260,7 +260,7 @@ test('signalements : 3 comptes masquent le retour, les signalements sans compte 
   assert.equal((await s3.call('POST', '/api/v1/retours/signaler', { retour: y.id, motif: 'jaloux' })).status, 400);
 });
 
-test('masquer un auteur : par l’id du retour, le serveur filtre la lecture, réversible, jamais soi-même', async () => {
+test('masquer un auteur : par l’id du retour, le serveur filtre la lecture, réversible, jamais soi-même ; un retour anonyme seul', async () => {
   const w = createWorker(), env = await retEnv();
   const a = await membre(w, env, 'lea@example.com'), b = await membre(w, env, 'marco@example.com');
   const x1 = corps(), x2 = corps({ spot: SPOT_AUTRE });
@@ -276,9 +276,13 @@ test('masquer un auteur : par l’id du retour, le serveur filtre la lecture, r�
   assert.match(cle, /^[0-9a-f]{20}$/);
   assert.notEqual(cle, avant.data.recents[0].auteur.h, 'la clé de masque n’est jamais une empreinte publique');
   assert.deepEqual((await b.call('GET', '/api/v1/blocages')).data, { auteurs: [cle] });
-  // Le serveur retire lui-même tous les retours (non signés) de cet auteur, sur tous les spots ; les siens restent.
+  // Retour NON signé : le serveur retire CE retour seulement. Une clé commune à tous ses retours anonymes dirait, en
+  // masquant deux retours, s'ils viennent de la même personne (relecture adverse du 8 déc.) ; les siens restent.
   assert.deepEqual((await lire(b)).data.recents, []);
-  assert.deepEqual((await lire(b, SPOT_AUTRE)).data.recents.map((r) => r.id), [y.id]);
+  assert.deepEqual((await lire(b, SPOT_AUTRE)).data.recents.map((r) => r.id).sort(), [x2.id, y.id].sort());
+  const bl2 = await b.call('POST', '/api/v1/blocages', { retour: x2.id });
+  assert.equal(bl2.data.auteurs.length, 2, 'deux retours anonymes du même auteur : deux clés, rien ne les relie');
+  assert.deepEqual((await b.call('POST', '/api/v1/blocages', { auteur: bl2.data.auteurs.find((k) => k !== cle), masque: false })).data, { auteurs: [cle] });
   const anon = device(w, env, { origin: null, ip: '203.0.113.77' });
   assert.equal((await lire(anon)).data.recents.length, 1, 'les autres lecteurs voient toujours le retour');
   assert.deepEqual((await b.call('POST', '/api/v1/blocages', { auteur: cle, masque: false })).data, { auteurs: [] });
@@ -307,10 +311,11 @@ test('vie privée : un retour non signé ne partage AUCUN champ d’auteur avec 
     assert.notEqual(par[n.id].h, par[s1.id].h);
   }
   assert.notEqual(par[n1.id].h, par[n2.id].h, 'deux retours anonymes de la même personne ne se relient pas');
-  // Masquer depuis un retour anonyme ne fait pas disparaître ses retours signés (sinon le masque trahirait le pseudo).
+  // Masquer depuis un retour anonyme ne fait disparaître ni ses retours signés (sinon le masque trahirait le pseudo), ni
+  // ses autres retours anonymes (sinon il dirait qu'ils sont du même auteur).
   await b.call('POST', '/api/v1/blocages', { retour: n1.id });
   const vus = [...(await lire(b)).data.recents, ...(await lire(b, SPOT_AUTRE)).data.recents].map((r) => r.id).sort();
-  assert.deepEqual(vus, [s1.id]);
+  assert.deepEqual(vus, [s1.id, n2.id].sort());
 });
 
 test('profil public = passeport : pseudo unique, spots des retours SIGNÉS seulement, badge fondateur', async () => {

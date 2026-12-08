@@ -82,7 +82,8 @@ export function routesQuestions(t) {
     if (apres) {
       // Curseur = id de la dernière question lue (jamais d'heure exacte dans la réponse).
       args.push(apres);
-      where += " AND (q.cree_le, q.id) < (SELECT cree_le, id FROM questions_spots WHERE id = ?2)";
+      // Le curseur doit être une question VISIBLE de CE spot : sinon il situerait dans le temps une question cachée.
+      where += " AND (q.cree_le, q.id) < (SELECT cree_le, id FROM questions_spots WHERE id = ?2 AND spot_id = ?1 AND etat = 'visible')";
     }
     args.push(n + 1);
     const { results } = await db.prepare(

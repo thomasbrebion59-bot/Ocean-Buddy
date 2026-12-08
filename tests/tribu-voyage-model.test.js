@@ -39,7 +39,10 @@ test('lecture d une tribu : forme du contrat, champ par champ, rien du compte de
   const x=T.lireTribu(tribu({dispos:[{m:'f'.repeat(20),debut:'2027-04-01',fin:'2027-04-02'}],spots:[{spot:'a-b',pour:2,contre:0,monVote:5,ajoutePar:'f'.repeat(20)}],
     sac:[{id:O1,cle:null,libelle:null,quantite:1},{id:O2,cle:'wax',quantite:99,prisPar:'f'.repeat(20)}]}));
   assert.equal(x.dispos.length,0);assert.equal(x.spots[0].monVote,0);assert.equal(x.spots[0].ajoutePar,null);
-  assert.deepEqual(x.sac,[{id:O2,cle:'wax',libelle:null,quantite:1,prisPar:null,coche:false}]);
+  assert.deepEqual(x.sac,[{id:O2,cle:'wax',libelle:null,quantite:1,prisPar:null,coche:false,ajoutePar:null}]);
+  /* Clé du sac : la règle du serveur (chiffres et tirets permis) ; ajoutePar recopié s'il est un membre. */
+  const y=T.lireTribu(tribu({sac:[{id:O1,cle:'combi-3-2',quantite:1,ajoutePar:MT},{id:O2,cle:'4x4',quantite:1,ajoutePar:'f'.repeat(20)}]}));
+  assert.deepEqual(y.sac.map(o=>[o.cle,o.ajoutePar]),[['combi-3-2',MT],['4x4',null]]);
   assert.equal(T.lireTribu(tribu({debut:'2027-04-10',fin:'2027-04-01'})).fin,null,'une fin avant le début ne compte pas');
 });
 
@@ -135,6 +138,10 @@ test('lien d invitation : jeton lu dans le fragment, jamais vérifié côté app
   assert.equal(T.lireInvitation({id:'i_'+'f'.repeat(16),lien:'https://oceanbuddy.app/tribu/#i='+jeton,places:3}),null,'jeton d une autre invitation');
   assert.equal(T.lireInvitation({id:'i_'+'e'.repeat(16),lien:'https://ailleurs.example/tribu/#i='+jeton,places:3}),null);
   assert.deepEqual(T.corpsInvitation({tribu:TID,places:2}),{ok:true,corps:{tribu:TID,jours:3,places:2}});
+  assert.deepEqual(T.corpsInvitation({tribu:TID}),{ok:true,corps:{tribu:TID,jours:3}},'places facultatif : le serveur prend les places libres');
+  assert.equal(T.corpsInvitation({tribu:TID,places:3,libres:2}).erreur,'tribu_complete');
+  assert.equal(T.corpsInvitation({tribu:TID,libres:0}).erreur,'tribu_complete');
+  assert.equal(T.corpsInvitation({tribu:TID,places:2,libres:2}).ok,true);
   assert.equal(T.corpsInvitation({tribu:TID,jours:8,places:2}).ok,false);
   assert.equal(T.corpsInvitation({tribu:TID,places:8}).ok,false);
   assert.deepEqual(T.corpsRejoindre(jeton,' Tom '),{ok:true,corps:{jeton,surnom:'Tom'}});
@@ -176,4 +183,18 @@ test('vue : sections vides = invitations, jamais « 0 »',()=>{
   assert.equal(v.videDispos,'Indique tes dates libres : les dates communes apparaîtront ici.');
   assert.equal(v.jx.libelle,'J-9');
   assert.equal(v.membres[0].libelle,'Créateur');
+});
+
+test('sac : retirer un objet seulement si on l a ajouté ou si on est le créateur (règle du serveur)',()=>{
+  const t=T.lireTribu(tribu({sac:[{id:O1,cle:'gourde',quantite:1,ajoutePar:MT},{id:O2,cle:'creme',quantite:1,ajoutePar:ML}]}));
+  assert.deepEqual(T.objetsSac(t).map(o=>o.peutRetirer),[true,false],'Tom (membre) : le sien seulement');
+  assert.deepEqual(T.objetsSac({...t,role:'createur'}).map(o=>o.peutRetirer),[true,true]);
+});
+
+test('tribu fermée par la modération : liste (ids) et vue avec le message du contrat § C.6',()=>{
+  const l=T.lireListe({ouvert:true,tribus:[],fermees:['t_'+'d'.repeat(16),'pas-un-id']});
+  assert.deepEqual(l.fermees,['t_'+'d'.repeat(16)]);
+  assert.deepEqual(T.vueListe(l).fermees,[{id:'t_'+'d'.repeat(16),message:'Cette tribu a été fermée par la modération.'}]);
+  assert.deepEqual(T.vueFermee(),{etat:'fermee',message:'Cette tribu a été fermée par la modération.'});
+  assert.equal(T.issue(410,{error:'tribu_fermee'}).message,'Cette tribu a été fermée par la modération.');
 });

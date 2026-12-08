@@ -155,9 +155,16 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
   }
 
   if (type === "tribu") {
-    // Une tribu masquée est effacée (membres, liens, contenu) : les membres gardent quitter et exclure pour se protéger.
+    // Une tribu masquée est effacée (membres, liens, contenu) ; chaque ancien membre lit ensuite, 30 jours durant,
+    // « Cette tribu a été fermée par la modération. » (table tribu_fermetures : l'id seul, aucun texte gardé).
     if (!(await db.prepare("SELECT 1 AS x FROM tribus WHERE id = ?1").bind(cible).first())) throw new HttpError(404, "introuvable");
-    if (action === "masquer") await db.batch([...effacerTribu(db, cible), journal(cible)]);
+    if (action === "masquer") {
+      await db.batch([
+        db.prepare("INSERT INTO tribu_fermetures (tribu_id, user_id, le) SELECT tribu_id, user_id, ?2 FROM tribu_membres WHERE tribu_id = ?1 ON CONFLICT DO NOTHING").bind(cible, now),
+        ...effacerTribu(db, cible),
+        journal(cible),
+      ]);
+    }
     else if (action === "classer_signalements") await db.batch([db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = 'tribu' AND cible_id = ?1").bind(cible), journal(cible)]);
     else throw new HttpError(400, "champ_invalide");
     logEvent({ evt: "moderation", reason: `tribu_${action}` });

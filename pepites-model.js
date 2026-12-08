@@ -36,7 +36,7 @@
   const DEMANDE_ETATS=['attente','acceptee','refusee','retiree','expiree'];
   const PHOTO_ETATS=['envoi','attente','validee','refusee'];
   const TYPES_PHOTO=['image/jpeg','image/png','image/webp'];
-  const TEXTE_MIN=3,TEXTE_MAX=90,DISTANCE_MAX_KM=30,PHOTO_MAX_OCTETS=3145728,DEMANDE_MIN_RETOURS=3,GARDIEN_MIN=5,ZONE_MIN=3000,ZONE_MAX=5000,TRIBUS_MAX=20,PRECISION_MAX=300;
+  const TEXTE_MIN=3,TEXTE_MAX=90,DISTANCE_MAX_KM=30,PHOTO_MAX_OCTETS=2097152,DEMANDE_MIN_RETOURS=3,GARDIEN_MIN=5,ZONE_MIN=3000,ZONE_MAX=5000,TRIBUS_MAX=20,PRECISION_MAX=300;
   const PHOTO_URL=/^\/api\/v1\/pepites\/photo\?id=(p_[a-z0-9]{16,32})$/;
 
   /* ---------- textes (le français est la clé de window.obT) ---------- */
@@ -58,7 +58,7 @@
     'acces.demande':'Demande envoyée. L’auteur décide seul.','acces.accepte':'L’auteur t’a ouvert l’emplacement.',
     'acces.tribu':'Partagé avec ta tribu.','acces.auteur':'Ton spot secret.',
     'pourquoi.compte':'Connecte ton compte gratuit pour demander à l’auteur.','pourquoi.pseudo':'Choisis un pseudo pour demander à l’auteur.',
-    'pourquoi.retours':'Raconte au moins 3 sessions pour demander à l’auteur.','pourquoi.niveau':'Ce spot demande un niveau plus élevé que le tien.',
+    'pourquoi.retours':'Il faut 3 sessions racontées depuis au moins 7 jours pour demander à l’auteur.','pourquoi.niveau':'Ce spot demande un niveau plus élevé que le tien.',
     'pourquoi.refusee':'L’auteur a refusé ta demande.','pourquoi.deja':'Demande envoyée. L’auteur décide seul.',
     'vide.pepites':'Tu connais un coin ? Ajoute une pépite.',
     'vide.secrets':'Les spots secrets viennent des membres. Partage le tien avec ta tribu.',
@@ -86,14 +86,14 @@
     trop_loin:'Ce lieu est à plus de 30 km du spot.',
     tribu_inconnue:'Tu n’es pas membre de cette tribu.',
     propre_secret:'C’est ton propre spot secret.',
-    demande_retours:'Raconte au moins 3 sessions pour demander à l’auteur.',
+    demande_retours:'Il faut 3 sessions racontées depuis au moins 7 jours pour demander à l’auteur.',
     demande_niveau:'Ce spot demande un niveau plus élevé que le tien.',
     pseudo_requis:'Choisis un pseudo pour continuer.',
     demande_existe:'Tu as déjà fait cette demande.',
     demande_refusee_recente:'L’auteur a refusé ta demande. Tu pourras redemander dans 90 jours.',
     envoi_expire:'L’envoi de la photo a expiré. Recommence le dépôt.',
     deja_decidee:'Cette demande a déjà été traitée.',
-    photo_trop_lourde:'Photo trop lourde : 3 Mo au plus.',
+    photo_trop_lourde:'Photo trop lourde : 2 Mo au plus.',
     photo_type:'Photo en JPEG, PNG ou WebP seulement.',
     photo_requise:'Ajoute une photo.',
     position_requise:'Place le lieu sur la carte.',
@@ -169,11 +169,13 @@
     const mercis=entier(g.mercis,GARDIEN_MIN);return mercis===null?null:{pseudo:g.pseudo,mercis};
   }
   const uniques=(l,f)=>{const vus=new Set(),out=[];for(const x of Array.isArray(l)?l:[]){const y=f(x);if(y&&!vus.has(y.id)){vus.add(y.id);out.push(y);}}return out;};
-  /* GET /pepites?spot= : {ouvert:false} si fermé, injoignable ou pour un autre spot. */
+  /* GET /pepites?spot= : {ouvert:false} si fermé, injoignable ou pour un autre spot. Spot fermé par la modération
+     ({ouvert:true, ferme:true}) : {ferme:true}, sans rien d'autre (on n'y invite pas à déposer : 403 spot_ferme). */
   function lireListe(data,spot){
     if(!isObj(data)||data.ouvert!==true)return {ouvert:false};
     if(spot!==undefined&&data.spot!==spot)return {ouvert:false};
-    return {ouvert:true,pepites:uniques(data.pepites,pepitePublique),secrets:uniques(data.secrets,secretPublic),gardien:lireGardien(data.gardien)};
+    if(data.ferme===true)return {ouvert:true,ferme:true,pepites:[],secrets:[],gardien:null};
+    return {ouvert:true,ferme:false,pepites:uniques(data.pepites,pepitePublique),secrets:uniques(data.secrets,secretPublic),gardien:lireGardien(data.gardien)};
   }
   /* GET /pepites/position?id= : {id, lat, lon} pour CE secret seulement, sinon null (404 ne dit rien de plus). */
   function lirePosition(data,id){
@@ -215,11 +217,13 @@
     const ph=isObj(d.photo)?d.photo:{},m=typeof ph.envoi==='string'?PHOTO_URL.exec(ph.envoi):null;
     return {id:d.id,statut:'en_attente',zone:zoneFloue(d.zone),photo:m?{id:m[1],envoi:ph.envoi,expireLe:entier(ph.expireLe,1,4102444800000)}:null};
   }
-  /* GET /pepites/demandes. */
+  /* GET /pepites/demandes. recues : demandes « attente » (à décider : Accepter / Refuser) et « acceptee » (accès ouvert :
+     Retirer l'accès) ; aucune autre. */
+  const RECUES_ETATS=['attente','acceptee'];
   function lireDemandes(d){
-    if(!isObj(d)||!Array.isArray(d.recues)||!Array.isArray(d.envoyees))return {ouvert:false};
-    const recues=d.recues.filter(x=>isObj(x)&&C.idValide('d',x.id)&&C.idValide('g',x.secret)&&isObj(x.demandeur)&&C.pseudoValide(x.demandeur.pseudo)).map(x=>({
-      id:x.id,secret:x.secret,creeLe:C.jourDe(x.creeLe),
+    if(!isObj(d)||d.ouvert!==true||!Array.isArray(d.recues)||!Array.isArray(d.envoyees))return {ouvert:false};
+    const recues=d.recues.filter(x=>isObj(x)&&C.idValide('d',x.id)&&C.idValide('g',x.secret)&&RECUES_ETATS.includes(x.etat)&&isObj(x.demandeur)&&C.pseudoValide(x.demandeur.pseudo)).map(x=>({
+      id:x.id,secret:x.secret,etat:x.etat,aDecider:x.etat==='attente',accesOuvert:x.etat==='acceptee',creeLe:C.jourDe(x.creeLe),
       demandeur:{pseudo:x.demandeur.pseudo,niveau:NIVEAUX.includes(x.demandeur.niveau)?x.demandeur.niveau:null,retours:entier(x.demandeur.retours)||0,
         membreDepuis:typeof x.demandeur.membreDepuis==='string'&&/^\d{4}-\d{2}$/.test(x.demandeur.membreDepuis)?x.demandeur.membreDepuis:null,verifie:x.demandeur.verifie===true}}));
     const envoyees=d.envoyees.filter(x=>isObj(x)&&C.idValide('d',x.id)&&C.idValide('g',x.secret)).map(x=>({
@@ -319,10 +323,11 @@
       pourquoi:!s.peutDemander&&s.acces==='aucun'&&s.pourquoi?tr(L['pourquoi.'+s.pourquoi]):null,
       auteurNom:s.auteur.pseudo||tr(L.membre),mercis:s.mercis,tribu:s.tribu,mienne:s.mienne};
   }
-  /* La section du spot. etat : « ferme » (rien), « vide » (invitations, jamais « 0 »), « plein ». */
+  /* La section du spot. etat : « ferme » (rien), « spot_ferme » (une ligne), « vide » (invitations, jamais « 0 »), « plein ». */
   function vueSpot(lect,o={}){
     const tr=C.traducteur(o);
     if(!lect||lect.ouvert!==true)return {etat:'ferme'};
+    if(lect.ferme)return {etat:'spot_ferme',message:tr(MESSAGES.spot_ferme)};
     const pepites=C.sansMasques(lect.pepites,o.masques).map(p=>vuePepite(p,o));
     const secrets=C.sansMasques(lect.secrets,o.masques).map(s=>vueSecret(s,o));
     const gardien=lect.gardien?{titre:tr(L.gardien),pseudo:lect.gardien.pseudo,mercis:lect.gardien.mercis}:null;

@@ -10,11 +10,11 @@ import { createWorker } from '../server/ob-api/src/index.js';
 import { serverDir } from './ob-api-helpers.mjs';
 import { jpegAvecExif } from './retours-fixtures.mjs';
 import POSITIONS from '../server/ob-api/src/spots-positions.js';
-import { envOuvert, membre, retour, nid, compter, subDe, envoyer, fakeR2, SPOT, SPOT2, OWNER } from './communaute-helpers.mjs';
+import { envOuvert, membre, retour, vieillirRetours, nid, compter, subDe, envoyer, fakeR2, SPOT, SPOT2, OWNER } from './communaute-helpers.mjs';
 
 const TABLES_ETAPE2 = ['questions_spots', 'reponses_questions', 'reponse_mercis', 'pepites', 'pepite_photos', 'pepite_mercis', 'pepite_tribus',
   'secret_demandes', 'alertes_locales', 'signalements_contenus', 'gardiens_spots', 'tribus', 'tribu_membres', 'tribu_invitations',
-  'tribu_spots', 'tribu_votes', 'tribu_dispos', 'tribu_sac'];
+  'tribu_spots', 'tribu_votes', 'tribu_dispos', 'tribu_sac', 'tribu_exclus', 'tribu_fermetures'];
 const [SLAT, SLON] = POSITIONS[SPOT];
 const VRAI = { lat: Math.round((SLAT + 0.011) * 1e5) / 1e5, lon: Math.round((SLON + 0.007) * 1e5) / 1e5 };
 const secret = (extra = {}) => ({ id: nid('g'), spot: SPOT, type: 'secret', ambiance: 'sauvage', activite: 'surf', niveauMin: 'intermediaire',
@@ -24,7 +24,7 @@ const decider = (owner, action, cible, motif) => owner.call('POST', '/api/v1/mod
 const COLONNES_COMPTE = { questions_spots: ['user_id'], reponses_questions: ['user_id'], reponse_mercis: ['user_id'], pepites: ['user_id'],
   pepite_photos: ['user_id'], pepite_mercis: ['user_id'], secret_demandes: ['user_id'], alertes_locales: ['user_id'],
   signalements_contenus: ['auteur'], gardiens_spots: ['user_id'], tribu_membres: ['user_id'], tribu_votes: ['user_id'], tribu_dispos: ['user_id'],
-  tribu_spots: ['ajoute_par'], tribu_sac: ['ajoute_par', 'pris_par'], tribu_invitations: ['cree_par'] };
+  tribu_spots: ['ajoute_par'], tribu_sac: ['ajoute_par', 'pris_par'], tribu_invitations: ['cree_par'], tribu_exclus: ['user_id'], tribu_fermetures: ['user_id'] };
 
 /** Lea remplit toutes les tables de l'étape 2 ; Tom interagit avec elle. */
 async function remplir(w, env) {
@@ -32,6 +32,7 @@ async function remplir(w, env) {
   const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
   // 3 retours chacun (droit de demander un secret), sur les deux spots (droit de répondre).
   for (const [d, sl, st] of [['2026-12-07', SPOT, SPOT2], ['2026-12-06', SPOT, SPOT2], ['2026-12-05', SPOT2, SPOT]]) { await retour(lea, sl, d); await retour(tom, st, d); }
+  vieillirRetours(env);
   // Questions et réponses dans les deux sens.
   const q = (await lea.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant ?' })).data.id;
   await decider(owner, 'publier_question', q);
@@ -81,6 +82,14 @@ async function remplir(w, env) {
   env.DB.raw.prepare("INSERT INTO tribus (id, nom, cree_le, maj_le) VALUES (?, 'Solo', 1, 1)").run(tSeule);
   env.DB.raw.prepare("INSERT INTO tribu_membres (tribu_id, user_id, role, surnom, rejoint_le) VALUES (?, ?, 'createur', 'Léa', 1)").run(tSeule, await subDe('lea@example.com'));
   await lea.call('POST', '/api/v1/tribus/signaler', { tribu: t, motif: 'faux' });
+  // Lea exclue d'une tribu (tribu_exclus) et ancienne membre d'une tribu fermée par la modération (tribu_fermetures) :
+  // posés en base (les parcours complets sont dans ob-api-tribus.test.mjs).
+  const tAutre = nid('t'), lsub = await subDe('lea@example.com');
+  env.DB.raw.prepare("INSERT INTO tribus (id, nom, cree_le, maj_le) VALUES (?, 'Autre', 1, 1)").run(tAutre);
+  env.DB.raw.prepare('INSERT INTO tribu_exclus (tribu_id, user_id, le) VALUES (?, ?, 1)').run(tAutre, lsub);
+  env.DB.raw.prepare('INSERT INTO tribu_fermetures (tribu_id, user_id, le) VALUES (?, ?, ?)').run(nid('t'), lsub, Date.now());
+  // Badge vérifié posé à la main : le journal garde le pseudo (jamais l'identifiant) jusqu'à l'effacement du compte.
+  assert.equal((await decider(owner, 'verifier', 'Lea_surf')).status, 200);
   return { owner, lea, tom, q, qt, a, at, s, st, t, tSeule };
 }
 
@@ -119,11 +128,16 @@ test('suppression du compte : aucune ligne de l’étape 2 ne garde l’identifi
   assert.equal((await x.tom.call('GET', `/api/v1/pepites?spot=${SPOT}`)).data.gardien, null, 'le titre de Gardien est recalculé');
   const journal = JSON.stringify(env.DB.raw.prepare('SELECT * FROM journal_moderation').all());
   assert.ok(!journal.includes(sub));
+  assert.ok(!journal.toLowerCase().includes('lea_surf'), 'le pseudo du badge « vérifié » part avec le compte');
+  // Son « Je suis du coin » sur SPOT2 reste ouvert, SANS auteur, jusqu'à l'examen : les secrets du spot restent cachés.
+  assert.equal(compter(env, 'alertes_locales', "user_id IS NULL AND cible_type = 'spot' AND cible_id = ? AND ouvert = 1", SPOT2), 1);
+  assert.deepEqual((await x.owner.call('GET', `/api/v1/pepites?spot=${SPOT2}`)).data.secrets, []);
+  assert.ok((await x.owner.call('GET', '/api/v1/moderation')).data.locaux.some((l) => l.cible === SPOT2), 'toujours dans la file du fondateur');
 });
 
 test('migration 0004 absente : services fermés (lectures vides, écritures 503) ; profil, retours et suppression du compte marchent', async () => {
   const w = createWorker(), env = await envOuvert();
-  for (const t of ['tribu_sac', 'tribu_dispos', 'tribu_votes', 'tribu_spots', 'tribu_invitations', 'pepite_tribus', 'tribu_membres', 'tribus', 'gardiens_spots',
+  for (const t of ['tribu_exclus', 'tribu_fermetures', 'tribu_sac', 'tribu_dispos', 'tribu_votes', 'tribu_spots', 'tribu_invitations', 'pepite_tribus', 'tribu_membres', 'tribus', 'gardiens_spots',
     'signalements_contenus', 'alertes_locales', 'secret_demandes', 'pepite_mercis', 'pepite_photos', 'pepites', 'reponse_mercis'])
     env.DB.raw.exec(`DROP TABLE ${t}`);
   // 0004 refait aussi questions_spots / reponses_questions : on remet les tables de la 0003 telles qu'elles étaient.
@@ -138,7 +152,7 @@ test('migration 0004 absente : services fermés (lectures vides, écritures 503)
   assert.deepEqual((await lea.call('GET', `/api/v1/pepites?spot=${SPOT}`)).data.secrets, []);
   assert.equal((await lea.call('POST', '/api/v1/pepites', secret())).status, 503);
   assert.equal((await lea.call('GET', `/api/v1/pepites/position?id=${nid('g')}`)).status, 404);
-  assert.deepEqual((await lea.call('GET', '/api/v1/tribus')).data, { ouvert: false, tribus: [] });
+  assert.deepEqual((await lea.call('GET', '/api/v1/tribus')).data, { ouvert: false, tribus: [], fermees: [] });
   assert.equal((await lea.call('POST', '/api/v1/tribus', { id: nid('t'), nom: 'Essai', surnom: 'Léa' })).status, 503);
   assert.equal((await lea.call('GET', `/api/v1/retours?spot=${SPOT}`)).data.synthese.retours, 1);
   assert.equal((await lea.call('GET', '/api/v1/account/export')).data.communaute, null);

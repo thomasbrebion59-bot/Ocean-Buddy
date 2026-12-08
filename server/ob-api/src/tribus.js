@@ -23,6 +23,7 @@ export const INVITATION_JOURS_DEFAUT = 3;
 export const LIENS_ACTIFS_MAX = 5;
 export const TRIBUS_PAR_MEMBRE = 20;
 export const INACTIVE_MS = 548 * DAY; // 18 mois
+export const FERMETURE_VUE_MS = 30 * DAY; // « fermée par la modération » reste lisible 30 jours
 const T_RE = idRe("t"), I_RE = idRe("i"), O_RE = idRe("o");
 const CLE_SAC_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 const H_RE = /^[0-9a-f]{20}$/;
@@ -54,9 +55,11 @@ export function routesTribus(t) {
     if (!m) throw introuvable();
     return m;
   }
-  /** Écriture dans une tribu : 20 par minute et par compte, 300 par jour et par tribu, budget global du jour ; rev monte. */
+  /** Écriture dans une tribu : 20 par minute et 500 par jour et par compte, 300 par jour et par tribu, budget global du
+   *  jour ; rev monte. */
   async function ecriture(ctx, cfg, tribu, sub) {
     await o.ecritures(ctx, sub);
+    await limit(ctx, "tribus-ecrire-compte", sub, [[cfg.tribusEcrituresCompte, DAY]]);
     await limit(ctx, "tribus-ecrire", tribu, [[300, DAY]]);
     if (!(await guardCall(ctx.env, `day:tribus-ecritures:${jour(ctx.now())}`, "/budget", { limit: cfg.tribusEcrituresBudget })).ok) {
       logEvent({ evt: "tribus", status: 503, reason: "plafond_ecritures" });
@@ -108,13 +111,17 @@ export function routesTribus(t) {
   }
   async function liste(ctx) {
     const u = await requireUser(ctx);
-    if (!configCommunaute(ctx.env).tribus || !(await tablesCommunaute(ctx.env.DB))) return json(200, { ouvert: false, tribus: [] });
+    if (!configCommunaute(ctx.env).tribus || !(await tablesCommunaute(ctx.env.DB))) return json(200, { ouvert: false, tribus: [], fermees: [] });
     await limit(ctx, "tribus-lire", u.sub, [[120, MIN]]);
+    // Tribus fermées par la modération ces 30 derniers jours : l'id seul (aucun nom gardé), pour le message.
+    const { results: fermees } = await ctx.env.DB.prepare("SELECT tribu_id FROM tribu_fermetures WHERE user_id = ?1 AND le >= ?2 ORDER BY le DESC LIMIT 20")
+      .bind(u.sub, ctx.now() - FERMETURE_VUE_MS).all();
     const { results } = await ctx.env.DB.prepare(
       `SELECT t.id, t.nom, t.debut, t.fin, t.rev, m.role, (SELECT COUNT(*) FROM tribu_membres x WHERE x.tribu_id = t.id) AS membres
        FROM tribu_membres m JOIN tribus t ON t.id = m.tribu_id WHERE m.user_id = ?1 ORDER BY t.maj_le DESC LIMIT 50`,
     ).bind(u.sub).all();
-    return json(200, { ouvert: true, tribus: results.map((x) => ({ id: x.id, nom: x.nom, membres: x.membres, role: x.role, debut: x.debut, fin: x.fin, rev: x.rev })) },
+    return json(200, { ouvert: true, tribus: results.map((x) => ({ id: x.id, nom: x.nom, membres: x.membres, role: x.role, debut: x.debut, fin: x.fin, rev: x.rev })),
+      fermees: fermees.map((x) => x.tribu_id) },
       { "cache-control": "private, no-store" });
   }
   async function une(ctx) {
@@ -122,6 +129,9 @@ export function routesTribus(t) {
     if (!configCommunaute(ctx.env).tribus || !(await tablesCommunaute(ctx.env.DB))) return json(200, { ouvert: false, tribu: null });
     await limit(ctx, "tribus-lire", u.sub, [[120, MIN]]);
     const id = ctx.url.searchParams.get("id") ?? "";
+    // Ancien membre d'une tribu fermée par la modération : 410 tribu_fermee (les autres : 404, comme toujours).
+    if (T_RE.test(id) && (await ctx.env.DB.prepare("SELECT 1 AS x FROM tribu_fermetures WHERE tribu_id = ?1 AND user_id = ?2 AND le >= ?3").bind(id, u.sub, ctx.now() - FERMETURE_VUE_MS).first()))
+      throw new HttpError(410, "tribu_fermee");
     await membreOu404(ctx, id, u.sub);
     return json(200, { tribu: await vue(ctx, id, u.sub) }, { "cache-control": "private, no-store" });
   }
@@ -161,7 +171,7 @@ export function routesTribus(t) {
   }
   async function modifier(ctx) {
     const cfg = await ouvert(ctx);
-    const u = await requireUser(ctx);
+    const { u } = await o.ecrivain(ctx); // compte restreint ou règles périmées : plus d'écriture (quitter et exclure restent)
     const id = ctx.url.searchParams.get("id") ?? "";
     const m = await membreOu404(ctx, id, u.sub);
     const body = await o.lireCorps(ctx, 512);
@@ -199,7 +209,7 @@ export function routesTribus(t) {
   // ---------- invitations ----------
   async function inviter(ctx) {
     const cfg = await ouvert(ctx);
-    const u = await requireUser(ctx);
+    const { u } = await o.ecrivain(ctx); // compte restreint ou règles périmées : plus d'écriture (quitter et exclure restent)
     const body = await o.lireCorps(ctx, 256);
     const m = await membreOu404(ctx, body.tribu, u.sub);
     if (m.role !== "createur") throw new HttpError(403, "role_requis");
@@ -268,6 +278,10 @@ export function routesTribus(t) {
     if (n >= MEMBRES_MAX) throw new HttpError(409, "tribu_complete");
     return { inv, membres: n };
   }
+  /** Un membre exclu ne revient pas par un lien, même encore valable : il lit « lien plus actif », rien de plus. */
+  async function pasExclu(ctx, tribu, sub) {
+    if (await ctx.env.DB.prepare("SELECT 1 AS x FROM tribu_exclus WHERE tribu_id = ?1 AND user_id = ?2").bind(tribu, sub).first()) throw new HttpError(410, "lien_revoque");
+  }
   async function essaisLien(ctx, sub) {
     await limit(ctx, "tribus-lien-essai", sub, [[10, HOUR]]);
     await limit(ctx, "tribus-lien-essai-ip", ctx.ip, [[20, HOUR]]);
@@ -279,6 +293,7 @@ export function routesTribus(t) {
     const body = await o.lireCorps(ctx, 512);
     await essaisLien(ctx, u.sub);
     const { inv, membres } = await verifierLien(ctx, cfg, body.jeton);
+    await pasExclu(ctx, inv.tribu_id, u.sub);
     const tr = await ctx.env.DB.prepare("SELECT nom FROM tribus WHERE id = ?1").bind(inv.tribu_id).first();
     return json(200, { nom: tr.nom, membres, places: Math.min(inv.places - inv.utilisees, MEMBRES_MAX - membres) }, { "cache-control": "private, no-store" });
   }
@@ -288,6 +303,7 @@ export function routesTribus(t) {
     const body = await o.lireCorps(ctx, 512);
     await essaisLien(ctx, u.sub);
     const { inv } = await verifierLien(ctx, cfg, body.jeton);
+    await pasExclu(ctx, inv.tribu_id, u.sub);
     const db = ctx.env.DB, now = ctx.now();
     if (await db.prepare("SELECT 1 AS x FROM tribu_membres WHERE tribu_id = ?1 AND user_id = ?2").bind(inv.tribu_id, u.sub).first()) throw new HttpError(409, "deja_membre");
     const surnom = texte(body.surnom, 20, "surnom_refuse");
@@ -314,7 +330,7 @@ export function routesTribus(t) {
   // ---------- contenu ----------
   async function spots(ctx) {
     const cfg = await ouvert(ctx);
-    const u = await requireUser(ctx);
+    const { u } = await o.ecrivain(ctx); // compte restreint ou règles périmées : plus d'écriture (quitter et exclure restent)
     const body = await o.lireCorps(ctx, 256);
     const m = await membreOu404(ctx, body.tribu, u.sub);
     if (typeof body.spot !== "string" || !SPOT_RE.test(body.spot)) throw new HttpError(400, "champ_invalide");
@@ -344,7 +360,7 @@ export function routesTribus(t) {
   }
   async function votes(ctx) {
     const cfg = await ouvert(ctx);
-    const u = await requireUser(ctx);
+    const { u } = await o.ecrivain(ctx); // compte restreint ou règles périmées : plus d'écriture (quitter et exclure restent)
     const body = await o.lireCorps(ctx, 256);
     await membreOu404(ctx, body.tribu, u.sub);
     if (typeof body.spot !== "string" || !SPOT_RE.test(body.spot) || ![1, -1, 0].includes(body.pouce)) throw new HttpError(400, "champ_invalide");
@@ -364,7 +380,7 @@ export function routesTribus(t) {
   }
   async function dispos(ctx) {
     const cfg = await ouvert(ctx);
-    const u = await requireUser(ctx);
+    const { u } = await o.ecrivain(ctx); // compte restreint ou règles périmées : plus d'écriture (quitter et exclure restent)
     const body = await o.lireCorps(ctx, 1024);
     await membreOu404(ctx, body.tribu, u.sub);
     const liste = body.dispos;
@@ -385,7 +401,7 @@ export function routesTribus(t) {
   }
   async function sac(ctx) {
     const cfg = await ouvert(ctx);
-    const u = await requireUser(ctx);
+    const { u } = await o.ecrivain(ctx); // compte restreint ou règles périmées : plus d'écriture (quitter et exclure restent)
     const body = await o.lireCorps(ctx, 512);
     const m = await membreOu404(ctx, body.tribu, u.sub);
     const db = ctx.env.DB, now = ctx.now();
@@ -449,7 +465,11 @@ export function routesTribus(t) {
     if (!cible) throw introuvable();
     if (cible === u.sub) throw new HttpError(400, "champ_invalide");
     const rev = await ecriture(ctx, cfg, body.tribu, u.sub);
-    await db.batch([...departMembre(db, body.tribu, cible, ctx.now()), rev]);
+    await db.batch([
+      ...departMembre(db, body.tribu, cible, ctx.now()),
+      db.prepare("INSERT INTO tribu_exclus (tribu_id, user_id, le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(body.tribu, cible, ctx.now()),
+      rev,
+    ]);
     logEvent({ evt: "tribus", status: 200, reason: "exclusion" });
     return json(200, { tribu: await vue(ctx, body.tribu, u.sub) });
   }
@@ -496,6 +516,7 @@ export function effacerTribu(db, id) {
     db.prepare("DELETE FROM tribu_dispos WHERE tribu_id = ?1").bind(id),
     db.prepare("DELETE FROM tribu_sac WHERE tribu_id = ?1").bind(id),
     db.prepare("DELETE FROM tribu_invitations WHERE tribu_id = ?1").bind(id),
+    db.prepare("DELETE FROM tribu_exclus WHERE tribu_id = ?1").bind(id),
     db.prepare("DELETE FROM tribu_membres WHERE tribu_id = ?1").bind(id),
     db.prepare("DELETE FROM signalements_contenus WHERE cible_type = 'tribu' AND cible_id = ?1").bind(id),
     db.prepare("DELETE FROM tribus WHERE id = ?1").bind(id),
@@ -526,7 +547,7 @@ export function departMembre(db, tribu, sub, now) {
 }
 function effacerTribuSiVide(db, tribu) {
   const vide = "NOT EXISTS (SELECT 1 FROM tribu_membres WHERE tribu_id = ?1)";
-  return ["pepite_tribus", "tribu_votes", "tribu_spots", "tribu_dispos", "tribu_sac", "tribu_invitations"]
+  return ["pepite_tribus", "tribu_votes", "tribu_spots", "tribu_dispos", "tribu_sac", "tribu_invitations", "tribu_exclus"]
     .map((tb) => db.prepare(`DELETE FROM ${tb} WHERE tribu_id = ?1 AND ${vide}`).bind(tribu))
     .concat([
       db.prepare(`DELETE FROM signalements_contenus WHERE cible_type = 'tribu' AND cible_id = ?1 AND ${vide}`).bind(tribu),
@@ -542,7 +563,7 @@ export function instructionsSuppressionTribus(db, sub) {
     p(`UPDATE tribu_membres SET role = 'createur' WHERE role = 'membre' AND (tribu_id, user_id) IN (
          SELECT m.tribu_id, (SELECT x.user_id FROM tribu_membres x WHERE x.tribu_id = m.tribu_id AND x.user_id <> ?1 ORDER BY x.rejoint_le, x.user_id LIMIT 1)
          FROM tribu_membres m WHERE m.user_id = ?1 AND m.role = 'createur')`),
-    ...["pepite_tribus", "tribu_votes", "tribu_spots", "tribu_dispos", "tribu_sac", "tribu_invitations"].map((tb) => p(`DELETE FROM ${tb} WHERE tribu_id IN (${seules})`)),
+    ...["pepite_tribus", "tribu_votes", "tribu_spots", "tribu_dispos", "tribu_sac", "tribu_invitations", "tribu_exclus"].map((tb) => p(`DELETE FROM ${tb} WHERE tribu_id IN (${seules})`)),
     p(`DELETE FROM signalements_contenus WHERE cible_type = 'tribu' AND cible_id IN (${seules})`),
     p(`DELETE FROM tribus WHERE id IN (${seules})`), // ON DELETE CASCADE vide tribu_membres
     p("DELETE FROM tribu_votes WHERE user_id = ?1"),
@@ -551,16 +572,19 @@ export function instructionsSuppressionTribus(db, sub) {
     p("UPDATE tribu_sac SET pris_par = NULL WHERE pris_par = ?1"),
     p("DELETE FROM tribu_spots WHERE ajoute_par = ?1"),
     p("DELETE FROM tribu_invitations WHERE cree_par = ?1"),
+    p("DELETE FROM tribu_exclus WHERE user_id = ?1"),
+    p("DELETE FROM tribu_fermetures WHERE user_id = ?1"),
     p("DELETE FROM tribu_membres WHERE user_id = ?1"),
   ];
 }
 
-/** Tâche de nuit : invitations expirées depuis 7 jours, tribus sans écriture depuis 18 mois et dont la date de fin est passée. */
+/** Tâche de nuit : invitations expirées depuis 7 jours, avis « fermée par la modération » de plus de 30 jours, tribus sans écriture depuis 18 mois et dont la date de fin est passée. */
 export function nuitTribus(db, now) {
   const mortes = "SELECT id FROM tribus WHERE maj_le < ?1 AND (fin IS NULL OR fin < ?2)";
   return [
     db.prepare("DELETE FROM tribu_invitations WHERE expire_le < ?1").bind(now - 7 * DAY),
-    ...["pepite_tribus", "tribu_votes", "tribu_spots", "tribu_dispos", "tribu_sac", "tribu_invitations", "tribu_membres"]
+    db.prepare("DELETE FROM tribu_fermetures WHERE le < ?1").bind(now - FERMETURE_VUE_MS),
+    ...["pepite_tribus", "tribu_votes", "tribu_spots", "tribu_dispos", "tribu_sac", "tribu_invitations", "tribu_exclus", "tribu_membres"]
       .map((tb) => db.prepare(`DELETE FROM ${tb} WHERE tribu_id IN (${mortes})`).bind(now - INACTIVE_MS, jour(now))),
     db.prepare(`DELETE FROM signalements_contenus WHERE cible_type = 'tribu' AND cible_id IN (${mortes})`).bind(now - INACTIVE_MS, jour(now)),
     db.prepare(`DELETE FROM tribus WHERE id IN (${mortes})`).bind(now - INACTIVE_MS, jour(now)),
