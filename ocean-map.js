@@ -313,6 +313,9 @@
       m.addControl(new ml.AttributionControl({compact:true}),'bottom-right');foldAttribution(m);
       m.getCanvas().setAttribute('aria-label','Carte interactive des spots. Utilise les flèches pour te déplacer, plus et moins pour zoomer.');
       const made=m;made.on('webglcontextlost',()=>onMapLost(made));
+      /* Tuiles en échec avant « load » (hors ligne surtout) : sans écouteur, MapLibre écrit chaque échec dans la console.
+         Le vrai traitement (tileTrouble) se branche dans engineReady ; d’ici là, rien à dire à l’utilisateur. */
+      m.on('error',()=>{});
       /* Contexte perdu avant même le premier rendu : échec immédiat plutôt que 20 s d’attente. */
       await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('timeout')),20000);m.once('load',()=>{clearTimeout(t);resolve();});m.once('webglcontextlost',()=>{clearTimeout(t);reject(Error('webglcontextlost'));});});
       map=m;mapLost=false;engineReady(ml);return m;

@@ -88,7 +88,10 @@
       io.observe(el);
     }
     let io = null; const vus = new Set();
-    function scanner(racine) { (racine || D).querySelectorAll && (racine || D).querySelectorAll('[data-ob-poulpy-present]').forEach(enregistrer); }
+    /* Poulpy peint ailleurs à l'écran : attribut data-ob-poulpy-present, ou les deux images de Voyages (trips.js, fichier
+       du moteur) : l'illustration de l'état vide et « Le conseil de Poulpy ». Jamais deux Poulpy (§ 6.1). */
+    const PRESENT = '[data-ob-poulpy-present],.tv-empty-art img,.trip-tip img';
+    function scanner(racine) { (racine || D).querySelectorAll && (racine || D).querySelectorAll(PRESENT).forEach(enregistrer); }
 
     /* ---------- Branchements (§ 6.4, critère 4 : au moins 5 gestes) ---------- */
     const fichesVues = new Set();
@@ -123,7 +126,12 @@
         if (isFinite(n)) voyages = n;
         if (plus || (d.etape && !moins)) react('content', { texte: tr('Ajouté à ton voyage') });
       });
-      D.addEventListener('ocean:retour-envoye', e => react('salut', { ancre: e.detail && e.detail.ancre, texte: (e.detail && e.detail.texte) || tr('Gardé ici · envoi au retour du réseau') }));
+      /* recits.js envoie {etat} : 'envoye' (partagé), 'file' (part au retour du réseau), 'garde' ou 'prive' (reste sur l'appareil). */
+      D.addEventListener('ocean:retour-envoye', e => {
+        const d = e.detail || {};
+        const texte = d.texte || (d.etat === 'envoye' ? tr('Partagé avec ta tribu.') : d.etat === 'garde' || d.etat === 'prive' ? tr('Enregistré') : tr('Gardé ici · envoi au retour du réseau'));
+        react('salut', { ancre: d.ancre, texte });
+      });
       D.addEventListener('ocean:fiche', e => {
         const id = e.detail && e.detail.id;
         if (!id || fichesVues.has(id)) return;
@@ -147,7 +155,7 @@
         new W.MutationObserver(recs => {
           for (const r of recs) for (const n of r.addedNodes) {
             if (n.nodeType !== 1) continue;
-            if (n.matches && n.matches('[data-ob-poulpy-present]')) enregistrer(n); else scanner(n);
+            if (n.matches && n.matches(PRESENT)) enregistrer(n); else scanner(n);
           }
         }).observe(D.body, { childList: true, subtree: true });
       }

@@ -22,6 +22,7 @@
       stockage:()=>root.localStorage,session:()=>root.sessionStorage,
       enLigne:()=>!root.navigator||root.navigator.onLine!==false,
       maintenant:()=>Date.now(),
+      annoncer:etat=>{const d=root.document;if(d&&typeof root.CustomEvent==='function')d.dispatchEvent(new root.CustomEvent('ocean:retour-envoye',{bubbles:true,detail:{etat}}));},
       /* Marque de session du compte connecté (account-sync.js la tire à chaque connexion, l'efface à la déconnexion).
          Une file de récits ne part que sous la marque avec laquelle elle a été remplie. */
       compte:()=>{const s=root.OceanAccount&&typeof root.OceanAccount.state==='function'?root.OceanAccount.state():null;return s&&s.linked===true&&typeof s.sid==='string'?s.sid:null;}
@@ -81,6 +82,9 @@
     /* ---------- stock local ---------- */
     function stock(){const m=M();return m?m.lireStock(lireCle(lire(e.stockage),m.CLE)):null;}
     function poser(s){const m=M();return !!m&&ecrireCle(lire(e.stockage),m.CLE,s);}
+    /* Poulpy (DIRECTION § 6.4) salue un récit gardé ou envoyé : un seul événement par geste de l'utilisateur. */
+    function annoncer(etat){try{if(typeof e.annoncer==='function')e.annoncer(etat);}catch(_){}}
+    function garderPublic(recit){const g=garder(recit);if(g.ok)annoncer('garde');return g;}
     function garder(recit){
       try{
         const m=M();if(!m)return {ok:false,erreur:'stockage'};
@@ -119,6 +123,7 @@
         if(issue.etat==='file'&&!g.ok)return {etat:'prive',raison:'stockage'};
         if(g.ok)ranger(n.recit.id,issue);
         if(issue.etat==='envoye')vider();
+        if(issue.etat==='envoye'||issue.etat==='file'||(issue.etat==='prive'&&g.ok))annoncer(issue.etat);
         return issue;
       }catch(_){return {etat:'prive',raison:'erreur'};}
     }
@@ -201,7 +206,7 @@
       }catch(_){return {ok:false,erreur:'erreur'};}
     }
 
-    return Object.freeze({etat,garder,envoyer,liste,signaler,masquer,actualiser,vider,
+    return Object.freeze({etat,garder:garderPublic,envoyer,liste,signaler,masquer,actualiser,vider,
       gardes:()=>{try{const s=stock();return s?s.recits.map(r=>({...r,envoi:s.envois[r.id]||null})):[];}catch(_){return [];}}});
   }
   return {creer};

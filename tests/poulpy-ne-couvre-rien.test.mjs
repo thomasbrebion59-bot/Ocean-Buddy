@@ -152,7 +152,12 @@ for (const [W, H] of TAILLES) {
       const autres=[...document.querySelectorAll('.toast,.ob-toast,[data-ac-offline],.ac-offline')].filter(vis).filter(e=>/connexion|ligne|réseau|reseau/i.test(e.textContent)).map(e=>e.className+' : '+e.textContent.trim().slice(0,60));
       const chrome=document.querySelector('.app-chrome'),apres=chrome&&getComputedStyle(chrome,'::after').content;
       if(apres&&apres!=='none'&&apres!=='normal'&&/connexion/i.test(apres)&&getComputedStyle(chrome,'::after').display!=='none')autres.push('pastille .app-chrome::after');
-      const p=pil[0];return {pilules:pil.length,autres,mini:!!p&&p.classList.contains('ob-horsligne--mini'),r:p&&(()=>{const r=p.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}})()};})()`;
+      const p=pil[0];
+      /* Zone touchable réelle (pilule + cible ::after de 44 px) : relevée point par point, pas seulement le rectangle dessiné. */
+      const zone=p&&(()=>{const r=p.getBoundingClientRect();const z={left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+        for(let y=Math.max(0,r.top-48);y<=r.bottom+48;y+=2)for(let x=Math.max(0,r.left-48);x<=r.right+48;x+=2){const h=document.elementFromPoint(x,y);if(h&&p.contains(h)){z.left=Math.min(z.left,x);z.right=Math.max(z.right,x);z.top=Math.min(z.top,y);z.bottom=Math.max(z.bottom,y);}}
+        return z;})();
+      return {pilules:pil.length,autres,mini:!!p&&p.classList.contains('ob-horsligne--mini'),r:zone};})()`;
     let m = await C.ev(MESSAGES);
     assert.equal(m.pilules, 1, 'accueil : la pilule du kit est là, une seule');
     assert.deepEqual(m.autres, [], 'accueil : aucun autre message hors ligne (bandeau du héros, toast)');

@@ -346,3 +346,30 @@ test('index.html charge la façade après ses dépendances', ()=>{
   for(const f of ['spot-retours-model.js','session-retour-model.js','spot-retours.js','recits-model.js','recits.js'])assert.ok(pos(f)>0,f);
   assert.ok(pos('recits-model.js')>pos('spot-retours.js')&&pos('recits.js')>pos('recits-model.js'));
 });
+
+test('ocean:retour-envoye : un seul salut par geste (gardé, file, envoyé, privé), aucun sur refus', async ()=>{
+  const vus=[];
+  const mk=o=>{const f=facade(o);const R=creer({modele:()=>M,moteur:()=>f.moteur,stockage:()=>f.stockage,session:()=>f.session,enLigne:()=>f.etat.enLigne,maintenant:()=>f.etat.now,compte:()=>f.etat.compte,annoncer:e=>vus.push(e)});return {...f,R};};
+  const a=mk();assert.equal(a.R.garder(RECIT).ok,true);assert.deepEqual(vus,['garde']);
+  vus.length=0;assert.equal(a.R.garder({}).ok,false);assert.deepEqual(vus,[],'rien si le récit est refusé');
+  const ferme=mk({moteur:fauxMoteur({ouvert:false})});await ferme.R.envoyer(RECIT);assert.deepEqual(vus,['prive'],'gardé privé : un salut, pas deux');
+  vus.length=0;const f=mk({moteur:fauxMoteur({reponses:{'/retours':{status:201,data:{id:RECIT.id,etat:'visible',conseil:'aucun'}}}})});await f.R.actualiser();
+  f.etat.enLigne=false;await f.R.envoyer(RECIT);assert.deepEqual(vus,['file']);
+  vus.length=0;f.etat.enLigne=true;await f.R.envoyer(RECIT);assert.deepEqual(vus,['envoye']);
+  vus.length=0;await f.R.envoyer({});assert.deepEqual(vus,[]);
+  assert.doesNotThrow(()=>creer({modele:()=>M,stockage:()=>memoire(),annoncer:()=>{throw Error('x');}}).garder(RECIT));
+});
+
+test('effacement : chaque clé ob_ / ob. gardée en localStorage est effacée, et le cache d\'images ob-gardes-v1 aussi', ()=>{
+  const lire=f=>fs.readFileSync(path.join(RACINE,f),'utf8');
+  const priv=lire('privacy.js'),sync=lire('account-sync.js');
+  const lp=eval('['+priv.match(/\[('ob_community_session_v1'[^\]]*)\]\.includes\(key\)/)[1]+']');
+  const ls=eval('['+sync.match(/k\.startsWith\('oceanbuddy_'\)\|\|\[([^\]]*)\]\.includes\(k\)/)[1]+']');
+  /* Clés de travail ou de session, jamais des données de l'utilisateur en localStorage. */
+  const HORS=new Set(['ob_account_after','ob_account_dev','ob_state','ob_retours_ouvert','ob_retours_ouvert_vue','ob_retours_essai','ob_retours_demo','ob_avis_essai','ob_tribu_rubrique','ob_rt','ob_at']);
+  const cles=new Set();
+  for(const f of fs.readdirSync(RACINE).filter(f=>f.endsWith('.js')))for(const m of lire(f).matchAll(/['"](ob_[a-z0-9_]+|ob\.[a-z0-9_.]+v\d+)['"]/g))if(!HORS.has(m[1]))cles.add(m[1]);
+  for(const k of cles)assert.ok(lp.includes(k)||priv.includes("key==='"+k+"'"),k+' absente de « Effacer toutes mes données » (privacy.js)');
+  for(const k of ['ob_recits_v1','ob_envois_v1','ob_images_cache_v1','ob.plan.v1'])assert.ok(ls.includes(k),k+' absente de l\'effacement après suppression du compte');
+  assert.match(priv,/caches\?\.delete\('ob-gardes-v1'\)/);assert.match(sync,/caches\?\.delete\('ob-gardes-v1'\)/);
+});

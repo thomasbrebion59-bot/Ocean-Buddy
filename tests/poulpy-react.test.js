@@ -150,3 +150,14 @@ test('aucun double Poulpy', () => {
   assert.match(r, /present\(\); if \(p\) return \{ type: 'element'/, 'un Poulpy déjà à l’écran réagit lui-même');
   assert.match(r, /ob-poulpy-fab--cache/, 'le bouton se cache quand un Poulpy d’écran est visible');
 });
+
+test('Voyages : l\'illustration vide et « Le conseil de Poulpy » cachent le bouton flottant (jamais deux Poulpy, § 6.1)', () => {
+  const p = fs.readFileSync(require('node:path').join(__dirname, '..', 'poulpy.js'), 'utf8');
+  const sel = p.match(/const PRESENT = '([^']+)'/);
+  assert.ok(sel, 'sélecteur PRESENT de poulpy.js');
+  for (const s of ['[data-ob-poulpy-present]', '.tv-empty-art img', '.trip-tip img']) assert.ok(sel[1].split(',').includes(s), s);
+  assert.match(p, /querySelectorAll\(PRESENT\)/); assert.match(p, /n\.matches\(PRESENT\)/);
+  const trips = fs.readFileSync(require('node:path').join(__dirname, '..', 'trips.js'), 'utf8');
+  assert.match(trips, /<span class="tv-empty-art"><img /, 'trips.js : image de l\'état vide');
+  assert.match(trips, /<div class="trip-tip"><img /, 'trips.js : image du conseil de Poulpy');
+});

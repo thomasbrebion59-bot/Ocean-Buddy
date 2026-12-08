@@ -4,7 +4,7 @@
    rubrique affiche un état vide honnête (OBUI.emptyState), jamais de faux contenu ni de faux compteur.
    Pour éviter la « ville fantôme », l'onglet s'ouvre sur la première rubrique qui a du contenu (Apprendre sinon).
    Une leçon se joue en story plein écran avec le lecteur de « Vis-le avant » (OceanVisLeAvant.jouer).
-   Pictos peints attendus dans assets/pictos/tribu/ (docs/interface/PICTOS.md) ; repli sur les pictos actuels. */
+   Pictos peints attendus dans assets/pictos/tribu/ (docs/interface/PICTOS.md), lus par OBKit.picto ; repli sur les pictos actuels. */
 (() => {
   'use strict';
   const root = document.getElementById('tribuRoot');
@@ -15,11 +15,14 @@
   const KEY = 'ob_tribu_rubrique';
 
   const RUBRIQUES = [
-    { id: 'fil', label: 'Fil', ic: 'assets/pictos/tribu/fil.webp', repli: 'assets/pictos/guide/g-speech.webp' },
-    { id: 'questions', label: 'Questions', ic: 'assets/pictos/tribu/questions.webp', repli: 'assets/pictos/guide/g-compass.webp' },
-    { id: 'apprendre', label: 'Apprendre', ic: 'assets/pictos/tribu/apprendre.webp', repli: 'assets/pictos/guide/g-book.webp' },
-    { id: 'pepites', label: 'Pépites', ic: 'assets/pictos/tribu/pepites.webp', repli: 'assets/pictos/pictos/etoile.webp' }
+    { id: 'fil', label: 'Fil', repli: 'assets/pictos/guide/g-speech.webp' },
+    { id: 'questions', label: 'Questions', repli: 'assets/pictos/guide/g-compass.webp' },
+    { id: 'apprendre', label: 'Apprendre', repli: 'assets/pictos/guide/g-book.webp' },
+    { id: 'pepites', label: 'Pépites', repli: 'assets/pictos/pictos/etoile.webp' }
   ];
+  /* Chemin résolu à la fabrication (OBKit.picto, table de scripts/build-pictos.mjs) : le picto peint s'il est livré, sinon
+     son repli, jamais un fichier absent (aucune erreur 404 au démarrage). */
+  const ic = r => { try { const p = window.OBKit && typeof OBKit.picto === 'function' ? OBKit.picto('tribu/' + r.id) : null; return p && p.connu ? p.src : r.repli; } catch (_) { return r.repli; } };
   /* Contenu communautaire : fourni plus tard par la branche tribu (window.OceanTribu.contenu(rubrique) → tableau ou null). */
   const contenu = id => {
     try { return window.OceanTribu && typeof OceanTribu.contenu === 'function' ? OceanTribu.contenu(id) : null; } catch (_) { return null; }
@@ -49,7 +52,7 @@
         <p class="tb-sub">${esc(T('Récits, questions et bons plans de voyageurs, et des leçons pour bien démarrer.'))}</p>
       </header>
       <div class="tb-tabs" role="tablist" aria-label="${esc(T('Rubriques de la Tribu'))}">
-        ${RUBRIQUES.map(r => `<button type="button" class="tb-tab" role="tab" id="tbTab-${r.id}" aria-controls="tbPanel" data-rub="${r.id}">${img(r.ic, r.repli, 'tb-tab-ic')}<span>${esc(T(r.label))}</span></button>`).join('')}
+        ${RUBRIQUES.map(r => `<button type="button" class="tb-tab" role="tab" id="tbTab-${r.id}" aria-controls="tbPanel" data-rub="${r.id}">${img(ic(r), r.repli, 'tb-tab-ic')}<span>${esc(T(r.label))}</span></button>`).join('')}
       </div>
       <div class="tb-panel" id="tbPanel" role="tabpanel" tabindex="-1"></div>`;
     root.querySelector('.tb-tabs').addEventListener('click', e => {

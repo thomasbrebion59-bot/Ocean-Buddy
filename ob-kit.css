@@ -372,9 +372,10 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 .ob-horsligne--retour .ob-horsligne__z{display:none}
 /* Réduite : un médaillon de 32 px qu'on touche pour rouvrir ; sans Poulpy (bouton flottant présent), le mot seul sur
    une pastille de 24 px. Le dessin reste petit pour ne pas couvrir le haut de l'écran (pastille d'activité de l'accueil) ;
-   la cible de 44 px est portée par un ::after transparent. */
+   la cible de 44 px est portée par un ::after transparent, qui grandit vers le haut (barre d'état) et jamais vers le
+   bas : il ne vole pas les touchers de la pastille d'activité placée juste sous la pilule. */
 .ob-horsligne--mini .ob-horsligne__corps{position:relative;min-width:32px;min-height:32px;padding:0;justify-content:center;cursor:pointer}
-.ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--ob-cible));height:var(--ob-cible);translate:-50% -50%}
+.ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;bottom:0;width:max(100%,var(--ob-cible));height:var(--ob-cible);translate:-50% 0}
 .ob-horsligne--mini .ob-horsligne__textes{display:none}
 .ob-horsligne--mini .ob-horsligne__poulpy,.ob-horsligne--mini .ob-horsligne__poulpy .ob-medal{width:32px;height:32px}
 .ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__textes{display:flex}

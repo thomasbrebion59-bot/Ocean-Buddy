@@ -48,7 +48,8 @@ Ils sont posés sur `document` avec propagation : un écouteur sur `document` ou
 |---|---|---|
 | `ocean:fav` | `{id, favori}` | cœur touché (fiche, liste, accueil), ou favori archivé retiré dans le Profil |
 | `ocean:fiche` | `{id}` | fiche ouverte (`openSpot`), après le passage à l'écran `detail`. Le changement de page de la fiche garde son événement d'avant, `ocean:fiche-page` (sur `window`, `detail` = la page) |
-| `ocean:voyage` | `{nombre}` | la liste des voyages a changé. **Relais provisoire** (voir M2) : `app.js` compare la liste quand `trips.js` redessine le profil après un enregistrement réussi. La première lecture sert de point de départ et n'envoie pas d'événement |
+| `ocean:voyage` | `{raison, id, nombre}` | émis par `trips.js` après chaque enregistrement réussi (`raison` : `cree`, `modifie`…). L'ancien relais d'`app.js` (`{nombre}`) est retiré depuis la fusion du 8 décembre ; `poulpy.js` lit encore l'ancienne forme |
+| `ocean:retour-envoye` | `{etat}` | émis par `recits.js` (`OceanRecits`) après `garder` réussi (`garde`) ou après `envoyer` (`envoye`, `file`, ou `prive` si le récit est gardé) ; rien sur refus. Poulpy salue (§ 6.4) |
 | `ocean:tampon` | `{id, pays, nouveauPays}` | une session est notée sur un spot (« J'ai surfé ici ») : son tampon se pose dans le passeport. `nouveauPays` vaut `true` si aucun spot de ce pays n'était déjà dans le carnet |
 
 ```js
@@ -159,7 +160,7 @@ if (r.ok) OceanTrips.addNote(r.id, { texte: 'Le parking du nord est gratuit avan
 
 `voyages-ecran.js` (lot G, posé vide par le lot 0a) n'utilise que `count`, `list`, `openTrip`, `fromSpot`, `route`, ainsi que les fonctions pures de `TripModel` pour l'affichage (`countdown`, `nextTrip`, `progress`). L'historique est masqué. Le bouton « Ajouter ce conseil à mon voyage » est absent.
 
-Pour l'événement, `app.js` relaie `ocean:voyage {nombre}` (§ 1). Ce relais a deux limites. Il ne donne pas `raison`. Et il ne part que si `trips.js` redessine le profil, ce qu'il fait après chaque `persist()` réussi. Dès que `trips.js` émet l'événement lui-même, l'intégrateur retire ce relais (`annoncerVoyages`, dans `app.js`).
+Pour l'événement : `trips.js` émet lui-même `ocean:voyage {raison, id, nombre}` (§ 1). **Fait le 8 décembre** (fusion 028a7c70) : le relais provisoire d'`app.js` (`annoncerVoyages`, `{nombre}` seul) est retiré.
 
 ---
 

@@ -221,3 +221,18 @@ test('ui-nav.css et ui-listes.css découpées : quatre feuilles dans l’ordre d
   /* La règle « Pays » qui fermait ui-nav.css ouvre ui-listes.css : même place dans la cascade. */
   assert.ok(sansCommentaires(liste).trim().startsWith('@media(max-width:959px){body.has-app-back #pays .pays-top{padding-top:54px}}'));
 });
+
+test('index.html : aucun script ni feuille chargé deux fois (doublons de fusion)', () => {
+  const deux = l => l.filter((f, i) => l.indexOf(f) !== i);
+  assert.deepEqual(deux(scripts), [], 'scripts en double');
+  assert.deepEqual(deux(feuilles), [], 'feuilles en double');
+});
+
+test('Tribu : aucun picto demandé à un chemin absent (OBKit.picto, sinon repli) ; carte : échecs de tuiles avant « load » écoutés', () => {
+  const tribu = read('tribu-screen.js');
+  assert.doesNotMatch(tribu, /'assets\/pictos\/tribu\//, 'pas de chemin en dur vers des pictos non livrés');
+  assert.match(tribu, /OBKit\.picto\('tribu\/' \+ r\.id\)/);
+  for (const m of tribu.matchAll(/repli: '([^']+)'/g)) assert.ok(fs.existsSync(path.join(root, m[1])), m[1]);
+  const carte = read('ocean-map.js');
+  assert.ok(carte.indexOf("m.on('error',()=>{})") > -1 && carte.indexOf("m.on('error',()=>{})") < carte.indexOf("m.once('load'"), 'écouteur d’erreur posé avant l’attente de « load »');
+});
