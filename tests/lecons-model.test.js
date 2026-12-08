@@ -20,7 +20,9 @@ test('huit leçons, forme convenue avec l’interface', () => {
     for(const k of ['id','titre','niveau','sports','illustration','brief','duree','etapes','astuces','source'])assert.ok(k in l,l.id+' '+k);
     assert.ok(M.NIVEAUX.includes(l.niveau),l.id);
     assert.ok(Array.isArray(l.sports)&&l.sports.length,l.id);
-    assert.equal(l.illustration,null,l.id);
+    assert.equal(l.illustration.illustree,true,l.id);
+    assert.equal(l.illustration.alt,'Scène illustrée',l.id);
+    assert.ok(fs.existsSync(path.join(__dirname,'..',l.illustration.url)),l.id+' : image absente');
     assert.match(l.duree,/^\d+ min$/,l.id);
     assert.ok(Array.isArray(l.astuces),l.id);
     assert.ok(typeof l.brief==='string'&&l.brief.length>20&&!/[àâçéèêëîïôûù’]/i.test(l.brief),l.id+' brief en anglais');

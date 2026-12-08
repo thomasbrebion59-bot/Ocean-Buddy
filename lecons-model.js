@@ -10,7 +10,7 @@
      'terrain', 'vent.offshore', 'vent.onshore', 'vent.cross', 'houle.height', 'houle.period', 'maree', 'eau', 'niveau')
      et field-guide.js (module 'fieldGuide' : 'checks.<sport>', 'sac.<objet>', 'bed.<fond>', 'vest') ;
    - combinaisons : mêmes paliers et mêmes mots que VisLeAvantModel.combi (PALIERS_COMBI, recalculés dans les tests) ;
-   - illustration null tant que les images ne sont pas commandées ; brief = sujet à commander, en anglais ;
+   - illustration : scène illustrée de assets/apprendre/<id>.webp ; brief = sujet commandé, en anglais ;
    - i18n : scripts/i18n-extract.cjs ne scanne pas ce fichier (briefs anglais, éditeurs) et ajoute textes() tels quels. */
 (function(root,factory){
   const api=factory();
@@ -64,7 +64,9 @@
   /* ---------- leçons ---------- */
   const im=cle=>({module:'immersion',cle}),fg=cle=>({module:'fieldGuide',cle});
   const e=(titre,texte,o={})=>({titre,texte,...o});
-  const L=(o)=>({illustration:null,...o});
+  /* Illustration de chaque leçon : scène commandée d'après son brief, vérifiée à l'œil (assets/apprendre/<id>.webp,
+     1080 × 810). Toujours marquée « Scène illustrée ». */
+  const L=(o)=>({illustration:{url:'assets/apprendre/'+o.id+'.webp',alt:'Scène illustrée',illustree:true},...o});
   const LECONS=[
     L({id:'securite-et-signaux',titre:'La sécurité et les signaux',niveau:'tous',sports:TOUS_SPORTS,duree:'3 min',
       brief:'A lifeguard tower on a sandy European beach with green and red-and-yellow flags flying, realistic photo, calm summer morning.',
