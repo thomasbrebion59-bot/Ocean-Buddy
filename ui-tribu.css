@@ -100,6 +100,9 @@
 .ocean-v2 .obt-alerte{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border-radius:999px;
   background:var(--obt-alert-bg);color:var(--obt-alert);font:700 13px/1 var(--body)}
 .ocean-v2 .obt-alerte::before{content:"";--obt-ic:var(--obt-i-alert);width:15px;height:15px}
+/* Alerte pratique (accès, parking, ambiance) : pastille neutre, pas la couleur prudence. */
+.ocean-v2 .obt-alerte.is-info{background:var(--obt-wash);color:var(--t-ink)}
+.ocean-v2 .obt-alerte.is-info::before{--obt-ic:var(--obt-i-dot);width:10px;height:10px}
 
 /* Choix rapides : pictogramme, libellé, valeur ; posés sur le fond, sans cadre. */
 .ocean-v2 .obt-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px 12px;margin:0}

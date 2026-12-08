@@ -38,27 +38,36 @@
   var MOMENTS = { matin: 'le matin', midi: 'à midi', 'apres-midi': "l'après-midi", soir: 'le soir' };
   var RESSENTI = { cordes: 'Dans mes cordes', limite: 'À ma limite', trop: 'Trop fort pour moi' };
 
-  /* Choix rapides : libellé court et pictogramme (classe du jeu d'icônes en trait). Une clé inconnue s'affiche telle quelle,
-     sans planter : la tribu peut ajouter des clés avant que ce tableau ne les connaisse. */
+  /* Clés figées par le contrat serveur (Ocean-Buddy-tribu/server/ob-api/RETOURS-CONTRAT.md, 8 déc.). Une clé inconnue
+     s'affiche « humanisée » sans planter. Les valeurs dépendent de la clé (VALEURS[clé][valeur]). */
   var CHOIX = {
-    taille: { ic: 'wave', label: 'Vagues' }, vent: { ic: 'wind', label: 'Vent' }, eau: { ic: 'temp', label: 'Eau' },
-    combi: { ic: 'suit', label: 'Combi' }, foule: { ic: 'people', label: 'Monde' }, courant: { ic: 'current', label: 'Courant' },
-    visibilite: { ic: 'eye', label: 'Visibilité' }
+    taille: { ic: 'wave', label: 'Vagues' }, visibilite: { ic: 'eye', label: 'Visibilité' }, surface: { ic: 'current', label: 'Surface' },
+    vent: { ic: 'wind', label: 'Vent' }, eau: { ic: 'temp', label: 'Eau' }, combi: { ic: 'suit', label: 'Combi' },
+    foule: { ic: 'people', label: 'Monde' }, courant: { ic: 'current', label: 'Courant' }
   };
   var VALEURS = {
-    petit: 'Petit', moyen: 'Moyen', gros: 'Gros', faible: 'Faible', fort: 'Fort', offshore: 'Offshore', onshore: 'Onshore',
-    froide: 'Froide', fraiche: 'Fraîche', bonne: 'Bonne', chaude: 'Chaude', vide: 'Vide', calme: 'Calme', bonde: 'Bondé',
-    mauvaise: 'Mauvaise', moyenne: 'Moyenne', excellente: 'Excellente', aucune: 'Aucune', shorty: 'Shorty', '3-2': '3/2',
-    '4-3': '4/3', '5-4': '5/4'
+    taille: { plat: 'Plat', genou: 'Genou', taille: 'Taille', epaule: 'Épaule', tete: 'Tête', plus: 'Plus haut' },
+    visibilite: { moins5: 'Moins de 5 m', '5a10': '5 à 10 m', '10a20': '10 à 20 m', plus20: 'Plus de 20 m' },
+    surface: { lisse: 'Lisse', clapot: 'Clapot', agitee: 'Agitée' },
+    vent: { aucun: 'Aucun', leger: 'Léger', moyen: 'Moyen', fort: 'Fort' },
+    eau: { chaude: 'Chaude', bonne: 'Bonne', fraiche: 'Fraîche', froide: 'Froide' },
+    combi: { aucune: 'Aucune', shorty: 'Shorty', '3/2': '3/2', '4/3': '4/3', '5/4': '5/4' },
+    foule: { personne: 'Personne', quelques: 'Quelques-uns', monde: 'Du monde', bonde: 'Bondé' },
+    courant: { aucun: 'Aucun', leger: 'Léger', fort: 'Fort' }
   };
   var POINTS = {
-    vagues_propres: 'Vagues propres', eau_claire: 'Eau claire', peu_de_monde: 'Peu de monde', vie_marine: 'Belle vie marine',
-    ambiance: 'Bonne ambiance', parking_facile: 'Parking facile'
+    vagues_propres: 'Vagues propres', longues_vagues: 'Longues vagues', plusieurs_pics: 'Plusieurs pics', vent_regulier: 'Vent régulier',
+    grand_plan_eau: 'Grand plan d’eau', eau_claire: 'Eau claire', belle_faune: 'Belle faune', beau_cadre: 'Beau cadre',
+    ambiance: 'Bonne ambiance', peu_de_monde: 'Peu de monde', acces_simple: 'Accès simple', parking_proche: 'Parking proche',
+    snack_proche: 'Snack proche'
   };
   var ALERTES = {
-    courant_fort: 'Courant fort', meduses: 'Méduses', rochers: 'Rochers', oursins: 'Oursins', pollution: 'Eau sale',
-    localisme: 'Ambiance tendue', parking_ferme: 'Parking fermé', requin: 'Requin signalé', vent_fort: 'Vent fort'
+    courant_fort: 'Courant fort', baine: 'Baïne', rochers: 'Rochers', oursins: 'Oursins', meduses: 'Méduses',
+    foule_tendue: 'Ambiance tendue', bateaux: 'Bateaux', eau_sale: 'Eau sale', vent_rafaleux: 'Vent en rafales',
+    acces_difficile: 'Accès difficile', parking_payant: 'Parking payant'
   };
+  // Seules ces alertes prennent la couleur prudence (elles remontent aussi vers Sécurité) ; les autres sont des pastilles neutres.
+  var ALERTES_SECURITE = { courant_fort: 1, baine: 1, rochers: 1, oursins: 1, meduses: 1, bateaux: 1, eau_sale: 1, vent_rafaleux: 1 };
   var lib = function (map, k) { return map[k] ? T(map[k]) : String(k || '').replace(/[_-]+/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); };
 
   function dateLabel(iso, moment) {
@@ -180,11 +189,11 @@
     card.appendChild(head);
 
     // Alertes d'abord, en couleur prudence : c'est ce qui compte pour la sécurité.
-    var alertes = Array.isArray(r.alertes) ? r.alertes : [];
+    var alertes = (Array.isArray(r.alertes) ? r.alertes : []).slice().sort(function (a, b) { return (ALERTES_SECURITE[b] ? 1 : 0) - (ALERTES_SECURITE[a] ? 1 : 0); });
     if (alertes.length) {
       var al = el('ul', 'obt-alertes');
       al.setAttribute('aria-label', T('Alertes signalées'));
-      alertes.forEach(function (k) { al.appendChild(el('li', 'obt-alerte', lib(ALERTES, k))); });
+      alertes.forEach(function (k) { al.appendChild(el('li', ALERTES_SECURITE[k] ? 'obt-alerte' : 'obt-alerte is-info', lib(ALERTES, k))); });
       card.appendChild(al);
     }
 
@@ -200,7 +209,7 @@
         c.appendChild(ic);
         c.appendChild(el('dt', null, CHOIX[k] ? T(meta.label) : lib({}, k)));
         var v = r.choix[k];
-        c.appendChild(el('dd', null, typeof v === 'number' ? String(v) : lib(VALEURS, v)));
+        c.appendChild(el('dd', null, typeof v === 'number' ? String(v) : lib(VALEURS[k] || {}, v)));
         cl.appendChild(c);
       });
       card.appendChild(cl);
@@ -242,7 +251,7 @@
     var mi = el('span', 'obt-merci-ic'); mi.setAttribute('aria-hidden', 'true');
     merci.appendChild(mi);
     merci.appendChild(el('span', 'obt-merci-txt', T('Merci, ça m’a aidé')));
-    var n = Number(r.merci) || 0;
+    var n = Number(r.mercis != null ? r.mercis : r.merci) || 0;
     var count = el('span', 'obt-merci-n', n ? String(n) : '');
     merci.appendChild(count);
     if (typeof o.onMerci === 'function') merci.addEventListener('click', function () { o.onMerci(r, merci); });
@@ -263,6 +272,6 @@
 
   window.OBUI = Object.assign(window.OBUI || {}, {
     version: 1, emptyState: emptyState, retourCard: retourCard, founderBadge: founderBadge, slot: slot,
-    _labels: { CHOIX: CHOIX, VALEURS: VALEURS, POINTS: POINTS, ALERTES: ALERTES }
+    _labels: { CHOIX: CHOIX, VALEURS: VALEURS, POINTS: POINTS, ALERTES: ALERTES, ALERTES_SECURITE: ALERTES_SECURITE }
   });
 })();

@@ -34,6 +34,8 @@
     courant:['aucun','leger','fort']
   };
   const POINTS=['vagues_propres','longues_vagues','plusieurs_pics','vent_regulier','grand_plan_eau','eau_claire','belle_faune','beau_cadre','ambiance','peu_de_monde','acces_simple','parking_proche','snack_proche'];
+  /* Seules ces alertes sont de la sécurité (couleur prudence, en tête) ; les autres sont des infos neutres. */
+  const ALERTES_SECURITE=['courant_fort','baine','rochers','oursins','meduses','bateaux','eau_sale','vent_rafaleux'];
   const ALERTES=['courant_fort','baine','rochers','oursins','meduses','foule_tendue','bateaux','eau_sale','vent_rafaleux','acces_difficile','parking_payant'];
   const MOTIFS=['danger','faux','insulte','perso','pub','autre'];
   const NOTE_MIN=5;
@@ -194,7 +196,7 @@
       vide:'Sois le premier à raconter',videTexte:'Tes conditions du jour aideront ceux qui viennent après toi.',raconter:'Raconter ma session',
       spotFerme:'Les retours sont fermés sur ce spot.',
       'bandeau.titre':'Au-dessus de tes repères','bandeau.danger':'Danger {0} sur 4.','bandeau.texte':'Beaucoup de ces retours viennent de membres confirmés.',voirSecurite:'Voir la sécurité',
-      'c.retours':'retours','c.retours1':'retour','c.note':'sur 5','c.taille':'vagues','c.visibilite':'visibilité','c.surface':'surface','c.combi':'combi','c.combiAnnee':'combi sur l’année','c.foule':'au pic',
+      'c.retours':'retours','c.retours1':'retour','c.note':'sur 5','note.ligne':'{0}/5 sur {1} retours','c.taille':'vagues','c.visibilite':'visibilité','c.surface':'surface','c.combi':'combi','c.combiAnnee':'combi sur l’année','c.foule':'au pic',
       alertes:'À savoir',points:'Points forts',
       'ressenti.titre':'Ressenti des {0}','ressenti.ligne':'{0} sur {1} : trop fort',
       'niv.tous':'Tous','pluriel.debutant':'débutants','pluriel.intermediaire':'intermédiaires','pluriel.expert':'experts',
@@ -222,7 +224,7 @@
       vide:'Be the first to tell',videTexte:'Your conditions of the day will help those who come after you.',raconter:'Tell my session',
       spotFerme:'Reports are closed on this spot.',
       'bandeau.titre':'Above your comfort zone','bandeau.danger':'Danger {0} out of 4.','bandeau.texte':'Many of these reports come from experienced members.',voirSecurite:'See safety',
-      'c.retours':'reports','c.retours1':'report','c.note':'out of 5','c.taille':'waves','c.visibilite':'visibility','c.surface':'surface','c.combi':'wetsuit','c.combiAnnee':'wetsuit over the year','c.foule':'in the water',
+      'c.retours':'reports','c.retours1':'report','c.note':'out of 5','note.ligne':'{0}/5 from {1} reports','c.taille':'waves','c.visibilite':'visibility','c.surface':'surface','c.combi':'wetsuit','c.combiAnnee':'wetsuit over the year','c.foule':'in the water',
       alertes:'Good to know',points:'Highlights',
       'ressenti.titre':'How {0} felt','ressenti.ligne':'{0} of {1}: too much',
       'niv.tous':'All','pluriel.debutant':'beginners','pluriel.intermediaire':'intermediates','pluriel.expert':'experts',
@@ -250,7 +252,7 @@
       vide:'Sé el primero en contarlo',videTexte:'Tus condiciones del día ayudarán a quienes vengan después.',raconter:'Contar mi sesión',
       spotFerme:'Las experiencias están cerradas en este spot.',
       'bandeau.titre':'Por encima de tus referencias','bandeau.danger':'Peligro {0} de 4.','bandeau.texte':'Muchas de estas experiencias vienen de miembros con experiencia.',voirSecurite:'Ver la seguridad',
-      'c.retours':'experiencias','c.retours1':'experiencia','c.note':'de 5','c.taille':'olas','c.visibilite':'visibilidad','c.surface':'superficie','c.combi':'neopreno','c.combiAnnee':'neopreno en el año','c.foule':'en el agua',
+      'c.retours':'experiencias','c.retours1':'experiencia','c.note':'de 5','note.ligne':'{0}/5 en {1} experiencias','c.taille':'olas','c.visibilite':'visibilidad','c.surface':'superficie','c.combi':'neopreno','c.combiAnnee':'neopreno en el año','c.foule':'en el agua',
       alertes:'A tener en cuenta',points:'Lo mejor',
       'ressenti.titre':'Sensación de los {0}','ressenti.ligne':'{0} de {1}: demasiado',
       'niv.tous':'Todos','pluriel.debutant':'principiantes','pluriel.intermediaire':'intermedios','pluriel.expert':'expertos',
@@ -296,7 +298,7 @@
   /* Nombre décimal dans la langue (4,3 en français et en espagnol, 4.3 en anglais). */
   const nombre=(lang,n)=>lang==='en'?String(n):String(n).replace('.',',');
 
-  return {ACTIVITES,NIVEAUX,MOMENTS,RESSENTIS,CHOIX,POINTS,ALERTES,MOTIFS,NOTE_MIN,PAGE,LANGS,TEXTES:T,
+  return {ACTIVITES,NIVEAUX,MOMENTS,RESSENTIS,CHOIX,POINTS,ALERTES,ALERTES_SECURITE,MOTIFS,NOTE_MIN,PAGE,LANGS,TEXTES:T,
     retourPublic,lireLecture,lireEtat,synthese,sansMasques,parNiveau,ajouterPage,prudence,plusCite,questionTaille,chiffres,ressentiDe,
     vueChapitre,carte24h,ligneSecurite,filtreDefaut,basculerMerci,lirePasseport,lireProfilMoi,corpsProfil,pseudoValide,ridValide,sessionARaconter,
     t,valeur,quand,nombre};

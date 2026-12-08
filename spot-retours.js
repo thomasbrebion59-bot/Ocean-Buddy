@@ -208,14 +208,20 @@
   function chiffreHtml(c){
     const L=lang();
     if(c.id==='retours')return `<div class="srt-chiffre"><b>${c.valeur}</b><span>${esc(t(c.valeur>1?'c.retours':'c.retours1'))}</span></div>`;
-    if(c.id==='note'){const r=Math.round(c.valeur);return `<div class="srt-chiffre"><b>${esc(M.nombre(L,c.valeur))}</b><span>${esc(t('c.note'))}</span><i class="srt-mini-vagues" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</i></div>`;}
-    if(c.id==='foule')return `<div class="srt-chiffre is-mot"><b>${esc(M.valeur(L,'foule',c.valeur))}</b><span>${esc(t('c.foule'))}</span><i class="srt-crans" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=c.cran?'on':''}"></i>`).join('')}</i></div>`;
+    if(c.id==='foule')return `<div class="srt-chiffre"><b>${esc(M.valeur(L,'foule',c.valeur))}</b><span>${esc(t('c.foule'))}</span></div>`;
     if(c.id==='combi')return `<div class="srt-chiffre"><b>${esc(M.valeur(L,'combi',c.valeur))}</b><span>${esc(t(c.base==='mois'?'c.combi':'c.combiAnnee'))}</span></div>`;
-    return `<div class="srt-chiffre is-mot"><b>${esc(M.valeur(L,c.id,c.valeur))}</b><span>${esc(t('c.'+c.id))}</span></div>`;
+    return `<div class="srt-chiffre"><b>${esc(M.valeur(L,c.id,c.valeur))}</b><span>${esc(t('c.'+c.id))}</span></div>`;
   }
-  const pastilles=(l,pre,alerte)=>l.map(x=>`<li class="srt-pastille${alerte?' is-alerte':''}">${alerte?IC.alerte:''}<span>${esc(t(pre+x.id))}</span><b>${x.n}</b></li>`).join('');
+  /* La note : une ligne de texte sobre (jamais de grand chiffre ni de jauge) ; rien sous 5 retours (le modèle ne la donne pas). */
+  function noteLigneHtml(v){
+    const n=v.chiffres.find(c=>c.id==='note'),r=v.chiffres.find(c=>c.id==='retours');
+    return n&&r?`<p class="srt-note-ligne">${esc(t('note.ligne',M.nombre(lang(),n.valeur),r.valeur))}</p>`:'';
+  }
+  const securite=()=>{const l=window.OBUI&&OBUI._labels&&OBUI._labels.ALERTES_SECURITE;return l?Object.keys(l):M.ALERTES_SECURITE;};
+  const estSecurite=k=>securite().includes(k);
+  const pastilles=(l,pre,alerte)=>(alerte?l.slice().sort((a,b)=>estSecurite(b.id)-estSecurite(a.id)):l).map(x=>{const sec=alerte&&estSecurite(x.id);return `<li class="srt-pastille${sec?' is-alerte':''}">${sec?IC.alerte:''}<span>${esc(t(pre+x.id))}</span><b>${x.n}</b></li>`;}).join('');
   function blocHtml(b,v){
-    if(b==='chiffres')return v.chiffres.length?`<div class="srt-chiffres">${v.chiffres.map(chiffreHtml).join('')}</div>`:'';
+    if(b==='chiffres')return v.chiffres.length?noteLigneHtml(v)+`<div class="srt-chiffres">${v.chiffres.filter(c=>c.id!=='note').map(chiffreHtml).join('')}</div>`:'';
     if(b==='alertes')return v.alertes.length?`<section class="srt-bloc"><h4>${esc(t('alertes'))}</h4><ul class="srt-pastilles">${pastilles(v.alertes,'a.',true)}</ul></section>`:'';
     if(b==='points')return v.points.length?`<section class="srt-bloc"><h4>${esc(t('points'))}</h4><ul class="srt-pastilles">${pastilles(v.points,'p.',false)}</ul></section>`:'';
     if(b==='ressenti'&&v.ressenti){const r=v.ressenti,pc=x=>Math.round(x/r.total*100);
@@ -287,10 +293,7 @@
     $$('.obt-choix-it',el).forEach((it,i)=>{const k=Object.keys(choix)[i];const dt=$('dt',it),dd=$('dd',it);if(dt)dt.textContent=t('q.'+k);if(dd)dd.textContent=M.valeur(L,k,choix[k]);});
     let tags=$('.obt-tags',el);
     if(!tags){tags=document.createElement('ul');tags.className='obt-tags';const ref=$('.obt-conseil',el)||$('.obt-photos',el)||$('.obt-retour-foot',el);el.insertBefore(tags,ref);}
-    tags.replaceChildren(...[t('res.'+r.ressenti),...r.points.map(p=>t('p.'+p))].map((x,i)=>Object.assign(document.createElement('li'),{textContent:x,className:i?'':'is-ressenti is-'+r.ressenti})));
-    const vagues=document.createElement('span');vagues.className='srt-mini-vagues';vagues.setAttribute('role','img');vagues.setAttribute('aria-label',r.note+' / 5');
-    vagues.innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=r.note?'on':''}"></i>`).join('');
-    $('.obt-retour-head',el)?.after(vagues);
+    tags.replaceChildren(...[t('res.'+r.ressenti),...r.points.map(p=>t('p.'+p))].map((x,i)=>Object.assign(document.createElement('li'),{textContent:x,className:i?'':'is-ressenti'})));
     const mt=$('.obt-merci-txt',el);if(mt)mt.textContent=t('merci');
     const more=$('.obt-more',el);if(more)more.setAttribute('aria-label',t('options'));
     const items=$$('.obt-menu-item',el);if(items[0])items[0].textContent=t('signaler');if(items[1])items[1].textContent=t('masquer');
@@ -486,7 +489,7 @@
     const meteo=$('#dPages>.dcat[data-cat="meteo"]');if(!meteo)return;
     const L=lang();
     const box=noI18n(window.OBUI?OBUI.slot('sur-place-24h'):document.createElement('section'));box.classList.add('srt-24h');box.dataset.srt='';
-    const tags=[c.taille?`<li>${esc(M.valeur(L,'taille',c.taille))}</li>`:'',c.foule?`<li>${esc(M.valeur(L,'foule',c.foule))}</li>`:'',c.alerte?`<li class="is-alerte">${IC.alerte}${esc(t('a.'+c.alerte))}</li>`:''].join('');
+    const tags=[c.taille?`<li>${esc(M.valeur(L,'taille',c.taille))}</li>`:'',c.foule?`<li>${esc(M.valeur(L,'foule',c.foule))}</li>`:'',c.alerte?(estSecurite(c.alerte)?`<li class="is-alerte">${IC.alerte}${esc(t('a.'+c.alerte))}</li>`:`<li>${esc(t('a.'+c.alerte))}</li>`):''].join('');
     box.innerHTML=`<button type="button" class="srt-24h-carte"><span class="srt-24h-tete"><b>${esc(t('sur24'))}</b><span>${esc(t(c.n>1?'n24.n':'n24.1',c.n))}</span></span>${tags?`<ul class="srt-24h-tags">${tags}</ul>`:''}<small>${esc(t('mesure'))}</small></button>`;
     $('button',box).addEventListener('click',()=>{if(typeof showDetailCat==='function')showDetailCat('retours');});
     /* Sous « Maintenant » (ordre 1), avant les prochains jours (#spotWeek, même ordre 2, posé après dans le DOM). */
