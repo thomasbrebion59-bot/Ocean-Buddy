@@ -15,8 +15,8 @@ test('ordre de l’accueil : six sections au plus, le reste replié sous « Plus
   assert.equal(o[o.length - 1], 'plus', 'le repli ferme le fil');
   assert.equal(new Set([...o, ...f]).size, o.length + f.length, 'pas de doublon, aucun bloc à la fois visible et replié');
   /* Tous les blocs d’avant restent atteignables : visibles, ou repliés (un toucher). */
-  for (const k of ['pourtoi', 'noel', 'mois', 'plan', 'cultures', 'espace', 'planete', 'envies', 'immersion', 'donnees', 'collections', 'nouveautes', 'jeu', 'poulpy']) assert.ok(at(k) >= 0 || fat(k) >= 0, k);
-  assert.ok(at('noel') < at('mois') && at('mois') < at('cultures') && at('cultures') < at('espace'), 'Noël, le mois, les cultures puis ton espace');
+  for (const k of ['pourtoi', 'mois', 'plan', 'cultures', 'espace', 'planete', 'envies', 'immersion', 'donnees', 'collections', 'nouveautes', 'jeu', 'poulpy']) assert.ok(at(k) >= 0 || fat(k) >= 0, k);
+  assert.ok(at('pourtoi') < at('mois') && at('mois') < at('cultures') && at('cultures') < at('espace'), 'Pour toi, le mois, les cultures puis ton espace');
   assert.ok(fat('envies') < fat('collections'), 'les tuiles « Envies du moment » précèdent les collections');
   assert.ok(fat('plan') === 0, '« Choisis ton mois » ouvre le repli');
   assert.equal(f[f.length - 1], 'poulpy');
@@ -69,7 +69,6 @@ test('accueil : un seul ordre (HomeLayout.ORDER), blocs des autres scripts à le
   assert.match(render, /Layout\?\.ORDER/);
   assert.match(render, /Layout\?\.FOLDED/);
   assert.match(render, /B\.plus=plusSection\(FOLDED\.map/, 'les blocs repliés sont posés dans le repli, à la construction (sous le rideau)');
-  assert.match(render, /noelSection\(all,used\)[\s\S]*forYouSection\(used\)/, 'mêmes spots qu’avant : Noël puis « Pour toi » calculés dans cet ordre');
   assert.match(feed, /<div class="hf-plus-body" id="hfPlusBody" hidden>/);
   assert.match(feed, /aria-expanded="false" aria-controls="hfPlusBody"/);
   const order = feed.slice(feed.indexOf('function order(){'), feed.indexOf('/* Ouverture (recherche'));
@@ -85,7 +84,7 @@ test('Réglages : quatre rubriques dans l’ordre, chaque réglage à sa place',
   const groups = ['>Mon profil</h3>', '>Affichage et son</h3>', '>Mes données</h3>', '>À propos</h3>'].map(at);
   assert.ok(groups.every(i => i > 0) && groups.every((v, i) => !i || v > groups[i - 1]), 'Mon profil, Affichage et son, Mes données, À propos');
   assert.ok(at('id="setName"') > groups[0] && at('id="setMine"') > groups[0] && at('id="setMine"') < groups[1]);
-  assert.ok(at('id="setLang"') > groups[1] && at('id="setReduce"') > groups[1] && at('id="setNoelRow"') > groups[1] && at('id="setNoelRow"') < groups[2]);
+  assert.ok(at('id="setLang"') > groups[1] && at('id="setReduce"') > groups[1]);
   assert.ok(at('resetProgress()') > groups[2] && at('resetProgress()') < groups[3]);
   assert.ok(at('class="set-about"') > groups[3]);
   /* « Effacer toutes mes données » rejoint « Mes données » ; l’ambiance sonore suit « Réduire les animations ». */

@@ -15,11 +15,10 @@
 })(typeof window !== 'undefined' ? window : globalThis, () => {
   'use strict';
   /* Moins d’informations d’un coup (demande du 16 novembre) : l’accueil montre au plus six sections, sous l’ouverture
-     (recherche, favoris, activités, spots de rêve) : pour toi, Noël (en saison), où partir ce mois-ci, les cultures,
+     (recherche, favoris, activités, spots de rêve) : pour toi, où partir ce mois-ci, les cultures,
      ton espace, puis un seul bouton « Plus d’idées de départ ». */
   const ORDER = [
     'pourtoi',      // Pour toi aujourd’hui
-    'noel',         // Calendrier de l’Avent + Noël au soleil (du 15 novembre au 6 janvier)
     'mois',         // Où partir ce mois-ci ?
     'cultures',     // « Tour du monde des cultures » + « Le mot du jour » (cultures-boot.js)
     'espace',       // Ton espace : série, prochain départ, reprendre, favoris (ocean-hub.js)
@@ -64,9 +63,9 @@
   }
   /* ---------- Accueil v2 (interface v2, 20 novembre 2026) ----------
      Quatre rubriques utiles au lieu de vingt : « Mes spots » et « Bon aujourd’hui » (conditions et verdict, spot-verdict.js),
-     puis « En <mois> » et « Cultures » ; le calendrier de l’Avent s’y glisse du 1er au 24 décembre. Deux colonnes sur
+     puis « En <mois> » et « Cultures ». Deux colonnes sur
      ordinateur, lues l’une après l’autre sur téléphone. ORDER et FOLDED ci-dessus décrivent l’ancien fil, gardé dans le code. */
-  const V2 = [['mesSpots', 'bon'], ['avent', 'mois', 'cultures']];
+  const V2 = [['mesSpots', 'bon'], ['mois', 'cultures']];
   /* Salut du haut : « Bonjour » le jour, « Bonsoir » le soir. Hors du français, l’après-midi a son propre salut
      (« Good afternoon », « Buenas tardes ») : « Good morning » à 15 h serait faux. */
   function hello(hour, lang) {
@@ -145,13 +144,12 @@
   function windyMonths(kite, min = 50) {
     return (Array.isArray(kite) ? kite : []).map((v, m) => (v != null && Number.isFinite(+v) && +v >= min ? m : -1)).filter(m => m >= 0);
   }
-  /* Carnet du mois : trois cartes au plus, dans cet ordre (la saison de vent, puis le mot du jour et l’Avent côte à côte). */
-  function carnet({ vent = false, mot = true, avent = false } = {}) {
+  /* Carnet du mois : deux cartes, dans cet ordre (la saison de vent, puis le mot du jour). */
+  function carnet({ vent = false, mot = true } = {}) {
     const out = [];
     if (vent) out.push('vent');
     if (mot) out.push('mot');
-    if (avent) out.push('avent');
-    return out.slice(0, 3);
+    return out;
   }
   /* « Où partir en <mois> » : une rangée pour rêver. Avec le sport « tous » ou un sport qui se pratique dans l’eau chaude
      (snorkeling, plongée, baignade, paddle…), seulement les spots dont l’eau du mois atteint 20 °C, ou 18 °C quand le mois

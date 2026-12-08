@@ -45,7 +45,7 @@ test('moins de HERO_MIN spots pour le sport : repli sur la sélection générale
 test('choix fait à la construction, sans donnée asynchrone, et reconstruit sur changement de sport sous le rideau',()=>{
   const body=feed.match(/function heroSpots\(\)\{[\s\S]*?\n  \}\n/)[0];
   assert.doesNotMatch(body,/seasons|scores|vib\(|bright\(/);
-  assert.match(feed,/mountHero\(\);syncHero\(\);syncNoel\(\);/);
+  assert.match(feed,/mountHero\(\);syncHero\(\);/);
   assert.match(feed,/if\(curSport\(\)!==builtSport\)\{mount\(\)/);
 });
 

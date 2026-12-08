@@ -91,7 +91,7 @@
 .ocean-v2 .pv-wait{opacity:0}
 
 /* Titre et avatar. L’avatar garde l’élément .ph-avatar à sa taille d’origine (76 px, 100 px sur ordinateur), réduit par
-   une transformation : le bonnet de Noël de noel.css, posé sur .ph-avatar::before, reste à la bonne proportion. */
+   une transformation. */
 .ocean-v2 .pv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 2px 0}
 .ocean-v2 .pv-h1{margin:0;font:800 34px/1.05 var(--body);letter-spacing:-.8px;color:var(--t-ink)}
 .ocean-v2 .pv-avatar{position:relative;flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1)}

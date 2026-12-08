@@ -116,11 +116,6 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-hello:is([data-ac-fit="1"],[data-ac-fit="2"]) .ac-me-sep,.ocean-v2 .ac-hello:is([data-ac-fit="3"],[data-ac-fit="4"]) :is(.ac-me-sep,.ac-me-b),.ocean-v2 .ac-hello[data-ac-fit="5"] .ac-me-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ocean-v2 .ac-hello[data-ac-fit="5"] .ac-me{width:44px;padding:0;justify-content:center}
 @media(min-width:428px){.ocean-v2 .ac-hello:is([data-ac-fit="2"],[data-ac-fit="4"],[data-ac-fit="5"]) .ac-hi{font-size:25px}}
-/* Noël : le compte à rebours, une ligne discrète sous le salut ; sur la photo, sans guirlande (le décor ne passe jamais
-   sur un lieu). Hauteur fixe : 20 px. */
-.ocean-v2 .ac-top .hf-noel-top{display:flex;align-items:center;gap:12px;height:20px;margin:0}
-.ocean-v2 .ac-top .hf-noel-title{flex:none;max-width:100%;font:600 var(--ui-note)/20px var(--body);letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--t-on-main) 90%,transparent)}
-.ocean-v2 .ac-top .hf-noel-garland{display:none}
 .ocean-v2 .ac-hero .ac-offline{width:fit-content;max-width:100%;margin:10px 0 0;border:0;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);color:var(--t-on-main);text-shadow:none}
 /* Points : un par destination, zone touchable de 44 × 44 px (le rond reste de 7 px, les zones se touchent) ; le point de
    la photo affichée grossit (transform seulement). La rangée garde sa place : son centre est là où étaient les points. */
@@ -326,8 +321,8 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 .ac-poulpy>img{width:104px;height:104px}
 }
 
-/* ---------- Le carnet du mois : trois cartes au plus ----------
-   La saison de vent (photo, grand chiffre, ruban des douze mois), puis le mot du jour et l'Avent côte à côte. */
+/* ---------- Le carnet du mois : deux cartes ----------
+   La saison de vent (photo, grand chiffre, ruban des douze mois), puis le mot du jour. */
 .ocean-v2 #home .ac-wind{display:grid;grid-template-rows:128px auto;width:100%;margin:0;padding:0;overflow:hidden;border:0;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .ocean-v2 .ac-wind-ph{position:relative;display:block;overflow:hidden}
 .ocean-v2 .ac-wind-ph>img{display:block;width:100%;height:100%;object-fit:cover}
@@ -351,35 +346,6 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-duo{display:grid;gap:12px;margin-top:12px}
 .ocean-v2 .ac-wind+.ac-duo{margin-top:12px}
 .ocean-v2 .ac-duo:first-child,.ocean-v2 .as-sec+.ac-duo{margin-top:0}
-.ocean-v2 .ac-duo.is-duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-/* Calendrier de l'Avent, petite carte (du 1er au 24 décembre) : la case du jour, la progression du mois, un bouton. */
-/* Carte de l'Avent, à côté du mot du jour (même hauteur fixe) : la case du jour et le titre côte à côte (le titre passe
-   dessous quand son mot le plus long ne tient pas à côté : « Calendario » à 320 px), puis les 24 cases en petite grille
-   (ouvertes, celle du jour, à venir), « Jour 3 sur 24 » et le bouton en bas. */
-.ocean-v2 .ac-avent-mini{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);align-items:start;justify-items:stretch;gap:8px;box-sizing:border-box;height:250px;padding:14px}
-.ocean-v2 .ac-avent-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;margin-bottom:2px}
-.ocean-v2 .ac-avent-mini .ac-door{flex:none;width:48px;height:48px;border-radius:13px}
-.ocean-v2 .ac-avent-mini .ac-door>b{font-size:23px}
-.ocean-v2 .ac-avent-days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
-.ocean-v2 .ac-avent-days>i{aspect-ratio:1;border-radius:4px;background:var(--ui-hair)}
-/* 360 px et plus : la grille d'un vrai calendrier, 6 × 4 cases de 18 px de haut (elle remplit la carte). */
-@media(min-width:360px){
-  .ocean-v2 .ac-avent-days{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:18px;gap:3px 4px}
-  .ocean-v2 .ac-avent-days>i{aspect-ratio:auto}
-}
-.ocean-v2 .ac-avent-days>i.is-past{background:color-mix(in srgb,var(--t-sun) 34%,var(--t-card))}
-.ocean-v2 .ac-avent-days>i.is-open{background:var(--t-sun)}
-.ocean-v2 .ac-avent-days>i.is-today{background:var(--t-deep)}
-.ocean-v2 .ac-avent-days>i.is-today.is-open{background:var(--t-sun);box-shadow:inset 0 0 0 2px var(--t-deep)}
-.ocean-v2 .ac-door{position:relative;isolation:isolate;display:grid;place-items:center;width:64px;height:64px;overflow:hidden;border-radius:16px;background:var(--t-deep);color:var(--t-on-main)}
-.ocean-v2 .ac-door>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
-.ocean-v2 .ac-door.is-open::after,.ocean-v2 .ac-door:has(img)::after{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--t-scrim) 42%,transparent)}
-.ocean-v2 .ac-door>b{font:800 30px/1 var(--display);letter-spacing:-.03em}
-.ocean-v2 .ac-avent-t{flex:1 1 auto;width:min-content;margin:0;font:700 14px/1.2 var(--body);color:var(--t-ink)}
-.ocean-v2 .ac-avent-bar{display:block;width:100%;height:6px;overflow:hidden;border-radius:3px;background:color-mix(in srgb,var(--t-sun) 32%,var(--t-card))}
-.ocean-v2 .ac-avent-bar>i{display:block;height:100%;background:var(--t-sun);transform:scaleX(var(--p,0));transform-origin:0 50%}
-.ocean-v2 .ac-avent-n{margin:-2px 0 0;font:600 13px/1.2 var(--body);color:var(--ui-soft);font-variant-numeric:tabular-nums}
-.ocean-v2 .ac-avent-go{align-self:end;justify-self:start;min-height:40px;padding:0 16px;font-size:14.5px}
 
 /* ---------- « Cultures » : le mot du jour et le tour du monde, une seule carte ----------
    Le jeu vient de cultures.js (mêmes éléments .cult-quiz-*). Ici : fond clair et hauteur fixe de 128 px pour les quatre
@@ -474,46 +440,6 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 .ac-cult .cult-quiz-word{font-size:22px}
 }
 
-/* ---------- Mot du jour, petite carte (à côté de l'Avent, en décembre) ----------
-   Même jeu (cultures.js), même hauteur que la carte de l'Avent : 250 px pour les quatre états. Le cadre illustré en haut ;
-   ouvert, les trois réponses l'une sous l'autre prennent sa place ; avec le résultat, le tampon puis « Découvrir <pays> ».
-   Le compteur de tampons et la ligne « Tour du monde » restent sur la grande carte (et dans l'onglet Pays). */
-.ocean-v2 .ac-cult.is-mini{box-sizing:border-box;height:250px;padding:14px;overflow:hidden}
-.ocean-v2 .ac-cult.is-mini .ac-quiz{--ac-pic:0px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:64px auto;row-gap:10px;align-items:start;height:auto}
-.ocean-v2 .ac-cult.is-mini .ac-quiz-pic{width:64px;height:64px;border-radius:16px}
-.ocean-v2 .ac-cult.is-mini .ac-quiz-main{grid-template-rows:18px 50px 68px;row-gap:6px;height:auto;align-content:start}
-.ocean-v2 .ac-cult.is-mini .cult-quiz-meta{display:none}
-.ocean-v2 .ac-cult.is-mini .cult-quiz-word{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:50px;font-size:21px;line-height:25px;white-space:normal;overflow-wrap:anywhere}
-.ocean-v2 .ac-cult.is-mini .cult-quiz-word.is-long{font-size:18px}
-.ocean-v2 .ac-cult.is-mini .ac-guess{align-self:end;min-height:40px;padding:0 14px;font-size:14px}
-/* Fermé (et en attente du jeu) : l'image et « Mot du jour » côte à côte sur 48 px, comme la case de l'Avent à côté ; puis
-   le mot, la question écrite en entier (« Dans quel pays dit-on ce mot pour dire merci ? ») et le bouton en bas. La carte
-   n'a plus de bande vide ; sa hauteur ne change pas. */
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=closed],[data-ac-quiz=wait]){grid-template-columns:48px minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);row-gap:0;height:222px}
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=closed],[data-ac-quiz=wait]) .ac-quiz-pic{grid-area:1/1;z-index:1;width:48px;height:48px;border-radius:13px}
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=closed],[data-ac-quiz=wait]) .ac-quiz-main{grid-area:1/1/3/3;grid-template-rows:48px minmax(0,1fr) auto minmax(0,auto) minmax(0,1fr) auto;row-gap:6px;height:222px}
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=closed],[data-ac-quiz=wait]) .cult-quiz-head{align-self:center;padding-left:58px}
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=closed],[data-ac-quiz=wait]) .cult-quiz-word{grid-row:3;height:auto;max-height:50px}
-.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=closed] .cult-quiz-body:not(.is-done,.is-wait) .cult-quiz-q{position:static;grid-row:4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;width:auto;height:auto;max-height:none;overflow:hidden;clip-path:none;margin:0;font:500 13px/17px var(--body);color:var(--ui-soft);white-space:normal}
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=closed],[data-ac-quiz=wait]) .ac-guess{grid-row:6}
-.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=wait] .cult-quiz-body.is-wait .cult-quiz-q{grid-row:4}
-/* Le mot et sa question, au milieu de la place libre (le vide se partage au-dessus et au-dessous) ; un peu plus grands
-   à partir de 390 px. */
-@media(min-width:390px){
-  .ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=closed] .cult-quiz-word:not(.is-long){font-size:24px;line-height:28px;max-height:56px}
-  .ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=closed] .cult-quiz-body:not(.is-done,.is-wait) .cult-quiz-q{font-size:14px;line-height:18px}
-}
-.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=done] .ac-quiz-pic{display:none}
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=open],[data-ac-quiz=done]){grid-template-rows:auto}
-.ocean-v2 .ac-cult.is-mini .ac-quiz:is([data-ac-quiz=open],[data-ac-quiz=done]) .ac-quiz-main{grid-template-rows:18px 50px 142px}
-.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=open] .cult-quiz-choices{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,42px);align-self:start;gap:8px;height:142px}
-.ocean-v2 .ac-cult.is-mini .cult-choice{height:42px;border-radius:12px}
-.ocean-v2 .ac-cult.is-mini .cult-choice span{-webkit-line-clamp:2}
-.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-quiz=done] .cult-quiz-done{grid-template-columns:minmax(0,1fr);grid-template-rows:44px 40px;align-self:start;gap:10px;height:94px;margin-top:40px}
-.ocean-v2 .ac-cult.is-mini .cult-quiz-body:is(.is-done,.is-wait) .cult-quiz-q{grid-row:3;align-self:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:34px;font-size:13px;line-height:17px;white-space:normal;text-overflow:clip}
-.ocean-v2 .ac-cult.is-mini .cult-quiz-go{max-width:none;width:100%;padding:0 10px;font-size:13.5px}
-/* Le texte ne change pas de colonne dans la petite carte : pas de glissé de côté. */
-.ocean-v2 .ac-cult.is-mini .ac-quiz[data-ac-move] :is(.ac-quiz-main,.cult-quiz-head>.ui-label,.cult-quiz-word,.cult-quiz-meta){animation:none}
 
 /* ---------- Vie : entrée des blocs, une seule fois ----------
    Classe ac-go posée sur #home à la levée du rideau (home-feed.js), retirée après l'entrée : fondu et glissé de 12 px,

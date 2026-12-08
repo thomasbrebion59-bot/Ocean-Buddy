@@ -2,12 +2,11 @@
    home-layout-model.js, ui-accueil.css et les ajouts de ui-v2.css.
    - accueil v17 : en haut un vrai lieu en plein cadre (cinq destinations du mois, au geste seulement), puis « Mes spots »
      compact, « Pour toi aujourd’hui » sur une ligne, « Où partir en <mois> » avec le mois qu’on touche, « Les pays à
-     découvrir », « Ton voyage » (billet ou carte de Poulpy) et le carnet du mois (saison de vent, mot du jour, Avent) ;
+     découvrir », « Ton voyage » (billet ou carte de Poulpy) et le carnet du mois (saison de vent, mot du jour) ;
    - structure : le haut (date, salut, pastille, recherche) puis « Mes spots », « Bon aujourd’hui », « En <mois> »,
      « Cultures » ; ce qui est retiré de l’accueil ne s’y affiche plus, mais son code reste ;
    - démarrage : l’étape « feed » toujours signalée, rien d’ajouté ni de déplacé après le montage, hauteurs réservées ;
    - vie : entrée une seule fois, transform et opacity seulement, aucune boucle, rien en mouvement réduit ;
-   - Noël : les crochets de noel.css sont gardés, rien n’y est imité ; l’Avent du 1er au 24 décembre seulement ;
    - textes : aucun texte en dur hors de la chaîne de traduction ;
    - passe d’amélioration du 23 novembre : fond crème, noms entiers, salut et pastille sur une ligne, illustrations,
      rangée du mois tenue dans sa colonne, vie après l’entrée (défilement, retour, conditions rafraîchies). */
@@ -34,9 +33,9 @@ function webp(file) {
 }
 
 /* ---------- Modèle pur ---------- */
-test('ordre de la v2 : deux colonnes, quatre rubriques et l’Avent ; lues l’une après l’autre sur téléphone', () => {
-  assert.deepEqual(L.V2, [['mesSpots', 'bon'], ['avent', 'mois', 'cultures']]);
-  assert.deepEqual(L.V2.flat(), ['mesSpots', 'bon', 'avent', 'mois', 'cultures']);
+test('ordre de la v2 : deux colonnes, trois rubriques ; lues l’une après l’autre sur téléphone', () => {
+  assert.deepEqual(L.V2, [['mesSpots', 'bon'], ['mois', 'cultures']]);
+  assert.deepEqual(L.V2.flat(), ['mesSpots', 'bon', 'mois', 'cultures']);
   /* L’ancien fil reste décrit (code gardé). */
   assert.ok(L.ORDER.includes('pourtoi') && L.FOLDED.includes('planete'));
 });
@@ -55,9 +54,9 @@ test('accueil v17 : rubriques, rotation du jour, saison, billet, saison de vent,
   assert.deepEqual(L.ticket({ trip: { id: 't' }, when: { state: 'undated', days: null } }), { state: 'undated', big: null });
   assert.equal(L.ticket({ trip: { id: 't' }, when: { state: 'past', days: null } }), null);
   assert.deepEqual(L.windyMonths([60, 55, 49, 10, null, 0, 0, 0, 0, 0, 51, 50]), [0, 1, 10, 11], 'un jour sur deux au moins');
-  assert.deepEqual(L.carnet({ vent: true, mot: true, avent: true }), ['vent', 'mot', 'avent']);
-  assert.deepEqual(L.carnet({ vent: false, mot: true, avent: false }), ['mot'], 'hors décembre : pas d’Avent');
-  assert.deepEqual(L.carnet({ vent: true, mot: false, avent: false }), ['vent']);
+  assert.deepEqual(L.carnet({ vent: true, mot: true }), ['vent', 'mot']);
+  assert.deepEqual(L.carnet({ vent: false, mot: true }), ['mot']);
+  assert.deepEqual(L.carnet({ vent: true, mot: false }), ['vent']);
 });
 
 test('salut : « Bonjour » le jour, « Bonsoir » le soir ; l’après-midi a son salut hors du français', () => {
@@ -180,9 +179,9 @@ test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les p
   assert.match(r, /Layout\?\.V17/);
   assert.match(r, /heroSlides\(\)\.forEach\(x=>used\.add\(x\.s\.id\)\)/, 'les destinations du haut ne reviennent pas plus bas');
   /* Retiré de l’accueil : aucun de ces blocs n’est rendu par la v2… */
-  assert.doesNotMatch(r, /noelSection|forYouSection|planCard|surfCard|worldCard|plusSection|culturesSection|rail\(|moods\(|heroBox/);
+  assert.doesNotMatch(r, /forYouSection|planCard|surfCard|worldCard|plusSection|culturesSection|rail\(|moods\(|heroBox/);
   /* …mais leur code reste. */
-  for (const f of ['heroBox', 'forYouSection', 'noelSection', 'plusSection', 'worldCard', 'planCard', 'surfCard', 'moods', 'quickRow']) assert.ok(feed.includes('function ' + f + '('), 'code gardé : ' + f);
+  for (const f of ['heroBox', 'forYouSection', 'plusSection', 'worldCard', 'planCard', 'surfCard', 'moods', 'quickRow']) assert.ok(feed.includes('function ' + f + '('), 'code gardé : ' + f);
   /* Les blocs des autres scripts (Ton espace, immersion, nouveautés, Poulpy) : places réservées cachées. */
   assert.match(r, /<div class="ac-off" hidden>\$\{Object\.keys\(OWNED\)\.map\(slot\)\.join\(''\)\}<\/div>/);
   assert.match(css, /\.ocean-v2 #home \.ac-off\{display:none!important\}/);
@@ -249,16 +248,8 @@ test('« Les pays à découvrir », « Ton voyage » et le carnet : données du 
   assert.match(w, /monthOf\(m\)\?\.vent/);
   assert.match(w, /Normales NASA POWER 2010 à 2024/);
   assert.match(w, /des jours de \$\{mn\} avec du vent fort/);
-  /* Carnet : trois cartes au plus ; mot du jour et Avent côte à côte, à la même hauteur. */
+  /* Carnet : la saison de vent, puis le mot du jour. */
   assert.match(fn('carnetSection'), /Layout\?\.carnet\?Layout\.carnet\(/);
-  assert.match(css, /\.ocean-v2 \.ac-cult\.is-mini\{box-sizing:border-box;height:250px/);
-  assert.match(css, /\.ocean-v2 \.ac-avent-mini\{[^}]*height:250px/);
-  /* Plus de bande vide : l’Avent montre ses 24 cases (ouvertes, du jour, à venir) ; le mot du jour fermé montre sa
-     question en entier. */
-  assert.match(fn('adventMini'), /<span class="ac-avent-days" aria-hidden="true">\$\{days\.map\(c=>`<i class="is-\$\{c\.state\}\$\{opened\[c\.day\]\?' is-open':''\}" data-ac-avent-day="\$\{c\.day\}"><\/i>`\)\.join\(''\)\}<\/span>/);
-  assert.match(fn('openDoor'), /\[data-ac-avent-day="\$\{day\}"\]/);
-  assert.match(css, /\.ocean-v2 \.ac-avent-days\{display:grid;grid-template-columns:repeat\(8,minmax\(0,1fr\)\)/);
-  assert.match(css, /\.ocean-v2 \.ac-cult\.is-mini \.ac-quiz\[data-ac-quiz=closed\] \.cult-quiz-body:not\(\.is-done,\.is-wait\) \.cult-quiz-q\{position:static;[^}]*-webkit-line-clamp:5/);
   /* Billet : « 29 °C » ne se coupe jamais (espace insécable) ; à 320 px en espagnol, « Agua a » passe au-dessus du
      chiffre plutôt que de déborder sur le talon. */
   assert.match(fn('ticketHTML'), /`Eau \$\{`\$\{num\(tp\.n\)\}\\u00a0\$\{tp\.u\}`\}`/);
@@ -355,7 +346,7 @@ test('mot du jour : une carte, le jeu de cultures.js à hauteur fixe, et « Tour
   assert.match(c, /<div class="cult-quiz-body is-wait" data-cult-quiz-body aria-busy="true">/, 'place du jeu, remplie sur place par cultures.js (fillHome)');
   assert.match(c, /data-cult-quiz-meta/);
   assert.match(c, /<button type="button" class="ui-btn ac-guess" data-ac-guess>Deviner le pays<\/button>/);
-  assert.match(c, /\$\{mini\?'':`<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets\/ui\/tampon-vague\.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde<\/span>\$\{CHEVRON\}<\/button>`\}/);
+  assert.match(c, /<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets\/ui\/tampon-vague\.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde<\/span>\$\{CHEVRON\}<\/button>/);
   assert.match(read('cultures-boot.js'), /if\(t\.hasAttribute\('data-cult-index'\)\)\{ensure\(\)\.then\(v=>v\.openIndex\(t\)\)/, 'data-cult-index ouvre le carnet de tampons');
   assert.equal((c.match(/class="ui-card/g) || []).length, 1, 'une seule carte');
   assert.doesNotMatch(c, /cult-rail|cardHTML|homePicks/, 'plus de rangée de pays sur l’accueil');
@@ -395,7 +386,7 @@ test('démarrage : l’étape « feed » est toujours signalée ; un seul montag
   /* Niveau changé : la rubrique « Bon aujourd’hui » est remplie à sa place (elle existe toujours, cachée sans candidat). */
   assert.match(fn('goodSection'), /<section class="ac-sec ac-good hf-foryou" data-hf="bon" aria-labelledby="acGoodT"\$\{inner\?'':' hidden'\}>/);
   assert.match(fn('relevelV2'), /sec\.innerHTML=inner;sec\.hidden=!inner;/);
-  for (const f of ['fillGood', 'paintLive', 'syncMine', 'lateV2', 'syncTop', 'relevelV2', 'setMonth', 'fillPays', 'syncTrip', 'openDoor', 'pickHero']) assert.doesNotMatch(fn(f), /feed\.innerHTML|\.hf-feed'\)\.innerHTML/, f + ' ne refait pas le fil');
+  for (const f of ['fillGood', 'paintLive', 'syncMine', 'lateV2', 'syncTop', 'relevelV2', 'setMonth', 'fillPays', 'syncTrip', 'pickHero']) assert.doesNotMatch(fn(f), /feed\.innerHTML|\.hf-feed'\)\.innerHTML/, f + ' ne refait pas le fil');
   /* Données arrivées après la levée : seules les pastilles des cartes du mois changent. */
   assert.match(feed, /if\(!Boot\|\|!Boot\.lifted\)\{mount\(\);ready\(\);return;\}\n    if\(V2\)\{\n      lateV2\(\);/);
 });
@@ -423,7 +414,6 @@ test('aucun saut : places réservées pour les conditions, les lignes, les pasti
   assert.match(css, /\.ocean-v2 #home \.ac-hero\{--ac-hero-h:clamp\(500px,68svh,660px\)\}/);
   assert.match(css, /\.ocean-v2 \.ac-pays\{[^}]*height:236px/);
   assert.match(css, /\.ocean-v2 \.ac-fy\{[^}]*min-height:76px/);
-  assert.match(css, /\.ocean-v2 \.ac-top \.hf-noel-top\{[^}]*height:20px/);
   /* Chiffres : la largeur finale est gardée pendant qu’ils montent, calés à gauche. */
   assert.match(ui, /\.ocean-v2 \.ui-cond \.ui-n\{display:inline-block;text-align:start\}/);
   /* Images : paresseuses et décodées hors du fil principal sous le premier écran ; srcset de l’app. */
@@ -482,38 +472,13 @@ test('mouvement réduit : ni entrée, ni chiffres qui montent, ni fondu (réglag
   assert.match(read('design.css'), /animation:none!important/);
 });
 
-/* ---------- Noël ---------- */
-test('Noël : les crochets de noel.css sont gardés, rien n’y est imité ; l’Avent du 1er au 24 décembre seulement', () => {
-  /* Bandeau : mêmes éléments (.hf-noel-top, .hf-noel-garland, .hf-noel-title), posés sous le salut. */
-  assert.match(feed, /<div class="hf-noel-top"><span class="hf-noel-garland" aria-hidden="true"><\/span><p class="hf-noel-title">/);
-  assert.match(feed, /const head=V2&&\$\('\.ac-head',top\);if\(head\)head\.after\(t\.firstElementChild\);else top\.prepend\(t\.firstElementChild\);/);
-  /* Titres de section : .as-sec et h2 (flocons et houx de noel.css), .hf-avent, .cult-home, .hf-foryou. */
-  const noel = read('noel.css');
-  for (const hook of ['#home .as-sec::before', '#home .hf-avent .as-sec h2::after', '#home .cult-home>.as-sec h2::after', '.hf-noel-garland']) assert.ok(noel.includes(hook), 'noel.css : ' + hook);
+/* ---------- Titres de section ---------- */
+test('titres de section : .as-sec et h2, .cult-home, .hf-foryou', () => {
   for (const f of ['mineSection', 'monthSection', 'paysSection', 'tripSection', 'carnetSection']) assert.match(fn(f), /<div class="as-sec ui-head[^"]*"[^>]*><h2 class="ui-title"/, f);
-  /* Le carnet du mois porte le houx (cult-home, et hf-avent en décembre). */
-  assert.match(fn('carnetSection'), /<section class="ac-sec ac-carnet cult-home\$\{avent\?' hf-avent':''\}"/);
-  /* Sur la photo du haut : le compte à rebours seul, sans guirlande (le décor ne passe jamais sur un lieu). */
-  assert.match(css, /\.ocean-v2 \.ac-top \.hf-noel-garland\{display:none\}/);
+  assert.match(fn('carnetSection'), /<section class="ac-sec ac-carnet cult-home"/);
   assert.match(fn('goodSection'), /<section class="ac-sec ac-good hf-foryou"/);
-  /* Marge au-dessus des titres : 30 px, la place des flocons (23 px) et du houx (25 px). */
   assert.match(css, /\.ocean-v2 \.ac-sec\{margin:calc\(var\(--ui-gap\) \+ 4px\) 0 0\}/);
   assert.match(ui, /--ui-gap:26px/);
-  /* Rien du décor n’est refait ici : ni image de Noël, ni règle sous html.ob-noel. */
-  assert.doesNotMatch(noComments(css) + noComments(ui.slice(ui.indexOf('Ajouts du 20 novembre'))), /ob-noel|assets\/noel|--noel-/);
-  /* Avent : une carte compacte, seulement quand le calendrier est ouvert (adventDays : du 1er au 24 décembre). */
-  const a = fn('adventMini');
-  assert.match(a, /const days=NM\.adventDays\(noel\.date\);if\(!days\)return '';/);
-  assert.doesNotMatch(a, /adventSoon/);
-  assert.match(a, /<div class="ui-card ac-avent-mini ac-in"/);
-  assert.match(fn('openDoor'), /NM\.adventPick\(day,y,aventPool\(\),opened\)/, 'même tirage qu’avant, jamais deux fois le même spot');
-  /* Les spots au soleil (saison et eau d’au moins 24 °C) : calculés au toucher ; la carte ne dépend que de la date. */
-  assert.match(fn('aventPool'), /NM\.sunnySpots\(aventAll,\{seasons,sea:\(s,mm\)=>val\(s,'sea',mm\),scores,month:NM\.railMonth\(noel\.date\)\}\)/);
-  assert.match(a, /if\(!noel\.on\|\|!NM\)return '';/);
-  const NM = require('../noel-model.js');
-  assert.equal(NM.adventDays(new Date(2026, 10, 30, 12)), null, '30 novembre : pas de carte');
-  assert.equal(NM.adventDays(new Date(2026, 11, 1, 12)).length, 24, '1er décembre : la carte');
-  assert.equal(NM.adventDays(new Date(2026, 11, 25, 12)), null);
 });
 
 /* ---------- Ordinateur ---------- */
@@ -535,7 +500,7 @@ test('tablette (700 à 959 px) : une colonne de 640 px au centre', () => {
 test('textes : chaque texte de la v2 est une clé du dictionnaire, traduite en anglais et en espagnol', () => {
   const fr = new Set(JSON.parse(read('locales/source/fr.json'))), en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
   const keys = ['Mes spots', 'Modifier', 'Tout voir', 'En saison', 'Pour toi aujourd’hui', 'Mot du jour', 'Deviner le pays', 'Tour du monde',
-    'Où veux-tu aller ?', 'Calendrier de l’Avent', 'Mon sport', 'Modifier mon sport et mon niveau', 'Danger {0} sur 4', 'Trouve ton spot', 'Bonjour', 'Bonsoir', 'Bon après-midi',
+    'Où veux-tu aller ?', 'Mon sport', 'Modifier mon sport et mon niveau', 'Danger {0} sur 4', 'Trouve ton spot', 'Bonjour', 'Bonsoir', 'Bon après-midi',
     'Découvrir le spot', 'Eau en {0}', 'En saison de {0} à {1}', 'En saison d’{0} à {1}', 'En saison en {0}', 'En saison toute l’année', 'Photo : {0}', 'Ce mois-ci', 'Destinations du mois',
     'Où partir en', 'Choisis un mois', '{0} spots en saison dans {1} pays', 'Les pays à découvrir', 'Le plus de spots en saison en {0}', '{0} spots en saison', 'Les {0} pays', 'Par continent, avec leurs spots',
     'Ton voyage', 'Voyages', 'Du {0} au {1}', 'Départ le {0}', 'Eau {0}', 'jours', 'Jour', 'À dater', 'Où pars-tu cet hiver ?', 'Où pars-tu ce printemps ?', 'Où pars-tu cet été ?', 'Où pars-tu cet automne ?',

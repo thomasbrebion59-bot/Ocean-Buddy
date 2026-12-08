@@ -361,144 +361,7 @@
     },6000);
   }
   const body=()=>document.body;
-
-  /* ---------- Mode Noël (noel-model.js) ----------
-     Du 15 novembre au 6 janvier (date de l’appareil) : un titre de saison sous une fine guirlande, des paillettes dorées
-     posées une fois sur le haut de l’accueil (dessin fixe, sous le contenu), la rangée « Noël au soleil » et le calendrier
-     de l’Avent (du 1er au 24 décembre ; avant, une carte annonce son ouverture). html.ob-noel donne au reste de
-     l’interface ses touches dorées et ses illustrations (noel.css). Le décor est FIXE : rien ne bouge, rien ne tombe,
-     rien ne clignote, aucune boucle d’animation (décision du fondateur : le décor ne doit jamais gêner l’utilisation).
-     Bandeau et calque posés avec l’ouverture, rangée et Avent avec le fil : tout est en place sous le rideau, à hauteur
-     fixe (home-feed.css). Hors mode, rien n’est créé ni écouté. Réglage « Ambiance de Noël » : localStorage oceanbuddy_noel. */
-  const NM=window.NoelModel;
-  const noelStored=()=>{try{return localStorage.getItem(NM.STORE);}catch(_){return null;}};
-  const noelState=()=>NM?NM.state({now:new Date(),search:location.search,stored:noelStored()}):{on:false,period:false,forced:null};
-  let noel=noelState(),noelIds=[];
-  /* Essai avec une date forcée (?saison=noel&jour=…) : l’en-tête de l’accueil (app-shell.js, chargé après) affiche la même date. */
-  if(noel.forced==='noel'&&noel.period)window.OB_NOEL_TODAY=noel.date;
-  function noelTitle(){
-    const g=NM.greeting(noel.date);if(!g)return '';
-    if(g.kind==='countdown')return g.n===1?'Plus qu’un jour avant Noël':`Plus que ${g.n} jours avant Noël`;
-    return g.kind==='noel'?'Joyeux Noël':g.kind==='fetes'?'Belles fêtes':'Bonne année';
-  }
-  /* Guirlande : une bande vide, l’illustration est posée par noel.css (sous html.ob-noel), fixe. */
-  function noelTop(){
-    return `<div class="hf-noel-top"><span class="hf-noel-garland" aria-hidden="true"></span><p class="hf-noel-title">${esc(noelTitle())}</p></div>`;
-  }
-  /* Bandeau et calque des paillettes : ajoutés ou retirés selon le mode (au montage, ou quand le réglage change). */
-  function syncNoel(){
-    document.documentElement.classList.toggle('ob-noel',!!noel.on);
-    const top=$('.hf-top',home);if(!top)return;
-    const band=$('.hf-noel-top',top);
-    /* Interface v2 : le compte à rebours est une ligne discrète sous le salut (ui-accueil.css), plus un bandeau en tête. */
-    if(noel.on&&!band){const t=document.createElement('div');t.innerHTML=noelTop();const head=V2&&$('.ac-head',top);if(head)head.after(t.firstElementChild);else top.prepend(t.firstElementChild);}
-    else if(!noel.on&&band)band.remove();
-    if(noel.on&&!sky){
-      sky=document.createElement('canvas');sky.className='hf-noel-sky';sky.setAttribute('aria-hidden','true');
-      /* Juste après le fond d’ambiance, sinon tout en tête de l’accueil : jamais entre le grand titre (.as-large) et
-         l’ouverture (.hf-top). Posé entre les deux, il faisait déplacer l’ouverture par order() au montage, ce qui rejouait
-         son entrée (fadeUp, base.css) : sur le site, l’en-tête restait transparent juste après la levée du rideau. */
-      const amb=home.querySelector(':scope>.hf-ambient');if(amb)amb.after(sky);else home.prepend(sky);
-      watchSky();
-    }else if(!noel.on&&sky){stopSky();sky.remove();sky=null;}
-  }
-  /* Rangée « Noël au soleil » : bonne saison ET eau ≥ 24 °C (normales NOAA), triée par score photo. */
-  function noelSection(pool,used){
-    noelIds=[];
-    if(!noel.on||!NM||!seasons||!lite)return '';
-    const m=NM.railMonth(noel.date);
-    const list=NM.sunnySpots(pool,{seasons,sea:(s,mm)=>val(s,'sea',mm),scores,month:m});
-    noelIds=list.map(s=>s.id);
-    const cards=pick(list,{n:10,perCountry:1,used}).map(s=>card(s,{data:'sea',month:m})).filter(Boolean);
-    if(cards.length<3){noelIds=[];return '';}
-    /* Deux blocs distincts : le calendrier de l’Avent (sa propre section, hors .hf-sec pour que les « Envies du moment »
-       viennent après la rangée), puis la rangée « Noël au soleil » (titre, sous-titre, cartes). */
-    return `${advent()}<section class="hf-sec hf-noel" data-hf="noel" aria-label="Noël au soleil">
-      <div class="as-sec"><h2>Noël au soleil<small>${m===11?'Eau à 24 °C ou plus en décembre (normales NOAA, valeur indicative) et bonne saison selon nos carnets.':'Eau à 24 °C ou plus en janvier (normales NOAA, valeur indicative) et bonne saison selon nos carnets.'}</small></h2></div>
-      <div class="hf-rail" role="list">${cards.join('')}</div>
-    </section>`;
-  }
-  /* Calendrier de l’Avent : 24 cases ; les jours passés et la case du jour s’ouvrent, les jours futurs restent fermés. */
-  const aventYear=()=>noel.date.getFullYear();
-  const aventOpened=()=>{try{return NM.readOpened(localStorage.getItem(NM.AVENT),aventYear());}catch(_){return {};}};
   const shortName=s=>String(s.name).split(' — ')[0];
-  function aventCase(c,opened){
-    if(c.state==='future')return `<button type="button" class="hf-avent-day is-future" disabled aria-label="Case du ${c.day} décembre, pas encore ouverte"><b>${c.day}</b></button>`;
-    const s=opened[c.day]&&SPOTS.find(x=>x.id===opened[c.day]),p=s&&photo(s),today=c.state==='today'?' is-today':'';
-    if(p)return `<button type="button" class="hf-avent-day is-open${today}" data-hf-avent="${c.day}" aria-label="Case du ${c.day} décembre, déjà ouverte : ${esc(shortName(s))}"><img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async"><b>${c.day}</b></button>`;
-    return `<button type="button" class="hf-avent-day${today}" data-hf-avent="${c.day}" aria-label="${today?`Case du jour, ${c.day} décembre : ouvrir le spot surprise`:`Case du ${c.day} décembre : ouvrir le spot surprise`}"><b>${c.day}</b></button>`;
-  }
-  function advent(){
-    if(noelIds.length<3)return '';
-    /* Avant le 1er décembre : même en-tête, et une carte à la place de la rangée (même hauteur). */
-    if(NM.adventSoon(noel.date))return `<section class="hf-avent" data-hf-avent-sec aria-label="Calendrier de l’Avent"><div class="as-sec"><h2>Calendrier de l’Avent<small>Une case par jour du 1er au 24 décembre : un spot au soleil à découvrir.</small></h2></div>
-      <div class="hf-avent-row"><p class="hf-avent-soon">Le calendrier de l’Avent ouvre le 1er décembre</p></div></section>`;
-    const days=NM.adventDays(noel.date);if(!days)return '';
-    const opened=aventOpened();
-    return `<section class="hf-avent" data-hf-avent-sec aria-label="Calendrier de l’Avent"><div class="as-sec"><h2>Calendrier de l’Avent<small>Une case par jour jusqu’au 24 décembre : un spot au soleil à découvrir.</small></h2></div>
-      <div class="hf-avent-row" role="group" aria-label="Calendrier de l’Avent">${days.map(c=>aventCase(c,opened)).join('')}</div></section>`;
-  }
-  /* La case du jour reste visible dans la rangée (défilement horizontal de la rangée seulement, jamais la page). */
-  function aventToday(){
-    const row=home.querySelector('.hf-avent-row'),on=row?.querySelector('.is-today');
-    if(row&&on)row.scrollLeft=Math.max(0,on.offsetLeft-row.clientWidth/2+on.offsetWidth/2);
-  }
-  /* Ouvrir une case : tirage déterministe du jour (jamais deux fois le même spot), mémorisé, puis la fiche du spot. */
-  function openAvent(btn){
-    if(!NM||!noel.on)return;
-    const day=+btn.dataset.hfAvent,y=aventYear(),days=NM.adventDays(noel.date);
-    if(!days||!days[day-1]||days[day-1].state==='future')return;
-    const opened=aventOpened(),id=NM.adventPick(day,y,aventPool(),opened);if(!id)return;
-    if(opened[day]!==id){opened[day]=id;try{localStorage.setItem(NM.AVENT,NM.writeOpened(opened,y));}catch(_){}}
-    const s=SPOTS.find(x=>x.id===id),p=s&&photo(s);
-    if(p&&!btn.classList.contains('is-open')){
-      const img=document.createElement('img');img.alt='';img.decoding='async';img.src=p.thumb;
-      btn.prepend(img);btn.classList.add('is-open');btn.setAttribute('aria-label',`Case du ${day} décembre, déjà ouverte : ${shortName(s)}`);
-    }
-    if(typeof vibrate==='function')vibrate(8);
-    if(typeof openSpot==='function')openSpot(id);
-  }
-  /* Paillettes : un dessin FIXE (une trentaine de points posés une fois, positions tirées d’une graine : les mêmes à chaque
-     ouverture), seulement sur le haut de l’accueil, SOUS le contenu (z-index -1, home-feed.css). Aucune boucle
-     d’animation, aucun requestAnimationFrame : le calque n’est redessiné que si sa taille change (rotation, retour sur
-     l’accueil, fenêtre) ou si la couleur du sport change (après la transition du thème). */
-  let sky=null,skyCtx=null,skyW=0,skyH=0,skyRO=null,skyBound=false,skyTimers=[];
-  function skyRand(seed){let x=seed>>>0||1;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
-  function skyDraw(){
-    if(!sky)return;
-    const w=sky.clientWidth,h=sky.clientHeight;if(!w||!h)return;
-    const r=Math.min(2,window.devicePixelRatio||1);
-    if(w!==skyW||h!==skyH||!skyCtx){skyW=w;skyH=h;sky.width=Math.round(w*r);sky.height=Math.round(h*r);skyCtx=sky.getContext('2d');}
-    const c=skyCtx;if(!c)return;
-    c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
-    const cs=getComputedStyle(document.documentElement),cols=[cs.getPropertyValue('--t-sun').trim()||'gold',cs.getPropertyValue('--t-on-main').trim()||'white'];
-    const R=skyRand(2611),n=Math.max(16,Math.min(40,Math.round(w/14)));
-    for(let i=0;i<n;i++){
-      const x=R()*w,y=R()*h,rad=.8+R()*1.5,k=.4+.6*R(),a=.45+R()*.45,gold=R()<.72;
-      c.globalAlpha=a;c.fillStyle=cols[gold?0:1];
-      c.beginPath();c.ellipse(x,y,rad*k,rad,0,0,6.2832);c.fill();
-    }
-    c.globalAlpha=1;
-  }
-  function stopSky(){skyRO?.disconnect();skyRO=null;skyTimers.forEach(clearTimeout);skyTimers=[];skyCtx=null;skyW=skyH=0;}
-  function watchSky(){
-    if(!sky)return;
-    skyRO?.disconnect();
-    if(window.ResizeObserver){skyRO=new ResizeObserver(skyDraw);skyRO.observe(sky);}else skyDraw();
-    if(skyBound)return;skyBound=true;
-    /* Le thème d’un sport change par transition CSS : on relit les couleurs après, une fois. */
-    document.addEventListener('ocean:sport',()=>{skyTimers.forEach(clearTimeout);skyTimers=[700,1800].map(ms=>setTimeout(skyDraw,ms));});
-  }
-  /* Réglage « Ambiance de Noël » : proposé seulement pendant la période (ou en essai), activé par défaut. */
-  const noelRow=document.getElementById('setNoelRow'),noelBox=document.getElementById('setNoel');
-  if(NM&&noelRow&&noelBox&&noel.period){
-    noelRow.hidden=false;noelBox.checked=noel.on;
-    noelBox.addEventListener('change',()=>{
-      try{localStorage.setItem(NM.STORE,noelBox.checked?'on':'off');}catch(_){}
-      noel=noelState();if(built)mount();else syncNoel();
-    });
-  }
-  /* ---------- Fin du mode Noël ---------- */
 
   /* ---------- « Pour toi aujourd’hui » (spot-rank-model.js) ----------
      Trois spots pour le sport et le niveau enregistrés : à ton niveau d’abord (jamais un spot déconseillé par la jauge de
@@ -554,7 +417,7 @@
     if(picks.length)return picks.map(fyRow).join('');
     return `<p class="hf-fy-empty">Pas encore de spot pour ce choix. <button type="button" data-hf-profile>Change ton sport ou ton niveau</button></p>`;
   }
-  /* used : spots déjà montrés plus haut (Noël) ; les trois spots choisis ne reviennent pas dans les rangées suivantes. */
+  /* used : spots déjà montrés plus haut ; les trois spots choisis ne reviennent pas dans les rangées suivantes. */
   function forYouSection(used){
     if(!Rank)return '';
     const picks=Rank.forYou(SPOTS,rankCtx(),{n:3,perCountry:1,used});
@@ -620,8 +483,8 @@
        - « Bon aujourd’hui » : trois spots en saison pour ton sport et ton niveau, ceux qui ont un créneau d’abord ;
        - « En <mois> » : une rangée de photos (eau du mois, activité) ;
        - « Cultures » : le mot du jour et l’entrée vers le tour du monde.
-     Le calendrier de l’Avent s’y glisse du 1er au 24 décembre. Tout le reste (spot de rêve, « Pour toi aujourd’hui »,
-     Noël au soleil, Ton espace, « Plus d’idées », planète, immersion, mini-jeu, Poulpy) n’est plus affiché ici : le code
+     Tout le reste (spot de rêve, « Pour toi aujourd’hui »,
+     Ton espace, « Plus d’idées », planète, immersion, mini-jeu, Poulpy) n’est plus affiché ici : le code
      plus haut reste, pour les écrans qui les reprendront.
      Montage : le haut dès l’exécution du script, les rubriques une fois (mount), sous le rideau. Ensuite seul le CONTENU de
      places réservées change, sur place et à hauteur fixe : conditions et verdicts (OceanVerdict, spot-verdict.js), lignes de
@@ -632,7 +495,7 @@
      plein cadre (topV2 : cinq destinations du mois, celle du jour d’abord, au geste seulement, un zoom lent unique à la
      levée), puis sur la feuille crème « Mes spots » compact (seulement avec des favoris ou des spots vus), « Pour toi
      aujourd’hui » sur une ligne, « Où partir en <mois> » (le mois se touche), « Les pays à découvrir » (vers l’onglet
-     Pays), « Ton voyage » (billet ou carte de Poulpy) et le carnet du mois (saison de vent, mot du jour, Avent en décembre).
+     Pays), « Ton voyage » (billet ou carte de Poulpy) et le carnet du mois (saison de vent, mot du jour).
      Données connues avant tout chargement : assets/data/home-mois.js (scripts/build-home-ambient.py). Mêmes règles de
      démarrage : tout est posé sous le rideau, à hauteur fixe ; ensuite seul le contenu de places réservées change. */
   const V2=document.body.classList.contains('ocean-v2');
@@ -646,7 +509,7 @@
 
   /* ---------- Haut : date, salut, pastille sport et niveau ---------- */
   function dateText(){
-    const t=fmt('dlong',()=>new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'})).format(window.OB_NOEL_TODAY||new Date());
+    const t=fmt('dlong',()=>new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'})).format(new Date());
     return t.charAt(0).toUpperCase()+t.slice(1);
   }
   function helloText(){
@@ -673,7 +536,7 @@
      Cinq destinations du mois (assets/data/home-mois.js, scripts/build-home-ambient.py) : en saison, eau chaude, vraie
      photo de paysage. Celle du jour en premier (jour du mois modulo 5, même calcul que le préchargement de index.html) ;
      on passe aux autres AU GESTE seulement (balayage, points, liste sur ordinateur), jamais de défilement automatique.
-     Sur la photo : la date, le salut, le compte à rebours de Noël, la pastille « sport, niveau » et la recherche en haut ;
+     Sur la photo : la date, le salut, la pastille « sport, niveau » et la recherche en haut ;
      en bas, la saison, le nom, le pays (sa page), l’eau du mois et « Découvrir le spot ». Tout est connu au montage, sans
      attendre de données : la photo et ses textes sont posés dès l’exécution du script, à hauteur fixe (ui-accueil.css). */
   const HM=window.OB_HOME_MOIS||null;
@@ -1216,20 +1079,19 @@
      Vie : le mot se pose, les trois réponses arrivent l’une après l’autre, le tampon du résultat s’imprime et la photo
      se pose (ui-accueil.css, selon data-ac-quiz et data-ac-move) ; rien en mouvement réduit. */
   const CHEVRON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  /* Carte du mot du jour (carnet du mois). En décembre, à côté de l’Avent, elle se fait petite (is-mini, ui-accueil.css) :
-     le cadre en haut, le mot, puis le bouton, les trois réponses l’une sous l’autre ou le résultat, à hauteur fixe. */
-  function wordCard(mini){
+  /* Carte du mot du jour (carnet du mois). Le cadre en haut, le mot, puis le bouton, les trois réponses l’une sous l’autre ou le résultat, à hauteur fixe. */
+  function wordCard(){
     const C=window.OceanCultures;if(!C)return '';
     const view=C._view||null;
     /* Fil remonté (sport, langue) alors que la vue est déjà chargée : elle remplit tout de suite. */
     if(view)setTimeout(()=>{try{view.fillHome?.();}catch(_){}},0);
     const quiz=view?.quizHTML?.()||'<div class="cult-quiz-body is-wait" data-cult-quiz-body aria-busy="true"><p class="cult-quiz-word"><i class="cult-skel"></i></p><p class="cult-quiz-q"></p></div>';
-    return `<div class="ui-card ac-cult${mini?' is-mini':''} ac-in"${rise(2)}>
+    return `<div class="ui-card ac-cult ac-in"${rise(2)}>
         <section class="cult-quiz ac-quiz" data-cult-quiz data-ac-quiz="wait" aria-label="Mot du jour">
           <span class="ac-quiz-pic" aria-hidden="true"><img class="ac-quiz-art" src="assets/ui/tour-du-monde.webp" alt="" width="600" height="600" loading="lazy" decoding="async"><img data-ac-quiz-img alt="" decoding="async"></span>
           <div class="ac-quiz-main" data-ac-quiz-main><div class="cult-quiz-head"><span class="ui-label">Mot du jour</span><span class="cult-quiz-meta" data-cult-quiz-meta></span></div>${quiz}<button type="button" class="ui-btn ac-guess" data-ac-guess>Deviner le pays</button></div>
         </section>
-        ${mini?'':`<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde</span>${CHEVRON}</button>`}
+        <button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde</span>${CHEVRON}</button>
       </div>`;
   }
   /* État de la carte, lu sur le jeu posé par cultures.js : en attente, fermé, ouvert (trois réponses), résultat. */
@@ -1282,50 +1144,8 @@
     window.OceanCultures?.ensure?.().then(()=>{syncQuiz();box.querySelector('[data-cult-choice]')?.focus({preventScroll:true});}).catch(()=>{window.OceanCultures?.offline?.();});
   }
 
-  /* ---------- Calendrier de l’Avent : une carte compacte, du 1er au 24 décembre seulement ---------- */
-  /* La carte ne dépend que de la date (posée même si les saisons ou les normales arrivent après la levée) ; les spots au
-     soleil du tirage (saison et eau d’au moins 24 °C) sont calculés au toucher, quand les données sont là. */
-  let aventAll=[];
-  function aventPool(){
-    if(!noelIds.length&&seasons&&lite)noelIds=NM.sunnySpots(aventAll,{seasons,sea:(s,mm)=>val(s,'sea',mm),scores,month:NM.railMonth(noel.date)}).map(s=>s.id);
-    return noelIds;
-  }
-  function adventMini(all){
-    noelIds=[];aventAll=all;
-    if(!noel.on||!NM)return '';
-    const days=NM.adventDays(noel.date);if(!days)return '';
-    const day=(days.find(c=>c.state==='today')||days.filter(c=>c.state!=='future').pop()||{}).day;if(!day)return '';
-    /* Les 24 cases en petite grille (8 × 3) : celles déjà ouvertes, celle du jour, celles à venir. Elle remplit la carte
-       à côté du mot du jour (même hauteur fixe) et dit où on en est mieux qu’une barre. */
-    const opened=aventOpened();
-    return `<div class="ui-card ac-avent-mini ac-in"${rise(3)} data-ac-avent>
-        <div class="ac-avent-head"><span class="ac-door" data-ac-door>${doorHTML(day)}</span><p class="ac-avent-t">Calendrier de l’Avent</p></div>
-        <span class="ac-avent-days" aria-hidden="true">${days.map(c=>`<i class="is-${c.state}${opened[c.day]?' is-open':''}" data-ac-avent-day="${c.day}"></i>`).join('')}</span>
-        <p class="ac-avent-n">${esc(`Jour ${day} sur 24`)}</p>
-        <button type="button" class="ui-btn ac-avent-go" data-ac-avent-go="${day}">Ouvrir la case</button>
-      </div>`;
-  }
-  /* Case du jour : son numéro, et la photo du spot une fois ouverte. */
-  function doorHTML(day){
-    const id=aventOpened()[day],s=id&&spotOf(id),p=s&&photo(s);
-    return `${p?`<img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async">`:''}<b>${day}</b>`;
-  }
-  /* « Ouvrir la case » : tirage du jour (noel-model.js, jamais deux fois le même spot), mémorisé, puis la fiche du spot.
-     La case prend sa photo sur place. */
-  function openDoor(day){
-    if(!NM||!noel.on)return;
-    const y=aventYear(),days=NM.adventDays(noel.date);
-    if(!days||!days[day-1]||days[day-1].state==='future')return;
-    const opened=aventOpened(),id=NM.adventPick(day,y,aventPool(),opened);if(!id)return;
-    if(opened[day]!==id){opened[day]=id;try{localStorage.setItem(NM.AVENT,NM.writeOpened(opened,y));}catch(_){}}
-    const door=$('[data-ac-door]',home);if(door){door.innerHTML=doorHTML(day);door.classList.toggle('is-open',!!door.querySelector('img'));}
-    $(`[data-ac-avent-day="${day}"]`,home)?.classList.add('is-open');
-    if(typeof vibrate==='function')vibrate(8);
-    if(typeof openSpot==='function')openSpot(id);
-  }
-
-  /* ---------- Le carnet du mois (accueil v17) : trois cartes au plus ----------
-     Une saison de vent (grand chiffre et ruban des mois), puis le mot du jour et, en décembre, l’Avent côte à côte
+  /* ---------- Le carnet du mois (accueil v17) : deux cartes ----------
+     Une saison de vent (grand chiffre et ruban des mois), puis le mot du jour
      (HomeLayout.carnet). La saison de vent vient de assets/data/home-mois.js : des spots de kitesurf ou de windsurf en
      saison, où le vent fort souffle le plus souvent ce mois-ci (normales NASA POWER), un par jour. */
   function windCard(){
@@ -1349,13 +1169,13 @@
       </button>`;
   }
   function carnetSection(all){
-    const vent=windCard(),avent=adventMini(all),cards=Layout?.carnet?Layout.carnet({vent:!!vent,mot:!!window.OceanCultures,avent:!!avent}):['vent','mot','avent'];
-    const mot=cards.includes('mot')?wordCard(!!avent&&cards.includes('avent')):'';
-    if(!vent&&!mot&&!avent)return '';
-    return `<section class="ac-sec ac-carnet cult-home${avent?' hf-avent':''}" data-hf="carnet" aria-labelledby="acCarnetT">
+    const vent=windCard(),cards=Layout?.carnet?Layout.carnet({vent:!!vent,mot:!!window.OceanCultures}):['vent','mot'];
+    const mot=cards.includes('mot')?wordCard():'';
+    if(!vent&&!mot)return '';
+    return `<section class="ac-sec ac-carnet cult-home" data-hf="carnet" aria-labelledby="acCarnetT">
       <div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acCarnetT">Le carnet du mois</h2></div>
       ${cards.includes('vent')?vent:''}
-      <div class="ac-duo${mot&&avent?' is-duo':''}">${mot}${cards.includes('avent')?avent:''}</div>
+      <div class="ac-duo">${mot}</div>
     </section>`;
   }
 
@@ -1521,14 +1341,12 @@
     const used=new Set();
     const all=bright(daily(SPOTS.filter(s=>photo(s)),'pool'));
     /* Rangées filtrées par le sport choisi (« Tous » : tout le catalogue) ; une rangée de moins de 3 cartes disparaît
-       (pas de « Belle houle » pour un plongeur). Le mode Noël garde tout le catalogue : les cases de l’Avent ne
-       changent pas avec le sport. */
+       (pas de « Belle houle » pour un plongeur). */
     const sp=curSport(),pool=sp==='all'?all:all.filter(s=>has(s,sp));
     const m=new Date().getMonth();
-    /* Les blocs sont calculés dans l’ordre historique (Noël, « Pour toi », le mois, les données, les collections) pour
+    /* Les blocs sont calculés dans l’ordre historique (« Pour toi », le mois, les données, les collections) pour
        garder les mêmes spots (un spot n’apparaît qu’une fois sur la page), puis posés dans l’ordre de HomeLayout.ORDER. */
     const B={},plus=[];
-    B.noel=noelSection(all,used);
     B.pourtoi=forYouSection(used);
     if(seasons){
       /* Saison qui commence ce mois-ci d’abord, puis saison en cours ; les saisons courtes passent devant « toute l’année ». */
@@ -1566,13 +1384,13 @@
     for(const k of Object.keys(OWNED))B[k]=slot(k);
     /* Moins d’informations d’un coup : ORDER = sections visibles, FOLDED = blocs repliés sous « Plus d’idées de départ »
        (les places réservées des autres scripts y sont aussi : ils s’y posent sans rien décaler, la section est fermée). */
-    const ORDER=Layout?.ORDER||['pourtoi','noel','mois','cultures','espace','plus'];
+    const ORDER=Layout?.ORDER||['pourtoi','mois','cultures','espace','plus'];
     const FOLDED=Layout?.FOLDED||['plan','planete','envies','immersion','donnees','collections','nouveautes','jeu','poulpy'];
     B.plus=plusSection(FOLDED.map(k=>B[k]||'').filter(Boolean));
     return ORDER.map(k=>B[k]||'').join('');
   }
 
-  /* Ordre (HomeLayout.ORDER) : ouverture (recherche, raccourcis, activités, spots de rêve), « Pour toi », Noël, le mois,
+  /* Ordre (HomeLayout.ORDER) : ouverture (recherche, raccourcis, activités, spots de rêve), « Pour toi », le mois,
      « Quand ? », ton espace, la planète, les envies, l’immersion, les données, le repli, les nouveautés, le jeu, Poulpy.
      home-feed.js est le seul à ordonner l’accueil, une fois, au montage (sous le rideau de démarrage). */
   function order(){
@@ -1593,12 +1411,12 @@
     const tmp=document.createElement('div');tmp.innerHTML=hero();
     const q=$('[data-hf-quick]',tmp);if(q)q._obHtml=quickHtml();
     ($('.as-large',home)||home.firstElementChild)?.after(tmp.firstElementChild);
-    home.classList.add('hf-on');syncActs();syncNoel();
+    home.classList.add('hf-on');syncActs();
     /* Accueil v17 : la photo du haut passe sous la barre d’état ; ses textes deviennent clairs (app-shell.js). */
     try{window.OceanShell?.statusbar?.();}catch(_){}
   }
   function mount(){
-    mountHero();syncHero();syncNoel();
+    mountHero();syncHero();
     let feed=$('.hf-feed',home);
     if(!feed){feed=document.createElement('div');feed.className='hf-feed';$('.hf-top',home).after(feed);}
     /* Les sections posées par d’autres scripts (cockpit, immersion, nouveautés, Poulpy ; anciennes sections masquées)
@@ -1609,7 +1427,7 @@
     /* Envies du moment : quatre tuiles vers les collections (repliées plus bas), à leur place réservée. */
     const mark=feed.querySelector('[data-hf-slot="envies"]');
     if(mark){const mm=moods(feed);if(mm)mark.insertAdjacentHTML('afterend',mm);mark.remove();}
-    order();bindHero();watchPlanet();aventToday();syncQuick();built=true;builtSport=curSport();builtLevel=curLevel()||'';
+    order();bindHero();watchPlanet();syncQuick();built=true;builtSport=curSport();builtLevel=curLevel()||'';
     if(V2){syncTop();bindV2();if(!Boot||Boot.lifted)enterV2();}
   }
   /* Données arrivées après le montage : sous le rideau, le fil est remonté (invisible) ; après la levée, seules les
@@ -1666,16 +1484,12 @@
   home.addEventListener('click',e=>{
     /* Pays (page du pays) : cultures-boot.js s’en charge, au niveau du document. */
     if(e.target.closest('[data-cult-open],[data-cult-index],[data-cult-choice]'))return;
-    const av=e.target.closest('[data-hf-avent]');
-    if(av){openAvent(av);return;}
-    /* Accueil v17 : points et liste de la photo du haut, « Pour toi » déplié, pays, Poulpy, case de l’Avent. */
+    /* Accueil v17 : points et liste de la photo du haut, « Pour toi » déplié, pays, Poulpy. */
     const pk=e.target.closest('[data-ac-pick]');
     if(pk){pickHero(+pk.dataset.acPick);return;}
     if(e.target.closest('[data-ac-fy]')){toggleFy();return;}
     if(e.target.closest('[data-ac-pays-all]')){go('pays');return;}
     if(e.target.closest('[data-ac-ask]')){askPoulpy();return;}
-    const door=e.target.closest('[data-ac-avent-go]');
-    if(door){openDoor(+door.dataset.acAventGo);return;}
     if(e.target.closest('[data-ac-month]'))return;
     /* Interface v2 : pastille « sport, niveau », « Modifier » (tes favoris), « Trouver un spot », « Deviner le pays ». */
     if(e.target.closest('[data-ac-fresh]')){refreshNow();return;}

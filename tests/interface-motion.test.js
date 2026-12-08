@@ -12,7 +12,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const motionCss = read('motion.css'), motionJs = read('motion.js'), design = read('design.css'), app = read('app.js'), noel = read('noel.css');
+const motionCss = read('motion.css'), motionJs = read('motion.js'), design = read('design.css'), app = read('app.js');
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
 /* Corps d’un bloc CSS à partir de son ouverture (accolades équilibrées). */
@@ -229,19 +229,6 @@ test('traductions : aucun texte perdu ni fragment technique ajouté par la motio
 
 test('netteté : le thermomètre du héros prend la couleur du texte de sa pastille', () => {
   assert.match(read('app-shell.css'), /\.ocean-v2 #detail \.detail-hero \.dfact \.sd-ic\{color:inherit\}/);
-});
-
-/* ---------- Noël ---------- */
-test('Noël : pas de flocons sur la planète d’Explorer, pas de guirlande dans le grand titre', () => {
-  /* Plus de calque de neige sur la page : flocons et houx posés seulement au-dessus des titres de l’accueil (#home). */
-  const css = noel.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.doesNotMatch(css, /html\.ob-noel(?::has\([^)]*\))?::after/);
-  for (const m of css.matchAll(/([^{}]+)\{[^{}]*var\(--noel-(?:snow|holly)\)/g)) for (const sel of m[1].split(',')) assert.match(sel.trim(), /^html\.ob-noel #home /);
-  /* Barre du haut : aucune guirlande pendue sous la barre (elle passait sur le contenu qui défile) ni dans le grand titre ;
-     celle que la session principale posera doit rester DANS la barre (bottom >= 0), sous ses boutons (noel-v2/POUR-B7.md). */
-  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\.app-chrome(?:\s|::|$)/.test(m[1]) && /::after|::before/.test(m[1])) assert.doesNotMatch(m[2], /bottom:\s*-/, 'guirlande pendue sous la barre du haut : ' + m[1].trim());
-  /* Le décor de Noël est fixe : rien ne tombe, rien ne clignote, rien ne bouge (le fondateur : il ne doit pas gêner l’usage). */
-  assert.doesNotMatch(css, /@keyframes|animation|transition|will-change/);
 });
 
 /* ---------- Vol de la photo (carte vers fiche) : départ différé et robustesse ---------- */
