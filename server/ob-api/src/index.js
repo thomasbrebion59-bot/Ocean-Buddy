@@ -7,6 +7,7 @@
 // - Avis sur l'app : POST /api/v1/avis (src/avis.js, src/notify.js), anonyme, jamais rattaché à un compte.
 // - « Ils y étaient » (retours des membres sur les spots, photos, profil public, modération) : src/retours.js,
 //   contrat RETOURS-CONTRAT.md, fermé par défaut (RETOURS_OUVERTS).
+// - Connecteur pour les agents (serveur MCP en lecture seule, POST /api/v1/mcp) : src/mcp.js, fermé par défaut (MCP_OUVERT).
 // Règles : ~/Projects/REGLES-SECURITE-COMPTES.md ; plan : Ocean-Buddy-orga-docs/comptes/PLAN-COMPTE.md.
 
 import Model from "../../../account-sync-model.js";
@@ -15,6 +16,7 @@ import { supabaseIdentity, devIdentity, IdpError } from "./identity.js";
 import { supabaseKeepAlive } from "./keepalive.js";
 import { routeAvis, avisNuit, erreurAvis } from "./avis.js";
 import { routesRetours, instructionsSuppression, exportRetours, retoursNuit, effacerPhotosR2 } from "./retours.js";
+import { routesMcp } from "./mcp.js";
 export { Guard } from "./guard.js";
 
 const M = Model;
@@ -505,6 +507,8 @@ async function deleteAccount(ctx) {
 const avisPost = routeAvis({ json, limit, guardCall, readBody, HttpError, logEvent });
 // Retours des membres sur les spots (src/retours.js) : réponses {error} classiques, avec {raison} en plus pour certains refus.
 const RETOURS = routesRetours({ json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket });
+// Connecteur pour les agents (src/mcp.js, docs/agents/CONNECTEUR-MCP.md) : lecture seule, sans compte, fermé par défaut (MCP_OUVERT).
+const MCP = routesMcp({ json, limit, HttpError, logEvent, lireRetoursRoute: RETOURS["GET /api/v1/retours"][1] });
 
 const ROUTES = {
   "GET /api/v1/health": ["health", async (ctx) => json(200, { ok: true, mode: ctx.cfg.dev ? "essai-local" : "production" }), { csrf: false }],
@@ -523,6 +527,7 @@ const ROUTES = {
   "DELETE /api/v1/account": ["account_delete", deleteAccount],
   "POST /api/v1/avis": ["avis", avisPost, { okField: true }],
   ...RETOURS,
+  ...MCP,
 };
 
 /** Origines : liste fermée. Requêtes qui modifient : en-tête X-OB-CSRF + Origin autorisée, sauf app native (Bearer, sans Origin web). */

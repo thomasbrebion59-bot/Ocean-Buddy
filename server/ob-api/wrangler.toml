@@ -46,6 +46,12 @@ RETOURS_REGLES_VERSION = "2026-12"
 # Jour de l'ouverture publique (AAAA-MM-JJ). Vide = pas encore ouverte : tout profil créé reçoit le badge « Membre fondateur ».
 # Une fois rempli, seuls les comptes créés AVANT ce jour gardent le badge (à vie).
 OUVERTURE_PUBLIQUE = ""
+# Connecteur pour les agents (Claude, ChatGPT…) : serveur MCP en LECTURE SEULE sur POST /api/v1/mcp (src/mcp.js,
+# docs/agents/CONNECTEUR-MCP.md). Interrupteur : "1" = ouvert ; toute autre valeur = FERMÉ (503 mcp_ferme, rien n'est lu).
+# Sans compte ; limites par IP (Guard) ; retours des membres seulement s'ils sont ouverts (RETOURS_OUVERTS) et publiés.
+# Fermé tant que Thomas n'a pas donné son accord écrit. Après chaque changement du catalogue :
+# node server/ob-api/scripts/build-mcp-index.mjs (index public src/mcp-index.js).
+MCP_OUVERT = "0"
 # Secrets (JAMAIS dans ce fichier) :
 #   npx wrangler secret put SUPABASE_PUBLISHABLE_KEY   (clé publique sb_publishable_…, gardée côté serveur quand même)
 #   npx wrangler secret put SUPABASE_SECRET_KEY        (clé secrète sb_secret_… : seulement pour supprimer un compte)
