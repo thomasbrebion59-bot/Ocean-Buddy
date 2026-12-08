@@ -86,6 +86,10 @@ test('au moins cinq gestes font réagir Poulpy, sans aucun clip (repli CSS sur l
   w.fabImg.ajouts.length = 0;
   w.avancer(5000); w.emettre('ocean:voyage', { nombre: 0, avant: 1, etape: false }); assert.equal(w.fabImg.ajouts.length, 0, 'suppression : rien');
   w.avancer(5000); w.emettre('ocean:voyage', { nombre: 2 }); assert.ok(w.fabImg.ajouts.includes('ob-reagit--content'), 'sans « avant » : comparé au dernier relevé');
+  /* Forme du moteur M2 (trips.js) : « cree » réagit ; « supprime », « archive » et une frappe sans étape gagnée, jamais. */
+  w.fabImg.ajouts.length = 0;
+  w.avancer(5000); w.emettre('ocean:voyage', { raison: 'cree', id: 't9', nombre: 3 }); assert.ok(w.fabImg.ajouts.includes('ob-reagit--content'), 'voyage créé (M2)');
+  for (const raison of ['supprime', 'archive', 'modifie']) { w.fabImg.ajouts.length = 0; w.avancer(5000); w.emettre('ocean:voyage', { raison, id: 't9', nombre: 2 }); assert.equal(w.fabImg.ajouts.length, 0, raison + ' : rien'); }
   const src = read('poulpy.js');
   assert.doesNotMatch(src, /['"`]assets\/poulpy\/anim\//, 'aucun clip demandé');
   assert.doesNotMatch(src, /<video|\.webm|\.mp4/, 'aucun clip vidéo');

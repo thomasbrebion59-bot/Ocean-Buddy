@@ -8,7 +8,7 @@
   const DATA_URL_EN='assets/data/spot-guides.en.js?v=a1690ab7f923';
   const DATA_URL_ES='assets/data/spot-guides.es.js?v=fc0b99914217';
   /* Culture locale sourcée, par zone (scripts/build-culture-zones.cjs) : chargée à l’ouverture d’une fiche, jamais au démarrage. */
-  const ZONES_URL='assets/data/culture-zones.js?v=88e9076442cb';
+  const ZONES_URL='assets/data/culture-zones.js?v=f012e35f8a8d';
   /* Traductions des faits de culture locale (titre, texte, nom de zone) : une par langue, chargée avec la zone. */
   const ZONES_URL_I18N={en:'assets/data/culture-zones.en.js?v=72f3e61b3a91',es:'assets/data/culture-zones.es.js?v=8472aaee2fff'};
   /* Lieux autour du spot (OpenStreetMap) et niveau des prix par pays (Banque mondiale) : scripts/build-spot-extras.cjs,

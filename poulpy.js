@@ -101,9 +101,22 @@
       });
       D.addEventListener('ocean:tampon', () => W.setTimeout(() => react('content', { texte: texteAncien() || tr('Tampon posé dans ton passeport') }), 0));
       D.addEventListener('ocean:lecon-finie', e => react('content', { ancre: e.detail && e.detail.ancre, texte: tr('Leçon terminée') }));
-      /* app.js envoie {nombre, avant, etape} : nouveau voyage (le nombre monte) ou nouvelle étape. Jamais à la suppression. */
+      /* trips.js (contrat moteur M2) envoie {raison, id, nombre} après chaque enregistrement réussi, y compris à chaque frappe
+         dans les champs d'un voyage : Poulpy réagit à « cree », et à « modifie » seulement si ce voyage a gagné une étape
+         (relevé par voyage via OceanTrips.get, posé au branchement). Jamais à la suppression ni à l'archivage.
+         L'ancienne forme {nombre, avant, etape} (relais d'app.js, retiré) reste lue. */
+      const etapes = new Map();
+      const nbEtapes = id => { try { const v = W.OceanTrips && typeof W.OceanTrips.get === 'function' ? W.OceanTrips.get(id) : null; return v && Array.isArray(v.steps) ? v.steps.length : null; } catch (err) { return null; } };
+      try { if (W.OceanTrips && typeof W.OceanTrips.list === 'function') for (const t of W.OceanTrips.list() || []) if (t && t.id && Array.isArray(t.steps)) etapes.set(t.id, t.steps.length); } catch (err) { /* relevé facultatif */ }
       D.addEventListener('ocean:voyage', e => {
         const d = e.detail || {}, n = +d.nombre;
+        if (typeof d.raison === 'string') {
+          const avantEt = d.id ? etapes.get(d.id) : undefined, apresEt = d.id ? nbEtapes(d.id) : null;
+          if (d.id && apresEt != null) etapes.set(d.id, apresEt);
+          if (isFinite(n)) voyages = n;
+          if (d.raison === 'cree' || (d.raison === 'modifie' && avantEt != null && apresEt != null && apresEt > avantEt)) react('content', { texte: tr('Ajouté à ton voyage') });
+          return;
+        }
         const avant = isFinite(+d.avant) && d.avant !== null && d.avant !== undefined ? +d.avant : voyages;
         const plus = isFinite(n) && avant != null && n > avant;
         const moins = isFinite(n) && avant != null && n < avant;

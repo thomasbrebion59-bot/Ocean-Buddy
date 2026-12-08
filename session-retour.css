@@ -1,0 +1,124 @@
+/* @creme-tokens */
+/* « Raconte ta session » (session-retour.js) : feuille qui monte du bas sur téléphone, centrée sur ordinateur ; 4 écrans de
+   grosses pastilles, puis « Ils y étaient » pour partager. Identité crème, pétrole, soleil, Figtree ; jetons du thème
+   seulement (tests/cream-tokens.test.js). Mouvement : transform et opacity, au ressort de la feuille des filtres
+   (--ob-spring), coupé en mouvement réduit. Repère du carnet du Profil : .sr-carnet. */
+.sr-wrap{position:fixed;inset:0;z-index:430;display:flex;align-items:flex-end;justify-content:center;padding:12px 0 0;background:transparent;transition:background .28s}
+.sr-wrap.open{background:color-mix(in srgb,var(--ob-voile,var(--t-scrim)) 52%,transparent)}
+.sr-card{position:relative;box-sizing:border-box;display:flex;flex-direction:column;width:min(520px,100%);max-height:calc(100dvh - 12px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain;
+  padding:8px 20px calc(14px + env(safe-area-inset-bottom));border-radius:var(--ob-r-feuille,28px) var(--ob-r-feuille,28px) 0 0;background:var(--ob-fond,var(--t-cream));color:var(--ob-encre,var(--t-ink));font-family:var(--ob-texte,var(--body));
+  box-shadow:0 -10px 50px -18px var(--ob-ombre,color-mix(in srgb,var(--t-shadow) 50%,transparent));transform:translate3d(0,56px,0);opacity:0;transition:transform .42s var(--ob-spring,cubic-bezier(.34,1.2,.64,1)),opacity .2s}
+.sr-wrap.open .sr-card{transform:none;opacity:1}
+@media(min-width:760px){.sr-wrap{align-items:center;padding:24px}.sr-card{border-radius:var(--ob-r-feuille,28px);padding-bottom:20px}}
+.sr-poignee{width:40px;height:5px;margin:0 auto 10px;border-radius:3px;background:color-mix(in srgb,var(--ob-encre-2,var(--t-ink2)) 30%,transparent);flex:none}
+.sr-zone{display:flex;flex-direction:column;min-height:0}
+
+/* En-tête : progression soleil, spot, étape, titre */
+.sr-tete{position:relative;padding-right:46px}
+.sr-prog{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 12px}
+.sr-prog i{height:5px;border-radius:3px;background:color-mix(in srgb,var(--ob-lagon-texte,var(--t-petrol)) 12%,transparent);transition:background .3s}
+.sr-prog i.on{background:var(--ob-soleil,var(--t-sun))}
+.sr-sur{display:flex;justify-content:space-between;gap:10px;font:700 13px/1.2 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2));letter-spacing:.2px}
+.sr-sur span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ob-lagon-texte,var(--t-petrol))}
+.sr-tete h2{margin:6px 0 2px;font:800 26px/1.08 var(--ob-texte,var(--body));letter-spacing:-.5px;color:var(--ob-lagon-texte,var(--t-petrol));text-transform:none}
+.sr-tete h2:focus{outline:none}
+.sr-sous{margin:0;font:500 15px/1.35 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
+.sr-x{position:absolute;top:-4px;right:-6px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--ob-lagon-texte,var(--t-petrol)) 8%,transparent);color:var(--ob-lagon-texte,var(--t-petrol));cursor:pointer}
+.sr-x svg{width:18px;height:18px}
+
+/* Corps : lignes de pastilles */
+.sr-corps{display:grid;gap:14px;padding:16px 0 6px}
+.sr-corps.is-entre>*{animation:sr-entre .26s var(--ob-ease-out,ease-out) both}
+.sr-corps.is-entre>*:nth-child(2){animation-delay:.04s}.sr-corps.is-entre>*:nth-child(3){animation-delay:.08s}
+.sr-corps.is-entre>*:nth-child(4){animation-delay:.12s}.sr-corps.is-entre>*:nth-child(n+5){animation-delay:.16s}
+@keyframes sr-entre{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+.sr-ligne{min-width:0}
+.sr-l{display:block;margin:0 0 8px;font:800 15px/1.2 var(--ob-texte,var(--body));color:var(--ob-encre,var(--t-ink))}
+.sr-l small{margin-left:6px;font:500 13px/1 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
+.sr-aide{margin:0;font:500 14px/1.4 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
+.sr-pills{display:flex;flex-wrap:wrap;gap:8px}
+.sr-pill{min-height:44px;padding:0 16px;border:1.5px solid var(--ob-ligne,var(--t-line));border-radius:var(--ob-r-pastille,999px);background:var(--ob-carte,var(--t-card));color:var(--ob-encre,var(--t-ink));font:700 15px/1.15 var(--ob-texte,var(--body));cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.sr-pill[aria-pressed=true]{background:var(--ob-nuit,var(--t-petrol));border-color:var(--ob-lagon-texte,var(--t-petrol));color:var(--ob-sable,var(--t-on-main))}
+.sr-pill.is-alerte{border-color:color-mix(in srgb,var(--ob-corail-texte,var(--t-alert)) 45%,var(--ob-ligne,var(--t-line)))}
+.sr-pill.is-alerte[aria-pressed=true]{background:var(--ob-corail-fonce,var(--t-alert));border-color:var(--ob-corail-fonce,var(--t-alert));color:var(--ob-blanc,var(--t-on-alert))}
+.sr-pill:active{transform:scale(.95)}
+.sr-pill.is-pop{animation:sr-pop .3s var(--ob-pop,ease-out)}
+@keyframes sr-pop{0%{transform:scale(.92)}100%{transform:none}}
+.sr-date{box-sizing:border-box;min-height:44px;padding:0 14px;border:1.5px solid var(--ob-ligne,var(--t-line));border-radius:14px;background:var(--ob-carte,var(--t-card));color:var(--ob-encre,var(--t-ink));font:600 15px var(--ob-texte,var(--body))}
+
+/* Note : cinq vagues qui montent */
+.sr-vagues{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sr-vagues>button{display:grid;place-items:center;height:52px;padding:0;border:1.5px solid var(--ob-ligne,var(--t-line));border-radius:var(--ob-r-carte,16px);background:var(--ob-carte,var(--t-card));color:color-mix(in srgb,var(--ob-lagon-texte,var(--t-petrol)) 40%,transparent);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .16s,color .16s,transform .16s}
+.sr-vagues>button svg{width:32px;height:20px}
+.sr-vagues>button.is-plein{background:var(--ob-nuit,var(--t-petrol));border-color:var(--ob-lagon-texte,var(--t-petrol));color:var(--ob-soleil,var(--t-sun))}
+.sr-vagues>button:active{transform:scale(.94)}
+
+/* Conseil et photos */
+.sr-conseil{box-sizing:border-box;width:100%;min-height:72px;padding:12px 14px;border:1.5px solid var(--ob-ligne,var(--t-line));border-radius:var(--ob-r-carte,16px);background:var(--ob-carte,var(--t-card));color:var(--ob-encre,var(--t-ink));font:500 16px/1.4 var(--ob-texte,var(--body));resize:none}
+.sr-conseil::placeholder{color:var(--ob-encre-2,var(--t-ink2))}
+.sr-compte{margin-top:-8px;text-align:right;font:600 13px/1 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2));font-variant-numeric:tabular-nums}
+.sr-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sr-photo,.sr-photo-add{position:relative;aspect-ratio:1;border-radius:var(--ob-r-carte,16px);overflow:hidden}
+.sr-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.sr-photo button{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--ob-voile,var(--t-scrim)) 62%,transparent);color:var(--ob-sable,var(--t-on-main));cursor:pointer}
+.sr-photo button svg{width:14px;height:14px}
+.sr-photo-add{display:grid;place-content:center;justify-items:center;gap:4px;border:1.5px dashed var(--ob-ligne-teinte,var(--t-edge));background:var(--ob-carte,var(--t-card));color:var(--ob-lagon-texte,var(--t-petrol));font:700 14px var(--ob-texte,var(--body));cursor:pointer}
+.sr-photo-add svg{width:28px;height:28px}
+.sr-photo-add input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.sr-photo-add:focus-within{outline:2px solid var(--ob-lagon-texte,var(--t-petrol));outline-offset:2px}
+
+/* Pied : bouton soleil, lien discret */
+.sr-pied{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));display:grid;gap:4px;margin:6px -20px 0;padding:10px 20px 0;background:linear-gradient(to bottom,color-mix(in srgb,var(--ob-fond,var(--t-cream)) 0%,transparent),var(--ob-fond,var(--t-cream)) 14px)}
+.sr-cta{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 20px;border:0;border-radius:var(--ob-r-pastille,999px);background:var(--ob-soleil,var(--t-sun));color:var(--ob-lagon-texte,var(--t-petrol));font:800 17px/1 var(--ob-texte,var(--body));cursor:pointer;transition:transform .16s,opacity .16s}
+.sr-cta.is-doux{background:color-mix(in srgb,var(--ob-lagon-texte,var(--t-petrol)) 8%,transparent)}
+.sr-cta:disabled{opacity:.45;cursor:default}
+.sr-cta.is-busy{opacity:.7}
+.sr-cta:not(:disabled):active{transform:scale(.98)}
+.sr-lien{min-height:44px;border:0;background:none;color:var(--ob-encre-2,var(--t-ink2));font:700 15px var(--ob-texte,var(--body));cursor:pointer}
+.sr-wrap :is(button,a,textarea,input):focus-visible{outline:2px solid var(--ob-lagon-texte,var(--t-petrol));outline-offset:2px}
+
+/* Partage : aperçu, cases */
+.sr-resume{display:grid;gap:10px;padding:14px;border:1px solid var(--ob-ligne,var(--t-line));border-radius:var(--ob-r-carte,18px);background:var(--ob-carte,var(--t-card))}
+.sr-resume-tete{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:500 14px/1.3 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
+.sr-resume-tete b{font:800 16px/1.2 var(--ob-texte,var(--body));color:var(--ob-lagon-texte,var(--t-petrol))}
+.sr-resume-tete .sr-mini-vagues{margin-left:auto}
+.sr-resume-tags{display:flex;flex-wrap:wrap;gap:6px}
+.sr-resume-tags span{padding:5px 10px;border-radius:var(--ob-r-pastille,999px);background:color-mix(in srgb,var(--ob-lagon-texte,var(--t-petrol)) 8%,transparent);color:var(--ob-lagon-texte,var(--t-petrol));font:700 13px/1.2 var(--ob-texte,var(--body))}
+.sr-resume-tags span.is-alerte{background:var(--ob-corail-fonce,var(--t-alert));color:var(--ob-blanc,var(--t-on-alert))}
+.sr-resume-ressenti{font:700 14px/1.3 var(--ob-texte,var(--body));color:var(--ob-encre,var(--t-ink))}
+.sr-resume-conseil{margin:0;font:italic 500 15px/1.4 var(--ob-texte,var(--body));color:var(--ob-encre,var(--t-ink))}
+.sr-resume-photos{display:flex;gap:6px}
+.sr-resume-photos img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.sr-mini-vagues{display:inline-flex;gap:3px}
+.sr-mini-vagues i{width:10px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ob-lagon-texte,var(--t-petrol)) 18%,transparent)}
+.sr-mini-vagues i.on{background:var(--ob-soleil,var(--t-sun))}
+.sr-case{display:flex;align-items:flex-start;gap:12px;min-height:52px;box-sizing:border-box;padding:12px 14px;border:1.5px solid var(--ob-ligne,var(--t-line));border-radius:var(--ob-r-carte,16px);background:var(--ob-carte,var(--t-card));font:600 15px/1.35 var(--ob-texte,var(--body));color:var(--ob-encre,var(--t-ink));cursor:pointer}
+.sr-case input{flex:none;width:26px;height:26px;margin:-2px 0 0;accent-color:var(--ob-lagon-texte,var(--t-petrol))}
+.sr-case small{display:block;margin-top:2px;font:500 13px/1.3 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
+.sr-case a{color:var(--ob-lagon-texte,var(--t-petrol));font-weight:800}
+/* « Lire les règles » : 44 px de haut à toucher, sans écarter les lignes (la marge négative rend la place). */
+.sr-case a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;vertical-align:middle}
+.sr-msg{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ob-danger,var(--t-danger)) 9%,var(--ob-carte,var(--t-card)));font:600 15px/1.4 var(--ob-texte,var(--body));color:var(--ob-encre,var(--t-ink))}
+.sr-msg.is-info{background:color-mix(in srgb,var(--ob-soleil,var(--t-sun)) 22%,var(--ob-carte,var(--t-card)))}
+
+/* Carnet du Profil : bouton « Raconter » ou état du retour, en bout de ligne de session */
+.sr-carnet{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 12px;border:0;border-radius:var(--ob-r-pastille,999px);background:color-mix(in srgb,var(--ob-lagon-texte,var(--t-petrol)) 8%,transparent);color:var(--ob-lagon-texte,var(--t-petrol));font:800 13px/1 var(--ob-texte,var(--body));cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sr-carnet.is-raconter{background:var(--ob-soleil,var(--t-sun));color:var(--ob-lagon-texte,var(--t-petrol))}
+.sr-carnet.is-refuse{color:var(--ob-encre-2,var(--t-ink2))}
+.sr-carnet.is-masque{background:color-mix(in srgb,var(--ob-corail-texte,var(--t-alert)) 11%,var(--ob-carte,var(--t-card)));color:var(--ob-corail-texte,var(--t-alert))}
+/* La date d'une session racontée ne passe jamais sur deux lignes (« 8 déc. »). */
+.sess.has-retour .sd{flex:none;white-space:nowrap}
+
+/* État d'un retour partagé (GET /retours/miens) et « Retirer de la tribu » */
+.sr-statut{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sr-statut li{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 14px;border-radius:14px;background:var(--ob-carte,var(--t-card));font:600 15px/1.35 var(--ob-texte,var(--body));color:var(--ob-encre,var(--t-ink))}
+.sr-statut li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ob-nuit,var(--t-petrol))}
+.sr-statut li.is-alerte{background:color-mix(in srgb,var(--ob-corail-texte,var(--t-alert)) 10%,var(--ob-carte,var(--t-card)));color:var(--ob-corail-texte,var(--t-alert))}
+.sr-statut li.is-alerte::before{background:var(--ob-corail-fonce,var(--t-alert))}
+.sr-cta.is-danger{background:var(--ob-corail-fonce,var(--t-alert));color:var(--ob-blanc,var(--t-on-alert))}
+.sr-retirer-aide[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){.sr-wrap,.sr-card,.sr-prog i,.sr-pill,.sr-vagues>button{transition:none}.sr-corps.is-entre>*,.sr-pill.is-pop{animation:none}}
+.reduce-motion .sr-wrap,.reduce-motion .sr-card{transition:none}
+.reduce-motion .sr-corps.is-entre>*,.reduce-motion .sr-pill.is-pop{animation:none}

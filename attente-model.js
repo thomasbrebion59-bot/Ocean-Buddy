@@ -130,6 +130,8 @@
      cultures (assets/data/cultures.<langue>.json), meteo (texte ou {texte, source}), date ou mois, maintenant, lang}.
      Rend {etape:'saison'|'sac'|'salutation'|'meteo', ic, texte, source, mot?} ou null. */
   function ligneDuMoment(jours,spot,sources){
+    /* Seconde forme (CONTRAT-MOTEUR.md, M1) : ligneDuMoment(voyage, sources), voyage = un objet de OceanTrips.list(). */
+    if(isObj(jours))return ligneDuVoyage(jours,spot);
     if(!num(jours)||jours<0||!isObj(spot)||typeof spot.id!=='string')return null;
     const s=isObj(sources)?sources:{},lang=['fr','en','es'].includes(s.lang)?s.lang:'fr',m=moisDuDepart(jours,s);
     const paliers=[()=>ligneSaison(spot,s,m,lang),()=>ligneSac(spot,s,m),()=>ligneSalutation(spot,s,lang),()=>ligneMeteo(s)];
@@ -138,5 +140,56 @@
     return null;
   }
 
-  return {prochainDepart,ligneDuMoment,aujourdhui};
+  /* voyage : un objet de OceanTrips.list(). Le départ passe par prochainDepart (maintenant = sources.maintenant). Le spot
+     du départ se lit dans sources.spot (s'il a le bon id) ou sources.catalogue (tableau de spots, {spots:[…]} ou
+     objet id → spot). Sans départ à venir ou sans spot connu : null. */
+  function spotDuCatalogue(id,s){
+    if(isObj(s.spot)&&s.spot.id===id)return s.spot;
+    const c=s.catalogue,l=Array.isArray(c)?c:isObj(c)&&Array.isArray(c.spots)?c.spots:null;
+    if(l)return l.find(x=>isObj(x)&&x.id===id)||null;
+    return isObj(c)&&isObj(c[id])?{id,...c[id]}:null;
+  }
+  function ligneDuVoyage(voyage,sources){
+    const s=isObj(sources)?sources:{};
+    const d=prochainDepart([voyage],s.maintenant);if(!d)return null;
+    const spot=spotDuCatalogue(d.spotId,s);if(!spot)return null;
+    return ligneDuMoment(d.jours,spot,{...s,date:d.date});
+  }
+
+  /* ---------- les pastilles (CONTRAT-MOTEUR.md, M1) ---------- */
+  /* Mois voulu : options.mois (0 = janvier), options.date (AAAA-MM-JJ), sources.mois ou sources.date, sinon le mois
+     LOCAL de maintenant (options.maintenant, puis sources.maintenant, puis l'heure de l'appareil), comme VisLeAvantModel. */
+  function moisPastilles(s,o){
+    if(moisValide(o.mois))return o.mois;
+    if(dateValide(o.date))return Number(o.date.slice(5,7))-1;
+    if(moisValide(s.mois))return s.mois;
+    if(dateValide(s.date))return Number(s.date.slice(5,7))-1;
+    const t=o.maintenant!==undefined?o.maintenant:s.maintenant;
+    const d=t instanceof Date?t:new Date(num(t)?t:Date.now());
+    return Number.isNaN(d.getTime())?null:d.getMonth();
+  }
+  /* spot : le spot du catalogue. sources : mêmes clés que ligneDuMoment (saisons, climat, climatLite, …) ; la sortie de
+     VisLeAvantModel.collecterSources convient. options : {mois, date, maintenant, lang}.
+     Rend [{ic, texte, source}], 3 au plus, dans l'ordre saison, eau, sac du mois. Une pastille sans source n'existe pas. */
+  function pastilles(spot,sources,options){
+    try{
+      if(!isObj(spot)||typeof spot.id!=='string'||!spot.id)return [];
+      const s=isObj(sources)?sources:{},o=isObj(options)?options:{};
+      const lang=['fr','en','es'].includes(o.lang)?o.lang:['fr','en','es'].includes(s.lang)?s.lang:'fr';
+      const m=moisPastilles(s,o);if(!moisValide(m))return [];
+      const out=[];
+      const saison=isObj(s.saisons)&&Array.isArray(s.saisons[spot.id])?s.saisons[spot.id].filter(moisValide):[];
+      if(saison.length){
+        const n=Math.min(...saison.map(x=>(x-m+12)%12));
+        out.push({ic:'saison',texte:n===0?'C’est maintenant la pleine saison ici.':n===1?'Dans 1 mois, c’est la pleine saison ici.':`Dans ${n} mois, c’est la pleine saison ici.`,source:'saisons Ocean Buddy'});
+      }
+      const t=eauDuMois(spot.id,s,m);
+      if(num(t))out.push({ic:'temperature',texte:`Eau à ${Math.round(t)} °C en moyenne en ${MOIS[lang][m]}.`,source:'NOAA OISST, normales 1991-2020'});
+      const sac=ligneSac(spot,s,m);
+      if(sac&&sac.texte)out.push({ic:sac.ic,texte:sac.texte,source:sac.source});
+      return out.filter(p=>p.texte&&p.source).slice(0,3);
+    }catch(_){return [];}
+  }
+
+  return {prochainDepart,ligneDuMoment,pastilles,aujourdhui};
 });

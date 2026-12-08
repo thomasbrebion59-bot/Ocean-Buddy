@@ -123,18 +123,16 @@ test('ocean:tampon : une session notée pose son tampon ; nouveauPays seulement 
   assert.equal(ctx.sessions.length, 3);
 });
 
-test('ocean:voyage : annoncé quand la liste des voyages change, jamais à la première lecture ni sans changement', () => {
-  let liste = [];
-  const ctx = avecEvenements({ window: {} });
-  vm.runInContext('var voyagesVus=null,voyagesNb=0,etapesNb=0;' + fnSource(app, 'annoncerVoyages'), ctx);
-  ctx.annoncerVoyages(); // trips.js pas encore chargé
-  ctx.window.OceanTrips = ctx.OceanTrips = { list: () => liste, count: () => liste.length };
-  ctx.annoncerVoyages(); ctx.annoncerVoyages();
-  liste = [{ id: 't1', name: 'Bali', steps: [] }]; ctx.annoncerVoyages(); ctx.annoncerVoyages();
-  liste = [{ id: 't1', name: 'Bali', steps: [{ spotId: 'uluwatu' }] }]; ctx.annoncerVoyages();
-  assert.deepEqual(ctx.annonces.map(e => e.type + ' ' + JSON.stringify(e.detail)), ['ocean:voyage {"nombre":1,"avant":0,"etape":false}', 'ocean:voyage {"nombre":1,"avant":1,"etape":true}']);
-  /* Le profil, que trips.js redessine après chaque enregistrement réussi, fait la comparaison. */
-  assert.match(fnSource(app, 'renderProfile'), /renderArchivedFavorites\(\);\n  annoncerVoyages\(\);\n\}$/);
+test('ocean:voyage : annoncé une seule fois, par trips.js (contrat moteur M2) ; le relais d’app.js est retiré', () => {
+  /* Avant le moteur M2, le profil comparait la liste et annonçait {nombre, avant, etape}. trips.js annonce désormais
+     {raison, id, nombre} après chaque enregistrement réussi : un second émetteur doublerait l'événement. */
+  assert.doesNotMatch(app, /function annoncerVoyages\b/);
+  assert.doesNotMatch(app, /obAnnonce\('voyage'/);
+  assert.doesNotMatch(fnSource(app, 'renderProfile'), /annoncerVoyages/);
+  const trips = fs.readFileSync(path.join(root, 'trips.js'), 'utf8');
+  assert.equal(trips.split("new CustomEvent('ocean:voyage'").length - 1, 1);
+  /* Poulpy lit la forme du moteur : « cree », ou une étape gagnée par le voyage modifié. */
+  assert.match(fs.readFileSync(path.join(root, 'poulpy.js'), 'utf8'), /d\.raison === 'cree' \|\| \(d\.raison === 'modifie'/);
 });
 
 test('window.OceanApp : favs(), toggleFav(id), openSpot(id), figé ; identifiants invalides sans effet', () => {

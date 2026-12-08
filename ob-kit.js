@@ -711,8 +711,10 @@
   /* ---------- File d'envoi locale (§ 9.3) : OBKit.envois ----------
      ajouter({type, corps}) écrit dans localStorage ob_envois_v1. Au retour du réseau, chaque élément dont le type a un
      traitement enregistré (traiter(type, fn), fn(corps) → promesse) est envoyé ; en cas d'échec, reprise espacée
-     (15 s, 30 s, 1 min… plafonnée à 15 min), sans setInterval. Sur la branche interface, AUCUN traitement n'est
-     enregistré : les récits restent en « Moi seul », la file prouve seulement que rien n'est perdu. */
+     (15 s, 30 s, 1 min… plafonnée à 15 min), sans setInterval. Seul traitement enregistré : 'recit', par recits.js (moteur
+     M3), qui confie le corps à OceanRecits.envoyer. Celui-ci garde toujours le récit (ob_recits_v1) et tient sa propre file :
+     sa promesse se résout même en « file » ou « prive », l'élément quitte donc cette file sans que rien ne soit perdu.
+     Service fermé (RETOURS_OUVERTS="0") : le récit reste en « Moi seul ». */
   var CLE_ENVOIS = 'ob_envois_v1', MAX_ENVOIS = 100, traitements = {}, enCours = false, relance = 0;
   function file() { var f = lireJson(CLE_ENVOIS); return f && Array.isArray(f.items) ? f.items.filter(function (x) { return x && texte(x.id) && texte(x.type); }) : []; }
   function ecrireFile(items) { var ok = ecrireJson(CLE_ENVOIS, { v: 1, items: items }); emettre('ocean:envois', { nombre: items.length }); return ok; }

@@ -236,8 +236,9 @@ test('ajout « 50 spots de plus » : 31 zones, aucun spot rattaché deux fois, c
       assert.ok(!('illustration' in f), `${id} « ${f.title} » : pas de champ illustration dans la donnée`);
       assert.match(f.source.url, /^https:\/\/(fr|en|pt)\.wikipedia\.org\//, `${id} « ${f.title} »`);
       assert.equal(f.source.consulted, '2026-11-26');
-      /* Sans image propre : la fiche prend la vignette du genre, jamais un cadre vide ni une image cassée. */
-      assert.ok(!illus[B.factId(id, f.title)], `${id} « ${f.title} » : pas encore illustré`);
+      /* Image propre seulement si le fichier existe ; sinon la vignette du genre, jamais un cadre vide ni une image cassée. */
+      const im = illus[B.factId(id, f.title)];
+      if (im) assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets/fiche/faits', /\.webp$/.test(im) ? im : im + '.webp')), `${id} « ${f.title} » : image ${im} absente`);
     }
   }
   assert.equal(spots, 50);

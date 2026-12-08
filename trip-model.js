@@ -51,10 +51,17 @@
     if(!target)throw Error('Ce voyage ne figure pas dans la corbeille.');
     return trips.map(t=>t.id===id?{...t,deleted:false}:t);
   }
-  function save(storage,trips){storage.setItem(KEY,JSON.stringify({version:1,trips}));}
+  /* Contrat moteur M2 (8 déc. 2026) : les voyages peuvent porter en plus, seulement s'ils existent, « conseils » (notes
+     ajoutées par OceanTrips.addNote), « modifie » (horodatage de la dernière écriture) et « historique » (la version perdante
+     d'un conflit). Ces champs sont FACULTATIFS : le carnet reste écrit en version 1, la seule que lisent les versions
+     déjà installées de l'app (elles refusent toute autre version, puis bloquent l'écriture) et celle que réécrit la
+     synchronisation du compte (account-sync-model.js). Une ancienne version garde ces champs quand elle réécrit un voyage
+     (edit recopie le voyage entier). La version 2, écrite par un essai de cette branche, reste lue. */
+  const VERSION=1,VERSIONS=[1,2];
+  function save(storage,trips){storage.setItem(KEY,JSON.stringify({version:VERSION,trips}));}
   function load(storage,knownIds){
     const raw=storage.getItem(KEY);if(!raw)return[];const data=JSON.parse(raw);
-    if(data.version!==1||!Array.isArray(data.trips))throw Error('Le carnet de voyages ne peut pas être lu.');
+    if(!data||!VERSIONS.includes(data.version)||!Array.isArray(data.trips))throw Error('Le carnet de voyages ne peut pas être lu.');
     return data.trips.map(t=>{
       if(!t||typeof t.id!=='string'||!Array.isArray(t.steps)||!Array.isArray(t.checklist))throw Error('Le carnet de voyages est incomplet.');
       const steps=t.steps.filter(s=>s&&typeof s.spotId==='string'&&typeof s.id==='string').map(s=>{
@@ -68,6 +75,9 @@
         return step;
       });
       const base={...t,steps,checklist:t.checklist.filter(c=>c&&typeof c.id==='string').map(c=>({id:text(c.id),label:text(c.label,160),done:!!c.done})),archived:!!t.archived,deleted:!!t.deleted};
+      if('conseils' in t)base.conseils=cleanNotes(t.conseils);
+      if('modifie' in t){if(Number.isFinite(t.modifie)&&t.modifie>0)base.modifie=t.modifie;else delete base.modifie;}
+      if('historique' in t)base.historique=cleanHistory(t.historique);
       return edit(base,base);
     });
   }
@@ -121,5 +131,132 @@
       cheapest:cheapest&&uniqueSpots>1?cheapest:null};
   }
   function progress(t){const total=t.checklist.length,done=t.checklist.filter(c=>c.done).length;return {done,total,pct:total?Math.round(done/total*100):0};}
-  return {KEY,uid,create,edit,addStep,replaceStep,editStep,moveStep,removeTrip,restoreTrip,load,save,duration,countdown,nextTrip,progress,stepNights,lodging,defaultChecklist,checklistFor};
+  /* ---------- Écritures publiques (contrat moteur M2) ----------
+     Fonctions pures : elles reçoivent la liste complète des voyages et rendent {ok:true, trips, id…} ou {ok:false, erreur}.
+     Elles ne lèvent jamais d'erreur sur une donnée de travers et ne modifient jamais la liste reçue. */
+  const NOTES_MAX=200,HISTORY_MAX=5,DAY=/^\d{4}-\d{2}-\d{2}$/;
+  /* Poids d'un voyage : la synchronisation du compte refuse un élément de plus de 32 768 octets (account-sync-model.js,
+     LIMITS.itemBytes). Un voyage reste sous 24 000 octets, marge comprise : conseils et historique compris. */
+  const OCTETS_MAX=24000;
+  function poids(v){
+    let j='';try{j=JSON.stringify(v)||'';}catch(_){return Infinity;}
+    if(typeof TextEncoder!=='undefined')return new TextEncoder().encode(j).length;
+    if(typeof Buffer!=='undefined')return Buffer.byteLength(j);
+    return j.length*3;
+  }
+  /* Retire l'historique le plus ancien tant que le voyage dépasse le poids permis. */
+  function alleger(t){
+    let h=Array.isArray(t.historique)?t.historique.slice():null,out=t;
+    while(h&&h.length&&poids(out)>OCTETS_MAX){h=h.slice(1);out={...t,historique:h};}
+    return out;
+  }
+  const list=v=>Array.isArray(v)?v.filter(t=>t&&typeof t==='object'&&typeof t.id==='string'):[];
+  const ids=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];
+  const live=(trips,id)=>typeof id==='string'&&id?list(trips).find(t=>t.id===id&&!t.archived&&!t.deleted)||null:null;
+  const stamp=(t,now)=>({...t,modifie:Number.isFinite(now)?now:Date.now()});
+  const swap=(trips,next)=>list(trips).map(t=>t.id===next.id?next:t);
+  /* Une date du contrat : vide (null, undefined, '') ou AAAA-MM-JJ réelle. */
+  const dateOk=v=>v==null||v===''||typeof v==='string'&&DAY.test(v)&&validDate(v);
+  function cleanNotes(v){
+    if(!Array.isArray(v))return[];
+    return v.filter(n=>n&&typeof n==='object'&&typeof n.id==='string'&&text(n.texte,1000)).slice(-NOTES_MAX).map(n=>{
+      const out={id:text(n.id,80),texte:text(n.texte,1000)};
+      if(typeof n.spotId==='string'&&text(n.spotId,80))out.spotId=text(n.spotId,80);
+      if(typeof n.source==='string'&&text(n.source,40))out.source=text(n.source,40);
+      if(Number.isFinite(n.ajoute))out.ajoute=n.ajoute;
+      return out;
+    });
+  }
+  function cleanHistory(v){
+    if(!Array.isArray(v))return[];
+    return v.filter(h=>h&&typeof h==='object'&&h.voyage&&typeof h.voyage==='object').slice(-HISTORY_MAX)
+      .map(h=>{const voyage={...h.voyage};delete voyage.historique;return {remplace:Number.isFinite(h.remplace)?h.remplace:0,voyage};});
+  }
+  /* OceanTrips.create : un nom est requis (pas de « Mon voyage » inventé), dates facultatives. */
+  function creer(trips,fields,spotIds,knownIds,opts){
+    try{
+      const f=fields&&typeof fields==='object'?fields:{},name=text(f.name,70);
+      if(!name)return {ok:false,erreur:'nom_requis'};
+      if(!dateOk(f.start)||!dateOk(f.end)||f.start&&f.end&&f.end<f.start)return {ok:false,erreur:'dates_invalides'};
+      const wanted=spotIds==null?[]:Array.isArray(spotIds)?spotIds:null,known=ids(knownIds);
+      if(!wanted||wanted.some(id=>typeof id!=='string'||!known.includes(id)))return {ok:false,erreur:'spot_inconnu'};
+      const trip=stamp(create({name,destination:typeof f.destination==='string'?f.destination:'',start:f.start||'',end:f.end||''},wanted,{sport:opts&&opts.sport}),opts&&opts.maintenant);
+      return {ok:true,id:trip.id,trips:[...list(trips),trip]};
+    }catch(_){return {ok:false,erreur:'stockage'};}  /* dates et spots déjà contrôlés : une exception ici est imprévue */
+  }
+  function ajouterEtape(trips,id,spotId,knownIds,maintenant){
+    const t=live(trips,id);if(!t)return {ok:false,erreur:'introuvable'};
+    if(typeof spotId!=='string'||!ids(knownIds).includes(spotId))return {ok:false,erreur:'spot_inconnu'};
+    try{return {ok:true,id,trips:swap(trips,stamp(addStep({...t,steps:Array.isArray(t.steps)?t.steps:[]},spotId,ids(knownIds)),maintenant))};}
+    catch(_){return {ok:false,erreur:'stockage'};}  /* spot déjà contrôlé : une exception ici est imprévue */
+  }
+  /* stepIds : toutes les étapes du voyage, chacune une fois, dans le nouvel ordre. */
+  function reordonner(trips,id,stepIds,maintenant){
+    const t=live(trips,id);if(!t)return {ok:false,erreur:'introuvable'};
+    const steps=Array.isArray(t.steps)?t.steps:[],order=Array.isArray(stepIds)?stepIds:null;
+    if(!order||order.length!==steps.length||new Set(order).size!==order.length||order.some(x=>!steps.some(s=>s&&s.id===x)))return {ok:false,erreur:'etapes_differentes'};
+    return {ok:true,id,trips:swap(trips,stamp({...t,steps:order.map(x=>steps.find(s=>s.id===x))},maintenant))};
+  }
+  /* Une date vide retire la date. Une étape déjà datée hors des nouvelles dates rend aussi dates_invalides. */
+  function changerDates(trips,id,start,end,maintenant){
+    const t=live(trips,id);if(!t)return {ok:false,erreur:'introuvable'};
+    if(!dateOk(start)||!dateOk(end)||start&&end&&end<start)return {ok:false,erreur:'dates_invalides'};
+    try{return {ok:true,id,trips:swap(trips,stamp(edit(t,{start:start||'',end:end||''}),maintenant))};}
+    catch(_){return {ok:false,erreur:'dates_invalides'};}
+  }
+  /* « Ajouter ce conseil à mon voyage ». Un spot hors catalogue n'est pas gardé (le conseil, si). « plein » : 200 conseils,
+     ou un voyage qui dépasserait OCTETS_MAX même après avoir retiré son historique le plus ancien. */
+  function ajouterConseil(trips,id,note,knownIds,maintenant){
+    const t=live(trips,id);if(!t)return {ok:false,erreur:'introuvable'};
+    const n=note&&typeof note==='object'?note:{},texte=typeof n.texte==='string'?text(n.texte,1000):'';
+    if(!texte)return {ok:false,erreur:'texte_vide'};
+    const notes=cleanNotes(t.conseils);if(notes.length>=NOTES_MAX)return {ok:false,erreur:'plein'};
+    const at=Number.isFinite(maintenant)?maintenant:Date.now(),out={id:'c_'+uid(),texte,ajoute:at};
+    if(typeof n.spotId==='string'&&ids(knownIds).includes(n.spotId))out.spotId=n.spotId;
+    if(typeof n.source==='string'&&text(n.source,40))out.source=text(n.source,40);
+    const next=alleger(stamp({...t,conseils:[...notes,out]},at));
+    if(poids(next)>OCTETS_MAX)return {ok:false,erreur:'plein'};
+    return {ok:true,id,noteId:out.id,trips:swap(trips,next)};
+  }
+  /* Ce qui a changé entre deux listes enregistrées : {raison:'cree'|'modifie'|'supprime'|'archive'|'restaure', id}. */
+  function changement(before,next){
+    const a=list(before),b=list(next),old=new Map(a.map(t=>[t.id,t]));
+    const created=b.find(t=>!old.has(t.id));if(created)return {raison:'cree',id:created.id};
+    for(const t of b){const o=old.get(t.id);if(o===t)continue;
+      if(!o.deleted&&t.deleted)return {raison:'supprime',id:t.id};
+      if(o.deleted&&!t.deleted)return {raison:'restaure',id:t.id};
+      if(!o.archived&&t.archived)return {raison:'archive',id:t.id};
+      if(o.archived&&!t.archived)return {raison:'restaure',id:t.id};}
+    const gone=a.find(t=>!b.some(x=>x.id===t.id));if(gone)return {raison:'supprime',id:gone.id};
+    const changed=b.find(t=>old.get(t.id)!==t);
+    return {raison:'modifie',id:changed?changed.id:null};
+  }
+  /* Horodate les voyages réécrits (objet différent de l'ancien) : sert à la règle de conflit. */
+  function horodater(before,next,maintenant){
+    const old=new Map(list(before).map(t=>[t.id,t])),at=Number.isFinite(maintenant)?maintenant:Date.now();
+    return Array.isArray(next)?next.map(t=>t&&typeof t==='object'&&old.get(t.id)!==t?{...t,modifie:at}:t):[];
+  }
+  /* Règle de conflit : la dernière modification gagne, l'autre version va dans son historique (5 au plus, le plus ancien
+     sort d'abord, et l'historique ne fait jamais dépasser OCTETS_MAX). Sans horodatage des deux côtés, le voyage local gagne.
+     fusionnerDetail rend {voyage, garde} : garde vaut false si la version perdante n'a pas pu entrer dans l'historique (voyage
+     trop lourd) ; la synchronisation la garde alors en copie dans la Corbeille. Branchée dans account-sync-model.js (merge). */
+  function fusionnerDetail(local,distant){
+    const ok=t=>t&&typeof t==='object'&&typeof t.id==='string';
+    if(!ok(local))return {voyage:ok(distant)?distant:null,garde:true};if(!ok(distant)||local===distant)return {voyage:local,garde:true};
+    const tl=Number.isFinite(local.modifie)?local.modifie:0,td=Number.isFinite(distant.modifie)?distant.modifie:0;
+    const [win,lose]=td>tl?[distant,local]:[local,distant];
+    const strip=t=>{const c={...t};delete c.historique;return c;};
+    if(JSON.stringify(strip(win))===JSON.stringify(strip(lose)))return {voyage:win,garde:true};
+    const entree={remplace:Number.isFinite(win.modifie)?win.modifie:0,voyage:strip(lose)};
+    const voyage=alleger({...win,historique:[...cleanHistory(win.historique),...cleanHistory(lose.historique),entree].slice(-HISTORY_MAX)});
+    const h=voyage.historique;
+    return {voyage,garde:poids(voyage)<=OCTETS_MAX&&h.length>0&&h[h.length-1]===entree};
+  }
+  function fusionner(local,distant){return fusionnerDetail(local,distant).voyage;}
+  /* Copie détachée d'un voyage (OceanTrips.get) : modifier la copie ne change rien au carnet. */
+  function copie(trips,id){
+    const t=typeof id==='string'&&id?list(trips).find(x=>x.id===id&&!x.deleted):null;
+    if(!t)return null;try{return JSON.parse(JSON.stringify(t));}catch(_){return null;}
+  }
+  return {KEY,VERSION,OCTETS_MAX,poids,uid,creer,ajouterEtape,reordonner,changerDates,ajouterConseil,changement,horodater,fusionner,fusionnerDetail,copie,create,edit,addStep,replaceStep,editStep,moveStep,removeTrip,restoreTrip,load,save,duration,countdown,nextTrip,progress,stepNights,lodging,defaultChecklist,checklistFor};
 });

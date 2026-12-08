@@ -208,6 +208,21 @@ function detailTabOf(cat){return cat==='preserver'?'faune':DETAIL_TABS.indexOf(c
    l'accueil de la fiche) ; passer d'une page à l'autre remplace l'entrée. */
 const DETAIL_CHAPTERS=['meteo','infos','faune','securite','saisons','activites'];
 const DETAIL_CHAPTER_TITLES={meteo:'Conditions',infos:'Le coin',faune:'Nature',securite:'Sécurité',saisons:'Saisons',activites:'Préparer'};
+/* Chapitre posé par un module seulement quand il a du contenu : « Ils y étaient » (spot-retours.js), après Sécurité,
+   et seulement si le serveur répond ouvert. title vide : le chapitre est retiré. Les six chapitres de base ne bougent pas. */
+function detailChapterSet(cat,title,after){
+  if(['meteo','infos','faune','securite','saisons','activites','previsions','preserver'].indexOf(cat)>=0)return;
+  var i=DETAIL_CHAPTERS.indexOf(cat),k=DETAIL_TABS.indexOf(cat);
+  if(title){
+    DETAIL_CHAPTER_TITLES[cat]=String(title);
+    if(i<0){var a=DETAIL_CHAPTERS.indexOf(after);DETAIL_CHAPTERS.splice(a>=0?a+1:DETAIL_CHAPTERS.length,0,cat);}
+    if(k<0)DETAIL_TABS.push(cat);
+  }else{
+    if(i>=0)DETAIL_CHAPTERS.splice(i,1);
+    if(k>=0)DETAIL_TABS.splice(k,1);
+    delete DETAIL_CHAPTER_TITLES[cat];
+  }
+}
 /* Durées : glissé d'une page (320 ms), fondu en mouvement réduit (160 ms), passage d'une page à sa voisine (220 ms). */
 const DETAIL_PAGE_MS=320,DETAIL_PAGE_CALM_MS=160,DETAIL_SWAP_MS=220;
 var detailJump=0,detailAnim=null;
@@ -293,7 +308,14 @@ function detailShowPage(page,o){
     document.body.classList.toggle('fx-paged',!!page);
     /* La rangée des sujets était cachée (accueil) : l'étiquette du sujet ouvert est ramenée dans le champ, sans glissé. */
     var bar=page&&document.getElementById('dTabs'),act=bar&&bar.querySelector('.dtab.active');
-    if(act&&bar.scrollTo&&bar.getClientRects().length)bar.scrollTo({left:Math.max(0,act.offsetLeft-14),behavior:'auto'});
+    /* Jamais un onglet coupé en pleine lettre à gauche (« é ●●● ») : on cale le bord gauche sur le début de l'onglet
+       précédent s'il tient en entier avec l'onglet ouvert, sinon sur le début de l'onglet ouvert. */
+    if(act&&bar.scrollTo&&bar.getClientRects().length){
+      var br=bar.getBoundingClientRect(),pad=parseFloat(getComputedStyle(bar).paddingLeft)||0,x=function(el){return bar.scrollLeft+el.getBoundingClientRect().left-br.left-pad;};
+      var prev=act.previousElementSibling,left=x(act);
+      if(prev&&prev.classList.contains('dtab')&&prev.getClientRects().length&&act.getBoundingClientRect().right-prev.getBoundingClientRect().left<=bar.clientWidth-2*pad)left=x(prev);
+      bar.scrollTo({left:Math.max(0,Math.round(left)),behavior:'auto'});
+    }
   }
   function told(){try{window.dispatchEvent(new CustomEvent('ocean:fiche-page',{detail:page}));}catch(e){}}
   /* Lecteurs d'écran (revue du 29 nov. 2026) : la page d'un sujet est une région nommée par son titre (#dPageTitle, lu
@@ -640,7 +662,9 @@ function openSpot(id){
   document.querySelector('#detail .dcat[data-cat="meteo"]')?.removeAttribute('data-forecast');
   detailShowPage('',{instant:true,noFocus:true});
   /* Les modules annexes (communauté, guide, carte) ne doivent jamais bloquer l’ouverture de la fiche. */
-  try{window.OceanCommunity?.mountSpot(id);}catch(e){console.warn('community',e);}
+  /* « Ils y étaient » (spot-retours.js) remplace l'ancien OceanCommunity.mountSpot : il pose toujours la ligne « Une info
+     fausse ou qui manque », puis le chapitre des retours seulement si le serveur répond ouvert. */
+  try{(window.OceanSpotRetours||window.OceanCommunity)?.mountSpot(id);}catch(e){console.warn('retours',e);}
   try{window.OceanSpotGuide?.update(s);}catch(e){console.warn('guide',e);}
   try{window.OceanSpotData?.update(s);}catch(e){console.warn('data',e);}
   go('detail');

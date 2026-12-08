@@ -33,12 +33,76 @@ AVIS_MAIL_BUDGET = "10"
 # Adresse qui reçoit les avis (publique : affichée dans l'app) et expéditeur (domaine oceanbuddy.app, sans boîte).
 AVIS_DESTINATAIRE = "oceanbuddy.contact@gmail.com"
 AVIS_EXPEDITEUR = "avis@oceanbuddy.app"
+# « Ils y étaient » : retours des membres sur les spots, photos, profil public (src/retours.js, contrat RETOURS-CONTRAT.md,
+# mise en service : docs/retours/MISE-EN-SERVICE.md). Interrupteur : "1" = ouvert ; toute autre valeur = FERMÉ
+# (écritures 503 retours_fermes, lecture vide avec ouvert:false, l'app garde seulement le carnet privé).
+# Fermé tant que Thomas n'a pas appliqué la migration 0003_retours.sql, posé OWNER_SUB et donné son accord écrit.
+RETOURS_OUVERTS = "0"
+# Plafonds globaux par jour (tout le service) : retours publiés, puis 503 retours_pleins ; photos envoyées, puis 503 photos_pleines.
+RETOURS_BUDGET_JOUR = "300"
+RETOURS_PHOTOS_BUDGET_JOUR = "100"
+# Version des règles de la communauté à accepter avant de publier (changer la valeur redemande l'accord à tous).
+RETOURS_REGLES_VERSION = "2026-12"
+# Jour de l'ouverture publique (AAAA-MM-JJ). Vide = pas encore ouverte : tout profil créé reçoit le badge « Membre fondateur ».
+# Une fois rempli, seuls les comptes créés AVANT ce jour gardent le badge (à vie).
+OUVERTURE_PUBLIQUE = ""
+# Connecteur pour les agents (Claude, ChatGPT…) : serveur MCP en LECTURE SEULE sur POST /api/v1/mcp (src/mcp.js,
+# docs/agents/CONNECTEUR-MCP.md). Interrupteur : "1" = ouvert ; toute autre valeur = FERMÉ (503 mcp_ferme, rien n'est lu).
+# Sans compte ; limites par IP (Guard) ; retours des membres seulement s'ils sont ouverts (RETOURS_OUVERTS) et publiés.
+# Fermé tant que Thomas n'a pas donné son accord écrit. Après chaque changement du catalogue :
+# node server/ob-api/scripts/build-mcp-index.mjs (index public src/mcp-index.js).
+MCP_OUVERT = "0"
+# Étape 2 de la communauté (contrat TRIBU-CONTRAT.md) : trois services FERMÉS par défaut. Seul "1" exactement ouvre ;
+# toute autre valeur = fermé (écritures 503 <service>_fermes, lecture vide avec ouvert:false). Sans la migration
+# 0004_tribu.sql ET 0005_tribu_correctifs.sql, tout reste fermé. Fermés tant que Thomas n'a pas appliqué les migrations
+# 0004 et 0005 et donné son accord écrit.
+# Les questions et les pépites ne s'ouvrent pas sans personne pour la relecture quotidienne (risque 4 du concept).
+# A. Questions à ceux qui y étaient (src/questions.js) : demande aussi RETOURS_OUVERTS = "1".
+QUESTIONS_OUVERTES = "0"
+# "1" : chaque question et chaque réponse attend le fondateur. "0" : visibles après le filtre, sauf les 3 premiers textes
+# de chaque compte, toujours relus. Toute autre valeur vaut "1".
+QUESTIONS_RELECTURE = "1"
+QUESTIONS_BUDGET_JOUR = "100"
+REPONSES_BUDGET_JOUR = "300"
+# B. Pépites et spots secrets (src/pepites.js) : demande aussi RETOURS_OUVERTS = "1" et la liaison R2 RETOURS_PHOTOS.
+# Relecture humaine de chaque pépite et de chaque secret, sans exception.
+PEPITES_OUVERTES = "0"
+PEPITES_BUDGET_JOUR = "50"
+PEPITES_PHOTOS_BUDGET_JOUR = "50"
+# Au-delà de 200 pépites en attente de relecture, les dépôts sont refusés (503 file_pleine).
+PEPITES_FILE_MAX = "200"
+DEMANDES_BUDGET_JOUR = "100"
+# « Je suis du coin » (un appui masque les secrets d'un spot jusqu'à l'examen) : 100 alertes par jour au plus, tous comptes.
+LOCAUX_BUDGET_JOUR = "100"
+# C. Tribus de voyage (src/tribus.js) : demande aussi le secret TRIBUS_LIEN_CLE (clé des liens d'invitation).
+TRIBUS_OUVERTES = "0"
+TRIBUS_BUDGET_JOUR = "100"
+TRIBUS_ECRITURES_BUDGET_JOUR = "5000"
+# Écritures d'un même compte, toutes tribus confondues, par jour (un compte seul ne vide jamais le budget ci-dessus).
+TRIBUS_ECRITURES_COMPTE_JOUR = "500"
+# Verdicts de tous les spots (src/verdicts.js, contrat VERDICTS-CONTRAT.md) : GET /api/v1/verdicts, sans compte, en cache,
+# recalculés par la tâche horaire « 7 * * * * » ci-dessous. Interrupteur : "1" = ouvert ; toute autre valeur = FERMÉ
+# (503 verdicts_fermes, et la tâche horaire ne fait RIEN : aucun appel à Open-Meteo, aucune écriture). Demande aussi la
+# liaison KV VERDICTS_KV (plus bas, commentée). Fermé tant que Thomas n'a pas créé le KV et donné son accord écrit.
+VERDICTS_OUVERTS = "0"
+# Spots rafraîchis par heure, les plus anciens d'abord (un spot de mer = 2 appels Open-Meteo, un plan d'eau = 1).
+# 100 par heure ≈ 4 800 appels par jour (offre gratuite d'Open-Meteo : 10 000 par jour, usage non commercial) ;
+# un spot rafraîchi il y a plus de 3 h n'est pas servi. Couvrir les 774 spots en moins de 3 h demande 260 par heure,
+# soit environ 12 500 appels par jour : il faut alors la clé payante d'Open-Meteo (secret OPEN_METEO_CLE).
+VERDICTS_SPOTS_PAR_HEURE = "100"
 # Secrets (JAMAIS dans ce fichier) :
 #   npx wrangler secret put SUPABASE_PUBLISHABLE_KEY   (clé publique sb_publishable_…, gardée côté serveur quand même)
 #   npx wrangler secret put SUPABASE_SECRET_KEY        (clé secrète sb_secret_… : seulement pour supprimer un compte)
 #   npx wrangler secret put HASH_KEY                   (32 caractères aléatoires ou plus : openssl rand -hex 32)
+#   npx wrangler secret put OWNER_SUB                  (retours : identifiant de compte du fondateur, seul modérateur ;
+#                                                       absent = personne ne modère, les routes de modération répondent 404)
 #   npx wrangler secret put RESEND_API_KEY             (FACULTATIF, avis seulement : clé Resend « envoi seul », domaine
 #                                                       oceanbuddy.app ; inutile si la liaison AVIS_MAIL ci-dessous est active)
+#   npx wrangler secret put TRIBUS_LIEN_CLE            (tribus de voyage : clé HMAC des liens d'invitation, 32 octets aléatoires
+#                                                       ou plus : openssl rand -hex 32 ; la changer invalide tous les liens ;
+#                                                       absente = tribus fermées)
+#   npx wrangler secret put OPEN_METEO_CLE             (FACULTATIF, verdicts seulement : clé de l'offre payante d'Open-Meteo ;
+#                                                       absente = serveurs gratuits, plafond de 10 000 appels par jour)
 
 # Données des comptes. Créer la base en UE : npx wrangler d1 create ob-comptes --jurisdiction eu
 # puis remplacer database_id par l'identifiant affiché. Retour arrière : D1 Time Travel (7 jours en gratuit).
@@ -64,10 +128,27 @@ new_sqlite_classes = ["Guard"]
 name = "AVIS_MAIL"
 destination_address = "oceanbuddy.contact@gmail.com"
 
-# Reprise des suppressions d'identité en attente, purge des suppressions de plus de 90 jours, avis (12 mois, e-mails 90 jours,
-# récapitulatif du matin).
+# Photos des retours (R2, région UE) : à décommenter SEULEMENT après « npx wrangler r2 bucket create ob-retours-photos
+# --jurisdiction eu » (docs/retours/MISE-EN-SERVICE.md, étape 4). Sans cette liaison, les photos restent fermées
+# (503 photos_fermees) et les retours fonctionnent sans elles. Le seau reste PRIVÉ : les photos validées passent par le Worker.
+# [[r2_buckets]]
+# binding = "RETOURS_PHOTOS"
+# bucket_name = "ob-retours-photos"
+# jurisdiction = "eu"
+
+# Verdicts de tous les spots (src/verdicts.js) : à décommenter SEULEMENT après « npx wrangler kv namespace create
+# ob-verdicts » (remplacer id par l'identifiant affiché). Sans cette liaison, la route répond 503 verdicts_indisponibles
+# et la tâche horaire ne fait rien, même avec VERDICTS_OUVERTS = "1". Une seule clé (verdicts:v1), écrite une fois par heure.
+# [[kv_namespaces]]
+# binding = "VERDICTS_KV"
+# id = "À_REMPLIR"
+
+# « 17 3 * * * » (la nuit) : reprise des suppressions d'identité en attente, purge des suppressions de plus de 90 jours, avis
+# (12 mois, e-mails 90 jours, récapitulatif du matin), retours (conseils sans décision après 7 jours, photos, effacement à 24 mois).
+# « 7 * * * * » (chaque heure) : verdicts des spots (src/verdicts.js), SANS EFFET tant que VERDICTS_OUVERTS n'est pas "1"
+# et que la liaison VERDICTS_KV n'existe pas ; la tâche de la nuit ne tourne jamais à cette occasion.
 [triggers]
-crons = ["17 3 * * *"]
+crons = ["17 3 * * *", "7 * * * *"]
 
 # Journaux : seuls les événements anonymes écrits par le Worker ; journal d'invocation automatique désactivé.
 [observability]

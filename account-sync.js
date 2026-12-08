@@ -19,6 +19,9 @@
   function load(){try{const s=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(s&&typeof s==='object')return {...M.freshState(),...s};}catch(_){}return M.freshState();}
   function save(s){try{localStorage.setItem(STATE_KEY,JSON.stringify(s));}catch(_){}}
   function patch(p){const s={...load(),...p};save(s);return s;}
+  /* Marque de session du compte, tirée à chaque connexion et effacée à la déconnexion (freshState). Elle ne quitte jamais
+     l'appareil : recits.js s'en sert pour qu'un récit mis en file par une personne ne parte pas sous le compte d'une autre. */
+  const newSid=()=>{try{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}catch(_){return Date.now().toString(36)+Math.random().toString(36).slice(2,12);}};
 
   /* ---------- appels à l'API ---------- */
   const MESSAGES={invalid_email:'Vérifie ton adresse e-mail.',invalid_code:'Ce code ne fonctionne pas. Vérifie-le ou demande un nouveau code.',
@@ -71,11 +74,14 @@
     const base=first?{...M.freshState()}:{v:1,lastRev:st.lastRev,shadow:st.shadow,pend:st.pend};
     const scanned=M.scan(local,base,now);
     if(!first)patch({pend:scanned.pend,accept});
-    const m=M.merge(local,remote,scanned,{now,first});
+    /* Règle de conflit des voyages (contrat moteur M2) : TripModel.fusionnerDetail, si trip-model.js est chargé. */
+    const fuseTrip=window.TripModel&&typeof window.TripModel.fusionnerDetail==='function'?window.TripModel.fusionnerDetail:null;
+    const m=M.merge(local,remote,scanned,{now,first,fuseTrip});
     const changes=M.apply(memory(),m.local);
     if(changes.length&&!safeNow(apply)){patch({waiting:true});return {waiting:true,summary:m.summary};}
     let ns=m.state;
-    for(let i=0;i<m.push.length;i+=M.LIMITS.itemsPerPush){const r=await api('/sync/push',{method:'POST',body:{items:m.push.slice(i,i+M.LIMITS.itemsPerPush)}});ns=M.acknowledge(ns,r.results);}
+    const push=M.sendable(m.push);
+    for(let i=0;i<push.length;i+=M.LIMITS.itemsPerPush){const r=await api('/sync/push',{method:'POST',body:{items:push.slice(i,i+M.LIMITS.itemsPerPush)}});ns=M.acknowledge(ns,r.results);}
     st=patch({lastRev:ns.lastRev,shadow:ns.shadow,pend:ns.pend,accept,lastSync:Date.now(),waiting:false});
     if(changes.length){
       M.apply(localStorage,m.local);
@@ -157,7 +163,7 @@
       if(mode==='essai-local')b.querySelector('.oba-dev').hidden=false;
       const input=b.querySelector('#obaCode');
       const go=async()=>{const code=input.value.replace(/\D/g,'');if(code.length!==6){error(b,{code:'invalid_code'});return;}busy(b,true);
-        try{await raw('/auth/otp/verify',{method:'POST',body:{email:flow.email,code}});patch({linked:true});await afterLogin();}catch(e){busy(b,false);error(b,e);}};
+        try{await raw('/auth/otp/verify',{method:'POST',body:{email:flow.email,code}});patch({linked:true,sid:newSid()});await afterLogin();}catch(e){busy(b,false);error(b,e);}};
       b.querySelector('.oba-main').onclick=go;input.oninput=()=>{if(input.value.replace(/\D/g,'').length===6)go();};
       b.querySelector('[data-a="again"]').onclick=async()=>{try{await raw('/auth/otp/request',{method:'POST',body:{email:flow.email}});window.toast?.('Nouveau code envoyé 📬');}catch(e){error(b,e);}};
       b.querySelector('[data-a="change"]').onclick=()=>STEPS.email();
@@ -255,7 +261,7 @@
           window.toast?.(message(e));return;}
         save({...M.freshState(),invite:load().invite,linked:false});me=null;renderSettings();
         const wipe=await confirmBox('Ton compte est supprimé. Effacer aussi les données de cet appareil ?',{ok:'Effacer aussi',cancel:'Garder sur cet appareil',danger:true});
-        if(wipe){const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('oceanbuddy_')||['ob_conditions_v1','ob_community_session_v1','ob_community_name_v1'].includes(k)))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));
+        if(wipe){const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith('oceanbuddy_')||['ob_conditions_v1','ob_community_session_v1','ob_community_name_v1','ob_recits_v1'].includes(k)))keys.push(k);}keys.forEach(k=>localStorage.removeItem(k));
           try{await window.OceanMobile?.persist?.();}catch(_){}location.reload();}
         else window.toast?.('Compte supprimé. Tes données restent sur cet appareil.');
       };
@@ -366,8 +372,9 @@
   /* Retour d'un lien magique : le Worker a posé les cookies, on vérifie et on enchaîne sur le consentement. */
   if(/[?&]compte=connecte\b/.test(location.search)){
     try{history.replaceState(history.state,'',location.pathname+location.hash);}catch(_){}
-    api('/me').then(r=>{me=r;patch({linked:true});if(!r.consent)openSheet('consent');else firstSync();}).catch(()=>{});
+    api('/me').then(r=>{me=r;patch({linked:true,sid:newSid()});if(!r.consent)openSheet('consent');else firstSync();}).catch(()=>{});
   }
+  if(load().linked&&typeof load().sid!=='string')patch({sid:newSid()});
   if(load().linked){schedule();api('/me').then(r=>{me=r;renderSettings();}).catch(()=>{});}
   else{maybeInvite();watchReminder();}
 

@@ -177,6 +177,32 @@
     if(data.ferme===true)return {ouvert:true,ferme:true,pepites:[],secrets:[],gardien:null};
     return {ouvert:true,ferme:false,pepites:uniques(data.pepites,pepitePublique),secrets:uniques(data.secrets,secretPublic),gardien:lireGardien(data.gardien)};
   }
+  /* ---------- lecture par LISTE DE SPOTS (GET /pepites?spots=a,b,c, TRIBU-CONTRAT.md partie F) ----------
+     Jamais par carte ni par rectangle (règle 13). 10 spots au plus, sans doublon. Seules les pépites PUBLIQUES : jamais de
+     secret, jamais de position ni de zone (rien n'est recopié en dehors des champs lus ici). */
+  const SPOTS_MAX=10;
+  const listeSpots=spots=>[...new Set((Array.isArray(spots)?spots:[]).filter(C.spotValide))].slice(0,SPOTS_MAX);
+  /* Chemin de la lecture groupée, ou null si aucun spot valide. */
+  function cheminSpots(spots){
+    const l=listeSpots(spots);
+    return l.length?'/api/v1/pepites?spots='+l.join(','):null;
+  }
+  /* Réponse → {ouvert:false} (fermé, injoignable, autre demande) ou {ouvert:true, spots, pepites:[…, spot], gardiens:{spot:{pseudo, mercis}}}.
+     spots (facultatif) : la liste demandée ; une pépite d'un autre spot est écartée. */
+  function lireListeSpots(data,spots){
+    if(!isObj(data)||data.ouvert!==true)return {ouvert:false};
+    const demandes=spots===undefined?listeSpots(data.spots):listeSpots(spots);
+    if(!demandes.length)return {ouvert:false};
+    const permis=new Set(demandes);
+    const pepites=uniques(data.pepites,p=>{
+      if(!isObj(p)||!permis.has(p.spot)||p.tribu===true||p.type==='secret')return null;
+      const b=pepitePublique(p);return b?{...b,spot:p.spot,tribu:false}:null;
+    });
+    const gardiens={},g0=isObj(data.gardiens)?data.gardiens:{};
+    for(const s of demandes){if(!Object.hasOwn(g0,s))continue;const g=lireGardien(g0[s]);if(g)gardiens[s]=g;}
+    return {ouvert:true,spots:demandes,pepites,gardiens};
+  }
+
   /* GET /pepites/position?id= : {id, lat, lon} pour CE secret seulement, sinon null (404 ne dit rien de plus). */
   function lirePosition(data,id){
     if(!isObj(data)||!C.idValide('g',id)||data.id!==id)return null;
@@ -334,13 +360,30 @@
     const invitations={pepites:pepites.length?null:tr(L['vide.pepites']),secrets:secrets.length?null:tr(L['vide.secrets']),bouton:tr(L.ajouterPepite)};
     return {etat:pepites.length||secrets.length?'plein':'vide',titres:{pepites:tr(L.pepites),secrets:tr(L.secrets)},pepites,secrets,gardien,invitations};
   }
+  /* Bloc « Pépites du coin » de plusieurs spots (accueil, liste). etat : « ferme » (rien), « vide » (rien non plus : ni
+     emplacement réservé, ni « 0 », ni invitation), « plein ». o.max (6 par défaut) et o.parSpot (3) bornent l'affichage ;
+     o.masques retire les auteurs masqués. */
+  function vueSpots(lect,o={}){
+    if(!lect||lect.ouvert!==true)return {etat:'ferme'};
+    const tr=C.traducteur(o),max=entier(o&&o.max,1,100)||6,parSpot=entier(o&&o.parSpot,1,100)||3;
+    const compte=new Map(),pepites=[];
+    for(const p of C.sansMasques(lect.pepites,o&&o.masques)){
+      if(pepites.length>=max)break;
+      const k=compte.get(p.spot)||0;if(k>=parSpot)continue;
+      compte.set(p.spot,k+1);pepites.push(vuePepite(p,o));
+    }
+    const gardiens={};
+    for(const [s,g] of Object.entries(isObj(lect.gardiens)?lect.gardiens:{}))if(g)gardiens[s]={titre:tr(L.gardien),pseudo:g.pseudo,mercis:g.mercis};
+    if(!pepites.length&&!Object.keys(gardiens).length)return {etat:'vide'};
+    return {etat:'plein',titre:tr(L.pepites),pepites,gardiens};
+  }
   const libelle=(cle,o)=>Object.hasOwn(L,cle)?C.traducteur(o)(L[cle]):cle;
   const textes=()=>[...new Set([...Object.values(L),...Object.values(MESSAGES)])];
 
   return {TYPES,CATEGORIES,AMBIANCES,ACTIVITES,NIVEAUX,DANGERS,VISIBILITES,STATUTS,ACCES,POURQUOI,MOTIFS,MOTIFS_REFUS,DEMANDE_ETATS,TYPES_PHOTO,
-    TEXTE_MAX,DISTANCE_MAX_KM,PHOTO_MAX_OCTETS,DEMANDE_MIN_RETOURS,GARDIEN_MIN,ZONE_MIN,ZONE_MAX,MESSAGES,TEXTES:L,
+    TEXTE_MAX,DISTANCE_MAX_KM,PHOTO_MAX_OCTETS,DEMANDE_MIN_RETOURS,GARDIEN_MIN,ZONE_MIN,ZONE_MAX,SPOTS_MAX,MESSAGES,TEXTES:L,
     nouvelId:rb=>C.nouvelId('g',rb),nouvelIdDemande:rb=>C.nouvelId('d',rb),
     distanceKm,zoneFloue,lireEtat,pepitePublique,secretPublic,lireListe,lirePosition,lireMiennes,statutAffiche,lireDepot,lireDemandes,
     corpsDepot,plusVisible,corpsVisibilite,rappelVisibilite,corpsRetirer,corpsMerci,corpsSignalement,corpsLocal,corpsDemande,corpsDecision,
-    corpsRetirerDemande,corpsRetirerAcces,issue,prudence,vuePepite,vueSecret,vueSpot,libelle,textes};
+    corpsRetirerDemande,corpsRetirerAcces,issue,prudence,vuePepite,vueSecret,vueSpot,cheminSpots,lireListeSpots,vueSpots,libelle,textes};
 });
