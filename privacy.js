@@ -9,6 +9,8 @@
     try{if(window.OceanAccount?.forget)await OceanAccount.forget();else if(window.OceanMobile?.account)await OceanMobile.account.request('/auth/logout',{method:'POST',body:{}});}catch(_){}
     const keys=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith('oceanbuddy_')||['ob_community_session_v1','ob_community_name_v1','ob_conditions_v1','ob_demandes_v1','ob_note_app_v1'].includes(key))keys.push(key);}keys.forEach(key=>localStorage.removeItem(key));
     try{sessionStorage.removeItem('ob_community_session_v1');sessionStorage.removeItem('ob_avis_essai')}catch(_){}
+    /* Photos des sessions racontées (session-retour.js), gardées dans l'appareil. */
+    try{sessionStorage.removeItem('ob_retours_essai');sessionStorage.removeItem('ob_retours_ouvert');indexedDB.deleteDatabase('ob-retours-photos');}catch(_){}
     try{await window.OceanMobile?.persist();location.reload();}catch(_){toast('La copie native n’a pas pu être effacée. Réessaie avant de fermer l’application.');}
   };
   /* Rubrique « Mes données » des Réglages, sous « Réinitialiser ma progression ». */

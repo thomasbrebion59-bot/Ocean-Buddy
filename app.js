@@ -1632,7 +1632,7 @@ function renderQuizBadges(){var el=document.getElementById('quizBadgesProfile');
   el.innerHTML=QUIZ_CATS.filter(function(c){return c.id!=='tout';}).map(function(c){var got=d.badges.indexOf(c.id)>=0;return '<div class="qb '+(got?'got':'')+'"><div class="qb-e">'+(got?'🏅':c.emoji)+'</div><div class="qb-n">'+`Expert ${c.label}`+'</div><div class="qb-s">'+(got?'Débloqué ✓':'Sans-faute requis')+'</div></div>';}).join('');}
 function renderSessions(){
   const el=document.getElementById('sessions');if(!el)return;
-  el.innerHTML=sessions.length?sessions.slice(0,8).map(function(s){var em=(s.act&&typeof SPORTMAP!=='undefined'&&SPORTMAP[s.act])?sportIcon(s.act):sportIcon('surf');return '<div class="sess"><div class="si">'+em+'</div><div class="sn">'+esc(s.spot)+'</div><div class="sd">'+esc(s.ts?new Date(s.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):s.date)+'</div></div>';}).join(''):'<div class="sess-empty"><img src="assets/poulpy/adulte/surfeur.webp" alt="" width="64" height="64" loading="lazy"><div><b>Ton carnet t’attend.</b><p>Sur la fiche d’un spot, touche « J’ai surfé ici » pour y noter ta première session.</p><button type="button" class="sess-empty-btn" onclick="go(\'spots\')">Choisir un spot</button></div></div>';
+  el.innerHTML=sessions.length?sessions.slice(0,8).map(function(s){var em=(s.act&&typeof SPORTMAP!=='undefined'&&SPORTMAP[s.act])?sportIcon(s.act):sportIcon('surf');/* Carnet : « Raconter » pendant 30 jours, ou l'état du retour (session-retour.js). */var rt=window.OceanSessionRetour?OceanSessionRetour.carnetHtml(s):'';return '<div class="sess'+(rt?' has-retour':'')+'"><div class="si">'+em+'</div><div class="sn">'+esc(s.spot)+'</div><div class="sd">'+esc(s.ts?new Date(s.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):s.date)+'</div>'+rt+'</div>';}).join(''):'<div class="sess-empty"><img src="assets/poulpy/adulte/surfeur.webp" alt="" width="64" height="64" loading="lazy"><div><b>Ton carnet t’attend.</b><p>Sur la fiche d’un spot, touche « J’ai surfé ici » pour y noter ta première session.</p><button type="button" class="sess-empty-btn" onclick="go(\'spots\')">Choisir un spot</button></div></div>';
   renderSessionStats();
 }
 function renderSessionStats(){
@@ -2417,7 +2417,9 @@ function logSession(){
     sessions.unshift({spot:s.name.split(' — ')[0],date:new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'}),act:sp0,ts:Date.now(),id:s.id});
     /* Note App Store (review-prompt.js) : la 2e session notée arme une demande, posée plus tard à un moment calme. */
     try{window.OceanNoteApp?.reussite('session',{total:sessions.length});}catch(e){}}
-  renderSessions();saveState();addXP(40,'Session enregistrée ! +40 XP 🏄');renderChallenges();checkBadges();go('profile');
+  renderSessions();saveState();addXP(40,'Session enregistrée ! +40 XP 🏄');renderChallenges();checkBadges();
+  /* « Raconte ta session » (session-retour.js) : la feuille monte sur la fiche ; le Profil s'ouvre à sa fermeture. */
+  if(!(s&&window.OceanSessionRetour&&OceanSessionRetour.proposer(sessions[0],{apres:()=>go('profile')})))go('profile');
 }
 
 /* ================= UI ================= */
