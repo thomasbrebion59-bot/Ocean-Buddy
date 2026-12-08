@@ -2,6 +2,9 @@
 // Réservée au compte OWNER_SUB (connexion par le site : cookie HttpOnly). Pas dans l'app iPhone.
 // Une carte par élément, deux gros boutons, le motif en une touche. Le texte des membres est TOUJOURS posé par textContent
 // (jamais par innerHTML) ; script autorisé seulement par son nonce ; images seulement depuis ce domaine.
+// Étape 2 (TRIBU-CONTRAT.md) : pépites et spots secrets (photo, zone, lien de carte vers la position exacte, servi au
+// fondateur seul), questions et réponses, alertes « Je suis du coin », signalements des contenus, badge vérifié.
+// Sections vides (ou absentes sans la migration 0004) : la page des retours reste la même.
 
 export function pageModeration() {
   const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -16,18 +19,27 @@ main{max-width:720px;margin:0 auto}h1{font-size:22px;margin:8px 0 4px}h2{font-si
 .oui{background:#074459;color:#fef9eb}.non{background:#fdbb53;color:#074459}.neutre{background:#e8ece9;color:#074459}
 select,input{font:inherit;padding:10px;border-radius:12px;border:1px solid #becac5;background:#fff;min-height:44px}
 img{max-width:100%;border-radius:12px;display:block;margin-top:8px}.vide{color:#4a5a5f;font-style:italic}
+a{color:#074459;font-weight:700}
 </style></head><body><main>
 <h1>Modération</h1><p class="n" id="compte">Chargement…</p>
 <h2>Photos en attente</h2><div id="photos"></div>
 <h2>Conseils écrits</h2><div id="conseils"></div>
 <h2>Signalements ouverts</h2><div id="signalements"></div>
 <h2>Retours masqués</h2><div id="masques"></div>
+<h2>Pépites et spots secrets</h2><div id="pepites"></div>
+<h2>« Je suis du coin »</h2><div id="locaux"></div>
+<h2>Questions</h2><div id="questions"></div>
+<h2>Réponses</h2><div id="reponses"></div>
+<h2>Signalements (questions, réponses, pépites, tribus)</h2><div id="sigcontenus"></div>
+<h2>Badge vérifié (école, club, shaper)</h2>
+<div class="carte"><input id="pseudo" placeholder="pseudo exact du membre" autocomplete="off">
+<div class="btns"><button class="oui" id="verifier">Vérifier</button><button class="neutre" id="nonverifie">Retirer le badge</button></div></div>
 <h2>Fermer ou rouvrir un spot</h2>
 <div class="carte"><input id="spot" placeholder="identifiant du spot (ex. hossegor)" autocomplete="off">
 <div class="btns"><button class="non" id="fermer">Fermer aux retours</button><button class="neutre" id="ouvrir">Rouvrir</button></div></div>
 </main>
 <script nonce="${nonce}">
-const MOTIFS={danger:"Conseil dangereux",faux:"Faux ou trompeur",insulte:"Insulte",perso:"Donnée personnelle",pub:"Pub ou spam",hors_sujet:"Hors sujet",photo_personne:"Personne reconnaissable",photo_qualite:"Photo floue ou hors sujet",autre:"Autre"};
+const MOTIFS={zone_sensible:"Zone sensible (réserve, marae, nids)",local:"Local : doit rester discret",danger:"Conseil dangereux",faux:"Faux ou trompeur",insulte:"Insulte",perso:"Donnée personnelle",pub:"Pub ou spam",hors_sujet:"Hors sujet",photo_personne:"Personne reconnaissable",photo_qualite:"Photo floue ou hors sujet",autre:"Autre"};
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=String(txt);return e;};
 const date=(t)=>new Date(t).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});
 async function agir(action,cible,motif){
@@ -62,7 +74,35 @@ async function charger(){
   for(const x of d.masques){const c=el("div","carte");c.append(el("div","meta",x.spot+" · "+x.activite+" · "+x.niveau+" · motif : "+(MOTIFS[x.motif]||x.motif)));
     if(x.conseil)c.append(el("p","texte",x.conseil));
     const b=el("div","btns");b.append(bouton("Rétablir","oui",()=>agir("retablir",x.retour)),bouton("Laisser masqué","neutre",()=>agir("classer_signalements",x.retour)));c.append(b);ma.append(c);}
+  const liste=(id,items,vtxt,f)=>{const box=document.getElementById(id);box.replaceChildren();if(!items||!items.length){vide(box,vtxt);return;}for(const x of items)box.append(f(x));};
+  liste("pepites",d.pepites,"Aucune pépite à relire.",(x)=>{const c=el("div","carte");
+    c.append(el("div","meta",x.spot+" · "+(x.type==="secret"?"SPOT SECRET · "+x.ambiance+" · "+x.activite+" · niveau min "+x.niveauMin+(x.danger?" · danger "+x.danger:""):"pépite · "+x.categorie)+" · "+x.visibilite+" · "+x.statut+" · "+x.distanceKm+" km du spot"+(x.signale?" · "+x.signale+" signalement(s)":"")));
+    c.append(el("p","texte",x.texte));if(x.photo){const img=el("img");img.alt="Photo de la pépite";img.src=x.photo.url;c.append(img);}
+    const a=el("a",null,"Voir la position exacte sur la carte");a.href="https://www.openstreetmap.org/?mlat="+encodeURIComponent(x.position.lat)+"&mlon="+encodeURIComponent(x.position.lon)+"#map=15/"+encodeURIComponent(x.position.lat)+"/"+encodeURIComponent(x.position.lon);a.rel="noopener noreferrer";a.target="_blank";c.append(a);
+    if(x.zone)c.append(el("div","meta","Zone floue publique : "+x.zone.lat+", "+x.zone.lon+" · rayon "+x.zone.rayon+" m"));
+    const m=choixMotif("zone_sensible");const b=el("div","btns");
+    if(x.statut==="discrete")b.append(bouton("Garder discret","non",()=>agir("garder_discret",x.id,"local")),bouton("Lever (pas fondé)","oui",()=>agir("lever_discret",x.id)));
+    else if(x.statut==="en_attente")b.append(bouton("Valider","oui",()=>agir("valider_pepite",x.id)),bouton("Refuser","non",()=>agir("refuser_pepite",x.id,m.value)),m);
+    else b.append(bouton("Masquer","non",()=>agir("masquer",x.id,m.value)),bouton("Classer","neutre",()=>agir("classer_signalements",x.id)),m);
+    c.append(b);return c;});
+  liste("locaux",(d.locaux||[]).filter((x)=>x.cibleType==="spot"),"Aucune alerte sur une fiche de spot.",(x)=>{const c=el("div","carte");
+    c.append(el("div","meta",x.spot+" · "+x.nombre+" alerte(s) · "+date(x.creeLe)));c.append(el("p","texte","Un local demande que les secrets de ce spot restent discrets. Ils sont masqués jusqu'à ta décision."));
+    const b=el("div","btns");b.append(bouton("Garder discret","non",()=>agir("garder_discret",x.cible,"local")),bouton("Classer","neutre",()=>agir("classer_local",x.cible)));c.append(b);return c;});
+  liste("questions",d.questions,"Aucune question à relire.",(x)=>{const c=el("div","carte");c.append(el("div","meta",x.spot+" · "+x.etat+(x.signale?" · "+x.signale+" signalement(s)":"")+" · "+date(x.creeLe)));c.append(el("p","texte",x.texte));
+    const m=choixMotif("hors_sujet");const b=el("div","btns");
+    if(x.etat==="attente")b.append(bouton("Publier","oui",()=>agir("publier_question",x.id)),bouton("Refuser","non",()=>agir("refuser_question",x.id,m.value)),m);
+    else b.append(bouton("Masquer","non",()=>agir("masquer",x.id,m.value)),bouton("Classer","neutre",()=>agir("classer_signalements",x.id)),m);c.append(b);return c;});
+  liste("reponses",d.reponses,"Aucune réponse à relire.",(x)=>{const c=el("div","carte");c.append(el("div","meta",x.spot+" · "+x.etat+(x.signale?" · "+x.signale+" signalement(s)":"")+" · "+date(x.creeLe)));
+    c.append(el("p","meta","Question : "+x.questionTexte));c.append(el("p","texte",x.texte));const m=choixMotif("hors_sujet");const b=el("div","btns");
+    if(x.etat==="attente")b.append(bouton("Publier","oui",()=>agir("publier_reponse",x.id)),bouton("Refuser","non",()=>agir("refuser_reponse",x.id,m.value)),m);
+    else b.append(bouton("Masquer","non",()=>agir("masquer",x.id,m.value)),bouton("Classer","neutre",()=>agir("classer_signalements",x.id)),m);c.append(b);return c;});
+  liste("sigcontenus",d.signalementsContenus,"Aucun signalement ouvert.",(x)=>{const c=el("div","carte");c.append(el("div","meta",x.cibleType+" · "+(MOTIFS[x.motif]||x.motif)+" · "+(x.avecCompte?"avec compte":"sans compte")+" · "+date(x.creeLe)));
+    if(x.precision)c.append(el("p","texte",x.precision));
+    if(x.textes){c.append(el("p","texte","Tribu : "+x.textes.nom));c.append(el("p","meta","Surnoms : "+x.textes.surnoms.join(", ")));if(x.textes.objets.length)c.append(el("p","meta","Objets : "+x.textes.objets.join(", ")));}
+    const b=el("div","btns");b.append(bouton(x.cibleType==="tribu"?"Fermer la tribu":"Masquer","non",()=>{if(x.cibleType!=="tribu"||confirm("Effacer cette tribu ?"))agir("masquer",x.cible,x.motif);}),bouton("Classer","neutre",()=>agir("classer_signalements",x.cible)),bouton("Restreindre l'auteur","neutre",()=>{if(x.cibleType!=="tribu"&&confirm("Restreindre cet auteur ?"))agir("restreindre",x.cible);}));c.append(b);return c;});
 }
+document.getElementById("verifier").addEventListener("click",()=>{const v=document.getElementById("pseudo").value.trim();if(v)agir("verifier",v);});
+document.getElementById("nonverifie").addEventListener("click",()=>{const v=document.getElementById("pseudo").value.trim();if(v)agir("retirer_verifie",v);});
 document.getElementById("fermer").addEventListener("click",()=>{const v=document.getElementById("spot").value.trim();if(v)agir("fermer_spot",v,"autre");});
 document.getElementById("ouvrir").addEventListener("click",()=>{const v=document.getElementById("spot").value.trim();if(v)agir("ouvrir_spot",v);});
 charger();

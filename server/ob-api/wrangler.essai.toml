@@ -21,6 +21,12 @@ AVIS_MAIL_BUDGET = "10"
 # Retours des membres (« Ils y étaient ») : ouverts en essai local seulement (base et seau R2 simulés sur le Mac).
 # Pour essayer la modération en local : OWNER_SUB dans .dev.vars (identifiant de compte de l'essai, jamais suivi par git).
 RETOURS_OUVERTS = "1"
+# Étape 2 de la communauté (TRIBU-CONTRAT.md) : fermée aussi en essai local tant que Thomas n'a pas donné son accord.
+# Pour essayer en local : passer à "1" ici seulement (et TRIBUS_LIEN_CLE dans .dev.vars, jamais suivi par git).
+QUESTIONS_OUVERTES = "0"
+QUESTIONS_RELECTURE = "1"
+PEPITES_OUVERTES = "0"
+TRIBUS_OUVERTES = "0"
 
 [[d1_databases]]
 binding = "DB"

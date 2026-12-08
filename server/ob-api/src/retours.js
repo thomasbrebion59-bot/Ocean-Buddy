@@ -147,6 +147,13 @@ function erreur(HttpError, status, code, extra) {
  */
 export function routesRetours(t) {
   const { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket } = t;
+  // Étape 2 (src/communaute*.js, src/pepites.js, src/tribus.js), branchée par index.js : file de modération commune,
+  // Gardien du spot, masques des questions et des pépites, profil ouvert aussi pour les tribus. Absente : rien ne change.
+  const co = t.communaute ?? null;
+  const surCommunaute = async (f, defaut) => {
+    if (!co) return defaut;
+    try { return await f(co); } catch (e) { if (e instanceof HttpError) throw e; return defaut; }
+  };
   const fermes = () => new HttpError(503, "retours_fermes");
 
   async function ouvertOuErreur(ctx) {
@@ -301,12 +308,19 @@ export function routesRetours(t) {
     return json(200, {
       spot,
       ouvert: true,
-      synthese: await synthese(ctx, spot),
+      synthese: await avecGardien(db, spot, await synthese(ctx, spot)),
       recents24h,
       recents: await publics(ctx, await filtrerMasques(ctx, page, masques)),
       suite,
       genere: now,
     }, { "cache-control": cache });
+  }
+
+  /** « Gardien du spot » (ajout rétrocompatible) : seulement si l'étape 2 est en place. */
+  async function avecGardien(db, spot, s) {
+    if (!s || !co) return s;
+    const g = await surCommunaute((c) => c.gardienDe(db, spot), undefined);
+    return g === undefined ? s : { ...s, gardien: g };
   }
 
   async function etat(ctx) {
@@ -392,7 +406,6 @@ export function routesRetours(t) {
       db.prepare("DELETE FROM retour_photos WHERE retour_id = ?1").bind(body.id),
       db.prepare("DELETE FROM retour_mercis WHERE retour_id = ?1").bind(body.id),
       db.prepare("DELETE FROM retour_signalements WHERE retour_id = ?1").bind(body.id),
-      db.prepare("UPDATE questions_spots SET retour_id = NULL WHERE retour_id = ?1").bind(body.id),
       db.prepare("DELETE FROM retours WHERE id = ?1").bind(body.id),
       db.prepare("DELETE FROM syntheses_spots WHERE spot_id = ?1").bind(r.spot_id),
     ]);
@@ -430,7 +443,7 @@ export function routesRetours(t) {
     if (!absent(body.merci) && typeof body.merci !== "boolean") throw new HttpError(400, "champ_invalide");
     const oui = body.merci !== false;
     const db = ctx.env.DB;
-    const r = await db.prepare("SELECT user_id FROM retours WHERE id = ?1 AND etat = 'visible'").bind(body.retour).first();
+    const r = await db.prepare("SELECT user_id, spot_id FROM retours WHERE id = ?1 AND etat = 'visible'").bind(body.retour).first();
     if (!r) throw new HttpError(404, "introuvable");
     if (r.user_id === u.sub) throw new HttpError(403, "propre_retour");
     await ecritures(ctx, u.sub);
@@ -439,6 +452,7 @@ export function routesRetours(t) {
     if (oui) await db.prepare("INSERT INTO retour_mercis (retour_id, user_id, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(body.retour, u.sub, ctx.now()).run();
     else await db.prepare("DELETE FROM retour_mercis WHERE retour_id = ?1 AND user_id = ?2").bind(body.retour, u.sub).run();
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM retour_mercis WHERE retour_id = ?1").bind(body.retour).first();
+    await surCommunaute((c) => c.recalculerGardien(db, r.spot_id, ctx.now()));
     return json(200, { ok: true, merci: oui, mercis: n });
   }
 
@@ -519,8 +533,14 @@ export function routesRetours(t) {
       await db.prepare("DELETE FROM blocages WHERE user_id = ?1 AND auteur_masque = ?2").bind(u.sub, body.auteur).run();
       return blocagesLire(ctx);
     }
-    if (typeof body.retour !== "string" || !RETOUR_ID_RE.test(body.retour)) throw new HttpError(400, "champ_invalide");
-    const r = await db.prepare("SELECT r.user_id, r.signe, p.pseudo FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1").bind(body.retour).first();
+    let r;
+    if (typeof body.retour === "string" && RETOUR_ID_RE.test(body.retour)) {
+      r = await db.prepare("SELECT r.user_id, r.signe, p.pseudo FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1").bind(body.retour).first();
+    } else if (co && ["question", "reponse", "pepite"].some((k) => typeof body[k] === "string")) {
+      // Masquer l'auteur d'une question, d'une réponse ou d'une pépite : mêmes clés de masque que les retours.
+      r = await surCommunaute((c) => c.auteurContenu(db, body), null);
+      if (r === undefined) throw new HttpError(400, "champ_invalide");
+    } else throw new HttpError(400, "champ_invalide");
     if (!r) throw new HttpError(404, "introuvable");
     if (r.user_id === u.sub) throw new HttpError(400, "champ_invalide");
     await limit(ctx, "retours-blocage", u.sub, [[30, DAY]]);
@@ -646,11 +666,14 @@ export function routesRetours(t) {
     const cfg = configRetours(ctx.env);
     const p = await profil(ctx, u.sub);
     const out = { ouvert: cfg.ouverts, profil: profilPrive(p), regles: cfg.regles, aJour: !!p && p.regles_version === cfg.regles, ageMin: AGE_MIN };
-    if (cfg.owner && u.sub === cfg.owner) out.moderation = { aModerer: await aModerer(ctx.env.DB) };
+    if (cfg.owner && u.sub === cfg.owner) out.moderation = { aModerer: (await aModerer(ctx.env.DB)) + (await surCommunaute((c) => c.aModerer(ctx.env.DB), 0)) };
     return json(200, out);
   }
   async function profilEcrire(ctx) {
-    const cfg = await ouvertOuErreur(ctx);
+    // Le profil (règles + 15 ans et plus) sert aussi aux tribus de voyage, qui peuvent s'ouvrir sans les retours.
+    const cfg = configRetours(ctx.env);
+    if (!cfg.ouverts && !(co && co.tribusOuvertes(ctx.env))) throw fermes();
+    if (!(await tablesPresentes(ctx.env.DB))) throw fermes();
     const u = await requireUser(ctx);
     const body = await lireCorps(ctx, 1024);
     const db = ctx.env.DB, now = ctx.now();
@@ -734,6 +757,8 @@ export function routesRetours(t) {
       activites: lireJson(p.activites, []),
       niveau: p.niveau,
       fondateur: p.fondateur === 1,
+      ...(p.verifie === undefined ? {} : { verifie: p.verifie === 1 }),
+      ...(co ? { gardien: await surCommunaute((c) => c.gardienSpots(db, p.user_id), []) } : {}),
       membreDepuis: jour(p.cree_le).slice(0, 7),
       retours: tot.n,
       mercis: tot.mercis,
@@ -763,7 +788,8 @@ export function routesRetours(t) {
       "SELECT s.retour_id, s.motif, s.precision, s.avec_compte, s.cree_le, r.spot_id, r.etat, r.conseil FROM retour_signalements s JOIN retours r ON r.id = s.retour_id WHERE s.ouvert = 1 AND r.etat = 'visible' ORDER BY s.cree_le LIMIT 100",
     ).all();
     return json(200, {
-      aModerer: await aModerer(db),
+      ...(await surCommunaute((c) => c.file(db), {})),
+      aModerer: (await aModerer(db)) + (await surCommunaute((c) => c.aModerer(db), 0)),
       conseils: conseils.map((r) => ({ retour: r.id, spot: r.spot_id, danger: dangerSpot(r.spot_id), niveau: r.niveau, activite: r.activite, texte: r.conseil, etat: r.conseil_etat, etiquettes: lireJson(r.etiquettes, []), creeLe: r.cree_le })),
       masques: masques.map((r) => ({ retour: r.id, spot: r.spot_id, niveau: r.niveau, activite: r.activite, conseil: r.conseil, motif: r.motif, creeLe: r.cree_le })),
       photos: photos.map((p) => ({ photo: p.id, retour: p.retour_id, rang: p.rang, spot: p.spot_id, url: `/api/v1/moderation/photo?id=${p.id}`, creeLe: p.cree_le })),
@@ -773,6 +799,8 @@ export function routesRetours(t) {
   async function decider(ctx) {
     await fondateur(ctx);
     const body = await lireCorps(ctx, 1024);
+    const ext = await surCommunaute((c) => c.decider(ctx, body), null);
+    if (ext) return ext;
     const { action, cible } = body;
     const motif = absent(body.motif) ? null : body.motif;
     if (!ACTIONS.includes(action) || typeof cible !== "string") throw new HttpError(400, "champ_invalide");
@@ -925,7 +953,6 @@ export async function instructionsSuppression(db, sub, now) {
     p(`DELETE FROM retour_mercis WHERE user_id = ?1 OR retour_id IN (${miens})`),
     p(`DELETE FROM retour_signalements WHERE auteur = ?1 OR retour_id IN (${miens})`),
     p("DELETE FROM reponses_questions WHERE user_id = ?1 OR question_id IN (SELECT id FROM questions_spots WHERE user_id = ?1)"),
-    p(`UPDATE questions_spots SET retour_id = NULL WHERE retour_id IN (${miens})`),
     p("DELETE FROM questions_spots WHERE user_id = ?1"),
     p("DELETE FROM retours WHERE user_id = ?1"),
     p("DELETE FROM blocages WHERE user_id = ?1"),
@@ -981,7 +1008,6 @@ export async function retoursNuit(env, deps, logEvent) {
       db.prepare("DELETE FROM retour_photos WHERE retour_id IN (SELECT id FROM retours WHERE date_session < ?1)").bind(jour(now - DUREE_PUBLIQUE_MS)),
       db.prepare("DELETE FROM retour_mercis WHERE retour_id IN (SELECT id FROM retours WHERE date_session < ?1)").bind(jour(now - DUREE_PUBLIQUE_MS)),
       db.prepare("DELETE FROM retour_signalements WHERE retour_id IN (SELECT id FROM retours WHERE date_session < ?1)").bind(jour(now - DUREE_PUBLIQUE_MS)),
-      db.prepare("UPDATE questions_spots SET retour_id = NULL WHERE retour_id IN (SELECT id FROM retours WHERE date_session < ?1)").bind(jour(now - DUREE_PUBLIQUE_MS)),
       db.prepare("DELETE FROM retours WHERE date_session < ?1").bind(jour(now - DUREE_PUBLIQUE_MS)),
       db.prepare("DELETE FROM syntheses_spots WHERE maj_le < ?1").bind(now - DAY),
       db.prepare("DELETE FROM journal_moderation WHERE le < ?1").bind(now - DUREE_PUBLIQUE_MS),

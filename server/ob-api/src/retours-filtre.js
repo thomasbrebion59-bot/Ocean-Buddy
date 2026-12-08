@@ -88,14 +88,15 @@ function telephone(texte) {
  *   { ok: true, texte: null }                               conseil absent ou vide ;
  *   { ok: true, texte, norme, etiquettes: [...] }           à mettre en attente du fondateur ;
  *   { ok: false, raison }                                   raison ∈ format, longueur, lien, email, telephone, pseudo, coordonnees, mot.
+ * `max` et `min` règlent la longueur au champ (questions 140, réponses 280, pépites 90, surnoms 20…) ; défaut : conseil.
  */
-export function filtrerConseil(brut) {
+export function filtrerConseil(brut, { max = CONSEIL_MAX, min = CONSEIL_MIN } = {}) {
   if (brut === undefined || brut === null) return { ok: true, texte: null };
   if (typeof brut !== "string" || brut.length > 1000) return { ok: false, raison: "format" };
   const texte = nettoyerTexte(brut).replace(/\s+/g, " ").trim();
   if (texte === "") return { ok: true, texte: null };
   const n = longueur(texte);
-  if (n < CONSEIL_MIN || n > CONSEIL_MAX) return { ok: false, raison: "longueur" };
+  if (n < min || n > max) return { ok: false, raison: "longueur" };
   if (EMAIL_RE.test(texte)) return { ok: false, raison: "email" };
   if (LIEN_RE.test(texte)) return { ok: false, raison: "lien" };
   if (PSEUDO_RE.test(texte)) return { ok: false, raison: "pseudo" };

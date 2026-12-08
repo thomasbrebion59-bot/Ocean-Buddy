@@ -88,6 +88,10 @@ test('fermé : lecture vide (200, ouvert:false), écritures 503 retours_fermes, 
 
 test('migration 0003 absente (Worker déployé avant) : fermé proprement, la suppression du compte marche toujours', async () => {
   const w = createWorker(), env = await retEnv();
+  // Sans 0003, il n'y a pas non plus 0004 (qui s'appuie sur elle) : on retire d'abord les tables de l'étape 2.
+  for (const t of ['tribu_sac', 'tribu_dispos', 'tribu_votes', 'tribu_spots', 'tribu_invitations', 'pepite_tribus', 'tribu_membres', 'tribus', 'gardiens_spots',
+    'signalements_contenus', 'alertes_locales', 'secret_demandes', 'pepite_mercis', 'pepite_photos', 'pepites', 'reponse_mercis'])
+    env.DB.raw.exec(`DROP TABLE ${t}`);
   for (const t of ['reponses_questions', 'questions_spots', 'journal_moderation', 'spots_sans_retours', 'syntheses_spots', 'blocages', 'retour_signalements', 'retour_mercis', 'photos_a_effacer', 'retour_photos', 'retours', 'profils_publics'])
     env.DB.raw.exec(`DROP TABLE ${t}`);
   const d = await membre(w, env, 'lea@example.com', { profil: false });
@@ -327,7 +331,8 @@ test('profil public = passeport : pseudo unique, spots des retours SIGNÉS seule
   const anon = device(w, env, { origin: null, ip: '203.0.113.20' });
   const p = await anon.call('GET', '/api/v1/profil?pseudo=LEA_SURF');
   assert.equal(p.status, 200);
-  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, membreDepuis: '2026-12', retours: 2, mercis: 0, spots: [{ id: SPOT_DOUX, n: 2, dernier: '2026-12-07' }] });
+  // verifie (badge des écoles, clubs, shapers) et gardien (spots dont le membre est Gardien) : ajouts de l'étape 2 (migration 0004).
+  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, verifie: false, gardien: [], membreDepuis: '2026-12', retours: 2, mercis: 0, spots: [{ id: SPOT_DOUX, n: 2, dernier: '2026-12-07' }] });
   assert.ok(!JSON.stringify(p.data).includes(SPOT_AUTRE), 'un retour non signé ne rejoint jamais le pseudo');
   assert.equal((await anon.call('GET', '/api/v1/profil?pseudo=inconnu')).status, 404);
   // Retirer son pseudo : plus aucun retour signé.
@@ -459,7 +464,7 @@ test('suppression du compte : retours, photos (R2 compris), mercis, signalements
   await w.fetch(new Request('http://localhost:8787' + dem.data.envoi, { method: 'PUT', body: jpegAvecExif(),
     headers: { origin: ORIGIN, 'x-ob-csrf': '1', 'content-type': 'image/jpeg', cookie: Object.entries(d.jar).map(([k, v]) => `${k}=${v}`).join('; ') } }), env);
   const sub = await subDe('lea@example.com');
-  env.DB.raw.prepare("INSERT INTO questions_spots (id, spot_id, user_id, retour_id, texte, cree_le) VALUES ('q_0000000000000001aa', ?, ?, ?, 'Ça passe en octobre ?', 1)").run(SPOT_DOUX, sub, x.id);
+  env.DB.raw.prepare("INSERT INTO questions_spots (id, spot_id, user_id, texte, texte_norme, cree_le, maj_le) VALUES ('q_0000000000000001aa', ?, ?, 'Ça passe en octobre ?', 'ca pase en octobre', 1, 1)").run(SPOT_DOUX, sub);
   assert.equal(r2.m.size, 1);
   assert.equal((await lire(b)).data.synthese.retours, 1);
   // Export : tout y est.

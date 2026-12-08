@@ -52,6 +52,29 @@ OUVERTURE_PUBLIQUE = ""
 # Fermé tant que Thomas n'a pas donné son accord écrit. Après chaque changement du catalogue :
 # node server/ob-api/scripts/build-mcp-index.mjs (index public src/mcp-index.js).
 MCP_OUVERT = "0"
+# Étape 2 de la communauté (contrat TRIBU-CONTRAT.md) : trois services FERMÉS par défaut. Seul "1" exactement ouvre ;
+# toute autre valeur = fermé (écritures 503 <service>_fermes, lecture vide avec ouvert:false). Sans la migration
+# 0004_tribu.sql, tout reste fermé. Fermés tant que Thomas n'a pas appliqué la migration 0004 et donné son accord écrit.
+# Les questions et les pépites ne s'ouvrent pas sans personne pour la relecture quotidienne (risque 4 du concept).
+# A. Questions à ceux qui y étaient (src/questions.js) : demande aussi RETOURS_OUVERTS = "1".
+QUESTIONS_OUVERTES = "0"
+# "1" : chaque question et chaque réponse attend le fondateur. "0" : visibles après le filtre, sauf les 3 premiers textes
+# de chaque compte, toujours relus. Toute autre valeur vaut "1".
+QUESTIONS_RELECTURE = "1"
+QUESTIONS_BUDGET_JOUR = "100"
+REPONSES_BUDGET_JOUR = "300"
+# B. Pépites et spots secrets (src/pepites.js) : demande aussi RETOURS_OUVERTS = "1" et la liaison R2 RETOURS_PHOTOS.
+# Relecture humaine de chaque pépite et de chaque secret, sans exception.
+PEPITES_OUVERTES = "0"
+PEPITES_BUDGET_JOUR = "50"
+PEPITES_PHOTOS_BUDGET_JOUR = "50"
+# Au-delà de 200 pépites en attente de relecture, les dépôts sont refusés (503 file_pleine).
+PEPITES_FILE_MAX = "200"
+DEMANDES_BUDGET_JOUR = "100"
+# C. Tribus de voyage (src/tribus.js) : demande aussi le secret TRIBUS_LIEN_CLE (clé des liens d'invitation).
+TRIBUS_OUVERTES = "0"
+TRIBUS_BUDGET_JOUR = "100"
+TRIBUS_ECRITURES_BUDGET_JOUR = "5000"
 # Secrets (JAMAIS dans ce fichier) :
 #   npx wrangler secret put SUPABASE_PUBLISHABLE_KEY   (clé publique sb_publishable_…, gardée côté serveur quand même)
 #   npx wrangler secret put SUPABASE_SECRET_KEY        (clé secrète sb_secret_… : seulement pour supprimer un compte)
@@ -60,6 +83,9 @@ MCP_OUVERT = "0"
 #                                                       absent = personne ne modère, les routes de modération répondent 404)
 #   npx wrangler secret put RESEND_API_KEY             (FACULTATIF, avis seulement : clé Resend « envoi seul », domaine
 #                                                       oceanbuddy.app ; inutile si la liaison AVIS_MAIL ci-dessous est active)
+#   npx wrangler secret put TRIBUS_LIEN_CLE            (tribus de voyage : clé HMAC des liens d'invitation, 32 octets aléatoires
+#                                                       ou plus : openssl rand -hex 32 ; la changer invalide tous les liens ;
+#                                                       absente = tribus fermées)
 
 # Données des comptes. Créer la base en UE : npx wrangler d1 create ob-comptes --jurisdiction eu
 # puis remplacer database_id par l'identifiant affiché. Retour arrière : D1 Time Travel (7 jours en gratuit).
