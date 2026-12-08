@@ -45,6 +45,8 @@
     nwsFroid:src('National Weather Service (NOAA)','https://www.weather.gov/safety/coldwater','en'),
     nwsHoule:src('National Weather Service (NOAA)','https://forecast.weather.gov/glossary.php?word=swell','en'),
     noaaVagues:src('NOAA','https://www.noaa.gov/jetstream/ocean/waves','en'),
+    noaaCourantsMaree:src('NOAA National Ocean Service','https://oceanservice.noaa.gov/education/tutorial_tides/tides01_intro.html','en'),
+    coastguardMaree:src('HM Coastguard (Maritime and Coastguard Agency, GOV.UK)','https://www.gov.uk/government/news/tide-warning-after-2-rescues-in-2-hours','en'),
     noaaMarees:src('NOAA National Ocean Service','https://oceanservice.noaa.gov/facts/tidescurrents.html','en'),
     surfrider:src('Surfrider Foundation','https://www.surfrider.org/news/keeping-our-beaches-clean-this-fourth-of-july-and-beyond','en')
   };
@@ -107,17 +109,17 @@
         e('Offshore, vent de terre','Il souffle de la terre vers le large. L’eau paraît calme, mais il t’éloigne de la côte et le retour peut devenir difficile.',{refs:[0,1],schema:im('vent.offshore')}),
         e('Onshore, vent de mer','Il souffle du large vers la plage. Il lève des vagues locales, moins régulières que la houle venue de loin.',{refs:[2],schema:im('vent.onshore')}),
         e('Side, vent de côté','Il souffle le long du rivage et te décale peu à peu. Garde un repère fixe à terre pour voir si tu dérives.',{refs:[3],schema:im('vent.cross')}),
-        e('En kite','Ne sors jamais par vent de terre, ni par fort vent de mer qui te plaque contre la plage. Préfère un vent de côté ou de côté-mer.',{refs:[3,0]}),
+        e('En kite','Ne sors jamais par vent de terre : il t’éloigne de la côte, et le retour peut devenir difficile.',{refs:[0,1]}),
         e('En paddle et en kayak','Avant de partir, renseigne-toi sur le vent qui pousse vers le large : au retour, il souffle contre toi.',{refs:[0]})
       ],
       astuces:['Regarde le vent sur toute la durée de ta sortie, pas seulement au départ.']}),
     L({id:'la-maree',titre:'La marée',niveau:'tous',sports:TOUS_SPORTS,duree:'2 min',
       brief:'The same rocky cove photographed at low tide and at high tide, side by side, realistic photo.',
-      source:[S.noaaMarees,S.snsmBaines,S.shom],
+      source:[S.noaaMarees,S.snsmBaines,S.shom,S.noaaCourantsMaree,S.coastguardMaree],
       etapes:[
         e('L’eau monte et descend','La marée fait monter et descendre le niveau de la mer, sous l’effet de la Lune et du Soleil.',{refs:[0],schema:im('maree')}),
-        e('Elle crée des courants','La marée déplace aussi l’eau à l’horizontale. Ces courants sont prévisibles, mais parfois forts dans une passe, un goulet, un estuaire ou autour d’une pointe.',{refs:[0]}),
-        e('Le rivage change','La mer qui monte peut t’isoler sur un rocher, un îlot ou au pied d’une falaise. Repère ton accès et ton chemin de retour avant de partir.'),
+        e('Elle crée des courants','La marée déplace aussi l’eau à l’horizontale. Ces courants sont prévisibles, mais parfois forts à l’entrée d’un estuaire, dans un goulet ou une passe.',{refs:[0,3]}),
+        e('Le rivage change','La mer qui monte peut te couper la route, par exemple au pied d’une falaise. Repère ton accès et ton chemin de retour avant de partir.',{refs:[4]}),
         e('Marée et baïnes','La baïne est dangereuse à marée montante comme descendante. À marée descendante, tu peux rester bloqué sur un banc de sable.',{refs:[1]}),
         e('Les horaires officiels','En France, le Shom publie les horaires officiels. La pression de l’air peut décaler le niveau réel de plusieurs dizaines de centimètres.',{refs:[2]})
       ],
