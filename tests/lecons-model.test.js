@@ -75,7 +75,7 @@ test('clés de schéma : seulement celles qui existent dans spot-immersion et fi
   assert.ok(checks.has('surf')&&bed.has('recif')&&sac.has('combinaison'));
   const ok={
     immersion:cle=>{const [t,v]=cle.split('.');if(!topics.includes(t))return false;if(v===undefined)return true;
-      if(t==='vent')return v in IM.winds&&immersionSrc.includes('M.winds[wind]');if(t==='houle')return vagues.includes(v);return false;},
+      if(t==='vent')return Object.prototype.hasOwnProperty.call(IM.winds,v)&&typeof IM.winds[v].name==='string';if(t==='houle')return vagues.includes(v);return false;},
     fieldGuide:cle=>{const [g,v]=cle.split('.');
       if(g==='checks')return checks.has(v);if(g==='bed')return bed.has(v);if(g==='sac')return sac.has(v);if(g==='vest')return v===undefined&&/const VEST=/.test(guide);return false;}
   };
@@ -86,6 +86,14 @@ test('clés de schéma : seulement celles qui existent dans spot-immersion et fi
     assert.ok(ok[e.schema.module](e.schema.cle),l.id+' clé '+e.schema.module+':'+e.schema.cle);
   }
   assert.ok(n>=8,'des schémas sont cités');
+  /* Une clé héritée d'Object (toString, constructor) n'est pas un vent. */
+  assert.ok(!ok.immersion('vent.toString')&&!ok.immersion('vent.constructor'));
+  /* Le schéma montre ce que dit l'étape : pas de liste « baignade » sous « Prévenir un proche », pas de texte de fond
+     (BED, titre et texte, pas un schéma) sous « La nature d'ici ». */
+  const etape=(id,titre)=>M.lecon(id).etapes.find(e=>e.titre===titre);
+  assert.equal(etape('securite-et-signaux','Prévenir un proche').schema,undefined);
+  assert.equal(etape('respecter-les-locaux','La nature d’ici').schema,undefined);
+  for(const l of toutes)for(const e of l.etapes)if(e.schema)assert.notEqual(e.schema.cle.split('.')[0],'bed',l.id+' '+e.titre);
   /* Le panneau de chaque thème cité existe bien dans spot-immersion.js. */
   for(const t of ['vent','houle','maree','eau'])assert.ok(immersionSrc.includes(`topic==='${t}'`),t);
 });
@@ -98,11 +106,25 @@ test('combinaisons : mêmes paliers et mêmes mots que VisLeAvantModel.combi', (
   }
   /* Les paliers couvrent toute l'échelle, au dixième près. */
   for(let t=0;t<=320;t++){const v=t/10,n=M.PALIERS_COMBI.filter(p=>(p.de===null||v>=p.de)&&(p.a===null||v<=p.a));assert.equal(n.length,1,String(v));assert.equal(n[0].combi,V.combi(v),String(v));}
+  /* palier() classe une valeur BRUTE comme combi (22,04, 16,95, 12,96… tombaient entre deux paliers), au centième près. */
+  for(const v of [22.04,16.95,12.96,21.02,17.04,21.05,12.949])assert.equal(M.palier(v).combi,V.combi(v),String(v));
+  for(let t=-200;t<=3500;t++){const v=t/100;assert.equal(M.palier(v).combi,V.combi(v),String(v));}
+  for(const v of [NaN,null,undefined,'20',Infinity])assert.equal(M.palier(v),null,String(v));
   const l=M.lecon('choisir-sa-combinaison'),texte=l.etapes.map(e=>e.texte).join(' ');
   for(const p of M.PALIERS_COMBI)assert.ok(texte.includes(p.combi),p.combi);
-  /* Mêmes sports que la fiche (SPORTS_COMBI de vis-le-avant-model.js). */
+  /* Tous les sports de la fiche (SPORTS_COMBI de vis-le-avant-model.js), plus paddle et kayak : l'étape « Paddle et
+     kayak » (gilet, repère des 18 °C en eau intérieure) doit être vue de ceux à qui elle parle. */
   const m=/const SPORTS_COMBI=(\[[^\]]*\])/.exec(read('vis-le-avant-model.js'));
-  assert.deepEqual(l.sports,JSON.parse(m[1].replace(/'/g,'"')));
+  const fiche=JSON.parse(m[1].replace(/'/g,'"'));
+  assert.deepEqual(M.SPORTS_COMBI,fiche);
+  assert.deepEqual(l.sports,[...fiche,'paddle','kayak']);
+  for(const sp of ['paddle','kayak'])assert.ok(M.liste({sport:sp}).some(x=>x.id==='choisir-sa-combinaison'),sp);
+  /* Le repère des 18 °C est celui du paddle en eau intérieure (ministère des Sports), pas un seuil général. */
+  const paddle=l.etapes.find(e=>/18 °C/.test(e.texte));
+  assert.match(paddle.texte,/paddle sur un lac ou une rivière/);assert.match(paddle.texte,/gilet/);
+  /* Choc du froid : pas de « seulement 10 à 15 °C » ; il existe jusqu'à 25 °C (NWS). */
+  const choc=l.etapes.find(e=>e.titre==='Le choc du froid');
+  assert.match(choc.texte,/25 °C/);assert.doesNotMatch(choc.texte,/Entre progressivement/);
   /* Seuils écrits dans les étapes : ceux de combi. */
   assert.match(texte,/Au-dessus de 22 °C : shorty ou lycra/);
   assert.match(texte,/Sous 13 °C : 5\/4 \+ chaussons\/gants\/cagoule/);
@@ -121,6 +143,27 @@ test('liste : filtre par sport et niveau, sécurité d’abord', () => {
   const kite=M.liste({sport:'kitesurf'}).map(l=>l.id);
   assert.ok(kite.includes('le-vent')&&kite.includes('choisir-sa-combinaison')&&!kite.includes('lire-une-vague'));
   assert.equal(M.liste({sport:'inconnu'}).length,8);
+  /* Chaque sport de l'app (dont le wingfoil, des sports de vent et de combinaison) reçoit la sécurité, les courants,
+     la marée et le respect du lieu ; les sports de vent reçoivent le vent. Avant : le wingfoil n'avait que la combinaison. */
+  for(const sp of [...new Set([...M.TOUS_SPORTS,...M.SPORTS_COMBI])]){
+    const ids=M.liste({sport:sp}).map(l=>l.id);
+    for(const id of ['securite-et-signaux','courants-et-baines','la-maree','respecter-les-locaux'])assert.ok(ids.includes(id),sp+' '+id);
+  }
+  for(const sp of M.SPORTS_COMBI)assert.ok(M.TOUS_SPORTS.includes(sp),sp);
+  for(const sp of ['kitesurf','windsurf','wingfoil','paddle','kayak'])assert.ok(M.liste({sport:sp}).some(l=>l.id==='le-vent'),sp);
+  const wing=M.liste({sport:'wingfoil'}).map(l=>l.id);
+  assert.deepEqual(wing,['securite-et-signaux','courants-et-baines','le-vent','la-maree','respecter-les-locaux','choisir-sa-combinaison']);
+  /* Plongée, kite, windsurf : la leçon sur les courants aussi (une chute, une remontée loin du bateau). */
+  for(const sp of ['plongee','kitesurf','windsurf'])assert.ok(M.liste({sport:sp}).some(l=>l.id==='courants-et-baines'),sp);
+  /* Niveaux, sur des leçons d'essai : une leçon au-dessus de ton niveau est masquée, celles d'en dessous passent après. */
+  const essai=[{id:'x-expert',niveau:'expert',sports:['surf']},{id:'x-inter',niveau:'intermediaire',sports:['surf']},
+    {id:'x-tous',niveau:'tous',sports:['surf']},{id:'x-deb',niveau:'debutant',sports:['surf']}];
+  const ids=o=>M.filtrer(essai,o).map(l=>l.id);
+  assert.deepEqual(ids({niveau:'debutant'}),['x-tous','x-deb']);
+  assert.deepEqual(ids({niveau:'intermediaire'}),['x-inter','x-tous','x-deb']);
+  assert.deepEqual(ids({niveau:'expert'}),['x-expert','x-tous','x-inter','x-deb']);
+  assert.deepEqual(ids({}),['x-expert','x-inter','x-tous','x-deb']);
+  assert.deepEqual(M.filtrer(null),[]);
   /* Un expert voit tout, les leçons pour débutants à la fin ; un débutant n'a pas de leçon au-dessus de son niveau. */
   const expert=M.liste({sport:'surf',niveau:'expert'}).map(l=>l.id);
   assert.equal(expert.at(-1),'lire-une-vague');assert.equal(expert[0],'securite-et-signaux');
@@ -149,4 +192,32 @@ test('langues : chaque texte est une clé de fr.json, traduite en anglais et en 
   assert.equal(fr2.titre,'La marée');
   assert.equal(fr2.source[fr2.sourcesLangue[0]].langue,'fr');
   assert.equal(M.lecon('la-maree',{lang:'de'}).lang,'fr');
+  /* Une traduction qui lève une exception ne casse pas la liste : le français reste. */
+  const sur=M.liste({lang:'en',traduire:()=>{throw new Error('panne');}});
+  assert.equal(sur.length,8);assert.equal(sur[0].titre,'La sécurité et les signaux');
+  assert.equal(M.lecon('la-maree',{lang:'en',traduire:()=>'  '}).titre,'La marée');
+  /* Mêmes mots que la fiche en espagnol (traje corto, pas shorty), eau « cálida », titre anglais cohérent (cross-shore). */
+  const es=dict.es,en=dict.en;
+  assert.ok(es['Au-dessus de 22 °C : shorty ou lycra. Au-dessus de 21 °C et jusqu’à 22 °C : shorty, lycra ou 3/2.'].includes(es['shorty ou lycra']));
+  assert.ok(es['Au-dessus de 22 °C : shorty ou lycra. Au-dessus de 21 °C et jusqu’à 22 °C : shorty, lycra ou 3/2.'].includes(es['shorty, lycra ou 3/2']));
+  assert.equal(es['Eau chaude'],'Agua cálida');
+  assert.match(en['Le vent : offshore, onshore, side'],/cross-shore/);
+});
+
+/* La prochaine extraction (scripts/i18n-extract.cjs) garde chaque texte des leçons (dont « 2 min » et « 3 min », que le
+   filtre des mesures écartait) et n'ajoute ni les briefs anglais ni les éditeurs des sources. Lancée sur une copie. */
+test('extraction i18n : les textes des leçons restent, briefs et éditeurs n’entrent pas', () => {
+  const os=require('node:os'),{execFileSync}=require('node:child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'lecons-extract-'));
+  try{
+    for(const d of ['scripts','mobile','data','locales/source'])fs.mkdirSync(path.join(tmp,d),{recursive:true});
+    for(const f of fs.readdirSync(root))if(/\.(js|html)$/.test(f)&&fs.statSync(path.join(root,f)).isFile())fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+    for(const f of ['scripts/i18n-extract.cjs','mobile/client.js','data/culture-zones.json'])fs.copyFileSync(path.join(root,f),path.join(tmp,f));
+    execFileSync(process.execPath,[path.join(tmp,'scripts','i18n-extract.cjs')],{stdio:'ignore'});
+    const out=new Set(JSON.parse(fs.readFileSync(path.join(tmp,'locales','source','fr.json'),'utf8')));
+    for(const s of M.textes())assert.ok(out.has(s),'extrait : '+s);
+    assert.ok(out.has('2 min')&&out.has('3 min'));
+    for(const l of M.LECONS)assert.ok(!out.has(l.brief),'brief : '+l.id);
+    for(const p of ['Les Sauveteurs en Mer (SNSM)','National Weather Service (NOAA)','Surfrider Foundation','Ministère de la Mer','NOAA National Ocean Service'])assert.ok(!out.has(p),p);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });

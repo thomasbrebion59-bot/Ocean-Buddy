@@ -10,7 +10,8 @@
      'terrain', 'vent.offshore', 'vent.onshore', 'vent.cross', 'houle.height', 'houle.period', 'maree', 'eau', 'niveau')
      et field-guide.js (module 'fieldGuide' : 'checks.<sport>', 'sac.<objet>', 'bed.<fond>', 'vest') ;
    - combinaisons : mêmes paliers et mêmes mots que VisLeAvantModel.combi (PALIERS_COMBI, recalculés dans les tests) ;
-   - illustration null tant que les images ne sont pas commandées ; brief = sujet à commander, en anglais. */
+   - illustration null tant que les images ne sont pas commandées ; brief = sujet à commander, en anglais ;
+   - i18n : scripts/i18n-extract.cjs ne scanne pas ce fichier (briefs anglais, éditeurs) et ajoute textes() tels quels. */
 (function(root,factory){
   const api=factory();
   if(typeof module==='object'&&module.exports)module.exports=api;else root.LeconsModel=api;
@@ -22,9 +23,11 @@
   const TEXTE_MAX=160;
   const ETAPES_MIN=4,ETAPES_MAX=6;
   const CONSULTE='2026-12-08';
-  /* Mêmes sports que VisLeAvantModel (SPORTS_COMBI) et SpotDataModel.SUIT_ACTS : la fiche n'y conseille une combinaison que là. */
+  /* Mêmes sports que VisLeAvantModel (SPORTS_COMBI) et SpotDataModel.SUIT_ACTS : la fiche n'y conseille une combinaison que là.
+     La leçon « Choisir sa combinaison » est aussi rendue en paddle et en kayak (choc du froid, gilet, repère des 18 °C). */
   const SPORTS_COMBI=['surf','bodyboard','kitesurf','windsurf','wingfoil'];
-  const TOUS_SPORTS=['surf','bodyboard','baignade','paddle','kayak','snorkeling','plongee','kitesurf','windsurf'];
+  const TOUS_SPORTS=['surf','bodyboard','baignade','paddle','kayak','snorkeling','plongee','kitesurf','windsurf','wingfoil'];
+  const SPORTS_VENT=['kitesurf','windsurf','wingfoil'];
 
   /* ---------- sources (pages lues le 8 déc. 2026) ---------- */
   const src=(publisher,url,langue)=>Object.freeze({publisher,url,consulted:CONSULTE,langue});
@@ -66,23 +69,23 @@
       source:[S.snsmDrapeaux,S.servicePublic,S.snsmConseils,S.mer,S.nwsCourants],
       etapes:[
         e('Les drapeaux','Vert : baignade surveillée, sans danger apparent. Jaune : surveillée, mais dangereuse. Rouge : baignade interdite.',{refs:[0,1]}),
-        e('Les autres drapeaux','Violet : pollution ou espèces dangereuses. Damier noir et blanc : zone de surf, baignade risquée. Rouge et jaune : la zone surveillée.',{refs:[0,1]}),
-        e('Pas de drapeau','Sans drapeau, le poste est fermé et personne ne surveille. Préfère les zones surveillées et baigne-toi entre les drapeaux rouge et jaune.',{refs:[0,2]}),
-        e('Prévenir un proche','Ne pars pas seul et donne ton heure de retour à quelqu’un resté à terre.',{refs:[2],schema:fg('checks.baignade')}),
+        e('Les autres drapeaux','Violet : pollution ou espèces dangereuses. Damier : zone de surf, baignade risquée. Triangle rouge : baignade interdite près d’un danger, comme une baïne.',{refs:[0,1]}),
+        e('Surveillée ou non','Rouge et jaune : la zone surveillée. Drapeau baissé : les sauveteurs interviennent, plus personne ne surveille. Sans drapeau, le poste est fermé.',{refs:[0,1,2]}),
+        e('Prévenir un proche','Ne pars pas seul et donne ton heure de retour à quelqu’un resté à terre.',{refs:[2]}),
         e('Les numéros en France','Sur la plage, appelle le 112. En mer, le 196 joint directement le CROSS ; à bord d’un bateau, la VHF canal 16.',{refs:[2,3]}),
-        e('Ailleurs','Le 112 est le numéro d’urgence européen ; aux États-Unis, c’est le 911. Note le numéro du lieu avant d’entrer dans l’eau.',{refs:[3,4]})
+        e('Ailleurs','Le 112 sert dans toute l’Europe, le 911 aux États-Unis. Ailleurs, demande le numéro au poste de secours ou à l’office de tourisme, avant d’entrer dans l’eau.',{refs:[3,4]})
       ],
-      astuces:['Au poste de secours, demande les dangers du jour : courants, météo, température de l’eau.']}),
-    L({id:'courants-et-baines',titre:'Les courants et les baïnes',niveau:'tous',sports:['surf','bodyboard','baignade','snorkeling','paddle','kayak'],duree:'3 min',
+      astuces:['Préfère les zones surveillées et baigne-toi entre les drapeaux rouge et jaune.','Au poste de secours, demande les dangers du jour : courants, météo, température de l’eau.']}),
+    L({id:'courants-et-baines',titre:'Les courants et les baïnes',niveau:'tous',sports:TOUS_SPORTS,duree:'3 min',
       brief:'A calm channel of water between breaking waves on a wide Atlantic sandy beach, seen from the dunes, realistic photo.',
       source:[S.snsmBaines,S.nwsCourants,S.sports,S.snsmCourants],
       etapes:[
         e('La baïne','Une baïne est un creux dans le sable le long de la plage. Quand elle déborde, l’eau repart vers le large en formant un courant.',{refs:[0]}),
         e('Un calme trompeur','Une zone calme entre les vagues peut cacher un courant de sortie. Les courants se forment aussi près des jetées et des pontons.',{refs:[0,1,3]}),
-        e('Pris dans le courant','Ne lutte pas contre lui : il t’épuise, mais il ne t’entraîne pas sous l’eau. Reste calme, laisse-toi porter et lève un bras.',{refs:[0,1]}),
-        e('En sortir','Nage parallèlement à la plage pour sortir du courant, puis rejoins le bord là où les vagues déferlent.',{refs:[0,1]}),
+        e('Pris dans le courant','Ne lutte pas : il t’épuise, mais ne t’entraîne pas sous l’eau. Reste calme, flotte sur le dos, garde la tête hors de l’eau et lève un bras.',{refs:[0,1]}),
+        e('En sortir','Laisse-toi porter ou nage parallèlement à la plage pour sortir du courant, puis rejoins le bord là où les vagues déferlent.',{refs:[0,1]}),
         e('Avec une planche','Reste sur ta planche : elle te fait flotter. N’essaie pas de rentrer à la nage contre le courant et agite les bras pour alerter.',{refs:[2]}),
-        e('Si quelqu’un est pris','Ne va pas le chercher seul sans formation. Alerte les sauveteurs ou appelle le 112, garde-le en vue et lance-lui un objet qui flotte.',{refs:[0,1]})
+        e('Si quelqu’un est pris','Ne va pas le chercher seul sans formation. Alerte les sauveteurs ou appelle le 196 ou le 112, garde-le en vue et lance-lui un objet qui flotte.',{refs:[0,1]})
       ],
       astuces:['Prends un repère fixe à terre, un rocher ou un bâtiment, pour voir si tu dérives.']}),
     L({id:'lire-une-vague',titre:'Lire une vague',niveau:'debutant',sports:['surf','bodyboard'],duree:'2 min',
@@ -96,24 +99,25 @@
         e('Le pic et le retour','Repère où les vagues déferlent, où attendent les surfeurs et par où revenir. Au moindre doute, demande au poste de secours.',{refs:[2,3],schema:im('terrain')})
       ],
       astuces:['Pour débuter, reste dans les mousses ou les petites vagues.']}),
-    L({id:'le-vent',titre:'Le vent : offshore, onshore, side',niveau:'tous',sports:['surf','bodyboard','kitesurf','windsurf','paddle','kayak'],duree:'2 min',
+    L({id:'le-vent',titre:'Le vent : offshore, onshore, side',niveau:'tous',sports:['surf','bodyboard',...SPORTS_VENT,'paddle','kayak'],duree:'2 min',
       brief:'Flags and a wind sock blowing over an empty beach, kitesurfers far out on the water, realistic photo.',
-      source:[S.sports,S.snsmConseils,S.nwsHoule,S.snsmCourants,S.mer],
+      source:[S.sports,S.snsmConseils,S.nwsHoule,S.mer],
       etapes:[
         e('D’où il vient','Un vent annoncé « nord » vient du nord. Compare sa direction à celle de la plage : il est de terre, de mer ou de côté.'),
         e('Offshore, vent de terre','Il souffle de la terre vers le large. L’eau paraît calme, mais il t’éloigne de la côte et le retour peut devenir difficile.',{refs:[0,1],schema:im('vent.offshore')}),
         e('Onshore, vent de mer','Il souffle du large vers la plage. Il lève des vagues locales, moins régulières que la houle venue de loin.',{refs:[2],schema:im('vent.onshore')}),
         e('Side, vent de côté','Il souffle le long du rivage et te décale peu à peu. Garde un repère fixe à terre pour voir si tu dérives.',{refs:[3],schema:im('vent.cross')}),
-        e('En kite et en paddle','Ne sors jamais en kite par vent de terre. En paddle, renseigne-toi sur le vent qui pousse vers le large avant de partir.',{refs:[4,0]})
+        e('En kite','Ne sors jamais par vent de terre, ni par fort vent de mer qui te plaque contre la plage. Préfère un vent de côté ou de côté-mer.',{refs:[3,0]}),
+        e('En paddle et en kayak','Avant de partir, renseigne-toi sur le vent qui pousse vers le large : au retour, il souffle contre toi.',{refs:[0]})
       ],
       astuces:['Regarde le vent sur toute la durée de ta sortie, pas seulement au départ.']}),
-    L({id:'la-maree',titre:'La marée',niveau:'tous',sports:['surf','bodyboard','baignade','snorkeling','plongee','paddle','kayak','kitesurf','windsurf'],duree:'2 min',
+    L({id:'la-maree',titre:'La marée',niveau:'tous',sports:TOUS_SPORTS,duree:'2 min',
       brief:'The same rocky cove photographed at low tide and at high tide, side by side, realistic photo.',
       source:[S.noaaMarees,S.snsmBaines,S.shom],
       etapes:[
         e('L’eau monte et descend','La marée fait monter et descendre le niveau de la mer, sous l’effet de la Lune et du Soleil.',{refs:[0],schema:im('maree')}),
-        e('Elle crée des courants','La marée déplace aussi l’eau à l’horizontale. Ces courants sont réguliers et prévisibles, mais le niveau ne dit pas leur force.',{refs:[0]}),
-        e('Le rivage change','Une partie du rivage découverte à marée basse peut être recouverte plus tard. Repère ton accès et ton chemin de retour.'),
+        e('Elle crée des courants','La marée déplace aussi l’eau à l’horizontale. Ces courants sont prévisibles, mais parfois forts dans une passe, un goulet, un estuaire ou autour d’une pointe.',{refs:[0]}),
+        e('Le rivage change','La mer qui monte peut t’isoler sur un rocher, un îlot ou au pied d’une falaise. Repère ton accès et ton chemin de retour avant de partir.'),
         e('Marée et baïnes','La baïne est dangereuse à marée montante comme descendante. À marée descendante, tu peux rester bloqué sur un banc de sable.',{refs:[1]}),
         e('Les horaires officiels','En France, le Shom publie les horaires officiels. La pression de l’air peut décaler le niveau réel de plusieurs dizaines de centimètres.',{refs:[2]})
       ],
@@ -122,9 +126,9 @@
       brief:'A few surfers waiting their turn in a calm line-up at sunrise while one rides a wave alone, realistic photo.',
       source:[S.sports,S.mer],
       etapes:[
-        e('La priorité','Le surfeur le plus près du déferlement est prioritaire. S’il y a déjà quelqu’un sur la vague, tu ne pars pas.',{refs:[0]}),
+        e('La priorité','Le surfeur le plus à l’intérieur du déferlement, au plus près du pic, est prioritaire. S’il y a déjà quelqu’un sur la vague, tu ne pars pas.',{refs:[0]}),
         e('Garde ta planche','Quand une vague arrive, ne lâche pas ta planche, même en passant dessous : lâchée, elle peut blesser quelqu’un derrière toi.',{refs:[0,1]}),
-        e('Face à un surfeur','S’il s’élance vers toi, signale-toi pour qu’il te voie et garde ta planche en main.',{refs:[1]}),
+        e('Face à un surfeur','S’il s’élance vers toi, signale-toi, garde ta planche en main et rame à contre-sens du déferlement, vers la mousse, pour passer derrière lui.',{refs:[1]}),
         e('Le leash','Surfe toujours avec un leash attaché à la cheville : ta planche reste près de toi après une chute.',{refs:[0,1],schema:fg('sac.leash')}),
         e('Ta place','Tant que tu débutes, reste dans les mousses ou les petites vagues et choisis un spot peu fréquenté.',{refs:[0]}),
         e('Hors des baignades','Le surf est interdit dans la zone de baignade surveillée. Repère les zones autorisées avant d’entrer dans l’eau.',{refs:[1,0]})
@@ -135,24 +139,24 @@
       source:[S.sports,S.servicePublic,S.mer,S.surfrider],
       etapes:[
         e('Tu es invité','Les habitués connaissent le spot mieux que toi. Observe, salue, attends ton tour : la convivialité fait partie des règles.',{refs:[0]}),
-        e('Demande conseil','Une école, un club ou le poste de secours te diront les pièges du coin : courants, rochers, zones interdites.',{refs:[0,1]}),
+        e('Demande conseil','Les sauveteurs du poste de secours connaissent les pièges du coin : courants, rochers, zones interdites. Une école ou un club aussi.',{refs:[1,0]}),
         e('Chacun sa zone','Baigneurs, surfeurs et kites ont souvent des zones séparées. Renseigne-toi sur les zones autorisées et respecte-les.',{refs:[2,0]}),
         e('Rien ne reste','Tout ce que tu apportes sur la plage repart avec toi. Ramasser un déchet en partant laisse le lieu plus propre.',{refs:[3]}),
-        e('La nature d’ici','Observe sans toucher les coraux, les herbiers ni les animaux, et ne les nourris pas. Un drapeau violet peut signaler une zone protégée.',{refs:[1],schema:fg('bed.recif')})
+        e('La nature d’ici','Un drapeau violet peut signaler une zone marine protégée, aux récifs et à la faune fragiles. Observe sans toucher et ne nourris pas les animaux.',{refs:[1]})
       ],
       astuces:['Les gens du coin savent quand le spot est bon : demande-leur, simplement.']}),
-    L({id:'choisir-sa-combinaison',titre:'Choisir sa combinaison',niveau:'tous',sports:SPORTS_COMBI,duree:'2 min',
+    L({id:'choisir-sa-combinaison',titre:'Choisir sa combinaison',niveau:'tous',sports:[...SPORTS_COMBI,'paddle','kayak'],duree:'2 min',
       brief:'Several wetsuits of different thicknesses hanging to dry outside a beach hut, booties and gloves below, realistic photo.',
       source:[S.nwsFroid,S.sports,S.mer],
       etapes:[
-        e('L’eau, pas l’air','Choisis ta combinaison d’après la température de l’eau, pas celle de l’air : la fiche du spot la donne quand elle est connue.',{refs:[0],schema:im('eau')}),
+        e('L’eau, pas l’air','Choisis ta combinaison d’après l’eau, pas l’air : la fiche du spot la donne quand elle est connue. En surf, néoprène et casque sont conseillés.',{refs:[0,2],schema:im('eau')}),
         e('Eau chaude','Au-dessus de 22 °C : shorty ou lycra. Au-dessus de 21 °C et jusqu’à 22 °C : shorty, lycra ou 3/2.'),
         e('Eau tempérée','Au-dessus de 17 °C et jusqu’à 21 °C : 3/2. À 17 °C pile : 3/2 ou 4/3 + chaussons.'),
         e('Eau fraîche','De 13 °C à moins de 17 °C : 4/3 + chaussons. Sous 13 °C : 5/4 + chaussons/gants/cagoule.',{schema:fg('sac.combinaison')}),
-        e('Le choc du froid','Une eau de 10 à 15 °C peut couper le souffle dès l’entrée. Entre progressivement et sors dès que tu as froid.',{refs:[0]}),
-        e('Le repère officiel','En paddle, le ministère des Sports conseille une combinaison isotherme dès que l’eau passe sous 18 °C.',{refs:[1,2]})
+        e('Le choc du froid','Le choc du froid peut couper le souffle dès l’entrée, même dans une eau à 25 °C. Il est aussi dangereux entre 10 et 15 °C que dans une eau glacée.',{refs:[0]}),
+        e('Paddle et kayak','Porte un gilet : il augmente nettement tes chances de survie. En paddle sur un lac ou une rivière, combinaison isotherme dès que l’eau passe sous 18 °C.',{refs:[0,1]})
       ],
-      astuces:['En surf, la combinaison en néoprène est conseillée ; le casque aussi.']})
+      astuces:['Ces paliers sont indicatifs : si tu as vite froid, prends un cran plus épais.']})
   ];
   /* Ordre de lecture : la sécurité d'abord, puis la lecture du spot, puis la vie à l'eau. */
   const ORDRE=LECONS.map(l=>l.id);
@@ -164,7 +168,8 @@
   /* Rend une leçon prête à afficher : copie profonde, textes passés par traduire, sources de la langue d'abord. */
   function rendre(l,options){
     const o=isObj(options)?options:{},lang=langOf(o.lang);
-    const t=typeof o.traduire==='function'?s=>{const r=o.traduire(s,lang);return typeof r==='string'&&r?r:s;}:s=>s;
+    /* Une traduction qui échoue (exception, vide, autre type) laisse le français : la leçon reste lisible. */
+    const t=typeof o.traduire==='function'?s=>{let r;try{r=o.traduire(s,lang);}catch(_){r=null;}return typeof r==='string'&&r.trim()?r:s;}:s=>s;
     const c=clone(l);
     c.titre=t(c.titre);c.duree=t(c.duree);
     c.etapes=c.etapes.map(x=>({...x,titre:t(x.titre),texte:t(x.texte)}));
@@ -180,17 +185,31 @@
      - niveau : une leçon 'tous' convient à chacun ; une leçon de niveau supérieur au tien n'est pas rendue ; celles d'un niveau
        inférieur restent, après les autres ; sans niveau, tout est rendu ;
      - tri : ORDRE (la sécurité d'abord). */
-  function liste(options){
-    const o=isObj(options)?options:{};
-    const sport=typeof o.sport==='string'&&LECONS.some(l=>l.sports.includes(o.sport))?o.sport:null;
+  /* Filtre et tri seuls, sur n'importe quel tableau de leçons (exporté pour les tests : aucune leçon actuelle n'est
+     intermédiaire ni experte). Rend les objets reçus, sans copie. */
+  function filtrer(lecons,options){
+    const o=isObj(options)?options:{},ls=Array.isArray(lecons)?lecons:[];
+    const sport=typeof o.sport==='string'&&ls.some(l=>l.sports.includes(o.sport))?o.sport:null;
     const r=RANG[o.niveau]||0;
     const rangLecon=l=>RANG[l.niveau]||0;
-    return LECONS
+    const ordre=l=>{const i=ORDRE.indexOf(l.id);return i<0?ORDRE.length:i;};
+    return ls
       .filter(l=>!sport||l.sports.includes(sport))
       .filter(l=>!r||rangLecon(l)<=r)
       .map((l,i)=>({l,i,bas:r&&rangLecon(l)&&rangLecon(l)<r?1:0}))
-      .sort((a,b)=>a.bas-b.bas||ORDRE.indexOf(a.l.id)-ORDRE.indexOf(b.l.id))
-      .map(x=>rendre(x.l,o));
+      .sort((a,b)=>a.bas-b.bas||ordre(a.l)-ordre(b.l)||a.i-b.i)
+      .map(x=>x.l);
+  }
+  function liste(options){
+    const o=isObj(options)?options:{};
+    return filtrer(LECONS,o).map(l=>rendre(l,o));
+  }
+  /* Palier de combinaison d'une température d'eau BRUTE (°C) : arrondie au dixième comme VisLeAvantModel.combi, puis
+     classée. Les bornes de PALIERS_COMBI sont au dixième : ne jamais y comparer une valeur brute (22,04 tomberait entre deux). */
+  function palier(t){
+    if(typeof t!=='number'||!Number.isFinite(t))return null;
+    const v=Math.round(t*10)/10;
+    return PALIERS_COMBI.find(p=>(p.de===null||v>=p.de)&&(p.a===null||v<=p.a))||null;
   }
   function lecon(id,options){
     const l=LECONS.find(x=>x.id===id);
@@ -205,5 +224,5 @@
   const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
   freeze(LECONS);
   return Object.freeze({NIVEAUX,LANGS,TEXTE_MAX,ETAPES_MIN,ETAPES_MAX,CONSULTE,SPORTS_COMBI,TOUS_SPORTS,ORDRE,SOURCES:S,PALIERS_COMBI,LECONS,
-    liste,lecon,textes});
+    SPORTS_VENT,liste,lecon,textes,filtrer,palier});
 });
