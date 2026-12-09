@@ -57,6 +57,8 @@ html[data-ambiance=nuit] .ocean-v2 :is(#detail .hero-more,#detail .hero-share,#d
 html[data-ambiance=nuit] body[data-screen=detail]:not(.is-scrolled):not(.fx-paged) .app-back{
   background:var(--ob-lieu-verre-reflet),var(--ob-lieu-verre)!important;-webkit-backdrop-filter:var(--ob-flou-verre)!important;backdrop-filter:var(--ob-flou-verre)!important;
   border:0!important;box-shadow:var(--ob-lieu-verre-bord),0 6px 18px -8px color-mix(in srgb,var(--ob-nl-noir) 55%,transparent)!important;color:var(--ob-nl-sable)!important}
+/* Retour d'une page de la fiche (défilée ou chapitre) : flèche sable, jamais l'accent sombre de --as-accent. */
+html[data-ambiance=nuit] .ocean-v2 .app-back{color:var(--ob-nl-sable)!important;border-color:color-mix(in srgb,var(--ob-nl-sable) 22%,transparent)!important}
 html[data-ambiance=nuit] .ocean-v2 #detail .hero-more{color:var(--ob-nl-blanc)!important;text-shadow:0 1px 2px color-mix(in srgb,var(--ob-lieu-voile) 70%,transparent)}
 html[data-ambiance=nuit] .ocean-v2 :is(.ac-slide-season svg,.ac-slide-season>span:first-child){color:var(--ob-nl-sable)!important;stroke:currentColor}
 
