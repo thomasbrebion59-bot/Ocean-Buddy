@@ -159,7 +159,7 @@ html[data-act="windsurf"],#onb[data-act="windsurf"]{--t-veil:#a06cf0;--ob-sport-
   --ob-flou-soleil:blur(12px) saturate(1.2);
   /* Plein soleil : l’affiche de voyage. */
   --ob-af-papier:#f4ecdd;--ob-af-papier-clair:#fbf6ec;--ob-af-sable:#e8d3a8;--ob-af-sable-doux:#efe2c6;--ob-af-sable-clair:#f7ecd6;
-  --ob-af-ocre:#d9b07a;--ob-af-bord:#8c7b5f;--ob-af-lagon:#1f5c64;--ob-af-lagon-2:#2a6d74;--ob-af-lagon-nuit:#163f46;--ob-af-lagon-clair:#d9e5e0;
+  --ob-af-ocre:#d9b07a;--ob-af-bord:#8c7b5f;--ob-af-lagon:#1f5c64;--ob-af-lagon-2:#2a6d74;--ob-af-lagon-nuit:#163f46;--ob-af-lagon-clair:#d9e5e0;--ob-af-voile:#03566a;
   --ob-af-encre:#15363c;--ob-af-encre-2:#4a5856;--ob-af-encre-ocre:#3b4a48;--ob-af-corail:#c4472b;--ob-af-corail-2:#a93a23;--ob-af-ombre-brune:#6b4a22;
   --ob-af-verre:color-mix(in srgb,#0f2f35 44%,transparent);
   --ob-af-vague:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12C70 1 130 1 200 11S330 23 390 9V24H0Z' fill='%23f4ecdd'/%3E%3C/svg%3E")

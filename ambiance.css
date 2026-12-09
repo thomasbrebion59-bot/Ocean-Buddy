@@ -23,7 +23,8 @@ html[data-ambiance=nuit] .ocean-v2 #home .ac-slide::before{background:
   color-mix(in srgb,var(--ob-lieu-haut) 70%,var(--ob-lieu-voile)) 82%,color-mix(in srgb,var(--ob-lieu-haut) 92%,transparent) 92%,var(--ob-lieu-haut) 100%)!important}
 html[data-ambiance=nuit] .ocean-v2 #home .ac-slide-img{filter:saturate(1.15) contrast(1.06)}
 html[data-ambiance=nuit] .ocean-v2 #home .hf-feed{background:linear-gradient(180deg,var(--ob-lieu-haut) 0,var(--ob-lieu-haut) 50px,color-mix(in srgb,var(--ob-lieu-haut) 50%,var(--ob-lieu-fond)) 120px,var(--ob-lieu-fond) 210px)!important}
-html[data-ambiance=nuit] .ocean-v2 #home :is(.ac-slide-tx h2,.ac-slide-name,.ac-slide-sea,.ac-hi){text-shadow:0 1px 2px color-mix(in srgb,var(--ob-lieu-voile) 70%,transparent),0 2px 16px color-mix(in srgb,var(--ob-lieu-voile) 60%,transparent)}
+/* Ombre portée courte (6 px) : un flou plus large se voyait comme une boîte rectangulaire derrière « Bonjour » et le nom du lieu. */
+html[data-ambiance=nuit] .ocean-v2 #home :is(.ac-slide-tx h2,.ac-slide-name,.ac-slide-sea,.ac-hi){text-shadow:0 1px 2px color-mix(in srgb,var(--ob-lieu-voile) 70%,transparent),0 1px 6px color-mix(in srgb,var(--ob-lieu-voile) 55%,transparent)}
 html[data-ambiance=nuit] .ocean-v2 #home :is(.ac-slide small,.ac-act span,.ac-act small,.ac-credit){color:var(--ob-nl-sable)!important;
   text-shadow:0 1px 2px color-mix(in srgb,var(--ob-lieu-voile) 90%,transparent),0 0 10px color-mix(in srgb,var(--ob-lieu-voile) 70%,transparent)!important}
 /* L'or : UN seul élément par écran. Sur l'accueil, ce sont les vignettes de sport du héros (plus bas) ; le mois
@@ -144,7 +145,9 @@ html[data-ambiance=soleil] .ocean-v2 :is(.ac-go,.tv-new,.trip-new,.obt-btn-main,
 html[data-ambiance=soleil] .ocean-v2 #home .ac-dot i{background:color-mix(in srgb,var(--ob-af-sable-clair) 62%,transparent)!important}
 html[data-ambiance=soleil] .ocean-v2 #home .ac-dot.on i{background:var(--ob-af-sable-clair)!important}
 /* Le fil : papier ; la vague est portée par le fil lui-même. */
-html[data-ambiance=soleil] .ocean-v2 #home .hf-feed{background:var(--ob-af-papier)!important;box-shadow:none!important}
+/* K. Le fil chevauche la photo de 24 px : ses 24 premiers pixels restent transparents, sans coins arrondis, pour laisser
+   voir la vague papier peinte au bas de la photo (.ac-hero::after) ; le papier commence sous la vague. */
+html[data-ambiance=soleil] .ocean-v2 #home .hf-feed{background:linear-gradient(180deg,transparent 0,transparent 23px,var(--ob-af-papier) 23px)!important;border-radius:0!important;box-shadow:none!important}
 html[data-ambiance=soleil] .ocean-v2 #home .ac-fy{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ob-af-lagon-nuit)!important}
 html[data-ambiance=soleil] .ocean-v2 #home .ac-fy :is(b,svg,span){color:var(--ob-af-lagon-nuit)!important}
 html[data-ambiance=soleil] .ocean-v2 #home .ac-fy small{color:var(--ob-af-encre-2)!important;opacity:1!important}
@@ -340,7 +343,7 @@ html[data-ambiance=nuit] #onb .mm-layer::after{background:linear-gradient(180deg
 html[data-ambiance=nuit] .ocean-v2 .onb:has(>.mm-layer)::before{background:none!important}
 
 /* K. Plein soleil : voiles des feuilles (Réglages, Filtres) en lagon profond à 45 %, jamais un gris délavé. */
-html[data-ambiance=soleil] :is(.quiz-modal,.aqi,.sd-sheet-back){background:color-mix(in srgb,var(--ob-af-lagon-nuit) 45%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-ambiance=soleil] :is(.quiz-modal,.aqi,.sd-sheet-back){background:color-mix(in srgb,var(--ob-af-voile) 45%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-ambiance=nuit] .sd-sheet-back{background:color-mix(in srgb,var(--ob-lieu-voile) 58%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-ambiance=nuit] :is(.quiz-modal,.aqi){background:color-mix(in srgb,var(--ob-lieu-voile) 58%,transparent)!important}
 
@@ -374,3 +377,15 @@ html[data-ambiance] .ocean-v2 #detail .dtabs::after{content:"";flex:none;width:1
   html[data-ambiance] body[data-screen=detail] .ocean-v2 #detail:not([data-page]):not(.fx-anim)>#detailHero,
   html[data-ambiance] body.ocean-v2[data-screen=detail] #detail:not([data-page]):not(.fx-anim)>#detailHero{flex:1 0 auto}
 }
+
+/* ================= 7. Tour 3, fin ================= */
+/* En-tête collant : le titre centré (absent de la planche) reste, discret : sable à 70 %, un cran plus petit. Couleur et
+   taille de police seulement, la hauteur de l'en-tête ne change pas. */
+@media(max-width:959px){
+  html[data-ambiance=nuit] body.ocean-v2 .app-chrome .chrome-title{color:color-mix(in srgb,var(--ob-nl-sable) 70%,transparent)!important;font-size:14px!important}
+  html[data-ambiance=soleil] body.ocean-v2 .app-chrome .chrome-title{color:color-mix(in srgb,var(--ob-af-encre) 70%,transparent)!important;font-size:14px!important}
+  html[data-ambiance] body.ocean-v2 .app-chrome .chrome-title *{color:inherit!important}
+}
+/* Toasts en Nuit du lieu : sable plein à encre nuit, pour ne jamais se confondre avec la carte du lieu qu'ils survolent. */
+html[data-ambiance=nuit] :is(.toast,.ob-toast){background:var(--ob-nl-sable)!important;color:var(--ob-lieu-voile)!important;border-color:transparent!important;box-shadow:0 14px 30px -10px color-mix(in srgb,var(--ob-nl-noir) 80%,transparent)!important}
+html[data-ambiance=nuit] :is(.toast,.ob-toast) :is(span,b,small,p,svg){color:var(--ob-lieu-voile)!important}
