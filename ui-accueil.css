@@ -50,8 +50,8 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-top{margin:0}
 .ocean-v2 #home .ac-hero{--ac-hero-h:600px;position:relative;isolation:isolate;overflow:hidden;height:var(--ac-hero-h);background:var(--t-deep);color:var(--t-on-main)}
 @media(max-width:959px){
-  .ocean-v2 #home .ac-hero{--ac-hero-h:clamp(500px,68vh,660px);margin:calc(-8px - var(--as-top,0px)) calc(-1 * var(--as-gutter,16px)) 0!important;width:auto!important;max-width:none!important}
-  @supports(height:1svh){.ocean-v2 #home .ac-hero{--ac-hero-h:clamp(500px,68svh,660px)}}
+  .ocean-v2 #home .ac-hero{--ac-hero-h:clamp(480px,62vh,640px);margin:calc(-8px - var(--as-top,0px)) calc(-1 * var(--as-gutter,16px)) 0!important;width:auto!important;max-width:none!important}
+  @supports(height:1svh){.ocean-v2 #home .ac-hero{--ac-hero-h:clamp(480px,62svh,640px)}}
 }
 .ocean-v2 .ac-hero.is-empty{--ac-hero-h:260px}
 /* Les photos, côte à côte, une par écran : balayage avec arrêt sur chaque photo, sans barre de défilement. */

@@ -377,6 +377,12 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 /* Réduite, elle remonte de 4 px : sa cible de 44 px s'arrête au-dessus de la pastille « Surf, intermédiaire » de l'accueil,
    touchable depuis que l'en-tête vide laisse passer les touchers (lot Ambiance). */
 .ob-horsligne--mini{top:calc(env(safe-area-inset-top) + 4px)}
+/* Accueil : la version réduite se range à droite de la ligne de la date (zone vide au-dessus de la recherche), jamais
+   sur la date, « Bonjour » ou la pastille du sport. */
+@media(max-width:959px){
+  body[data-screen=home] .ob-horsligne--mini{left:auto;right:16px;translate:0 0}
+  body[data-screen=home] .ob-horsligne--mini.ob-horsligne--sortie{translate:0 -12px}
+}
 .ob-horsligne--mini .ob-horsligne__corps{position:relative;min-width:32px;min-height:32px;padding:0;justify-content:center;cursor:pointer}
 .ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;bottom:0;width:max(100%,var(--ob-cible));height:var(--ob-cible);translate:-50% 0}
 .ob-horsligne--mini .ob-horsligne__textes{display:none}

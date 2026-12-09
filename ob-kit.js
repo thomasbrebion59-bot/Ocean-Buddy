@@ -850,9 +850,13 @@
   function passeHors(auDemarrage) {
     if (!D || !D.body) return;
     D.body.classList.add('is-offline');
-    pilEtat = 'hors'; montrer(); pil.classList.remove('ob-horsligne--mini');
+    pilEtat = 'hors'; montrer();
+    /* Au démarrage hors ligne : la pilule dépliée, logée dans les 44 px réservés en tête de l'accueil (ac-hero--hors),
+       puis réduite au bout de 6 s. Coupure en cours de session : rien n'a été réservé, donc seulement la version réduite,
+       dans une zone vide (ob-kit.css) ; elle ne recouvre jamais un texte. */
+    pil.classList.toggle('ob-horsligne--mini', !auDemarrage); textePilule();
     poulpyDort(true);
-    W.clearTimeout(pilMin); pilMin = W.setTimeout(replier, 6000);
+    W.clearTimeout(pilMin); if (auDemarrage) pilMin = W.setTimeout(replier, 6000);
     if (!auDemarrage) emettre('ocean:reseau', { enLigne: false });
   }
   function passeEn() {

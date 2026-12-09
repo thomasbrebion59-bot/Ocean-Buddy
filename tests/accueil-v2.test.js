@@ -411,7 +411,7 @@ test('aucun saut : places réservées pour les conditions, les lignes, les pasti
   /* Accueil v17 : la photo du haut à hauteur fixe (elle ne dépend que de la hauteur de l’écran), les cartes des pays,
      du voyage et du carnet aussi. */
   assert.match(css, /\.ocean-v2 #home \.ac-hero\{--ac-hero-h:600px;position:relative;isolation:isolate;overflow:hidden;height:var\(--ac-hero-h\)/);
-  assert.match(css, /\.ocean-v2 #home \.ac-hero\{--ac-hero-h:clamp\(500px,68svh,660px\)\}/);
+  assert.match(css, /\.ocean-v2 #home \.ac-hero\{--ac-hero-h:clamp\(480px,62svh,640px\)\}/);
   assert.match(css, /\.ocean-v2 \.ac-pays\{[^}]*height:236px/);
   assert.match(css, /\.ocean-v2 \.ac-fy\{[^}]*min-height:76px/);
   /* Chiffres : la largeur finale est gardée pendant qu’ils montent, calés à gauche. */
