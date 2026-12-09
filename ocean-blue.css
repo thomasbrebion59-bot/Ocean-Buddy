@@ -18,7 +18,7 @@ body.ocean-v2{color:var(--ob-ink)}
 /* ---------- Navigation : barre latérale (ordinateur) crème ; la barre d’onglets du téléphone est dans app-shell.css ---------- */
 .ocean-v2 .nav{background:var(--t-bar);border-color:var(--t-line)}
 .ocean-v2 .nav::before{display:none}
-.sidebar-brand>span,.sidebar-brand b{color:var(--t-deep)}
+.sidebar-brand>span,.sidebar-brand b{color:var(--t-deep-texte)}
 .sidebar-brand small{color:var(--t-ink2)}
 .sidebar-label{color:var(--t-ink2)}
 .ocean-v2 .nav>button[data-s]{color:var(--t-ink)}
@@ -26,21 +26,21 @@ body.ocean-v2{color:var(--ob-ink)}
 .ocean-v2 .nav>button[data-s].active,.ocean-v2 .nav>button[aria-current=page]{background:var(--t-pill);color:var(--t-main-texte);box-shadow:inset 3px 0 0 var(--t-main)}
 .ocean-v2 .nav>button[data-s].active:hover{background:var(--t-pill);color:var(--t-main-texte)}
 .ocean-v2 .nav .sidebar-poulpy{background:var(--t-deep);border-color:var(--t-deep)}
-.sidebar-poulpy b{color:var(--t-on-main)}.sidebar-poulpy span{color:color-mix(in srgb,var(--t-on-main) 82%,transparent)}.sidebar-poulpy i{color:var(--t-acc)}
+.sidebar-poulpy b{color:var(--t-on-main)}.sidebar-poulpy span{color:color-mix(in srgb,var(--t-on-main) 82%,transparent)}.sidebar-poulpy i{color:var(--t-acc-texte)}
 .ocean-v2 .nav .sidebar-settings,.ocean-v2 .nav .sidebar-user{color:var(--t-ink);border-color:var(--t-line)}
 .sidebar-user small,.sidebar-motto{color:var(--t-ink2)}
 .ocean-v2 .nav .sidebar-user .user-initial{background:var(--t-main);color:var(--t-on-main)}
 
 /* ---------- Barre du haut ---------- */
 .ocean-v2 .app-chrome{background:var(--t-bar);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--t-line)}
-.chrome-mobile-brand{color:var(--t-deep)}.chrome-breadcrumb{color:var(--t-ink2)}.chrome-breadcrumb b{color:var(--t-deep)}
+.chrome-mobile-brand{color:var(--t-deep-texte)}.chrome-breadcrumb{color:var(--t-ink2)}.chrome-breadcrumb b{color:var(--t-deep-texte)}
 .chrome-mobile-brand b,.mobile-search{color:var(--t-main-texte)}
 .chrome-user{color:var(--t-ink)}
 .chrome-search{border-color:var(--ob-line);background:var(--t-card)}
 
 /* ---------- Titres et sections ---------- */
-.ocean-v2 .sec h2,.ocean-v2 h1,.ocean-v2 .hub-greet h2{color:var(--ob-navy)}
-.ocean-v2 .sec a,.hub-link{color:var(--ob-cobalt)!important}
+.ocean-v2 .sec h2,.ocean-v2 h1,.ocean-v2 .hub-greet h2{color:var(--t-deep-texte)}
+.ocean-v2 .sec a,.hub-link{color:var(--t-main2-texte)!important}
 
 /* ---------- Accueil : grand héros en premier ---------- */
 .ocean-v2 #home .home-intro{position:relative}
@@ -48,12 +48,12 @@ body.ocean-v2{color:var(--ob-ink)}
   background-image:linear-gradient(100deg,color-mix(in srgb,var(--t-deep) 86%,transparent) 0%,color-mix(in srgb,var(--t-deep) 45%,transparent) 55%,color-mix(in srgb,var(--t-scrim) 8%,transparent) 100%),url('assets/photos/hero.jpg');
   background-size:cover;background-position:center;box-shadow:var(--ob-shadow-lg)}
 .ocean-v2 #homeTop h1{color:color-mix(in srgb,var(--t-on-main) 86%,transparent);text-shadow:0 6px 30px color-mix(in srgb,var(--t-shadow) 35%,transparent)}
-.ocean-v2 #homeTop h1 span{color:var(--ob-lime)}
-.ocean-v2 #homeTop .hero-kicker{color:var(--ob-lime)}
+.ocean-v2 #homeTop h1 span{color:var(--t-acc-texte)}
+.ocean-v2 #homeTop .hero-kicker{color:var(--t-acc-texte)}
 .hero-cta{background:var(--t-cta);color:var(--t-cta-ink);box-shadow:0 14px 30px -12px var(--t-glow);transition:transform .25s cubic-bezier(.22,1,.36,1),background .2s}
 .hero-cta:hover{background:var(--ob-coral-hi);transform:translateY(-2px)}
 .ocean-v2 .mascot-card{background:linear-gradient(160deg,var(--t-deep),var(--t-main2));color:var(--t-on-main);box-shadow:var(--ob-shadow-lg)}
-.ocean-v2 .mascot-card .poulpy-title{color:var(--ob-lime)}
+.ocean-v2 .mascot-card .poulpy-title{color:var(--t-acc-texte)}
 /* Le héros porte le salut : le cockpit n’en répète pas le titre. */
 #home .ocean-hub .hub-greet{display:none}
 #home .ocean-hub{padding-top:18px}
@@ -68,9 +68,9 @@ body.ocean-v2{color:var(--ob-ink)}
 /* ---------- Rail « Pars en immersion » ---------- */
 .ob-dive{display:grid;gap:12px;padding:8px 16px 4px}
 .ob-dive-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.ob-dive-head small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ob-cobalt);text-transform:uppercase}
-.ob-dive-head h2{margin:4px 0 0;font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:800;line-height:.95;text-transform:uppercase;color:var(--ob-navy)}
-.ob-dive-head h2 span{color:var(--ob-cobalt)}
+.ob-dive-head small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--t-main2-texte);text-transform:uppercase}
+.ob-dive-head h2{margin:4px 0 0;font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:800;line-height:.95;text-transform:uppercase;color:var(--t-deep-texte)}
+.ob-dive-head h2 span{color:var(--t-main2-texte)}
 .ob-dive-head p{margin:6px 0 0;color:var(--ob-muted);font-size:13.5px;max-width:44ch}
 .ob-dive-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 16px;scrollbar-width:none;overscroll-behavior-x:contain}
 .ob-dive-track::-webkit-scrollbar{display:none}
@@ -94,8 +94,8 @@ body.ocean-v2{color:var(--ob-ink)}
 .ocean-v2 .isl:hover{transform:translateY(-3px);box-shadow:var(--ob-shadow-lg)}
 .ocean-v2 .world-count{background:var(--t-acc);color:var(--t-acc-ink)}
 .ocean-v2 .explore-path{border-color:var(--ob-line);box-shadow:var(--ob-shadow)}
-.ocean-v2 .explore-path .path-number{background:var(--ob-sky);color:var(--ob-cobalt)}
-.ocean-v2 #spotsTop h1,.ocean-v2 .w-title{color:var(--ob-navy)}
+.ocean-v2 .explore-path .path-number{background:var(--ob-sky);color:var(--t-main2-texte)}
+.ocean-v2 #spotsTop h1,.ocean-v2 .w-title{color:var(--t-deep-texte)}
 
 /* ---------- Fiche spot ---------- */
 .ocean-v2 .detail-hero{box-shadow:var(--ob-shadow-lg)}
@@ -104,10 +104,10 @@ body.ocean-v2{color:var(--ob-ink)}
 .ocean-v2 .hero-immersion::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ob-coral);margin-right:8px;vertical-align:1px;box-shadow:0 0 0 0 var(--t-glow);animation:livePing 1.8s infinite}
 @keyframes immPulse{0%,100%{transform:none}50%{transform:translateY(-2px)}}
 @keyframes livePing{to{box-shadow:0 0 0 9px transparent}}
-.ocean-v2 .dtab.active{color:var(--ob-cobalt)}
+.ocean-v2 .dtab.active{color:var(--t-main2-texte)}
 .ocean-v2 .dtab.active::after{background:var(--ob-cobalt)}
 .ocean-v2 .block{border-radius:var(--ob-radius);border-color:var(--ob-line)}
-.trip-add-from-spot{border-color:var(--ob-cobalt);color:var(--ob-cobalt)}
+.trip-add-from-spot{border-color:var(--ob-cobalt);color:var(--t-main2-texte)}
 .reduce-motion .hero-immersion,.reduce-motion .hero-immersion::before{animation:none}
 @media (prefers-reduced-motion:reduce){.ocean-v2 .hero-immersion,.ocean-v2 .hero-immersion::before{animation:none}}
 
@@ -115,7 +115,7 @@ body.ocean-v2{color:var(--ob-ink)}
 .ob-voyage-banner{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;margin:16px 0;padding:18px;border:0;width:100%;border-radius:24px;overflow:hidden;color:var(--t-on-main);text-align:left;cursor:pointer;isolation:isolate;
   background:linear-gradient(100deg,color-mix(in srgb,var(--t-deep) 94%,transparent),color-mix(in srgb,var(--t-main2) 72%,transparent)),var(--ob-cover,none) center/cover,var(--ob-navy);box-shadow:var(--ob-shadow-lg);transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .ob-voyage-banner:hover{transform:translateY(-2px)}
-.ob-voyage-banner small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--ob-lime)}
+.ob-voyage-banner small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--t-acc-texte)}
 .ob-voyage-banner b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:800;line-height:1;text-transform:uppercase;margin:4px 0}
 .ob-voyage-banner em{display:block;font-style:normal;font-size:13px;opacity:.88;line-height:1.4}
 .ob-voyage-banner span.go{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--t-acc);color:var(--t-acc-ink)}
@@ -135,7 +135,7 @@ body.ocean-v2{color:var(--ob-ink)}
 /* ---------- Explorer : en-tête de destination lisible, états actifs cobalt ---------- */
 .ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop{background-image:linear-gradient(95deg,color-mix(in srgb,var(--t-scrim) 78%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 58%,transparent) 55%,color-mix(in srgb,var(--t-scrim) 30%,transparent) 100%),var(--region-photo)!important;box-shadow:var(--ob-shadow-lg)}
 .ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop h1,.ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop h1 span{color:var(--t-on-main)!important}
-.ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop .page-eyebrow{color:var(--t-acc)}
+.ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop .page-eyebrow{color:var(--t-acc-texte)}
 .ocean-v2 .chip.active,.ocean-v2 .sp-chip.active{background:var(--t-main)!important;border-color:var(--t-main-texte)!important;color:var(--t-on-main)!important}
 .ocean-v2 .field-activity-option.active,.ocean-v2 [aria-pressed=true].field-activity-option{background:var(--t-main)!important;color:var(--t-on-main)!important}
 .ocean-v2 .im-activity-choices button[aria-pressed=true],.ocean-v2 .im-activity-choices button.active{background:var(--t-main)!important;border-color:var(--t-main-texte)!important;color:var(--t-on-main)!important}
@@ -145,41 +145,41 @@ body.ocean-v2{color:var(--ob-ink)}
 /* Social */
 .ocean-v2 .community-hero{background:linear-gradient(115deg,var(--ob-navy),var(--ob-cobalt));box-shadow:var(--ob-shadow-lg)}
 .ocean-v2 .community-hero h1{color:var(--t-on-main)}
-.ocean-v2 .community-hero h1 b,.ocean-v2 .community-hero .community-kicker{color:var(--ob-lime)}
+.ocean-v2 .community-hero h1 b,.ocean-v2 .community-hero .community-kicker{color:var(--t-acc-texte)}
 .ocean-v2 .community-hero p{color:var(--t-tint)}
 @media (min-width:960px){.ocean-v2 #community{padding-left:0;padding-right:0;padding-top:18px}}
 
 /* Défis : en-tête aligné sur le contenu, encarts bleu ciel */
 .ocean-v2 #chalTop{max-width:none;margin-left:0;margin-right:0}
 .ocean-v2 #chalTop .sub{color:var(--t-tint)}
-.ocean-v2 .chal-xp{color:var(--ob-cobalt)}
-.ocean-v2 .chal-why{background:var(--ob-sky);color:var(--ob-muted)}.ocean-v2 .chal-why b{color:var(--ob-navy)}
-.ocean-v2 .chal-ic{color:var(--ob-navy)!important}
-.ocean-v2 .ql-tx b{color:var(--ob-navy)}.ocean-v2 .ql-tx span{color:var(--t-main-texte)}
-.ocean-v2 .ql-ic{background:var(--t-card);color:var(--ob-cobalt)}
+.ocean-v2 .chal-xp{color:var(--t-main2-texte)}
+.ocean-v2 .chal-why{background:var(--ob-sky);color:var(--ob-muted)}.ocean-v2 .chal-why b{color:var(--t-deep-texte)}
+.ocean-v2 .chal-ic{color:var(--t-deep-texte)!important}
+.ocean-v2 .ql-tx b{color:var(--t-deep-texte)}.ocean-v2 .ql-tx span{color:var(--t-deep-texte)}
+.ocean-v2 .ql-ic{background:var(--t-card);color:var(--t-main2-texte)}
 .ocean-v2 .ql-go{background:var(--ob-navy)}
 .ocean-v2 .evt{background:var(--t-card);border-color:var(--ob-line)}
 .ocean-v2 .evt-a a.off{background:var(--ob-navy);color:var(--t-on-main)}
 .ocean-v2 .cmp-head{background:linear-gradient(120deg,var(--ob-navy),var(--ob-navy-2))}
 .ocean-v2 .cmp-head p{color:var(--t-line)}
-.ocean-v2 .cmp-pts{color:var(--ob-navy)}
+.ocean-v2 .cmp-pts{color:var(--t-deep-texte)}
 .ocean-v2 .cmp-bar{background:var(--ob-sky)}
 .ocean-v2 .cmp-fill{background:linear-gradient(90deg,var(--ob-cobalt),var(--ob-blue))}
 .ocean-v2 .cmp-rule{background:var(--ob-mist);border-color:var(--ob-line)}
-.ocean-v2 .cmp-rule .rn,.ocean-v2 .cmp-rule svg{color:var(--ob-cobalt)}
+.ocean-v2 .cmp-rule .rn,.ocean-v2 .cmp-rule svg{color:var(--t-main2-texte)}
 .ocean-v2 .gsw{background:var(--ob-sky)}.ocean-v2 .gsw button{color:var(--ob-muted)}.ocean-v2 .gsw button.on{color:var(--t-on-main)}
 .ocean-v2 .sd.on{background:var(--t-acc);color:var(--t-acc-ink)}
-.ocean-v2 .qb.got{background:var(--ob-sky);border-color:var(--t-line);color:var(--ob-navy)}
+.ocean-v2 .qb.got{background:var(--ob-sky);border-color:var(--t-line);color:var(--t-deep-texte)}
 
 /* Profil : badges verrouillés lisibles, carnet vide accueillant */
 .ocean-v2 .badge .e{background:var(--t-acc);color:var(--t-acc-ink)}
 .ocean-v2 .badge.locked{background:var(--ob-sky);border-color:var(--t-line);opacity:1}
-.ocean-v2 .badge.locked .e{background:var(--t-card);color:var(--ob-cobalt)}
-.ocean-v2 .badge.locked .n{color:var(--ob-navy)}
+.ocean-v2 .badge.locked .e{background:var(--t-card);color:var(--t-main2-texte)}
+.ocean-v2 .badge.locked .n{color:var(--t-deep-texte)}
 .ocean-v2 .badge.locked .how{color:var(--t-main-texte)}
 .sess-empty{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid var(--ob-line);border-radius:18px;background:linear-gradient(120deg,var(--ob-sky),var(--t-card) 70%);box-shadow:var(--ob-shadow)}
 .sess-empty img{flex:0 0 64px;width:64px;height:64px;border-radius:16px;object-fit:cover}
-.sess-empty b{display:block;color:var(--ob-navy);font:800 18px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.sess-empty b{display:block;color:var(--t-deep-texte);font:800 18px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em}
 .sess-empty p{margin:4px 0 10px;color:var(--ob-muted);font-size:12.5px;line-height:1.5}
 .sess-empty-btn{border:0;border-radius:999px;padding:10px 16px;min-height:40px;background:var(--t-cta);color:var(--t-cta-ink);font-weight:800;font-size:12.5px;cursor:pointer}
 .sess-empty-btn:hover{background:var(--ob-coral-hi)}
@@ -207,17 +207,17 @@ body.ocean-v2{color:var(--ob-ink)}
 
 /* Fiche spot : un seul appel « Ajouter à un voyage » (héros + barre), encart compact */
 .ocean-v2 #fieldOverview.is-compact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 18px;margin:8px 0 20px;background:var(--ob-sky);border-radius:16px}
-.ocean-v2 #fieldOverview.is-compact .field-eyebrow{flex-basis:100%;color:var(--ob-cobalt)}
-.ocean-v2 #fieldOverview.is-compact .field-map-link{margin:0;color:var(--ob-cobalt)}
+.ocean-v2 #fieldOverview.is-compact .field-eyebrow{flex-basis:100%;color:var(--t-main2-texte)}
+.ocean-v2 #fieldOverview.is-compact .field-map-link{margin:0;color:var(--t-main2-texte)}
 .ocean-v2 #fieldOverview.is-compact .field-compare-slot{margin:0}
 .ocean-v2 #fieldOverview.is-compact .field-compare-slot:empty{display:none}
 .ocean-v2 #fieldLocalSource:empty{display:none}
 .ocean-v2 #detail .spot-provenance{border-left-color:var(--ob-cobalt);background:var(--ob-sky);color:var(--ob-ink)!important}
-.ocean-v2 #detail .field-story h4,.ocean-v2 #detail #fieldIntroTitle,.ocean-v2 #detail #immersionTitle,.ocean-v2 #detail .block h4,.ocean-v2 #detail .im-copy h4,.ocean-v2 #detail .im-terrain-copy h4{color:var(--ob-navy)}
-.ocean-v2 #detail .im-eyebrow{color:var(--ob-cobalt)}
-.ocean-v2 #detail .im-terrain-copy li>span{background:var(--ob-sky);color:var(--ob-cobalt)}
-.ocean-v2 .experience-video-search>span:first-child{background:var(--ob-sky);color:var(--ob-cobalt)}
-.ocean-v2 .area-map-heading button{background:var(--ob-sky);border-color:var(--t-line);color:var(--ob-cobalt)}
+.ocean-v2 #detail .field-story h4,.ocean-v2 #detail #fieldIntroTitle,.ocean-v2 #detail #immersionTitle,.ocean-v2 #detail .block h4,.ocean-v2 #detail .im-copy h4,.ocean-v2 #detail .im-terrain-copy h4{color:var(--t-deep-texte)}
+.ocean-v2 #detail .im-eyebrow{color:var(--t-main2-texte)}
+.ocean-v2 #detail .im-terrain-copy li>span{background:var(--ob-sky);color:var(--t-main2-texte)}
+.ocean-v2 .experience-video-search>span:first-child{background:var(--ob-sky);color:var(--t-main2-texte)}
+.ocean-v2 .area-map-heading button{background:var(--ob-sky);border-color:var(--t-line);color:var(--t-main2-texte)}
 .ocean-v2 .area-map-heading button:hover{background:var(--t-tint)}
 
 /* Accueil */
@@ -230,14 +230,14 @@ body.ocean-v2{color:var(--ob-ink)}
 @media (min-width:960px){.trip-welcome .trip-stamp{display:grid;top:26px;right:calc(29% + 58px);width:104px;height:104px;font-size:14px;line-height:1.05;padding:8px;box-sizing:border-box}}
 
 /* Divers restes turquoise */
-.ocean-v2 .tide-ev.pm{background:var(--ob-sky);color:var(--ob-cobalt);border-color:var(--t-line)}
-.chrome-sound{border-color:var(--ob-line);color:var(--ob-cobalt)}
-.poulpy-chat-context{border-color:var(--ob-line);background:var(--ob-sky);color:var(--ob-cobalt)}
+.ocean-v2 .tide-ev.pm{background:var(--ob-sky);color:var(--t-main2-texte);border-color:var(--t-line)}
+.chrome-sound{border-color:var(--ob-line);color:var(--t-main2-texte)}
+.poulpy-chat-context{border-color:var(--ob-line);background:var(--ob-sky);color:var(--t-main2-texte)}
 .poulpy-chat-privacy{color:var(--ob-muted)}
 .trip-checklist label.done span{color:var(--t-ink2)}
 .trip-spot-results em{color:var(--ob-muted)}
 .ocean-v2 #fieldOverview.is-compact .field-compare-slot{padding:0;border:0}
-.ocean-v2 #fieldOverview.is-compact .spot-compare-button{background:var(--t-card);color:var(--ob-cobalt);border-color:var(--t-line);min-height:40px}
+.ocean-v2 #fieldOverview.is-compact .spot-compare-button{background:var(--t-card);color:var(--t-main2-texte);border-color:var(--t-line);min-height:40px}
 .ocean-v2 #fieldOverview.is-compact .spot-compare-button.selected{background:var(--ob-cobalt);color:var(--t-on-main);border-color:var(--ob-cobalt)}
 
 /* ---------- Deuxième passe : écrans secondaires ---------- */
@@ -269,9 +269,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px soli
 
 /* Recherche sans résultat : un message utile et des sorties */
 .ocean-v2 .nospot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 18px;border:1px dashed var(--t-line);border-radius:18px;background:var(--ob-sky);color:var(--ob-muted)}
-.ocean-v2 .nospot b{color:var(--ob-navy);font-size:15px}
+.ocean-v2 .nospot b{color:var(--t-deep-texte);font-size:15px}
 .ocean-v2 .nospot span{font-size:12.5px}
-.ocean-v2 .nospot button{margin:8px auto 0;min-height:42px;border-radius:999px;border:1px solid var(--t-line);background:var(--t-card);color:var(--ob-cobalt)}
+.ocean-v2 .nospot button{margin:8px auto 0;min-height:42px;border-radius:999px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-main2-texte)}
 .ocean-v2 .nospot button+button{margin-top:0}
 
 /* Voyages */
@@ -306,7 +306,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px soli
 /* Pendant l'accueil plein écran, le message se centre sur l'écran (pas de barre latérale visible) */
 @media (min-width:960px){body:has(#onb:not(.hide)) .toast{left:50%;max-width:calc(100vw - 60px)}}
 #communityTripPreview{margin-top:16px;padding-top:16px;border-top:1px solid var(--ob-line)}
-#communityTripPreview h3{margin:0 0 6px;color:var(--ob-navy)}
+#communityTripPreview h3{margin:0 0 6px;color:var(--t-deep-texte)}
 /* Cibles tactiles d'au moins 40 px sur mobile */
 @media (max-width:959px){
   .ocean-v2 .chat-close,.ocean-v2 .poulpy-chat-reset{width:40px;height:40px;min-width:40px}

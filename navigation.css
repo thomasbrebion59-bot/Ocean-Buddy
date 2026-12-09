@@ -6,7 +6,7 @@
 .app-back:hover { background:var(--t-tint); border-color:var(--t-main-texte); }
 .app-page-title { display:none; }
 .explore-path { display:flex; align-items:center; gap:17px; margin:20px 0 8px; padding:14px 17px; border:1px solid var(--t-line); border-radius:14px; background:var(--t-card); color:var(--t-ink2); }
-.explore-path button { display:flex; align-items:center; gap:11px; min-height:44px; padding:4px 8px; border:0; border-radius:9px; background:none; color:var(--t-deep2); text-align:left; cursor:pointer; }
+.explore-path button { display:flex; align-items:center; gap:11px; min-height:44px; padding:4px 8px; border:0; border-radius:9px; background:none; color:var(--t-deep-texte); text-align:left; cursor:pointer; }
 .explore-path button:hover { background:var(--t-tint); }
 .explore-path small { display:block; color:var(--t-ink2); font-size:9px; margin-bottom:4px; }
 .explore-path b { display:block; font-size:12px; line-height:1.3; }
@@ -15,12 +15,12 @@
 .explore-path [aria-current=step] .path-number,.path-final.current .path-number { background:var(--t-main); color:var(--t-on-main); }
 .path-separator { font-size:23px; color:var(--t-main2-texte); }
 .path-final { display:flex; align-items:center; gap:10px; font-size:12px; }
-.path-final.current { color:var(--t-deep2); font-weight:700; }
+.path-final.current { color:var(--t-deep-texte); font-weight:700; }
 .ocean-v2 #sportFilters { display:none!important; }
 .ocean-v2 .wback { min-height:44px; }
 @media(max-width:959px) {
  .has-app-back .chrome-mobile-brand { display:none; }
- .has-app-back .app-page-title { display:block; color:var(--t-deep2); font-size:13px; font-weight:700; }
+ .has-app-back .app-page-title { display:block; color:var(--t-deep-texte); font-size:13px; font-weight:700; }
  .has-app-back .chrome-title { min-width:0; flex:1; }
  .has-app-back .chrome-search { display:none; }
 }

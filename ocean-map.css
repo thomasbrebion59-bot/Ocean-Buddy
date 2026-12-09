@@ -24,15 +24,15 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-filters{display:flex;gap:8px;align-items:center}
 .omap-level select{appearance:none;-webkit-appearance:none;height:40px;max-width:150px;padding:0 30px 0 14px;border:1px solid var(--omap-line);border-radius:999px;cursor:pointer;
   background:var(--t-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23074459' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/14px;
-  color:var(--t-deep);font:750 12px var(--body);text-overflow:ellipsis;box-shadow:var(--omap-shadow)}
+  color:var(--t-deep-texte);font:750 12px var(--body);text-overflow:ellipsis;box-shadow:var(--omap-shadow)}
 [dir=rtl] .omap-level select{padding:0 14px 0 30px;background-position:left 11px center}
 /* « En saison » et « Nouveaux » : interrupteurs qui se combinent avec le niveau (spot-rank-model.js). */
-.omap-toggle{flex:none;height:40px;padding:0 14px;border:1px solid var(--omap-line);border-radius:999px;background:var(--t-card);color:var(--t-deep);font:750 12px var(--body);cursor:pointer;box-shadow:var(--omap-shadow);white-space:nowrap}
+.omap-toggle{flex:none;height:40px;padding:0 14px;border:1px solid var(--omap-line);border-radius:999px;background:var(--t-card);color:var(--t-deep-texte);font:750 12px var(--body);cursor:pointer;box-shadow:var(--omap-shadow);white-space:nowrap}
 .omap-toggle[aria-pressed=true]{background:var(--t-main);border-color:var(--t-main-texte);color:var(--t-on-main)}
 /* La rangée d’activités défile dans son espace : elle ne déborde plus sur le menu ni hors de l’écran. */
 .omap-acts{display:flex;gap:6px;min-width:0;flex:1 1 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:3px 2px;overscroll-behavior-x:contain}
 .omap-acts::-webkit-scrollbar{display:none}
-.omap-acts button{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 11px;border:1px solid var(--omap-line);border-radius:999px;background:var(--t-card);color:var(--t-deep);font:750 12px var(--body);white-space:nowrap;cursor:pointer;box-shadow:var(--omap-shadow);transition:background .15s,color .15s,border-color .15s}
+.omap-acts button{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 11px;border:1px solid var(--omap-line);border-radius:999px;background:var(--t-card);color:var(--t-deep-texte);font:750 12px var(--body);white-space:nowrap;cursor:pointer;box-shadow:var(--omap-shadow);transition:background .15s,color .15s,border-color .15s}
 .omap-acts button i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px var(--t-card),0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
 .omap-acts button[data-map-sport=""] i{background:conic-gradient(var(--a-surf),var(--a-baignade),var(--a-kayak),var(--a-snorkeling),var(--a-kitesurf),var(--a-windsurf),var(--a-surf))}
 .omap-acts button small{font:650 11px var(--body);color:var(--t-ink2)}
@@ -43,12 +43,12 @@ body.mapfull .app-chrome{visibility:hidden}
 
 /* ---------- Commandes ---------- */
 .omap-ctrls{position:absolute;z-index:4;inset-inline-end:12px;top:12px;display:flex;flex-direction:column;gap:8px}
-.omap-ctrls>button,.omap-zoom button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:13px;background:var(--t-card);color:var(--t-deep);cursor:pointer;box-shadow:var(--omap-shadow)}
+.omap-ctrls>button,.omap-zoom button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:13px;background:var(--t-card);color:var(--t-deep-texte);cursor:pointer;box-shadow:var(--omap-shadow)}
 .omap-ctrls svg{width:20px;height:20px}
 .omap-ctrls>button:hover,.omap-zoom button:hover{background:var(--g-pale);color:var(--t-main-texte)}
 .omap-zoom{display:flex;flex-direction:column;border-radius:13px;box-shadow:var(--omap-shadow);overflow:hidden}
 .omap-zoom button{border-radius:0;box-shadow:none}.omap-zoom button+button{border-top:1px solid var(--omap-line)}
-.ocean-v2 .omap-ctrls .map-fs{position:static;inset:auto;width:42px;height:42px;border-radius:13px;background:var(--t-card);color:var(--t-deep);box-shadow:var(--omap-shadow);backdrop-filter:none;z-index:auto}
+.ocean-v2 .omap-ctrls .map-fs{position:static;inset:auto;width:42px;height:42px;border-radius:13px;background:var(--t-card);color:var(--t-deep-texte);box-shadow:var(--omap-shadow);backdrop-filter:none;z-index:auto}
 .omap.is-locating [data-omap=locate]{color:var(--t-main-texte);animation:omap-blink 1s ease-in-out infinite}
 @keyframes omap-blink{50%{opacity:.5}}
 
@@ -64,19 +64,19 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-tip .maplibregl-popup-content{padding:6px 10px;border-radius:9px;background:var(--t-deep);color:var(--t-on-main);font:750 12px var(--body);box-shadow:0 6px 18px color-mix(in srgb,var(--t-deep) 35%,transparent)}
 .omap-tip .maplibregl-popup-tip{border-top-color:var(--t-deep)!important}
 .omap .maplibregl-ctrl-attrib{font:500 10px var(--body);background:color-mix(in srgb,var(--t-card) 82%,transparent)}
-.omap .maplibregl-ctrl-attrib a{color:var(--g-main)}
+.omap .maplibregl-ctrl-attrib a{color:var(--t-main-texte)}
 
 /* ---------- Aperçu du spot ---------- */
 .omap-card{position:absolute;z-index:5;inset-inline-start:16px;bottom:16px;width:min(410px,calc(100% - 32px));padding:14px;border-radius:20px;background:var(--t-card);box-shadow:0 24px 50px -18px color-mix(in srgb,var(--t-deep) 55%,transparent),0 2px 6px color-mix(in srgb,var(--t-deep) 8%,transparent);animation:omap-rise .25s ease-out}
 .omap-card[hidden]{display:none}
 @keyframes omap-rise{from{transform:translateY(12px);opacity:0}}
 .omap-card-close{position:absolute;top:6px;inset-inline-end:6px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--t-ink2);cursor:pointer}
-.omap-card-close:hover{background:var(--g-pale);color:var(--t-deep)}.omap-card-close svg{width:18px;height:18px}
+.omap-card-close:hover{background:var(--g-pale);color:var(--t-deep-texte)}.omap-card-close svg{width:18px;height:18px}
 .omap-card-top{display:grid;grid-template-columns:92px minmax(0,1fr);gap:13px;align-items:start}
 .omap-card-photo{width:92px;height:92px;border-radius:14px;object-fit:cover;background:var(--t-tint);display:block}
 .omap-card-text{min-width:0;padding-inline-end:28px}
 .omap-card-text small{display:block;font:650 11px/1.3 var(--body);color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.omap-card-text h3{margin:3px 0 7px;font:800 17px/1.2 var(--body);color:var(--t-deep);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.omap-card-text h3{margin:3px 0 7px;font:800 17px/1.2 var(--body);color:var(--t-deep-texte);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .omap-card-acts{display:flex;flex-wrap:wrap;gap:5px;margin:0}
 .omap-card-acts span{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;background:var(--g-pale);color:var(--g-ink);font:700 11px var(--body)}
 .omap-card-acts span i{width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -86,7 +86,7 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-lvl.lvl-debutant{background:var(--t-acc);color:var(--t-acc-ink)}
 .omap-lvl.lvl-intermediaire{background:var(--t-main);color:var(--t-on-main)}
 .omap-lvl.lvl-expert{background:var(--t-cta);color:var(--t-cta-ink)}
-.omap-lvl.lvl-variable{background:var(--t-tint);color:var(--t-deep)}
+.omap-lvl.lvl-variable{background:var(--t-tint);color:var(--t-deep-texte)}
 .omap-live{display:flex;flex-wrap:wrap;gap:4px 10px;margin:7px 0 0;font:650 11px var(--body);color:var(--g-ink)}
 .omap-live span{display:inline-flex;align-items:center;gap:4px}.omap-live svg{width:15px;height:15px}
 .omap-card-actions{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;margin-top:12px}
@@ -96,9 +96,9 @@ body.mapfull .app-chrome{visibility:hidden}
 /* La flèche décorative émise par ocean-map.js (icon('arrow')) n'est plus affichée. */
 .omap-go svg{display:none}
 .omap-trip{border:1px solid var(--g-line);background:var(--t-tint);color:var(--t-main-texte)}.omap-trip:hover{background:var(--g-pale)}
-.omap-relief{padding:0!important;border:1px solid var(--omap-line);background:var(--t-card);color:var(--g-main)}.omap-relief:hover{background:var(--g-pale)}
+.omap-relief{padding:0!important;border:1px solid var(--omap-line);background:var(--t-card);color:var(--t-main-texte)}.omap-relief:hover{background:var(--g-pale)}
 .omap-stack-sub{margin:-6px 44px 8px 4px;font:600 12px var(--body);color:var(--t-ink2)}
-.omap-stack-title{margin:4px 44px 10px 4px;font:800 16px var(--body);color:var(--t-deep)}
+.omap-stack-title{margin:4px 44px 10px 4px;font:800 16px var(--body);color:var(--t-deep-texte)}
 .omap-card .omap-items{max-height:260px;overflow:auto}
 
 /* ---------- Liste de la zone ---------- */
@@ -111,7 +111,7 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-sheet-head{display:flex;align-items:center;gap:10px;width:100%;padding:14px 18px 10px;border:0;background:none;text-align:start;color:inherit;cursor:pointer}
 .omap-sheet-head:disabled{cursor:default;color:inherit;opacity:1}
 .omap-head-text{flex:1;min-width:0}
-.omap-title{display:block;font:800 17px/1.2 var(--body);color:var(--t-deep)}
+.omap-title{display:block;font:800 17px/1.2 var(--body);color:var(--t-deep-texte)}
 .omap-sub{display:block;margin-top:3px;font:600 12px/1.35 var(--body);color:var(--t-ink2);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 .omap-grip,.omap-sheet-toggle{display:none}
 .omap-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 10px 14px}
@@ -119,7 +119,7 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-regions,.omap-items{list-style:none;margin:0;padding:0}
 .omap-regions button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:12px 12px 12px 14px;border:1px solid var(--omap-line);border-radius:15px;background:var(--t-card);text-align:start;cursor:pointer;color:inherit}
 .omap-regions button:hover{background:var(--t-tint);border-color:var(--g-line)}
-.omap-regions b{display:block;font:800 14px var(--body);color:var(--t-deep)}
+.omap-regions b{display:block;font:800 14px var(--body);color:var(--t-deep-texte)}
 /* Pays de la région : jusqu’à deux lignes (en anglais et en espagnol, « United States, Mexico, Costa Rica » ne tient pas sur une). */
 .omap-regions small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:2px;font:600 11.5px/1.3 var(--body);color:var(--t-ink2);overflow:hidden}
 .omap-regions em{font:800 11px var(--body);font-style:normal;padding:5px 9px;border-radius:999px;background:var(--t-tint);color:var(--t-main-texte);white-space:nowrap}
@@ -129,7 +129,7 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-item.is-on{background:var(--t-tint);box-shadow:inset 0 0 0 2px var(--t-main-texte)}
 .omap-item img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--t-tint);grid-row:span 2}
 .omap-item-text{min-width:0}
-.omap-item-text b{display:block;font:800 13.5px/1.25 var(--body);color:var(--t-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omap-item-text b{display:block;font:800 13.5px/1.25 var(--body);color:var(--t-deep-texte);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .omap-item-text small{display:block;margin-top:2px;font:600 11.5px/1.3 var(--body);color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .omap-item-text .nm>.nm-main,.omap-item-text .nm>.nm-sub{overflow:hidden;text-overflow:ellipsis}
 .omap-item-text .nm>.nm-sub{margin-top:1px;font-weight:600;font-size:11.5px;color:var(--t-ink2)}
@@ -144,14 +144,14 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-none button,.omap-empty button,.omap-status button{min-height:44px;margin-top:10px;padding:0 18px;border:0;border-radius:12px;background:var(--t-main);color:var(--t-on-main);font:800 12.5px var(--body);cursor:pointer}
 
 /* ---------- États ---------- */
-.omap-status{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:12px 18px;border-radius:999px;background:var(--t-card);color:var(--t-deep);font:750 12.5px var(--body);white-space:nowrap;box-shadow:var(--omap-shadow)}
+.omap-status{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:12px 18px;border-radius:999px;background:var(--t-card);color:var(--t-deep-texte);font:750 12.5px var(--body);white-space:nowrap;box-shadow:var(--omap-shadow)}
 .omap-status[hidden]{display:none}
 .omap-status.is-error{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(320px,86%);white-space:normal;text-align:center;padding:22px;border-radius:18px}
-.omap-status.is-error span{font-weight:550;color:var(--t-deep)}
+.omap-status.is-error span{font-weight:550;color:var(--t-deep-texte)}
 /* Le message d’échec garde un fond clair opaque, même en exploration immersive (verre sombre de app-shell.css) : sinon texte bleu-gris sur voile sombre, illisible. */
-body .omap .omap-status.is-error{background:var(--t-card);color:var(--t-deep)}
+body .omap .omap-status.is-error{background:var(--t-card);color:var(--t-deep-texte)}
 .omap-empty{position:absolute;z-index:5;left:50%;top:45%;transform:translate(-50%,-50%);width:min(320px,86%);padding:22px;border-radius:18px;background:var(--t-card);text-align:center;box-shadow:0 18px 44px -16px color-mix(in srgb,var(--t-deep) 50%,transparent);font:600 12.5px/1.55 var(--body);color:var(--t-ink2)}
-.omap-empty[hidden]{display:none}.omap-empty b{display:block;font:800 16px var(--body);color:var(--t-deep)}.omap-empty p{margin:6px 0 0}
+.omap-empty[hidden]{display:none}.omap-empty b{display:block;font:800 16px var(--body);color:var(--t-deep-texte)}.omap-empty p{margin:6px 0 0}
 
 /* ---------- Mobile : carte plein cadre, filtres flottants, liste en tiroir ---------- */
 @media(max-width:759px){
@@ -245,7 +245,7 @@ body.reduce-motion .omap .omap-card.is-landing{animation:omap-fade .3s ease-out 
 .omini{position:relative;overflow:hidden;background:color-mix(in srgb,var(--t-bright) 24%,var(--t-card));isolation:isolate;font-family:var(--body)}
 .omini .omini-canvas{position:absolute;inset:0}
 .omini-ctrls{position:absolute;z-index:3;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:8px}
-.omini-ctrls>button,.omini-ctrls .omap-zoom button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:13px;background:var(--t-card);color:var(--t-deep);cursor:pointer;box-shadow:0 2px 6px color-mix(in srgb,var(--t-deep) 8%,transparent),0 8px 22px -10px color-mix(in srgb,var(--t-deep) 35%,transparent)}
+.omini-ctrls>button,.omini-ctrls .omap-zoom button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:13px;background:var(--t-card);color:var(--t-deep-texte);cursor:pointer;box-shadow:0 2px 6px color-mix(in srgb,var(--t-deep) 8%,transparent),0 8px 22px -10px color-mix(in srgb,var(--t-deep) 35%,transparent)}
 .omini-ctrls .omap-zoom{display:flex;flex-direction:column;border-radius:13px;overflow:hidden;box-shadow:0 2px 6px color-mix(in srgb,var(--t-deep) 8%,transparent),0 8px 22px -10px color-mix(in srgb,var(--t-deep) 35%,transparent)}
 .omini-ctrls .omap-zoom button{border-radius:0;box-shadow:none}.omini-ctrls .omap-zoom button+button{border-top:1px solid var(--g-pale)}
 .omini-ctrls svg{width:20px;height:20px}
@@ -265,8 +265,8 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
 .omini-pop .maplibregl-popup-content{padding:12px 34px 12px 14px;border-radius:14px;box-shadow:0 14px 34px -12px color-mix(in srgb,var(--t-deep) 55%,transparent);font-family:var(--body)}
 .omini-pop .maplibregl-popup-close-button{width:30px;height:30px;font-size:20px;color:var(--t-ink2);border-radius:50%}
 .omini-pop-body small{display:block;font:700 10.5px var(--body);color:var(--t-ink2);text-transform:uppercase;letter-spacing:.06em}
-.omini-pop-body b{display:block;margin:3px 0 4px;font:800 15px/1.25 var(--body);color:var(--t-deep)}
-.omini-pop-body span{display:block;font:600 12px/1.45 var(--body);color:var(--g-main)}
+.omini-pop-body b{display:block;margin:3px 0 4px;font:800 15px/1.25 var(--body);color:var(--t-deep-texte)}
+.omini-pop-body span{display:block;font:600 12px/1.45 var(--body);color:var(--t-main-texte)}
 .omini-pop-body button{margin-top:9px;min-height:40px;width:100%;border:0;border-radius:11px;background:var(--t-main);color:var(--t-on-main);font:800 12.5px var(--body);cursor:pointer}
 .omini .omini-status{white-space:nowrap}
 
@@ -277,7 +277,7 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
 .ocean-v2 #spotAreaMap .area-map-heading h3{font:800 22px/1.2 var(--body);margin:5px 0 6px}
 .ocean-v2 #spotAreaMap .area-map-heading p{font:600 13px/1.55 var(--body);color:var(--t-ink2)}
 .ocean-v2 #spotAreaMap .area-map-canvas{height:clamp(420px,62vh,640px);margin-top:16px;border:1px solid var(--g-line);border-radius:18px}
-.area-map-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 2px 0;padding:0;list-style:none;font:650 12px var(--body);color:var(--g-main)}
+.area-map-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 2px 0;padding:0;list-style:none;font:650 12px var(--body);color:var(--t-main-texte)}
 .area-map-legend li{display:inline-flex;align-items:center;gap:7px}.area-map-legend li[hidden]{display:none}
 .area-map-legend i{display:inline-grid;place-items:center;width:12px;height:12px;border-radius:50%;border:2px solid var(--t-card);box-shadow:0 0 0 1px var(--g-line);font:800 9px var(--body);font-style:normal}
 .area-map-legend .is-focus{background:var(--t-deep);width:14px;height:14px}

@@ -68,4 +68,67 @@ function aplats() {
   }
   return out;
 }
-module.exports = { jetons, couleur, rapport, sur, aplats };
+/* ---------- Tour 4 (relecture technique) : relevé élargi ----------
+   Jetons complets d'un mode : ceux de activity-theme.css, plus les alias déclarés dans les :root des autres feuilles
+   (dans l'ordre de index.html : le dernier l'emporte, comme dans la page), plus une gamme de lieu éventuelle. */
+const ORDRE = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/href="([\w-]+\.css)/g) || []).map(x => x.slice(6));
+function jetonsComplets(mode, lieu) {
+  const v = jetons(mode), al = {};
+  for (const f of ORDRE) {
+    if (f === 'activity-theme.css' || !fs.existsSync(path.join(ROOT, f))) continue;
+    for (const m of sans(fs.readFileSync(path.join(ROOT, f), 'utf8')).matchAll(/(?:^|\})\s*:root\s*\{([^{}]*)\}/g)) Object.assign(al, decls(m[1]));
+  }
+  for (const [k, x] of Object.entries(al)) if (!(k in v) || !/^--(t-|ob-)/.test(k)) v[k] = x;
+  if (lieu) Object.assign(v, lieu);
+  return v;
+}
+/* Couleurs de fond d'une valeur background : la couleur seule, chaque arrêt d'un dégradé, un color-mix ou un repli
+   var(--x,var(--y)) tels quels (couleur() les résout). */
+function fonds(val) {
+  val = String(val).trim();
+  const g = /gradient\(([\s\S]*)\)\s*$/.exec(val);
+  if (g) return split(g[1]).filter(p => !/^(\d|to |at |circle|ellipse|from|closest|farthest)/.test(p)).map(p => p.replace(/(\s+-?[\d.]+(%|px|deg))+$/, '').trim());
+  return [val.split(/\s+(?![^(]*\))/)[0]];
+}
+/* Toutes les règles de toutes les feuilles (activity-theme.css compris) qui posent un fond (couleur, dégradé, color-mix,
+   repli) ET une couleur de texte : { fichier, selecteur, fond, texte }. */
+function paires() {
+  const out = [];
+  for (const f of fs.readdirSync(ROOT).filter(n => n.endsWith('.css')).sort()) {
+    const css = sans(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const d = decls(m[2]);
+      const bg = d['background-color'] || d.background;
+      if (!bg || !d.color || /url\(/.test(bg) || /^(inherit|currentcolor|transparent|initial|unset)$/i.test(d.color.trim())) continue;
+      out.push({ fichier: f, selecteur: m[1].trim().replace(/\s+/g, ' ').slice(0, 160), fond: bg.trim(), texte: d.color.trim() });
+    }
+  }
+  return out;
+}
+/* Noms des jetons dont l'APLAT est sombre en Nuit du lieu alors que la couleur de jour sert aussi de TEXTE : ils ne
+   doivent plus servir de couleur de texte (leurs variantes -texte, sable en nuit, le font). Avec tous leurs alias. */
+const DOUBLES = ['t-deep', 't-deep2', 't-deep-b', 't-sun', 't-acc', 't-petrol', 't-cream', 't-main', 't-main2', 't-nav-b', 't-nav-c', 'g-main', 'g-lift', 'g-mid', 'g-night', 'g-night2', 'g-night3'];
+function aliasDoubles() {
+  const defs = {};
+  for (const f of fs.readdirSync(ROOT).filter(n => n.endsWith('.css'))) {
+    if (f === 'activity-theme.css') continue;
+    for (const m of sans(fs.readFileSync(path.join(ROOT, f), 'utf8')).matchAll(/(--[\w-]+)\s*:\s*var\(--([\w-]+)\)\s*[;}]/g)) (defs[m[1].slice(2)] ||= new Set()).add(m[2]);
+  }
+  const theme = sans(fs.readFileSync(path.join(ROOT, 'activity-theme.css'), 'utf8'));
+  for (const m of theme.matchAll(/:root\{([^{}]*)\}/g)) for (const d of m[1].matchAll(/--(g-[\w-]+)\s*:\s*var\(--([\w-]+)\)/g)) (defs[d[1]] ||= new Set()).add(d[2]);
+  const vers = (n, p = 0) => p < 8 && (DOUBLES.includes(n) || [...(defs[n] || [])].some(x => !/-texte$/.test(x) && vers(x, p + 1)));
+  return new Set(Object.keys(defs).filter(n => !/-texte$/.test(n) && vers(n)).concat(DOUBLES));
+}
+/* Couleurs de TEXTE (color, -webkit-text-fill-color) de toutes les feuilles, sauf activity-theme.css : { fichier, selecteur, valeur }. */
+function textes() {
+  const out = [];
+  for (const f of fs.readdirSync(ROOT).filter(n => n.endsWith('.css')).sort()) {
+    if (f === 'activity-theme.css') continue;
+    const css = sans(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      for (const d of m[2].matchAll(/(?:^|[;\s])(color|-webkit-text-fill-color)\s*:\s*((?:[^;()]|\((?:[^()]|\([^()]*\))*\))*)/g)) out.push({ fichier: f, selecteur: m[1].trim().replace(/\s+/g, ' ').slice(0, 120), valeur: d[2].trim() });
+    }
+  }
+  return out;
+}
+module.exports = { jetons, jetonsComplets, couleur, rapport, sur, aplats, paires, fonds, textes, aliasDoubles, DOUBLES };

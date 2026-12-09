@@ -194,7 +194,7 @@ test('tuiles sur écran étroit : jamais coupées (la rangée des sports défile
 });
 
 test('commandes actives de l’en-tête : le bleu pétrole de la maquette, pas la couleur du sport', () => {
-  assert.match(css, /\.ocean-v2 \.exl-head\{[^}]*--exl-on:color-mix\(in srgb,var\(--t-petrol\) 62%,var\(--a-baignade\)\);--exl-on-ink:var\(--t-cream\)\}/);
+  assert.match(css, /\.ocean-v2 \.exl-head\{[^}]*--exl-on:color-mix\(in srgb,var\(--t-petrol\) 62%,var\(--a-baignade\)\);--exl-on-ink:var\(--t-(?:cream|on-main)\)\}/);
   assert.match(css, /\.ocean-v2 \.exl-tile:is\(\.is-on,\.on\)\{background:var\(--exl-on\);box-shadow:none;color:var\(--exl-on-ink\)\}/);
   assert.match(css, /\.ocean-v2 \.exl-more\.is-on\{background:var\(--exl-on\);box-shadow:none;color:var\(--exl-on-ink\)\}/);
   assert.match(css, /\.ocean-v2 \.exl-seg::before\{[^}]*background:var\(--exl-on\)/);

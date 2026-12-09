@@ -50,7 +50,12 @@ html[data-theme="nuit"],.ob-immersion{
   --t-cream:#fef9eb;--t-petrol:#074459;--t-sun:#fdbb53;--t-ink:var(--ob-encre);--t-ink2:var(--ob-encre-2);--t-card:var(--ob-carte);--t-on-main:#fef9eb;--t-shadow:#0a1f27;--t-scrim:#04141b;--t-danger:#b42318;--t-ok:#17693a;--t-warn:#8a5300;--t-alert:#c2410c;--t-on-alert:#ffffff;
   --a-surf:#1f55e0;--a-bodyboard:#4f8df7;--a-baignade:#0e9fc4;--a-paddle:#0f9e86;--a-kayak:#5c9e2c;--a-snorkeling:#f0a20c;--a-plongee:#0b2d7a;--a-kitesurf:#ff6a4d;--a-windsurf:#9d5be6;
   --k-blue:#e6f2fb;--k-blue-ink:#1583cb;--k-green:#e7f6ee;--k-green-ink:#2a9967;--k-sand:#fdf1d8;--k-sand-ink:#ab7f2e;--k-coral:#ffe3df;--k-coral-ink:#ce5d58;--k-violet:#f1eafd;--k-violet-ink:#9b6bd1;--k-grey:#eef4f7;--k-grey-ink:#6f8a99;--k-pink:#fdeaf0;--k-pink-ink:#d9577c;--k-navy:#e3ecf8;--k-navy-ink:#2f5b96;--k-stone:#f1ece6;--k-stone-ink:#8a7a63;
-  --t-main:#074459;--t-main2:#0b5a72;--t-main-texte:var(--t-main);--t-main2-texte:var(--t-main2);--t-deep:#06303e;--t-deep2:#0a4152;--t-tint:var(--ob-carte-2);--t-line:var(--ob-ligne);--t-page:var(--ob-fond);--t-bright:#0e7c93;--t-deep-b:#0a5068;--t-nav-a:#0b5a72;--t-nav-b:#074459;--t-nav-c:#053544;--t-acc:#fdbb53;--t-acc-ink:#074459;--t-cta:var(--ob-corail);--t-cta-ink:var(--ob-sur-corail);--t-bar:var(--ob-carte);--t-edge:#517a85;--t-pill:var(--ob-carte-2);--t-veil:#fef9eb;--t-glow:rgba(7,68,89,0.28);--t-wash:rgba(253,187,83,0.16);
+  --t-main:#074459;--t-main2:#0b5a72;--t-main-texte:var(--t-main);--t-main2-texte:var(--t-main2);
+  /* Variantes TEXTE des jetons à double usage (aplat ET couleur de texte) : identiques au jeton hors Nuit du lieu,
+     sable en Nuit du lieu (où les aplats sont sombres). Toute couleur de texte des feuilles passe par elles
+     (tests/ambiance.test.js). */
+  --t-deep-texte:var(--t-deep);--t-sun-texte:var(--t-sun);--t-acc-texte:var(--t-acc);--t-petrol-texte:var(--t-petrol);--t-cream-texte:var(--t-cream);
+  --t-deep:#06303e;--t-deep2:#0a4152;--t-tint:var(--ob-carte-2);--t-line:var(--ob-ligne);--t-page:var(--ob-fond);--t-bright:#0e7c93;--t-deep-b:#0a5068;--t-nav-a:#0b5a72;--t-nav-b:#074459;--t-nav-c:#053544;--t-acc:#fdbb53;--t-acc-ink:#074459;--t-cta:var(--ob-corail);--t-cta-ink:var(--ob-sur-corail);--t-bar:var(--ob-carte);--t-edge:#517a85;--t-pill:var(--ob-carte-2);--t-veil:#fef9eb;--t-glow:rgba(7,68,89,0.28);--t-wash:rgba(253,187,83,0.16);
 }
 /* --- Nuit du lieu : jetons (avant les palettes de sport : :root les fait passer devant elles, et un sport ne change
    toujours ni --t-petrol ni --t-cream). La zone d'immersion comprise (la nuit du lieu est déjà une immersion). Zones d’immersion comprises (la nuit du lieu est déjà une immersion). --- */
@@ -61,7 +66,7 @@ html[data-ambiance=nuit]:root,html[data-ambiance=nuit] .ob-immersion,html[data-a
   --ob-fond:var(--ob-lieu-fond);--ob-carte:var(--ob-lieu-carte);--ob-carte-2:var(--ob-lieu-carte2);--ob-encre:var(--ob-nl-sable);--ob-encre-2:var(--ob-lieu-sable2);
   --ob-ligne:var(--ob-lieu-filet);--ob-ligne-teinte:var(--ob-lieu-filet);--ob-filet:color-mix(in srgb,var(--ob-nl-sable) 14%,transparent);
   --ob-lagon-texte:var(--ob-nl-sable);--ob-corail-texte:var(--ob-nl-corail-texte);--ob-soleil-texte:var(--ob-nl-or-texte);--ob-danger:var(--ob-nl-corail-texte);--ob-ok:var(--ob-nl-ok);
-  --ob-ombre:color-mix(in srgb,#000000 45%,transparent);--ob-sport:var(--ob-sport-nuit);--ob-sur-actif:var(--ob-lieu-voile);
+  --ob-ombre:color-mix(in srgb,#000000 45%,transparent);--ob-sport:color-mix(in srgb,var(--ob-sport-nuit) 35%,var(--ob-nl-sable));--ob-sur-actif:var(--ob-lieu-voile);
   --ob-fond-page:var(--ob-lieu-fond);--ob-ombre-page:var(--ob-ombre);
   --t-cream:var(--ob-lieu-fond);--t-petrol:var(--ob-lieu-carte);--t-sun:var(--ob-lieu-carte2);--t-on-main:var(--ob-nl-sable);--t-shadow:#000000;--t-scrim:var(--ob-lieu-voile);
   --t-danger:var(--ob-nl-corail-texte);--t-ok:var(--ob-nl-ok);--t-warn:var(--ob-nl-or-texte);--t-alert:var(--ob-nl-corail-texte);--t-on-alert:var(--ob-lieu-voile);
@@ -71,7 +76,9 @@ html[data-ambiance=nuit]:root,html[data-ambiance=nuit] .ob-immersion,html[data-a
   /* Anciens jetons du sport : les aplats --t-main / --t-main2 deviennent des tuiles sombres du lieu (texte sable posé
      dessus : --t-on-main) ; le texte, les traits et les anneaux d’accent (--t-main-texte, --t-main2-texte) passent au
      sable. tests/ambiance.test.js mesure chaque aplat --t-main de toutes les feuilles, en nuit et en soleil. */
-  --t-main:var(--ob-lieu-carte2);--t-main2:var(--ob-lieu-carte);--t-main-texte:var(--ob-nl-sable);--t-main2-texte:var(--ob-nl-sable);--t-deep:var(--ob-lieu-voile);--t-deep2:var(--ob-lieu-carte);--t-bright:var(--ob-nl-sable);--t-deep-b:var(--ob-lieu-carte);
+  --t-main:var(--ob-lieu-carte2);--t-main2:var(--ob-lieu-carte);--t-main-texte:var(--ob-nl-sable);--t-main2-texte:var(--ob-nl-sable);
+  --t-deep-texte:var(--ob-nl-sable);--t-sun-texte:var(--ob-nl-sable);--t-acc-texte:var(--ob-nl-sable);--t-petrol-texte:var(--ob-nl-sable);--t-cream-texte:var(--ob-nl-sable);
+  --t-deep:var(--ob-lieu-voile);--t-deep2:var(--ob-lieu-carte);--t-bright:var(--ob-nl-sable);--t-deep-b:var(--ob-lieu-carte);
   --t-nav-a:var(--ob-nl-sable);--t-nav-b:var(--ob-lieu-carte2);--t-nav-c:var(--ob-lieu-voile);--t-acc:var(--ob-lieu-carte2);--t-acc-ink:var(--ob-nl-sable);--t-edge:var(--ob-lieu-filet);
   --t-veil:var(--ob-lieu-haut);--t-glow:transparent;--t-wash:transparent;
   --t-page:var(--ob-lieu-fond);--as-page:var(--ob-lieu-fond);--t-card:var(--ob-lieu-carte);--t-ink:var(--ob-nl-sable);--t-ink2:var(--ob-lieu-sable2);--t-line:var(--ob-lieu-filet);
@@ -87,7 +94,7 @@ html[data-ambiance=soleil]:root,html[data-ambiance=soleil] #onb[data-act]{
   --ob-soleil:#e0a35f;--ob-danger-vif:#c9372c;--ob-voile:#0f2f35;--ob-corail-fonce:#c4472b;--ob-corail-fonce-2:#a93a23;
   --ob-fond:#f4ecdd;--ob-carte:#fbf6ec;--ob-carte-2:#efe2c6;--ob-encre:#15363c;--ob-encre-2:#4a5856;--ob-ligne:#7d8a80;--ob-ligne-teinte:#6d7d76;
   --ob-lagon-texte:#1d5961;--ob-corail-texte:#a3391f;--ob-soleil-texte:#7d4d12;--ob-danger:#a8291c;--ob-ok:#2a6a3e;
-  --ob-ombre:color-mix(in srgb,#163f46 16%,transparent);--ob-sport:var(--ob-sport-nuit);--ob-fond-page:#f4ecdd;--ob-ombre-page:var(--ob-ombre);
+  --ob-ombre:color-mix(in srgb,#163f46 16%,transparent);--ob-sport:color-mix(in srgb,var(--ob-sport-nuit) 45%,var(--ob-af-encre));--ob-fond-page:#f4ecdd;--ob-ombre-page:var(--ob-ombre);
   --t-cream:#f4ecdd;--t-petrol:#1f5c64;--t-sun:#e0a35f;--t-on-main:#f7ecd6;--t-shadow:#163f46;--t-scrim:#0f2f35;
   --t-danger:#a8291c;--t-ok:#2a6a3e;--t-warn:#7d4d12;--t-alert:#a3391f;
   --k-blue:#dfe6dc;--k-blue-ink:#1d5961;--k-green:#dfe6dc;--k-green-ink:#2a6a3e;--k-navy:#dfe6dc;--k-navy-ink:#163f46;--k-sand:#e8d3a8;--k-sand-ink:#5e4318;--k-coral:#f0d6c4;--k-coral-ink:#a3391f;
@@ -103,7 +110,7 @@ html[data-ambiance=soleil]:root,html[data-ambiance=soleil] #onb[data-act]{
 html[data-ambiance=soleil] .ob-immersion{
   --ob-fond:#163f46;--ob-carte:#1f5c64;--ob-carte-2:#2a6d74;--ob-encre:#f7ecd6;--ob-encre-2:#c9d6cf;--ob-ligne:#8fb0ab;--ob-ligne-teinte:#8fb0ab;
   --ob-filet:color-mix(in srgb,#f7ecd6 14%,transparent);--ob-lagon-texte:#9ad3cc;--ob-corail-texte:#f4a588;--ob-soleil-texte:#ecc08a;--ob-danger:#ff9a8e;--ob-ok:#8fd8a8;
-  --ob-ombre:color-mix(in srgb,#000000 40%,transparent);--ob-sur-actif:#163f46;
+  --ob-ombre:color-mix(in srgb,#000000 40%,transparent);--ob-sur-actif:#163f46;--ob-sport:color-mix(in srgb,var(--ob-sport-nuit) 55%,#f7ecd6);
   --t-page:var(--ob-fond);--t-card:var(--ob-carte);--t-ink:var(--ob-encre);--t-ink2:var(--ob-encre-2);--t-line:var(--ob-ligne);
   --t-bar:var(--ob-carte);--t-tint:var(--ob-carte-2);--t-pill:var(--ob-carte-2)
 }
@@ -145,7 +152,7 @@ html[data-act="windsurf"],#onb[data-act="windsurf"]{--t-veil:#a06cf0;--ob-sport-
   --ob-nl-noir:#000000;--ob-nl-blanc:#ffffff;
   /* Sécurité (points de danger, « Urgence ») : un rouge sobre, le même code dans les deux ambiances, adapté au fond :
      clair sur les fonds sombres (nuit, tuiles sur photo), foncé sur le papier de Plein soleil. */
-  --ob-securite-clair:#ff8f83;--ob-securite-fonce:#a8291c;
+  --ob-securite-clair:#ef7480;--ob-securite-fonce:#a8291c;
   /* Verre teinté du lieu : translucide (la photo passe dessous, floutée), filet clair intérieur et reflet en haut. */
   --ob-lieu-verre:color-mix(in srgb,color-mix(in srgb,var(--ob-lieu-haut) 60%,var(--ob-lieu-voile)) 34%,transparent);
   --ob-lieu-verre-dense:color-mix(in srgb,color-mix(in srgb,var(--ob-lieu-haut) 45%,var(--ob-lieu-voile)) 72%,transparent);

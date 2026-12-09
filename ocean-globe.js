@@ -329,6 +329,9 @@
     const atmoU={uCam:uniEarth.uCam,uSun:{value:sunDir},uTop:{value:1.03},uI:{value:.8}};
     const atmo=new T.Mesh(new T.SphereGeometry(1,96,48),new T.ShaderMaterial({uniforms:atmoU,vertexShader:ATMO_V,fragmentShader:ATMO_F,side:T.BackSide,transparent:true,depthWrite:false,depthTest:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}));
     atmo.renderOrder=2;scene.add(atmo);
+    /* Plein soleil (papier clair) : le limbe blanc de l’atmosphère s’y lisait comme un croissant décalé ; il s’efface presque
+       (lu à la construction du globe : changer d’ambiance passe par les Réglages, hors d’Explorer). */
+    const atmoAmb=()=>{try{atmoU.uI.value=document.documentElement.getAttribute('data-ambiance')==='soleil'?.12:.8;}catch(_){}};atmoAmb();
     /* Ciel : voie lactée et étoiles réelles, tournant avec l’heure sidérale (repère équatorial). */
     const heavens=new T.Scene(),skyCam=new T.PerspectiveCamera(FOV,1,.5,200);
     const skyU={uMw:{value:null},uI:{value:0}};

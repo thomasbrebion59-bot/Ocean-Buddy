@@ -1090,9 +1090,10 @@ Aucune ne bloque le lot 0a. Ma recommandation est donnée à chaque fois.
 5. **Verdicts calculés sur le serveur** (une route du Worker, une fois par heure) : accord pour la demander au moteur et la déployer ? Sans elle, « Bon maintenant » reste limité à la zone visible.
 6. **Version App Store et Google Play** : « Continuer avec Apple » et l'ouverture directe des liens dans l'app demandent une nouvelle version native. À prévoir quand ?
 7. **Rubrique « Questions » de Tribu** : je la retire de l'écran tant qu'aucun service ne la sert. D'accord ?
-8. **Onglet actif à 44 px** (au lieu de 34 dans `PICTOS.md`) : le médaillon dépasse de la barre, c'est plus vivant. D'accord ?
+8. **Onglet actif à 34 px** (tranché au tour 4 du lot Ambiance, critique DA) : la vignette active passe de 28 à 34 px et monte de 4 px, sans dépasser de la pilule ; elle ne mord plus sur les cartes du rail ni sur la feuille d'Explorer.
 9. **Rangée des cultures en Barlow Condensed jusqu'au lot A** (`--as-condensed`, § 12) : en Figtree, 65 mots sur 90 déborderaient tant que la rangée n'est pas refaite. Recommandation : garder Barlow jusqu'au lot A, puis la retirer.
 10. **Dette : écran de lancement natif en Nuit du lieu.** L'écran de lancement natif (iOS, Android) est crème et ne change qu'avec une version App Store ; le rideau HTML reste donc crème pour lui succéder sans saut. En Nuit du lieu, son fondu vers l'app dure 320 ms et passe par la couleur du plancher (`#10283f`), sans flash crème vers nuit (lot Ambiance, arbitrage P). Recommandation : à la prochaine version native, un écran de lancement sombre (plancher) quand l'ambiance est la nuit, puis un rideau HTML de la même couleur.
+11. **Dette : poids des vignettes « Plus vivant ».** Les vignettes livrées par le moteur (1daf9f1a) font 512 px et environ 120 Ko chacune (10 à 17 Ko avant) ; une quarantaine se chargent dès les premiers écrans (environ 2,2 Mo) pour un affichage de 52 px au plus. Règle « qualité avant poids » : on ne les recompresse pas sans accord. Proposition pour la vague 1 : une déclinaison à 192 px (3 fois la taille affichée, sans perte visible) servie par `srcset`, l'original gardé pour les grands formats.
 
 ---
 

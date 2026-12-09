@@ -42,7 +42,7 @@
 .im-context-title{display:flex;align-items:center;gap:12px;flex:0 0 auto}
 .ocean-v2 .im-context-title .poulpy-mini{width:62px;height:62px;border-radius:18px}
 .im-context-title small{display:block;font-size:11px;font-weight:750;letter-spacing:1.5px;color:var(--t-ink2);margin-bottom:6px}
-.im-context-title b{font:700 20px/1.2 var(--body);color:var(--t-deep)}
+.im-context-title b{font:700 20px/1.2 var(--body);color:var(--t-deep-texte)}
 .im-activity-choices{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .im-activity-choices button{border:1px solid var(--t-line);background:var(--t-card);border-radius:11px;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 5px;font:650 12px var(--body);color:var(--t-ink2);cursor:pointer;min-height:44px}
 .im-activity-choices button[aria-pressed=true]{background:var(--t-main);border-color:var(--t-main-texte);color:var(--t-on-main)}
@@ -54,7 +54,7 @@
 .im-heading>div{display:flex;align-items:center;gap:16px;min-width:0}
 .ocean-v2 .im-heading .poulpy-mini{width:70px;height:70px;border-radius:20px}
 .im-eyebrow{display:block;font:750 11px/1.65 var(--body);letter-spacing:1.4px;color:var(--t-ink2);text-transform:uppercase}
-.im-heading h3{font:600 clamp(25px,3vw,37px)/1.15 var(--display);color:var(--t-deep);margin:7px 0 0;letter-spacing:-.7px}
+.im-heading h3{font:600 clamp(25px,3vw,37px)/1.15 var(--display);color:var(--t-deep-texte);margin:7px 0 0;letter-spacing:-.7px}
 .im-heading>p{font:12px/1.75 var(--body);color:var(--t-ink2);margin:0}
 .im-tabs{display:flex;gap:5px;overflow-x:auto;padding:13px 25px;border-top:1px solid var(--t-line);border-bottom:1px solid var(--t-line);scrollbar-width:thin;scrollbar-color:var(--t-line) transparent}
 .im-tabs button{flex:0 0 auto;min-height:44px;padding:10px 15px;border:0;border-radius:8px;background:transparent;font:650 12px var(--body);color:var(--t-ink2);cursor:pointer}
@@ -68,7 +68,7 @@
 .im-diagram text{font:700 11px var(--body);letter-spacing:.7px;fill:#346189}
 /* @creme-exception-end */
 .im-caption{font:11px/1.6 var(--body);color:var(--t-ink2);margin:12px 0}
-.im-copy h4,.im-terrain-copy h4{font:650 clamp(24px,2.5vw,32px)/1.2 var(--display);color:var(--t-deep);margin:9px 0 17px;letter-spacing:-.5px}
+.im-copy h4,.im-terrain-copy h4{font:650 clamp(24px,2.5vw,32px)/1.2 var(--display);color:var(--t-deep-texte);margin:9px 0 17px;letter-spacing:-.5px}
 .im-copy>p{font:13px/1.85 var(--body);color:var(--t-ink2);margin:0 0 15px}
 .im-copy .im-takeaway{background:var(--t-tint);border-left:3px solid var(--t-ink2);border-radius:0 9px 9px 0;padding:14px 16px;color:var(--t-main2-texte);font-size:12px}
 .im-copy .im-detail{font-size:12px;color:var(--t-ink2)}
@@ -132,17 +132,17 @@
 @media(prefers-reduced-motion:reduce){.im-postcard>img{transition:none}}.reduce-motion .im-postcard>img{transition:none}
 
 /* Editorial ocean colors keep the guide legible beneath the visit photograph. */
-.immersion-context{border-color:var(--t-tint)}.im-context-title b{color:var(--t-deep)}
+.immersion-context{border-color:var(--t-tint)}.im-context-title b{color:var(--t-deep-texte)}
 .im-activity-choices button{border-color:var(--t-tint);color:var(--t-main2-texte)}
 .im-activity-choices button[aria-pressed=true]{background:var(--t-main2);border-color:var(--t-main2-texte);color:var(--t-on-main)}
 .spot-immersion{border-color:var(--t-line);box-shadow:0 13px 32px color-mix(in srgb,var(--t-shadow) 6%,transparent)}
 .im-heading{background:linear-gradient(110deg,var(--t-tint),var(--t-page))}
-.im-eyebrow{color:var(--t-main2-texte)}.im-heading h3,.im-copy h4,.im-terrain-copy h4{color:var(--t-deep)}
+.im-eyebrow{color:var(--t-main2-texte)}.im-heading h3,.im-copy h4,.im-terrain-copy h4{color:var(--t-deep-texte)}
 .im-tabs{border-color:var(--t-tint)}.im-tabs button[aria-selected=true],.im-choices button[aria-pressed=true]{background:var(--t-main2);border-color:var(--t-main2-texte);color:var(--t-on-main)}
-.im-tabs button:hover:not([aria-selected=true]){background:var(--t-tint);color:var(--t-deep)}
+.im-tabs button:hover:not([aria-selected=true]){background:var(--t-tint);color:var(--t-deep-texte)}
 .im-copy .im-takeaway{background:var(--t-tint);border-left-color:var(--t-ink2);color:var(--t-main2-texte)}
 .im-reading,.im-level-current{background:var(--t-tint);border-color:var(--t-tint)}
-.im-reading b,.im-level-current b{color:var(--t-deep)}
+.im-reading b,.im-level-current b{color:var(--t-deep-texte)}
 
 /* Pictogrammes SVG plats : pastille claire, marge intérieure ; sans pastille quand ils servent de glyphe de texte. */
 .ocean-v2 img.ob-ico{padding:18%;box-sizing:border-box;object-fit:contain;background:var(--t-tint);box-shadow:none}

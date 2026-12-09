@@ -74,7 +74,7 @@
 .reduce-motion .hf-planet-tex{animation:none}
 @media (prefers-reduced-motion:reduce){.hf-planet-tex{animation:none}}
 .hf-world-tx{padding:16px 18px 18px}
-.hf-world-tx .hf-kicker{background:color-mix(in srgb,var(--t-acc) 16%,transparent);color:var(--t-acc)}
+.hf-world-tx .hf-kicker{background:color-mix(in srgb,var(--t-acc) 16%,transparent);color:var(--t-acc-texte)}
 .hf-world-tx h2{margin:10px 0 6px;font:900 32px/.95 var(--as-condensed);text-transform:uppercase;letter-spacing:-.3px}
 .hf-world-tx p{margin:0 0 14px;font:500 14.5px/1.45 var(--body);color:color-mix(in srgb,var(--t-on-main) 85%,transparent)}
 .hf-world-go{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:999px;background:var(--t-acc);color:var(--t-acc-ink);font:800 15px var(--body);cursor:pointer}
@@ -132,13 +132,13 @@
 html[data-act] .hf-world{background:radial-gradient(90% 70% at 50% 16%,var(--t-main2) 0%,var(--t-main) 48%,var(--t-deep) 100%)}
 html[data-act] .hf-plan{background:radial-gradient(140% 120% at 0% 0%,color-mix(in srgb,var(--t-acc) 20%,transparent),transparent 50%),linear-gradient(140deg,var(--t-deep) 0%,var(--t-main) 70%,var(--t-main2) 120%);box-shadow:0 22px 40px -26px var(--t-deep)}
 html[data-act] .hf-plan-cal i.on{background:var(--t-acc);color:var(--t-acc-ink)}
-html[data-act] .hf-plan-tx small{color:var(--t-acc)}
+html[data-act] .hf-plan-tx small{color:var(--t-acc-texte)}
 
 /* Fond d’ambiance : la photo floutée du spot affiché colore légèrement le haut du fond crème (avec ou sans activité).
    Voile --t-page (70 % vers transparent) pour garder le titre lisible ; avec une activité, mélange « couleur » avec --t-veil à 60 % (45 % laissait le vert de la photo dominer la teinte de l’activité). */
 .hf-ambient::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,color-mix(in srgb,var(--t-page) 70%,transparent),transparent);pointer-events:none}
 html[data-act] .hf-ambient::after{content:"";position:absolute;inset:0;z-index:2;background:color-mix(in srgb,var(--t-veil) 60%,transparent);mix-blend-mode:color;pointer-events:none}
-html[data-act] #home .as-large p{color:var(--t-deep)}
+html[data-act] #home .as-large p{color:var(--t-deep-texte)}
 
 /* Zone tactile 44 px (B-03) : le bouton garde ses 38 px visibles, la zone de frappe déborde de 3 px (aucun décalage). */
 .hf-fav::after{content:"";position:absolute;inset:-3px}

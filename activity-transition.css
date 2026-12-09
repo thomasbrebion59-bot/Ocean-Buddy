@@ -12,10 +12,10 @@
 .ocean-v2 #spotsTop[data-act]:not([data-act=""]){position:relative;isolation:isolate;overflow:hidden;margin-bottom:18px;padding:26px 22px 20px!important;border-radius:26px;color:var(--t-on-main);
   background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 10%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 62%,transparent) 100%),var(--act-scene) center 40%/cover no-repeat;box-shadow:0 20px 44px -26px color-mix(in srgb,var(--t-deep) 70%,transparent);animation:act-hero .6s cubic-bezier(.2,.8,.2,1)}
 .ocean-v2 #spotsTop[data-act]:not([data-act=""]) h1,.ocean-v2 #spotsTop[data-act]:not([data-act=""]) h1 span{color:var(--t-on-main)!important;text-shadow:0 3px 18px color-mix(in srgb,var(--t-shadow) 45%,transparent)}
-.ocean-v2 #spotsTop[data-act]:not([data-act=""]) h1 span{color:var(--t-acc)!important}
+.ocean-v2 #spotsTop[data-act]:not([data-act=""]) h1 span{color:var(--t-acc-texte)!important}
 .ocean-v2 #spotsTop[data-act]:not([data-act=""]) .sub{color:color-mix(in srgb,var(--t-on-main) 92%,transparent)!important}
 @keyframes act-hero{from{background-position:center 55%;opacity:.4}}
 .reduce-motion #spotsTop[data-act]{animation:none}
-.ocean-v2 #spotsTop[data-act]:not([data-act=""]) .page-eyebrow{color:var(--t-acc)!important;opacity:1}
+.ocean-v2 #spotsTop[data-act]:not([data-act=""]) .page-eyebrow{color:var(--t-acc-texte)!important;opacity:1}
 
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}

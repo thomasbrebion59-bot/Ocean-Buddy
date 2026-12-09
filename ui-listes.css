@@ -28,7 +28,7 @@
 
 /* Commandes actives de l'en-tête (pastilles, sélecteur Liste / Carte, bouton des autres filtres) : le bleu pétrole de la
    maquette, quel que soit le sport choisi. Le thème du sport continue de teinter le reste (fond, liens, feuilles). */
-.ocean-v2 .exl-head{display:grid;gap:12px;margin:0 0 2px;--exl-on:color-mix(in srgb,var(--t-petrol) 62%,var(--a-baignade));--exl-on-ink:var(--t-cream)}
+.ocean-v2 .exl-head{display:grid;gap:12px;margin:0 0 2px;--exl-on:color-mix(in srgb,var(--t-petrol) 62%,var(--a-baignade));--exl-on-ink:var(--t-on-main)}
 .ocean-v2 .exl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:0 2px}
 .ocean-v2 .exl-title{margin:0;font:800 34px/1.05 var(--body);letter-spacing:-.8px;color:var(--t-ink);text-transform:none}
 @media(max-width:959px){body.has-app-back .exl-bar{padding-left:46px}}

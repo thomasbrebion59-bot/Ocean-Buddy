@@ -22,7 +22,7 @@
 body.onb-open #onb .onb-step #sportStepTitle::before{top:42px}
 /* Petits textes (surtitre, sous-titre) : encre pleine au lieu de --t-main / --t-ink2, pour tenir AA sur l’image qui bouge derrière. */
 #onb .onb-step .tag{color:var(--t-ink)!important}
-#onb .onb-step .onb-kicker{color:var(--t-deep)!important}
+#onb .onb-step .onb-kicker{color:var(--t-deep-texte)!important}
 /* « Réduire la transparence » : voile quasi opaque, sans flou, au plus près du texte. */
 @media(prefers-reduced-transparency:reduce){
   #onb .onb-step :is(.onb-kicker,h1,h2,.tag)::before{opacity:.94;filter:none;inset:-6px -14px;border-radius:24px}

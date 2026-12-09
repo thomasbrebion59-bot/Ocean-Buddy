@@ -104,7 +104,7 @@ body.has-app-back #detail .back-btn{display:none}
 .community-service-state.is-soon button{background:var(--t-main);color:var(--t-on-main);border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer}
 
 /* ---------- Hors connexion ---------- */
-body.is-offline .app-chrome::after{content:'Hors connexion';position:absolute;left:50%;bottom:-11px;translate:-50% 0;background:var(--t-deep);color:var(--t-acc);font:700 11px/1 var(--body,system-ui);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--t-shadow) 35%,transparent)}
+body.is-offline .app-chrome::after{content:'Hors connexion';position:absolute;left:50%;bottom:-11px;translate:-50% 0;background:var(--t-deep);color:var(--t-acc-texte);font:700 11px/1 var(--body,system-ui);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--t-shadow) 35%,transparent)}
 
 /* ---------- Moins d'animations ---------- */
 .reduce-motion .rv{opacity:1!important;translate:none!important}
@@ -119,7 +119,7 @@ body.is-offline .app-chrome::after{content:'Hors connexion';position:absolute;le
 @media (max-width:639px){.chrome-sound{margin-left:auto;width:38px;height:38px}.chrome-sound+.mobile-search{margin-left:0}}
 
 /* ---------- Partage d'un spot ---------- */
-.hero-share{position:absolute;z-index:5;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--t-card) 92%,transparent);color:var(--t-deep);box-shadow:0 6px 16px color-mix(in srgb,var(--t-shadow) 18%,transparent);cursor:pointer;transition:scale .15s ease}
+.hero-share{position:absolute;z-index:5;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--t-card) 92%,transparent);color:var(--t-deep-texte);box-shadow:0 6px 16px color-mix(in srgb,var(--t-shadow) 18%,transparent);cursor:pointer;transition:scale .15s ease}
 .hero-share svg{width:19px;height:19px}
 .hero-share:active{scale:.92}
 

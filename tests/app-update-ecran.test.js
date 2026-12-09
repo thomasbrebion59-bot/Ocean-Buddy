@@ -412,7 +412,7 @@ test('styles : écran entier crème, zones sûres iPhone, paysage, rien en capit
   for (const side of ['top', 'right', 'bottom', 'left']) assert.match(c, new RegExp(`env\\(safe-area-inset-${side},0px\\)`), side);
   assert.match(c, /@media \(orientation:landscape\) and \(max-height:540px\)\{/);
   assert.match(c, /\.app-update-title\{[^}]*font:800 clamp\(38px,11\.5vw,52px\)/);
-  assert.match(c, /\.app-update\.is-store \.app-update-go\{[^}]*min-height:64px[^}]*background:var\(--t-petrol\);color:var\(--t-cream\)/);
+  assert.match(c, /\.app-update\.is-store \.app-update-go\{[^}]*min-height:64px[^}]*background:var\(--t-petrol\);color:var\(--t-cream(?:-texte)?\)/);
   assert.match(c, /\.app-update\.is-store \.app-update-later\{[^}]*min-height:48px/, 'zone de toucher de « Plus tard »');
   assert.match(c, /:focus-visible\{outline:3px solid var\(--t-petrol\)/);
   assert.doesNotMatch(c, /text-transform:uppercase|letter-spacing:\.?[1-9]|animation|infinite/);

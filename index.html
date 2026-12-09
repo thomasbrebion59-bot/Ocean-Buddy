@@ -27,6 +27,8 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
     if(B.lifted)return;
     B.lifted=true;B.liftedAt=performance.now();B.reason=reason==='timeout'?'timeout':'ready';clearTimeout(B.cap);
     d.classList.remove('ob-booting');
+    /* Barre du navigateur : crème comme le rideau tant qu’il est là ; à la levée, la couleur de l’ambiance (le lieu en nuit). */
+    try{if(window.OBKit&&OBKit.ambiance&&OBKit.ambiance.barre)OBKit.ambiance.barre();else{var TC=document.querySelector('meta[name="theme-color"]');if(TC)TC.setAttribute('content',d.getAttribute('data-ambiance')==='soleil'?'#f4ecdd':'#10283f');}}catch(e){}
     /* L’accueil se peint d’abord sous le rideau encore opaque (deux images), puis un seul fondu de 220 ms (320 ms par le plancher en Nuit du lieu). */
     var c=document.getElementById('obBoot');
     if(c)requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('is-out');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},360);});});
@@ -35,9 +37,10 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
 /* Ambiance (DIRECTION.md § 2.1) : posée ici, avant toute feuille de style et le premier rendu, pour que rien ne change
    après la levée du rideau. Réglage ob_ambiance_v1 : nuit (« Nuit du lieu », défaut), soleil (« Plein soleil »), auto
-   (suit le téléphone : sombre = nuit, clair = soleil). La barre du navigateur prend le fond de l’ambiance. */
+   (suit le téléphone : sombre = nuit, clair = soleil). La barre du navigateur reste crème sous le rideau, puis prend le fond
+   de l’ambiance à la levée (OceanBoot.ready). */
 try{var M=localStorage.getItem('ob_ambiance_v1'),Z=M==='soleil'?'soleil':M==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'soleil':'nuit'):'nuit';
-d.setAttribute('data-ambiance',Z);var TC=document.querySelector('meta[name="theme-color"]');if(TC)TC.setAttribute('content',Z==='nuit'?'#10283f':'#f4ecdd');}catch(e){try{d.setAttribute('data-ambiance','nuit');}catch(_){}}
+d.setAttribute('data-ambiance',Z);}catch(e){try{d.setAttribute('data-ambiance','nuit');}catch(_){}}
 B.wait('shell');B.wait('feed');
 B.cap=setTimeout(function(){B.ready('timeout');},4000);
 /* Photo du haut de l’accueil (élément LCP, accueil v17 du 3 décembre 2026) : la destination du jour parmi les cinq du mois
@@ -61,50 +64,50 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ob-type.css?v=60f88df10080">
 <link rel="stylesheet" href="ob-kit.css?v=e9fb54048d5a">
-<link rel="stylesheet" href="base.css?v=925ffb13404a">
-<link rel="stylesheet" href="design.css?v=ed7177ed81e6">
-<link rel="stylesheet" href="adventure.css?v=42f35bc33754">
-<link rel="stylesheet" href="coastal.css?v=561763069eb2">
-<link rel="stylesheet" href="trips.css?v=e2acd37cae22">
-<link rel="stylesheet" href="poulpy.css?v=6fd0d7f68285">
-<link rel="stylesheet" href="navigation.css?v=3f847fc9e98d">
-<link rel="stylesheet" href="field-guide.css?v=acad537da7af">
-<link rel="stylesheet" href="spot-immersion.css?v=ed2318c5d32a">
-<link rel="stylesheet" href="ocean-explore.css?v=a0fe0b795f27">
+<link rel="stylesheet" href="base.css?v=0fae973c4d5d">
+<link rel="stylesheet" href="design.css?v=0608fa2cd065">
+<link rel="stylesheet" href="adventure.css?v=791419b9a1a9">
+<link rel="stylesheet" href="coastal.css?v=2e405c56b08d">
+<link rel="stylesheet" href="trips.css?v=845da3c81264">
+<link rel="stylesheet" href="poulpy.css?v=e1062e62ae27">
+<link rel="stylesheet" href="navigation.css?v=77b75116d5ae">
+<link rel="stylesheet" href="field-guide.css?v=6c283525fb4f">
+<link rel="stylesheet" href="spot-immersion.css?v=e1e9e347101a">
+<link rel="stylesheet" href="ocean-explore.css?v=30361020e4f0">
 <link rel="stylesheet" href="community.css?v=ab529302353a">
-<link rel="stylesheet" href="spot-experience.css?v=84d28048c2db">
-<link rel="stylesheet" href="polish.css?v=4ee623299994">
-<link rel="stylesheet" href="ocean-hub.css?v=608a86f3d9ee">
-<link rel="stylesheet" href="spot-guide.css?v=3bf1292f1c4e">
-<link rel="stylesheet" href="spot-voyage.css?v=a0c0d36daf34">
-<link rel="stylesheet" href="ocean-blue.css?v=c4f64f02720f">
-<link rel="stylesheet" href="ocean-map.css?v=f79cfd864c62">
-<link rel="stylesheet" href="activity-theme.css?v=1c36bd63562e">
-<link rel="stylesheet" href="activity-transition.css?v=b23e383473cf">
-<link rel="stylesheet" href="app-update.css?v=a05f996f3f6a">
+<link rel="stylesheet" href="spot-experience.css?v=701817c44d25">
+<link rel="stylesheet" href="polish.css?v=b42d00d7ef47">
+<link rel="stylesheet" href="ocean-hub.css?v=f906982384a7">
+<link rel="stylesheet" href="spot-guide.css?v=fdbc8ac9a8f2">
+<link rel="stylesheet" href="spot-voyage.css?v=00f1998be807">
+<link rel="stylesheet" href="ocean-blue.css?v=4be114a47044">
+<link rel="stylesheet" href="ocean-map.css?v=13c0d0e6bb78">
+<link rel="stylesheet" href="activity-theme.css?v=25fbe6740f04">
+<link rel="stylesheet" href="activity-transition.css?v=9df502690677">
+<link rel="stylesheet" href="app-update.css?v=45ebcacbb67d">
 <link rel="stylesheet" href="i18n.css?v=ff6a129679c8">
-<link rel="stylesheet" href="badges.css?v=4e70e69687e2">
-<link rel="stylesheet" href="home-feed.css?v=5e1c9a252b30">
-<link rel="stylesheet" href="surf.css?v=cf18bbfb4930">
-<link rel="stylesheet" href="surf-tab.css?v=b1ac88998c49">
-<link rel="stylesheet" href="app-shell.css?v=1d0ef81f8b0a">
+<link rel="stylesheet" href="badges.css?v=5ef994cc7797">
+<link rel="stylesheet" href="home-feed.css?v=cd36fc4c62e6">
+<link rel="stylesheet" href="surf.css?v=ba7a02a2bf1c">
+<link rel="stylesheet" href="surf-tab.css?v=df36e6b95b86">
+<link rel="stylesheet" href="app-shell.css?v=654624469bae">
 <link rel="stylesheet" href="native-glass.css?v=e71e87cb9e31">
 <link rel="stylesheet" href="motion.css?v=3791a9f4131f">
 <link rel="stylesheet" href="motion-media.css?v=a9be06f20537">
-<link rel="stylesheet" href="spot-data.css?v=cfa76e8827f7">
-<link rel="stylesheet" href="brand.css?v=b5248365b121">
+<link rel="stylesheet" href="spot-data.css?v=17b625abb74d">
+<link rel="stylesheet" href="brand.css?v=8392e23e306d">
 <link rel="stylesheet" href="icons.css?v=71179c5f65be">
-<link rel="stylesheet" href="spot-before.css?v=ca70023640de">
-<link rel="stylesheet" href="organisation.css?v=f11356703010">
-<link rel="stylesheet" href="cultures.css?v=a2a6207bdc09">
-<link rel="stylesheet" href="replis.css?v=a38cb9ed7850">
-<link rel="stylesheet" href="fiches-organisation.css?v=3b13638a6649">
+<link rel="stylesheet" href="spot-before.css?v=5c3f870eac9f">
+<link rel="stylesheet" href="organisation.css?v=3c54dc43bbba">
+<link rel="stylesheet" href="cultures.css?v=ac36604270e6">
+<link rel="stylesheet" href="replis.css?v=73160b3076e6">
+<link rel="stylesheet" href="fiches-organisation.css?v=a885eb24cc2f">
 <link rel="stylesheet" href="ui-v2.css?v=49bcdbbca35c">
-<link rel="stylesheet" href="ui-accueil.css?v=137cfea4d5e9">
+<link rel="stylesheet" href="ui-accueil.css?v=0cc7d2458b16">
 <link rel="stylesheet" href="ui-tabbar.css?v=2a6e9c2e4043">
 <link rel="stylesheet" href="ui-profil.css?v=29a93edcc60d">
 <link rel="stylesheet" href="onboarding.css?v=a46c68566975">
-<link rel="stylesheet" href="ui-listes.css?v=70926a9a12d6">
+<link rel="stylesheet" href="ui-listes.css?v=44a606d800b8">
 <link rel="stylesheet" href="ui-voyages.css?v=dc74bcd640c0">
 <link rel="stylesheet" href="search.css?v=1df5f74c1416">
 <link rel="stylesheet" href="poulpy-adulte.css?v=6b2b46b9ba3e">
@@ -114,11 +117,11 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="tribu-screen.css?v=5081549444fd">
 <link rel="stylesheet" href="session-retour.css?v=5ef94de66cc6">
 <link rel="stylesheet" href="spot-retours.css?v=afb46ea67e14">
-<link rel="stylesheet" href="ambiance.css?v=f60dbf1b9ddf">
+<link rel="stylesheet" href="ambiance.css?v=4d1633620997">
 <link rel="stylesheet" href="avis.css?v=c5ebd3f1814c">
-<link rel="stylesheet" href="fiche.css?v=0a8d7cb25a85">
+<link rel="stylesheet" href="fiche.css?v=351f35ae7dad">
 <!-- Kit de composants (DIRECTION.md § 4) : après toutes les feuilles, pour mesurer la base du texte (html.ob-grand-texte) avant le premier rendu ; n’insère rien. -->
-<script src="ob-kit.js?v=cf36b4386166"></script>
+<script src="ob-kit.js?v=7e4384aac848"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ocean Buddy">
@@ -769,7 +772,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="poulpy-icons.js?v=793d1a2e6e83"></script>
 <script src="spot-name.js?v=83a630af59dd"></script>
 <script src="ocean-map-model.js?v=b08a2e51332b"></script>
-<script src="ocean-globe.js?v=cb6baacaef1d"></script>
+<script src="ocean-globe.js?v=295f5e3ad60a"></script>
 <script src="ocean-map.js?v=d1d31ac448e1"></script>
 <script src="activity-theme.js?v=4c19e0312dbe"></script>
 <script src="activity-transition.js?v=9115991e9dfb"></script>

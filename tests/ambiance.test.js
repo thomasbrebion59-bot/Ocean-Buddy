@@ -83,7 +83,7 @@ test('teinte (arbitrage B) : la couleur dominante PERCEPTIBLE de la moitié bass
   const profonde = K.teinte.pixels(...photo(CIEL, [[[20, 60, 150], 1]]));
   const grise = K.teinte.pixels(...photo(CIEL, [[[128, 128, 128], 1]]));
   assert.ok(jungle.teinte >= 145 && jungle.teinte <= 185, 'jungle → émeraude ou teal : ' + jungle.teinte);
-  assert.ok(lagon.teinte >= 175 && lagon.teinte <= 195, 'lagon → turquoise (le sable pâle ne compte presque pas) : ' + lagon.teinte);
+  assert.ok(lagon.teinte >= 165 && lagon.teinte <= 185, 'lagon clair → turquoise (le sable pâle ne compte presque pas) : ' + lagon.teinte);
   assert.ok(couchant.teinte <= 40 || couchant.teinte >= 300, 'couchant → aubergine ou brun chaud : ' + couchant.teinte);
   assert.ok(profonde.teinte >= 210 && profonde.teinte <= 230, 'mer profonde → bleu : ' + profonde.teinte);
   assert.equal(grise.plancher, true, 'photo grise : le plancher');
@@ -99,6 +99,20 @@ test('teinte (arbitrage B) : la couleur dominante PERCEPTIBLE de la moitié bass
     assert.ok(f.l >= B.fondMin - 0.01 && f.l <= B.fondMax + 0.01, 'luminosité ' + f.l.toFixed(3));
     for (const k of ['fond', 'carte', 'carte2', 'haut']) assert.ok(K.teinte.rapport('#f4e7cf', g[k]) >= 4.5, 'sable sur ' + k);
   }
+  /* Deux mers de même teinte mais de clarté différente (Sayulita, eau sombre ; Île Saona, lagon clair) : 25° d'écart au
+     moins, et la plus claire donne un fond plus clair (relevé réel : h195 / h170). */
+  const sayulita = K.teinte.pixels(...photo(CIEL, [[[40, 105, 110], 1]])), saona = K.teinte.pixels(...photo(CIEL, [[[70, 180, 170], 1]]));
+  assert.ok(ecart(sayulita.teinte, saona.teinte) >= 25, 'Sayulita / Saona : ' + sayulita.teinte + ' / ' + saona.teinte);
+  assert.ok(saona.luminosite > sayulita.luminosite, 'lagon clair, fond plus clair');
+  /* Jamais de violet ; l'émeraude plafonnée à 45 % de saturation (pas de « sapin de Noël » à côté du corail). */
+  for (const c of ['#6a3fa0', '#5a3cc8', '#7d2fbf', '#3a2a90']) { const t = K.teinte.couleur(c).teinte; assert.ok(!(t > 235 && t < 315), c + ' → ' + t); }
+  const violette = K.teinte.pixels(...photo(CIEL, [[[110, 60, 170], 1]]));
+  assert.ok(!(violette.teinte > 235 && violette.teinte < 315), 'photo violette → ' + violette.teinte);
+  const emeraude = K.teinte.pixels(...photo(CIEL, [[[10, 170, 90], 1]]));
+  assert.ok(hsl(emeraude.fond).s <= B.saturationEmeraude + 0.02, 'émeraude saturée à ' + hsl(emeraude.fond).s.toFixed(2));
+  /* Plage : le sable clair pèse peu, la mer turquoise l'emporte même minoritaire. */
+  const plage = K.teinte.pixels(...photo(CIEL, [[[225, 190, 140], 0.75], [[40, 180, 190], 0.25]]));
+  assert.ok(plage.teinte >= 160 && plage.teinte <= 200, 'plage → la mer : ' + plage.teinte);
   /* Déterministe : même image à deux définitions (390 et 430 px de large) → même teinte, même gamme. */
   const p1 = photo(CIEL, [[[70, 120, 40], 0.6], [[40, 170, 160], 0.4]], 12, 16), p2 = photo(CIEL, [[[70, 120, 40], 0.6], [[40, 170, 160], 0.4]], 48, 64);
   assert.deepEqual(K.teinte.pixels(...p1), K.teinte.pixels(...p2));
@@ -238,5 +252,82 @@ test('arbitrage M : la barre du navigateur suit l’ambiance ; activity-theme.js
   const g = K.teinte.couleur('#1a9fb0');
   K.teinte(Object.assign({ nodeType: 1, tagName: 'DIV', getAttribute: k => (k === 'data-dom' ? '#1a9fb0' : null), querySelector: () => null, closest: () => null }));
   assert.equal(meta.v, g.fond, 'nuit : le fond du lieu affiché');
-  assert.match(read('index.html'), /Z==='nuit'\?'#10283f':'#f4ecdd'/, 'le rideau pose la même couleur que le plancher');
+  /* Relecture technique (8) : sous le rideau crème, la barre reste crème ; la couleur de l'ambiance arrive à la levée. */
+  const html = read('index.html');
+  assert.match(html, /<meta name="theme-color" content="#fef9eb">/);
+  assert.doesNotMatch(html.slice(0, html.indexOf('ready:function')), /TC\.setAttribute/, 'rien ne change la barre avant la levée');
+  assert.match(html, /d\.classList\.remove\('ob-booting'\);[\s\S]{0,300}OBKit\.ambiance\.barre\(\)[\s\S]{0,200}'soleil'\?'#f4ecdd':'#10283f'/, 'à la levée : la couleur de l’ambiance');
+  doc.documentElement.classList.contains = k => k === 'ob-booting';
+  meta.v = '#fef9eb'; K.ambiance.barre();
+  assert.equal(meta.v, '#fef9eb', 'sous le rideau : la barre reste crème');
+});
+
+/* ---------- Tour 4 : relecture technique (points 1, 3 et 4) ---------- */
+function gammesLieux(K) {
+  /* Le plancher (null) et quatre lieux types : lagon, brun chaud, émeraude, aubergine. */
+  return [null, ...['#1a9fb0', '#c0662a', '#2f8f4a', '#7a3a5a'].map(c => {
+    const g = K.teinte.couleur(c), o = {};
+    for (const k of ['voile', 'fond', 'haut', 'carte', 'carte2', 'filet', 'sable2']) o['--ob-lieu-' + k] = g[k];
+    return o;
+  })];
+}
+test('tour 4 (A élargi) : tout aplat de la famille --t-main (dégradés, color-mix, replis, alias compris) garde 4,5:1 avec son texte, en nuit (plancher et 4 lieux) ET en soleil', () => {
+  const C = require('./contraste-aplats.cjs'), K = chargerKit();
+  const main = /var\(--(t-main2?|ocean|ocean-light|g-main|g-lift|ob-cobalt|poulpy-blue|as-accent|blue)[,)]/;
+  const regles = C.paires().filter(r => main.test(r.fond));
+  assert.ok(regles.length > 100, 'règles relevées : ' + regles.length);
+  const fautes = [];
+  for (const [mode, lieux] of [['nuit', gammesLieux(K)], ['soleil', [null]]]) for (const lieu of lieux) {
+    const v = C.jetonsComplets(mode, lieu), page = C.couleur('var(--ob-fond)', v);
+    for (const r of regles) {
+      if (mode === 'nuit' && /data-ambiance=soleil/.test(r.selecteur)) continue;
+      if (mode === 'soleil' && /data-ambiance=nuit/.test(r.selecteur)) continue;
+      const t = C.couleur(r.texte, v);
+      if (!t || t[3] < 0.5) continue;
+      for (const f of C.fonds(r.fond)) {
+        const b = C.couleur(f, v);
+        if (!b || b[3] < 0.5) continue;
+        const fond = C.sur(b, page), k = C.rapport(C.sur(t, fond), fond);
+        if (k < 4.5) { fautes.push(`${mode}${lieu ? ' (lieu)' : ''} ${k.toFixed(2)}:1 ${r.fichier} ${r.selecteur} (${f} / ${r.texte})`); break; }
+      }
+    }
+  }
+  assert.deepEqual([...new Set(fautes)], []);
+});
+
+test('tour 4 (relecture, point 1) : aucune couleur de TEXTE ne prend un jeton à double usage (aplat sombre en nuit) ni un de ses alias ; les variantes -texte le font', () => {
+  const C = require('./contraste-aplats.cjs');
+  const doubles = C.aliasDoubles();
+  for (const n of ['ocean-deep', 'ob-navy', 'ob-cobalt', 'poulpy-ink', 'tb-navy', 't-sun', 't-acc']) assert.ok(doubles.has(n) || n === 'ocean-deep', n + ' reconnu comme alias');
+  const fautes = [];
+  /* Les replis (var(--a,var(--b))) ne comptent pas quand --a est un jeton toujours défini : on ne lit que le premier nom. */
+  const sansReplis = v => { let x = v, y; do { y = x; x = x.replace(/,\s*var\((?:[^()]|\([^()]*\))*\)/g, ''); } while (x !== y); return x; };
+  for (const t of C.textes()) for (const m of sansReplis(t.valeur).matchAll(/var\(--([\w-]+)/g)) if (doubles.has(m[1])) fautes.push(`${t.fichier} ${t.selecteur} : ${t.valeur}`);
+  /* Seule exception : un texte posé sur un aplat clair en nuit, dans la même règle, et lisible (créneau « bon » de la météo). */
+  assert.deepEqual(fautes.filter(f => !/\.wx-slot\.is-good \.wx-slot-q : var\(--t-cream\)/.test(f)), []);
+  /* --ocean-deep (50 textes) est un alias de texte : il suit --t-deep-texte (ou --t-main-texte). */
+  for (const f of ['base.css', 'design.css', 'adventure.css']) assert.match(read(f), /--ocean-deep:var\(--t-deep-texte\)/, f);
+  assert.match(read('coastal.css'), /--ocean-deep:var\(--t-main-texte\)/);
+});
+
+test('tour 4 (relecture, points 1 et 3) : variantes -texte et accent du sport lisibles sur la page, la carte et la carte-2, en nuit (plancher, 4 lieux) et en soleil, pour les 9 sports', () => {
+  const C = require('./contraste-aplats.cjs'), K = chargerKit();
+  const theme = read('activity-theme.css');
+  const sports = [...theme.matchAll(/html\[data-act="(\w+)"\][^{]*\{[^}]*--ob-sport-nuit:(#[0-9a-f]{6})/g)].map(m => [m[1], m[2]]);
+  assert.equal(sports.length, 9);
+  const fautes = [];
+  for (const [mode, lieux] of [['nuit', gammesLieux(K)], ['soleil', [null]]]) for (const lieu of lieux) for (const [sport, nuit] of sports) {
+    const v = C.jetonsComplets(mode, lieu); v['--ob-sport-nuit'] = nuit;
+    for (const fondJ of ['--ob-fond', '--ob-carte', '--ob-carte-2']) {
+      const fond = C.sur(C.couleur(`var(${fondJ})`, v), [255, 255, 255, 1]);
+      for (const j of ['--t-deep-texte', '--t-sun-texte', '--t-acc-texte', '--t-petrol-texte', '--t-main-texte', '--t-main2-texte', '--ocean-deep', '--ob-sport']) {
+        if (mode === 'soleil' && /sun|acc/.test(j)) continue; /* en soleil, l'ocre et le citron restent des accents sur fond sombre */
+        const c = C.couleur(`var(${j})`, v);
+        assert.ok(c, `${mode} ${j} résolu`);
+        const k = C.rapport(C.sur(c, fond), fond);
+        if (k < 4.5) fautes.push(`${mode}${lieu ? ' (lieu)' : ''} ${sport} ${j} sur ${fondJ} : ${k.toFixed(2)}:1`);
+      }
+    }
+  }
+  assert.deepEqual([...new Set(fautes)], []);
 });

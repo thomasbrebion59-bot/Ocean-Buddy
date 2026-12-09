@@ -905,11 +905,11 @@
      L'attribut html[data-ambiance] (nuit | soleil) est posé AVANT le premier rendu par le script du rideau (index.html),
      d'après le réglage ob_ambiance_v1 (nuit | soleil | auto ; auto suit prefers-color-scheme). Ici : le réglage lui-même
      (OBKit.ambiance) et la teinte du lieu (OBKit.teinte).
-     Teinte : on ne prend pas la moyenne de la photo, on cherche la MER (teintes 150° à 250°), sinon la VÉGÉTATION
-     (75° à 150°) ; le bas de la photo, celui qui coule dans la page, compte le plus. Planchers : saturation >= 0,56,
-     luminosité du fond entre 15 % et 21 % (jamais d'ardoise ni de gris, jamais de violet) ; sans mer ni végétation
-     lisible (photo terne, image d'une autre origine, échec), c'est le bleu océan plancher (~ --ob-lieu-fond par défaut)
-     qui sert. Résultat : les variables --ob-lieu-* posées sur <html> ; elles sont déclarées en couleurs (@property,
+     Teinte : la couleur dominante PERCEPTIBLE de la moitié basse de la photo (le ciel ne compte pas), chaque pixel
+     pondéré par sa saturation ; le sable pâle des plages pèse peu (sinon presque toutes les plages donneraient une page
+     marron). Bornes : saturation de 38 à 60 % (45 % au plus pour l'émeraude), luminosité du fond de 11 à 17 %, plus
+     claire pour une eau claire (lagon) que pour une eau sombre ; jamais de violet. Sans couleur lisible (photo terne,
+     image d'une autre origine, échec), c'est le bleu océan plancher (~ --ob-lieu-fond par défaut) qui sert. Résultat : les variables --ob-lieu-* posées sur <html> ; elles sont déclarées en couleurs (@property,
      activity-theme.css), donc la page passe d'un lieu à l'autre en 400 ms (aucune en mouvement réduit), sans jamais
      toucher à la mise en page. */
   var AMB_CLE = 'ob_ambiance_v1', AMB_CHOIX = ['nuit', 'soleil', 'auto'];
@@ -933,6 +933,8 @@
   function barreCouleur() {
     var r = D && D.documentElement, m = D && D.querySelector && D.querySelector('meta[name="theme-color"]');
     if (!r || !m || !r.getAttribute) return '';
+    /* Sous le rideau (crème), la barre reste crème : la couleur de l'ambiance est posée à la levée (index.html). */
+    if (r.classList && r.classList.contains && r.classList.contains('ob-booting')) return '';
     var mode = r.getAttribute('data-ambiance'), c = '';
     if (mode === 'nuit') c = (typeof lieuPose !== 'undefined' && lieuPose.fond) || gammeLieu(PLANCHER).fond;
     else if (W.getComputedStyle) c = W.getComputedStyle(r).getPropertyValue('--ob-fond').trim();
@@ -995,13 +997,15 @@
      presque pas). Histogramme de 72 cases de 5°, lissé ; on garde le pic et la moyenne circulaire à ± 30° autour de lui.
      Renvoie { h, s, part } (part : poids moyen par pixel, pour reconnaître une photo terne) ou null. */
   function lirePixels(px, w, h) {
-    var N = 72, bins = [], sat = [], tot = 0, n = 0, k;
-    for (k = 0; k < N; k++) { bins.push(0); sat.push(0); }
+    var N = 72, bins = [], sat = [], val = [], tot = 0, n = 0, k;
+    for (k = 0; k < N; k++) { bins.push(0); sat.push(0); val.push(0); }
     for (var y = Math.floor(h / 2); y < h; y++) for (var x = 0; x < w; x++) {
       var i = (y * w + x) * 4, v = rgb2hsv(px[i], px[i + 1], px[i + 2]); n++;
       if (v[2] < 0.1 || v[1] < 0.1 || (v[2] > 0.97 && v[1] < 0.2)) continue;
       var p = v[1] * v[1] * Math.min(1, v[2] / 0.35);
-      var b = Math.floor(v[0] / 5) % N; bins[b] += p; sat[b] += p * v[1]; tot += p;
+      /* Sable clair et peu saturé (plage au soleil) : il pèse quatre fois moins, la mer ou la végétation l'emportent. */
+      if (v[0] >= 15 && v[0] < 55 && v[1] < 0.55 && v[2] > 0.5) p *= 0.25;
+      var b = Math.floor(v[0] / 5) % N; bins[b] += p; sat[b] += p * v[1]; val[b] += p * v[2]; tot += p;
     }
     if (!n || !tot) return null;
     var best = 0, bw = -1;
@@ -1010,39 +1014,48 @@
       for (var o = -3; o <= 3; o++) s5 += bins[(k + o + N) % N] * (1 - Math.abs(o) / 4);
       if (s5 > bw) { bw = s5; best = k; }
     }
-    var ax = 0, ay = 0, ss = 0, ww = 0;
+    var ax = 0, ay = 0, ss = 0, vv = 0, ww = 0;
     for (var o2 = -6; o2 <= 6; o2++) {
       var k3 = (best + o2 + N) % N, a = (k3 * 5 + 2.5) * Math.PI / 180;
-      ax += Math.cos(a) * bins[k3]; ay += Math.sin(a) * bins[k3]; ss += sat[k3]; ww += bins[k3];
+      ax += Math.cos(a) * bins[k3]; ay += Math.sin(a) * bins[k3]; ss += sat[k3]; vv += val[k3]; ww += bins[k3];
     }
     var hh = Math.atan2(ay, ax) * 180 / Math.PI; if (hh < 0) hh += 360;
-    return { h: hh, s: ww ? ss / ww : 0, part: tot / n };
+    /* v : clarté moyenne de la couleur dominante (lagon clair ou mer sombre), arrondie au centième (déterminisme). */
+    return { h: hh, s: ww ? ss / ww : 0, v: ww ? Math.round(vv / ww * 100) / 100 : 0.5, part: tot / n };
   }
   /* Choix de la teinte : celle de la photo, arrondie à 5° (même image, même teinte, quelle que soit la largeur de
      l'écran). Photo terne (poids moyen trop faible : gris, brume, noir et blanc) : le plancher bleu océan. */
   function choisirTeinte(t) {
     if (!t || !(t.part >= 0.03)) return PLANCHER;
-    return { h: rangerTeinte(t.h), s: t.s };
+    return { h: rangerTeinte(t.h, t.v), s: t.s, v: t.v };
   }
   /* La végétation au soleil tire vers le jaune-vert (50° à 150°) : en nuit, elle donnerait un olive boueux. On la
-     ramène vers l'émeraude (150° à 165°), la couleur qu'on lit sur une côte de jungle. Arrondi à 5°. */
-  function rangerTeinte(h) {
+     ramène vers l’émeraude (140° à 150°), la couleur qu'on lit sur une côte de jungle. La mer (150° à 215°) se lit
+     selon sa clarté v : un lagon clair tire vers le turquoise vert, une eau sombre vers le bleu pétrole (jusqu'à 14°
+     d'écart de part et d'autre) ; deux mers de même teinte mais de clarté différente restent distinctes. Jamais de
+     violet (240° à 300°) : il revient au bleu profond ou part vers l'aubergine. Arrondi à 5°. */
+  function rangerTeinte(h, v) {
     h = ((h % 360) + 360) % 360;
-    if (h >= 50 && h < 150) h = 150 + (h - 50) * 0.15;
+    if (h >= 50 && h < 150) h = 140 + (h - 50) * 0.1;
+    else if (h >= 150 && h <= 215 && typeof v === 'number') h += Math.max(-14, Math.min(14, (0.55 - v) * 80));
+    if (h > 235 && h < 270) h = 235;
+    else if (h >= 270 && h < 315) h = 320;
     return (Math.round(h / 5) * 5) % 360;
   }
   /* Gamme d'un lieu : voile (le plus sombre), fond (bas de page), haut (sous la photo : plus clair), carte, carte-2,
      filet, sable-2 (texte secondaire relevé au contraste). La teinte est celle de la photo (émeraude, turquoise,
      aubergine, brun chaud…) ; saturation bornée entre 38 et 60 %, luminosité du fond entre 11 et 17 % : une couleur
      perceptible, jamais grise ni criarde, toujours sous un texte sable lisible. */
-  var L_FOND_MIN = 0.11, L_FOND_MAX = 0.17, S_MIN = 0.38, S_MAX = 0.6;
+  var L_FOND_MIN = 0.11, L_FOND_MAX = 0.17, S_MIN = 0.38, S_MAX = 0.6, S_EMERAUDE = 0.45;
   function gammeLieu(c) {
     c = c || PLANCHER;
     var h = ((c.h % 360) + 360) % 360, pl = !!c.plancher;
-    var s = pl ? 0.6 : Math.max(S_MIN, Math.min(S_MAX, (c.s || 0) * 0.95));
-    /* Teintes chaudes (rouge, orange, brun, aubergine) : un peu plus sombres, sinon elles tournent au marron terne. */
+    var s = pl ? 0.6 : Math.max(S_MIN, Math.min(h >= 130 && h < 165 ? S_EMERAUDE : S_MAX, (c.s || 0) * 0.95));
+    /* Teintes chaudes (rouge, orange, brun, aubergine) : un peu plus sombres, sinon elles tournent au marron terne.
+       Clarté : celle de la couleur de la photo (v), ramenée entre 11,5 et 16,5 % ; sans v, la valeur moyenne. */
     var chaud = h < 70 || h > 290;
-    var lf = pl ? 0.155 : chaud ? 0.13 : 0.145;
+    var clair = typeof c.v === 'number' ? Math.max(0, Math.min(1, (c.v - 0.35) / 0.45)) : 0.6;
+    var lf = pl ? 0.155 : 0.115 + 0.05 * clair - (chaud ? 0.015 : 0);
     lf = Math.max(L_FOND_MIN, Math.min(L_FOND_MAX, lf));
     var g = {
       voile: hsl2rgb(h, s, Math.max(0.05, lf - 0.075)), fond: hsl2rgb(h, s, lf), haut: null,
@@ -1065,7 +1078,7 @@
     if (!c) return gammeLieu(PLANCHER);
     var v = rgb2hsv(c[0], c[1], c[2]);
     if (v[1] < 0.12 || v[2] < 0.08 || (v[2] > 0.97 && v[1] < 0.2)) return gammeLieu(PLANCHER);
-    return gammeLieu({ h: rangerTeinte(v[0]), s: v[1] });
+    return gammeLieu({ h: rangerTeinte(v[0], v[2]), s: v[1], v: Math.round(v[2] * 100) / 100 });
   }
   var LIEU_VARS = ['voile', 'fond', 'haut', 'carte', 'carte2', 'filet', 'sable2'];
   var teinteCache = {}, teinteCle = '', attenteImg = [], lieuPose = {};
@@ -1132,7 +1145,7 @@
   teinte.pixels = function (px, w, h) { return gammeLieu(choisirTeinte(lirePixels(px, w, h))); };
   teinte.plancher = function () { return gammeLieu(PLANCHER); };
   teinte.rapport = function (a, b) { return rapport(rgbDe(a), rgbDe(b)); };
-  teinte.BORNES = { saturation: S_MIN, saturationMax: S_MAX, fondMin: L_FOND_MIN, fondMax: L_FOND_MAX };
+  teinte.BORNES = { saturation: S_MIN, saturationMax: S_MAX, saturationEmeraude: S_EMERAUDE, fondMin: L_FOND_MIN, fondMax: L_FOND_MAX };
   /* Quel lieu est à l'écran : la photo du haut de l'accueil (diapositive affichée), la photo de la fiche ; ailleurs, le
      plancher (Tribu, Voyages, Profil, Explorer n'ont pas un lieu unique). Lu au changement d'écran, au défilement de
      la rangée de photos de l'accueil (une image par geste, après l'arrêt) et au chargement de ces photos. Ne fait rien
