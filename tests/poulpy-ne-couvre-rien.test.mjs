@@ -106,8 +106,9 @@ async function ouvrirChrome() {
     await ev(`[].forEach.call(document.querySelectorAll('button'),b=>{if(/Plus tard/.test(b.textContent))b.click()});1`);
     await ev(MESURE); await sleep(400);
   }
+  const url = () => `http://127.0.0.1:${srv.address().port}/index.html`;
   const fermer = () => { try { sock.close(); } catch (_) {} ch.kill('SIGKILL'); srv.close(); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (_) {} };
-  return { ev, send, reseau, charger, fermer, erreurs };
+  return { ev, send, reseau, charger, fermer, erreurs, url };
 }
 
 let C = null;
@@ -180,6 +181,63 @@ for (const [W, H] of TAILLES) {
     assert.deepEqual(m.autres, [], 'accueil : toujours un seul message');
     assert.deepEqual(await C.ev(pilCache.replace('%R%', JSON.stringify(m.r))), [], 'accueil : la pilule réduite ne recouvre aucun bouton');
     await C.reseau(false);
+  });
+}
+
+/* Lot Ambiance, tour 6 (recette : BLOQUANT) : la pilule hors ligne ne recouvre AUCUN texte visible ni AUCUN élément
+   touchable, sur l'Accueil, Explorer, Tribu, Voyages, Profil et la fiche, dans les deux ambiances, à 390 et à 430 :
+   - au DÉMARRAGE hors ligne sur cet écran (l'app rouvre le dernier écran) : dépliée, dans la bande de 44 px réservée
+     avant le rideau (html.ob-hors-boot) ;
+   - à une COUPURE en cours de session : le médaillon de 28 px (nuage barré), placé dans une zone libre mesurée, sa cible
+     de 44 px comprise.
+   Textes : rectangles des lignes de texte visibles (Range), vérifiés par elementFromPoint. */
+const COUVRE = String.raw`(()=>{const p=document.querySelector('.ob-horsligne');if(!p||p.hidden)return {absente:true};
+const b=p.querySelector('.ob-horsligne__corps');const r=b.getBoundingClientRect();const mini=p.classList.contains('ob-horsligne--mini');
+const cx=r.left+r.width/2,cy=r.top+r.height/2;const tz=mini?{left:Math.min(r.left,cx-22),right:Math.max(r.right,cx+22),top:Math.min(r.top,cy-22),bottom:Math.max(r.bottom,cy+22)}:r;
+const v=p.style.visibility;p.style.visibility='hidden';
+const inter=(a,q,m=0)=>q.right>a.left-m&&q.left<a.right+m&&q.bottom>a.top-m&&q.top<a.bottom+m;
+const vu=e=>!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true});
+const textes=new Set(),touch=new Set();
+const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;const rg=document.createRange();
+while((n=tw.nextNode())){if(!/\S/.test(n.nodeValue))continue;const e=n.parentElement;if(!e||p.contains(e)||/SCRIPT|STYLE/.test(e.nodeName)||!vu(e))continue;rg.selectNodeContents(n);for(const q of rg.getClientRects()){if(q.width<1||q.height<1)continue;if(inter(r,q,0)){const h=document.elementFromPoint(Math.min(Math.max(q.left+1,r.left+1),q.right-1),Math.min(Math.max(q.top+1,r.top+1),q.bottom-1));if(h&&(h===e||e.contains(h)||h.contains(e)))textes.add('«'+n.nodeValue.trim().slice(0,30)+'» '+[q.left|0,q.top|0,q.right|0,q.bottom|0]);}}}
+const SEL='a[href],button,input:not([type=hidden]),select,textarea,summary,label[for],[role=button],[role=link],[role=tab],[role=switch],[role=checkbox],[onclick],[tabindex]:not([tabindex="-1"])';
+document.querySelectorAll(SEL).forEach(e=>{if(p.contains(e)||!vu(e)||getComputedStyle(e).pointerEvents==='none')return;const q=e.getBoundingClientRect();if(q.width<2||q.height<2||!inter(tz,q))return;const x1=Math.max(q.left,tz.left),x2=Math.min(q.right,tz.right),y1=Math.max(q.top,tz.top),y2=Math.min(q.bottom,tz.bottom);if(x2-x1<=0.5||y2-y1<=0.5)return;const h=document.elementFromPoint((x1+x2)/2,(y1+y2)/2);if(h&&(h===e||e.contains(h)))touch.add((e.getAttribute('aria-label')||e.textContent||e.className).replace(/\s+/g,' ').trim().slice(0,30)+' '+[q.left|0,q.top|0,q.right|0,q.bottom|0]);});
+p.style.visibility=v;
+return {mini,rect:[r.left|0,r.top|0,r.right|0,r.bottom|0],texte:b.innerText.replace(/\s+/g,' ').trim(),textes:[...textes],touchables:[...touch]};})()`;
+const ECRANS_HL = { home: "go('home')", spots: "go('spots')", tribu: "go('tribu')", trips: "go('trips')", profile: "go('profile')", detail: "openSpot('uluwatu')" };
+for (const [W, H] of TAILLES) {
+  test(`hors ligne : la pilule ne recouvre ni texte ni bouton, au démarrage et à la coupure, sur 6 écrans, nuit et soleil (${W} px)`, { skip: !CHROME && 'Chrome absent', timeout: 300000 }, async () => {
+    await C.charger(W, H);
+    const leve = async () => { for (let i = 0; i < 60; i++) { if (await C.ev(`document.readyState==='complete'&&!!(window.OceanBoot&&OceanBoot.lifted)`).catch(() => false)) break; await sleep(150); } };
+    const fautes = [];
+    for (const amb of ['nuit', 'soleil']) for (const [ecran, aller] of Object.entries(ECRANS_HL)) {
+      await C.reseau(false);
+      await C.ev(`localStorage.setItem('ob_ambiance_v1','${amb}');1`);
+      await C.send('Page.navigate', { url: C.url() }); await leve(); await sleep(700);
+      await C.ev(`${aller};1`); await sleep(1200);
+      /* Coupure en cours de session. */
+      await C.reseau(true); await C.ev(`window.dispatchEvent(new Event('offline'));1`); await sleep(800);
+      let m = await C.ev(COUVRE);
+      if (m.absente) fautes.push(`${amb} ${ecran} coupure : pas de pilule`);
+      else {
+        if (!m.mini) fautes.push(`${amb} ${ecran} coupure : pas le médaillon réduit`);
+        for (const t of m.textes) fautes.push(`${amb} ${ecran} coupure : texte ${t}`);
+        for (const t of m.touchables) fautes.push(`${amb} ${ecran} coupure : bouton ${t}`);
+      }
+      /* Démarrage hors ligne sur ce même écran. */
+      await C.send('Page.navigate', { url: C.url() }); await leve(); await sleep(700);
+      const ec = await C.ev('document.body.dataset.screen');
+      m = await C.ev(COUVRE);
+      if (m.absente) fautes.push(`${amb} ${ecran} démarrage : pas de pilule`);
+      else {
+        if (m.mini) fautes.push(`${amb} ${ec} démarrage : réduite d'emblée (bande non réservée ?)`);
+        for (const t of m.textes) fautes.push(`${amb} ${ec} démarrage : texte ${t}`);
+        for (const t of m.touchables) fautes.push(`${amb} ${ec} démarrage : bouton ${t}`);
+      }
+    }
+    await C.reseau(false);
+    await C.ev(`localStorage.removeItem('ob_ambiance_v1');1`);
+    assert.deepEqual(fautes, [], `pilule hors ligne à ${W} px`);
   });
 }
 

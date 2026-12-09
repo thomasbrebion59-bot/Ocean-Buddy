@@ -26,6 +26,11 @@
   --as-top:env(safe-area-inset-top,0px);
   --as-spring:cubic-bezier(.32,1.28,.42,1);--as-ease:cubic-bezier(.25,.8,.25,1);
 }
+/* Démarrage hors ligne (lot Ambiance, tour 6) : le script du rideau pose html.ob-hors-boot avant le premier rendu. La
+   bande sous la barre d'état grandit de 44 px sur TOUS les écrans (en-tête, grands titres, boutons de la fiche, héros de
+   l'accueil, planète) : la pilule hors ligne y loge sans rien recouvrir. La réserve reste pour toute la session (rien ne
+   bouge au retour du réseau). */
+html.ob-hors-boot{--as-top:calc(env(safe-area-inset-top,0px) + 44px)}
 
 /* ================= Téléphone et tablette : barre d’onglets flottante ================= */
 @media(max-width:959px){

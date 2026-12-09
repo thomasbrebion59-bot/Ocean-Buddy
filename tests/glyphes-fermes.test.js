@@ -9,9 +9,9 @@ const { ROOT, read, chargerKit } = require('./ob-kit-outils.cjs');
 
 const K = chargerKit();
 const LISTE = JSON.parse(read('tests/typo-rem.liste.json')).fichiers;
-const NOMS = ['retour', 'suite', 'croix', 'pause', 'lecture', 'menu', 'info', 'cadenas', 'maree-montante', 'maree-descendante', 'loupe', 'partage', 'coche'];
+const NOMS = ['retour', 'suite', 'croix', 'pause', 'lecture', 'menu', 'info', 'cadenas', 'maree-montante', 'maree-descendante', 'loupe', 'partage', 'coche', 'hors-ligne'];
 
-test('la liste est fermée : exactement les 12 glyphes du § 4.16 (13 noms), rien d’autre', () => {
+test('la liste est fermée : exactement les 13 glyphes du § 4.16 (14 noms, dont le nuage barré du tour 6), rien d’autre', () => {
   assert.deepEqual([...K.GLYPHES].sort(), [...NOMS].sort());
   assert.equal(K.glyphe('etoile'), '');
   assert.equal(K.glyphe(''), '');

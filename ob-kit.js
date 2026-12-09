@@ -131,7 +131,7 @@
     return '<p class="ob-source' + (o.surPhoto ? ' ob-source--photo' : '') + '"' + (o.id ? ' id="' + esc(o.id) + '"' : '') + '>' + esc(t) + '</p>';
   }
 
-  /* ---------- Glyphes pleins : la liste fermée du § 4.16 (12 glyphes ; la flèche de marée a deux sens) ---------- */
+  /* ---------- Glyphes pleins : la liste fermée du § 4.16 (13 glyphes ; la flèche de marée a deux sens) ---------- */
   var G = {
     retour: '<path d="M15 4.5 7.5 12l7.5 7.5"/>',
     suite: '<path d="M9 4.5 16.5 12 9 19.5"/>',
@@ -145,7 +145,9 @@
     'maree-descendante': '<path d="M12 4.5V19M6 13.5l6 6 6-6"/>',
     loupe: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.6 4.6"/>',
     partage: '<path d="M12 14.5V3.8M7.6 8 12 3.6 16.4 8"/><path d="M5.5 11.5v7.2c0 .9.7 1.6 1.6 1.6h9.8c.9 0 1.6-.7 1.6-1.6v-7.2"/>',
-    coche: '<path d="m4.8 12.6 4.6 4.6L19.4 7.2"/>'
+    coche: '<path d="m4.8 12.6 4.6 4.6L19.4 7.2"/>',
+    /* Treizième glyphe (lot Ambiance, tour 6, demandé par l'intégrateur) : nuage barré du médaillon hors ligne. */
+    'hors-ligne': '<path d="M7.2 18.5h10a3.8 3.8 0 0 0 .9-7.5 6 6 0 0 0-10.6-2 4.8 4.8 0 0 0-.3 9.5z"/><path d="M4 4l16 16"/>'
   };
   function glyphe(nom, o) {
     var g = G[nom];
@@ -767,11 +769,18 @@
   };
 
   /* ---------- Réseau (§ 4.10) : OBKit.reseau ----------
-     Une seule pilule dans toute l'app, fixe sous la barre d'état, par-dessus le contenu : elle entre et sort en translateY
-     et fondu, elle ne pousse jamais la page (AGENTS.md). Au bout de 6 s, elle se réduit à un médaillon de 32 px (cible
-     44) qu'on touche pour la rouvrir. Au retour du réseau : « De retour en ligne » 2 s, puis elle sort.
-     Jamais deux Poulpy à l'écran (§ 6.1) : quand le bouton flottant est visible, c'est lui qui s'endort et la pilule
-     n'a pas de Poulpy. */
+     Une seule pilule dans toute l'app, fixe, par-dessus le contenu : elle entre et sort en translate et fondu, elle ne
+     pousse jamais la page (AGENTS.md). Lot Ambiance, tour 6 : elle ne recouvre AUCUN texte ni élément touchable.
+     - Démarrage hors ligne : le script du rideau pose html.ob-hors-boot AVANT le premier rendu ; --as-top grandit alors de
+       44 px (app-shell.css) et tous les écrans (en-tête, titres, boutons de la fiche, héros de l'accueil) commencent
+       44 px plus bas, pour toute la session. La pilule dépliée, sur UNE ligne (« Hors ligne · relevés du… »), loge dans
+       cette bande ; au bout de 6 s elle se réduit.
+     - Coupure en cours de session : rien n'a été réservé, donc seulement la version réduite, un médaillon de 28 px
+       (nuage barré, cible de 44 px).
+     Dans les deux cas, la position est MESURÉE (placerPilule) : on relève les textes et les éléments touchables du haut
+     de l'écran, et la pilule va dans la première zone libre (de haut en bas, de droite à gauche pour le médaillon), via
+     translate seulement (aucun décalage de mise en page). Elle se replace au changement d'écran et à la fin d'un
+     défilement. Jamais deux Poulpy à l'écran (§ 6.1) : quand le bouton flottant est visible, la pilule n'a pas le sien. */
   var pil = null, pilMin = 0, pilEtat = '';
   function dernierReleve() {
     var m = lireJson('ob_conditions_v1') || {}, max = 0;
@@ -796,17 +805,18 @@
     if (pil && pil.isConnected) return pil;
     pil = noeud('<div class="ob-horsligne ob-immersion ob-horsligne--sortie" role="status" aria-live="polite" hidden>' +
       '<button type="button" class="ob-horsligne__corps"><span class="ob-horsligne__poulpy">' + poulpyMedal('', 24) + '<span class="ob-horsligne__z" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></span>' +
-      '<span class="ob-horsligne__textes"><span class="ob-horsligne__titre"></span><span class="ob-horsligne__sous"></span></span></button></div>');
+      glyphe('hors-ligne', { classe: 'ob-horsligne__nuage' }) + '<span class="ob-horsligne__textes"><span class="ob-horsligne__titre"></span><span class="ob-horsligne__sous"></span></span></button></div>');
     pil.querySelector('.ob-horsligne__corps').addEventListener('click', function () { if (pil.classList.contains('ob-horsligne--mini')) deplier(); });
     couches().appendChild(pil);
     return pil;
   }
   function textePilule() {
     var p = pilule(), n = envois.nombre(), r = dernierReleve();
-    var titre = pilEtat === 'retour' ? mot('enLigne') : mot('horsLigne') + ' · ' + mot('horsLigneTexte');
-    var sous = pilEtat === 'retour' ? '' : n ? mot('attente', [n]) : r ? mot('releves', [dateCourte(r)]) : '';
+    /* Une seule ligne : « Hors ligne · relevés du 9 déc., 21:57 » (ou les envois en attente, ou la phrase rassurante). */
+    var titre = pilEtat === 'retour' ? mot('enLigne') : mot('horsLigne');
+    var sous = pilEtat === 'retour' ? '' : n ? mot('attente', [n]) : r ? mot('releves', [dateCourte(r)]) : mot('horsLigneTexte');
     p.querySelector('.ob-horsligne__titre').textContent = titre;
-    p.querySelector('.ob-horsligne__titre').setAttribute('data-court', pilEtat === 'retour' ? mot('enLigne') : mot('horsLigne'));
+    p.querySelector('.ob-horsligne__titre').setAttribute('data-court', titre);
     p.querySelector('.ob-horsligne__sous').textContent = sous;
     p.querySelector('.ob-horsligne__sous').hidden = !sous;
     p.classList.toggle('ob-horsligne--attente', !!n && pilEtat !== 'retour');
@@ -815,8 +825,86 @@
     var seul = !autrePoulpy();
     p.classList.toggle('ob-horsligne--sans-poulpy', !seul);
     var b = p.querySelector('.ob-horsligne__corps');
-    b.setAttribute('aria-label', p.classList.contains('ob-horsligne--mini') ? mot('rouvrir') : titre + (sous ? ', ' + sous : ''));
+    b.setAttribute('aria-label', p.classList.contains('ob-horsligne--mini') ? mot('rouvrir') : titre + (sous ? ' · ' + sous : ''));
     b.tabIndex = p.classList.contains('ob-horsligne--mini') ? 0 : -1;
+    placerPilule();
+  }
+
+  /* Zone libre mesurée. Obstacles : textes visibles (rectangles de leurs lignes) et éléments touchables visibles du haut
+     de l'écran, plus le titre de l'en-tête collant (il paraît au défilement). Le médaillon garde 6 px d'air autour de
+     son dessin, et sa cible de 44 px ne déborde sur aucun élément touchable. */
+  var TOUCHABLES = 'a[href],button,input:not([type=hidden]),select,textarea,summary,label[for],[role=button],[role=link],[role=tab],[role=switch],[role=checkbox],[onclick],[tabindex]:not([tabindex="-1"])';
+  var hautSur = null;
+  function zoneSure() {
+    if (hautSur !== null) return hautSur;
+    var s = D.createElement('div');
+    s.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+    D.body.appendChild(s); hautSur = s.getBoundingClientRect().height || 0; s.remove();
+    return hautSur;
+  }
+  function obstacles(limite) {
+    var out = [], vu = function (e) { return !e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
+    var garde = function (r, t) { if (r.width > 0.5 && r.height > 0.5 && r.top < limite && r.bottom > 0) out.push({ l: r.left, r: r.right, t: r.top, b: r.bottom, touche: t }); };
+    D.querySelectorAll(TOUCHABLES).forEach(function (e) {
+      if (pil && pil.contains(e)) return;
+      var r = e.getBoundingClientRect(); if (r.top >= limite || r.bottom <= 0 || !r.width) return;
+      if (!vu(e) || W.getComputedStyle(e).pointerEvents === 'none') return;
+      garde(r, true);
+    });
+    var tw = D.createTreeWalker(D.body, 5 /* éléments et textes */, { acceptNode: function (n) {
+      if (n.nodeType === 1) {
+        if (n === pil || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|svg)$/i.test(n.nodeName)) return 2;
+        if (!n.getClientRects().length && W.getComputedStyle(n).display !== 'contents') return 2;
+        return 3;
+      }
+      return /\S/.test(n.nodeValue) ? 1 : 3;
+    } });
+    var rg = D.createRange(), n;
+    while ((n = tw.nextNode())) {
+      var e = n.parentElement; if (!e) continue;
+      var re = e.getBoundingClientRect(); if (re.top >= limite || re.bottom <= 0) continue;
+      var titre = e.closest && e.closest('.app-page-title');
+      if (!titre && !vu(e)) continue;
+      rg.selectNodeContents(n);
+      var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) garde(rs[i], false);
+    }
+    return out;
+  }
+  function libre(obs, x, y, w, h, air, cible) {
+    for (var i = 0; i < obs.length; i++) {
+      var o = obs[i];
+      if (o.r > x - air && o.l < x + w + air && o.b > y - air && o.t < y + h + air) return false;
+      if (cible && o.touche && o.r > x - cible && o.l < x + w + cible && o.b > y - cible && o.t < y + h + cible) return false;
+    }
+    return true;
+  }
+  function placerPilule() {
+    var p = pil; if (!p || p.hidden || !D.body) return;
+    var b = p.querySelector('.ob-horsligne__corps'); if (!b) return;
+    var vw = W.innerWidth || D.documentElement.clientWidth, top = zoneSure();
+    var w = b.offsetWidth, h = b.offsetHeight, mini = p.classList.contains('ob-horsligne--mini');
+    if (!w || !h) return;
+    var obs = obstacles(top + 140), x, y, ok = false;
+    if (!mini) {
+      /* Dépliée : centrée, dans la bande réservée (4 px sous la barre d'état). */
+      x = Math.round((vw - w) / 2); y = Math.round(top + 4);
+      ok = libre(obs, x, y, w, h, 4, 0);
+      if (!ok) { p.classList.add('ob-horsligne--mini'); textePilule(); return; }
+    } else {
+      var cible = Math.max(0, (44 - Math.min(w, h)) / 2);
+      for (y = Math.round(top + 2); y <= top + 96 && !ok; y += 2)
+        for (x = vw - 12 - w; x >= 12; x -= 2) if (libre(obs, x, y, w, h, 6, cible)) { ok = true; break; }
+      if (!ok) { x = vw - 12 - w; y = Math.round(top + 2); }
+      else y -= 2;
+    }
+    p.style.setProperty('--ob-hl-x', x + 'px');
+    p.style.setProperty('--ob-hl-y', y + 'px');
+    p.classList.add('ob-horsligne--place');
+  }
+  var pilPlace = 0;
+  function replacerBientot(ms) {
+    if (!pil || pil.hidden) return;
+    W.clearTimeout(pilPlace); pilPlace = W.setTimeout(placerPilule, ms);
   }
   /* Après la transition du bouton flottant (260 ms) : son opacité est alors stable. */
   var pilCompte = 0;
@@ -836,6 +924,7 @@
     p.classList.add('ob-horsligne--sortie');
     W.setTimeout(function () { if (p.classList.contains('ob-horsligne--sortie')) p.hidden = true; }, reduit() ? 0 : 260);
   }
+  function reserveAuDemarrage() { return !!D && D.documentElement.classList.contains('ob-hors-boot'); }
   function deplier() {
     if (!pil) return;
     pil.classList.remove('ob-horsligne--mini'); textePilule();
@@ -850,13 +939,13 @@
   function passeHors(auDemarrage) {
     if (!D || !D.body) return;
     D.body.classList.add('is-offline');
-    pilEtat = 'hors'; montrer();
-    /* Au démarrage hors ligne : la pilule dépliée, logée dans les 44 px réservés en tête de l'accueil (ac-hero--hors),
-       puis réduite au bout de 6 s. Coupure en cours de session : rien n'a été réservé, donc seulement la version réduite,
-       dans une zone vide (ob-kit.css) ; elle ne recouvre jamais un texte. */
-    pil.classList.toggle('ob-horsligne--mini', !auDemarrage); textePilule();
+    pilEtat = 'hors';
+    /* Dépliée seulement si la bande de 44 px a été réservée avant le rideau (html.ob-hors-boot) ; sinon le médaillon. */
+    var deplie = !!auDemarrage && reserveAuDemarrage();
+    pilule().classList.toggle('ob-horsligne--mini', !deplie);
+    montrer();
     poulpyDort(true);
-    W.clearTimeout(pilMin); if (auDemarrage) pilMin = W.setTimeout(replier, 6000);
+    W.clearTimeout(pilMin); if (deplie) pilMin = W.setTimeout(replier, 6000);
     if (!auDemarrage) emettre('ocean:reseau', { enLigne: false });
   }
   function passeEn() {
@@ -865,6 +954,8 @@
     poulpyDort(false);
     W.clearTimeout(pilMin);
     if (pilEtat !== 'hors') return;
+    /* « De retour en ligne » : dépliée seulement dans la bande réservée ; sinon le médaillon sort simplement. */
+    if (!reserveAuDemarrage()) { pilEtat = ''; cacher(); emettre('ocean:reseau', { enLigne: true }); vider(); return; }
     pilEtat = 'retour'; pil.classList.remove('ob-horsligne--mini'); montrer();
     pilMin = W.setTimeout(function () { pilEtat = ''; cacher(); }, 2000);
     emettre('ocean:reseau', { enLigne: true });
@@ -887,8 +978,11 @@
     W.addEventListener('online', function () { passeEn(); });
     W.addEventListener('ocean:envois', function () { if (pil && !pil.hidden) textePilule(); });
     /* Changement d'écran ou du bouton flottant : la pilule refait le compte des Poulpy (jamais deux, § 6.1). */
-    var recompte = function () { recomptePilule(); };
+    var recompte = function () { recomptePilule(); replacerBientot(420); };
     W.addEventListener('ocean:navigate', recompte);
+    W.addEventListener('resize', function () { replacerBientot(200); });
+    /* Fin d'un défilement (n'importe quel conteneur) : la pilule se replace si la zone a changé. */
+    D.addEventListener('scroll', function () { replacerBientot(260); }, { passive: true, capture: true });
     if (W.MutationObserver && D.body) {
       var mo = new W.MutationObserver(recompte);
       mo.observe(D.body, { attributes: true, attributeFilter: ['data-screen'] });
@@ -933,7 +1027,7 @@
   function barreCouleur() {
     var r = D && D.documentElement, m = D && D.querySelector && D.querySelector('meta[name="theme-color"]');
     if (!r || !m || !r.getAttribute) return '';
-    /* Sous le rideau (crème), la barre reste crème : la couleur de l'ambiance est posée à la levée (index.html). */
+    /* Sous le rideau (nuit, comme l'écran de lancement natif), la barre reste nuit : la couleur de l'ambiance est posée à la levée (index.html). */
     if (r.classList && r.classList.contains && r.classList.contains('ob-booting')) return '';
     var mode = r.getAttribute('data-ambiance'), c = '';
     if (mode === 'nuit') c = (typeof lieuPose !== 'undefined' && lieuPose.fond) || gammeLieu(PLANCHER).fond;

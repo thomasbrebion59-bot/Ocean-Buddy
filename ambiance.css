@@ -84,7 +84,7 @@ html[data-ambiance=nuit] .ocean-v2 #detail :is(.hx-chip,.dfact){background:color
 html[data-ambiance=nuit] .ocean-v2 #detail :is(.hx-chip svg,.hx-val,.hx-val>span,.hx-lab){color:var(--ob-nl-sable)!important}
 html[data-ambiance=nuit] .ocean-v2 #detail .hx-val small{color:var(--ob-lieu-sable2)!important;opacity:1!important}
 html[data-ambiance=nuit] .ocean-v2 :is(.fx-dots,.dtab-dots) i{background:color-mix(in srgb,var(--ob-nl-sable) 26%,transparent)!important;box-shadow:none!important}
-html[data-ambiance=nuit] .ocean-v2 :is(.fx-dots,.dtab-dots) i.on{background:var(--ob-securite-clair)!important}
+html[data-ambiance=nuit] .ocean-v2 :is(.fx-dots,.dtab-dots) i.on{background:var(--ob-securite-vif)!important}
 html[data-ambiance=nuit] .ocean-v2 #detail :is(.dfact img,.loc-link svg.oi){background:var(--ob-nl-sable)!important;filter:none!important}
 
 /* Vignettes « Plus vivant » : fenêtres dorées sur la nuit. Nettes, sans filtre ni voile ; une ombre portée et un
@@ -209,7 +209,7 @@ html[data-ambiance=soleil] .ocean-v2 #detail .hero-more{background:color-mix(in 
 html[data-ambiance=soleil] .ocean-v2 #detail :is(.dfact,.hx-chip){background:color-mix(in srgb,var(--ob-af-lagon-nuit) 72%,transparent)!important;-webkit-backdrop-filter:var(--ob-flou-soleil)!important;backdrop-filter:var(--ob-flou-soleil)!important;
   border:0!important;outline:0!important;box-shadow:none!important;color:var(--ob-af-sable-clair)!important}
 html[data-ambiance=soleil] .ocean-v2 #detail :is(.hx-chip svg,.hx-chip small,.hx-chip .hx-lab,.hx-val,.hx-val>span){color:var(--ob-af-sable-clair)!important;opacity:1!important}
-html[data-ambiance=soleil] .ocean-v2 #detail .hx-chip .fx-dots i.on{background:var(--ob-securite-clair)!important;box-shadow:none!important}
+html[data-ambiance=soleil] .ocean-v2 #detail .hx-chip .fx-dots i.on{background:var(--ob-securite-vif)!important;box-shadow:none!important}
 html[data-ambiance=soleil] .ocean-v2 #detail .hx-chip .fx-dots i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--ob-af-sable-clair)!important}
 html[data-ambiance=soleil] .ocean-v2 #detail #dStart .fx-title{color:var(--ob-af-lagon-nuit)!important}
 html[data-ambiance=soleil] .ocean-v2 #detail .vla-cta{background:var(--ob-af-corail)!important;color:var(--ob-nl-blanc)!important;border:0!important;box-shadow:0 12px 26px -14px color-mix(in srgb,var(--ob-af-corail-2) 70%,transparent)!important}
@@ -220,7 +220,8 @@ html[data-ambiance=soleil] .ocean-v2 #detail #dStart .px-meds{background:var(--o
 html[data-ambiance=soleil] body .ocean-v2 #detail .px-med>span:not(.px-hint){color:var(--ob-af-encre)!important;-webkit-text-fill-color:var(--ob-af-encre)}
 html[data-ambiance=soleil] .ocean-v2 #detail :is(.px-fav,.px-trip){background:var(--ob-af-lagon-clair)!important;border:0!important;box-shadow:none!important;color:var(--ob-af-lagon-nuit)!important}
 html[data-ambiance=soleil] .ocean-v2 #detail :is(.px-fav,.px-trip) :is(svg,span){color:var(--ob-af-lagon-nuit)!important}
-html[data-ambiance=soleil] :is(.toast,.ob-toast){background:color-mix(in srgb,var(--ob-af-lagon-nuit) 94%,transparent)!important;border-color:transparent!important;color:var(--ob-af-sable-clair)!important}
+/* Tour 6 : toasts 100 % opaques (rien ne se lit au travers), sans flou ni mélange. */
+html[data-ambiance=soleil] :is(.toast,.ob-toast){background:var(--ob-af-lagon-nuit)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;color:var(--ob-af-sable-clair)!important}
 html[data-ambiance=soleil] .ocean-v2 :is(.ui-card,.ui-spot,.exl-row){background:var(--ob-af-papier-clair)!important;border-color:color-mix(in srgb,var(--ob-af-bord) 40%,transparent)!important}
 html[data-ambiance=soleil] .ocean-v2 :where(.ui-btn:not(.ui-btn--ghost)){background:var(--ob-af-lagon)!important;color:var(--ob-af-sable-clair)!important}
 
@@ -238,7 +239,7 @@ html[data-ambiance] #detail .px-med>.px-hint .fx-dots i{width:4.5px!important;he
 html[data-ambiance=nuit] body.ocean-v2 #detail .px-med>.px-hint{background:var(--ob-lieu-verre-reflet),var(--ob-lieu-verre-dense)!important;
   -webkit-backdrop-filter:var(--ob-flou-tuile)!important;backdrop-filter:var(--ob-flou-tuile)!important;color:var(--ob-nl-sable)!important;box-shadow:var(--ob-lieu-verre-bord)!important}
 html[data-ambiance=soleil] body.ocean-v2 #detail .px-med>.px-hint{background:var(--ob-af-lagon-nuit)!important;color:var(--ob-af-sable-clair)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-ambiance=soleil] body.ocean-v2 #detail .px-med .px-hint .fx-dots i.on{background:var(--ob-securite-clair)!important;box-shadow:none!important}
+html[data-ambiance=soleil] body.ocean-v2 #detail .px-med .px-hint .fx-dots i.on{background:var(--ob-securite-vif)!important;box-shadow:none!important}
 html[data-ambiance=soleil] body.ocean-v2 #detail .px-med .px-hint .fx-dots i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1px var(--ob-af-sable-clair)!important}
 
 /* Crédit photo de l'accueil : 10 à 12 px d'air autour (DA), pastille de verre lisible sur toute image. */
@@ -313,7 +314,7 @@ html[data-ambiance=soleil] body.ocean-v2 #chatSheet .poulpy-chat-sos svg{color:v
 /* K. Points de danger : le même code de sécurité dans les deux ambiances (rempli = rouge de sécurité, vide = contour),
    foncé sur le papier, clair sur les fonds sombres. */
 html[data-ambiance=soleil] .ocean-v2 #detail :is(.fx-dots,.dtab-dots) i.on{background:var(--ob-securite-fonce)}
-html[data-ambiance=nuit] .ocean-v2 #detail .hx-danger .fx-dots i.on{background:var(--ob-securite-clair)!important}
+html[data-ambiance=nuit] .ocean-v2 #detail .hx-danger .fx-dots i.on{background:var(--ob-securite-vif)!important}
 
 /* F. Poulpy masqué (Explorer immersif, fiche, Voyages, discussion ouverte) : la pilule de la barre reprend toute la
    largeur, sans trou à droite. La largeur glisse en 200 ms au changement d'onglet seulement (html.ob-onglet-glisse, posé
@@ -389,7 +390,7 @@ html[data-ambiance] .ocean-v2 #detail .dtabs{-webkit-mask-image:none!important;m
   html[data-ambiance] body.ocean-v2 .app-chrome .chrome-title *{color:inherit!important}
 }
 /* Toasts en Nuit du lieu : sable plein à encre nuit, pour ne jamais se confondre avec la carte du lieu qu'ils survolent. */
-html[data-ambiance=nuit] :is(.toast,.ob-toast){background:var(--ob-nl-sable)!important;color:var(--ob-lieu-voile)!important;border-color:transparent!important;box-shadow:0 14px 30px -10px color-mix(in srgb,var(--ob-nl-noir) 80%,transparent)!important}
+html[data-ambiance=nuit] :is(.toast,.ob-toast){background:var(--ob-nl-sable)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ob-lieu-voile)!important;border-color:transparent!important;box-shadow:0 14px 30px -10px color-mix(in srgb,var(--ob-nl-noir) 80%,transparent)!important}
 html[data-ambiance=nuit] :is(.toast,.ob-toast) :is(span,b,small,p,svg){color:var(--ob-lieu-voile)!important}
 /* A, suite. En Nuit du lieu, --t-main est une tuile sombre du lieu : les ACCENTS GRAPHIQUES qui le prenaient pour
    couleur (barres de saisons, légendes, jauges, repères, interrupteurs cochés, soulignés d'onglet, points d'étapes)
@@ -562,3 +563,97 @@ html[data-ambiance] .ocean-v2 #detail #detailHero .dfact[class*=lv-] img{width:3
    corail qui passe dessous ne laisse plus de liseré net. Peint par ::before, hors de la boîte : rien ne bouge. */
 html[data-ambiance=nuit] body.ocean-v2:not([data-screen=detail]) .app-chrome::before{inset:0 0 -40px 0!important;background:linear-gradient(180deg,var(--ob-lieu-fond) 0,var(--ob-lieu-fond) calc(100% - 40px),color-mix(in srgb,var(--ob-lieu-fond) 70%,transparent) calc(100% - 22px),color-mix(in srgb,var(--ob-lieu-fond) 0%,transparent) 100%)!important}
 html[data-ambiance=soleil] body.ocean-v2:not([data-screen=detail]) .app-chrome::before{inset:0 0 -40px 0!important;background:linear-gradient(180deg,var(--ob-af-papier) 0,var(--ob-af-papier) calc(100% - 40px),color-mix(in srgb,var(--ob-af-papier) 70%,transparent) calc(100% - 22px),color-mix(in srgb,var(--ob-af-papier) 0%,transparent) 100%)!important}
+
+/* ================= 8. Tour 6 (structure) ================= */
+/* 8. Points de danger : jamais le corail (réservé à l'action principale). Rouge de sécurité vif sur la nuit, foncé sur le
+   papier ; liste d'Explorer et cartes comprises (elles prenaient --t-danger, le corail clair). */
+html[data-ambiance=nuit] .ocean-v2 :is(.danger-dots .dot.on,.ui-spot .danger-dots .dot.on){background:var(--ob-securite-vif)!important}
+html[data-ambiance=soleil] .ocean-v2 :is(.danger-dots .dot.on,.ui-spot .danger-dots .dot.on){background:var(--ob-securite-fonce)!important}
+/* 4. En-tête collant et fondu au-dessus de la barre d'onglets : un MASQUE EN ALPHA sur le conteneur qui défile, plus aucun
+   dégradé de couleur peint par-dessus (il laissait une ligne dure papier/sable et une brume laiteuse sur la bande
+   « Où partir »). En haut, une fois la page défilée, le contenu devient transparent sous l'en-tête puis réapparaît sur
+   24 px : aucune traînée de bouton ne reste visible dessous. Le voile du haut glisse en 250 ms (--ob-voile-haut). */
+@property --ob-voile-haut{syntax:'<number>';inherits:false;initial-value:0}
+@media(max-width:959px){
+  html[data-ambiance] body.ocean-v2:is([data-screen=home],[data-screen=spots],[data-screen=tribu],[data-screen=trips],[data-screen=profile]):not(.explore-immersive) #screenWrap{
+    --ob-masque-a:color-mix(in srgb,var(--ob-nl-noir) calc((1 - var(--ob-voile-haut)) * 100%),transparent);
+    --ob-masque-haut:calc(52px + var(--as-top));--ob-masque-bas:calc(76px + env(safe-area-inset-bottom,0px));
+    -webkit-mask-image:linear-gradient(to bottom,var(--ob-masque-a) 0,var(--ob-masque-a) var(--ob-masque-haut),var(--ob-nl-noir) calc(var(--ob-masque-haut) + 24px),
+      var(--ob-nl-noir) calc(100% - var(--ob-masque-bas) - 28px),transparent calc(100% - var(--ob-masque-bas)),transparent 100%)!important;
+    mask-image:linear-gradient(to bottom,var(--ob-masque-a) 0,var(--ob-masque-a) var(--ob-masque-haut),var(--ob-nl-noir) calc(var(--ob-masque-haut) + 24px),
+      var(--ob-nl-noir) calc(100% - var(--ob-masque-bas) - 28px),transparent calc(100% - var(--ob-masque-bas)),transparent 100%)!important;
+    transition:--ob-voile-haut .25s var(--ob-ease-out,ease)}
+  html[data-ambiance] body.ocean-v2.is-scrolled:is([data-screen=home],[data-screen=spots],[data-screen=tribu],[data-screen=trips],[data-screen=profile]):not(.explore-immersive) #screenWrap{--ob-voile-haut:1}
+  /* Plus de couleur peinte : l'en-tête et le bas de l'écran montrent le fond de page, à travers le contenu devenu transparent. */
+  html[data-ambiance] body.ocean-v2:not([data-screen=detail]) .app-chrome::before{background:none!important;box-shadow:none!important}
+  html[data-ambiance] body.ocean-v2:is([data-screen=home],[data-screen=spots],[data-screen=tribu],[data-screen=trips],[data-screen=profile]):not(.explore-immersive) #obCouches::before{content:none!important}
+}
+/* 5. Plein soleil : voile des feuilles (Réglages, Filtres, quiz) en lagon saturé (--ob-af-voile) à 50 %, avec un léger
+   flou : un « lagon profond », jamais le gris-vert du lagon-nuit mêlé au papier. */
+html[data-ambiance=soleil] :is(.quiz-modal,.aqi,.sd-sheet-back){background:color-mix(in srgb,var(--ob-af-voile) 50%,transparent)!important;
+  -webkit-backdrop-filter:var(--ob-flou-voile)!important;backdrop-filter:var(--ob-flou-voile)!important}
+/* 5. Plein soleil : le choix actif (sport, niveau) en contour lagon de 2 px sur lagon clair. Plus aucun aplat ocre : l'or
+   reste un seul élément par écran. */
+html[data-ambiance=soleil] .ocean-v2 :is(.sport-card,.lvl-card).sel{background:var(--ob-af-lagon-clair)!important;border-color:var(--ob-af-lagon)!important;
+  box-shadow:0 0 0 2px var(--ob-af-lagon)!important;color:var(--ob-af-encre)!important}
+html[data-ambiance=soleil] .ocean-v2 :is(.sport-card,.lvl-card).sel :is(h4,p,span:not(.se):not(.lc-ic)){color:var(--ob-af-encre)!important;opacity:1!important}
+/* 11. Réglages : vignettes de sport et de niveau pleine tuile, coins à 22 %, sans fond ni disque, dans les deux modes. */
+html[data-ambiance] .ocean-v2 :is(#setSportGrid .se,#setLvlCards .lc-ic){background:none!important;box-shadow:none!important;border-radius:22%!important;overflow:hidden}
+html[data-ambiance] .ocean-v2 :is(#setSportGrid .se,#setLvlCards .lc-ic) img{background:none!important;border-radius:22%!important;object-fit:cover;box-shadow:none!important}
+/* 6. Onboarding : plus aucun aplat gris en haut. Le ciel de la vidéo (gris, beige) est recoloré par un calque en mode
+   « color » (la luminance est gardée, donc les contrastes du titre aussi) : pétrole du lieu en nuit, lagon en Plein soleil,
+   fondu vers la vague. */
+#onb .mm-layer::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;mix-blend-mode:color}
+#onb .mm-layer::after{z-index:2}
+html[data-ambiance=nuit] #onb .mm-layer::before{background:linear-gradient(180deg,var(--ob-lieu-haut) 0,var(--ob-lieu-haut) 38%,color-mix(in srgb,var(--ob-lieu-haut) 0%,transparent) 62%)}
+html[data-ambiance=soleil] #onb .mm-layer::before{background:linear-gradient(180deg,color-mix(in srgb,var(--ob-af-lagon-2) 70%,transparent) 0,color-mix(in srgb,var(--ob-af-lagon-2) 55%,transparent) 36%,color-mix(in srgb,var(--ob-af-lagon-2) 0%,transparent) 60%)}
+/* 6. Points de pagination de la première étape : posés sur la mer sombre de la vidéo, dans les deux ambiances : sable, inactifs à 45 %. */
+html[data-ambiance] .ocean-v2 #onb:has(>.mm-layer) .onb-step[data-step="0"] .dots span{background:color-mix(in srgb,var(--ob-nl-sable) 45%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ob-nl-noir) 18%,transparent)}
+html[data-ambiance] .ocean-v2 #onb:has(>.mm-layer) .onb-step[data-step="0"] .dots span.on{background:var(--ob-nl-sable)!important}
+/* 7. Explorer : le rail des sports se termine TRANSPARENT sur ses 24 derniers pixels (fondu de 16 px avant) : la puce
+   suivante, qui commence à ~23 px du bord à 390, ne laisse plus de lamelle fantôme avant le séparateur de « Quand ? ». */
+html[data-ambiance] .ocean-v2 .exl-scroll{-webkit-mask-image:linear-gradient(90deg,var(--ob-nl-noir) calc(100% - 40px),transparent calc(100% - 24px))!important;mask-image:linear-gradient(90deg,var(--ob-nl-noir) calc(100% - 40px),transparent calc(100% - 24px))!important}
+/* 9. Fiche, rangée des onglets (390) : plus rien de coupé net au bord. Un fondu collant de 40 px, de la couleur pleine de
+   la bande (uniforme : pas de brume), termine la rangée et laisse 40 px d'air après le dernier onglet ; les points de
+   « Sécurité » s'y estompent au lieu d'être tranchés. */
+@media(max-width:700px){
+  html[data-ambiance] .ocean-v2 #detail .dtabs::after{content:"";position:sticky;z-index:2;right:-17px;flex:0 0 40px;align-self:stretch;margin-right:-17px;pointer-events:none;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--ob-dtabs-fond) 0%,transparent) 0,var(--ob-dtabs-fond) 70%)}
+  html[data-ambiance=nuit] .ocean-v2 #detail .dtabs{--ob-dtabs-fond:var(--t-page)}
+  html[data-ambiance=soleil] .ocean-v2 #detail .dtabs{--ob-dtabs-fond:var(--ob-af-papier)}
+}
+/* 9. Fiche, barre d'action : plus de « pilule dans une pilule ». Le conteneur garde son aplat et son ombre, sans filet ;
+   les boutons sont des tuiles pleines sans contour. Même hiérarchie dans les deux ambiances : « Ajouter à un voyage »
+   en tuile pleine (tuile du lieu et texte sable la nuit, lagon et sable clair en Plein soleil). */
+html[data-ambiance] .ocean-v2 .spot-bar{border:0!important}
+html[data-ambiance=nuit] .ocean-v2 .spot-bar{background:var(--ob-lieu-carte)!important;box-shadow:var(--ob-lieu-ombre)!important}
+html[data-ambiance=nuit] .ocean-v2 :is(.spot-bar-trip,.spot-bar-fav){border:0!important;box-shadow:none!important;color:var(--ob-nl-sable)!important}
+html[data-ambiance=nuit] .ocean-v2 .spot-bar-trip{background:var(--ob-lieu-carte2)!important}
+html[data-ambiance=nuit] .ocean-v2 .spot-bar-fav{background:transparent!important}
+html[data-ambiance=soleil] .ocean-v2 .spot-bar{background:var(--ob-af-papier-clair)!important;box-shadow:0 12px 28px -10px color-mix(in srgb,var(--ob-af-lagon-nuit) 45%,transparent)!important}
+html[data-ambiance=soleil] .ocean-v2 :is(.spot-bar-trip,.spot-bar-fav){border:0!important;box-shadow:none!important}
+html[data-ambiance=soleil] .ocean-v2 .spot-bar-trip{background:var(--ob-af-lagon)!important;color:var(--ob-af-sable-clair)!important}
+html[data-ambiance=soleil] .ocean-v2 .spot-bar-trip :is(svg,span){color:var(--ob-af-sable-clair)!important}
+html[data-ambiance=soleil] .ocean-v2 .spot-bar-fav{background:var(--ob-af-lagon-clair)!important;color:var(--ob-af-lagon-nuit)!important}
+/* 10. Profil, au repos à 390 : les libellés « Quiz », « Mini-jeu », « Défis » entièrement AU-DESSUS du fondu de la barre
+   (mesuré : bas des libellés ≤ début du fondu). Vignettes en 16/9, libellé resserré, « Jouer » rapproché de « Mes spots ».
+   Hauteurs fixes, posées avant le rideau : rien ne bouge après. */
+@media(max-width:959px){
+  html[data-ambiance] .ocean-v2 #profile .pv-tile-art{aspect-ratio:16/9}
+  html[data-ambiance] .ocean-v2 #profile .pv-tile>b{padding:6px 4px 7px;font-size:15px}
+  html[data-ambiance] .ocean-v2 #profile .pv-side>.pv-sec:first-child{margin-top:-12px}
+}
+/* 7. Explorer (planète) : sous la rangée de puces, une ombre douce et large (plus de bande grise dure sur le papier). */
+@media(max-width:959px){
+  html[data-ambiance=soleil] body.explore-immersive #spots>.exl-head{box-shadow:0 22px 30px -26px color-mix(in srgb,var(--ob-af-lagon-nuit) 32%,transparent)!important}
+  html[data-ambiance=nuit] body.explore-immersive #spots>.exl-head{box-shadow:0 22px 30px -24px color-mix(in srgb,var(--ob-nl-noir) 55%,transparent)!important}
+}
+/* 12. Voyages : mêmes métriques dans les deux ambiances (la carte de la nuit avait un filet de 1 px en bordure, d'où un
+   titre sur deux lignes la nuit et une seule en Plein soleil : le filet passe en ombre intérieure, sans largeur) ;
+   icône calendrier « dates à définir » à 70 % de l'encre (≥ 3:1 sur la carte) ; plus d'espace vide à défiler sous
+   « Crédits photos » (la page finit sur son dernier élément, comme l'accueil et le Profil). */
+html[data-ambiance] .ocean-v2 #trips .tv-card{border-width:0!important}
+html[data-ambiance=nuit] .ocean-v2 #trips .tv-card{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ob-nl-sable) 10%,transparent),var(--ob-lieu-liseré),var(--ob-lieu-ombre)!important}
+html[data-ambiance=soleil] .ocean-v2 #trips .tv-card{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ob-af-bord) 40%,transparent)!important}
+html[data-ambiance] .ocean-v2 #trips .tv-count.is-open{color:color-mix(in srgb,var(--t-ink) 70%,transparent)!important}
+@media(max-width:959px){html[data-ambiance] body.ocean-v2 #trips.active{padding-bottom:0!important}}

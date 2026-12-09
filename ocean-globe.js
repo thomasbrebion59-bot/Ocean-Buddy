@@ -639,12 +639,12 @@
     const badgeGeo=quad();badgeGeo.instanceCount=0;
     const B={at:inst(badgeGeo,'aAt',2,MAXB),size:inst(badgeGeo,'aSize',1,MAXB),alpha:inst(badgeGeo,'aAlpha',1,MAXB),hot:inst(badgeGeo,'aHot',1,MAXB),
       c1:inst(badgeGeo,'aC1',3,MAXB),c2:inst(badgeGeo,'aC2',3,MAXB),c3:inst(badgeGeo,'aC3',3,MAXB),f:inst(badgeGeo,'aF',3,MAXB),num:inst(badgeGeo,'aNum',4,MAXB)};
-    const badgeMat=new T.ShaderMaterial({...premult,uniforms:{uDigits:{value:digitTex},uDigitW:{value:digitW},uAdv:{value:digitAdv},uDisk:{value:col('#0B2D7A')},uHot:{value:col('#1F55E0')}},
+    const badgeMat=new T.ShaderMaterial({...premult,uniforms:{uDigits:{value:digitTex},uDigitW:{value:digitW},uAdv:{value:digitAdv},uDisk:{value:col('#0B2D7A')},uHot:{value:col('#1F55E0')},uRing:{value:col('#F4E7CF')}},
       vertexShader:`attribute vec2 aAt;attribute float aSize,aAlpha,aHot;attribute vec3 aC1,aC2,aC3,aF;attribute vec4 aNum;
         varying vec2 vP;varying float vSize,vAlpha,vHot;varying vec3 vC1,vC2,vC3,vF;varying vec4 vNum;
         void main(){float s=aSize+12.;vP=position.xy*s;vSize=aSize;vAlpha=aAlpha;vHot=aHot;vC1=aC1;vC2=aC2;vC3=aC3;vF=aF;vNum=aNum;
           gl_Position=projectionMatrix*vec4(aAt+vP,0.,1.);if(aAlpha<.01)gl_Position=vec4(2.,2.,2.,1.);}`,
-      fragmentShader:`uniform sampler2D uDigits;uniform float uDigitW,uAdv[10];uniform vec3 uDisk,uHot;
+      fragmentShader:`uniform sampler2D uDigits;uniform float uDigitW,uAdv[10];uniform vec3 uDisk,uHot,uRing;
         varying vec2 vP;varying float vSize,vAlpha,vHot;varying vec3 vC1,vC2,vC3,vF;varying vec4 vNum;
         void main(){
           float R=vSize*.5,r=length(vP),aa=max(fwidth(r),.35);
@@ -652,7 +652,8 @@
           float shadow=(1.-smoothstep(R-1.,R+6.,r))*.35*(1.-disk);
           float a=fract(atan(vP.x,-vP.y)/6.2831853);
           vec3 ring=vec3(1.);float ra=.28;
-          if(a<vF.x){ring=vC1;ra=1.;}else if(a<vF.y){ring=vC2;ra=1.;}else if(a<vF.z){ring=vC3;ra=1.;}
+          /* Lot Ambiance, tour 6 : l'anneau est d'une seule couleur, le jeton --ob-globe-anneau (sable la nuit, lagon en Plein soleil) ; les parts de chaque sport restent lisibles par les fentes. */
+          if(a<vF.x){ring=uRing;ra=1.;}else if(a<vF.y){ring=uRing;ra=1.;}else if(a<vF.z){ring=uRing;ra=1.;}
           float gap=.0045;
           if((vF.x<1.&&abs(a-vF.x)<gap)||(vF.y>vF.x&&vF.y<1.&&abs(a-vF.y)<gap)||(vF.z>vF.y&&vF.z<1.&&abs(a-vF.z)<gap)||a<gap)ra=0.;
           vec3 c=mix(uDisk,uHot,vHot);
@@ -696,6 +697,7 @@
         badgeMat.uniforms.uDisk.value.set(themeVar('--t-deep','#0B2D7A'));
         badgeMat.uniforms.uHot.value.set(themeVar('--t-main2','#1F55E0'));
         pinU.uUser.value.set(themeVar('--t-bright','#2F6BFF'));
+        badgeMat.uniforms.uRing.value.set(themeVar('--ob-globe-anneau','#F4E7CF'));
       }catch(e){}
       if(first!==true)invalidate();
     };
@@ -703,7 +705,10 @@
     let themeTimers=[];
     const onSport=()=>{applyTheme();themeTimers.forEach(clearTimeout);themeTimers=[520,1500,3200].map(ms=>setTimeout(applyTheme,ms));};
     document.addEventListener('ocean:sport',onSport);
-    undo.push(()=>{document.removeEventListener('ocean:sport',onSport);themeTimers.forEach(clearTimeout);});
+    /* Ambiance changée (Nuit du lieu, Plein soleil) : l'anneau des pastilles suit son jeton. */
+    const W0=typeof window!=='undefined'&&typeof window.addEventListener==='function'?window:null;
+    if(W0)W0.addEventListener('ocean:ambiance',onSport);
+    undo.push(()=>{document.removeEventListener('ocean:sport',onSport);if(W0)W0.removeEventListener('ocean:ambiance',onSport);themeTimers.forEach(clearTimeout);});
     applyTheme(true);
     const pinMesh=new T.Mesh(pinGeo,new T.ShaderMaterial({...premult,uniforms:pinU,
       vertexShader:`attribute vec2 aAt;attribute float aType,aAlpha;attribute vec3 aC;varying vec2 vP;varying float vT,vA;varying vec3 vC;

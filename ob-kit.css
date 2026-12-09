@@ -351,47 +351,38 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 .ob-poulpy-medal{background:var(--ob-sable);overflow:visible}
 .ob-poulpy-medal img{object-fit:contain;transform-origin:50% 85%}
 
-/* ---------- Pilule hors ligne (§ 4.10) : fixe, par-dessus, ne pousse jamais la page ---------- */
-.ob-horsligne{position:fixed;z-index:125;top:calc(env(safe-area-inset-top) + 8px);left:50%;translate:-50% 0;width:max-content;max-width:calc(100vw - 24px);
+/* ---------- Pilule hors ligne (§ 4.10) : fixe, par-dessus, ne pousse jamais la page ----------
+   Lot Ambiance, tour 6 : position MESURÉE par ob-kit.js (placerPilule) dans une zone libre, posée en translate seulement
+   (--ob-hl-x, --ob-hl-y) ; avant la mesure, centrée sous la barre d'état. Démarrage hors ligne : html.ob-hors-boot
+   (script du rideau) agrandit --as-top de 44 px sur tous les écrans (app-shell.css) : la pilule dépliée loge dans cette
+   bande, sur une ligne. */
+.ob-horsligne{position:fixed;z-index:125;top:0;left:0;width:max-content;max-width:calc(100vw - 24px);
+  translate:var(--ob-hl-x,calc(50vw - 50%)) var(--ob-hl-y,calc(env(safe-area-inset-top) + 4px));
   transition:translate var(--ob-t-moyen) var(--ob-ease-out),opacity var(--ob-t-court) var(--ob-ease-out)}
 .ob-horsligne[hidden]{display:none}
-/* Sous la barre d’état (§ 4.10). Dépliée, elle ne prend aucun toucher (Retour, Partager, la loupe restent joignables) :
-   seule la version réduite se touche (pour la rouvrir). */
+/* Dépliée, elle ne prend aucun toucher : seule la version réduite se touche (pour la rouvrir). */
 .ob-horsligne:not(.ob-horsligne--mini){pointer-events:none}
-.ob-horsligne--sortie{translate:-50% -12px;opacity:0;pointer-events:none}
-.ob-horsligne__corps{appearance:none;border:0;margin:0;display:flex;align-items:center;gap:8px;min-height:36px;padding:5px 14px 5px 6px;border-radius:var(--ob-r-pastille);
+.ob-horsligne--sortie{translate:var(--ob-hl-x,calc(50vw - 50%)) calc(var(--ob-hl-y,calc(env(safe-area-inset-top) + 4px)) - 12px);opacity:0;pointer-events:none}
+.ob-horsligne__corps{appearance:none;border:0;margin:0;display:flex;align-items:center;gap:8px;min-height:36px;max-width:calc(100vw - 24px);padding:4px 14px 4px 6px;border-radius:var(--ob-r-pastille);
   background:var(--ob-nuit-2);color:var(--ob-sable);text-align:left;box-shadow:0 10px 26px var(--ob-ombre-page);cursor:default;font:inherit}
 .ob-horsligne__poulpy{position:relative;flex:none;display:grid;place-items:center;width:28px;height:28px}
 .ob-horsligne__poulpy .ob-medal{width:24px;height:24px}
-.ob-horsligne__textes{display:flex;flex-direction:column;min-width:0}
-.ob-horsligne__titre{font:600 var(--ob-fs-note)/1.25 var(--ob-texte)}
-.ob-horsligne__sous{font:500 var(--ob-fs-mention)/1.25 var(--ob-texte);color:color-mix(in srgb,var(--ob-sable) 78%,transparent)}
+/* Une seule ligne : « Hors ligne · relevés du 9 déc., 21:57 ». */
+.ob-horsligne__textes{display:flex;flex-direction:row;align-items:baseline;min-width:0;white-space:nowrap;overflow:hidden}
+.ob-horsligne__titre{flex:none;font:600 var(--ob-fs-note)/1.25 var(--ob-texte)}
+.ob-horsligne__sous{min-width:0;overflow:hidden;text-overflow:ellipsis;font:500 var(--ob-fs-note)/1.25 var(--ob-texte);color:color-mix(in srgb,currentColor 82%,transparent)}
+.ob-horsligne__sous::before{content:"\00a0·\00a0"}
 .ob-horsligne__sous[hidden]{display:none}
 .ob-horsligne--sans-poulpy .ob-horsligne__poulpy{display:none}
 .ob-horsligne--sans-poulpy .ob-horsligne__corps{padding-left:16px}
 .ob-horsligne--retour .ob-horsligne__z{display:none}
-/* Réduite : un médaillon de 32 px qu'on touche pour rouvrir ; sans Poulpy (bouton flottant présent), le mot seul sur
-   une pastille de 24 px. Le dessin reste petit pour ne pas couvrir le haut de l'écran (pastille d'activité de l'accueil) ;
-   la cible de 44 px est portée par un ::after transparent, qui grandit vers le haut (barre d'état) et jamais vers le
-   bas : il ne vole pas les touchers de la pastille d'activité placée juste sous la pilule. */
-/* Réduite, elle remonte de 4 px : sa cible de 44 px s'arrête au-dessus de la pastille « Surf, intermédiaire » de l'accueil,
-   touchable depuis que l'en-tête vide laisse passer les touchers (lot Ambiance). */
-.ob-horsligne--mini{top:calc(env(safe-area-inset-top) + 4px)}
-/* Accueil : la version réduite se range à droite de la ligne de la date (zone vide au-dessus de la recherche), jamais
-   sur la date, « Bonjour » ou la pastille du sport. */
-@media(max-width:959px){
-  body[data-screen=home] .ob-horsligne--mini{left:auto;right:16px;translate:0 0}
-  body[data-screen=home] .ob-horsligne--mini.ob-horsligne--sortie{translate:0 -12px}
-}
-.ob-horsligne--mini .ob-horsligne__corps{position:relative;min-width:32px;min-height:32px;padding:0;justify-content:center;cursor:pointer}
-.ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;bottom:0;width:max(100%,var(--ob-cible));height:var(--ob-cible);translate:-50% 0}
-.ob-horsligne--mini .ob-horsligne__textes{display:none}
-.ob-horsligne--mini .ob-horsligne__poulpy,.ob-horsligne--mini .ob-horsligne__poulpy .ob-medal{width:32px;height:32px}
-.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__textes{display:flex}
-.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__titre{font-size:0}
-.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__titre::before{content:attr(data-court);font-size:var(--ob-fs-mention)}
-.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__sous{display:none}
-.ob-horsligne--mini.ob-horsligne--sans-poulpy .ob-horsligne__corps{min-height:24px;padding:3px 12px}
+.ob-horsligne__nuage{display:none;flex:none}
+/* Réduite : un médaillon de 28 px, nuage barré, qu'on touche pour rouvrir. La cible de 44 px est portée par un ::after
+   transparent centré ; ob-kit.js choisit une place où elle ne croise aucun élément touchable. */
+.ob-horsligne--mini .ob-horsligne__corps{position:relative;width:28px;min-width:28px;height:28px;min-height:28px;padding:0;justify-content:center;border-radius:50%;cursor:pointer}
+.ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;top:50%;width:var(--ob-cible);height:var(--ob-cible);translate:-50% -50%}
+.ob-horsligne--mini :is(.ob-horsligne__textes,.ob-horsligne__poulpy){display:none}
+.ob-horsligne--mini .ob-horsligne__nuage{display:block;width:18px;height:18px}
 .ob-horsligne__corps:focus-visible{outline:3px solid var(--ob-soleil);outline-offset:2px}
 /* L'ancienne étiquette « Hors connexion » de polish.css est remplacée par la pilule (une seule dans toute l'app). */
 body.is-offline .app-chrome::after{display:none!important}
@@ -423,12 +414,14 @@ body.is-offline .app-chrome::after{display:none!important}
   .ob-pastille--filtre[aria-pressed="true"] .ob-pastille__corps{animation:none}
   .ob-feuille,.ob-toast,.ob-horsligne{transition:opacity 140ms linear}
   .ob-feuille--entree,.ob-feuille--sortie,.ob-toast--entree,.ob-toast--sortie{translate:none;opacity:0}
-  .ob-toast,.ob-horsligne,.ob-horsligne--sortie{translate:-50% 0}
+  .ob-toast{translate:-50% 0}
+  .ob-horsligne--sortie{translate:var(--ob-hl-x,calc(50vw - 50%)) var(--ob-hl-y,calc(env(safe-area-inset-top) + 4px))}
   .ob-ecran__contenu.ob-recule{scale:1}
 }
 body.reduce-motion :is(.ob-kb,.ob-hero__img,.ob-carte-img__img,.ob-houle__trace,.ob-btn__points i,.ob-vide__poulpy,.ob-jauge__seg--plein,.ob-medal-lib,.ob-rangee__item){animation:none}
 body.reduce-motion .ob-squel::after,body.reduce-motion .ob-pastille--filtre[aria-pressed="true"] .ob-pastille__corps{animation:none}
 body.reduce-motion :is(.ob-feuille,.ob-toast){transition:opacity 140ms linear}
 body.reduce-motion :is(.ob-feuille--entree,.ob-feuille--sortie,.ob-toast--entree,.ob-toast--sortie){translate:none;opacity:0}
-body.reduce-motion :is(.ob-toast,.ob-horsligne,.ob-horsligne--sortie){translate:-50% 0}
+body.reduce-motion .ob-toast{translate:-50% 0}
+body.reduce-motion .ob-horsligne--sortie{translate:var(--ob-hl-x,calc(50vw - 50%)) var(--ob-hl-y,calc(env(safe-area-inset-top) + 4px))}
 body.reduce-motion .ob-horsligne{transition:opacity 140ms linear}

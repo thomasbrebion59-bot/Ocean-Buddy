@@ -119,6 +119,8 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 /* Démarrage hors ligne (DIRECTION.md § 4.10) : 44 px réservés en tête, posés au montage, gardés toute la session. Le haut
    du héros est en position absolue dans un héros de hauteur fixe : rien d'autre ne bouge. */
 @media(max-width:959px){.ocean-v2 .ac-hero--hors .ac-hero-top{top:calc(var(--as-top,0px) + 12px + 44px)}}
+/* Réserve posée avant le rideau (html.ob-hors-boot) : --as-top compte déjà les 44 px, on ne les ajoute pas deux fois. */
+@media(max-width:959px){html.ob-hors-boot .ocean-v2 .ac-hero--hors .ac-hero-top{top:calc(var(--as-top,0px) + 12px)}}
 /* Points : un par destination, zone touchable de 44 × 44 px (le rond reste de 7 px, les zones se touchent) ; le point de
    la photo affichée grossit (transform seulement). La rangée garde sa place : son centre est là où étaient les points. */
 .ocean-v2 .ac-dots{position:absolute;z-index:2;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:0}
