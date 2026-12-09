@@ -14,7 +14,7 @@
 .app-update-actions button{min-height:50px;border:0;border-radius:16px;font:800 16px/1 var(--body,'Figtree',sans-serif);cursor:pointer}
 .app-update-go{background:var(--t-main);color:var(--t-on-main);box-shadow:0 10px 22px -10px var(--t-main)}
 .app-update-go[disabled]{opacity:.7}
-.app-update-later{background:transparent;color:var(--t-main)}
+.app-update-later{background:transparent;color:var(--t-main-texte)}
 @media(prefers-reduced-motion:reduce){.app-update,.app-update-card{transition:none}.app-update-card img{animation:none}}
 
 /* Rappel discret (coque qui reçoit encore le web) : bannière fermable au-dessus de la barre du bas, une fois par version. */
@@ -25,7 +25,7 @@
 .app-update-reminder-actions{display:flex;gap:6px;justify-content:flex-end}
 .app-update-reminder-actions button{min-height:44px;padding:0 16px;border:0;border-radius:999px;font:700 15px/1 var(--body,'Figtree',sans-serif);cursor:pointer}
 .app-update-reminder-go{background:var(--t-main);color:var(--t-on-main)}
-.app-update-reminder-later{background:transparent;color:var(--t-main)}
+.app-update-reminder-later{background:transparent;color:var(--t-main-texte)}
 @media(prefers-reduced-motion:reduce){.app-update-reminder{transition:none}}
 body.reduce-motion .app-update-reminder{transition:none}
 

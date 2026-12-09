@@ -22,7 +22,7 @@ test('fiche en pages : six sujets dans la rangée, « Conditions » en premier ;
   assert.match(app, /const DETAIL_CHAPTERS=\['meteo','infos','faune','securite','saisons','activites'\];/);
   /* Sommaire : mêmes chapitres, même ordre, chacun avec son illustration (fichier présent) et son nom. */
   const start = html.slice(html.indexOf('<nav class="px-start" id="dStart"'), html.indexOf('<div class="dtabs" id="dTabs">'));
-  const meds = [...start.matchAll(/<button type="button" class="px-med" data-fx-tab="(\w+)"><img src="(assets\/fiche\/[\w-]+\.webp)" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>([^<]+)<\/span><\/button>/g)];
+  const meds = [...start.matchAll(/<button type="button" class="px-med" data-fx-tab="(\w+)"><img src="(assets\/(?:pictos\/)?fiche\/[\w-]+\.webp)" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>([^<]+)<\/span><\/button>/g)];
   assert.deepEqual(meds.map(m => m[1]), CHAPTERS);
   assert.deepEqual(meds.map(m => m[3]), ['Conditions', 'Le coin', 'Nature', 'Sécurité', 'Saisons', 'Préparer']);
   for (const m of meds) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', m[2])), m[2]);

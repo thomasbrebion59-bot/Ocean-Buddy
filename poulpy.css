@@ -54,7 +54,7 @@
 .profile-poulpy-art img { width:100%; height:100%; object-fit:cover; }
 .poulpy-profile-card strong { display:block; font:700 30px/1.1 var(--impact); margin:4px 0 8px; }
 #poulpyPreference { font-size:11px; color:var(--t-ink2); }
-.profile-customize { margin-left:auto; display:flex; align-items:center; font-size:11px; font-weight:800; color:var(--t-main); }
+.profile-customize { margin-left:auto; display:flex; align-items:center; font-size:11px; font-weight:800; color:var(--t-main-texte); }
 .poulpy-dialog { margin:auto; max-width:780px; width:calc(100% - 36px); padding:28px; max-height:calc(100dvh - 48px); overflow:auto; color:var(--poulpy-ink); background:var(--t-page); border:1px solid var(--poulpy-line); border-radius:23px; box-shadow:0 30px 100px color-mix(in srgb,var(--g-ink) 33.33%,transparent); }
 .poulpy-dialog::backdrop { background:color-mix(in srgb,black 55%,transparent); background:color-mix(in srgb,var(--g-ink) 66.67%,transparent); backdrop-filter:none; }
 .poulpy-dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
@@ -79,7 +79,7 @@
 .trip-welcome>div { position:relative; z-index:2; max-width:62%; }
 .trip-poulpy-postcard { position:absolute; width:29%; right:32px; bottom:43px; margin:0; background:var(--t-card); padding:8px 8px 13px; transform:rotate(5deg); box-shadow:0 14px 32px color-mix(in srgb,var(--g-ink) 20.78%,transparent); }
 .trip-poulpy-postcard img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
-.trip-poulpy-postcard figcaption { color:var(--t-main); font:700 17px/1.2 var(--impact); padding:9px 3px 0; text-align:center; }
+.trip-poulpy-postcard figcaption { color:var(--t-main-texte); font:700 17px/1.2 var(--impact); padding:9px 3px 0; text-align:center; }
 .trip-welcome .trip-stamp { width:82px; height:82px; top:22px; bottom:auto; right:30px; font-size:16px; }
 .trip-tip img { height:68px; width:68px; border-radius:50%; object-fit:cover; }
 .trip-dialog-poulpy { position:absolute; width:68px; height:68px; object-fit:cover; border-radius:50%; top:18px; right:64px; pointer-events:none; }
@@ -171,7 +171,7 @@
 .poulpy-spotlight-art { width:88px; height:88px; flex:0 0 88px; border-radius:50%; overflow:hidden; background:var(--g-pale); }
 .poulpy-spotlight-art svg { width:100%; height:100%; display:block; }
 .poulpy-spotlight-copy { min-width:0; }
-.poulpy-spotlight-kicker { display:block; color:var(--t-main); font-size:12px; font-weight:900; letter-spacing:0; }
+.poulpy-spotlight-kicker { display:block; color:var(--t-main-texte); font-size:12px; font-weight:900; letter-spacing:0; }
 .poulpy-spotlight h2 { margin:5px 0 5px; color:var(--t-deep2); font:700 25px/1.04 var(--impact); letter-spacing:.2px; }
 .poulpy-spotlight h2 span { color:var(--t-cta); }
 .poulpy-spotlight p { margin:0; max-width:600px; color:var(--t-ink2); font-size:11px; line-height:1.55; }
@@ -183,7 +183,7 @@
 .poulpy-chat-privacy { margin:0; padding:6px 17px 0; color:var(--t-ink2); font-size:9px; line-height:1.45; }
 .poulpy-chat-reset { min-width:32px; height:32px; margin-left:auto; border:0; border-radius:8px; background:color-mix(in srgb,var(--t-card) 9%,transparent); color:var(--t-on-main); font-size:18px; cursor:pointer; }
 .poulpy-answer-spots { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-.poulpy-answer-spots button { border:1px solid var(--g-line); border-radius:8px; padding:6px 8px; background:var(--g-pale); color:var(--t-main); font-size:10px; cursor:pointer; }
+.poulpy-answer-spots button { border:1px solid var(--g-line); border-radius:8px; padding:6px 8px; background:var(--g-pale); color:var(--t-main-texte); font-size:10px; cursor:pointer; }
 @media(max-width:639px) {
  .poulpy-spotlight { gap:12px; margin-top:18px; padding:12px; align-items:flex-start; }
  .poulpy-spotlight-art { width:62px; height:62px; flex-basis:62px; }

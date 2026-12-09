@@ -11,8 +11,8 @@
   background:var(--t-card);color:var(--t-ink);text-align:left;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent;
   box-shadow:0 4px 12px -8px color-mix(in srgb,var(--t-shadow) 40%,transparent)}
 .hf-q:active{transform:scale(.97)}
-.hf-q:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
-.hf-q-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border-radius:12px;background:var(--t-tint);color:var(--t-main)}
+.hf-q:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
+.hf-q-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border-radius:12px;background:var(--t-tint);color:var(--t-main-texte)}
 .hf-q-ic svg{width:20px;height:20px}
 .hf-q-ic.is-fav svg{fill:var(--t-danger);stroke:none}
 .hf-q-ic.is-photo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -28,12 +28,12 @@
 .hf-plus-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;box-sizing:border-box;padding:12px 14px 12px 18px;border:1px solid var(--t-line);border-radius:var(--as-r-l,22px);
   background:var(--t-card);color:var(--t-ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 30px -18px color-mix(in srgb,var(--t-shadow) 45%,transparent)}
 .hf-plus-btn:active{transform:scale(.985)}
-.hf-plus-btn:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
-.hf-plus-btn[aria-expanded="true"]{border-color:var(--t-main)}
+.hf-plus-btn:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
+.hf-plus-btn[aria-expanded="true"]{border-color:var(--t-main-texte)}
 .hf-plus-tx{display:grid;gap:3px;min-width:0;flex:1}
 .hf-plus-tx b{font:800 18px/1.2 var(--body);color:var(--t-ink)}
 .hf-plus-tx small{font:600 13px/1.35 var(--body);color:var(--t-ink2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.hf-plus-n{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--t-tint);color:var(--t-main);font:800 15px/1 var(--body)}
+.hf-plus-n{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--t-tint);color:var(--t-main-texte);font:800 15px/1 var(--body)}
 .hf-plus-n svg{width:20px;height:20px;transition:transform var(--ob-t-release,.34s) var(--ob-snap,ease)}
 .hf-plus-btn[aria-expanded="true"] .hf-plus-n{background:var(--t-main);color:var(--t-on-main)}
 .hf-plus-btn[aria-expanded="true"] .hf-plus-n svg{transform:rotate(180deg)}
@@ -53,7 +53,7 @@
 /* ---------- Réglages : rubriques par thème ---------- */
 .set-grp{margin-top:20px;padding-top:16px;border-top:1px solid var(--t-line)}
 .set-title+.set-grp{margin-top:0;padding-top:0;border-top:0}
-.set-grp-t,#settingsModal #obaSetTitle{margin:0 0 6px;font:800 14px/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--t-main)}
+.set-grp-t,#settingsModal #obaSetTitle{margin:0 0 6px;font:800 14px/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--t-main-texte)}
 .set-grp-t+.set-lab{margin-top:8px}
 .set-grp .set-toggle{margin-top:10px}
 .set-grp .set-reset{margin-top:10px}
@@ -74,13 +74,13 @@
 .prof-settings{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:22px 0 4px;padding:10px 14px;font:inherit;text-align:left;cursor:pointer;
   background:var(--t-card);color:var(--t-ink);border:2px solid var(--t-line);border-radius:20px;-webkit-tap-highlight-color:transparent}
 .prof-settings:active{transform:scale(.98)}
-.prof-settings:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
-.prof-settings-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--t-tint);color:var(--t-main)}
+.prof-settings:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
+.prof-settings-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--t-tint);color:var(--t-main-texte)}
 .prof-settings-ic svg{width:22px;height:22px}
 .prof-settings-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
 .prof-settings-tx b{font-size:15px;font-weight:800;color:var(--t-deep)}
 .prof-settings-tx small{font-size:12px;font-weight:600;color:var(--t-ink2)}
-.prof-settings-go{margin-left:auto;font-size:13px;font-weight:800;color:var(--t-main);white-space:nowrap}
+.prof-settings-go{margin-left:auto;font-size:13px;font-weight:800;color:var(--t-main-texte);white-space:nowrap}
 #profStats .pstat[onclick]{cursor:pointer}
 
 /* ---------- Voyages : sur téléphone, le grand titre « Voyages » suffit ; le slogan en double est retiré ---------- */

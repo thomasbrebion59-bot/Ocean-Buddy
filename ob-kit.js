@@ -16,7 +16,7 @@
   var D = W.document;
 
   /* Table des pictos : écrite par scripts/build-pictos.mjs (ne pas modifier à la main). « famille/nom » → [chemin, forme]. */
-  var PICTOS = /*@pictos*/{"onglets/accueil":["assets/fiche/cabane.webp","peint"],"onglets/explorer":["assets/ui/tour-du-monde.webp","peint"],"onglets/tribu":["assets/fiche/fete.webp","peint"],"onglets/voyages":["assets/fiche/sac.webp","peint"],"onglets/profil":["assets/fiche/sac/serviette.webp","peint"],"onglets/accueil-actif":["assets/fiche/cabane.webp","peint"],"onglets/explorer-actif":["assets/ui/tour-du-monde.webp","peint"],"onglets/tribu-actif":["assets/fiche/fete.webp","peint"],"onglets/voyages-actif":["assets/fiche/sac.webp","peint"],"onglets/profil-actif":["assets/fiche/sac/serviette.webp","peint"],"envies/vagues":["assets/fiche/houle.webp","peint"],"envies/eau-turquoise":["assets/fiche/saisons/air.webp","peint"],"envies/en-famille":["assets/ui/sports/baignade.webp","peint"],"envies/loin-de-tout":["assets/fiche/cabane.webp","peint"],"envies/sous-l-eau":["assets/ui/sports/snorkeling.webp","peint"],"envies/du-vent":["assets/ui/sports/kitesurf.webp","peint"],"envies/au-calme":["assets/ui/sports/paddle.webp","peint"],"envies/culture":["assets/fiche/marche.webp","peint"],"sports/surf":["assets/ui/sports/surf.webp","peint"],"sports/bodyboard":["assets/ui/sports/bodyboard.webp","peint"],"sports/baignade":["assets/ui/sports/baignade.webp","peint"],"sports/paddle":["assets/ui/sports/paddle.webp","peint"],"sports/kayak":["assets/ui/sports/kayak.webp","peint"],"sports/snorkeling":["assets/ui/sports/snorkeling.webp","peint"],"sports/plongee":["assets/ui/sports/plongee.webp","peint"],"sports/kitesurf":["assets/ui/sports/kitesurf.webp","peint"],"sports/windsurf":["assets/ui/sports/windsurf.webp","peint"],"sports/all":["assets/fiche/houle.webp","peint"],"niveaux/debutant":["assets/fiche/saisons/air.webp","peint"],"niveaux/intermediaire":["assets/fiche/houle.webp","peint"],"niveaux/expert":["assets/fiche/securite/danger.webp","peint"],"fiche/conditions":["assets/fiche/houle.webp","peint"],"fiche/le-coin":["assets/fiche/cabane.webp","peint"],"fiche/nature":["assets/fiche/dauphin.webp","peint"],"fiche/securite":["assets/fiche/bouee.webp","peint"],"fiche/saisons":["assets/fiche/soleil.webp","peint"],"fiche/preparer":["assets/fiche/sac.webp","peint"],"chiffres/houle":["assets/fiche/houle.webp","peint"],"chiffres/vent":["assets/fiche/saisons/vent.webp","peint"],"chiffres/eau":["assets/fiche/eau.webp","peint"],"chiffres/maree":["assets/apprendre/la-maree.webp","peint"],"chiffres/danger":["assets/fiche/securite/danger.webp","peint"],"chiffres/foule":["assets/apprendre/respecter-les-locaux.webp","peint"],"chiffres/acces":["assets/fiche/panneau.webp","peint"],"chiffres/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/aeroport":["assets/fiche/sac.webp","peint"],"faits/conduite":["assets/fiche/panneau.webp","peint"],"faits/temperature-eau":["assets/fiche/eau.webp","peint"],"faits/combinaison":["assets/fiche/sac/combinaison.webp","peint"],"faits/saison":["assets/fiche/soleil.webp","peint"],"faits/jauge-danger":["assets/fiche/securite/danger.webp","peint"],"faits/recif":["assets/ui/sports/snorkeling.webp","peint"],"faits/sortie-grotte":["assets/apprendre/la-maree.webp","peint"],"faits/acces":["assets/fiche/panneau.webp","peint"],"faits/bonjour":["assets/fiche/accueil.webp","peint"],"faits/merci":["assets/fiche/accueil.webp","peint"],"faits/a-gouter":["assets/fiche/table.webp","peint"],"faits/la-fete":["assets/fiche/fete.webp","peint"],"faits/la-coutume":["assets/fiche/coutume.webp","peint"],"faits/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/especes":["assets/fiche/dauphin.webp","peint"],"faits/oursin":["assets/pictos/pictos/oursin.webp","plat"],"faits/meduse":["assets/pictos/pictos/meduse.webp","plat"],"faits/requin":["assets/pictos/pictos/requin.webp","plat"],"faits/courant":["assets/apprendre/courants-et-baines.webp","peint"],"faits/vue-360":["assets/ui/tour-du-monde.webp","peint"],"faits/parler":["assets/apprendre/respecter-les-locaux.webp","peint"],"faits/respect":["assets/apprendre/respecter-les-locaux.webp","peint"],"actions/voyage":["assets/fiche/sac.webp","peint"],"actions/tribu":["assets/fiche/fete.webp","peint"],"actions/pepites":["assets/fiche/marche.webp","peint"],"actions/vue-360":["assets/ui/tour-du-monde.webp","peint"],"actions/securite":["assets/fiche/bouee.webp","peint"],"actions/raconter":["assets/apprendre/lire-une-vague.webp","peint"],"tribu/fil":["assets/fiche/fete.webp","peint"],"tribu/questions":["assets/ui/jouer-quiz.webp","peint"],"tribu/apprendre":["assets/apprendre/lire-une-vague.webp","peint"],"tribu/pepites":["assets/fiche/marche.webp","peint"],"tribu/raconter":["assets/apprendre/etiquette-line-up.webp","peint"],"tribu/merci":["assets/fiche/accueil.webp","peint"],"tribu/repondre":["assets/apprendre/respecter-les-locaux.webp","peint"],"tribu/signaler":["assets/pictos/pictos/drapeau_attention.webp","plat"],"pepites/manger":["assets/fiche/table.webp","peint"],"pepites/se-changer":["assets/fiche/sac/serviette.webp","peint"],"pepites/coucher-soleil":["assets/fiche/soleil.webp","peint"],"pepites/avec-enfants":["assets/ui/sports/baignade.webp","peint"],"pepites/abri-vent":["assets/fiche/saisons/vent.webp","peint"],"pepites/reparer":["assets/fiche/sur-place/location.webp","peint"],"pepites/secret":["assets/pictos/pictos/cadenas.webp","plat"],"alertes/courant-fort":["assets/pictos/pictos/spirale.webp","plat"],"alertes/baine":["assets/pictos/pictos/wave.webp","plat"],"alertes/rochers":["assets/pictos/pictos/rocher.webp","plat"],"alertes/oursins":["assets/pictos/pictos/oursin.webp","plat"],"alertes/meduses":["assets/pictos/pictos/meduse.webp","plat"],"alertes/foule-tendue":["assets/pictos/pictos/affluence.webp","plat"],"alertes/bateaux":["assets/pictos/pictos/bateau.webp","plat"],"alertes/eau-sale":["assets/pictos/pictos/bouteille.webp","plat"],"alertes/vent-rafaleux":["assets/pictos/pictos/vent.webp","plat"],"alertes/acces-difficile":["assets/pictos/pictos/marche.webp","plat"],"alertes/parking-payant":["assets/pictos/pictos/interdit.webp","plat"],"voyages/nouveau-voyage":["assets/fiche/sac.webp","peint"],"voyages/compte-a-rebours":["assets/fiche/soleil.webp","peint"],"voyages/sac":["assets/fiche/sac.webp","peint"],"voyages/itineraire":["assets/ui/accueil-spots.webp","peint"],"voyages/carnet":["assets/ui/tampon-vague.webp","peint"],"voyages/partager":["assets/fiche/accueil.webp","peint"],"sac/passeport":["assets/fiche/sac.webp","peint"],"sac/gourde":["assets/fiche/sac/gourde.webp","peint"],"sac/creme":["assets/fiche/sac/creme.webp","peint"],"sac/assurance":["assets/fiche/bouee.webp","peint"],"sac/transport":["assets/fiche/panneau.webp","peint"],"sac/hebergement":["assets/fiche/cabane.webp","peint"],"profil/mes-spots":["assets/ui/accueil-spots.webp","peint"],"profil/favoris":["assets/pictos/pictos/coeur.webp","plat"],"profil/carnet-tampons":["assets/ui/tampon-vague.webp","peint"],"profil/reglages":["assets/fiche/sac/lignes.webp","peint"],"profil/langue":["assets/fiche/accueil.webp","peint"],"profil/unites":["assets/fiche/eau.webp","peint"],"profil/parle-nous":["assets/apprendre/respecter-les-locaux.webp","peint"],"profil/donnees":["assets/pictos/pictos/cadenas.webp","plat"],"profil/hors-ligne":["assets/fiche/sac.webp","peint"],"profil/compte":["assets/pictos/pictos/cadenas.webp","plat"],"profil/aide":["assets/fiche/bouee.webp","peint"],"profil/apparence":["assets/fiche/soleil.webp","peint"],"profil/auteurs-masques":["assets/fiche/coutume.webp","peint"],"profil/regles":["assets/fiche/panneau.webp","peint"],"actions/coeur":["assets/pictos/pictos/coeur.webp","plat"],"etats/rien-trouve":["assets/ui/mes-spots-vide.webp","scene"],"etats/vide-voyages":["assets/ui/accueil-spots.webp","scene"],"etats/vide-tribu":["assets/apprendre/etiquette-line-up.webp","scene"],"etats/hors-ligne":["assets/fiche/sac/serviette.webp","scene"],"etats/erreur":["assets/fiche/cabane.webp","scene"],"etats/erreur-serveur":["assets/fiche/cabane.webp","scene"],"etats/erreur-carte":["assets/ui/tour-du-monde.webp","scene"],"etats/profil-sans-favori":["assets/fiche/sac/serviette.webp","scene"],"ui/planete-fin":["assets/ui/tour-du-monde.webp","scene"],"ui/immersion":["assets/ui/sports/plongee.webp","scene"],"scenes/surf":["assets/ui/sports/surf.webp","scene"],"scenes/bodyboard":["assets/ui/sports/bodyboard.webp","scene"],"scenes/baignade":["assets/ui/sports/baignade.webp","scene"],"scenes/paddle":["assets/ui/sports/paddle.webp","scene"],"scenes/kayak":["assets/ui/sports/kayak.webp","scene"],"scenes/snorkeling":["assets/ui/sports/snorkeling.webp","scene"],"scenes/plongee":["assets/ui/sports/plongee.webp","scene"],"scenes/kitesurf":["assets/ui/sports/kitesurf.webp","scene"],"scenes/windsurf":["assets/ui/sports/windsurf.webp","scene"],"scenes/all":["assets/ui/accueil-spots.webp","scene"]}/*@/pictos*/;
+  var PICTOS = /*@pictos*/{"onglets/accueil":["assets/pictos/onglets-app/tab-accueil.webp","medaillon"],"onglets/explorer":["assets/pictos/onglets-app/tab-explorer.webp","medaillon"],"onglets/tribu":["assets/pictos/onglets-app/tab-tribu.webp","medaillon"],"onglets/voyages":["assets/pictos/onglets-app/tab-voyages.webp","medaillon"],"onglets/profil":["assets/pictos/onglets-app/tab-profil.webp","medaillon"],"onglets/accueil-actif":["assets/pictos/onglets-app/tab-accueil.webp","medaillon"],"onglets/explorer-actif":["assets/pictos/onglets-app/tab-explorer.webp","medaillon"],"onglets/tribu-actif":["assets/pictos/onglets-app/tab-tribu.webp","medaillon"],"onglets/voyages-actif":["assets/pictos/onglets-app/tab-voyages.webp","medaillon"],"onglets/profil-actif":["assets/pictos/onglets-app/tab-profil.webp","medaillon"],"envies/vagues":["assets/pictos/envies/vagues.webp","medaillon"],"envies/eau-turquoise":["assets/pictos/envies/eau-turquoise.webp","medaillon"],"envies/en-famille":["assets/pictos/envies/en-famille.webp","medaillon"],"envies/loin-de-tout":["assets/pictos/envies/loin-de-tout.webp","medaillon"],"envies/sous-l-eau":["assets/pictos/envies/sous-l-eau.webp","medaillon"],"envies/du-vent":["assets/pictos/envies/du-vent.webp","medaillon"],"envies/au-calme":["assets/pictos/envies/au-calme.webp","medaillon"],"envies/culture":["assets/pictos/envies/culture.webp","medaillon"],"sports/surf":["assets/pictos/sports/surf.webp","medaillon"],"sports/bodyboard":["assets/pictos/sports/bodyboard.webp","medaillon"],"sports/baignade":["assets/pictos/sports/baignade.webp","medaillon"],"sports/paddle":["assets/pictos/sports/paddle.webp","medaillon"],"sports/kayak":["assets/pictos/sports/kayak.webp","medaillon"],"sports/snorkeling":["assets/pictos/sports/snorkeling.webp","medaillon"],"sports/plongee":["assets/pictos/sports/plongee.webp","medaillon"],"sports/kitesurf":["assets/pictos/sports/kitesurf.webp","medaillon"],"sports/windsurf":["assets/pictos/sports/windsurf.webp","medaillon"],"sports/all":["assets/pictos/sports/all.webp","medaillon"],"niveaux/debutant":["assets/pictos/niveaux/debutant.webp","medaillon"],"niveaux/intermediaire":["assets/pictos/niveaux/intermediaire.webp","medaillon"],"niveaux/expert":["assets/pictos/niveaux/expert.webp","medaillon"],"fiche/conditions":["assets/pictos/fiche/conditions.webp","medaillon"],"fiche/le-coin":["assets/pictos/fiche/le-coin.webp","medaillon"],"fiche/nature":["assets/pictos/fiche/nature.webp","medaillon"],"fiche/securite":["assets/pictos/fiche/securite.webp","medaillon"],"fiche/saisons":["assets/pictos/fiche/saisons.webp","medaillon"],"fiche/preparer":["assets/pictos/fiche/preparer.webp","medaillon"],"chiffres/houle":["assets/pictos/chiffres/houle.webp","medaillon"],"chiffres/vent":["assets/pictos/chiffres/vent.webp","medaillon"],"chiffres/eau":["assets/pictos/chiffres/eau.webp","medaillon"],"chiffres/maree":["assets/pictos/chiffres/maree.webp","medaillon"],"chiffres/danger":["assets/pictos/chiffres/danger.webp","medaillon"],"chiffres/foule":["assets/pictos/chiffres/foule.webp","medaillon"],"chiffres/acces":["assets/fiche/panneau.webp","peint"],"chiffres/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/aeroport":["assets/fiche/sac.webp","peint"],"faits/conduite":["assets/fiche/panneau.webp","peint"],"faits/temperature-eau":["assets/fiche/eau.webp","peint"],"faits/combinaison":["assets/fiche/sac/combinaison.webp","peint"],"faits/saison":["assets/fiche/soleil.webp","peint"],"faits/jauge-danger":["assets/fiche/securite/danger.webp","peint"],"faits/recif":["assets/ui/sports/snorkeling.webp","peint"],"faits/sortie-grotte":["assets/apprendre/la-maree.webp","peint"],"faits/acces":["assets/fiche/panneau.webp","peint"],"faits/bonjour":["assets/fiche/accueil.webp","peint"],"faits/merci":["assets/fiche/accueil.webp","peint"],"faits/a-gouter":["assets/fiche/table.webp","peint"],"faits/la-fete":["assets/fiche/fete.webp","peint"],"faits/la-coutume":["assets/fiche/coutume.webp","peint"],"faits/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/especes":["assets/fiche/dauphin.webp","peint"],"faits/oursin":["assets/pictos/pictos/oursin.webp","plat"],"faits/meduse":["assets/pictos/pictos/meduse.webp","plat"],"faits/requin":["assets/pictos/pictos/requin.webp","plat"],"faits/courant":["assets/apprendre/courants-et-baines.webp","peint"],"faits/vue-360":["assets/ui/tour-du-monde.webp","peint"],"faits/parler":["assets/apprendre/respecter-les-locaux.webp","peint"],"faits/respect":["assets/apprendre/respecter-les-locaux.webp","peint"],"actions/voyage":["assets/pictos/actions/ajouter-voyage.webp","medaillon"],"actions/tribu":["assets/pictos/actions/partager-tribu.webp","medaillon"],"actions/pepites":["assets/pictos/tribu/pepites.webp","medaillon"],"actions/vue-360":["assets/pictos/actions/explorer-360.webp","medaillon"],"actions/securite":["assets/pictos/fiche/securite.webp","medaillon"],"actions/raconter":["assets/pictos/actions/raconter.webp","medaillon"],"tribu/fil":["assets/pictos/tribu/fil.webp","medaillon"],"tribu/questions":["assets/pictos/tribu/questions.webp","medaillon"],"tribu/apprendre":["assets/pictos/tribu/apprendre.webp","medaillon"],"tribu/pepites":["assets/pictos/tribu/pepites.webp","medaillon"],"tribu/raconter":["assets/pictos/tribu/raconter.webp","medaillon"],"tribu/merci":["assets/pictos/tribu/merci.webp","medaillon"],"tribu/repondre":["assets/pictos/tribu/repondre.webp","medaillon"],"tribu/signaler":["assets/pictos/tribu/signaler.webp","medaillon"],"pepites/manger":["assets/pictos/pepites/manger.webp","medaillon"],"pepites/se-changer":["assets/pictos/pepites/se-changer.webp","medaillon"],"pepites/coucher-soleil":["assets/pictos/pepites/coucher-soleil.webp","medaillon"],"pepites/avec-enfants":["assets/pictos/pepites/avec-enfants.webp","medaillon"],"pepites/abri-vent":["assets/pictos/pepites/abri-vent.webp","medaillon"],"pepites/reparer":["assets/pictos/pepites/reparer.webp","medaillon"],"pepites/secret":["assets/pictos/pepites/secret.webp","medaillon"],"alertes/courant-fort":["assets/pictos/pictos/spirale.webp","plat"],"alertes/baine":["assets/pictos/pictos/wave.webp","plat"],"alertes/rochers":["assets/pictos/pictos/rocher.webp","plat"],"alertes/oursins":["assets/pictos/pictos/oursin.webp","plat"],"alertes/meduses":["assets/pictos/pictos/meduse.webp","plat"],"alertes/foule-tendue":["assets/pictos/pictos/affluence.webp","plat"],"alertes/bateaux":["assets/pictos/pictos/bateau.webp","plat"],"alertes/eau-sale":["assets/pictos/pictos/bouteille.webp","plat"],"alertes/vent-rafaleux":["assets/pictos/pictos/vent.webp","plat"],"alertes/acces-difficile":["assets/pictos/pictos/marche.webp","plat"],"alertes/parking-payant":["assets/pictos/pictos/interdit.webp","plat"],"voyages/nouveau-voyage":["assets/pictos/voyages/nouveau-voyage.webp","medaillon"],"voyages/compte-a-rebours":["assets/pictos/voyages/compte-a-rebours.webp","medaillon"],"voyages/sac":["assets/pictos/voyages/sac.webp","medaillon"],"voyages/itineraire":["assets/pictos/voyages/itineraire.webp","medaillon"],"voyages/carnet":["assets/pictos/voyages/carnet.webp","medaillon"],"voyages/partager":["assets/pictos/voyages/partager.webp","medaillon"],"sac/passeport":["assets/fiche/sac.webp","peint"],"sac/gourde":["assets/fiche/sac/gourde.webp","peint"],"sac/creme":["assets/fiche/sac/creme.webp","peint"],"sac/assurance":["assets/fiche/bouee.webp","peint"],"sac/transport":["assets/fiche/panneau.webp","peint"],"sac/hebergement":["assets/fiche/cabane.webp","peint"],"profil/mes-spots":["assets/pictos/profil/mes-spots.webp","medaillon"],"profil/favoris":["assets/pictos/profil/favoris.webp","medaillon"],"profil/carnet-tampons":["assets/pictos/profil/carnet-tampons.webp","medaillon"],"profil/reglages":["assets/pictos/profil/reglages.webp","medaillon"],"profil/langue":["assets/pictos/profil/langue.webp","medaillon"],"profil/unites":["assets/pictos/profil/unites.webp","medaillon"],"profil/parle-nous":["assets/pictos/profil/parle-nous.webp","medaillon"],"profil/donnees":["assets/pictos/profil/donnees.webp","medaillon"],"profil/hors-ligne":["assets/fiche/sac.webp","peint"],"profil/compte":["assets/pictos/pictos/cadenas.webp","plat"],"profil/aide":["assets/fiche/bouee.webp","peint"],"profil/apparence":["assets/fiche/soleil.webp","peint"],"profil/auteurs-masques":["assets/fiche/coutume.webp","peint"],"profil/regles":["assets/fiche/panneau.webp","peint"],"actions/coeur":["assets/pictos/pictos/coeur.webp","plat"],"etats/rien-trouve":["assets/ui/mes-spots-vide.webp","scene"],"etats/vide-voyages":["assets/ui/accueil-spots.webp","scene"],"etats/vide-tribu":["assets/apprendre/etiquette-line-up.webp","scene"],"etats/hors-ligne":["assets/fiche/sac/serviette.webp","scene"],"etats/erreur":["assets/fiche/cabane.webp","scene"],"etats/erreur-serveur":["assets/fiche/cabane.webp","scene"],"etats/erreur-carte":["assets/ui/tour-du-monde.webp","scene"],"etats/profil-sans-favori":["assets/fiche/sac/serviette.webp","scene"],"ui/planete-fin":["assets/ui/tour-du-monde.webp","scene"],"ui/immersion":["assets/ui/sports/plongee.webp","scene"],"scenes/surf":["assets/ui/sports/surf.webp","scene"],"scenes/bodyboard":["assets/ui/sports/bodyboard.webp","scene"],"scenes/baignade":["assets/ui/sports/baignade.webp","scene"],"scenes/paddle":["assets/ui/sports/paddle.webp","scene"],"scenes/kayak":["assets/ui/sports/kayak.webp","scene"],"scenes/snorkeling":["assets/ui/sports/snorkeling.webp","scene"],"scenes/plongee":["assets/ui/sports/plongee.webp","scene"],"scenes/kitesurf":["assets/ui/sports/kitesurf.webp","scene"],"scenes/windsurf":["assets/ui/sports/windsurf.webp","scene"],"scenes/all":["assets/ui/accueil-spots.webp","scene"]}/*@/pictos*/;
 
   /* ---------- Outils ---------- */
   var ECH = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -920,10 +920,20 @@
     var r = D && D.documentElement, mode = ambianceResolue(ambianceLue());
     if (!r || !r.setAttribute) return mode;
     if (r.getAttribute('data-ambiance') !== mode) r.setAttribute('data-ambiance', mode);
-    var m = D.querySelector && D.querySelector('meta[name="theme-color"]');
-    if (m && W.getComputedStyle) { var c = W.getComputedStyle(r).getPropertyValue(mode === 'nuit' ? '--ob-lieu-voile' : '--ob-fond').trim(); if (c) m.setAttribute('content', c); }
+    barreCouleur();
     try { W.dispatchEvent(new W.CustomEvent('ocean:ambiance', { detail: mode })); } catch (e) { /* vieux moteur */ }
     return mode;
+  }
+  /* Barre du navigateur (meta theme-color) : en nuit, le fond du lieu affiché (le plancher sans lieu) ; en Plein soleil,
+     le papier. Seul écrivain de la balise après le rideau (activity-theme.js passe par ici). */
+  function barreCouleur() {
+    var r = D && D.documentElement, m = D && D.querySelector && D.querySelector('meta[name="theme-color"]');
+    if (!r || !m || !r.getAttribute) return '';
+    var mode = r.getAttribute('data-ambiance'), c = '';
+    if (mode === 'nuit') c = (typeof lieuPose !== 'undefined' && lieuPose.fond) || gammeLieu(PLANCHER).fond;
+    else if (W.getComputedStyle) c = W.getComputedStyle(r).getPropertyValue('--ob-fond').trim();
+    if (c && m.getAttribute('content') !== c) m.setAttribute('content', c);
+    return c;
   }
   function ambiance(choix) {
     if (choix === undefined) return ambianceLue();
@@ -934,9 +944,10 @@
   }
   ambiance.resolue = function () { return ambianceResolue(ambianceLue()); };
   ambiance.poser = ambiancePoser;
+  ambiance.barre = barreCouleur;
   ambiance.CLE = AMB_CLE;
 
-  var PLANCHER = { h: 209, s: 0.66, plancher: true };
+  var PLANCHER = { h: 209, s: 0.6, plancher: true };
   function hsl2rgb(h, s, l) {
     h = ((h % 360) + 360) % 360 / 360;
     function f(n) { var k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }
@@ -975,73 +986,71 @@
     for (var x = l; x > bas; x -= 0.005) { var c = hsl2rgb(h, s, x); if (rapport(SABLE, c) >= mini) return c; }
     return hsl2rgb(h, s, bas);
   }
-  /* Lecture d'une image déjà réduite (RGBA, largeur w, hauteur h) : pic de la mer, pic de la végétation. */
+  /* Lecture d'une image déjà réduite (RGBA, largeur w, hauteur h) : la MOITIÉ BASSE seulement (le ciel ne compte pas),
+     chaque pixel pondéré par sa saturation (au carré : la mer, la jungle, le couchant pèsent, le sable pâle et le gris
+     presque pas). Histogramme de 72 cases de 5°, lissé ; on garde le pic et la moyenne circulaire à ± 30° autour de lui.
+     Renvoie { h, s, part } (part : poids moyen par pixel, pour reconnaître une photo terne) ou null. */
   function lirePixels(px, w, h) {
-    var N = 36, bins = [], sat = [], tot = 0, k;
+    var N = 72, bins = [], sat = [], tot = 0, n = 0, k;
     for (k = 0; k < N; k++) { bins.push(0); sat.push(0); }
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-      var i = (y * w + x) * 4, v = rgb2hsv(px[i], px[i + 1], px[i + 2]);
-      if (v[2] < 0.12 || v[2] > 0.985 || v[1] < 0.12) continue;
-      var yy = y / h, p = Math.pow(v[1], 1.2) * Math.sqrt(v[2]) * (yy < 0.33 ? 0.25 : 0.5 + 1.5 * (yy - 0.33) / 0.67);
-      var b = Math.floor(v[0] / 10) % N; bins[b] += p; sat[b] += p * v[1]; tot += p;
+    for (var y = Math.floor(h / 2); y < h; y++) for (var x = 0; x < w; x++) {
+      var i = (y * w + x) * 4, v = rgb2hsv(px[i], px[i + 1], px[i + 2]); n++;
+      if (v[2] < 0.1 || v[1] < 0.1 || (v[2] > 0.97 && v[1] < 0.2)) continue;
+      var p = v[1] * v[1] * Math.min(1, v[2] / 0.35);
+      var b = Math.floor(v[0] / 5) % N; bins[b] += p; sat[b] += p * v[1]; tot += p;
     }
-    function pic(lo, hi) {
-      var best = -1, bw = 0;
-      for (var k2 = 0; k2 < N; k2++) {
-        var c = k2 * 10 + 5; if (c < lo || c > hi) continue;
-        var s3 = bins[(k2 + N - 1) % N] * 0.5 + bins[k2] + bins[(k2 + 1) % N] * 0.5;
-        if (s3 > bw) { bw = s3; best = k2; }
-      }
-      if (best < 0 || !tot) return null;
-      var ax = 0, ay = 0, ss = 0, ww = 0;
-      [-1, 0, 1].forEach(function (o) {
-        var k3 = (best + o + N) % N, a = (k3 * 10 + 5) * Math.PI / 180, wk = o ? 0.5 : 1;
-        ax += Math.cos(a) * bins[k3] * wk; ay += Math.sin(a) * bins[k3] * wk; ss += sat[k3] * wk; ww += bins[k3] * wk;
-      });
-      var hh = Math.atan2(ay, ax) * 180 / Math.PI; if (hh < 0) hh += 360;
-      return { h: hh, s: ww ? ss / ww : 0.4, part: bw / tot };
+    if (!n || !tot) return null;
+    var best = 0, bw = -1;
+    for (k = 0; k < N; k++) {
+      var s5 = 0;
+      for (var o = -3; o <= 3; o++) s5 += bins[(k + o + N) % N] * (1 - Math.abs(o) / 4);
+      if (s5 > bw) { bw = s5; best = k; }
     }
-    return { mer: pic(150, 250), vert: pic(75, 150) };
+    var ax = 0, ay = 0, ss = 0, ww = 0;
+    for (var o2 = -6; o2 <= 6; o2++) {
+      var k3 = (best + o2 + N) % N, a = (k3 * 5 + 2.5) * Math.PI / 180;
+      ax += Math.cos(a) * bins[k3]; ay += Math.sin(a) * bins[k3]; ss += sat[k3]; ww += bins[k3];
+    }
+    var hh = Math.atan2(ay, ax) * 180 / Math.PI; if (hh < 0) hh += 360;
+    return { h: hh, s: ww ? ss / ww : 0, part: tot / n };
   }
-  /* Choix de la teinte : la mer d'abord, la végétation sinon, le plancher en dernier. Trois familles nettes : LAGON
-     (mer cyan, peu de végétation : turquoise 176° à 184°, fond un peu plus lumineux), JUNGLE (côte verte : émeraude
-     ~166°), MER PROFONDE (bleu nuit 183° à 224°). */
+  /* Choix de la teinte : celle de la photo, arrondie à 5° (même image, même teinte, quelle que soit la largeur de
+     l'écran). Photo terne (poids moyen trop faible : gris, brume, noir et blanc) : le plancher bleu océan. */
   function choisirTeinte(t) {
-    var p;
-    if (t && t.mer && t.mer.part > 0.1) p = t.mer;
-    else if (t && t.vert && t.vert.part > 0.18) p = { h: 176 - (150 - Math.min(150, t.vert.h)) * 0.05, s: t.vert.s };
-    else return PLANCHER;
-    var vs = t.vert ? t.vert.part : 0, kv = Math.max(0, Math.min(0.9, (vs - 0.12) * 10));
-    var lagon = kv < 0.3 ? Math.max(0, Math.min(1, (192 - p.h) / 12)) : 0, h;
-    if (lagon > 0) h = Math.max(176, Math.min(184, 178 + (p.h - 175) * 0.4)) * lagon + (196 + (p.h - 196) * 2.2) * (1 - lagon);
-    else { h = Math.max(183, Math.min(224, 196 + (p.h - 196) * 2.2)); h = h + (166 - h) * kv; }
-    return { h: h, s: p.s, kv: kv, lagon: lagon };
+    if (!t || !(t.part >= 0.03)) return PLANCHER;
+    return { h: rangerTeinte(t.h), s: t.s };
   }
-  /* Gamme d'un lieu : voile (le plus sombre), fond (bas de page), haut (sous la photo : plus clair et plus cyan),
-     carte, carte-2, filet, sable-2 (texte secondaire relevé au contraste). Luminosité du fond : plancher 15 %,
-     plafond 21 %. Une teinte hors de la bande océane (violet, rouge, ocre) retombe sur le plancher. */
-  var L_FOND_MIN = 0.15, L_FOND_MAX = 0.19, S_MIN = 0.56, H_FOND_MIN = 195, H_FOND_MAX = 212;
+  /* La végétation au soleil tire vers le jaune-vert (50° à 150°) : en nuit, elle donnerait un olive boueux. On la
+     ramène vers l'émeraude (150° à 165°), la couleur qu'on lit sur une côte de jungle. Arrondi à 5°. */
+  function rangerTeinte(h) {
+    h = ((h % 360) + 360) % 360;
+    if (h >= 50 && h < 150) h = 150 + (h - 50) * 0.15;
+    return (Math.round(h / 5) * 5) % 360;
+  }
+  /* Gamme d'un lieu : voile (le plus sombre), fond (bas de page), haut (sous la photo : plus clair), carte, carte-2,
+     filet, sable-2 (texte secondaire relevé au contraste). La teinte est celle de la photo (émeraude, turquoise,
+     aubergine, brun chaud…) ; saturation bornée entre 38 et 60 %, luminosité du fond entre 11 et 17 % : une couleur
+     perceptible, jamais grise ni criarde, toujours sous un texte sable lisible. */
+  var L_FOND_MIN = 0.11, L_FOND_MAX = 0.17, S_MIN = 0.38, S_MAX = 0.6;
   function gammeLieu(c) {
     c = c || PLANCHER;
-    var h = c.h, kv = c.kv || 0, lg = c.lagon || 0;
-    if (!(h >= 160 && h <= 230)) { h = PLANCHER.h; kv = 0; lg = 0; }
-    /* La teinte du lieu vit surtout dans la bande sous la photo (« haut ») ; le fond, les cartes et le voile restent
-       dans le bleu océan (195° à 212°, ~#0e2a44) : jamais d'indigo ni d'ardoise, jamais de vert. */
-    var hf = Math.max(H_FOND_MIN, Math.min(H_FOND_MAX, h));
-    var s = Math.max(S_MIN + 0.08 * kv + 0.06 * lg, Math.min(0.8, (c.s || 0) * 1.05 + 0.08 * kv));
-    var bleu = Math.max(0, Math.min(1, (h - 200) / 17));
-    var hHaut = Math.max(176, Math.min(206, h + (186 - h) * (0.45 + 0.22 * bleu)));
-    var lf = Math.max(L_FOND_MIN, Math.min(L_FOND_MAX, 0.15 + 0.03 * lg + 0.005 * kv));
+    var h = ((c.h % 360) + 360) % 360, pl = !!c.plancher;
+    var s = pl ? 0.6 : Math.max(S_MIN, Math.min(S_MAX, (c.s || 0) * 0.95));
+    /* Teintes chaudes (rouge, orange, brun, aubergine) : un peu plus sombres, sinon elles tournent au marron terne. */
+    var chaud = h < 70 || h > 290;
+    var lf = pl ? 0.155 : chaud ? 0.13 : 0.145;
+    lf = Math.max(L_FOND_MIN, Math.min(L_FOND_MAX, lf));
     var g = {
-      voile: hsl2rgb(hf, s, lf - 0.075), fond: hsl2rgb(hf, s, lf), haut: null,
-      /* Cartes : le sable (texte) y garde 4,8:1 et les couleurs d'état 4,5:1, quelle que soit la photo. */
-      carte: surfaceLisible(hf, s * 0.86, lf + 0.05, lf, 7.8), carte2: surfaceLisible(hf, s * 0.8, lf + 0.095, lf, 6.8), filet: hsl2rgb(hf, s * 0.55, lf + 0.23)
+      voile: hsl2rgb(h, s, Math.max(0.05, lf - 0.075)), fond: hsl2rgb(h, s, lf), haut: null,
+      /* Cartes : le sable (texte) y garde 7,8:1 et 6,8:1, quelle que soit la photo. */
+      carte: surfaceLisible(h, s * 0.9, lf + 0.05, lf, 7.8), carte2: surfaceLisible(h, s * 0.85, lf + 0.095, lf, 6.8), filet: hsl2rgb(h, s * 0.6, lf + 0.23)
     };
     /* Sous la photo : le plus clair possible, mais le sable y garde 5:1 (titres et pastilles posés sur cette bande). */
-    var sh = Math.min(0.82, s + 0.08 + 0.08 * bleu);
-    for (var lh = lf + 0.11; lh > lf; lh -= 0.005) { g.haut = hsl2rgb(hHaut, sh, lh); if (rapport(SABLE, g.haut) >= 5) break; }
+    var sh = Math.min(0.7, s + 0.08);
+    var hh = h >= 195 && h <= 235 ? h - (h - 195) * 0.5 : h; /* bleu profond : la bande sous la photo tire vers le cyan de la mer */
+    for (var lh = lf + 0.13; lh > lf; lh -= 0.005) { g.haut = hsl2rgb(hh, sh, lh); if (rapport(SABLE, g.haut) >= 5) break; }
     g.sable2 = sableLeve([g.haut, g.fond, g.carte, g.carte2]);
-    var out = { teinte: Math.round(h), saturation: Math.round(s * 100) / 100, luminosite: Math.round(lf * 1000) / 1000, plancher: !!c.plancher };
+    var out = { teinte: Math.round(h), saturation: Math.round(s * 100) / 100, luminosite: Math.round(lf * 1000) / 1000, plancher: pl };
     Object.keys(g).forEach(function (k) { out[k] = hexDe(g[k]); });
     return out;
   }
@@ -1051,8 +1060,8 @@
     var c = typeof coul === 'string' ? rgbDe(coul) : coul;
     if (!c) return gammeLieu(PLANCHER);
     var v = rgb2hsv(c[0], c[1], c[2]);
-    if (v[1] < 0.12 || v[2] < 0.08) return gammeLieu(PLANCHER);
-    return gammeLieu(choisirTeinte({ mer: v[0] >= 150 && v[0] <= 250 ? { h: v[0], s: v[1], part: 1 } : null, vert: v[0] >= 75 && v[0] < 150 ? { h: v[0], s: v[1], part: 1 } : null }));
+    if (v[1] < 0.12 || v[2] < 0.08 || (v[2] > 0.97 && v[1] < 0.2)) return gammeLieu(PLANCHER);
+    return gammeLieu({ h: rangerTeinte(v[0]), s: v[1] });
   }
   var LIEU_VARS = ['voile', 'fond', 'haut', 'carte', 'carte2', 'filet', 'sable2'];
   var teinteCache = {}, teinteCle = '', attenteImg = [], lieuPose = {};
@@ -1063,6 +1072,7 @@
     LIEU_VARS.forEach(function (k) { if (lieuPose[k] !== g[k]) { r.style.setProperty('--ob-lieu-' + k, g[k]); lieuPose[k] = g[k]; } });
     r.setAttribute('data-lieu', g.plancher ? 'plancher' : 'h' + g.teinte);
     teinteCle = cle || '';
+    barreCouleur();
     return g;
   }
   function imageDe(cible) {
@@ -1070,14 +1080,12 @@
     if (cible.tagName === 'IMG') return cible;
     return cible.querySelector ? cible.querySelector('img') : null;
   }
+  /* L'image ENTIÈRE (pas le cadrage affiché, qui change avec la largeur de l'écran), réduite à 48 x 64 : même photo,
+     même teinte, à 390 comme à 430 px. */
   function lireImage(img) {
     var cv = D.createElement('canvas'), w = 48, h = 64; cv.width = w; cv.height = h;
     var cx = cv.getContext('2d', { willReadFrequently: true }); if (!cx) return null;
-    var nw = img.naturalWidth, nh = img.naturalHeight, bw = img.clientWidth || nw, bh = img.clientHeight || nh;
-    var k = Math.max(bw / nw, bh / nh), sw = Math.min(nw, bw / k), sh = Math.min(nh, bh / k);
-    var pos = ((img.isConnected && W.getComputedStyle ? W.getComputedStyle(img).objectPosition : '') || '50% 50%').split(' ');
-    function pc(v) { return /%$/.test(v) ? parseFloat(v) / 100 : v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? 1 : 0.5; }
-    cx.drawImage(img, (nw - sw) * pc(pos[0]), (nh - sh) * pc(pos[1] || '50%'), sw, sh, 0, 0, w, h);
+    cx.drawImage(img, 0, 0, w, h); /* forme à 5 arguments : l'image entière, même avec srcset (naturalWidth y est corrigé de la densité) */
     return lirePixels(cx.getImageData(0, 0, w, h).data, w, h); /* SecurityError si l'image vient d'ailleurs : repli plus bas */
   }
   /* OBKit.teinte(img | élément | null) : calcule (ou relit du cache) la gamme du lieu et la pose sur <html>. Image
@@ -1120,7 +1128,7 @@
   teinte.pixels = function (px, w, h) { return gammeLieu(choisirTeinte(lirePixels(px, w, h))); };
   teinte.plancher = function () { return gammeLieu(PLANCHER); };
   teinte.rapport = function (a, b) { return rapport(rgbDe(a), rgbDe(b)); };
-  teinte.BORNES = { saturation: S_MIN, fondMin: L_FOND_MIN, fondMax: L_FOND_MAX, teinteMin: H_FOND_MIN, teinteMax: H_FOND_MAX };
+  teinte.BORNES = { saturation: S_MIN, saturationMax: S_MAX, fondMin: L_FOND_MIN, fondMax: L_FOND_MAX };
   /* Quel lieu est à l'écran : la photo du haut de l'accueil (diapositive affichée), la photo de la fiche ; ailleurs, le
      plancher (Tribu, Voyages, Profil, Explorer n'ont pas un lieu unique). Lu au changement d'écran, au défilement de
      la rangée de photos de l'accueil (une image par geste, après l'arrêt) et au chargement de ces photos. Ne fait rien
@@ -1136,14 +1144,36 @@
     }
     return null;
   }
-  var suiviAttente = 0;
+  /* Démarrage : la teinte du premier lieu est posée SOUS le rideau (étape « teinte » de OceanBoot), sans délai ni
+     transition (html.ob-booting coupe les transitions) : rien ne change de couleur après la levée. Plafond de 2,5 s :
+     une photo qui ne vient pas ne retient jamais le rideau (le plancher reste). */
+  var suiviAttente = 0, B0 = W.OceanBoot, teinteAttendue = false;
+  function teinteFaite() { if (teinteAttendue) { teinteAttendue = false; try { B0.done('teinte'); } catch (e) { /* rideau ancien */ } } }
   function suivreLieu() {
+    var go = function () {
+      suiviAttente = 0;
+      if (D.documentElement.getAttribute('data-ambiance') !== 'nuit') { teinteFaite(); return; }
+      var cible = lieuAffiche(), scr = D.body && D.body.getAttribute('data-screen');
+      /* Accueil pas encore monté sous le rideau : on attend sa photo (écouteur « load » plus bas). */
+      if (!cible && teinteAttendue && (scr === 'home' || !scr)) return;
+      if (teinte(cible)) teinteFaite();
+    };
+    if (teinteAttendue) { if (suiviAttente && W.clearTimeout) W.clearTimeout(suiviAttente); suiviAttente = 0; go(); return; }
     if (suiviAttente) return;
-    var go = function () { suiviAttente = 0; if (D.documentElement.getAttribute('data-ambiance') !== 'nuit') return; teinte(lieuAffiche()); };
     suiviAttente = W.setTimeout ? W.setTimeout(go, 90) : (go(), 0);
+  }
+  /* Barre d'onglets : sa largeur (place de Poulpy, ui-tabbar.css et ambiance.css) ne glisse qu'au changement d'onglet,
+     jamais au démarrage ni quand Poulpy se masque seul sur un écran déjà affiché. */
+  var glisse = 0;
+  function ongletGlisse() {
+    var r = D.documentElement; if (!r || !r.classList || (W.OceanBoot && !W.OceanBoot.lifted)) return;
+    r.classList.add('ob-onglet-glisse'); W.clearTimeout(glisse);
+    glisse = W.setTimeout(function () { r.classList.remove('ob-onglet-glisse'); }, 400);
   }
   function demarrerLieu() {
     if (!W.addEventListener || !D.body) return;
+    W.addEventListener('ocean:navigate', ongletGlisse);
+    if (B0 && B0.wait && !B0.lifted) { teinteAttendue = true; B0.wait('teinte'); if (W.setTimeout) W.setTimeout(teinteFaite, 2500); }
     W.addEventListener('ocean:navigate', suivreLieu);
     W.addEventListener('ocean:ambiance', suivreLieu);
     D.addEventListener('scroll', function (e) { if (e.target && e.target.matches && e.target.matches('#home [data-ac-slides]')) suivreLieu(); }, { capture: true, passive: true });

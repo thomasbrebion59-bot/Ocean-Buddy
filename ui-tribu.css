@@ -80,7 +80,7 @@
 .ocean-v2 .obt-who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent}
 .ocean-v2 button.obt-who{cursor:pointer}
 .ocean-v2 .obt-avatar{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--obt-wash);
-  color:var(--t-main);font:800 16px/1 var(--display)}
+  color:var(--t-main-texte);font:800 16px/1 var(--display)}
 .ocean-v2 .obt-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .ocean-v2 .obt-avatar.is-anon::after{content:"";width:18px;height:18px;background:var(--obt-soft);-webkit-mask:var(--obt-i-people) center/contain no-repeat;mask:var(--obt-i-people) center/contain no-repeat}
 .ocean-v2 .obt-who-id{display:grid;gap:2px;min-width:0}
@@ -137,6 +137,6 @@ html[lang]:not([lang="fr"]) .ocean-v2 .obt-conseil::after{content:"”"}
 .ocean-v2 .obt-merci-ic{--obt-ic:var(--obt-i-merci);width:18px;height:18px}
 .ocean-v2 .obt-merci-n:empty{display:none}
 .ocean-v2 .obt-merci-n{font-variant-numeric:tabular-nums;color:var(--obt-soft)}
-.ocean-v2 .obt-merci.is-on{color:var(--t-main)}
+.ocean-v2 .obt-merci.is-on{color:var(--t-main-texte)}
 
 @media (prefers-reduced-motion:reduce){.ocean-v2 .obt-btn:active{transform:none}}

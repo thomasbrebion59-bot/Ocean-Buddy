@@ -8,12 +8,12 @@
 .hf-top{margin:0 0 4px}
 .hf-search{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:0 0 12px;padding:8px 18px;border:1px solid var(--t-line);border-radius:999px;cursor:pointer;text-align:left;
   background:var(--t-card);color:var(--t-ink);box-shadow:0 10px 30px -14px color-mix(in srgb,var(--t-shadow) 45%,transparent),0 1px 2px color-mix(in srgb,var(--t-shadow) 6%,transparent)}
-.hf-search svg{width:22px;height:22px;flex:none;color:var(--t-main)}
+.hf-search svg{width:22px;height:22px;flex:none;color:var(--t-main-texte)}
 .hf-search span{display:grid;gap:1px;min-width:0}
 .hf-search b{font:750 16px/1.2 var(--body)}
 .hf-search small{font:500 13px/1.25 var(--body);color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hf-search:active{transform:scale(.98)}
-.hf-search:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.hf-search:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 /* Ancienne section « Quelle aventure aujourd’hui ? » : remplacée par la rangée d’activités ci-dessous. */
 #home .poulpy-activities{display:none!important}
 /* L’ancienne barre « Ton activité » (bas de l’onglet Aujourd’hui) ferait doublon avec la rangée du haut. Masquée par CSS
@@ -35,7 +35,7 @@
 .hf-act[aria-checked="true"] .hf-act-ic::before{background:var(--t-card)}
 .hf-act[aria-checked="true"] .hf-act-ok{display:block}
 .hf-act:active{transform:scale(.96)}
-.hf-act:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.hf-act:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.hf-act,.hf-act-ic,.hf-act-ic::before{transition:none}}
 .reduce-motion .hf-act,.reduce-motion .hf-act-ic,.reduce-motion .hf-act-ic::before{transition:none}
 .hf-hero{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--as-r-xl,28px);background:var(--t-deep);aspect-ratio:4/5;min-height:430px;max-height:600px;box-shadow:0 26px 60px -30px color-mix(in srgb,var(--t-shadow) 75%,transparent)}
@@ -89,7 +89,7 @@
   box-shadow:0 14px 30px -18px color-mix(in srgb,var(--t-shadow) 60%,transparent);transition:transform .25s cubic-bezier(.32,1.28,.42,1)}
 .hf-rail.big .hf-card{flex-basis:78%;max-width:320px;aspect-ratio:3/4}
 .hf-card:active{transform:scale(.97)}
-.hf-card:focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
+.hf-card:focus-visible{outline:3px solid var(--t-main-texte);outline-offset:3px}
 .hf-card img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 .hf-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 40%,color-mix(in srgb,var(--t-scrim) 82%,transparent) 100%)}
 .hf-card-tx{position:absolute;left:14px;right:14px;bottom:14px}
@@ -151,7 +151,7 @@ html[data-act] #home .as-large p{color:var(--t-deep)}
 .hf-fy{position:relative;display:flex;align-items:center;gap:12px;height:84px;box-sizing:border-box;padding:8px 50px 8px 8px;border:1px solid var(--t-line);border-radius:var(--as-r-m,16px);
   background:var(--t-card);color:var(--t-ink);cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 20px -16px color-mix(in srgb,var(--t-shadow) 55%,transparent);transition:transform .2s}
 .hf-fy:active{transform:scale(.985)}
-.hf-fy:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
+.hf-fy:focus-visible{outline:3px solid var(--t-main-texte);outline-offset:2px}
 .hf-fy>img{flex:none;width:68px;height:68px;border-radius:var(--as-r-s,12px);object-fit:cover;background:var(--t-tint)}
 .hf-fy-tx{flex:1;min-width:0;display:grid;gap:2px}
 .hf-fy-tx b{font:800 16px/1.2 var(--body);color:var(--t-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

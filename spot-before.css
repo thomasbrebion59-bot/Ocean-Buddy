@@ -45,7 +45,7 @@
 #detail .db-call{background:var(--t-danger);border-color:var(--t-danger);color:var(--t-on-alert)}
 #detail .db-nocall{align-self:center;font-size:12px;color:var(--t-ink2)}
 #detail .db-btn:active{transform:scale(.97)}
-#detail .db-btn:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .db-btn:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 
 /* ---------- Doublons retirés ---------- */
 /* ♥ : seulement dans la barre d’actions du bas ; le partage prend sa place sur la photo. */
@@ -108,7 +108,7 @@
 .ob-retry::before{content:"";position:absolute;left:-4px;right:-4px;top:-13px;bottom:-13px}
 .ob-retry[hidden]{display:none}
 .ob-retry:active{transform:scale(.97)}
-.ob-retry:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.ob-retry:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 /* En tête de l’onglet Conditions (ligne de 16,5 px) : le bouton tient dans la ligne, la tête ne grandit pas. */
 .cond-head .ob-retry{height:16px;padding:0 9px;font-size:11px;line-height:14px}
 /* Case étroite (« Ton créneau », ou espagnol) : le bouton passe sous « Indisponible » sans espace entre les deux lignes,

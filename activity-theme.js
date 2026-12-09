@@ -36,7 +36,9 @@
       }
       if(id){root.dataset.act=id;root.style.setProperty('--act-scene',`url("assets/transitions/${id}.webp?v=4")`);}
       else{delete root.dataset.act;root.style.removeProperty('--act-scene');}
-      if(meta)meta.content=id?COLORS[id]:'#fef9eb';
+      /* Ambiance posée (toujours, depuis le lot Ambiance) : la barre suit l'ambiance et le lieu (OBKit.ambiance.barre),
+         jamais le crème du sport : sinon on écrasait le choix du rideau. */
+      if(meta){if(root.hasAttribute('data-ambiance')){try{window.OBKit&&OBKit.ambiance&&OBKit.ambiance.barre&&OBKit.ambiance.barre();}catch(_){}}else meta.content=id?COLORS[id]:'#fef9eb';}
     }
     chip(id);
   }

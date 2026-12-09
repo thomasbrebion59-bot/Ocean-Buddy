@@ -93,8 +93,8 @@
   .ocean-v2 .nav .n-community[hidden]{display:none!important}
   .ocean-v2 .nav .sidebar-community>svg{width:16px;height:16px;flex:none}
   .ocean-v2 .nav .sidebar-community .mobile-label{display:none}
-  .ocean-v2 .nav .sidebar-community:hover{color:var(--t-main)}
-  .ocean-v2 .nav .sidebar-community.active,.ocean-v2 .nav .sidebar-community[aria-current=page]{color:var(--t-main);font-weight:700}
+  .ocean-v2 .nav .sidebar-community:hover{color:var(--t-main-texte)}
+  .ocean-v2 .nav .sidebar-community.active,.ocean-v2 .nav .sidebar-community[aria-current=page]{color:var(--t-main-texte);font-weight:700}
   /* Plus de sur-titre en capitales au-dessus des quatre entrées (« Ton terrain de jeu », posé par design.js). */
   .ocean-v2 .nav .sidebar-label{display:none}
 }
@@ -105,7 +105,7 @@
 .ocean-v2 #community .community-hero{padding:0 2px;border-radius:0;background:none;box-shadow:none;color:var(--t-ink)}
 .ocean-v2 #community .community-hero h1{margin:0 0 8px;font:800 34px/1.05 var(--body);letter-spacing:-.8px;text-transform:none;color:var(--t-ink)}
 .ocean-v2 #community .community-hero h1 br{display:none}
-.ocean-v2 #community .community-hero h1 b{margin-left:.24em;color:var(--t-main)}
+.ocean-v2 #community .community-hero h1 b{margin-left:.24em;color:var(--t-main-texte)}
 .ocean-v2 #community .community-hero p{max-width:none;font:400 var(--ui-text)/1.45 var(--body);color:var(--ui-soft)}
 .ocean-v2 #community .community-panel{border:0;border-radius:var(--ui-radius);background:var(--ui-surface);box-shadow:inset 0 0 0 1px var(--ui-hair)}
 .ocean-v2 #community .community-panel :is(h2,h3){margin:0 0 10px;font:800 var(--ui-title)/1.1 var(--display);letter-spacing:-.02em;text-transform:none;color:var(--t-ink)}

@@ -19,7 +19,7 @@
 .ocean-v2 .tv-card{min-width:0;border-radius:var(--ui-radius);background:var(--ui-surface,var(--t-card));box-shadow:inset 0 0 0 1px var(--ui-hair);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1)}
 .ocean-v2 .tv-card:active{transform:scale(.985)}
 .ocean-v2 .tv-open{display:grid;grid-template-columns:clamp(92px,27vw,124px) minmax(0,1fr) auto;column-gap:14px;align-items:center;width:100%;margin:0;padding:10px 14px 10px 10px;border:0;border-radius:var(--ui-radius);background:none;color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ocean-v2 .tv-open:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px}
+.ocean-v2 .tv-open:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:-2px}
 .ocean-v2 .tv-photo{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;object-fit:cover;background:var(--ui-hair)}
 .ocean-v2 .tv-body{display:grid;gap:6px;min-width:0}
 .ocean-v2 .tv-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:800 18px/1.2 var(--body);letter-spacing:-.01em;color:var(--t-ink);overflow:hidden;overflow-wrap:anywhere}
@@ -65,7 +65,7 @@
 .ocean-v2 .tv-idea-tx{position:absolute;z-index:1;left:12px;right:10px;bottom:11px;display:grid;gap:3px}
 .ocean-v2 .tv-idea-tx b{font:800 17px/1.12 var(--body);letter-spacing:-.01em;text-wrap:balance}
 .ocean-v2 .tv-idea-tx small{font:600 13px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ocean-v2 .tv-idea:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px}
+.ocean-v2 .tv-idea:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:-2px}
 @media(hover:hover){.ocean-v2 .tv-idea:hover>img{transform:scale(1.05)}}
 
 /* Sans voyage : une carte qui invite, « Nouveau voyage » en premier. */

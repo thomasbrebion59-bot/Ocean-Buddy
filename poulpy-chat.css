@@ -69,7 +69,7 @@
 .ocean-v2 #chatSheet .msg.user .bubble2{border:0;border-radius:18px 18px 6px 18px;background:var(--t-main);color:var(--t-on-main)}
 .ocean-v2 #chatSheet .bubble2 p{margin:0}
 .ocean-v2 #chatSheet .bubble2 p+p,.ocean-v2 #chatSheet .bubble2 ul+p{margin-top:8px}
-.ocean-v2 #chatSheet .bubble2 b{color:var(--t-main);font-weight:750}
+.ocean-v2 #chatSheet .bubble2 b{color:var(--t-main-texte);font-weight:750}
 .ocean-v2 #chatSheet .pc-facts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}
 .ocean-v2 #chatSheet .pc-facts li{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--t-line) 70%,transparent);font-size:14.5px;line-height:1.42}
 .ocean-v2 #chatSheet .pc-facts li b{display:block;font-size:13px;line-height:1.3;color:var(--t-ink2);font-weight:700}
@@ -99,11 +99,11 @@
 .ocean-v2 #chatSheet .pc-card-tx b{font-size:15.5px;line-height:1.2;font-weight:750;color:var(--t-ink)}
 .ocean-v2 #chatSheet .pc-card-tx small{font-size:13px;line-height:1.3;color:var(--t-ink2)}
 .ocean-v2 #chatSheet .pc-card-tags{font-size:12.5px;line-height:1.3;color:var(--t-ink2)}
-.ocean-v2 #chatSheet .pc-card-line{font-size:13px;line-height:1.3;font-weight:650;color:var(--t-main)}
+.ocean-v2 #chatSheet .pc-card-line{font-size:13px;line-height:1.3;font-weight:650;color:var(--t-main-texte)}
 
 /* ---------- Boutons d’action ---------- */
 .ocean-v2 #chatSheet .pc-actions{display:flex;flex-wrap:wrap;gap:8px}
-.ocean-v2 #chatSheet .pc-act{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid var(--t-main);border-radius:14px;background:transparent;color:var(--t-main);
+.ocean-v2 #chatSheet .pc-act{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid var(--t-main-texte);border-radius:14px;background:transparent;color:var(--t-main-texte);
   font:700 14px/1.2 var(--body);text-decoration:none;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ocean-v2 #chatSheet .pc-act:first-child{border-color:var(--t-cta);background:var(--t-cta);color:var(--t-cta-ink)}
 .ocean-v2 #chatSheet .pc-act.is-call{border-color:var(--t-danger);background:var(--t-danger);color:var(--t-on-alert)}
@@ -116,7 +116,7 @@
 /* ---------- Suggestions ---------- */
 .ocean-v2 #chatSheet .chat-quick{flex:0 0 auto;display:flex;gap:8px;padding:8px 14px 10px;overflow-x:auto;background:var(--t-page);scrollbar-width:none}
 .ocean-v2 #chatSheet .chat-quick[hidden]{display:none}
-.ocean-v2 #chatSheet .chat-quick .qchip{flex:0 0 auto;min-height:42px;padding:10px 15px;border:1px solid var(--t-line);border-radius:21px;background:var(--t-card);color:var(--t-main);
+.ocean-v2 #chatSheet .chat-quick .qchip{flex:0 0 auto;min-height:42px;padding:10px 15px;border:1px solid var(--t-line);border-radius:21px;background:var(--t-card);color:var(--t-main-texte);
   font:650 14px/1.2 var(--body);white-space:nowrap;box-shadow:none;cursor:pointer}
 .ocean-v2 #chatSheet .chat-quick .qchip:active{background:var(--t-tint);transform:scale(.97)}
 /* v19, neuvième passe : une rangée plus large que l’écran se voit défiler (mesuré à 375 et 390 px : la deuxième puce coupée net au

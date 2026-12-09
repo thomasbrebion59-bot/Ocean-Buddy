@@ -304,7 +304,7 @@ test('interrupteurs des réglages : un curseur qui glisse en transform, le rail 
   assert.match(rule(sw), /appearance:none/); assert.match(rule(sw), /transition:background-color \.2s ease/);
   assert.match(rule(sw + '::before'), /transition:transform var\(--ob-t-release\) var\(--ob-spring\)/);
   assert.match(rule(sw + ':checked::before'), /^transform:translate3d\(18px,0,0\)$/);
-  assert.match(rule(sw + ':focus-visible'), /outline:2px solid var\(--t-main\)/, 'repère au clavier gardé');
+  assert.match(rule(sw + ':focus-visible'), /outline:2px solid var\(--t-main-texte\)/, 'repère au clavier gardé');
   assert.match(read('index.html'), /<label class="set-toggle"><span>Réduire les animations<\/span><input type="checkbox" id="setReduce"/, 'la case reste une vraie case à cocher');
 });
 

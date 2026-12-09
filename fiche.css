@@ -60,7 +60,7 @@
 /* Sans niveau choisi : un bouton court en pastille, le même dans Conditions, Prévisions et Sécurité (spot-before.js,
    levelButton) ; ni bordure ni grand cadre. Dans Prévisions, il suit le libellé « Ton meilleur jour ». */
 html .ocean-v2 #detail .db-level{display:inline-flex;align-items:center;gap:8px;width:auto;max-width:100%;min-height:44px;margin:0;padding:10px 18px;box-sizing:border-box;
-  border:0;border-radius:999px;background:var(--fiche-wash);color:var(--t-main);font:700 var(--fiche-label)/1.25 var(--body);text-align:start;white-space:normal}
+  border:0;border-radius:999px;background:var(--fiche-wash);color:var(--t-main-texte);font:700 var(--fiche-label)/1.25 var(--body);text-align:start;white-space:normal}
 html .ocean-v2 #detail .db-level::after{margin-left:0;margin-inline-start:2px}
 #detail .fx-level-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px}
 /* Section repliable : la même tête dans tous les onglets (replis.js). Une ligne posée sur le fond, sans cadre ni bordure :
@@ -68,14 +68,14 @@ html .ocean-v2 #detail .db-level::after{margin-left:0;margin-inline-start:2px}
 html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head{min-height:48px;margin:6px 0 0;padding:4px 0;border:0;border-radius:0;background:none}
 html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head .obf-tx b{font:600 var(--fiche-text)/1.3 var(--body);color:var(--t-ink)}
 html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head .obf-tx small{font:400 var(--fiche-note)/1.35 var(--body);color:var(--fiche-soft);white-space:normal;overflow:visible;text-overflow:clip}
-html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head .obf-chev{width:30px;height:30px;background:var(--fiche-wash);color:var(--t-main)}
+html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head .obf-chev{width:30px;height:30px;background:var(--fiche-wash);color:var(--t-main-texte)}
 html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head[aria-expanded="true"]{margin-bottom:10px}
 html .ocean-v2 #detail :is(.dcat,.fx-notes) .obf-head[aria-expanded="true"] .obf-chev{background:var(--t-main);color:var(--t-on-main)}
 /* Lien d’action discret (« Toutes les prévisions »). */
-#detail .fx-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 2px;border:0;background:none;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#detail .fx-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 2px;border:0;background:none;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main-texte);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #detail .fx-more::after{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
 [dir=rtl] #detail .fx-more::after{transform:rotate(-135deg)}
-#detail .fx-more:focus-visible,#detail .fx-alert:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+#detail .fx-more:focus-visible,#detail .fx-alert:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 /* Alerte : danger élevé, phrase entière, jamais coupée. Première ligne : les points, le niveau, le lien. */
 #detail .fx-alert{display:grid;gap:5px;width:100%;box-sizing:border-box;margin:0 0 20px;padding:11px 14px 12px;border:0;border-radius:var(--fiche-radius);
   background:color-mix(in srgb,var(--t-danger) 9%,var(--t-card));color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -107,7 +107,7 @@ html #detail #detailHero .hero-more>b{display:none}
 .ocean-v2 #detail .dtabs{gap:22px;min-height:50px;margin-bottom:18px;align-items:stretch;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
 .ocean-v2 #detail .dtabs::-webkit-scrollbar{display:none}
 .ocean-v2 #detail .dtab{flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;gap:7px;min-height:50px;padding:0 1px;font:500 16px/1 var(--body);letter-spacing:0;color:var(--fiche-soft)!important;white-space:nowrap}
-.ocean-v2 #detail .dtab.active{font-weight:700;color:var(--t-main)!important}
+.ocean-v2 #detail .dtab.active{font-weight:700;color:var(--t-main-texte)!important}
 .ocean-v2 #detail .dtab.active::after{height:3px;border-radius:3px 3px 0 0}
 #detail .dtab-dots{display:inline-flex;gap:3px}
 #detail .dtab-dots[hidden]{display:none}
@@ -205,9 +205,9 @@ html .ocean-v2 #detail .fx-slot .db-level{margin:4px 0 0}
 #detail .fx7-row{border-bottom:1px solid var(--fiche-hair)}
 #detail .fx7-btn{width:100%;min-height:46px;margin:0;padding:0 8px;border:0;background:none;color:var(--t-ink);text-align:start;cursor:pointer;
   font:500 var(--fiche-label)/1.2 var(--body);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
-#detail .fx7-btn:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px;border-radius:12px}
+#detail .fx7-btn:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:-2px;border-radius:12px}
 #detail .fx7-day{font-weight:700;white-space:nowrap}
-#detail .fx7-btn .wx-sky{justify-self:center;color:var(--t-main)}
+#detail .fx7-btn .wx-sky{justify-self:center;color:var(--t-main-texte)}
 #detail .fx7-btn .wx-sky svg{width:22px;height:22px}
 #detail .fx7-c{text-align:end;white-space:nowrap}
 #detail .fx7-wave{font-weight:700}
@@ -280,7 +280,7 @@ html .ocean-v2 #detail .dcat[data-cat="securite"]>:is(.block,.spot-safety-live,.
 #detail .fx-danger .fx-note{display:block}
 /* Sans niveau choisi : un bouton court en pastille (sans bordure ni grand cadre), qui ouvre le choix du niveau. */
 html .ocean-v2 #detail #dDanger .sx-level{display:inline-flex;align-items:center;gap:8px;width:auto;max-width:100%;min-height:44px;margin:0;padding:10px 18px;box-sizing:border-box;
-  border:0;border-radius:999px;background:var(--fiche-wash);color:var(--t-main);font:700 var(--fiche-label)/1.25 var(--body);text-align:start;white-space:normal}
+  border:0;border-radius:999px;background:var(--fiche-wash);color:var(--t-main-texte);font:700 var(--fiche-label)/1.25 var(--body);text-align:start;white-space:normal}
 html .ocean-v2 #detail #dDanger .sx-level::after{margin-left:0;margin-inline-start:2px}
 
 /* Urgences : une carte. Le libellé, le numéro en grand et le bouton rouge « Appeler le {numéro} » sur une rangée, puis
@@ -304,7 +304,7 @@ html .ocean-v2 #detail .sx-urg #dEmergMore .sc-sea{margin:2px 0 0;font:inherit;c
 html .ocean-v2 #detail .sx-urg #dSea{grid-row:3}
 html .ocean-v2 #detail .sx-urg #dEmergMore[hidden],html .ocean-v2 #detail .sx-urg #dEmergChecked[hidden]{display:none}
 html .ocean-v2 #detail .sx-urg #dRescue{grid-column:1 / -1;grid-row:5;justify-self:start;display:inline-flex;align-items:center;gap:9px;width:auto;min-width:0;min-height:44px;margin:6px 0 0;padding:0 2px;
-  border:0;border-radius:0;background:none;box-shadow:none;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-main);text-align:start;cursor:pointer}
+  border:0;border-radius:0;background:none;box-shadow:none;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-main-texte);text-align:start;cursor:pointer}
 html .ocean-v2 #detail .sx-urg #dRescue .uic{width:20px;height:20px;flex:none;padding:0;background:none;color:currentColor}
 html .ocean-v2 #detail .sx-urg #dEmergChecked{grid-column:1 / -1;grid-row:6;margin:0;font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
 
@@ -383,7 +383,7 @@ html .ocean-v2 #detail .dcat[data-cat="securite"]>.safety-block{grid-template-co
 html .ocean-v2 #detail .sx-urg:has(#dCall:not([hidden])) :is(.sc-lab,.sc-num){display:none}
 html .ocean-v2 #detail .sx-urg #dRescue{grid-row:1;justify-self:stretch;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:60px;margin:0 0 10px;padding:8px 14px 8px 10px;border-radius:var(--fiche-radius);background:var(--fiche-wash);color:var(--t-ink);font:700 var(--fiche-text)/1.25 var(--body)}
 html .ocean-v2 #detail .sx-urg #dRescue>img{display:block;width:44px;height:44px;object-fit:contain}
-html .ocean-v2 #detail .sx-urg #dRescue::after{content:"";width:8px;height:8px;margin-inline-end:4px;border-top:2px solid var(--t-main);border-right:2px solid var(--t-main);transform:rotate(45deg)}
+html .ocean-v2 #detail .sx-urg #dRescue::after{content:"";width:8px;height:8px;margin-inline-end:4px;border-top:2px solid var(--t-main-texte);border-right:2px solid var(--t-main-texte);transform:rotate(45deg)}
 html .ocean-v2 #detail .sx-urg .sc-lab{grid-row:2}
 html .ocean-v2 #detail .dcat[data-cat="securite"] .sx-urg .sc-num{grid-row:3}
 html .ocean-v2 #detail .sx-urg #dCall{grid-column:1 / -1;grid-row:4;min-height:58px;gap:12px;font-size:calc(var(--fiche-text) * 1.22);font-weight:800}
@@ -410,7 +410,7 @@ html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"] h4{text-align:cen
 html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-steps{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px}
 html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:4px;text-align:center}
 html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step-tx b{font-size:var(--fiche-note);line-height:1.25}
-html .ocean-v2 #detail #sdRip .sx-step-art{display:none;width:100%;max-width:72px;height:auto;color:var(--t-main)}
+html .ocean-v2 #detail #sdRip .sx-step-art{display:none;width:100%;max-width:72px;height:auto;color:var(--t-main-texte)}
 html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step-art{display:block}
 html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-step-n{width:22px;height:22px}
 html .ocean-v2 #detail #sdRip .sd-rip-part[data-rip="rip-out"]:not(.is-detail) .sx-steps-more{justify-self:center;margin:4px auto 0}
@@ -480,12 +480,12 @@ html .ocean-v2 #detail .dcat[data-cat="infos"] .field-tip .carnet-unverified{fon
 html .ocean-v2 #detail .dcat[data-cat="infos"][data-open~="spot"]>.field-tip[data-in-geste]{display:none!important}
 #detail .sg-cult{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;min-height:56px;margin:0;padding:12px 16px 12px 14px;box-sizing:border-box;
   border:0;border-radius:var(--fiche-radius);background:var(--fiche-wash);color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#detail .sg-cult::after{content:"";width:8px;height:8px;margin-inline-end:4px;border-top:2px solid var(--t-main);border-right:2px solid var(--t-main);transform:rotate(45deg)}
+#detail .sg-cult::after{content:"";width:8px;height:8px;margin-inline-end:4px;border-top:2px solid var(--t-main-texte);border-right:2px solid var(--t-main-texte);transform:rotate(45deg)}
 [dir=rtl] #detail .sg-cult::after{transform:rotate(-135deg)}
 #detail .sg-cult-static{cursor:default}
 #detail .sg-cult-static::after{content:none}
-#detail .sg-cult:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
-#detail .sg-cult .fx-ic{color:var(--t-main)}
+#detail .sg-cult:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
+#detail .sg-cult .fx-ic{color:var(--t-main-texte)}
 #detail .sg-cult-tx{display:grid;gap:3px;min-width:0}
 #detail .sg-cult-tx>b{font:700 var(--fiche-text)/1.25 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
 #detail .sg-cult-bits{display:flex;flex-wrap:wrap;gap:2px 12px;font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
@@ -514,14 +514,14 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>:is(#spotVideoPanel,#spotAreaMap)
 html .ocean-v2 #detail .dcat[data-cat="infos"] :is(#spotVideoPanel .experience-heading b,#spotAreaMap .area-map-heading h3){margin:0 0 4px;font:800 calc(var(--fiche-title) * .8)/1.1 var(--display);letter-spacing:-.02em;color:var(--t-ink)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotVideoPanel .experience-heading i{margin:0;font:400 var(--fiche-note)/1.4 var(--body);font-style:normal;color:var(--fiche-soft)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotVideoPanel .experience-video-search{min-height:56px;border:0;border-radius:var(--fiche-radius);background:var(--fiche-wash);color:var(--t-ink)}
-html .ocean-v2 #detail .dcat[data-cat="infos"] #spotVideoPanel .experience-video-search>span:first-child{background:var(--t-card);color:var(--t-main)}
+html .ocean-v2 #detail .dcat[data-cat="infos"] #spotVideoPanel .experience-video-search>span:first-child{background:var(--t-card);color:var(--t-main-texte)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotVideoPanel .experience-video-search b{font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-ink)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotVideoPanel .experience-video-search small{font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotAreaMap .area-map-heading p{max-width:none;font:400 var(--fiche-text)/1.45 var(--body);color:var(--t-ink)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotAreaMap .area-map-canvas{margin-top:12px;margin-inline:0;border:0;border-radius:var(--fiche-radius)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotAreaMap .area-map-legend{font:600 var(--fiche-note)/1.3 var(--body);color:var(--t-ink)}
 html .ocean-v2 #detail .dcat[data-cat="infos"] #spotAreaMap .area-map-footer{display:grid;gap:4px;justify-content:start;font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
-html .ocean-v2 #detail .dcat[data-cat="infos"] #spotAreaMap .area-map-footer a{display:inline-flex;align-items:center;min-height:44px;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-main)}
+html .ocean-v2 #detail .dcat[data-cat="infos"] #spotAreaMap .area-map-footer a{display:inline-flex;align-items:center;min-height:44px;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-main-texte)}
 
 /* « J’ai surfé ici » (ou son équivalent), en bas de l’onglet : un bouton large, texte entier. */
 html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;width:100%;min-height:52px;margin:16px 0 8px;padding:10px 18px;box-sizing:border-box;
@@ -587,7 +587,7 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail #dSeasons .sd-rose b{font:700 var(--fiche-text)/1.3 var(--body);color:var(--t-ink)}
 #detail #dSeasons .sd-rose span{font:400 var(--fiche-note)/1.45 var(--body);color:var(--fiche-soft)}
 #detail #dSeasons .sd-table{margin:0 0 6px;border:0;border-radius:var(--fiche-radius);background:var(--fiche-wash)}
-#detail #dSeasons .sd-table summary{min-height:44px;padding:0 14px;font:700 var(--fiche-label)/1.2 var(--body);color:var(--t-main)}
+#detail #dSeasons .sd-table summary{min-height:44px;padding:0 14px;font:700 var(--fiche-label)/1.2 var(--body);color:var(--t-main-texte)}
 #detail #dSeasons .sd-table tbody th{background:var(--fiche-wash)}
 /* Sources des normales : visibles, en note. */
 #detail #dSeasons>.sd-src{margin:16px 0 0;font:400 var(--fiche-note)/1.5 var(--body);color:var(--fiche-soft)}
@@ -603,7 +603,7 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail #dSeasons .sd-act[aria-pressed="true"]{background:var(--t-main);color:var(--t-on-main)}
 #detail #dSeasons .sd-act.is-only{cursor:default}
 #detail #dSeasons .sd-act :is(img,svg){flex:none;width:26px!important;height:26px!important;margin:0;border-radius:50%}
-#detail #dSeasons .sd-act:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail #dSeasons .sd-act:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 #detail #dSeasons .sd-cal{margin:0 0 6px}
 #detail #dSeasons .sd-year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end}
 #detail #dSeasons .sd-cell.sd-mbar{display:grid;grid-template-rows:96px auto;align-items:end;justify-items:center;gap:5px;height:auto;min-width:0;margin:0;padding:4px 1px 5px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--fiche-soft);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:none}
@@ -619,7 +619,7 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail #dSeasons .sd-mbar.now>span{font-weight:800;color:var(--t-ink)}
 #detail #dSeasons .sd-cell.sd-mbar.sel{box-shadow:inset 0 0 0 1.5px var(--t-ink)}
 #detail #dSeasons .sd-mbar.sel>span{color:var(--t-ink);font-weight:700}
-#detail #dSeasons .sd-mbar:focus-visible{outline:2px solid var(--t-main);outline-offset:1px}
+#detail #dSeasons .sd-mbar:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:1px}
 @media (hover:hover){#detail #dSeasons .sd-mbar:hover>i{filter:brightness(1.06)}}
 #detail #dSeasons .sd-cal .sd-legend{justify-content:center;gap:6px 18px;margin:10px 0 0;padding:0}
 #detail #dSeasons .sd-cal .sd-legend i{width:11px;height:11px;border-radius:50%;background:var(--sd-b0)}
@@ -650,7 +650,7 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail #dSeasons .sd-reading.has-art{padding-bottom:0}
 #detail #dSeasons .sd-reading>.sd-art{grid-column:1 / -1;align-self:end;display:block;width:calc(100% + 18px);height:42px;margin:6px -9px 0;object-fit:cover;object-position:50% 78%;transform:scale(1.28);transform-origin:50% 72%;pointer-events:none;-webkit-user-select:none;user-select:none}
 #detail #dSeasons .sd-month>.sd-suit{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:var(--fiche-wash)}
-#detail #dSeasons .sd-suit>:is(.sd-suit-ic,.sd-suit-art){grid-row:1 / span 2;width:46px;height:46px;padding:9px;box-sizing:border-box;border-radius:50%;background:var(--t-card);color:var(--t-main)}
+#detail #dSeasons .sd-suit>:is(.sd-suit-ic,.sd-suit-art){grid-row:1 / span 2;width:46px;height:46px;padding:9px;box-sizing:border-box;border-radius:50%;background:var(--t-card);color:var(--t-main-texte)}
 #detail #dSeasons .sd-suit>.sd-suit-art{padding:0;object-fit:cover}
 #detail #dSeasons .sd-month>.sd-suit b{font:600 var(--fiche-text)/1.3 var(--body)}
 
@@ -694,13 +694,13 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 /* Y aller : les aéroports en lignes alignées (code, nom, distance), le vol, la source ; le détail du pays replié. */
 #detail .dcat[data-cat="activites"] .sd-airports{display:grid;gap:12px;margin:0 0 4px;padding:0;list-style:none}
 #detail .dcat[data-cat="activites"] .sd-airports li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:baseline;column-gap:12px;padding:0;border:0}
-#detail .dcat[data-cat="activites"] .sd-iata,#detail .dcat[data-cat="activites"] .sd-airports li.first .sd-iata{min-width:0;padding:0;border-radius:0;background:none;text-align:start;font:700 var(--fiche-label)/1.3 var(--body);letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--t-main)}
+#detail .dcat[data-cat="activites"] .sd-iata,#detail .dcat[data-cat="activites"] .sd-airports li.first .sd-iata{min-width:0;padding:0;border-radius:0;background:none;text-align:start;font:700 var(--fiche-label)/1.3 var(--body);letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--t-main-texte)}
 #detail .dcat[data-cat="activites"] .sd-ap{display:grid;gap:1px;min-width:0}
 #detail .dcat[data-cat="activites"] .sd-ap b{font:600 var(--fiche-text)/1.3 var(--body);color:var(--t-ink);white-space:normal;overflow:visible;overflow-wrap:anywhere}
 #detail .dcat[data-cat="activites"] .sd-ap small{font:400 var(--fiche-note)/1.35 var(--body);color:var(--fiche-soft)}
 #detail .dcat[data-cat="activites"] .sd-km{font:600 var(--fiche-text)/1.3 var(--body);font-variant-numeric:tabular-nums;color:var(--t-ink);text-align:end;white-space:nowrap}
 #detail .dcat[data-cat="activites"] .sd-km em{font:400 var(--fiche-note)/1.3 var(--body);color:var(--fiche-soft);white-space:normal}
-#detail .dcat[data-cat="activites"] #dGo>.sd-link{margin:4px 0 0;padding:0 2px;background:none;border-radius:0;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main)}
+#detail .dcat[data-cat="activites"] #dGo>.sd-link{margin:4px 0 0;padding:0 2px;background:none;border-radius:0;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main-texte)}
 #detail .dcat[data-cat="activites"] #dGo>.sd-src{margin:2px 0 0}
 #detail .dcat[data-cat="activites"] #dGo>.obf-head{order:0}
 #detail .dcat[data-cat="activites"] .sd-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin:2px 0 12px}
@@ -727,7 +727,7 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail .px-place>b{font:700 var(--fiche-text)/1.3 var(--body);color:var(--t-ink)}
 #detail .px-place>p{margin:2px 0 0;color:var(--t-ink)}
 #detail .px-place-links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:0}
-#detail .px-place-links a{display:inline-flex;align-items:center;min-height:44px;font:700 var(--fiche-note)/1.2 var(--body);color:var(--t-main);text-decoration:none}
+#detail .px-place-links a{display:inline-flex;align-items:center;min-height:44px;font:700 var(--fiche-note)/1.2 var(--body);color:var(--t-main-texte);text-decoration:none}
 #detail #guideAround .px-src{margin:8px 0 0}
 #detail #guideAround .guide-around-fallback{display:grid;gap:10px}
 #detail #fieldNearbyBlock .field-section-heading{display:block;margin:0 0 10px}
@@ -739,13 +739,13 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail .dcat[data-cat="activites"] .field-nearby-card>span{display:grid;align-content:start;gap:2px;padding:10px 11px 12px}
 #detail .dcat[data-cat="activites"] .field-nearby-card b{margin:0;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-ink)}
 #detail .dcat[data-cat="activites"] .field-nearby-card small{margin:0;font:400 var(--fiche-note)/1.3 var(--body);color:var(--fiche-soft)}
-#detail .dcat[data-cat="activites"] .field-nearby-card .guide-from{margin-top:4px;padding:0;background:none;border-radius:0;font:600 var(--fiche-note)/1.3 var(--body);color:var(--t-main)}
+#detail .dcat[data-cat="activites"] .field-nearby-card .guide-from{margin-top:4px;padding:0;background:none;border-radius:0;font:600 var(--fiche-note)/1.3 var(--body);color:var(--t-main-texte)}
 
 /* Matériel et cours : deux cartes à toucher, puis les zones du spot. */
 .ocean-v2 #detail .dcat[data-cat="activites"]>.field-local{display:block}
 #detail .dcat[data-cat="activites"] .field-local-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
 #detail .dcat[data-cat="activites"] .field-local-links a{display:block;min-height:0;padding:13px 14px;border:0;color:var(--t-ink);text-decoration:none}
-#detail .dcat[data-cat="activites"] .field-local-links b{display:block;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-main)}
+#detail .dcat[data-cat="activites"] .field-local-links b{display:block;font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-main-texte)}
 #detail .dcat[data-cat="activites"] .field-local-links small{display:block;margin-top:3px;font:400 var(--fiche-note)/1.35 var(--body);color:var(--fiche-soft)}
 .ocean-v2 #detail .dcat[data-cat="activites"]>.field-local>.fx-note{margin:0;max-width:none;font:400 var(--fiche-note)/1.4 var(--body)}
 .ocean-v2 #detail .dcat[data-cat="activites"]>#dZonesBlock{margin-top:calc(var(--fiche-gap) * -.4)}
@@ -798,14 +798,14 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail .dcat[data-cat="activites"] .field-check>span{display:grid;gap:1px;min-width:0}
 #detail .dcat[data-cat="activites"] .field-check b{font:600 var(--fiche-text)/1.35 var(--body);color:var(--t-ink)}
 .ocean-v2 #detail .dcat[data-cat="activites"] .field-check small{display:block;margin:0;max-width:none;font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
-#detail .dcat[data-cat="activites"] .field-check-go{justify-self:start;min-height:44px;margin:2px 0 0;padding:0;border:0;background:none;font:700 var(--fiche-note)/1.2 var(--body);color:var(--t-main);text-decoration:underline;text-underline-offset:3px}
+#detail .dcat[data-cat="activites"] .field-check-go{justify-self:start;min-height:44px;margin:2px 0 0;padding:0;border:0;background:none;font:700 var(--fiche-note)/1.2 var(--body);color:var(--t-main-texte);text-decoration:underline;text-underline-offset:3px}
 /* Ton carnet : la note de l’utilisateur, toujours en vue. */
 #detail .dcat[data-cat="activites"] .field-notebook{display:grid;gap:8px;margin:0 0 4px;padding:0;border:0;background:none}
 #detail .dcat[data-cat="activites"] .notebook-heading{display:block;margin:0}
 #detail .dcat[data-cat="activites"] .notebook-heading .fx-title{margin:0}
 #detail .dcat[data-cat="activites"] .field-notebook label{font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
 #detail .dcat[data-cat="activites"] .field-notebook textarea{box-sizing:border-box;width:100%;min-height:96px;padding:12px 14px;border:1px solid var(--fiche-hair);border-radius:var(--fiche-radius);background:var(--fiche-wash);color:var(--t-ink);font:400 var(--fiche-text)/1.45 var(--body);resize:vertical}
-#detail .dcat[data-cat="activites"] .field-notebook textarea:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .dcat[data-cat="activites"] .field-notebook textarea:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 #detail .dcat[data-cat="activites"] .notebook-footer{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font:400 var(--fiche-note)/1.35 var(--body);color:var(--fiche-soft)}
 #detail .dcat[data-cat="activites"] .notebook-footer>*{flex:0 1 auto;width:auto;margin:0}
 #detail .dcat[data-cat="activites"] .notebook-footer>#spotNoteCount{flex:none;font-variant-numeric:tabular-nums}
@@ -816,7 +816,7 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail .dcat[data-cat="activites"] .field-address dt{font:600 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
 #detail .dcat[data-cat="activites"] .field-address dd{font:600 var(--fiche-note)/1.4 var(--body);color:var(--t-ink)}
 #detail .dcat[data-cat="activites"] .field-address .field-level-note{margin:6px 0;font:400 var(--fiche-note)/1.4 var(--body);color:var(--fiche-soft)}
-#detail .dcat[data-cat="activites"] .field-address .field-map-link{display:inline-flex;align-items:center;min-height:40px;font:700 var(--fiche-label)/1.2 var(--body);color:var(--t-main)}
+#detail .dcat[data-cat="activites"] .field-address .field-map-link{display:inline-flex;align-items:center;min-height:40px;font:700 var(--fiche-label)/1.2 var(--body);color:var(--t-main-texte)}
 #detail .dcat[data-cat="activites"] .field-address .field-source{margin-top:4px;padding-top:0;border:0}
 
 /* fin de la section Préparer (ne rien écrire entre ces deux lignes de séparation)
@@ -858,10 +858,10 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail .dcat[data-cat="faune"] .sd-sp>div{padding:8px 0 0;gap:1px}
 #detail .dcat[data-cat="faune"] .sd-sp b{font:600 var(--fiche-label)/1.25 var(--body);color:var(--t-ink)}
 #detail .dcat[data-cat="faune"] .sd-sp i{font:400 var(--fiche-note)/1.3 var(--body);font-style:italic;color:var(--fiche-soft)}
-#detail .dcat[data-cat="faune"] .sd-sp small{margin:2px 0 0;font:600 var(--fiche-note)/1.3 var(--body);color:var(--t-main)}
+#detail .dcat[data-cat="faune"] .sd-sp small{margin:2px 0 0;font:600 var(--fiche-note)/1.3 var(--body);color:var(--t-main-texte)}
 #detail .dcat[data-cat="faune"] .sd-credit{padding:2px 0 0;font:400 var(--fiche-note)/1.35 var(--body);color:var(--fiche-soft)}
 #detail .dcat[data-cat="faune"] .sd-iucn{font:600 var(--fiche-note)/1.1 var(--body)}
-#detail .dcat[data-cat="faune"] #dWild>.sd-link{margin:0;padding:0 2px;background:none;border-radius:0;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main)}
+#detail .dcat[data-cat="faune"] #dWild>.sd-link{margin:0;padding:0 2px;background:none;border-radius:0;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main-texte)}
 #detail .dcat[data-cat="faune"] #dWild>.sd-src{margin:4px 0 0}
 /* Espèces typiques de la zone : le bloc se pose sur le fond ; la zone en intertitre, sans bandeau ni pastilles. */
 .ocean-v2 #detail .dcat[data-cat="faune"]>.block{margin:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none}
@@ -898,7 +898,7 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 /* La pastille « À préserver » ou « Prudence » sur la photo : à la taille d’une note, lisible. */
 .ocean-v2 #detail .dcat[data-cat="faune"] .bio-badge{padding:4px 9px;font:600 var(--fiche-note)/1.2 var(--body)}
 .ocean-v2 #detail .dcat[data-cat="faune"] .bio-grid{gap:18px 12px}
-.ocean-v2 #detail .dcat[data-cat="faune"] .bio-more{width:auto;margin:6px 0 0;padding:0 2px;min-height:44px;border:0;border-radius:0;background:none;box-shadow:none;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main);text-align:start}
+.ocean-v2 #detail .dcat[data-cat="faune"] .bio-more{width:auto;margin:6px 0 0;padding:0 2px;min-height:44px;border:0;border-radius:0;background:none;box-shadow:none;font:700 var(--fiche-label)/1 var(--body);color:var(--t-main-texte);text-align:start}
 /* Préserver ce spot : l’enjeu, puis les gestes en liste simple et leur bouton. */
 .ocean-v2 #detail .dcat[data-cat="preserver"] .nx-pres{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
 #detail .dcat[data-cat="preserver"] .nx-pres-e{margin:0 0 16px}
@@ -909,9 +909,9 @@ html .ocean-v2 #detail .dcat[data-cat="infos"]>#dLogBtn :is(svg,img,.spico){flex
 #detail .dcat[data-cat="preserver"] .pres-do{position:relative;display:inline-flex;gap:8px;min-height:36px;margin:8px 0 0;padding:0 14px;border:0;background:var(--fiche-wash);color:var(--t-ink);cursor:pointer}
 /* La pastille reste à 36 px de haut ; sa zone à toucher fait 44 px. */
 #detail .dcat[data-cat="preserver"] .pres-do::after{content:"";position:absolute;inset:-4px 0}
-#detail .dcat[data-cat="preserver"] .pres-do .nx-xp{font-weight:600;color:var(--t-main)}
+#detail .dcat[data-cat="preserver"] .pres-do .nx-xp{font-weight:600;color:var(--t-main-texte)}
 #detail .dcat[data-cat="preserver"] .pres-do.done{background:color-mix(in srgb,var(--t-ok) 14%,var(--t-card));color:var(--t-ok);cursor:default}
-#detail .dcat[data-cat="preserver"] .pres-do:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .dcat[data-cat="preserver"] .pres-do:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 
 /* fin de la section Nature (ne rien écrire entre ces deux lignes de séparation)
    ----------------------------------------------------------------------------------------------------- */
@@ -996,7 +996,7 @@ html .ocean-v2 #detail .fx-notes[hidden],#detail .fx-notes-zone[hidden]{display:
 #detail .gl-tiles.gl-n1{grid-template-columns:minmax(0,1fr)}
 #detail .gl-tile{position:relative;display:grid;align-content:start;min-width:0;min-height:156px;margin:0;padding:12px 12px 0;border:0;border-radius:var(--fiche-radius);background:var(--fiche-wash);color:var(--t-ink);font:inherit;text-align:start;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease}
 #detail .gl-tile:active{transform:scale(.97)}
-#detail .gl-tile:focus-visible,#detail .gl-card-go button:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .gl-tile:focus-visible,#detail .gl-card-go button:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 #detail .gl-tile-tx{position:relative;z-index:1;display:grid;gap:2px;min-width:0}
 #detail .gl-tile .fx-label{font-size:var(--fiche-note);line-height:1.25}
 #detail .gl-big{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px}
@@ -1014,7 +1014,7 @@ html .ocean-v2 #detail .fx-notes[hidden],#detail .fx-notes-zone[hidden]{display:
    elle est nette. La carte laisse toujours voir le bord de la suivante (environ 60 à 75 px) : on devine qu’on peut glisser. */
 #detail .gl-card{flex:0 0 min(330px,calc(100% - 56px));min-width:0;box-sizing:border-box;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:12px;row-gap:2px;align-content:start;padding:12px 12px 4px;border-radius:var(--fiche-radius);background:var(--fiche-wash);overflow:hidden;scroll-snap-align:start}
 #detail .gl-card>.gl-illu,#detail .gl-card-go .gl-illu{grid-column:1;grid-row:1 / span 2;width:104px;height:104px;aspect-ratio:1;object-fit:cover;margin:0 0 8px;border-radius:14px}
-#detail #guideLive .gl-picto{display:grid;place-items:center;box-sizing:border-box;mix-blend-mode:normal;color:var(--t-main);background:var(--t-tint);border:1px solid var(--t-line)}
+#detail #guideLive .gl-picto{display:grid;place-items:center;box-sizing:border-box;mix-blend-mode:normal;color:var(--t-main-texte);background:var(--t-tint);border:1px solid var(--t-line)}
 #detail .gl-picto svg{width:54%;height:auto;aspect-ratio:1;display:block}
 #detail .gl-picto .s{fill:var(--t-acc)}
 #detail .gl-picto .sun{fill:var(--t-acc);stroke:none}
@@ -1029,7 +1029,7 @@ html .ocean-v2 #detail .fx-notes[hidden],#detail .fx-notes-zone[hidden]{display:
 #detail .gl-zone{display:block;margin:-4px 0 10px}
 #detail .gl-card .gl-when{font-weight:600;color:var(--t-ink);margin-top:2px}
 #detail .gl-fact-src{align-self:end;display:block;min-height:44px;box-sizing:border-box;padding:13px 0 12px;font:400 var(--fiche-note)/1.3 var(--body);color:var(--fiche-soft);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-#detail .gl-fact-src:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .gl-fact-src:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 #detail .gl-zone-src{margin:0;padding:0;list-style:none}
 #detail .gl-card-go{padding:0}
 /* Fait avec son illustration propre (23 nov., choix du fondateur) : la grande image en tête, sur toute la largeur de la
@@ -1043,7 +1043,7 @@ html .ocean-v2 #detail .fx-notes[hidden],#detail .fx-notes-zone[hidden]{display:
 #detail .gl-big-card>:is(small,a){grid-column:1}
 #detail .gl-card-go button{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:12px;row-gap:2px;align-content:start;grid-column:1 / -1;grid-row:1 / -1;box-sizing:border-box;width:100%;height:100%;margin:0;padding:12px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease}
 #detail .gl-card-go button:active{transform:scale(.97)}
-#detail .gl-card-go b{color:var(--t-main)}
+#detail .gl-card-go b{color:var(--t-main-texte)}
 /* Budget sur place : l’échelle situe le prix de la nuit parmi tous les spots du guide. */
 #detail .gl-scale{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 0 6px;font:400 var(--fiche-note)/1.2 var(--body);color:var(--fiche-soft)}
 #detail .gl-track{position:relative;display:block;height:10px;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--t-main) 16%,var(--t-card)),var(--t-main))}
@@ -1086,13 +1086,13 @@ body.reduce-motion #detail :is(.gl-tile,.gl-card-go button){transition:none}
 #detail .gl-place{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;column-gap:10px;height:100%;box-sizing:border-box;min-height:74px;padding:12px;border-radius:var(--fiche-radius);
   background:var(--fiche-wash);color:var(--t-ink);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .18s ease}
 #detail .gl-place:active{transform:scale(.97)}
-#detail .gl-place:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
-#detail .gl-place-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--t-card);color:var(--t-main)}
+#detail .gl-place:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
+#detail .gl-place-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--t-card);color:var(--t-main-texte)}
 #detail .gl-place-ic svg{width:20px;height:20px}
 #detail .gl-place-tx{display:grid;gap:2px;min-width:0}
 #detail .gl-place-tx b{font:700 var(--fiche-label)/1.25 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
 #detail .gl-place-tx small{font:400 var(--fiche-note)/1.3 var(--body);color:var(--fiche-soft)}
-#detail .gl-place-tx .gl-place-d{color:var(--t-main);font-weight:600}
+#detail .gl-place-tx .gl-place-d{color:var(--t-main-texte);font-weight:600}
 #detail .gl-osm{margin:8px 0 0}
 #detail .gl-osm a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){#detail .gl-place{transition:none}}
@@ -1188,7 +1188,7 @@ html .ocean-v2 #detail #detailHero>.htxt,html .ocean-v2 #detail #detailHero>.dfa
 #detail .px-med span{max-width:100%;overflow-wrap:anywhere;text-align:center}
 #detail .px-med:active img{transform:scale(.95)}
 #detail .px-med img{transition:transform .18s ease}
-#detail .px-med:focus-visible{outline:2px solid var(--t-main);outline-offset:4px;border-radius:12px}
+#detail .px-med:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:4px;border-radius:12px}
 @media(min-width:701px){#detail .px-meds{grid-template-columns:repeat(6,minmax(0,110px));gap:18px}#detail .px-med img{max-width:92px}#detail .px-med{font-size:var(--fiche-label)}}
 /* Indices sur les médaillons (spot-before.js) : points de danger sur Sécurité ; « Top en novembre », « Bon », « Possible »
    ou « Peu favorable » sur Saisons, pour le sport choisi, seulement quand les normales existent. Une pastille posée sur le
@@ -1214,7 +1214,7 @@ html .ocean-v2 #detail #detailHero>.htxt,html .ocean-v2 #detail #detailHero>.dfa
 #detail .px-fav.on svg{fill:currentColor}
 #detail .px-trip{padding:0 16px!important;background:var(--ob-cobalt,var(--t-main));color:var(--t-on-main)}
 #detail .px-trip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#detail .px-actions>button:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .px-actions>button:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#detail .px-actions>button{transition:none}}
 body.reduce-motion #detail .px-actions>button{transition:none}
 /* Le lieu sous le nom ouvre la page du pays (app.js, data-cult-open). */
@@ -1280,8 +1280,8 @@ body.reduce-motion #detail .hero-photo{transform:none!important}
 #detail .nx-m i{display:block;width:100%;max-width:22px;border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--t-main) 28%,var(--t-card));transition:background-color .2s ease}
 #detail .nx-m.now span{color:var(--t-ink);text-decoration:underline;text-underline-offset:3px}
 #detail .nx-m[aria-pressed="true"] i{background:var(--t-main)}
-#detail .nx-m[aria-pressed="true"] span{color:var(--t-main);font-weight:800}
-#detail .nx-m:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:6px}
+#detail .nx-m[aria-pressed="true"] span{color:var(--t-main-texte);font-weight:800}
+#detail .nx-m:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px;border-radius:6px}
 #detail .nx-mtx{margin:8px 0 0;font:500 var(--fiche-text)/1.4 var(--body);color:var(--t-ink)}
 #detail .dcat[data-cat="faune"] .sd-species>.sd-sp{transition:opacity .25s ease,transform .25s ease}
 #detail .dcat[data-cat="faune"] .sd-species>.sd-sp.is-seen{order:-1}
@@ -1330,7 +1330,7 @@ body.reduce-motion #detail .dcat[data-cat="faune"] .sd-species>.sd-sp,body.reduc
 #detail .fx-scene .sc-val .fx-num{font-size:calc(var(--fiche-num) * .92)}
 #detail .fx-scene .sc-sub{font:500 var(--fiche-note)/1.3 var(--body);color:var(--t-ink)}
 #detail .fx-scene .sc-max{font-weight:700}
-#detail .fx-scene .sc-arrow{width:18px;height:18px;align-self:center;color:var(--t-main)}
+#detail .fx-scene .sc-arrow{width:18px;height:18px;align-self:center;color:var(--t-main-texte)}
 #detail .fx-days-note{margin:0 0 8px}
 #detail .fx-day-row:first-of-type{font-weight:700;font-size:var(--fiche-label)}
 /* Ordinateur : la scène à gauche, les trois jours empilés à droite (pas de grande bande vide ni de vague géante). */
@@ -1345,8 +1345,8 @@ body.reduce-motion #detail .dcat[data-cat="faune"] .sd-species>.sd-sp,body.reduc
 }
 /* Les jours deviennent des boutons : celui qui est montré par la scène est marqué. */
 #detail button.fx-day{width:100%;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 0 0 0 var(--t-main);transition:box-shadow .2s ease}
-#detail button.fx-day.is-on{box-shadow:inset 0 0 0 2px var(--t-main)}
-#detail button.fx-day:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail button.fx-day.is-on{box-shadow:inset 0 0 0 2px var(--t-main-texte)}
+#detail button.fx-day:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 /* Mouvement : seulement à l’écran (.is-live), sur transform et opacity seulement (calques composés, aucun dessin par image).
    Lignes de houle : une longueur d’onde (160 unités, 40 % du cadre) par période réelle, vers la plage. La vague avance et
    se creuse, son écume gonfle, le ressac monte sur le sable puis se retire : le tout sur la même période. */
@@ -1450,9 +1450,9 @@ body.reduce-motion #detail .fx-wait{animation:none}
 /* Lot 1 (26 nov. 2026) : petite courbe du niveau de la mer sous « Montante » ou « Descendante » (spot-before.js, tideCurve).
    Sans chiffre ni heure ; la partie déjà passée est plus claire, le point est « maintenant ». */
 #detail .fx-tide{flex:0 0 100%;display:block;width:100%;max-width:132px;height:auto;margin-top:6px;overflow:visible}
-#detail .fx-tide path{fill:none;stroke:var(--t-main);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#detail .fx-tide path{fill:none;stroke:var(--t-main-texte);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #detail .fx-tide .fx-tide-past{opacity:.38}
-#detail .fx-tide .fx-tide-now{fill:var(--t-sun,var(--t-main));stroke:var(--t-card);stroke-width:1.6}
+#detail .fx-tide .fx-tide-now{fill:var(--t-sun,var(--t-main-texte));stroke:var(--t-card);stroke-width:1.6}
 
 /* ---------- Dormir, manger, louer (lot 4, maquette M3) : un seul bloc pratique dans Le coin ---------- */
 #detail .gl-pratique{margin-top:var(--fiche-gap)}
@@ -1463,19 +1463,19 @@ body.reduce-motion #detail .fx-wait{animation:none}
 #detail .gl-ptiles.gl-p3 .gl-ptile:last-child .gl-pimg{grid-row:1 / span 2;margin-bottom:0;height:100%;aspect-ratio:auto;min-height:108px}
 #detail .gl-ptiles.gl-p3 .gl-ptile:last-child>b{align-self:end;padding-top:4px}
 #detail .gl-ptile:active{transform:scale(.97)}
-#detail .gl-ptile:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+#detail .gl-ptile:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 #detail .gl-pimg{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:calc(var(--fiche-radius) - 4px);margin-bottom:8px;pointer-events:none;-webkit-user-select:none;user-select:none}
 #detail .gl-ptile>b{font:700 18px/1.2 var(--body);color:var(--t-ink);padding:0 4px;overflow-wrap:anywhere}
 #detail .gl-psub{display:block;padding:0 4px;font:400 var(--fiche-note)/1.35 var(--body);color:var(--fiche-soft);text-decoration:none}
-#detail .gl-psub.gl-psub-link{color:var(--t-main);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#detail .gl-psub.gl-psub-link{color:var(--t-main-texte);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #detail .gl-aroundcard{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);align-items:stretch;gap:12px;overflow:hidden;border:1px solid var(--fiche-hair);border-radius:var(--fiche-radius);background:var(--t-card)}
 #detail .gl-minimap{display:block;width:100%;height:100%;min-height:92px}
-#detail .gl-minimap .mm-land{fill:color-mix(in srgb,var(--t-main) 7%,var(--t-card))}
-#detail .gl-minimap .mm-sea{fill:color-mix(in srgb,var(--t-main) 38%,var(--t-card))}
-#detail .gl-minimap .mm-water{fill:color-mix(in srgb,var(--t-main) 26%,var(--t-card))}
+#detail .gl-minimap .mm-land{fill:color-mix(in srgb,var(--t-main-texte) 7%,var(--t-card))}
+#detail .gl-minimap .mm-sea{fill:color-mix(in srgb,var(--t-main-texte) 38%,var(--t-card))}
+#detail .gl-minimap .mm-water{fill:color-mix(in srgb,var(--t-main-texte) 26%,var(--t-card))}
 #detail .gl-minimap .mm-road{fill:none;stroke:var(--t-card);stroke-width:5;stroke-linecap:round}
 #detail .gl-minimap .mm-pin{stroke:var(--t-card);stroke-width:3}
-#detail .gl-minimap .a{fill:var(--t-main)}#detail .gl-minimap .b{fill:var(--t-sun,var(--t-main))}#detail .gl-minimap .c{fill:var(--t-ink)}
+#detail .gl-minimap .a{fill:var(--t-main-texte)}#detail .gl-minimap .b{fill:var(--t-sun,var(--t-main-texte))}#detail .gl-minimap .c{fill:var(--t-ink)}
 #detail .gl-aroundcard-tx{display:grid;align-content:center;gap:4px;padding:10px 12px 10px 0;min-width:0}
 #detail .gl-aroundcard-tx b{font:700 19px/1.2 var(--body);color:var(--t-ink)}
 #detail .gl-aroundcard-tx a{font:400 var(--fiche-note)/1.3 var(--body);color:var(--fiche-soft);text-decoration:underline;text-underline-offset:3px}
@@ -1628,7 +1628,7 @@ html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g+.pres-g:n
 html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tile{display:grid;justify-items:center;align-content:start;gap:6px;width:100%;min-height:104px;margin:0;padding:10px 6px;border:0;background:none;color:var(--t-ink);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-pic{display:block;width:44px;height:44px;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none}
 html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-k{font:700 var(--fiche-note)/1.25 var(--body);color:var(--t-ink);overflow-wrap:anywhere;text-wrap:balance}
-html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tile:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px;border-radius:14px}
+html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tile:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:-2px;border-radius:14px}
 html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles .pres-tx{display:none}
 html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g.is-open{grid-column:1 / -1;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;column-gap:10px;margin:4px 6px;padding:4px 10px 10px 0;border-radius:14px;background:var(--fiche-wash)}
 html .ocean-v2 #detail .dcat[data-cat="preserver"] .pres-tiles>.pres-g.is-open .pres-tx{display:grid;gap:6px;padding:10px 0 0;justify-items:start}
@@ -1662,14 +1662,14 @@ html .ocean-v2 #detail .dcat[data-cat="activites"]>:is(#fieldSac,#guideCost,#gui
 #detail .sac-it{position:relative;flex:1 0 64px;max-width:96px;display:grid;justify-items:center;align-content:start;gap:6px;min-height:104px;margin:0;padding:10px 1px 9px;border:0;border-radius:16px;background:var(--t-card);color:var(--t-ink);
   box-shadow:0 1px 0 var(--fiche-hair),0 6px 16px -12px color-mix(in srgb,var(--t-shadow) 60%,transparent);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .2s ease}
 #detail .sac-it:active{transform:scale(.96)}
-#detail .sac-it:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
-#detail .sac-art{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--fiche-wash);color:var(--t-main)}
+#detail .sac-it:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
+#detail .sac-art{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--fiche-wash);color:var(--t-main-texte)}
 #detail .sac-art svg{width:36px;height:36px}
 #detail .sac-art img{width:52px;height:52px;border-radius:14px;object-fit:cover}
 #detail .sac-k{font:600 calc(var(--fiche-note) * .86)/1.2 var(--body);letter-spacing:-.01em;color:var(--t-ink);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;text-wrap:balance}
 #detail .sac-ck{position:absolute;top:6px;right:6px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--t-ink) 35%,transparent);background:var(--t-card)}
-#detail .sac-it[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--t-main)}
-#detail .sac-it[aria-pressed="true"] .sac-ck{border-color:var(--t-main);background:var(--t-main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.2 8.3 2.4 2.4 5-5.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat}
+#detail .sac-it[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--t-main-texte)}
+#detail .sac-it[aria-pressed="true"] .sac-ck{border-color:var(--t-main-texte);background:var(--t-main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.2 8.3 2.4 2.4 5-5.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat}
 @media (prefers-reduced-motion:reduce){#detail .sac-it{transition:none}}
 body.reduce-motion #detail .sac-it{transition:none}
 /* Coût sur place : libellé à gauche, chiffre et jauge fine à droite. */
@@ -1695,8 +1695,8 @@ html .ocean-v2 #detail .dcat[data-cat="activites"] .sd-go-list{display:grid;gap:
 html .ocean-v2 #detail .dcat[data-cat="activites"] .sd-go-list>li{display:block;min-height:0;padding:0;border:0;border-bottom:1px solid var(--fiche-hair)}
 html .ocean-v2 #detail .dcat[data-cat="activites"] .sd-go-list>li:last-child{border-bottom:0}
 #detail .sd-go-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 16px;align-items:center;column-gap:12px;min-height:56px;padding:6px 0;color:var(--t-ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
-#detail .sd-go-row:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:8px}
-#detail .sd-go-ic{width:24px;height:24px;color:var(--t-main)}
+#detail .sd-go-row:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px;border-radius:8px}
+#detail .sd-go-ic{width:24px;height:24px;color:var(--t-main-texte)}
 #detail .sd-go-row .sd-ap{display:grid;gap:1px;min-width:0}
 #detail .sd-go-row .sd-ap b{font:600 var(--fiche-label)/1.25 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
 #detail .sd-go-row .sd-ap small{font:400 var(--fiche-note)/1.25 var(--body);color:var(--fiche-soft)}
@@ -1721,8 +1721,8 @@ html .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#dCountryGuide{ord
 #detail .gl-coin-tx>.gl-zone{margin:0}
 #detail .gl-coin-tx>.gl-vibe{margin:2px 0 0;font-size:calc(var(--fiche-text) * .94);line-height:1.45}
 #detail .gl-vibe.gl-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#detail .gl-more{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:0;border:0;background:none;color:var(--t-main);font:700 var(--fiche-note)/1.2 var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
-#detail .gl-more:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:6px}
+#detail .gl-more{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:0;border:0;background:none;color:var(--t-main-texte);font:700 var(--fiche-note)/1.2 var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+#detail .gl-more:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px;border-radius:6px}
 /* Cartes de la culture : image en tête, genre, titre ; le texte et la source d’un toucher. */
 html .ocean-v2 #detail #guideLive .gl-rail{gap:10px;align-items:stretch;margin-bottom:0}
 html .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#guideLive{margin-bottom:14px}
@@ -1759,7 +1759,7 @@ html .ocean-v2 #detail #dCountryGuide>svg.cg-link-globe-off{display:none}
    VoiceOver (masqué visuellement, jamais display:none). L’espèce mise en avant garde la largeur entière. */
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c){display:block;border-radius:var(--fiche-radius);background:var(--t-card);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
   box-shadow:0 1px 0 var(--fiche-hair),0 8px 18px -14px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
-html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c):focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-ph{width:100%;height:auto;aspect-ratio:4 / 3;border-radius:0}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune .bio-hero .bio-ph{aspect-ratio:16 / 9}
 html .ocean-v2 #detail .dcat[data-cat="faune"] #dFaune :is(.bio-hero,.bio-c) .bio-ph img{width:100%;height:100%;object-fit:cover}

@@ -46,12 +46,12 @@
   border:1px solid var(--t-line);border-radius:16px;background:var(--t-card);color:var(--t-ink);font:inherit;text-align:left;cursor:pointer;
   -webkit-tap-highlight-color:transparent;transition:transform var(--ob-t-release,.34s) var(--ob-snap,ease),border-color .2s ease}
 .obf-head:active{transform:scale(.985);transition-duration:var(--ob-t-press,.11s),.2s}
-.obf-head:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
-.obf-head[aria-expanded="true"]{border-color:var(--t-main);margin-bottom:14px}
+.obf-head:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
+.obf-head[aria-expanded="true"]{border-color:var(--t-main-texte);margin-bottom:14px}
 .obf-tx{display:grid;gap:2px;min-width:0;flex:1}
 .obf-tx b{font:800 16px/1.25 var(--body);color:var(--t-deep,var(--t-ink))}
 .obf-tx small{font:600 13px/1.35 var(--body);color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.obf-chev{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--t-tint);color:var(--t-main)}
+.obf-chev{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--t-tint);color:var(--t-main-texte)}
 .obf-chev svg{width:19px;height:19px;transition:transform var(--ob-t-release,.34s) var(--ob-snap,ease)}
 .obf-head[aria-expanded="true"] .obf-chev{background:var(--t-main);color:var(--t-on-main)}
 .obf-head[aria-expanded="true"] .obf-chev svg{transform:rotate(180deg)}
@@ -60,10 +60,10 @@
 
 /* ---------- Replis simples : bouton « Voir… » + zone [hidden] ---------- */
 .obf-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 0;padding:0 16px 0 18px;border:1px solid var(--t-line);border-radius:999px;
-  background:var(--t-card);color:var(--t-main);font:800 14px/1.2 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:var(--t-card);color:var(--t-main-texte);font:800 14px/1.2 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:transform var(--ob-t-release,.34s) var(--ob-snap,ease)}
 .obf-more:active{transform:scale(.97);transition-duration:var(--ob-t-press,.11s)}
-.obf-more:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.obf-more:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 .obf-more svg{width:18px;height:18px;transition:transform var(--ob-t-release,.34s) var(--ob-snap,ease)}
 .obf-more[aria-expanded="true"] svg{transform:rotate(180deg)}
 .obf-zone[hidden]{display:none!important}
@@ -89,7 +89,7 @@ details.chal-why>summary{display:flex;align-items:center;gap:8px;min-height:40px
 details.chal-why>summary::-webkit-details-marker{display:none}
 details.chal-why>summary::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform var(--ob-t-release,.34s) var(--ob-snap,ease)}
 details.chal-why[open]>summary::after{transform:translateY(2px) rotate(225deg)}
-details.chal-why>summary:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:13px}
+details.chal-why>summary:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px;border-radius:13px}
 details.chal-why>summary svg{margin-top:0}
 details.chal-why>span{display:block;padding:0 12px 11px 33px}
 details.chal-why[open]>span{animation:obFoldIn var(--ob-t-sheet,.34s) var(--ob-snap,ease) backwards}

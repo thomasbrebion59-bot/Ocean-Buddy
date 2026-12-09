@@ -123,11 +123,12 @@ export const TABLE = [
   ['faits', 'parler', 'assets/pictos/faits/parler.webp', 'assets/apprendre/respecter-les-locaux.webp', 'peint'],
   ['faits', 'respect', 'assets/pictos/faits/respect.webp', 'assets/apprendre/respecter-les-locaux.webp', 'peint'],
   /* Actions de fin de story (§ 10.4, noms de fichiers). */
-  ['actions', 'voyage', 'assets/pictos/actions/voyage.webp', F('sac'), 'peint'],
-  ['actions', 'tribu', 'assets/pictos/actions/tribu.webp', F('fete'), 'peint'],
-  ['actions', 'pepites', 'assets/pictos/actions/pepites.webp', F('marche'), 'peint'],
-  ['actions', 'vue-360', 'assets/pictos/actions/vue-360.webp', 'assets/ui/tour-du-monde.webp', 'peint'],
-  ['actions', 'securite', 'assets/pictos/actions/securite.webp', F('bouee'), 'peint'],
+  ['actions', 'voyage', 'assets/pictos/actions/voyage.webp', 'assets/pictos/actions/ajouter-voyage.webp', 'medaillon'],
+  ['actions', 'tribu', 'assets/pictos/actions/tribu.webp', 'assets/pictos/actions/partager-tribu.webp', 'medaillon'],
+  /* Livrées sous un autre nom par le moteur (1daf9f1a) : pépites et sécurité reprennent tribu/pepites et fiche/securite. */
+  ['actions', 'pepites', 'assets/pictos/actions/pepites.webp', 'assets/pictos/tribu/pepites.webp', 'medaillon'],
+  ['actions', 'vue-360', 'assets/pictos/actions/vue-360.webp', 'assets/pictos/actions/explorer-360.webp', 'medaillon'],
+  ['actions', 'securite', 'assets/pictos/actions/securite.webp', '=fiche/securite'],
   ['actions', 'raconter', 'assets/pictos/actions/raconter.webp', 'assets/apprendre/lire-une-vague.webp', 'peint'],
   /* Tribu (§ 9). */
   ['tribu', 'fil', 'assets/pictos/tribu/fil.webp', F('fete'), 'peint'],

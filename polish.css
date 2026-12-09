@@ -90,14 +90,14 @@ body.has-app-back #detail .back-btn{display:none}
 .sd.today .dd{box-shadow:0 0 0 2px var(--t-acc),0 0 0 4px color-mix(in srgb,var(--t-main) 35%,transparent)}
 
 /* ---------- Réglages ---------- */
-.set-about a{color:var(--t-main);font-weight:700;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--t-main) 25%,transparent)}
-.set-about a:hover{border-bottom-color:var(--t-main)}
+.set-about a{color:var(--t-main-texte);font-weight:700;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--t-main-texte) 25%,transparent)}
+.set-about a:hover{border-bottom-color:var(--t-main-texte)}
 .settings-btn svg{display:block;margin:auto}
 
 /* ---------- Communauté : ouverture prochaine ---------- */
 .community-service-state.is-soon{display:flex;gap:16px;align-items:flex-start;border-style:solid!important;background:linear-gradient(135deg,var(--t-tint),var(--t-card))!important}
 .community-service-state.is-soon img{width:72px;height:72px;border-radius:20px;object-fit:cover;flex:none;box-shadow:0 8px 18px -8px color-mix(in srgb,var(--t-shadow) 35%,transparent)}
-.community-service-state.is-soon b{display:block;font-size:17px;color:var(--t-main);margin-bottom:4px}
+.community-service-state.is-soon b{display:block;font-size:17px;color:var(--t-main-texte);margin-bottom:4px}
 .community-service-state.is-soon p{margin:0 0 12px}
 .community-service-state.is-soon>div{min-width:0}
 @media (max-width:520px){.community-service-state.is-soon{flex-direction:column;gap:12px}.community-service-state.is-soon img{width:56px;height:56px;border-radius:16px}}

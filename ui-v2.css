@@ -31,7 +31,7 @@
 /* Titre de section (1 à 3 mots) et son lien à droite (« Tout voir », « Modifier »). */
 .ocean-v2 .ui-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
 .ocean-v2 .ui-title{margin:0;font:800 var(--ui-title)/1.1 var(--display);letter-spacing:-.02em;color:var(--t-ink);text-transform:none}
-.ocean-v2 .ui-link{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px;border:0;background:none;font:700 var(--ui-label)/1 var(--body);color:var(--t-main);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ui-link{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px;border:0;background:none;font:700 var(--ui-label)/1 var(--body);color:var(--t-main-texte);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ocean-v2 .ui-text{margin:0;font:400 var(--ui-text)/1.45 var(--body);color:var(--t-ink)}
 .ocean-v2 .ui-label{font:600 var(--ui-label)/1.25 var(--body);color:var(--ui-soft)}
 .ocean-v2 .ui-note{font:400 var(--ui-note)/1.4 var(--body);color:var(--ui-soft)}
@@ -49,7 +49,7 @@
 /* Pastille et bouton court en pastille. */
 .ocean-v2 .ui-pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--ui-wash);font:600 var(--ui-note)/1 var(--body);color:var(--t-ink)}
 .ocean-v2 .ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--t-main);color:var(--t-on-main);font:700 var(--ui-label)/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ocean-v2 .ui-btn.is-soft{background:var(--ui-wash);color:var(--t-main)}
+.ocean-v2 .ui-btn.is-soft{background:var(--ui-wash);color:var(--t-main-texte)}
 
 /* Ligne de conditions du moment : vent, houle, eau. Pictogramme puis valeur, unité atténuée. Chiffres alignés. */
 .ocean-v2 .ui-cond{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0;font:700 var(--ui-label)/1.2 var(--body);color:var(--t-ink);font-variant-numeric:tabular-nums}
@@ -88,7 +88,7 @@
 .ocean-v2.reduce-motion :is(.ui-spot,.ui-btn,.ui-pill,.ui-card[role=button],.ui-row>button,.ui-row>a){transition:none}
 
 /* Focus clavier visible, masqué après un toucher (classe ob-touch, déjà posée par l'app). */
-.ocean-v2 :is(.ui-spot,.ui-btn,.ui-pill,.ui-link):focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 :is(.ui-spot,.ui-btn,.ui-pill,.ui-link):focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 
 /* ================= Ajouts du 20 novembre 2026 (écran d'accueil, spot-verdict.js) =================
    Ajouts seulement : rien de ce qui précède n'est renommé ni modifié. */

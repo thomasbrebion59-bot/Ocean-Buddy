@@ -51,219 +51,219 @@
  },
  "pictos": {
   "onglets/accueil": {
-   "src": "assets/fiche/cabane.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/onglets-app/tab-accueil.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "onglets/explorer": {
-   "src": "assets/ui/tour-du-monde.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/onglets-app/tab-explorer.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "onglets/tribu": {
-   "src": "assets/fiche/fete.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/onglets-app/tab-tribu.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "onglets/voyages": {
-   "src": "assets/fiche/sac.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/onglets-app/tab-voyages.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "onglets/profil": {
-   "src": "assets/fiche/sac/serviette.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/onglets-app/tab-profil.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "onglets/accueil-actif": {
-   "src": "assets/fiche/cabane.webp",
-   "forme": "peint",
+   "src": "assets/pictos/onglets-app/tab-accueil.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "onglets/explorer-actif": {
-   "src": "assets/ui/tour-du-monde.webp",
-   "forme": "peint",
+   "src": "assets/pictos/onglets-app/tab-explorer.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "onglets/tribu-actif": {
-   "src": "assets/fiche/fete.webp",
-   "forme": "peint",
+   "src": "assets/pictos/onglets-app/tab-tribu.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "onglets/voyages-actif": {
-   "src": "assets/fiche/sac.webp",
-   "forme": "peint",
+   "src": "assets/pictos/onglets-app/tab-voyages.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "onglets/profil-actif": {
-   "src": "assets/fiche/sac/serviette.webp",
-   "forme": "peint",
+   "src": "assets/pictos/onglets-app/tab-profil.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "envies/vagues": {
-   "src": "assets/fiche/houle.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/vagues.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "envies/eau-turquoise": {
-   "src": "assets/fiche/saisons/air.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/eau-turquoise.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "envies/en-famille": {
-   "src": "assets/ui/sports/baignade.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/en-famille.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "envies/loin-de-tout": {
-   "src": "assets/fiche/cabane.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/loin-de-tout.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "envies/sous-l-eau": {
-   "src": "assets/ui/sports/snorkeling.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/sous-l-eau.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "envies/du-vent": {
-   "src": "assets/ui/sports/kitesurf.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/du-vent.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "envies/au-calme": {
-   "src": "assets/ui/sports/paddle.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/au-calme.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "envies/culture": {
-   "src": "assets/fiche/marche.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/envies/culture.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/surf": {
-   "src": "assets/ui/sports/surf.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/surf.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/bodyboard": {
-   "src": "assets/ui/sports/bodyboard.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/bodyboard.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/baignade": {
-   "src": "assets/ui/sports/baignade.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/baignade.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/paddle": {
-   "src": "assets/ui/sports/paddle.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/paddle.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/kayak": {
-   "src": "assets/ui/sports/kayak.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/kayak.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/snorkeling": {
-   "src": "assets/ui/sports/snorkeling.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/snorkeling.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/plongee": {
-   "src": "assets/ui/sports/plongee.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/plongee.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/kitesurf": {
-   "src": "assets/ui/sports/kitesurf.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/kitesurf.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/windsurf": {
-   "src": "assets/ui/sports/windsurf.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/windsurf.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sports/all": {
-   "src": "assets/fiche/houle.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/sports/all.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "niveaux/debutant": {
-   "src": "assets/fiche/saisons/air.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/niveaux/debutant.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "niveaux/intermediaire": {
-   "src": "assets/fiche/houle.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/niveaux/intermediaire.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "niveaux/expert": {
-   "src": "assets/fiche/securite/danger.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/niveaux/expert.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "fiche/conditions": {
-   "src": "assets/fiche/houle.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/fiche/conditions.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "fiche/le-coin": {
-   "src": "assets/fiche/cabane.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/fiche/le-coin.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "fiche/nature": {
-   "src": "assets/fiche/dauphin.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/fiche/nature.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "fiche/securite": {
-   "src": "assets/fiche/bouee.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/fiche/securite.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "fiche/saisons": {
-   "src": "assets/fiche/soleil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/fiche/saisons.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "fiche/preparer": {
-   "src": "assets/fiche/sac.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/fiche/preparer.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "chiffres/houle": {
-   "src": "assets/fiche/houle.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/chiffres/houle.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "chiffres/vent": {
-   "src": "assets/fiche/saisons/vent.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/chiffres/vent.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "chiffres/eau": {
-   "src": "assets/fiche/eau.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/chiffres/eau.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "chiffres/maree": {
-   "src": "assets/apprendre/la-maree.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/chiffres/maree.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "chiffres/danger": {
-   "src": "assets/fiche/securite/danger.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/chiffres/danger.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "chiffres/foule": {
-   "src": "assets/apprendre/respecter-les-locaux.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/chiffres/foule.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "chiffres/acces": {
    "src": "assets/fiche/panneau.webp",
@@ -391,109 +391,109 @@
    "livre": false
   },
   "actions/voyage": {
-   "src": "assets/fiche/sac.webp",
-   "forme": "peint",
+   "src": "assets/pictos/actions/ajouter-voyage.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "actions/tribu": {
-   "src": "assets/fiche/fete.webp",
-   "forme": "peint",
+   "src": "assets/pictos/actions/partager-tribu.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "actions/pepites": {
-   "src": "assets/fiche/marche.webp",
-   "forme": "peint",
+   "src": "assets/pictos/tribu/pepites.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "actions/vue-360": {
-   "src": "assets/ui/tour-du-monde.webp",
-   "forme": "peint",
+   "src": "assets/pictos/actions/explorer-360.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "actions/securite": {
-   "src": "assets/fiche/bouee.webp",
-   "forme": "peint",
+   "src": "assets/pictos/fiche/securite.webp",
+   "forme": "medaillon",
    "livre": false
   },
   "actions/raconter": {
-   "src": "assets/apprendre/lire-une-vague.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/actions/raconter.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/fil": {
-   "src": "assets/fiche/fete.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/tribu/fil.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/questions": {
-   "src": "assets/ui/jouer-quiz.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/tribu/questions.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/apprendre": {
-   "src": "assets/apprendre/lire-une-vague.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/tribu/apprendre.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/pepites": {
-   "src": "assets/fiche/marche.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/tribu/pepites.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/raconter": {
-   "src": "assets/apprendre/etiquette-line-up.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/tribu/raconter.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/merci": {
-   "src": "assets/fiche/accueil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/tribu/merci.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/repondre": {
-   "src": "assets/apprendre/respecter-les-locaux.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/tribu/repondre.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "tribu/signaler": {
-   "src": "assets/pictos/pictos/drapeau_attention.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/tribu/signaler.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "pepites/manger": {
-   "src": "assets/fiche/table.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/pepites/manger.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "pepites/se-changer": {
-   "src": "assets/fiche/sac/serviette.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/pepites/se-changer.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "pepites/coucher-soleil": {
-   "src": "assets/fiche/soleil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/pepites/coucher-soleil.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "pepites/avec-enfants": {
-   "src": "assets/ui/sports/baignade.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/pepites/avec-enfants.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "pepites/abri-vent": {
-   "src": "assets/fiche/saisons/vent.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/pepites/abri-vent.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "pepites/reparer": {
-   "src": "assets/fiche/sur-place/location.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/pepites/reparer.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "pepites/secret": {
-   "src": "assets/pictos/pictos/cadenas.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/pepites/secret.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/courant-fort": {
    "src": "assets/pictos/pictos/spirale.webp",
@@ -551,34 +551,34 @@
    "livre": false
   },
   "voyages/nouveau-voyage": {
-   "src": "assets/fiche/sac.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/voyages/nouveau-voyage.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "voyages/compte-a-rebours": {
-   "src": "assets/fiche/soleil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/voyages/compte-a-rebours.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "voyages/sac": {
-   "src": "assets/fiche/sac.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/voyages/sac.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "voyages/itineraire": {
-   "src": "assets/ui/accueil-spots.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/voyages/itineraire.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "voyages/carnet": {
-   "src": "assets/ui/tampon-vague.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/voyages/carnet.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "voyages/partager": {
-   "src": "assets/fiche/accueil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/voyages/partager.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "sac/passeport": {
    "src": "assets/fiche/sac.webp",
@@ -611,44 +611,44 @@
    "livre": false
   },
   "profil/mes-spots": {
-   "src": "assets/ui/accueil-spots.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/profil/mes-spots.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/favoris": {
-   "src": "assets/pictos/pictos/coeur.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/profil/favoris.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/carnet-tampons": {
-   "src": "assets/ui/tampon-vague.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/profil/carnet-tampons.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/reglages": {
-   "src": "assets/fiche/sac/lignes.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/profil/reglages.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/langue": {
-   "src": "assets/fiche/accueil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/profil/langue.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/unites": {
-   "src": "assets/fiche/eau.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/profil/unites.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/parle-nous": {
-   "src": "assets/apprendre/respecter-les-locaux.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/profil/parle-nous.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/donnees": {
-   "src": "assets/pictos/pictos/cadenas.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/profil/donnees.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "profil/hors-ligne": {
    "src": "assets/fiche/sac.webp",

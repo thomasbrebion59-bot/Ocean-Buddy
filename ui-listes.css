@@ -1,7 +1,7 @@
 /* @creme-tokens */
 /* Interface v2, écrans « listes » : Explorer (la liste d'abord) et Voyages. Maquettes validées le 19 novembre 2026 :
    ~/Projects/Ocean-Buddy-orga-docs/interface-v2/maquette-3-explorer.png et maquette-4-voyages.png. Composants communs : ui-v2.css.
-   Explorer : explore-list.js (classes exl-*) ; Voyages : trips.js (classes tv-*). Couleurs du thème actif seulement.
+   Explorer : explore-list.js (classes exl-*) ; Voyages: trips.js (classes tv-*). Couleurs du thème actif seulement.
    Depuis le 8 déc. 2026 (lot 0a, DIRECTION.md § 9.1), la partie Voyages est dans ui-voyages.css, chargée juste après :
    ce fichier garde Explorer (lot B). */
 
@@ -87,7 +87,7 @@
 .ocean-v2 .exl-more>i{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--t-sun);color:var(--t-ink);font:800 12px/19px var(--body);font-style:normal;text-align:center}
 .ocean-v2 :is(.exl-tile,.exl-more):active{transform:scale(.97)}
 .ocean-v2 .exl-tile:disabled:active{transform:none}
-.ocean-v2 :is(.exl-tile,.exl-more,.exl-seg button,.exl-search button):focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 :is(.exl-tile,.exl-more,.exl-seg button,.exl-search button):focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 
 /* Nombre de résultats, en petit ; à droite, le sens des points de danger (une estimation, jamais cachée). */
 .ocean-v2 .exl-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:20px;margin:2px 2px 10px}
@@ -168,7 +168,7 @@
 .exl-sheet .exl-chips{display:flex;flex-wrap:wrap;gap:8px}
 .exl-sheet .exl-chips button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--ui-wash,var(--t-tint));color:var(--t-ink);font:700 14px/1 var(--body);cursor:pointer}
 .exl-sheet .exl-chips button[aria-pressed=true]{background:var(--t-main);color:var(--t-on-main)}
-.exl-sheet :is(.exl-opt,.exl-chips button):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.exl-sheet :is(.exl-opt,.exl-chips button):focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 .exl-sheet .exl-foot .sd-count b{display:inline;margin-inline-end:6px}
 
 /* Mode Carte (planète en plein écran, inchangée) : le retour à la liste est écrit en clair dans la recherche flottante. */

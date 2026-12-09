@@ -4,7 +4,7 @@
    arrêté par « réduire les animations ». La refonte visuelle complète suivra l'étude UX (RECHERCHE-UX.md). */
 .ocean-v2 #tribu .tb-root{padding:8px 0 calc(110px + env(safe-area-inset-bottom,0px))}
 .ocean-v2 #tribu .tb-head{display:block;padding:6px 56px 16px 2px}
-.ocean-v2 #tribu .tb-k{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-main)}
+.ocean-v2 #tribu .tb-k{margin:0 0 8px;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--t-main-texte)}
 .ocean-v2 #tribu .tb-h{margin:0;font:400 clamp(32px,9vw,42px)/1.02 'Fraunces',Georgia,serif;letter-spacing:-.02em;color:var(--t-ink);text-wrap:balance}
 .ocean-v2 #tribu .tb-sub{margin:10px 0 0;max-width:34em;font:400 15px/1.45 var(--body);color:var(--t-ink2)}
 
@@ -15,8 +15,8 @@
   background:var(--t-card);color:var(--t-ink);font:600 15px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,background-color .2s ease,border-color .2s ease}
 .ocean-v2 #tribu .tb-tab:active{transform:scale(.96)}
 .ocean-v2 #tribu .tb-tab-ic{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--t-tint)}
-.ocean-v2 #tribu .tb-tab.on{background:var(--t-main);border-color:var(--t-main);color:var(--t-on-main)}
-.ocean-v2 #tribu .tb-tab:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 #tribu .tb-tab.on{background:var(--t-main);border-color:var(--t-main-texte);color:var(--t-on-main)}
+.ocean-v2 #tribu .tb-tab:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 
 .ocean-v2 #tribu .tb-panel{outline:none}
 .ocean-v2 #tribu .tb-panel.tb-in>*{animation:tbIn .42s cubic-bezier(.2,.7,.2,1) both}
@@ -44,7 +44,7 @@
 
 .ocean-v2 #tribu .tb-vide{display:grid;gap:6px;margin:0;padding:24px 4px;font:400 15px/1.45 var(--body);color:var(--t-ink2)}
 .ocean-v2 #tribu .tb-vide b{font:400 22px/1.1 'Fraunces',Georgia,serif;color:var(--t-ink)}
-.ocean-v2 #tribu .tb-more{display:block;margin:18px auto 0;min-height:44px;padding:0 6px;border:0;background:none;color:var(--t-main);font:600 15px/1 var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ocean-v2 #tribu .tb-more{display:block;margin:18px auto 0;min-height:44px;padding:0 6px;border:0;background:none;color:var(--t-main-texte);font:600 15px/1 var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 @media (prefers-reduced-motion:reduce){
   .ocean-v2 #tribu .tb-panel.tb-in>*,.ocean-v2 #tribu .tb-lesson.is-big .tb-lesson-img img{animation:none}

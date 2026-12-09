@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#fef9eb">
 <style>html.ob-booting,html.ob-booting body{background:#fef9eb!important}html.ob-booting .phone{visibility:hidden}html.ob-onboarded #onb{display:none}
 #obBoot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fef9eb;transition:opacity .22s ease-out;will-change:opacity}#obBoot.is-out{opacity:0;pointer-events:none}
-#obBoot img{display:block;width:calc(max(100vw,100vh) * .3294);height:auto;aspect-ratio:1}html:not(.native-app) #obBoot img{max-width:300px}</style>
+#obBoot img{display:block;width:calc(max(100vw,100vh) * .3294);height:auto;aspect-ratio:1}html:not(.native-app) #obBoot img{max-width:300px}
+/* Nuit du lieu : le rideau reste crème (l'écran de lancement natif ne change pas sans version App Store), mais son fondu
+   vers l'app sombre dure 320 ms et passe par la couleur du plancher (#10283f) : jamais de flash crème vers nuit. */
+html[data-ambiance=nuit] #obBoot{transition:background-color .16s ease-out,opacity .16s ease-in .16s}html[data-ambiance=nuit] #obBoot.is-out{background:#10283f}html[data-ambiance=nuit] #obBoot img{transition:opacity .12s ease-out}html[data-ambiance=nuit] #obBoot.is-out img{opacity:0}</style>
 <script>/* Rideau de démarrage : un seul écran stable (identique au splash natif) jusqu’à ce que l’accueil soit prêt.
    Contrat (vérifié par npm run check:boot) : html.ob-booting, #obBoot, window.OceanBoot {t0, lifted, liftedAt, reason, ready()},
    événement window « ocean:home-ready » ; levée forcée 4000 ms après t0. Le rideau ne retarde jamais appReady(). */
@@ -24,9 +27,9 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
     if(B.lifted)return;
     B.lifted=true;B.liftedAt=performance.now();B.reason=reason==='timeout'?'timeout':'ready';clearTimeout(B.cap);
     d.classList.remove('ob-booting');
-    /* L’accueil se peint d’abord sous le rideau encore opaque (deux images), puis un seul fondu de 220 ms. */
+    /* L’accueil se peint d’abord sous le rideau encore opaque (deux images), puis un seul fondu de 220 ms (320 ms par le plancher en Nuit du lieu). */
     var c=document.getElementById('obBoot');
-    if(c)requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('is-out');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},260);});});
+    if(c)requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('is-out');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},360);});});
     try{dispatchEvent(new CustomEvent('ocean:home-ready',{detail:{reason:B.reason}}));}catch(e){}
   }};
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
@@ -34,7 +37,7 @@ try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.
    après la levée du rideau. Réglage ob_ambiance_v1 : nuit (« Nuit du lieu », défaut), soleil (« Plein soleil »), auto
    (suit le téléphone : sombre = nuit, clair = soleil). La barre du navigateur prend le fond de l’ambiance. */
 try{var M=localStorage.getItem('ob_ambiance_v1'),Z=M==='soleil'?'soleil':M==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'soleil':'nuit'):'nuit';
-d.setAttribute('data-ambiance',Z);var TC=document.querySelector('meta[name="theme-color"]');if(TC)TC.setAttribute('content',Z==='nuit'?'#061420':'#f4ecdd');}catch(e){try{d.setAttribute('data-ambiance','nuit');}catch(_){}}
+d.setAttribute('data-ambiance',Z);var TC=document.querySelector('meta[name="theme-color"]');if(TC)TC.setAttribute('content',Z==='nuit'?'#10283f':'#f4ecdd');}catch(e){try{d.setAttribute('data-ambiance','nuit');}catch(_){}}
 B.wait('shell');B.wait('feed');
 B.cap=setTimeout(function(){B.ready('timeout');},4000);
 /* Photo du haut de l’accueil (élément LCP, accueil v17 du 3 décembre 2026) : la destination du jour parmi les cinq du mois
@@ -58,64 +61,64 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ob-type.css?v=60f88df10080">
 <link rel="stylesheet" href="ob-kit.css?v=4e79327b3a5d">
-<link rel="stylesheet" href="base.css?v=01f0949a222d">
-<link rel="stylesheet" href="design.css?v=b603589a22f4">
-<link rel="stylesheet" href="adventure.css?v=e516c80892df">
-<link rel="stylesheet" href="coastal.css?v=35042c38d04e">
-<link rel="stylesheet" href="trips.css?v=b4bd36ab32c1">
-<link rel="stylesheet" href="poulpy.css?v=62394e582efa">
-<link rel="stylesheet" href="navigation.css?v=43c6c798ccb0">
-<link rel="stylesheet" href="field-guide.css?v=3f888ec9dca7">
-<link rel="stylesheet" href="spot-immersion.css?v=1c3678123a20">
-<link rel="stylesheet" href="ocean-explore.css?v=efc9e375d68a">
-<link rel="stylesheet" href="community.css?v=46320b179390">
-<link rel="stylesheet" href="spot-experience.css?v=ed9c8335cb26">
-<link rel="stylesheet" href="polish.css?v=2fda94c8f196">
-<link rel="stylesheet" href="ocean-hub.css?v=a260fc87b464">
-<link rel="stylesheet" href="spot-guide.css?v=5dab4e238f32">
+<link rel="stylesheet" href="base.css?v=925ffb13404a">
+<link rel="stylesheet" href="design.css?v=ed7177ed81e6">
+<link rel="stylesheet" href="adventure.css?v=42f35bc33754">
+<link rel="stylesheet" href="coastal.css?v=561763069eb2">
+<link rel="stylesheet" href="trips.css?v=e2acd37cae22">
+<link rel="stylesheet" href="poulpy.css?v=6fd0d7f68285">
+<link rel="stylesheet" href="navigation.css?v=3f847fc9e98d">
+<link rel="stylesheet" href="field-guide.css?v=acad537da7af">
+<link rel="stylesheet" href="spot-immersion.css?v=ed2318c5d32a">
+<link rel="stylesheet" href="ocean-explore.css?v=a0fe0b795f27">
+<link rel="stylesheet" href="community.css?v=ab529302353a">
+<link rel="stylesheet" href="spot-experience.css?v=84d28048c2db">
+<link rel="stylesheet" href="polish.css?v=4ee623299994">
+<link rel="stylesheet" href="ocean-hub.css?v=608a86f3d9ee">
+<link rel="stylesheet" href="spot-guide.css?v=3bf1292f1c4e">
 <link rel="stylesheet" href="spot-voyage.css?v=a0c0d36daf34">
-<link rel="stylesheet" href="ocean-blue.css?v=5bda5f8ed7bb">
-<link rel="stylesheet" href="ocean-map.css?v=2133cd0354bf">
-<link rel="stylesheet" href="activity-theme.css?v=7bb5ccf8d58b">
+<link rel="stylesheet" href="ocean-blue.css?v=c4f64f02720f">
+<link rel="stylesheet" href="ocean-map.css?v=f79cfd864c62">
+<link rel="stylesheet" href="activity-theme.css?v=b7f6125a4af9">
 <link rel="stylesheet" href="activity-transition.css?v=b23e383473cf">
-<link rel="stylesheet" href="app-update.css?v=a50ff3a701cf">
+<link rel="stylesheet" href="app-update.css?v=a05f996f3f6a">
 <link rel="stylesheet" href="i18n.css?v=ff6a129679c8">
 <link rel="stylesheet" href="badges.css?v=4e70e69687e2">
-<link rel="stylesheet" href="home-feed.css?v=949cc02d82f0">
-<link rel="stylesheet" href="surf.css?v=7f9aab4ef4b3">
-<link rel="stylesheet" href="surf-tab.css?v=b8ebffc8da38">
-<link rel="stylesheet" href="app-shell.css?v=b17223de74df">
+<link rel="stylesheet" href="home-feed.css?v=5e1c9a252b30">
+<link rel="stylesheet" href="surf.css?v=cf18bbfb4930">
+<link rel="stylesheet" href="surf-tab.css?v=b1ac88998c49">
+<link rel="stylesheet" href="app-shell.css?v=1d0ef81f8b0a">
 <link rel="stylesheet" href="native-glass.css?v=e71e87cb9e31">
-<link rel="stylesheet" href="motion.css?v=cbf18eebb49d">
+<link rel="stylesheet" href="motion.css?v=3791a9f4131f">
 <link rel="stylesheet" href="motion-media.css?v=a9be06f20537">
-<link rel="stylesheet" href="spot-data.css?v=02d32841759c">
+<link rel="stylesheet" href="spot-data.css?v=cfa76e8827f7">
 <link rel="stylesheet" href="brand.css?v=b5248365b121">
 <link rel="stylesheet" href="icons.css?v=71179c5f65be">
-<link rel="stylesheet" href="spot-before.css?v=c3933483abee">
-<link rel="stylesheet" href="organisation.css?v=2fa60ab16c5a">
-<link rel="stylesheet" href="cultures.css?v=433281d02f53">
-<link rel="stylesheet" href="replis.css?v=77a2f8a11fa2">
-<link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
-<link rel="stylesheet" href="ui-v2.css?v=a6a19467cffe">
-<link rel="stylesheet" href="ui-accueil.css?v=d9078036b7fe">
-<link rel="stylesheet" href="ui-tabbar.css?v=43f89c878165">
-<link rel="stylesheet" href="ui-profil.css?v=015440ba1ff9">
+<link rel="stylesheet" href="spot-before.css?v=ca70023640de">
+<link rel="stylesheet" href="organisation.css?v=f11356703010">
+<link rel="stylesheet" href="cultures.css?v=a2a6207bdc09">
+<link rel="stylesheet" href="replis.css?v=a38cb9ed7850">
+<link rel="stylesheet" href="fiches-organisation.css?v=3b13638a6649">
+<link rel="stylesheet" href="ui-v2.css?v=49bcdbbca35c">
+<link rel="stylesheet" href="ui-accueil.css?v=d97b71288b20">
+<link rel="stylesheet" href="ui-tabbar.css?v=2a6e9c2e4043">
+<link rel="stylesheet" href="ui-profil.css?v=29a93edcc60d">
 <link rel="stylesheet" href="onboarding.css?v=a46c68566975">
-<link rel="stylesheet" href="ui-listes.css?v=9e0311e3a8ab">
-<link rel="stylesheet" href="ui-voyages.css?v=29ed1b473d96">
+<link rel="stylesheet" href="ui-listes.css?v=70926a9a12d6">
+<link rel="stylesheet" href="ui-voyages.css?v=dc74bcd640c0">
 <link rel="stylesheet" href="search.css?v=1df5f74c1416">
 <link rel="stylesheet" href="poulpy-adulte.css?v=6b2b46b9ba3e">
-<link rel="stylesheet" href="poulpy-chat.css?v=25bc2310c264">
-<link rel="stylesheet" href="ui-tribu.css?v=41c063139752">
+<link rel="stylesheet" href="poulpy-chat.css?v=12d97d7bb3a5">
+<link rel="stylesheet" href="ui-tribu.css?v=b0ea7044d2ac">
 <link rel="stylesheet" href="vis-le-avant.css?v=5c6c2f6a12e0">
-<link rel="stylesheet" href="tribu-screen.css?v=6acef701626f">
+<link rel="stylesheet" href="tribu-screen.css?v=5081549444fd">
 <link rel="stylesheet" href="session-retour.css?v=5ef94de66cc6">
-<link rel="stylesheet" href="spot-retours.css?v=209e7b31fcec">
-<link rel="stylesheet" href="ambiance.css?v=35114b52d8c0">
-<link rel="stylesheet" href="avis.css?v=3d7920427ec6">
-<link rel="stylesheet" href="fiche.css?v=d5ddcd10559d">
+<link rel="stylesheet" href="spot-retours.css?v=afb46ea67e14">
+<link rel="stylesheet" href="ambiance.css?v=b60b2be2bfef">
+<link rel="stylesheet" href="avis.css?v=c5ebd3f1814c">
+<link rel="stylesheet" href="fiche.css?v=0a8d7cb25a85">
 <!-- Kit de composants (DIRECTION.md § 4) : après toutes les feuilles, pour mesurer la base du texte (html.ob-grand-texte) avant le premier rendu ; n’insère rien. -->
-<script src="ob-kit.js?v=1a44f23f4131"></script>
+<script src="ob-kit.js?v=c791d812e0ee"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ocean Buddy">
@@ -381,7 +384,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
         <nav class="px-start" id="dStart" aria-label="Les chapitres de la fiche">
           <h3 class="fx-title">Ton voyage commence ici</h3>
           <button class="vla-cta" id="dVlaBtn" type="button" hidden><span class="vla-cta-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15L19.5 12z"/></svg></span><span class="vla-cta-txt"><b>Vis-le avant</b><small>Le lieu, l’eau, les gens, le bon moment</small></span></button>
-          <div class="px-meds"><button type="button" class="px-med" data-fx-tab="meteo"><img src="assets/fiche/houle.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Conditions</span></button><button type="button" class="px-med" data-fx-tab="infos"><img src="assets/fiche/panneau.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Le coin</span></button><button type="button" class="px-med" data-fx-tab="faune"><img src="assets/fiche/dauphin.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Nature</span></button><button type="button" class="px-med" data-fx-tab="securite"><img src="assets/fiche/bouee.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Sécurité</span></button><button type="button" class="px-med" data-fx-tab="saisons"><img src="assets/fiche/soleil.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Saisons</span></button><button type="button" class="px-med" data-fx-tab="activites"><img src="assets/fiche/sac.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Préparer</span></button></div>
+          <div class="px-meds"><button type="button" class="px-med" data-fx-tab="meteo"><img src="assets/pictos/fiche/conditions.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Conditions</span></button><button type="button" class="px-med" data-fx-tab="infos"><img src="assets/pictos/fiche/le-coin.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Le coin</span></button><button type="button" class="px-med" data-fx-tab="faune"><img src="assets/pictos/fiche/nature.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Nature</span></button><button type="button" class="px-med" data-fx-tab="securite"><img src="assets/pictos/fiche/securite.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Sécurité</span></button><button type="button" class="px-med" data-fx-tab="saisons"><img src="assets/pictos/fiche/saisons.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Saisons</span></button><button type="button" class="px-med" data-fx-tab="activites"><img src="assets/pictos/fiche/preparer.webp" alt="" width="210" height="210" loading="lazy" decoding="async" draggable="false"><span>Préparer</span></button></div>
           <div class="px-actions" role="group" aria-label="Actions du spot"><button type="button" class="px-fav" id="dStartFav" aria-pressed="false" aria-label="Ajouter aux favoris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.4S3.8 14.9 3.8 9.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.2 2.8c0 5.5-8.2 11-8.2 11z"/></svg></button><button type="button" class="px-trip" id="dStartTrip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter à un voyage</span></button></div>
         </nav>
         <div class="fx-pages" id="dPages">
@@ -549,9 +552,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
           </button>
         </section>
         <div class="pv-list">
-          <button type="button" class="pv-row" id="pvSettings" onclick="openSettings()"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>Réglages</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="pv-row" id="pvSettings" onclick="openSettings()"><img class="ui-ic pv-row-vv" src="assets/pictos/profil/reglages.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><b>Réglages</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
           <button type="button" class="pv-row" id="pvAvis" data-avis-open="profil"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><b>Donne ton avis</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
-          <button type="button" class="pv-row" id="pvParle" onclick="go('community')"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b data-i18n>Parle-nous</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="pv-row" id="pvParle" onclick="go('community')"><img class="ui-ic pv-row-vv" src="assets/pictos/profil/parle-nous.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><b data-i18n>Parle-nous</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
           <a class="pv-row" id="pvHelp" href="support.html" target="_blank" rel="noopener"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.1-2.6 3.8"/><path d="M12 17.1h.01"/></svg><b>Aide</b><svg class="pv-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></a>
         </div>
         </div>
@@ -650,11 +653,11 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
        aucun onerror, aucune résolution à l’exécution, hauteur fixe. -->
   <nav class="nav ob-onglets ob-immersion" id="obOnglets" aria-label="Navigation principale">
     <div class="nav-pill" id="navPill"></div>
-    <button class="n-home active" data-s="home" onclick="go('home')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/cabane.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/cabane.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Accueil</button>
-    <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/ui/tour-du-monde.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/ui/tour-du-monde.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Spots</button>
-    <button class="n-tribu" data-s="tribu" onclick="go('tribu')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/fete.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/fete.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Tribu</button>
-    <button class="n-trips" data-s="trips" onclick="go('trips')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/sac.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/sac.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Voyages</button>
-    <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/fiche/sac/serviette.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/fiche/sac/serviette.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Profil</button>
+    <button class="n-home active" data-s="home" onclick="go('home')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/pictos/onglets-app/tab-accueil.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/pictos/onglets-app/tab-accueil.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Accueil</button>
+    <button class="n-spots" data-s="spots" onclick="go('spots')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/pictos/onglets-app/tab-explorer.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/pictos/onglets-app/tab-explorer.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Spots</button>
+    <button class="n-tribu" data-s="tribu" onclick="go('tribu')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/pictos/onglets-app/tab-tribu.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/pictos/onglets-app/tab-tribu.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Tribu</button>
+    <button class="n-trips" data-s="trips" onclick="go('trips')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/pictos/onglets-app/tab-voyages.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/pictos/onglets-app/tab-voyages.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Voyages</button>
+    <button class="n-prof" data-s="profile" onclick="go('profile')"><span class="ob-onglet__m" aria-hidden="true"><img class="ob-onglet__repos" src="assets/pictos/onglets-app/tab-profil.webp" alt="" width="28" height="28" decoding="async" fetchpriority="low"><img class="ob-onglet__actif" src="assets/pictos/onglets-app/tab-profil.webp" alt="" width="44" height="44" decoding="async" fetchpriority="low"></span>Profil</button>
     <button class="n-community" data-s="community" onclick="go('community')">Parle-nous</button>
   </nav>
 
@@ -768,7 +771,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="ocean-map-model.js?v=b08a2e51332b"></script>
 <script src="ocean-globe.js?v=cb6baacaef1d"></script>
 <script src="ocean-map.js?v=3b22a0129a01"></script>
-<script src="activity-theme.js?v=4caa00374275"></script>
+<script src="activity-theme.js?v=4c19e0312dbe"></script>
 <script src="activity-transition.js?v=9115991e9dfb"></script>
 <script src="spot-photos.js?v=ece4f2871d12"></script>
 <script src="progression.js?v=573fcb54b5ba"></script>

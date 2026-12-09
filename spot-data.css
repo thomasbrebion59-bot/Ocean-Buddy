@@ -14,7 +14,7 @@
 
 /* En-têtes de section */
 .sd-head{margin:2px 2px 16px}
-.sd-head .sd-kicker{display:flex;align-items:center;gap:7px;margin:0 0 6px;font:800 11px/1 var(--display);letter-spacing:1.6px;text-transform:uppercase;color:var(--t-main)}
+.sd-head .sd-kicker{display:flex;align-items:center;gap:7px;margin:0 0 6px;font:800 11px/1 var(--display);letter-spacing:1.6px;text-transform:uppercase;color:var(--t-main-texte)}
 .sd-head .sd-kicker .sd-ic{width:16px;height:16px}
 .sd-head h3{margin:0;font:800 26px/1.08 var(--display);letter-spacing:-.8px;color:var(--sd-ink)}
 .sd-head.small h3{font-size:22px}
@@ -45,7 +45,7 @@
 .sd-cell.l1{background:var(--sd-l1)}.sd-cell.l2{background:var(--sd-l2)}.sd-cell.l3{background:var(--sd-l3)}.sd-cell.lx{background:repeating-linear-gradient(45deg,var(--t-tint) 0 3px,var(--g-pale) 3px 6px)}
 .sd-cell i{font-style:normal;color:var(--t-acc);font-size:11px;font-weight:900}
 .sd-cell.sel{box-shadow:0 0 0 2px var(--t-card),0 0 0 4px var(--sd-ink)}
-.sd-cell:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
+.sd-cell:focus-visible{outline:3px solid var(--t-main-texte);outline-offset:2px}
 @media (hover:hover){.sd-cell:hover{transform:translateY(-1px)}}
 .sd-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:10px;margin-top:4px;border-top:1px solid var(--sd-rule)}
 .sd-legend span{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--body);color:var(--sd-ink2)}
@@ -115,7 +115,7 @@
 
 /* Tableau */
 .sd-table{background:var(--t-card);border:1px solid var(--sd-rule);border-radius:16px;margin-bottom:6px}
-.sd-table summary{display:flex;align-items:center;gap:8px;padding:13px 15px;cursor:pointer;font:800 13px/1.2 var(--display);color:var(--t-main);list-style:none}
+.sd-table summary{display:flex;align-items:center;gap:8px;padding:13px 15px;cursor:pointer;font:800 13px/1.2 var(--display);color:var(--t-main-texte);list-style:none}
 .sd-table summary::-webkit-details-marker{display:none}
 .sd-table-scroll{overflow-x:auto;padding:0 6px 10px;-webkit-overflow-scrolling:touch}
 .sd-table table{border-collapse:collapse;font:600 12px/1.2 var(--body);color:var(--sd-ink2);font-variant-numeric:tabular-nums}
@@ -155,10 +155,10 @@
 .sd-ap small{font:500 11.5px/1.3 var(--body);color:var(--sd-mute)}
 .sd-km{flex:none;text-align:right;font:800 14px/1.2 var(--display);color:var(--sd-ink)}
 .sd-km em{display:block;font:600 11px/1.2 var(--body);font-style:normal;color:var(--sd-mute)}
-.sd-link{display:inline-flex;align-items:center;gap:7px;margin:4px 0 6px;padding:10px 14px;border-radius:999px;background:var(--t-tint);color:var(--t-main);font:800 13px/1.2 var(--display);text-decoration:none}
+.sd-link{display:inline-flex;align-items:center;gap:7px;margin:4px 0 6px;padding:10px 14px;border-radius:999px;background:var(--t-tint);color:var(--t-main-texte);font:800 13px/1.2 var(--display);text-decoration:none}
 .sd-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .sd-facts>div{background:var(--sd-wash);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:3px;min-width:0}
-.sd-facts .sd-ic{color:var(--t-main);margin-bottom:4px}
+.sd-facts .sd-ic{color:var(--t-main-texte);margin-bottom:4px}
 .sd-facts small{font:700 11px/1.2 var(--display);letter-spacing:.6px;text-transform:uppercase;color:var(--sd-mute)}
 .sd-facts b{font:800 15px/1.25 var(--display);color:var(--sd-ink);overflow-wrap:anywhere}
 .sd-facts b::first-letter{text-transform:uppercase}
@@ -194,7 +194,7 @@
 .sd-sp b{font:800 13px/1.25 var(--display);color:var(--sd-ink)}
 .sd-sp b::first-letter{text-transform:uppercase}
 .sd-sp i{font:500 11px/1.3 var(--body);color:var(--sd-mute)}
-.sd-sp small{font:700 12px/1.3 var(--display);color:var(--t-main);margin-top:2px}
+.sd-sp small{font:700 12px/1.3 var(--display);color:var(--t-main-texte);margin-top:2px}
 .sd-credit{padding:2px 10px 9px;font:500 11px/1.35 var(--body);color:var(--t-ink2);overflow-wrap:anywhere}
 /* « Observé ici » s’affiche : le repli « Pour identifier… » de l’onglet Faune (app.js, renderFaune) devient redondant */
 .dcat.sd-has-wild #dFaune .field-empty{display:none}
@@ -217,7 +217,7 @@
 .sd-months button[aria-pressed=true],.sd-crit button[aria-pressed=true]{background:var(--t-deep);border-color:var(--t-deep);color:var(--t-on-main)}
 .sd-crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sd-crit button{display:flex;align-items:center;gap:9px;text-align:left;padding:10px 12px;text-transform:none}
-.sd-crit button .sd-ic{width:20px;height:20px;color:var(--t-main)}
+.sd-crit button .sd-ic{width:20px;height:20px;color:var(--t-main-texte)}
 .sd-crit button[aria-pressed=true] .sd-ic{color:var(--t-acc)}
 .sd-crit button span{display:flex;flex-direction:column;gap:2px}
 .sd-crit button small{font:500 11px/1.25 var(--body);color:var(--sd-mute)}
@@ -289,12 +289,12 @@
 .sd-coach h4.sd-coach-level{margin:2px 0 8px;font:800 17px/1.2 var(--display);color:var(--sd-ink)}
 .sd-coach-block{padding:10px 0;border-top:1px solid var(--sd-rule)}
 .sd-coach-block:first-of-type{border-top:0}
-.sd-coach-block h5{margin:0 0 6px;font:800 13px/1.25 var(--display);color:var(--t-main)}
+.sd-coach-block h5{margin:0 0 6px;font:800 13px/1.25 var(--display);color:var(--t-main-texte)}
 .sd-coach-block ul{margin:0;padding:0 0 0 18px}
 .sd-coach-block li{margin:0 0 6px;font:500 14px/1.5 var(--body);color:var(--sd-ink2)}
 .sd-coach-block li b{color:var(--sd-ink);font-weight:700}
 .sd-coach-more{margin-top:8px;border:1px solid var(--sd-rule);border-radius:12px;background:var(--sd-wash)}
-.sd-coach-more>summary{padding:11px 13px;cursor:pointer;font:800 13px/1.2 var(--display);color:var(--t-main);list-style:none}
+.sd-coach-more>summary{padding:11px 13px;cursor:pointer;font:800 13px/1.2 var(--display);color:var(--t-main-texte);list-style:none}
 .sd-coach-more>summary::-webkit-details-marker{display:none}
 .sd-coach-more>.sd-coach-block{padding:10px 13px}
 .sd-coach-pick,.sd-coach-warn{margin:0 0 8px;font:600 13px/1.5 var(--body);color:var(--sd-ink2)}

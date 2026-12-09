@@ -7,7 +7,7 @@
 #surf .sf-hero::before{content:"";position:absolute;right:26px;top:22px;width:44px;height:44px;border-radius:50%;background:#fff6c8;box-shadow:0 0 40px 10px rgba(255,246,200,.55)}
 #surf .sf-wave{position:absolute;left:-10%;width:120%;bottom:0;height:62%}
 #surf .sf-wave-back{fill:rgba(255,255,255,.28);animation:sfDrift 9s ease-in-out infinite alternate}
-#surf .sf-wave-mid{fill:var(--t-main2,#1f55e0);opacity:.85;height:52%;animation:sfDrift 7s ease-in-out infinite alternate-reverse}
+#surf .sf-wave-mid{fill:var(--t-main2-texte,#1f55e0);opacity:.85;height:52%;animation:sfDrift 7s ease-in-out infinite alternate-reverse}
 #surf .sf-wave-front{fill:var(--t-deep,#0b2d7a);height:36%}
 #surf .sf-curl{position:absolute;right:-6px;bottom:14px;width:46%;max-width:190px;fill:rgba(255,255,255,.9)}
 #surf .sf-hero-tx{position:absolute;left:20px;top:18px;color:#fff;display:grid;gap:2px;justify-items:start}
@@ -27,7 +27,7 @@ body.reduce-motion #surf .sf-wave{animation:none}
 #surf .sf-char canvas{width:96px;height:96px;opacity:0;transition:opacity .25s}
 #surf .sf-char canvas.ready{opacity:1}
 #surf .sf-char:active{transform:scale(.96)}
-#surf .sf-char[aria-pressed=true]{border-color:var(--t-main);background:var(--t-card);box-shadow:0 0 0 3px color-mix(in srgb,var(--t-main) 20%,transparent)}
+#surf .sf-char[aria-pressed=true]{border-color:var(--t-main-texte);background:var(--t-card);box-shadow:0 0 0 3px color-mix(in srgb,var(--t-main) 20%,transparent)}
 #surf .sf-play{width:100%;margin-top:14px;min-height:58px;border:0;border-radius:999px;background:var(--t-cta);color:var(--t-cta-ink);font:800 30px/1 'Barlow Condensed',var(--body);letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:0 14px 24px -14px var(--t-cta);transition:transform .2s}
 #surf .sf-play:active{transform:scale(.97)}
 #surf .sf-recs{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -40,6 +40,6 @@ body.reduce-motion #surf .sf-wave{animation:none}
 #surf .sf-how{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 #surf .sf-how li{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--t-line)}
 #surf .sf-how li:last-child{border:0;padding-bottom:0}
-#surf .sf-how b{font:800 20px/1 'Barlow Condensed',var(--body);text-transform:uppercase;color:var(--t-main)}
+#surf .sf-how b{font:800 20px/1 'Barlow Condensed',var(--body);text-transform:uppercase;color:var(--t-main-texte)}
 #surf .sf-how span{font:500 14px/1.35 var(--body);color:var(--t-ink)}
 @media(min-width:700px){#surf .sf-body{max-width:760px;margin:0 auto}#surf .sf-hero{max-width:760px;margin-inline:auto;height:240px}}

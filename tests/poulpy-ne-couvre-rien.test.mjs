@@ -64,7 +64,7 @@ window.__obFab = function () {
   var vis = f.style.visibility; f.style.visibility = 'hidden';
   var couverts = window.__obCouvre(r, ['.tab-poulpy', '#obOnglets', '.ob-horsligne', '.toast', '.ob-toast']);
   f.style.visibility = vis; st.remove(); if (rentre) b.classList.add('tabs-tucked');
-  return { r: { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height }, barre: rb && { top: rb.top, bottom: rb.bottom, right: rb.right }, couverts: couverts };
+  return { r: { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height }, barre: rb && { top: rb.top, bottom: rb.bottom, right: rb.right }, cache: f.classList.contains('ob-poulpy-fab--cache'), couverts: couverts };
 };
 true`;
 
@@ -131,7 +131,9 @@ for (const [W, H] of TAILLES) {
         for (const c of m.couverts) fautes.push(`${nom} (${pos}) : ${c}`);
         if (m.barre) {
           if (!(m.r.top >= m.barre.top - 1 && m.r.bottom <= m.barre.bottom + 1)) rangee.push(`${nom} : bouton ${Math.round(m.r.top)}-${Math.round(m.r.bottom)}, barre ${Math.round(m.barre.top)}-${Math.round(m.barre.bottom)}`);
-          if (!(m.barre.right <= m.r.left - 4)) rangee.push(`${nom} : barre jusqu'à ${Math.round(m.barre.right)}, Poulpy dès ${Math.round(m.r.left)}`);
+          /* Poulpy caché (un autre Poulpy à l'écran) : la pilule reprend toute la largeur (arbitrage F du lot Ambiance). */
+          if (m.cache) { if (m.barre.right < m.r.right - 1) rangee.push(`${nom} : Poulpy caché, la barre s'arrête à ${Math.round(m.barre.right)}`); }
+          else if (!(m.barre.right <= m.r.left - 4)) rangee.push(`${nom} : barre jusqu'à ${Math.round(m.barre.right)}, Poulpy dès ${Math.round(m.r.left)}`);
         }
       }
     }

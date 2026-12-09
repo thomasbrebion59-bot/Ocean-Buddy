@@ -22,9 +22,9 @@ body.ocean-v2{color:var(--ob-ink)}
 .sidebar-brand small{color:var(--t-ink2)}
 .sidebar-label{color:var(--t-ink2)}
 .ocean-v2 .nav>button[data-s]{color:var(--t-ink)}
-.ocean-v2 .nav>button[data-s]:hover{background:var(--t-tint);color:var(--t-main)}
-.ocean-v2 .nav>button[data-s].active,.ocean-v2 .nav>button[aria-current=page]{background:var(--t-pill);color:var(--t-main);box-shadow:inset 3px 0 0 var(--t-main)}
-.ocean-v2 .nav>button[data-s].active:hover{background:var(--t-pill);color:var(--t-main)}
+.ocean-v2 .nav>button[data-s]:hover{background:var(--t-tint);color:var(--t-main-texte)}
+.ocean-v2 .nav>button[data-s].active,.ocean-v2 .nav>button[aria-current=page]{background:var(--t-pill);color:var(--t-main-texte);box-shadow:inset 3px 0 0 var(--t-main)}
+.ocean-v2 .nav>button[data-s].active:hover{background:var(--t-pill);color:var(--t-main-texte)}
 .ocean-v2 .nav .sidebar-poulpy{background:var(--t-deep);border-color:var(--t-deep)}
 .sidebar-poulpy b{color:var(--t-on-main)}.sidebar-poulpy span{color:color-mix(in srgb,var(--t-on-main) 82%,transparent)}.sidebar-poulpy i{color:var(--t-acc)}
 .ocean-v2 .nav .sidebar-settings,.ocean-v2 .nav .sidebar-user{color:var(--t-ink);border-color:var(--t-line)}
@@ -34,7 +34,7 @@ body.ocean-v2{color:var(--ob-ink)}
 /* ---------- Barre du haut ---------- */
 .ocean-v2 .app-chrome{background:var(--t-bar);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--t-line)}
 .chrome-mobile-brand{color:var(--t-deep)}.chrome-breadcrumb{color:var(--t-ink2)}.chrome-breadcrumb b{color:var(--t-deep)}
-.chrome-mobile-brand b,.mobile-search{color:var(--t-main)}
+.chrome-mobile-brand b,.mobile-search{color:var(--t-main-texte)}
 .chrome-user{color:var(--t-ink)}
 .chrome-search{border-color:var(--ob-line);background:var(--t-card)}
 
@@ -136,9 +136,9 @@ body.ocean-v2{color:var(--ob-ink)}
 .ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop{background-image:linear-gradient(95deg,color-mix(in srgb,var(--t-scrim) 78%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 58%,transparent) 55%,color-mix(in srgb,var(--t-scrim) 30%,transparent) 100%),var(--region-photo)!important;box-shadow:var(--ob-shadow-lg)}
 .ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop h1,.ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop h1 span{color:var(--t-on-main)!important}
 .ocean-v2:not(.is-world-picker) #spots:not(.map-mode) #spotsTop .page-eyebrow{color:var(--t-acc)}
-.ocean-v2 .chip.active,.ocean-v2 .sp-chip.active{background:var(--t-main)!important;border-color:var(--t-main)!important;color:var(--t-on-main)!important}
+.ocean-v2 .chip.active,.ocean-v2 .sp-chip.active{background:var(--t-main)!important;border-color:var(--t-main-texte)!important;color:var(--t-on-main)!important}
 .ocean-v2 .field-activity-option.active,.ocean-v2 [aria-pressed=true].field-activity-option{background:var(--t-main)!important;color:var(--t-on-main)!important}
-.ocean-v2 .im-activity-choices button[aria-pressed=true],.ocean-v2 .im-activity-choices button.active{background:var(--t-main)!important;border-color:var(--t-main)!important;color:var(--t-on-main)!important}
+.ocean-v2 .im-activity-choices button[aria-pressed=true],.ocean-v2 .im-activity-choices button.active{background:var(--t-main)!important;border-color:var(--t-main-texte)!important;color:var(--t-on-main)!important}
 
 /* ---------- Audit septembre 2026 : lisibilité et palette cobalt partout ---------- */
 [hidden]{display:none!important}
@@ -155,7 +155,7 @@ body.ocean-v2{color:var(--ob-ink)}
 .ocean-v2 .chal-xp{color:var(--ob-cobalt)}
 .ocean-v2 .chal-why{background:var(--ob-sky);color:var(--ob-muted)}.ocean-v2 .chal-why b{color:var(--ob-navy)}
 .ocean-v2 .chal-ic{color:var(--ob-navy)!important}
-.ocean-v2 .ql-tx b{color:var(--ob-navy)}.ocean-v2 .ql-tx span{color:var(--t-main)}
+.ocean-v2 .ql-tx b{color:var(--ob-navy)}.ocean-v2 .ql-tx span{color:var(--t-main-texte)}
 .ocean-v2 .ql-ic{background:var(--t-card);color:var(--ob-cobalt)}
 .ocean-v2 .ql-go{background:var(--ob-navy)}
 .ocean-v2 .evt{background:var(--t-card);border-color:var(--ob-line)}
@@ -176,7 +176,7 @@ body.ocean-v2{color:var(--ob-ink)}
 .ocean-v2 .badge.locked{background:var(--ob-sky);border-color:var(--t-line);opacity:1}
 .ocean-v2 .badge.locked .e{background:var(--t-card);color:var(--ob-cobalt)}
 .ocean-v2 .badge.locked .n{color:var(--ob-navy)}
-.ocean-v2 .badge.locked .how{color:var(--t-main)}
+.ocean-v2 .badge.locked .how{color:var(--t-main-texte)}
 .sess-empty{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid var(--ob-line);border-radius:18px;background:linear-gradient(120deg,var(--ob-sky),var(--t-card) 70%);box-shadow:var(--ob-shadow)}
 .sess-empty img{flex:0 0 64px;width:64px;height:64px;border-radius:16px;object-fit:cover}
 .sess-empty b{display:block;color:var(--ob-navy);font:800 18px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em}
@@ -242,7 +242,7 @@ body.ocean-v2{color:var(--ob-ink)}
 
 /* ---------- Deuxième passe : écrans secondaires ---------- */
 /* Focus des champs : bleu cobalt, plus de halo turquoise */
-input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--t-main2) 40%,transparent);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--t-main2-texte) 40%,transparent);outline-offset:2px}
 .set-input:focus,.search:focus{border-color:var(--ob-blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--t-main2) 14%,transparent)}
 
 /* Onboarding : sur ordinateur, les dix choix tiennent sans défilement caché */
@@ -300,7 +300,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px soli
 .community-dialog label.community-consent{display:block;font-weight:600;line-height:1.55}
 .community-dialog label.community-consent input{margin:0 6px 0 0;vertical-align:-2px}
 .community-share-fields fieldset{margin:0;padding:8px 12px 10px}
-.community-share-step{margin:0;padding:10px 12px;border-radius:10px;background:var(--ob-sky);color:var(--t-main);font-size:11px;font-weight:800}
+.community-share-step{margin:0;padding:10px 12px;border-radius:10px;background:var(--ob-sky);color:var(--t-main-texte);font-size:11px;font-weight:800}
 
 .set-about a{display:inline-block;padding:6px 0}
 /* Pendant l'accueil plein écran, le message se centre sur l'écran (pas de barre latérale visible) */

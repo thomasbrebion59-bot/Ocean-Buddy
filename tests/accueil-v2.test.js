@@ -572,7 +572,7 @@ test('fond chaud : le crème de la maquette quel que soit le sport, des cartes c
   /* La pastille du haut, sur la photo (accueil v17) : un verre sombre, le texte clair. */
   assert.match(css, /\.ocean-v2 \.ac-me,\.ocean-v2 \.ac-search\{[^}]*background:color-mix\(in srgb,var\(--t-scrim\) 38%,transparent\)/);
   /* Aucune couleur du sport retirée de ce qui se touche. */
-  assert.match(ui, /\.ocean-v2 \.ui-link\{[^}]*color:var\(--t-main\)/);
+  assert.match(ui, /\.ocean-v2 \.ui-link\{[^}]*color:var\(--t-main-texte\)/);
   assert.match(ui, /\.ocean-v2 \.ui-btn\{[^}]*background:var\(--t-main\)/);
 });
 

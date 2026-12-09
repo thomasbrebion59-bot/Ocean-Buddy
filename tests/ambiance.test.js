@@ -33,7 +33,7 @@ test('teinte : une couleur grise, presque blanche ou hors de la mer retombe sur 
   const K = chargerKit();
   const pl = K.teinte.plancher();
   assert.equal(pl.plancher, true);
-  for (const c of ['#808080', '#f2f2f2', '#111111', '#a040c0', '#c0503a']) {
+  for (const c of ['#808080', '#f2f2f2', '#111111', '#9a9890', '#fbfbfa']) {
     const g = K.teinte.couleur(c);
     assert.equal(g.fond, pl.fond, c + ' : fond du plancher');
   }
@@ -53,7 +53,8 @@ test('teinte : une couleur terne ou trop claire ressort au-dessus du plancher de
     assert.ok(f.s >= B.saturation - 0.01, c + ' : saturation du fond ' + f.s.toFixed(2));
     assert.ok(f.l <= B.fondMax + 0.01, c + ' : luminosité du fond ' + f.l.toFixed(3) + ' sous le plafond');
     assert.ok(f.l >= B.fondMin - 0.01, c + ' : luminosité du fond au-dessus du plancher');
-    for (const k of ['voile', 'carte', 'carte2', 'haut']) assert.ok(hsl(g[k]).s >= 0.4, c + ' ' + k + ' jamais gris');
+    for (const k of ['voile', 'carte', 'carte2', 'haut']) assert.ok(hsl(g[k]).s >= 0.3, c + ' ' + k + ' jamais gris');
+    assert.ok(f.s <= B.saturationMax + 0.01, c + ' : jamais criard ' + f.s.toFixed(2));
     /* Texte sable lisible sur toute la gamme ; le sable secondaire est relevé au contraste. */
     for (const k of ['fond', 'carte', 'carte2', 'haut']) {
       assert.ok(K.teinte.rapport('#f4e7cf', g[k]) >= 4.5, c + ' : sable sur ' + k);
@@ -62,18 +63,45 @@ test('teinte : une couleur terne ou trop claire ressort au-dessus du plancher de
   }
 });
 
-test('teinte : trois familles nettes (lagon, jungle, mer profonde) tirées des pixels, plancher pour une image grise', () => {
+/* Image synthétique : ciel en haut, `bas` (liste de [rgb, part]) dans la moitié basse. */
+function photo(ciel, bas, w = 12, h = 16) {
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let rgb = ciel;
+    if (y >= h / 2) { let acc = 0; const t = x / w; rgb = bas[bas.length - 1][0]; for (const [c, part] of bas) { acc += part; if (t < acc) { rgb = c; break; } } }
+    px.set([...rgb, 255], (y * w + x) * 4);
+  }
+  return [px, w, h];
+}
+const CIEL = [90, 150, 230];
+test('teinte (arbitrage B) : la couleur dominante PERCEPTIBLE de la moitié basse, pondérée par la saturation', () => {
   const K = chargerKit();
-  const image = (rgb, w = 12, h = 16) => { const px = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) px.set([...rgb, 255], i * 4); return [px, w, h]; };
-  const lagon = K.teinte.pixels(...image([40, 200, 205]));
-  const jungle = K.teinte.pixels(...image([40, 140, 60]));
-  const profonde = K.teinte.pixels(...image([30, 80, 170]));
-  const grise = K.teinte.pixels(...image([128, 128, 128]));
-  assert.ok(lagon.teinte >= 176 && lagon.teinte <= 186, 'lagon ' + lagon.teinte);
-  assert.ok(jungle.teinte >= 160 && jungle.teinte <= 176, 'jungle ' + jungle.teinte);
-  assert.ok(profonde.teinte >= 200 && profonde.teinte <= 224, 'mer profonde ' + profonde.teinte);
-  assert.equal(grise.plancher, true);
-  assert.notEqual(lagon.fond, profonde.fond);
+  const B = K.teinte.BORNES;
+  const jungle = K.teinte.pixels(...photo(CIEL, [[[70, 120, 40], 0.6], [[40, 170, 160], 0.4]]));   /* Raja Ampat : îles vertes, eau turquoise */
+  const lagon = K.teinte.pixels(...photo(CIEL, [[[230, 215, 185], 0.6], [[30, 200, 200], 0.4]])); /* Île Saona : sable pâle (peu saturé), mer turquoise */
+  const couchant = K.teinte.pixels(...photo([250, 170, 90], [[[120, 40, 70], 0.5], [[200, 90, 40], 0.5]]));
+  const profonde = K.teinte.pixels(...photo(CIEL, [[[20, 60, 150], 1]]));
+  const grise = K.teinte.pixels(...photo(CIEL, [[[128, 128, 128], 1]]));
+  assert.ok(jungle.teinte >= 145 && jungle.teinte <= 185, 'jungle → émeraude ou teal : ' + jungle.teinte);
+  assert.ok(lagon.teinte >= 175 && lagon.teinte <= 195, 'lagon → turquoise (le sable pâle ne compte presque pas) : ' + lagon.teinte);
+  assert.ok(couchant.teinte <= 40 || couchant.teinte >= 300, 'couchant → aubergine ou brun chaud : ' + couchant.teinte);
+  assert.ok(profonde.teinte >= 210 && profonde.teinte <= 230, 'mer profonde → bleu : ' + profonde.teinte);
+  assert.equal(grise.plancher, true, 'photo grise : le plancher');
+  /* Le ciel ne compte pas : même bas, ciel différent, même teinte. */
+  assert.equal(K.teinte.pixels(...photo([250, 120, 60], [[[30, 200, 200], 1]])).teinte, K.teinte.pixels(...photo(CIEL, [[[30, 200, 200], 1]])).teinte);
+  /* Écart visible : 25° au moins entre deux photos différentes. */
+  const ecart = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  for (const [a, b] of [[jungle, lagon], [lagon, couchant], [jungle, couchant], [couchant, profonde]]) assert.ok(ecart(a.teinte, b.teinte) >= 25, a.teinte + ' / ' + b.teinte);
+  /* Bornes : saturation 38 à 60 %, fond 11 à 17 %, texte sable lisible. */
+  for (const g of [jungle, lagon, couchant, profonde]) {
+    const f = hsl(g.fond);
+    assert.ok(f.s >= B.saturation - 0.02 && f.s <= B.saturationMax + 0.02, 'saturation ' + f.s.toFixed(2));
+    assert.ok(f.l >= B.fondMin - 0.01 && f.l <= B.fondMax + 0.01, 'luminosité ' + f.l.toFixed(3));
+    for (const k of ['fond', 'carte', 'carte2', 'haut']) assert.ok(K.teinte.rapport('#f4e7cf', g[k]) >= 4.5, 'sable sur ' + k);
+  }
+  /* Déterministe : même image à deux définitions (390 et 430 px de large) → même teinte, même gamme. */
+  const p1 = photo(CIEL, [[[70, 120, 40], 0.6], [[40, 170, 160], 0.4]], 12, 16), p2 = photo(CIEL, [[[70, 120, 40], 0.6], [[40, 170, 160], 0.4]], 48, 64);
+  assert.deepEqual(K.teinte.pixels(...p1), K.teinte.pixels(...p2));
 });
 
 test('teinte sans image (ou image d’une autre origine) : le plancher est posé sur <html>, sans erreur', () => {
@@ -165,16 +193,50 @@ test('en-tête : sa zone vide laisse passer les touchers tant que la page n’a 
   assert.match(css, /body\.ocean-v2:not\(\.is-scrolled\) \.app-chrome :is\(button,a,input,select,label,\[role=button\]/);
 });
 
-test('tour 2 : en Nuit du lieu, le texte posé sur photo (--t-on-main) est sable, jamais la nuit ; vignettes scène sans carré masqué', () => {
+test('tour 3 (arbitrage A) : en Nuit du lieu, les aplats --t-main sont des tuiles sombres du lieu à texte sable ; plus de liste blanche', () => {
   const theme = read('activity-theme.css');
   const bloc = theme.slice(theme.indexOf('html[data-ambiance=nuit]:root'), theme.indexOf('/* --- Plein soleil'));
   assert.match(bloc, /--t-on-main:var\(--ob-nl-sable\)/);
-  assert.doesNotMatch(bloc, /--t-on-main:var\(--ob-lieu-voile\)/);
+  assert.match(bloc, /--t-main:var\(--ob-lieu-carte2\);--t-main2:var\(--ob-lieu-carte\);--t-main-texte:var\(--ob-nl-sable\)/);
   const css = read('ambiance.css');
-  /* Les aplats --t-main (sable) reçoivent l'encre nuit du lieu. */
-  assert.match(css, /\.ui-btn,\.pp-go|\.trip-primary,\.trip-switch button\.active/);
+  assert.doesNotMatch(css, /\.trip-primary,\.trip-switch button\.active/, 'liste blanche manuelle supprimée');
+  /* Le bouton d'action principal reste corail brique, texte blanc. */
+  assert.match(css, /html\[data-ambiance=nuit\] \.ocean-v2 :is\(\.ac-go,[^{]*\)\{background:linear-gradient\(135deg,var\(--ob-nl-corail\),var\(--ob-nl-corail-2\)\)!important;color:var\(--ob-nl-blanc\)!important/);
   assert.match(css, /\.ac-act-ic--scene::before\{content:none\}/);
-  assert.match(css, /html\[data-ambiance=nuit\] #onb \.onb-step :is\(\.onb-kicker,h1,h2\)\{color:var\(--ob-nl-sable\)!important\}/);
-  /* Les aplats de Plein soleil ne changent aucune hauteur : dessinés par ::before. */
   assert.match(css, /html\[data-ambiance=soleil\] \.ocean-v2 #home :is\(\.ac-month,\.ac-pays-sec\)::before\{/);
+});
+
+test('arbitrage A : toute règle de toutes les feuilles qui pose un aplat var(--t-main…) avec un texte en jeton garde 4,5:1, en nuit ET en soleil', () => {
+  const C = require('./contraste-aplats.cjs');
+  const regles = C.aplats();
+  assert.ok(regles.length > 50, 'les règles sont bien relevées : ' + regles.length);
+  assert.ok(regles.filter(r => r.texte === 'var(--t-on-main)').length > 50);
+  const fautes = [];
+  for (const mode of ['nuit', 'soleil']) {
+    const v = C.jetons(mode), page = C.couleur('var(--ob-fond)', v);
+    assert.ok(page, mode + ' : fond de page résolu');
+    for (const r of regles) {
+      const b = C.couleur(r.fond, v), t = C.couleur(r.texte, v);
+      assert.ok(b && t, `${mode} : jetons résolus pour ${r.fichier} ${r.selecteur}`);
+      const fond = C.sur(b, page), k = C.rapport(C.sur(t, fond), fond);
+      if (k < 4.5) fautes.push(`${mode} ${k.toFixed(2)}:1 ${r.fichier} ${r.selecteur} (${r.texte})`);
+    }
+  }
+  assert.deepEqual(fautes, []);
+});
+
+test('arbitrage M : la barre du navigateur suit l’ambiance ; activity-theme.js n’écrase plus le choix du rideau', () => {
+  const js = read('activity-theme.js');
+  assert.match(js, /root\.hasAttribute\('data-ambiance'\)/);
+  assert.match(js, /OBKit\.ambiance\.barre/);
+  const meta = { v: '#000000', getAttribute() { return this.v; }, setAttribute(k, v) { this.v = v; } };
+  const { doc } = fauxDoc({ querySelector: q => (/theme-color/.test(q) ? meta : null) });
+  doc.documentElement.setAttribute('data-ambiance', 'nuit');
+  const K = chargerKit({ document: doc });
+  K.ambiance.barre();
+  assert.equal(meta.v, K.teinte.plancher().fond, 'nuit sans lieu : le plancher');
+  const g = K.teinte.couleur('#1a9fb0');
+  K.teinte(Object.assign({ nodeType: 1, tagName: 'DIV', getAttribute: k => (k === 'data-dom' ? '#1a9fb0' : null), querySelector: () => null, closest: () => null }));
+  assert.equal(meta.v, g.fond, 'nuit : le fond du lieu affiché');
+  assert.match(read('index.html'), /Z==='nuit'\?'#10283f':'#f4ecdd'/, 'le rideau pose la même couleur que le plancher');
 });

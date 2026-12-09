@@ -152,7 +152,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-fresh>i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--t-ok);opacity:0}
 .ocean-v2 .ac-fresh.is-beat>i::after{animation:ac-beat .5s ease-out .2s 2 backwards}
 /* Lignes de spot de l'accueil : photo et chiffres plus grands quand l'écran le permet (maquette : 430 px). */
-.ocean-v2 #home .ui-spot:focus-visible{outline:2px solid var(--t-main);outline-offset:-2px;border-radius:14px}
+.ocean-v2 #home .ui-spot:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:-2px;border-radius:14px}
 .ocean-v2 #home .ui-ph{color:var(--ui-soft)}
 /* Spot sans vraie photo : le pictogramme de son activité dans le cadre de la photo. */
 .ocean-v2 #home .ui-ph.is-none::before{content:"";position:absolute;inset:27%;background:currentColor;opacity:.6;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
@@ -209,7 +209,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-mini:not([data-ac-wind]) .ui-cond:not(.ui-clim)>span:first-child:not(:last-child),.ocean-v2 .ac-mini[data-ac-wind] .ui-cond:not(.ui-clim)>span:nth-child(2):not(:last-child){display:none}
 .ocean-v2 .ac-mini :is(.ui-verdict>span,.ui-next,.ui-stamp){display:none}
 .ocean-v2 .ac-mini .ui-verdict>b{min-height:22px;padding:0 9px;font-size:12.5px}
-.ocean-v2 .ac-mini:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.ocean-v2 .ac-mini:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 
 /* ---------- « Pour toi aujourd'hui » sur une ligne (accueil v17) ----------
    Trois vignettes rondes, le titre et les pays ; un toucher déplie les trois lignes juste dessous (geste volontaire). */
@@ -221,9 +221,9 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-fy-tx{display:grid;gap:3px;flex:1;min-width:0}
 .ocean-v2 .ac-fy-tx>b{font:700 16.5px/1.2 var(--body)}
 .ocean-v2 .ac-fy-tx>small{font:500 14px/1.2 var(--body);color:var(--ui-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ocean-v2 .ac-chev{flex:none;width:22px;height:22px;color:var(--t-main);transition:transform .22s}
+.ocean-v2 .ac-chev{flex:none;width:22px;height:22px;color:var(--t-main-texte);transition:transform .22s}
 .ocean-v2 .ac-fy[aria-expanded=true] .ac-chev{transform:rotate(180deg)}
-.ocean-v2 .ac-fy:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.ocean-v2 .ac-fy:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 .ocean-v2 .ac-fy-list{margin-top:10px}
 .ocean-v2 .ac-fy-list[hidden]{display:none}
 .ocean-v2 .ac-fy-list.ac-open{animation:ac-see .36s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards}
@@ -240,11 +240,11 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
    Le mois est souligné en pointillé, à la couleur des liens ; la liste native (select) est posée dessus, invisible. Le
    titre tient sur une ligne avec le mois le plus long, dans les trois langues. */
 .ocean-v2 #home .ac-month .ui-title{font-size:clamp(20px,5.9vw,25px);white-space:nowrap}
-.ocean-v2 .ac-month-pick{position:relative;display:inline-flex;align-items:center;gap:2px;color:var(--t-main)}
+.ocean-v2 .ac-month-pick{position:relative;display:inline-flex;align-items:center;gap:2px;color:var(--t-main-texte)}
 .ocean-v2 .ac-month-pick>span{text-decoration:underline dotted 2px;text-underline-offset:6px}
 .ocean-v2 .ac-month-pick>.ac-chev{width:20px;height:20px}
 .ocean-v2 .ac-month-pick>select{position:absolute;inset:-8px -6px;width:calc(100% + 12px);height:calc(100% + 16px);margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
-.ocean-v2 .ac-month-pick:focus-within{outline:2px solid var(--t-main);outline-offset:4px;border-radius:6px}
+.ocean-v2 .ac-month-pick:focus-within{outline:2px solid var(--t-main-texte);outline-offset:4px;border-radius:6px}
 .ocean-v2 .ac-row{grid-auto-columns:minmax(150px,44%);gap:10px;scroll-padding-inline:var(--as-gutter,16px)}
 .ocean-v2 .ac-row.ac-swap>*{animation:ac-see .36s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards}
 .ocean-v2 .ac-row.ac-swap>:nth-child(2){animation-delay:.05s}
@@ -263,7 +263,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-card-tx{position:absolute;left:12px;right:12px;bottom:12px;display:grid;gap:3px}
 .ocean-v2 .ac-card-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 17px/1.12 var(--body);letter-spacing:-.01em;color:var(--t-on-main)}
 .ocean-v2 .ac-card-tx>small{overflow:hidden;font:500 13.5px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 86%,transparent);white-space:nowrap;text-overflow:ellipsis}
-.ocean-v2 .ac-card:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .ac-card:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 
 /* ---------- « Les pays à découvrir » ----------
    Grandes cartes : la photo, le nombre de spots en saison en haut, le nom et le « bonjour » du pays en bas, l'eau
@@ -289,7 +289,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-pays-all::after{content:none}
 .ocean-v2 .ac-pays-all>img{position:absolute;inset:16px auto auto 16px;z-index:0;width:120px;height:120px;border-radius:20px}
 .ocean-v2 .ac-pays-all>.ac-pays-tx>b{font-size:26px;color:var(--t-ink)}
-.ocean-v2 .ac-pays:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .ac-pays:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 
 /* ---------- « Ton voyage » : le billet, ou la carte de Poulpy (même hauteur) ---------- */
 .ocean-v2 .ac-trip-box{height:156px}
@@ -309,7 +309,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-ticket-stub::after{bottom:-9px}
 .ocean-v2 .ac-ticket-stub>b{font:800 40px/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .ocean-v2 .ac-ticket-stub>span{font:600 13px/1.1 var(--body);color:var(--ui-soft)}
-.ocean-v2 .ac-ticket:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .ac-ticket:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 .ocean-v2 .ac-poulpy{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:14px;box-sizing:border-box;height:156px;padding:12px 14px 12px 12px}
 .ocean-v2 .ac-poulpy>img{display:block;width:120px;height:120px;border-radius:16px;object-fit:cover}
 .ocean-v2 .ac-poulpy-tx{display:grid;justify-items:start;gap:6px;min-width:0}
@@ -344,7 +344,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-rib>i.on{background:var(--t-sun);color:var(--t-deep)}
 .ocean-v2 .ac-rib>i.now{box-shadow:0 0 0 2px var(--t-on-main)}
 .ocean-v2 .ac-src{font:500 12px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 66%,transparent)}
-.ocean-v2 .ac-wind:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .ac-wind:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 .ocean-v2 .ac-duo{display:grid;gap:12px;margin-top:12px}
 .ocean-v2 .ac-wind+.ac-duo{margin-top:12px}
 .ocean-v2 .ac-duo:first-child,.ocean-v2 .as-sec+.ac-duo{margin-top:0}
@@ -371,7 +371,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-cult .cult-quiz-meta{font:500 var(--ui-note)/18px var(--body);color:var(--ui-soft)}
 .ocean-v2 .ac-cult .cult-quiz-word{grid-row:2;display:block;height:28px;min-height:0;margin:0;font:800 24px/28px var(--display);letter-spacing:-.02em;color:var(--t-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ocean-v2 .ac-cult .cult-quiz-word.is-long{font-size:19px}
-.ocean-v2 .ac-cult .cult-quiz-word span{color:var(--t-main)}
+.ocean-v2 .ac-cult .cult-quiz-word span{color:var(--t-main-texte)}
 .ocean-v2 .ac-cult .cult-skel{width:68%;height:20px;margin-top:4px;border-radius:8px;background:var(--ui-hair)}
 /* La question se lit dans le bouton (« Deviner le pays ») : elle reste pour les lecteurs d'écran. Le message du résultat
    (« Bonne réponse ! ») et celui de l'attente (hors ligne) s'affichent, sur une ligne, en haut de la zone. */
@@ -399,20 +399,20 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-cult .cult-choice.is-wrong{background:var(--t-danger);border-color:var(--t-danger);color:var(--t-on-alert)}
 .ocean-v2 .ac-cult .cult-choice:is(.is-right,.is-wrong)::before{content:"";position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:inherit;box-shadow:0 0 0 1.5px var(--t-card)}
 .ocean-v2 .ac-cult .cult-choice:is(.is-right,.is-wrong)::after{position:absolute;top:-3px;right:-3px;width:10px;height:10px;margin:0}
-.ocean-v2 .ac-cult .cult-choice:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.ocean-v2 .ac-cult .cult-choice:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px}
 /* Résultat : le tampon, le pays, puis « Découvrir <pays> ». */
 .ocean-v2 .ac-cult .cult-quiz-res{height:44px;gap:10px}
-.ocean-v2 .ac-cult .cult-quiz-res .cult-stamp{--sf:7.2px;width:44px;height:44px;color:var(--t-main)}
+.ocean-v2 .ac-cult .cult-quiz-res .cult-stamp{--sf:7.2px;width:44px;height:44px;color:var(--t-main-texte)}
 .ocean-v2 .ac-cult .cult-quiz-res>div{gap:2px}
 .ocean-v2 .ac-cult .cult-quiz-res>div>b{font-size:19px;color:var(--t-ink)}
 .ocean-v2 .ac-cult .cult-quiz-res>div>small{font:500 12px/1.15 var(--body);color:var(--ui-soft)}
 .ocean-v2 .ac-cult .cult-quiz-done.is-long .cult-quiz-res>div{display:none}
 .ocean-v2 .ac-cult .cult-quiz-go{height:40px;max-width:46vw;padding:0 16px;background:var(--t-main);color:var(--t-on-main);font:700 14px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ocean-v2 .ac-cult .cult-quiz-done.is-long .cult-quiz-go{max-width:none;white-space:normal;text-overflow:clip;text-align:center;font-size:13px}
-.ocean-v2 .ac-cult .cult-quiz-go:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .ac-cult .cult-quiz-go:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:3px}
 .ocean-v2 .ac-cult .cult-quiz-next{display:none}
 /* « Tour du monde » : une ligne qui se touche, sous un filet, avec sa vignette illustrée. */
-.ocean-v2 .ac-tour{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:14px 0 -6px;padding:12px 0 4px;border:0;border-top:1px solid var(--ui-hair);background:none;color:var(--t-main);font:700 16.5px/1.2 var(--body);text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1)}
+.ocean-v2 .ac-tour{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:14px 0 -6px;padding:12px 0 4px;border:0;border-top:1px solid var(--ui-hair);background:none;color:var(--t-main-texte);font:700 16.5px/1.2 var(--body);text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1)}
 .ocean-v2 .ac-tour:active{transform:scale(.985)}
 .ocean-v2 .ac-tour-pic{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover}
 .ocean-v2 .ac-tour>span{flex:1;min-width:0}
@@ -435,7 +435,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-quiz[data-ac-move=done][data-ac-from=open] .cult-quiz-meta{--ac-dx:var(--ac-pic);animation:ac-slide .4s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards}
 .ocean-v2 .ac-cult .cult-choice{transition:transform .12s cubic-bezier(.2,.7,.3,1)}
 .ocean-v2 .ac-cult .cult-choice:active{transform:scale(.96)}
-.ocean-v2 .ac-tour:focus-visible{outline:2px solid var(--t-main);outline-offset:2px;border-radius:10px}
+.ocean-v2 .ac-tour:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:2px;border-radius:10px}
 @media(max-width:389px){
   .ocean-v2 .ac-cult .ac-quiz{--ac-pic:104px;grid-template-columns:92px minmax(0,1fr);column-gap:12px}
   .ocean-v2 .ac-quiz-pic{width:92px;height:92px}
@@ -547,7 +547,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
    Le bandeau « Hors connexion » de l'accueil est retiré au lot 0b (un seul message : la pilule du kit, § 4.10).
    Pastille « tirer pour rafraîchir » : fixe, au-dessus de tout, elle ne déplace rien. L'heure du relevé touchable. */
 .ocean-v2 .ac-fresh{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ocean-v2 .ac-fresh:focus-visible{outline:2px solid var(--t-main);outline-offset:4px;border-radius:6px}
+.ocean-v2 .ac-fresh:focus-visible{outline:2px solid var(--t-main-texte);outline-offset:4px;border-radius:6px}
 .ocean-v2 .ac-fresh[data-old]>i{background:color-mix(in srgb,var(--t-ink) 35%,transparent)}
 .ac-pull{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:230;max-width:calc(100% - 32px);padding:9px 16px;border-radius:999px;background:var(--t-deep);color:var(--t-on-main);font:600 13px/1.2 var(--body,system-ui);box-shadow:0 6px 22px color-mix(in srgb,var(--t-deep) 25%,transparent);opacity:0;transform:translate(-50%,calc(var(--py,0px) - 24px));transition:opacity .18s ease-out,transform .18s ease-out;pointer-events:none;text-align:center}
 .ac-pull.on{opacity:1;transform:translate(-50%,var(--py,0px))}
