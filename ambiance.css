@@ -389,3 +389,18 @@ html[data-ambiance] .ocean-v2 #detail .dtabs::after{content:"";flex:none;width:1
 /* Toasts en Nuit du lieu : sable plein à encre nuit, pour ne jamais se confondre avec la carte du lieu qu'ils survolent. */
 html[data-ambiance=nuit] :is(.toast,.ob-toast){background:var(--ob-nl-sable)!important;color:var(--ob-lieu-voile)!important;border-color:transparent!important;box-shadow:0 14px 30px -10px color-mix(in srgb,var(--ob-nl-noir) 80%,transparent)!important}
 html[data-ambiance=nuit] :is(.toast,.ob-toast) :is(span,b,small,p,svg){color:var(--ob-lieu-voile)!important}
+/* A, suite. En Nuit du lieu, --t-main est une tuile sombre du lieu : les ACCENTS GRAPHIQUES qui le prenaient pour
+   couleur (barres de saisons, légendes, jauges, repères, interrupteurs cochés, soulignés d'onglet, points d'étapes)
+   auraient disparu sur la tuile. Ils passent au sable (--t-main-texte), en échelle sable mêlée à la carte. Choix actifs
+   (puces, segments) : anneau sable de 2 px en plus de la tuile, pour qu'on voie toujours lequel est choisi. */
+html[data-ambiance=nuit] #detail #dSeasons .sd-cal{--sd-b3:var(--t-main-texte);--sd-b2:color-mix(in srgb,var(--t-main-texte) 62%,var(--t-card));--sd-b1:color-mix(in srgb,var(--t-main-texte) 34%,var(--t-card));--sd-b0:color-mix(in srgb,var(--t-main-texte) 14%,var(--t-card))}
+html[data-ambiance=nuit] #detail :is(.nx-m[aria-pressed="true"] i,.dcat[data-cat="faune"] .nx-when .sd-spark i.pk,.gl-cost .gl-pin,#sdRip .sx-step-dot){background:var(--t-main-texte)!important}
+html[data-ambiance=nuit] #detail .nx-m i{background:color-mix(in srgb,var(--t-main-texte) 24%,var(--t-card))}
+html[data-ambiance=nuit] #detail .gl-track{background:linear-gradient(90deg,color-mix(in srgb,var(--t-main-texte) 16%,var(--t-card)),var(--t-main-texte))}
+html[data-ambiance=nuit] #detail .gl-cost .gl-track{background:color-mix(in srgb,var(--t-main-texte) 18%,var(--t-card))}
+html[data-ambiance=nuit] :is(.cg-mark,.cty-sports .cg-mark,.ocean-v2 .htab.active::after,.ocean-v2 .fc-bar,.surf-how li::before,.ocean-v2 .obt-empty-ic::after,.ocean-v2 .onb .dots span.on,.onb .dots span.on){background:var(--t-main-texte)!important}
+html[data-ambiance=nuit] .cult-bar-track{background:color-mix(in srgb,var(--t-main-texte) 16%,transparent)}
+html[data-ambiance=nuit] .cult-bar-track i{background:linear-gradient(90deg,var(--t-main-texte) 0%,var(--t-sun) 100%)}
+html[data-ambiance=nuit] .ocean-v2 label.set-toggle>input[type=checkbox]:checked{background-color:var(--t-main-texte)!important}
+html[data-ambiance=nuit] .ocean-v2 .tier.now{box-shadow:inset 0 0 0 2px var(--t-main-texte)!important}
+html[data-ambiance=nuit] :is(#detail #dSeasons .sd-act[aria-pressed="true"],.pays-chips button[aria-pressed="true"],.gsw button.on,.im-tabs button[aria-selected="true"],.omap-toggle[aria-pressed="true"],.omap-acts button[aria-pressed="true"],.sbtn.on,.near-btn.on,.qm-btn.on,.spot-compare-button.selected){box-shadow:inset 0 0 0 2px var(--t-main-texte)!important;font-weight:700}
