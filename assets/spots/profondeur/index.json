@@ -1,0 +1,3587 @@
+{
+ "abeltasman": {
+  "src": "assets/spots/abeltasman.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "abrolhos": {
+  "src": "assets/spots/abrolhos.webp",
+  "seuil": 107,
+  "devant": false
+ },
+ "abudabbab": {
+  "src": "assets/spots/abudabbab.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "abunuhas": {
+  "src": "assets/spots/abunuhas.webp",
+  "seuil": 122,
+  "devant": false
+ },
+ "agadir": {
+  "src": "assets/spots/agadir.webp",
+  "seuil": 77,
+  "devant": false
+ },
+ "agneswater": {
+  "src": "assets/spots/agneswater.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "agonda": {
+  "src": "assets/spots/agonda.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "aitutaki": {
+  "src": "assets/spots/aitutaki-ia.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "akumal": {
+  "src": "assets/spots/akumal-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "alacati": {
+  "src": "assets/spots/alacati.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "algonquin": {
+  "src": "assets/spots/algonquin.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "aliwal": {
+  "src": "assets/spots/aliwal-ia.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "almanarre": {
+  "src": "assets/spots/almanarre.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "alona": {
+  "src": "assets/spots/alona.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "alor": {
+  "src": "assets/spots/alor-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "amado": {
+  "src": "assets/spots/amado-cover.webp",
+  "seuil": 112,
+  "devant": false
+ },
+ "amed": {
+  "src": "assets/spots/amed.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "amedee": {
+  "src": "assets/spots/amedee.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "anakena": {
+  "src": "assets/spots/anakena.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "anchorpoint": {
+  "src": "assets/spots/anchorpoint.jpg",
+  "seuil": 97,
+  "devant": false
+ },
+ "anglet": {
+  "src": "assets/spots/anglet-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "angourie": {
+  "src": "assets/spots/angourie.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "anilao": {
+  "src": "assets/spots/anilao-cover.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "annecy": {
+  "src": "assets/spots/annecy-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "anse_source": {
+  "src": "assets/spots/anse_source.jpg",
+  "seuil": 87,
+  "devant": true
+ },
+ "ansechastanet": {
+  "src": "assets/spots/ansechastanet.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "ansedufour": {
+  "src": "assets/spots/ansedufour.webp",
+  "seuil": 58,
+  "devant": true
+ },
+ "anseintendance": {
+  "src": "assets/spots/anseintendance.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "anselazio": {
+  "src": "assets/spots/anselazio.webp",
+  "seuil": 83,
+  "devant": false
+ },
+ "apelviken": {
+  "src": "assets/spots/apelviken.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "apoisland": {
+  "src": "assets/spots/apoisland.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "apostle": {
+  "src": "assets/spots/apostle.webp",
+  "seuil": 126,
+  "devant": true
+ },
+ "apoyo": {
+  "src": "assets/spots/apoyo.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "aqaba": {
+  "src": "assets/spots/aqaba-cover.webp",
+  "seuil": 118,
+  "devant": false
+ },
+ "arica": {
+  "src": "assets/spots/arica-cover.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "arpoador": {
+  "src": "assets/spots/arpoador.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "arrabida": {
+  "src": "assets/spots/arrabida.webp",
+  "seuil": 123,
+  "devant": false
+ },
+ "arraialdocabo": {
+  "src": "assets/spots/arraialdocabo.webp",
+  "seuil": 83,
+  "devant": false
+ },
+ "arrifana": {
+  "src": "assets/spots/arrifana.webp",
+  "seuil": 81,
+  "devant": false
+ },
+ "arugam": {
+  "src": "assets/spots/arugam.jpg",
+  "seuil": 63,
+  "devant": false
+ },
+ "atins": {
+  "src": "assets/spots/atins.webp",
+  "seuil": 85,
+  "devant": false
+ },
+ "atitlan": {
+  "src": "assets/spots/atitlan.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "avea": {
+  "src": "assets/spots/avea.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "avellanas": {
+  "src": "assets/spots/avellanas-cover.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "ayampe": {
+  "src": "assets/spots/ayampe.jpg",
+  "seuil": 85,
+  "devant": false
+ },
+ "bacalar": {
+  "src": "assets/spots/bacalar.webp",
+  "seuil": 92,
+  "devant": true
+ },
+ "baiadasgatas": {
+  "src": "assets/spots/baiadasgatas.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "baieternay": {
+  "src": "assets/spots/baieternay.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "balandra": {
+  "src": "assets/spots/balandra.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "balaton": {
+  "src": "assets/spots/balaton-cover.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "baleal": {
+  "src": "assets/spots/baleal-cover.webp",
+  "seuil": 69,
+  "devant": false
+ },
+ "baler": {
+  "src": "assets/spots/baler-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "ballito": {
+  "src": "assets/spots/ballito-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "balos": {
+  "src": "assets/spots/balos.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "banda": {
+  "src": "assets/spots/banda-cover.webp",
+  "seuil": 84,
+  "devant": false
+ },
+ "bandarkhayran": {
+  "src": "assets/spots/bandarkhayran.webp",
+  "seuil": 126,
+  "devant": false
+ },
+ "barragrande": {
+  "src": "assets/spots/barragrande-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "batukaras": {
+  "src": "assets/spots/batukaras.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "bazaruto": {
+  "src": "assets/spots/bazaruto.webp",
+  "seuil": 71,
+  "devant": false
+ },
+ "beauduc": {
+  "src": "assets/spots/beauduc.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "beauvallon": {
+  "src": "assets/spots/beauvallon.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "bejuco": {
+  "src": "assets/spots/bejuco-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "bellemare": {
+  "src": "assets/spots/bellemare.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "bells": {
+  "src": "assets/spots/bells-cover.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "beqa": {
+  "src": "assets/spots/beqa-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "berck": {
+  "src": "assets/spots/berck-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "berlengas": {
+  "src": "assets/spots/berlengas-cover.webp",
+  "seuil": 85,
+  "devant": true
+ },
+ "biarritz": {
+  "src": "assets/spots/biarritz-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "bidart": {
+  "src": "assets/spots/bidart-cover.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "bigbay": {
+  "src": "assets/spots/bigbay-ia.webp",
+  "seuil": 82,
+  "devant": false
+ },
+ "biscarrosse": {
+  "src": "assets/spots/biscarrosse.webp",
+  "seuil": 114,
+  "devant": false
+ },
+ "bled": {
+  "src": "assets/spots/bled.webp",
+  "seuil": 78,
+  "devant": false
+ },
+ "bluebay": {
+  "src": "assets/spots/bluebay.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "bluecorner": {
+  "src": "assets/spots/bluecorner.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "bluehole_belize": {
+  "src": "assets/spots/bluehole_belize.jpg",
+  "seuil": 101,
+  "devant": false
+ },
+ "bocasdeltoro": {
+  "src": "assets/spots/bocasdeltoro.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "bolonia": {
+  "src": "assets/spots/bolonia-cover.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "bonaire": {
+  "src": "assets/spots/bonaire-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "bondi": {
+  "src": "assets/spots/bondi-cover.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "bonegi": {
+  "src": "assets/spots/bonegi.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "bonito": {
+  "src": "assets/spots/bonito-ia.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "borabora": {
+  "src": "assets/spots/borabora.jpg",
+  "seuil": 123,
+  "devant": false
+ },
+ "boracay": {
+  "src": "assets/spots/boracay-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "bordeira": {
+  "src": "assets/spots/bordeira.webp",
+  "seuil": 114,
+  "devant": false
+ },
+ "borestranda": {
+  "src": "assets/spots/borestranda.webp",
+  "seuil": 76,
+  "devant": false
+ },
+ "boulders": {
+  "src": "assets/spots/boulders.webp",
+  "seuil": 130,
+  "devant": false
+ },
+ "bourget": {
+  "src": "assets/spots/bourget.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "brela": {
+  "src": "assets/spots/brela-cover.webp",
+  "seuil": 72,
+  "devant": false
+ },
+ "brothers": {
+  "src": "assets/spots/brothers-cover.webp",
+  "seuil": 79,
+  "devant": false
+ },
+ "brouwersdam": {
+  "src": "assets/spots/brouwersdam-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "buarcos": {
+  "src": "assets/spots/buarcos-cover.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "budbud": {
+  "src": "assets/spots/budbud.webp",
+  "seuil": 73,
+  "devant": false
+ },
+ "bunaken": {
+  "src": "assets/spots/bunaken.jpg",
+  "seuil": 113,
+  "devant": false
+ },
+ "bundoran": {
+  "src": "assets/spots/bundoran-cover.webp",
+  "seuil": 82,
+  "devant": false
+ },
+ "burleigh": {
+  "src": "assets/spots/burleigh-cover.webp",
+  "seuil": 79,
+  "devant": true
+ },
+ "busselton": {
+  "src": "assets/spots/busselton.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "busua": {
+  "src": "assets/spots/busua.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "buzios": {
+  "src": "assets/spots/buzios-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "byronbay": {
+  "src": "assets/spots/byronbay-ia.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "cabarete": {
+  "src": "assets/spots/cabarete-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "cablebeach": {
+  "src": "assets/spots/cablebeach-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "caboblanco": {
+  "src": "assets/spots/caboblanco.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "cabodelavela": {
+  "src": "assets/spots/cabodelavela.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "cabopolonio": {
+  "src": "assets/spots/cabopolonio.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "cabopulmo": {
+  "src": "assets/spots/cabopulmo.webp",
+  "seuil": 74,
+  "devant": false
+ },
+ "cabroledo": {
+  "src": "assets/spots/cabroledo.webp",
+  "seuil": 82,
+  "devant": false
+ },
+ "calacomte": {
+  "src": "assets/spots/calacomte.webp",
+  "seuil": 77,
+  "devant": false
+ },
+ "calaluna": {
+  "src": "assets/spots/calaluna.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "calanques": {
+  "src": "assets/spots/sugiton.jpg",
+  "seuil": 97,
+  "devant": false
+ },
+ "calarossa": {
+  "src": "assets/spots/calarossa-cover.webp",
+  "seuil": 68,
+  "devant": false
+ },
+ "calodesmoro": {
+  "src": "assets/spots/calodesmoro.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "canallave": {
+  "src": "assets/spots/canallave-cover.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "canggu": {
+  "src": "assets/spots/canggu-cover.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "caparica": {
+  "src": "assets/spots/caparica-cover.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "capbreton": {
+  "src": "assets/spots/capbreton-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "capdecreus": {
+  "src": "assets/spots/capdecreus-cover.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "capegreco": {
+  "src": "assets/spots/capegreco.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "capemaclear": {
+  "src": "assets/spots/capemaclear.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "capestfrancis": {
+  "src": "assets/spots/capestfrancis.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "capferret": {
+  "src": "assets/spots/capferret-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "capomannu": {
+  "src": "assets/spots/capomannu-cover.webp",
+  "seuil": 135,
+  "devant": false
+ },
+ "capri": {
+  "src": "assets/spots/capri-cover.webp",
+  "seuil": 125,
+  "devant": true
+ },
+ "capskirring": {
+  "src": "assets/spots/capskirring.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "capurgana": {
+  "src": "assets/spots/capurgana.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "caravelle": {
+  "src": "assets/spots/caravelle.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "carcans": {
+  "src": "assets/spots/carcans.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "carcavelos": {
+  "src": "assets/spots/carcavelos-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "carlislebay": {
+  "src": "assets/spots/carlislebay.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "carneiros": {
+  "src": "assets/spots/carneiros.webp",
+  "seuil": 83,
+  "devant": true
+ },
+ "catalina": {
+  "src": "assets/spots/catalina-ia.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "catalina_do": {
+  "src": "assets/spots/catalina_do.webp",
+  "seuil": 95,
+  "devant": true
+ },
+ "cathedralcove": {
+  "src": "assets/spots/cathedralcove.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "cenote_dosojos": {
+  "src": "assets/spots/cenote_dosojos.jpg",
+  "seuil": 110,
+  "devant": false
+ },
+ "chalupy": {
+  "src": "assets/spots/chalupy-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "champagnebeach": {
+  "src": "assets/spots/champagnebeach.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "champagnereef": {
+  "src": "assets/spots/champagnereef-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "chicama": {
+  "src": "assets/spots/chicama-cover.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "cloud9": {
+  "src": "assets/spots/cloud9.jpg",
+  "seuil": 99,
+  "devant": false
+ },
+ "cloudbreak": {
+  "src": "assets/spots/cloudbreak.jpg",
+  "seuil": 118,
+  "devant": false
+ },
+ "cocoabeach": {
+  "src": "assets/spots/cocoabeach.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "coffeebay": {
+  "src": "assets/spots/coffeebay.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "coiba": {
+  "src": "assets/spots/coiba.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "cokes": {
+  "src": "assets/spots/cokes-ia.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "colombier": {
+  "src": "assets/spots/colombier.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "comino": {
+  "src": "assets/spots/comino-cover.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "como": {
+  "src": "assets/spots/como-cover.webp",
+  "seuil": 81,
+  "devant": false
+ },
+ "conchebaleines": {
+  "src": "assets/spots/conchebaleines.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "condao": {
+  "src": "assets/spots/condao.webp",
+  "seuil": 74,
+  "devant": false
+ },
+ "conigli": {
+  "src": "assets/spots/conigli.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "coolidge": {
+  "src": "assets/spots/coolidge-ia.webp",
+  "seuil": 110,
+  "devant": true
+ },
+ "coralbay": {
+  "src": "assets/spots/coralbay-ia.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "cordoama": {
+  "src": "assets/spots/cordoama.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "coron": {
+  "src": "assets/spots/coron.webp",
+  "seuil": 59,
+  "devant": false
+ },
+ "corralejo": {
+  "src": "assets/spots/corralejo.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "cotillo": {
+  "src": "assets/spots/cotillo.webp",
+  "seuil": 90,
+  "devant": true
+ },
+ "cottesloe": {
+  "src": "assets/spots/cottesloe.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "cousteau": {
+  "src": "assets/spots/cousteau.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "covelong": {
+  "src": "assets/spots/covelong-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "cozumel": {
+  "src": "assets/spots/cozumel.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "creolerock": {
+  "src": "assets/spots/creolerock.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "crescenthead": {
+  "src": "assets/spots/crescenthead.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "croyde": {
+  "src": "assets/spots/croyde.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "crystalriver": {
+  "src": "assets/spots/crystalriver.webp",
+  "seuil": 120,
+  "devant": false
+ },
+ "cumbuco": {
+  "src": "assets/spots/cumbuco-cover.webp",
+  "seuil": 85,
+  "devant": false
+ },
+ "dahab": {
+  "src": "assets/spots/dahab-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "dahablagoon": {
+  "src": "assets/spots/dahablagoon.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "dakhla": {
+  "src": "assets/spots/dakhla.jpg",
+  "seuil": 93,
+  "devant": false
+ },
+ "daymaniyat": {
+  "src": "assets/spots/daymaniyat.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "deansbluehole": {
+  "src": "assets/spots/deansbluehole.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "desertpoint": {
+  "src": "assets/spots/desertpoint-ia.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "diamant": {
+  "src": "assets/spots/diamant.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "diani": {
+  "src": "assets/spots/diani-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "dieppe": {
+  "src": "assets/spots/dieppe-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "djerba": {
+  "src": "assets/spots/djerba.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "dominical": {
+  "src": "assets/spots/dominical.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "donnant": {
+  "src": "assets/spots/donnant.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "drawaqa": {
+  "src": "assets/spots/drawaqa.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "drytortugas": {
+  "src": "assets/spots/drytortugas.webp",
+  "seuil": 121,
+  "devant": false
+ },
+ "dubaikite": {
+  "src": "assets/spots/dubaikite-cover.webp",
+  "seuil": 108,
+  "devant": false
+ },
+ "dunes": {
+  "src": "assets/spots/dunes.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "dungeons": {
+  "src": "assets/spots/dungeons-cover.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "durban": {
+  "src": "assets/spots/durban-cover.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "easkey": {
+  "src": "assets/spots/easkey-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "eilat": {
+  "src": "assets/spots/eilat.webp",
+  "seuil": 122,
+  "devant": false
+ },
+ "einbokek": {
+  "src": "assets/spots/einbokek-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "eisbach": {
+  "src": "assets/spots/eisbach.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "elabanico": {
+  "src": "assets/spots/elabanico.webp",
+  "seuil": 71,
+  "devant": false
+ },
+ "elafonisi": {
+  "src": "assets/spots/elafonisi.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "elandsbay": {
+  "src": "assets/spots/elandsbay.jpg",
+  "seuil": 95,
+  "devant": false
+ },
+ "elgouna": {
+  "src": "assets/spots/elgouna.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "elnido": {
+  "src": "assets/spots/elnido-cover.webp",
+  "seuil": 113,
+  "devant": false
+ },
+ "elpalmar": {
+  "src": "assets/spots/elpalmar.webp",
+  "seuil": 81,
+  "devant": false
+ },
+ "elphinstone": {
+  "src": "assets/spots/elphinstone.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "eltunco": {
+  "src": "assets/spots/eltunco.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "elzonte": {
+  "src": "assets/spots/elzonte-ia.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "envau": {
+  "src": "assets/spots/envau.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "ericeira": {
+  "src": "assets/spots/ericeira-cover.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "ermitage": {
+  "src": "assets/spots/ermitage.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "erquy": {
+  "src": "assets/spots/erquy-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "espiguette": {
+  "src": "assets/spots/espiguette.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "espinho": {
+  "src": "assets/spots/espinho-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "essaouira": {
+  "src": "assets/spots/essaouira.jpg",
+  "seuil": 94,
+  "devant": false
+ },
+ "estacade": {
+  "src": "assets/spots/estacade.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "estagnots": {
+  "src": "assets/spots/estagnots.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "esterillos": {
+  "src": "assets/spots/esterillos-cover.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "estrenc": {
+  "src": "assets/spots/estrenc-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "etretat": {
+  "src": "assets/spots/etretat-cover.webp",
+  "seuil": 77,
+  "devant": true
+ },
+ "fakarava": {
+  "src": "assets/spots/fakarava.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "famara": {
+  "src": "assets/spots/famara-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "feuillere": {
+  "src": "assets/spots/feuillere.webp",
+  "seuil": 91,
+  "devant": true
+ },
+ "fistral": {
+  "src": "assets/spots/fistral.webp",
+  "seuil": 78,
+  "devant": false
+ },
+ "flamenco": {
+  "src": "assets/spots/flamenco-cover.webp",
+  "seuil": 79,
+  "devant": true
+ },
+ "flicenflac": {
+  "src": "assets/spots/flicenflac.webp",
+  "seuil": 83,
+  "devant": false
+ },
+ "floripa": {
+  "src": "assets/spots/floripa-cover.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "fondsblancs": {
+  "src": "assets/spots/fondsblancs.webp",
+  "seuil": 125,
+  "devant": false
+ },
+ "fourmilebeach": {
+  "src": "assets/spots/fourmilebeach.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "freshwater": {
+  "src": "assets/spots/freshwater-cover.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "freshwaterwest": {
+  "src": "assets/spots/freshwaterwest-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "futaleufu": {
+  "src": "assets/spots/futaleufu.webp",
+  "seuil": 69,
+  "devant": false
+ },
+ "galapagos": {
+  "src": "assets/spots/galapagos.jpg",
+  "seuil": 113,
+  "devant": true
+ },
+ "gardalake": {
+  "src": "assets/spots/gardalake.jpg",
+  "seuil": 100,
+  "devant": false
+ },
+ "geoffreybay": {
+  "src": "assets/spots/geoffreybay.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "germanchannel": {
+  "src": "assets/spots/germanchannel.webp",
+  "seuil": 112,
+  "devant": false
+ },
+ "gerupuk": {
+  "src": "assets/spots/gerupuk.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "giftun": {
+  "src": "assets/spots/giftun.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "gilit": {
+  "src": "assets/spots/gilit.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "gisborne": {
+  "src": "assets/spots/gisborne.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "gland": {
+  "src": "assets/spots/gland-cover.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "glenan": {
+  "src": "assets/spots/glenan.jpg",
+  "seuil": 101,
+  "devant": false
+ },
+ "goatisland": {
+  "src": "assets/spots/goatisland-cover.webp",
+  "seuil": 78,
+  "devant": false
+ },
+ "goloritze": {
+  "src": "assets/spots/goloritze.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "gordonsbay": {
+  "src": "assets/spots/gordonsbay.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "gozo": {
+  "src": "assets/spots/gozo-ia.webp",
+  "seuil": 124,
+  "devant": false
+ },
+ "grancenote": {
+  "src": "assets/spots/grancenote.webp",
+  "seuil": 114,
+  "devant": false
+ },
+ "grandeanse_deshaies": {
+  "src": "assets/spots/grandeanse_deshaies.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "granville": {
+  "src": "assets/spots/granville-cover.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "greatbarrier": {
+  "src": "assets/spots/greatbarrier.jpg",
+  "seuil": 106,
+  "devant": false
+ },
+ "grotto": {
+  "src": "assets/spots/grotto.webp",
+  "seuil": 114,
+  "devant": false
+ },
+ "guajiru": {
+  "src": "assets/spots/guajiru.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "guardaembau": {
+  "src": "assets/spots/guardaembau-cover.webp",
+  "seuil": 94,
+  "devant": true
+ },
+ "guerledan": {
+  "src": "assets/spots/guerledan.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "guethary": {
+  "src": "assets/spots/guethary-cover.webp",
+  "seuil": 79,
+  "devant": false
+ },
+ "guincho": {
+  "src": "assets/spots/guincho.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "gwithian": {
+  "src": "assets/spots/gwithian-cover.webp",
+  "seuil": 54,
+  "devant": false
+ },
+ "hadicurari": {
+  "src": "assets/spots/hadicurari.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "hamelinbay": {
+  "src": "assets/spots/hamelinbay.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "hanalei": {
+  "src": "assets/spots/hanalei-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "hanauma": {
+  "src": "assets/spots/hanauma.jpg",
+  "seuil": 85,
+  "devant": false
+ },
+ "hanifaru": {
+  "src": "assets/spots/hanifaru.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "hardelot": {
+  "src": "assets/spots/hardelot-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "hatteras": {
+  "src": "assets/spots/hatteras-ia.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "hauteville": {
+  "src": "assets/spots/hauteville.jpg",
+  "seuil": 93,
+  "devant": false
+ },
+ "havelock": {
+  "src": "assets/spots/havelock.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "hendaye": {
+  "src": "assets/spots/hendaye.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "herveybay": {
+  "src": "assets/spots/herveybay-cover.webp",
+  "seuil": 110,
+  "devant": true
+ },
+ "hierbabuena": {
+  "src": "assets/spots/hierbabuena.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "hikkaduwa": {
+  "src": "assets/spots/hikkaduwa.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "hoddevik": {
+  "src": "assets/spots/hoddevik-cover.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "hoihawan": {
+  "src": "assets/spots/hoihawan.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "holbox": {
+  "src": "assets/spots/holbox-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "holchan": {
+  "src": "assets/spots/holchan.webp",
+  "seuil": 119,
+  "devant": true
+ },
+ "honmun": {
+  "src": "assets/spots/honmun.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "honolua": {
+  "src": "assets/spots/honolua.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "hoodriver": {
+  "src": "assets/spots/hoodriver-cover.webp",
+  "seuil": 73,
+  "devant": false
+ },
+ "hookipa": {
+  "src": "assets/spots/hookipa.jpg",
+  "seuil": 134,
+  "devant": false
+ },
+ "hopewell": {
+  "src": "assets/spots/hopewell.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "hossegor": {
+  "src": "assets/spots/hossegor.jpg",
+  "seuil": 94,
+  "devant": false
+ },
+ "hourtin": {
+  "src": "assets/spots/hourtin-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "huanchaco": {
+  "src": "assets/spots/huanchaco-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "huntington": {
+  "src": "assets/spots/huntington.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "hvidesande": {
+  "src": "assets/spots/hvidesande-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "ichinomiya": {
+  "src": "assets/spots/ichinomiya.jpg",
+  "seuil": 95,
+  "devant": false
+ },
+ "ifaty": {
+  "src": "assets/spots/ifaty.webp",
+  "seuil": 96,
+  "devant": true
+ },
+ "ikkil": {
+  "src": "assets/spots/ikkil.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "iledespins": {
+  "src": "assets/spots/iledespins.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "ilhabela": {
+  "src": "assets/spots/ilhabela-cover.webp",
+  "seuil": 83,
+  "devant": false
+ },
+ "ilhadomel": {
+  "src": "assets/spots/ilhadomel.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "ilhagrande": {
+  "src": "assets/spots/ilhagrande.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "illetes": {
+  "src": "assets/spots/illetes.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "ilotmaitre": {
+  "src": "assets/spots/ilotmaitre.webp",
+  "seuil": 126,
+  "devant": true
+ },
+ "imsouane": {
+  "src": "assets/spots/imsouane-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "inch": {
+  "src": "assets/spots/inch-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "infiernillo": {
+  "src": "assets/spots/infiernillo-cover.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "iquique": {
+  "src": "assets/spots/iquique.jpg",
+  "seuil": 90,
+  "devant": false
+ },
+ "ishigaki": {
+  "src": "assets/spots/ishigaki-ia.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "isladelaplata": {
+  "src": "assets/spots/isladelaplata.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "isladelcoco": {
+  "src": "assets/spots/isladelcoco.webp",
+  "seuil": 84,
+  "devant": false
+ },
+ "islamujeres": {
+  "src": "assets/spots/islamujeres.jpg",
+  "seuil": 95,
+  "devant": false
+ },
+ "isolabella": {
+  "src": "assets/spots/isolabella.jpg",
+  "seuil": 75,
+  "devant": false
+ },
+ "itacare": {
+  "src": "assets/spots/itacare.jpg",
+  "seuil": 98,
+  "devant": false
+ },
+ "itamambuca": {
+  "src": "assets/spots/itamambuca.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "jaco": {
+  "src": "assets/spots/jaco-cover.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "jardimdomar": {
+  "src": "assets/spots/jardimdomar-cover.webp",
+  "seuil": 127,
+  "devant": false
+ },
+ "jardinesreina": {
+  "src": "assets/spots/jardinesreina-cover.webp",
+  "seuil": 101,
+  "devant": true
+ },
+ "jaws": {
+  "src": "assets/spots/jaws.webp",
+  "seuil": 107,
+  "devant": false
+ },
+ "jbay": {
+  "src": "assets/spots/jbay.jpg",
+  "seuil": 119,
+  "devant": false
+ },
+ "jellyfishlake": {
+  "src": "assets/spots/jellyfishlake.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "jericoacoara": {
+  "src": "assets/spots/jericoacoara.jpg",
+  "seuil": 96,
+  "devant": false
+ },
+ "jervisbay": {
+  "src": "assets/spots/jervisbay-ia.webp",
+  "seuil": 78,
+  "devant": false
+ },
+ "jialeshui": {
+  "src": "assets/spots/jialeshui-ia.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "jinek": {
+  "src": "assets/spots/jinek-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "jobos": {
+  "src": "assets/spots/jobos.webp",
+  "seuil": 76,
+  "devant": false
+ },
+ "julianrocks": {
+  "src": "assets/spots/julianrocks.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "junquillal": {
+  "src": "assets/spots/junquillal-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "kaikoura": {
+  "src": "assets/spots/kaikoura.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "kailua": {
+  "src": "assets/spots/kailua-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "kakaban": {
+  "src": "assets/spots/kakaban.webp",
+  "seuil": 123,
+  "devant": true
+ },
+ "kalpitiya": {
+  "src": "assets/spots/kalpitiya.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "kamenjak": {
+  "src": "assets/spots/kamenjak.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "kanumera": {
+  "src": "assets/spots/kanumera.webp",
+  "seuil": 85,
+  "devant": true
+ },
+ "kata": {
+  "src": "assets/spots/kata-cover.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "kavieng": {
+  "src": "assets/spots/kavieng-cover.webp",
+  "seuil": 114,
+  "devant": true
+ },
+ "kealakekua": {
+  "src": "assets/spots/kealakekua.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "kendwa": {
+  "src": "assets/spots/kendwa.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "kerama": {
+  "src": "assets/spots/kerama.jpg",
+  "seuil": 90,
+  "devant": false
+ },
+ "keramas": {
+  "src": "assets/spots/keramas.jpg",
+  "seuil": 81,
+  "devant": false
+ },
+ "keylargo": {
+  "src": "assets/spots/keylargo.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "kickerrock": {
+  "src": "assets/spots/kickerrock.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "kirra": {
+  "src": "assets/spots/kirra-cover.webp",
+  "seuil": 77,
+  "devant": false
+ },
+ "kisite": {
+  "src": "assets/spots/kisite-cover.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "kleftiko": {
+  "src": "assets/spots/kleftiko.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "klitmoller": {
+  "src": "assets/spots/klitmoller-cover.webp",
+  "seuil": 114,
+  "devant": true
+ },
+ "kohlipe": {
+  "src": "assets/spots/kohlipe.webp",
+  "seuil": 76,
+  "devant": true
+ },
+ "kohrong": {
+  "src": "assets/spots/kohrong.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "kohtao": {
+  "src": "assets/spots/kohtao.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "komodo": {
+  "src": "assets/spots/komodo.jpg",
+  "seuil": 102,
+  "devant": false
+ },
+ "kona": {
+  "src": "assets/spots/kona-ia.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "kosterhavet": {
+  "src": "assets/spots/kosterhavet-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "kosurin": {
+  "src": "assets/spots/kosurin.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "kotu": {
+  "src": "assets/spots/kotu.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "kovalam": {
+  "src": "assets/spots/kovalam.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "krui": {
+  "src": "assets/spots/krui-ia.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "kuta": {
+  "src": "assets/spots/kuta.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "kynance": {
+  "src": "assets/spots/kynance.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "labaule": {
+  "src": "assets/spots/labaule.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "lacanau": {
+  "src": "assets/spots/lacanau.jpg",
+  "seuil": 95,
+  "devant": false
+ },
+ "laconcha": {
+  "src": "assets/spots/laconcha.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "ladyelliot": {
+  "src": "assets/spots/ladyelliot.webp",
+  "seuil": 118,
+  "devant": false
+ },
+ "lafitenia": {
+  "src": "assets/spots/lafitenia-cover.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "lafranqui": {
+  "src": "assets/spots/lafranqui-cover.webp",
+  "seuil": 107,
+  "devant": false
+ },
+ "lagoaparaiso": {
+  "src": "assets/spots/lagoaparaiso.webp",
+  "seuil": 107,
+  "devant": true
+ },
+ "lahinch": {
+  "src": "assets/spots/lahinch-ia.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "lajolla": {
+  "src": "assets/spots/lajolla.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "lakeypeak": {
+  "src": "assets/spots/lakeypeak-ia.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "lalomanu": {
+  "src": "assets/spots/lalomanu-cover.webp",
+  "seuil": 85,
+  "devant": true
+ },
+ "lancelin": {
+  "src": "assets/spots/lancelin.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "langebaan": {
+  "src": "assets/spots/langebaan.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "langosta": {
+  "src": "assets/spots/langosta.webp",
+  "seuil": 122,
+  "devant": false
+ },
+ "lanha": {
+  "src": "assets/spots/lanha.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "lapalmyre": {
+  "src": "assets/spots/lapalmyre.jpg",
+  "seuil": 103,
+  "devant": false
+ },
+ "lapaloma": {
+  "src": "assets/spots/lapaloma.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "lapalue": {
+  "src": "assets/spots/lapalue.jpg",
+  "seuil": 78,
+  "devant": false
+ },
+ "lapuntilla": {
+  "src": "assets/spots/lapuntilla.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "larestinga": {
+  "src": "assets/spots/larestinga.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "lasanta": {
+  "src": "assets/spots/lasanta.jpg",
+  "seuil": 110,
+  "devant": false
+ },
+ "lascanteras": {
+  "src": "assets/spots/lascanteras-cover.webp",
+  "seuil": 52,
+  "devant": false
+ },
+ "lasgatas": {
+  "src": "assets/spots/lasgatas.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "latorche": {
+  "src": "assets/spots/latorche-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "latranche": {
+  "src": "assets/spots/latranche-cover.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "launion": {
+  "src": "assets/spots/launion-cover.webp",
+  "seuil": 123,
+  "devant": false
+ },
+ "lavanono": {
+  "src": "assets/spots/lavanono-ia.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "laventana": {
+  "src": "assets/spots/laventana-ia.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "lavezzi": {
+  "src": "assets/spots/lavezzi.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "lawrencetown": {
+  "src": "assets/spots/lawrencetown-cover.webp",
+  "seuil": 72,
+  "devant": false
+ },
+ "lehavre": {
+  "src": "assets/spots/lehavre-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "lembeh": {
+  "src": "assets/spots/lembeh.webp",
+  "seuil": 107,
+  "devant": true
+ },
+ "lemorne": {
+  "src": "assets/spots/lemorne.jpg",
+  "seuil": 79,
+  "devant": true
+ },
+ "lemoule": {
+  "src": "assets/spots/lemoule-cover.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "lencois": {
+  "src": "assets/spots/lencois.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "lennox": {
+  "src": "assets/spots/lennox-ia.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "lerins": {
+  "src": "assets/spots/lerins.webp",
+  "seuil": 108,
+  "devant": false
+ },
+ "letouquet": {
+  "src": "assets/spots/letouquet-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "linnansaari": {
+  "src": "assets/spots/linnansaari.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "lobitos": {
+  "src": "assets/spots/lobitos.jpg",
+  "seuil": 91,
+  "devant": true
+ },
+ "longbeach_kom": {
+  "src": "assets/spots/longbeach_kom.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "lordhowe": {
+  "src": "assets/spots/lordhowe-ia.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "loredo": {
+  "src": "assets/spots/loredo.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "loreto": {
+  "src": "assets/spots/loreto.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "losislotes": {
+  "src": "assets/spots/losislotes.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "loslocos": {
+  "src": "assets/spots/loslocos-cover.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "losroques": {
+  "src": "assets/spots/losroques.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "luckybay": {
+  "src": "assets/spots/luckybay-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "maafushi": {
+  "src": "assets/spots/maafushi.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "macarella": {
+  "src": "assets/spots/macarella.webp",
+  "seuil": 113,
+  "devant": true
+ },
+ "maderas": {
+  "src": "assets/spots/maderas.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "mafia": {
+  "src": "assets/spots/mafia.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "malapascua": {
+  "src": "assets/spots/malapascua.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "maldives": {
+  "src": "assets/spots/maldives-underwater-01.webp",
+  "seuil": 110,
+  "devant": true
+ },
+ "malibu": {
+  "src": "assets/spots/malibu-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "malolesbains": {
+  "src": "assets/spots/malolesbains-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "malpelo": {
+  "src": "assets/spots/malpelo.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "mancora": {
+  "src": "assets/spots/mancora.jpg",
+  "seuil": 97,
+  "devant": false
+ },
+ "manly": {
+  "src": "assets/spots/manly-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "maragogi": {
+  "src": "assets/spots/maragogi.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "mardelplata": {
+  "src": "assets/spots/mardelplata-cover.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "maresias": {
+  "src": "assets/spots/maresias.webp",
+  "seuil": 83,
+  "devant": true
+ },
+ "margaret": {
+  "src": "assets/spots/margaret-cover.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "marialagorda": {
+  "src": "assets/spots/marialagorda.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "marmol": {
+  "src": "assets/spots/marmol.webp",
+  "seuil": 131,
+  "devant": true
+ },
+ "masirah": {
+  "src": "assets/spots/masirah-cover.webp",
+  "seuil": 82,
+  "devant": false
+ },
+ "maspalomas": {
+  "src": "assets/spots/maspalomas.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "matanzas": {
+  "src": "assets/spots/matanzas-cover.webp",
+  "seuil": 85,
+  "devant": false
+ },
+ "matosinhos": {
+  "src": "assets/spots/matosinhos-cover.webp",
+  "seuil": 116,
+  "devant": false
+ },
+ "maupiti": {
+  "src": "assets/spots/maupiti.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "mavericks": {
+  "src": "assets/spots/mavericks.jpg",
+  "seuil": 131,
+  "devant": false
+ },
+ "medano": {
+  "src": "assets/spots/medano.webp",
+  "seuil": 80,
+  "devant": false
+ },
+ "medes": {
+  "src": "assets/spots/medes.jpg",
+  "seuil": 101,
+  "devant": false
+ },
+ "medewi": {
+  "src": "assets/spots/medewi.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "mentawai": {
+  "src": "assets/spots/mentawai.jpg",
+  "seuil": 104,
+  "devant": false
+ },
+ "milford": {
+  "src": "assets/spots/milford.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "mimizan": {
+  "src": "assets/spots/mimizan-cover.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "mirissa": {
+  "src": "assets/spots/mirissa-cover.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "mirleft": {
+  "src": "assets/spots/mirleft.webp",
+  "seuil": 82,
+  "devant": false
+ },
+ "miyazaki": {
+  "src": "assets/spots/miyazaki-ia.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "mnemba": {
+  "src": "assets/spots/mnemba.webp",
+  "seuil": 120,
+  "devant": false
+ },
+ "moalboal": {
+  "src": "assets/spots/moalboal.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "moliets": {
+  "src": "assets/spots/moliets.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "moliniere": {
+  "src": "assets/spots/moliniere.webp",
+  "seuil": 135,
+  "devant": false
+ },
+ "molokini": {
+  "src": "assets/spots/molokini.webp",
+  "seuil": 113,
+  "devant": false
+ },
+ "mompiche": {
+  "src": "assets/spots/mompiche-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "monsul": {
+  "src": "assets/spots/monsul.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "montalivet": {
+  "src": "assets/spots/montalivet.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "montanita": {
+  "src": "assets/spots/montanita-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "montauk": {
+  "src": "assets/spots/montauk.jpg",
+  "seuil": 84,
+  "devant": false
+ },
+ "monteynard": {
+  "src": "assets/spots/monteynard.webp",
+  "seuil": 116,
+  "devant": false
+ },
+ "moorea": {
+  "src": "assets/spots/moorea-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "morgat": {
+  "src": "assets/spots/morgat.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "morrosp": {
+  "src": "assets/spots/morrosp.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "moulaybouzerktoun": {
+  "src": "assets/spots/moulaybouzerktoun.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "mouli": {
+  "src": "assets/spots/mouli.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "mountmaunganui": {
+  "src": "assets/spots/mountmaunganui-cover.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "muine": {
+  "src": "assets/spots/muine-cover.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "muizenberg": {
+  "src": "assets/spots/muizenberg-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "mullaghmore": {
+  "src": "assets/spots/mullaghmore.webp",
+  "seuil": 108,
+  "devant": false
+ },
+ "mundaka": {
+  "src": "assets/spots/mundaka-cover.webp",
+  "seuil": 107,
+  "devant": false
+ },
+ "muri": {
+  "src": "assets/spots/muri.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "musandam": {
+  "src": "assets/spots/musandam.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "mykhe": {
+  "src": "assets/spots/mykhe-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "myrtos": {
+  "src": "assets/spots/myrtos.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "nahuelhuapi": {
+  "src": "assets/spots/nahuelhuapi.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "narrabeen": {
+  "src": "assets/spots/narrabeen.webp",
+  "seuil": 73,
+  "devant": false
+ },
+ "navagio": {
+  "src": "assets/spots/navagio.jpg",
+  "seuil": 95,
+  "devant": false
+ },
+ "naxos": {
+  "src": "assets/spots/naxos.jpg",
+  "seuil": 108,
+  "devant": false
+ },
+ "nazare": {
+  "src": "assets/spots/nazare-cover.webp",
+  "seuil": 118,
+  "devant": false
+ },
+ "negril": {
+  "src": "assets/spots/negril-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "nemberala": {
+  "src": "assets/spots/nemberala-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "netrani": {
+  "src": "assets/spots/netrani.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "newsmyrna": {
+  "src": "assets/spots/newsmyrna-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "ngor": {
+  "src": "assets/spots/ngor-cover.webp",
+  "seuil": 61,
+  "devant": false
+ },
+ "ngouja": {
+  "src": "assets/spots/ngouja.webp",
+  "seuil": 87,
+  "devant": true
+ },
+ "nias": {
+  "src": "assets/spots/nias.jpg",
+  "seuil": 98,
+  "devant": true
+ },
+ "niijima": {
+  "src": "assets/spots/niijima.webp",
+  "seuil": 85,
+  "devant": false
+ },
+ "ningaloo": {
+  "src": "assets/spots/ningaloo.jpg",
+  "seuil": 78,
+  "devant": false
+ },
+ "noosa": {
+  "src": "assets/spots/noosa.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "noronha": {
+  "src": "assets/spots/noronha.jpg",
+  "seuil": 91,
+  "devant": false
+ },
+ "northbar": {
+  "src": "assets/spots/northbar.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "nosara": {
+  "src": "assets/spots/nosara.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "nosybe": {
+  "src": "assets/spots/nosybe-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "noumea": {
+  "src": "assets/spots/noumea-cover.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "nukuhione": {
+  "src": "assets/spots/nukuhione.webp",
+  "seuil": 96,
+  "devant": true
+ },
+ "nuqui": {
+  "src": "assets/spots/nuqui.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "nusalembongan": {
+  "src": "assets/spots/nusalembongan.webp",
+  "seuil": 111,
+  "devant": true
+ },
+ "nusapenida": {
+  "src": "assets/spots/nusapenida.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "oceanbeachsf": {
+  "src": "assets/spots/oceanbeachsf-color.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "ohrid": {
+  "src": "assets/spots/ohrid-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "oleron": {
+  "src": "assets/spots/oleron-ia.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "oludeniz": {
+  "src": "assets/spots/oludeniz.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "orientbay": {
+  "src": "assets/spots/orientbay.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "ouakam": {
+  "src": "assets/spots/ouakam-cover.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "oualidia": {
+  "src": "assets/spots/oualidia.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "pacasmayo": {
+  "src": "assets/spots/pacasmayo-cover.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "padang": {
+  "src": "assets/spots/padang.jpg",
+  "seuil": 97,
+  "devant": false
+ },
+ "paindesucre": {
+  "src": "assets/spots/paindesucre.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "paje": {
+  "src": "assets/spots/paje.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "palolem": {
+  "src": "assets/spots/palolem-cover.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "palombaggia": {
+  "src": "assets/spots/palombaggia.jpg",
+  "seuil": 80,
+  "devant": false
+ },
+ "pampelonne": {
+  "src": "assets/spots/pampelonne.webp",
+  "seuil": 68,
+  "devant": false
+ },
+ "pantin": {
+  "src": "assets/spots/pantin.jpg",
+  "seuil": 94,
+  "devant": false
+ },
+ "papagayo": {
+  "src": "assets/spots/papagayo.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "paracas": {
+  "src": "assets/spots/paracas.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "paraty": {
+  "src": "assets/spots/paraty-cover.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "pavones": {
+  "src": "assets/spots/pavones-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "payar": {
+  "src": "assets/spots/payar.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "pelosa": {
+  "src": "assets/spots/pelosa.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "pemuteran": {
+  "src": "assets/spots/pemuteran.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "penermalo": {
+  "src": "assets/spots/penermalo.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "penhors": {
+  "src": "assets/spots/penhors-cover.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "penon": {
+  "src": "assets/spots/penon.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "perhentian": {
+  "src": "assets/spots/perhentian.webp",
+  "seuil": 69,
+  "devant": false
+ },
+ "perranporth": {
+  "src": "assets/spots/perranporth-cover.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "perros": {
+  "src": "assets/spots/perros-cover.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "petiteterre": {
+  "src": "assets/spots/petiteterre.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "phuquoc": {
+  "src": "assets/spots/phuquoc.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "pigeonisland": {
+  "src": "assets/spots/pigeonisland.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "piha": {
+  "src": "assets/spots/piha-cover.webp",
+  "seuil": 82,
+  "devant": false
+ },
+ "pipa": {
+  "src": "assets/spots/pipa.webp",
+  "seuil": 127,
+  "devant": false
+ },
+ "pipeline": {
+  "src": "assets/spots/pipeline-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "piramides": {
+  "src": "assets/spots/piramides.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "playagrande": {
+  "src": "assets/spots/playagrande-cover.webp",
+  "seuil": 107,
+  "devant": false
+ },
+ "playalagun": {
+  "src": "assets/spots/playalagun.webp",
+  "seuil": 126,
+  "devant": false
+ },
+ "playarincon": {
+  "src": "assets/spots/playarincon-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "podersdorf": {
+  "src": "assets/spots/podersdorf-cover.webp",
+  "seuil": 71,
+  "devant": false
+ },
+ "poe": {
+  "src": "assets/spots/poe-ia.webp",
+  "seuil": 90,
+  "devant": true
+ },
+ "pointlobos": {
+  "src": "assets/spots/pointlobos.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "pointlookout": {
+  "src": "assets/spots/pointlookout.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "poipu": {
+  "src": "assets/spots/poipu-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "polignano": {
+  "src": "assets/spots/polignano.webp",
+  "seuil": 121,
+  "devant": false
+ },
+ "polzeath": {
+  "src": "assets/spots/polzeath-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "pontadoouro": {
+  "src": "assets/spots/pontadoouro-ia.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "pontapreta": {
+  "src": "assets/spots/pontapreta.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "pontdarc": {
+  "src": "assets/spots/pontdarc.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "poorknights": {
+  "src": "assets/spots/poorknights.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "popoyo": {
+  "src": "assets/spots/popoyo.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "porquerolles": {
+  "src": "assets/spots/porquerolles.webp",
+  "seuil": 77,
+  "devant": false
+ },
+ "porscarn": {
+  "src": "assets/spots/porscarn.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "portcros": {
+  "src": "assets/spots/portcros-cover.webp",
+  "seuil": 109,
+  "devant": false
+ },
+ "portodegalinhas": {
+  "src": "assets/spots/portodegalinhas-ia.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "portofino": {
+  "src": "assets/spots/portofino-cover.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "portokatsiki": {
+  "src": "assets/spots/portokatsiki.webp",
+  "seuil": 116,
+  "devant": false
+ },
+ "portomoniz": {
+  "src": "assets/spots/portomoniz.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "portopollo": {
+  "src": "assets/spots/portopollo-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "pounta": {
+  "src": "assets/spots/pounta-ia.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "pozo": {
+  "src": "assets/spots/pozo-cover.webp",
+  "seuil": 119,
+  "devant": false
+ },
+ "praia_marinha": {
+  "src": "assets/spots/praia_marinha.jpg",
+  "seuil": 93,
+  "devant": false
+ },
+ "praiadoforte": {
+  "src": "assets/spots/praiadoforte.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "praiadorosa": {
+  "src": "assets/spots/praiadorosa-cover.webp",
+  "seuil": 54,
+  "devant": false
+ },
+ "praiamole": {
+  "src": "assets/spots/praiamole.webp",
+  "seuil": 81,
+  "devant": false
+ },
+ "prasonisi": {
+  "src": "assets/spots/prasonisi.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "prea": {
+  "src": "assets/spots/prea-ia.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "prevent": {
+  "src": "assets/spots/prevent.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "proteabanks": {
+  "src": "assets/spots/proteabanks-cover.webp",
+  "seuil": 117,
+  "devant": false
+ },
+ "puertecillo": {
+  "src": "assets/spots/puertecillo.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "puerto": {
+  "src": "assets/spots/puerto-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "puertogalera": {
+  "src": "assets/spots/puertogalera-cover.webp",
+  "seuil": 93,
+  "devant": true
+ },
+ "puertomadryn": {
+  "src": "assets/spots/puertomadryn.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "puntacarola": {
+  "src": "assets/spots/puntacarola-cover.webp",
+  "seuil": 136,
+  "devant": false
+ },
+ "puntachoros": {
+  "src": "assets/spots/puntachoros-cover.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "puntadeleste": {
+  "src": "assets/spots/puntadeleste.jpg",
+  "seuil": 96,
+  "devant": false
+ },
+ "puntadelobos": {
+  "src": "assets/spots/puntadelobos-cover.webp",
+  "seuil": 107,
+  "devant": false
+ },
+ "puntahermosa": {
+  "src": "assets/spots/puntahermosa-ia.webp",
+  "seuil": 106,
+  "devant": false
+ },
+ "puntamita": {
+  "src": "assets/spots/puntamita-ia.webp",
+  "seuil": 126,
+  "devant": false
+ },
+ "puntaperdiz": {
+  "src": "assets/spots/puntaperdiz-cover.webp",
+  "seuil": 94,
+  "devant": true
+ },
+ "puntaroca": {
+  "src": "assets/spots/puntaroca.jpg",
+  "seuil": 112,
+  "devant": false
+ },
+ "quiberon": {
+  "src": "assets/spots/quiberon-cover.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "raglan": {
+  "src": "assets/spots/raglan.jpg",
+  "seuil": 86,
+  "devant": false
+ },
+ "railay": {
+  "src": "assets/spots/railay.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "rainbowreef": {
+  "src": "assets/spots/rainbowreef-ia.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "rajaampat": {
+  "src": "assets/spots/rajaampat.jpg",
+  "seuil": 72,
+  "devant": false
+ },
+ "rangiroa": {
+  "src": "assets/spots/rangiroa-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "rasmohammed": {
+  "src": "assets/spots/rasmohammed.jpg",
+  "seuil": 80,
+  "devant": false
+ },
+ "razo": {
+  "src": "assets/spots/razo-cover.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "redang": {
+  "src": "assets/spots/redang.webp",
+  "seuil": 83,
+  "devant": false
+ },
+ "renaca": {
+  "src": "assets/spots/renaca-cover.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "restaurants": {
+  "src": "assets/spots/restaurants.jpg",
+  "seuil": 130,
+  "devant": true
+ },
+ "rhone": {
+  "src": "assets/spots/rhone.webp",
+  "seuil": 100,
+  "devant": true
+ },
+ "rhossili": {
+  "src": "assets/spots/rhossili.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "ribeiradilhas": {
+  "src": "assets/spots/ribeiradilhas-cover.webp",
+  "seuil": 114,
+  "devant": false
+ },
+ "richelieu": {
+  "src": "assets/spots/richelieu.jpg",
+  "seuil": 123,
+  "devant": true
+ },
+ "rincon": {
+  "src": "assets/spots/rincon-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "rinconca": {
+  "src": "assets/spots/rinconca-ia.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "rishikesh": {
+  "src": "assets/spots/rishikesh.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "riyuebay": {
+  "src": "assets/spots/riyuebay-ia.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "roatan": {
+  "src": "assets/spots/roatan.webp",
+  "seuil": 114,
+  "devant": false
+ },
+ "robertsport": {
+  "src": "assets/spots/robertsport.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "rodiles": {
+  "src": "assets/spots/rodiles.jpg",
+  "seuil": 71,
+  "devant": false
+ },
+ "romo": {
+  "src": "assets/spots/romo-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "rondinara": {
+  "src": "assets/spots/rondinara.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "roquegageac": {
+  "src": "assets/spots/roquegageac.webp",
+  "seuil": 83,
+  "devant": true
+ },
+ "rosario": {
+  "src": "assets/spots/rosario.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "rottnest": {
+  "src": "assets/spots/rottnest.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "safi": {
+  "src": "assets/spots/safi-cover.webp",
+  "seuil": 64,
+  "devant": false
+ },
+ "saintebarbe": {
+  "src": "assets/spots/saintebarbe-ia.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "saintecroix": {
+  "src": "assets/spots/saintecroix.webp",
+  "seuil": 107,
+  "devant": false
+ },
+ "saintemarie": {
+  "src": "assets/spots/saintemarie.webp",
+  "seuil": 91,
+  "devant": true
+ },
+ "saintgilles": {
+  "src": "assets/spots/saintgilles.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "saintjeandeluz": {
+  "src": "assets/spots/saintjeandeluz-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "saintleu": {
+  "src": "assets/spots/saintleu.webp",
+  "seuil": 121,
+  "devant": false
+ },
+ "saintlunaire": {
+  "src": "assets/spots/saintlunaire-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "saintmalo": {
+  "src": "assets/spots/saintmalo-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "sakalava": {
+  "src": "assets/spots/sakalava-cover.webp",
+  "seuil": 91,
+  "devant": false
+ },
+ "salagou": {
+  "src": "assets/spots/salagou.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "salani": {
+  "src": "assets/spots/salani-ia.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "saleccia": {
+  "src": "assets/spots/saleccia.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "salinas": {
+  "src": "assets/spots/salinas.webp",
+  "seuil": 111,
+  "devant": false
+ },
+ "salinasec": {
+  "src": "assets/spots/salinasec.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "salines_mq": {
+  "src": "assets/spots/salines_mq.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "salkite": {
+  "src": "assets/spots/salkite.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "saltstraumen": {
+  "src": "assets/spots/saltstraumen-cover.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "sanandres": {
+  "src": "assets/spots/sanandres-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "sanblas": {
+  "src": "assets/spots/sanblas.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "sandharbor": {
+  "src": "assets/spots/sandharbor.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "sandybeach": {
+  "src": "assets/spots/sandybeach.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "santabarbara": {
+  "src": "assets/spots/santabarbara.jpg",
+  "seuil": 94,
+  "devant": false
+ },
+ "santacatalina": {
+  "src": "assets/spots/santacatalina.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "santagiulia": {
+  "src": "assets/spots/santagiulia.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "santateresa": {
+  "src": "assets/spots/santateresa.jpg",
+  "seuil": 99,
+  "devant": false
+ },
+ "santocha": {
+  "src": "assets/spots/santocha.webp",
+  "seuil": 77,
+  "devant": false
+ },
+ "saona": {
+  "src": "assets/spots/saona.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "saotorpes": {
+  "src": "assets/spots/saotorpes-cover.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "saquarema": {
+  "src": "assets/spots/saquarema-cover.webp",
+  "seuil": 85,
+  "devant": false
+ },
+ "sarakiniko": {
+  "src": "assets/spots/sarakiniko.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "sauveterre": {
+  "src": "assets/spots/sauveterre-cover.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "sauzaie": {
+  "src": "assets/spots/sauzaie.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "sayulita": {
+  "src": "assets/spots/sayulita-cover.webp",
+  "seuil": 112,
+  "devant": false
+ },
+ "scandola": {
+  "src": "assets/spots/scandola.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "scheveningen": {
+  "src": "assets/spots/scheveningen-cover.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "scorpionanchorage": {
+  "src": "assets/spots/scorpionanchorage.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "scorpionbay": {
+  "src": "assets/spots/scorpionbay-ia.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "sebastian": {
+  "src": "assets/spots/sebastian.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "seignosse": {
+  "src": "assets/spots/seignosse-cover.webp",
+  "seuil": 89,
+  "devant": false
+ },
+ "selongbelanak": {
+  "src": "assets/spots/selongbelanak.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "sennen": {
+  "src": "assets/spots/sennen.webp",
+  "seuil": 80,
+  "devant": false
+ },
+ "serreponcon": {
+  "src": "assets/spots/serreponcon.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "shela": {
+  "src": "assets/spots/shela.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "shipwreck": {
+  "src": "assets/spots/shipwreck-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "shonan": {
+  "src": "assets/spots/shonan-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "shortsands": {
+  "src": "assets/spots/shortsands.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "sidiifni": {
+  "src": "assets/spots/sidiifni.webp",
+  "seuil": 74,
+  "devant": true
+ },
+ "sidikaouki": {
+  "src": "assets/spots/sidikaouki.jpg",
+  "seuil": 92,
+  "devant": false
+ },
+ "silfra": {
+  "src": "assets/spots/silfra.jpg",
+  "seuil": 118,
+  "devant": false
+ },
+ "silvaplana": {
+  "src": "assets/spots/silvaplana.webp",
+  "seuil": 70,
+  "devant": false
+ },
+ "silveira": {
+  "src": "assets/spots/silveira.webp",
+  "seuil": 84,
+  "devant": false
+ },
+ "similan": {
+  "src": "assets/spots/similan.jpg",
+  "seuil": 82,
+  "devant": false
+ },
+ "sion": {
+  "src": "assets/spots/sion.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "siouville": {
+  "src": "assets/spots/siouville-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "sipadan": {
+  "src": "assets/spots/sipadan.jpg",
+  "seuil": 117,
+  "devant": true
+ },
+ "skeletonbay": {
+  "src": "assets/spots/skeletonbay.jpg",
+  "seuil": 97,
+  "devant": false
+ },
+ "smithsreef": {
+  "src": "assets/spots/smithsreef.webp",
+  "seuil": 88,
+  "devant": false
+ },
+ "snapper": {
+  "src": "assets/spots/snapper-cover.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "snoopyisland": {
+  "src": "assets/spots/snoopyisland.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "soca": {
+  "src": "assets/spots/soca.webp",
+  "seuil": 97,
+  "devant": true
+ },
+ "sodwana": {
+  "src": "assets/spots/sodwana.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "somabay": {
+  "src": "assets/spots/somabay.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "somo": {
+  "src": "assets/spots/somo-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "sotavento": {
+  "src": "assets/spots/sotavento-cover.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "souffleur": {
+  "src": "assets/spots/souffleur.webp",
+  "seuil": 125,
+  "devant": true
+ },
+ "soulac": {
+  "src": "assets/spots/soulac-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "soupbowl": {
+  "src": "assets/spots/soupbowl-ia.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "squeaky": {
+  "src": "assets/spots/squeaky.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "stagnone": {
+  "src": "assets/spots/stagnone.webp",
+  "seuil": 75,
+  "devant": false
+ },
+ "stclair": {
+  "src": "assets/spots/stclair.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "steamerlane": {
+  "src": "assets/spots/steamerlane.webp",
+  "seuil": 86,
+  "devant": false
+ },
+ "stingraycity": {
+  "src": "assets/spots/stingraycity.webp",
+  "seuil": 113,
+  "devant": false
+ },
+ "stiniva": {
+  "src": "assets/spots/stiniva.webp",
+  "seuil": 92,
+  "devant": true
+ },
+ "stpeterording": {
+  "src": "assets/spots/stpeterording-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "sunsetbeach": {
+  "src": "assets/spots/sunsetbeach-ia.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "supertubos": {
+  "src": "assets/spots/supertubos-cover.webp",
+  "seuil": 113,
+  "devant": false
+ },
+ "surfersparadise": {
+  "src": "assets/spots/surfersparadise.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "sylt": {
+  "src": "assets/spots/sylt-ia.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "tabarka": {
+  "src": "assets/spots/tabarka-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "taghazout": {
+  "src": "assets/spots/taghazout.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "taiba": {
+  "src": "assets/spots/taiba-cover.webp",
+  "seuil": 90,
+  "devant": false
+ },
+ "tamarindo": {
+  "src": "assets/spots/tamarindo-ia.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "tamarinmu": {
+  "src": "assets/spots/tamarinmu-ia.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "tamraght": {
+  "src": "assets/spots/tamraght.webp",
+  "seuil": 84,
+  "devant": false
+ },
+ "tanchet": {
+  "src": "assets/spots/tanchet.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "tangalooma": {
+  "src": "assets/spots/tangalooma.webp",
+  "seuil": 115,
+  "devant": false
+ },
+ "tarifa": {
+  "src": "assets/spots/tarifa-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "tarpark": {
+  "src": "assets/spots/tarpark.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "tavolara": {
+  "src": "assets/spots/tavolara.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "tayrona": {
+  "src": "assets/spots/tayrona.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "teahupoo": {
+  "src": "assets/spots/teahupoo-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "thebaths": {
+  "src": "assets/spots/thebaths.webp",
+  "seuil": 70,
+  "devant": false
+ },
+ "thistlegorm": {
+  "src": "assets/spots/thistlegorm.jpg",
+  "seuil": 101,
+  "devant": true
+ },
+ "thousandsteps": {
+  "src": "assets/spots/thousandsteps-cover.webp",
+  "seuil": 105,
+  "devant": false
+ },
+ "thunderball": {
+  "src": "assets/spots/thunderball-ia.webp",
+  "seuil": 116,
+  "devant": false
+ },
+ "thurso": {
+  "src": "assets/spots/thurso.jpg",
+  "seuil": 87,
+  "devant": false
+ },
+ "tikehau": {
+  "src": "assets/spots/tikehau.webp",
+  "seuil": 68,
+  "devant": false
+ },
+ "tintamarre": {
+  "src": "assets/spots/tintamarre.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "tioman": {
+  "src": "assets/spots/tioman-cover.webp",
+  "seuil": 100,
+  "devant": false
+ },
+ "tiree": {
+  "src": "assets/spots/tiree.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "tobagocays": {
+  "src": "assets/spots/tobagocays.webp",
+  "seuil": 122,
+  "devant": false
+ },
+ "todossantos": {
+  "src": "assets/spots/todossantos.jpg",
+  "seuil": 70,
+  "devant": false
+ },
+ "tofino": {
+  "src": "assets/spots/tofino-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "tofo": {
+  "src": "assets/spots/tofo.webp",
+  "seuil": 81,
+  "devant": false
+ },
+ "tonel": {
+  "src": "assets/spots/tonel.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "tortugabay": {
+  "src": "assets/spots/tortugabay-cover.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "totoralillo": {
+  "src": "assets/spots/totoralillo-cover.webp",
+  "seuil": 103,
+  "devant": false
+ },
+ "trestles": {
+  "src": "assets/spots/trestles-color.webp",
+  "seuil": 87,
+  "devant": false
+ },
+ "troubiches": {
+  "src": "assets/spots/troubiches.webp",
+  "seuil": 92,
+  "devant": false
+ },
+ "trunkbay": {
+  "src": "assets/spots/trunkbay.webp",
+  "seuil": 95,
+  "devant": false
+ },
+ "tubbataha": {
+  "src": "assets/spots/tubbataha-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "tulamben": {
+  "src": "assets/spots/tulamben.jpg",
+  "seuil": 113,
+  "devant": true
+ },
+ "twostep": {
+  "src": "assets/spots/twostep.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "uluwatu": {
+  "src": "assets/spots/uluwatu-cover.webp",
+  "seuil": 66,
+  "devant": false
+ },
+ "umdloti": {
+  "src": "assets/spots/umdloti.webp",
+  "seuil": 83,
+  "devant": false
+ },
+ "umhlanga": {
+  "src": "assets/spots/umhlanga.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "unawatuna": {
+  "src": "assets/spots/unawatuna.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "unstad": {
+  "src": "assets/spots/unstad-cover.webp",
+  "seuil": 101,
+  "devant": false
+ },
+ "varkala": {
+  "src": "assets/spots/varkala.webp",
+  "seuil": 80,
+  "devant": false
+ },
+ "vassiliki": {
+  "src": "assets/spots/vassiliki.webp",
+  "seuil": 99,
+  "devant": false
+ },
+ "vassiviere": {
+  "src": "assets/spots/vassiviere.webp",
+  "seuil": 83,
+  "devant": false
+ },
+ "vauville": {
+  "src": "assets/spots/vauville.jpg",
+  "seuil": 91,
+  "devant": false
+ },
+ "vavau": {
+  "src": "assets/spots/vavau-cover.webp",
+  "seuil": 119,
+  "devant": false
+ },
+ "verdon": {
+  "src": "assets/spots/verdon-cover.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "victoriabay": {
+  "src": "assets/spots/victoriabay.webp",
+  "seuil": 117,
+  "devant": false
+ },
+ "vieuxboucau": {
+  "src": "assets/spots/vieuxboucau.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "viganj": {
+  "src": "assets/spots/viganj.webp",
+  "seuil": 72,
+  "devant": false
+ },
+ "vilankulo": {
+  "src": "assets/spots/vilankulo.webp",
+  "seuil": 104,
+  "devant": false
+ },
+ "wadishab": {
+  "src": "assets/spots/wadishab.webp",
+  "seuil": 102,
+  "devant": false
+ },
+ "waikiki": {
+  "src": "assets/spots/waikiki-cover.webp",
+  "seuil": 98,
+  "devant": false
+ },
+ "wakatobi": {
+  "src": "assets/spots/wakatobi.webp",
+  "seuil": 113,
+  "devant": true
+ },
+ "walchensee": {
+  "src": "assets/spots/walchensee.webp",
+  "seuil": 110,
+  "devant": false
+ },
+ "walvisbay": {
+  "src": "assets/spots/walvisbay-cover.webp",
+  "seuil": 108,
+  "devant": false
+ },
+ "watamu": {
+  "src": "assets/spots/watamu.jpg",
+  "seuil": 113,
+  "devant": false
+ },
+ "weligama": {
+  "src": "assets/spots/weligama.jpg",
+  "seuil": 103,
+  "devant": false
+ },
+ "whangamata": {
+  "src": "assets/spots/whangamata.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "whitehaven": {
+  "src": "assets/spots/whitehaven.jpg",
+  "seuil": 96,
+  "devant": false
+ },
+ "wimereux": {
+  "src": "assets/spots/wimereux-cover.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "wineglass": {
+  "src": "assets/spots/wineglass.webp",
+  "seuil": 84,
+  "devant": false
+ },
+ "wissant": {
+  "src": "assets/spots/wissant-cover.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "woolamai": {
+  "src": "assets/spots/woolamai.webp",
+  "seuil": 96,
+  "devant": false
+ },
+ "yallingup": {
+  "src": "assets/spots/yallingup-cover.webp",
+  "seuil": 97,
+  "devant": false
+ },
+ "yoshino": {
+  "src": "assets/spots/yoshino.webp",
+  "seuil": 94,
+  "devant": false
+ },
+ "zarautz": {
+  "src": "assets/spots/zarautz-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "zingaro": {
+  "src": "assets/spots/zingaro-cover.webp",
+  "seuil": 93,
+  "devant": false
+ },
+ "zlatnirat": {
+  "src": "assets/spots/zlatnirat.jpg",
+  "seuil": 118,
+  "devant": false
+ }
+}
