@@ -65,7 +65,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-slide-tx{position:absolute;left:20px;right:20px;bottom:58px;display:grid;justify-items:start;gap:8px;text-shadow:0 1px 10px color-mix(in srgb,var(--t-scrim) 45%,transparent)}
 .ocean-v2 .ac-slide-season{display:inline-flex;align-items:center;gap:7px;min-height:30px;margin:0;padding:0 12px 0 10px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 42%,transparent);font:600 13.5px/1 var(--body);text-shadow:none}
 .ocean-v2 .ac-slide-season[hidden]{display:none}
-.ocean-v2 .ac-slide-season svg{width:16px;height:16px;color:var(--t-sun-texte)}
+.ocean-v2 .ac-slide-season svg{width:16px;height:16px;color:var(--t-acc-sombre)}
 .ocean-v2 .ac-slide-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:100%;margin:2px 0 0;font:800 42px/1.02 var(--display);letter-spacing:-.035em;color:var(--t-on-main);text-transform:none}
 .ocean-v2 .ac-slide-country{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-9px 0 -5px -2px;padding:0 2px;border:0;background:none;color:var(--t-on-main);font:600 17px/1.2 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ocean-v2 .ac-slide-country span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--t-on-main) 55%,transparent)}

@@ -54,7 +54,7 @@ html[data-theme="nuit"],.ob-immersion{
   /* Variantes TEXTE des jetons à double usage (aplat ET couleur de texte) : identiques au jeton hors Nuit du lieu,
      sable en Nuit du lieu (où les aplats sont sombres). Toute couleur de texte des feuilles passe par elles
      (tests/ambiance.test.js). */
-  --t-deep-texte:var(--t-deep);--t-sun-texte:var(--t-sun);--t-acc-texte:var(--t-acc);--t-petrol-texte:var(--t-petrol);--t-cream-texte:var(--t-cream);
+  --t-deep-texte:var(--t-deep);--t-sun-texte:var(--t-sun);--t-acc-texte:var(--t-acc);--t-acc-sombre:var(--t-acc);--t-petrol-texte:var(--t-petrol);--t-cream-texte:var(--t-cream);
   --t-deep:#06303e;--t-deep2:#0a4152;--t-tint:var(--ob-carte-2);--t-line:var(--ob-ligne);--t-page:var(--ob-fond);--t-bright:#0e7c93;--t-deep-b:#0a5068;--t-nav-a:#0b5a72;--t-nav-b:#074459;--t-nav-c:#053544;--t-acc:#fdbb53;--t-acc-ink:#074459;--t-cta:var(--ob-corail);--t-cta-ink:var(--ob-sur-corail);--t-bar:var(--ob-carte);--t-edge:#517a85;--t-pill:var(--ob-carte-2);--t-veil:#fef9eb;--t-glow:rgba(7,68,89,0.28);--t-wash:rgba(253,187,83,0.16);
 }
 /* --- Nuit du lieu : jetons (avant les palettes de sport : :root les fait passer devant elles, et un sport ne change
@@ -77,7 +77,7 @@ html[data-ambiance=nuit]:root,html[data-ambiance=nuit] .ob-immersion,html[data-a
      dessus : --t-on-main) ; le texte, les traits et les anneaux d’accent (--t-main-texte, --t-main2-texte) passent au
      sable. tests/ambiance.test.js mesure chaque aplat --t-main de toutes les feuilles, en nuit et en soleil. */
   --t-main:var(--ob-lieu-carte2);--t-main2:var(--ob-lieu-carte);--t-main-texte:var(--ob-nl-sable);--t-main2-texte:var(--ob-nl-sable);
-  --t-deep-texte:var(--ob-nl-sable);--t-sun-texte:var(--ob-nl-sable);--t-acc-texte:var(--ob-nl-sable);--t-petrol-texte:var(--ob-nl-sable);--t-cream-texte:var(--ob-nl-sable);
+  --t-deep-texte:var(--ob-nl-sable);--t-sun-texte:var(--ob-nl-sable);--t-acc-texte:var(--ob-nl-sable);--t-acc-sombre:var(--ob-nl-sable);--t-petrol-texte:var(--ob-nl-sable);--t-cream-texte:var(--ob-nl-sable);
   --t-deep:var(--ob-lieu-voile);--t-deep2:var(--ob-lieu-carte);--t-bright:var(--ob-nl-sable);--t-deep-b:var(--ob-lieu-carte);
   --t-nav-a:var(--ob-nl-sable);--t-nav-b:var(--ob-lieu-carte2);--t-nav-c:var(--ob-lieu-voile);--t-acc:var(--ob-lieu-carte2);--t-acc-ink:var(--ob-nl-sable);--t-edge:var(--ob-lieu-filet);
   --t-veil:var(--ob-lieu-haut);--t-glow:transparent;--t-wash:transparent;
@@ -97,6 +97,8 @@ html[data-ambiance=soleil]:root,html[data-ambiance=soleil] #onb[data-act]{
   --ob-ombre:color-mix(in srgb,#163f46 16%,transparent);--ob-sport:color-mix(in srgb,var(--ob-sport-nuit) 45%,var(--ob-af-encre));--ob-fond-page:#f4ecdd;--ob-ombre-page:var(--ob-ombre);
   --t-cream:#f4ecdd;--t-petrol:#1f5c64;--t-sun:#e0a35f;--t-on-main:#f7ecd6;--t-shadow:#163f46;--t-scrim:#0f2f35;
   --t-danger:#a8291c;--t-ok:#2a6a3e;--t-warn:#7d4d12;--t-alert:#a3391f;
+  /* Relecture tour 5 : l'ocre (#e0a35f) n'a que 2,1:1 sur le papier ; ses variantes de texte et de trait passent au brun. */
+  --t-sun-texte:#7d4d12;--t-acc-texte:#7d4d12;--t-acc-sombre:#e0a35f; /* accent posé sur un aplat sombre ou une photo */
   --k-blue:#dfe6dc;--k-blue-ink:#1d5961;--k-green:#dfe6dc;--k-green-ink:#2a6a3e;--k-navy:#dfe6dc;--k-navy-ink:#163f46;--k-sand:#e8d3a8;--k-sand-ink:#5e4318;--k-coral:#f0d6c4;--k-coral-ink:#a3391f;
   --k-violet:#e9e0cc;--k-violet-ink:#4a5856;--k-grey:#e9e0cc;--k-grey-ink:#4a5856;--k-pink:#f0d6c4;--k-pink-ink:#a3391f;--k-stone:#e9dcc2;--k-stone-ink:#5e4c32;
   --t-main:#1f5c64;--t-main2:#1a5159;--t-deep:#163f46;--t-deep2:#1f5c64;--t-bright:#1d5961;--t-deep-b:#1f5c64;
@@ -109,7 +111,7 @@ html[data-ambiance=soleil]:root,html[data-ambiance=soleil] #onb[data-act]{
 /* Zones d’immersion en Plein soleil : le lagon nuit de l’affiche. */
 html[data-ambiance=soleil] .ob-immersion{
   --ob-fond:#163f46;--ob-carte:#1f5c64;--ob-carte-2:#2a6d74;--ob-encre:#f7ecd6;--ob-encre-2:#c9d6cf;--ob-ligne:#8fb0ab;--ob-ligne-teinte:#8fb0ab;
-  --ob-filet:color-mix(in srgb,#f7ecd6 14%,transparent);--ob-lagon-texte:#9ad3cc;--ob-corail-texte:#f4a588;--ob-soleil-texte:#ecc08a;--ob-danger:#ff9a8e;--ob-ok:#8fd8a8;
+  --ob-filet:color-mix(in srgb,#f7ecd6 14%,transparent);--ob-lagon-texte:#9ad3cc;--ob-corail-texte:#f4a588;--ob-soleil-texte:#ecc08a;--t-sun-texte:#ecc08a;--t-acc-texte:#ecc08a;--ob-danger:#ff9a8e;--ob-ok:#8fd8a8;
   --ob-ombre:color-mix(in srgb,#000000 40%,transparent);--ob-sur-actif:#163f46;--ob-sport:color-mix(in srgb,var(--ob-sport-nuit) 55%,#f7ecd6);
   --t-page:var(--ob-fond);--t-card:var(--ob-carte);--t-ink:var(--ob-encre);--t-ink2:var(--ob-encre-2);--t-line:var(--ob-ligne);
   --t-bar:var(--ob-carte);--t-tint:var(--ob-carte-2);--t-pill:var(--ob-carte-2)

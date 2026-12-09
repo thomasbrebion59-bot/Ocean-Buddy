@@ -7,7 +7,7 @@
 #surf .sf-hero::before{content:"";position:absolute;right:26px;top:22px;width:44px;height:44px;border-radius:50%;background:#fff6c8;box-shadow:0 0 40px 10px rgba(255,246,200,.55)}
 #surf .sf-wave{position:absolute;left:-10%;width:120%;bottom:0;height:62%}
 #surf .sf-wave-back{fill:rgba(255,255,255,.28);animation:sfDrift 9s ease-in-out infinite alternate}
-#surf .sf-wave-mid{fill:var(--t-main2-texte,#1f55e0);opacity:.85;height:52%;animation:sfDrift 7s ease-in-out infinite alternate-reverse}
+#surf .sf-wave-mid{fill:var(--t-main2,#1f55e0);opacity:.85;height:52%;animation:sfDrift 7s ease-in-out infinite alternate-reverse}
 #surf .sf-wave-front{fill:var(--t-deep,#0b2d7a);height:36%}
 #surf .sf-curl{position:absolute;right:-6px;bottom:14px;width:46%;max-width:190px;fill:rgba(255,255,255,.9)}
 #surf .sf-hero-tx{position:absolute;left:20px;top:18px;color:#fff;display:grid;gap:2px;justify-items:start}

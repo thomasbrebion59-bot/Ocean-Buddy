@@ -14,7 +14,7 @@
 #detail .srt-titre{margin:0}
 .srt-ligne{margin:0;font:500 15px/1.45 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
 .srt-note{margin:-10px 0 0;font:500 13px/1.3 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
-.srt-lien{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--ob-sport,var(--t-main-texte));font:700 inherit/inherit var(--ob-texte,var(--body));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.srt-lien{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--ob-sport,var(--t-main));font:700 inherit/inherit var(--ob-texte,var(--body));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* Cibles tactiles de 44 px au moins sans changer la mise en page : la marge négative rend la place prise par le padding. */
 .srt-bandeau .srt-lien,.srt-pied .srt-lien,.srt-ligne .srt-lien{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px;vertical-align:middle}
 
@@ -64,7 +64,7 @@
 /* Retours récents (cartes OBUI). */
 .srt-liste{display:grid;gap:12px}
 .srt-liste .obt-photos img{cursor:zoom-in}
-/* Valeurs longues (« Bastante gente ») : à la ligne plutôt que coupées ; auteur: cible de 44 px. */
+/* Valeurs longues (« Bastante gente ») : à la ligne plutôt que coupées ; auteur : cible de 44 px. */
 .ocean-v2 .srt-liste .obt-choix-it dd{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .ocean-v2 .srt-liste button.obt-who{min-height:44px}
 .srt-plus{justify-self:center;min-height:44px;padding:0 22px;border:1.5px solid var(--ob-ligne,var(--t-line));border-radius:var(--ob-r-pastille,999px);background:var(--ob-carte,var(--t-card));color:var(--ob-lagon-texte,var(--t-petrol));font:700 15px/1 var(--ob-texte,var(--body));cursor:pointer}

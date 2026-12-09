@@ -321,7 +321,6 @@ test('tour 4 (relecture, points 1 et 3) : variantes -texte et accent du sport li
     for (const fondJ of ['--ob-fond', '--ob-carte', '--ob-carte-2']) {
       const fond = C.sur(C.couleur(`var(${fondJ})`, v), [255, 255, 255, 1]);
       for (const j of ['--t-deep-texte', '--t-sun-texte', '--t-acc-texte', '--t-petrol-texte', '--t-main-texte', '--t-main2-texte', '--ocean-deep', '--ob-sport']) {
-        if (mode === 'soleil' && /sun|acc/.test(j)) continue; /* en soleil, l'ocre et le citron restent des accents sur fond sombre */
         const c = C.couleur(`var(${j})`, v);
         assert.ok(c, `${mode} ${j} résolu`);
         const k = C.rapport(C.sur(c, fond), fond);
@@ -330,4 +329,50 @@ test('tour 4 (relecture, points 1 et 3) : variantes -texte et accent du sport li
     }
   }
   assert.deepEqual([...new Set(fautes)], []);
+});
+
+test('tour 5 (relecture, point 2) : les traits et remplissages des pictos SVG (fill, stroke) ne prennent pas un jeton à double usage (aplat sombre en nuit) : l\'ocre et les accents passent par leurs variantes -texte', () => {
+  const C = require('./contraste-aplats.cjs');
+  const doubles = C.aliasDoubles();
+  const sansReplis = v => { let x = v, y; do { y = x; x = x.replace(/,\s*var\((?:[^()]|\([^()]*\))*\)/g, ''); } while (x !== y); return x; };
+  const fautes = [];
+  for (const t of C.textes({ traits: true })) {
+    if (t.prop !== 'fill' && t.prop !== 'stroke') continue;
+    /* Dessins à fond fixe (scène du voyage sur sable clair, vagues du jeu Surf) : des formes, pas des pictos posés sur la page. */
+    if (/\.vx-|\.sf-wave/.test(t.selecteur)) continue;
+    for (const m of sansReplis(t.valeur).matchAll(/var\(--([\w-]+)/g)) if (doubles.has(m[1])) fautes.push(`${t.fichier} ${t.selecteur} : ${t.prop}:${t.valeur}`);
+  }
+  assert.deepEqual(fautes, []);
+});
+
+test('tour 5 (relecture, point 1) : en Plein soleil, --t-sun-texte et --t-acc-texte gardent 4,5:1 sur le papier et la carte (plus d\'ocre à 2,1:1)', () => {
+  const C = require('./contraste-aplats.cjs');
+  const v = C.jetonsComplets('soleil', null);
+  for (const j of ['--t-sun-texte', '--t-acc-texte']) for (const f of ['--ob-fond', '--ob-carte']) {
+    const fond = C.sur(C.couleur(`var(${f})`, v), [255, 255, 255, 1]);
+    const k = C.rapport(C.sur(C.couleur(`var(${j})`, v), fond), fond);
+    assert.ok(k >= 4.5, `${j} sur ${f} : ${k.toFixed(2)}:1`);
+  }
+});
+
+test('tour 5 (relecture, point 1) : toute règle qui pose un texte d\'accent (--t-sun-texte, --t-acc-texte, --t-acc-sombre) sur un aplat garde 4,5:1, en nuit ET en soleil', () => {
+  const C = require('./contraste-aplats.cjs');
+  const fautes = [];
+  for (const mode of ['nuit', 'soleil']) {
+    const v = C.jetonsComplets(mode, null), page = C.couleur('var(--ob-fond)', v);
+    for (const r of C.paires()) {
+      if (!/--t-(sun|acc)-texte|--t-acc-sombre/.test(r.texte)) continue;
+      if (mode === 'nuit' && /data-ambiance=soleil/.test(r.selecteur)) continue;
+      if (mode === 'soleil' && /data-ambiance=nuit/.test(r.selecteur)) continue;
+      const t = C.couleur(r.texte, v);
+      if (!t || t[3] < 0.5) continue;
+      for (const f of C.fonds(r.fond)) {
+        const b = C.couleur(f, v);
+        if (!b || b[3] < 0.5) continue;
+        const fond = C.sur(b, page), k = C.rapport(C.sur(t, fond), fond);
+        if (k < 4.5) { fautes.push(`${mode} ${k.toFixed(2)}:1 ${r.fichier} ${r.selecteur}`); break; }
+      }
+    }
+  }
+  assert.deepEqual(fautes, []);
 });

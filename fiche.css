@@ -1016,8 +1016,8 @@ html .ocean-v2 #detail .fx-notes[hidden],#detail .fx-notes-zone[hidden]{display:
 #detail .gl-card>.gl-illu,#detail .gl-card-go .gl-illu{grid-column:1;grid-row:1 / span 2;width:104px;height:104px;aspect-ratio:1;object-fit:cover;margin:0 0 8px;border-radius:14px}
 #detail #guideLive .gl-picto{display:grid;place-items:center;box-sizing:border-box;mix-blend-mode:normal;color:var(--t-main-texte);background:var(--t-tint);border:1px solid var(--t-line)}
 #detail .gl-picto svg{width:54%;height:auto;aspect-ratio:1;display:block}
-#detail .gl-picto .s{fill:var(--t-acc)}
-#detail .gl-picto .sun{fill:var(--t-acc);stroke:none}
+#detail .gl-picto .s{fill:var(--t-acc-texte)}
+#detail .gl-picto .sun{fill:var(--t-acc-texte);stroke:none}
 #detail .gl-card>.fx-label,#detail .gl-card-go .fx-label{grid-column:2;grid-row:1;align-self:end}
 #detail .gl-card>b,#detail .gl-card-go b{grid-column:2;grid-row:2;align-self:start}
 #detail .gl-card>:is(small,a),#detail .gl-card-go small{grid-column:1 / -1}
@@ -1452,7 +1452,7 @@ body.reduce-motion #detail .fx-wait{animation:none}
 #detail .fx-tide{flex:0 0 100%;display:block;width:100%;max-width:132px;height:auto;margin-top:6px;overflow:visible}
 #detail .fx-tide path{fill:none;stroke:var(--t-main-texte);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #detail .fx-tide .fx-tide-past{opacity:.38}
-#detail .fx-tide .fx-tide-now{fill:var(--t-sun,var(--t-main-texte));stroke:var(--t-card);stroke-width:1.6}
+#detail .fx-tide .fx-tide-now{fill:var(--t-sun-texte,var(--t-main-texte));stroke:var(--t-card);stroke-width:1.6}
 
 /* ---------- Dormir, manger, louer (lot 4, maquette M3) : un seul bloc pratique dans Le coin ---------- */
 #detail .gl-pratique{margin-top:var(--fiche-gap)}
@@ -1475,7 +1475,7 @@ body.reduce-motion #detail .fx-wait{animation:none}
 #detail .gl-minimap .mm-water{fill:color-mix(in srgb,var(--t-main-texte) 26%,var(--t-card))}
 #detail .gl-minimap .mm-road{fill:none;stroke:var(--t-card);stroke-width:5;stroke-linecap:round}
 #detail .gl-minimap .mm-pin{stroke:var(--t-card);stroke-width:3}
-#detail .gl-minimap .a{fill:var(--t-main-texte)}#detail .gl-minimap .b{fill:var(--t-sun,var(--t-main-texte))}#detail .gl-minimap .c{fill:var(--t-ink)}
+#detail .gl-minimap .a{fill:var(--t-main-texte)}#detail .gl-minimap .b{fill:var(--t-sun-texte,var(--t-main-texte))}#detail .gl-minimap .c{fill:var(--t-ink)}
 #detail .gl-aroundcard-tx{display:grid;align-content:center;gap:4px;padding:10px 12px 10px 0;min-width:0}
 #detail .gl-aroundcard-tx b{font:700 19px/1.2 var(--body);color:var(--t-ink)}
 #detail .gl-aroundcard-tx a{font:400 var(--fiche-note)/1.3 var(--body);color:var(--fiche-soft);text-decoration:underline;text-underline-offset:3px}

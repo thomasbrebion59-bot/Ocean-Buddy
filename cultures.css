@@ -149,7 +149,7 @@ html.cult-open{overflow:hidden}
   text-shadow:0 4px 26px color-mix(in srgb,var(--t-shadow) 45%,transparent)}
 .cult-langs{margin:0;font:600 15px/1.4 var(--body);color:color-mix(in srgb,var(--t-on-main) 92%,transparent)}
 .cult-photo-of{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 -12px;padding:0;border:0;background:none;color:color-mix(in srgb,var(--t-on-main) 84%,transparent);font:600 12.5px/1.2 var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.cult-hero .cult-stamp.is-big{position:absolute;z-index:1;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;color:var(--t-sun-texte);border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 42%,transparent)}
+.cult-hero .cult-stamp.is-big{position:absolute;z-index:1;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;color:var(--t-acc-sombre);border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 42%,transparent)}
 .cult-body{display:grid;gap:14px;box-sizing:border-box;max-width:720px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom,0px))}
 .cult-body>:first-child{margin-top:16px}
 .cult-words:first-child{margin-top:-30px}
@@ -234,7 +234,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cult-ix>span:not(.cult-stamp)>b:is([data-fit="3"],[data-fit="4"]){font-size:15px;white-space:normal;text-overflow:clip;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance}
 .cult-ix>span:not(.cult-stamp)>b[data-fit="4"]{font-size:13.5px}
 .cult-ix em{font:600 13px/1.2 var(--body);font-style:normal;color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cult-ix .cult-stamp{--sf:9px;position:absolute;top:8px;right:8px;width:58px;height:58px;color:var(--t-sun-texte);border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 45%,transparent)}
+.cult-ix .cult-stamp{--sf:9px;position:absolute;top:8px;right:8px;width:58px;height:58px;color:var(--t-acc-sombre);border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 45%,transparent)}
 .cult-ix.is-on{border-color:color-mix(in srgb,var(--t-sun) 80%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--t-sun) 55%,transparent)}
 
 /* ---------- Profil : « Cultures découvertes » ---------- */
@@ -362,7 +362,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cty-sports .cg-mark{width:18px;height:18px;background:var(--t-main)}
 .cty-go{flex:none;display:grid;place-items:center;width:30px;height:30px;color:var(--t-ink2)}
 .cty-go svg{width:20px;height:20px}
-.cty-row .cult-stamp{--sf:8px;flex:none;width:54px;height:54px;color:var(--t-sun-texte);border-radius:50%;background:color-mix(in srgb,var(--t-deep) 88%,transparent)}
+.cty-row .cult-stamp{--sf:8px;flex:none;width:54px;height:54px;color:var(--t-acc-sombre);border-radius:50%;background:color-mix(in srgb,var(--t-deep) 88%,transparent)}
 .cty-empty{display:grid;justify-items:center;gap:8px;padding:26px 16px;text-align:center}
 .cty-empty[hidden]{display:none}
 .cty-off{margin:24px 8px;font:600 15px/1.45 var(--body);color:var(--t-ink2)}

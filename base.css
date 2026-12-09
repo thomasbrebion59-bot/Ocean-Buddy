@@ -1487,7 +1487,7 @@
     background:linear-gradient(90deg,var(--aqua),var(--sun));}
   .isl-n{display:flex;align-items:center;justify-content:center;gap:4px;
     font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--t-on-main) 82%,transparent);}
-  .isl-n svg{width:11px;height:11px;fill:var(--sun);stroke:none;flex:none;}
+  .isl-n svg{width:11px;height:11px;fill:var(--ob-soleil);stroke:none;flex:none;}
   /* la porte de sortie : tous les spots, et la carte du monde */
   .w-all{display:flex;align-items:center;gap:12px;width:100%;max-width:1180px;
     margin:14px auto 0;padding:14px 15px;

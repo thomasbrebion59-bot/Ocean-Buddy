@@ -421,10 +421,10 @@ html[data-ambiance] .ocean-v2 #home #acMonthN{text-decoration-line:underline!imp
   html[data-ambiance] .ocean-v2 #home .ac-hero:not(.is-empty){--ac-hero-h:clamp(470px,calc(62vh - 12px),628px)}
   @supports(height:1svh){html[data-ambiance] .ocean-v2 #home .ac-hero:not(.is-empty){--ac-hero-h:clamp(470px,calc(62svh - 12px),628px)}}
 }
-/* Plein soleil, photo du haut : libellés de sport et « Eau en … » sur une pastille de verre lagon (la photo peut être
-   chargée : troncs, baigneurs). Ombre étalée = pastille sans changer la taille de la boîte. */
-html[data-ambiance=soleil] .ocean-v2 #home :is(.ac-act span,.ac-slide small){background:color-mix(in srgb,var(--ob-af-lagon-nuit) 62%,transparent);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--ob-af-lagon-nuit) 62%,transparent);border-radius:6px;color:var(--ob-af-sable-clair)!important;text-shadow:none!important}
+/* Plein soleil, photo du haut : libellés de sport et « Eau en … » lisibles par une ombre de texte lagon étagée et un
+   voile radial sous les vignettes (tour 5 : plus de pastilles rectangulaires, qui faisaient autocollant). */
+html[data-ambiance=soleil] .ocean-v2 #home :is(.ac-act span,.ac-slide small){color:var(--ob-af-sable-clair)!important;
+  text-shadow:0 1px 2px color-mix(in srgb,var(--ob-af-lagon-nuit) 90%,transparent),0 0 8px color-mix(in srgb,var(--ob-af-lagon-nuit) 80%,transparent),0 0 18px color-mix(in srgb,var(--ob-af-lagon-nuit) 60%,transparent)!important}
 /* Sécurité : le rouge des points de danger, clair sur les fonds sombres, n'est jamais un corail. */
 html[data-ambiance] .ocean-v2 #detail :is(.fx-dots,.dtab-dots) i.on{box-shadow:none!important}
 /* Fiche, onglets des pages : trait de l'onglet actif en sable 2 px (en encre lagon sur le papier). Sous la bande collante, un fondu de 14 px de la couleur
@@ -476,3 +476,89 @@ html[data-ambiance=nuit] .ocean-v2 #home .ac-rib>i.on{background:var(--ob-nl-sab
 /* Plein soleil, pictos du chapitre « Le coin » : le petit soleil passe à l'encre du trait (plus de pastille ocre ;
    arbitrage C, une seule couleur vive par écran, celle du bouton principal). */
 html[data-ambiance=soleil] .ocean-v2 #detail .gl-picto :is(.s,.sun){fill:currentColor!important}
+
+/* ================= 9. Tour 5 (critique DA et relecture technique) ================= */
+/* G. Démarrage hors ligne : les 44 px de la pilule s'AJOUTENT au héros (classe posée au montage, avant le rideau) ; le
+   bloc du bas, ancré en bas, ne bouge pas, le haut descend de 44 px : « Bonsoir » ne touche plus « En saison » à 390. */
+@media(max-width:959px){
+  html[data-ambiance] .ocean-v2 #home .ac-hero.ac-hero--hors:not(.is-empty){--ac-hero-h:clamp(514px,calc(62vh + 32px),672px)}
+  @supports(height:1svh){html[data-ambiance] .ocean-v2 #home .ac-hero.ac-hero--hors:not(.is-empty){--ac-hero-h:clamp(514px,calc(62svh + 32px),672px)}}
+}
+/* Accueil en nuit : la date et le salut sur un voile du lieu plus dense en haut ; « Colombie » et « Eau en … » sur un
+   voile prolongé sous le bloc du titre ; « Pour toi aujourd'hui » remonte de 12 px et les points descendent de 10 px
+   (plus de vide de 45 px sous les points). Tout est posé avant le rideau. */
+html[data-ambiance=nuit] .ocean-v2 #home .ac-slide::before{background:
+  radial-gradient(72% 24% at 24% 60%,color-mix(in srgb,var(--ob-lieu-voile) 42%,transparent) 0,color-mix(in srgb,var(--ob-lieu-voile) 20%,transparent) 55%,transparent 100%),
+  linear-gradient(180deg,color-mix(in srgb,var(--ob-lieu-voile) 64%,transparent) 0,color-mix(in srgb,var(--ob-lieu-voile) 46%,transparent) 16%,color-mix(in srgb,var(--ob-lieu-voile) 16%,transparent) 29%,transparent 37%,transparent 42%,
+  color-mix(in srgb,var(--ob-lieu-voile) 20%,transparent) 51%,color-mix(in srgb,var(--ob-lieu-voile) 44%,transparent) 64%,color-mix(in srgb,var(--ob-lieu-haut) 74%,transparent) 82%,var(--ob-lieu-haut) 95%)!important}
+@media(max-width:959px){
+  html[data-ambiance=nuit] .ocean-v2 #home .ac-dots{bottom:12px}
+  html[data-ambiance=nuit] .ocean-v2 #home :is(.ac-mine,.ac-mine[hidden]+.ac-good){margin-top:10px}
+}
+/* D (Plein soleil, accueil défilé) : un seul or à l'écran ; « Les pays à découvrir » et « Tous les pays » en sable clair.
+   Les deux aplats ne se chevauchent plus : 8 px de papier entre l'ocre et le lagon (écart des sections : 30 px). */
+html[data-ambiance=soleil] .ocean-v2 #home .ac-pays-sec :is(#acPaysT,.ui-link,.ui-title){color:var(--ob-af-sable-clair)!important}
+html[data-ambiance=soleil] .ocean-v2 #home .ac-month::before{inset:-14px 0 -12px 0}
+html[data-ambiance=soleil] .ocean-v2 #home .ac-pays-sec::before{inset:-10px 0 -20px 0}
+/* Plein soleil : voile radial sous les vignettes de sport ; le favori sur un verre lagon plus dense (la photo peut
+   être chargée de baigneurs). */
+html[data-ambiance=soleil] .ocean-v2 #home .ac-slide-acts{position:relative;isolation:isolate}
+html[data-ambiance=soleil] .ocean-v2 #home .ac-slide-acts::before{content:"";position:absolute;z-index:-1;inset:-18px -22px -14px;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--ob-af-lagon-nuit) 55%,transparent),transparent)}
+html[data-ambiance=soleil] .ocean-v2 #home .ac-hero .ac-fav{background:color-mix(in srgb,var(--ob-af-lagon-nuit) 62%,transparent)!important}
+/* C. Bouton principal : l'onboarding (« L'aventure commence ici ») et « Voir les spots » de la feuille Filtres sont
+   l'action unique de leur écran : corail brique, texte blanc, dans les deux ambiances. */
+html[data-ambiance=nuit] :is(.ocean-v2 .onb .onb-btn,.exl-sheet .sd-go-btn){background:linear-gradient(135deg,var(--ob-nl-corail),var(--ob-nl-corail-2))!important;color:var(--ob-nl-blanc)!important;border:0!important}
+html[data-ambiance=soleil] :is(.ocean-v2 .onb .onb-btn,.exl-sheet .sd-go-btn){background:var(--ob-af-corail)!important;color:var(--ob-nl-blanc)!important;border:0!important}
+/* J. Onboarding en nuit : le voile est le dégradé du lieu (marine puis pétrole), sans boîte ; plus d'aplat taupe sur le
+   ciel : le haut est voilé de marine à 78 %, teinté de pétrole jusqu'au titre, puis s'ouvre sur la vague. */
+html[data-ambiance=nuit] #onb .mm-layer::after{background:linear-gradient(180deg,color-mix(in srgb,var(--ob-lieu-voile) 80%,transparent) 0,
+  color-mix(in srgb,color-mix(in srgb,var(--ob-lieu-haut) 45%,var(--ob-lieu-voile)) 72%,transparent) 30%,color-mix(in srgb,color-mix(in srgb,var(--ob-lieu-haut) 55%,var(--ob-lieu-voile)) 46%,transparent) 50%,
+  color-mix(in srgb,var(--ob-lieu-haut) 14%,transparent) 64%,transparent 74%,color-mix(in srgb,var(--ob-lieu-voile) 50%,transparent) 100%)!important}
+html[data-ambiance=nuit] #onb .mm-layer :is(video,img){filter:saturate(.85)}
+/* F. Voyages : Poulpy masqué quel que soit le contenu (vide ou avec voyages) ; la pilule prend toute la largeur. */
+@media(max-width:959px){
+  :root:has(body[data-screen=trips]:not(.explore-immersive)){--ob-rangee-poulpy:0px}
+  body[data-screen=trips] .tab-poulpy{opacity:0;scale:.6;pointer-events:none}
+  /* Feuilles plein écran (Réglages, quiz, qualité de l'air) : la barre d'onglets et Poulpy s'effacent dessous (opacité
+     seulement, aucune boîte ne bouge) ; plus de bouts de pilule aux coins bas de la feuille. */
+  html:has(:is(#settingsModal,#quizModal,#ecoInfo).open) :is(body.ocean-v2 #obOnglets,body .tab-poulpy){opacity:0!important;pointer-events:none!important}
+}
+/* Voyages : un seul titre (« Voyages ») ; « Mes voyages » reste pour les lecteurs d'écran. Calendrier de la carte en sable à 70 %. */
+.ocean-v2 #trips .tv>.ui-head:first-child{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-ambiance=nuit] .ocean-v2 #trips .tv-count svg{color:color-mix(in srgb,var(--ob-nl-sable) 70%,transparent)!important}
+/* Profil : niveau actif en tuile sable, texte nuit (comme le sélecteur Ambiance). Tribu : puce active en sable plein. */
+html[data-ambiance=nuit] .ocean-v2 .pv-seg-ink{background:var(--ob-nl-sable)!important}
+html[data-ambiance=nuit] .ocean-v2 .pv-seg>button[aria-checked=true]{color:var(--ob-lieu-voile)!important}
+html[data-ambiance=nuit] .ocean-v2 #tribu .tb-tab.on{background:var(--ob-nl-sable)!important;border-color:var(--ob-nl-sable)!important;color:var(--ob-lieu-voile)!important;font-weight:700}
+/* Profil, au repos à 390 : « Quiz », « Mini-jeu » et « Défis » au-dessus du fondu de la barre (vignettes en 16/10, image
+   « Pas encore de favori » de 120 px). Hauteurs fixes, posées avant le rideau. */
+@media(max-width:959px){
+  html[data-ambiance] .ocean-v2 #profile .pv-tile-art{aspect-ratio:16/10}
+  html[data-ambiance] .ocean-v2 #profile .pv-spots.is-empty{grid-template-columns:120px minmax(0,1fr)}
+}
+/* Explorer : le fondu du rail finit 12 px avant le séparateur de « Quand ? » (plus de puce fantôme « Plo »). */
+html[data-ambiance] .ocean-v2 .exl-scroll{-webkit-mask-image:linear-gradient(90deg,var(--ob-nl-noir) calc(100% - 52px),transparent calc(100% - 12px))!important;mask-image:linear-gradient(90deg,var(--ob-nl-noir) calc(100% - 52px),transparent calc(100% - 12px))!important}
+/* Fiche : la barre « Ajouter à un voyage » ne laisse plus rien voir dessous ni à côté. Elle vit DANS #detail (un masque
+   sur la zone qui défile l'effacerait aussi) : une bande fixe de la couleur de la page, sous la barre (z 59 < 60), monte
+   jusqu'à son haut puis se fond sur 28 px (même recette que l'accueil, arbitrage I). Rien ne bouge : elle ne paraît
+   qu'avec la barre (.spot-bar.show), en fondu. */
+@media(max-width:959px){
+  html[data-ambiance] body.ocean-v2[data-screen=detail] #detail::after{content:"";position:fixed;z-index:59;left:0;right:0;bottom:0;pointer-events:none;
+    height:calc(var(--as-tab-bottom) + var(--as-tab-h) + 34px);opacity:0;transition:opacity .3s var(--ob-ease-out,ease);
+    background:linear-gradient(to top,var(--t-page) 0,var(--t-page) calc(100% - 28px),color-mix(in srgb,var(--t-page) 0%,transparent) 100%)}
+  html[data-ambiance] body.ocean-v2[data-screen=detail] #detail:has(>.spot-bar.show)::after{opacity:1}
+}
+/* Fiche : sous la bande des onglets, 10 px pleins de la couleur de la bande puis le fondu (plus de tranche de photo à 430). */
+html[data-ambiance=nuit] .ocean-v2 #detail .fx-pages>.dtabs{box-shadow:0 10px 0 0 var(--t-page),0 22px 12px -2px var(--t-page)!important}
+html[data-ambiance=soleil] .ocean-v2 #detail .fx-pages>.dtabs{box-shadow:0 10px 0 0 var(--ob-af-papier),0 22px 12px -2px var(--ob-af-papier)!important}
+/* Fiche, « Le coin » : les pictos au trait du mot du coin et de la coutume dans une bande de 96 px (plus de grande zone vide). */
+html .ocean-v2 #detail #guideLive .gl-card>.gl-picto{aspect-ratio:auto!important;height:96px!important}
+html .ocean-v2 #detail #guideLive .gl-card>.gl-picto svg{width:56px!important}
+/* Fiche, haut : la pastille du niveau montre la vignette « niveaux » entière (carré à coins de 22 %, sans disque sable),
+   à la taille de celle du sport. */
+html[data-ambiance] .ocean-v2 #detail #detailHero .dfact[class*=lv-] img{width:30px!important;height:30px!important;padding:0!important;border-radius:22%!important;background:none!important;object-fit:cover}
+/* En-tête collant (accueil défilé, toast) : le fondu sous l'en-tête passe de 16 à 40 px ; le haut d'une carte ou du bouton
+   corail qui passe dessous ne laisse plus de liseré net. Peint par ::before, hors de la boîte : rien ne bouge. */
+html[data-ambiance=nuit] body.ocean-v2:not([data-screen=detail]) .app-chrome::before{inset:0 0 -40px 0!important;background:linear-gradient(180deg,var(--ob-lieu-fond) 0,var(--ob-lieu-fond) calc(100% - 40px),color-mix(in srgb,var(--ob-lieu-fond) 70%,transparent) calc(100% - 22px),color-mix(in srgb,var(--ob-lieu-fond) 0%,transparent) 100%)!important}
+html[data-ambiance=soleil] body.ocean-v2:not([data-screen=detail]) .app-chrome::before{inset:0 0 -40px 0!important;background:linear-gradient(180deg,var(--ob-af-papier) 0,var(--ob-af-papier) calc(100% - 40px),color-mix(in srgb,var(--ob-af-papier) 70%,transparent) calc(100% - 22px),color-mix(in srgb,var(--ob-af-papier) 0%,transparent) 100%)!important}

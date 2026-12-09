@@ -119,14 +119,16 @@ function aliasDoubles() {
   const vers = (n, p = 0) => p < 8 && (DOUBLES.includes(n) || [...(defs[n] || [])].some(x => !/-texte$/.test(x) && vers(x, p + 1)));
   return new Set(Object.keys(defs).filter(n => !/-texte$/.test(n) && vers(n)).concat(DOUBLES));
 }
-/* Couleurs de TEXTE (color, -webkit-text-fill-color) de toutes les feuilles, sauf activity-theme.css : { fichier, selecteur, valeur }. */
-function textes() {
+/* Couleurs de TEXTE (color, -webkit-text-fill-color) de toutes les feuilles, sauf activity-theme.css : { fichier, selecteur, valeur }.
+   Avec { traits: true }, aussi fill et stroke (pictos SVG : relecture du tour 5, point 2). */
+function textes(opts = {}) {
+  const props = opts.traits ? 'color|-webkit-text-fill-color|fill|stroke' : 'color|-webkit-text-fill-color';
   const out = [];
   for (const f of fs.readdirSync(ROOT).filter(n => n.endsWith('.css')).sort()) {
     if (f === 'activity-theme.css') continue;
     const css = sans(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      for (const d of m[2].matchAll(/(?:^|[;\s])(color|-webkit-text-fill-color)\s*:\s*((?:[^;()]|\((?:[^()]|\([^()]*\))*\))*)/g)) out.push({ fichier: f, selecteur: m[1].trim().replace(/\s+/g, ' ').slice(0, 120), valeur: d[2].trim() });
+      for (const d of m[2].matchAll(new RegExp('(?:^|[;\\s])(' + props + ')\\s*:\\s*((?:[^;()]|\\((?:[^()]|\\([^()]*\\))*\\))*)', 'g'))) out.push({ fichier: f, selecteur: m[1].trim().replace(/\s+/g, ' ').slice(0, 120), prop: d[1], valeur: d[2].trim() });
     }
   }
   return out;

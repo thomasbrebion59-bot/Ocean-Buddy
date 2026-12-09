@@ -40,13 +40,13 @@
 .ocean-v2 .pn-follow>small{font:600 13px/1.2 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--ui-soft))}
 .ocean-v2 .pn-rate>.ui-ic{color:currentColor}
 .ocean-v2 .pn-legal{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 2px}
-.ocean-v2 .pn-legal a{font:600 14px/1.3 var(--ob-texte,var(--body));color:var(--ob-sport,var(--t-main-texte))}
-.ocean-v2 .pn :is(a,button):focus-visible{outline:2px solid var(--ob-sport,var(--t-main-texte));outline-offset:3px}
+.ocean-v2 .pn-legal a{font:600 14px/1.3 var(--ob-texte,var(--body));color:var(--ob-sport,var(--t-main))}
+.ocean-v2 .pn :is(a,button):focus-visible{outline:2px solid var(--ob-sport,var(--t-main));outline-offset:3px}
 
 /* Page « Le coin » : une ligne sous les infos, sans cadre */
 #spotFeedback.pn-spot{margin:0;padding:14px 0 4px;border:0;border-top:1px solid var(--ob-filet,var(--ui-hair,var(--ob-ligne,var(--t-line))));border-radius:0;background:none}
 #spotFeedback.pn-spot p{margin:0;font:400 15px/1.45 var(--ob-texte,var(--body));color:var(--ob-encre-2,var(--t-ink2))}
-#spotFeedback .pn-spot-btn{display:inline;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--ob-sport,var(--t-main-texte));font:700 15px/1.45 var(--ob-texte,var(--body));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#spotFeedback .pn-spot-btn:focus-visible{outline:2px solid var(--ob-sport,var(--t-main-texte));outline-offset:2px}
+#spotFeedback .pn-spot-btn{display:inline;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--ob-sport,var(--t-main));font:700 15px/1.45 var(--ob-texte,var(--body));text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#spotFeedback .pn-spot-btn:focus-visible{outline:2px solid var(--ob-sport,var(--t-main));outline-offset:2px}
 
 @media(min-width:960px){.ocean-v2 #community{padding-top:14px}}

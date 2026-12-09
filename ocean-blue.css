@@ -49,7 +49,7 @@ body.ocean-v2{color:var(--ob-ink)}
   background-size:cover;background-position:center;box-shadow:var(--ob-shadow-lg)}
 .ocean-v2 #homeTop h1{color:color-mix(in srgb,var(--t-on-main) 86%,transparent);text-shadow:0 6px 30px color-mix(in srgb,var(--t-shadow) 35%,transparent)}
 .ocean-v2 #homeTop h1 span{color:var(--t-acc-texte)}
-.ocean-v2 #homeTop .hero-kicker{color:var(--t-acc-texte)}
+.ocean-v2 #homeTop .hero-kicker{color:var(--t-acc-sombre)}
 .hero-cta{background:var(--t-cta);color:var(--t-cta-ink);box-shadow:0 14px 30px -12px var(--t-glow);transition:transform .25s cubic-bezier(.22,1,.36,1),background .2s}
 .hero-cta:hover{background:var(--ob-coral-hi);transform:translateY(-2px)}
 .ocean-v2 .mascot-card{background:linear-gradient(160deg,var(--t-deep),var(--t-main2));color:var(--t-on-main);box-shadow:var(--ob-shadow-lg)}
@@ -145,7 +145,7 @@ body.ocean-v2{color:var(--ob-ink)}
 /* Social */
 .ocean-v2 .community-hero{background:linear-gradient(115deg,var(--ob-navy),var(--ob-cobalt));box-shadow:var(--ob-shadow-lg)}
 .ocean-v2 .community-hero h1{color:var(--t-on-main)}
-.ocean-v2 .community-hero h1 b,.ocean-v2 .community-hero .community-kicker{color:var(--t-acc-texte)}
+.ocean-v2 .community-hero h1 b,.ocean-v2 .community-hero .community-kicker{color:var(--t-acc-sombre)}
 .ocean-v2 .community-hero p{color:var(--t-tint)}
 @media (min-width:960px){.ocean-v2 #community{padding-left:0;padding-right:0;padding-top:18px}}
 

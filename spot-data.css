@@ -2,8 +2,8 @@
 /* Ocean Data : onglet Saisons, aperçu « Quand partir ? », Y aller, Observé ici, planificateur par mois.
    Couleurs de données : eau var(--g-main), air #e8603c (paire vérifiée daltonisme), échelle ordinale cobalt pour les notes. */
 :root{
-  --sd-ink:var(--t-deep);--sd-ink2:var(--t-ink2);--sd-mute:var(--t-ink2);--sd-rule:var(--t-line);--sd-wash:var(--t-tint);
-  --sd-sea:var(--g-main);--sd-rain:var(--g-soft);--sd-wave:var(--t-main2);
+  --sd-ink:var(--t-deep-texte);--sd-ink2:var(--t-ink2);--sd-mute:var(--t-ink2);--sd-rule:var(--t-line);--sd-wash:var(--t-tint);
+  --sd-sea:var(--t-main-texte);--sd-rain:var(--g-soft);--sd-wave:var(--t-main2-texte);
   --sd-l0:var(--t-tint);--sd-l1:var(--g-soft);--sd-l2:var(--g-soft);--sd-l3:var(--g-main);
 }
 /* @creme-exception donnees */
@@ -149,7 +149,7 @@
 .sd-airports li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--sd-rule)}
 .sd-airports li:first-child{border-top:0}
 .sd-iata{flex:none;min-width:54px;text-align:center;padding:7px 6px;border-radius:10px;background:var(--sd-wash);font:800 17px/1 'Barlow Condensed',var(--display);letter-spacing:.8px;color:var(--t-deep-texte)}
-.sd-airports li.first .sd-iata{background:var(--t-deep);color:var(--t-acc-texte)}
+.sd-airports li.first .sd-iata{background:var(--t-deep);color:var(--t-acc-sombre)}
 .sd-ap{flex:1;min-width:0;display:flex;flex-direction:column}
 .sd-ap b{font:700 13px/1.3 var(--display);color:var(--t-deep-texte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd-ap small{font:500 11.5px/1.3 var(--body);color:var(--sd-mute)}
@@ -202,7 +202,7 @@
 
 /* Planificateur par mois (carte et liste) */
 .omap-plan{display:inline-flex;align-items:center;gap:6px;flex:none;border:0;cursor:pointer;border-radius:999px;padding:0 14px;height:40px;background:var(--t-acc);color:var(--t-deep-texte);font:800 13px/1 var(--display);box-shadow:0 6px 16px -10px color-mix(in srgb,var(--t-shadow) 50%,transparent)}
-.omap-plan.on{background:var(--t-deep);color:var(--t-acc-texte)}
+.omap-plan.on{background:var(--t-deep);color:var(--t-acc-sombre)}
 .omap-plan svg{width:16px;height:16px}
 .sd-sheet-back{position:fixed;inset:0;z-index:2400;background:color-mix(in srgb,var(--t-scrim) 42%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none;opacity:0;transition:opacity .25s}
 .sd-sheet-back.in{opacity:1}
@@ -237,7 +237,7 @@
 .hf-card .hf-data svg{width:12px;height:12px}
 
 @media (prefers-reduced-motion:reduce){.sd-sheet,.sd-sheet-back,.sd-cell{transition:none}}
-.ocean-v2 #filters .chip.plan-chip.on{background:var(--t-deep);color:var(--t-acc-texte);border-color:var(--t-deep)}
+.ocean-v2 #filters .chip.plan-chip.on{background:var(--t-deep);color:var(--t-acc-sombre);border-color:var(--t-deep)}
 
 /* Accueil : entrée du planificateur */
 .hf-plan-sec{padding:0 16px}
