@@ -7,7 +7,7 @@
     if(!(await (window.OceanConfirm?OceanConfirm(q,{ok:'Tout effacer',danger:true}):Promise.resolve(confirm(q)))))return;
     /* Compte : déconnexion de cet appareil d'abord (cookies du site, ou jetons du Trousseau dans l'app iPhone). */
     try{if(window.OceanAccount?.forget)await OceanAccount.forget();else if(window.OceanMobile?.account)await OceanMobile.account.request('/auth/logout',{method:'POST',body:{}});}catch(_){}
-    const keys=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith('oceanbuddy_')||key==='ob_retours_cache_v1'||['ob_community_session_v1','ob_community_name_v1','ob_conditions_v1','ob_recits_v1','ob_envois_v1','ob_images_cache_v1','ob_hors_ligne_plafond_mo','ob.plan.v1','ob.sst.v1','ob_demandes_v1','ob_note_app_v1'].includes(key))keys.push(key);}keys.forEach(key=>localStorage.removeItem(key));
+    const keys=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith('oceanbuddy_')||key==='ob_retours_cache_v1'||['ob_community_session_v1','ob_community_name_v1','ob_conditions_v1','ob_recits_v1','ob_envois_v1','ob_images_cache_v1','ob_hors_ligne_plafond_mo','ob.plan.v1','ob.sst.v1','ob_ambiance_v1','ob_demandes_v1','ob_note_app_v1'].includes(key))keys.push(key);}keys.forEach(key=>localStorage.removeItem(key));
     /* Images gardées pour le hors ligne (cache-spot.js) : leur manifeste ob_images_cache_v1 est effacé ci-dessus. */
     try{await window.caches?.delete('ob-gardes-v1');}catch(_){}
     try{sessionStorage.removeItem('ob_community_session_v1');sessionStorage.removeItem('ob_avis_essai')}catch(_){}

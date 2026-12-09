@@ -7,7 +7,7 @@
    lu qu'à l'appel, jamais au chargement. Ce fichier ne pose au chargement que des déclarations (LEVELS, onbWatch). */
 function hideOnb(){const o=document.getElementById('onb');o.classList.add('hide');document.body.classList.remove('onb-open');setTimeout(()=>o.style.display='none',560);}
 /* ===== Réglages / personnalisation ===== */
-function openSettings(section){renderMyChoice(true);try{window.OceanUnits?.syncSettings();}catch(e){}var i=document.getElementById('setName');if(i)i.value=shownName();var r=document.getElementById('setReduce');if(r)r.checked=document.body.classList.contains('reduce-motion');document.getElementById('settingsModal').classList.add('open');
+function openSettings(section){renderMyChoice(true);try{window.OceanUnits?.syncSettings();}catch(e){}var i=document.getElementById('setName');if(i)i.value=shownName();var r=document.getElementById('setReduce');if(r)r.checked=document.body.classList.contains('reduce-motion');var a=window.OBKit&&OBKit.ambiance?OBKit.ambiance():'nuit';document.querySelectorAll('#settingsModal input[name=setAmb]').forEach(function(x){x.checked=x.value===a;});document.getElementById('settingsModal').classList.add('open');
   /* Depuis le profil : la section « Mon sport et mon niveau » s’affiche d’emblée. */
   if(section==='sport')requestAnimationFrame(()=>{const m=document.getElementById('setMine');if(m)m.scrollIntoView({block:'start'});});}
 function closeSettings(){document.getElementById('settingsModal').classList.remove('open');}

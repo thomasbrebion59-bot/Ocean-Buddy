@@ -253,11 +253,13 @@
   function statusbar(){
     const onb=$('#onb'),onbOn=onb&&!onb.classList.contains('hide')&&onb.style.display!=='none';
     const homePhoto=body.dataset.screen==='home'&&!body.classList.contains('is-scrolled')&&(!heroMQ||heroMQ.matches)&&!!document.querySelector('#home .ac-hero:not(.is-empty)');
-    const dark=onbOn||homePhoto||body.classList.contains('explore-immersive')||(body.dataset.screen==='detail'&&!body.classList.contains('is-scrolled')&&!body.classList.contains('fx-paged'));
+    /* Nuit du lieu (lot Ambiance) : toute l'app est sombre, la barre d'état garde ses textes clairs partout. */
+    const dark=document.documentElement.getAttribute('data-ambiance')==='nuit'||onbOn||homePhoto||body.classList.contains('explore-immersive')||(body.dataset.screen==='detail'&&!body.classList.contains('is-scrolled')&&!body.classList.contains('fx-paged'));
     const next=dark?'dark':'light';if(next===bar)return;bar=next;
     window.dispatchEvent(new CustomEvent('ocean:statusbar',{detail:next}));
   }
   new MutationObserver(statusbar).observe(body,{attributes:true,attributeFilter:['class','data-screen']});
+  new MutationObserver(statusbar).observe(document.documentElement,{attributes:true,attributeFilter:['data-ambiance']});
   try{heroMQ?.addEventListener?.('change',statusbar);}catch(_){}
   const onbEl=$('#onb');if(onbEl)new MutationObserver(statusbar).observe(onbEl,{attributes:true,attributeFilter:['class','style']});
   /* ---------- Retour (navigateur, Android) : il ferme d’abord la fenêtre ouverte au premier plan ---------- */

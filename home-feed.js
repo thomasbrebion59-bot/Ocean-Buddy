@@ -573,6 +573,8 @@
     sea:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>'
   };
   const actIc=a=>`<i class="ac-act-ic" style="--ic:url('assets/pictos/sports/${esc(a)}-mono.webp')" aria-hidden="true"></i>`;
+  /* Sur la photo du haut : la vignette scène « Plus vivant » (carré à coins de 22 %, DIRECTION.md § 4.3), même taille que l'ancien rond. */
+  const actScene=a=>`<i class="ac-act-ic ac-act-ic--scene" aria-hidden="true"><img src="assets/ui/sports/${esc(a)}.webp" alt="" width="42" height="42" decoding="async" draggable="false"></i>`;
   /* Auteur d’une photo de Commons parfois écrit en wikicode (« [//commons.wikimedia.org/wiki/User:X X] ») : le nom seul. */
   function authorText(a){return String(a||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();}
   /* Photo du haut sur téléphone (599 px et moins, où le cadre est plus haut que large) : un recadrage portrait fait pour
@@ -597,7 +599,7 @@
         <h2 class="ac-slide-name" translate="no" data-no-i18n>${esc(name)}</h2>
         <button type="button" class="ac-slide-country" data-cult-open="${esc(s.country)}" data-cult-from="home">${ICO.pin}<span translate="no" data-no-i18n>${esc(cName(s.country))}</span></button>
         <div class="ac-slide-row">${t?`<p class="ac-slide-sea"><b>${esc(num(t.n))}</b><span>${esc(t.u)}</span><small>${esc(seaCap)}</small></p>`:'<p class="ac-slide-sea"></p>'}
-          <p class="ac-slide-acts">${acts.map(a=>`<span>${actIc(a)}<small>${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}</small></span>`).join('')}</p></div>
+          <p class="ac-slide-acts">${acts.map(a=>`<span>${actScene(a)}<small>${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}</small></span>`).join('')}</p></div>
         <div class="ac-slide-cta"><button type="button" class="ac-go" data-hf-open="${esc(s.id)}">Découvrir le spot</button><button type="button" class="hf-fav ac-fav${fav?' on':''}" data-fav="${esc(s.id)}" data-fav-name="${esc(name)}" aria-label="${esc(favLabel(fav,name))}">${ICO.heart}</button></div>
         <p class="ac-credit">${esc(credit)}</p>
       </div>

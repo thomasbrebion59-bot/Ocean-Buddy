@@ -59,6 +59,15 @@
 .set-grp .set-reset{margin-top:10px}
 .set-grp-t+.set-reset{margin-top:8px}
 .set-grp-about .set-logo{display:block;margin:6px auto 0}
+/* Ambiance (lot Ambiance) : trois segments, cible de 44 px chacun ; le choix s'applique tout de suite, sans recharger. */
+.set-amb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;padding:4px;border-radius:999px;background:var(--t-tint);box-shadow:inset 0 0 0 1px var(--t-line)}
+.set-amb-opt{position:relative;display:grid;place-items:center;min-height:44px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.set-amb-opt input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.set-amb-opt span{padding:0 6px;font:700 13px/1.15 var(--body);color:var(--t-ink2);text-align:center}
+.set-amb-opt:has(input:checked){background:var(--ob-encre);box-shadow:0 2px 8px -4px var(--ob-ombre)}
+.set-amb-opt:has(input:checked) span{color:var(--ob-fond)}
+.set-amb-opt:has(input:focus-visible){outline:2px solid var(--ob-encre);outline-offset:2px}
+.set-amb-d{margin:6px 2px 0;font:500 12.5px/1.4 var(--body);color:var(--t-ink2)}
 .set-grp-about .set-about{margin-top:8px}
 
 /* ---------- Profil : entrée « Réglages » en bas de page (en plus de la roue dentée du haut) ---------- */

@@ -374,6 +374,9 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
    une pastille de 24 px. Le dessin reste petit pour ne pas couvrir le haut de l'écran (pastille d'activité de l'accueil) ;
    la cible de 44 px est portée par un ::after transparent, qui grandit vers le haut (barre d'état) et jamais vers le
    bas : il ne vole pas les touchers de la pastille d'activité placée juste sous la pilule. */
+/* Réduite, elle remonte de 4 px : sa cible de 44 px s'arrête au-dessus de la pastille « Surf, intermédiaire » de l'accueil,
+   touchable depuis que l'en-tête vide laisse passer les touchers (lot Ambiance). */
+.ob-horsligne--mini{top:calc(env(safe-area-inset-top) + 4px)}
 .ob-horsligne--mini .ob-horsligne__corps{position:relative;min-width:32px;min-height:32px;padding:0;justify-content:center;cursor:pointer}
 .ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;bottom:0;width:max(100%,var(--ob-cible));height:var(--ob-cible);translate:-50% 0}
 .ob-horsligne--mini .ob-horsligne__textes{display:none}

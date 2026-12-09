@@ -1,5 +1,6 @@
 /* Thème crème : garde-fou des couleurs codées en dur.
    Règle : dans les CSS d'interface, aucune valeur hex, rgb(a)( ou hsl(a)( hors fichiers de jetons (activity-theme.css).
+   Flous permis : none, var(--as-blur) et les jetons var(--ob-flou-*) déclarés dans activity-theme.css (lot Ambiance).
    Ne comptent pas : commentaires, url(...) (SVG en data URI), propriétés mask / -webkit-mask (couleur = alpha),
    et les blocs /* @creme-exception <étiquette> *\/ … /* @creme-exception-end *\/ dont l'étiquette figure dans EXCEPTIONS.
    Migration fichier par fichier : un fichier est vérifié dès qu'il porte le marqueur /* @creme-tokens *\/ (posé par
@@ -47,7 +48,7 @@ function offenders(file) {
     if (next >= 0 && t[m.index + next] === '{') continue;
     out.push(`${file}:${src.slice(0, m.index).split('\n').length} ${m[0]}`);
   }
-  for (const m of t.matchAll(/backdrop-filter\s*:\s*([^;}]+)/g)) if (!/^\s*(none|var\(--as-blur\))\s*(!important)?\s*$/.test(m[1])) out.push(`${file}:${src.slice(0, m.index).split('\n').length} backdrop-filter:${m[1].trim()}`);
+  for (const m of t.matchAll(/backdrop-filter\s*:\s*([^;}]+)/g)) if (!/^\s*(none|var\(--as-blur\)|var\(--ob-flou-[\w-]+\))\s*(!important)?\s*$/.test(m[1])) out.push(`${file}:${src.slice(0, m.index).split('\n').length} backdrop-filter:${m[1].trim()}`);
   return out;
 }
 

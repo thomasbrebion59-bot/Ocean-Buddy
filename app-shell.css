@@ -47,6 +47,11 @@
   .ocean-v2 .app-chrome::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .25s;
     background:var(--t-bar);box-shadow:0 1px 0 var(--t-line)}
   body.is-scrolled .ocean-v2 .app-chrome::before,body.ocean-v2.is-scrolled .app-chrome::before{opacity:1;display:block}
+  /* L'en-tête transparent (0 à 99 px) ne vole plus les touchers posés sur la page dessous (pastille « Surf,
+     intermédiaire », « Où veux-tu aller ? ») : seuls ses vrais boutons sont touchables. Une fois la page défilée,
+     la barre est peinte : elle reprend tous les touchers (rien ne passe à travers un fond visible). */
+  body.ocean-v2:not(.is-scrolled) .app-chrome{pointer-events:none}
+  body.ocean-v2:not(.is-scrolled) .app-chrome :is(button,a,input,select,label,[role=button],[tabindex]:not([tabindex="-1"])){pointer-events:auto}
   .ocean-v2 .chrome-title{position:absolute;left:64px;right:64px;top:var(--as-top);height:52px;display:grid;place-items:center;pointer-events:none}
   .ocean-v2 .chrome-mobile-brand{display:none!important}
   .ocean-v2 .app-page-title{display:block!important;font:700 17px/1 var(--body);letter-spacing:-.2px;color:var(--as-ink);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

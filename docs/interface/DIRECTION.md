@@ -59,8 +59,9 @@ Ce qui a été vérifié pour écrire ce document : la maquette, l'accueil et la
   - **Teinte** : `OBKit.teinte(img|dom)` (nouveau, lot Ambiance) échantillonne la mer ou la végétation plutôt que la moyenne, ou lit `dom` des données (photos du mois, `mois.json`) ; **planchers** de saturation et de luminosité (jamais d'ardoise ni de gris, jamais de violet) ; le pétrole profond sert de teinte plancher pour une photo terne. Elle pose les variables `--ob-lieu-*` sur l'écran ; tous les jetons de page en dérivent. Transition de teinte de 400 ms entre deux lieux, aucune en mouvement réduit.
   - **Texte** : sable (jamais blanc pur) ; **corail brique à texte blanc** = l'unique accent d'action par écran ; **or** réservé à un seul élément par écran (le mot du mois). Contrastes mesurés sur la teinte la plus claire possible après plancher.
   - Les vignettes « Plus vivant » restent dorées et nettes, sans aucun filtre ni voile.
-- **Plein soleil** (réglage Profil > Réglages : « Nuit du lieu / Plein soleil / Auto », `localStorage oceanbuddy_theme`) : la direction **Affiche de voyage**. Papier chaud, vrais aplats lagon profond, sable et ocre passé ; bord en vague sous la photo ; mêmes règles d'accent. Pour lire dehors, en plein soleil. `Auto` suit la préférence claire/sombre du téléphone.
+- **Plein soleil** (réglage Profil > Réglages > Ambiance : « Nuit du lieu / Plein soleil / Auto », `localStorage ob_ambiance_v1`, posé sur `html[data-ambiance]` par le script du rideau avant le premier rendu ; livré au lot Ambiance) : la direction **Affiche de voyage**. Papier chaud, vrais aplats lagon profond, sable et ocre passé ; bord en vague sous la photo ; mêmes règles d'accent. Pour lire dehors, en plein soleil. `Auto` suit la préférence claire/sombre du téléphone.
 - **`.ob-immersion`** reste la portée des zones posées sur une image ; en Nuit du lieu elle ne change presque rien, en Plein soleil elle garde les zones d'image sombres.
+- **Livré au lot Ambiance** : jetons dans `activity-theme.css` (`html[data-ambiance=nuit|soleil]`, plancher `--ob-lieu-*`), mise en forme dans `ambiance.css`, `OBKit.teinte` et `OBKit.ambiance` dans `ob-kit.js`, tests `tests/ambiance.test.js`. Le rideau de démarrage reste crème, identique au splash natif (changer le splash demande une version App Store).
 - Défauts connus à corriger au lot Ambiance (relevés par le DA) : un seul placement pour les badges des vignettes (« Bon », points de sécurité, « Top en décembre » sur une ligne) ; tuiles Houle/Eau/Danger en verre teinté du lieu (pas en dalle marine opaque) ; plancher bleu océan en bas de page (vers `#0e2a44`, pas de marine neutre) ; crédit photo avec 10 à 12 px d'air ; voile d'accueil allégé à gauche ; pastilles de température des cartes pas coupées par la barre.
 
 ### 2.2 Jetons
@@ -292,7 +293,7 @@ Petite carte `--ob-carte`, Poulpy prudent 56 px, une phrase sans terme technique
 `OBKit.toast({picto, texte, action, poulpy})`. Pilule `.ob-immersion` sur `--ob-nuit-2`, médaillon 32 px à gauche, texte sable 15 px, une action texte facultative (« Annuler », « Voir »). Avec `poulpy:'content'`, le médaillon est Poulpy lui-même, qui joue sa réaction (§ 6.4). Apparaît au-dessus de la barre d'onglets ou de la barre basse (empilement au § 4.17), 2,4 s (6 s avec action), `aria-live="polite"`. Cas types : « Enregistré » (cœur), « Ajouté à Maroc en hiver », « Gardé ici · envoi au retour du réseau », « Lien copié ». Un toast à la fois.
 
 ### 4.14 Barre basse de fiche : `.ob-barre-fiche`
-Fixe, 64 px plus la zone de sécurité, fond `--ob-nuit`, classe `.ob-immersion` : cœur rond 48 px, bouton `--clair` « Ajouter à un voyage » (sable, pas corail : le corail de la fiche est « Vis-le avant »), bouton rond « J'y étais » (médaillon `raconter`, effet au § 7.4). Elle remplace la barre d'onglets sur la fiche. Le contenu réserve `padding-bottom:calc(88px + env(safe-area-inset-bottom))`. Le bouton flottant Poulpy s'efface quand elle est là ; ses réactions sortent alors du cœur (§ 6.4).
+Fixe, 64 px plus la zone de sécurité, fond `--ob-nuit`, classe `.ob-immersion` : cœur rond 48 px, bouton `--clair` « Ajouter à un voyage » (sable, pas corail : le corail de la fiche est « Vis-le avant »), bouton rond « J'y étais » (médaillon `raconter`, effet au § 7.4). Elle remplace la barre d'onglets sur la fiche. Le contenu réserve `padding-bottom:calc(88px + env(safe-area-inset-bottom))`. Le bouton Poulpy de la barre s'efface quand elle est là ; ses réactions sortent alors du cœur (§ 6.4).
 
 ### 4.15 Autres composants
 - **Jauge de danger** `.ob-jauge` : 4 segments 14 x 6 px, pleins en `--ob-danger`, vides en `--ob-carte-2` bordés `--ob-ligne-teinte` (§ 2.3), toujours avec « 3 sur 4 » écrit. S'allume segment par segment à l'entrée (80 ms d'écart).
@@ -318,13 +319,13 @@ Un seul calque `#obCouches`, frère du contenu, porte tout ce qui est fixe. De b
 |---|---|---|
 | 10 | barre d'onglets, ou barre basse de fiche | bas |
 | 20 | bouton « Raconter ma session » (Tribu seulement) | au-dessus de la barre, pleine largeur moins 92 px à droite |
-| 20 | bouton flottant Poulpy (62 px) | bas droite, au-dessus de la barre |
-| 30 | toast | au-dessus de tout ce qui précède : `bottom: calc(barre + 16px)`, et `+ 72px` quand « Raconter » ou Poulpy sont visibles |
+| 10 | bouton Poulpy (62 px) | dans la rangée de la barre, à droite (même ligne que la pilule, qui se raccourcit de 70 px) |
+| 30 | toast | au-dessus de tout ce qui précède : `bottom: calc(barre + 16px)`, et `+ 72px` quand « Raconter » est visible |
 | 40 | pilule hors ligne | haut |
 | 50 | voile et feuilles | plein écran |
 | 60 | story, recherche, onboarding | plein écran |
 
-Sur Tribu, « Raconter » et Poulpy partagent la même ligne (bouton à gauche, Poulpy à droite) : ils ne se recouvrent pas. Chaque écran réserve en bas `padding-bottom` = hauteur de ce qui est fixe au-dessus de lui (barre 88 px, plus 72 px sur Tribu).
+Poulpy vit dans la rangée de la barre d'onglets, à droite : il ne recouvre ni le contenu ni « Raconter » (qui reste au-dessus de la barre, pleine largeur moins 92 px à droite). Chaque écran réserve en bas `padding-bottom` = hauteur de ce qui est fixe au-dessus de lui (barre 88 px, plus 72 px sur Tribu).
 
 ---
 
@@ -368,7 +369,7 @@ Uniquement `transform` et `opacity`. `will-change` posé le temps du geste seule
 | Cœur : remplissage corail + nuage d'encre | confirmer l'enregistrement | partout |
 | Tampon qui se pose | souvenir gagné | premier retour, pays visité, carnet |
 | Chiffres du J-x qui basculent | le temps passe | billet, voyage |
-| Poulpy qui réagit (§ 6) | présence | bouton flottant, états |
+| Poulpy qui réagit (§ 6) | présence | bouton Poulpy de la barre, états |
 
 ### 5.3 Mouvements liés à de vraies données (critère 5 : il en faut 3, on en livre 6)
 
@@ -403,7 +404,7 @@ La version 1 disait « aucune boucle décorative » tout en gardant six boucles 
 | Marée, vent | Les détails › Conditions | donnée réelle |
 | Médaillons qui flottent (4 px, 5 s) | Nature de la fiche, « Dans l'eau » de la story | 3 médaillons visibles au plus = 1 calque (ils bougent ensemble) |
 | Fondu croisé de 3 images | « Pars en immersion » de l'accueil | 1 calque ; 5 s par image |
-| Respiration de Poulpy (`scale` 1 vers 1,02, 4 s) | bouton flottant, bulle de l'accueil, états | 1 seul Poulpy à l'écran |
+| Respiration de Poulpy (`scale` 1 vers 1,02, 4 s) | bouton Poulpy de la barre, bulle de l'accueil, états | 1 seul Poulpy à l'écran |
 | Reflet des squelettes | pendant un chargement | s'arrête au contenu |
 | Défilement automatique du héros d'accueil | accueil | **un seul tour** de 5 photos (7 s chacune), puis arrêt sur la première ; arrêt définitif au premier geste (question 2 du § 13) |
 
@@ -416,8 +417,8 @@ Retirés : `#actAmb`, la Terre NASA en boucle du « tour du monde » (le bloc qu
 **Intact.** Aucun redessin. Les seules images autorisées sont `assets/poulpy/adulte/*.webp` (7 personnages validés le 30 nov.) et les clips ci-dessous, tirés de ces dessins. Toute nouvelle pose passe par l'accord de Thomas.
 
 ### 6.1 Où il apparaît
-- **Bouton flottant** (62 px, bas droite, au-dessus de la barre d'onglets) sur Accueil, Explorer, Tribu, Voyages, Profil. Il ouvre le chat (§ 7.14). La pastille verte permanente est **supprimée** (faux signe de présence). Il s'efface sur la fiche (barre basse), la story, la recherche, l'onboarding, la feuille « Raconter ».
-- **Bulle de l'accueil** (§ 7.1, bloc 3) : Poulpy voyageur 72 px à côté de sa phrase. **Jamais deux Poulpy à l'écran** : tant que la bulle est visible (`IntersectionObserver`, seuil 0,4), le bouton flottant est masqué par `opacity` et `transform` (pas de changement de mise en page) ; il revient quand la bulle sort de l'écran. La même règle vaut pour tout état vide qui montre Poulpy.
+- **Bouton Poulpy** (62 px) **dans la rangée de la barre d'onglets, à droite** (lot 0b, commit a2297df8 : la pilule de la barre se raccourcit de 70 px pour lui laisser sa place, même hauteur, même ligne ; il ne flotte plus au-dessus d'elle et ne recouvre donc plus rien) sur Accueil, Explorer, Tribu, Voyages, Profil. Il ouvre le chat (§ 7.14). La pastille verte permanente est **supprimée** (faux signe de présence). Il s'efface sur la fiche (barre basse), la story, la recherche, l'onboarding, la feuille « Raconter ».
+- **Bulle de l'accueil** (§ 7.1, bloc 3) : Poulpy voyageur 72 px à côté de sa phrase. **Jamais deux Poulpy à l'écran** : tant que la bulle est visible (`IntersectionObserver`, seuil 0,4), le bouton Poulpy de la barre est masqué par `opacity` et `transform` (pas de changement de mise en page) ; il revient quand la bulle sort de l'écran. La même règle vaut pour tout état vide qui montre Poulpy.
 - **États vides, erreurs, hors ligne** : posé par-dessus la scène (§ 4.11).
 - **Fin de story et fin de leçon** : une seule apparition, réaction `content` ou `salut`.
 - **Onboarding** : dans la scène d'ouverture, puis petit en bas des écrans 2 à 4.
@@ -444,8 +445,8 @@ Retirés : `#actAmb`, la Terre NASA en boucle du « tour du monde » (le bloc qu
 
 Ajouté à `poulpy.js` (lot 0b). Une réaction à la fois, pas de file, pas plus d'une toutes les 4 s, rien avec « réduire les animations » (le toast seul suffit).
 
-**Trois points d'ancrage**, choisis dans cet ordre (la version 1 n'avait que le bouton flottant, absent de la fiche, de la story et de la recherche : les gestes les plus fréquents ne déclenchaient rien) :
-1. **le bouton flottant**, s'il est visible ;
+**Trois points d'ancrage**, choisis dans cet ordre (la version 1 n'avait que le bouton Poulpy de la barre, absent de la fiche, de la story et de la recherche : les gestes les plus fréquents ne déclenchaient rien) :
+1. **le bouton Poulpy de la barre**, s'il est visible ;
 2. **sur la fiche** : un mini-Poulpy de 40 px surgit du cœur de la barre basse (`translateY(8px) scale(.6)` vers repos en `--ob-pop`), reste 1,2 s, puis rentre ; pour une fiche à danger 3 ou 4, il surgit à côté de la jauge du héros ;
 3. **partout ailleurs** (story, recherche, lecteur de leçon, feuille « Raconter ») : un toast dont le médaillon est Poulpy (`OBKit.toast({poulpy:nom, texte})`).
 
@@ -465,10 +466,10 @@ Branchements (critère 4 : au moins 5) :
 
 | Geste | Événement | Réaction | Ancrage habituel |
 |---|---|---|---|
-| spot enregistré | `ocean:fav` (ajout) | content | cœur de la barre basse, ou bouton flottant |
+| spot enregistré | `ocean:fav` (ajout) | content | cœur de la barre basse, ou bouton Poulpy de la barre |
 | tampon posé (pays, premier récit) | `ocean:tampon` | content | toast Poulpy |
 | leçon terminée | `ocean:lecon-finie` | content | écran de fin du lecteur |
-| voyage créé ou étape ajoutée | `ocean:voyage` | content | barre basse ou bouton flottant |
+| voyage créé ou étape ajoutée | `ocean:voyage` | content | barre basse ou bouton Poulpy de la barre |
 | récit gardé ou envoyé | `ocean:retour-envoye` | salut | toast Poulpy |
 | ouverture d'une fiche à danger 3 ou 4 | `ocean:fiche` | inquiet, une fois par fiche | à côté de la jauge |
 | passage hors ligne ou en ligne | `offline`, `online` | endormi ; salut au retour | pilule hors ligne |
@@ -505,7 +506,7 @@ Contenu réaligné sur `VIS-LE-AVANT.md` § 2 : le Carnet du mois et son graphe 
    | Culture | le spot a une zone dans `culture-zones.json` avec au moins une illustration |
 
    « Au calme » ne revient que si la houle normale du mois (WaveWatch III, déjà citée dans `climate.json`) est exploitable par spot : à vérifier par le lot A, sinon absente. **« Loin de tout » est retirée** : aucune donnée de fréquentation n'existe, et on ne déduit pas la foule. Les règles vivent dans `home-layout-model.js` et sont testées (chaque envie renvoie au moins 6 spots chaque mois, sinon elle n'est pas affichée ce mois-là).
-3. **La phrase de Poulpy** : bulle sable d'une phrase tirée des saisons (« En *décembre*, la houle d'hiver arrive à Hawaï et l'eau est claire aux Maldives. »), Poulpy voyageur 72 px à droite, hors bulle. Toucher ouvre le chat avec la question du mois. Le bouton flottant se masque tant qu'elle est visible (§ 6.1).
+3. **La phrase de Poulpy** : bulle sable d'une phrase tirée des saisons (« En *décembre*, la houle d'hiver arrive à Hawaï et l'eau est claire aux Maldives. »), Poulpy voyageur 72 px à droite, hors bulle. Toucher ouvre le chat avec la question du mois. Le bouton Poulpy de la barre se masque tant qu'elle est visible (§ 6.1).
 4. **Ton prochain départ** (seulement si un voyage est daté) : `.ob-billet` pleine largeur, photo 16:9 de la première étape, J-x en Fraunces 64 px, nom, dates, ligne du moment (`AttenteModel.ligneDuMoment`), bouton texte « Vis-le avant ».
 5. **Mes spots** (si au moins 1 favori) : rangée de cartes `--mini` avec verdict du jour ; un `.ob-source` sous l'en-tête (« Open-Meteo · 8 h 40 »). Verdict lu en cache seulement au démarrage.
 6. **Bons en décembre** : rangée de cartes `--portrait` 200 x 280 (photo, pastille « Eau 24 °C · normale », pays en kicker, nom, une raison). Carte de fin planète.
@@ -572,7 +573,7 @@ Ouvert par la loupe de l'accueil et par le champ d'Explorer (un seul composant, 
 - **Avant de taper** (l'image d'abord, P1) : en premier, **« Envies »** : 6 grandes cartes peintes en 2 colonnes (Eau chaude en janvier, Premier masque, Belles vagues, En famille, Vent de kite, Culture ; les mêmes règles que le § 7.1). Puis « Mes spots » (favoris et spots d'un voyage daté, cartes `--mini`). Les recherches récentes ne sont plus une liste de texte : **une rangée de 8 pastilles retirables** sous le champ, absente s'il n'y en a aucune.
 - **En tapant** : résultats groupés **Spots / Pays et régions / Leçons**, chaque groupe en rangée de vignettes (3 puis « Voir tous »). Résultat dans la même image que la frappe (pas d'attente de 180 ms).
 - **Moteur** (`search-model.js`, pur, testé) : index construit une fois au repos (spots, pays, régions, leçons), mots normalisés en français, anglais et espagnol, alias (`data/search-aliases.json`), préfixe par mot, puis tolérance d'une faute (4 à 6 lettres) ou deux (au-delà). Intentions : mois, niveau, sport, « chaud ». Cible : moins de 100 ms par lettre, mesurée par `performance.mark`.
-- **Chargement** : 3 squelettes de vignette pendant la construction de l'index. **Vide** : scène `rien-trouve`, Poulpy `reflechit` (dans la scène : le bouton flottant est masqué ici), « Aucun spot pour "…" », les 3 plus proches, bouton « Proposer ce spot ». **Hors ligne** : tout marche ; pastille « Catalogue embarqué ». **Erreur** : aucune (tout est local) ; une requête avant que l'index soit prêt attend sans planter.
+- **Chargement** : 3 squelettes de vignette pendant la construction de l'index. **Vide** : scène `rien-trouve`, Poulpy `reflechit` (dans la scène : le bouton Poulpy de la barre est masqué ici), « Aucun spot pour "…" », les 3 plus proches, bouton « Proposer ce spot ». **Hors ligne** : tout marche ; pastille « Catalogue embarqué ». **Erreur** : aucune (tout est local) ; une requête avant que l'index soit prêt attend sans planter.
 - **Critères** : 11★, 12, 13★, 15, 27, 31.
 
 ### 7.4 Fiche spot (§ 3.3) : un parcours qui défile
@@ -743,7 +744,7 @@ On y arrive depuis la vue Pays, le lieu cliquable de la fiche, « Le coin », «
 
 ### 7.14 Chat de Poulpy (`poulpy.js`, lot 0b)
 
-Ouvert par le bouton flottant sur 5 onglets et par la phrase de l'accueil. Il devient une **feuille pleine** `.ob-feuille` (plus une fenêtre à part), dans la même direction.
+Ouvert par le bouton Poulpy de la barre sur 5 onglets et par la phrase de l'accueil. Il devient une **feuille pleine** `.ob-feuille` (plus une fenêtre à part), dans la même direction.
 
 - **Tête** : Poulpy 56 px (personnage choisi), « Poulpy » en Fraunces, une ligne honnête (« Je réponds avec ce que l'app sait »), fermer. Pas de pastille « en ligne ».
 - **Corps** : bulles sable (Poulpy) et `--ob-carte-2` (moi), 17 px. Une réponse peut porter **une carte de spot `--mini` ou une carte de leçon** touchable, et sa source quand elle cite des conditions. Avant le premier message : 4 questions en pastilles à médaillon, liées à l'écran d'où l'on vient (« Où partir en décembre ? », « C'est quoi une gauche ? »).
@@ -767,7 +768,7 @@ Pourquoi :
 
 Ce qu'on perd, dit honnêtement : la réfraction réelle du verre et le rendu hors du fil JavaScript. On garde l'option `?glass=on` et `OceanGlass.swift` n'est pas retiré.
 
-**Dessin de la barre** (`.ob-onglets`, fichier `ui-tabbar.css`) : pilule flottante `--ob-nuit-2` à 94 % d'opacité (pas de flou ; opaque avec « réduire la transparence »), classe `.ob-immersion`, rayon plein, hauteur 64 px, marges 12 px, à `12px + env(safe-area-inset-bottom)` du bas. 5 colonnes : médaillon **28 px** + libellé 12 px sable à 70 % (6,2:1 sur nuit-2, calculé). Onglet actif : médaillon **44 px** qui dépasse de 8 px vers le haut, anneau `--ob-corail` (3,6:1), libellé sable plein en gras (déplacement en `--ob-pop`, 260 ms). `PICTOS.md` annonce 28 et 34 px : la taille active passe à 44 px (table du § 10.2, question 8 du § 13). Cible : toute la colonne, 64 px de haut. Sous la barre, un dégradé de 80 px du fond de page estompe le contenu. Elle se rentre au défilement vers le bas (existant) et disparaît sur la fiche, la story, la recherche et l'onboarding.
+**Dessin de la barre** (`.ob-onglets`, fichier `ui-tabbar.css`) : pilule flottante `--ob-nuit-2` à 94 % d'opacité (pas de flou ; opaque avec « réduire la transparence »), classe `.ob-immersion`, rayon plein, hauteur 64 px, marges 12 px, à `12px + env(safe-area-inset-bottom)` du bas. 5 colonnes : médaillon **28 px** + libellé 12 px sable à 70 % (6,2:1 sur nuit-2, calculé). Onglet actif : médaillon **44 px** qui dépasse de 8 px vers le haut, anneau `--ob-corail` (3,6:1), libellé sable plein en gras (déplacement en `--ob-pop`, 260 ms). `PICTOS.md` annonce 28 et 34 px : la taille active passe à 44 px (table du § 10.2, question 8 du § 13). Cible : toute la colonne, 64 px de haut. Sous la barre, le fond de page est plein jusqu'au haut de la barre puis s'estompe sur 24 px (lot Ambiance : les cartes du rail et leurs pastilles ne paraissent jamais coupées entre la barre et Poulpy). Poulpy est dans la rangée de la barre, à droite (§ 6.1). Elle se rentre au défilement vers le bas (existant) et disparaît sur la fiche, la story, la recherche et l'onboarding.
 
 **Rien ne change dans la barre après la levée du rideau** (AGENTS.md) : les 10 chemins d'image (5 onglets, repos et actif) sont écrits en dur dans `index.html` par `scripts/build-pictos.mjs`, vers le fichier commandé s'il existe, sinon vers l'image provisoire de la maquette (cabane, globe, table, sac, casquette). Pas de `onerror`, pas de résolution à l'exécution, images préchargées, hauteur fixe.
 
@@ -1058,7 +1059,7 @@ Points de la critique que je n'ai pas repris tels quels, avec la raison en une l
 | Écrire le titre du bouton story en `--ob-sur-corail` | Fond corail foncé, titre blanc | Le bouton reste lumineux et lisible (5,2:1) sans texte sombre sur un bouton de lecture. |
 | Passer le bouton story en nuit et soleil | La barre basse passe en bouton clair, la story garde le corail | La story est l'action qui fait la différence d'Ocean Buddy : c'est elle qui mérite le corail. |
 | Sommaire collant réduit à 56 px | Sommaire retiré ; seule la barre « Les détails » colle (56 px) | VIS-LE-AVANT retire les 6 médaillons et prime sur le contenu. |
-| Faire porter la phrase de l'accueil par le bouton flottant | Bulle gardée, bouton flottant masqué tant qu'elle est visible | Une bulle qui sort du coin bas cache la barre et le contenu ; la bulle dans la page est plus belle. |
+| Faire porter la phrase de l'accueil par le bouton Poulpy de la barre | Bulle gardée, bouton Poulpy de la barre masqué tant qu'elle est visible | Une bulle qui sort du coin bas cache la barre et le contenu ; la bulle dans la page est plus belle. |
 | Unifier les tailles dans `PICTOS.md` | Table du § 10.2 qui fait foi, alignement de `PICTOS.md` confié à l'intégrateur | Seul ce fichier était modifiable ; j'ai gardé les grandes tailles (onglet actif 44 px, faits 44 px, actions 64 px) pour l'ambition visuelle. |
 | Transférer d'office la propriété des fichiers, ou tout retirer des lots | Fichiers du moteur retirés des lots, contrat écrit ; le transfert éventuel est une question pour Thomas | Ce n'est pas au directeur artistique de trancher entre deux sessions. |
 | `cache-spot.js` dans le lot G | Dans le lot 0b, avec `sw.js` | Il écrit dans le cache du service worker, qui appartient à l'intégrateur ; le lot G s'appuie dessus. |
@@ -1101,7 +1102,7 @@ La critique estimait 23 à 25 critères sur 34 avec deux ★ en échec. Ce que l
 **Bloquants (7)**
 - **Voile sur photo** : plateau à 80 % sur les 40 % bas, texte seulement là (9,2:1 sur du blanc) ; test sur la boîte réelle du texte (§ 2.3).
 - **Zones d'immersion en mode Jour** : classe `.ob-immersion` qui remet tous les jetons de page en valeur Nuit, testée (§ 2.1).
-- **Réactions de Poulpy** : trois points d'ancrage (bouton flottant, cœur de la barre basse, toast) et réactions en mouvement simple sans clip (§ 6.4).
+- **Réactions de Poulpy** : trois points d'ancrage (bouton Poulpy de la barre, cœur de la barre basse, toast) et réactions en mouvement simple sans clip (§ 6.4).
 - **Accueil stable** : décision synchrone par manifeste local, aucun retrait après le rideau, remplacement en place (§ 7.1).
 - **Propriété des fichiers** : fichiers du moteur retirés des lots, contrat M1 à M6 (§ 9.2, § 9.3).
 - **Récits et file d'envoi** : bouchon local, « Moi seul », 14★ et 25★ dits « après fusion » (§ 9.3).

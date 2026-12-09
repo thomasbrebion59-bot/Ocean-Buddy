@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fef9eb">
 <style>html.ob-booting,html.ob-booting body{background:#fef9eb!important}html.ob-booting .phone{visibility:hidden}html.ob-onboarded #onb{display:none}
 #obBoot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fef9eb;transition:opacity .22s ease-out;will-change:opacity}#obBoot.is-out{opacity:0;pointer-events:none}
 #obBoot img{display:block;width:calc(max(100vw,100vh) * .3294);height:auto;aspect-ratio:1}html:not(.native-app) #obBoot img{max-width:300px}</style>
@@ -29,6 +30,11 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
     try{dispatchEvent(new CustomEvent('ocean:home-ready',{detail:{reason:B.reason}}));}catch(e){}
   }};
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
+/* Ambiance (DIRECTION.md § 2.1) : posée ici, avant toute feuille de style et le premier rendu, pour que rien ne change
+   après la levée du rideau. Réglage ob_ambiance_v1 : nuit (« Nuit du lieu », défaut), soleil (« Plein soleil »), auto
+   (suit le téléphone : sombre = nuit, clair = soleil). La barre du navigateur prend le fond de l’ambiance. */
+try{var M=localStorage.getItem('ob_ambiance_v1'),Z=M==='soleil'?'soleil':M==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'soleil':'nuit'):'nuit';
+d.setAttribute('data-ambiance',Z);var TC=document.querySelector('meta[name="theme-color"]');if(TC)TC.setAttribute('content',Z==='nuit'?'#061420':'#f4ecdd');}catch(e){try{d.setAttribute('data-ambiance','nuit');}catch(_){}}
 B.wait('shell');B.wait('feed');
 B.cap=setTimeout(function(){B.ready('timeout');},4000);
 /* Photo du haut de l’accueil (élément LCP, accueil v17 du 3 décembre 2026) : la destination du jour parmi les cinq du mois
@@ -42,17 +48,16 @@ var A=/*ambient*/[[['tobagocays','assets/spots/tobagocays.webp'],['saona','asset
 if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l.rel='preload';l.as='image';if(matchMedia('(max-width:599px)').matches){l.setAttribute('imagesrcset','assets/hero/'+P[0]+'-880.jpg 880w, assets/hero/'+P[0]+'.jpg 1320w');l.setAttribute('imagesizes','100vw');}else l.href=P[1];l.setAttribute('fetchpriority','high');document.head.appendChild(l);}catch(e){}
 })();</script>
 <noscript><style>#obBoot{display:none}</style></noscript>
-<script src="i18n.js?v=08999170c27c"></script>
+<script src="i18n.js?v=ee47831f1f2c"></script>
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
-<meta name="theme-color" content="#fef9eb">
-<meta name="color-scheme" content="light only">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
 <meta name="description" content="Trouve ton prochain spot nautique, prépare ta session et protège l’océan avec Poulpy, ton guide Ocean Buddy.">
 <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ob-type.css?v=60f88df10080">
-<link rel="stylesheet" href="ob-kit.css?v=07c84c7ad2dd">
+<link rel="stylesheet" href="ob-kit.css?v=4e79327b3a5d">
 <link rel="stylesheet" href="base.css?v=01f0949a222d">
 <link rel="stylesheet" href="design.css?v=b603589a22f4">
 <link rel="stylesheet" href="adventure.css?v=e516c80892df">
@@ -71,7 +76,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="spot-voyage.css?v=a0c0d36daf34">
 <link rel="stylesheet" href="ocean-blue.css?v=5bda5f8ed7bb">
 <link rel="stylesheet" href="ocean-map.css?v=2133cd0354bf">
-<link rel="stylesheet" href="activity-theme.css?v=78ba0893a198">
+<link rel="stylesheet" href="activity-theme.css?v=7bb5ccf8d58b">
 <link rel="stylesheet" href="activity-transition.css?v=b23e383473cf">
 <link rel="stylesheet" href="app-update.css?v=a50ff3a701cf">
 <link rel="stylesheet" href="i18n.css?v=ff6a129679c8">
@@ -79,7 +84,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="home-feed.css?v=949cc02d82f0">
 <link rel="stylesheet" href="surf.css?v=7f9aab4ef4b3">
 <link rel="stylesheet" href="surf-tab.css?v=b8ebffc8da38">
-<link rel="stylesheet" href="app-shell.css?v=990030efe43a">
+<link rel="stylesheet" href="app-shell.css?v=b17223de74df">
 <link rel="stylesheet" href="native-glass.css?v=e71e87cb9e31">
 <link rel="stylesheet" href="motion.css?v=cbf18eebb49d">
 <link rel="stylesheet" href="motion-media.css?v=a9be06f20537">
@@ -87,7 +92,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="brand.css?v=b5248365b121">
 <link rel="stylesheet" href="icons.css?v=71179c5f65be">
 <link rel="stylesheet" href="spot-before.css?v=c3933483abee">
-<link rel="stylesheet" href="organisation.css?v=ce42483a5bee">
+<link rel="stylesheet" href="organisation.css?v=2fa60ab16c5a">
 <link rel="stylesheet" href="cultures.css?v=433281d02f53">
 <link rel="stylesheet" href="replis.css?v=77a2f8a11fa2">
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
@@ -106,10 +111,11 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="tribu-screen.css?v=6acef701626f">
 <link rel="stylesheet" href="session-retour.css?v=5ef94de66cc6">
 <link rel="stylesheet" href="spot-retours.css?v=209e7b31fcec">
+<link rel="stylesheet" href="ambiance.css?v=35114b52d8c0">
 <link rel="stylesheet" href="avis.css?v=3d7920427ec6">
 <link rel="stylesheet" href="fiche.css?v=d5ddcd10559d">
 <!-- Kit de composants (DIRECTION.md § 4) : après toutes les feuilles, pour mesurer la base du texte (html.ob-grand-texte) avant le premier rendu ; n’insère rien. -->
-<script src="ob-kit.js?v=7ea64ab236c9"></script>
+<script src="ob-kit.js?v=1a44f23f4131"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ocean Buddy">
@@ -711,6 +717,13 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
         <h3 class="set-grp-t" id="setGrpView">Affichage et son</h3>
         <label class="set-lab" for="setLang">Langue</label>
         <select id="setLang" class="set-input set-lang" translate="no"></select>
+        <div class="set-lab" id="setAmbT" role="heading" aria-level="4">Ambiance</div>
+        <div class="set-amb" role="radiogroup" aria-labelledby="setAmbT" aria-describedby="setAmbD">
+          <label class="set-amb-opt"><input type="radio" name="setAmb" value="nuit" onchange="OBKit.ambiance(this.value)"><span>Nuit du lieu</span></label>
+          <label class="set-amb-opt"><input type="radio" name="setAmb" value="soleil" onchange="OBKit.ambiance(this.value)"><span>Plein soleil</span></label>
+          <label class="set-amb-opt"><input type="radio" name="setAmb" value="auto" onchange="OBKit.ambiance(this.value)"><span>Auto</span></label>
+        </div>
+        <p class="set-amb-d" id="setAmbD">Nuit du lieu : la page prend la couleur du lieu affiché. Plein soleil : papier clair, pour lire dehors. Auto suit ton téléphone.</p>
         <label class="set-toggle"><span>Réduire les animations</span><input type="checkbox" id="setReduce" onchange="toggleReduceMotion(this.checked)"></label>
         <div class="set-lab set-units-t" role="heading" aria-level="4">Unités</div>
         <label class="set-toggle set-unit"><span>Vent en nœuds</span><input type="checkbox" id="setUnitWind"></label>
@@ -763,7 +776,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="conditions-model.js?v=51bd3f383cb9"></script>
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="explore-list.js?v=c4e664c7608b"></script>
-<script src="onboarding.js?v=9fe064ef77ed"></script>
+<script src="onboarding.js?v=77b8cdc5d57f"></script>
 <script src="fiche-app.js?v=2a12c5260e6d"></script>
 <script src="app.js?v=044a18cd4857"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>
@@ -778,7 +791,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="voyages-ecran.js?v=b60d4eaa9b71"></script>
 <script src="ocean-hub.js?v=3855d5524de2"></script>
 <script src="poulpy-config.js?v=23289565237d"></script>
-<script src="privacy.js?v=f686c3479588"></script>
+<script src="privacy.js?v=47e16cf4976d"></script>
 <script src="poulpy-assistant.js?v=676c29aa1d9f"></script>
 <script src="poulpy.js?v=2e2c29d63a63"></script>
 <script src="spot-notebook-model.js?v=8982c4683ab8"></script>
@@ -845,14 +858,14 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="home-layout-model.js?v=9507d23f240a"></script>
 <script src="home-sections.js?v=17fbabb7f291"></script>
 <script src="home-semaine.js?v=6a87e53b4508"></script>
-<script src="home-feed.js?v=4f80ecd09b15"></script>
+<script src="home-feed.js?v=1c6d0bc2a7f7"></script>
 <script src="passport.js?v=1807a8ddf71f"></script>
 <script src="surf-model.js?v=db29a0e31c9a"></script>
 <script src="surf-render.js?v=f094a635d338"></script>
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
-<script src="app-shell.js?v=becb634b8b90"></script>
+<script src="app-shell.js?v=724d403b0fef"></script>
 <script src="ui-nav.js?v=e753ec688791"></script>
 <script src="reglages.js?v=f61c012115e3"></script>
 <script src="hors-ligne.js?v=74e52bbadbd7"></script>

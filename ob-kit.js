@@ -897,6 +897,266 @@
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', demarrerReseau); else demarrerReseau();
   } else if (W.addEventListener) W.addEventListener('online', function () { vider(); });
 
+  /* ---------- Ambiance (§ 2.1, lot Ambiance) : « Nuit du lieu » et « Plein soleil » ----------
+     L'attribut html[data-ambiance] (nuit | soleil) est posé AVANT le premier rendu par le script du rideau (index.html),
+     d'après le réglage ob_ambiance_v1 (nuit | soleil | auto ; auto suit prefers-color-scheme). Ici : le réglage lui-même
+     (OBKit.ambiance) et la teinte du lieu (OBKit.teinte).
+     Teinte : on ne prend pas la moyenne de la photo, on cherche la MER (teintes 150° à 250°), sinon la VÉGÉTATION
+     (75° à 150°) ; le bas de la photo, celui qui coule dans la page, compte le plus. Planchers : saturation >= 0,56,
+     luminosité du fond entre 15 % et 21 % (jamais d'ardoise ni de gris, jamais de violet) ; sans mer ni végétation
+     lisible (photo terne, image d'une autre origine, échec), c'est le bleu océan plancher (~ --ob-lieu-fond par défaut)
+     qui sert. Résultat : les variables --ob-lieu-* posées sur <html> ; elles sont déclarées en couleurs (@property,
+     activity-theme.css), donc la page passe d'un lieu à l'autre en 400 ms (aucune en mouvement réduit), sans jamais
+     toucher à la mise en page. */
+  var AMB_CLE = 'ob_ambiance_v1', AMB_CHOIX = ['nuit', 'soleil', 'auto'];
+  function ambianceLue() {
+    try { var v = W.localStorage && W.localStorage.getItem(AMB_CLE); return AMB_CHOIX.indexOf(v) >= 0 ? v : 'nuit'; } catch (e) { return 'nuit'; }
+  }
+  function ambianceResolue(choix) {
+    if (choix !== 'auto') return choix === 'soleil' ? 'soleil' : 'nuit';
+    try { return W.matchMedia && W.matchMedia('(prefers-color-scheme: light)').matches ? 'soleil' : 'nuit'; } catch (e) { return 'nuit'; }
+  }
+  function ambiancePoser() {
+    var r = D && D.documentElement, mode = ambianceResolue(ambianceLue());
+    if (!r || !r.setAttribute) return mode;
+    if (r.getAttribute('data-ambiance') !== mode) r.setAttribute('data-ambiance', mode);
+    var m = D.querySelector && D.querySelector('meta[name="theme-color"]');
+    if (m && W.getComputedStyle) { var c = W.getComputedStyle(r).getPropertyValue(mode === 'nuit' ? '--ob-lieu-voile' : '--ob-fond').trim(); if (c) m.setAttribute('content', c); }
+    try { W.dispatchEvent(new W.CustomEvent('ocean:ambiance', { detail: mode })); } catch (e) { /* vieux moteur */ }
+    return mode;
+  }
+  function ambiance(choix) {
+    if (choix === undefined) return ambianceLue();
+    if (AMB_CHOIX.indexOf(choix) < 0) return ambianceLue();
+    try { W.localStorage.setItem(AMB_CLE, choix); } catch (e) { /* stockage plein ou interdit : la session garde le choix */ }
+    ambiancePoser();
+    return choix;
+  }
+  ambiance.resolue = function () { return ambianceResolue(ambianceLue()); };
+  ambiance.poser = ambiancePoser;
+  ambiance.CLE = AMB_CLE;
+
+  var PLANCHER = { h: 209, s: 0.66, plancher: true };
+  function hsl2rgb(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    function f(n) { var k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }
+    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+  }
+  function rgb2hsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
+    if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    return [h, mx ? d / mx : 0, mx];
+  }
+  function hexDe(c) { return '#' + c.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); }
+  function rgbDe(hex) {
+    var m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(hex || '').trim()); if (!m) return null;
+    var s = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+    return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  }
+  function luminance(c) {
+    var a = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+  }
+  function rapport(a, b) { var x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function melange(a, b, t) { return a.map(function (v, i) { return Math.round(v * (1 - t) + b[i] * t); }); }
+  var SABLE = [244, 231, 207], SABLE2 = [196, 182, 156];
+  /* Sable secondaire : même teinte, éclairci jusqu'à 4,6:1 contre chaque fond de la gamme (WCAG mesuré). */
+  function sableLeve(fonds) {
+    for (var t = 0; t <= 1.0001; t += 0.02) {
+      var c = melange(SABLE2, SABLE, t);
+      if (fonds.every(function (f) { return rapport(c, f) >= 4.6; })) return c;
+    }
+    return SABLE;
+  }
+  /* Clarté maximale d'une surface (teinte h, saturation s) pour que le sable y garde `mini`:1 : on assombrit tant
+     qu'il le faut (jamais au-dessous de `bas`). */
+  function surfaceLisible(h, s, l, bas, mini) {
+    for (var x = l; x > bas; x -= 0.005) { var c = hsl2rgb(h, s, x); if (rapport(SABLE, c) >= mini) return c; }
+    return hsl2rgb(h, s, bas);
+  }
+  /* Lecture d'une image déjà réduite (RGBA, largeur w, hauteur h) : pic de la mer, pic de la végétation. */
+  function lirePixels(px, w, h) {
+    var N = 36, bins = [], sat = [], tot = 0, k;
+    for (k = 0; k < N; k++) { bins.push(0); sat.push(0); }
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var i = (y * w + x) * 4, v = rgb2hsv(px[i], px[i + 1], px[i + 2]);
+      if (v[2] < 0.12 || v[2] > 0.985 || v[1] < 0.12) continue;
+      var yy = y / h, p = Math.pow(v[1], 1.2) * Math.sqrt(v[2]) * (yy < 0.33 ? 0.25 : 0.5 + 1.5 * (yy - 0.33) / 0.67);
+      var b = Math.floor(v[0] / 10) % N; bins[b] += p; sat[b] += p * v[1]; tot += p;
+    }
+    function pic(lo, hi) {
+      var best = -1, bw = 0;
+      for (var k2 = 0; k2 < N; k2++) {
+        var c = k2 * 10 + 5; if (c < lo || c > hi) continue;
+        var s3 = bins[(k2 + N - 1) % N] * 0.5 + bins[k2] + bins[(k2 + 1) % N] * 0.5;
+        if (s3 > bw) { bw = s3; best = k2; }
+      }
+      if (best < 0 || !tot) return null;
+      var ax = 0, ay = 0, ss = 0, ww = 0;
+      [-1, 0, 1].forEach(function (o) {
+        var k3 = (best + o + N) % N, a = (k3 * 10 + 5) * Math.PI / 180, wk = o ? 0.5 : 1;
+        ax += Math.cos(a) * bins[k3] * wk; ay += Math.sin(a) * bins[k3] * wk; ss += sat[k3] * wk; ww += bins[k3] * wk;
+      });
+      var hh = Math.atan2(ay, ax) * 180 / Math.PI; if (hh < 0) hh += 360;
+      return { h: hh, s: ww ? ss / ww : 0.4, part: bw / tot };
+    }
+    return { mer: pic(150, 250), vert: pic(75, 150) };
+  }
+  /* Choix de la teinte : la mer d'abord, la végétation sinon, le plancher en dernier. Trois familles nettes : LAGON
+     (mer cyan, peu de végétation : turquoise 176° à 184°, fond un peu plus lumineux), JUNGLE (côte verte : émeraude
+     ~166°), MER PROFONDE (bleu nuit 183° à 224°). */
+  function choisirTeinte(t) {
+    var p;
+    if (t && t.mer && t.mer.part > 0.1) p = t.mer;
+    else if (t && t.vert && t.vert.part > 0.18) p = { h: 176 - (150 - Math.min(150, t.vert.h)) * 0.05, s: t.vert.s };
+    else return PLANCHER;
+    var vs = t.vert ? t.vert.part : 0, kv = Math.max(0, Math.min(0.9, (vs - 0.12) * 10));
+    var lagon = kv < 0.3 ? Math.max(0, Math.min(1, (192 - p.h) / 12)) : 0, h;
+    if (lagon > 0) h = Math.max(176, Math.min(184, 178 + (p.h - 175) * 0.4)) * lagon + (196 + (p.h - 196) * 2.2) * (1 - lagon);
+    else { h = Math.max(183, Math.min(224, 196 + (p.h - 196) * 2.2)); h = h + (166 - h) * kv; }
+    return { h: h, s: p.s, kv: kv, lagon: lagon };
+  }
+  /* Gamme d'un lieu : voile (le plus sombre), fond (bas de page), haut (sous la photo : plus clair et plus cyan),
+     carte, carte-2, filet, sable-2 (texte secondaire relevé au contraste). Luminosité du fond : plancher 15 %,
+     plafond 21 %. Une teinte hors de la bande océane (violet, rouge, ocre) retombe sur le plancher. */
+  var L_FOND_MIN = 0.15, L_FOND_MAX = 0.19, S_MIN = 0.56, H_FOND_MIN = 195, H_FOND_MAX = 212;
+  function gammeLieu(c) {
+    c = c || PLANCHER;
+    var h = c.h, kv = c.kv || 0, lg = c.lagon || 0;
+    if (!(h >= 160 && h <= 230)) { h = PLANCHER.h; kv = 0; lg = 0; }
+    /* La teinte du lieu vit surtout dans la bande sous la photo (« haut ») ; le fond, les cartes et le voile restent
+       dans le bleu océan (195° à 212°, ~#0e2a44) : jamais d'indigo ni d'ardoise, jamais de vert. */
+    var hf = Math.max(H_FOND_MIN, Math.min(H_FOND_MAX, h));
+    var s = Math.max(S_MIN + 0.08 * kv + 0.06 * lg, Math.min(0.8, (c.s || 0) * 1.05 + 0.08 * kv));
+    var bleu = Math.max(0, Math.min(1, (h - 200) / 17));
+    var hHaut = Math.max(176, Math.min(206, h + (186 - h) * (0.45 + 0.22 * bleu)));
+    var lf = Math.max(L_FOND_MIN, Math.min(L_FOND_MAX, 0.15 + 0.03 * lg + 0.005 * kv));
+    var g = {
+      voile: hsl2rgb(hf, s, lf - 0.075), fond: hsl2rgb(hf, s, lf), haut: null,
+      /* Cartes : le sable (texte) y garde 4,8:1 et les couleurs d'état 4,5:1, quelle que soit la photo. */
+      carte: surfaceLisible(hf, s * 0.86, lf + 0.05, lf, 7.8), carte2: surfaceLisible(hf, s * 0.8, lf + 0.095, lf, 6.8), filet: hsl2rgb(hf, s * 0.55, lf + 0.23)
+    };
+    /* Sous la photo : le plus clair possible, mais le sable y garde 5:1 (titres et pastilles posés sur cette bande). */
+    var sh = Math.min(0.82, s + 0.08 + 0.08 * bleu);
+    for (var lh = lf + 0.11; lh > lf; lh -= 0.005) { g.haut = hsl2rgb(hHaut, sh, lh); if (rapport(SABLE, g.haut) >= 5) break; }
+    g.sable2 = sableLeve([g.haut, g.fond, g.carte, g.carte2]);
+    var out = { teinte: Math.round(h), saturation: Math.round(s * 100) / 100, luminosite: Math.round(lf * 1000) / 1000, plancher: !!c.plancher };
+    Object.keys(g).forEach(function (k) { out[k] = hexDe(g[k]); });
+    return out;
+  }
+  /* Une couleur seule (data-dom, couleur dominante d'une donnée) : sa teinte si elle est lisible, le plancher sinon
+     (gris, presque blanc, presque noir). */
+  function teinteCouleur(coul) {
+    var c = typeof coul === 'string' ? rgbDe(coul) : coul;
+    if (!c) return gammeLieu(PLANCHER);
+    var v = rgb2hsv(c[0], c[1], c[2]);
+    if (v[1] < 0.12 || v[2] < 0.08) return gammeLieu(PLANCHER);
+    return gammeLieu(choisirTeinte({ mer: v[0] >= 150 && v[0] <= 250 ? { h: v[0], s: v[1], part: 1 } : null, vert: v[0] >= 75 && v[0] < 150 ? { h: v[0], s: v[1], part: 1 } : null }));
+  }
+  var LIEU_VARS = ['voile', 'fond', 'haut', 'carte', 'carte2', 'filet', 'sable2'];
+  var teinteCache = {}, teinteCle = '', attenteImg = [], lieuPose = {};
+  /* N'écrit que les variables qui changent : deux photos de même famille ne relancent ni recalcul ni transition. */
+  function poserLieu(g, cle) {
+    var r = D && D.documentElement; if (!r || !r.style) return g;
+    if (teinteCle === (cle || '') && cle) return g;
+    LIEU_VARS.forEach(function (k) { if (lieuPose[k] !== g[k]) { r.style.setProperty('--ob-lieu-' + k, g[k]); lieuPose[k] = g[k]; } });
+    r.setAttribute('data-lieu', g.plancher ? 'plancher' : 'h' + g.teinte);
+    teinteCle = cle || '';
+    return g;
+  }
+  function imageDe(cible) {
+    if (!cible) return null;
+    if (cible.tagName === 'IMG') return cible;
+    return cible.querySelector ? cible.querySelector('img') : null;
+  }
+  function lireImage(img) {
+    var cv = D.createElement('canvas'), w = 48, h = 64; cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d', { willReadFrequently: true }); if (!cx) return null;
+    var nw = img.naturalWidth, nh = img.naturalHeight, bw = img.clientWidth || nw, bh = img.clientHeight || nh;
+    var k = Math.max(bw / nw, bh / nh), sw = Math.min(nw, bw / k), sh = Math.min(nh, bh / k);
+    var pos = ((img.isConnected && W.getComputedStyle ? W.getComputedStyle(img).objectPosition : '') || '50% 50%').split(' ');
+    function pc(v) { return /%$/.test(v) ? parseFloat(v) / 100 : v === 'left' || v === 'top' ? 0 : v === 'right' || v === 'bottom' ? 1 : 0.5; }
+    cx.drawImage(img, (nw - sw) * pc(pos[0]), (nh - sh) * pc(pos[1] || '50%'), sw, sh, 0, 0, w, h);
+    return lirePixels(cx.getImageData(0, 0, w, h).data, w, h); /* SecurityError si l'image vient d'ailleurs : repli plus bas */
+  }
+  /* OBKit.teinte(img | élément | null) : calcule (ou relit du cache) la gamme du lieu et la pose sur <html>. Image
+     absente, pas encore décodée, d'une autre origine ou illisible : le plancher (ou data-dom si l'élément en porte une).
+     Renvoie la gamme posée. */
+  function teinte(cible) {
+    var el = cible && cible.nodeType === 1 ? cible : null, img = imageDe(el);
+    var dom = el && (el.getAttribute('data-dom') || (el.closest && el.closest('[data-dom]') && el.closest('[data-dom]').getAttribute('data-dom')));
+    var cle = img ? (img.currentSrc || img.src || '') : '';
+    if (cle && teinteCache[cle]) return teinteCle === cle ? teinteCache[cle] : poserLieu(teinteCache[cle], cle);
+    if (img && img.complete && img.naturalWidth && cle && !/^data:/.test(cle)) {
+      var g;
+      /* Lecture refusée (autre origine, SecurityError) ou illisible : le repli (data-dom ou plancher) est mis en cache
+         lui aussi, pour ne pas redessiner le canevas à chaque défilement. */
+      try { g = gammeLieu(choisirTeinte(lireImage(img))); } catch (e) { g = dom ? teinteCouleur(dom) : gammeLieu(PLANCHER); }
+      teinteCache[cle] = g; return poserLieu(g, cle);
+    }
+    if (img && !img.complete && img.addEventListener && cle) {
+      /* Pas encore décodée : on garde la teinte en place et on la reprend au chargement ; en cas d'échec (hors ligne,
+         404) on pose le repli, pour ne jamais garder la teinte d'un autre lieu. Un seul des deux écouteurs sert. */
+      if (attenteImg.indexOf(img) < 0) {
+        attenteImg.push(img);
+        var fini = function (ev) {
+          img.removeEventListener('load', fini); img.removeEventListener('error', fini);
+          attenteImg.splice(attenteImg.indexOf(img), 1);
+          if ((img.currentSrc || img.src) !== cle) return;
+          if (ev && ev.type === 'error') { teinteCache[cle] = dom ? teinteCouleur(dom) : gammeLieu(PLANCHER); poserLieu(teinteCache[cle], cle); }
+          else teinte(img);
+        };
+        img.addEventListener('load', fini); img.addEventListener('error', fini);
+      }
+      if (dom) return poserLieu(teinteCouleur(dom), 'dom:' + dom);
+      return null;
+    }
+    if (dom) return poserLieu(teinteCouleur(dom), 'dom:' + dom);
+    return poserLieu(gammeLieu(PLANCHER), 'plancher');
+  }
+  teinte.gamme = gammeLieu;
+  teinte.couleur = teinteCouleur;
+  teinte.pixels = function (px, w, h) { return gammeLieu(choisirTeinte(lirePixels(px, w, h))); };
+  teinte.plancher = function () { return gammeLieu(PLANCHER); };
+  teinte.rapport = function (a, b) { return rapport(rgbDe(a), rgbDe(b)); };
+  teinte.BORNES = { saturation: S_MIN, fondMin: L_FOND_MIN, fondMax: L_FOND_MAX, teinteMin: H_FOND_MIN, teinteMax: H_FOND_MAX };
+  /* Quel lieu est à l'écran : la photo du haut de l'accueil (diapositive affichée), la photo de la fiche ; ailleurs, le
+     plancher (Tribu, Voyages, Profil, Explorer n'ont pas un lieu unique). Lu au changement d'écran, au défilement de
+     la rangée de photos de l'accueil (une image par geste, après l'arrêt) et au chargement de ces photos. Ne fait rien
+     en « Plein soleil ». */
+  function lieuAffiche() {
+    var b = D.body, scr = b && b.getAttribute('data-screen');
+    if (scr === 'detail') return D.getElementById('dHeroPhoto');
+    if (scr === 'home' || !scr) {
+      var track = D.querySelector('#home [data-ac-slides]'); if (!track) return null;
+      var slides = track.querySelectorAll('.ac-slide'); if (!slides.length) return null;
+      var i = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+      return slides[i].querySelector('img');
+    }
+    return null;
+  }
+  var suiviAttente = 0;
+  function suivreLieu() {
+    if (suiviAttente) return;
+    var go = function () { suiviAttente = 0; if (D.documentElement.getAttribute('data-ambiance') !== 'nuit') return; teinte(lieuAffiche()); };
+    suiviAttente = W.setTimeout ? W.setTimeout(go, 90) : (go(), 0);
+  }
+  function demarrerLieu() {
+    if (!W.addEventListener || !D.body) return;
+    W.addEventListener('ocean:navigate', suivreLieu);
+    W.addEventListener('ocean:ambiance', suivreLieu);
+    D.addEventListener('scroll', function (e) { if (e.target && e.target.matches && e.target.matches('#home [data-ac-slides]')) suivreLieu(); }, { capture: true, passive: true });
+    D.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && (t.id === 'dHeroPhoto' || (t.closest && t.closest('#home .ac-slide')))) suivreLieu(); }, true);
+    if (W.MutationObserver) new W.MutationObserver(suivreLieu).observe(D.body, { attributes: true, attributeFilter: ['data-screen'] });
+    /* « Auto » : suit le téléphone quand il passe du clair au sombre. */
+    try { W.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (ambianceLue() === 'auto') ambiancePoser(); }); } catch (e) { /* vieux moteur */ }
+    suivreLieu();
+  }
+  if (D && D.addEventListener) {
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', demarrerLieu); else demarrerLieu();
+  }
+
   /* ---------- Boucles permises (§ 5.6) : à l'écran seulement, 3 calques au plus (1 sur Android modeste) ---------- */
   function vivant(racine) {
     var r = racine || D;
@@ -978,6 +1238,7 @@
     source: source, texteSource: texteSource, mention: mention, squel: squel, btn: btn, pastille: pastille,
     hero: hero, carteImg: carteImg, carteFin: carteFin, rangee: rangee, vide: vide, erreur: erreur, etat: etat,
     feuille: feuille, toast: toast, vivant: vivant, mesureHero: mesureHero, noeud: noeud,
-    geste: geste, couches: couches, reseau: reseau, envois: envois, images: images
+    geste: geste, couches: couches, reseau: reseau, envois: envois, images: images,
+    ambiance: ambiance, teinte: teinte
   };
 })(typeof window !== 'undefined' ? window : globalThis);
