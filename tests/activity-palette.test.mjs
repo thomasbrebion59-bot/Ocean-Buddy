@@ -177,10 +177,12 @@ test('activity-theme.js : couleur de barre d’état = --t-page de chaque palett
   assert.equal((def || '').toLowerCase(), p.defaut['--t-page'], 'barre d’état sans activité');
 });
 
-test('index.html : theme-color = crème par défaut', { todo: 'chantier logo : passer <meta name="theme-color"> à #fef9eb, puis retirer ce todo' }, () => {
+/* Lot Ambiance, tour 6 : le rideau de démarrage est nuit, comme l'écran de lancement natif (#10283f) ; la barre suit
+   l'ambiance à la levée (tests/ambiance.test.js). L'ancien chantier « theme-color crème » est clos. */
+test('index.html : theme-color = la nuit du rideau et du lancement natif', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const tc = (html.match(/<meta name="theme-color" content="([^"]*)">/i) || [])[1];
-  assert.equal((tc || '').toLowerCase(), CREAM, 'theme-color d’index.html');
+  assert.equal((tc || '').toLowerCase(), '#10283f', 'theme-color d’index.html');
 });
 
 test('les palettes restent distinctes (une couleur principale par activité)', () => {

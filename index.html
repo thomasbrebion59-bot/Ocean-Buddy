@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#fef9eb">
-<style>html.ob-booting,html.ob-booting body{background:#fef9eb!important}html.ob-booting .phone{visibility:hidden}html.ob-onboarded #onb{display:none}
-#obBoot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fef9eb;transition:opacity .22s ease-out;will-change:opacity}#obBoot.is-out{opacity:0;pointer-events:none}
+<meta name="theme-color" content="#10283f">
+<style>html.ob-booting,html.ob-booting body{background:#10283f!important}html.ob-booting .phone{visibility:hidden}html.ob-onboarded #onb{display:none}
+#obBoot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#10283f;transition:opacity .22s ease-out;will-change:opacity}#obBoot.is-out{opacity:0;pointer-events:none}
 #obBoot img{display:block;width:calc(max(100vw,100vh) * .3294);height:auto;aspect-ratio:1}html:not(.native-app) #obBoot img{max-width:300px}
-/* Nuit du lieu : le rideau reste crème (l'écran de lancement natif ne change pas sans version App Store), mais son fondu
-   vers l'app sombre dure 320 ms et passe par la couleur du plancher (#10283f) : jamais de flash crème vers nuit. */
-html[data-ambiance=nuit] #obBoot{transition:background-color .16s ease-out,opacity .16s ease-in .16s}html[data-ambiance=nuit] #obBoot.is-out{background:#10283f}html[data-ambiance=nuit] #obBoot img{transition:opacity .12s ease-out}html[data-ambiance=nuit] #obBoot.is-out img{opacity:0}</style>
+/* Rideau de nuit (lot Ambiance, tour 6) : le même fond (#10283f, plancher de la Nuit du lieu) et la même image que l'écran
+   de lancement natif (Splash.imageset : Poulpy sur sa tuile, posé sur la nuit ; l'image web est le carré central de 900 px
+   du splash de 2732 px, d'où 900 / 2732 = 0,3294 du plus grand côté, comme le scaleAspectFill natif) : le passage du
+   lancement natif au rideau est invisible. Nuit du lieu : un seul fondu vers l'app (déjà sombre). Plein soleil : le
+   rideau reste nuit, puis l'image s'efface et le fond passe au papier (#f4ecdd) avant le fondu : jamais de flash. */
+html[data-ambiance=soleil] #obBoot{transition:background-color .2s ease-out,opacity .16s ease-in .2s}html[data-ambiance=soleil] #obBoot.is-out{background:#f4ecdd}html[data-ambiance=soleil] #obBoot img{transition:opacity .12s ease-out}html[data-ambiance=soleil] #obBoot.is-out img{opacity:0}</style>
 <script>/* Rideau de démarrage : un seul écran stable (identique au splash natif) jusqu’à ce que l’accueil soit prêt.
    Contrat (vérifié par npm run check:boot) : html.ob-booting, #obBoot, window.OceanBoot {t0, lifted, liftedAt, reason, ready()},
    événement window « ocean:home-ready » ; levée forcée 4000 ms après t0. Le rideau ne retarde jamais appReady(). */
@@ -27,17 +30,19 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
     if(B.lifted)return;
     B.lifted=true;B.liftedAt=performance.now();B.reason=reason==='timeout'?'timeout':'ready';clearTimeout(B.cap);
     d.classList.remove('ob-booting');
-    /* Barre du navigateur : crème comme le rideau tant qu’il est là ; à la levée, la couleur de l’ambiance (le lieu en nuit). */
+    /* Barre du navigateur : nuit comme le rideau tant qu’il est là ; à la levée, la couleur de l’ambiance (le lieu en nuit, le papier en Plein soleil). */
     try{if(window.OBKit&&OBKit.ambiance&&OBKit.ambiance.barre)OBKit.ambiance.barre();else{var TC=document.querySelector('meta[name="theme-color"]');if(TC)TC.setAttribute('content',d.getAttribute('data-ambiance')==='soleil'?'#f4ecdd':'#10283f');}}catch(e){}
     /* L’accueil se peint d’abord sous le rideau encore opaque (deux images), puis un seul fondu de 220 ms (320 ms par le plancher en Nuit du lieu). */
     var c=document.getElementById('obBoot');
-    if(c)requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('is-out');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},360);});});
+    if(c)requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('is-out');setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},420);});});
     try{dispatchEvent(new CustomEvent('ocean:home-ready',{detail:{reason:B.reason}}));}catch(e){}
   }};
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
+/* Démarrage hors ligne : la bande de 44 px de la pilule est réservée ici, avant le premier rendu, sur tous les écrans (app-shell.css). */
+try{if(navigator.onLine===false)d.classList.add('ob-hors-boot');}catch(e){}
 /* Ambiance (DIRECTION.md § 2.1) : posée ici, avant toute feuille de style et le premier rendu, pour que rien ne change
    après la levée du rideau. Réglage ob_ambiance_v1 : nuit (« Nuit du lieu », défaut), soleil (« Plein soleil »), auto
-   (suit le téléphone : sombre = nuit, clair = soleil). La barre du navigateur reste crème sous le rideau, puis prend le fond
+   (suit le téléphone : sombre = nuit, clair = soleil). La barre du navigateur reste nuit sous le rideau, puis prend le fond
    de l’ambiance à la levée (OceanBoot.ready). */
 try{var M=localStorage.getItem('ob_ambiance_v1'),Z=M==='soleil'?'soleil':M==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'soleil':'nuit'):'nuit';
 d.setAttribute('data-ambiance',Z);}catch(e){try{d.setAttribute('data-ambiance','nuit');}catch(_){}}
@@ -63,7 +68,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="preload" href="assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ob-type.css?v=60f88df10080">
-<link rel="stylesheet" href="ob-kit.css?v=e9fb54048d5a">
+<link rel="stylesheet" href="ob-kit.css?v=b692250145d5">
 <link rel="stylesheet" href="base.css?v=5a873ee64cd5">
 <link rel="stylesheet" href="design.css?v=0608fa2cd065">
 <link rel="stylesheet" href="adventure.css?v=abca923804fa">
@@ -82,7 +87,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="spot-voyage.css?v=00f1998be807">
 <link rel="stylesheet" href="ocean-blue.css?v=39855bf2ce3c">
 <link rel="stylesheet" href="ocean-map.css?v=13c0d0e6bb78">
-<link rel="stylesheet" href="activity-theme.css?v=e1ed0aecea3e">
+<link rel="stylesheet" href="activity-theme.css?v=285620440549">
 <link rel="stylesheet" href="activity-transition.css?v=9df502690677">
 <link rel="stylesheet" href="app-update.css?v=45ebcacbb67d">
 <link rel="stylesheet" href="i18n.css?v=ff6a129679c8">
@@ -90,7 +95,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="home-feed.css?v=cd36fc4c62e6">
 <link rel="stylesheet" href="surf.css?v=ba7a02a2bf1c">
 <link rel="stylesheet" href="surf-tab.css?v=42e310245ebf">
-<link rel="stylesheet" href="app-shell.css?v=654624469bae">
+<link rel="stylesheet" href="app-shell.css?v=b9424c83ed25">
 <link rel="stylesheet" href="native-glass.css?v=e71e87cb9e31">
 <link rel="stylesheet" href="motion.css?v=3791a9f4131f">
 <link rel="stylesheet" href="motion-media.css?v=a9be06f20537">
@@ -103,7 +108,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="replis.css?v=73160b3076e6">
 <link rel="stylesheet" href="fiches-organisation.css?v=a885eb24cc2f">
 <link rel="stylesheet" href="ui-v2.css?v=49bcdbbca35c">
-<link rel="stylesheet" href="ui-accueil.css?v=65d04f924e70">
+<link rel="stylesheet" href="ui-accueil.css?v=ebf1233fbe46">
 <link rel="stylesheet" href="ui-tabbar.css?v=2a6e9c2e4043">
 <link rel="stylesheet" href="ui-profil.css?v=29a93edcc60d">
 <link rel="stylesheet" href="onboarding.css?v=a46c68566975">
@@ -117,11 +122,11 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="tribu-screen.css?v=5081549444fd">
 <link rel="stylesheet" href="session-retour.css?v=5ef94de66cc6">
 <link rel="stylesheet" href="spot-retours.css?v=209e7b31fcec">
-<link rel="stylesheet" href="ambiance.css?v=756bf8c65607">
+<link rel="stylesheet" href="ambiance.css?v=21bffa60fd7b">
 <link rel="stylesheet" href="avis.css?v=c5ebd3f1814c">
 <link rel="stylesheet" href="fiche.css?v=6fc040b0e472">
 <!-- Kit de composants (DIRECTION.md § 4) : après toutes les feuilles, pour mesurer la base du texte (html.ob-grand-texte) avant le premier rendu ; n’insère rien. -->
-<script src="ob-kit.js?v=b60df8d56717"></script>
+<script src="ob-kit.js?v=16c8425153ec"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ocean Buddy">
@@ -772,7 +777,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="poulpy-icons.js?v=793d1a2e6e83"></script>
 <script src="spot-name.js?v=83a630af59dd"></script>
 <script src="ocean-map-model.js?v=b08a2e51332b"></script>
-<script src="ocean-globe.js?v=295f5e3ad60a"></script>
+<script src="ocean-globe.js?v=a66b79795e41"></script>
 <script src="ocean-map.js?v=d1d31ac448e1"></script>
 <script src="activity-theme.js?v=4c19e0312dbe"></script>
 <script src="activity-transition.js?v=9115991e9dfb"></script>
@@ -782,7 +787,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="conditions-model.js?v=51bd3f383cb9"></script>
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="explore-list.js?v=c4e664c7608b"></script>
-<script src="onboarding.js?v=77b8cdc5d57f"></script>
+<script src="onboarding.js?v=25e760446c5b"></script>
 <script src="fiche-app.js?v=2a12c5260e6d"></script>
 <script src="app.js?v=044a18cd4857"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>

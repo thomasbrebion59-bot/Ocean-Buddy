@@ -252,14 +252,20 @@ test('arbitrage M : la barre du navigateur suit l’ambiance ; activity-theme.js
   const g = K.teinte.couleur('#1a9fb0');
   K.teinte(Object.assign({ nodeType: 1, tagName: 'DIV', getAttribute: k => (k === 'data-dom' ? '#1a9fb0' : null), querySelector: () => null, closest: () => null }));
   assert.equal(meta.v, g.fond, 'nuit : le fond du lieu affiché');
-  /* Relecture technique (8) : sous le rideau crème, la barre reste crème ; la couleur de l'ambiance arrive à la levée. */
+  /* Relecture technique (8), tour 6 : sous le rideau de nuit (même fond que l'écran de lancement natif), la barre reste nuit ;
+     la couleur de l'ambiance arrive à la levée. */
   const html = read('index.html');
-  assert.match(html, /<meta name="theme-color" content="#fef9eb">/);
+  assert.match(html, /<meta name="theme-color" content="#10283f">/);
+  assert.match(html, /html\.ob-booting,html\.ob-booting body\{background:#10283f!important\}/, 'fond du démarrage : la nuit du lancement natif');
+  assert.match(html, /#obBoot\{[^}]*background:#10283f/, 'rideau : la nuit du lancement natif');
+  assert.match(html, /html\[data-ambiance=soleil\] #obBoot\.is-out\{background:#f4ecdd\}/, 'Plein soleil : le rideau fond vers le papier');
+  assert.match(read('capacitor.config.json'), /"backgroundColor": "#10283F"/, 'lancement natif en nuit');
+  assert.match(read('ios/App/App/Base.lproj/LaunchScreen.storyboard'), /red="0\.0627" green="0\.1569" blue="0\.2471"/, 'écran de lancement iOS : #10283f');
   assert.doesNotMatch(html.slice(0, html.indexOf('ready:function')), /TC\.setAttribute/, 'rien ne change la barre avant la levée');
   assert.match(html, /d\.classList\.remove\('ob-booting'\);[\s\S]{0,300}OBKit\.ambiance\.barre\(\)[\s\S]{0,200}'soleil'\?'#f4ecdd':'#10283f'/, 'à la levée : la couleur de l’ambiance');
   doc.documentElement.classList.contains = k => k === 'ob-booting';
-  meta.v = '#fef9eb'; K.ambiance.barre();
-  assert.equal(meta.v, '#fef9eb', 'sous le rideau : la barre reste crème');
+  meta.v = '#10283f'; K.ambiance.barre();
+  assert.equal(meta.v, '#10283f', 'sous le rideau : la barre reste nuit');
 });
 
 /* ---------- Tour 4 : relecture technique (points 1, 3 et 4) ---------- */
