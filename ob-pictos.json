@@ -276,84 +276,84 @@
    "livre": false
   },
   "faits/aeroport": {
-   "src": "assets/fiche/sac.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/aeroport.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/conduite": {
-   "src": "assets/fiche/panneau.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/conduite.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/temperature-eau": {
-   "src": "assets/fiche/eau.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/temperature-eau.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/combinaison": {
-   "src": "assets/fiche/sac/combinaison.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/combinaison.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/saison": {
-   "src": "assets/fiche/soleil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/saison.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/jauge-danger": {
-   "src": "assets/fiche/securite/danger.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/jauge-danger.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/recif": {
-   "src": "assets/ui/sports/snorkeling.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/recif.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/sortie-grotte": {
-   "src": "assets/apprendre/la-maree.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/sortie-grotte.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/acces": {
-   "src": "assets/fiche/panneau.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/acces.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/bonjour": {
-   "src": "assets/fiche/accueil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/bonjour.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/merci": {
-   "src": "assets/fiche/accueil.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/merci.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/a-gouter": {
-   "src": "assets/fiche/table.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/a-gouter.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/la-fete": {
-   "src": "assets/fiche/fete.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/la-fete.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/la-coutume": {
-   "src": "assets/fiche/coutume.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/la-coutume.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/niveau": {
-   "src": "assets/apprendre/lire-une-vague.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/niveau.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/especes": {
-   "src": "assets/fiche/dauphin.webp",
-   "forme": "peint",
-   "livre": false
+   "src": "assets/pictos/faits/especes.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "faits/oursin": {
    "src": "assets/pictos/pictos/oursin.webp",
@@ -496,59 +496,59 @@
    "livre": true
   },
   "alertes/courant-fort": {
-   "src": "assets/pictos/pictos/spirale.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/courant-fort.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/baine": {
-   "src": "assets/pictos/pictos/wave.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/baine.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/rochers": {
-   "src": "assets/pictos/pictos/rocher.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/rochers.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/oursins": {
-   "src": "assets/pictos/pictos/oursin.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/oursins.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/meduses": {
-   "src": "assets/pictos/pictos/meduse.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/meduses.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/foule-tendue": {
-   "src": "assets/pictos/pictos/affluence.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/foule-tendue.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/bateaux": {
-   "src": "assets/pictos/pictos/bateau.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/bateaux.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/eau-sale": {
-   "src": "assets/pictos/pictos/bouteille.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/eau-sale.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/vent-rafaleux": {
-   "src": "assets/pictos/pictos/vent.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/vent-rafaleux.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/acces-difficile": {
-   "src": "assets/pictos/pictos/marche.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/acces-difficile.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "alertes/parking-payant": {
-   "src": "assets/pictos/pictos/interdit.webp",
-   "forme": "plat",
-   "livre": false
+   "src": "assets/pictos/alertes/parking-payant.webp",
+   "forme": "medaillon",
+   "livre": true
   },
   "voyages/nouveau-voyage": {
    "src": "assets/pictos/voyages/nouveau-voyage.webp",

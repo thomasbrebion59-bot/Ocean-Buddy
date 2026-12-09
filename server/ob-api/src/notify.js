@@ -72,72 +72,32 @@ export const LIBELLES = {
   plateforme: { ios: "app iPhone", web: "site" },
   langue: { fr: "français", en: "anglais", es: "espagnol" },
 };
-function dateParis(ms) {
-  try {
-    return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium", timeStyle: "short" }).format(new Date(ms)) + " (Paris)";
-  } catch {
-    return new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-  }
-}
-function contexteDe(a) {
-  try {
-    return typeof a.contexte === "string" ? JSON.parse(a.contexte) : a.contexte ?? {};
-  } catch {
-    return {};
-  }
-}
-function lignesAvis(a) {
-  const c = contexteDe(a);
-  const out = [];
-  if (a.choix) out.push(`Question rapide : ${LIBELLES.choix[a.choix] ?? a.choix}`);
-  out.push(`Note : ${a.note ? `${a.note}/5` : "aucune"}`);
-  out.push(`Type : ${a.genre ? LIBELLES.genre[a.genre] ?? a.genre : "non précisé"}`);
-  out.push(`Version : ${c.v ?? "inconnue"}, ${LIBELLES.plateforme[c.p] ?? "plateforme inconnue"}, ${LIBELLES.langue[c.l] ?? "langue inconnue"}`);
-  out.push(`Écran : ${c.e ?? "inconnu"}${c.s ? `, spot : ${c.s}` : ""}`);
-  out.push(`Reçu le : ${dateParis(a.cree_le)}`);
-  out.push(`Identifiant : ${a.id}`);
-  return out;
-}
+// Minimisation (RGPD, décision de Thomas du 9 déc. 2026) : la boîte de contact est une boîte Gmail gratuite, sans contrat
+// de sous-traitance. Les e-mails ne portent donc AUCUNE donnée de l'avis : ni texte, ni adresse, ni note, ni contexte.
+// Seulement le numéro ; Thomas lit l'avis dans la base (npm run avis). Pas de « Répondre à » non plus.
 
-/** Objet « [Avis] Idée, 4/5 : début du message ». */
+/** Objet « [Avis] Nouvel avis n° <id> ». */
 export function sujetAvis(a) {
-  const parts = [a.choix ? "Question rapide" : LIBELLES.genre[a.genre] ?? "Avis"];
-  if (a.note) parts.push(`${a.note}/5`);
-  const debut = a.texte ? apercu(a.texte, 60) : a.choix ? LIBELLES.choix[a.choix] ?? "" : "";
-  return `[Avis] ${parts.join(", ")}${debut ? ` : ${debut}` : ""}`;
+  return `[Avis] Nouvel avis n° ${a.id}`;
 }
 
-/** Un e-mail par avis (texte brut). L'adresse de la personne n'est PAS dans le corps : elle est en « Répondre à ». */
+/** Un e-mail par avis (texte brut) : le numéro seulement. */
 export function mailAvis(a) {
-  const lines = ["Nouvel avis sur Ocean Buddy.", ""];
-  // Nettoyé encore ici (défense en profondeur, même pour une ligne enregistrée avant l'élargissement de BIDI_RE).
-  if (a.texte) lines.push("Message :", neutraliserLiens(nettoyerTexte(a.texte)), "");
-  lines.push(...lignesAvis(a), "");
-  if (a.email) {
-    lines.push("Pour répondre : touche « Répondre ». L'adresse de la personne est déjà en « Répondre à ».");
-    lines.push(`Ensuite : npm run avis:etat -- ${a.id} repondu`);
-  } else {
-    lines.push("Pas d'adresse e-mail : ne réponds pas à ce message, l'expéditeur n'a pas de boîte.");
-    lines.push(`Une fois lu : npm run avis:etat -- ${a.id} lu`);
-  }
-  lines.push("", "Les liens du message sont désactivés exprès (hxxps://, [.]).");
+  const lines = [
+    `Nouvel avis n° ${a.id} sur Ocean Buddy.`,
+    "",
+    "Le contenu n'est pas dans cet e-mail, exprès : lis-le avec npm run avis.",
+  ];
   return { subject: sujetAvis(a), text: lines.join("\n") };
 }
 
-/** Récapitulatif de la nuit : avis encore « nouveau » qui n'ont pas eu leur e-mail (plafond du jour, panne, pas de canal). */
+/** Récapitulatif de la nuit : les numéros des avis encore « nouveau » qui n'ont pas eu leur e-mail. */
 export function mailRecap(list, total) {
   const n = total ?? list.length;
   const lines = [`${n} avis ${n > 1 ? "n'ont" : "n'a"} pas encore eu leur e-mail.`, ""];
-  for (const a of list) {
-    lines.push("--------------------");
-    lines.push(...lignesAvis(a));
-    lines.push(`E-mail pour répondre : ${a.email ?? "aucun"}`);
-    if (a.texte) lines.push("Message :", neutraliserLiens(nettoyerTexte(a.texte)));
-    lines.push("");
-  }
-  if (n > list.length) lines.push(`Et ${n - list.length} de plus : npm run avis`, "");
-  lines.push("Après une réponse : npm run avis:etat -- <identifiant> repondu (l'adresse est alors effacée).");
-  lines.push("Les liens des messages sont désactivés exprès (hxxps://, [.]).");
+  for (const a of list) lines.push(`Avis n° ${a.id}`);
+  if (n > list.length) lines.push(`Et ${n - list.length} de plus.`);
+  lines.push("", "Le contenu n'est pas dans cet e-mail, exprès : lis-le avec npm run avis.");
   return { subject: `[Avis] Récapitulatif : ${n} avis`, text: lines.join("\n") };
 }
 
