@@ -280,7 +280,7 @@ html[data-ambiance] #detail .px-med>.px-hint:not(:has(.fx-dots)){font-size:8.5px
 .ocean-v2 #home .ac-slide-acts .ac-act-ic--scene{border-radius:22%;box-shadow:none;overflow:hidden}
 .ocean-v2 #home .ac-act-ic--scene::before{content:none}
 .ocean-v2 #home .ac-act-ic--scene>img{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
-html[data-ambiance=nuit] .ocean-v2 #home .ac-act-ic--scene{box-shadow:0 0 0 1px color-mix(in srgb,var(--ob-nl-or) 30%,transparent),0 8px 18px -8px color-mix(in srgb,var(--ob-nl-noir) 80%,transparent),0 0 22px -6px color-mix(in srgb,var(--ob-nl-or) 30%,transparent)}
+html[data-ambiance=nuit] .ocean-v2 #home .ac-act-ic--scene{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ob-nl-or) 88%,transparent),0 8px 18px -8px color-mix(in srgb,var(--ob-nl-noir) 80%,transparent),0 0 20px -4px color-mix(in srgb,var(--ob-nl-or) 45%,transparent)}
 html[data-ambiance=soleil] .ocean-v2 #home .ac-act-ic--scene{box-shadow:0 0 0 1.5px var(--ob-af-ocre),0 0 18px -4px color-mix(in srgb,var(--ob-af-ocre) 55%,transparent),0 8px 18px -10px color-mix(in srgb,var(--ob-af-lagon-nuit) 70%,transparent)}
 /* Premier lancement sur la vidéo : en Nuit du lieu, le voile de brand.css (--t-page) est déjà la nuit du lieu ; les
    titres et le surtitre passent en sable (ils suivaient --t-deep, devenu la nuit : sombre sur sombre). */
