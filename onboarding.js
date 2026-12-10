@@ -39,9 +39,9 @@ function pickSport(el,id){document.querySelectorAll('#sportGrid .sport-card').fo
 function rememberChoice(){if(quickGate||!chosenSport||!chosenLevel)return;onbDone=true;saveState();}
 function showStep(n){document.querySelectorAll('.onb-step').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));onbStep=n;window.OceanPoulpy?.focusOnboarding();onbDecor.sync();}
 function onbNext(){
-  if(onbStep===1&&!chosenSport){toast('Choisis une activité 🐙');return;}
+  if(onbStep===1&&!chosenSport){toast('Choisis une activité');return;}
   if(quickGate&&onbStep===1){finishOnb();return;}
-  if(onbStep===2&&!chosenLevel){toast('Choisis ton niveau 🐙');return;}
+  if(onbStep===2&&!chosenLevel){toast('Choisis ton niveau');return;}
   showStep(Math.min(3,onbStep+1));
 }
 function pickLevel(el){document.querySelectorAll('#lvlCards .lvl-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');chosenLevel=el.dataset.lvl;rememberChoice();}
@@ -136,7 +136,7 @@ function onbDecorDemarrer(){
       `<img class="onb-decor__scene" data-src="assets/onboarding/${n}-scene.webp" alt="" width="1080" height="1938" decoding="async">`+
       c.map(k=>`<img class="onb-decor__${k}" data-src="assets/onboarding/${n}-${k}.webp" alt="" decoding="async">`).join('')+'</div></div>').join('')+
       '<div class="onb-decor__voile"></div>';
-    onb.prepend(decor);onb.classList.add('onb--decor','ob-immersion');
+    onb.prepend(decor);/* onb--decor et ob-immersion sont déjà dans index.html (mise en page dès le premier rendu, CLS 0). */onb.classList.add('onb--decor','ob-immersion');
   }
   function charger(i){
     const e=decor&&decor.querySelector(`.onb-decor__ecran[data-step="${i}"]`);if(!e)return;

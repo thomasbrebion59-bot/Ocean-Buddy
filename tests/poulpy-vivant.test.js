@@ -79,10 +79,15 @@ test('états : la bonne pose de Poulpy par scène, la scène livrée', () => {
 
 test('onboarding : aucun emoji, « Passer » sur chaque écran, « Commencer » à la fin', () => {
   const html = read('index.html');
-  const a = html.indexOf('<div class="onb" id="onb">'), b = html.indexOf('<!-- lot:H fin -->', a);
-  assert.ok(a > 0 && b > a);
+  /* onb--decor dans le balisage : la mise en page finale dès le premier rendu (relecture : CLS 0,13 après le rideau
+     quand la classe arrivait par onboarding.js). */
+  const a = html.indexOf('<div class="onb onb--decor ob-immersion" id="onb">'), b = html.indexOf('<!-- lot:H fin -->', a);
+  assert.ok(a > 0 && b > a, 'classes du décor posées dans index.html');
   const onb = html.slice(a, b);
   assert.doesNotMatch(onb, /\p{Extended_Pictographic}/u, 'emoji dans l’onboarding');
+  /* Ni dans les messages du parcours (relecture : toast « Choisis une activité 🐙 »). */
+  const parcours = read('onboarding.js').slice(0, read('onboarding.js').indexOf('function skipOnb'));
+  for (const t of ['Choisis une activité', 'Choisis ton niveau']) assert.match(parcours, new RegExp(`toast\\('${t}'\\)`), t);
   assert.match(onb, /<button type="button" class="onb-passer" id="onbPasser" onclick="skipOnb\(\)">Passer<\/button>/);
   /* « Passer » est hors des écrans : un seul bouton, visible quel que soit l'écran (position fixe). */
   assert.equal(onb.split('onb-passer').length - 1, 1);
