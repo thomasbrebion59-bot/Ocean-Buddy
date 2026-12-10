@@ -148,8 +148,13 @@ for (const [W, H] of TAILLES) {
     await C.ev(`go('home');1`); await sleep(800);
     await C.reseau(true);
     await C.ev(`window.dispatchEvent(new Event('offline'));1`);
-    const t0 = Date.now();
-    await sleep(1200);
+    /* On attend des ÉTATS, jamais un délai fixe (recette : 1 échec sur 3 sous charge) : la pilule visible, puis sa
+       position stable (data-place, posé par ob-kit.js une fois l'écran et la pilule immobiles). */
+    const attendre = async (expr, quoi, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await C.ev(expr).catch(() => false)) return; await sleep(100); } assert.fail(`attente dépassée : ${quoi}`); };
+    const VISIBLE = `(()=>{const p=document.querySelector('.ob-horsligne');return !!p&&!p.hidden&&!p.classList.contains('ob-horsligne--sortie')&&p.getBoundingClientRect().height>0&&(!p.checkVisibility||p.checkVisibility({opacityProperty:true,visibilityProperty:true}))})()`;
+    const STABLE = `(()=>{const p=document.querySelector('.ob-horsligne');return !!p&&p.getAttribute('data-place')==='stable'})()`;
+    const MINI = `!!document.querySelector('.ob-horsligne.ob-horsligne--mini')`;
+    await attendre(VISIBLE, 'pilule visible sur l’accueil');
     const MESSAGES = `(()=>{const vis=e=>!!e&&(!e.checkVisibility||e.checkVisibility({opacityProperty:true,visibilityProperty:true}))&&e.getBoundingClientRect().height>0;
       const pil=[...document.querySelectorAll('.ob-horsligne')].filter(vis);
       const autres=[...document.querySelectorAll('.toast,.ob-toast,[data-ac-offline],.ac-offline')].filter(vis).filter(e=>/connexion|ligne|réseau|reseau/i.test(e.textContent)).map(e=>e.className+' : '+e.textContent.trim().slice(0,60));
@@ -165,17 +170,21 @@ for (const [W, H] of TAILLES) {
     assert.equal(m.pilules, 1, 'accueil : la pilule du kit est là, une seule');
     assert.deepEqual(m.autres, [], 'accueil : aucun autre message hors ligne (bandeau du héros, toast)');
     /* Fiche hors ligne : la pilule y est aussi, seule. */
-    await C.ev(`openSpot('uluwatu');1`); await sleep(1500);
+    await C.ev(`openSpot('uluwatu');1`);
+    await attendre(`document.body.dataset.screen==='detail'&&${VISIBLE}`, 'pilule visible sur la fiche');
     m = await C.ev(MESSAGES);
     assert.equal(m.pilules, 1, 'fiche : la pilule du kit est là');
     assert.deepEqual(m.autres, [], 'fiche : aucun autre message hors ligne');
-    /* Au bout de 6 s, elle se réduit et ne recouvre aucun bouton, ni sur la fiche ni sur l'accueil. */
-    await sleep(Math.max(0, 6600 - (Date.now() - t0)));
+    /* Réduite (dépliée au plus 6 s), elle ne recouvre aucun bouton, ni sur la fiche ni sur l'accueil. */
+    await attendre(MINI, 'pilule réduite');
+    await attendre(STABLE, 'position stable sur la fiche');
     m = await C.ev(MESSAGES);
     assert.ok(m.mini, 'fiche : la pilule s’est réduite après 6 s');
     const pilCache = `(()=>{const p=document.querySelector('.ob-horsligne');const v=p.style.visibility;p.style.visibility='hidden';const r=window.__obCouvre(${'%R%'},['.ob-horsligne','.tab-poulpy','#obOnglets','.toast','.ob-toast']);p.style.visibility=v;return r})()`;
     assert.deepEqual(await C.ev(pilCache.replace('%R%', JSON.stringify(m.r))), [], 'fiche : la pilule réduite ne recouvre aucun bouton');
-    await C.ev(`go('home');1`); await sleep(900);
+    await C.ev(`go('home');1`);
+    await attendre(`document.body.dataset.screen==='home'&&${VISIBLE}`, 'retour à l’accueil');
+    await attendre(STABLE, 'position stable sur l’accueil');
     m = await C.ev(MESSAGES);
     assert.equal(m.pilules, 1); assert.ok(m.mini, 'accueil : pilule réduite');
     assert.deepEqual(m.autres, [], 'accueil : toujours un seul message');
@@ -216,7 +225,9 @@ for (const [W, H] of TAILLES) {
       await C.send('Page.navigate', { url: C.url() }); await leve(); await sleep(700);
       await C.ev(`${aller};1`); await sleep(1200);
       /* Coupure en cours de session. */
-      await C.reseau(true); await C.ev(`window.dispatchEvent(new Event('offline'));1`); await sleep(800);
+      await C.reseau(true); await C.ev(`window.dispatchEvent(new Event('offline'));1`);
+      /* Position stable (ob-kit.js, data-place) plutôt qu'un délai fixe. */
+      for (let i = 0, t = Date.now(); Date.now() - t < 8000; i++) { if (await C.ev(`document.querySelector('.ob-horsligne')?.getAttribute('data-place')==='stable'`).catch(() => false)) break; await sleep(100); }
       let m = await C.ev(COUVRE);
       if (m.absente) fautes.push(`${amb} ${ecran} coupure : pas de pilule`);
       else {

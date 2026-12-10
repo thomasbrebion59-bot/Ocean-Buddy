@@ -990,7 +990,52 @@
     }
     return true;
   }
+  /* Position STABLE (recette : chevauchement intermittent sous charge). On place tout de suite, puis on replace une fois
+     l'écran posé : les animations finies en cours (changement d'écran, entrées) déplacent les obstacles, et une mesure
+     prise en plein vol laissait la cible de 44 px sur un bouton une fois l'écran arrivé. data-place vaut « attente »
+     tant que la position peut encore bouger, puis « stable » (lu par les tests, qui attendent cet état). */
+  var pilGen = 0, pilVerif = 0;
+  function animsEnCours(dans) {
+    var src = dans ? dans : D;
+    if (!src || typeof src.getAnimations !== 'function') return [];
+    return src.getAnimations().filter(function (a) {
+      if (a.playState !== 'running') return false;
+      var t = a.effect && a.effect.target; if (!dans && t && pil && pil.contains(t)) return false;
+      var tm = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      return !!tm && isFinite(tm.endTime);
+    });
+  }
+  function apres(anims, suite) {
+    if (!anims.length || !W.Promise) { suite(); return; }
+    var fait = false, une = function () { if (!fait) { fait = true; suite(); } };
+    W.Promise.all(anims.map(function (a) { return a.finished.catch(function () { return 0; }); })).then(une);
+    W.setTimeout(une, 1500);
+  }
   function placerPilule() {
+    placerMaintenant();
+    var p = pil; if (!p || p.hidden) return;
+    var gen = ++pilGen, essais = 0;
+    p.setAttribute('data-place', 'attente');
+    W.clearTimeout(pilVerif);
+    var vivant = function () { return gen === pilGen && pil && !pil.hidden; };
+    var etape = function () {
+      if (!vivant()) return;
+      placerMaintenant();
+      /* Puis la pilule elle-même a fini de glisser, et l'écran n'a plus rien en mouvement : position stable. */
+      pilVerif = W.setTimeout(function () {
+        if (!vivant()) return;
+        apres(animsEnCours(pil), function () {
+          if (!vivant()) return;
+          if (animsEnCours().length && ++essais < 4) { apres(animsEnCours(), etape); return; }
+          placerMaintenant();
+          if (animsEnCours(pil).length) { apres(animsEnCours(pil), function () { if (vivant()) pil.setAttribute('data-place', 'stable'); }); return; }
+          pil.setAttribute('data-place', 'stable');
+        });
+      }, 120);
+    };
+    apres(animsEnCours(), etape);
+  }
+  function placerMaintenant() {
     var p = pil; if (!p || p.hidden || !D.body) return;
     var b = p.querySelector('.ob-horsligne__corps'); if (!b) return;
     var vw = W.innerWidth || D.documentElement.clientWidth, top = zoneSure();
@@ -1016,6 +1061,7 @@
   var pilPlace = 0;
   function replacerBientot(ms) {
     if (!pil || pil.hidden) return;
+    pil.setAttribute('data-place', 'attente');
     W.clearTimeout(pilPlace); pilPlace = W.setTimeout(placerPilule, ms);
   }
   /* Après la transition du bouton flottant (260 ms) : son opacité est alors stable. */
@@ -1029,7 +1075,10 @@
     var p = pilule();
     p.hidden = false;
     textePilule();
-    W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { p.classList.remove('ob-horsligne--sortie'); }); });
+    /* Entrée sans attendre deux images (sous charge, requestAnimationFrame peut tarder d'une seconde et plus) : le style
+       de départ est relevé de force, puis la transition part de lui. */
+    void p.offsetWidth;
+    p.classList.remove('ob-horsligne--sortie');
   }
   function cacher() {
     var p = pil; if (!p) return;
