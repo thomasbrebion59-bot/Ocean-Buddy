@@ -195,11 +195,14 @@ test('fichiers des lots suivants : posés et chargés à leur place, vides de co
   assert.match(read('cache-spot.js'), /^\/\* Lot 0b : /);
   /* Les accueils : home-sections.js et home-semaine.js avant home-feed.js, seul propriétaire de #home. */
   for (const f of ['home-sections.js', 'home-semaine.js']) assert.ok(scripts.indexOf(f) < scripts.indexOf('home-feed.js'));
-  for (const f of ['onboarding.css', 'search.css']) {
+  for (const f of ['search.css']) {
     assert.ok(feuilles.includes(f), f);
     assert.equal(sansCommentaires(read(f)).trim(), '', f + ' contient des règles');
     assert.ok(read(f).startsWith('/* @creme-tokens */'));
   }
+  /* onboarding.css est rempli par le lot H (décor peint en couches, « Passer ») : toujours à sa place, jetons seulement. */
+  assert.ok(feuilles.includes('onboarding.css'));
+  assert.ok(read('onboarding.css').startsWith('/* @creme-tokens */'));
   /* Tous les fichiers chargés existent. */
   for (const f of [...scripts, ...feuilles]) assert.ok(fs.existsSync(path.join(root, f)), f);
 });

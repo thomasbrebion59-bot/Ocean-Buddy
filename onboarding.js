@@ -37,7 +37,7 @@ function pickSport(el,id){document.querySelectorAll('#sportGrid .sport-card').fo
    Avant, rien n’était écrit avant ce dernier bouton : l’app fermée (ou tuée par iOS) sur l’écran « C’est parti »
    reposait les deux questions au lancement suivant. La porte rapide (quickGate) n’enregistre qu’à sa validation. */
 function rememberChoice(){if(quickGate||!chosenSport||!chosenLevel)return;onbDone=true;saveState();}
-function showStep(n){document.querySelectorAll('.onb-step').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));onbStep=n;window.OceanPoulpy?.focusOnboarding();}
+function showStep(n){document.querySelectorAll('.onb-step').forEach(s=>s.classList.toggle('active',+s.dataset.step===n));onbStep=n;window.OceanPoulpy?.focusOnboarding();onbDecor.sync();}
 function onbNext(){
   if(onbStep===1&&!chosenSport){toast('Choisis une activité 🐙');return;}
   if(quickGate&&onbStep===1){finishOnb();return;}
@@ -45,6 +45,8 @@ function onbNext(){
   showStep(Math.min(3,onbStep+1));
 }
 function pickLevel(el){document.querySelectorAll('#lvlCards .lvl-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');chosenLevel=el.dataset.lvl;rememberChoice();}
+/* « Passer » (DIRECTION.md § 7.10) : sans choix, tous les sports et le niveau intermédiaire. */
+function skipOnb(){if(!chosenSport)chosenSport='all';if(!chosenLevel)chosenLevel='intermediaire';finishOnb();}
 function finishOnb(){
   window.OceanNavigation?.begin();
   const o=document.getElementById('onb');o.classList.add('hide');document.body.classList.remove('onb-open');setTimeout(()=>o.style.display='none',560);
@@ -101,4 +103,122 @@ function chooseMyLevel(id){
   const changed=chosenLevel!==id;
   chosenLevel=id;onbDone=true;saveState();renderMyChoice();
   if(changed){toast('Ton niveau est enregistré ✅');try{document.dispatchEvent(new CustomEvent('ocean:level',{detail:id}));}catch(e){}}
+}
+
+/* ===== Décor peint en couches (lot H, DIRECTION.md § 7.10) =====
+   Un décor par écran (assets/onboarding/ecran<N>-…) : le fond est fixe, le milieu (écran 4) et l'avant glissent en
+   parallaxe, pilotés par le glisser entre écrans et par l'inclinaison du téléphone (DeviceOrientation, seulement si
+   l'accès est déjà permis : aucune demande n'est faite). Amplitude : 12 px au plus pour l'avant, 4 px pour le milieu.
+   Les couches milieu et avant débordent de 16 px de peinture réelle sur chaque bord (toile de 1530 × 2720 contre
+   1498 × 2688) : posées à -16 px de la même échelle, en pourcentage de la toile (onboarding.css).
+   « Réduire les animations » : la scène complète, fixe, sans aucun écouteur.
+   Le décor est en position fixe derrière les écrans : il ne pousse rien. Ses images ne se chargent que lorsque
+   l'onboarding est vraiment affiché (après la levée du rideau), l'écran courant et le suivant seulement. */
+/* Rien au chargement (ce fichier ne pose que des déclarations) : motion-media.js, chargé après app.js, appelle
+   onbDecorDemarrer(). D'ici là, onbDecor.sync() ne fait rien. */
+let onbDecor={sync(){}};
+function onbDecorDemarrer(){
+  if(onbDecor.pret)return;
+  onbDecor=(()=>{
+  const ECRANS=[['ecran0-ocean-appelle',['fond','avant']],['ecran1-activite',['fond','avant']],['ecran2-niveau',['fond','avant']],['ecran3-plonger',['fond','milieu','avant']]];
+  const AVANT=12,MILIEU=4;
+  const onb=document.getElementById('onb');
+  let decor=null,pret=false,raf=0,ecoute=false;
+  const cible={x:0,y:0},pos={x:0,y:0},drag={x:0},tilt={x:0,y:0,b0:null,g0:null};
+  const reduit=()=>document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const visible=()=>!!onb&&!onb.classList.contains('hide')&&onb.style.display!=='none'&&!document.documentElement.classList.contains('ob-onboarded')&&getComputedStyle(onb).display!=='none';
+  const etape=()=>{const a=onb.querySelector('.onb-step.active');return a?+a.dataset.step||0:0;};
+  const borne=(v,m)=>Math.max(-m,Math.min(m,v));
+  function poser(){
+    if(!onb||decor)return;
+    decor=document.createElement('div');decor.className='onb-decor';decor.setAttribute('aria-hidden','true');
+    decor.innerHTML=ECRANS.map(([n,c],i)=>`<div class="onb-decor__ecran" data-step="${i}"><div class="onb-decor__toile">`+
+      `<img class="onb-decor__scene" data-src="assets/onboarding/${n}-scene.webp" alt="" width="1080" height="1938" decoding="async">`+
+      c.map(k=>`<img class="onb-decor__${k}" data-src="assets/onboarding/${n}-${k}.webp" alt="" decoding="async">`).join('')+'</div></div>').join('')+
+      '<div class="onb-decor__voile"></div>';
+    onb.prepend(decor);onb.classList.add('onb--decor','ob-immersion');
+  }
+  function charger(i){
+    const e=decor&&decor.querySelector(`.onb-decor__ecran[data-step="${i}"]`);if(!e)return;
+    e.querySelectorAll('img[data-src]').forEach(im=>{const scene=im.classList.contains('onb-decor__scene');if(scene!==reduit())return;im.src=im.dataset.src;im.removeAttribute('data-src');});
+  }
+  function boucle(){
+    raf=0;
+    pos.x+=(cible.x-pos.x)*.2;pos.y+=(cible.y-pos.y)*.2;
+    if(Math.abs(cible.x-pos.x)<.01&&Math.abs(cible.y-pos.y)<.01){pos.x=cible.x;pos.y=cible.y;}
+    decor.style.setProperty('--onb-ax',(AVANT*pos.x).toFixed(2)+'px');decor.style.setProperty('--onb-ay',(AVANT*pos.y).toFixed(2)+'px');
+    decor.style.setProperty('--onb-mx',(MILIEU*pos.x).toFixed(2)+'px');decor.style.setProperty('--onb-my',(MILIEU*pos.y).toFixed(2)+'px');
+    if(pos.x!==cible.x||pos.y!==cible.y)raf=requestAnimationFrame(boucle);
+  }
+  function viser(){
+    if(!decor||reduit()){cible.x=cible.y=0;}
+    else{cible.x=borne(drag.x+tilt.x,1);cible.y=borne(tilt.y,1);}
+    if(decor&&!raf)raf=requestAnimationFrame(boucle);
+  }
+  /* Inclinaison : écart à la première mesure, ±20° pour l'amplitude entière. */
+  function incline(e){
+    if(e.gamma==null||e.beta==null)return;
+    if(tilt.g0==null){tilt.g0=e.gamma;tilt.b0=e.beta;}
+    tilt.x=borne((e.gamma-tilt.g0)/20,1);tilt.y=borne((e.beta-tilt.b0)/20,1);viser();
+  }
+  function ecouter(oui){
+    const permis=typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission!=='function';
+    if(oui&&permis&&!ecoute){ecoute=true;tilt.g0=null;addEventListener('deviceorientation',incline);}
+    if(!oui&&ecoute){ecoute=false;removeEventListener('deviceorientation',incline);tilt.x=tilt.y=0;}
+  }
+  /* Glisser entre écrans : le décor suit le doigt (parallaxe), puis l'écran change au-delà de 56 px. Un geste
+     surtout vertical reste un défilement ; aucun glisser pendant le choix rapide d'activité (quickGate). */
+  let geste=null;
+  function gesteDebut(e){
+    if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)||(typeof quickGate!=='undefined'&&quickGate))return;
+    geste={x:e.clientX,y:e.clientY,h:null};
+  }
+  function gesteBouge(e){
+    if(!geste||!e.isPrimary)return;
+    const dx=e.clientX-geste.x,dy=e.clientY-geste.y;
+    if(geste.h==null&&(Math.abs(dx)>10||Math.abs(dy)>10))geste.h=Math.abs(dx)>Math.abs(dy)*1.3;
+    if(geste.h&&!reduit()){drag.x=borne(dx/(innerWidth||390)*1.6,1);viser();}
+  }
+  function gesteFin(e){
+    if(!geste)return;
+    const g=geste;geste=null;drag.x=0;viser();
+    if(!g.h||!e||e.type==='pointercancel')return;
+    const dx=e.clientX-g.x,n=etape();
+    /* Le clic qui suit un glisser ne choisit pas la carte touchée. */
+    const bloque=ev=>{ev.stopPropagation();ev.preventDefault();};
+    addEventListener('click',bloque,{capture:true,once:true});
+    setTimeout(()=>removeEventListener('click',bloque,true),350);
+    if(Math.abs(dx)<56)return;
+    if(dx<0&&n<3)onbNext();else if(dx>0&&n>0)showStep(n-1);
+  }
+  function sync(){
+    if(!onb)return;
+    const passer=document.getElementById('onbPasser');
+    if(passer)passer.hidden=typeof quickGate!=='undefined'&&quickGate;
+    if(!pret||!visible()){ecouter(false);return;}
+    poser();
+    const n=etape(),fixe=reduit();
+    decor.classList.toggle('onb-decor--fixe',fixe);
+    decor.querySelectorAll('.onb-decor__ecran').forEach(e=>e.classList.toggle('onb-decor__ecran--actif',+e.dataset.step===n));
+    charger(n);if(n<3)charger(n+1);
+    ecouter(!fixe&&!document.hidden);
+    viser();
+  }
+  function demarrer(){
+    pret=true;
+    if(!onb)return;
+    new MutationObserver(sync).observe(onb,{attributes:true,attributeFilter:['class','style']});
+    onb.addEventListener('pointerdown',gesteDebut,{passive:true});
+    onb.addEventListener('pointermove',gesteBouge,{passive:true});
+    onb.addEventListener('pointerup',gesteFin,{passive:true});
+    onb.addEventListener('pointercancel',gesteFin,{passive:true});
+    document.addEventListener('visibilitychange',sync);
+    try{matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',sync);}catch(e){}
+    sync();
+  }
+  /* Rien pendant le démarrage : l'onboarding peut paraître un instant avant qu'app.js ne le masque (membre connu). */
+  if(onb){if(window.OceanBoot&&OceanBoot.after&&!OceanBoot.lifted)OceanBoot.after(demarrer);else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);else setTimeout(demarrer,0);}
+  return {pret:true,sync,_etat:()=>({pos:{...pos},cible:{...cible}}),_drag:v=>{drag.x=borne(v,1);viser();},_tilt:(x,y)=>{tilt.x=borne(x,1);tilt.y=borne(y,1);viser();}};
+  })();
+  window.OceanOnbDecor=onbDecor;
 }

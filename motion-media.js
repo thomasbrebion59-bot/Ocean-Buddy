@@ -1,4 +1,4 @@
-/* Clips muets en boucle (assets/motion) : onboarding + bande d’ambiance de l’accueil.
+/* Clips muets en boucle (assets/motion) : bande d’ambiance de l’accueil.
    Règles : jamais de réécriture de l’accueil (une seule insertion absolue, après la levée du rideau),
    posters seuls si mouvement réduit / économie de données / lecture refusée. */
 (() => {
@@ -29,7 +29,7 @@
   function retryOnGesture() {
     if (!blocked || retries >= 1) return;
     blocked = false; retries++;
-    onbSync(); bandSync();
+    bandSync();
   }
   ['pointerdown', 'touchend'].forEach(t => addEventListener(t, retryOnGesture, { passive: true, once: false }));
   const pause = v => { try { v.pause(); } catch (e) {} };
@@ -38,42 +38,9 @@
   function release(v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
   const posterVar = name => `url("${D}${name}.webp")`;
 
-  /* ---------- Onboarding ---------- */
-  const onb = document.getElementById('onb');
-  let layer = null, onbVideo = null;
-  const onbShown = () => !!onb && !onb.classList.contains('hide') && !document.documentElement.classList.contains('ob-onboarded') && onb.style.display !== 'none' && getComputedStyle(onb).display !== 'none';
-  const onbStep = () => { const a = onb.querySelector('.onb-step.active'); return a ? +a.dataset.step : 0; };
-  function onbRemove() {
-    if (onbVideo) { release(onbVideo); onbVideo = null; }
-    if (layer) { layer.remove(); layer = null; }
-  }
-  function onbSync() {
-    if (!onb) return;
-    if (!onbShown()) { onbRemove(); return; }
-    const step = onbStep();
-    if (!layer) {
-      layer = document.createElement('div'); layer.className = 'mm-layer'; layer.setAttribute('aria-hidden', 'true');
-      layer.style.setProperty('--mm-poster', posterVar('c2-vague-or'));
-      onb.insertBefore(layer, onb.firstChild);
-    }
-    if (step === 0 && motionOK() && !document.hidden) {
-      if (!onbVideo) { onbVideo = makeVideo('c2-vague-or'); layer.appendChild(onbVideo); }
-      if (onbVideo.paused) { const v = onbVideo; play(v, () => { if (onbVideo === v) onbVideo = null; }); }
-    } else if (onbVideo) {
-      if (!motionOK()) { release(onbVideo); onbVideo.remove(); onbVideo = null; } else pause(onbVideo);
-    }
-  }
-  /* Rien pendant le démarrage : l’onboarding peut paraître visible un instant avant qu’app.js ne le masque
-     (retour d’un utilisateur connu) ; la vidéo ne se charge qu’après la levée du rideau. */
-  function onbStart() {
-    new MutationObserver(onbSync).observe(onb, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
-    onbSync();
-    document.addEventListener('visibilitychange', () => { retries = 0; onbSync(); });
-    addEventListener('pageshow', onbSync);
-  }
-  if (onb) {
-    if (window.OceanBoot && OceanBoot.after && !OceanBoot.lifted) OceanBoot.after(onbStart); else onbStart();
-  }
+  /* Onboarding : son décor peint en couches est posé par onboarding.js (lot H, DIRECTION.md § 7.10) ; plus de clip ici.
+     onboarding.js ne pose que des déclarations au chargement : son démarrage est lancé d'ici, après app.js. */
+  if (typeof window.onbDecorDemarrer === 'function') window.onbDecorDemarrer();
 
   /* ---------- Accueil : bande ambiante ---------- */
   const home = document.getElementById('home');
@@ -107,5 +74,5 @@
     if (window.OceanBoot && !OceanBoot.lifted) addEventListener('ocean:home-ready', go, { once: true });
     else go();
   }
-  if (mq && mq.addEventListener) mq.addEventListener('change', () => { onbSync(); bandSync(); });
+  if (mq && mq.addEventListener) mq.addEventListener('change', bandSync);
 })();

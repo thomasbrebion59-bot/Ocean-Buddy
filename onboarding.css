@@ -1,3 +1,63 @@
 /* @creme-tokens */
 /* Lot H : styles des 4 écrans d’onboarding (DIRECTION.md § 7.10).
-   Posé vide par le lot 0a (DIRECTION.md § 9.1) : chargé à sa place dans index.html, il ne contient encore aucune règle. */
+   Décor peint en couches (.onb-decor, posé par onboarding.js) : fond fixe, milieu et avant en parallaxe. Tout est en
+   position fixe derrière les écrans : rien ne pousse la page. Aucune couleur en dur : jetons seulement. */
+
+/* La toile : 1498 × 2688, couvre l’écran (comme object-fit: cover), centrée. */
+#onb .onb-decor{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--ob-voile)}
+#onb .onb-decor__ecran{position:absolute;inset:0;opacity:0;transition:opacity 420ms var(--ob-ease-out,ease-out)}
+#onb .onb-decor__ecran--actif{opacity:1}
+#onb .onb-decor__toile{position:absolute;left:50%;top:50%;width:max(100%,calc(100dvh * 1498 / 2688));aspect-ratio:1498/2688;translate:-50% -50%}
+#onb .onb-decor__toile img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+#onb .onb-decor__toile img:not([src]){visibility:hidden}
+#onb .onb-decor__fond,#onb .onb-decor__scene{inset:0;width:100%;height:100%}
+/* Milieu et avant : 1530 × 2720, 16 px de peinture de plus sur chaque bord, posés à -16 px de la même échelle. */
+#onb :is(.onb-decor__avant,.onb-decor__milieu){left:calc(-16 / 1498 * 100%);top:calc(-16 / 2688 * 100%);width:calc(1530 / 1498 * 100%);height:calc(2720 / 2688 * 100%);will-change:translate}
+#onb .onb-decor__avant{translate:var(--onb-ax,0px) var(--onb-ay,0px)}
+#onb .onb-decor__milieu{translate:var(--onb-mx,0px) var(--onb-my,0px)}
+#onb .onb-decor__scene{display:none}
+#onb .onb-decor--fixe .onb-decor__scene{display:block}
+#onb .onb-decor--fixe :is(.onb-decor__fond,.onb-decor__milieu,.onb-decor__avant){display:none}
+/* Voile : le haut (titre) et le bas (bouton) plus sombres, le milieu laisse voir la scène. */
+#onb .onb-decor__voile{position:absolute;inset:0;background:linear-gradient(180deg,
+  color-mix(in srgb,var(--ob-voile) 50%,transparent) 0,color-mix(in srgb,var(--ob-voile) 8%,transparent) 30%,
+  color-mix(in srgb,var(--ob-voile) 10%,transparent) 46%,color-mix(in srgb,var(--ob-voile) 62%,transparent) 64%,color-mix(in srgb,var(--ob-voile) 86%,transparent) 100%)}
+/* Écran 4 : le texte est au milieu, sur l'eau claire ; le voile se pose derrière lui et laisse le récif du bas. */
+#onb:has(.onb-step.active[data-step="3"]) .onb-decor__voile{background:linear-gradient(180deg,
+  color-mix(in srgb,var(--ob-voile) 45%,transparent) 0,color-mix(in srgb,var(--ob-voile) 30%,transparent) 30%,
+  color-mix(in srgb,var(--ob-voile) 62%,transparent) 50%,color-mix(in srgb,var(--ob-voile) 30%,transparent) 68%,color-mix(in srgb,var(--ob-voile) 55%,transparent) 100%)}
+/* Écrans à choisir (sports, niveau) : la grille couvre la scène, le voile s’épaissit pour la lecture. */
+#onb:has(.onb-step.active:is([data-step="1"],[data-step="2"])) .onb-decor__voile{background:linear-gradient(180deg,
+  color-mix(in srgb,var(--ob-voile) 62%,transparent) 0,color-mix(in srgb,var(--ob-voile) 38%,transparent) 40%,color-mix(in srgb,var(--ob-voile) 78%,transparent) 100%)}
+
+/* Les écrans passent devant le décor ; le fond propre de #onb laisse la place à la peinture. */
+html[data-ambiance] .ocean-v2 #onb.onb--decor,html .ocean-v2 #onb.onb--decor{background:var(--ob-voile);background-image:none}
+#onb.onb--decor{touch-action:pan-y}
+#onb.onb--decor>.onb-step{position:relative;z-index:1}
+#onb.onb--decor>#onbBubbles{display:none}
+/* Texte sable sur la peinture, dans les deux ambiances (zone d’immersion, § 7.10), sans plaque derrière. */
+html[data-ambiance] #onb.onb--decor .onb-step :is(.onb-kicker,h1,h2,.tag){color:var(--ob-sable)!important;text-shadow:0 1px 12px color-mix(in srgb,var(--ob-voile) 70%,transparent)}
+html[data-ambiance] #onb.onb--decor .onb-step :is(.onb-kicker,h1,h2,.tag)::before{content:none!important}
+html[data-ambiance] .ocean-v2 #onb.onb--decor .onb-step h1 .o{color:var(--ob-nl-corail-texte)}
+html[data-ambiance] .ocean-v2 #onb.onb--decor .dots span{background:color-mix(in srgb,var(--ob-sable) 40%,transparent)!important}
+html[data-ambiance] .ocean-v2 #onb.onb--decor .dots span.on{background:var(--ob-sable)!important}
+
+/* « Passer » : pastille sur verre 66 % (sable), en haut à droite de chaque écran, cible de 44 px. */
+#onb .onb-passer{position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top,0px));right:14px;min-width:44px;min-height:44px;padding:0 18px;
+  border:0;border-radius:999px;background:var(--ob-verre);color:var(--ob-sable);font:600 15px/44px var(--ob-texte,inherit);cursor:pointer;
+  -webkit-backdrop-filter:var(--ob-flou-verre);backdrop-filter:var(--ob-flou-verre);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ob-sable) 18%,transparent)}
+#onb .onb-passer[hidden]{display:none}
+#onb .onb-passer:focus-visible{outline:2px solid var(--ob-sable);outline-offset:2px}
+#onb.hide .onb-passer{display:none}
+
+/* Écran 1 : le titre et le bouton descendent dans le bas sombre de la peinture (réservé au texte, manifeste des décors),
+   le logo reste dans le ciel du haut ; la scène se voit entre les deux. */
+html .ocean-v2 #onb.onb--decor .onb-step[data-step="0"] .onb-kicker{margin-top:auto}
+html .ocean-v2 #onb.onb--decor .onb-step[data-step="0"] .dots{margin-top:18px!important}
+/* Les écrans suivants commencent sous « Passer ». */
+html .ocean-v2 #onb.onb--decor .onb-step.active:not([data-step="0"]){padding-top:calc(44px + env(safe-area-inset-top,0px))}
+/* « Près de moi » : verre et texte sable sur la peinture. */
+html[data-ambiance] .ocean-v2 #onb.onb--decor .onb-near{background:var(--ob-verre)!important;color:var(--ob-sable)!important;border-color:color-mix(in srgb,var(--ob-sable) 22%,transparent)!important}
+
+@media (prefers-reduced-motion:reduce){#onb .onb-decor__ecran{transition:opacity 140ms linear}}
+body.reduce-motion #onb .onb-decor__ecran{transition:opacity 140ms linear}

@@ -110,7 +110,7 @@ html[data-ambiance=soleil]:root,html[data-ambiance=soleil] #onb[data-act]{
   color-scheme:light
 }
 /* Zones d’immersion en Plein soleil : le lagon nuit de l’affiche. */
-html[data-ambiance=soleil] .ob-immersion{
+html[data-ambiance=soleil] .ob-immersion,html[data-ambiance=soleil] #onb.ob-immersion{
   --ob-fond:#163f46;--ob-carte:#1f5c64;--ob-carte-2:#2a6d74;--ob-encre:#f7ecd6;--ob-encre-2:#c9d6cf;--ob-ligne:#8fb0ab;--ob-ligne-teinte:#8fb0ab;
   --ob-filet:color-mix(in srgb,#f7ecd6 14%,transparent);--ob-lagon-texte:#9ad3cc;--ob-corail-texte:#f4a588;--ob-soleil-texte:#ecc08a;--t-sun-texte:#ecc08a;--t-acc-texte:#ecc08a;--ob-danger:#ff9a8e;--ob-ok:#8fd8a8;
   --ob-ombre:color-mix(in srgb,#000000 40%,transparent);--ob-sur-actif:#163f46;--ob-sport:color-mix(in srgb,var(--ob-sport-nuit) 55%,#f7ecd6);
