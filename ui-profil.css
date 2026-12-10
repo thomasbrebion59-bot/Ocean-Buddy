@@ -118,7 +118,7 @@
    pays visité, une case en pointillé dit comment gagner le premier. Hauteur réservée : une ligne. Rien n’est rogné :
    un tampon qui se pose dépasse un instant de sa place. */
 .ocean-v2 .pv-stamps{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:46px;margin:-2px 0 -3px;padding:13px 2px 3px;border-top:1px solid var(--ui-hair);box-sizing:border-box}
-.ocean-v2 .pv-stamp{display:inline-flex;align-items:center;min-width:0;max-width:100%;height:30px;padding:0 11px;box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--t-main-texte) 60%,transparent);border-radius:9px;color:var(--t-main-texte);font:700 13.5px/1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocean-v2 .pv-stamp{display:inline-flex;align-items:center;min-width:0;max-width:100%;height:30px;padding:0 11px;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--t-main-texte) 60%,transparent);border-radius:9px;color:var(--t-main-texte);font:700 13.5px/1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ocean-v2 .pv-stamp:nth-child(3n+1){rotate:-2.5deg}
 .ocean-v2 .pv-stamp:nth-child(3n+2){rotate:1.5deg}
 .ocean-v2 .pv-stamp:nth-child(3n){rotate:-1deg}
@@ -192,3 +192,6 @@
 .ocean-v2.reduce-motion :is(.pv-avatar,.pv-spot,.pv-tile,.pv-tile-art>img,.pv-pass,.pv-seg>button,.pv-seg-ink,.pv-tabs>button,.pv-chrome-title),.ocean-v2.reduce-motion .pv-tabs>button::after{transition:none}
 .ocean-v2.reduce-motion :is(.pv-avatar,.pv-spot,.pv-tile,.pv-pass):active,.ocean-v2.reduce-motion .pv-tile:hover .pv-tile-art>img{transform:none}
 .ocean-v2.reduce-motion .pv-wait{opacity:1}
+/* Passeport vierge : pas de « 0 » (kit § 4.11), le tampon dit comment commencer. Compteurs d'onglet vides masqués. */
+.ocean-v2 .pv-pass.is-vierge .pv-nums{display:none}
+.ocean-v2 #pvTabs b:empty{display:none}

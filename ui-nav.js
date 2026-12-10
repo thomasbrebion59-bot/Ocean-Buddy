@@ -71,7 +71,7 @@
   }
   function renderSpots(m){
     const favN=$('#pvFavN'),beenN=$('#pvBeenN'),host=$('#pvSpots');if(!host)return;
-    if(favN)favN.textContent=m.fav.length;if(beenN)beenN.textContent=m.been.length;
+    /* Jamais « 0 » (kit § 4.11) : un onglet vide n'affiche pas de compteur. */if(favN)favN.textContent=m.fav.length||'';if(beenN)beenN.textContent=m.been.length||'';
     /* Une session vient d’être notée : la liste des spots visités se montre d’elle-même. */
     if(lastBeen>=0&&m.been.length>lastBeen)tab='been';
     else if(!tabChosen&&lastBeen<0)tab=!m.fav.length&&m.been.length?'been':'fav';
@@ -125,6 +125,8 @@
   function setNums(v){for(const k in NUM){const el=$(NUM[k]);if(el&&el.textContent!==String(v[k]))el.textContent=v[k];}}
   function renderPass(m){
     target={countries:m.countries,spots:m.been.length,trophies:m.trophies};
+    /* Jamais « 0 pays, 0 spot, 0 trophée » (kit § 4.11) : passeport vierge, les chiffres laissent la place au tampon « Note ta première session ». */
+    $('#pvPass')?.classList.toggle('is-vierge',!target.countries&&!target.spots&&!target.trophies);
     /* Libellés au singulier ou au pluriel. En français, zéro et un restent au singulier (« 0 spot ») et « pays » ne
        change pas ; en anglais et en espagnol, seul un est au singulier (« 0 spots », « 1 country ») : la clé
        « un seul pays », jamais affichée en français, porte ce singulier. */

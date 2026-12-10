@@ -159,9 +159,10 @@
       });
       D.addEventListener('ocean:recherche-vide', e => react('reflechit', { ancre: e.detail && e.detail.ancre }));
       D.addEventListener('ocean:home-ready', () => scanner());
-      /* content et inquiet préchargés au repos après l'accueil (§ 6.3) : le premier geste n'attend pas le réseau. */
+      /* content et inquiet préchargés au repos après l'accueil (§ 6.3) : le premier geste n'attend pas le réseau ; jamais en économie de données. */
       const precharger = () => (W.requestIdleCallback || (f => W.setTimeout(f, 1200)))(() => {
-        if (reduit() || !W.OBKit || !W.OBKit.poulpyBoucle || !W.fetch) return;
+        /* Économie de données demandée (navigator.connection.saveData) : rien n'est préchargé, comme motion-media.js. */
+        if (reduit() || !W.OBKit || !W.OBKit.poulpyBoucle || !W.fetch || (W.navigator && W.navigator.connection && W.navigator.connection.saveData)) return;
         ['content', 'inquiet'].forEach(n => { const u = W.OBKit.poulpyBoucle(n); if (u) W.fetch(u).then(r => r.blob()).catch(() => {}); });
       }, { timeout: 4000 });
       W.addEventListener && W.addEventListener('ocean:home-ready', precharger, { once: true });

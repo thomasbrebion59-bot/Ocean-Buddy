@@ -63,6 +63,8 @@
 .ocean-v2 #chatSheet .msg.user{max-width:86%}
 .ocean-v2 #chatSheet .msg-av{width:32px;height:32px;flex:0 0 32px;align-self:flex-start;margin-top:2px;background:var(--t-deep);box-shadow:none;border-radius:50%}
 .ocean-v2 #chatSheet .msg-av svg{width:32px;height:32px}
+/* Jamais deux Poulpy (§ 6.1, recette DA) : quand la tête de la feuille porte le Poulpy vivant, les bulles n'ont plus d'avatar. */
+.ocean-v2 #chatSheet:has(.chat-head .ob-chat__av-vivant) .msg-av{display:none}
 .ocean-v2 #chatSheet .pc-stack{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .ocean-v2 #chatSheet .bubble2{max-width:100%;padding:12px 14px;border:1px solid var(--t-line);border-radius:6px 18px 18px 18px;background:var(--t-card);color:var(--t-ink);
   font-size:15px;line-height:1.5;font-weight:500;box-shadow:none;overflow-wrap:anywhere}
