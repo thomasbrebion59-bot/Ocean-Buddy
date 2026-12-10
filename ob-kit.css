@@ -278,10 +278,11 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 
 /* ---------- État vide illustré (§ 4.11) et état d'erreur (§ 4.12) ---------- */
 .ob-vide{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 var(--ob-marge)}
-.ob-vide__scene{position:relative;margin-bottom:26px}
+.ob-vide__scene{position:relative;margin-bottom:4px}
 .ob-vide__img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--ob-r-carte);background:var(--ob-carte-2);box-shadow:0 12px 30px var(--ob-ombre-page)}
-/* Poulpy posé par-dessus, débordant du coin bas droit : la scène reste intacte, Poulpy aussi (jamais redessiné). */
-.ob-vide__poulpy{position:absolute;right:-6px;bottom:-30px;width:96px;height:96px;object-fit:contain;animation:ob-kit-respire 4s ease-in-out infinite paused;transform-origin:50% 90%}
+/* Poulpy DANS la scène (recette DA : posé en débord du coin, il faisait autocollant) : sur le sol peint du premier plan,
+   à 14 px des bords, avec son ombre portée sur la peinture ; la scène reste intacte, Poulpy aussi (jamais redessiné). */
+.ob-vide__poulpy{position:absolute;right:14px;bottom:10px;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 8px 10px color-mix(in srgb,var(--ob-voile) 55%,transparent));animation:ob-kit-respire 4s ease-in-out infinite paused;transform-origin:50% 90%}
 /* Respiration de Poulpy (§ 5.6) : seulement à l'écran et l'app au premier plan (.ob-vu, OBKit.vivant). */
 .ob-vide__poulpy.ob-vu{animation-play-state:running}
 @keyframes ob-kit-respire{50%{scale:1.02}}
@@ -292,7 +293,7 @@ video.ob-vide__poulpy{animation:none}
 .ob-vide__img{height:auto}
 /* Réaction jouée par sa boucle (poulpy.js) : posée exactement sur l'image du Poulpy, en position absolue (rien ne bouge). */
 .ob-poulpy-reaction{position:absolute;z-index:1;margin:0;pointer-events:none;object-fit:contain;box-sizing:border-box}
-.ob-vide__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);color:var(--ob-encre);text-wrap:balance;padding-right:72px}
+.ob-vide__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);color:var(--ob-encre);text-wrap:balance}
 .ob-vide__titre em,.ob-feuille__titre em{font-style:italic;color:var(--ob-corail-texte)}
 .ob-immersion :is(.ob-vide__titre,.ob-feuille__titre) em,html[data-theme="nuit"] :is(.ob-vide__titre,.ob-feuille__titre) em{color:var(--ob-soleil)}
 .ob-vide__phrase{margin:0;font:400 var(--ob-fs-texte)/var(--ob-lh-texte) var(--ob-texte);color:var(--ob-encre-2);text-wrap:pretty}
@@ -384,12 +385,13 @@ video.ob-vide__poulpy{animation:none}
 .ob-horsligne--sans-poulpy .ob-horsligne__corps{padding-left:16px}
 .ob-horsligne--retour .ob-horsligne__z{display:none}
 .ob-horsligne__nuage{display:none;flex:none}
-/* Réduite : un médaillon de 28 px, nuage barré, qu'on touche pour rouvrir. La cible de 44 px est portée par un ::after
+/* Réduite : un médaillon de 32 px cerclé de sable (lisible sur la photo comme sur le bleu nuit), nuage barré, qu'on touche pour rouvrir. La cible de 44 px est portée par un ::after
    transparent centré ; ob-kit.js choisit une place où elle ne croise aucun élément touchable. */
-.ob-horsligne--mini .ob-horsligne__corps{position:relative;width:28px;min-width:28px;height:28px;min-height:28px;padding:0;justify-content:center;border-radius:50%;cursor:pointer}
+.ob-horsligne--mini .ob-horsligne__corps{position:relative;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;justify-content:center;border-radius:50%;cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ob-sable) 55%,transparent),0 6px 16px var(--ob-ombre-page)}
 .ob-horsligne--mini .ob-horsligne__corps::after{content:"";position:absolute;left:50%;top:50%;width:var(--ob-cible);height:var(--ob-cible);translate:-50% -50%}
 .ob-horsligne--mini :is(.ob-horsligne__textes,.ob-horsligne__poulpy){display:none}
-.ob-horsligne--mini .ob-horsligne__nuage{display:block;width:18px;height:18px}
+.ob-horsligne--mini .ob-horsligne__nuage{display:block;width:20px;height:20px}
 .ob-horsligne__corps:focus-visible{outline:3px solid var(--ob-soleil);outline-offset:2px}
 /* L'ancienne étiquette « Hors connexion » de polish.css est remplacée par la pilule (une seule dans toute l'app). */
 body.is-offline .app-chrome::after{display:none!important}

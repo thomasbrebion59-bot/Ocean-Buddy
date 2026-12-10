@@ -462,7 +462,7 @@
   }
   /* poulpyJoue(img, nom, repli) : la réaction jouée par la boucle de la pose (§ 6.4), sur l'image d'un Poulpy déjà à l'écran
      (bouton de la barre, médaillon d'un toast, mini-Poulpy). Une vidéo posée exactement sur l'image (position absolue,
-     même boîte, même disque de fond), jouée une fois, au plus 2,6 s, puis retirée : l'image revient. Si elle ne démarre
+     même boîte, même disque de fond), jouée une fois jusqu'au bout (5 s au plus), puis retirée : l'image revient. Si elle ne démarre
      pas dans les 700 ms (premier chargement, lecture refusée), elle est retirée et repli() joue le mouvement CSS.
      Rend false (rien n'est posé) sans boucle pour ce nom ou avec « réduire les animations ». */
   var jeuEnCours = null;
@@ -489,7 +489,8 @@
     v.addEventListener('playing', function () { if (fini) return; parti = true; img.style.visibility = 'hidden'; });
     v.addEventListener('ended', finir);
     t1 = W.setTimeout(rate, 700);
-    t2 = W.setTimeout(finir, 2600);
+    /* Jouée jusqu'au bout (ended) : les boucles durent environ 4,2 s ; 5 s est un filet si « ended » ne vient pas. */
+    t2 = W.setTimeout(finir, 5000);
     var pr; try { pr = v.play(); } catch (e) { pr = null; }
     if (pr && pr.catch) pr.catch(rate);
     return true;
@@ -566,6 +567,9 @@
         (texte(d.saison) ? '<p class="ob-erreur__saison">' + esc(mot('saison', [d.saison])) + '</p>' : '') + '</div>';
     }
     var a = Object.assign({ genre: 'secondaire', texte: mot('reessayer') }, d.action || {});
+    /* Pleine page (erreur({ scene: true, titre, phrase, action })) : la scène peinte assets/etats/erreur.webp (la cabane)
+       et Poulpy inquiet, comme les états vides ; sinon la ligne compacte. */
+    if (d.scene) return '<div role="alert">' + vide({ scene: 'erreur', titre: texte(d.titre) || texte(d.phrase) || mot('erreur'), phrase: texte(d.titre) ? d.phrase : '', action: Object.assign({}, a, { genre: 'principal' }) }) + '</div>';
     return '<div class="ob-erreur" role="alert">' + poulpyVivant('inquiet', { taille: 56, classe: 'ob-erreur__poulpy', present: true }) +
       '<div class="ob-erreur__corps"><p class="ob-erreur__phrase">' + esc(texte(d.phrase) || mot('erreur')) + '</p>' + btn(a) + '</div></div>';
   }
@@ -894,6 +898,10 @@
      translate seulement (aucun décalage de mise en page). Elle se replace au changement d'écran et à la fin d'un
      défilement. Jamais deux Poulpy à l'écran (§ 6.1) : quand le bouton flottant est visible, la pilule n'a pas le sien. */
   var pil = null, pilMin = 0, pilEtat = '';
+  /* Annonce (recette DA : la pilule naissait réduite, sans texte, et un appui ne la dépliait pas) : à une coupure en
+     cours de session, ou quand on touche le médaillon, la pilule se déplie PAR-DESSUS l'écran, centrée sous la barre
+     d'état, comme un toast, pendant PIL_ANNONCE ms ; puis elle redevient le médaillon placé dans une zone libre. */
+  var pilAnnonce = false, PIL_ANNONCE = 4000;
   function dernierReleve() {
     var m = lireJson('ob_conditions_v1') || {}, max = 0;
     Object.keys(m).forEach(function (k) { var a = m[k] && +m[k].at; if (isFinite(a) && a > max) max = a; });
@@ -1016,6 +1024,8 @@
     var p = pil; if (!p || p.hidden) return;
     var gen = ++pilGen, essais = 0;
     p.setAttribute('data-place', 'attente');
+    /* En annonce, la place n'est pas définitive : « stable » ne vient qu'avec le médaillon (ou la bande réservée). */
+    if (pilAnnonce) return;
     W.clearTimeout(pilVerif);
     var vivant = function () { return gen === pilGen && pil && !pil.hidden; };
     var etape = function () {
@@ -1043,9 +1053,9 @@
     if (!w || !h) return;
     var obs = obstacles(top + 140), x, y, ok = false;
     if (!mini) {
-      /* Dépliée : centrée, dans la bande réservée (4 px sous la barre d'état). */
+      /* Dépliée : centrée, dans la bande réservée (4 px sous la barre d'état) ; en annonce, par-dessus, quoi qu'il y ait. */
       x = Math.round((vw - w) / 2); y = Math.round(top + 4);
-      ok = libre(obs, x, y, w, h, 4, 0);
+      ok = pilAnnonce || libre(obs, x, y, w, h, 4, 0);
       if (!ok) { p.classList.add('ob-horsligne--mini'); textePilule(); return; }
     } else {
       var cible = Math.max(0, (44 - Math.min(w, h)) / 2);
@@ -1088,10 +1098,11 @@
   function reserveAuDemarrage() { return !!D && D.documentElement.classList.contains('ob-hors-boot'); }
   function deplier() {
     if (!pil) return;
+    pilAnnonce = true;
     pil.classList.remove('ob-horsligne--mini'); textePilule();
-    W.clearTimeout(pilMin); pilMin = W.setTimeout(replier, 6000);
+    W.clearTimeout(pilMin); pilMin = W.setTimeout(replier, PIL_ANNONCE);
   }
-  function replier() { if (pil && pilEtat === 'hors') { pil.classList.add('ob-horsligne--mini'); textePilule(); } }
+  function replier() { if (pil && pilEtat === 'hors') { pilAnnonce = false; pil.classList.add('ob-horsligne--mini'); textePilule(); } }
   function poulpyDort(on) {
     var f = D && D.querySelector('.tab-poulpy');
     if (f) f.classList.toggle('ob-poulpy--endormi', !!on);
@@ -1103,22 +1114,24 @@
     pilEtat = 'hors';
     /* Dépliée seulement si la bande de 44 px a été réservée avant le rideau (html.ob-hors-boot) ; sinon le médaillon. */
     var deplie = !!auDemarrage && reserveAuDemarrage();
-    pilule().classList.toggle('ob-horsligne--mini', !deplie);
+    /* Coupure en cours de session : l'annonce dépliée par-dessus, puis le médaillon. */
+    pilAnnonce = !deplie;
+    pilule().classList.remove('ob-horsligne--mini');
     montrer();
     poulpyDort(true);
-    W.clearTimeout(pilMin); if (deplie) pilMin = W.setTimeout(replier, 6000);
+    W.clearTimeout(pilMin); pilMin = W.setTimeout(replier, deplie ? 6000 : PIL_ANNONCE);
     if (!auDemarrage) emettre('ocean:reseau', { enLigne: false });
   }
   function passeEn() {
     if (!D || !D.body) return;
     D.body.classList.remove('is-offline');
     poulpyDort(false);
-    W.clearTimeout(pilMin);
+    W.clearTimeout(pilMin); pilAnnonce = false;
     if (pilEtat !== 'hors') return;
-    /* « De retour en ligne » : dépliée seulement dans la bande réservée ; sinon le médaillon sort simplement. */
-    if (!reserveAuDemarrage()) { pilEtat = ''; cacher(); emettre('ocean:reseau', { enLigne: true }); vider(); return; }
+    /* « De retour en ligne » : 2 s, dans la bande réservée au démarrage, sinon en annonce par-dessus l'écran. */
+    pilAnnonce = !reserveAuDemarrage();
     pilEtat = 'retour'; pil.classList.remove('ob-horsligne--mini'); montrer();
-    pilMin = W.setTimeout(function () { pilEtat = ''; cacher(); }, 2000);
+    pilMin = W.setTimeout(function () { pilEtat = ''; pilAnnonce = false; cacher(); }, 2000);
     emettre('ocean:reseau', { enLigne: true });
     vider();
   }
