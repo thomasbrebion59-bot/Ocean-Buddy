@@ -270,6 +270,8 @@ html.ob-hors-boot{--as-top:calc(env(safe-area-inset-top,0px) + 44px)}
   body.explore-immersive .ocean-v2 #spotMapWrap.omap.is-globe,body.ocean-v2.explore-immersive #spotMapWrap.omap.is-globe{background:var(--as-page)!important}
   body.explore-immersive .omap.is-globe:not(.is-map) .omap-stage{background:radial-gradient(62% 40% at 50% 54%,color-mix(in srgb,var(--t-sun) 14%,var(--as-page)) 0%,var(--as-page) 72%)}
   body.explore-immersive .omap-ctrls{top:calc(var(--exl-head-h,230px) + 10px)}
+  /* Vue vide de la planète : sous l’en-tête d’Explorer (--exl-head-h) et à gauche de la colonne des commandes (42 px + 2 × 10 px), sans rien recouvrir. */
+  body.explore-immersive .omap-empty{top:calc(var(--exl-head-h,230px) + 10px);inset-inline:10px 62px;width:auto;transform:none}
   body.explore-immersive .omap:not(.is-map) .omap-ctrls>button{background:var(--t-card)!important;color:var(--t-ink)!important;border-color:var(--t-line);box-shadow:0 6px 16px -10px color-mix(in srgb,var(--t-shadow) 45%,transparent)!important}
   body.explore-immersive .omap:not(.is-map) .omap-ctrls.more-open>[data-ex-more]{background:var(--t-ink)!important;color:var(--t-card)!important}
   body.explore-immersive .omap:not(.is-map) .omap-status{background:var(--t-card);color:var(--t-ink)}

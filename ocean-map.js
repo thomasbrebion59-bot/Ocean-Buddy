@@ -935,7 +935,11 @@
     }
     worldState(true);
     empty.hidden=rows.length>0;
-    if(!rows.length){empty.innerHTML='<b>Aucun spot avec ces filtres</b><p>Essaie une autre activité ou un autre niveau.</p><button type="button">Réinitialiser les filtres</button>';empty.querySelector('button').onclick=reset;}
+    /* Vue vide : après une recherche par mot, le message parle de la recherche ; sinon, des filtres. */
+    if(!rows.length){const q=typeof currentSearch==='string'?currentSearch.trim():'';
+      if(q){empty.innerHTML='<b></b><p>Vérifie l’orthographe ou cherche un pays, une ville ou une région.</p><button type="button">Effacer la recherche</button>';empty.querySelector('b').textContent=`Aucun spot pour « ${q} »`;}
+      else empty.innerHTML='<b>Aucun spot avec ces filtres</b><p>Essaie une autre activité ou un autre niveau.</p><button type="button">Réinitialiser les filtres</button>';
+      empty.querySelector('button').onclick=reset;}
   }
 
   /* ---------- Liste de la zone visible ---------- */
