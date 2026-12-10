@@ -1197,6 +1197,8 @@ function conditionsWait(s){
 }
 /* Un seul bouton « Réessayer » dans la fiche (OceanBefore.oneRetry) : il relance aussi les conditions du moment si elles ont échoué. */
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-weather-retry]')&&nowTry&&nowFailed)nowTry.again();});
+/* Retour du réseau : les conditions du moment qui avaient échoué hors ligne sont redemandées d'elles-mêmes. */
+if(typeof window.addEventListener==='function')window.addEventListener('online',()=>{if(nowTry&&nowFailed)nowTry.again();});
 /* Affiche ce que les réponses contiennent ; renvoie false quand il n’y a aucune donnée (rien n’est alors touché). */
 function showConditions(s,w,mar){
   const wc=w.current||{},mc=mar.current||{};

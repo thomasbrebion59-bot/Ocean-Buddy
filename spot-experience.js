@@ -427,13 +427,14 @@
        une flèche « vers l’est » y contredisait les traits de vent. La direction reste écrite (« O »), le sens terre ou mer
        est dit en toutes lettres et montré par les traits. */
     const arrow = '';
+    /* Valeur absente : le tiret seul, jamais « — m » (recette DA). */
     const upTo = (shown, max, unit) => (now && max != null && shown !== max ? `<span class="sc-sub sc-max">${esc(`jusqu’à ${max} ${unit} aujourd’hui`)}</span>` : '');
     const airNow = d.tmax != null ? String(uc('temp', d.tmax).v) : '—', waveNow = h != null ? un(uc('length', h)) : '—';
     const tU = uc('temp', 0).unit, lU = uc('length', 0).unit, wU = uc('wind', 0).unit, windNow = d.wind != null ? un(uc('wind', d.wind)) : null;
     const first = inland
-      ? `<div class="sc-read"><span class="sc-lab">${now ? 'Air' : 'Air, au plus chaud'}</span><span class="sc-val"><b class="fx-num">${airNow}</b><span class="fx-unit">${tU}</span></span>${upTo(airNow, top && top.tmax != null ? String(uc('temp', top.tmax).v) : null, tU)}</div>`
-      : `<div class="sc-read"><span class="sc-lab">${now ? 'Houle' : 'Houle, au plus haut'}</span><span class="sc-val"><b class="fx-num">${waveNow}</b><span class="fx-unit">${lU}</span></span>${per ? `<span class="sc-sub">${esc(`une vague toutes les ${Math.round(per)} s`)}</span>` : ''}${upTo(waveNow, top && top.wave != null ? un(uc('length', top.wave)) : null, lU)}</div>`;
-    const wind = `<div class="sc-read sc-read-wind"><span class="sc-lab">${now ? 'Vent' : 'Vent, au plus fort'}</span><span class="sc-val"><b class="fx-num">${windNow != null ? windNow : '—'}</b><span class="fx-unit">${wU}</span>${arrow}<span class="fx-unit">${esc(direction(d.windDir))}</span></span>${side ? `<span class="sc-sub">${esc(SIDE_LABEL[side])}</span>` : ''}${upTo(windNow != null ? windNow : '—', top && top.wind != null ? un(uc('wind', top.wind)) : null, wU)}</div>`;
+      ? `<div class="sc-read"><span class="sc-lab">${now ? 'Air' : 'Air, au plus chaud'}</span><span class="sc-val"><b class="fx-num">${airNow}</b>${airNow !== '—' ? `<span class="fx-unit">${tU}</span>` : ''}</span>${upTo(airNow, top && top.tmax != null ? String(uc('temp', top.tmax).v) : null, tU)}</div>`
+      : `<div class="sc-read"><span class="sc-lab">${now ? 'Houle' : 'Houle, au plus haut'}</span><span class="sc-val"><b class="fx-num">${waveNow}</b>${waveNow !== '—' ? `<span class="fx-unit">${lU}</span>` : ''}</span>${per ? `<span class="sc-sub">${esc(`une vague toutes les ${Math.round(per)} s`)}</span>` : ''}${upTo(waveNow, top && top.wave != null ? un(uc('length', top.wave)) : null, lU)}</div>`;
+    const wind = `<div class="sc-read sc-read-wind"><span class="sc-lab">${now ? 'Vent' : 'Vent, au plus fort'}</span><span class="sc-val"><b class="fx-num">${windNow != null ? windNow : '—'}</b>${windNow != null ? `<span class="fx-unit">${wU}</span>` : ''}${arrow}<span class="fx-unit">${esc(direction(d.windDir))}</span></span>${side ? `<span class="sc-sub">${esc(SIDE_LABEL[side])}</span>` : ''}${upTo(windNow != null ? windNow : '—', top && top.wind != null ? un(uc('wind', top.wind)) : null, wU)}</div>`;
     sc.dataset.now = now ? '1' : '0';
     sc.querySelector('.sc-now').innerHTML = `<span class="sc-day">${esc(now ? 'Maintenant' : dayName(d.date, i))}</span>${first}${wind}`;
     host.querySelectorAll('[data-scene-day]').forEach(b => { const on = +b.dataset.sceneDay === i; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-on', on); });
@@ -492,6 +493,10 @@
      La houle reste facultative (sans elle, la semaine s’affiche sans vagues, comme avant). La fiche reste utilisable. */
   const WEEK_LOADING = '<div class="spot-week-loading"><i></i><span>Chargement de la météo du spot…</span></div>';
   const WEEK_FAILED = '<div class="spot-week-loading is-failed"><span>Prévision indisponible pour le moment</span><button type="button" class="ob-retry" data-weather-retry="week">Réessayer</button></div>';
+  /* Hors ligne (recette DA : « indisponible » trois fois et un « Réessayer » sans réseau) : une phrase qui dit pourquoi,
+     sans bouton ; la pilule du kit dit le reste. */
+  const WEEK_HORS_LIGNE = '<div class="spot-week-loading is-failed is-offline"><span>Hors ligne : la prévision reviendra avec le réseau.</span></div>';
+  const horsLigne = () => typeof navigator !== 'undefined' && navigator.onLine === false;
   let weekTry = null, weekFailed = false;
   const HOURLY = 'temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,precipitation,precipitation_probability,is_day';
   const DAILY = 'temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,weather_code,sunrise,sunset';
@@ -519,7 +524,7 @@
       return pending.get(key);
     };
     const mine = () => n === request && activeSpot?.id === s.id;
-    const failed = () => { try { window.OceanBefore?.slot(s, null); } catch (e) {} const h = $('#spotWeek'); if (h) h.innerHTML = '<p class="spot-week-empty">Prévision indisponible pour le moment</p>'; };
+    const failed = () => { try { window.OceanBefore?.slot(s, null); } catch (e) {} const h = $('#spotWeek'); if (h) h.innerHTML = horsLigne() ? WEEK_HORS_LIGNE : '<p class="spot-week-empty">Prévision indisponible pour le moment</p>'; };
     const W = window.SpotWeatherModel;
     if (!W || !W.retrier) { attempt().then(r => { if (mine()) later(() => { if (mine()) renderWeek(s, r.weather, r.marine, r.fetchedAt); }); }, () => { if (mine()) failed(); }); return; }
     const tryer = weekTry = W.retrier(attempt, (state, r) => {
@@ -528,12 +533,14 @@
       const h = $('#spotWeek');
       if (state === 'ok') later(() => { if (mine()) renderWeek(s, r.weather, r.marine, r.fetchedAt); });
       else if (state === 'busy') { if (h && h.querySelector('[data-weather-retry]')) h.innerHTML = WEEK_LOADING; try { window.OceanBefore?.wait(s, 'slot'); } catch (e) {} }
-      else if (state === 'failed') { if (h) h.innerHTML = WEEK_FAILED; try { window.OceanBefore?.retry(s, 'slot', 'week'); } catch (e) {} }
+      else if (state === 'failed') { if (h) h.innerHTML = WEEK_FAILED; try { window.OceanBefore?.retry(s, 'slot', 'week'); } catch (e) {} if (h && horsLigne()) h.innerHTML = WEEK_HORS_LIGNE; }
     });
     tryer.start();
   }
   /* Un seul bouton « Réessayer » dans la fiche (OceanBefore.oneRetry) : il relance aussi la semaine si elle a échoué. */
   document.addEventListener('click', e => { if (e.target.closest?.('[data-weather-retry]') && weekTry && weekFailed) weekTry.again(); });
+  /* Retour du réseau : la prévision qui avait échoué hors ligne est redemandée d'elle-même (plus de bouton hors ligne). */
+  if (typeof window.addEventListener === 'function') window.addEventListener('online', () => { if (weekTry && weekFailed) weekTry.again(); });
   /* Niveau changé dans Réglages : le créneau suit, sans nouvel appel. */
   document.addEventListener('ocean:level', () => { try { if (shown && activeSpot?.id === shown.s.id) renderWeek(shown.s, shown.weather, shown.marine, shown.fetchedAt); } catch (e) {} });
   /* Unités changées dans Réglages (nœuds, pieds, °F) : la semaine, la scène et les courants sont réécrits, sans nouvel appel. */

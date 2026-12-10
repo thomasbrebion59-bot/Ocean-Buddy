@@ -151,7 +151,8 @@ test('ouverture : trois chiffres du moment sur la photo, la motion d’arrivée 
   assert.equal(waveSpot({sports: ['plongee', 'snorkeling']}), false); assert.equal(waveSpot({sports: ['plongee', 'surf']}), true);
   assert.equal(waveSpot({sports: ['kitesurf']}), true); assert.equal(waveSpot({sports: []}), true, 'sans sport connu : la houle reste');
   assert.match(hero, /class="hx-chip hx-danger" data-hx="danger" data-fx-tab="securite"/, 'le danger mène à la sécurité');
-  assert.match(hero, /ready \? \(sw \? num\(sw\) : '—'\) : hxWait/, 'la case garde sa place pendant le chargement');
+  assert.match(hero, /ready \? \(sw \? num\(sw\) : '—'\) : attente/, 'la case garde sa place pendant le chargement');
+  assert.match(hero, /const attente = typeof navigator !== 'undefined' && navigator\.onLine === false \? '—' : hxWait;/, 'hors ligne : un tiret, pas un bloc d’attente muet');
   assert.match(before, /hero\(s, L && L\.live \? L : null\);/); assert.match(fnSource(before, 'live'), /hero\(s, l\);/);
   /* Photo : la hauteur que laissent le sommaire et la place de Poulpy (fiche en pages : l’accueil tient en un écran). */
   assert.match(css, /html \.ocean-v2 #detail #detailHero\{min-height:clamp\(300px,calc\(100dvh - var\(--px-below\) - var\(--as-tab-h,62px\) - var\(--as-tab-bottom,14px\) - 12px\),600px\)\}/);

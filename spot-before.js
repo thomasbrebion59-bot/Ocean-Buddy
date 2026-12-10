@@ -108,8 +108,10 @@
     const split = v => { const m = has(v) ? /^\s*([-−]?\d+(?:[.,]\d+)?)\s*(.*)$/.exec(String(v)) : null; return m ? [m[1], m[2]] : null; };
     const num = p => `<span data-hx-count>${esc(p[0])}</span>`;
     const ready = !!(l && l.live), g = gaugeOf(s), chips = [];
+    /* Hors ligne sans relevé gardé : un tiret, pas un bloc d'attente muet (recette DA : tuiles vides qui ne disent rien). */
+    const attente = typeof navigator !== 'undefined' && navigator.onLine === false ? '—' : hxWait;
     /* « 15 km/h S » : le chiffre et son unité ; la direction passe dans le libellé (« Vent S ») pour que la case tienne sur une ligne. */
-    const wind = () => { const w = ready ? split(disp(l.wind)) : null, m = w ? /^(km\/h|kn)\s*(.*)$/.exec(w[1]) : null; chips.push(hxChip('wind', m && m[2] ? `<span>Vent</span> <span translate="no" data-no-i18n>${esc(m[2])}</span>` : 'Vent', ready ? (w ? num(w) : '—') : hxWait, w ? esc(m ? m[1] : w[1]) : '')); };
+    const wind = () => { const w = ready ? split(disp(l.wind)) : null, m = w ? /^(km\/h|kn)\s*(.*)$/.exec(w[1]) : null; chips.push(hxChip('wind', m && m[2] ? `<span>Vent</span> <span translate="no" data-no-i18n>${esc(m[2])}</span>` : 'Vent', ready ? (w ? num(w) : '—') : attente, w ? esc(m ? m[1] : w[1]) : '')); };
     if (inland(s)) {
       /* Plan d’eau : le vent, puis l’air du moment quand le relevé le donne (ni houle marine, ni eau en direct). */
       wind();
@@ -120,9 +122,9 @@
       const sw = ready ? split(disp(l.swell)) : null, te = ready ? split(disp(l.temp)) : null;
       /* Spot sans sport de vague ni de vent (plongée, snorkeling, baignade) : la houle au large n’y dit rien d’utile
          (Tulamben : 0,5 m). Le vent du moment la remplace ; c’est le même relevé que « Maintenant ». */
-      if (waveSpot(s)) chips.push(hxChip('wave', 'Houle', ready ? (sw ? num(sw) : '—') : hxWait, sw ? esc(sw[1]) : ''));
+      if (waveSpot(s)) chips.push(hxChip('wave', 'Houle', ready ? (sw ? num(sw) : '—') : attente, sw ? esc(sw[1]) : ''));
       else wind();
-      chips.push(hxChip('temp', 'Eau', ready ? (te ? num(te) : '—') : hxWait, te ? esc(te[1]) : ''));
+      chips.push(hxChip('temp', 'Eau', ready ? (te ? num(te) : '—') : attente, te ? esc(te[1]) : ''));
     }
     if (g.n != null) chips.push(`<button type="button" class="hx-chip hx-danger" data-hx="danger" data-fx-tab="securite" aria-label="Danger ${g.n} sur 4, voir la sécurité"><span class="hx-tx"><b class="hx-val"><span data-hx-count>${g.n}</span><small>/4</small></b><span class="hx-lab">Danger</span></span>${dots(g.n)}</button>`);
     el.className = 'hx-now'; el.classList.add('hx-n' + chips.length);
@@ -227,7 +229,7 @@
     hero(s, l);
     const st = host && host.querySelector('[data-before-stamp]');
     if (st) st.textContent = l && l.live ? stamp(l.fetchedAt) : '';
-    if (!l || !l.live) { setRow('live', '<p class="fx-reading-note">Prévision indisponible pour le moment</p>'); return; }
+    if (!l || !l.live) { setRow('live', typeof navigator !== 'undefined' && navigator.onLine === false ? '<p class="fx-reading-note">Hors ligne : les relevés reviendront avec le réseau.</p>' : '<p class="fx-reading-note">Prévision indisponible pour le moment</p>'); return; }
     /* « 20 km/h SO » : le chiffre en grand, l’unité et la direction en petit. */
     const w = has(l.wind) ? /^\s*(\d+(?:[.,]\d+)?)\s*(km\/h|kn)\s*(.*)$/.exec(String(disp(l.wind))) : null;
     /* « 3,9 m », « 17 °C » : le nombre (signe et décimale compris), puis l’unité. */
@@ -307,6 +309,8 @@
      Les relevés gardent leur hauteur (fiche.css) : aucune hauteur ne change. */
   function retry(s, key, family) {
     if (!same(s)) return;
+    /* Hors ligne : pas de « Réessayer » sans réseau (recette DA) ; la pilule du kit le dit déjà. */
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { setRow(key, '<span class="db-muted">Hors ligne</span>'); return; }
     setRow(key, `<span class="db-muted">Indisponible</span><button type="button" class="ob-retry" data-weather-retry="${family === 'week' ? 'week' : 'now'}">Réessayer</button>`);
     oneRetry();
   }
