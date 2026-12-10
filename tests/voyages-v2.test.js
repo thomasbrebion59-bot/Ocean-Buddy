@@ -27,7 +27,7 @@ test('Mes voyages : dans l’ordre, les voyages, « Nouveau voyage », puis « I
   assert.match(css, /\.ocean-v2 \.tv-ideas\{display:grid;grid-auto-flow:column;grid-auto-columns:clamp\(148px,41vw,190px\);/, 'téléphone : des affiches à faire défiler, deux et le début de la troisième');
   assert.match(css, /\.ocean-v2 \.tv-ideas\{grid-auto-flow:row;grid-template-columns:repeat\(6,minmax\(0,1fr\)\);[^}]*overflow:visible\}/, 'ordinateur : les six sur une rangée');
   /* Sans voyage : la carte vide porte « Nouveau voyage », avant les idées. */
-  const empty = overview.slice(overview.indexOf('const empty='), overview.indexOf('return `<section'));
+  const empty = overview.slice(overview.indexOf('const K=window.OBKit'), overview.indexOf('return `<section'));
   assert.match(empty, /class="tv-empty"/); assert.match(empty, /Pas encore de voyage/); assert.match(empty, /data-action="new"/);
   assert.match(overview, /\$\{saved\.length\?`[\s\S]*`:empty\}/);
 });
@@ -187,18 +187,12 @@ test('affiche d’une idée : vraie photo paresseuse, sport en pastille, thème 
   assert.match(css, /\.ocean-v2 \.tv-idea-tx small\{[^}]*text-overflow:ellipsis/);
 });
 
-test('sans voyage : illustration dédiée, en WebP de bonne définition, dans un cadre 16:9', () => {
-  const empty = overview.slice(overview.indexOf('const empty='), overview.indexOf('return `<section'));
-  assert.match(empty, /<span class="tv-empty-art"><img src="assets\/ui\/voyage-vide\.webp" srcset="assets\/ui\/voyage-vide-960\.webp 960w, assets\/ui\/voyage-vide\.webp 1536w" sizes="[^"]+" alt="" width="1536" height="864" decoding="async"><\/span>/);
+test('sans voyage : l’état « vide-voyages » du kit (scène peinte, Poulpy vivant), sans illustration à plat ni ronds pointillés', () => {
+  const empty = overview.slice(overview.indexOf('const K=window.OBKit'), overview.indexOf('return `<section'));
+  assert.match(empty, /K\.vide\(\{scene:'vide-voyages',titre:'Pas encore de voyage',phrase:'[^']+'\}\)/, 'état vide du kit');
+  assert.ok(!/voyage-vide\.webp|tv-steps|tv-ph/.test(empty), 'plus l’illustration à plat ni les étapes en pointillé (recette DA)');
   assert.ok(!/travel-v2\.webp/.test(empty), 'plus l’image de Poulpy réutilisée');
-  /* Fichiers présents ; en-tête WebP (RIFF….WEBP) et dimensions annoncées (bloc VP8X, VP8 ou VP8L). */
-  const size = f => { const b = fs.readFileSync(path.join(__dirname, '..', f)); assert.equal(b.toString('ascii', 0, 4), 'RIFF'); assert.equal(b.toString('ascii', 8, 12), 'WEBP');
-    const tag = b.toString('ascii', 12, 16);
-    if (tag === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
-    if (tag === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
-    const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; };
-  assert.deepEqual(size('assets/ui/voyage-vide.webp'), [1536, 864]); assert.deepEqual(size('assets/ui/voyage-vide-960.webp'), [960, 540]);
-  assert.match(css, /\.ocean-v2 \.tv-empty-art\{display:block;width:100%;aspect-ratio:16\/9;[^}]*overflow:hidden\}/, 'place réservée : rien ne saute au chargement');
+  assert.match(css, /\.ocean-v2 \.tv-empty \.ob-vide\{width:100%;padding:0;text-align:start\}/);
 });
 
 test('ordinateur : toute la largeur utile, voyages en colonnes, carte vide partagée entre l’illustration et l’invitation', () => {
@@ -206,7 +200,7 @@ test('ordinateur : toute la largeur utile, voyages en colonnes, carte vide parta
   assert.ok(wide.length > 100, 'bloc ordinateur de Voyages');
   assert.match(wide, /\.ocean-v2 \.tv-list\{grid-template-columns:repeat\(auto-fill,minmax\(440px,1fr\)\);/);
   assert.match(wide, /\.ocean-v2 \.tv-empty\{grid-template-columns:minmax\(0,1\.35fr\) minmax\(280px,1fr\);/);
-  assert.match(wide, /\.ocean-v2 \.tv-empty-art\{grid-column:1;grid-row:1\/-1\}/);
+  assert.match(wide, /\.ocean-v2 \.tv-empty>\.ob-vide\{grid-column:1;grid-row:1\}/);
   assert.ok(!/\.ocean-v2 \.tv\{max-width:920px\}/.test(css));
 });
 

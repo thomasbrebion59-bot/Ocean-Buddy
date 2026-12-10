@@ -158,6 +158,6 @@ test('Voyages : l\'illustration vide et « Le conseil de Poulpy » cachent le bo
   for (const s of ['[data-ob-poulpy-present]', '.tv-empty-art img', '.trip-tip img']) assert.ok(sel[1].split(',').includes(s), s);
   assert.match(p, /querySelectorAll\(PRESENT\)/); assert.match(p, /n\.matches\(PRESENT\)/);
   const trips = fs.readFileSync(require('node:path').join(__dirname, '..', 'trips.js'), 'utf8');
-  assert.match(trips, /<span class="tv-empty-art"><img /, 'trips.js : image de l\'état vide');
+  assert.match(trips, /K\.vide\(\{scene:'vide-voyages'/, 'trips.js : état vide du kit (son Poulpy porte data-ob-poulpy-present)');
   assert.match(trips, /<div class="trip-tip"><img /, 'trips.js : image du conseil de Poulpy');
 });

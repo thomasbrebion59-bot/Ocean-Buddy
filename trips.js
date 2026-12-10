@@ -219,9 +219,11 @@
   }
   function overview(saved){
     const archived=trips.filter(t=>t.archived&&!t.deleted),deleted=trips.filter(t=>t.deleted),star=featured(saved);
-    /* Sans voyage : une carte qui invite, « Nouveau voyage » en premier. Illustration dédiée (Poulpy devant sa carte
-       d’étapes, au style des illustrations de la fiche) ; dessous, des étapes à remplir, dessinées comme celles d’un vrai voyage. */
-    const empty=`<div class="tv-empty"><span class="tv-empty-art"><img src="assets/ui/voyage-vide.webp" srcset="assets/ui/voyage-vide-960.webp 960w, assets/ui/voyage-vide.webp 1536w" sizes="(max-width:959px) 92vw, 640px" alt="" width="1536" height="864" decoding="async"></span><ol class="tv-steps" aria-hidden="true"><li class="tv-step"><span class="tv-ph">${I.pin}</span></li><li class="tv-link"></li><li class="tv-step"><span class="tv-ph">${I.pin}</span></li><li class="tv-link"></li><li class="tv-step"><span class="tv-ph">${I.pin}</span></li></ol><p class="ui-title">Pas encore de voyage</p><button type="button" class="ui-btn tv-new" data-action="new">${I.plus}<span>Nouveau voyage</span></button></div>`;
+    /* Sans voyage : l'état « vide-voyages » du kit (OBKit.vide, § 4.11 : scène peinte et Poulpy vivant, jamais « 0 », jamais
+       d'encadré pointillé), puis « Nouveau voyage ». Recette DA : l'ancienne illustration à plat et les trois ronds
+       pointillés sont retirés. Sans le kit (cas de secours), le titre et le bouton seuls. */
+    const K=window.OBKit,etat=K&&K.vide?K.vide({scene:'vide-voyages',titre:'Pas encore de voyage',phrase:'Choisis des spots, range-les en étapes, et Poulpy t’aide à préparer le départ.'}):'<p class="ui-title">Pas encore de voyage</p>';
+    const empty=`<div class="tv-empty">${etat}<button type="button" class="ui-btn tv-new" data-action="new">${I.plus}<span>Nouveau voyage</span></button></div>`;
     return `<section class="tv"><div class="ui-head"><h2 class="ui-title">Mes voyages</h2></div>
       ${saved.length?`<div class="tv-list">${saved.map(t=>tripCard(t,t.id===star)).join('')}</div><button type="button" class="ui-btn tv-new" data-action="new">${I.plus}<span>Nouveau voyage</span></button>`:empty}
       <div class="ui-head tv-ideas-head"><h2 class="ui-title">Idées</h2></div>
