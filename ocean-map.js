@@ -270,6 +270,8 @@
     filters.querySelector(`[data-map-sport="${id||''}"]`)?.focus({preventScroll:true});
   }
   function setFilter(f){window.OceanNavigation?.begin();currentFilter=f;if(typeof syncFilterChips==='function')syncFilterChips();renderSpots();render(false);}
+  /* Le mot seul : le filtre, les favoris et le plan restent (relecture : « Effacer la recherche » remettait tout à zéro). */
+  function clearSearch(){window.OceanNavigation?.begin();currentSearch='';$('#spotSearch').value='';const ex=document.querySelector('#spotMapWrap .ex-top input');if(ex){ex.value='';const c=ex.parentNode?.querySelector('[data-ex=clear]');if(c)c.hidden=true;}renderSpots();render(false);}
   function reset(){window.OceanNavigation?.begin();currentFilter='all';currentSearch='';favOnly=false;$('#spotSearch').value='';if(window.OceanPlan?.active?.())window.OceanPlan.set(null);const ex=document.querySelector('#spotMapWrap .ex-top input');if(ex){ex.value='';const c=ex.parentNode?.querySelector('[data-ex=clear]');if(c)c.hidden=true;}$('#favChip')?.classList.remove('active');if(typeof syncFilterChips==='function')syncFilterChips();choose(null);}
 
   /* Hauteur : la carte occupe l’écran restant, sans passer sous la barre d’onglets. */
@@ -935,11 +937,15 @@
     }
     worldState(true);
     empty.hidden=rows.length>0;
-    /* Vue vide : après une recherche par mot, le message parle de la recherche ; sinon, des filtres. */
-    if(!rows.length){const q=typeof currentSearch==='string'?currentSearch.trim():'';
-      if(q){empty.innerHTML='<b></b><p>Vérifie l’orthographe ou cherche un pays, une ville ou une région.</p><button type="button">Effacer la recherche</button>';empty.querySelector('b').textContent=`Aucun spot pour « ${q} »`;}
-      else empty.innerHTML='<b>Aucun spot avec ces filtres</b><p>Essaie une autre activité ou un autre niveau.</p><button type="button">Réinitialiser les filtres</button>';
-      empty.querySelector('button').onclick=reset;}
+    /* Vue vide : UN seul message (recette DA : la carte et le tiroir disaient « aucun spot » chacun) ; le tiroir s'efface
+       (.omap.is-vide). Avec le kit : l'état « rien-trouve » (scène peinte, Poulpy qui réfléchit). Après une recherche par
+       mot, le message parle de la recherche et « Effacer la recherche » n'efface QUE le mot ; sinon, des filtres. */
+    wrap?.classList.toggle('is-vide',!rows.length);
+    if(!rows.length){const q=typeof currentSearch==='string'?currentSearch.trim():'',K=window.OBKit;
+      const titre=q?`Aucun spot pour « ${q} »`:'Aucun spot avec ces filtres',phrase=q?'Vérifie l’orthographe ou cherche un pays, une ville ou une région.':'Essaie une autre activité ou un autre niveau.',action=q?'Effacer la recherche':'Réinitialiser les filtres';
+      if(K&&K.vide){empty.classList.add('omap-empty--etat');empty.innerHTML=K.vide({scene:'rien-trouve',titre:'x',phrase,action:{texte:action}});empty.querySelector('.ob-vide__titre').textContent=titre;}
+      else{empty.innerHTML='<b></b><p></p><button type="button"></button>';empty.querySelector('b').textContent=titre;empty.querySelector('p').textContent=phrase;empty.querySelector('button').textContent=action;}
+      empty.querySelector('button').onclick=q?clearSearch:reset;}
   }
 
   /* ---------- Liste de la zone visible ---------- */
