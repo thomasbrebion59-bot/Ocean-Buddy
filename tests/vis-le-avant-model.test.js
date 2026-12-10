@@ -511,9 +511,11 @@ test('culture : illustrations d une zone voisine (même région, sinon même pay
   const cat=require('../data/catalog.json');const spots=cat.spots||cat;
   const S=M.collecterSources({OCEAN_CULTURE_ZONES:w.OCEAN_CULTURE_ZONES,OCEAN_CATALOG:spots});
   const ch=id=>M.construire(spots.find(x=>x.id===id),S,{mois:11,lang:'fr'}).chapitres.find(c=>c.id==='culture');
-  const u=ch('uluwatu');
-  assert.ok(u.medias.length>0);
-  for(const m of u.medias){assert.equal(m.illustree,true);assert.match(m.legende,/\((Bali|Nusa Penida)\)$/);}
+  /* Uluwatu a désormais sa propre illustration (Melasti) : on cherche un spot illustré par une zone voisine. */
+  const voisin=spots.map(s=>({s,c:ch(s.id)})).find(x=>x.c&&x.c.medias.some(m=>/\(.+\)$/.test(m.legende)));
+  assert.ok(voisin,'au moins un spot illustré par une zone voisine');
+  for(const m of voisin.c.medias.filter(m=>/\(.+\)$/.test(m.legende)))assert.equal(m.illustree,true);
+  for(const m of ch('uluwatu').medias)assert.doesNotMatch(m.legende,/\(/);
   /* Une zone illustrée garde ses propres images, sans légende de zone. */
   for(const m of ch('hossegor').medias)assert.doesNotMatch(m.legende,/\(/);
 });
