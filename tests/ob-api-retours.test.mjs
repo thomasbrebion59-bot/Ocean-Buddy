@@ -430,7 +430,9 @@ test('modération : réservée au fondateur (404 pour les autres), page avec non
   await owner.call('POST', '/api/v1/moderation', { action: 'refuser_conseil', cible: x.id, motif: 'hors_sujet' });
   const mien = (await lea.call('GET', '/api/v1/retours/miens')).data.retours[0];
   assert.deepEqual([mien.conseilEtat, mien.motif], ['refuse', 'hors_sujet']);
-  await owner.call('POST', '/api/v1/moderation', { action: 'restreindre', cible: x.id });
+  // Restreindre exige les faits (exposé des motifs, DSA art. 17).
+  assert.deepEqual((await owner.call('POST', '/api/v1/moderation', { action: 'restreindre', cible: x.id })).data, { error: 'faits_requis' });
+  await owner.call('POST', '/api/v1/moderation', { action: 'restreindre', cible: x.id, motif: 'hors_sujet', faits: 'Trois conseils hors sujet refusés en un mois.' });
   assert.deepEqual((await lea.call('POST', '/api/v1/retours', corps({ spot: SPOT_AUTRE }))).data, { error: 'compte_restreint' });
   await owner.call('POST', '/api/v1/moderation', { action: 'lever', cible: x.id });
   assert.equal((await lea.call('POST', '/api/v1/retours', corps({ spot: SPOT_AUTRE }))).status, 201);

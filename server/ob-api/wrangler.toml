@@ -143,8 +143,12 @@ destination_address = "oceanbuddy.contact@gmail.com"
 # binding = "VERDICTS_KV"
 # id = "À_REMPLIR"
 
-# « 17 3 * * * » (la nuit) : reprise des suppressions d'identité en attente, purge des suppressions de plus de 90 jours, avis
-# (12 mois, e-mails 90 jours, récapitulatif du matin), retours (conseils sans décision après 7 jours, photos, effacement à 24 mois).
+# « 17 3 * * * » (la nuit) : reprise des suppressions d'identité en attente (20 essais au plus ; ensuite Thomas est prévenu UNE
+# fois par e-mail, le nombre seulement ; la demande reste, listée sur la page de modération, jusqu'à sa suppression à la main ;
+# sans canal d'e-mail, l'alerte repart la nuit suivante), purge des éléments supprimés de plus de 90 jours, avis (12 mois, e-mails 90 jours, récapitulatif du matin), retours
+# (conseils sans décision après 7 jours, photos, effacement à 24 mois), communauté (questions, pépites, tribus ; demandes d'accès
+# aux spots secrets effacées 30 jours après leur expiration), exposés des motifs et suivis de signalements (effacés 12 mois après
+# la décision ; signalement dont le contenu a disparu = « contenu retiré »).
 # « 7 * * * * » (chaque heure) : verdicts des spots (src/verdicts.js), SANS EFFET tant que VERDICTS_OUVERTS n'est pas "1"
 # et que la liaison VERDICTS_KV n'existe pas ; la tâche de la nuit ne tourne jamais à cette occasion.
 [triggers]

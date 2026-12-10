@@ -12,6 +12,7 @@
 import { spotConnu } from "./retours.js";
 import { filtrerConseil } from "./retours-filtre.js";
 import { DUREE_PUBLIQUE_MS } from "./retours-synthese.js";
+import { tablesMotifs, exposePour, exposesSelect } from "./motifs.js";
 import { configCommunaute, tablesCommunaute, outilsCommunaute, erreur, absent, jour, entier, marques, idRe, MIN, HOUR, DAY, AGE_MIN, SPOT_RE, MOTIFS_CONTENU } from "./communaute.js";
 
 export const QUESTION_MAX = 140;
@@ -297,26 +298,34 @@ export function routesQuestions(t) {
   async function signaler(ctx) {
     await ouvert(ctx);
     const u = await t.optionalUser(ctx);
-    const body = await o.lireCorps(ctx, 1024);
+    const body = await o.lireCorps(ctx, 6144); // explication d'un contenu illégal : 1 000 caractères au plus
     const cible = body.cible;
     const type = typeof cible === "string" && Q_RE.test(cible) ? "question" : typeof cible === "string" && A_RE.test(cible) ? "reponse" : null;
     if (!type || !MOTIFS.includes(body.motif)) throw new HttpError(400, "champ_invalide");
     const precision = o.precisionDe(body);
+    const illegal = await o.illegalDe(ctx, body, u);
     const db = ctx.env.DB, now = ctx.now();
     const table = type === "question" ? "questions_spots" : "reponses_questions";
-    const c = await db.prepare(`SELECT id, user_id, etat FROM ${table} WHERE id = ?1`).bind(cible).first();
+    const c = await db.prepare(
+      type === "question"
+        ? "SELECT id, user_id, etat, spot_id, cree_le FROM questions_spots WHERE id = ?1"
+        : "SELECT a.id, a.user_id, a.etat, q.spot_id, a.cree_le FROM reponses_questions a JOIN questions_spots q ON q.id = a.question_id WHERE a.id = ?1",
+    ).bind(cible).first();
     if (!c || (c.etat !== "visible" && c.etat !== "masque")) throw new HttpError(404, "introuvable");
     if (u && c.user_id === u.sub) throw new HttpError(403, type === "question" ? "propre_question" : "propre_reponse");
-    const n = await o.signalerContenu(ctx, { type, id: cible, u, motif: body.motif, precision });
+    const { n, accuse } = await o.signalerContenu(ctx, { type, id: cible, u, motif: body.motif, precision, illegal });
     // Masquage automatique : 3 comptes différents. Un signalement sans compte ne masque jamais seul.
     if (n >= 3 && c.etat === "visible") {
       await db.batch([
         db.prepare(`UPDATE ${table} SET etat = 'masque', motif = 'signalements', maj_le = ?2 WHERE id = ?1`).bind(cible, now),
         db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'auto_masque', 'signalements', ?2)").bind(cible, now),
+        ...((await tablesMotifs(db))
+          ? [exposePour(db, c.user_id, { type, cibleId: c.id, spot: c.spot_id, decision: "mise_en_retrait", motif: "signalements", automatique: "decision", signalements: n, dateContenu: c.cree_le, now })]
+          : []),
       ]);
       logEvent({ evt: "questions", reason: "auto_masque" });
     }
-    return json(202, { ok: true });
+    return json(202, accuse ? { ok: true, accuse } : { ok: true });
   }
 
   async function miennes(ctx) {
@@ -382,9 +391,16 @@ export function instructionsSuppressionQuestions(db, sub) {
 }
 
 /** Tâche de nuit : fermées à 30 jours, effacées à 12 mois, textes sans décision après 7 jours refusés (« delai »). */
-export function nuitQuestions(db, now) {
+export function nuitQuestions(db, now, motifs = false) {
   const vieilles = "SELECT id FROM questions_spots WHERE cree_le < ?1";
+  const auto = { decision: "refus", motif: "delai", automatique: "decision", now };
   return [
+    // Exposé des motifs (DSA art. 17) des refus pour délai, AVANT le changement d'état (même lot).
+    ...(motifs ? [
+      exposesSelect(db, "SELECT user_id, id AS cible_id, spot_id FROM questions_spots WHERE etat = 'attente' AND cree_le < ?1", [now - DELAI_RELECTURE_MS], { ...auto, type: "question" }),
+      exposesSelect(db, "SELECT a.user_id, a.id AS cible_id, q.spot_id FROM reponses_questions a JOIN questions_spots q ON q.id = a.question_id WHERE a.etat = 'attente' AND a.cree_le < ?1",
+        [now - DELAI_RELECTURE_MS], { ...auto, type: "reponse" }),
+    ] : []),
     db.prepare("UPDATE questions_spots SET close = 1 WHERE close = 0 AND cree_le < ?1").bind(now - CLOSE_APRES_MS),
     db.prepare(`DELETE FROM reponse_mercis WHERE reponse_id IN (SELECT id FROM reponses_questions WHERE question_id IN (${vieilles}))`).bind(now - EFFACEE_APRES_MS),
     db.prepare(`DELETE FROM signalements_contenus WHERE (cible_type = 'question' AND cible_id IN (${vieilles}))

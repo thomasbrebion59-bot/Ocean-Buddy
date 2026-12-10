@@ -22,6 +22,7 @@ import { ACTIVITES, NIVEAUX } from "./retours-synthese.js";
 import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
 import POSITIONS from "./spots-positions.js";
 import { distanceM, distanceKmArrondie, zoneDuSecret } from "./pepites-zone.js";
+import { tablesMotifs, exposePour, exposesSelect } from "./motifs.js";
 import { configCommunaute, tablesCommunaute, outilsCommunaute, erreur, absent, jour, idAleatoire, marques, idRe, MIN, HOUR, DAY, AGE_MIN, SPOT_RE, MOTIFS_CONTENU } from "./communaute.js";
 
 export const TEXTE_MAX = 90;
@@ -600,23 +601,27 @@ export function routesPepites(t) {
   async function signaler(ctx) {
     await ouvert(ctx);
     const u = await t.optionalUser(ctx);
-    const body = await o.lireCorps(ctx, 1024);
+    const body = await o.lireCorps(ctx, 6144); // explication d'un contenu illégal : 1 000 caractères au plus
     if (typeof body.pepite !== "string" || !G_RE.test(body.pepite) || !MOTIFS_CONTENU.includes(body.motif)) throw new HttpError(400, "champ_invalide");
     const precision = o.precisionDe(body);
+    const illegal = await o.illegalDe(ctx, body, u);
     const db = ctx.env.DB, now = ctx.now();
     const g = await visiblePour(db, body.pepite, u?.sub ?? null);
     if (!g) throw introuvable();
     if (u && g.user_id === u.sub) throw new HttpError(403, "propre_pepite");
-    const n = await o.signalerContenu(ctx, { type: "pepite", id: g.id, u, motif: body.motif, precision });
-    if (n >= 3) {
+    const { n, accuse } = await o.signalerContenu(ctx, { type: "pepite", id: g.id, u, motif: body.motif, precision, illegal });
+    if (n >= 3 && g.statut === "publiee") {
       await db.batch([
         db.prepare("UPDATE pepites SET statut = 'masquee', motif = 'signalements', maj_le = ?2 WHERE id = ?1 AND statut = 'publiee'").bind(g.id, now),
         db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'auto_masque', 'signalements', ?2)").bind(g.id, now),
+        ...((await tablesMotifs(db))
+          ? [exposePour(db, g.user_id, { type: "pepite", cibleId: g.id, spot: g.spot_id, decision: "mise_en_retrait", motif: "signalements", automatique: "decision", signalements: n, dateContenu: g.cree_le, now })]
+          : []),
       ]);
       await recalculerGardien(db, g.spot_id, now);
       logEvent({ evt: "pepites", reason: "auto_masque" });
     }
-    return json(202, { ok: true });
+    return json(202, accuse ? { ok: true, accuse } : { ok: true });
   }
 
   /** « Je suis du coin : ce spot doit rester discret ». Un appui suffit : protéger le lieu passe avant tout. */
@@ -645,9 +650,18 @@ export function routesPepites(t) {
     }
     const stmts = [db.prepare("INSERT INTO alertes_locales (cible_type, cible_id, user_id, ouvert, cree_le) VALUES (?1, ?2, ?3, 1, ?4) ON CONFLICT(cible_type, cible_id, user_id) DO UPDATE SET ouvert = 1, cree_le = excluded.cree_le")
       .bind(type, cible, u.sub, now)];
+    // Exposé des motifs (DSA art. 17) aux auteurs touchés par cette mise en retrait automatique, une seule fois par alerte.
+    const motifs = await tablesMotifs(db);
+    const auto = { type: "pepite", decision: "mise_en_retrait", motif: "local", regle: "local", automatique: "decision", now };
     if (type === "pepite") {
+      const g = await db.prepare("SELECT id, user_id, spot_id, statut, cree_le FROM pepites WHERE id = ?1").bind(cible).first();
+      if (motifs && g?.statut === "publiee") stmts.push(exposePour(db, g.user_id, { ...auto, cibleId: g.id, spot: g.spot_id, dateContenu: g.cree_le }));
       stmts.push(db.prepare("UPDATE pepites SET statut = 'discrete', maj_le = ?2 WHERE id = ?1 AND statut = 'publiee'").bind(cible, now));
       stmts.push(db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'auto_discret', 'local', ?2)").bind(cible, now));
+    } else if (motifs && !(await db.prepare("SELECT 1 AS x FROM alertes_locales WHERE cible_type = 'spot' AND cible_id = ?1 AND ouvert = 1 LIMIT 1").bind(cible).first())) {
+      // Première alerte ouverte sur ce spot : ses spots secrets partagés sont cachés aux autres jusqu'à l'examen.
+      stmts.unshift(exposesSelect(db, "SELECT user_id, id AS cible_id, spot_id FROM pepites WHERE spot_id = ?1 AND type = 'secret' AND statut = 'publiee' AND visibilite <> 'moi'",
+        [cible], auto));
     }
     await db.batch(stmts);
     logEvent({ evt: "pepites", status: 202, reason: `local_${type}` });
@@ -807,10 +821,14 @@ export function instructionsSuppressionPepites(db, sub, now) {
 /** Tâche de nuit : relecture sans décision 30 jours après l'ENTRÉE en relecture (maj_le, posé au dépôt et à chaque passage
  *  « plus visible ») : refusée, « delai » ; places de photo inutilisées après 1 h (effacées avec leur pépite) ; demandes sans
  *  réponse après 30 jours (« expiree ») ; alertes sans auteur déjà examinées. */
-export function nuitPepites(db, now) {
+export const PURGE_DEMANDES_MS = 30 * DAY; // demande expirée effacée 30 jours après son expiration
+export function nuitPepites(db, now, motifs = false) {
   const orphelines = "SELECT pepite_id FROM pepite_photos WHERE etat = 'envoi' AND cree_le < ?1";
   const vieilles = "statut = 'en_attente' AND maj_le < ?1";
   return [
+    // Exposé des motifs (DSA art. 17) des refus pour délai, AVANT le changement d'état (même lot).
+    ...(motifs ? [exposesSelect(db, `SELECT user_id, id AS cible_id, spot_id FROM pepites WHERE ${vieilles}`, [now - DELAI_RELECTURE_MS],
+      { type: "pepite", decision: "refus", motif: "delai", automatique: "decision", now })] : []),
     db.prepare(`INSERT OR IGNORE INTO photos_a_effacer (cle_r2, cree_le) SELECT p.cle_r2, ?2 FROM pepite_photos p JOIN pepites g ON g.id = p.pepite_id WHERE g.statut = 'en_attente' AND g.maj_le < ?1`).bind(now - DELAI_RELECTURE_MS, now),
     db.prepare(`UPDATE pepite_photos SET etat = 'refusee', motif = 'delai', maj_le = ?2 WHERE pepite_id IN (SELECT id FROM pepites WHERE ${vieilles})`).bind(now - DELAI_RELECTURE_MS, now),
     db.prepare(`INSERT INTO journal_moderation (cible, action, motif, le) SELECT id, 'delai', 'delai', ?2 FROM pepites WHERE ${vieilles}`).bind(now - DELAI_RELECTURE_MS, now),
@@ -819,6 +837,9 @@ export function nuitPepites(db, now) {
     db.prepare(`DELETE FROM pepite_tribus WHERE pepite_id IN (${orphelines})`).bind(now - DELAI_ENVOI_MS),
     db.prepare(`DELETE FROM pepites WHERE id IN (${orphelines})`).bind(now - DELAI_ENVOI_MS), // la photo part avec (ON DELETE CASCADE)
     db.prepare("DELETE FROM pepite_photos WHERE etat = 'envoi' AND cree_le < ?1").bind(now - DELAI_ENVOI_MS),
+    // Demandes expirées depuis plus de 30 jours effacées (privacy.html : « une demande expire après 30 jours »), AVANT
+    // l'expiration du jour : une demande qui expire cette nuit garde ses 30 jours.
+    db.prepare("DELETE FROM secret_demandes WHERE etat = 'expiree' AND decide_le < ?1").bind(now - PURGE_DEMANDES_MS),
     db.prepare("UPDATE secret_demandes SET etat = 'expiree', decide_le = ?2 WHERE etat = 'attente' AND cree_le < ?1").bind(now - DELAI_DEMANDE_MS, now),
     db.prepare("DELETE FROM alertes_locales WHERE user_id IS NULL AND ouvert = 0"),
   ];

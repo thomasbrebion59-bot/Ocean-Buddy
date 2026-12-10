@@ -220,3 +220,23 @@ Photos invisibles au public tant que le fondateur ne les a pas validées. Le ser
 ## 11. Prévu, non exposé
 
 Tables `questions_spots` et `reponses_questions` (« Demander à ceux qui y étaient », étape 2) : créées, effacées avec le compte, présentes dans l'export, **sans aucune route** pour l'instant.
+
+## 12. DSA : exposé des motifs, suivi des signalements, motif « illegal » (migration 0006, `src/motifs.js`)
+
+Sans la migration 0006 : `GET /decisions` → `{decisions:[], nonLues:0}`, `GET /signalements` → `{signalements:[]}`, motif `illegal` → `400 champ_invalide`, aucun exposé stocké ; le reste marche.
+
+**Signaler** (`POST /retours/signaler`, `/questions/signaler`, `/pepites/signaler`, `/tribus/signaler`) : motifs `danger, faux, insulte, perso, pub, illegal, autre` (+ `local` pour les contenus de l'étape 2).
+- Motif `illegal` : compte obligatoire (`401 compte_requis`), `explication` texte de 10 à 1 000 caractères (`400 explication_requise` si absente ou trop courte, `400 explication_trop_longue` au-delà), `bonneFoi: true` exactement (`400 bonne_foi_requise`). Corps jusqu'à 6 Ko.
+- Si la personne avait déjà signalé ce contenu, un signalement `illegal` remplace le motif, enregistre l'explication et rouvre le signalement (jamais perdu) ; un autre motif refait est ignoré.
+- Réponse `202 {ok:true, accuse?}` ; `accuse` (avec un compte seulement) = `{id:"s_…", cible:{type, id}, motif, recuLe, etat:"en_examen"|"decide", texte}`. Pas d'`accuse` sans compte, si le compte n'existe plus, ou si aucun signalement ouvert de cette personne n'existe (déjà classé : l'accusé renvoyé est alors celui du suivi existant, `etat:"decide"`).
+
+**Mes décisions** (art. 17) : `GET /decisions` (compte, 60 par heure) → `{decisions:[{id:"m_…", cible:{type, id, spot}, decision, motif, automatique, expose, creeLe, lu}], nonLues}` (100 dernières). `type` : `retour, conseil, photo, question, reponse, pepite, compte, gardien, tribu`. `decision` : `refus, masquage, mise_en_retrait, discret, restriction, perte_gardien, retablissement, levee_restriction, tribu_fermee`. `automatique` : `aucune, detection, decision`. `expose` = `{version:1, decision:{code, cible, texte, portee}, faits, automatisation:{code, texte}, regle:{code, motif, source:"regles"|"loi", texte, lien}, recours:{texte, contact, delaiMois:6, juge:true, lien}}`.
+- `POST /decisions/lues {ids:[…]}` (50 au plus, ids `m_…`) ou `{tous:true}` → `{ok:true, nonLues}` ; `400 champ_invalide` sinon.
+
+**Mes signalements** (art. 16) : `GET /signalements` (compte, 60 par heure) → `{signalements:[{id, cible:{type, id}, motif, recuLe, etat, texte, decision:null|"retire"|"maintenu"|"contenu_retire", decideLe, expose}]}` (200 derniers ; `expose` a la même forme que ci-dessus, sans jamais nommer l'auteur ni les autres signaleurs).
+
+**Modération** (`POST /moderation`, fondateur) : champ `faits` (texte, 500 caractères au plus, `400 champ_invalide` au-delà). `400 faits_requis` quand un exposé va être écrit sans fait concret : `restreindre` (compte pas encore restreint), motif absent ou `autre`, motif `illegal`. « Classer » un contenu masqué = le laisser masqué : les signaleurs reçoivent `retire`, et l'auteur d'un contenu masqué automatiquement reçoit l'exposé définitif `masquage`. Publier ou refuser un conseil informe ceux qui l'ont signalé « danger ». Action `identite_supprimee` (`cible` = identifiant listé dans `GET /moderation` → `identites:[{id, demandeLe, essais, abandonnee, alerteLe}]`) : à appuyer après la suppression à la main chez Supabase ; `404 introuvable` si déjà fait.
+
+**Export** : `moderation: {decisions, signalementsSuivis}` (ou `null`), `communaute.signalements:[{cible, motif, precision, explication, bonneFoiLe, ouvert, le}]`, `retours.signalements[].explication/bonneFoiLe`.
+
+**Nuit** : suivi dont le contenu a disparu → `contenu_retire` ; exposés effacés 12 mois après la décision (sauf restriction en cours) ; suivis décidés effacés 12 mois après la décision, suivis sans décision gardés tant que le signalement est ouvert. Suppression d'identité abandonnée après 20 essais : une alerte e-mail à Thomas (le nombre seulement), la ligne reste jusqu'à `identite_supprimee`.

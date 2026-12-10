@@ -10,6 +10,8 @@ import { MOTIFS_MODERATION, effacerPhotosR2, spotConnu } from "./retours.js";
 import { tablesCommunaute, idRe } from "./communaute.js";
 import { recalculerGardien } from "./pepites.js";
 import { effacerTribu } from "./tribus.js";
+import { nettoyerTexte } from "./notify.js";
+import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t");
 export const ACTIONS_COMMUNAUTE = ["publier_question", "refuser_question", "publier_reponse", "refuser_reponse", "valider_pepite", "refuser_pepite",
@@ -62,7 +64,9 @@ export async function fileCommunaute(db) {
      FROM alertes_locales a LEFT JOIN pepites g ON a.cible_type = 'pepite' AND g.id = a.cible_id
      WHERE a.ouvert = 1 GROUP BY a.cible_type, a.cible_id ORDER BY MIN(a.cree_le) LIMIT 100`,
   ).all();
-  const { results: sig } = await db.prepare("SELECT cible_type, cible_id, motif, precision, avec_compte, cree_le FROM signalements_contenus WHERE ouvert = 1 ORDER BY cree_le LIMIT 100").all();
+  const illegal = (await tablesMotifs(db)) ? "explication, bonne_foi_le" : "NULL AS explication, NULL AS bonne_foi_le";
+  const { results: sig } = await db.prepare(`SELECT cible_type, cible_id, motif, precision, ${illegal}, avec_compte, cree_le FROM signalements_contenus WHERE ouvert = 1
+    ORDER BY CASE motif WHEN 'illegal' THEN 0 ELSE 1 END, cree_le LIMIT 100`).all();
   // Textes d'une tribu signalée : nom, surnoms et objets écrits à la main, sans identifiant ni empreinte.
   const tribus = new Map();
   for (const id of new Set(sig.filter((s) => s.cible_type === "tribu").map((s) => s.cible_id))) {
@@ -83,6 +87,7 @@ export async function fileCommunaute(db) {
     })),
     locaux: locaux.map((x) => ({ cibleType: x.cible_type, cible: x.cible_id, spot: x.cible_type === "spot" ? x.cible_id : x.pepite_spot, nombre: x.nombre, creeLe: x.cree_le })),
     signalementsContenus: sig.map((s) => ({ cibleType: s.cible_type, cible: s.cible_id, motif: s.motif, precision: s.precision, avecCompte: s.avec_compte === 1, creeLe: s.cree_le,
+      ...(s.motif === "illegal" ? { explication: s.explication, bonneFoi: !!s.bonne_foi_le } : {}),
       ...(s.cible_type === "tribu" ? { textes: tribus.get(s.cible_id) ?? null } : {}) })),
   };
 }
@@ -101,8 +106,14 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
   if (!(await tablesCommunaute(db))) throw new HttpError(404, "introuvable");
   const motif = body.motif === undefined || body.motif === null ? null : body.motif;
   if (motif !== null && !MOTIFS_COMMUNAUTE.includes(motif)) throw new HttpError(400, "champ_invalide");
+  const faits = lireFaits(body, nettoyerTexte, HttpError);
+  const motifs = await tablesMotifs(db);
   const journal = (c, m = motif) => db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, ?2, ?3, ?4)").bind(c, action, m, now);
   const ok = () => json(200, { ok: true });
+  // Exposé des motifs (DSA art. 17) et décision aux signaleurs (art. 16) : ajoutés au lot seulement avec la migration 0006.
+  const avecMotifs = (f) => (motifs ? f() : []);
+  // Faits obligatoires quand un exposé va être écrit sans motif précis (« autre », « illegal ») : motifs.js, exigerFaits.
+  const faitsSi = (oui, m = motif) => { if (motifs && oui) exigerFaits({ motif: m, faits }, HttpError); };
 
   // Badge « vérifié » (écoles, clubs, shapers), posé à la main : la cible est le pseudo, jamais un identifiant de compte.
   if (action === "verifier" || action === "retirer_verifie") {
@@ -115,6 +126,11 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
   // « Je suis du coin » sur la fiche d'un spot : rien ne change dans le catalogue.
   if (surSpot) {
     const stmts = [db.prepare("UPDATE alertes_locales SET ouvert = 0 WHERE cible_type = 'spot' AND cible_id = ?1").bind(cible), journal(cible)];
+    const secrets = "SELECT user_id, id AS cible_id, spot_id FROM pepites WHERE spot_id = ?1 AND type = 'secret' AND statut = 'publiee' AND visibilite <> 'moi'";
+    const ouverte = await db.prepare("SELECT 1 AS x FROM alertes_locales WHERE cible_type = 'spot' AND cible_id = ?1 AND ouvert = 1 LIMIT 1").bind(cible).first();
+    if (action === "garder_discret") faitsSi(true, motif ?? "local");
+    if (action === "garder_discret") stmts.unshift(...avecMotifs(() => [exposesSelect(db, secrets, [cible], { type: "pepite", decision: "discret", motif: "local", regle: "local", faits, now })]));
+    else if (ouverte) stmts.unshift(...avecMotifs(() => [exposesSelect(db, secrets, [cible], { type: "pepite", decision: "retablissement", now })]));
     if (action === "garder_discret") {
       // Les secrets de ce spot redeviennent privés (« Moi seul ») ; les accès accordés sont retirés.
       stmts.push(db.prepare("UPDATE secret_demandes SET etat = 'retiree', decide_le = ?2 WHERE etat IN ('attente','acceptee') AND pepite_id IN (SELECT id FROM pepites WHERE spot_id = ?1 AND type = 'secret')").bind(cible, now));
@@ -132,25 +148,66 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
 
   if (type === "question" || type === "reponse") {
     const table = type === "question" ? "questions_spots" : "reponses_questions";
-    const r = await db.prepare(`SELECT id, user_id FROM ${table} WHERE id = ?1`).bind(cible).first();
+    const r = await db.prepare(
+      type === "question"
+        ? "SELECT id, user_id, etat, motif, spot_id, cree_le FROM questions_spots WHERE id = ?1"
+        : "SELECT a.id, a.user_id, a.etat, a.motif, q.spot_id, a.cree_le FROM reponses_questions a JOIN questions_spots q ON q.id = a.question_id WHERE a.id = ?1",
+    ).bind(cible).first();
     if (!r) throw new HttpError(404, "introuvable");
+    // Masqué automatiquement (3 signalements) : mesure provisoire ; la décision de Thomas, elle, est définitive.
+    const masqueAuto = r.etat === "masque" && r.motif === "signalements";
     const stmts = [journal(cible)];
     const fermerSig = db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = ?1 AND cible_id = ?2").bind(type, cible);
+    const nSig = motifs ? (await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND ouvert = 1").bind(type, cible).first()).n : 0;
+    const expose = (decision) => stmts.push(...avecMotifs(() => [exposePour(db, r.user_id, { type, cibleId: r.id, spot: r.spot_id, decision,
+      motif: decision === "retablissement" ? null : motif ?? "autre", faits, dateContenu: r.cree_le, signalements: nSig || undefined, now })]));
+    const signaleurs = (issue) => stmts.push(...avecMotifs(() => [informerSignaleurs(db, type, r.id, issue, motif, now)]));
+    let restriction = null;
     switch (action) {
       case "publier_question": case "publier_reponse":
-        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'visible', motif = NULL, maj_le = ?2 WHERE id = ?1`).bind(cible, now)); break;
+        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'visible', motif = NULL, maj_le = ?2 WHERE id = ?1`).bind(cible, now));
+        if (r.etat === "masque") { expose("retablissement"); signaleurs("maintenu"); }
+        break;
       case "refuser_question": case "refuser_reponse":
-        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'refuse', motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now)); break;
+        faitsSi(r.etat !== "refuse");
+        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'refuse', motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now));
+        if (r.etat !== "refuse") expose("refus");
+        signaleurs("retire");
+        break;
       case "masquer":
-        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'masque', motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now), fermerSig); break;
+        // Déjà masqué par Thomas : pas de second exposé. Masqué automatiquement : l'exposé définitif remplace la mesure provisoire.
+        faitsSi(r.etat !== "masque" || masqueAuto);
+        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'masque', motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now), fermerSig);
+        if (r.etat !== "masque" || masqueAuto) expose("masquage");
+        signaleurs("retire"); break;
       case "retablir":
-        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'visible', motif = NULL, maj_le = ?2 WHERE id = ?1`).bind(cible, now), fermerSig); break;
-      case "classer_signalements": stmts.push(fermerSig); break;
-      case "restreindre": stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = ?2 WHERE user_id = ?1").bind(r.user_id, now)); break;
-      case "lever": stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = NULL WHERE user_id = ?1").bind(r.user_id)); break;
+        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'visible', motif = NULL, maj_le = ?2 WHERE id = ?1`).bind(cible, now), fermerSig);
+        if (r.etat === "masque") expose("retablissement");
+        signaleurs("maintenu"); break;
+      case "classer_signalements":
+        stmts.push(fermerSig);
+        if (r.etat === "masque") {
+          // « Laisser masqué » : les signaleurs l'apprennent ; masqué automatiquement : décision définitive à l'auteur.
+          if (masqueAuto) {
+            faitsSi(true);
+            stmts.push(db.prepare(`UPDATE ${table} SET motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now));
+            expose("masquage");
+          }
+          signaleurs("retire");
+        } else signaleurs("maintenu");
+        break;
+      case "restreindre":
+        stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = ?2 WHERE user_id = ?1").bind(r.user_id, now));
+        if (motifs) { restriction = await exposesRestriction(db, r.user_id, { motif: motif ?? "autre", faits, now }, HttpError); stmts.push(...restriction.stmts); }
+        break;
+      case "lever":
+        stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = NULL WHERE user_id = ?1").bind(r.user_id));
+        if (motifs) stmts.push(...(await exposesLevee(db, r.user_id, { faits, now })));
+        break;
       default: throw new HttpError(400, "champ_invalide");
     }
     await db.batch(stmts);
+    for (const spot of restriction?.spots ?? []) await recalculerGardien(db, spot, now);
     return ok();
   }
 
@@ -159,22 +216,38 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
     // « Cette tribu a été fermée par la modération. » (table tribu_fermetures : l'id seul, aucun texte gardé).
     if (!(await db.prepare("SELECT 1 AS x FROM tribus WHERE id = ?1").bind(cible).first())) throw new HttpError(404, "introuvable");
     if (action === "masquer") {
+      faitsSi(true);
       await db.batch([
+        // Exposé à chaque membre, et décision à ceux qui l'ont signalée, AVANT l'effacement (même lot).
+        ...avecMotifs(() => [
+          exposesSelect(db, "SELECT user_id, tribu_id AS cible_id, NULL AS spot_id FROM tribu_membres WHERE tribu_id = ?1", [cible],
+            { type: "tribu", decision: "tribu_fermee", motif: motif ?? "autre", faits, now }),
+          informerSignaleurs(db, "tribu", cible, "retire", motif, now),
+        ]),
         db.prepare("INSERT INTO tribu_fermetures (tribu_id, user_id, le) SELECT tribu_id, user_id, ?2 FROM tribu_membres WHERE tribu_id = ?1 ON CONFLICT DO NOTHING").bind(cible, now),
         ...effacerTribu(db, cible),
         journal(cible),
       ]);
     }
-    else if (action === "classer_signalements") await db.batch([db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = 'tribu' AND cible_id = ?1").bind(cible), journal(cible)]);
+    else if (action === "classer_signalements") {
+      await db.batch([db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = 'tribu' AND cible_id = ?1").bind(cible), journal(cible),
+        ...avecMotifs(() => [informerSignaleurs(db, "tribu", cible, "maintenu", motif, now)])]);
+    }
     else throw new HttpError(400, "champ_invalide");
     logEvent({ evt: "moderation", reason: `tribu_${action}` });
     return ok();
   }
 
   // Pépites et secrets.
-  const g = await db.prepare("SELECT id, user_id, spot_id, statut FROM pepites WHERE id = ?1").bind(cible).first();
+  const g = await db.prepare("SELECT id, user_id, spot_id, statut, motif, visibilite, cree_le FROM pepites WHERE id = ?1").bind(cible).first();
   if (!g) throw new HttpError(404, "introuvable");
+  const masqueAuto = g.statut === "masquee" && g.motif === "signalements";
   const stmts = [journal(cible)];
+  const nSig = motifs ? (await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = 'pepite' AND cible_id = ?1 AND ouvert = 1").bind(cible).first()).n : 0;
+  const expose = (decision, extra = {}) => stmts.push(...avecMotifs(() => [exposePour(db, g.user_id, { type: "pepite", cibleId: g.id, spot: g.spot_id, decision,
+    motif: decision === "retablissement" ? null : motif ?? "autre", faits, dateContenu: g.cree_le, signalements: nSig || undefined, now, ...extra })]));
+  const signaleurs = (issue) => stmts.push(...avecMotifs(() => [informerSignaleurs(db, "pepite", g.id, issue, motif, now)]));
+  let restriction = null;
   const fermerSig = db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = 'pepite' AND cible_id = ?1").bind(cible);
   const fermerLocal = db.prepare("UPDATE alertes_locales SET ouvert = 0 WHERE cible_type = 'pepite' AND cible_id = ?1").bind(cible);
   let r2 = false;
@@ -188,38 +261,69 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
       break;
     }
     case "refuser_pepite":
+      faitsSi(g.statut !== "refusee");
       stmts.push(db.prepare("INSERT OR IGNORE INTO photos_a_effacer (cle_r2, cree_le) SELECT cle_r2, ?2 FROM pepite_photos WHERE pepite_id = ?1").bind(cible, now));
       stmts.push(db.prepare("UPDATE pepite_photos SET etat = 'refusee', motif = ?2, maj_le = ?3 WHERE pepite_id = ?1").bind(cible, motif ?? "autre", now));
       stmts.push(db.prepare("UPDATE pepites SET statut = 'refusee', motif = ?2, maj_le = ?3 WHERE id = ?1").bind(cible, motif ?? "autre", now));
       stmts.push(db.prepare("UPDATE secret_demandes SET etat = 'retiree', decide_le = ?2 WHERE pepite_id = ?1 AND etat IN ('attente','acceptee')").bind(cible, now));
       stmts.push(fermerSig, fermerLocal);
+      if (g.statut !== "refusee") expose("refus");
+      signaleurs("retire");
       r2 = true;
       break;
     case "garder_discret":
+      faitsSi(true, motif ?? "local");
       // Reste privée : « Moi seul », plus aucun partage ni accès ; l'auteur voit le motif « local ».
       stmts.push(db.prepare("UPDATE pepites SET statut = 'publiee', visibilite = 'moi', motif = 'local', maj_le = ?2 WHERE id = ?1").bind(cible, now));
       stmts.push(db.prepare("DELETE FROM pepite_tribus WHERE pepite_id = ?1").bind(cible));
       stmts.push(db.prepare("UPDATE secret_demandes SET etat = 'retiree', decide_le = ?2 WHERE pepite_id = ?1 AND etat IN ('attente','acceptee')").bind(cible, now));
       stmts.push(fermerLocal);
+      expose("discret", { motif: motif ?? "local", regle: motif && motif !== "local" ? undefined : "local" });
       break;
     case "lever_discret": case "classer_local":
       stmts.push(fermerLocal);
-      if (g.statut === "discrete") stmts.push(db.prepare("UPDATE pepites SET statut = 'publiee', motif = NULL, maj_le = ?2 WHERE id = ?1").bind(cible, now));
+      if (g.statut === "discrete") {
+        stmts.push(db.prepare("UPDATE pepites SET statut = 'publiee', motif = NULL, maj_le = ?2 WHERE id = ?1").bind(cible, now));
+        expose("retablissement");
+      }
       break;
     case "masquer":
+      faitsSi(g.statut !== "masquee" || masqueAuto);
       stmts.push(db.prepare("UPDATE pepites SET statut = 'masquee', motif = ?2, maj_le = ?3 WHERE id = ?1").bind(cible, motif ?? "autre", now), fermerSig);
+      if (g.statut !== "masquee" || masqueAuto) expose("masquage");
+      signaleurs("retire");
       break;
     case "retablir":
       if (!(await db.prepare("SELECT 1 AS x FROM pepite_photos WHERE pepite_id = ?1 AND etat = 'validee'").bind(cible).first())) throw new HttpError(409, "sans_photo");
       stmts.push(db.prepare("UPDATE pepites SET statut = 'publiee', motif = NULL, maj_le = ?2 WHERE id = ?1").bind(cible, now), fermerSig);
+      if (g.statut === "masquee") expose("retablissement");
+      signaleurs("maintenu");
       break;
-    case "classer_signalements": stmts.push(fermerSig); break;
-    case "restreindre": stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = ?2 WHERE user_id = ?1").bind(g.user_id, now)); break;
-    case "lever": stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = NULL WHERE user_id = ?1").bind(g.user_id)); break;
+    case "classer_signalements":
+      stmts.push(fermerSig);
+      if (g.statut === "masquee") {
+        // « Laisser masquée » : les signaleurs l'apprennent ; masquée automatiquement : décision définitive à l'auteur.
+        if (masqueAuto) {
+          faitsSi(true);
+          stmts.push(db.prepare("UPDATE pepites SET motif = ?2, maj_le = ?3 WHERE id = ?1").bind(cible, motif ?? "autre", now));
+          expose("masquage");
+        }
+        signaleurs("retire");
+      } else signaleurs("maintenu");
+      break;
+    case "restreindre":
+      stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = ?2 WHERE user_id = ?1").bind(g.user_id, now));
+      if (motifs) { restriction = await exposesRestriction(db, g.user_id, { motif: motif ?? "autre", faits, now }, HttpError); stmts.push(...restriction.stmts); }
+      break;
+    case "lever":
+      stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = NULL WHERE user_id = ?1").bind(g.user_id));
+      if (motifs) stmts.push(...(await exposesLevee(db, g.user_id, { faits, now })));
+      break;
     default: throw new HttpError(400, "champ_invalide");
   }
   await db.batch(stmts);
   await recalculerGardien(db, g.spot_id, now);
+  for (const spot of restriction?.spots ?? []) if (spot !== g.spot_id) await recalculerGardien(db, spot, now);
   if (r2) await effacerPhotosR2(ctx.env, ctx.now, logEvent);
   return ok();
 }

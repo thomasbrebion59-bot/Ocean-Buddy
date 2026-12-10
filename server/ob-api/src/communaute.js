@@ -11,6 +11,7 @@
 import { configRetours, tablesPresentes } from "./retours.js";
 import { nettoyerTexte, longueur } from "./notify.js";
 import { MOTIFS_SIGNALEMENT } from "./retours.js";
+import { tablesMotifs, lireIllegal, accuserReception, SUR_CONFLIT_ILLEGAL } from "./motifs.js";
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const AGE_MIN = 15;
@@ -163,10 +164,19 @@ export function outilsCommunaute(t) {
     return p;
   }
   /**
-   * Signalement d'un contenu (question, réponse, pépite, tribu). Limites des retours : avec compte 10 par heure et 30 par jour ;
-   * sans compte 5 par jour et par IP. Renvoie le nombre de signalements OUVERTS faits avec un compte sur cette cible.
+   * Motif « illegal » (DSA art. 16) : compte, explication de 10 à 1 000 caractères et case de bonne foi obligatoires.
+   * null pour un autre motif. Sans la migration 0006 : 400 champ_invalide.
    */
-  async function signalerContenu(ctx, { type, id, u, motif, precision }) {
+  async function illegalDe(ctx, body, u) {
+    if (body.motif !== "illegal") return null;
+    return lireIllegal(body, u, { nettoyerTexte, HttpError, disponible: await tablesMotifs(ctx.env.DB) });
+  }
+  /**
+   * Signalement d'un contenu (question, réponse, pépite, tribu). Limites des retours : avec compte 10 par heure et 30 par jour ;
+   * sans compte 5 par jour et par IP. Renvoie { n, accuse } : n = nombre de signalements OUVERTS faits avec un compte sur
+   * cette cible (0 si ce signalement existait déjà ou sans compte) ; accuse = accusé de réception (avec un compte, migration 0006).
+   */
+  async function signalerContenu(ctx, { type, id, u, motif, precision, illegal = null }) {
     let auteur;
     if (u) {
       await limit(ctx, "contenus-signaler", u.sub, [[10, HOUR], [30, DAY]]);
@@ -175,15 +185,22 @@ export function outilsCommunaute(t) {
       await limit(ctx, "contenus-signaler-ip", ctx.ip, [[5, DAY]]);
       auteur = `ip:${await bucket(ctx.cfg, `signal|${ctx.ip}`)}`;
     }
-    const db = ctx.env.DB;
-    const ins = await db.prepare(
-      "INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING",
-    ).bind(type, id, auteur, u ? 1 : 0, motif, precision, ctx.now()).run();
-    if (!ins?.meta?.changes || !u) return 0;
+    const db = ctx.env.DB, now = ctx.now();
+    const ins = (await tablesMotifs(db))
+      ? await db.prepare(
+        // Motif « illegal » après un premier signalement de la même personne : la ligne est mise à jour et rouverte (motifs.js).
+        `INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, explication, bonne_foi_le, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+         ON CONFLICT(cible_type, cible_id, auteur) ${illegal ? SUR_CONFLIT_ILLEGAL : "DO NOTHING"}`,
+      ).bind(type, id, auteur, u ? 1 : 0, motif, precision, illegal?.explication ?? null, illegal ? now : null, now).run()
+      : await db.prepare(
+        "INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING",
+      ).bind(type, id, auteur, u ? 1 : 0, motif, precision, now).run();
+    const accuse = await accuserReception(db, u, type, id, motif, now);
+    if (!ins?.meta?.changes || !u) return { n: 0, accuse };
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND avec_compte = 1 AND ouvert = 1").bind(type, id).first();
-    return n;
+    return { n, accuse };
   }
 
   return { hmac, empreinte, cleMasque, empreinteTribu, lecteur, masquesDe, filtrerMasques, avecCompte, cacheLecture, lireCorps, profil, ecrivain,
-    ecritures, estFondateur, precisionDe, signalerContenu };
+    ecritures, estFondateur, precisionDe, illegalDe, signalerContenu };
 }

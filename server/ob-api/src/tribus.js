@@ -476,13 +476,14 @@ export function routesTribus(t) {
   async function signaler(ctx) {
     await ouvert(ctx);
     const u = await requireUser(ctx);
-    const body = await o.lireCorps(ctx, 1024);
+    const body = await o.lireCorps(ctx, 6144); // explication d'un contenu illégal : 1 000 caractères au plus
     await membreOu404(ctx, body.tribu, u.sub);
     if (!MOTIFS.includes(body.motif)) throw new HttpError(400, "champ_invalide");
     const precision = o.precisionDe(body);
+    const illegal = await o.illegalDe(ctx, body, u);
     await limit(ctx, "tribus-signaler", u.sub, [[5, DAY]]);
-    await o.signalerContenu(ctx, { type: "tribu", id: body.tribu, u, motif: body.motif, precision });
-    return json(202, { ok: true });
+    const { accuse } = await o.signalerContenu(ctx, { type: "tribu", id: body.tribu, u, motif: body.motif, precision, illegal });
+    return json(202, accuse ? { ok: true, accuse } : { ok: true });
   }
 
   return {

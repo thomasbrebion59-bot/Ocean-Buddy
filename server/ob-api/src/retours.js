@@ -23,6 +23,7 @@ import { filtrerConseil, verifierPseudo } from "./retours-filtre.js";
 import { syntheseSpot, ACTIVITES, NIVEAUX, MOMENTS, RESSENTIS, CHOIX, POINTS, ALERTES, DUREE_PUBLIQUE_MS } from "./retours-synthese.js";
 import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
 import { pageModeration } from "./retours-moderation-page.js";
+import { tablesMotifs, lireIllegal, accuserReception, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits, SUR_CONFLIT_ILLEGAL } from "./motifs.js";
 
 const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const RETOUR_MAX_OCTETS = 2048;
@@ -58,10 +59,10 @@ export const DELAI_PHOTO_MS = 30 * DAY;
 export const DELAI_ENVOI_PHOTO_MS = HOUR;
 export const FENETRE_PHOTOS_MS = 7 * DAY; // photos ajoutées dans les 7 jours qui suivent le retour
 export const PAGE_DEFAUT = 10, PAGE_MAX = 20;
-export const MOTIFS_SIGNALEMENT = ["danger", "faux", "insulte", "perso", "pub", "autre"];
-export const MOTIFS_MODERATION = ["danger", "faux", "insulte", "perso", "pub", "hors_sujet", "photo_personne", "photo_qualite", "delai", "signalements", "autre"];
+export const MOTIFS_SIGNALEMENT = ["danger", "faux", "insulte", "perso", "pub", "illegal", "autre"];
+export const MOTIFS_MODERATION = ["danger", "faux", "insulte", "perso", "pub", "illegal", "hors_sujet", "photo_personne", "photo_qualite", "delai", "signalements", "autre"];
 export const ACTIONS = ["publier_conseil", "refuser_conseil", "masquer", "retablir", "valider_photo", "refuser_photo", "restreindre", "lever",
-  "classer_signalements", "fermer_spot", "ouvrir_spot"];
+  "classer_signalements", "fermer_spot", "ouvrir_spot", "identite_supprimee"];
 
 const RETOUR_ID_RE = /^r_[a-z0-9]{16,32}$/;
 const PHOTO_ID_RE = /^p_[a-z0-9]{16,32}$/;
@@ -100,6 +101,7 @@ function idAleatoire(prefixe) {
 function lireJson(t, defaut) {
   try { return JSON.parse(t); } catch { return defaut; }
 }
+const lireEtiquettes = (t) => { const e = lireJson(t, []); return Array.isArray(e) ? e : []; };
 
 /** Les tables de la migration 0003 existent-elles ? (Worker déployé avant la migration : on reste fermé proprement.) */
 const tablesVues = new WeakMap();
@@ -484,7 +486,7 @@ export function routesRetours(t) {
   async function signaler(ctx) {
     await ouvertOuErreur(ctx);
     const u = await optionalUser(ctx);
-    const body = await lireCorps(ctx, 1024);
+    const body = await lireCorps(ctx, 6144); // explication d'un contenu illégal : 1 000 caractères au plus
     if (typeof body.retour !== "string" || !RETOUR_ID_RE.test(body.retour)) throw new HttpError(400, "champ_invalide");
     if (!MOTIFS_SIGNALEMENT.includes(body.motif)) throw new HttpError(400, "champ_invalide");
     let precision = null;
@@ -494,7 +496,9 @@ export function routesRetours(t) {
       if (precision && longueur(precision) > 300) throw new HttpError(400, "champ_invalide");
     }
     const db = ctx.env.DB, now = ctx.now();
-    const r = await db.prepare("SELECT id, user_id, spot_id, etat, conseil_etat FROM retours WHERE id = ?1").bind(body.retour).first();
+    const motifs = await tablesMotifs(db);
+    const illegal = body.motif === "illegal" ? lireIllegal(body, u, { nettoyerTexte, HttpError, disponible: motifs }) : null;
+    const r = await db.prepare("SELECT id, user_id, spot_id, etat, conseil_etat, cree_le FROM retours WHERE id = ?1").bind(body.retour).first();
     if (!r) throw new HttpError(404, "introuvable");
     if (u && r.user_id === u.sub) throw new HttpError(403, "propre_retour");
     let auteur;
@@ -505,17 +509,27 @@ export function routesRetours(t) {
       await limit(ctx, "retours-signaler-ip", ctx.ip, [[5, DAY]]);
       auteur = `ip:${await bucket(ctx.cfg, `signal|${ctx.ip}`)}`;
     }
-    const ins = await db.prepare(
-      "INSERT INTO retour_signalements (retour_id, auteur, avec_compte, motif, precision, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT DO NOTHING",
-    ).bind(r.id, auteur, u ? 1 : 0, body.motif, precision, now).run();
+    const ins = motifs
+      ? await db.prepare(
+        // Motif « illegal » après un premier signalement de la même personne : la ligne est mise à jour et rouverte (motifs.js).
+        `INSERT INTO retour_signalements (retour_id, auteur, avec_compte, motif, precision, explication, bonne_foi_le, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+         ON CONFLICT(retour_id, auteur) ${illegal ? SUR_CONFLIT_ILLEGAL : "DO NOTHING"}`,
+      ).bind(r.id, auteur, u ? 1 : 0, body.motif, precision, illegal?.explication ?? null, illegal ? now : null, now).run()
+      : await db.prepare(
+        "INSERT INTO retour_signalements (retour_id, auteur, avec_compte, motif, precision, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT DO NOTHING",
+      ).bind(r.id, auteur, u ? 1 : 0, body.motif, precision, now).run();
+    // Accusé de réception immédiat (DSA art. 16) : seulement avec un compte (sinon, aucun moyen de répondre).
+    const accuse = await accuserReception(db, u, "retour", r.id, body.motif, now);
     if (ins?.meta?.changes && u) {
       // Masquage automatique : seuls les signalements faits avec un compte comptent (anti-abus).
       const { n } = await db.prepare("SELECT COUNT(*) AS n FROM retour_signalements WHERE retour_id = ?1 AND avec_compte = 1 AND ouvert = 1").bind(r.id).first();
+      const base = { cibleId: r.id, spot: r.spot_id, automatique: "decision", dateContenu: r.cree_le, now };
       if (n >= 3 && r.etat === "visible") {
         await db.batch([
           db.prepare("UPDATE retours SET etat = 'masque', motif = 'signalements' WHERE id = ?1").bind(r.id),
           db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'auto_masque', 'signalements', ?2)").bind(r.id, now),
           db.prepare("DELETE FROM syntheses_spots WHERE spot_id = ?1").bind(r.spot_id),
+          ...(motifs ? [exposePour(db, r.user_id, { ...base, type: "retour", decision: "mise_en_retrait", motif: "signalements", signalements: n })] : []),
         ]);
         logEvent({ evt: "retours", reason: "auto_masque" });
       } else if (body.motif === "danger" && dangerSpot(r.spot_id) >= 3 && ["publie", "attente"].includes(r.conseil_etat)) {
@@ -523,11 +537,12 @@ export function routesRetours(t) {
         await db.batch([
           db.prepare("UPDATE retours SET conseil_etat = 'masque', motif = 'danger' WHERE id = ?1").bind(r.id),
           db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'auto_conseil_masque', 'danger', ?2)").bind(r.id, now),
+          ...(motifs ? [exposePour(db, r.user_id, { ...base, type: "conseil", decision: "mise_en_retrait", motif: "danger", regle: "danger_spot" })] : []),
         ]);
         logEvent({ evt: "retours", reason: "auto_conseil_masque" });
       }
     }
-    return json(202, { ok: true });
+    return json(202, accuse ? { ok: true, accuse } : { ok: true });
   }
 
   async function blocagesLire(ctx) {
@@ -818,8 +833,15 @@ export function routesRetours(t) {
     const { results: photos } = await db.prepare(
       "SELECT p.id, p.retour_id, p.rang, r.spot_id, p.cree_le FROM retour_photos p JOIN retours r ON r.id = p.retour_id WHERE p.etat = 'attente' ORDER BY p.maj_le LIMIT 50",
     ).all();
+    const motifs = await tablesMotifs(db);
+    const illegal = motifs ? "s.explication, s.bonne_foi_le" : "NULL AS explication, NULL AS bonne_foi_le";
+    // Identités à supprimer à la main chez Supabase (page du fondateur seulement ; jamais dans un e-mail ni une autre réponse).
+    const { results: identites } = await db.prepare(
+      `SELECT user_id, created_at, attempts, ${motifs ? "alerte_le" : "NULL AS alerte_le"} FROM identity_deletions ORDER BY created_at LIMIT 200`,
+    ).all();
     const { results: sig } = await db.prepare(
-      "SELECT s.retour_id, s.motif, s.precision, s.avec_compte, s.cree_le, r.spot_id, r.etat, r.conseil FROM retour_signalements s JOIN retours r ON r.id = s.retour_id WHERE s.ouvert = 1 AND r.etat = 'visible' ORDER BY s.cree_le LIMIT 100",
+      `SELECT s.retour_id, s.motif, s.precision, ${illegal}, s.avec_compte, s.cree_le, r.spot_id, r.etat, r.conseil FROM retour_signalements s JOIN retours r ON r.id = s.retour_id
+       WHERE s.ouvert = 1 AND r.etat = 'visible' ORDER BY CASE s.motif WHEN 'illegal' THEN 0 ELSE 1 END, s.cree_le LIMIT 100`,
     ).all();
     return json(200, {
       ...(await surCommunaute((c) => c.file(db), {})),
@@ -827,19 +849,23 @@ export function routesRetours(t) {
       conseils: conseils.map((r) => ({ retour: r.id, spot: r.spot_id, danger: dangerSpot(r.spot_id), niveau: r.niveau, activite: r.activite, texte: r.conseil, etat: r.conseil_etat, etiquettes: lireJson(r.etiquettes, []), creeLe: r.cree_le })),
       masques: masques.map((r) => ({ retour: r.id, spot: r.spot_id, niveau: r.niveau, activite: r.activite, conseil: r.conseil, motif: r.motif, creeLe: r.cree_le })),
       photos: photos.map((p) => ({ photo: p.id, retour: p.retour_id, rang: p.rang, spot: p.spot_id, url: `/api/v1/moderation/photo?id=${p.id}`, creeLe: p.cree_le })),
-      signalements: sig.map((s) => ({ retour: s.retour_id, spot: s.spot_id, motif: s.motif, precision: s.precision, avecCompte: s.avec_compte === 1, etatRetour: s.etat, conseil: s.conseil, creeLe: s.cree_le })),
+      signalements: sig.map((s) => ({ retour: s.retour_id, spot: s.spot_id, motif: s.motif, precision: s.precision, avecCompte: s.avec_compte === 1, etatRetour: s.etat, conseil: s.conseil, creeLe: s.cree_le,
+        ...(s.motif === "illegal" ? { explication: s.explication, bonneFoi: !!s.bonne_foi_le } : {}) })),
+      identites: identites.map((x) => ({ id: x.user_id, demandeLe: x.created_at, essais: x.attempts, abandonnee: x.attempts >= 20, alerteLe: x.alerte_le })),
     });
   }
   async function decider(ctx) {
     await fondateur(ctx);
-    const body = await lireCorps(ctx, 1024);
+    const body = await lireCorps(ctx, 4096); // « faits » écrits par Thomas : 500 caractères au plus (exposé des motifs)
     const ext = await surCommunaute((c) => c.decider(ctx, body), null);
     if (ext) return ext;
     const { action, cible } = body;
     const motif = absent(body.motif) ? null : body.motif;
     if (!ACTIONS.includes(action) || typeof cible !== "string") throw new HttpError(400, "champ_invalide");
     if (motif !== null && !MOTIFS_MODERATION.includes(motif)) throw new HttpError(400, "champ_invalide");
+    const faits = lireFaits(body, nettoyerTexte, HttpError);
     const db = ctx.env.DB, now = ctx.now();
+    const motifs = await tablesMotifs(db);
     const journal = (c) => db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, ?2, ?3, ?4)").bind(c, action, motif, now);
     if (action === "fermer_spot" || action === "ouvrir_spot") {
       if (!spotConnu(cible)) throw new HttpError(400, "spot_inconnu");
@@ -852,55 +878,112 @@ export function routesRetours(t) {
       ]);
       return json(200, { ok: true });
     }
+    if (action === "identite_supprimee") {
+      // Thomas a supprimé CETTE identité à la main chez Supabase : la demande quitte la file (privacy.html, suppression du compte).
+      if (cible.length < 1 || cible.length > 80) throw new HttpError(400, "champ_invalide");
+      const d = await db.prepare("DELETE FROM identity_deletions WHERE user_id = ?1").bind(cible).run();
+      if (!d?.meta?.changes) throw new HttpError(404, "introuvable");
+      logEvent({ evt: "identity_delete_manual", reason: "ok" });
+      return json(200, { ok: true });
+    }
     if (action === "valider_photo" || action === "refuser_photo") {
       if (!PHOTO_ID_RE.test(cible)) throw new HttpError(400, "champ_invalide");
-      const p = await db.prepare("SELECT id, etat FROM retour_photos WHERE id = ?1 AND etat IN ('attente','validee','refusee')").bind(cible).first();
+      const p = await db.prepare("SELECT p.id, p.etat, p.user_id, p.retour_id, p.cree_le, r.spot_id FROM retour_photos p JOIN retours r ON r.id = p.retour_id WHERE p.id = ?1 AND p.etat IN ('attente','validee','refusee')").bind(cible).first();
       if (!p) throw new HttpError(404, "introuvable");
       // Une photo refusée est déjà en file d'effacement dans R2 : la valider laisserait une vignette cassée.
       if (action === "valider_photo" && p.etat === "refusee") throw new HttpError(409, "photo_refusee");
       if (action === "valider_photo") await db.batch([db.prepare("UPDATE retour_photos SET etat = 'validee', motif = NULL, maj_le = ?2 WHERE id = ?1").bind(cible, now), journal(cible)]);
       else {
+        if (motifs && p.etat !== "refusee") exigerFaits({ motif, faits }, HttpError);
         await db.batch([
           db.prepare("UPDATE retour_photos SET etat = 'refusee', motif = ?2, maj_le = ?3 WHERE id = ?1").bind(cible, motif ?? "autre", now),
           db.prepare("INSERT OR IGNORE INTO photos_a_effacer (cle_r2, cree_le) SELECT cle_r2, ?2 FROM retour_photos WHERE id = ?1").bind(cible, now),
           journal(cible),
+          ...(motifs && p.etat !== "refusee"
+            ? [exposePour(db, p.user_id, { type: "photo", cibleId: p.id, spot: p.spot_id, decision: "refus", motif: motif ?? "autre", faits, dateContenu: p.cree_le, now })]
+            : []),
         ]);
         await effacerPhotosR2(ctx.env, ctx.now, logEvent);
       }
       return json(200, { ok: true });
     }
     if (!RETOUR_ID_RE.test(cible)) throw new HttpError(400, "champ_invalide");
-    const r = await db.prepare("SELECT id, user_id, spot_id, conseil FROM retours WHERE id = ?1").bind(cible).first();
+    const r = await db.prepare(
+      "SELECT id, user_id, spot_id, conseil, conseil_etat, etat, motif, etiquettes, cree_le, (SELECT COUNT(*) FROM retour_signalements s WHERE s.retour_id = retours.id AND s.ouvert = 1) AS n_sig FROM retours WHERE id = ?1",
+    ).bind(cible).first();
     if (!r) throw new HttpError(404, "introuvable");
     const stmts = [journal(cible), db.prepare("DELETE FROM syntheses_spots WHERE spot_id = ?1").bind(r.spot_id)];
+    // Exposé des motifs (DSA art. 17) à l'auteur, et décision à ceux qui ont signalé avec un compte (art. 16).
+    const expose = (type, decision, extra = {}) => {
+      if (motifs) stmts.push(exposePour(db, r.user_id, { type, cibleId: r.id, spot: r.spot_id, decision, motif: decision === "retablissement" ? null : motif ?? "autre",
+        faits, dateContenu: r.cree_le, signalements: r.n_sig || undefined, now, ...extra }));
+    };
+    const signaleurs = (issue) => { if (motifs) stmts.push(informerSignaleurs(db, "retour", r.id, issue, motif, now)); };
+    // Faits obligatoires quand un exposé va être écrit sans motif précis (« autre », « illegal ») : motifs.js, exigerFaits.
+    const faitsSi = (oui) => { if (motifs && oui) exigerFaits({ motif, faits }, HttpError); };
+    // Masqué automatiquement (3 signalements) : mesure provisoire ; la décision de Thomas, elle, est définitive.
+    const masqueAuto = r.etat === "masque" && r.motif === "signalements";
+    // Conseil écrit : ceux qui l'ont signalé « danger » sont informés de la décision sur le conseil, et leurs signalements fermés.
+    const signaleursDanger = (issue) => {
+      stmts.push(db.prepare("UPDATE retour_signalements SET ouvert = 0 WHERE retour_id = ?1 AND motif = 'danger'").bind(cible));
+      if (motifs) stmts.push(informerSignaleurs(db, "retour", r.id, issue, "danger", now, { seulMotif: "danger", partie: "conseil" }));
+    };
+    let restriction = null;
     switch (action) {
       case "publier_conseil":
         if (!r.conseil) throw new HttpError(409, "sans_conseil");
         stmts.push(db.prepare("UPDATE retours SET conseil_etat = 'publie', motif = NULL WHERE id = ?1").bind(cible));
+        if (r.conseil_etat === "masque") expose("conseil", "retablissement");
+        signaleursDanger("maintenu");
         break;
       case "refuser_conseil":
         if (!r.conseil) throw new HttpError(409, "sans_conseil");
+        faitsSi(r.conseil_etat !== "refuse");
         stmts.push(db.prepare("UPDATE retours SET conseil_etat = 'refuse', motif = ?2 WHERE id = ?1").bind(cible, motif ?? "autre"));
+        if (r.conseil_etat !== "refuse") expose("conseil", "refus", { automatique: lireEtiquettes(r.etiquettes).length ? "detection" : "aucune", signalements: undefined });
+        signaleursDanger("retire");
         break;
       case "masquer":
+        // Déjà masqué par Thomas : pas de second exposé. Masqué automatiquement : l'exposé définitif remplace la mesure provisoire.
+        faitsSi(r.etat !== "masque" || masqueAuto);
         stmts.push(db.prepare("UPDATE retours SET etat = 'masque', motif = ?2 WHERE id = ?1").bind(cible, motif ?? "autre"));
         stmts.push(db.prepare("UPDATE retour_signalements SET ouvert = 0 WHERE retour_id = ?1").bind(cible));
+        if (r.etat !== "masque" || masqueAuto) expose("retour", "masquage");
+        signaleurs("retire");
         break;
       case "retablir":
         stmts.push(db.prepare("UPDATE retours SET etat = 'visible', motif = NULL WHERE id = ?1").bind(cible));
         stmts.push(db.prepare("UPDATE retour_signalements SET ouvert = 0 WHERE retour_id = ?1").bind(cible));
+        if (r.etat === "masque") expose("retour", "retablissement");
+        signaleurs("maintenu");
         break;
       case "classer_signalements":
         stmts.push(db.prepare("UPDATE retour_signalements SET ouvert = 0 WHERE retour_id = ?1").bind(cible));
+        if (r.etat === "masque") {
+          // « Laisser masqué » : le récit reste caché. Les signaleurs l'apprennent (« retire ») ; s'il l'avait été
+          // automatiquement, l'auteur reçoit la décision définitive de Thomas (exposé « masquage », sans automatisation).
+          if (masqueAuto) {
+            faitsSi(true);
+            stmts.push(db.prepare("UPDATE retours SET motif = ?2 WHERE id = ?1").bind(cible, motif ?? "autre"));
+            expose("retour", "masquage");
+          }
+          signaleurs("retire");
+        } else signaleurs("maintenu");
         break;
       case "restreindre":
         stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = ?2 WHERE user_id = ?1").bind(r.user_id, now));
+        if (motifs) {
+          restriction = await exposesRestriction(db, r.user_id, { motif: motif ?? "autre", faits, now }, HttpError);
+          stmts.push(...restriction.stmts);
+        }
         break;
       case "lever":
         stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = NULL WHERE user_id = ?1").bind(r.user_id));
+        if (motifs) stmts.push(...(await exposesLevee(db, r.user_id, { faits, now })));
         break;
     }
     await db.batch(stmts);
+    for (const spot of restriction?.spots ?? []) await surCommunaute((c) => c.recalculerGardien(db, spot, now));
     return json(200, { ok: true });
   }
   async function page(ctx) {
@@ -1002,7 +1085,7 @@ export async function exportRetours(db, sub) {
   const { results: retours } = await db.prepare("SELECT * FROM retours WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
   const { results: photos } = await db.prepare("SELECT id, retour_id, rang, type, octets, etat, motif, cree_le FROM retour_photos WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
   const { results: mercis } = await db.prepare("SELECT retour_id, cree_le FROM retour_mercis WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
-  const { results: sig } = await db.prepare("SELECT retour_id, motif, precision, cree_le FROM retour_signalements WHERE auteur = ?1 ORDER BY cree_le").bind(sub).all();
+  const { results: sig } = await db.prepare(`SELECT retour_id, motif, precision, ${(await tablesMotifs(db)) ? "explication, bonne_foi_le" : "NULL AS explication, NULL AS bonne_foi_le"}, cree_le FROM retour_signalements WHERE auteur = ?1 ORDER BY cree_le`).bind(sub).all();
   const { results: bl } = await db.prepare("SELECT auteur_masque, cree_le FROM blocages WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
   const { results: q } = await db.prepare("SELECT id, spot_id, texte, etat, cree_le FROM questions_spots WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
   const { results: rq } = await db.prepare("SELECT id, question_id, texte, etat, cree_le FROM reponses_questions WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
@@ -1014,7 +1097,7 @@ export async function exportRetours(db, sub) {
       signe: r.signe === 1, conseil: r.conseil, conseilEtat: r.conseil_etat, etat: r.etat, motif: r.motif, creeLe: iso(r.cree_le) })),
     photos: photos.map((x) => ({ id: x.id, retour: x.retour_id, rang: x.rang, type: x.type, octets: x.octets, etat: x.etat, motif: x.motif, creeLe: iso(x.cree_le) })),
     mercisDonnes: mercis.map((m) => ({ retour: m.retour_id, le: iso(m.cree_le) })),
-    signalements: sig.map((s) => ({ retour: s.retour_id, motif: s.motif, precision: s.precision, le: iso(s.cree_le) })),
+    signalements: sig.map((s) => ({ retour: s.retour_id, motif: s.motif, precision: s.precision, ...(s.explication ? { explication: s.explication, bonneFoiLe: iso(s.bonne_foi_le) } : {}), le: iso(s.cree_le) })),
     auteursMasques: bl.map((b) => ({ auteur: b.auteur_masque, le: iso(b.cree_le) })),
     questions: q.map((x) => ({ id: x.id, spot: x.spot_id, texte: x.texte, etat: x.etat, le: iso(x.cree_le) })),
     reponses: rq.map((x) => ({ id: x.id, question: x.question_id, texte: x.texte, etat: x.etat, le: iso(x.cree_le) })),
@@ -1031,7 +1114,14 @@ export async function retoursNuit(env, deps, logEvent) {
   if (!(await tablesPresentes(db))) return;
   try {
     const { n: delai } = await db.prepare("SELECT COUNT(*) AS n FROM retours WHERE conseil_etat = 'attente' AND cree_le < ?1").bind(now - DELAI_CONSEIL_MS).first();
+    // Exposé des motifs (DSA art. 17) de chaque refus pour délai, AVANT le changement d'état (même lot).
+    const motifs = await tablesMotifs(db);
+    const auto = { decision: "refus", motif: "delai", automatique: "decision", now };
     await db.batch([
+      ...(motifs ? [
+        exposesSelect(db, "SELECT user_id, id AS cible_id, spot_id FROM retours WHERE conseil_etat = 'attente' AND cree_le < ?1", [now - DELAI_CONSEIL_MS], { ...auto, type: "conseil" }),
+        exposesSelect(db, "SELECT p.user_id, p.id AS cible_id, r.spot_id FROM retour_photos p JOIN retours r ON r.id = p.retour_id WHERE p.etat = 'attente' AND p.maj_le < ?1", [now - DELAI_PHOTO_MS], { ...auto, type: "photo" }),
+      ] : []),
       db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) SELECT id, 'delai', 'delai', ?2 FROM retours WHERE conseil_etat = 'attente' AND cree_le < ?1").bind(now - DELAI_CONSEIL_MS, now),
       db.prepare("UPDATE retours SET conseil_etat = 'refuse', motif = 'delai' WHERE conseil_etat = 'attente' AND cree_le < ?1").bind(now - DELAI_CONSEIL_MS),
       db.prepare("INSERT OR IGNORE INTO photos_a_effacer (cle_r2, cree_le) SELECT cle_r2, ?2 FROM retour_photos WHERE etat = 'envoi' AND cree_le < ?1").bind(now - DELAI_ENVOI_PHOTO_MS, now),

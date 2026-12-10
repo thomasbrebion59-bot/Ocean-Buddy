@@ -101,6 +101,24 @@ export function mailRecap(list, total) {
   return { subject: `[Avis] Récapitulatif : ${n} avis`, text: lines.join("\n") };
 }
 
+/** Alerte à Thomas : suppressions d'identité Supabase abandonnées après 20 échecs. AUCUN identifiant dans l'e-mail
+ *  (boîte Gmail sans contrat de sous-traitance, même règle que les avis) : seulement le nombre et la marche à suivre.
+ *  Les identifiants sont sur la page de modération (Worker), jamais déduits de la table accounts : une identité Supabase
+ *  existe dès la demande de code, avant la création du compte, et la supprimer casserait une connexion en cours. */
+export function mailIdentitesEchec(n) {
+  const lines = [
+    `${n} suppression${n > 1 ? "s" : ""} d'identité chez Supabase ${n > 1 ? "ont" : "a"} échoué 20 fois de suite.`,
+    "",
+    "Les comptes sont déjà effacés d'Ocean Buddy (D1) ; seule l'identité (adresse e-mail) reste chez Supabase.",
+    "À faire à la main : ouvrir la page de modération (https://oceanbuddy.app/api/v1/moderation/page), section",
+    "« Identités à supprimer chez Supabase ». Pour chaque identifiant listé : Supabase > Authentication > Users, supprimer",
+    "CET identifiant exactement, puis appuyer sur « Supprimée chez Supabase ». Ne supprimer aucune autre identité.",
+    "",
+    "Les essais automatiques sont arrêtés pour ces demandes ; ce message ne sera pas renvoyé pour elles.",
+  ];
+  return { subject: `[Ocean Buddy] ${n} identité${n > 1 ? "s" : ""} à supprimer à la main chez Supabase`, text: lines.join("\n") };
+}
+
 // ---------- MIME (voie de secours de la liaison Cloudflare : message brut RFC 5322) ----------
 function b64(bytes) {
   let s = "";

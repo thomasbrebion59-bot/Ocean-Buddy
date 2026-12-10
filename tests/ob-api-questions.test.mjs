@@ -186,7 +186,8 @@ test('anti-abus : 3 signalements de comptes masquent, sans compte jamais ; 3 que
   const ana = await membre(w, env, 'ana@example.com');
   assert.deepEqual((await poser(ana)).data, { error: 'questions_pleines' });
   // Compte restreint par le fondateur.
-  await decider(owner, 'restreindre', q);
+  assert.deepEqual((await decider(owner, 'restreindre', q)).data, { error: 'faits_requis' }, 'faits obligatoires (DSA art. 17)');
+  await owner.call('POST', '/api/v1/moderation', { action: 'restreindre', cible: q, motif: 'pub', faits: 'Dix questions publicitaires en deux jours.' });
   assert.deepEqual((await poser(lea, { spot: SPOT2, texte: 'Encore une question ?' })).data, { error: 'compte_restreint' });
 });
 

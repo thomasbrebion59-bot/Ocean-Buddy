@@ -7,6 +7,7 @@ import { effacerPhotosR2 } from "./retours.js";
 import { instructionsSuppressionQuestions, nuitQuestions, exportQuestions } from "./questions.js";
 import { instructionsSuppressionPepites, nuitPepites, exportPepites, recalculerGardien, filtreVisible } from "./pepites.js";
 import { instructionsSuppressionTribus, nuitTribus, exportTribus } from "./tribus.js";
+import { tablesMotifs } from "./motifs.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g");
 
@@ -29,10 +30,18 @@ export async function exportCommunaute(db, sub) {
   if (!(await tablesCommunaute(db))) return null;
   const q = await exportQuestions(db, sub);
   const p = await exportPepites(db, sub);
+  // Mes signalements de questions, réponses, pépites et tribus (texte écrit par moi : précision, explication d'un contenu
+  // illégal et date de la case de bonne foi avec la migration 0006). Sans le champ « auteur » (mon identifiant).
+  const illegal = (await tablesMotifs(db)) ? "explication, bonne_foi_le" : "NULL AS explication, NULL AS bonne_foi_le";
+  const { results: sig } = await db.prepare(`SELECT cible_type, cible_id, motif, precision, ${illegal}, ouvert, cree_le FROM signalements_contenus WHERE auteur = ?1 ORDER BY cree_le`)
+    .bind(sub).all();
+  const iso = (x) => (x ? new Date(x).toISOString() : null);
   return {
     questions: q.questions, reponses: q.reponses, mercisDonnes: [...q.mercisReponses, ...p.mercisPepites],
     pepites: p.pepites, demandesEnvoyees: p.demandesEnvoyees, demandesRecues: p.demandesRecues, alertesLocales: p.alertesLocales,
     tribus: await exportTribus(db, sub),
+    signalements: sig.map((x) => ({ cible: { type: x.cible_type, id: x.cible_id }, motif: x.motif, precision: x.precision, explication: x.explication,
+      bonneFoiLe: iso(x.bonne_foi_le), ouvert: x.ouvert === 1, le: iso(x.cree_le) })),
   };
 }
 
@@ -69,7 +78,8 @@ export async function communauteNuit(env, deps, logEvent) {
   const db = env.DB, now = deps.now();
   if (!(await tablesCommunaute(db))) return;
   try {
-    await db.batch([...nuitQuestions(db, now), ...nuitPepites(db, now), ...nuitTribus(db, now)]);
+    const motifs = await tablesMotifs(db); // exposés des refus pour délai (migration 0006)
+    await db.batch([...nuitQuestions(db, now, motifs), ...nuitPepites(db, now, motifs), ...nuitTribus(db, now)]);
   } catch {
     logEvent({ evt: "communaute_nuit", reason: "purge_echec" });
   }
