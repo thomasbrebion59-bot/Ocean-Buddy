@@ -151,3 +151,7 @@
   .ocean-v2 #chatSheet .pc-in,.ocean-v2 #chatSheet .typing .bubble2 i{animation:none}
 }
 .reduce-motion #chatSheet .pc-in,.reduce-motion #chatSheet .typing .bubble2 i{animation:none}
+/* Tête de la feuille : Poulpy vivant (salut, poulpy.js) à la place du dessin du médaillon ; même boîte, rien ne bouge. */
+.ocean-v2 #chatSheet .chat-head .av.ob-chat__av-vivant{background:none;overflow:visible}
+.ocean-v2 #chatSheet .chat-head .av.ob-chat__av-vivant svg{display:none}
+.ocean-v2 #chatSheet .chat-head .av .ob-chat__poulpy{max-width:100%;max-height:100%}

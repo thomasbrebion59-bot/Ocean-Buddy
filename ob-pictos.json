@@ -686,29 +686,29 @@
    "livre": false
   },
   "etats/rien-trouve": {
-   "src": "assets/ui/mes-spots-vide.webp",
+   "src": "assets/etats/rien-trouve.webp",
    "forme": "scene",
-   "livre": false
+   "livre": true
   },
   "etats/vide-voyages": {
-   "src": "assets/ui/accueil-spots.webp",
+   "src": "assets/etats/vide-voyages.webp",
    "forme": "scene",
-   "livre": false
+   "livre": true
   },
   "etats/vide-tribu": {
-   "src": "assets/apprendre/etiquette-line-up.webp",
+   "src": "assets/etats/vide-tribu.webp",
    "forme": "scene",
-   "livre": false
+   "livre": true
   },
   "etats/hors-ligne": {
-   "src": "assets/fiche/sac/serviette.webp",
+   "src": "assets/etats/hors-ligne.webp",
    "forme": "scene",
-   "livre": false
+   "livre": true
   },
   "etats/erreur": {
-   "src": "assets/fiche/cabane.webp",
+   "src": "assets/etats/erreur.webp",
    "forme": "scene",
-   "livre": false
+   "livre": true
   },
   "etats/erreur-serveur": {
    "src": "assets/fiche/cabane.webp",

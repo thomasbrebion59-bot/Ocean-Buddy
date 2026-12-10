@@ -16,7 +16,7 @@
   var D = W.document;
 
   /* Table des pictos : écrite par scripts/build-pictos.mjs (ne pas modifier à la main). « famille/nom » → [chemin, forme]. */
-  var PICTOS = /*@pictos*/{"onglets/accueil":["assets/pictos/onglets-app/tab-accueil.webp","medaillon"],"onglets/explorer":["assets/pictos/onglets-app/tab-explorer.webp","medaillon"],"onglets/tribu":["assets/pictos/onglets-app/tab-tribu.webp","medaillon"],"onglets/voyages":["assets/pictos/onglets-app/tab-voyages.webp","medaillon"],"onglets/profil":["assets/pictos/onglets-app/tab-profil.webp","medaillon"],"onglets/accueil-actif":["assets/pictos/onglets-app/tab-accueil.webp","medaillon"],"onglets/explorer-actif":["assets/pictos/onglets-app/tab-explorer.webp","medaillon"],"onglets/tribu-actif":["assets/pictos/onglets-app/tab-tribu.webp","medaillon"],"onglets/voyages-actif":["assets/pictos/onglets-app/tab-voyages.webp","medaillon"],"onglets/profil-actif":["assets/pictos/onglets-app/tab-profil.webp","medaillon"],"envies/vagues":["assets/pictos/envies/vagues.webp","medaillon"],"envies/eau-turquoise":["assets/pictos/envies/eau-turquoise.webp","medaillon"],"envies/en-famille":["assets/pictos/envies/en-famille.webp","medaillon"],"envies/loin-de-tout":["assets/pictos/envies/loin-de-tout.webp","medaillon"],"envies/sous-l-eau":["assets/pictos/envies/sous-l-eau.webp","medaillon"],"envies/du-vent":["assets/pictos/envies/du-vent.webp","medaillon"],"envies/au-calme":["assets/pictos/envies/au-calme.webp","medaillon"],"envies/culture":["assets/pictos/envies/culture.webp","medaillon"],"sports/surf":["assets/pictos/sports/surf.webp","medaillon"],"sports/bodyboard":["assets/pictos/sports/bodyboard.webp","medaillon"],"sports/baignade":["assets/pictos/sports/baignade.webp","medaillon"],"sports/paddle":["assets/pictos/sports/paddle.webp","medaillon"],"sports/kayak":["assets/pictos/sports/kayak.webp","medaillon"],"sports/snorkeling":["assets/pictos/sports/snorkeling.webp","medaillon"],"sports/plongee":["assets/pictos/sports/plongee.webp","medaillon"],"sports/kitesurf":["assets/pictos/sports/kitesurf.webp","medaillon"],"sports/windsurf":["assets/pictos/sports/windsurf.webp","medaillon"],"sports/all":["assets/pictos/sports/all.webp","medaillon"],"niveaux/debutant":["assets/pictos/niveaux/debutant.webp","medaillon"],"niveaux/intermediaire":["assets/pictos/niveaux/intermediaire.webp","medaillon"],"niveaux/expert":["assets/pictos/niveaux/expert.webp","medaillon"],"fiche/conditions":["assets/pictos/fiche/conditions.webp","medaillon"],"fiche/le-coin":["assets/pictos/fiche/le-coin.webp","medaillon"],"fiche/nature":["assets/pictos/fiche/nature.webp","medaillon"],"fiche/securite":["assets/pictos/fiche/securite.webp","medaillon"],"fiche/saisons":["assets/pictos/fiche/saisons.webp","medaillon"],"fiche/preparer":["assets/pictos/fiche/preparer.webp","medaillon"],"chiffres/houle":["assets/pictos/chiffres/houle.webp","medaillon"],"chiffres/vent":["assets/pictos/chiffres/vent.webp","medaillon"],"chiffres/eau":["assets/pictos/chiffres/eau.webp","medaillon"],"chiffres/maree":["assets/pictos/chiffres/maree.webp","medaillon"],"chiffres/danger":["assets/pictos/chiffres/danger.webp","medaillon"],"chiffres/foule":["assets/pictos/chiffres/foule.webp","medaillon"],"chiffres/acces":["assets/fiche/panneau.webp","peint"],"chiffres/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/aeroport":["assets/pictos/faits/aeroport.webp","medaillon"],"faits/conduite":["assets/pictos/faits/conduite.webp","medaillon"],"faits/temperature-eau":["assets/pictos/faits/temperature-eau.webp","medaillon"],"faits/combinaison":["assets/pictos/faits/combinaison.webp","medaillon"],"faits/saison":["assets/pictos/faits/saison.webp","medaillon"],"faits/jauge-danger":["assets/pictos/faits/jauge-danger.webp","medaillon"],"faits/recif":["assets/pictos/faits/recif.webp","medaillon"],"faits/sortie-grotte":["assets/pictos/faits/sortie-grotte.webp","medaillon"],"faits/acces":["assets/pictos/faits/acces.webp","medaillon"],"faits/bonjour":["assets/pictos/faits/bonjour.webp","medaillon"],"faits/merci":["assets/pictos/faits/merci.webp","medaillon"],"faits/a-gouter":["assets/pictos/faits/a-gouter.webp","medaillon"],"faits/la-fete":["assets/pictos/faits/la-fete.webp","medaillon"],"faits/la-coutume":["assets/pictos/faits/la-coutume.webp","medaillon"],"faits/niveau":["assets/pictos/faits/niveau.webp","medaillon"],"faits/especes":["assets/pictos/faits/especes.webp","medaillon"],"faits/oursin":["assets/pictos/pictos/oursin.webp","plat"],"faits/meduse":["assets/pictos/pictos/meduse.webp","plat"],"faits/requin":["assets/pictos/pictos/requin.webp","plat"],"faits/courant":["assets/apprendre/courants-et-baines.webp","peint"],"faits/vue-360":["assets/ui/tour-du-monde.webp","peint"],"faits/parler":["assets/apprendre/respecter-les-locaux.webp","peint"],"faits/respect":["assets/apprendre/respecter-les-locaux.webp","peint"],"actions/voyage":["assets/pictos/actions/ajouter-voyage.webp","medaillon"],"actions/tribu":["assets/pictos/actions/partager-tribu.webp","medaillon"],"actions/pepites":["assets/pictos/tribu/pepites.webp","medaillon"],"actions/vue-360":["assets/pictos/actions/explorer-360.webp","medaillon"],"actions/securite":["assets/pictos/fiche/securite.webp","medaillon"],"actions/raconter":["assets/pictos/actions/raconter.webp","medaillon"],"tribu/fil":["assets/pictos/tribu/fil.webp","medaillon"],"tribu/questions":["assets/pictos/tribu/questions.webp","medaillon"],"tribu/apprendre":["assets/pictos/tribu/apprendre.webp","medaillon"],"tribu/pepites":["assets/pictos/tribu/pepites.webp","medaillon"],"tribu/raconter":["assets/pictos/tribu/raconter.webp","medaillon"],"tribu/merci":["assets/pictos/tribu/merci.webp","medaillon"],"tribu/repondre":["assets/pictos/tribu/repondre.webp","medaillon"],"tribu/signaler":["assets/pictos/tribu/signaler.webp","medaillon"],"pepites/manger":["assets/pictos/pepites/manger.webp","medaillon"],"pepites/se-changer":["assets/pictos/pepites/se-changer.webp","medaillon"],"pepites/coucher-soleil":["assets/pictos/pepites/coucher-soleil.webp","medaillon"],"pepites/avec-enfants":["assets/pictos/pepites/avec-enfants.webp","medaillon"],"pepites/abri-vent":["assets/pictos/pepites/abri-vent.webp","medaillon"],"pepites/reparer":["assets/pictos/pepites/reparer.webp","medaillon"],"pepites/secret":["assets/pictos/pepites/secret.webp","medaillon"],"alertes/courant-fort":["assets/pictos/alertes/courant-fort.webp","medaillon"],"alertes/baine":["assets/pictos/alertes/baine.webp","medaillon"],"alertes/rochers":["assets/pictos/alertes/rochers.webp","medaillon"],"alertes/oursins":["assets/pictos/alertes/oursins.webp","medaillon"],"alertes/meduses":["assets/pictos/alertes/meduses.webp","medaillon"],"alertes/foule-tendue":["assets/pictos/alertes/foule-tendue.webp","medaillon"],"alertes/bateaux":["assets/pictos/alertes/bateaux.webp","medaillon"],"alertes/eau-sale":["assets/pictos/alertes/eau-sale.webp","medaillon"],"alertes/vent-rafaleux":["assets/pictos/alertes/vent-rafaleux.webp","medaillon"],"alertes/acces-difficile":["assets/pictos/alertes/acces-difficile.webp","medaillon"],"alertes/parking-payant":["assets/pictos/alertes/parking-payant.webp","medaillon"],"voyages/nouveau-voyage":["assets/pictos/voyages/nouveau-voyage.webp","medaillon"],"voyages/compte-a-rebours":["assets/pictos/voyages/compte-a-rebours.webp","medaillon"],"voyages/sac":["assets/pictos/voyages/sac.webp","medaillon"],"voyages/itineraire":["assets/pictos/voyages/itineraire.webp","medaillon"],"voyages/carnet":["assets/pictos/voyages/carnet.webp","medaillon"],"voyages/partager":["assets/pictos/voyages/partager.webp","medaillon"],"sac/passeport":["assets/fiche/sac.webp","peint"],"sac/gourde":["assets/fiche/sac/gourde.webp","peint"],"sac/creme":["assets/fiche/sac/creme.webp","peint"],"sac/assurance":["assets/fiche/bouee.webp","peint"],"sac/transport":["assets/fiche/panneau.webp","peint"],"sac/hebergement":["assets/fiche/cabane.webp","peint"],"profil/mes-spots":["assets/pictos/profil/mes-spots.webp","medaillon"],"profil/favoris":["assets/pictos/profil/favoris.webp","medaillon"],"profil/carnet-tampons":["assets/pictos/profil/carnet-tampons.webp","medaillon"],"profil/reglages":["assets/pictos/profil/reglages.webp","medaillon"],"profil/langue":["assets/pictos/profil/langue.webp","medaillon"],"profil/unites":["assets/pictos/profil/unites.webp","medaillon"],"profil/parle-nous":["assets/pictos/profil/parle-nous.webp","medaillon"],"profil/donnees":["assets/pictos/profil/donnees.webp","medaillon"],"profil/hors-ligne":["assets/fiche/sac.webp","peint"],"profil/compte":["assets/pictos/pictos/cadenas.webp","plat"],"profil/aide":["assets/fiche/bouee.webp","peint"],"profil/apparence":["assets/fiche/soleil.webp","peint"],"profil/auteurs-masques":["assets/fiche/coutume.webp","peint"],"profil/regles":["assets/fiche/panneau.webp","peint"],"actions/coeur":["assets/pictos/pictos/coeur.webp","plat"],"etats/rien-trouve":["assets/ui/mes-spots-vide.webp","scene"],"etats/vide-voyages":["assets/ui/accueil-spots.webp","scene"],"etats/vide-tribu":["assets/apprendre/etiquette-line-up.webp","scene"],"etats/hors-ligne":["assets/fiche/sac/serviette.webp","scene"],"etats/erreur":["assets/fiche/cabane.webp","scene"],"etats/erreur-serveur":["assets/fiche/cabane.webp","scene"],"etats/erreur-carte":["assets/ui/tour-du-monde.webp","scene"],"etats/profil-sans-favori":["assets/fiche/sac/serviette.webp","scene"],"ui/planete-fin":["assets/ui/tour-du-monde.webp","scene"],"ui/immersion":["assets/ui/sports/plongee.webp","scene"],"scenes/surf":["assets/ui/sports/surf.webp","scene"],"scenes/bodyboard":["assets/ui/sports/bodyboard.webp","scene"],"scenes/baignade":["assets/ui/sports/baignade.webp","scene"],"scenes/paddle":["assets/ui/sports/paddle.webp","scene"],"scenes/kayak":["assets/ui/sports/kayak.webp","scene"],"scenes/snorkeling":["assets/ui/sports/snorkeling.webp","scene"],"scenes/plongee":["assets/ui/sports/plongee.webp","scene"],"scenes/kitesurf":["assets/ui/sports/kitesurf.webp","scene"],"scenes/windsurf":["assets/ui/sports/windsurf.webp","scene"],"scenes/all":["assets/ui/accueil-spots.webp","scene"]}/*@/pictos*/;
+  var PICTOS = /*@pictos*/{"onglets/accueil":["assets/pictos/onglets-app/tab-accueil.webp","medaillon"],"onglets/explorer":["assets/pictos/onglets-app/tab-explorer.webp","medaillon"],"onglets/tribu":["assets/pictos/onglets-app/tab-tribu.webp","medaillon"],"onglets/voyages":["assets/pictos/onglets-app/tab-voyages.webp","medaillon"],"onglets/profil":["assets/pictos/onglets-app/tab-profil.webp","medaillon"],"onglets/accueil-actif":["assets/pictos/onglets-app/tab-accueil.webp","medaillon"],"onglets/explorer-actif":["assets/pictos/onglets-app/tab-explorer.webp","medaillon"],"onglets/tribu-actif":["assets/pictos/onglets-app/tab-tribu.webp","medaillon"],"onglets/voyages-actif":["assets/pictos/onglets-app/tab-voyages.webp","medaillon"],"onglets/profil-actif":["assets/pictos/onglets-app/tab-profil.webp","medaillon"],"envies/vagues":["assets/pictos/envies/vagues.webp","medaillon"],"envies/eau-turquoise":["assets/pictos/envies/eau-turquoise.webp","medaillon"],"envies/en-famille":["assets/pictos/envies/en-famille.webp","medaillon"],"envies/loin-de-tout":["assets/pictos/envies/loin-de-tout.webp","medaillon"],"envies/sous-l-eau":["assets/pictos/envies/sous-l-eau.webp","medaillon"],"envies/du-vent":["assets/pictos/envies/du-vent.webp","medaillon"],"envies/au-calme":["assets/pictos/envies/au-calme.webp","medaillon"],"envies/culture":["assets/pictos/envies/culture.webp","medaillon"],"sports/surf":["assets/pictos/sports/surf.webp","medaillon"],"sports/bodyboard":["assets/pictos/sports/bodyboard.webp","medaillon"],"sports/baignade":["assets/pictos/sports/baignade.webp","medaillon"],"sports/paddle":["assets/pictos/sports/paddle.webp","medaillon"],"sports/kayak":["assets/pictos/sports/kayak.webp","medaillon"],"sports/snorkeling":["assets/pictos/sports/snorkeling.webp","medaillon"],"sports/plongee":["assets/pictos/sports/plongee.webp","medaillon"],"sports/kitesurf":["assets/pictos/sports/kitesurf.webp","medaillon"],"sports/windsurf":["assets/pictos/sports/windsurf.webp","medaillon"],"sports/all":["assets/pictos/sports/all.webp","medaillon"],"niveaux/debutant":["assets/pictos/niveaux/debutant.webp","medaillon"],"niveaux/intermediaire":["assets/pictos/niveaux/intermediaire.webp","medaillon"],"niveaux/expert":["assets/pictos/niveaux/expert.webp","medaillon"],"fiche/conditions":["assets/pictos/fiche/conditions.webp","medaillon"],"fiche/le-coin":["assets/pictos/fiche/le-coin.webp","medaillon"],"fiche/nature":["assets/pictos/fiche/nature.webp","medaillon"],"fiche/securite":["assets/pictos/fiche/securite.webp","medaillon"],"fiche/saisons":["assets/pictos/fiche/saisons.webp","medaillon"],"fiche/preparer":["assets/pictos/fiche/preparer.webp","medaillon"],"chiffres/houle":["assets/pictos/chiffres/houle.webp","medaillon"],"chiffres/vent":["assets/pictos/chiffres/vent.webp","medaillon"],"chiffres/eau":["assets/pictos/chiffres/eau.webp","medaillon"],"chiffres/maree":["assets/pictos/chiffres/maree.webp","medaillon"],"chiffres/danger":["assets/pictos/chiffres/danger.webp","medaillon"],"chiffres/foule":["assets/pictos/chiffres/foule.webp","medaillon"],"chiffres/acces":["assets/fiche/panneau.webp","peint"],"chiffres/niveau":["assets/apprendre/lire-une-vague.webp","peint"],"faits/aeroport":["assets/pictos/faits/aeroport.webp","medaillon"],"faits/conduite":["assets/pictos/faits/conduite.webp","medaillon"],"faits/temperature-eau":["assets/pictos/faits/temperature-eau.webp","medaillon"],"faits/combinaison":["assets/pictos/faits/combinaison.webp","medaillon"],"faits/saison":["assets/pictos/faits/saison.webp","medaillon"],"faits/jauge-danger":["assets/pictos/faits/jauge-danger.webp","medaillon"],"faits/recif":["assets/pictos/faits/recif.webp","medaillon"],"faits/sortie-grotte":["assets/pictos/faits/sortie-grotte.webp","medaillon"],"faits/acces":["assets/pictos/faits/acces.webp","medaillon"],"faits/bonjour":["assets/pictos/faits/bonjour.webp","medaillon"],"faits/merci":["assets/pictos/faits/merci.webp","medaillon"],"faits/a-gouter":["assets/pictos/faits/a-gouter.webp","medaillon"],"faits/la-fete":["assets/pictos/faits/la-fete.webp","medaillon"],"faits/la-coutume":["assets/pictos/faits/la-coutume.webp","medaillon"],"faits/niveau":["assets/pictos/faits/niveau.webp","medaillon"],"faits/especes":["assets/pictos/faits/especes.webp","medaillon"],"faits/oursin":["assets/pictos/pictos/oursin.webp","plat"],"faits/meduse":["assets/pictos/pictos/meduse.webp","plat"],"faits/requin":["assets/pictos/pictos/requin.webp","plat"],"faits/courant":["assets/apprendre/courants-et-baines.webp","peint"],"faits/vue-360":["assets/ui/tour-du-monde.webp","peint"],"faits/parler":["assets/apprendre/respecter-les-locaux.webp","peint"],"faits/respect":["assets/apprendre/respecter-les-locaux.webp","peint"],"actions/voyage":["assets/pictos/actions/ajouter-voyage.webp","medaillon"],"actions/tribu":["assets/pictos/actions/partager-tribu.webp","medaillon"],"actions/pepites":["assets/pictos/tribu/pepites.webp","medaillon"],"actions/vue-360":["assets/pictos/actions/explorer-360.webp","medaillon"],"actions/securite":["assets/pictos/fiche/securite.webp","medaillon"],"actions/raconter":["assets/pictos/actions/raconter.webp","medaillon"],"tribu/fil":["assets/pictos/tribu/fil.webp","medaillon"],"tribu/questions":["assets/pictos/tribu/questions.webp","medaillon"],"tribu/apprendre":["assets/pictos/tribu/apprendre.webp","medaillon"],"tribu/pepites":["assets/pictos/tribu/pepites.webp","medaillon"],"tribu/raconter":["assets/pictos/tribu/raconter.webp","medaillon"],"tribu/merci":["assets/pictos/tribu/merci.webp","medaillon"],"tribu/repondre":["assets/pictos/tribu/repondre.webp","medaillon"],"tribu/signaler":["assets/pictos/tribu/signaler.webp","medaillon"],"pepites/manger":["assets/pictos/pepites/manger.webp","medaillon"],"pepites/se-changer":["assets/pictos/pepites/se-changer.webp","medaillon"],"pepites/coucher-soleil":["assets/pictos/pepites/coucher-soleil.webp","medaillon"],"pepites/avec-enfants":["assets/pictos/pepites/avec-enfants.webp","medaillon"],"pepites/abri-vent":["assets/pictos/pepites/abri-vent.webp","medaillon"],"pepites/reparer":["assets/pictos/pepites/reparer.webp","medaillon"],"pepites/secret":["assets/pictos/pepites/secret.webp","medaillon"],"alertes/courant-fort":["assets/pictos/alertes/courant-fort.webp","medaillon"],"alertes/baine":["assets/pictos/alertes/baine.webp","medaillon"],"alertes/rochers":["assets/pictos/alertes/rochers.webp","medaillon"],"alertes/oursins":["assets/pictos/alertes/oursins.webp","medaillon"],"alertes/meduses":["assets/pictos/alertes/meduses.webp","medaillon"],"alertes/foule-tendue":["assets/pictos/alertes/foule-tendue.webp","medaillon"],"alertes/bateaux":["assets/pictos/alertes/bateaux.webp","medaillon"],"alertes/eau-sale":["assets/pictos/alertes/eau-sale.webp","medaillon"],"alertes/vent-rafaleux":["assets/pictos/alertes/vent-rafaleux.webp","medaillon"],"alertes/acces-difficile":["assets/pictos/alertes/acces-difficile.webp","medaillon"],"alertes/parking-payant":["assets/pictos/alertes/parking-payant.webp","medaillon"],"voyages/nouveau-voyage":["assets/pictos/voyages/nouveau-voyage.webp","medaillon"],"voyages/compte-a-rebours":["assets/pictos/voyages/compte-a-rebours.webp","medaillon"],"voyages/sac":["assets/pictos/voyages/sac.webp","medaillon"],"voyages/itineraire":["assets/pictos/voyages/itineraire.webp","medaillon"],"voyages/carnet":["assets/pictos/voyages/carnet.webp","medaillon"],"voyages/partager":["assets/pictos/voyages/partager.webp","medaillon"],"sac/passeport":["assets/fiche/sac.webp","peint"],"sac/gourde":["assets/fiche/sac/gourde.webp","peint"],"sac/creme":["assets/fiche/sac/creme.webp","peint"],"sac/assurance":["assets/fiche/bouee.webp","peint"],"sac/transport":["assets/fiche/panneau.webp","peint"],"sac/hebergement":["assets/fiche/cabane.webp","peint"],"profil/mes-spots":["assets/pictos/profil/mes-spots.webp","medaillon"],"profil/favoris":["assets/pictos/profil/favoris.webp","medaillon"],"profil/carnet-tampons":["assets/pictos/profil/carnet-tampons.webp","medaillon"],"profil/reglages":["assets/pictos/profil/reglages.webp","medaillon"],"profil/langue":["assets/pictos/profil/langue.webp","medaillon"],"profil/unites":["assets/pictos/profil/unites.webp","medaillon"],"profil/parle-nous":["assets/pictos/profil/parle-nous.webp","medaillon"],"profil/donnees":["assets/pictos/profil/donnees.webp","medaillon"],"profil/hors-ligne":["assets/fiche/sac.webp","peint"],"profil/compte":["assets/pictos/pictos/cadenas.webp","plat"],"profil/aide":["assets/fiche/bouee.webp","peint"],"profil/apparence":["assets/fiche/soleil.webp","peint"],"profil/auteurs-masques":["assets/fiche/coutume.webp","peint"],"profil/regles":["assets/fiche/panneau.webp","peint"],"actions/coeur":["assets/pictos/pictos/coeur.webp","plat"],"etats/rien-trouve":["assets/etats/rien-trouve.webp","scene"],"etats/vide-voyages":["assets/etats/vide-voyages.webp","scene"],"etats/vide-tribu":["assets/etats/vide-tribu.webp","scene"],"etats/hors-ligne":["assets/etats/hors-ligne.webp","scene"],"etats/erreur":["assets/etats/erreur.webp","scene"],"etats/erreur-serveur":["assets/fiche/cabane.webp","scene"],"etats/erreur-carte":["assets/ui/tour-du-monde.webp","scene"],"etats/profil-sans-favori":["assets/fiche/sac/serviette.webp","scene"],"ui/planete-fin":["assets/ui/tour-du-monde.webp","scene"],"ui/immersion":["assets/ui/sports/plongee.webp","scene"],"scenes/surf":["assets/ui/sports/surf.webp","scene"],"scenes/bodyboard":["assets/ui/sports/bodyboard.webp","scene"],"scenes/baignade":["assets/ui/sports/baignade.webp","scene"],"scenes/paddle":["assets/ui/sports/paddle.webp","scene"],"scenes/kayak":["assets/ui/sports/kayak.webp","scene"],"scenes/snorkeling":["assets/ui/sports/snorkeling.webp","scene"],"scenes/plongee":["assets/ui/sports/plongee.webp","scene"],"scenes/kitesurf":["assets/ui/sports/kitesurf.webp","scene"],"scenes/windsurf":["assets/ui/sports/windsurf.webp","scene"],"scenes/all":["assets/ui/accueil-spots.webp","scene"]}/*@/pictos*/;
 
   /* ---------- Outils ---------- */
   var ECH = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -439,15 +439,122 @@
       '<div class="ob-rangee__liste" role="list"' + (sid ? ' aria-describedby="' + sid + '"' : '') + (d.chargement ? ' aria-busy="true"' : '') + '>' + items + '</div></section>';
   }
 
+  /* ---------- Poulpy vivant (§ 6.3) : boucle avec transparence, image fixe de repli ----------
+     poulpyVivant(pose, { taille, classe, present, une }) rend le HTML d'un Poulpy de taille FIXE (largeur et hauteur posées :
+     rien ne bouge après le rendu). Boucle connue : <video muted playsinline loop preload="none"> avec la source .mov
+     (HEVC avec alpha, iOS et Safari) puis la source .webm (VP9 avec alpha, Chrome et Android), et l'affiche WebP de la
+     pose. Sans boucle (pointe) ou avec « réduire les animations » : l'image fixe seulement. La lecture ne part que si
+     l'élément est à l'écran et l'app au premier plan (suivreVivants, plus bas). */
+  var POSES = { salut: 1, content: 1, pointe: 1, reflechit: 1, carte: 1, raconte: 1, inquiet: 1, endormi: 1 };
+  var BOUCLES = { salut: 1, content: 1, reflechit: 1, carte: 1, raconte: 1, inquiet: 1, endormi: 1 }; /* pointe : image fixe */
+  function poseSrc(p) { return 'assets/poulpy/poses/' + (POSES[p] ? p : 'salut') + '.webp'; }
+  function boucleSrc(p, ext) { return 'assets/poulpy/boucles/' + p + '.' + ext; }
+  function poulpyVivant(pose, o) {
+    o = o || {};
+    var p = POSES[pose] ? pose : 'salut', t = Math.max(16, Math.min(512, Math.round(+o.taille || 96)));
+    var commun = ' class="ob-poulpy-vivant' + (texte(o.classe) ? ' ' + esc(o.classe) : '') + '" data-pose="' + p + '" width="' + t + '" height="' + t +
+      '" style="width:' + t + 'px;height:' + t + 'px"' + (o.present ? ' data-ob-poulpy-present=""' : '') + ' aria-hidden="true"';
+    if (!BOUCLES[p] || reduit()) return '<img' + commun + ' src="' + poseSrc(p) + '" alt="" decoding="async"' + (o.une ? '' : ' loading="lazy"') + '>';
+    return '<video' + commun + ' muted playsinline webkit-playsinline' + (o.une ? ' data-ob-une=""' : ' loop') + ' preload="' + (o.une ? 'auto' : 'none') +
+      '" poster="' + poseSrc(p) + '" disablepictureinpicture disableremoteplayback tabindex="-1">' +
+      '<source src="' + boucleSrc(p, 'mov') + '" type=\'video/quicktime; codecs="hvc1"\' />' +
+      '<source src="' + boucleSrc(p, 'webm') + '" type="video/webm" /></video>';
+  }
+  /* poulpyJoue(img, nom, repli) : la réaction jouée par la boucle de la pose (§ 6.4), sur l'image d'un Poulpy déjà à l'écran
+     (bouton de la barre, médaillon d'un toast, mini-Poulpy). Une vidéo posée exactement sur l'image (position absolue,
+     même boîte, même disque de fond), jouée une fois, au plus 2,6 s, puis retirée : l'image revient. Si elle ne démarre
+     pas dans les 700 ms (premier chargement, lecture refusée), elle est retirée et repli() joue le mouvement CSS.
+     Rend false (rien n'est posé) sans boucle pour ce nom ou avec « réduire les animations ». */
+  var jeuEnCours = null;
+  function poulpyJoue(img, nom, repli) {
+    if (!D || !img || img.tagName !== 'IMG' || !img.parentNode || !BOUCLES[nom] || reduit()) return false;
+    if (jeuEnCours) jeuEnCours();
+    var v = noeud(poulpyVivant(nom, { taille: Math.max(img.offsetWidth, img.offsetHeight) || 56, une: true }));
+    if (!v || v.tagName !== 'VIDEO') return false;
+    var cs = W.getComputedStyle(img), st = v.style;
+    v.classList.add('ob-poulpy-reaction');
+    st.left = img.offsetLeft + 'px'; st.top = img.offsetTop + 'px'; st.width = img.offsetWidth + 'px'; st.height = img.offsetHeight + 'px';
+    st.borderRadius = cs.borderRadius; st.padding = cs.padding; st.backgroundImage = cs.backgroundImage; st.backgroundColor = cs.backgroundColor;
+    img.parentNode.insertBefore(v, img.nextSibling);
+    var parti = false, fini = false, t1 = 0, t2 = 0;
+    function finir() {
+      if (fini) return; fini = true; if (jeuEnCours === finir) jeuEnCours = null;
+      W.clearTimeout(t1); W.clearTimeout(t2);
+      img.style.visibility = '';
+      try { v.pause(); } catch (e) { /* rien */ }
+      if (v.parentNode) v.parentNode.removeChild(v);
+    }
+    function rate() { if (!parti) { finir(); if (typeof repli === 'function') repli(); } }
+    jeuEnCours = finir;
+    v.addEventListener('playing', function () { if (fini) return; parti = true; img.style.visibility = 'hidden'; });
+    v.addEventListener('ended', finir);
+    t1 = W.setTimeout(rate, 700);
+    t2 = W.setTimeout(finir, 2600);
+    var pr; try { pr = v.play(); } catch (e) { pr = null; }
+    if (pr && pr.catch) pr.catch(rate);
+    return true;
+  }
+  /* Le format que le navigateur choisira (même ordre que les sources) : sert au préchargement. */
+  function boucleChoisie(p) {
+    if (!BOUCLES[p] || !D || !D.createElement) return '';
+    var v = D.createElement('video'), mov = v.canPlayType && v.canPlayType('video/quicktime; codecs="hvc1"');
+    return boucleSrc(p, mov ? 'mov' : 'webm');
+  }
+  /* Lecture à l'écran seulement : un IntersectionObserver par document, des vidéos suivies par une collection vivante
+     (getElementsByClassName) relue à chaque lot de mutations, pause quand l'app passe en arrière-plan. */
+  var vivSuivies = [], vivIo = null;
+  function vivJouer(v, oui) {
+    if (oui && !reduit() && !D.hidden && v.isConnected) {
+      var pr; try { pr = v.play(); } catch (e) { pr = null; }
+      if (pr && pr.catch) pr.catch(function () { /* lecture refusée : l'affiche reste */ });
+    } else {
+      try { v.pause(); } catch (e) { /* rien */ }
+      if (reduit()) { try { v.currentTime = 0; } catch (e) { /* rien */ } }
+    }
+  }
+  function vivRelire() {
+    if (!D || !D.getElementsByClassName) return;
+    vivSuivies = vivSuivies.filter(function (v) { if (v.isConnected) return true; if (vivIo) vivIo.unobserve(v); vivJouer(v, false); return false; });
+    var l = D.getElementsByClassName('ob-poulpy-vivant');
+    for (var i = 0; i < l.length; i++) {
+      var v = l[i];
+      if (v.tagName !== 'VIDEO' || v.hasAttribute('data-ob-une') || vivSuivies.indexOf(v) >= 0) continue;
+      vivSuivies.push(v);
+      if (vivIo) vivIo.observe(v);
+    }
+  }
+  function vivTous() { vivSuivies.forEach(function (v) { vivJouer(v, v.__obVu); }); }
+  function suivreVivants() {
+    if (!D || !D.addEventListener || !W.IntersectionObserver) return;
+    vivIo = new W.IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.__obVu = e.isIntersecting; vivJouer(e.target, e.isIntersecting); });
+    }, { threshold: 0.35 });
+    var go = function () {
+      vivRelire();
+      if (W.MutationObserver) new W.MutationObserver(vivRelire).observe(D.body, { childList: true, subtree: true });
+    };
+    if (D.body) go(); else D.addEventListener('DOMContentLoaded', go);
+    D.addEventListener('visibilitychange', vivTous);
+    try { W.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', vivTous); } catch (e) { /* vieux moteur */ }
+    if (W.MutationObserver) {
+      var lance = function () { if (D.body) new W.MutationObserver(vivTous).observe(D.body, { attributes: true, attributeFilter: ['class'] }); };
+      if (D.body) lance(); else D.addEventListener('DOMContentLoaded', lance);
+    }
+  }
+  suivreVivants();
+
   /* ---------- États (§ 4.11, § 4.12) ---------- */
-  var POULPY = 'assets/poulpy/adulte/voyageur-160.webp';
+  /* Poulpy de chaque état (§ 4.11) : endormi hors ligne, inquiet sur une erreur, reflechit quand rien n'est trouvé,
+     carte quand Voyages est vide, raconte quand la Tribu est vide. */
+  var POSE_ETAT = { 'hors-ligne': 'endormi', erreur: 'inquiet', 'erreur-serveur': 'inquiet', 'erreur-carte': 'inquiet', 'rien-trouve': 'reflechit',
+    'vide-voyages': 'carte', 'vide-tribu': 'raconte', 'profil-sans-favori': 'carte' };
   /* vide({ scene: 'rien-trouve', titre, phrase, action: { …btn } }) : jamais « 0 », jamais d'encadré pointillé. */
   function vide(d) {
     d = d || {};
     if (!texte(d.titre) && !texte(d.phrase)) return '';
-    var sc = picto('etats/' + (texte(d.scene) || 'rien-trouve')).src;
-    return '<section class="ob-vide" data-ob-bloc=""><div class="ob-vide__scene"><img class="ob-vide__img" src="' + esc(sc) + '" alt="" loading="lazy" decoding="async">' +
-      '<img class="ob-vide__poulpy" data-ob-poulpy-present="" src="' + POULPY + '" alt="" width="96" height="96" loading="lazy" decoding="async"></div>' +
+    var nom = texte(d.scene) || 'rien-trouve', sc = picto('etats/' + nom).src;
+    return '<section class="ob-vide" data-ob-bloc=""><div class="ob-vide__scene"><img class="ob-vide__img" src="' + esc(sc) + '" alt="" width="1080" height="810" loading="lazy" decoding="async">' +
+      poulpyVivant(POSE_ETAT[nom] || 'carte', { taille: 96, classe: 'ob-vide__poulpy', present: true }) + '</div>' +
       (texte(d.titre) ? '<h2 class="ob-vide__titre">' + titre(d.titre) + '</h2>' : '') + (texte(d.phrase) ? '<p class="ob-vide__phrase">' + esc(d.phrase) + '</p>' : '') +
       (d.action && texte(d.action.texte) ? '<div class="ob-vide__action">' + btn(Object.assign({ genre: 'principal' }, d.action)) + '</div>' : '') + '</section>';
   }
@@ -459,7 +566,7 @@
         (texte(d.saison) ? '<p class="ob-erreur__saison">' + esc(mot('saison', [d.saison])) + '</p>' : '') + '</div>';
     }
     var a = Object.assign({ genre: 'secondaire', texte: mot('reessayer') }, d.action || {});
-    return '<div class="ob-erreur" role="alert"><img class="ob-erreur__poulpy" data-ob-poulpy-present="" src="' + POULPY + '" alt="" width="56" height="56" loading="lazy" decoding="async">' +
+    return '<div class="ob-erreur" role="alert">' + poulpyVivant('inquiet', { taille: 56, classe: 'ob-erreur__poulpy', present: true }) +
       '<div class="ob-erreur__corps"><p class="ob-erreur__phrase">' + esc(texte(d.phrase) || mot('erreur')) + '</p>' + btn(a) + '</div></div>';
   }
   /* etat(el, { genre: 'vide'|'erreur'|'chargement', … }) : remplit un conteneur de l'écran qui l'appelle. */
@@ -653,7 +760,12 @@
     W.requestAnimationFrame(function () { W.requestAnimationFrame(function () { el.classList.remove('ob-toast--entree'); }); });
     if (reac) recomptePilule();
     /* Poulpy joue sa réaction dans le médaillon (§ 6.4), en transform seulement ; rien avec « réduire les animations ». */
-    if (reac && !reduit()) { var m = el.querySelector('.ob-toast__poulpy img'); if (m) m.classList.add('ob-reagit', 'ob-reagit--' + reac); }
+    if (reac && !reduit()) {
+      var m = el.querySelector('.ob-toast__poulpy img');
+      var css = function () { if (m) m.classList.add('ob-reagit', 'ob-reagit--' + reac); };
+      /* Le toast vient d'entrer : la boucle se pose une image plus tard, quand le médaillon a sa place. */
+      if (m) W.requestAnimationFrame(function () { if (!poulpyJoue(m, reac, css)) css(); }); else css();
+    }
     minuteur = W.setTimeout(moi.fermer, a ? 6000 : 2400);
     toastEnCours = moi;
     return moi;
@@ -1303,7 +1415,7 @@
     var r = racine || D;
     if (!W.IntersectionObserver) return;
     var max = W.navigator && W.navigator.deviceMemory && W.navigator.deviceMemory <= 4 ? 1 : 3;
-    var vus = [], SEL = '.ob-kb,.ob-houle[data-vivante],.ob-vide__poulpy';
+    var vus = [], SEL = '.ob-kb,.ob-houle[data-vivante],img.ob-vide__poulpy';
     /* .ob-vu : à l'écran, dans le budget, et l'app au premier plan (§ 5.5). Relu à chaque entrée ou sortie d'écran
        et à chaque passage en arrière-plan ou retour (visibilitychange). */
     function appliquer() {
@@ -1378,6 +1490,7 @@
     medal: medal, medalLib: medalLib, houle: houle, jauge: jauge, chiffre: chiffre, chiffres: chiffres,
     source: source, texteSource: texteSource, mention: mention, squel: squel, btn: btn, pastille: pastille,
     hero: hero, carteImg: carteImg, carteFin: carteFin, rangee: rangee, vide: vide, erreur: erreur, etat: etat,
+    poulpyVivant: poulpyVivant, poulpyJoue: poulpyJoue, poulpyPose: poseSrc, poulpyBoucle: boucleChoisie, POULPY_BOUCLES: Object.keys(BOUCLES),
     feuille: feuille, toast: toast, vivant: vivant, mesureHero: mesureHero, noeud: noeud,
     geste: geste, couches: couches, reseau: reseau, envois: envois, images: images,
     ambiance: ambiance, teinte: teinte

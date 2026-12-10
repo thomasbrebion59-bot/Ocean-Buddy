@@ -30,6 +30,16 @@
     function jouer(el, nom) {
       const img = el && (el.tagName === 'IMG' ? el : el.querySelector && el.querySelector('img')) || el;
       if (!img || !img.classList) return null;
+      if (clip(img, nom)) return img;
+      return mouvement(img, nom);
+    }
+    /* La boucle de la pose (assets/poulpy/boucles, § 6.3) remplace le mouvement CSS quand elle existe (OBKit.poulpyJoue) ;
+       si elle ne démarre pas à temps, le mouvement CSS joue. */
+    function clip(img, nom) {
+      const K = W.OBKit;
+      return !!(K && K.poulpyJoue && K.poulpyJoue(img, nom, () => mouvement(img, nom)));
+    }
+    function mouvement(img, nom) {
       Object.keys(DUREES).forEach(n => img.classList.remove('ob-reagit--' + n));
       void img.offsetWidth;
       img.classList.add('ob-reagit', 'ob-reagit--' + nom);
@@ -149,6 +159,12 @@
       });
       D.addEventListener('ocean:recherche-vide', e => react('reflechit', { ancre: e.detail && e.detail.ancre }));
       D.addEventListener('ocean:home-ready', () => scanner());
+      /* content et inquiet préchargés au repos après l'accueil (§ 6.3) : le premier geste n'attend pas le réseau. */
+      const precharger = () => (W.requestIdleCallback || (f => W.setTimeout(f, 1200)))(() => {
+        if (reduit() || !W.OBKit || !W.OBKit.poulpyBoucle || !W.fetch) return;
+        ['content', 'inquiet'].forEach(n => { const u = W.OBKit.poulpyBoucle(n); if (u) W.fetch(u).then(r => r.blob()).catch(() => {}); });
+      }, { timeout: 4000 });
+      W.addEventListener && W.addEventListener('ocean:home-ready', precharger, { once: true });
       W.addEventListener && W.addEventListener('ocean:home-ready', () => scanner());
       /* Un état vide ou d'erreur posé plus tard (OBKit.etat) : enregistré à son arrivée, pour masquer le bouton flottant. */
       if (W.MutationObserver && D.body) {
@@ -192,7 +208,18 @@
     v.style.opacity = ''; v.classList.add('ob-feuille-voile--sortie');
     W.setTimeout(() => v.remove(), 360);
   }
+  /* Tête de la feuille : Poulpy vivant (salut, 56 px), posé une fois dans le médaillon .av ; il joue quand la feuille est
+     ouverte et à l'écran (OBKit.poulpyVivant suit sa visibilité). Le bouton flottant est masqué feuille ouverte : un seul Poulpy. */
+  function poulpyTete() {
+    const av = sheet.querySelector('.chat-head .av');
+    if (!av || av.querySelector('.ob-poulpy-vivant') || !W.OBKit || !W.OBKit.poulpyVivant) return;
+    const el = W.OBKit.noeud(W.OBKit.poulpyVivant('salut', { taille: 56, classe: 'ob-chat__poulpy' }));
+    if (!el) return;
+    av.classList.add('ob-chat__av-vivant');
+    av.appendChild(el);
+  }
   W.openChat = function () {
+    poulpyTete();
     const r = baseOpen.apply(this, arguments);
     sheet.style.translate = '';
     D.documentElement.classList.add('ob-chat-ouvert');

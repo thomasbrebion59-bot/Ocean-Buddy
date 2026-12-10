@@ -125,7 +125,7 @@ test('chiffres : erreur = « Conditions indisponibles pour l’instant » et la 
 
 test('état vide : jamais « 0 », jamais d’encadré pointillé ; sans titre ni phrase, la section disparaît', () => {
   const v = K.vide({ scene: 'rien-trouve', titre: 'Rien par *ici*', phrase: 'Essaie un autre mot.', action: { texte: 'Effacer' } });
-  assert.match(v, /ob-vide__poulpy/); assert.match(v, /assets\/poulpy\/adulte\//, 'Poulpy : seulement les dessins validés');
+  assert.match(v, /ob-vide__poulpy/); assert.match(v, /assets\/poulpy\/(adulte|poses)\//, 'Poulpy : seulement les dessins validés ou leurs poses (assets/poulpy/poses)');
   assert.doesNotMatch(texteDe(arbre(v)), /\b0\b/);
   assert.equal(K.vide({}), '');
   assert.doesNotMatch(read('ob-kit.css'), /dashed|dotted/);

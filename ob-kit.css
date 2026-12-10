@@ -285,6 +285,13 @@ button.ob-pastille:active .ob-pastille__corps{scale:.95}
 /* Respiration de Poulpy (§ 5.6) : seulement à l'écran et l'app au premier plan (.ob-vu, OBKit.vivant). */
 .ob-vide__poulpy.ob-vu{animation-play-state:running}
 @keyframes ob-kit-respire{50%{scale:1.02}}
+/* Poulpy vivant (OBKit.poulpyVivant, § 6.3) : taille fixe posée en ligne, dessin entier, fond transparent. La boucle anime
+   déjà Poulpy : pas de respiration en plus sur la vidéo. */
+.ob-poulpy-vivant{display:block;object-fit:contain;background:none;pointer-events:none}
+video.ob-vide__poulpy{animation:none}
+.ob-vide__img{height:auto}
+/* Réaction jouée par sa boucle (poulpy.js) : posée exactement sur l'image du Poulpy, en position absolue (rien ne bouge). */
+.ob-poulpy-reaction{position:absolute;z-index:1;margin:0;pointer-events:none;object-fit:contain;box-sizing:border-box}
 .ob-vide__titre{margin:0;font:600 var(--ob-fs-t2)/var(--ob-lh-t2) var(--ob-titre);color:var(--ob-encre);text-wrap:balance;padding-right:72px}
 .ob-vide__titre em,.ob-feuille__titre em{font-style:italic;color:var(--ob-corail-texte)}
 .ob-immersion :is(.ob-vide__titre,.ob-feuille__titre) em,html[data-theme="nuit"] :is(.ob-vide__titre,.ob-feuille__titre) em{color:var(--ob-soleil)}
