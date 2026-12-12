@@ -13,6 +13,8 @@
 @keyframes mp-wave{40%{scale:1.28}}
 @keyframes mp-sheet{from{translate:0 46px;opacity:0}}
 @keyframes mp-tick{50%{scale:1.12}}
+@keyframes mp-art{from{scale:1.12;opacity:0}}
+@keyframes mp-draw{from{transform:scaleX(0)}}
 
 @media (prefers-reduced-motion:no-preference){
   /* ---------- Fiche : les pictogrammes et les relevés se posent l’un après l’autre ---------- */
@@ -35,6 +37,12 @@
   body:not(.reduce-motion) #challenges.active .quiz-launch{animation:mp-rise .42s var(--ob-spring) .05s backwards}
   body:not(.reduce-motion) #challenges.active .poulpy-eco-banner{animation:mp-rise .42s var(--ob-spring) .13s backwards}
   body:not(.reduce-motion) #challenges.active .poulpy-eco-banner>img{animation:mp-pop .5s var(--ob-pop) .3s backwards}
+  /* Voyages : l’illustration se pose, les étapes s’allument l’une après l’autre, le trait se trace entre elles. */
+  body:not(.reduce-motion) #trips.active .tv-empty-art>img{animation:mp-art .6s var(--ob-ease-out) backwards}
+  body:not(.reduce-motion) #trips.active .tv-steps>.tv-step{animation:mp-pop .42s var(--ob-pop) backwards;animation-delay:calc(var(--mp-i,0)*90ms + .25s)}
+  body:not(.reduce-motion) #trips.active .tv-steps>.tv-link{animation:mp-draw .3s var(--ob-ease-out) backwards;animation-delay:calc(var(--mp-i,0)*90ms + .3s)}
+  body:not(.reduce-motion) #trips.active .tv-new{animation:mp-rise .42s var(--ob-spring) .7s backwards}
+  body:not(.reduce-motion) #trips.active .tv-card{animation:mp-rise .42s var(--ob-spring) backwards;animation-delay:calc(var(--mp-i,0)*70ms + .08s)}
   /* Fiche, pages de détail : les onglets glissent en place. */
   body:not(.reduce-motion) #detail.active .dtab{animation:mp-side .36s var(--ob-ease-out) backwards;animation-delay:calc(var(--mp-i,0)*50ms + .05s)}
   /* ---------- Blocs arrivés à l’écran (mp-go, une fois) ---------- */
@@ -46,11 +54,11 @@
   body:not(.reduce-motion) .mp-go.ac-quiz-pic{animation:mp-pop .5s var(--ob-pop) backwards}
   body:not(.reduce-motion) .mp-go.ac-trip-box img{animation:mp-pop .5s var(--ob-pop) backwards}
 }
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(2){--mp-i:1}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(3){--mp-i:2}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(4){--mp-i:3}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(5){--mp-i:4}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(6){--mp-i:5}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.tv-steps>*,.tv-card,.ac-rib>i,.ac-avent-days>i):nth-child(2){--mp-i:1}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.tv-steps>*,.tv-card,.ac-rib>i,.ac-avent-days>i):nth-child(3){--mp-i:2}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.tv-steps>*,.tv-card,.ac-rib>i,.ac-avent-days>i):nth-child(4){--mp-i:3}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.tv-steps>*,.tv-card,.ac-rib>i,.ac-avent-days>i):nth-child(5){--mp-i:4}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.tv-steps>*,.tv-card,.ac-rib>i,.ac-avent-days>i):nth-child(6){--mp-i:5}
 :is(.ac-rib>i,.ac-avent-days>i):nth-child(7){--mp-i:6}:is(.ac-rib>i,.ac-avent-days>i):nth-child(8){--mp-i:7}
 :is(.ac-rib>i,.ac-avent-days>i):nth-child(9){--mp-i:8}:is(.ac-rib>i,.ac-avent-days>i):nth-child(10){--mp-i:9}
 :is(.ac-rib>i,.ac-avent-days>i):nth-child(11){--mp-i:10}:is(.ac-rib>i,.ac-avent-days>i):nth-child(12){--mp-i:11}

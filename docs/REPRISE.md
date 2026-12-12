@@ -37,11 +37,22 @@ techniques : rien de privé, aucun identifiant. Le dépôt est public.
    `motion-plus.css`). Mesures, processeur ralenti quatre fois dans Chrome : retour à l'accueil 345 → 149 ms de
    blocage, accueil → Pays 262 → 166 ms, ouverture d'une fiche 655 → 398 ms.
 
+5. **Voyages** (après la dernière mise en ligne, sur la branche `motion-plus`) : carnet vide resserré (les idées de
+   voyage remontent à l'écran, fin de `ui-listes.css`), illustration qui se pose, étapes qui s'allument l'une après
+   l'autre.
+
+## Ce qui a été essayé sans suite
+
+- Première ouverture d'Explorer : le temps part dans l'envoi de l'image de la Terre à la carte graphique
+  (`streamTexture`, `ocean-globe.js`), déjà découpé en bandes pendant les moments d'inactivité. Pas de gain simple
+  trouvé ; ne pas y passer du temps sans mesure sur un vrai téléphone.
+- Test sur le moteur de Safari : aucun simulateur d'iPhone installé, et Safari refuse d'être piloté tant que
+  « Autoriser l'automatisation à distance » n'est pas coché dans ses réglages (menu Développement). À faire par le
+  fondateur s'il le souhaite.
+
 ## Ce qui reste à faire (par ordre d'intérêt)
 
-1. Première ouverture d'Explorer : environ 900 ms de blocage sur un téléphone lent (chargement de la planète).
-2. Vérifier sur un vrai iPhone : les animations liées au défilement n'ont été vues que dans Chrome.
-3. Onglet Voyages : aucune animation ajoutée.
+1. Vérifier sur un vrai iPhone : les animations liées au défilement n'ont été vues que dans Chrome.
 4. Place sur l'accueil : rien de changé ; le fondateur l'a demandé (« optimiser l'espace »).
 5. Contenu en plus : rien d'ajouté ; il l'a demandé aussi (« tu rajoutes beaucoup plus de choses »).
 6. Le calendrier de l'Avent n'existe plus à l'écran ; son code reste, éteint.

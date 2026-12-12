@@ -312,3 +312,12 @@
   .ocean-v2 .exl-head[data-view=map] .exl-bar{min-height:38px}
   .ocean-v2 .exl-head[data-view=map] .exl-title{font-size:28px}
 }
+
+/* 12 décembre 2026 (« optimiser l’espace ») : carnet de voyages vide. L’illustration perd un peu de sable en bas
+   (Poulpy reste entier : cadrage tenu vers le haut), les écarts se resserrent : les idées de voyage remontent. */
+@media(max-width:959px){
+  .ocean-v2 .tv-empty{gap:9px;padding-bottom:12px}
+  .ocean-v2 .tv-empty-art{aspect-ratio:2/1}
+  .ocean-v2 .tv-empty-art>img{object-position:50% 12%}
+  .ocean-v2 .tv-empty .tv-steps{--tv-round:42px}
+}
