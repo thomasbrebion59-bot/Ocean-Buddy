@@ -85,3 +85,14 @@
     body:not(.reduce-motion) #home .ac-pays:not([data-spot],[data-spot-id])>img{scale:1.12;animation:mp-depth-y linear both;animation-timeline:--mp-pays;animation-range:cover}
   }
 }
+
+/* ---------- Fluidité : ne pas calculer ce qui est hors écran ----------
+   Mesuré le 12 décembre 2026, processeur ralenti quatre fois (téléphone modeste) : passer sur Pays bloquait l’écran
+   environ 280 ms et revenir à l’accueil environ 260 ms, presque tout en mise en page de blocs qu’on ne voit pas encore.
+   Avec ces règles : environ 145 ms et 150 ms. Le navigateur garde la hauteur réelle de chaque bloc une fois vu
+   (« auto »), donc la page ne saute pas au retour. Rangées qui débordent du bloc exclues (elles seraient rognées). */
+@supports (content-visibility:auto) and (contain-intrinsic-size:auto 500px){
+  #pays .pays-sec:not(.pays-season){content-visibility:auto;contain-intrinsic-size:auto 1200px}
+  #home .hf-feed>.ac-col+.ac-col,#home .hf-feed>.ac-off{content-visibility:auto;contain-intrinsic-size:auto 500px}
+  #profile :is(.pv-side,.pp,.cult-pp){content-visibility:auto;contain-intrinsic-size:auto 500px}
+}

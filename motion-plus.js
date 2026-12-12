@@ -40,15 +40,23 @@
       if(el.matches(COUNT))countUp(el);else el.classList.add('mp-go');
     }
   },{threshold:.6});
+  /* Seul l’écran affiché est parcouru, et une seule fois après une rafale de changements (une fiche qui s’ouvre écrit
+     des dizaines de blocs) : mesuré le 12 décembre, parcourir tout le document à chaque image coûtait 52 ms à l’ouverture
+     d’une fiche. */
+  const SCAN_MS=180;
   function scan(){
     if(calm())return;
-    for(const el of document.querySelectorAll(GO+','+COUNT)){if(seen.has(el))continue;seen.add(el);io.observe(el);}
+    const scope=document.querySelector('#screenWrap>.screen.active')||document;
+    for(const el of scope.querySelectorAll(GO+','+COUNT)){if(seen.has(el))continue;seen.add(el);io.observe(el);}
   }
-  let queued=false;
-  const later=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;scan();});};
+  let timer=0;
+  const later=()=>{if(timer)return;timer=setTimeout(()=>{timer=0;scan();},SCAN_MS);};
   function start(){
     const wrap=document.getElementById('screenWrap');if(!wrap)return;
     new MutationObserver(later).observe(wrap,{childList:true,subtree:true});
+    /* Un écran qui devient l’écran affiché est parcouru à son tour (classe « active » posée par go()). */
+    const shown=new MutationObserver(later);
+    for(const sc of wrap.children)shown.observe(sc,{attributes:true,attributeFilter:['class']});
     scan();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
