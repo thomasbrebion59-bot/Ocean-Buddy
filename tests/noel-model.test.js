@@ -28,19 +28,18 @@ test('période : du 15 novembre au 6 janvier inclus',()=>{
   assert.equal(M.inPeriod(null),false);
 });
 
-test('état : automatique pendant la période, réglage mémorisé, activé par défaut',()=>{
-  assert.deepEqual(M.state({now:D(2026,11,3)}).on,false);
-  assert.equal(M.state({now:D(2026,11,3)}).period,false);
-  assert.equal(M.state({now:D(2026,11,14)}).on,false);
-  assert.equal(M.state({now:D(2026,11,15)}).on,true);
-  assert.equal(M.state({now:D(2026,11,30)}).on,true);
-  const dec=M.state({now:D(2026,12,10)});
-  assert.equal(dec.on,true);assert.equal(dec.period,true);assert.equal(dec.enabled,true);
-  assert.equal(M.state({now:D(2026,12,10),stored:'on'}).on,true);
-  const off=M.state({now:D(2026,12,10),stored:'off'});
-  assert.equal(off.on,false);assert.equal(off.period,true,'le réglage reste proposé');
-  assert.equal(M.state({now:D(2027,1,6)}).on,true);
-  assert.equal(M.state({now:D(2027,1,7)}).on,false);
+/* 12 décembre 2026 : Thomas a demandé de retirer toutes les décos de Noël. La période reste calculée (inPeriod), mais
+   rien ne s’affiche plus à la vraie date ; l’essai ?saison=noel garde le décor vérifiable. */
+test('état : décor éteint à la vraie date, même en décembre ; rallumé seulement par l’essai',()=>{
+  for(const d of [D(2026,11,3),D(2026,11,15),D(2026,12,10),D(2026,12,25),D(2027,1,6)]){
+    const st=M.state({now:d});
+    assert.equal(st.on,false);assert.equal(st.period,false,'réglage non proposé');
+  }
+  assert.equal(M.state({now:D(2026,12,10),stored:'on'}).on,false);
+  assert.equal(M.inPeriod(D(2026,12,10)),true,'la période reste connue');
+  const essai=M.state({now:D(2026,12,10),search:'?saison=noel'});
+  assert.equal(essai.on,true);assert.equal(essai.period,true);
+  assert.equal(M.state({now:D(2026,12,10),search:'?saison=noel',stored:'off'}).on,false);
 });
 
 test('forçage : ?saison=noel simule la période, ?saison=off la coupe',()=>{
@@ -59,7 +58,7 @@ test('forçage : ?saison=noel simule la période, ?saison=off la coupe',()=>{
   assert.equal(o.on,false);assert.equal(o.period,false);assert.equal(o.forced,'off');
   assert.equal(M.state({now:D(2026,12,10),search:'?lang=en&saison=OFF'}).on,false);
   assert.equal(M.state({now:D(2026,11,3),search:'?saison=noel',stored:'off'}).on,false,'le réglage coupé reste respecté');
-  assert.equal(M.state({now:D(2026,12,10),search:'?saison=autre'}).on,true);
+  assert.equal(M.state({now:D(2026,12,10),search:'?saison=autre'}).on,false,'valeur inconnue : décor éteint, comme à la vraie date');
 });
 
 test('titre de saison : compte à rebours, Noël, belles fêtes, bonne année',()=>{

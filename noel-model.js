@@ -39,9 +39,13 @@
     return now;
   }
   /* État du mode : on (affiché), period (réglage proposé), forced, date utilisée, enabled (réglage). */
+  const OUVERT=false;
   function state({now=new Date(),search='',stored=null}={}){
     const q=parseQuery(search);
     if(q.force==='off')return {on:false,period:false,forced:'off',enabled:stored!=='off',date:now};
+    /* 12 décembre 2026, demande de Thomas : « enlève toutes les décos de Noël ». Le décor, le compte à rebours, le
+       calendrier de l’Avent et le réglage ne s’affichent plus à la vraie date ; seul l’essai ?saison=noel les rallume. */
+    if(!OUVERT&&q.force!=='noel')return {on:false,period:false,forced:null,enabled:stored!=='off',date:now};
     const date=seasonDate(now,q),period=inPeriod(date),enabled=stored!=='off';
     return {on:period&&enabled,period,forced:q.force,enabled,date};
   }
