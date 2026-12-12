@@ -81,6 +81,16 @@ if globe.exists():
         globe.write_text(stamped)
         print('Version des fichiers du globe mise à jour.')
 
+# Avis en ligne : avis-en-ligne.js lit à la demande assets/spots/retours-en-ligne.json ; son empreinte change son adresse.
+avis = root / 'avis-en-ligne.js'
+avis_data = root / 'assets' / 'spots' / 'retours-en-ligne.json'
+if avis.exists() and avis_data.exists():
+    code = avis.read_text(encoding='utf-8')
+    stamped = re.sub(r"const DATA_V='[^']*';", f"const DATA_V='{hashlib.sha256(avis_data.read_bytes()).hexdigest()[:12]}';", code, count=1)
+    if stamped != code:
+        avis.write_text(stamped, encoding='utf-8')
+        print('Version des avis en ligne mise à jour.')
+
 original = page.read_text()
 updated = re.sub(r'(src|href)="([^"?#]+\.(?:css|js))(?:\?v=[^"]+)?"', version, original)
 if updated != original:
