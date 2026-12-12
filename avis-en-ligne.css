@@ -6,7 +6,11 @@
 .omap-card .ael-carte{margin:11px 0 0;padding:10px 0 0;border-top:1px solid var(--t-line);animation:ael-entre .22s ease-out both}
 .omap-card .ael-titre{margin:0 0 6px;font:800 12px/1.3 var(--body);color:var(--t-deep-texte)}
 .ael-liste{margin:0;padding:0;list-style:none}
-.omap-card .ael-point+.ael-point{margin-top:7px}
+.omap-card .ael-point{display:flex;gap:10px;align-items:flex-start}
+.omap-card .ael-point+.ael-point{margin-top:10px}
+.ael-picto{flex:none;border-radius:12px;object-fit:cover;border:1px solid var(--t-line)}
+.omap-card .ael-corps{min-width:0;flex:1}
+.omap-card .ael-etiquette{display:block;margin:0 0 1px;font:800 11px/1.3 var(--body);color:var(--t-main-texte)}
 .omap-card .ael-phrase{margin:0;font:600 12.5px/1.38 var(--body);color:var(--t-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .omap-card .ael-src{margin:2px 0 0;font:600 11px/1.4 var(--body);color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ael-lien{color:inherit;font-weight:750;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
@@ -21,7 +25,7 @@ body.reduce-motion .omap-card .ael-carte{animation:none}
 #detail .dcat[data-cat="meteo"]>#dEnLigne{order:20;margin:var(--fiche-gap) 0 0}
 #detail .ael-fiche .ael-titre{margin:0 0 12px}
 #detail .ael-fiche .ael-groupe+.ael-groupe{margin-top:18px}
-#detail .ael-fiche .ael-theme{margin:0 0 8px;font:800 var(--fiche-label)/1.3 var(--body);color:var(--t-ink);text-transform:none;letter-spacing:0}
+#detail .ael-fiche .ael-theme{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:800 var(--fiche-label)/1.3 var(--body);color:var(--t-ink);text-transform:none;letter-spacing:0}
 #detail .ael-fiche .ael-point{padding:12px 0;border-top:1px solid var(--fiche-hair)}
 #detail .ael-fiche .ael-point:first-child{border-top:0;padding-top:0}
 #detail .ael-fiche .ael-phrase{margin:0;font:500 var(--fiche-text)/1.45 var(--body);color:var(--t-ink)}

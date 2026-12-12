@@ -20,6 +20,10 @@
   };
   /* La prudence d'abord (règle de l'app), puis ce qui aide à choisir le moment et à y aller. */
   const THEMES=['danger','meilleur_moment','acces','foule','conseil','culture','deception'];
+  /* Un pictogramme peint par thème (ceux de l'app, assets/pictos) : on reconnaît le sujet avant de lire. */
+  const PICTOS={danger:'assets/pictos/chiffres/danger.webp',meilleur_moment:'assets/pictos/fiche/saisons.webp',acces:'assets/pictos/faits/acces.webp',
+    foule:'assets/pictos/chiffres/foule.webp',conseil:'assets/pictos/fiche/preparer.webp',culture:'assets/pictos/envies/culture.webp',deception:'assets/pictos/alertes/eau-sale.webp'};
+  const pictoHtml=(theme,t)=>`<img class="ael-picto" src="${esc(PICTOS[theme]||PICTOS.conseil)}" alt="" width="${t}" height="${t}" loading="lazy" decoding="async">`;
   const LOCALE={fr:'fr-FR',en:'en-GB',es:'es-ES'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const langue=l=>{l=String(l||'fr').slice(0,2).toLowerCase();return LANGS.includes(l)?l:'en';};
@@ -77,13 +81,13 @@
   function carteHtml(pts,l){
     if(!pts.length)return '';
     const ap=apercu(pts);
-    return `<h4 class="ael-titre">${esc(t(l,'titre'))}</h4><ul class="ael-liste">${ap.map(p=>`<li class="ael-point">${phraseHtml(p)}${sourcesHtml(p,l,{une:true})}</li>`).join('')}</ul>`
+    return `<h4 class="ael-titre">${esc(t(l,'titre'))}</h4><ul class="ael-liste">${ap.map(p=>`<li class="ael-point">${pictoHtml(p.theme,44)}<div class="ael-corps"><span class="ael-etiquette">${esc(t(l,'th.'+p.theme))}</span>${phraseHtml(p)}${sourcesHtml(p,l,{une:true})}</div></li>`).join('')}</ul>`
       +`<button type="button" class="ael-tous" data-ael-tous>${esc(voirTous(l,pts.length))}</button>`;
   }
   /* Section de la fiche : tous les points, groupés par thème, chacun avec toutes ses sources. */
   function sectionHtml(pts,l){
     if(!pts.length)return '';
-    return `<h3 class="fx-title ael-titre">${esc(t(l,'titre'))}</h3>`+groupes(pts).map(g=>`<div class="ael-groupe"><h4 class="ael-theme">${esc(t(l,'th.'+g.theme))}</h4><ul class="ael-liste">${g.points.map(p=>`<li class="ael-point">${phraseHtml(p)}${sourcesHtml(p,l)}</li>`).join('')}</ul></div>`).join('');
+    return `<h3 class="fx-title ael-titre">${esc(t(l,'titre'))}</h3>`+groupes(pts).map(g=>`<div class="ael-groupe"><h4 class="ael-theme">${pictoHtml(g.theme,40)}<span>${esc(t(l,'th.'+g.theme))}</span></h4><ul class="ael-liste">${g.points.map(p=>`<li class="ael-point">${phraseHtml(p)}${sourcesHtml(p,l)}</li>`).join('')}</ul></div>`).join('');
   }
 
   /* ---------- Chargement paresseux, une seule fois ---------- */
@@ -107,7 +111,7 @@
     return {lire,pour,charge:()=>!!donnees,lectures:()=>lectures};
   }
 
-  const api={LANGS,THEMES,TXT,t,voirTous,esc,langue,urlSure,points,dateClair,apercu,groupes,carteHtml,sectionHtml,chargeur};
+  const api={LANGS,THEMES,PICTOS,TXT,t,voirTous,esc,langue,urlSure,points,dateClair,apercu,groupes,carteHtml,sectionHtml,chargeur};
   if(typeof module==='object'&&module.exports)module.exports=api;
   if(root)root.OceanAvisEnLigneModel=api;
 })(typeof window!=='undefined'?window:null);

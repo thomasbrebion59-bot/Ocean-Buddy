@@ -138,7 +138,8 @@ test('liens : https seulement',()=>{
 test('rendu échappé : aucune donnée brute dans le HTML',()=>{
   const pts=M.points([{phrase:'<img src=x onerror=alert(1)> & co',theme:'<b>',date:'2025-01',sources:[{titre:'"><script>x</script>',auteur:"O'Neil <i>",url:'https://a.fr/?q="><svg onload=1>'}]}]);
   for(const h of [M.carteHtml(pts,'fr'),M.sectionHtml(pts,'fr')]){
-    assert.ok(!/<img|<script|<svg|<i>|onerror=alert\(1\)>/.test(h),h);
+    /* Seule image permise : le pictogramme du thème, posé par le modèle (chemin fixe, jamais une donnée). */
+    assert.ok(!/<img(?! class="ael-picto" src="assets\/pictos\/)|<script|<svg|<i>|onerror=alert\(1\)>/.test(h),h);
     assert.match(h,/&lt;img src=x onerror=alert\(1\)&gt; &amp; co/);
     assert.match(h,/O&#39;Neil &lt;i&gt;/);
   }
@@ -169,4 +170,12 @@ test('sources : nom seul dans l’aperçu, jamais « site, site » dans la fiche
   assert.match(fiche,/Guide du spot, Office du tourisme/,'la fiche garde le titre complet');
   assert.ok(!/Guide du spot/.test(carte),'l’aperçu ne montre que la première source');
   assert.match(carte,/>exemple\.com<\/a>, <span class="ael-date">juin 2025/,'aperçu : le nom de la source puis la date');
+});
+
+test('pictogrammes : un par thème, fichiers présents, un par avis dans l’aperçu',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  for(const th of M.THEMES){assert.ok(M.PICTOS[th],th);assert.ok(fs.existsSync(path.join(__dirname,'..',M.PICTOS[th])),M.PICTOS[th]);}
+  const pts=M.points([{phrase:'A.',theme:'danger',sources:[]},{phrase:'B.',theme:'acces',sources:[]}]);
+  assert.equal((M.carteHtml(pts,'fr').match(/class="ael-picto"/g)||[]).length,2);
+  assert.equal((M.sectionHtml(pts,'fr').match(/class="ael-picto"/g)||[]).length,2);
 });
