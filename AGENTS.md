@@ -1,5 +1,7 @@
 # Ocean Buddy
 
+> **Reprise du projet : lire d’abord `docs/REPRISE.md`** (état au 12 décembre 2026, ce que veut le fondateur, ce qui reste à faire). Depuis décembre 2026, le fondateur demande un accord écrit avant chaque mise en ligne : la section ci-dessous décrit la procédure, pas une permission d’office.
+
 ## Autorisation permanente de publication
 
 L’utilisateur demande que chaque modification terminée et vérifiée de cette application soit publiée sur GitHub, puis mise en ligne. Cette consigne s’applique aux prochaines tâches, sauf instruction explicite contraire. Une simple mise à jour de l’application ne nécessite pas de redemander l’autorisation de publier.
