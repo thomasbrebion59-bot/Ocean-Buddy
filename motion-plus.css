@@ -27,6 +27,16 @@
   body:not(.reduce-motion) #spots.active .ex-regions>button{animation:mp-side .4s var(--ob-ease-out) backwards;animation-delay:calc(var(--mp-i,0)*70ms + .45s)}
   body:not(.reduce-motion) .omap-card:not([hidden]) :is(.omap-card-photo,.omap-card-text,.omap-card-acts){animation:mp-rise .36s var(--ob-spring) backwards}
   body:not(.reduce-motion) .omap-card:not([hidden]) .omap-card-text{animation-delay:.06s}
+  /* ---------- Pays, Profil, Défis : filtres et tuiles en cascade à l’arrivée ---------- */
+  body:not(.reduce-motion) #pays.active .pays-chips>button{animation:mp-pop .4s var(--ob-pop) backwards;animation-delay:calc(var(--mp-i,0)*45ms + .08s)}
+  body:not(.reduce-motion) #pays.active .pays-tour{animation:mp-side .42s var(--ob-spring) .12s backwards}
+  body:not(.reduce-motion) #profile.active .pv-avatar{animation:mp-pop .5s var(--ob-pop) .1s backwards}
+  body:not(.reduce-motion) #profile.active .pv-level{animation:mp-rise .42s var(--ob-spring) .06s backwards}
+  body:not(.reduce-motion) #challenges.active .quiz-launch{animation:mp-rise .42s var(--ob-spring) .05s backwards}
+  body:not(.reduce-motion) #challenges.active .poulpy-eco-banner{animation:mp-rise .42s var(--ob-spring) .13s backwards}
+  body:not(.reduce-motion) #challenges.active .poulpy-eco-banner>img{animation:mp-pop .5s var(--ob-pop) .3s backwards}
+  /* Fiche, pages de détail : les onglets glissent en place. */
+  body:not(.reduce-motion) #detail.active .dtab{animation:mp-side .36s var(--ob-ease-out) backwards;animation-delay:calc(var(--mp-i,0)*50ms + .05s)}
   /* ---------- Blocs arrivés à l’écran (mp-go, une fois) ---------- */
   body:not(.reduce-motion) .mp-go.ac-rib>i{animation:mp-wave .42s var(--ob-ease-out);animation-delay:calc(var(--mp-i,0)*38ms)}
   body:not(.reduce-motion) .mp-go.ac-avent-days>i{animation:mp-wave .36s var(--ob-ease-out);animation-delay:calc(var(--mp-i,0)*16ms)}
@@ -36,11 +46,11 @@
   body:not(.reduce-motion) .mp-go.ac-quiz-pic{animation:mp-pop .5s var(--ob-pop) backwards}
   body:not(.reduce-motion) .mp-go.ac-trip-box img{animation:mp-pop .5s var(--ob-pop) backwards}
 }
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.ac-rib>i,.ac-avent-days>i):nth-child(2){--mp-i:1}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.ac-rib>i,.ac-avent-days>i):nth-child(3){--mp-i:2}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.ac-rib>i,.ac-avent-days>i):nth-child(4){--mp-i:3}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.ac-rib>i,.ac-avent-days>i):nth-child(5){--mp-i:4}
-:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.ac-rib>i,.ac-avent-days>i):nth-child(6){--mp-i:5}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(2){--mp-i:1}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(3){--mp-i:2}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(4){--mp-i:3}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(5){--mp-i:4}
+:is(.px-med,.hx-chip,.dfact,.exl-tile,.exl-scroll>*,.ex-regions>button,.pays-chips>button,.dtab,.ac-rib>i,.ac-avent-days>i):nth-child(6){--mp-i:5}
 :is(.ac-rib>i,.ac-avent-days>i):nth-child(7){--mp-i:6}:is(.ac-rib>i,.ac-avent-days>i):nth-child(8){--mp-i:7}
 :is(.ac-rib>i,.ac-avent-days>i):nth-child(9){--mp-i:8}:is(.ac-rib>i,.ac-avent-days>i):nth-child(10){--mp-i:9}
 :is(.ac-rib>i,.ac-avent-days>i):nth-child(11){--mp-i:10}:is(.ac-rib>i,.ac-avent-days>i):nth-child(12){--mp-i:11}
@@ -53,6 +63,7 @@
   @keyframes mp-slide-x{from{translate:46px 0}50%{translate:0 0}to{translate:-46px 0}}
   @keyframes mp-depth-y{from{translate:0 -5%}to{translate:0 5%}}
   @keyframes mp-land-x{from{scale:.9;opacity:.55}}
+  @keyframes mp-enter-y{from{translate:0 26px;scale:.965;opacity:.35}}
   @media (prefers-reduced-motion:no-preference){
     body:not(.reduce-motion) #screenWrap{scroll-timeline:--mp-page block}
     /* Accueil : la photo d’ouverture descend moins vite que la page et grandit un peu ; le texte du diaporama glisse
@@ -63,6 +74,12 @@
     body:not(.reduce-motion) #home .ac-hero-top{animation:mp-hero-tx linear both;animation-timeline:--mp-page;animation-range:40px 300px}
     /* Rangées à faire glisser : chaque carte se pose en arrivant par le bord. */
     body:not(.reduce-motion) #home .ac-row>:is(.ac-card,.ac-pays){view-timeline:--mp-x inline;animation:mp-land-x linear both;animation-timeline:--mp-x;animation-range:entry 0% entry 90%}
+    /* Listes et grilles : chaque bloc se pose en entrant par le bas de l’écran (lié au défilement, donc jamais en
+       retard sur le doigt) ; ce qui est déjà à l’écran ne bouge pas. */
+    body:not(.reduce-motion) :is(#pays .pays-card,#spots .exl-item,#profile .pv-sec,#detail .dcat>*,#detail .gl-rail>li){animation:mp-enter-y linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+    body:not(.reduce-motion) #pays .pays-rail>.pays-big{view-timeline:--mp-x inline;animation:mp-land-x linear both;animation-timeline:--mp-x;animation-range:entry 0% entry 90%}
+    body:not(.reduce-motion) #pays .pays-season{view-timeline:--mp-pays block}
+    body:not(.reduce-motion) #pays .pays-big>img{scale:1.12;animation:mp-depth-y linear both;animation-timeline:--mp-pays;animation-range:cover}
     /* Profondeur des grandes photos qui ne s’envolent pas vers une fiche (pays, idées). */
     body:not(.reduce-motion) #home .ac-pays-sec{view-timeline:--mp-pays block}
     body:not(.reduce-motion) #home .ac-pays:not([data-spot],[data-spot-id])>img{scale:1.12;animation:mp-depth-y linear both;animation-timeline:--mp-pays;animation-range:cover}

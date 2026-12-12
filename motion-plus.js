@@ -8,7 +8,7 @@
   if(typeof IntersectionObserver!=='function'||typeof MutationObserver!=='function')return;
   /* Blocs qui jouent une cascade en arrivant à l’écran, et chiffres qui montent. */
   const GO='.ac-rib,.ac-avent-days,.ac-wind-big,.ac-door,.ac-pays-n,.ac-wind-tag,.ac-quiz-pic,.ac-trip-box';
-  const COUNT='.ac-wind-big>b,.ac-slide-sea>b,.hx-val';
+  const COUNT='.ac-wind-big>b,.ac-slide-sea>b,.hx-val,.pays-tour b,.pp-stat b,.exl-count-n';
   const UP_MS=720;
   const seen=new WeakSet();
   /* Le nombre affiché garde son écriture : virgule ou point, nombre de décimales, texte autour. */

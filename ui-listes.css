@@ -304,3 +304,11 @@
 .ocean-v2 #trips .trip-switch .trip-switch-new{display:inline-flex;align-items:center;gap:6px}
 .ocean-v2 #trips .trip-switch .trip-switch-new svg{width:16px;height:16px}
 @media(min-width:960px){.ocean-v2 #trips.has-trip .trip-switch{margin-top:18px}}
+
+/* 12 décembre 2026 (« optimiser l’espace ») : sur la vue Planète, l’en-tête se resserre pour rendre de la hauteur à la
+   planète. Les zones tactiles gardent leur taille ; seuls le titre et les écarts diminuent. */
+@media(max-width:959px){
+  .ocean-v2 .exl-head[data-view=map]{gap:8px}
+  .ocean-v2 .exl-head[data-view=map] .exl-bar{min-height:38px}
+  .ocean-v2 .exl-head[data-view=map] .exl-title{font-size:28px}
+}
