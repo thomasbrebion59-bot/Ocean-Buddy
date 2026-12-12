@@ -41,6 +41,19 @@ techniques : rien de privé, aucun identifiant. Le dépôt est public.
    voyage remontent à l'écran, fin de `ui-listes.css`), illustration qui se pose, étapes qui s'allument l'une après
    l'autre.
 
+6. **Mise en ligne du 12 décembre au soir** : `main` contient tout ce qui précède (mise à jour directe
+   `202612122109`). Contrôle après coup à 375 et 430 px et en anglais : aucun débordement, aucune erreur.
+
+## Prochaine amélioration proposée : les catégories de spots sur l'accueil
+
+Le fondateur a parlé des « catégories de spots » et de « rajouter plus de choses ». Tout existe à moitié :
+`COLLECTIONS` dans `home-feed.js` (lagons, vagues de légende, plongées, l'été au frais, débuter, îles du bout du
+monde) et la fonction `moods()` (tuiles « Envies du moment », textes déjà traduits), mais l'accueil actuel
+(`renderV2`) ne les affiche plus. Ce qui manque : une destination. La liste d'Explorer (`explore-list.js`) sait
+filtrer par sport, niveau, saison, favoris, pays, pas par collection. À faire dans l'ordre : montrer une capture au
+fondateur, ajouter un filtre « collection » à la liste d'Explorer, puis la rubrique sur l'accueil. Attention : il a
+aussi demandé le 16 novembre « moins d'informations d'un coup » ; ne pas dépasser une rubrique de plus.
+
 ## Ce qui a été essayé sans suite
 
 - Première ouverture d'Explorer : le temps part dans l'envoi de l'image de la Terre à la carte graphique
