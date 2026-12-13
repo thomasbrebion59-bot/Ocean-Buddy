@@ -60,6 +60,8 @@ Sur la branche `motion-plus`, **pas encore en ligne** tant que le fondateur n'a 
   Sa tuile (pictogramme, libellé court, croix) est en tête de la rangée des sports et reste en vue quand la rangée
   défile ; un toucher la retire. « Effacer les filtres » et la remise à zéro de la planète la retirent aussi. La vue
   « Pays » est un annuaire sans filtre : toucher une catégorie depuis cette vue bascule sur la liste.
+- La fenêtre des filtres d'Explorer propose les mêmes six catégories (« Envies du moment », une seule à la fois), pour
+  en changer sans repasser par l'accueil.
 - La catégorie n'est pas enregistrée : elle vaut pour la visite en cours.
 - Aucun classement : une catégorie trie par nature du lieu (un test l'interdit dans les textes).
 - Traductions : les six libellés courts ajoutés en anglais et en espagnol (les titres l'étaient déjà).

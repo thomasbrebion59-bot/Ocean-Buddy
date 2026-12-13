@@ -318,8 +318,12 @@
     const worlds = [['all', 'Monde']].concat((typeof WORLDS !== 'undefined' ? WORLDS : []).map(x => [x.id, x.lab]));
     /* Le niveau (pastille à part avant le 29 nov. 2026) est ici : la rangée de l’en-tête est celle des sports. */
     const lvl = `<h4 class="exl-sub">Niveau</h4><div class="exl-chips" role="group" aria-label="Niveau"><button type="button" data-exl-level="" aria-pressed="${!p.levels.length}">Tous les niveaux</button>${LEVELS.map(l => `<button type="button" data-exl-level="${l}" aria-pressed="${p.levels.includes(l)}">${esc(levelName(l))}</button>`).join('')}</div>`;
+    /* Catégories de spots (spot-collections.js) : les mêmes que les tuiles « Envies du moment » de l’accueil, pour en
+       changer sans quitter Explorer. Une seule à la fois. */
+    const OC = window.OceanCollections, cur = OC ? OC.id : null;
+    const moods = OC ? `<h4 class="exl-sub">Envies du moment</h4><div class="exl-chips" role="group" aria-label="Envies du moment"><button type="button" data-exl-coll="" aria-pressed="${!cur}">Toutes les envies</button>${OC.LIST.map(c => `<button type="button" data-exl-coll="${esc(c.id)}" aria-pressed="${c.id === cur}">${esc(c.short)}</button>`).join('')}</div>` : '';
     return `<div class="exl-opts" role="group" aria-label="Filtres">${tog('season', p.season, I.sun, 'En saison')}${tog('new', p.fresh, I.spark, 'Nouveautés')}${tog('fav', A.fav(), I.heart, 'Favoris')}${tog('near', A.near(), I.pin, 'Près de moi')}</div>
-      ${lvl}<h4 class="exl-sub">Région</h4><div class="exl-chips" role="group" aria-label="Région">${worlds.map(([id, lab]) => `<button type="button" data-exl-world="${esc(id)}" aria-pressed="${id === w}">${esc(lab)}</button>`).join('')}</div>${foot}`;
+      ${lvl}${moods}<h4 class="exl-sub">Région</h4><div class="exl-chips" role="group" aria-label="Région">${worlds.map(([id, lab]) => `<button type="button" data-exl-world="${esc(id)}" aria-pressed="${id === w}">${esc(lab)}</button>`).join('')}</div>${foot}`;
   }
   function paintSheet() {
     if (!sheet) return;
@@ -383,6 +387,8 @@
       else if (R) applyFilter(R.toggleFilter(A.filter(), k));
       return;
     }
+    const cl = t.closest('[data-exl-coll]');
+    if (cl) { sheet.focus = `[data-exl-coll="${cl.dataset.exlColl}"]`; window.OceanCollections?.set(cl.dataset.exlColl || null); return; }
     const w = t.closest('[data-exl-world]');
     if (w && typeof openWorld === 'function') { sheet.focus = `[data-exl-world="${w.dataset.exlWorld}"]`; openWorld(w.dataset.exlWorld); }
   }

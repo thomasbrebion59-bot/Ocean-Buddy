@@ -75,6 +75,9 @@ test('Explorer : la catégorie est un filtre de la fonction centrale, avec sa tu
   /* « Effacer les filtres » et la remise à zéro de la planète retirent aussi la catégorie. */
   assert.match(list, /window\.OceanCollections\?\.clear\(\);/);
   assert.match(map, /window\.OceanCollections\?\.clear\(\);/);
+  /* La fenêtre des filtres propose les mêmes catégories, une seule à la fois. */
+  assert.match(list, /data-exl-coll="\$\{esc\(c\.id\)\}" aria-pressed="\$\{c\.id === cur\}"/);
+  assert.match(list, /window\.OceanCollections\?\.set\(cl\.dataset\.exlColl \|\| null\)/);
   /* Une liste vide à cause d’une catégorie propose « Effacer les filtres ». */
   assert.match(list, /const filtered = !!\([^;]*A\.collection\(\)[^;]*\);/);
 });
