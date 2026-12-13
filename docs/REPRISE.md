@@ -70,6 +70,22 @@ Sur la branche `motion-plus`, **pas encore en ligne** tant que le fondateur n'a 
 Attention : le fondateur a demandé le 16 novembre « moins d'informations d'un coup ». Cette rubrique est la seule
 ajoutée à l'accueil ; ne pas en empiler d'autres sans son avis.
 
+## Fait le 13 décembre : « Autour d'ici », les spots voisins sur la fiche
+
+Sur la branche `motion-plus`, pas encore en ligne.
+
+- `spot-around.js` (nouveau) : `SpotAroundModel` (règles pures : distance du grand cercle, `around()`, `label()`) et
+  `OceanAround.update(spot)`, appelé par `openSpot()` dans `app.js`.
+- En bas de l'onglet « Le coin », après les replis et avant « J'ai surfé ici » (`order:60` dans `fiche.css`) : jusqu'à
+  huit spots dans un rayon de 300 km, du plus proche au plus loin, avec la distance à vol d'oiseau sur une pastille,
+  la photo, le nom et les sports. Un toucher ouvre la fiche voisine ; Retour ramène à la précédente.
+- Sport choisi : seulement les voisins où il se pratique, s'il y en a au moins deux.
+- Spot isolé (moins de deux voisins) : les autres spots du même pays, sous le titre « Dans le même pays » ; rien s'il
+  n'y en a pas deux. Sur le catalogue : environ 80 % des fiches ont des voisins, 5 % n'ont pas de bloc.
+- Le pays n'est écrit sur une carte que s'il change (voisin de l'autre côté d'une frontière).
+- Aucun classement : l'ordre est la distance. Traduit en anglais et en espagnol.
+- Tests : `tests/spot-around.test.js` (9 tests).
+
 ## Ce qui a été essayé sans suite
 
 - Première ouverture d'Explorer : le temps part dans l'envoi de l'image de la Terre à la carte graphique

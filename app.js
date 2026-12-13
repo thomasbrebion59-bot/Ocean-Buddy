@@ -1560,6 +1560,7 @@ function openSpot(id){
   try{window.OceanCommunity?.mountSpot(id);}catch(e){console.warn('community',e);}
   try{window.OceanSpotGuide?.update(s);}catch(e){console.warn('guide',e);}
   try{window.OceanSpotData?.update(s);}catch(e){console.warn('data',e);}
+  try{window.OceanAround?.update(s);}catch(e){console.warn('autour',e);}
   go('detail');
 }
 function renderSpotSource(s){

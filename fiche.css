@@ -1798,3 +1798,29 @@ html .ocean-v2 #detail .dcat[data-cat="preserver"] #presBlock .pres-tiles:has(>.
 /* Le coin : « Le spot en détail », « Le savais-tu ? », « Photos et carte » et « Comprendre le spot » forment une seule liste
    de replis, sans trou après l’anecdote fermée. */
 html .ocean-v2 #detail .dcat[data-cat="infos"]>.obf-head[data-obf-group="anecdote"][aria-expanded="false"]{margin-bottom:0}
+
+/* ---------- « Autour d’ici » : les spots voisins, en bas de l’onglet « Le coin » (spot-around.js, 13 décembre 2026) ----------
+   Après les replis, avant « J’ai surfé ici » : la suite naturelle d’une fiche lue. Mêmes cartes que la rangée « À voir »
+   du haut de l’onglet (rayon, fond, ombre), en plus étroit : photo, distance sur une pastille, nom, sports. */
+html .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#spotAround{order:60}
+#detail .sa{align-self:stretch;min-width:0;margin:22px 0 var(--fiche-gap)}
+#detail .sa>.fx-title{margin:0 0 4px}
+#detail .sa-sub{margin:0 0 12px;font:500 var(--fiche-note)/1.35 var(--body);color:var(--fiche-soft)}
+#detail .sa-rail{display:flex;gap:10px;align-items:stretch;margin:0 -16px;padding:0 16px 6px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none}
+#detail .sa-rail::-webkit-scrollbar{display:none}
+#detail .sa-rail>li{flex:0 0 min(164px,44%);display:flex;min-width:0;scroll-snap-align:start}
+#detail .sa-card{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;margin:0;padding:0 0 11px;overflow:hidden;border:0;border-radius:var(--fiche-radius);background:var(--t-card);box-shadow:0 1px 0 color-mix(in srgb,var(--t-ink) 12%,transparent),0 8px 18px -14px color-mix(in srgb,var(--t-ink) 60%,transparent);color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .14s cubic-bezier(.2,.7,.3,1)}
+#detail .sa-card:active{transform:scale(.97)}
+#detail .sa-card:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+#detail .sa-ph{display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover;background:var(--t-tint)}
+#detail .sa-ph.sa-art{object-fit:contain;padding:10px;box-sizing:border-box}
+#detail .sa-km{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--t-card);color:var(--t-ink);font:700 12.5px/1 var(--body);font-variant-numeric:tabular-nums}
+#detail .sa-tx{display:grid;gap:5px;padding:10px 12px 0;min-width:0}
+#detail .sa-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 16px/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+#detail .sa-tx>small{font:500 var(--fiche-note)/1.2 var(--body);color:var(--fiche-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#detail .sa-acts{display:flex;gap:6px;min-height:18px;color:var(--t-main)}
+#detail .sa-act{display:inline-grid;place-items:center;width:18px;height:18px;font-style:normal}
+#detail .sa-act .spico{width:18px;height:18px;vertical-align:0}
+@media(min-width:960px){#detail .sa-rail{margin:0;padding:0 0 6px}#detail .sa-rail>li{flex-basis:176px}}
+body.reduce-motion #detail .sa-card{transition:none}
+@media(prefers-reduced-motion:reduce){#detail .sa-card{transition:none}}
