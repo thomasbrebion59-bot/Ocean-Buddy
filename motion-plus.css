@@ -86,6 +86,8 @@
        retard sur le doigt) ; ce qui est déjà à l’écran ne bouge pas. */
     body:not(.reduce-motion) :is(#pays .pays-card,#spots .exl-item,#profile .pv-sec,#detail .dcat>*,#detail .gl-rail>li){animation:mp-enter-y linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
     body:not(.reduce-motion) #pays .pays-rail>.pays-big{view-timeline:--mp-x inline;animation:mp-land-x linear both;animation-timeline:--mp-x;animation-range:entry 0% entry 90%}
+    /* Fiche : les rangées « Autour d’ici » et « Dans le même esprit », comme celles de l’accueil. */
+    body:not(.reduce-motion) #detail .sa-rail>li{view-timeline:--mp-x inline;animation:mp-land-x linear both;animation-timeline:--mp-x;animation-range:entry 0% entry 90%}
     body:not(.reduce-motion) #pays .pays-season{view-timeline:--mp-pays block}
     body:not(.reduce-motion) #pays .pays-big>img{scale:1.12;animation:mp-depth-y linear both;animation-timeline:--mp-pays;animation-range:cover}
     /* Profondeur des grandes photos qui ne s’envolent pas vers une fiche (pays, idées). */
