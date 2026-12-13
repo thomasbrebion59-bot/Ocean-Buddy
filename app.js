@@ -1067,8 +1067,10 @@ function renderFaune(s){
   var typ=faune.concat(flore);
   if(typ.length) h+='<div id="bioObserve" class="bio-part">'+bioSec('À observer')+bioGrid(typ,' aria-label="Espèces typiques de la zone"')+'</div>';
   h+='<p class="bio-note"><b>Espèces typiques de cette zone, pas une liste garantie sur cette plage.</b> '
-   + 'La faune change avec la saison, l\'heure et la météo. Observe sans toucher ni nourrir. '
-   + 'Photos : Wikimedia Commons.</p>';
+   /* Chaque phrase dans son élément, pour être traduite seule : d'un seul tenant, le gabarit « {0} et {1} » la prenait
+      et rendait « l'heure and la météo » en anglais (13 déc. 2026). */
+   + '<span>La faune change avec la saison, l\'heure et la météo. Observe sans toucher ni nourrir.</span> '
+   + '<span>Photos : Wikimedia Commons.</span></p>';
   host.innerHTML=h;
   /* « Préserver » a son propre onglet : Faune ne porte plus que le vivant. */
   var hp=document.getElementById('dPreserve');

@@ -74,7 +74,9 @@
         location.replace(u.toString());
       } catch (e) { location.reload(); }
     },
-    t: function (s) { return translate(s); }
+    t: function (s) { return translate(s); },
+    /* Traduction d'un bloc d'une phrase à balises, telle que doRich la demande (undefined : morceau par morceau). */
+    rich: function (s) { return prepare() ? richLookup(norm(s)) : undefined; }
   };
   window.OB_LOCALE = intlTag;
   window.obT = OB.t;
@@ -195,6 +197,12 @@
   var templates = [];    // [RegExp, traduction avec {n}]
   var byFirstWord = null; // premier mot -> clés longues pour les remplacements partiels
   var hasRich = false;   // le dictionnaire contient des phrases avec balises <b>…</b>
+  var same = Object.create(null); // mots et libellés identiques dans les deux langues (« Surf », « Possible »)
+  /* Gabarit réduit à un mot de liaison ou d'étiquette : « {0} et {1} », « Eau {0} », « En {0} ». Il sert aux libellés
+     assemblés (« Surf et Plongée », « Eau 24 °C »). Devant une phrase du catalogue qui n'a pas de traduction, il
+     glissait un mot anglais dans du français : « Vagues puissantes and parfois dangereuses », « Water glaciale »
+     (13 déc. 2026). Il ne s'applique donc pas quand une valeur est de la prose restée en français (loose). */
+  var BARE = /^(?:\{\d+\} [a-zà-ÿ]{1,3} \{\d+\}|[A-Za-zÀ-ÿ]{1,3} \{\d+\})$/;
 
   function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
   function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -211,7 +219,7 @@
       if (!v) return;
       var nk = norm(k);
       // Un gabarit identique (« Expert {0} » en anglais) reste utile : ses valeurs se traduisent.
-      if (v === k && !(/\{\d+\}/.test(nk) && /[A-Za-zÀ-ÿ]{2}/.test(nk.replace(/\{\d+\}/g, '')))) return;
+      if (v === k && !(/\{\d+\}/.test(nk) && /[A-Za-zÀ-ÿ]{2}/.test(nk.replace(/\{\d+\}/g, '')))) { if (!/\{\d+\}/.test(nk)) same[nk] = 1; return; }
       if (/<\/?(b|strong|em|i|span)>|<br>/.test(nk)) hasRich = true;
       if (/\{\d+\}/.test(nk)) {
         var parts = nk.split(/\{(\d+)\}/);
@@ -222,7 +230,7 @@
         re = re.replace(/\(\.\*\?\) /g, '(?:(.*?) )?').replace(/ \(\.\*\?\)/g, '(?: (.*?))?');
         var order = [];
         for (var j = 1; j < parts.length; j += 2) order.push(+parts[j]);
-        templates.push([new RegExp('^' + re + '$'), v, order, nk.replace(/\{\d+\}/g, '').length]);
+        templates.push([new RegExp('^' + re + '$'), v, order, nk.replace(/\{\d+\}/g, '').length, /<\/?(b|strong|em|i|span)>|<br>/.test(nk), v !== k && BARE.test(nk)]);
       } else {
         exact[nk] = v;
         if (nk.length >= 8 && /\s/.test(nk) && nk.indexOf('<') < 0) {
@@ -251,21 +259,72 @@
   }
 
   // Traduction exacte ou par gabarit {0} ; undefined si le texte est inconnu.
+  /* Prose restée en français : la valeur n'a pas été traduite, commence par une minuscule et contient un mot commun
+     (4 lettres ou plus, tout en minuscules) que le dictionnaire ne donne pas comme identique dans les deux langues.
+     Un nom propre (« La Côte des Basques »), un nombre ou une unité ne sont pas de la prose. */
+  function common(word) {
+    var ws = word.split(/[^A-Za-zÀ-ÿœŒ’']+/);
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i].replace(/^(?:[dlnsmtcj]|qu)[’']/, '');
+      if (w.length >= 4 && /^[a-zà-ÿœ’']+$/.test(w) && !same[w] && !same[w.charAt(0).toUpperCase() + w.slice(1)]) return true;
+    }
+    return false;
+  }
+  function loose(val, tv) {
+    if (!val || tv !== val) return false;
+    var nv = norm(val);
+    return /^[a-zà-ÿœ]/.test(nv) && common(nv);
+  }
+
+  // undefined : le gabarit ne convient pas (voir BARE), la recherche continue.
+  function fill(tpl, m, nt) {
+    var order = tpl[2], empty = false, bad = false;
+    var out = tpl[1].replace(/\{(\d+)\}/g, function (_, n, off, str) {
+      var idx = order.indexOf(+n);
+      var val = (idx >= 0 && m[idx + 1]) || '';
+      // Pluriel espagnol de « observación » : « observaci{8} » devient « observación » ou « observaciones ».
+      if (lang === 'es' && /observaci$/.test(str.slice(0, off))) return val === 's' ? 'ones' : 'ón';
+      if (!val) empty = true;
+      var tv = value(val, nt);
+      if (tpl[5] && loose(val, tv)) bad = true;
+      return tv;
+    });
+    if (bad) return undefined;
+    /* Une valeur vide laissait son espace dans la traduction : « {0} km/h {1} » rendait « 6 km/h » avec une espace
+       finale, d'où « Wind of 6 km/h . » dans la fiche (13 déc. 2026). L'espace voisine part avec la valeur. */
+    return empty ? out.replace(/ {2,}/g, ' ').replace(/^ | $/g, '') : out;
+  }
   function lookup(nt) {
     var hit = exact[nt];
     if (hit !== undefined) return hit;
     for (var i = 0; i < templates.length; i++) {
       var m = templates[i][0].exec(nt);
-      if (m) {
-        var order = templates[i][2];
-        return templates[i][1].replace(/\{(\d+)\}/g, function (_, n, off, str) {
-          var idx = order.indexOf(+n);
-          var val = (idx >= 0 && m[idx + 1]) || '';
-          // Pluriel espagnol de « observación » : « observaci{8} » devient « observación » ou « observaciones ».
-          if (lang === 'es' && /observaci$/.test(str.slice(0, off))) return val === 's' ? 'ones' : 'ón';
-          return value(val, nt);
-        });
+      if (m) { var r = fill(templates[i], m, nt); if (r !== undefined) return r; }
+    }
+    return undefined;
+  }
+
+  /* Phrase à balises (doRich) : même recherche, avec une garde pour les gabarits SANS balise (« {0} et {1} »,
+     « {0} : {1} »). Chaque valeur qu'ils captent doit être du texte simple ou des éléments entiers (« <b>12</b> »).
+     Une valeur qui mêle une balise et du texte libre (« <b>Période de la houle…</b> Longue : des vagues plus
+     puissantes ») signale une phrase prise par erreur : traduite d'un bloc, elle gardait son gras en français et un
+     « and » au milieu (« des vagues plus puissantes and plus espacées » : fiche, onglets Conditions, Nature et
+     Saisons, 13 déc. 2026). Ce gabarit est alors écarté ; sans autre correspondance, chaque morceau est traduit
+     seul (doText), ce pour quoi ces phrases sont écrites. Les gabarits à balises gardent leur comportement. */
+  var WHOLE_INLINE = /^(?:\s*(?:<(b|strong|em|i|span)>[^<]*<\/\1>|<br>)\s*)+$/;
+  function richLookup(key) {
+    var hit = exact[key];
+    if (hit !== undefined) return hit;
+    for (var i = 0; i < templates.length; i++) {
+      var tpl = templates[i], m = tpl[0].exec(key);
+      if (!m) continue;
+      if (!tpl[4]) {
+        var whole = true;
+        for (var g = 1; g < m.length; g++) if (m[g] && m[g].indexOf('<') >= 0 && !WHOLE_INLINE.test(m[g])) { whole = false; break; }
+        if (!whole) continue;
       }
+      var r = fill(tpl, m, key);
+      if (r !== undefined) return r;
     }
     return undefined;
   }
@@ -316,8 +375,11 @@
         for (var c = 0; c < cands.length; c++) {
           var k = cands[c];
           if (rest.indexOf(k) === 0 && (rest.length === k.length || /[\s,.;:!?)»"'’—–-]/.test(rest[k.length]))) {
-            out += exact[k];
-            pos += k.length;
+            /* La ponctuation collée au dernier mot (« …et lourdes. ») suit la traduction : elle était perdue, et la
+               suite du texte, décalée d'un caractère, ne retrouvait plus ses phrases. */
+            var tail = rest.slice(k.length).match(/^\S*/)[0];
+            out += exact[k] + tail;
+            pos += k.length + tail.length;
             i += k.split(' ').length;
             changed = true;
             done = true;
@@ -325,7 +387,7 @@
           }
         }
       }
-      if (!done && i === 0 && exact[words[0]] !== undefined && /^[A-ZÀ-Ö]/.test(words[0]) && !TOPONYM[words[0]]) {
+      if (!done && i === 0 && exact[words[0]] !== undefined && /^[A-ZÀ-Ö]/.test(words[0]) && !TOPONYM[words[0]] && !loose(nt.slice(words[0].length + 1), nt.slice(words[0].length + 1))) {
         // verbe ou libellé en tête suivi d'un nom propre : « Explorer » + nom du spot
         out += exact[words[0]];
         pos += words[0].length;
@@ -340,7 +402,8 @@
       }
       if (i < words.length) { out += ' '; pos += 1; }
     }
-    return changed ? out : undefined;
+    // Texte traduit par morceaux : l'espace française devant « : ; ! ? » ne se garde pas dans les autres langues.
+    return changed ? out.replace(/ ([:;!?])(?= |$)/g, '$1') : undefined;
   }
 
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1 };
@@ -383,7 +446,7 @@
     var key = richKey(el);
     if (!key) return false;
     if (richDone.get(el) === key) return true;
-    var t = lookup(key);
+    var t = richLookup(key);
     if (t === undefined || t === key) return false;
     // Construit le résultat sans innerHTML : seules les balises b/strong/em/i sont recréées.
     var frag = document.createDocumentFragment(), stack = [frag], re = /<(\/?)(b|strong|em|i|span)>|<br>/g, last = 0, m;

@@ -98,6 +98,25 @@ Ils sont forcés dans `KEEP_KEYS` et traduits ; `tests/pays-traduits.test.js` v�
 sa traduction. À savoir pour toute nouvelle traduction : l'insérer AVANT le bloc de Poulpy qui termine `en.json` et
 `es.json` (un test limite ce bloc à 520 phrases).
 
+## Corrigé le 13 décembre : le moteur de traduction ne fabrique plus de phrases à moitié traduites
+
+Relevé de tous les écrans en anglais et en espagnol (18 fiches, tous les onglets, replis ouverts), puis comparaison de
+l'ancien et du nouveau moteur sur 11 303 textes réels : tout ce qui change est une amélioration. Dans `i18n.js` :
+
+- une valeur vide ne laisse plus son espace (`fill`) : « Wind of 6 km/h . », « Wind ( km/h ) », « up to 12  km/h  today » ;
+- une phrase à gras n'est plus prise par un gabarit général (`richLookup`) : « des vagues plus puissantes and plus
+  espacées » dans l'onglet Conditions ; chaque morceau est traduit seul ;
+- un gabarit réduit à un mot (« {0} et {1} », « Eau {0} », « En {0} » : `BARE`) ne s'applique plus à de la prose restée
+  en français (`loose`) : plus de « Water glaciale » ni de « rapides and lourdes » ;
+- un texte traduit par morceaux garde sa ponctuation (`partial`) : « 5–15 June, Punta Roca, La Libertad, El Salvador »
+  au lieu de « 5–15 June Punta Roca, La Libertad, Salvador » (la suite, décalée d'un caractère, ne se traduisait plus) ;
+  l'espace française devant « : » part dans les autres langues.
+
+Dans la fiche, deux phrases assemblées ont maintenant chacune leur élément : la note de l'onglet Nature (`app.js`) et
+la mention « texte du carnet » des dangers propres au spot (`coachText`, `spot-data.js`).
+Tests : `tests/i18n-melanges.test.js` (6 tests). Règle à garder : une phrase est traduite en entier, ou laissée telle
+quelle. Reste connu : les citations de sources (« Wikipédia, article « … » ») gardent leur libellé français.
+
 ## Ce qui a été essayé sans suite
 
 - Première ouverture d'Explorer : le temps part dans l'envoi de l'image de la Terre à la carte graphique

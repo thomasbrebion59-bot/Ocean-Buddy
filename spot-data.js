@@ -598,7 +598,11 @@
     try { if (typeof chosenLevel !== 'undefined' && chosenLevel) return chosenLevel; } catch (e) {}
     try { const d = JSON.parse(localStorage.getItem('oceanbuddy_v1') || 'null'); return (d && d.level) || null; } catch (e) { return null; }
   };
-  const coachLine = ln => Array.isArray(ln) ? `<li><b>${esc(ln[0])}</b> ${ln.slice(1).map(esc).join(' ')}</li>` : `<li>${esc(ln)}</li>`;
+  /* La mention « texte du carnet » dans son élément : accolée à une phrase du catalogue sans traduction, elle restait
+     en français elle aussi (13 déc. 2026). */
+  const COACH_NOTE = ' (texte du carnet Ocean Buddy, non vérifié)';
+  const coachText = t => { t = String(t); return t.endsWith(COACH_NOTE) ? `<span>${esc(t.slice(0, -COACH_NOTE.length))}</span> <span>${esc(COACH_NOTE.trim())}</span>` : esc(t); };
+  const coachLine = ln => Array.isArray(ln) ? `<li><b>${esc(ln[0])}</b> ${ln.slice(1).map(esc).join(' ')}</li>` : `<li>${coachText(ln)}</li>`;
   const coachSources = src => Array.isArray(src) ? src.filter(x => x && /^https:\/\//.test(x.u)).map(x => `<a class="sd-coach-note sd-coach-src" style="display:block;margin-top:3px;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">Source : ${esc(x.l)}, consultée le ${esc(String(x.d || '').split('-').reverse().join('/'))}</a>`).join('') : '';
   const coachBlocks = blocks => blocks.map(b => `<div class="sd-coach-block"><h5>${esc(b.h)}</h5><ul>${b.lines.map(coachLine).join('')}</ul>${coachSources(b.src)}</div>`).join('');
   function coachHost() {
