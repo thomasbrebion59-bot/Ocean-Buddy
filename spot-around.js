@@ -6,7 +6,11 @@
    - Un sport choisi (barre d’activité) : seulement les voisins où il se pratique, s’il y en a au moins deux.
    - Spot isolé (moins de deux voisins dans le rayon) : les autres spots du même pays, toujours avec leur distance,
      sous un autre titre (« Dans le même pays ») ; rien du tout s’il n’y en a pas deux non plus.
-   - Les distances restent en kilomètres, comme partout dans l’app (aéroports de « Y aller »). */
+   - Les distances restent en kilomètres, comme partout dans l’app (aéroports de « Y aller »).
+
+   « Dans le même esprit », juste dessous : des spots de la même catégorie (spot-collections.js : lagons, vagues de
+   légende, plongées…) ailleurs dans le monde. Un par pays d’abord, dans un ordre qui change chaque jour : une
+   sélection qui tourne, jamais un classement. « Tout voir » ouvre Explorer sur la catégorie. */
 
 /* ---------- Règles pures (testées dans Node : tests/spot-around.test.js) ---------- */
 (function (root, factory) {
@@ -49,13 +53,41 @@
     if (country.list.length >= MIN) return { kind: 'country', sport: country.sport, list: country.list.slice(0, max) };
     return none;
   }
+  /* ---------- « Dans le même esprit » ----------
+     Une fiche peut appartenir à plusieurs catégories : la plus parlante d’abord, « pour débuter » (la plus large) en
+     dernier. */
+  const PRIORITY = ['legendes', 'plongees', 'lagons', 'iles', 'nord', 'debut'], ALIKE_MIN = 3;
+  /* Empreinte stable d’un texte (FNV-1a, 32 bits) : sert à mélanger sans hasard, pareil toute la journée. */
+  function hash(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  /* alike(spot, spots, { match(id, s), sports(s), sport, seed, exclude, max }) -> { id, list: [spot] } ou null
+     match : appartenance à une catégorie ; exclude : identifiants déjà montrés (les voisins) ; seed : le jour.
+     Un sport choisi : la catégorie ne compte que ses spots pour ce sport (comme la tuile de l’accueil et Explorer). */
+  function alike(spot, spots, o) {
+    const opt = o || {}, match = opt.match, sportsOf = opt.sports || (s => s.sports || []);
+    if (!spot || spot.custom || typeof match !== 'function') return null;
+    const sport = opt.sport || null, max = opt.max || MAX, skip = opt.exclude || new Set(), seed = String(opt.seed || '');
+    for (const id of PRIORITY) {
+      if (!match(id, spot)) continue;
+      const pool = (spots || []).filter(s => s && s.id !== spot.id && !s.custom && !skip.has(s.id) && match(id, s) && (!sport || sportsOf(s).includes(sport)));
+      if (pool.length < ALIKE_MIN) continue;
+      const mixed = pool.map(s => ({ s, k: hash(`${seed}|${spot.id}|${s.id}`) })).sort((a, b) => a.k - b.k || String(a.s.id).localeCompare(String(b.s.id))).map(x => x.s);
+      const list = [], seen = new Set(), later = [];
+      for (const s of mixed) { if (s.country && seen.has(s.country)) later.push(s); else { seen.add(s.country); list.push(s); } }
+      return { id, list: list.concat(later).slice(0, max) };
+    }
+    return null;
+  }
   /* « 800 m », « 3,4 km », « 42 km », « 1 250 km » : fmt(nombre, décimales) écrit le nombre dans la langue. */
   function label(d, fmt) {
     const f = fmt || ((n, dec) => n.toFixed(dec));
     if (d < 1) return `${f(Math.max(100, Math.round(d * 10) * 100), 0)} m`;
     return `${f(d < 10 ? Math.round(d * 10) / 10 : Math.round(d), d < 10 && Math.round(d * 10) % 10 ? 1 : 0)} km`;
   }
-  return { RADIUS, MAX, MIN, km, around, label };
+  return { RADIUS, MAX, MIN, PRIORITY, ALIKE_MIN, km, around, alike, hash, label };
 });
 
 /* ---------- Dans l’app : le bloc de la fiche ---------- */
@@ -74,7 +106,7 @@
   /* Le pays n’est écrit que s’il change (voisin de l’autre côté d’une frontière). */
   const SIZES = ' sizes="170px"';
   function card(x, i, here) {
-    const s = x.s, id = s.id, abroad = s.country && here && s.country !== here ? s.country : '';
+    const s = x.s, id = s.id, far = x.km == null, abroad = s.country && (far || (here && s.country !== here)) ? s.country : '';
     const photo = typeof spotPhotoUrl === 'function' ? spotPhotoUrl(id, 480) : null;
     /* spotPhotoSrcset rend l’attribut entier (« srcset=… », déjà échappé) : la miniature de 640 px suffit à 3x. */
     const srcset = photo && typeof spotPhotoSrcset === 'function' ? spotPhotoSrcset(id) : '', set = srcset ? srcset + SIZES : '';
@@ -84,27 +116,50 @@
       : `<img class="sa-ph sa-art" src="${esc(art)}" alt="" loading="lazy" decoding="async">`;
     const acts = sportsOf(s).slice(0, 4).map(a => `<i class="sa-act" title="${esc(sportName(a))}">${typeof sportIcon === 'function' ? sportIcon(a) : ''}</i>`).join('');
     return `<li style="--i:${i}"><button type="button" class="sa-card" data-around-spot="${esc(id)}">
-      ${img}<span class="sa-km" translate="no" data-no-i18n>${esc(M.label(x.km, fmt))}</span>
+      ${img}${far ? '' : `<span class="sa-km" translate="no" data-no-i18n>${esc(M.label(x.km, fmt))}</span>`}
       <span class="sa-tx"><b translate="no" data-no-i18n>${esc(shortName(s))}</b>${abroad ? `<small>${esc(abroad)}</small>` : ''}<span class="sa-acts" aria-hidden="true">${acts}</span></span>
     </button></li>`;
   }
 
+  const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  function section(id, page) {
+    let el = document.getElementById(id);
+    if (!el) { el = document.createElement('section'); el.id = id; el.className = 'sa'; el.setAttribute('aria-labelledby', id + 'T'); }
+    if (el.parentNode !== page) page.append(el);
+    return el;
+  }
   function update(spot) {
     const page = document.querySelector('#detail .dcat[data-cat="infos"]');
-    let el = document.getElementById('spotAround');
-    if (!page || !spot || typeof SPOTS === 'undefined') { el?.remove(); return; }
-    const r = spot.custom ? { kind: null } : M.around(spot, SPOTS, { coords, sports: sportsOf, sport: typeof activeSport !== 'undefined' ? activeSport : null });
-    if (!r.kind) { el?.remove(); return; }
-    if (!el) { el = document.createElement('section'); el.id = 'spotAround'; el.className = 'sa'; el.setAttribute('aria-labelledby', 'spotAroundT'); }
-    if (el.parentNode !== page) page.append(el);
-    el.dataset.kind = r.kind;
-    const title = r.kind === 'near' ? 'Autour d’ici' : 'Dans le même pays';
-    el.innerHTML = `<h3 class="fx-title" id="spotAroundT">${title}</h3>
+    const drop = id => document.getElementById(id)?.remove();
+    if (!page || !spot || spot.custom || typeof SPOTS === 'undefined') { drop('spotAround'); drop('spotAlike'); return; }
+    const sport = typeof activeSport !== 'undefined' ? activeSport : null;
+    /* 1. Les voisins. */
+    const r = M.around(spot, SPOTS, { coords, sports: sportsOf, sport });
+    if (r.kind) {
+      const el = section('spotAround', page);
+      el.dataset.kind = r.kind;
+      const title = r.kind === 'near' ? 'Autour d’ici' : 'Dans le même pays';
+      el.innerHTML = `<h3 class="fx-title" id="spotAroundT">${title}</h3>
       <p class="sa-sub">Du plus proche au plus loin, à vol d’oiseau.</p>
       <ul class="sa-rail">${r.list.map((x, i) => card(x, i, spot.country)).join('')}</ul>`;
+    } else drop('spotAround');
+    /* 2. La même catégorie, ailleurs : jamais un spot déjà montré parmi les voisins. */
+    const OC = window.OceanCollections;
+    const a = OC ? M.alike(spot, SPOTS, { match: (id, s) => OC.test(id, s), sports: sportsOf, sport, seed: dayKey(), exclude: new Set(r.list.map(x => x.s.id)) }) : null;
+    const coll = a && OC.LIST.find(c => c.id === a.id);
+    if (coll) {
+      const el = section('spotAlike', page);
+      el.dataset.collection = coll.id;
+      el.innerHTML = `<h3 class="fx-title" id="spotAlikeT">Dans le même esprit</h3>
+      <p class="sa-sub">${esc(coll.title)}</p>
+      <ul class="sa-rail">${a.list.map((s, i) => card({ s }, i, spot.country)).join('')}</ul>
+      <button type="button" class="fx-more sa-all" data-around-coll="${esc(coll.id)}">Tout voir</button>`;
+    } else drop('spotAlike');
   }
 
   document.addEventListener('click', e => {
+    const all = e.target.closest('[data-around-coll]');
+    if (all) { window.OceanCollections?.open(all.dataset.aroundColl); return; }
     const b = e.target.closest('[data-around-spot]');
     if (!b || typeof openSpot !== 'function') return;
     openSpot(b.dataset.aroundSpot);

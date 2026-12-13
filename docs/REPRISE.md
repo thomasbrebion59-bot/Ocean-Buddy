@@ -84,7 +84,19 @@ Sur la branche `motion-plus`, pas encore en ligne.
   n'y en a pas deux. Sur le catalogue : environ 80 % des fiches ont des voisins, 5 % n'ont pas de bloc.
 - Le pays n'est écrit sur une carte que s'il change (voisin de l'autre côté d'une frontière).
 - Aucun classement : l'ordre est la distance. Traduit en anglais et en espagnol.
-- Tests : `tests/spot-around.test.js` (9 tests).
+- Juste dessous, « Dans le même esprit » : huit spots de la même catégorie (`spot-collections.js`) ailleurs dans le
+  monde, un pays différent par carte d'abord, dans un ordre qui change chaque jour (`alike()`, mélange stable par
+  empreinte : une sélection qui tourne, jamais un classement). Jamais un spot déjà montré parmi les voisins. « Tout
+  voir » ouvre Explorer sur la catégorie. Une fiche sans catégorie (44 % du catalogue) n'a pas cette rangée.
+- Tests : `tests/spot-around.test.js` (14 tests).
+
+## Corrigé le 13 décembre : sept pays restaient en français en anglais et en espagnol
+
+« Royaume-Uni », « Pays-Bas », « Cap-Vert », « Saint-Martin », « Saint-Vincent-et-les-Grenadines », « Sainte-Lucie »
+et « Wallis-et-Futuna » : un nom d'un seul mot à trait d'union est écarté par le filtre de `scripts/i18n-extract.cjs`.
+Ils sont forcés dans `KEEP_KEYS` et traduits ; `tests/pays-traduits.test.js` vérifie que chaque pays du catalogue a
+sa traduction. À savoir pour toute nouvelle traduction : l'insérer AVANT le bloc de Poulpy qui termine `en.json` et
+`es.json` (un test limite ce bloc à 520 phrases).
 
 ## Ce qui a été essayé sans suite
 

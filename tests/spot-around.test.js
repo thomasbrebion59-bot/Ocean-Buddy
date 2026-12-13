@@ -107,9 +107,62 @@ test('fiche : le bloc est posé par openSpot, après les replis et avant « J’
   assert.match(js, /<b translate="no" data-no-i18n>\$\{esc\(shortName\(s\)\)\}<\/b>/);
 });
 
-test('aucun classement, et les trois textes sont traduits', () => {
+/* ---------- « Dans le même esprit » ---------- */
+const C = require(path.join(root, 'spot-collections.js'));
+const cctx = { lat: s => (s.coords || {}).lat ?? 0, danger: () => 0 };
+const match = (id, s) => C.match(id, s, cctx);
+
+test('même esprit : la catégorie la plus parlante d’abord, « pour débuter » en dernier', () => {
+  assert.deepEqual(M.PRIORITY, ['legendes', 'plongees', 'lagons', 'iles', 'nord', 'debut']);
+  assert.deepEqual([...M.PRIORITY].sort(), C.LIST.map(c => c.id).sort(), 'toutes les catégories, une fois chacune');
+  /* Whitehaven est à la fois un lagon et un spot pour débuter : le lagon l’emporte. */
+  assert.equal(M.alike(byId.whitehaven, catalog, { match, seed: 'j' }).id, 'lagons');
+  assert.equal(M.alike(byId.uluwatu, catalog, { match, seed: 'j' }).id, 'legendes');
+});
+
+test('même esprit : huit spots de la catégorie, jamais la fiche elle-même, un pays différent à chaque carte', () => {
+  const a = M.alike(byId.uluwatu, catalog, { match, seed: '2026-12-13' });
+  assert.equal(a.list.length, 8);
+  assert.ok(a.list.every(s => s.id !== 'uluwatu' && match('legendes', s)));
+  assert.equal(new Set(a.list.map(s => s.country)).size, 8, 'trente pays ont une vague de légende : aucun doublon');
+});
+
+test('même esprit : une sélection qui tourne chaque jour, stable dans la journée, sans classement', () => {
+  const ids = seed => M.alike(byId.uluwatu, catalog, { match, seed }).list.map(s => s.id).join(',');
+  assert.equal(ids('2026-12-13'), ids('2026-12-13'));
+  assert.notEqual(ids('2026-12-13'), ids('2026-12-14'));
+  /* Sur trente jours, la rangée d’Uluwatu montre bien plus de huit spots différents. */
+  const seen = new Set();
+  for (let d = 1; d <= 30; d++) M.alike(byId.uluwatu, catalog, { match, seed: '2026-11-' + d }).list.forEach(s => seen.add(s.id));
+  assert.ok(seen.size >= 40, 'spots vus en un mois : ' + seen.size);
+  assert.equal(M.hash('a'), M.hash('a')); assert.notEqual(M.hash('a'), M.hash('b'));
+});
+
+test('même esprit : jamais un spot déjà montré parmi les voisins ; sport choisi respecté ; rien sans catégorie', () => {
+  const near = M.around(byId.uluwatu, catalog, { sport: 'surf' });
+  const skip = new Set(near.list.map(x => x.s.id));
+  const a = M.alike(byId.uluwatu, catalog, { match, seed: 'j', exclude: skip, sport: 'surf' });
+  assert.ok(a.list.every(s => !skip.has(s.id) && s.sports.includes('surf')));
+  /* Un sport où la catégorie n’a pas trois spots : pas de rangée plutôt qu’une rangée presque vide. */
+  assert.equal(M.alike(byId.uluwatu, catalog, { match, seed: 'j', sport: 'kayak' }), null);
+  const plain = catalog.find(s => !C.LIST.some(c => match(c.id, s)));
+  assert.ok(plain, 'un spot sans catégorie existe');
+  assert.equal(M.alike(plain, catalog, { match, seed: 'j' }), null);
+  assert.equal(M.alike(byId.uluwatu, catalog, { seed: 'j' }), null, 'sans règle de catégorie : rien');
+  assert.equal(M.alike({ ...byId.uluwatu, custom: true }, catalog, { match }), null);
+});
+
+test('même esprit : posé après les voisins, « Tout voir » ouvre Explorer sur la catégorie', () => {
+  const css = read('fiche.css'), js = read('spot-around.js');
+  assert.match(css, /\.dcat\[data-cat="infos"\]\.field-overview>#spotAlike\{order:61\}/);
+  assert.match(js, /data-around-coll="\$\{esc\(coll\.id\)\}">Tout voir<\/button>/);
+  assert.match(js, /window\.OceanCollections\?\.open\(all\.dataset\.aroundColl\)/);
+  assert.match(js, /exclude: new Set\(r\.list\.map\(x => x\.s\.id\)\)/);
+});
+
+test('aucun classement, et les textes sont traduits', () => {
   const js = read('spot-around.js');
-  const texts = ['Autour d’ici', 'Dans le même pays', 'Du plus proche au plus loin, à vol d’oiseau.'];
+  const texts = ['Autour d’ici', 'Dans le même pays', 'Du plus proche au plus loin, à vol d’oiseau.', 'Dans le même esprit'];
   const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
   for (const t of texts) { assert.ok(js.includes(t), t); assert.ok(en[t], 'en : ' + t); assert.ok(es[t], 'es : ' + t); assert.doesNotMatch(t, /meilleur|\btop\b|classement/i); }
 });

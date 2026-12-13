@@ -244,6 +244,9 @@ const KEEP_KEYS = [
   'Requins-baleines', 'Poissons-clowns',
   // Lieu d’un spot (catalogue, champ loc) : un seul mot à trait d’union, écarté par le même filtre et laissé en français
   'Australie-Occidentale',
+  // Pays du catalogue (champ country) au nom à trait d’union : écartés par le même filtre, ils restaient en français
+  // dans la liste d’Explorer et sur les fiches pour les lecteurs anglais et espagnols (« Royaume-Uni », 13 déc. 2026).
+  'Royaume-Uni', 'Pays-Bas', 'Cap-Vert', 'Saint-Martin', 'Saint-Vincent-et-les-Grenadines', 'Sainte-Lucie', 'Wallis-et-Futuna',
 ];
 for (const k of KEEP_KEYS) add(k, 'app.js (conservé)', true);
 
