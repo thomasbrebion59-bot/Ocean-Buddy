@@ -117,7 +117,7 @@
      colonnes : « Mes spots » (compact, seulement avec des favoris ou des spots vus), « Pour toi aujourd’hui » sur une ligne,
      « Où partir en <mois> », « Les pays à découvrir » ; à droite « Ton voyage » (billet ou carte de Poulpy) et le carnet
      du mois. */
-  const V17 = [['mesSpots', 'bon', 'mois', 'pays'], ['voyage', 'carnet']];
+  const V17 = [['mesSpots', 'bon', 'mois', 'types', 'pays'], ['voyage', 'carnet']];
   /* Rotation du jour : la destination du jour en premier (jour du mois modulo la longueur de la liste), les autres à la
      suite. Même calcul que le préchargement de la photo dans index.html (L[jour % L.length]). */
   function rotate(list, day) {

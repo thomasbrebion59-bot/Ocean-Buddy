@@ -108,6 +108,7 @@
     world: () => (typeof spotWorld !== 'undefined' ? spotWorld : null),
     country: () => (typeof spotCountry !== 'undefined' ? spotCountry : null),
     plan: () => (window.OceanPlan?.active?.() ? window.OceanPlan.state : null),
+    collection: () => window.OceanCollections?.current?.() || null,
     parts: () => (window.SpotRank ? SpotRank.parseFilter(A.filter()) : { levels: [], season: false, fresh: false }),
     mapShown: () => $('#mapView')?.style.display !== 'none',
     countriesShown: () => !!$('#countryView') && $('#countryView').style.display !== 'none'
@@ -170,6 +171,7 @@
       if (t) { if (!t.disabled && (t.dataset.exlSport || null) !== A.sport()) chooseSport(t.dataset.exlSport || null); return; }
       const b = e.target.closest('[data-exl]'); if (!b) return;
       if (b.dataset.exl === 'scope') { if (typeof openWorld === 'function') openWorld('all'); return; }
+      if (b.dataset.exl === 'collection') { window.OceanCollections?.set(null); return; }
       openSheet(b.dataset.exl, b);
     });
     /* Une ligne touchée ouvre la fiche (openSpot est enveloppée par motion.js : la photo de la ligne vole vers la fiche). */
@@ -209,7 +211,10 @@
     /* Tuile du mois : aucun <span> dedans. spot-plan.js (apply) réécrit le premier <span> de tout bouton [data-map-plan]
        avec son propre libellé ; le mois choisi est un <bdi>, abrégé par la langue. */
     const when = `<button type="button" class="exl-tile exl-when${plan ? ' is-on' : ''}" data-map-plan aria-haspopup="dialog">${ic(I.cal)}${plan ? `<b translate="no" data-no-i18n><bdi>${esc(monthShort(plan.m))}</bdi></b>` : `<b${own}>${said('Quand ?')}</b>`}</button>`;
-    pills.innerHTML = `<div class="exl-scroll" role="group" aria-label="Sport">${scope ? `<button type="button" class="exl-tile exl-scope is-on" data-exl="scope" aria-label="Retirer le filtre ${esc(scope)}">${ic(I.globe)}<b${own}>${said(scope)}</b>${ic(I.close, 'exl-x')}</button>` : ''}${tiles}</div>${when}`;
+    /* Catégorie de spots choisie depuis l’accueil : sa tuile, en tête de rangée, la retire d’un toucher. */
+    const coll = A.collection();
+    const collTile = coll ? `<button type="button" class="exl-tile exl-scope exl-coll is-on" data-exl="collection" aria-label="Retirer le filtre ${said(coll.short)}"><img class="exl-coll-ic" src="${esc(coll.picto)}" alt="" width="22" height="22" decoding="async"><b${own}>${said(coll.short)}</b>${ic(I.close, 'exl-x')}</button>` : '';
+    pills.innerHTML = `<div class="exl-scroll" role="group" aria-label="Sport">${collTile}${scope ? `<button type="button" class="exl-tile exl-scope is-on" data-exl="scope" aria-label="Retirer le filtre ${esc(scope)}">${ic(I.globe)}<b${own}>${said(scope)}</b>${ic(I.close, 'exl-x')}</button>` : ''}${tiles}</div>${when}`;
     /* Bouton rond des autres filtres (niveau, saison, favoris, région…), à côté de la recherche : le nombre de filtres actifs. */
     const more = $('[data-exl=more]', head);
     if (more) { more.classList.toggle('is-on', !!extra); more.innerHTML = ic(I.more) + (extra ? `<i translate="no">${extra}</i>` : ''); }
@@ -397,6 +402,7 @@
     if (typeof syncFilterChips === 'function') syncFilterChips();
     if (o.sport && A.sport()) { activeSport = null; chosenSport = 'all'; renderSportFilters(); if (typeof saveState === 'function') saveState(); if (typeof renderHome === 'function') renderHome(); }
     if (window.OceanPlan?.active?.()) window.OceanPlan.set(null);
+    window.OceanCollections?.clear();
     if (A.world() !== 'all' || A.country()) { openWorld('all'); return; }
     renderSpots(); if (typeof renderMap === 'function') renderMap(true);
   }
@@ -529,12 +535,12 @@
   function paintEmpty() {
     const q = A.search(), fav = A.fav(), none = fav && typeof favs !== 'undefined' && !favs.size;
     const title = q ? `Aucun spot ne correspond à « ${esc(q)} ».` : fav ? (none ? 'Pas encore de favori.' : 'Aucun de tes favoris ici.') : 'Aucun spot ici.';
-    const filtered = !!(q || fav || A.near() || A.filter() !== 'all' || A.plan() || scopeName());
+    const filtered = !!(q || fav || A.near() || A.filter() !== 'all' || A.plan() || A.collection() || scopeName());
     /* Favoris sortis du catalogue : ils restent dans le profil (legacy-spots.js). */
     const archived = fav && typeof favs !== 'undefined' && [...favs].some(id => window.OceanLegacySpots?.archive(id) && !window.OceanLegacySpots?.canonicalId(id));
     /* Une recherche sans résultat : la garder et chercher partout (les autres filtres et le sport tombent), ou l’effacer.
        Favoris vides : revenir à tous les spots. Sinon, effacer les filtres d’un toucher. */
-    const others = !!(fav || A.near() || A.filter() !== 'all' || A.plan() || scopeName() || A.sport());
+    const others = !!(fav || A.near() || A.filter() !== 'all' || A.plan() || A.collection() || scopeName() || A.sport());
     const action = q ? (others ? '<button type="button" class="ui-btn is-soft" data-exl="everywhere">Chercher dans tous les spots</button>' : '') + '<button type="button" class="ui-link" data-exl="clear-q">Effacer la recherche</button>'
       : none ? '<button type="button" class="ui-btn is-soft" data-exl="favs-off">Voir tous les spots</button>' : filtered ? '<button type="button" class="ui-btn is-soft" data-exl="reset">Effacer les filtres</button>' : '';
     empty.innerHTML = `<img src="assets/poulpy/adulte/voyageur.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><p class="ui-text">${title}</p>${action}${archived ? '<button type="button" class="ui-link" data-exl="archived">Voir mes favoris archivés</button>' : ''}`;

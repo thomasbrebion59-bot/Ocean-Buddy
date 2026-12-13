@@ -89,7 +89,7 @@
     body:not(.reduce-motion) #pays .pays-season{view-timeline:--mp-pays block}
     body:not(.reduce-motion) #pays .pays-big>img{scale:1.12;animation:mp-depth-y linear both;animation-timeline:--mp-pays;animation-range:cover}
     /* Profondeur des grandes photos qui ne s’envolent pas vers une fiche (pays, idées). */
-    body:not(.reduce-motion) #home .ac-pays-sec{view-timeline:--mp-pays block}
+    body:not(.reduce-motion) #home :is(.ac-pays-sec,.ac-types){view-timeline:--mp-pays block}
     body:not(.reduce-motion) #home .ac-pays:not([data-spot],[data-spot-id])>img{scale:1.12;animation:mp-depth-y linear both;animation-timeline:--mp-pays;animation-range:cover}
   }
 }

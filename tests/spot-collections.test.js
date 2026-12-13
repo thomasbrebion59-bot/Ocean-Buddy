@@ -1,0 +1,105 @@
+/* Catégories de spots (« Envies du moment », 13 décembre 2026) : une seule définition (spot-collections.js), lue par
+   l’accueil (tuiles) et par Explorer (filtre de la liste et de la planète). */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const M = require(path.join(root, 'spot-collections.js'));
+const catalog = JSON.parse(read('data/catalog.json'));
+const ctx = { lat: s => (s.coords || {}).lat ?? 0, danger: () => 0 };
+
+test('six catégories, chacune avec un titre, un libellé court, un pictogramme et une photo qui existent', () => {
+  assert.deepEqual(M.LIST.map(c => c.id), ['lagons', 'legendes', 'plongees', 'nord', 'debut', 'iles']);
+  const ids = new Set(catalog.map(s => s.id));
+  for (const c of M.LIST) {
+    assert.ok(c.title && c.short && c.sub, c.id);
+    assert.ok(c.short.length <= 9, `${c.id} : libellé court trop long pour la tuile d’Explorer`);
+    assert.ok(fs.existsSync(path.join(root, c.picto)), c.picto);
+    assert.ok(ids.has(c.cover), `${c.id} : photo de couverture ${c.cover} absente du catalogue`);
+    assert.equal(typeof c.test, 'function');
+  }
+});
+
+test('chaque catégorie garde au moins vingt spots du catalogue, et jamais tout le catalogue', () => {
+  for (const c of M.LIST) {
+    const n = M.count(c.id, catalog, ctx);
+    assert.ok(n >= 20, `${c.id} : ${n} spots`);
+    assert.ok(n < catalog.length / 2, `${c.id} : ${n} spots, la catégorie ne trie plus rien`);
+  }
+});
+
+test('la photo de couverture d’une catégorie est un spot de cette catégorie', () => {
+  for (const c of M.LIST) {
+    const s = catalog.find(x => x.id === c.cover);
+    assert.equal(c.test(s, ctx), true, `${c.id} : ${c.cover}`);
+  }
+});
+
+test('règles : un lagon se nage, une légende se surfe, une plongée a quelque chose à voir', () => {
+  const s = (o) => ({ name: 'Essai', desc: '', anecdote: '', sports: [], level: 'intermediaire', world: 'eu', ...o });
+  assert.equal(M.match('lagons', s({ sports: ['snorkeling'], desc: 'Un lagon turquoise.' }), ctx), true);
+  assert.equal(M.match('lagons', s({ sports: ['surf'], desc: 'Un lagon turquoise.' }), ctx), false);
+  assert.equal(M.match('legendes', s({ sports: ['surf'], level: 'expert' }), ctx), true);
+  assert.equal(M.match('legendes', s({ sports: ['plongee'], level: 'expert' }), ctx), false);
+  assert.equal(M.match('plongees', s({ sports: ['plongee'], desc: 'Une épave et des tortues.' }), ctx), true);
+  assert.equal(M.match('plongees', s({ sports: ['plongee'], desc: 'Du sable.' }), ctx), false);
+  assert.equal(M.match('nord', s({}), { lat: () => 60 }), true);
+  assert.equal(M.match('nord', s({}), { lat: () => 43 }), false);
+  assert.equal(M.match('nord', s({}), { lat: () => -46 }), true);
+  assert.equal(M.match('iles', s({ world: 'oc', desc: 'Un atoll perdu.' }), ctx), true);
+  assert.equal(M.match('iles', s({ world: 'eu', desc: 'Une île proche.' }), ctx), false);
+});
+
+test('pour débuter : jamais un spot à trois points de danger ou plus', () => {
+  const s = { name: 'Essai', sports: ['baignade'], level: 'debutant', world: 'eu' };
+  assert.equal(M.match('debut', s, { danger: () => 2 }), true);
+  assert.equal(M.match('debut', s, { danger: () => 3 }), false);
+  assert.equal(M.match('debut', { ...s, level: 'expert' }, { danger: () => 1 }), false);
+});
+
+test('un identifiant inconnu ne filtre rien (jamais une liste vide par erreur)', () => {
+  assert.equal(M.byId('inconnu'), null);
+  assert.equal(M.match('inconnu', catalog[0], ctx), true);
+  assert.equal(M.count('inconnu', catalog, ctx), catalog.length);
+});
+
+test('Explorer : la catégorie est un filtre de la fonction centrale, avec sa tuile à retirer', () => {
+  const app = read('app.js'), list = read('explore-list.js'), map = read('ocean-map.js');
+  assert.match(app, /coll=value\('collection',OC\?OC\.id:null\)/);
+  assert.match(app, /&&\(!coll\|\|!OC\|\|OC\.test\(coll,s\)\)/);
+  assert.match(list, /data-exl="collection"/);
+  assert.match(list, /b\.dataset\.exl === 'collection'\) \{ window\.OceanCollections\?\.set\(null\); return; \}/);
+  /* « Effacer les filtres » et la remise à zéro de la planète retirent aussi la catégorie. */
+  assert.match(list, /window\.OceanCollections\?\.clear\(\);/);
+  assert.match(map, /window\.OceanCollections\?\.clear\(\);/);
+  /* Une liste vide à cause d’une catégorie propose « Effacer les filtres ». */
+  assert.match(list, /const filtered = !!\([^;]*A\.collection\(\)[^;]*\);/);
+});
+
+test('accueil : la rubrique vient après « Où partir », avant les pays, et n’affiche que des catégories fournies', () => {
+  const feed = read('home-feed.js'), html = read('index.html');
+  const L = require(path.join(root, 'home-layout-model.js'));
+  const flat = L.V17.flat();
+  assert.equal(flat.indexOf('types'), flat.indexOf('mois') + 1);
+  assert.equal(flat.indexOf('pays'), flat.indexOf('types') + 1);
+  assert.match(feed, /B\.types=typesSection\(\);/);
+  assert.match(feed, /if\(n<3\)return '';/, 'une catégorie de moins de trois spots n’est pas montrée');
+  assert.match(feed, /if\(tiles\.length<3\)return '';/, 'moins de trois tuiles : pas de rubrique');
+  assert.match(feed, /window\.OceanCollections\?\.open\(ty\.dataset\.acType\)/);
+  /* Le module est chargé avant Explorer, l’app et l’accueil. */
+  const at = f => html.indexOf(`<script src="${f}`);
+  assert.ok(at('spot-collections.js') > 0);
+  for (const f of ['explore-list.js', 'app.js', 'home-feed.js']) assert.ok(at('spot-collections.js') < at(f), f);
+});
+
+test('aucun classement : ni « meilleur », ni « top » dans les textes des catégories', () => {
+  for (const c of M.LIST) assert.doesNotMatch(`${c.title} ${c.short} ${c.sub}`, /meilleur|\btop\b|n°\s*1|classement/i, c.id);
+});
+
+test('les libellés courts sont traduits en anglais et en espagnol', () => {
+  const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
+  for (const c of M.LIST) for (const k of [c.title, c.short]) { assert.ok(en[k], `en : ${k}`); assert.ok(es[k], `es : ${k}`); }
+});

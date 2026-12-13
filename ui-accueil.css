@@ -631,3 +631,16 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2.reduce-motion .ac-pull{transition:none}
 /* Le bandeau du haut dit déjà « Hors connexion » sur l'accueil : la pastille en capitales de la barre (polish.css) s'y efface. */
 body.ocean-v2[data-screen="home"].is-offline .app-chrome::after{content:none}
+
+/* ---------- « Envies du moment » : les catégories de spots (13 décembre 2026) ----------
+   Mêmes cartes que « Les pays à découvrir », en plus petit : photo du lieu, pictogramme de la catégorie sur une
+   pastille claire, titre sur deux lignes au plus et nombre de spots. */
+.ocean-v2 .ac-types{--s:4}
+@media(max-width:959px){.ocean-v2 #home .ac-types-row{grid-auto-columns:minmax(152px,42%)}}
+.ocean-v2 .ac-type{height:188px;border-radius:18px}
+.ocean-v2 .ac-type::after{background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--t-scrim) 88%,transparent) 100%)}
+.ocean-v2 .ac-type .ac-pays-tx{left:12px;right:10px;bottom:12px;gap:4px}
+.ocean-v2 .ac-type .ac-pays-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;font:800 17px/1.14 var(--display);letter-spacing:-.02em;white-space:normal;text-overflow:clip;overflow-wrap:anywhere}
+.ocean-v2 .ac-type .ac-pays-tx>small{font:600 13px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 86%,transparent)}
+.ocean-v2 .ac-type-ic{left:10px;top:10px;justify-content:center;width:38px;height:38px;padding:0;border-radius:50%}
+.ocean-v2 .ac-type-ic>img{display:block;width:24px;height:24px}

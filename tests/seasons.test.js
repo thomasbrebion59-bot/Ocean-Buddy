@@ -105,13 +105,13 @@ test('les spots sans mois commun (carnet et modèle) sont listés pour relecture
 
 /* ---------- Accueil ---------- */
 const feed=text('home-feed.js');
+/* La règle vit dans spot-collections.js (une seule définition pour l’accueil et Explorer) ; l’accueil lui passe la
+   jauge de danger de la page, comme ici. */
 function debutRail(win){
-  const i=feed.indexOf("{id:'debut'"),j=feed.indexOf("{id:'iles'");
-  assert.ok(i>0&&j>i,'collection debut introuvable');
-  const has=feed.match(/const has=[^\n]+;/)[0];
-  const ctx=vm.createContext({window:win});
-  vm.runInContext(`${has}\nthis.rail=(${feed.slice(i,j).trim().replace(/,$/,'')});`,ctx);
-  return ctx.rail;
+  const def=require(path.join(__dirname,'..','spot-collections.js')).byId('debut');
+  assert.ok(def,'collection debut introuvable');
+  assert.ok(feed.includes('CCTX={lat,danger:x=>window.dangerGauge?.(x)?.n}'),'l’accueil ne passe plus la jauge');
+  return {test:s=>def.test(s,{lat:()=>0,danger:x=>win.dangerGauge?.(x)?.n})};
 }
 test('rail « Pour débuter en douceur » : écarte les jauges à 3 ou 4 points, reste correct sans la jauge',()=>{
   const surf={level:'debutant',sports:['surf']};

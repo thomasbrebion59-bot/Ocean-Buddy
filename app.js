@@ -441,6 +441,9 @@ function exploreSpots(filter=currentFilter,options={}){
   const value=(key,fallback)=>Object.prototype.hasOwnProperty.call(options,key)?options[key]:fallback;
   const world=value('world',spotWorld),country=value('country',spotCountry),sport=value('sport',activeSport);
   const search=searchable(value('search',currentSearch)),favorite=value('favorite',favOnly);
+  /* Catégorie de spots choisie (spot-collections.js) : vaut comme un filtre de plus, dans la liste et sur la
+     planète. « plan:false » ignore « Quand ? » (nombre écrit sur les tuiles de l’accueil). */
+  const OC=typeof OceanCollections!=='undefined'?OceanCollections:null,coll=value('collection',OC?OC.id:null),withPlan=value('plan',true);
   /* Filtres combinables (spot-rank-model.js) : niveaux (plusieurs à la fois), « en saison », « nouveautés ». */
   const SR=typeof SpotRank!=='undefined'?SpotRank:null,fparts=filter&&filter!=='all'?(SR?SR.parseFilter(filter):null):null;
   const fpass=s=>filter==='all'||!filter?true:SR?SR.matchFilter(s,fparts,{inSeason:x=>inSeason(x.id)}):(filter==='new'?s.catalogNew:filter==='season'?inSeason(s.id):s.level===filter);
@@ -449,7 +452,8 @@ function exploreSpots(filter=currentFilter,options={}){
     &&(!sport||spotSports(s).includes(sport))
     &&fpass(s)
     &&(!favorite||favs.has(s.id))
-    &&(typeof OceanPlan==='undefined'||OceanPlan.ok(s))
+    &&(!withPlan||typeof OceanPlan==='undefined'||OceanPlan.ok(s))
+    &&(!coll||!OC||OC.test(coll,s))
     &&(!search||searchable(s.name+' '+s.loc+' '+countryOf(s)+' '+spotSports(s).map(id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id).join(' ')).includes(search)));
 }
 /* Meilleure saison (data/seasons.json, chargé par home-feed.js) : le spot est-il en saison ce mois-ci ? */

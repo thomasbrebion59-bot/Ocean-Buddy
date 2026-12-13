@@ -321,3 +321,9 @@
   .ocean-v2 .tv-empty-art>img{object-position:50% 12%}
   .ocean-v2 .tv-empty .tv-steps{--tv-round:42px}
 }
+
+/* Catégorie de spots choisie depuis l’accueil : sa tuile dans l’en-tête d’Explorer (pictogramme sur pastille claire,
+   la tuile active étant sombre). */
+/* Elle reste en vue quand la rangée des sports défile (un sport choisi plus loin la ferait sortir par la gauche). */
+.ocean-v2 .exl-tile.exl-coll{position:sticky;left:0;z-index:1}
+.ocean-v2 .exl-coll-ic{flex:none;box-sizing:border-box;width:26px;height:26px;padding:3px;border-radius:50%;background:var(--t-card)}

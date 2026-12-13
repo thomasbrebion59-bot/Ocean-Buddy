@@ -58,21 +58,9 @@
   const lat=s=>(COORDS[s.id]||s.coords||{}).lat??0;
   const sportLabel=id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||'';
 
-  const COLLECTIONS=[
-    {id:'lagons',title:'Lagons et eaux turquoise',sub:'Masque, tuba et une eau d’une clarté folle.',
-      test:s=>has(s,'snorkeling','baignade','plongee')&&/lagon|turquoise|cristal|transparen|atoll|translucide/.test(text(s))},
-    {id:'legendes',title:'Vagues de légende',sub:'Les spots qui ont écrit l’histoire du surf.',
-      test:s=>has(s,'surf')&&(s.level==='expert'||/mythique|l[ée]gend|championnat|wsl|classe mondiale|c[ée]l[èe]bre|tube/.test(text(s)))},
-    {id:'plongees',title:'Plongées inoubliables',sub:'Épaves, raies manta, tortues et tombants.',
-      test:s=>has(s,'plongee')&&/[ée]pave|manta|requin|tortue|tombant|baleine|dauphin|m[ée]rou|raie/.test(text(s))},
-    {id:'nord',title:'L’été au frais',sub:'Fjords, falaises et eau vive : la tendance des « coolcations ».',
-      test:s=>lat(s)>=51||lat(s)<=-44},
-    {id:'debut',title:'Pour débuter en douceur',sub:'Des conditions accueillantes pour te lancer.',
-      /* Jauge de danger calculée (app.js) : un spot à 3 ou 4 points ne se recommande pas pour débuter. Sans la jauge, le rail reste tel quel. */
-      test:s=>s.level==='debutant'&&has(s,'surf','paddle','baignade','snorkeling','kayak')&&!(window.dangerGauge?.(s)?.n>=3)},
-    {id:'iles',title:'Îles du bout du monde',sub:'Loin, très loin… et tellement beau.',
-      test:s=>['oc','as','af','sa'].includes(s.world)&&/\b[îi]le|atoll|archipel/.test(text(s))}
-  ];
+  /* Catégories de spots : une seule définition pour toute l’app (spot-collections.js, chargé avant ce fichier). */
+  const COLM=window.SpotCollectionsModel,CCTX={lat,danger:x=>window.dangerGauge?.(x)?.n};
+  const COLLECTIONS=COLM?COLM.LIST.map(c=>({id:c.id,title:c.title,sub:c.sub,test:x=>c.test(x,CCTX)})):[];
 
   /* seasons = mois prudents (carnet ∩ modèle climatique − mois à risque sourcés) : un repère indicatif, jamais une prévision. */
   let seasons=null,scores=null,built=false,lite=null;
@@ -1147,6 +1135,30 @@
       <div class="ui-row ac-row ac-pays-row" data-ac-pays-row>${cards.join('')}${paysAll(cards.length)}</div>
     </section>`;
   }
+  /* ---------- « Envies du moment » : les catégories de spots (13 décembre 2026) ----------
+     Six ambiances (spot-collections.js). Une tuile ouvre Explorer en liste, filtré sur cette catégorie et sur le sport
+     choisi ; le nombre écrit est celui de la liste qui s’ouvre. Une catégorie de moins de trois spots pour ce sport
+     n’est pas montrée ; moins de trois tuiles : pas de rubrique. Aucun classement : un tri par nature du lieu. */
+  function typeTile(c,i){
+    const OC=window.OceanCollections,list=OC.spots(c.id),n=list.length;if(n<3)return '';
+    const hand=list.find(x=>x.id===c.cover),cov=(hand&&photo(hand)?hand:null)||list.find(x=>photo(x)),p=cov&&photo(cov);if(!p)return '';
+    const count=`${n} spots`;
+    return `<button type="button" class="ac-pays ac-type ac-in"${rise(i+1)} data-ac-type="${esc(c.id)}">
+      <img src="${esc(p.thumb)}"${sharp(p,'180px')} alt="" loading="lazy" decoding="async">
+      <span class="ac-pays-n ac-type-ic"><img src="${esc(c.picto)}" alt="" width="22" height="22" decoding="async"></span>
+      <span class="ac-pays-tx"><b>${esc(c.title)}</b><small>${esc(count)}</small></span>
+    </button>`;
+  }
+  function typesSection(){
+    const OC=window.OceanCollections;if(!OC||typeof exploreSpots!=='function')return '';
+    const tiles=OC.LIST.map(typeTile).filter(Boolean);
+    if(tiles.length<3)return '';
+    return `<section class="ac-sec ac-types" data-hf="types" aria-labelledby="acTypesT">
+      <div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acTypesT">Envies du moment</h2></div>
+      <p class="ac-sub ac-in"${rise(0)}>Choisis une ambiance, on te montre où aller.</p>
+      <div class="ui-row ac-row ac-types-row">${tiles.join('')}</div>
+    </section>`;
+  }
   function fillPays(m){
     const row=$('[data-ac-pays-row]',home),sub=$('[data-ac-pays-sub]',home);if(!row)return;
     const cards=paysCards(m);if(cards.length<3)return;
@@ -1370,11 +1382,12 @@
     B.mesSpots=mineSection();mineIds.forEach(id=>used.add(id));
     B.bon=goodSection(used);goodIds.forEach(id=>used.add(id));
     B.mois=monthSection(pool,used);
+    B.types=typesSection();
     B.pays=paysSection();
     B.voyage=tripSection();
     B.carnet=carnetSection(all);
     /* Accueil v17 : sur téléphone, les rubriques à la suite ; sur ordinateur, deux colonnes (HomeLayout.V17). */
-    const cols=Layout?.V17||[['mesSpots','bon','mois','pays'],['voyage','carnet']];
+    const cols=Layout?.V17||[['mesSpots','bon','mois','types','pays'],['voyage','carnet']];
     /* Blocs posés par d’autres scripts (Ton espace, immersion, nouveautés, Poulpy) : rangés hors de l’écran, à des places
        réservées cachées (order). Ils ne sont plus affichés sur l’accueil et aucun ne pousse le fil en arrivant tard. */
     return cols.map(c=>`<div class="ac-col">${c.map(k=>B[k]||'').join('')}</div>`).join('')+`<div class="ac-off" hidden>${Object.keys(OWNED).map(slot).join('')}</div>`;
@@ -1672,6 +1685,8 @@
     const pk=e.target.closest('[data-ac-pick]');
     if(pk){pickHero(+pk.dataset.acPick);return;}
     if(e.target.closest('[data-ac-fy]')){toggleFy();return;}
+    const ty=e.target.closest('[data-ac-type]');
+    if(ty){window.OceanCollections?.open(ty.dataset.acType);return;}
     if(e.target.closest('[data-ac-pays-all]')){go('pays');return;}
     if(e.target.closest('[data-ac-ask]')){askPoulpy();return;}
     const door=e.target.closest('[data-ac-avent-go]');

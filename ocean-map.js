@@ -270,7 +270,7 @@
     filters.querySelector(`[data-map-sport="${id||''}"]`)?.focus({preventScroll:true});
   }
   function setFilter(f){window.OceanNavigation?.begin();currentFilter=f;if(typeof syncFilterChips==='function')syncFilterChips();renderSpots();render(false);}
-  function reset(){window.OceanNavigation?.begin();currentFilter='all';currentSearch='';favOnly=false;$('#spotSearch').value='';if(window.OceanPlan?.active?.())window.OceanPlan.set(null);const ex=document.querySelector('#spotMapWrap .ex-top input');if(ex){ex.value='';const c=ex.parentNode?.querySelector('[data-ex=clear]');if(c)c.hidden=true;}$('#favChip')?.classList.remove('active');if(typeof syncFilterChips==='function')syncFilterChips();choose(null);}
+  function reset(){window.OceanNavigation?.begin();currentFilter='all';currentSearch='';favOnly=false;$('#spotSearch').value='';if(window.OceanPlan?.active?.())window.OceanPlan.set(null);window.OceanCollections?.clear();const ex=document.querySelector('#spotMapWrap .ex-top input');if(ex){ex.value='';const c=ex.parentNode?.querySelector('[data-ex=clear]');if(c)c.hidden=true;}$('#favChip')?.classList.remove('active');if(typeof syncFilterChips==='function')syncFilterChips();choose(null);}
 
   /* Hauteur : la carte occupe l’écran restant, sans passer sous la barre d’onglets. */
   function size(){

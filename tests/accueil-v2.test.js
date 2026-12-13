@@ -42,8 +42,8 @@ test('ordre de la v2 : deux colonnes, quatre rubriques et l’Avent ; lues l’u
 });
 
 test('accueil v17 : rubriques, rotation du jour, saison, billet, saison de vent, carnet (modèle pur)', () => {
-  assert.deepEqual(L.V17, [['mesSpots', 'bon', 'mois', 'pays'], ['voyage', 'carnet']]);
-  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'pays', 'voyage', 'carnet'], 'téléphone : cet ordre, à la suite');
+  assert.deepEqual(L.V17, [['mesSpots', 'bon', 'mois', 'types', 'pays'], ['voyage', 'carnet']]);
+  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'types', 'pays', 'voyage', 'carnet'], 'téléphone : cet ordre, à la suite');
   assert.deepEqual(L.rotate(['a', 'b', 'c', 'd', 'e'], 3), ['d', 'e', 'a', 'b', 'c'], 'la destination du jour en premier');
   assert.deepEqual(L.rotate(['a', 'b', 'c', 'd', 'e'], 31), ['b', 'c', 'd', 'e', 'a']);
   assert.deepEqual(L.rotate([], 3), []);
@@ -176,7 +176,7 @@ test('haut (accueil v17) : un vrai lieu en plein cadre ; la date, le salut, le c
 test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les pays à découvrir, Ton voyage, le carnet du mois', () => {
   assert.match(feed, /function render\(\)\{\n    if\(V2\)return renderV2\(\);/);
   const r = fn('renderV2');
-  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.mois=monthSection(pool,used)', 'B.pays=paysSection()', 'B.voyage=tripSection()', 'B.carnet=carnetSection(all)']) assert.ok(r.includes(k), k);
+  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.mois=monthSection(pool,used)', 'B.types=typesSection()', 'B.pays=paysSection()', 'B.voyage=tripSection()', 'B.carnet=carnetSection(all)']) assert.ok(r.includes(k), k);
   assert.match(r, /Layout\?\.V17/);
   assert.match(r, /heroSlides\(\)\.forEach\(x=>used\.add\(x\.s\.id\)\)/, 'les destinations du haut ne reviennent pas plus bas');
   /* Retiré de l’accueil : aucun de ces blocs n’est rendu par la v2… */
@@ -202,8 +202,9 @@ test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les p
   /* Trois spots au plus dans Mes spots et dans Pour toi. */
   assert.match(fn('mineData'), /known,n:3\}/);
   assert.match(fn('goodInner'), /goodN=Math\.min\(3,cands\.length\)/);
-  /* Deux rangées de photos : le mois et les pays. Les cartes du mois : même classement qu’avant. */
-  assert.equal((v2.match(/class="ui-row/g) || []).length, 2);
+  /* Trois rangées de photos : le mois, les envies (catégories de spots, 13 décembre 2026) et les pays. Les cartes du
+     mois : même classement qu’avant. */
+  assert.equal((v2.match(/class="ui-row/g) || []).length, 3);
   assert.match(fn('monthPicks'), /const warm=lite&&Layout\?\.monthWarm\?Layout\.monthWarm\(ordered,\{sea:s=>val\(s,'sea',m\),sport:curSport\(\)\}\):ordered;/);
   assert.match(fn('monthPicks'), /pick\(warm,\{n:8,perCountry:1,used:new Set\(monthUsed\)\}\)/);
   const old = feed.slice(feed.indexOf('function render(){'));

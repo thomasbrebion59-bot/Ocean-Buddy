@@ -44,15 +44,29 @@ techniques : rien de privé, aucun identifiant. Le dépôt est public.
 6. **Mise en ligne du 12 décembre au soir** : `main` contient tout ce qui précède (mise à jour directe
    `202612122109`). Contrôle après coup à 375 et 430 px et en anglais : aucun débordement, aucune erreur.
 
-## Prochaine amélioration proposée : les catégories de spots sur l'accueil
+## Fait le 13 décembre : les catégories de spots (« Envies du moment »)
 
-Le fondateur a parlé des « catégories de spots » et de « rajouter plus de choses ». Tout existe à moitié :
-`COLLECTIONS` dans `home-feed.js` (lagons, vagues de légende, plongées, l'été au frais, débuter, îles du bout du
-monde) et la fonction `moods()` (tuiles « Envies du moment », textes déjà traduits), mais l'accueil actuel
-(`renderV2`) ne les affiche plus. Ce qui manque : une destination. La liste d'Explorer (`explore-list.js`) sait
-filtrer par sport, niveau, saison, favoris, pays, pas par collection. À faire dans l'ordre : montrer une capture au
-fondateur, ajouter un filtre « collection » à la liste d'Explorer, puis la rubrique sur l'accueil. Attention : il a
-aussi demandé le 16 novembre « moins d'informations d'un coup » ; ne pas dépasser une rubrique de plus.
+Sur la branche `motion-plus`, **pas encore en ligne** tant que le fondateur n'a pas vu la capture et dit oui.
+
+- `spot-collections.js` (nouveau) : la seule définition des six catégories (lagons, vagues de légende, plongées,
+  l'été au frais, pour débuter, îles du bout du monde), avec titre, libellé court, pictogramme peint, photo de
+  couverture et règle. `SpotCollectionsModel` (règles pures, testées) et `OceanCollections` (catégorie en cours :
+  `open(id)`, `set(id)`, `clear()`, `spots(id)`, `test(id, spot)`). L'ancien tableau `COLLECTIONS` de `home-feed.js`
+  lit maintenant ce module.
+- Accueil (`home-feed.js`, `typesSection`) : une rubrique « Envies du moment » entre « Où partir en <mois> » et « Les
+  pays à découvrir ». Tuiles photo avec le nombre réel de spots pour le sport choisi ; une catégorie de moins de trois
+  spots est cachée ; moins de trois tuiles, pas de rubrique. Ordre dans `home-layout-model.js` (`V17`).
+- Explorer : la catégorie est un filtre de plus dans `exploreSpots()` (`app.js`), donc dans la liste et sur la planète.
+  Sa tuile (pictogramme, libellé court, croix) est en tête de la rangée des sports et reste en vue quand la rangée
+  défile ; un toucher la retire. « Effacer les filtres » et la remise à zéro de la planète la retirent aussi. La vue
+  « Pays » est un annuaire sans filtre : toucher une catégorie depuis cette vue bascule sur la liste.
+- La catégorie n'est pas enregistrée : elle vaut pour la visite en cours.
+- Aucun classement : une catégorie trie par nature du lieu (un test l'interdit dans les textes).
+- Traductions : les six libellés courts ajoutés en anglais et en espagnol (les titres l'étaient déjà).
+- Tests : `tests/spot-collections.test.js` (10 tests) ; `accueil-v2`, `danger-gauge` et `seasons` adaptés.
+
+Attention : le fondateur a demandé le 16 novembre « moins d'informations d'un coup ». Cette rubrique est la seule
+ajoutée à l'accueil ; ne pas en empiler d'autres sans son avis.
 
 ## Ce qui a été essayé sans suite
 

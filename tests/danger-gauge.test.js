@@ -96,12 +96,11 @@ test('carnet : étiquette « Carnet Ocean Buddy, non vérifié » (fiche v2 : sa
 });
 
 test('rail « Pour débuter en douceur » : aucun spot débutant à 3 points ou plus',()=>{
- const feed=fs.readFileSync(path.join(root,'home-feed.js'),'utf8');
- const i=feed.indexOf('const COLLECTIONS=['),j=feed.indexOf('];',i);
- assert.ok(i>0&&j>i,'COLLECTIONS introuvable dans home-feed.js');
- const ctx={window:{dangerGauge:gauge},COORDS:{}};
- vm.runInNewContext(`const text=s=>\`\${s.name} \${s.desc||''} \${s.anecdote||''}\`.toLowerCase();const has=(s,...ids)=>(s.sports||[]).some(a=>ids.includes(a));const lat=s=>(COORDS[s.id]||s.coords||{}).lat??0;${feed.slice(i,j+2)};this.COLLECTIONS=COLLECTIONS;`,ctx);
- const debut=ctx.COLLECTIONS.find(c=>c.id==='debut');assert.ok(debut);
+ /* Les catégories de spots ont une seule définition (spot-collections.js), lue par l’accueil et par Explorer. */
+ const M=require(path.join(root,'spot-collections.js'));
+ assert.match(fs.readFileSync(path.join(root,'home-feed.js'),'utf8'),/const COLLECTIONS=COLM\?COLM\.LIST\.map/);
+ const def=M.byId('debut');assert.ok(def);
+ const debut={test:s=>def.test(s,{lat:()=>0,danger:x=>gauge(x).n})};
  const picked=catalog.filter(s=>debut.test(s));
  assert.ok(picked.length>=3,'rail vide : '+picked.length);
  assert.deepEqual(picked.filter(s=>gauge(s).n>=3).map(s=>s.id),[]);
