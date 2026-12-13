@@ -327,3 +327,18 @@
 /* Elle reste en vue quand la rangée des sports défile (un sport choisi plus loin la ferait sortir par la gauche). */
 .ocean-v2 .exl-tile.exl-coll{position:sticky;left:0;z-index:1}
 .ocean-v2 .exl-coll-ic{flex:none;box-sizing:border-box;width:26px;height:26px;padding:3px;border-radius:50%;background:var(--t-card)}
+
+/* Recherche d'Explorer : suggestion de catégorie (« lagon » → « Lagons et eaux turquoise »), sous le champ. */
+.ocean-v2 .exl-sugg{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:8px 12px 8px 10px;border:0;border-radius:18px;background:var(--ui-wash);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:exl-sugg-in .22s cubic-bezier(.2,.7,.3,1) both;transition:transform .12s cubic-bezier(.2,.7,.3,1)}
+.ocean-v2 .exl-sugg[hidden]{display:none}
+.ocean-v2 .exl-sugg:active{transform:scale(.98)}
+.ocean-v2 .exl-sugg:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+.ocean-v2 .exl-sugg .exl-coll-ic{width:38px;height:38px;padding:6px}
+.ocean-v2 .exl-sugg-tx{display:grid;gap:3px;flex:1;min-width:0}
+.ocean-v2 .exl-sugg-tx b{overflow:hidden;font:700 15px/1.2 var(--body);text-overflow:ellipsis;white-space:nowrap}
+.ocean-v2 .exl-sugg-tx small{color:var(--ui-soft);font:600 12.5px/1.2 var(--body)}
+.ocean-v2 .exl-sugg>svg{flex:none;width:18px;height:18px;color:var(--ui-soft)}
+[dir="rtl"] .ocean-v2 .exl-sugg>svg{transform:scaleX(-1)}
+@keyframes exl-sugg-in{from{opacity:0;transform:translateY(-6px)}}
+@media(min-width:960px){.ocean-v2 .exl-sugg{max-width:560px}}
+@media(prefers-reduced-motion:reduce){.ocean-v2 .exl-sugg{animation:none;transition:none}}

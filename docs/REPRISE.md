@@ -90,6 +90,15 @@ Sur la branche `motion-plus`, pas encore en ligne.
   voir » ouvre Explorer sur la catégorie. Une fiche sans catégorie (44 % du catalogue) n'a pas cette rangée.
 - Tests : `tests/spot-around.test.js` (14 tests).
 
+## Fait le 13 décembre : la recherche d'Explorer propose les catégories
+
+Taper « lagon », « plongée », « île », « débuter », « froid » ou « légende » (aussi en anglais et en espagnol) affiche
+sous le champ une suggestion : pictogramme, titre de la catégorie, nombre de spots. Un toucher efface la recherche et
+ouvre Explorer sur la catégorie (`OceanCollections.open`). Les mots-clés (`keys`) et la règle (`suggest`) sont dans
+`spot-collections.js` : seul le premier mot tapé compte, à partir de trois lettres ; « Lagos », « Coolangatta » ou
+« North Shore » ne proposent rien. Affichage : `paintSugg` dans `explore-list.js`, styles `.exl-sugg` à la fin de
+`ui-listes.css`. Tests : `tests/spot-collections.test.js` (13 tests).
+
 ## Corrigé le 13 décembre : sept pays restaient en français en anglais et en espagnol
 
 « Royaume-Uni », « Pays-Bas », « Cap-Vert », « Saint-Martin », « Saint-Vincent-et-les-Grenadines », « Sainte-Lucie »

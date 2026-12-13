@@ -23,30 +23,40 @@
   /* ctx.lat(s) : latitude du spot en degrés ; ctx.danger(s) : points de danger calculés (1 à 4), ou rien. */
   const LIST = [
     { id: 'lagons', title: 'Lagons et eaux turquoise', short: 'Lagons', sub: 'Masque, tuba et une eau d’une clarté folle.',
-      picto: 'assets/pictos/pictos/corail.webp', cover: 'whitehaven',
+      picto: 'assets/pictos/pictos/corail.webp', cover: 'whitehaven', keys: ['lagon', 'lagoon', 'laguna', 'turquoise', 'turquesa'],
       test: s => has(s, 'snorkeling', 'baignade', 'plongee') && /lagon|turquoise|cristal|transparen|atoll|translucide/.test(text(s)) },
     { id: 'legendes', title: 'Vagues de légende', short: 'Légendes', sub: 'Les spots qui ont écrit l’histoire du surf.',
-      picto: 'assets/pictos/pictos/trophee.webp', cover: 'teahupoo',
+      picto: 'assets/pictos/pictos/trophee.webp', cover: 'teahupoo', keys: ['legende', 'legend', 'leyenda', 'mythique', 'mitico', 'celebre', 'famous', 'famoso'],
       test: s => has(s, 'surf') && (s.level === 'expert' || /mythique|l[ée]gend|championnat|wsl|classe mondiale|c[ée]l[èe]bre|tube/.test(text(s))) },
     { id: 'plongees', title: 'Plongées inoubliables', short: 'Plongées', sub: 'Épaves, raies manta, tortues et tombants.',
-      picto: 'assets/pictos/pictos/tortue.webp', cover: 'bluecorner',
+      picto: 'assets/pictos/pictos/tortue.webp', cover: 'bluecorner', keys: ['plongee', 'plonger', 'dive', 'diving', 'scuba', 'buceo', 'bucear', 'inmersion', 'epave', 'wreck', 'pecio', 'manta'],
       test: s => has(s, 'plongee') && /[ée]pave|manta|requin|tortue|tombant|baleine|dauphin|m[ée]rou|raie/.test(text(s)) },
     { id: 'nord', title: 'L’été au frais', short: 'Au frais', sub: 'Fjords, falaises et eau vive : la tendance des « coolcations ».',
-      picto: 'assets/pictos/pictos/neige.webp', cover: 'unstad',
+      picto: 'assets/pictos/pictos/neige.webp', cover: 'unstad', keys: ['frais', 'froid', 'fjord', 'fiordo', 'cold', 'frio', 'fresco', 'arctique', 'arctic', 'artico'],
       test: (s, ctx) => { const l = ctx && ctx.lat ? ctx.lat(s) : 0; return l >= 51 || l <= -44; } },
     { id: 'debut', title: 'Pour débuter en douceur', short: 'Débuter', sub: 'Des conditions accueillantes pour te lancer.',
-      picto: 'assets/pictos/pictos/conditions_ok.webp', cover: 'rondinara',
+      picto: 'assets/pictos/pictos/conditions_ok.webp', cover: 'rondinara', keys: ['debut', 'debuter', 'debutant', 'beginner', 'principiante', 'empezar', 'apprendre', 'learn', 'aprender', 'facile', 'easy', 'facil'],
       /* Jauge de danger calculée (app.js) : un spot à 3 ou 4 points ne se recommande pas pour débuter. */
       test: (s, ctx) => s.level === 'debutant' && has(s, 'surf', 'paddle', 'baignade', 'snorkeling', 'kayak') && !((ctx && ctx.danger ? ctx.danger(s) : 0) >= 3) },
     { id: 'iles', title: 'Îles du bout du monde', short: 'Îles', sub: 'Loin, très loin… et tellement beau.',
-      picto: 'assets/pictos/guide/g-ile.webp', cover: 'tikehau',
+      picto: 'assets/pictos/guide/g-ile.webp', cover: 'tikehau', keys: ['ile', 'island', 'isla', 'atoll', 'atolon', 'archipel', 'archipelago', 'archipielago'],
       test: s => ['oc', 'as', 'af', 'sa'].includes(s.world) && /\b[îi]le|atoll|archipel/.test(text(s)) }
   ];
   const byId = id => LIST.find(c => c.id === id) || null;
   /* Un identifiant inconnu ne filtre rien (jamais une liste vide par erreur). */
   const match = (id, s, ctx) => { const c = byId(id); return !c || !!c.test(s, ctx); };
   const count = (id, spots, ctx) => { const c = byId(id); return c ? spots.filter(s => c.test(s, ctx)).length : spots.length; };
-  return { LIST, byId, match, count, text, has };
+  /* Recherche d’Explorer : taper « lagon », « dive » ou « isla » propose la catégorie. Les mots-clés (keys) sont écrits
+     sans accent, en français, en anglais et en espagnol ; seul le premier mot tapé compte, à partir de trois lettres,
+     comme début d’un mot-clé ou comme son pluriel (« lag », « lagons », « islas » ; pas « Lagos » ni « Coolangatta »). */
+  const plain = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const suggest = q => {
+    const w = plain(q).split(/\s+/)[0] || '';
+    if (w.length < 3) return null;
+    const c = LIST.find(c => c.keys.some(k => k.startsWith(w) || w === k + 's' || w === k + 'es'));
+    return c ? c.id : null;
+  };
+  return { LIST, byId, match, count, text, has, plain, suggest };
 });
 
 /* ---------- Dans l’app : la catégorie choisie ---------- */

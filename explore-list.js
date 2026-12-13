@@ -136,11 +136,26 @@
   /* Vue choisie au sélecteur pendant la session (jamais enregistrée) : entrer de nouveau dans Explorer la retrouve ;
      l’ouverture de l’app repart de la planète. */
   let chosenView = null;
+  /* Recherche : « lagon », « plongée », « île »… proposent la catégorie de spots correspondante (spot-collections.js),
+     sous le champ. Rien si la catégorie est déjà choisie ou vide pour le sport en cours. */
+  let sugg = null;
+  function paintSugg(q) {
+    if (!sugg) return;
+    const OC = window.OceanCollections, id = OC && window.SpotCollectionsModel?.suggest?.(q), c = id && id !== OC.id ? window.SpotCollectionsModel.byId(id) : null;
+    const n = c ? OC.spots(id).length : 0;
+    if (!c || !n) { sugg.hidden = true; delete sugg.dataset.exlSugg; return; }
+    if (sugg.dataset.exlSugg !== id || sugg.dataset.n !== String(n)) {
+      sugg.dataset.exlSugg = id; sugg.dataset.n = String(n);
+      sugg.innerHTML = `<img class="exl-coll-ic" src="${esc(c.picto)}" alt="" width="26" height="26" decoding="async"><span class="exl-sugg-tx"><b>${esc(c.title)}</b><small translate="no" data-no-i18n>${n} spot${n > 1 ? 's' : ''}</small></span>${ic('<path d="m9 6 6 6-6 6"/>')}`;
+    }
+    sugg.hidden = false;
+  }
   function build() {
     if (head) return;
     head = document.createElement('header'); head.className = 'exl-head';
     head.innerHTML = `<div class="exl-bar"><h1 class="exl-title">Explorer</h1></div>
       <div class="exl-find"><label class="exl-search">${ic(I.search)}<span class="exl-sr">Rechercher un spot, un pays</span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Un spot, un pays"><button type="button" data-exl="clear" aria-label="Effacer la recherche" hidden>${ic(I.close)}</button></label><button type="button" class="exl-more" data-exl="more" aria-haspopup="dialog" aria-label="Autres filtres">${ic(I.more)}</button></div>
+      <button type="button" class="exl-sugg" data-exl="sugg" hidden></button>
       <div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>${esc(PLANET_LABEL[lang()] || PLANET_LABEL.fr)}</button><button type="button" data-exl-view="list" aria-pressed="false">Liste</button><button type="button" data-exl-view="countries" aria-pressed="false" translate="no" data-no-i18n>${esc(COUNTRIES_LABEL[lang()] || COUNTRIES_LABEL.fr)}</button></div>
       <div class="exl-pills" role="group" aria-label="Filtres"></div>
       <div class="exl-meta"><p class="exl-count"><span class="exl-count-n" translate="no" data-no-i18n aria-hidden="true"></span><span class="exl-sr" translate="no" data-no-i18n aria-live="polite"></span></p><span class="exl-legend" role="img" aria-label="Points de danger : estimation Ocean Buddy d’après les dangers listés" title="Points de danger : estimation Ocean Buddy d’après les dangers listés"><i class="ui-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></i><span>Danger estimé</span></span></div>`;
@@ -156,9 +171,17 @@
     const clear = $('[data-exl=clear]', head);
     /* Vue Pays : la même recherche filtre les pays (cultures.js) ; ailleurs, les spots. */
     const send = v => {
+      paintSugg(v);
       if (A.countriesShown() && A.world()) { window.OceanCultures?._view?.queryCountries?.(v); return; }
       const s = $('#spotSearch'); if (s) s.value = v; if (typeof searchSpots === 'function') searchSpots(v);
     };
+    /* Suggestion de catégorie : d’un toucher, la recherche s’efface et Explorer s’ouvre sur la catégorie. */
+    sugg = $('[data-exl=sugg]', head);
+    sugg.addEventListener('click', () => {
+      const id = sugg.dataset.exlSugg; if (!id) return;
+      input.value = ''; clear.hidden = true; clearTimeout(searchTimer); sugg.hidden = true;
+      window.OceanCollections?.open(id);
+    });
     input.addEventListener('input', () => { clear.hidden = !input.value; clearTimeout(searchTimer); searchTimer = setTimeout(() => send(input.value), 180); });
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); send(input.value); input.blur(); } });
     clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; clearTimeout(searchTimer); send(''); input.focus(); });
@@ -201,6 +224,7 @@
     return sportOrder;
   }
   function paintHead(n) {
+    paintSugg(input ? input.value : '');
     const sp = A.sport(), plan = A.plan(), scope = scopeName(), extra = extraCount();
     /* Les libellés sont écrits dans la langue de l’app dès l’insertion (obT), pas après coup par le traducteur de page. */
     const said = t => esc(typeof obT === 'function' ? obT(t) : t), own = ' translate="no" data-no-i18n';

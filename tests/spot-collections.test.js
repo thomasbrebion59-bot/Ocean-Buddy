@@ -106,3 +106,37 @@ test('les libellés courts sont traduits en anglais et en espagnol', () => {
   const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
   for (const c of M.LIST) for (const k of [c.title, c.short]) { assert.ok(en[k], `en : ${k}`); assert.ok(es[k], `es : ${k}`); }
 });
+
+/* Recherche d’Explorer : un mot d’ambiance propose la catégorie (13 déc. 2026). */
+test('catégories : la recherche propose la catégorie, en français, en anglais et en espagnol', () => {
+  const S = M.suggest;
+  assert.equal(S('lagon'), 'lagons'); assert.equal(S('Lagons'), 'lagons'); assert.equal(S('lag'), 'lagons');
+  assert.equal(S('lagoon'), 'lagons'); assert.equal(S('laguna'), 'lagons');
+  assert.equal(S('plongée'), 'plongees', 'accents ignorés'); assert.equal(S('dive'), 'plongees'); assert.equal(S('buceo'), 'plongees');
+  assert.equal(S('île'), 'iles'); assert.equal(S('île maurice'), 'iles', 'premier mot seulement'); assert.equal(S('islas'), 'iles'); assert.equal(S('island'), 'iles');
+  assert.equal(S('débutant'), 'debut'); assert.equal(S('beginner'), 'debut'); assert.equal(S('principiante'), 'debut');
+  assert.equal(S('froid'), 'nord'); assert.equal(S('cold'), 'nord'); assert.equal(S('frío'), 'nord');
+  assert.equal(S('légende'), 'legendes'); assert.equal(S('legend'), 'legendes'); assert.equal(S('leyenda'), 'legendes');
+});
+
+test('catégories : la recherche d’un lieu ne propose rien', () => {
+  for (const q of ['', 'la', 'Lagos', 'Coolangatta', 'north shore', 'bali', 'hossegor', 'Islande', 'Legian', 'divers lieux'.slice(0, 2)]) assert.equal(M.suggest(q), null, q);
+  /* Chaque catégorie a ses mots-clés, sans accent ni majuscule (la saisie est normalisée de la même façon). */
+  for (const c of M.LIST) {
+    assert.ok(Array.isArray(c.keys) && c.keys.length >= 5, c.id);
+    for (const k of c.keys) assert.equal(k, M.plain(k), `${c.id} : ${k}`);
+  }
+  /* Un mot-clé ne désigne qu’une catégorie. */
+  const all = M.LIST.flatMap(c => c.keys);
+  assert.equal(new Set(all).size, all.length);
+});
+
+test('catégories : la suggestion est posée sous le champ de recherche d’Explorer', () => {
+  const js = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'explore-list.js'), 'utf8');
+  assert.match(js, /<button type="button" class="exl-sugg" data-exl="sugg" hidden><\/button>/);
+  assert.match(js, /const send = v => \{\s*paintSugg\(v\);/, 'mise à jour à chaque saisie');
+  assert.match(js, /function paintHead\(n\) \{\s*paintSugg\(input \? input\.value : ''\);/, 'et à chaque repeinte de l’en-tête');
+  assert.match(js, /id !== OC\.id \?/, 'rien si la catégorie est déjà choisie');
+  assert.match(js, /if \(!c \|\| !n\) \{ sugg\.hidden = true;/, 'rien si la catégorie est vide pour le sport en cours');
+  assert.match(js, /window\.OceanCollections\?\.open\(id\);/);
+});
