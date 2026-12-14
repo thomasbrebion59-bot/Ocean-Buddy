@@ -41,5 +41,6 @@ test('réponses du mot du jour : ni coupe au milieu d’un mot ni « … », pas
   assert.match(fo, /\.cult-choice\.is-right::after,\.cult-choice\.is-wrong::after\{position:absolute;/, 'coche posée sur le coin, hors du texte');
   const js = read('cultures.js');
   assert.match(js, /const fitChoices=\(\)=>document\.querySelectorAll\('\.cult-choice'\)/);
-  assert.match(js, /else if\(body\)fitDone\(\);/, 'jeu posé directement par homeHTML : mesuré aussi');
+  /* Lot A2 : jeux à deux endroits (accueil, Découverte) ; mesurés dès qu’il y en a un, qu’il vienne d’être posé ou non. */
+  assert.match(js, /if\(bodies\.length\)fitDone\(\);/, 'jeu posé directement par homeHTML : mesuré aussi');
 });

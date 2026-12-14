@@ -63,6 +63,19 @@ test('onglet Pays (3 déc. 2026) : un globe, contour au repos et plein une fois 
   assert.equal(M.state({vw:VW,vh:VH,phone:true,navShown:true,navOnTop:true,navRect:bar,tabs:five,selected:'pays'}).selected,'pays');
 });
 
+/* Lot A2 de la refonte (14 déc. 2026) : onglet Découverte (boussole) entre Pays et Voyages ; le bouton Profil, masqué
+   (le Profil est l’avatar), arrive avec shown:false et n’est pas envoyé : cinq onglets natifs, aucun sélectionné sur le Profil. */
+test('onglet Découverte : une boussole, à sa place ; le Profil masqué n’est pas envoyé au natif',()=>{
+  assert.deepEqual(M.SYMBOLS.decouverte,['safari','safari.fill']);
+  const tabs=[{id:'home',label:'Accueil'},{id:'spots',label:'Explorer'},{id:'pays',label:'Pays'},{id:'decouverte',label:'Découverte'},{id:'trips',label:'Voyages'},{id:'profile',label:'Profil',shown:false}];
+  const list=M.items(tabs);
+  assert.deepEqual(list.map(t=>t.id),['home','spots','pays','decouverte','trips']);
+  assert.equal(list[3].symbol,'safari');
+  assert.equal(list[3].symbolOn,'safari.fill');
+  assert.equal(M.state({vw:VW,vh:VH,phone:true,navShown:true,navOnTop:true,navRect:bar,tabs,selected:'decouverte'}).selected,'decouverte');
+  assert.equal(M.state({vw:VW,vh:VH,phone:true,navShown:true,navOnTop:true,navRect:bar,tabs,selected:'profile'}).selected,'');
+});
+
 test('items nettoie les libellés et retombe sur l’id si vide',()=>{
   const [a]=M.items([{id:'home',label:'  Accueil  ',a11y:'  Ouvrir  '}]);
   assert.equal(a.label,'Accueil');

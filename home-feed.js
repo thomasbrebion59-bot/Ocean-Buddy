@@ -1230,7 +1230,8 @@
   const CHEVRON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   /* Carte du mot du jour (carnet du mois). En décembre, à côté de l’Avent, elle se fait petite (is-mini, ui-accueil.css) :
      le cadre en haut, le mot, puis le bouton, les trois réponses l’une sous l’autre ou le résultat, à hauteur fixe. */
-  function wordCard(mini){
+  /* tour:false (Découverte, lot A2) : sans la ligne « Tour du monde », qui a son propre bloc sur cet écran. */
+  function wordCard(mini,{tour=true}={}){
     const C=window.OceanCultures;if(!C)return '';
     const view=C._view||null;
     /* Fil remonté (sport, langue) alors que la vue est déjà chargée : elle remplit tout de suite. */
@@ -1241,13 +1242,15 @@
           <span class="ac-quiz-pic" aria-hidden="true"><img class="ac-quiz-art" src="assets/ui/tour-du-monde.webp" alt="" width="600" height="600" loading="lazy" decoding="async"><img data-ac-quiz-img alt="" decoding="async"></span>
           <div class="ac-quiz-main" data-ac-quiz-main><div class="cult-quiz-head"><span class="ui-label">Mot du jour</span><span class="cult-quiz-meta" data-cult-quiz-meta></span></div>${quiz}<button type="button" class="ui-btn ac-guess" data-ac-guess>Deviner le pays</button></div>
         </section>
-        ${mini?'':`<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde</span>${CHEVRON}</button>`}
+        ${mini||!tour?'':`<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde</span>${CHEVRON}</button>`}
       </div>`;
   }
   /* État de la carte, lu sur le jeu posé par cultures.js : en attente, fermé, ouvert (trois réponses), résultat. */
-  let quizMO=null,quizPic='';
-  function syncQuiz(){
-    const box=$('[data-ac-quiz]',home),b=box?.querySelector('[data-cult-quiz-body]');if(!box||!b)return;
+  /* Depuis le lot A2, la même carte vit aussi dans Découverte (#decouverte) : chaque fonction reçoit l’écran qui la porte
+     (root, l’accueil par défaut) ; la photo chargée est retenue par carte (box._acPic). */
+  const quizMO=new Map();
+  function syncQuiz(root=home){
+    const box=$('[data-ac-quiz]',root),b=box?.querySelector('[data-cult-quiz-body]');if(!box||!b)return;
     const now=box.dataset.acQuiz,next=b.classList.contains('is-wait')?'wait':b.classList.contains('is-done')?'done':now==='open'||b.classList.contains('is-busy')?'open':'closed';
     if(now!==next){box.dataset.acQuiz=next;moveQuiz(box,next,now);}
     syncQuizPic(box,next);
@@ -1257,7 +1260,7 @@
   let moveT=0;
   function moveQuiz(box,state,from){
     clearTimeout(moveT);
-    if(calmV2()||!onScreen()){box.removeAttribute('data-ac-move');return;}
+    if(calmV2()||!boxShown(box)){box.removeAttribute('data-ac-move');return;}
     box.dataset.acFrom=from||'';box.dataset.acMove=state;moveT=setTimeout(()=>box.removeAttribute('data-ac-move'),1000);
   }
   /* Photo du pays du jour : une vraie photo d’un de ses spots, la plus lumineuse. Elle n’est montrée qu’avec le résultat
@@ -1269,9 +1272,9 @@
     if(state!=='open'&&state!=='done'){img.classList.remove('is-on');return;}
     view.load().then(data=>{
       const q=M.quiz(data,new Date()),c=q&&q.country;if(!c||!img.isConnected)return;
-      if(quizPic!==c+lang()){
+      if(box._acPic!==c+lang()){
         const best=SPOTS.filter(s=>s.country===c&&!s.custom).map(s=>({s,p:photo(s)})).filter(x=>x.p).sort((a,b)=>vib(b.s.id)-vib(a.s.id)||(a.s.id<b.s.id?-1:1))[0];
-        quizPic=c+lang();img.classList.remove('is-on');
+        box._acPic=c+lang();img.classList.remove('is-on');
         if(!best){img.removeAttribute('src');return;}
         img.src=best.p.thumb;
       }
@@ -1281,17 +1284,19 @@
       if(img.complete&&img.naturalWidth)setTimeout(show,90);else img.onload=show;
     }).catch(()=>{});
   }
-  function watchQuiz(){
-    quizMO?.disconnect();quizMO=null;quizPic='';
-    const main=$('[data-ac-quiz-main]',home);if(!main)return;
-    if(window.MutationObserver){quizMO=new MutationObserver(syncQuiz);quizMO.observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
-    syncQuiz();
+  /* La carte est à l’écran : l’écran qui la porte est affiché, rideau levé, page visible. */
+  const boxShown=box=>(!Boot||Boot.lifted)&&!document.hidden&&body().dataset.screen===(box.closest('.screen')?.id||'home');
+  function watchQuiz(root=home){
+    quizMO.get(root)?.disconnect();quizMO.delete(root);
+    const main=$('[data-ac-quiz-main]',root);if(!main)return;
+    if(window.MutationObserver){const mo=new MutationObserver(()=>syncQuiz(root));mo.observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});quizMO.set(root,mo);}
+    syncQuiz(root);
   }
   /* « Deviner le pays » : les trois réponses prennent la place du bouton (même hauteur) ; le jeu se charge s’il ne l’est pas. */
-  function openQuiz(){
-    const box=$('[data-ac-quiz]',home);if(!box)return;
+  function openQuiz(root=home){
+    const box=$('[data-ac-quiz]',root);if(!box)return;
     if(box.dataset.acQuiz==='closed'){box.dataset.acQuiz='open';moveQuiz(box,'open','closed');}
-    window.OceanCultures?.ensure?.().then(()=>{syncQuiz();box.querySelector('[data-cult-choice]')?.focus({preventScroll:true});}).catch(()=>{window.OceanCultures?.offline?.();});
+    window.OceanCultures?.ensure?.().then(()=>{syncQuiz(root);box.querySelector('[data-cult-choice]')?.focus({preventScroll:true});}).catch(()=>{window.OceanCultures?.offline?.();});
   }
 
   /* ---------- Calendrier de l’Avent : une carte compacte, du 1er au 24 décembre seulement ---------- */
@@ -1607,6 +1612,9 @@
     const q=$('[data-hf-quick]',tmp);if(q)q._obHtml=quickHtml();
     ($('.as-large',home)||home.firstElementChild)?.after(tmp.firstElementChild);
     home.classList.add('hf-on');syncActs();syncNoel();
+    /* Lot A2 : la place laissée à l’avatar (et au bouton son allumé) change la largeur de la rangée sans changer celle de
+       la fenêtre : la rangée est remesurée dès que sa largeur change. */
+    {const row=$('[data-ac-hello]',home);if(row&&V2&&window.ResizeObserver)new ResizeObserver(()=>{if(row.clientWidth&&row.clientWidth!==fitW)fitTop();}).observe(row);}
     /* Accueil v17 : la photo du haut passe sous la barre d’état ; ses textes deviennent clairs (app-shell.js). */
     try{window.OceanShell?.statusbar?.();}catch(_){}
   }
@@ -1788,5 +1796,10 @@
   Boot?.after(()=>{lastTouch=Date.now();watchPlanet();if(V2&&built)enterV2();try{window.OceanShell?.statusbar?.();}catch(_){}if(V2)setTimeout(heroLater,900);});
   /* Langue changée : on reconstruit (noms des mois). */
   window.addEventListener('ocean:lang',()=>{if(built)mount();});
-  window.OceanHomeFeed={refresh:mount,seasonLabel,syncActs};
+  /* Découverte (lot A2, 14 déc. 2026) : le carnet du mois est réutilisé tel quel (mot du jour et saison de vent, mêmes
+     cartes, même jeu). Le carnet reste sur l’accueil jusqu’au lot B. Les écouteurs restent ceux de chaque écran :
+     word(root) pose la carte du mot du jour sans la ligne « Tour du monde » (elle a son bloc), watch(root) suit son jeu,
+     guess(root) l’ouvre ; wind() rend la carte de la saison de vent (même tirage du jour que l’accueil). */
+  const carnet={word:()=>wordCard(false,{tour:false}),wind:()=>windCard(),watch:root=>watchQuiz(root),guess:root=>openQuiz(root),ready:()=>built};
+  window.OceanHomeFeed={refresh:mount,seasonLabel,syncActs,carnet};
 })();

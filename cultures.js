@@ -97,10 +97,11 @@
         card.setAttribute('translate','no');card.setAttribute('aria-label',w?`${local(c)} : ${w}`:local(c));
       }
     });
-    const body=$('[data-cult-quiz-body]');
-    if(body&&body.classList.contains('is-wait')){const t=document.createElement('div');t.innerHTML=quizHTML();if(t.firstElementChild){body.replaceWith(t.firstElementChild);fitDone();}}
+    /* Le mot du jour est à deux endroits depuis le lot A2 (accueil et Découverte) : chaque jeu encore en attente est rempli. */
+    const bodies=[...document.querySelectorAll('[data-cult-quiz-body]')];
+    for(const body of bodies)if(body.classList.contains('is-wait')){const t=document.createElement('div');t.innerHTML=quizHTML();if(t.firstElementChild)body.replaceWith(t.firstElementChild);}
     /* Jeu posé directement par homeHTML (fil remonté, vue déjà chargée) : mesuré aussi. */
-    else if(body)fitDone();
+    if(bodies.length)fitDone();
     syncMeta();
   }
   function syncStamps(){
@@ -112,18 +113,21 @@
      « Découvrir… » et son focus restent). */
   function syncQuizStamp(){
     try{
-      const done=$('[data-cult-quiz-body].is-done'),res=done&&done.querySelector('.cult-quiz-res');
-      if(!res||!res.querySelector('.cult-stamp.is-empty'))return;
+      /* Accueil et Découverte : chaque résultat encore sans tampon. */
       const q=today(),ans=q&&M.answered(read(),new Date());
       if(!q||!ans||ans.c!==q.country||!stamped(q.country))return;
-      const t=document.createElement('div');t.innerHTML=doneHTML(q,ans);
-      const next=t.querySelector('.cult-quiz-res');if(next){res.replaceWith(next);fitDone();}
+      for(const done of document.querySelectorAll('[data-cult-quiz-body].is-done')){
+        const res=done.querySelector('.cult-quiz-res');if(!res||!res.querySelector('.cult-stamp.is-empty'))continue;
+        const t=document.createElement('div');t.innerHTML=doneHTML(q,ans);
+        const next=t.querySelector('.cult-quiz-res');if(next){res.replaceWith(next);fitDone();}
+      }
     }catch(e){}
   }
   function syncMeta(){
-    const meta=$('[data-cult-quiz-meta]');if(!meta)return;
+    const metas=document.querySelectorAll('[data-cult-quiz-meta]');if(!metas.length)return;
     const s=read(),run=M.streak(s,new Date()),n=M.count(s,names());
-    meta.textContent=run>=2?`Série de ${run} bonnes réponses`:n===1?'1 tampon':n>1?`${n} tampons`:'';
+    const text=run>=2?`Série de ${run} bonnes réponses`:n===1?'1 tampon':n>1?`${n} tampons`:'';
+    metas.forEach(meta=>{if(meta.textContent!==text)meta.textContent=text;});
   }
 
   /* ---------- Le mot du jour ---------- */
@@ -197,8 +201,40 @@
       const t=document.createElement('div');t.innerHTML=doneHTML(q,{ok:r.ok,isNew:r.isNew},{fresh:true});
       box?.replaceWith(t.children[0]);choices.replaceWith(t.children[0]);body.classList.remove('is-busy');body.classList.add('is-done');
       fitDone();body.querySelector('.cult-quiz-go')?.focus({preventScroll:true});
+      /* Le même jeu à l’autre endroit (accueil ou Découverte, lot A2) montre déjà la réponse au retour. */
+      syncOtherQuiz(body);
       syncStamps();
     },reduced()?120:r.ok?520:900);
+  }
+
+  /* Réponse donnée dans un des deux jeux (accueil, Découverte) : l’autre, hors de l’écran, prend le même résultat, à la même
+     hauteur. Un jeu en attente (vue pas encore remplie) est laissé à fillHome. */
+  function syncOtherQuiz(from){
+    for(const body of document.querySelectorAll('[data-cult-quiz-body]')){
+      if(body===from||body.classList.contains('is-wait')||body.classList.contains('is-done'))continue;
+      const t=document.createElement('div');t.innerHTML=quizHTML();if(t.firstElementChild)body.replaceWith(t.firstElementChild);
+    }
+    fitDone();
+  }
+
+  /* ---------- Découverte (lot A2) : la culture du jour ----------
+     Parmi les pays qui ont leurs six cartes de culture et une vraie photo, sans ceux de la rangée « À découvrir en <mois> »
+     de l’onglet Pays (mêmes règles que renderPays : pays à l’eau chaude, sinon pays en saison), rangés par nom (clé
+     française, la même dans toutes les langues). decouverte.js en tire un par jour (HomeLayout.rotate, jour de l’année). */
+  function dayPool(date=new Date()){
+    return Promise.all([load(),loadSeasons(),loadSea()]).then(([,seas,lite])=>{
+      const month=date.getMonth();
+      const sea=lite?(sp,mm)=>{const r=lite[sp.id],a=r&&r[0];return a&&a[mm]!=null?a[mm]:null;}:null;
+      const rows=M.paysRows({names:names(),spots:SPOT_LIST(),seasons:seas||{},month,worldOf,label:local,lang:LG(),sea});
+      const warm=M.paysWarm?M.paysWarm(rows):[],season=(warm.length?warm:M.paysSeason(rows)).map(r=>r.country);
+      const full=names().filter(c=>cultureItems(c).length===6&&!!cover(c)).sort((a,b)=>a.localeCompare(b,'fr'));
+      return {full,season};
+    });
+  }
+  /* Petit carnet de Découverte : le nombre de tampons, les derniers gagnés (tampon et date), sinon rien. */
+  function tour(){
+    const s=read(),all=names();
+    return {n:M.count(s,all),total:all.length,recent:M.recent(s,6).filter(x=>all.includes(x.country)).map(x=>({country:x.country,date:x.date,html:stampHTML(x.country,x.date)}))};
   }
 
   /* ---------- Feuille plein écran (page pays, carnet de tampons) ---------- */
@@ -867,12 +903,14 @@
     });
   }
   /* Changement de jour pendant que l’app reste ouverte : le jeu de la veille laisse place au nouveau mot. */
-  document.addEventListener('visibilitychange',()=>{if(document.hidden||!data)return;const d=M.dayKey(new Date());if(quizCache&&quizCache.d!==d){const body=$('[data-cult-quiz-body]');if(body){const t=document.createElement('div');t.innerHTML=quizHTML();body.replaceWith(t.firstElementChild);fitDone();syncMeta();}}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||!data)return;const d=M.dayKey(new Date());if(quizCache&&quizCache.d!==d){const bodies=document.querySelectorAll('[data-cult-quiz-body]');bodies.forEach(body=>{const t=document.createElement('div');t.innerHTML=quizHTML();body.replaceWith(t.firstElementChild);});if(bodies.length){fitDone();syncMeta();}}});
 
   window.addEventListener('resize',()=>{if(document.querySelector('.cult-quiz-go,.cult-choice'))fitDone();});
   window.addEventListener('resize',()=>{if(document.querySelector('dialog.cult-sheet[open] .cult-ix'))fitIndex();});
   api._view={word,stamped,fillHome,quizHTML,choose,open,openIndex,start,load,loadGuide,renderPassport,fitDone,renderCountries,renderPays,pageHTML,
     queryCountries,countryQuery:()=>cQuery,closeSub:()=>closeSub(),briefShort,sportCards,cultureCards,openSubFor,
-    briefPage:c=>briefHTML(c),sportPage:(c,f)=>guide?.[c]?.sports?.[f]?familyHTML(c,f,guide[c].sports[f]):'',culturePage:(c,k)=>cultureHTML(c,k)};
+    briefPage:c=>briefHTML(c),sportPage:(c,f)=>guide?.[c]?.sports?.[f]?familyHTML(c,f,guide[c].sports[f]):'',culturePage:(c,k)=>cultureHTML(c,k),
+    /* Découverte (lot A2) : photo du pays, nom dans la langue, cartes de culture, pays du jour, petit carnet. */
+    cover,local,cultureItems,dayPool,tour};
   start();
 })();

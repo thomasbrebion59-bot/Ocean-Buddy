@@ -356,13 +356,15 @@ test('mot du jour : une carte, le jeu de cultures.js à hauteur fixe, et « Tour
   assert.match(c, /<div class="cult-quiz-body is-wait" data-cult-quiz-body aria-busy="true">/, 'place du jeu, remplie sur place par cultures.js (fillHome)');
   assert.match(c, /data-cult-quiz-meta/);
   assert.match(c, /<button type="button" class="ui-btn ac-guess" data-ac-guess>Deviner le pays<\/button>/);
-  assert.match(c, /\$\{mini\?'':`<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets\/ui\/tampon-vague\.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde<\/span>\$\{CHEVRON\}<\/button>`\}/);
+  /* Lot A2 : la même carte sert à Découverte, sans sa ligne « Tour du monde » (l’écran a son bloc de tampons). */
+  assert.match(c, /\$\{mini\|\|!tour\?'':`<button type="button" class="ac-tour" data-cult-index><img class="ac-tour-pic" src="assets\/ui\/tampon-vague\.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span>Tour du monde<\/span>\$\{CHEVRON\}<\/button>`\}/);
   assert.match(read('cultures-boot.js'), /if\(t\.hasAttribute\('data-cult-index'\)\)\{ensure\(\)\.then\(v=>v\.openIndex\(t\)\)/, 'data-cult-index ouvre le carnet de tampons');
   assert.equal((c.match(/class="ui-card/g) || []).length, 1, 'une seule carte');
   assert.doesNotMatch(c, /cult-rail|cardHTML|homePicks/, 'plus de rangée de pays sur l’accueil');
   /* cultures.js garde le jeu : remplissage, réponse et mesure (fitDone). */
   const view = read('cultures.js');
-  assert.match(view, /if\(body&&body\.classList\.contains\('is-wait'\)\)\{const t=document\.createElement\('div'\);t\.innerHTML=quizHTML\(\);if\(t\.firstElementChild\)\{body\.replaceWith\(t\.firstElementChild\);fitDone\(\);\}\}/);
+  /* Lot A2 : chaque jeu en attente (accueil, Découverte) est rempli sur place, puis mesuré. */
+  assert.match(view, /for\(const body of bodies\)if\(body\.classList\.contains\('is-wait'\)\)\{const t=document\.createElement\('div'\);t\.innerHTML=quizHTML\(\);if\(t\.firstElementChild\)body\.replaceWith\(t\.firstElementChild\);\}\n\s*\/\*[^*]*\*\/\n\s*if\(bodies\.length\)fitDone\(\);/);
   /* Hauteur fixe pour les quatre états. */
   const rule = /\.ocean-v2 \.ac-cult \.ac-quiz\{[^}]*\}/.exec(css)[0];
   assert.match(rule, /height:128px/);
@@ -449,7 +451,8 @@ test('vie : entrée une seule fois, en fondu et glissé décalés ; transform et
     for (const m of noComments(src).matchAll(/transition:([^;}]*)/g)) assert.match(m[1], /^(transform|opacity|none)\b/, file + ' : transition de transform ou d’opacity seulement (' + m[1] + ')');
   }
   /* Entrée décalée de 35 ms par rang, jouée à la levée du rideau (classe ac-go), retirée ensuite. */
-  assert.match(css, /\.ocean-v2 #home\.ac-go \.ac-in\{animation:ac-in \.44s [^;]+ backwards;animation-delay:calc\(var\(--s,0\) \* 70ms \+ var\(--i,0\) \* 35ms\)\}/);
+  /* Lot A2 : la même entrée sert à l’écran Découverte. */
+  assert.match(css, /\.ocean-v2 :is\(#home,#decouverte\)\.ac-go \.ac-in\{animation:ac-in \.44s [^;]+ backwards;animation-delay:calc\(var\(--s,0\) \* 70ms \+ var\(--i,0\) \* 35ms\)\}/);
   const enter = fn('enterV2');
   assert.match(enter, /if\(entered\)return;entered=true;/, 'une seule fois');
   assert.match(enter, /home\.classList\.add\('ac-go'\);setTimeout\(\(\)=>home\.classList\.remove\('ac-go'\),1400\)/);
@@ -471,7 +474,7 @@ test('mouvement réduit : ni entrée, ni chiffres qui montent, ni fondu (réglag
   const media = src => [...noComments(src).matchAll(/@media \(prefers-reduced-motion:reduce\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map(m => m[1]).join('\n');
   const klass = src => noComments(src).split('\n').filter(l => l.includes('.reduce-motion')).join('\n');
   for (const part of [media(css), klass(css)]) {
-    for (const sel of ['#home.ac-go .ac-in', '#home .ac-row-in', '.ac-quiz .cult-quiz-choices', '.ac-quiz .cult-quiz-done']) assert.ok(part.includes(sel), 'ui-accueil.css : ' + sel);
+    for (const sel of [':is(#home,#decouverte).ac-go .ac-in', '#home .ac-row-in', '.ac-quiz .cult-quiz-choices', '.ac-quiz .cult-quiz-done']) assert.ok(part.includes(sel), 'ui-accueil.css : ' + sel);
     assert.match(part, /animation:none/);
     assert.match(part, /\.ac-quiz-pic>img[^{]*\{transition:none\}/);
   }
@@ -757,7 +760,9 @@ test('vie après l’entrée : blocs révélés au défilement, signe de vie au 
   assert.match(paint, /if\(was&&was\.length===now\.length&&!el\.querySelector\('\.ui-cond \.is-none'\)\)now\.forEach\(\(n,i\)=>\{n\.dataset\.uiFrom=was\[i\];\}\);/);
   /* Jeu du jour : l’animation d’un état se joue une fois (marque retirée), jamais sous le rideau ni en mouvement réduit. */
   const mv = fn('moveQuiz');
-  assert.match(mv, /if\(calmV2\(\)\|\|!onScreen\(\)\)\{box\.removeAttribute\('data-ac-move'\);return;\}/);
+  /* Lot A2 : le jeu vit aussi dans Découverte ; « à l’écran » se juge sur l’écran qui contient la carte (boxShown). */
+  assert.match(mv, /if\(calmV2\(\)\|\|!boxShown\(box\)\)\{box\.removeAttribute\('data-ac-move'\);return;\}/);
+  assert.match(feed, /const boxShown=box=>\(!Boot\|\|Boot\.lifted\)&&!document\.hidden&&body\(\)\.dataset\.screen===\(box\.closest\('\.screen'\)\?\.id\|\|'home'\);/);
   assert.match(mv, /box\.dataset\.acFrom=from\|\|'';box\.dataset\.acMove=state;moveT=setTimeout\(\(\)=>box\.removeAttribute\('data-ac-move'\),1000\);/);
   /* Le texte change de colonne quand le cadre part ou revient : il glisse depuis sa place d’avant (aucun saut). Au
      résultat, toute la colonne glisse et le compteur de tampons, calé à droite, reçoit le mouvement inverse. */

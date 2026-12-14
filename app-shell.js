@@ -1,5 +1,5 @@
 /* Ocean Buddy 1.3 — coque d’application.
-   Barre d’onglets flottante (interface v2 : Accueil, Explorer, Pays, Voyages, Profil) et bouton Poulpy,
+   Barre d’onglets flottante (interface v2 : Accueil, Explorer, Pays, Découverte, Voyages ; le Profil est l’avatar) et bouton Poulpy,
    grands titres, barre qui se fait discrète au défilement, mode Carte d’Explorer en plein écran sur la vraie
    Terre (recherche flottante, continents en photos, soleil réel, nuages) et fenêtre « Nouveautés ».
    Interface v2 : Explorer s’ouvre sur la liste (explore-list.js) ; la planète est son mode Carte, inchangée.
@@ -23,6 +23,9 @@
     spots:{label:'Explorer',off:'<circle cx="11" cy="11" r="6.6"/><path d="m20.2 20.2-4.5-4.5"/>',on:'<path fill-rule="evenodd" d="M11 3.1a7.9 7.9 0 1 0 4.7 14.25l3.8 3.8a1.25 1.25 0 0 0 1.75-1.75l-3.8-3.8A7.9 7.9 0 0 0 11 3.1zm0 2.6a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6z"/>'},
     /* Pays : un globe (barre native : globe.europe.africa, native-glass-model.js). Nom écrit dans chaque langue (paysLabel). */
     pays:{label:typeof paysLabel==='function'?paysLabel():'Pays',own:true,off:'<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.5 2.4 3.8 5.3 3.8 8.6s-1.3 6.2-3.8 8.6c-2.5-2.4-3.8-5.3-3.8-8.6S9.5 5.8 12 3.4z"/>',on:'<path fill-rule="evenodd" d="M12 2.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2zM4.5 13a7.6 7.6 0 0 0 5.2 6.3A13.6 13.6 0 0 1 7.3 13zm15 0h-2.8a13.6 13.6 0 0 1-2.4 6.3 7.6 7.6 0 0 0 5.2-6.3zM12 4.9A11.4 11.4 0 0 0 9.3 11h5.4A11.4 11.4 0 0 0 12 4.9zm2.7 8.1H9.3a11.4 11.4 0 0 0 2.7 6.1 11.4 11.4 0 0 0 2.7-6.1zM9.7 4.7A7.6 7.6 0 0 0 4.5 11h2.8a13.6 13.6 0 0 1 2.4-6.3zm4.6 0a13.6 13.6 0 0 1 2.4 6.3h2.8a7.6 7.6 0 0 0-5.2-6.3z"/>'},
+    /* Découverte (lot A2, 14 déc. 2026) : une boussole (barre native : safari / safari.fill, native-glass-model.js). Nom écrit
+       dans chaque langue (decouverteLabel, app.js), comme Pays. */
+    decouverte:{label:typeof decouverteLabel==='function'?decouverteLabel():'Découverte',own:true,off:'<circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>',on:'<path fill-rule="evenodd" d="M12 2.4a9.6 9.6 0 1 1 0 19.2 9.6 9.6 0 0 1 0-19.2zm4.3 5.3-6.2 2.4-2.4 6.2 6.2-2.4zM12 10.7a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/>'},
     trips:{label:'Voyages',off:'<path d="M9 6V4.8A1.8 1.8 0 0 1 10.8 3h2.4A1.8 1.8 0 0 1 15 4.8V6"/><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6v14M16 6v14"/>',on:'<path d="M10.8 2.2h2.4a2.6 2.6 0 0 1 2.6 2.6v.4H18a3.8 3.8 0 0 1 3.8 3.8v8.2A3.8 3.8 0 0 1 18 21h-.6V5.2H16v15.8H8V5.2H6.6V21H6a3.8 3.8 0 0 1-3.8-3.8V9A3.8 3.8 0 0 1 6 5.2h2.2v-.4a2.6 2.6 0 0 1 2.6-2.6zm0 1.6a1 1 0 0 0-1 1v.4h4.4v-.4a1 1 0 0 0-1-1z"/>'},
     profile:{label:'Profil',off:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',on:'<circle cx="12" cy="7.8" r="4.6"/><path d="M12 13.6c4.3 0 7.6 2.6 8.4 6.6a1.3 1.3 0 0 1-1.3 1.6H4.9a1.3 1.3 0 0 1-1.3-1.6c.8-4 4.1-6.6 8.4-6.6z"/>'}
   };
@@ -35,10 +38,14 @@
     /* Libellé déjà dans la langue de l’app (Pays) : le traducteur de page n’y touche pas. */
     if(t.own){b.setAttribute('translate','no');b.setAttribute('data-no-i18n','');}
   }
-  /* Ordre des onglets : Accueil, Explorer, Pays, Voyages, Profil. Sur ordinateur, Parle-nous est rangée en bas du menu (design.js). */
-  ['home','spots','pays','trips','profile'].forEach(id=>{const b=$(`:scope>button[data-s="${id}"]`,nav);if(b)nav.append(b);});
-  /* Titre de l’écran Pays (index.html, #paysTitle, hors traduction) : dans la langue de l’app, posé sous le rideau. */
+  /* Ordre des onglets : Accueil, Explorer, Pays, Découverte, Voyages, puis le bouton Profil, qui reste dans la page mais
+     n’est plus affiché (lot A2 : le Profil devient l’avatar, en haut à droite sur téléphone, ligne du bas du menu latéral ;
+     ui-nav.css). Sur ordinateur, Parle-nous est rangée en bas du menu (design.js). */
+  ['home','spots','pays','decouverte','trips','profile'].forEach(id=>{const b=$(`:scope>button[data-s="${id}"]`,nav);if(b)nav.append(b);});
+  /* Titres des écrans Pays et Découverte (index.html, #paysTitle et #decouverteTitle, hors traduction) : dans la langue de
+     l’app, posés sous le rideau. */
   {const h=$('#paysTitle');if(h&&TABS.pays)h.textContent=TABS.pays.label;}
+  {const h=$('#decouverteTitle');if(h&&TABS.decouverte)h.textContent=TABS.decouverte.label;}
   nav.querySelector('.sidebar-bottom')&&nav.append(nav.querySelector('.sidebar-bottom'));
   const poulpy=document.createElement('button');
   poulpy.type='button';poulpy.className='tab-poulpy';poulpy.setAttribute('aria-label','Discuter avec Poulpy, ton guide océan');

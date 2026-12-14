@@ -5,6 +5,7 @@
     home:'M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9',
     spots:'M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0m-1.8 4.7 4.3 4.3',
     pays:'M20.6 12a8.6 8.6 0 1 1-17.2 0 8.6 8.6 0 0 1 17.2 0M3.6 12h16.8M12 3.4c2.5 2.4 3.8 5.3 3.8 8.6s-1.3 6.2-3.8 8.6c-2.5-2.4-3.8-5.3-3.8-8.6S9.5 5.8 12 3.4z',
+    decouverte:'M20.6 12a8.6 8.6 0 1 1-17.2 0 8.6 8.6 0 0 1 17.2 0M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z',
     challenges:'M8 4h8v4a4 4 0 0 1-8 0V4zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7-3h6',
     trips:'M9 6V4.8A1.8 1.8 0 0 1 10.8 3h2.4A1.8 1.8 0 0 1 15 4.8V6M6 6h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM8 6v14M16 6v14',
     profile:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-3a8 8 0 0 1 16 0v3',
@@ -16,8 +17,10 @@
   const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key] || paths.wave}"/></svg>`;
   /* Pays : nom écrit dans chaque langue (paysLabel, app.js), posé hors traduction ; le dictionnaire dirait « Country ». */
   const PAYS = typeof paysLabel === 'function' ? paysLabel() : 'Pays';
-  const labels = {home:'Accueil',spots:'Explorer',pays:PAYS,challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu',detail:'Le spot'};
-  const short = {home:'Accueil',spots:'Spots',pays:PAYS,challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu'};
+  /* Découverte (lot A2) : même règle que Pays (decouverteLabel, app.js). */
+  const DECOUVERTE = typeof decouverteLabel === 'function' ? decouverteLabel() : 'Découverte';
+  const labels = {home:'Accueil',spots:'Explorer',pays:PAYS,decouverte:DECOUVERTE,challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu',detail:'Le spot'};
+  const short = {home:'Accueil',spots:'Spots',pays:PAYS,decouverte:DECOUVERTE,challenges:'Défis',community:'Parle-nous',profile:'Profil',trips:'Voyages',surf:'Jeu'};
   const nav = $('.nav');
   nav.insertAdjacentHTML('afterbegin', `<a class="sidebar-brand" href="#home" aria-label="Ocean Buddy — Accueil"><img src="assets/brand/poulpy-logo-256.png" alt="" width="47" height="47" loading="lazy" decoding="async"><span>OCEAN <b>BUDDY</b><small>L’OCÉAN, À TES CÔTÉS.</small></span></a><div class="sidebar-label">TON TERRAIN DE JEU</div>`);
   $('.sidebar-brand').addEventListener('click', e => {e.preventDefault();go('home')});
@@ -27,7 +30,7 @@
     button.setAttribute('aria-label', labels[page]);
     if(button.classList.contains('active'))button.setAttribute('aria-current','page');
   });
-  // Interface v2 : cinq entrées (Accueil, Explorer, Pays, Voyages, Profil), dans l’ordre d’index.html. Jeu et Défis s’ouvrent depuis Profil > Jouer.
+  // Cinq entrées (Accueil, Explorer, Pays, Découverte, Voyages), dans l’ordre d’index.html ; le Profil est la ligne du bas (lot A2). Jeu et Défis s’ouvrent depuis Profil > Jouer.
   nav.insertAdjacentHTML('beforeend', `<div class="sidebar-bottom"><button class="sidebar-poulpy" type="button"><img src="assets/poulpy/adulte/voyageur-160.webp" alt="" loading="lazy" decoding="async"><b>Une question ?</b><span>Poulpy est là pour toi.</span><i>Discuter avec Poulpy</i></button><button class="sidebar-settings" type="button">${icon('settings')} Réglages</button><button class="sidebar-user" type="button"><span class="user-initial"></span><span><b class="user-name"></b><small id="sidebarXp"></small></span><svg class="sidebar-user-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><span class="sidebar-motto">Moins de traces. Plus de souvenirs.</span></div>`);
   $('.sidebar-poulpy').onclick = openChat;
   // Parle-nous (ordinateur seulement) : rangée en bas du menu, avec les Réglages ; le menu principal garde ses cinq entrées.
@@ -72,7 +75,7 @@
   window.addEventListener('ocean:navigate',event=>{
     const page=event.detail,pl=$('#pageLabel');
     /* Pays : libellé déjà dans la langue, hors traduction ; les autres pages repassent par le dictionnaire. */
-    if(page==='pays'){pl.setAttribute('translate','no');pl.setAttribute('data-no-i18n','');}else{pl.removeAttribute('translate');pl.removeAttribute('data-no-i18n');}
+    if(page==='pays'||page==='decouverte'){pl.setAttribute('translate','no');pl.setAttribute('data-no-i18n','');}else{pl.removeAttribute('translate');pl.removeAttribute('data-no-i18n');}
     pl.textContent=labels[page]||'Accueil';
     nav.querySelectorAll('[data-s]').forEach(button=>{
       /* Jeu et Défis : écrans rattachés au Profil, qui reste l’entrée active (tabOf, app.js). */

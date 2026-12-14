@@ -1,0 +1,223 @@
+/* Ocean Buddy — l’onglet « Découverte » (lot A2 de la refonte, 14 déc. 2026).
+   Chaque jour, de quoi rêver et apprendre sur l’océan et ceux qui vivent au bord : les photos d’abord, le jeu ensuite.
+   Écran racine #decouverte (index.html), rempli à la première ouverture de l’onglet, après la levée du rideau. Sept blocs,
+   tous tirés d’un contenu qui existe déjà dans l’app (rien n’est inventé, aucun classement) :
+   1. l’en-tête : « Découverte » et la date du jour (index.html) ;
+   2. la culture du jour (« Ici, on vit comme ça ») : la photo du pays et ses six cartes de culture (cultures.js) ; un pays
+      qui a ses six cartes, hors de la rangée « À découvrir en <mois> » de l’onglet Pays, un par jour ;
+   3. « Le savais-tu ? » : trois spots avec leur photo et leur anecdote (catalogue), changés chaque jour ;
+   4. le mot du jour et 5. la saison de vent : les cartes du carnet du mois de l’accueil (home-feed.js, OceanHomeFeed.carnet) ;
+   6. le tour du monde : les tampons gagnés (cultures.js), sinon des pays à découvrir ; « Mes tampons » ouvre le carnet ;
+   7. le quiz (openQuiz, app.js), avec l’illustration de Profil > Jouer.
+   Chaque bloc a sa hauteur dès sa pose (decouverte.css) : l’arrivée des données remplit sur place, rien ne saute.
+   Mouvement : entrée des blocs une seule fois (ui-accueil.css, .ac-go .ac-in), rien en mouvement réduit.
+   Le modèle (tirages du jour) est pur et testé : tests/decouverte.test.js. */
+(function(root){
+  'use strict';
+
+  /* ---------- Modèle : les tirages du jour ---------- */
+  /* Jour de l’année (0 le 1er janvier), à l’heure locale : le même toute la journée, différent le lendemain. */
+  function dayOfYear(date){
+    const d=date instanceof Date?date:new Date(date);
+    return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5);
+  }
+  const ident=list=>list;
+  /* Pays de la culture du jour : parmi full (pays aux six cartes, rangés par nom), sans ceux de la rangée de saison du mois
+     (season) ; un par jour (rotate : HomeLayout.rotate). Puis, pour le bloc des tampons sans tampon, les suivants. */
+  function cultureList({full,season,date,rotate=ident}){
+    const shown=new Set(season||[]);
+    return rotate((full||[]).filter(c=>!shown.has(c)),dayOfYear(date||new Date()));
+  }
+  function pickCulture(o){return cultureList(o)[0]||null;}
+  /* Trois histoires : les spots qui ont une anecdote et une vraie photo, rangés par identifiant, décalés de trois chaque
+     jour ; jamais deux du même pays. */
+  function pickStories({spots,anec,hasPhoto,date,rotate=ident,n=3}){
+    const list=(spots||[]).filter(s=>s&&!s.custom&&anec&&anec[s.id]&&hasPhoto(s)).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+    const out=[],seen=new Set();
+    for(const s of rotate(list,dayOfYear(date||new Date())*n)){
+      if(out.length>=n)break;
+      const c=s.country||'';if(seen.has(c))continue;
+      seen.add(c);out.push(s);
+    }
+    return out;
+  }
+  const Model={dayOfYear,cultureList,pickCulture,pickStories};
+  if(typeof module==='object'&&module.exports){module.exports=Model;return;}
+
+  /* ---------- Écran ---------- */
+  const doc=root.document;if(!doc)return;
+  const $=(s,r=doc)=>r.querySelector(s);
+  const screen=$('#decouverte'),host=$('#decouverteBody');if(!screen||!host)return;
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const NT=' translate="no" data-no-i18n';
+  const lang=()=>doc.documentElement.lang||'fr';
+  const Layout=root.HomeLayout;
+  const rotate=(list,day)=>Layout&&Layout.rotate?Layout.rotate(list,day):list;
+  const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||doc.body.classList.contains('reduce-motion');
+  const CHEVRON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  /* Vraies photos seulement (jamais d’illustration), pleine définition si l’écran la demande (OceanPhotos.sharp). */
+  function photo(s){
+    const p=root.OceanPhotos?.lead?.(s.id,null)||root.SPOT_PHOTOS?.[s.id]||s.photo;
+    if(!p||p.ai||!p.src)return null;
+    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0};
+  }
+  const sharp=(p,sizes)=>root.OceanPhotos?.sharp?.(p,sizes)||'';
+  /* Largeur d’affichage des photos (attribut sizes) : une seule valeur, selon la largeur de l’écran au moment de la pose. */
+  const wide=()=>matchMedia('(min-width:960px)').matches;
+  const shortName=s=>root.SpotName?.label?root.SpotName.label(s.name):String(s.name).split(' — ')[0];
+  const spots=()=>typeof SPOTS!=='undefined'?SPOTS:[];
+  const anec=()=>typeof ANEC!=='undefined'?ANEC:{};
+
+  /* En-tête : la date du jour, dans la langue de l’app (Intl), majuscule en tête. */
+  function paintDate(){
+    const el=$('[data-dc-date]',screen);if(!el)return;
+    let t='';try{t=new Intl.DateTimeFormat(lang(),{weekday:'long',day:'numeric',month:'long'}).format(new Date());}catch(_){}
+    t=t.charAt(0).toUpperCase()+t.slice(1);
+    if(el.textContent!==t)el.textContent=t;
+  }
+
+  /* 2. La culture du jour : place posée tout de suite (photo et six cartes en attente), remplie par cultureFill. */
+  function cultureShell(){
+    return `<section class="dc-sec dc-culture ac-in" style="--s:0" data-dc="culture" aria-labelledby="dcCultT">
+      <div class="ui-head"><h2 class="ui-title" id="dcCultT">Ici, on vit comme ça</h2></div>
+      <div class="dc-cult-grid" data-dc-cult aria-busy="true"><span class="dc-cult-ph is-wait"></span><div class="dc-cults">${'<i class="dc-skel"></i>'.repeat(6)}</div></div>
+    </section>`;
+  }
+  function cultureFill(view,c){
+    const box=$('[data-dc-cult]',screen);if(!box)return;
+    const cv=view.cover(c),name=view.local(c),w=view.word(c);
+    /* Les six cartes de la page du pays (cultures.js, cultureCards), sans leur titre : toucher une carte ouvre la page du
+       pays, puis le détail de cette carte. */
+    const t=doc.createElement('div');t.innerHTML=view.cultureCards(c)||'';
+    const cards=[...t.querySelectorAll('.cg-cult')].map(b=>{b.dataset.dcCult=b.dataset.cgOpen||'';b.removeAttribute('data-cg-open');b.dataset.dcCountry=c;return b.outerHTML;}).join('');
+    box.innerHTML=`<button type="button" class="dc-cult-ph" data-cult-open="${esc(c)}" data-cult-from="decouverte" aria-label="${esc(name)}">
+        ${cv?`<img src="${esc(cv.p.thumb)}"${sharp(cv.p,wide()?'520px':'100vw')} alt="" decoding="async">`:''}
+        <span class="dc-cult-tx"><b${NT}>${esc(name)}</b>${w?`<i${NT}>${esc(w)}</i>`:''}<span class="dc-pill"><span>Voir le pays</span>${CHEVRON}</span></span>
+      </button><div class="dc-cults">${cards}</div>`;
+    box.removeAttribute('aria-busy');
+  }
+  function cultureOff(){
+    const box=$('[data-dc-cult]',screen);if(!box)return;
+    box.removeAttribute('aria-busy');
+    const ph=$('.dc-cult-ph',box);if(ph)ph.innerHTML='<span class="dc-off">La culture du jour arrive dès que tu es en ligne.</span>';
+  }
+
+  /* Mot du jour hors connexion : le même message que sur l’accueil (cultures-boot.js), même hauteur ; le jeu reste à remplir. */
+  function wordOff(){
+    const body=$('[data-cult-quiz-body].is-wait',screen);if(!body)return;
+    body.removeAttribute('aria-busy');const q=$('.cult-quiz-q',body);if(q)q.textContent='Le mot du jour arrive dès que tu es en ligne.';
+  }
+
+  /* 3. Trois histoires de spots. */
+  function storiesHTML(list){
+    const card=(s,i)=>{const p=photo(s);return `<button type="button" class="dc-story" data-dc-spot="${esc(s.id)}" style="--i:${i}">
+        <span class="dc-story-ph">${p?`<img src="${esc(p.thumb)}"${sharp(p,wide()?'380px':'80vw')} alt="" loading="lazy" decoding="async">`:''}</span>
+        <span class="dc-story-tx"><b${NT}>${esc(shortName(s))}</b><small>${esc(s.country||'')}</small><span class="dc-story-anec">${esc(anec()[s.id]||'')}</span></span>
+      </button>`;};
+    return `<section class="dc-sec dc-stories ac-in" style="--s:1" data-dc="histoires" aria-labelledby="dcStoriesT">
+      <div class="ui-head"><h2 class="ui-title" id="dcStoriesT">Le savais-tu ?</h2></div>
+      <div class="dc-stories-row">${list.map(card).join('')}</div>
+    </section>`;
+  }
+
+  /* 6. Le tour du monde : place posée tout de suite, remplie par tourFill. */
+  function tourShell(){
+    return `<section class="ui-card dc-tour" data-dc="tampons" aria-labelledby="dcTourT">
+      <div class="dc-tour-head"><img src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><div><h2 class="ui-title" id="dcTourT">Tour du monde</h2><p class="dc-tour-n"><b data-dc-tour-n${NT}>&nbsp;</b> <span>pays découverts</span></p></div></div>
+      <div class="dc-tour-bar" aria-hidden="true"><i data-dc-tour-bar></i></div>
+      <div class="dc-tour-list" data-dc-tour-list aria-busy="true"></div>
+      <button type="button" class="ui-btn dc-tour-go" data-cult-index>Mes tampons</button>
+    </section>`;
+  }
+  let nextPays=[];
+  function tourFill(view){
+    const sec=$('[data-dc="tampons"]',screen);if(!sec)return;
+    const t=view.tour(),pct=t.total?Math.max(t.n?3:0,Math.round(t.n/t.total*100)):0;
+    const n=$('[data-dc-tour-n]',sec),count=`${t.n}/${t.total}`;
+    if(n&&n.textContent!==count)n.textContent=count;
+    const bar=$('[data-dc-tour-bar]',sec);if(bar)bar.style.transform=`scaleX(${pct/100})`;
+    const list=$('[data-dc-tour-list]',sec);if(!list)return;
+    /* Les derniers tampons ; aucun encore : quatre pays à découvrir (les suivants de la culture du jour), en photo. */
+    /* Chaque tampon gagné : le dessin (aria-hidden), puis le nom du pays en clair, lisible (13 px). */
+    const html=t.recent.length?t.recent.slice(0,6).map(x=>`<button type="button" class="dc-stamp" data-cult-open="${esc(x.country)}" data-cult-from="decouverte"${NT}>${x.html}<span class="dc-stamp-n">${esc(view.local(x.country))}</span></button>`).join('')
+      :`<p class="dc-tour-empty">Ouvre la page d’un pays ou trouve le mot du jour : ton premier tampon t’attend.</p><div class="dc-next-row">`+nextPays.slice(0,4).map(c=>{const cv=view.cover(c);return `<button type="button" class="dc-next" data-cult-open="${esc(c)}" data-cult-from="decouverte"${NT}>${cv?`<img src="${esc(cv.p.thumb)}" alt="" loading="lazy" decoding="async">`:'<i></i>'}<span>${esc(view.local(c))}</span></button>`;}).join('')+'</div>';
+    if(list._dcHtml!==html){list.innerHTML=html;list._dcHtml=html;}
+    list.classList.toggle('is-empty',!t.recent.length);
+    list.removeAttribute('aria-busy');
+  }
+
+  /* 7. Le quiz. */
+  function quizHTML(){
+    return `<button type="button" class="ui-card dc-quiz" data-dc-quiz>
+      <span class="dc-quiz-art"><img src="assets/ui/jouer-quiz.webp" alt="" width="960" height="720" loading="lazy" decoding="async"></span>
+      <span class="dc-quiz-tx"><b>Quiz</b><small>Teste ce que tu sais de l’océan.</small></span>
+      <span class="ui-btn dc-quiz-go" aria-hidden="true">Jouer</span>
+    </button>`;
+  }
+
+  /* ---------- Montage ---------- */
+  let built='',enterT=0;
+  const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()+'|'+lang();};
+  function render(){
+    built=dayKey();paintDate();
+    const carnet=root.OceanHomeFeed?.carnet;
+    const stories=pickStories({spots:spots(),anec:anec(),hasPhoto:s=>!!photo(s),date:new Date(),rotate});
+    const word=carnet?.word?.()||'',wind=carnet?.wind?.()||'';
+    host.innerHTML=`${cultureShell()}${stories.length?storiesHTML(stories):''}
+      <div class="dc-duo${wind?'':' is-solo'}" style="--s:2">${word}${wind}</div>
+      <div class="dc-play ac-in" style="--s:3">${tourShell()}${quizHTML()}</div>`;
+    host.removeAttribute('aria-busy');
+    carnet?.watch?.(screen);
+    /* Entrée des blocs, une seule fois à la première ouverture ; rien en mouvement réduit. */
+    clearTimeout(enterT);
+    if(!calm()){screen.classList.add('ac-go');enterT=setTimeout(()=>screen.classList.remove('ac-go'),1400);}
+    const C=root.OceanCultures;
+    const fill=()=>C.ensure().then(view=>view.dayPool(new Date()).then(({full,season})=>{
+      const list=cultureList({full,season,date:new Date(),rotate});
+      nextPays=list.slice(1,5);
+      if(list[0])cultureFill(view,list[0]);else cultureOff();
+      tourFill(view);
+      /* Mot du jour : la vue chargée remplit le jeu encore en attente (cultures.js, fillHome). */
+      view.fillHome?.();
+    }));
+    if(C&&C.ensure)fill().catch(()=>{cultureOff();wordOff();C.offline?.();C.whenOnline?.(()=>{if(built)fill().catch(()=>{});});});
+    else{cultureOff();wordOff();}
+  }
+  /* Retour sur l’onglet : la date, les tampons (gagnés ailleurs) ; un autre jour ou une autre langue : tout est refait. */
+  function refresh(){
+    if(built!==dayKey()){render();return;}
+    paintDate();
+    const C=root.OceanCultures,view=C&&C._view;if(view&&view.tour)tourFill(view);
+  }
+  function show(){
+    if(root.OceanBoot&&root.OceanBoot.after)root.OceanBoot.after(()=>{if(built)refresh();else render();});
+    else if(built)refresh();else render();
+  }
+
+  /* ---------- Touchers ---------- */
+  screen.addEventListener('click',e=>{
+    /* Pays, carnet et réponses du mot du jour : cultures-boot.js s’en charge, au niveau du document. */
+    if(e.target.closest('[data-cult-open],[data-cult-index],[data-cult-choice]'))return;
+    const card=e.target.closest('[data-dc-cult]');
+    if(card&&card.dataset.dcCountry){
+      const c=card.dataset.dcCountry,k=card.dataset.dcCult,C=root.OceanCultures;
+      if(!C||!C.ensure)return;
+      C.ensure().then(view=>view.open(c,{from:'decouverte',opener:card}).then(()=>{
+        const inSheet=k&&doc.querySelector(`dialog.cult-sheet [data-cg-open="${CSS.escape(k)}"]`);
+        if(inSheet)view.openSubFor(c,k,inSheet);
+      })).catch(()=>{});
+      return;
+    }
+    if(e.target.closest('[data-ac-guess]')){root.OceanHomeFeed?.carnet?.guess?.(screen);return;}
+    if(e.target.closest('[data-dc-quiz]')){if(typeof openQuiz==='function')openQuiz();return;}
+    const sp=e.target.closest('[data-dc-spot],.ac-wind[data-spot]');
+    if(sp&&typeof openSpot==='function')openSpot(sp.dataset.dcSpot||sp.dataset.spot);
+  });
+
+  root.addEventListener('ocean:navigate',e=>{if(e.detail==='decouverte')show();});
+  /* Langue changée : les noms et les textes des données changent, l’écran est refait à la prochaine ouverture. */
+  root.addEventListener('ocean:lang',()=>{if(!built)return;built='';if(doc.body.dataset.screen==='decouverte')show();});
+  /* Application rouverte sur l’onglet Découverte (navigation.js) : rempli après la levée du rideau. */
+  if(doc.body.dataset.screen==='decouverte')show();
+  root.OceanDecouverte={render:()=>render(),refresh,model:Model};
+})(typeof window!=='undefined'?window:globalThis);

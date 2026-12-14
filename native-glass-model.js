@@ -11,6 +11,9 @@
     home:['house','house.fill'],
     spots:['magnifyingglass','magnifyingglass'],
     pays:['globe.europe.africa','globe.europe.africa.fill'],
+    /* Découverte (lot A2, 14 déc. 2026) : une boussole, entre Pays et Voyages. Le Profil devient l’avatar : son bouton reste
+       dans la barre web mais masqué, il n’est donc plus envoyé (items, shown:false) ; son symbole reste. */
+    decouverte:['safari','safari.fill'],
     surf:['figure.surfing','figure.surfing'],
     trips:['suitcase','suitcase.fill'],
     challenges:['trophy','trophy.fill'],

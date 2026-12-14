@@ -129,6 +129,58 @@
   html body.ocean-v2 .nav .sidebar-poulpy b{font-size:14px}
   html body.ocean-v2 .nav .sidebar-poulpy i{margin:2px 0 0}
 }
+/* ================= Cinq onglets, le Profil en avatar (lot A2 de la refonte, 14 déc. 2026) =================
+   Les mêmes cinq onglets partout : Accueil, Explorer, Pays, Découverte, Voyages. Le bouton Profil reste dans la page (la
+   coque, la barre native iOS et motion.js le lisent) mais n’est plus affiché, à toutes les largeurs : le Profil est
+   l’avatar, ligne du bas du menu latéral en grand écran (design.js), rond de 40 px en haut à droite sur téléphone.
+   Téléphone et tablette :
+   - l’avatar (.chrome-user, relié à go('profile') par design.js) sur Accueil, Explorer, Pays, Découverte et Voyages, à la
+     hauteur de la ligne du titre (transform seulement), dans la barre une fois la page défilée ; pastille claire, même
+     sur la planète d’Explorer ; ni sur le Profil (il a le sien), ni sous un « Retour » ;
+   - la loupe ronde du haut (.mobile-search) est masquée, pas retirée : la recherche de l’accueil la déclenche
+     (home-feed.js), ocean-sound.js la prend pour repère ;
+   - la ligne qui partage la hauteur de l’avatar lui laisse 48 px (96 quand le bouton son, allumé, est à côté) ;
+   - les onglets prennent une largeur proportionnelle à leur libellé (« Découverte » entier, jamais « … »), 44 px au moins ;
+     sous 340 px de large, le bouton Poulpy passe de 62 à 48 px et rend 14 px à la barre, les onglets 40 px au moins. */
+html .ocean-v2 .nav>button[data-s=profile]{display:none!important}
+@media(min-width:960px){
+  /* Place réservée à la tête de Poulpy : sous la dernière entrée affichée (Voyages), plus sous le Profil masqué. */
+  html .ocean-v2 .nav>button[data-s=trips]{margin-bottom:var(--sb-over)}
+}
+@media(max-width:959px){
+  body.ocean-v2{--ob-av:48px}
+  body.ocean-v2:has(.app-chrome>.chrome-sound.on){--ob-av:96px}
+  html body.ocean-v2 .app-chrome .mobile-search{display:none!important}
+  html body.ocean-v2:is([data-screen=home],[data-screen=spots],[data-screen=pays],[data-screen=decouverte],[data-screen=trips]):not(.has-app-back) .app-chrome>.chrome-user{
+    display:grid!important;place-items:center;width:40px;height:40px;margin:0 0 0 auto;padding:0;overflow:hidden;border:1px solid var(--t-line)!important;border-radius:50%;
+    background:var(--t-card)!important;box-shadow:var(--as-glass-shadow);transition:transform .25s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1))}
+  html body.ocean-v2 .app-chrome>.chrome-user>.personal-poulpy{width:38px;height:38px}
+  html body.ocean-v2 .app-chrome>.chrome-user>:is(.user-name,.user-initial){display:none}
+  html body.ocean-v2:is([data-screen]) .app-chrome>.chrome-sound.on+.mobile-search+.chrome-user{margin-left:8px}
+  html body.ocean-v2 .app-chrome>.chrome-user:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
+  /* La barre du haut, transparente tant qu’on n’a pas défilé, laisse passer le toucher vers la ligne du titre. */
+  body.ocean-v2:is([data-screen=home],[data-screen=pays],[data-screen=decouverte],[data-screen=trips]):not(.is-scrolled) .app-chrome{pointer-events:none}
+  body.ocean-v2:is([data-screen=home],[data-screen=pays],[data-screen=decouverte],[data-screen=trips]):not(.is-scrolled) .app-chrome>button{pointer-events:auto}
+  /* À la hauteur de la ligne du titre de chaque écran (pas encore défilé) : rangée du salut, pastille « Tour du monde »,
+     grand titre. Explorer : déjà sur la ligne de son titre. */
+  body.ocean-v2[data-screen=home]:not(.is-scrolled) .app-chrome>:is(.chrome-user,.chrome-sound){transform:translate3d(0,27px,0)}
+  body.ocean-v2[data-screen=pays]:not(.is-scrolled) .app-chrome>:is(.chrome-user,.chrome-sound){transform:translate3d(0,21px,0)}
+  body.ocean-v2:is([data-screen=decouverte],[data-screen=trips]):not(.is-scrolled) .app-chrome>:is(.chrome-user,.chrome-sound){transform:translate3d(0,18px,0)}
+  html body.ocean-v2 .app-chrome>.chrome-sound{transition:transform .25s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1))}
+
+  /* Onglets : largeur selon le libellé. */
+  .ocean-v2 .nav>button[data-s],html[data-act] .ocean-v2 .nav>button[data-s]{flex:1 1 auto;width:auto;min-width:44px}
+}
+@media(max-width:339px){
+  .tab-poulpy{width:48px;height:48px;bottom:calc(var(--as-tab-bottom) + 7px)}
+  .tab-poulpy img{width:40px;height:40px}
+  .tab-poulpy i{top:2px;right:2px;width:10px;height:10px}
+  .ocean-v2 .nav,html[data-act] .ocean-v2 .nav{right:calc(16px + 48px + 10px)}
+  /* 218 px pour cinq onglets : 40 px au moins chacun (cible tactile), « Découverte » prend la place de son mot entier. */
+  .ocean-v2 .nav>button[data-s],html[data-act] .ocean-v2 .nav>button[data-s]{min-width:40px}
+}
+@media(max-width:959px) and (prefers-reduced-motion:reduce){html body.ocean-v2 .app-chrome>:is(.chrome-user,.chrome-sound){transition:none}}
+@media(max-width:959px){html body.ocean-v2.reduce-motion .app-chrome>:is(.chrome-user,.chrome-sound){transition:none}}
 /* Aperçu des teintes (lot D de la refonte) : barre latérale foncée. Toutes ces règles sont préfixées par html[data-teinte]
    (posé seulement en local avec ?teinte=a|b|c) : sans le paramètre, aucune ne s’applique et les jetons --t-side*
    n’existent pas. Fond --t-side, texte --t-side-ink, entrée active en pastille pleine --t-side-on / --t-side-on-ink.

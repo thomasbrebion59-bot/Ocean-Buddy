@@ -22,14 +22,19 @@ function splitTop(list) {
 }
 
 /* ---------- Barre d’onglets ---------- */
-test('barre d’onglets : cinq onglets dans l’ordre Accueil, Explorer, Pays, Voyages, Profil ; plus de Jeu ni de Défis', () => {
+/* Lot A2 de la refonte (14 déc. 2026) : Découverte entre Pays et Voyages ; le bouton Profil reste dans la page (coque,
+   barre native, motion.js) mais n’est plus affiché : le Profil est l’avatar (ui-nav.css). Cinq onglets visibles. */
+test('barre d’onglets : cinq onglets dans l’ordre Accueil, Explorer, Pays, Découverte, Voyages ; le Profil en avatar ; plus de Jeu ni de Défis', () => {
   const navAt = html.indexOf('<nav class="nav"'), nav = html.slice(navAt, html.indexOf('</nav>', navAt));
-  assert.deepEqual([...nav.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'pays', 'trips', 'profile', 'community']);
+  assert.deepEqual([...nav.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'pays', 'decouverte', 'trips', 'profile', 'community']);
+  assert.match(css, /^html \.ocean-v2 \.nav>button\[data-s=profile\]\{display:none!important\}$/m, 'onglet Profil masqué à toutes les largeurs');
   const tabs = shell.slice(shell.indexOf('const TABS={'), shell.indexOf('for(const b of $$('));
   assert.deepEqual([...tabs.matchAll(/^\s{4}(\w+):\{label:'([^']+)'/gm)].map(m => m[1] + ':' + m[2]), ['home:Accueil', 'spots:Explorer', 'trips:Voyages', 'profile:Profil']);
   /* Pays (3 déc. 2026) : nom écrit dans chaque langue (paysLabel, app.js), posé hors traduction. */
   assert.match(tabs, /^\s{4}pays:\{label:typeof paysLabel==='function'\?paysLabel\(\):'Pays',own:true,off:'<circle cx="12" cy="12" r="8\.6"\/>/m);
-  assert.match(shell, /\['home','spots','pays','trips','profile'\]\.forEach/);
+  /* Découverte (lot A2) : même principe, nom écrit dans chaque langue (decouverteLabel, app.js). */
+  assert.match(tabs, /^\s{4}decouverte:\{label:typeof decouverteLabel==='function'\?decouverteLabel\(\):'Découverte',own:true,off:'<circle cx="12" cy="12" r="8\.6"\/>/m);
+  assert.match(shell, /\['home','spots','pays','decouverte','trips','profile'\]\.forEach/);
   assert.doesNotMatch(shell, /TAB_PIC|tab-pic/, 'pictogrammes au trait, plus de silhouettes en masque');
   for (const m of tabs.matchAll(/off:'([^']+)'/g)) assert.doesNotMatch(m[1], /fill=/, 'pictogramme au repos : tracé seul');
   assert.match(tabs, /spots:\{label:'Explorer',off:'<circle cx="11" cy="11" r="6\.6"\/>/, 'Explorer : une loupe');
@@ -77,7 +82,7 @@ test('Jeu et Défis : ouverts depuis le Profil, l’onglet actif reste le Profil
 
 test('Jeu et Défis : les écrans restent, leurs anciens liens aussi (accueil, Poulpy, réouverture de l’app)', () => {
   assert.match(html, /<section class="screen" id="challenges">/); assert.match(html, /<section class="screen" id="surf"/);
-  assert.match(read('navigation.js'), /const screens=\['home','spots','pays','detail','surf','trips','challenges','community','profile'\];/, 'une ancienne session rouverte sur Jeu ou Défis (ou sur Pays) reste valide');
+  assert.match(read('navigation.js'), /const screens=\['home','spots','pays','decouverte','detail','surf','trips','challenges','community','profile'\];/, 'une ancienne session rouverte sur Jeu ou Défis (ou sur Pays, ou Découverte) reste valide');
   assert.match(read('home-feed.js'), /if\(surf\)\{go\('surf'\);return;\}/, 'mini-jeu de l’accueil');
   assert.match(read('poulpy-brain.js'), /label: txt\('Voir mes défis'\), do: 'screen', screen: 'challenges'/, 'Poulpy : « Voir mes défis »');
   assert.match(read('poulpy-assistant.js'), /else if \(a\.do === 'screen'\) go\(a\.screen\);/, 'le bouton de Poulpy ouvre l’écran');

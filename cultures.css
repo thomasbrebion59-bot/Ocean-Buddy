@@ -576,6 +576,9 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 @media(min-width:600px){.pays-grid,.pays-wait{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Téléphone : l’écran a sa recherche, la loupe ronde du haut s’efface (comme dans Explorer) et ne couvre pas le compteur. */
 @media(max-width:959px){body[data-screen=pays] .app-chrome .mobile-search{display:none!important}}
+/* Lot A2 (14 déc. 2026) : l’avatar du profil prend le coin en haut à droite ; « Tour du monde » se décale de 48 px (96 avec
+   le bouton son allumé, --ob-av, ui-nav.css). S’il n’y a plus la place à côté du titre, la pastille passe à la ligne, à droite. */
+@media(max-width:959px){.pays-head{flex-wrap:wrap;row-gap:8px}.pays-tour{margin-left:auto;margin-right:var(--ob-av,48px)}}
 /* Grand écran (lot A1 de la refonte, 14 déc. 2026). En-tête sur une ligne : titre et compte à gauche, recherche au centre
    (480 px au plus), « Tour du monde » à droite ; filtres dessous (120 px au lieu de 191). Rangée de saison : cartes
    entières, jamais coupées (trois sous 1200 px de fenêtre, quatre, cinq à partir de 1400 px de zone de contenu). */

@@ -14,7 +14,7 @@ const json = f => JSON.parse(read(f));
 
 test('bouton Pays écrit en dur dans index.html, entre Explorer et Voyages : présent avant la levée du rideau', () => {
   const at = html.indexOf('<nav class="nav"'), bar = html.slice(at, html.indexOf('</nav>', at));
-  assert.deepEqual([...bar.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'pays', 'trips', 'profile', 'community']);
+  assert.deepEqual([...bar.matchAll(/data-s="(\w+)"/g)].map(m => m[1]), ['home', 'spots', 'pays', 'decouverte', 'trips', 'profile', 'community']);
   assert.match(bar, /<button class="n-pays" data-s="pays" onclick="go\('pays'\)" translate="no" data-no-i18n>Pays<\/button>/);
   /* L’écran aussi est dans la page dès le départ (go('pays') le trouve), avec sa place réservée. */
   const mainAt = html.indexOf('<main class="screen-wrap"'), main = html.slice(mainAt, html.indexOf('</main>', mainAt));
@@ -23,9 +23,10 @@ test('bouton Pays écrit en dur dans index.html, entre Explorer et Voyages : pr�
   assert.match(main, /<h1 id="paysTitle" tabindex="-1" translate="no" data-no-i18n>Pays<\/h1>/);
   assert.deepEqual([...main.matchAll(/data-pays-f="(\w+)"/g)].map(m => m[1]), ['all', 'season', 'eu', 'af', 'as', 'oc', 'na', 'sa']);
   /* Aucun script ne crée ni ne déplace ce bouton après coup : seule la coque (sous le rideau) range la barre. */
-  for (const f of ['home-feed.js', 'cultures.js', 'cultures-boot.js', 'ui-nav.js', 'motion.js', 'native-glass.js'])
+  for (const f of ['home-feed.js', 'cultures.js', 'cultures-boot.js', 'ui-nav.js', 'motion.js', 'native-glass.js', 'decouverte.js'])
     assert.doesNotMatch(read(f), /data-s="pays"|data-s=\\"pays\\"/, f);
-  assert.match(shell, /\['home','spots','pays','trips','profile'\]\.forEach\(id=>\{const b=\$\(`:scope>button\[data-s="\$\{id\}"\]`,nav\);if\(b\)nav\.append\(b\);\}\);/);
+  /* Lot A2 de la refonte (14 déc. 2026) : Découverte s’insère entre Pays et Voyages ; le Profil reste rangé dernier. */
+  assert.match(shell, /\['home','spots','pays','decouverte','trips','profile'\]\.forEach\(id=>\{const b=\$\(`:scope>button\[data-s="\$\{id\}"\]`,nav\);if\(b\)nav\.append\(b\);\}\);/);
   assert.match(shell, /window\.OceanBoot\?\.done\('shell'\);/, 'la coque est une étape du rideau');
 });
 
@@ -45,10 +46,10 @@ test('nom de l’onglet écrit dans chaque langue, hors traduction (le dictionna
 
 test('navigation : Pays est un écran racine de la barre (sans bouton Retour), rangé entre Explorer et Voyages', () => {
   const order = vm.runInNewContext('(' + app.match(/const SCREEN_ORDER=(\{[^}]+\});/)[1] + ')');
-  assert.ok(order.spots < order.pays && order.pays < order.trips && order.trips < order.profile, JSON.stringify(order));
-  assert.match(app, /const TAB_ROOT=\{home:1,spots:1,pays:1,trips:1,community:1,profile:1\};/);
+  assert.ok(order.spots < order.pays && order.pays < order.decouverte && order.decouverte < order.trips && order.trips < order.profile, JSON.stringify(order));
+  assert.match(app, /const TAB_ROOT=\{home:1,spots:1,pays:1,decouverte:1,trips:1,community:1,profile:1\};/);
   assert.match(nav, /const screens=\['home','spots','pays',/);
-  assert.match(nav, /const isRoot=\['home','pays','challenges','community','profile','surf'\]\.includes\(scr\)/);
+  assert.match(nav, /const isRoot=\['home','pays','decouverte','challenges','community','profile','surf'\]\.includes\(scr\)/);
   assert.match(nav, /pays:'les pays'/);
 });
 

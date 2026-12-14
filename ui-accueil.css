@@ -41,6 +41,10 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   body.ocean-v2[data-screen=home]:not(.is-scrolled) .app-chrome .mobile-search{opacity:0;pointer-events:none}
   .ocean-v2 .app-chrome .mobile-search{transition:opacity .2s}
 }
+/* Lot A2 (14 déc. 2026) : l’avatar du profil est en haut à droite, à la hauteur du salut ; la rangée du salut (« Mon sport »,
+   loupe) lui laisse sa place (--ob-av, ui-nav.css : 48 px, 96 avec le bouton son allumé). fitTop (home-feed.js) mesure la
+   place qui reste et réduit la pastille si besoin, jusqu’à son seul pictogramme. */
+@media(max-width:959px){.ocean-v2 #home .ac-hello{padding-right:var(--ob-av,48px)}}
 
 /* ---------- Haut (accueil v17, 3 décembre 2026) : un vrai lieu en plein cadre ----------
    La photo d'une des cinq destinations du mois (home-feed.js, topV2), jusqu'en haut de l'écran, à hauteur FIXE (elle ne
@@ -328,7 +332,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 
 /* ---------- Le carnet du mois : trois cartes au plus ----------
    La saison de vent (photo, grand chiffre, ruban des douze mois), puis le mot du jour et l'Avent côte à côte. */
-.ocean-v2 #home .ac-wind{display:grid;grid-template-rows:128px auto;width:100%;margin:0;padding:0;overflow:hidden;border:0;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.ocean-v2 :is(#home,#decouverte) .ac-wind{display:grid;grid-template-rows:128px auto;width:100%;margin:0;padding:0;overflow:hidden;border:0;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
 .ocean-v2 .ac-wind-ph{position:relative;display:block;overflow:hidden}
 .ocean-v2 .ac-wind-ph>img{display:block;width:100%;height:100%;object-fit:cover}
 .ocean-v2 .ac-wind-body{display:grid;gap:8px;padding:14px 16px 14px}
@@ -529,10 +533,10 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 @keyframes ac-beat{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(3.4)}}
 @keyframes ac-pulse{40%{transform:scale(1.09)}}
 .ocean-v2 .ac-top{--s:0}.ocean-v2 .ac-mine{--s:1}.ocean-v2 .ac-good{--s:2}.ocean-v2 .ac-month{--s:3}.ocean-v2 .ac-pays-sec{--s:4}.ocean-v2 .ac-col+.ac-col .ac-sec{--s:3}.ocean-v2 .ac-col+.ac-col .cult-home{--s:4}
-.ocean-v2 #home.ac-go .ac-in{animation:ac-in .44s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards;animation-delay:calc(var(--s,0) * 70ms + var(--i,0) * 35ms)}
+.ocean-v2 :is(#home,#decouverte).ac-go .ac-in{animation:ac-in .44s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards;animation-delay:calc(var(--s,0) * 70ms + var(--i,0) * 35ms)}
 .ocean-v2 #home .ac-row-in{animation:ac-in .4s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1)) backwards;animation-delay:calc(var(--i,0) * 40ms)}
 /* À l'entrée, les photos des lignes et des cartes se posent (léger recul). */
-.ocean-v2 #home.ac-go .ac-in :is(.ui-ph,.ac-card)>img{animation:ac-zoom .5s ease-out backwards;animation-delay:calc(var(--s,0) * 70ms + var(--i,0) * 35ms)}
+.ocean-v2 :is(#home,#decouverte).ac-go .ac-in :is(.ui-ph,.ac-card)>img{animation:ac-zoom .5s ease-out backwards;animation-delay:calc(var(--s,0) * 70ms + var(--i,0) * 35ms)}
 /* Photo du haut : UN zoom lent, une seule fois, à la levée du rideau (classe ac-zoom-once posée puis retirée par
    home-feed.js, enterV2) ; transform seulement, sur la photo affichée ; aucun en mouvement réduit. C'est la seule
    animation longue de l'accueil (décision du fondateur du 3 décembre 2026 : « zoom lent unique à la levée au plus »). */
@@ -551,14 +555,14 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 #home .ac-wake .ui-verdict>b{animation:ac-pulse .44s cubic-bezier(.3,.7,.3,1);animation-delay:calc(240ms + var(--w,0) * 60ms)}
 .ocean-v2 #home .ac-wake .ui-next>.ui-ic{animation:ac-pulse .44s cubic-bezier(.3,.7,.3,1);animation-delay:calc(300ms + var(--w,0) * 60ms)}
 @media (prefers-reduced-motion:reduce){
-  .ocean-v2 #home.ac-go .ac-in,.ocean-v2 #home .ac-row-in,.ocean-v2 .ac-quiz .cult-quiz-choices,.ocean-v2 .ac-quiz .cult-quiz-done{animation:none}
+  .ocean-v2 :is(#home,#decouverte).ac-go .ac-in,.ocean-v2 #home .ac-row-in,.ocean-v2 .ac-quiz .cult-quiz-choices,.ocean-v2 .ac-quiz .cult-quiz-done{animation:none}
   .ocean-v2 .ac-quiz-pic>img,.ocean-v2 .app-chrome .mobile-search,.ocean-v2 .ac-dot>i,.ocean-v2 .ac-chev,.ocean-v2 .ac-go,.ocean-v2 .ac-hero-pick{transition:none}
   .ocean-v2 .ac-slides{scroll-behavior:auto}
   .ocean-v2 #home .ac-slide-img.ac-zoom-once,.ocean-v2 #home .ac-row.ac-swap>*,.ocean-v2 .ac-fy-list.ac-open,.ocean-v2 #home.ac-go :is(.ui-ph,.ac-card,.ac-empty)>img,.ocean-v2 #home .ac-see,.ocean-v2 #home .ac-see img,.ocean-v2 #home .ac-wake .ui-verdict :is(b,.ui-ic),.ocean-v2 .ac-fresh.is-beat>i::after,.ocean-v2 .ac-quiz[data-ac-move] :is(.ac-quiz-main,.ui-label,.cult-quiz-meta,.cult-quiz-word,.ac-guess,.cult-choice,.cult-quiz-go){animation:none}
   .ocean-v2 #home .ac-wait{opacity:1}
   .ocean-v2 .ac-tour,.ocean-v2 .ac-cult .cult-choice{transition:none}
 }
-.ocean-v2.reduce-motion #home.ac-go .ac-in,.ocean-v2.reduce-motion #home .ac-row-in,.ocean-v2.reduce-motion .ac-quiz .cult-quiz-choices,.ocean-v2.reduce-motion .ac-quiz .cult-quiz-done{animation:none}
+.ocean-v2.reduce-motion :is(#home,#decouverte).ac-go .ac-in,.ocean-v2.reduce-motion #home .ac-row-in,.ocean-v2.reduce-motion .ac-quiz .cult-quiz-choices,.ocean-v2.reduce-motion .ac-quiz .cult-quiz-done{animation:none}
 .ocean-v2.reduce-motion .ac-quiz-pic>img,.ocean-v2.reduce-motion .app-chrome .mobile-search,.ocean-v2.reduce-motion .ac-dot>i,.ocean-v2.reduce-motion .ac-chev,.ocean-v2.reduce-motion .ac-go,.ocean-v2.reduce-motion .ac-hero-pick{transition:none}
 .ocean-v2.reduce-motion .ac-slides{scroll-behavior:auto}
 .ocean-v2.reduce-motion #home .ac-slide-img.ac-zoom-once,.ocean-v2.reduce-motion #home .ac-row.ac-swap>*,.ocean-v2.reduce-motion .ac-fy-list.ac-open,.ocean-v2.reduce-motion #home.ac-go :is(.ui-ph,.ac-card,.ac-empty)>img,.ocean-v2.reduce-motion #home .ac-see,.ocean-v2.reduce-motion #home .ac-see img,.ocean-v2.reduce-motion #home .ac-wake .ui-verdict :is(b,.ui-ic),.ocean-v2.reduce-motion .ac-fresh.is-beat>i::after,.ocean-v2.reduce-motion .ac-quiz[data-ac-move] :is(.ac-quiz-main,.ui-label,.cult-quiz-meta,.cult-quiz-word,.ac-guess,.cult-choice,.cult-quiz-go){animation:none}
@@ -612,7 +616,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 #home .ac-pays-row{grid-auto-columns:calc((100% - 20px) / 2.3)}
   .ocean-v2 #home .ac-minis:not([data-n="1"]){grid-auto-flow:row;grid-template-columns:minmax(0,1fr);margin:0;padding:0;overflow:visible}
   .ocean-v2 #home .ac-mine,.ocean-v2 #home .ac-mine[hidden]+.ac-good{margin-top:30px}
-  .ocean-v2 #home .ac-cult .cult-quiz-go{max-width:260px}
+  .ocean-v2 :is(#home,#decouverte) .ac-cult .cult-quiz-go{max-width:260px}
 }
 
 /* ================= Lot 1 (26 novembre 2026) : conditions d'abord, jamais vides (home-feed.js) =================

@@ -40,7 +40,8 @@ function world({ hash = '', onb = false, scripts = true, json = true, view = nul
       getElementById: id => id === 'onb' ? onbEl : null,
       querySelector: s => s === '[data-cult-quiz-body].is-wait' ? (!quiz.replaced && quiz.classList.contains('is-wait') ? quiz : null)
         : s === '[data-cult-quiz-body]' ? (quiz.replaced ? null : quiz) : null,
-      querySelectorAll: () => [],
+      /* Lot A2 : le mot du jour peut être à deux endroits (accueil, Découverte) ; cultures.js remplit chaque jeu en attente. */
+      querySelectorAll: s => s === '[data-cult-quiz-body]' ? (quiz.replaced ? [] : [quiz]) : [],
       createElement(tag) {
         if (tag === 'dialog') w.log.dialogs++;
         return { tag, remove() {}, innerHTML: '', get firstElementChild() { return { html: this.innerHTML }; } };

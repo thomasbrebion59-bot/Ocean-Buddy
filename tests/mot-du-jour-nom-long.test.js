@@ -43,9 +43,10 @@ test('mot du jour : sans requestAnimationFrame ni document.fonts (page de test, 
 test('mot du jour : la mesure est faite à chaque pose du résultat (réponse, accueil, nouveau jour, rotation)', () => {
   const src = read('cultures.js');
   assert.match(src, /box\?\.replaceWith\(t\.children\[0\]\);choices\.replaceWith\(t\.children\[0\]\);[^\n]*\n\s*fitDone\(\);/, 'après la réponse');
-  assert.match(src, /if\(t\.firstElementChild\)\{body\.replaceWith\(t\.firstElementChild\);fitDone\(\);\}/, 'accueil (fillHome)');
+  /* Lot A2 : chaque jeu en attente (accueil, Découverte) est posé, puis tous sont mesurés. */
+  assert.match(src, /if\(t\.firstElementChild\)body\.replaceWith\(t\.firstElementChild\);\}\n[^\n]*\n\s*if\(bodies\.length\)fitDone\(\);/, 'accueil et Découverte (fillHome)');
   assert.match(src, /if\(r\.already\)\{[^\n]*fitDone\(\);return;\}/, 'réponse déjà donnée');
-  assert.match(src, /body\.replaceWith\(t\.firstElementChild\);fitDone\(\);syncMeta\(/, 'nouveau jour');
+  assert.match(src, /body\.replaceWith\(t\.firstElementChild\);\}\);if\(bodies\.length\)\{fitDone\(\);syncMeta\(/, 'nouveau jour');
   assert.match(src, /addEventListener\('resize',\(\)=>\{if\(document\.querySelector\('\.cult-quiz-go,\.cult-choice'\)\)fitDone\(\);\}\)/, 'rotation (résultat ou réponses à choisir)');
 });
 

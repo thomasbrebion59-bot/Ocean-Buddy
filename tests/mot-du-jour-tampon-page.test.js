@@ -13,7 +13,8 @@ function run({ empty = true, stampedNow = true, answered = 'Japon' } = {}) {
     today: () => ({ country: 'Japon' }), read: () => ({}), stamped: () => stampedNow,
     M: { answered: () => (answered ? { c: answered, ok: false } : null) },
     doneHTML: (q, a) => `res:${q.country}:${a.ok}`, fitDone: () => { calls.fit++; },
-    document: { createElement: () => ({ set innerHTML(v) { this.v = v; }, querySelector: s => (s === '.cult-quiz-res' ? next : null) }) }
+    /* Lot A2 : le résultat peut être à deux endroits (accueil, Découverte) : chaque jeu répondu est parcouru. */
+    document: { querySelectorAll: s => (s === '[data-cult-quiz-body].is-done' ? [done] : []), createElement: () => ({ set innerHTML(v) { this.v = v; }, querySelector: s => (s === '.cult-quiz-res' ? next : null) }) }
   });
   ctx.syncQuizStamp();
   return { calls, next };
