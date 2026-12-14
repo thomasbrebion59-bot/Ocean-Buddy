@@ -129,7 +129,7 @@
       const part=(p,name)=>L.get(s,p).then(d=>d&&[name,d]);
       const job=(L&&s?Promise.all([part('fr','OCEAN_SPOT_GUIDES'),lang()==='es'?part('es','OCEAN_SPOT_GUIDES_ES').catch(()=>part('en','OCEAN_SPOT_GUIDES_EN')).catch(()=>null):english()?part('en','OCEAN_SPOT_GUIDES_EN').catch(()=>null):null]):Promise.reject(Error('lots')))
         .then(([fr,tr])=>{
-          if(!fr)throw Error('hors lot');
+          if(!fr)throw Error('hors-lot');
           put(...fr);if(tr)put(...tr);
           for(const k of Object.keys(fr[1].spots))seen.add(k);
           seen.add(id);
