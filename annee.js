@@ -87,7 +87,7 @@
       <h2 class="oy-big oy-in" translate="no">${esc(p.name)}</h2>
       <p class="oy-lead oy-in">${esc([p.country?tr(p.country):'',sessionsTxt(p.count)].filter(Boolean).join(' · '))}</p>
       <div class="oy-dots oy-in" role="img" aria-label="${esc(tr('Tes sessions ici, mois par mois')+' : '+p.months.map((n,m)=>monthName(m)+' '+n).join(', '))}">${p.months.map((n,m)=>`<span class="${n?'on':''}"><i translate="no">${n||''}</i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
-      <p class="oy-days oy-in">${days.map(t=>`<span translate="no">${esc(day(t))}</span>`).join('')}${more>0?`<span translate="no">+${more}</span>`:''}</p>
+      <p class="oy-days oy-in">${days.map(t=>`<span translate="no">${esc(day(t))}</span>`).join('')}${more>0?`<span><span aria-hidden="true" translate="no">+${more}</span><span class="oy-sr">${esc(tr(more>1?'et {0} autres sessions':'et {0} autre session',more))}</span></span>`:''}</p>
       ${tie?`<p class="oy-foot oy-tie oy-in">${esc(tr('À égalité avec {0}.',S.spotTies.slice(0,3).join(', ')))}</p>`:''}
       ${p.id?`<button type="button" class="oy-link oy-in" data-oy="spot" data-id="${esc(p.id)}">${esc(tr('Revoir la fiche'))}${ARROW}</button>`:''}</div>`;},
     month:S=>{
@@ -167,7 +167,7 @@
   }
   function close(){if(!dlg)return;try{dlg.close();}catch(_){}}
   /* Ce que dit chaque carte en une ligne, pour le lecteur d’écran : son titre et sa valeur. */
-  const spoken=card=>[...card.querySelectorAll('.oy-eyebrow,.oy-year,h2,.oy-lead')].map(e=>e.textContent.trim()).filter(Boolean).join(' : ');
+  const spoken=card=>[...card.querySelectorAll('.oy-eyebrow,.oy-year,h2,.oy-lead')].map(e=>e.textContent.trim()).concat([...card.querySelectorAll('.oy-figs li')].map(li=>li.querySelector('.oy-sr').textContent+' '+li.lastElementChild.textContent).join(', ')).filter(Boolean).join(' : ');
   function open(now){
     const R=read(now);if(!R.list.length)return false;
     if(!dlg){
@@ -212,7 +212,7 @@
     state={...R,i:-1};
     dlg.setAttribute('aria-label',tr('Ton année d’océan {0}',R.S.year));
     /* Les deux boutons de navigation précèdent les cartes : après « Carte suivante », la lecture continue dans la carte. */
-    dlg.innerHTML=`<button type="button" class="oy-prev" data-oy="prev" aria-label="${esc(tr('Carte précédente'))}">${ARROW}</button><button type="button" class="oy-next" data-oy="next" aria-label="${esc(tr('Carte suivante'))}">${ARROW}</button>
+    dlg.innerHTML=`<button type="button" class="oy-prev" data-oy="prev" aria-label="${esc(tr('Carte précédente'))}">${ARROW}</button><button type="button" class="oy-next" data-oy="next" aria-label="${esc(tr('Carte suivante'))}" autofocus>${ARROW}</button>
       <div class="oy-stage">
       <div class="oy-top"><div class="oy-bars" aria-hidden="true">${R.list.map(()=>'<i><b></b></i>').join('')}</div><button type="button" class="oy-close" data-oy="close" aria-label="${esc(tr('Fermer'))}">${X}</button></div>
       <div class="oy-cards">${R.list.map(id=>`<section class="oy-card oy-c-${id}" data-card="${id}" role="group">${CARD[id](R.S,R.back)}</section>`).join('')}</div>
