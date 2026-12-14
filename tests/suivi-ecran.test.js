@@ -29,10 +29,14 @@ const SIGNALEMENTS={signalements:[{id:S1,cible:{type:'apport',id:C1},motif:'ille
 /* contrib.js, proposer.js, suivi.js et community.js dans un DOM minimal. */
 function monde({href='https://oceanbuddy.app/',routes={},stock={},compte=true}={}){
   const u=new URL(href),appels=[],corps=[],toasts=[];let comptes=0;
+  /* Minuteurs longs de l’écran (focus posé 60 ms après l’ouverture d’une feuille) : gardés ici et lancés par le test
+     (tardifs()), jamais par l’horloge. Sur un Mac très chargé, celui de l’ouverture tombait au milieu du test et
+     reprenait le focus au champ en erreur (échec vu le 14 déc. 2026 sous une charge de 90, vert trois fois seul). */
+  const enAttente=[];const minuteur=(f,ms,...a)=>ms>=50?(enAttente.push(()=>f(...a)),0):setTimeout(f,ms,...a);
   const document=creerDocument();document.body.classList.add('reduce-motion');
   const host=document.createElement('div');host.setAttribute('id','communityContent');document.body.append(host);
   const store=init=>{const m=new Map(Object.entries(init));return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};};
-  const ctx={document,location:{protocol:u.protocol,hostname:u.hostname,search:u.search},sessionStorage:store({}),localStorage:store(stock),console,URL,Intl,Promise,setTimeout,clearTimeout,
+  const ctx={document,location:{protocol:u.protocol,hostname:u.hostname,search:u.search},sessionStorage:store({}),localStorage:store(stock),console,URL,Intl,Promise,setTimeout:minuteur,clearTimeout,
     crypto:require('node:crypto').webcrypto,encodeURIComponent,Event:Ev,CustomEvent:CEv,navigator:{},requestAnimationFrame:f=>setTimeout(f,0),addEventListener(){},
     toast:m=>toasts.push(m),SPOTS:[{id:'hossegor',name:'Hossegor — La Gravière'}],
     fetch:async(url,o)=>{const k=(o&&o.method||'GET')+' '+url;appels.push(k);const b=o&&o.body?JSON.parse(o.body):null;if(b)corps.push([k,b]);
@@ -42,7 +46,7 @@ function monde({href='https://oceanbuddy.app/',routes={},stock={},compte=true}={
   vm.createContext(ctx);
   for(const f of ['community-model.js','apports-model.js','propositions-model.js','suivi-model.js','profil-model.js','contrib.js','proposer.js','suivi.js','community.js'])vm.runInContext(read(f),ctx);
   const $=s=>document.querySelector(s);
-  return {ctx,C:ctx.OceanContrib,document,$,appels,corps,toasts,comptes:()=>comptes};
+  return {ctx,C:ctx.OceanContrib,document,$,appels,corps,toasts,comptes:()=>comptes,tardifs:()=>{const l=enAttente.splice(0);l.forEach(f=>f());return l.length;}};
 }
 const ouvert=(extra={})=>({'GET /api/v1/apports/etat':()=>[200,{ouvert:true}],'GET /api/v1/propositions/etat':()=>[200,{ouvert:false}],...extra});
 const ferme=(extra={})=>({'GET /api/v1/apports/etat':()=>[200,{ouvert:false}],'GET /api/v1/propositions/etat':()=>[200,{ouvert:false}],...extra});
@@ -176,6 +180,7 @@ test('signaler « Contenu illégal » : sans compte, le bouton pour se connecter
   /* Un autre motif : la précision revient, l’explication disparaît. */
   const b=await fiche({routes});
   b.$('[data-ct-more]').click();
+  assert.ok(b.tardifs()>=1,'à l’ouverture, le focus est posé dans la feuille');assert.notEqual(b.document.activeElement,null);
   b.$('[role=radiogroup] [data-v=illegal]').click();
   assert.equal(b.$('[data-ct-illegal]').hidden,false);assert.equal(b.$('[data-ct-prec]').hidden,true);
   assert.equal(b.$('[name=bonneFoi]').hasAttribute('checked'),false,'case jamais cochée d’avance');
