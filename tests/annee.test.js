@@ -221,6 +221,10 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /dlg\.querySelectorAll\('\.oy-card'\)\.forEach\(c=>c\.setAttribute\('aria-label',spoken\(c\)\)\)/);
   assert.match(js, /class="oy-next" data-oy="next" aria-label="[^"]*" autofocus>/, 'à l’ouverture, le focus va sur « Carte suivante »');
   assert.match(js, /querySelectorAll\('\.oy-figs li'\)/, 'l’annonce de la carte des chiffres donne les chiffres');
+  /* Les boutons ronds : au clavier seulement (le focus donné par autofocus ne les fait pas apparaître au doigt). */
+  assert.match(css, /\.oy-kbd \.oy-prev:focus-visible,\.oy-kbd \.oy-next:focus-visible\{opacity:1/);
+  assert.doesNotMatch(css, /(^|\})\.oy-prev:focus-visible,\.oy-next:focus-visible\{opacity:1/);
+  assert.match(js, /classList\.toggle\('oy-kbd',lastKbd\)/);
   assert.match(js, /<span class="oy-sr">\$\{esc\(tr\(more>1\?'et \{0\} autres sessions':'et \{0\} autre session',more\)\)\}<\/span>/, 'la pastille « +N » dit ce qu’elle compte');
   assert.match(js, /<span data-count="\$\{n\}" aria-hidden="true" translate="no">\$\{nb\(n\)\}<\/span><span class="oy-sr">\$\{nb\(n\)\}<\/span>/, 'le lecteur d’écran lit la valeur finale, pas un compteur en route');
   assert.match(js, /if\(e\.target\.closest\('a,button,input,\.oy-poster'\)\)return;/, 'toucher l’image à partager ne change pas de carte');

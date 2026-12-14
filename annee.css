@@ -206,7 +206,7 @@ html.oy-open{overflow:hidden}
 .oy-prev svg,.oy-next svg{width:20px;height:20px}
 .oy-prev svg{transform:scaleX(-1)}
 .oy-prev{left:8px}.oy-next{right:8px}
-.oy-prev:focus-visible,.oy-next:focus-visible{opacity:1;pointer-events:auto}
+.oy-kbd .oy-prev:focus-visible,.oy-kbd .oy-next:focus-visible{opacity:1;pointer-events:auto}
 .oy button:focus-visible{outline:3px solid var(--t-acc);outline-offset:3px}
 
 /* ---------- Mouvement : une seule courbe, des entrées en cascade, rien qui saute ---------- */

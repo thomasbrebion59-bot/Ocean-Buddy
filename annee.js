@@ -10,6 +10,10 @@
   const locale=()=>window.OB_LOCALE||'fr-FR';
   const monthName=(m,style='long')=>new Intl.DateTimeFormat(locale(),{month:style}).format(new Date(2026,m,15));
   const cap=v=>v.charAt(0).toUpperCase()+v.slice(1);
+  /* Dernier geste avant l’ouverture : une touche du clavier (Entrée sur la bannière) ou un doigt, une souris. */
+  let lastKbd=false;
+  document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)lastKbd=true;},true);
+  document.addEventListener('pointerdown',()=>{lastKbd=false;},true);
   const nb=n=>new Intl.NumberFormat(locale()).format(n);
   const sportName=id=>tr(((typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id).replace(/\s*\(.*\)/,''));
   const icon=id=>typeof sportIcon==='function'?sportIcon(id):'';
@@ -179,6 +183,10 @@
         if(state?.file)try{window.Capacitor?.Plugins?.Filesystem?.deleteFile({path:state.file,directory:'CACHE'})?.catch?.(()=>{});}catch(_){}
         state=null;dlg.innerHTML='';document.documentElement.classList.remove('oy-open');
       });
+      /* Les boutons ronds se montrent au clavier, jamais au doigt : Safari et Chrome n’appliquent pas toujours la même règle à
+         :focus-visible quand le focus est donné par le script (autofocus), alors c’est le dernier geste qui décide. */
+      dlg.addEventListener('pointerdown',()=>dlg.classList.remove('oy-kbd'),true);
+      dlg.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)dlg.classList.add('oy-kbd');},true);
       dlg.addEventListener('keydown',e=>{if(!state)return;if(e.key==='ArrowRight'){e.preventDefault();show(state.i+1,1);}if(e.key==='ArrowLeft'){e.preventDefault();show(state.i-1,-1);}});
       /* Glisser d’un doigt : 40 px suffisent ; le toucher simple reste aux deux zones de côté. */
       let x0=null,y0=0;
@@ -209,6 +217,7 @@
       });
       dlg.addEventListener('animationend',e=>{if(e.target===dlg.querySelector('.oy-stage'))dlg.classList.remove('opening');if(e.target.classList?.contains('was'))e.target.classList.remove('was','back');});
     }
+    dlg.classList.toggle('oy-kbd',lastKbd);
     state={...R,i:-1};
     dlg.setAttribute('aria-label',tr('Ton année d’océan {0}',R.S.year));
     /* Les deux boutons de navigation précèdent les cartes : après « Carte suivante », la lecture continue dans la carte. */
