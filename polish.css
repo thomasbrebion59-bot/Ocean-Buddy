@@ -105,6 +105,8 @@ body.has-app-back #detail .back-btn{display:none}
 
 /* ---------- Hors connexion ---------- */
 body.is-offline .app-chrome::after{content:'Hors connexion';position:absolute;left:50%;bottom:-11px;translate:-50% 0;background:var(--t-deep);color:var(--t-acc);font:700 11px/1 var(--body,system-ui);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--t-shadow) 35%,transparent)}
+/* Grand écran : la barre du haut est un calque transparent (ui-nav.css) ; la pastille se pose centrée tout en haut de la fenêtre (2 px), lisible, sans couvrir les recherches posées à 24 px. */
+@media (min-width:960px){body.is-offline .app-chrome::after{top:-14px;bottom:auto;font-size:13px;padding:7px 12px}}
 
 /* ---------- Moins d'animations ---------- */
 .reduce-motion .rv{opacity:1!important;translate:none!important}
@@ -117,6 +119,13 @@ body.is-offline .app-chrome::after{content:'Hors connexion';position:absolute;le
 .chrome-sound.on{background:var(--t-acc);border-color:var(--t-acc);color:var(--t-acc-ink);animation:obSoundPulse 2.8s ease-in-out infinite}
 @keyframes obSoundPulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 6px var(--t-glow)}}
 @media (max-width:639px){.chrome-sound{margin-left:auto;width:38px;height:38px}.chrome-sound+.mobile-search{margin-left:0}}
+/* Grand écran : le bouton est à droite de la ligne « Réglages » de la barre latérale (ocean-sound.js, lot A1). Rond de 40 px
+   (cible minimale) ; allumé, il garde sa couleur sans pulsation en boucle. */
+@media (min-width:960px){
+  html body.ocean-v2 .nav .sidebar-line>.chrome-sound{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:1px solid var(--t-line);border-radius:50%;background:var(--t-card);color:var(--t-ink2);animation:none;box-shadow:none}
+  html body.ocean-v2 .nav .sidebar-line>.chrome-sound.on{border-color:var(--t-acc);background:var(--t-acc);color:var(--t-acc-ink)}
+  html body.ocean-v2 .nav .sidebar-line>.chrome-sound svg{width:18px;height:18px}
+}
 
 /* ---------- Partage d'un spot ---------- */
 .hero-share{position:absolute;z-index:5;display:grid;place-items:center;border:0;border-radius:50%;background:color-mix(in srgb,var(--t-card) 92%,transparent);color:var(--t-deep);box-shadow:0 6px 16px color-mix(in srgb,var(--t-shadow) 18%,transparent);cursor:pointer;transition:scale .15s ease}

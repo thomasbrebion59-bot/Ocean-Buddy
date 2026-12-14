@@ -91,9 +91,20 @@
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'chrome-sound';
   button.addEventListener('click', toggle);
+  /* Un seul bouton, déplacé et jamais dupliqué (écouteur et aria-pressed conservés) : en grand écran (960 px et plus),
+     il est à droite de la ligne « Réglages » de la barre latérale (design.js) ; en dessous, dans la barre du haut, avant
+     la loupe, comme avant. */
   const chrome = document.querySelector('.app-chrome');
-  const anchor = chrome?.querySelector('.mobile-search');
-  if (chrome) chrome.insertBefore(button, anchor || chrome.lastChild);
+  const wide = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width:960px)') : null;
+  function place() {
+    const line = wide && wide.matches ? document.querySelector('.nav .sidebar-line') : null;
+    if (line) { if (button.parentElement !== line) line.append(button); return; }
+    if (!chrome) return;
+    const anchor = chrome.querySelector('.mobile-search');
+    if (button.parentElement !== chrome || (anchor && button.nextElementSibling !== anchor)) chrome.insertBefore(button, anchor || chrome.lastChild);
+  }
+  place();
+  if (wide) { if (wide.addEventListener) wide.addEventListener('change', place); else if (wide.addListener) wide.addListener(place); }
   function sync() {
     button.innerHTML = on ? ICON_ON : ICON_OFF;
     button.setAttribute('aria-pressed', String(on));

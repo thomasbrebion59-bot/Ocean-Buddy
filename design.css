@@ -22,12 +22,16 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.6px}svg{flex-shrink:0}
 .skip-link{position:fixed;top:-60px;left:20px;z-index:1000;background:var(--t-card);color:var(--ink);padding:10px 20px;border-radius:8px}.skip-link:focus{top:12px}
 .ocean-v2 .phone{display:block;width:100%;height:100dvh;background:var(--foam);border:0;box-shadow:none;overflow:hidden}
 .ambiance,.float-bubbles,.topbar .sky,.topbar .hwave,.notch,.nav-pill{display:none!important}
-.ocean-v2 .screen-wrap{height:calc(100dvh - 80px);margin-left:var(--sidebar);padding:0 var(--gutter) 44px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--t-line) transparent;outline:none}
+.ocean-v2 .screen-wrap{height:100dvh;margin-left:var(--sidebar);padding:24px var(--gutter) 44px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--t-line) transparent;outline:none}
 .screen-wrap::-webkit-scrollbar{display:block;width:5px}.screen-wrap::-webkit-scrollbar-thumb{background:var(--t-line);border-radius:6px}
 .ocean-v2 .screen{max-width:1240px;margin:0 auto;padding:0 0 32px;animation:fade .35s ease}
 .ocean-v2 .screen>*:not(.topbar):not(.float-bubbles):not(#worldPick):not(.detail-hero){max-width:none;margin-left:0;margin-right:0}
 .ocean-v2 .screen.sw-live{max-width:none}
-.app-chrome{height:80px;margin-left:var(--sidebar);padding:0 var(--gutter);display:flex;align-items:center;gap:28px;border-bottom:1px solid color-mix(in srgb,var(--t-line) 40%,transparent);background:var(--foam)}
+/* Pays et Voyages : 1440 px au plus (les photos font 1280 à 1600 px de large), centrés ; les autres écrans gardent 1240. */
+.ocean-v2 #pays,.ocean-v2 #trips{max-width:1440px}
+/* Grand écran : la barre du haut n’est plus une bande mais un calque transparent posé sur le contenu (seul « Retour » y reste ;
+   règles complètes dans ui-nav.css, « Coque en grand écran »). Téléphone et tablette : app-shell.css. */
+.app-chrome{position:fixed;top:16px;left:calc(var(--sidebar) + var(--gutter));right:var(--gutter);height:44px;margin:0;padding:0;display:flex;align-items:center;gap:12px;border:0;background:none}
 .chrome-title{flex:1;font-size:12px;color:var(--t-ink2);white-space:nowrap}.chrome-breadcrumb i{font-style:normal;margin:0 13px;color:color-mix(in srgb,var(--t-on-main) 86%,transparent)}.chrome-breadcrumb b{color:var(--t-ink);font-weight:600}
 .chrome-search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--t-card);border-radius:11px;padding:8px 12px;width:250px}
 .chrome-search svg{width:17px;height:17px;color:var(--t-ink2)}.chrome-search input{min-width:0;flex:1;border:0;background:none;outline:none;font-size:12px}.chrome-search kbd{font:12px var(--body);color:var(--t-ink2);background:var(--t-page);border-radius:4px;padding:0 5px}
@@ -188,7 +192,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.6px}svg{flex-shrink:0}
  .ocean-v2[data-screen=home] .fab{display:none}
  .ocean-v2 .isl-plate b{font-size:13px}.ocean-v2 .isl-n{font-size:10px}.ocean-v2 .isl-bar{margin:8px 0}
 }
-@media(min-width:960px) and (max-height:760px){.sidebar-brand{margin-bottom:28px}.sidebar-bottom{padding-top:20px}.ocean-v2 .nav .sidebar-poulpy{padding:16px 12px 12px;margin-bottom:14px}.sidebar-motto{margin-top:14px}}
+/* Barre latérale en grand écran : trois groupes et trois paliers de hauteur (820 et 730 px), dans ui-nav.css. */
 .mobile-poulpy{display:none}
 @media(max-width:959px){.ocean-v2 .fab{display:none}.mobile-poulpy{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--t-line);border-radius:50%;background:var(--t-page);padding:1px}.mobile-poulpy img{width:40px;height:40px;object-fit:contain}.ocean-v2 .chat-sheet{top:76px;bottom:auto;height:min(560px,calc(100dvh - 168px))}}
 @media(max-width:639px){.chrome-user{display:none}}

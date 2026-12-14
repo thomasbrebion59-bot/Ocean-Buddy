@@ -28,10 +28,12 @@
     if(button.classList.contains('active'))button.setAttribute('aria-current','page');
   });
   // Interface v2 : cinq entrées (Accueil, Explorer, Pays, Voyages, Profil), dans l’ordre d’index.html. Jeu et Défis s’ouvrent depuis Profil > Jouer.
-  nav.insertAdjacentHTML('beforeend', `<div class="sidebar-bottom"><button class="sidebar-poulpy" type="button"><img src="assets/poulpy/adulte/voyageur-160.webp" alt="" loading="lazy" decoding="async"><b>Une question ?</b><span>Poulpy est là pour toi.</span><i>Discuter avec Poulpy</i></button><button class="sidebar-settings" type="button">${icon('settings')} Réglages</button><button class="sidebar-user" type="button"><span class="user-initial"></span><span><b class="user-name"></b><small id="sidebarXp"></small></span></button><span class="sidebar-motto">Moins de traces. Plus de souvenirs.</span></div>`);
+  nav.insertAdjacentHTML('beforeend', `<div class="sidebar-bottom"><button class="sidebar-poulpy" type="button"><img src="assets/poulpy/adulte/voyageur-160.webp" alt="" loading="lazy" decoding="async"><b>Une question ?</b><span>Poulpy est là pour toi.</span><i>Discuter avec Poulpy</i></button><button class="sidebar-settings" type="button">${icon('settings')} Réglages</button><button class="sidebar-user" type="button"><span class="user-initial"></span><span><b class="user-name"></b><small id="sidebarXp"></small></span><svg class="sidebar-user-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><span class="sidebar-motto">Moins de traces. Plus de souvenirs.</span></div>`);
   $('.sidebar-poulpy').onclick = openChat;
   // Parle-nous (ordinateur seulement) : rangée en bas du menu, avec les Réglages ; le menu principal garde ses cinq entrées.
   {const c=$('.n-community',nav),s=$('.sidebar-settings',nav);if(c&&s){c.classList.add('sidebar-community');s.before(c);}}
+  /* Ligne « Réglages » : le bouton d’ambiance sonore s’y range à droite en grand écran (ocean-sound.js le déplace). */
+  {const s=$('.sidebar-settings',nav),line=document.createElement('div');line.classList.add('sidebar-line');s.before(line);line.append(s);}
   $('.sidebar-settings').onclick = openSettings;
   $('.sidebar-user').onclick = () => go('profile');
   const chrome = document.createElement('header');chrome.className='app-chrome';
@@ -76,7 +78,11 @@
       /* Jeu et Défis : écrans rattachés au Profil, qui reste l’entrée active (tabOf, app.js). */
       const selected=button.dataset.s===(page==='detail'?'spots':typeof tabOf==='function'?tabOf(page):page);
       if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
-    });identity();
+    });
+    /* Ligne du profil : même fond actif que les entrées sur le Profil, le Jeu et les Défis (tabOf, app.js). */
+    const user=$('.sidebar-user',nav),mine=(typeof tabOf==='function'?tabOf(page):page)==='profile';
+    if(user){if(mine)user.setAttribute('aria-current','page');else user.removeAttribute('aria-current');}
+    identity();
   });
   /* Interface v2 : Défis et Profil n’ont plus de grande affiche ni de sur-titre (en-têtes simples d’index.html). */
   const headings = {

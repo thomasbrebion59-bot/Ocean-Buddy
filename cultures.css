@@ -576,13 +576,21 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 @media(min-width:600px){.pays-grid,.pays-wait{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Téléphone : l’écran a sa recherche, la loupe ronde du haut s’efface (comme dans Explorer) et ne couvre pas le compteur. */
 @media(max-width:959px){body[data-screen=pays] .app-chrome .mobile-search{display:none!important}}
+/* Grand écran (lot A1 de la refonte, 14 déc. 2026). En-tête sur une ligne : titre et compte à gauche, recherche au centre
+   (480 px au plus), « Tour du monde » à droite ; filtres dessous (120 px au lieu de 191). Rangée de saison : cartes
+   entières, jamais coupées (trois sous 1200 px de fenêtre, quatre, cinq à partir de 1400 px de zone de contenu). */
 @media(min-width:960px){
-  .pays-top{padding-top:14px}
-  .pays-search{max-width:560px}
-  .pays-chips{margin:0;padding:0 0 2px;flex-wrap:wrap;overflow:visible}
-  .pays-rail{margin:0;padding:2px 0 12px;grid-auto-columns:340px}
+  .pays-top{grid-template-columns:auto minmax(0,480px) auto;justify-content:space-between;align-items:center;column-gap:24px;row-gap:16px;padding-top:0}
+  .pays-head{display:contents}
+  .pays-title{grid-column:1;grid-row:1}
+  .pays-search{grid-column:2;grid-row:1;max-width:none}
+  .pays-tour{grid-column:3;grid-row:1;justify-self:end}
+  .pays-chips{grid-column:1/-1;margin:0;padding:0 0 2px;flex-wrap:wrap;overflow:visible}
+  .pays-rail{margin:0;padding:2px 0 12px;gap:14px;grid-auto-columns:calc((100% - 42px)/4);scroll-padding-inline:0}
   .pays-grid,.pays-wait{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 }
+@media(min-width:960px) and (max-width:1199px){.pays-rail{grid-auto-columns:calc((100% - 28px)/3)}}
+@media(min-width:1628px){.pays-rail{grid-auto-columns:calc((100% - 56px)/5)}}
 @media(prefers-reduced-motion:reduce){:is(.pays-big,.pays-card){transition:none}:is(.pays-big,.pays-card):active{transform:none}}
 .reduce-motion :is(.pays-big,.pays-card){transition:none}
 .reduce-motion :is(.pays-big,.pays-card):active{transform:none}
