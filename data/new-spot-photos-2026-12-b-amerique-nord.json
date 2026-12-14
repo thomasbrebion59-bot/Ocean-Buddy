@@ -1,0 +1,122 @@
+{
+ "babybeach": {
+  "file": "Baby Beach.jpg",
+  "src": "assets/spots/babybeach.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Baby_Beach.jpg",
+  "author": "Rick Zwart (Rickzwart)",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Baby_Beach.jpg/1280px-Baby_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 960,
+  "thumb": "assets/spots/thumbs/babybeach.webp"
+ },
+ "groteknip": {
+  "file": "Grote Knip Kenepa Grandi beach (34933031995).jpg",
+  "src": "assets/spots/groteknip.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Grote_Knip_Kenepa_Grandi_beach_(34933031995).jpg",
+  "author": "dronepicr",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Grote_Knip_Kenepa_Grandi_beach_%2834933031995%29.jpg/1280px-Grote_Knip_Kenepa_Grandi_beach_%2834933031995%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 719,
+  "thumb": "assets/spots/thumbs/groteknip.webp"
+ },
+ "buckisland": {
+  "file": "Line1501 - Flickr - NOAA Photo Library.jpg",
+  "src": "assets/spots/buckisland.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Line1501_-_Flickr_-_NOAA_Photo_Library.jpg",
+  "author": "Sean Linehan, NOAA, NGS, Remote Sensing",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Line1501_-_Flickr_-_NOAA_Photo_Library.jpg/1280px-Line1501_-_Flickr_-_NOAA_Photo_Library.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 832,
+  "thumb": "assets/spots/thumbs/buckisland.webp"
+ },
+ "kleinbonaire": {
+  "file": "Klein Bonaire Strand (34769026072).jpg",
+  "src": "assets/spots/kleinbonaire.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Klein_Bonaire_Strand_(34769026072).jpg",
+  "author": "dronepicr",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Klein_Bonaire_Strand_%2834769026072%29.jpg/1280px-Klein_Bonaire_Strand_%2834769026072%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 719,
+  "thumb": "assets/spots/thumbs/kleinbonaire.webp"
+ },
+ "scottshead": {
+  "file": "Scotts Head Dominica.JPG",
+  "src": "assets/spots/scottshead.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Scotts_Head_Dominica.JPG",
+  "author": "Aneil Lutchman",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Scotts_Head_Dominica.JPG/1280px-Scotts_Head_Dominica.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 649,
+  "thumb": "assets/spots/thumbs/scottshead.webp"
+ },
+ "grandansegrenada": {
+  "file": "Grenada (Grand Anse Beach) 2.JPG",
+  "src": "assets/spots/grandansegrenada.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Grenada_(Grand_Anse_Beach)_2.JPG",
+  "author": "dpursoo",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Grenada_%28Grand_Anse_Beach%29_2.JPG/1280px-Grenada_%28Grand_Anse_Beach%29_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 683,
+  "thumb": "assets/spots/thumbs/grandansegrenada.webp"
+ },
+ "laughingbird": {
+  "file": "Laughing Bird Caye, Belize.jpg",
+  "src": "assets/spots/laughingbird.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Laughing_Bird_Caye,_Belize.jpg",
+  "author": "satanoid",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Laughing_Bird_Caye%2C_Belize.jpg/1280px-Laughing_Bird_Caye%2C_Belize.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 960,
+  "thumb": "assets/spots/thumbs/laughingbird.webp"
+ },
+ "cayoscochinos": {
+  "file": "Cayos Cochinos 2023 01.jpg",
+  "src": "assets/spots/cayoscochinos.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Cayos_Cochinos_2023_01.jpg",
+  "author": "Vaido Otsar",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Cayos_Cochinos_2023_01.jpg/1280px-Cayos_Cochinos_2023_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 853,
+  "thumb": "assets/spots/thumbs/cayoscochinos.webp"
+ },
+ "semucchampey": {
+  "file": "Semuc Champey, Guatemala.jpg",
+  "src": "assets/spots/semucchampey.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Semuc_Champey,_Guatemala.jpg",
+  "author": "Christopher Crouzet",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Semuc_Champey%2C_Guatemala.jpg/1280px-Semuc_Champey%2C_Guatemala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 720,
+  "thumb": "assets/spots/thumbs/semucchampey.webp"
+ },
+ "littlecorn": {
+  "file": "Little Corn Island.JPG",
+  "src": "assets/spots/littlecorn.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Little_Corn_Island.JPG",
+  "author": "Jagal",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Little_Corn_Island.JPG/1280px-Little_Corn_Island.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 960,
+  "thumb": "assets/spots/thumbs/littlecorn.webp"
+ }
+}

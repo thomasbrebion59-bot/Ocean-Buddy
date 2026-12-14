@@ -136,8 +136,12 @@ test('page : feuille de style et scripts chargés dans l’ordre, crochet unique
   assert.match(html,/<link rel="stylesheet" href="contrib\.css/);
   assert.match(html,/<link rel="stylesheet" href="avis\.css/,'la feuille reprend le cadre d’avis.css');
   const c=code('community.js');
-  assert.equal((c.match(/OceanContrib/g)||[]).length,1);
+  /* Trois crochets seulement : la fiche (mountSpot), et dans Parle-nous les lignes « Proposer un spot » et « Mes propositions »
+     (proposer.js : deux lectures du module, le clic sur chaque ligne, le drapeau qui change). */
+  assert.equal((c.match(/OceanContrib/g)||[]).length,6);
   assert.match(c,/try\{window\.OceanContrib\?\.mountSpot\(id,box\);\}catch/);
+  assert.match(c,/const C=window\.OceanContrib,PM=window\.OceanPropositionsModel;/);
+  assert.match(c,/if\(p\)\{window\.OceanContrib\?\.proposerSpot\?\.\(p\);return;\}/);
   assert.ok(!code('app.js').includes('OceanContrib'),'aucun crochet dans app.js');
   const css=read('contrib.css');
   assert.ok(css.startsWith('/* @creme-tokens */'));
@@ -150,10 +154,12 @@ test('app iPhone : liste fermée des chemins, paramètres seulement pour lire le
   assert.ok(a&&q&&f);
   const ok=vm.runInNewContext(`const ACCOUNT_PATH=${a[1]},APPORTS_QUERY=${q[1]};${f[0]};accountPathOk`);
   for(const p of ['/health','/me','/sync/pull','/account','/account/export','/auth/otp/request','/apports','/apports/etat','/apports/miens','/apports/retirer','/apports/merci','/apports/signaler','/blocages',
+    '/propositions','/propositions/etat','/propositions/miennes','/propositions/retirer',
     '/apports?spot=hossegor','/apports?spot=hossegor&type=info','/apports?spot=hossegor&apres=c_0123456789abcdef&n=10','/profil/moi'])assert.equal(ok(p),true,p);
   for(const p of ['/moderation','/moderation/page','/apports/publier','/apports/','/apports?','/apports?spot=','/apports?spot=a b','/apports?spot=a&x=1','/apports?spot=../etat','/apports?spot=a%2F..','/apports/etat?spot=a','/me?x=1',
     '/account?spot=a','/apports?spot=a&type=b&apres=c&n=1&n=2','//evil.example/apports','/apports#x',null,undefined,42,'/questions',
-    '/profil','/profil/','/profil/moi/','/profil/moi?x=1','/profil?pseudo=Lea_surf','/profil/public','/profil/moix','/retours','/retours/photos'])assert.equal(ok(p),false,String(p));
+    '/profil','/profil/','/profil/moi/','/profil/moi?x=1','/profil?pseudo=Lea_surf','/profil/public','/profil/moix','/retours','/retours/photos',
+    '/propositions/retenues','/propositions/','/propositions/etat?x=1','/propositions?pays=maroc','/propositions/mienne','/propositions/miennes/'])assert.equal(ok(p),false,String(p));
   /* La méthode passe telle quelle à la requête native : PUT /profil/moi part avec son corps JSON. */
   assert.match(src,/async function accountRequest\(path,\{method='GET',body\}=\{\}\)/);
   assert.match(src,/CapacitorHttp\.request\(\{url:ACCOUNT_API\+path,method,headers,data,/);

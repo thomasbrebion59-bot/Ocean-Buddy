@@ -141,6 +141,49 @@ temps nommée dont `timeline` vaut `null`.
   plutôt que de montrer une plage voisine. Il reste 52 spots sans photo dans le catalogue.
 - Wikimedia limite les requêtes (erreur 429) : une requête toutes les 3 secondes, jamais en rafale.
 
+## Fait le 14 décembre : 99 spots de plus (873), dont 18 au Maroc
+
+Demande du fondateur : des personnes se plaignent du manque de spots, au Maroc d'abord. Le catalogue passe de 774 à
+873 spots, tous dans des pays déjà présents (118 pays, aucun nouveau) : Maroc 13 → 31, Europe hors France 19,
+Asie 17, Afrique et Moyen-Orient 15, Amérique du Nord et Caraïbes 15, Amérique du Sud et Océanie 15. 69 des 99 fiches
+ont une photo Wikimedia Commons du lieu même (817 photos au total) ; les 30 autres n'en ont pas, faute d'image libre
+qui montre bien le lieu.
+
+- Fichiers : `data/new-spots-2026-12-b-<zone>.cjs`, `data/new-spot-photos-2026-12-b-<zone>.json`,
+  `data/sources/new-spots-2026-12-b-<zone>.md` (six zones : `maroc`, `europe`, `asie`, `afrique`, `amerique-nord`,
+  `sud-oceanie`). Même édition `catalogue-2026-12` que les lots « Noël au soleil » : les fiches portent « Nouveau ».
+- Règle de recherche : aucun fait sans page lue le 14 décembre 2026, source nommée dans la phrase, niveau « variable »
+  quand aucune source ne le donne, phrase prudente quand la surveillance n'est décrite nulle part. Les pages lues et les
+  lieux écartés (avec la raison) sont dans les fichiers de sources. Zones déconseillées par France Diplomatie écartées
+  (Jordanie, Israël, Venezuela, côte de l'Équateur, nord du Kenya, Cabo Delgado…).
+- Climat et accès : `scripts/fetch-climate.py`, `scripts/fetch-access.py`, puis `build-climate.py --only … --merge` et
+  `build-access.py --only … --merge` (notice : `docs/climat-nouveaux-spots.md`). Les scripts de téléchargement de novembre
+  n'avaient pas été gardés ; ils sont recréés et vérifiés sur 36 spots existants. La faune (« Observé ici ») n'est pas
+  calculée pour ces 99 fiches : `build-wildlife.py` ne sait pas ajouter sans tout reconstruire.
+- Pièges rencontrés, à connaître pour le prochain lot :
+  - Poulpy fait un mot-clé de chaque identifiant, de chaque partie de nom (autour d'un tiret) et de chaque partie de
+    région. Un mot courant devient alors un lieu : « Salé » (sale), « Quemado » (quemado, brûlé en espagnol), « Cuesta
+    del Viento » (cuesta), « Baby Beach », « Sharp Island », « Doctor's Cave », « Grand Caïman », « Vase Rock ».
+    D'où des noms entre parenthèses plutôt qu'avec un tiret, l'identifiant `playaquemado` et la région « Rabat-Salé ».
+    Un nom déjà porté par un autre spot rend aussi ce lieu ambigu (« Dakhla », « Sabang », « Soufrière », « Santiago »).
+  - `tests/catalog-advice.test.js` refuse « sans danger », « sans risque », « garanti » et le mot « obligatoire » sans
+    entrée dans `data/sources`. `tests/danger-icons.test.js` exige un pictogramme connu pour chaque ligne de danger
+    (l'emoji sert de clé : 🏊 surveillance, 🏥 secours éloignés, 🦠 pollution, 🥾 marche, 🌙 visibilité…).
+  - Le schéma de sécurité « passe » s'affiche pour une plongée dont un danger contient le mot « courant » : ne pas
+    l'écrire dans une phrase qui dit qu'aucune source ne décrit les courants.
+  - Le guide des pays (`data/country-guide.json`) doit avoir une section par famille de sports du pays : ajouter une
+    plongée dans un pays pilote (Maroc, Inde, Égypte…) demande d'écrire sa section.
+
+## État en ligne au 14 décembre au soir
+
+- Site (Cloudflare Pages, https://oceanbuddy.app/ et https://ocean-buddy.pages.dev/) : déployé depuis `motion-plus`
+  b3d525fe (873 spots, lot 4 des contributions fusionné mais fermé). Déploiement précédent : a3e0bd9a (12 décembre).
+  Un aperçu reste à https://apercu-14-dec.ocean-buddy.pages.dev/.
+- `main`, GitHub Pages et `app-update/` : inchangés (2ca71fd9). Les apps installées ne reçoivent donc pas encore ces
+  changements : la mise à jour à distance et l'envoi à Apple attendent l'accord du fondateur.
+- Le Worker `ob-api` n'est pas déployé : `/api/v1/apports/etat` et `/api/v1/propositions/etat` répondent 404, et les
+  écrans de contribution ne s'affichent pas. C'est voulu.
+
 ## Fait le 13 décembre : la recherche d'Explorer propose les catégories
 
 Taper « lagon », « plongée », « île », « débuter », « froid » ou « légende » (aussi en anglais et en espagnol) affiche

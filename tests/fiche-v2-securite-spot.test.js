@@ -91,7 +91,7 @@ test('À surveiller : le danger principal, déjà en tête de l’onglet, n’es
   assert.equal(F.mainDanger({ dangers: [], carnet: { dangers: [['🌀', 'Courants.']] } }).text, 'Courants.');
 });
 
-test('À surveiller, sur les 774 vrais spots : chaque phrase de danger est lisible à l’écran, et aucune famille n’est inventée', () => {
+test('À surveiller, sur les 873 vrais spots : chaque phrase de danger est lisible à l’écran, et aucune famille n’est inventée', () => {
   const vm = require('node:vm');
   const start = app.indexOf('var DANGER_FAMILY'), end = app.indexOf('/* Fin du bloc des dangers.');
   const ctx = { window: {} };
@@ -99,7 +99,7 @@ test('À surveiller, sur les 774 vrais spots : chaque phrase de danger est lisib
   vm.runInNewContext(read('app.js').slice(app.indexOf('function esc('), app.indexOf('\n', app.indexOf('function esc('))) + app.slice(start, end) + ';this.line=dangerLine;this.K=dangerSureKey;', ctx);
   const F = require('../spot-fit-model.js');
   const catalog = JSON.parse(read('data/catalog.json'));
-  assert.equal(catalog.length, 774);
+  assert.equal(catalog.length, 873);
   /* Classes qui cachent un texte (design.css .sr-only, attributs) : jamais sur une phrase de danger. */
   const hides = /\b(sr-only|visually-hidden)\b|\shidden[\s>=]|aria-hidden="true"[^>]*>[^<]*$|display:none|width:1px|height:1px/;
   const allCss = noComments(css + read('design.css') + read('polish.css') + read('replis.css'));

@@ -25,6 +25,7 @@ import { routesMcp } from "./mcp.js";
 import { configCommunaute, tablesCommunaute } from "./communaute.js";
 import { routesQuestions } from "./questions.js";
 import { routesApports } from "./apports.js";
+import { routesPropositions } from "./propositions.js";
 import { routesPepites, recalculerGardien, gardienDe, mercisPepitesRecus } from "./pepites.js";
 import { routesTribus } from "./tribus.js";
 import { routesVerdicts, rafraichirVerdicts, CRON_VERDICTS } from "./verdicts.js";
@@ -567,6 +568,8 @@ const ROUTES = {
   ...MCP,
   ...routesQuestions(OUTILS),
   ...routesApports(OUTILS),
+  // « Proposer un spot » (src/propositions.js, PROPOSITIONS-CONTRAT.md) : jamais public, jamais ajouté seul au catalogue.
+  ...routesPropositions(OUTILS),
   ...routesPepites(OUTILS),
   ...routesTribus(OUTILS),
   // DSA : exposé des motifs des décisions qui me visent (art. 17), suivi de mes signalements (art. 16) : src/motifs.js.

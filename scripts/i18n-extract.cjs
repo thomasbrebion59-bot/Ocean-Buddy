@@ -12,6 +12,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SKIP_JS = new Set([
   'i18n.js', 'sw.js', 'photo-catalog.js', 'community-config.js', 'poulpy-config.js',
+  'i18n-dict.js', // relais de i18n.js (écrit la balise du dictionnaire) : aucun texte affiché
   'community 2.js',
   'cultures-model.js', // modèle pur : messages de validation (build-cultures) et mots de comparaison, jamais affichés
 ]);

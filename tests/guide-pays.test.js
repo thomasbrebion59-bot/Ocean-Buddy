@@ -184,7 +184,7 @@ test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « E
   }
   const inde = withG.pageHTML('Inde');
   /* Haut : grande photo, nom, nombre de spots, langues ; plus de sur-titre en capitales. */
-  assert.match(inde, /<h1 id="cultTitle" translate="no" data-no-i18n>Inde<\/h1>\s*<p class="cult-count">.*<span>8 spots<\/span><\/p>\s*<p class="cult-langs"/);
+  assert.match(inde, /<h1 id="cultTitle" translate="no" data-no-i18n>Inde<\/h1>\s*<p class="cult-count">.*<span>9 spots<\/span><\/p>\s*<p class="cult-langs"/);
   assert.doesNotMatch(inde, /cult-kicker|Tour du monde des cultures/);
   /* En bref : quatre tuiles, un ou deux mots tirés du fait sourcé ; le fait entier et sa source au toucher. */
   assert.match(inde, /<h2 class="cg-h" id="cgBriefTitle">En bref<\/h2><div class="cg-tiles" style="--n:4">/);
@@ -200,7 +200,7 @@ test('la page d’un pays sans guide ne change pas ; un pays du guide gagne « E
   assert.ok((brief.match(/<a class="cult-src" href="https:/g) || []).length >= 4);
   /* Les sports : une carte photo par famille présente (jamais vide), le détail dans sa page. */
   assert.equal((inde.match(/class="cg-card" data-cg-open="sport:/g) || []).length, 2);
-  assert.match(inde, /data-cg-open="sport:surf">.*?<b translate="no" data-no-i18n>Le surf en Inde<\/b><small>3 spots<\/small><small class="cg-when" data-cg-when="surf"/);
+  assert.match(inde, /data-cg-open="sport:surf">.*?<b translate="no" data-no-i18n>Le surf en Inde<\/b><small>4 spots<\/small><small class="cg-when" data-cg-when="surf"/);
   assert.doesNotMatch(inde, /sport:vent/, 'pas de carte vide');
   assert.doesNotMatch(inde, /class="cg-story"|class="cg-tips"/, 'histoire et conseils derrière un geste');
   const surf = withG.sportPage('Inde', 'surf');

@@ -76,6 +76,14 @@ test('compte natif : connexion par code, jetons au Trousseau seulement, Bearer e
  await M.account.request('/auth/logout',{method:'POST',body:{}});assert.equal(kc.store,null);
  await assert.rejects(M.account.request('/sync/../../admin'),e=>e.code==='not_found');
 });
+test('compte natif : un texte refusé (422) garde sa raison et le champ visé, filtrés par la liste du serveur',async()=>{
+ const kc=keychain();kc.store={access:'a',refresh:'r'};
+ const http=accountHttp({'POST /propositions':o=>o.data.nom==='x'?{status:422,data:{error:'texte_refuse',raison:'court',champ:'nom'}}:{status:422,data:{error:'texte_refuse',raison:'court',champ:'Nom<b>'}}});
+ const a=await native({oceanbuddy_v1:'{}'},{},{plugins:['OceanAccount'],registerPlugin:()=>kc,http:{...http,get:async()=>({status:404,data:''})}});
+ const M=a.context.OceanMobile;
+ await assert.rejects(M.account.request('/propositions',{method:'POST',body:{nom:'x'}}),e=>e.status===422&&e.code==='texte_refuse'&&e.raison==='court'&&e.champ==='nom');
+ await assert.rejects(M.account.request('/propositions',{method:'POST',body:{nom:'y'}}),e=>e.raison==='court'&&e.champ===undefined);
+});
 test('compte natif : rafraîchissement avec le jeton du Trousseau, oubli si refusé, déconnexion même hors ligne, suppression',async()=>{
  const kc=keychain();kc.store={access:'old-access',refresh:'rt-1'};let refreshOk=true,offline=false;
  const http=accountHttp({'POST /auth/refresh':o=>refreshOk?{status:200,data:{access_token:'new-access',refresh_token:'rt-2',expires_in:3600}}:{status:401,data:{error:'invalid_refresh'}},

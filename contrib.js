@@ -40,7 +40,7 @@
   async function raw(method,path,body){
     if(NATIVE){
       try{return {status:200,data:await MOB.account.request(path,{method,body})};}
-      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{})}:null};}
+      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{}),...(typeof e.champ==='string'&&/^[a-z_]{1,20}$/.test(e.champ)?{champ:e.champ}:{})}:null};}
     }
     try{
       const opts={method,credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json','x-ob-csrf':'1'},body:body===undefined?undefined:JSON.stringify(body)};
@@ -479,5 +479,20 @@
     }
   });
 
-  window.OceanContrib={mountSpot,possible};
+  /* Avant d’écrire ailleurs que sur une fiche (« Proposer un spot », proposer.js) : même règle que « Contribuer », le profil
+     public est demandé une fois par visite ; il manque ou les règles ont changé : sa feuille d’abord, puis la suite. */
+  async function avecProfil(suite,bouton){
+    if(!P||profilDemande)return suite();
+    if(bouton&&bouton.getAttribute('aria-busy')==='true')return;
+    bouton?.setAttribute('aria-busy','true');
+    const lu=await lireProfil();
+    bouton?.removeAttribute('aria-busy');
+    if(lu.etat!=='passager')profilDemande=true;
+    if(P.aDemander(lu))return ouvrirProfil(lu,suite);
+    suite();
+  }
+  /* Outils partagés avec proposer.js : le même cadre de feuille, les mêmes appels, le même profil public. */
+  const outils=Object.freeze({raw,api,passager,frame,fermer,ouverte:()=>wrap,radios,radio,IC,esc,o,NO,reduced,dire,octets,
+    profil:()=>P,lireProfil,ouvrirProfil,avecProfil});
+  window.OceanContrib={mountSpot,possible,outils};
 })();
