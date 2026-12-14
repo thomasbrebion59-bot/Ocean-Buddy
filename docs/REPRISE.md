@@ -112,6 +112,19 @@ temps nommée dont `timeline` vaut `null`.
   `ui-accueil.css` : la première colonne devient `display:contents`, l'ordre du document ne change pas).
 - Onglet « Le coin » sur ordinateur : la carte « Ici, on vit comme ça » prend toute la largeur, photo à gauche.
 
+## Fait le 14 décembre : cinq photos pour quatre pays qui n'en avaient pas
+
+- Chuuk (épave du Fujikawa Maru), Yap, Munseom (Corée du Sud), Velika Plaža (Monténégro), Arta Plage (Djibouti) :
+  photos Wikimedia Commons sous licence libre, légende, crédit, vignette, pages du site refaites. 722 photos.
+- Méthode : `photo` dans `data/catalog.json` (taille exacte de la vignette Commons à 1280 px), puis
+  `scripts/fetch-spot-photos.py <id…>`, `build_photo_variants.py`, `build-ai-catalog.cjs`, `build_photo_catalog.py`,
+  `build-photo-scores.py`, `build-photo-sky.py`, `build-seo.cjs`, `i18n-extract.cjs`, traductions (légende, nom de
+  l'auteur à l'identique, compteur « N photographies locales »), `i18n-build.cjs`, `version-assets.py`.
+  `build_photo_variants.py` réécrit parfois des vignettes sans rapport : les remettre avec `git checkout`.
+- Pas de photo qui montre vraiment le lieu pour Bureh (Sierra Leone) ni Jukdo (Corée du Sud) : laissés sans photo
+  plutôt que de montrer une plage voisine. Il reste 52 spots sans photo dans le catalogue.
+- Wikimedia limite les requêtes (erreur 429) : une requête toutes les 3 secondes, jamais en rafale.
+
 ## Fait le 13 décembre : la recherche d'Explorer propose les catégories
 
 Taper « lagon », « plongée », « île », « débuter », « froid » ou « légende » (aussi en anglais et en espagnol) affiche

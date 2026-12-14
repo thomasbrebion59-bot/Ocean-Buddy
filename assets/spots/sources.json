@@ -6159,6 +6159,19 @@
     "height": 720,
     "thumb": "assets/spots/thumbs/viganj.webp"
   },
+  "ulcinj": {
+    "file": "Ulcinj - Imperial Beach - panoramio.jpg",
+    "src": "assets/spots/ulcinj.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ulcinj_-_Imperial_Beach_-_panoramio.jpg",
+    "author": "krysi@",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Ulcinj_-_Imperial_Beach_-_panoramio.jpg/1280px-Ulcinj_-_Imperial_Beach_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 752,
+    "thumb": "assets/spots/thumbs/ulcinj.webp",
+    "caption": "Velika Plaža à Ulcinj, secteur Imperial Beach."
+  },
   "capegreco": {
     "file": "Cape Greco view 3.jpg",
     "src": "assets/spots/capegreco.webp",
@@ -6842,6 +6855,19 @@
     "height": 720,
     "thumb": "assets/spots/thumbs/yoshino.webp"
   },
+  "munseom": {
+    "file": "Nomura jellyfish 2009 Korea b.jpg",
+    "src": "assets/spots/munseom.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Nomura_jellyfish_2009_Korea_b.jpg",
+    "author": "Janne Hellsten",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Nomura_jellyfish_2009_Korea_b.jpg/1280px-Nomura_jellyfish_2009_Korea_b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/munseom.webp",
+    "caption": "Une méduse de Nomura croisée en plongée à Little Munseom, au large de Seogwipo."
+  },
   "hoihawan": {
     "file": "HK HoiHaWan.JPG",
     "src": "assets/spots/hoihawan.webp",
@@ -7138,6 +7164,32 @@
     "width": 1280,
     "height": 853,
     "thumb": "assets/spots/thumbs/muri.webp"
+  },
+  "chuuk": {
+    "file": "DSC08299 - Fujikawa.jpg",
+    "src": "assets/spots/chuuk.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:DSC08299_-_Fujikawa.jpg",
+    "author": "montereydiver",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/DSC08299_-_Fujikawa.jpg/1280px-DSC08299_-_Fujikawa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 853,
+    "thumb": "assets/spots/thumbs/chuuk.webp",
+    "caption": "Un canon du Fujikawa Maru couvert de coraux, dans le lagon de Chuuk."
+  },
+  "yap": {
+    "file": "500px photo (40241254).jpeg",
+    "src": "assets/spots/yap.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:500px_photo_(40241254).jpeg",
+    "author": "Jeff Hemminger",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/500px_photo_%2840241254%29.jpeg/1280px-500px_photo_%2840241254%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/yap.webp",
+    "caption": "Un banc de poissons-perroquets sur le récif de Yap."
   },
   "germanchannel": {
     "file": "Manta in German Channel Palau (12672994784).jpg",
@@ -8235,6 +8287,19 @@
     "width": 1280,
     "height": 960,
     "thumb": "assets/spots/thumbs/agadir.webp"
+  },
+  "artaplage": {
+    "file": "De koron à Arta plage, Djibouti.jpg",
+    "src": "assets/spots/artaplage.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:De_koron_à_Arta_plage,_Djibouti.jpg",
+    "author": "Clovis conchou",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/De_koron_%C3%A0_Arta_plage%2C_Djibouti.jpg/1280px-De_koron_%C3%A0_Arta_plage%2C_Djibouti.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 720,
+    "thumb": "assets/spots/thumbs/artaplage.webp",
+    "caption": "Les collines arides que traverse la piste d’Arta Plage."
   },
   "bandarkhayran": {
     "file": "Bandar Khayran, Muscat, Sultanate of Oman.jpg",
