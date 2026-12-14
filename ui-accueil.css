@@ -644,3 +644,24 @@ body.ocean-v2[data-screen="home"].is-offline .app-chrome::after{content:none}
 .ocean-v2 .ac-type .ac-pays-tx>small{font:600 13px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 86%,transparent)}
 .ocean-v2 .ac-type-ic{left:10px;top:10px;justify-content:center;width:38px;height:38px;padding:0;border-radius:50%}
 .ocean-v2 .ac-type-ic>img{display:block;width:24px;height:24px}
+
+/* ---------- Ordinateur : les deux colonnes s'équilibrent (14 décembre 2026) ----------
+   La colonne de gauche (cinq rubriques) était bien plus haute que celle de droite : en bas de l'accueil, la moitié
+   droite de l'écran restait vide. « Envies du moment » et « Les pays à découvrir » prennent maintenant toute la
+   largeur sous les deux colonnes, leurs cartes à la bonne taille. La première colonne se fond dans la grille
+   (display:contents) ; la quatrième rangée, élastique, absorbe l'écart si la colonne de droite est la plus haute.
+   L'ordre du document ne change pas : le téléphone, la tablette et le lecteur d'écran lisent la même suite. */
+@media(min-width:960px){
+  .ocean-v2 #home .hf-feed{grid-template-rows:auto auto auto minmax(0,1fr)}
+  .ocean-v2 #home .hf-feed>.ac-col:has(>.ac-month){display:contents}
+  .ocean-v2 #home .hf-feed>.ac-col>.ac-mine{grid-column:1;grid-row:1}
+  .ocean-v2 #home .hf-feed>.ac-col>.ac-good{grid-column:1;grid-row:2}
+  .ocean-v2 #home .hf-feed>.ac-col>.ac-month{grid-column:1;grid-row:3}
+  .ocean-v2 #home .hf-feed>.ac-col:has(>.ac-month)~.ac-col{grid-column:2;grid-row:1/span 4}
+  .ocean-v2 #home .hf-feed>.ac-col>.ac-types{grid-column:1/-1;grid-row:5}
+  .ocean-v2 #home .hf-feed>.ac-col>.ac-pays-sec{grid-column:1/-1;grid-row:6}
+  /* Largeur minimale : sur un petit ordinateur, les titres tiennent et la rangée défile. */
+  .ocean-v2 #home .ac-types-row{grid-auto-columns:max(152px,calc((100% - 60px) / 6));gap:12px}
+  .ocean-v2 #home .ac-types .ac-type{height:212px}
+  .ocean-v2 #home .ac-pays-sec .ac-pays-row{grid-auto-columns:max(236px,calc((100% - 40px) / 4.3))}
+}
