@@ -92,6 +92,16 @@ if trips.exists() and seasons.exists():
         trips.write_text(stamped, encoding='utf-8')
         print('Version de la table des saisons mise à jour.')
 
+# « Ton année d'océan » : trois fichiers chargés à la demande par trips.js, estampillés ensemble.
+year_files = [root / 'annee-model.js', root / 'annee.js', root / 'annee.css']
+if trips.exists() and all(f.exists() for f in year_files):
+    code = trips.read_text(encoding='utf-8')
+    digest = hashlib.sha256(b''.join(f.read_bytes() for f in year_files)).hexdigest()[:12]
+    stamped = re.sub(r"const YEAR_V='[^']*';", f"const YEAR_V='{digest}';", code, count=1)
+    if stamped != code:
+        trips.write_text(stamped, encoding='utf-8')
+        print('Version du bilan annuel mise à jour.')
+
 original = page.read_text()
 updated = re.sub(r'(src|href)="([^"?#]+\.(?:css|js))(?:\?v=[^"]+)?"', version, original)
 if updated != original:

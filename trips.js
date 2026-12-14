@@ -57,6 +57,21 @@
     seasonLoad=Promise.all([table,lite]).then(()=>{if(!seasonTable)seasonLoad=null;});
     return seasonLoad;
   }
+  /* « Ton année d’océan » (annee.js) : du 10 décembre au 15 janvier, une entrée en tête de la liste des voyages.
+     Les trois fichiers ne sont demandés que dans cette fenêtre : aucun coût le reste de l’année. */
+  const YEAR_V='21b081cb5dc3';
+  let yearLoad=null;
+  const yearOpen=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11&&day>=10||m===0&&day<=15;};
+  function loadYear(){
+    if(window.OceanYear)return Promise.resolve();
+    if(!yearLoad)yearLoad=new Promise(done=>{
+      const css=document.createElement('link');css.rel='stylesheet';css.href='annee.css?v='+YEAR_V;document.head.appendChild(css);
+      const add=(src,next)=>{const tag=document.createElement('script');tag.src=src+'?v='+YEAR_V;tag.onload=next;tag.onerror=()=>{yearLoad=null;done();};document.head.appendChild(tag);};
+      add('annee-model.js',()=>add('annee.js',done));
+    });
+    return yearLoad;
+  }
+  const yearSlot=()=>yearOpen()?`<div id="tripYear">${window.OceanYear?OceanYear.entryHtml():''}</div>`:'';
   const stepSeason=s=>{const p=spot(s.spotId);if(!p||!seasonTable)return null;const pick=M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id));return pick?{...pick,spot:p}:null;};
   /* Mois au meilleur niveau de l’année mais hors des meilleurs mois (surf et vent : la fiche dit « hors pleine saison »). */
   const offPeak=(e,m)=>{const L=e.levels[m],top=Math.max(-1,...e.levels.filter(v=>v!=null));return L!=null&&L===top&&e.best.length>0&&!e.best.includes(m);};
@@ -254,7 +269,7 @@
     const t=current(),saved=active();
     $('#trips').classList.toggle('has-trip',!!t);$('#trips').classList.toggle('has-saved',saved.length>0);
     /* Voyage ouvert : la rangée des voyages (pour passer de l’un à l’autre) et « Nouveau voyage ». Liste : les cartes suffisent. */
-    $('#tripContent').innerHTML=`${t?'':'<h1 class="tv-h1">Voyages</h1>'}${loadError?`<p class="trip-error" role="alert">${loadError}</p>`:''}
+    $('#tripContent').innerHTML=`${t?'':'<h1 class="tv-h1">Voyages</h1>'+yearSlot()}${loadError?`<p class="trip-error" role="alert">${loadError}</p>`:''}
       ${t&&saved.length?`<div class="trip-switch"><button data-action="overview">Mes voyages <b>${saved.length}</b></button>${saved.map(x=>`<button class="${x.id===selected?'active':''}" data-action="select" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="trip-switch-new" data-action="new">${I.plus}<span>Nouveau voyage</span></button></div>`:''}
       ${t?tripDetail(t):overview(saved)}
       <p class="trip-storage">${loadError?'':I.check+' Ton carnet est enregistré sur cet appareil.'} <a href="photos.html" target="_blank" rel="noopener">Crédits photos</a></p>`;
@@ -264,6 +279,7 @@
     if(t)window.OceanSpotGuide?.fillTrip(t);
     if(t&&t.steps.length&&!seasonTable)loadSeason().then(()=>{if(seasonTable&&current()?.id===t.id){refreshSeason(true);refreshLive();}});
     if(t)arriveTrip();else enliven();
+    if(!t&&yearOpen()&&!window.OceanYear)loadYear().then(()=>{const slot=$('#tripYear');if(slot&&window.OceanYear&&!slot.firstChild)slot.innerHTML=OceanYear.entryHtml();});
   }
   /* Vie de « Mes voyages », à l’arrivée sur l’écran seulement (pas à chaque nouveau rendu) : les cartes puis les idées
      entrent l’une après l’autre, la barre « Avant de partir » se remplit, l’itinéraire des ronds se trace d’étape en
@@ -470,6 +486,7 @@
     if(a==='select'){window.OceanNavigation?.begin();selected=id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}
     if(a==='add')picker();
     if(a==='share')shareTrip(current());
+    if(a==='year')loadSeason().then(()=>window.OceanYear?.open());
     if(a==='example'){const x=ideas[0];try{const next=M.create({name:tr(x.name),destination:tr(x.destination)},x.spots,{sport:x.sport,example:true});window.OceanNavigation?.begin();if(persist([...trips,next])){selected=next.id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}}catch(err){toast(err.message)}}
     if(a==='season-month'){seasonMonth=+b.dataset.month;refreshSeason(false);}
     if(a==='ready'){const n=b.dataset.next;if(n==='steps')picker();else if(n==='dates')editor(current());else{const el=n==='stay'?$('#tripStay'):n==='transport'?$('#tripTransport'):$('#tripContent .trip-checklist input:not(:checked)')||$('#tripContent .trip-check-panel');if(el){el.scrollIntoView({block:'center',behavior:still()?'auto':'smooth'});el.focus({preventScroll:true});}}}
