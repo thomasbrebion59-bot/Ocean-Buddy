@@ -479,5 +479,20 @@
     }
   });
 
-  window.OceanContrib={mountSpot,possible};
+  /* Avant d’écrire ailleurs que sur une fiche (« Proposer un spot », proposer.js) : même règle que « Contribuer », le profil
+     public est demandé une fois par visite ; il manque ou les règles ont changé : sa feuille d’abord, puis la suite. */
+  async function avecProfil(suite,bouton){
+    if(!P||profilDemande)return suite();
+    if(bouton&&bouton.getAttribute('aria-busy')==='true')return;
+    bouton?.setAttribute('aria-busy','true');
+    const lu=await lireProfil();
+    bouton?.removeAttribute('aria-busy');
+    if(lu.etat!=='passager')profilDemande=true;
+    if(P.aDemander(lu))return ouvrirProfil(lu,suite);
+    suite();
+  }
+  /* Outils partagés avec proposer.js : le même cadre de feuille, les mêmes appels, le même profil public. */
+  const outils=Object.freeze({raw,api,passager,frame,fermer,ouverte:()=>wrap,radios,radio,IC,esc,o,NO,reduced,dire,octets,
+    profil:()=>P,lireProfil,ouvrirProfil,avecProfil});
+  window.OceanContrib={mountSpot,possible,outils};
 })();

@@ -14,6 +14,9 @@
  *   /__essai/membre     connecte le navigateur comme un membre d'essai (profil et pseudo) puis ouvre la fiche du spot ;
  *   /__essai/visiteur   ouvre la même fiche sans compte ;
  *   /__essai/fondateur  connecte le navigateur comme le fondateur d'essai et ouvre sa page de relecture.
+ *   /__essai/parle      connecte le membre d'essai et ouvre l'app : « Parle-nous » a la ligne « Il manque un spot ? Propose-le ».
+ * « Proposer un spot » (proposer.js) est ouvert aussi : trois propositions d'exemple d'autres membres attendent dans la page
+ * du fondateur, et le membre d'essai en a déjà une retenue et une refusée dans « Mes propositions ».
  * Options : OB_ESSAI_PORT (9851 par défaut), OB_ESSAI_SPOT (hossegor), OB_ESSAI_VIDE=1 (aucun exemple : l'invitation à contribuer).
  */
 import http from 'node:http';
@@ -22,13 +25,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createWorker } from '../server/ob-api/src/index.js';
 import { ORIGIN } from '../tests/ob-api-helpers.mjs';
-import { envOuvert, membre, nid, OWNER } from '../tests/communaute-helpers.mjs';
+import { envOuvert, membre, nid, OWNER, subDe } from '../tests/communaute-helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.OB_ESSAI_PORT) || 9851, SPOT = process.env.OB_ESSAI_SPOT || 'hossegor';
 const ICI = `http://localhost:${PORT}`;
 const worker = createWorker();
-const env = await envOuvert({ APPORTS_OUVERTS: '1', ALLOWED_ORIGINS: `${ORIGIN},${ICI},http://127.0.0.1:${PORT}` });
+const env = await envOuvert({ APPORTS_OUVERTS: '1', PROPOSITIONS_OUVERTES: '1', ALLOWED_ORIGINS: `${ORIGIN},${ICI},http://127.0.0.1:${PORT}` });
 const MEMBRE = 'essai@example.com';
 // Compte sans profil : un nouveau à chaque passage par /__essai/nouveau (la feuille du profil s'ouvre à chaque fois).
 let nouveaux = 0;
@@ -61,6 +64,29 @@ if (process.env.OB_ESSAI_VIDE !== '1') {
   await ids[2][1].call('POST', '/api/v1/apports/merci', { apport: ids[0][0] });
   await ids[0][1].call('POST', '/api/v1/apports/merci', { apport: ids[4][0] });
   await ids[3][1].call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'info', rubrique: 'materiel', nature: 'ajout', origine: 'jy_etais', texte: 'En octobre, une combinaison 4/3 suffit encore largement.' });
+}
+
+/* ---------- « Proposer un spot » : exemples (essai local seulement) ---------- */
+if (process.env.OB_ESSAI_VIDE !== '1') {
+  const PROPS = [
+    ['sara@example.com', { nom: 'Plage d’Imsouane Sud', pays: 'Maroc', lieu: 'Région d’Agadir', position: { lat: 30.8234, lon: -9.8312 }, activites: ['surf', 'paddle'], niveau: 'debutant',
+      origine: 'jy_etais', description: 'Une longue baie au sud du village, des vagues douces à marée montante. Parking en terre au bout de la piste.' }],
+    ['yanis@example.com', { nom: 'Crique de Sidi Kaouki', pays: 'Maroc', lieu: 'Essaouira', activites: ['kitesurf', 'windsurf'], origine: 'local',
+      description: 'Vent régulier l’après-midi, de mars à octobre. Les écoles du village louent le matériel.' }],
+    ['ivo@example.com', { nom: 'Lagune de Nador', pays: 'Maroc', activites: ['kayak', 'baignade'], niveau: 'debutant', origine: 'lu',
+      description: 'Une grande lagune calme, bien pour le kayak en famille. À vérifier sur place.' }],
+  ];
+  for (const [email, corps] of PROPS) {
+    const m = await membre(worker, env, email);
+    const r = await m.call('POST', '/api/v1/propositions', { id: nid('n'), confirme: true, ...corps });
+    if (r.status !== 201) throw Error(`proposition d’exemple refusée (${r.status}) : ${JSON.stringify(r.data)}`);
+  }
+  // Pour le membre d'essai : une retenue et une refusée, posées en base (son quota du jour reste entier pour essayer l'écran).
+  const sub = await subDe(MEMBRE), t = Date.now() - 6 * 86_400_000;
+  const ins = env.DB.raw.prepare(`INSERT INTO propositions_spots (id, user_id, nom, nom_norme, pays, pays_norme, lieu, activites, origine, description, etat, motif, cree_le, maj_le, decide_le)
+    VALUES (?, ?, ?, ?, 'Maroc', 'maroc', ?, ?, 'jy_etais', ?, ?, ?, ?, ?, ?)`);
+  ins.run(nid('n'), sub, 'Plage de Mirleft', 'mirleft', 'Tiznit', '["surf","bodyboard"]', 'Trois petites plages entre les falaises, des vagues pour tous les niveaux.', 'retenue', null, t, t + 86_400_000, t + 86_400_000);
+  ins.run(nid('n'), sub, 'Port de pêche de Tifnit', 'port de peche de tifnit', 'Souss-Massa', '["baignade"]', 'Une plage à côté du port, pratique pour se baigner.', 'refusee', 'lieu_interdit', t + 3_600_000, t + 2 * 86_400_000, t + 2 * 86_400_000);
 }
 
 /* ---------- le Worker, appelé comme par le navigateur ---------- */
@@ -100,6 +126,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/__essai/membre') return await connecter(res, MEMBRE, FICHE);
     if (url.pathname === '/__essai/nouveau') return await connecter(res, `nouveau${++nouveaux}@example.com`, FICHE);
     if (url.pathname === '/__essai/fondateur') return await connecter(res, OWNER, '/api/v1/moderation/page');
+    if (url.pathname === '/__essai/parle') return await connecter(res, MEMBRE, '/?apports=essai');
     if (url.pathname === '/__essai/visiteur') { res.writeHead(302, { location: FICHE }); res.end(); return; }
     let rel;
     try { rel = decodeURIComponent(url.pathname); } catch { res.writeHead(400); res.end(); return; }
@@ -119,5 +146,6 @@ http.createServer(async (req, res) => {
   console.log(`  compte sans profil : ${ICI}/__essai/nouveau`);
   console.log(`  visiteur        : ${ICI}/__essai/visiteur`);
   console.log(`  page de relecture du fondateur : ${ICI}/__essai/fondateur`);
+  console.log(`  « Proposer un spot » (onglet Parle-nous) : ${ICI}/__essai/parle`);
   console.log(`Arrêt : Ctrl+C.\n`);
 });

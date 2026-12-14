@@ -12,6 +12,7 @@ import { recalculerGardien } from "./pepites.js";
 import { effacerTribu } from "./tribus.js";
 import { nettoyerTexte } from "./notify.js";
 import { fileApports, aModererApports, tablesApports } from "./apports.js";
+import { filePropositions, aModererPropositions, deciderProposition } from "./propositions.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c");
@@ -40,7 +41,7 @@ export async function aModererCommunaute(db) {
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM alertes_locales WHERE ouvert = 1 AND cible_type = 'spot'))
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1)) AS n`,
   ).first();
-  return (r?.n ?? 0) + (await aModererApports(db));
+  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db));
 }
 
 /** Listes ajoutées à GET /moderation. */
@@ -81,6 +82,8 @@ export async function fileCommunaute(db) {
   return {
     questions: questions.map((x) => ({ id: x.id, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
     apports: await fileApports(db),
+    // « Proposer un spot » : propositions en attente (jamais publiques ; sans identifiant de l'auteur).
+    propositions: await filePropositions(db),
     reponses: reponses.map((x) => ({ id: x.id, question: x.question_id, questionTexte: x.q_texte, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
     pepites: pepites.map((x) => ({
       id: x.id, spot: x.spot_id, type: x.type, categorie: x.categorie, ambiance: x.ambiance, activite: x.activite, niveauMin: x.niveau_min, danger: x.danger,
@@ -100,6 +103,9 @@ export async function fileCommunaute(db) {
  * Outils : { json, HttpError, logEvent }.
  */
 export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }) {
+  // « Proposer un spot » : ses deux décisions et sa liste de motifs à elle (src/propositions.js).
+  const prop = await deciderProposition(ctx, body, { json, HttpError, logEvent });
+  if (prop) return prop;
   const { action, cible } = body;
   const type = typeDe(cible);
   const nouvelle = ACTIONS_COMMUNAUTE.includes(action);

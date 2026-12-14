@@ -157,7 +157,7 @@ const openStore=()=>{location.href=STORE_URL;};
  * ni écrits dans localStorage, les Préférences ou un journal. account-sync.js ne voit que {ok:true}. */
 const ACCOUNT_API=typeof __OB_ACCOUNT_API__==='string'?__OB_ACCOUNT_API__:SITE_BASE+'api/v1';
 const accountPlugin=native&&typeof Capacitor.isPluginAvailable==='function'&&Capacitor.isPluginAvailable('OceanAccount')?registerPlugin('OceanAccount'):null;
-const ACCOUNT_PATH=/^\/(?:health|me|consent|sync\/(?:pull|push)|account(?:\/export)?|auth\/(?:otp\/request|otp\/verify|refresh|logout)|apports(?:\/(?:etat|miens|retirer|merci|signaler))?|blocages|profil\/moi)$/;
+const ACCOUNT_PATH=/^\/(?:health|me|consent|sync\/(?:pull|push)|account(?:\/export)?|auth\/(?:otp\/request|otp\/verify|refresh|logout)|apports(?:\/(?:etat|miens|retirer|merci|signaler))?|propositions(?:\/(?:etat|miennes|retirer))?|blocages|profil\/moi)$/;
 /* Seule la lecture des apports d'un spot porte des paramètres : ?spot=…[&type=…][&apres=…][&n=…], valeurs simples. */
 const APPORTS_QUERY=/^(?:spot|type|apres|n)=[A-Za-z0-9_-]{1,80}(?:&(?:spot|type|apres|n)=[A-Za-z0-9_-]{1,80}){0,3}$/;
 function accountPathOk(path){

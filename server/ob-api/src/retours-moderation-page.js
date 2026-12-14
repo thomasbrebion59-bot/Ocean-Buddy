@@ -4,6 +4,7 @@
 // (jamais par innerHTML) ; script autorisé seulement par son nonce ; images seulement depuis ce domaine.
 // Étape 2 (TRIBU-CONTRAT.md) : pépites et spots secrets (photo, zone, lien de carte vers la position exacte, servi au
 // fondateur seul), questions et réponses, alertes « Je suis du coin », signalements des contenus, badge vérifié.
+// « Spots proposés » (PROPOSITIONS-CONTRAT.md) : Retenir ou Refuser (motif dans une liste courte) ; jamais publiés.
 // Sections vides (ou absentes sans la migration 0004) : la page des retours reste la même.
 
 export function pageModeration() {
@@ -16,7 +17,7 @@ main{max-width:720px;margin:0 auto}h1{font-size:22px;margin:8px 0 4px}h2{font-si
 .n{color:#4a5a5f;margin:0 0 12px}.carte{background:#fffdf7;border:1px solid #becac5;border-radius:16px;padding:14px;margin:0 0 10px}
 .meta{font-size:13px;color:#4a5a5f}.texte{font-size:17px;margin:8px 0;white-space:pre-wrap}.tag{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;margin-right:4px;background:#fdecea;color:#b42318}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 16px;min-height:48px;cursor:pointer}
-.oui{background:#074459;color:#fef9eb}.non{background:#fdbb53;color:#074459}.neutre{background:#e8ece9;color:#074459}
+.titre{font-size:18px;font-weight:700;margin:6px 0 0}.oui{background:#074459;color:#fef9eb}.non{background:#fdbb53;color:#074459}.neutre{background:#e8ece9;color:#074459}
 select,input{font:inherit;padding:10px;border-radius:12px;border:1px solid #becac5;background:#fff;min-height:44px}
 img{max-width:100%;border-radius:12px;display:block;margin-top:8px}.vide{color:#4a5a5f;font-style:italic}
 a{color:#074459;font-weight:700}
@@ -29,6 +30,7 @@ a{color:#074459;font-weight:700}
 <h2>Pépites et spots secrets</h2><div id="pepites"></div>
 <h2>« Je suis du coin »</h2><div id="locaux"></div>
 <h2>Apports aux fiches (compléments, corrections, commentaires)</h2><div id="apports"></div>
+<h2>Spots proposés</h2><p class="n">Jamais publiés ni ajoutés seuls au catalogue : une proposition retenue sert à préparer une vraie fiche, à la main. <a href="/api/v1/propositions/retenues" target="_blank" rel="noopener noreferrer">Spots retenus (JSON)</a></p><div id="propositions"></div>
 <h2>Questions</h2><div id="questions"></div>
 <h2>Réponses</h2><div id="reponses"></div>
 <h2>Signalements (questions, réponses, pépites, tribus, apports)</h2><div id="sigcontenus"></div>
@@ -102,6 +104,15 @@ async function charger(){
     if(x.etat==="attente")b.append(bouton("Publier (vérifié)","oui",()=>agir("publier_apport",x.id)),bouton("Refuser","non",()=>agir("refuser_apport",x.id,m.value,f)),m);
     else if(x.etat==="masque")b.append(bouton("Rétablir (vérifié)","oui",()=>agir("retablir",x.id)),bouton("Laisser masqué","neutre",()=>agir("classer_signalements",x.id,m.value,f)),m);
     else b.append(bouton("Masquer","non",()=>agir("masquer",x.id,m.value,f)),bouton("Classer","neutre",()=>agir("classer_signalements",x.id,m.value,f)),m);c.append(b,f);return c;});
+  const MOTIFS_PROP={deja_catalogue:"Déjà au catalogue",imprecis:"Pas assez précis",lieu_interdit:"Lieu privé ou interdit",hors_sujet:"Hors sujet",autre:"Autre"};
+  const ACT={surf:"Surf",bodyboard:"Bodyboard",windsurf:"Windsurf",kitesurf:"Kitesurf",plongee:"Plongée",snorkeling:"Snorkeling",baignade:"Baignade",kayak:"Kayak",paddle:"Paddle"},NIV={debutant:"Débutant",intermediaire:"Intermédiaire",expert:"Expert"};
+  liste("propositions",d.propositions||[],"Aucun spot proposé à relire.",(x)=>{const c=el("div","carte");
+    c.append(el("div","meta",x.pays+(x.lieu?" · "+x.lieu:"")+" · "+(x.activites||[]).map((a)=>ACT[a]||a).join(", ")+(x.niveau?" · "+(NIV[x.niveau]||x.niveau):"")+" · "+(ORI[x.origine]||x.origine)+(x.restreint?" · auteur restreint":"")+((x.etiquettes||[]).length?" · à regarder : "+x.etiquettes.join(", "):"")+" · "+date(x.creeLe)));
+    c.append(el("p","titre",x.nom));c.append(el("p","texte",x.description));
+    if(x.proche)c.append(el("p","meta","Existe peut-être déjà : "+x.proche.nom+" ("+x.proche.id+")"));
+    if(x.position){const a=el("a",null,"Voir le secteur sur la carte (arrondi à 3 décimales)");a.href="https://www.openstreetmap.org/?mlat="+encodeURIComponent(x.position.lat)+"&mlon="+encodeURIComponent(x.position.lon)+"#map=14/"+encodeURIComponent(x.position.lat)+"/"+encodeURIComponent(x.position.lon);a.rel="noopener noreferrer";a.target="_blank";c.append(a);}
+    const mp=el("select");for(const[k,v]of Object.entries(MOTIFS_PROP)){const o=el("option",null,v);o.value=k;if(k===(x.proche?"deja_catalogue":"imprecis"))o.selected=true;mp.append(o);}
+    const b=el("div","btns");b.append(bouton("Retenir","oui",()=>agir("retenir_proposition",x.id)),bouton("Refuser","non",()=>agir("refuser_proposition",x.id,mp.value)),mp);c.append(b);return c;});
   liste("questions",d.questions,"Aucune question à relire.",(x)=>{const c=el("div","carte");c.append(el("div","meta",x.spot+" · "+x.etat+(x.signale?" · "+x.signale+" signalement(s)":"")+" · "+date(x.creeLe)));c.append(el("p","texte",x.texte));
     const m=choixMotif("hors_sujet"),f=champFaits();const b=el("div","btns");
     if(x.etat==="attente")b.append(bouton("Publier","oui",()=>agir("publier_question",x.id)),bouton("Refuser","non",()=>agir("refuser_question",x.id,m.value,f)),m);
