@@ -60,6 +60,11 @@ export function configCommunaute(env) {
     apports: r.ouverts && un(env.APPORTS_OUVERTS),
     apportsBudget: entier(env.APPORTS_BUDGET_JOUR, 100, 1, 5000),
     apportsFileMax: entier(env.APPORTS_FILE_MAX, 200, 1, 5000),
+    // E. « Proposer un spot » (src/propositions.js) : relecture humaine de chaque proposition, jamais publique, jamais
+    // ajoutée seule au catalogue. Même dépendance que les apports (RETOURS_OUVERTS = "1").
+    propositions: r.ouverts && un(env.PROPOSITIONS_OUVERTES),
+    propositionsBudget: entier(env.PROPOSITIONS_BUDGET_JOUR, 50, 1, 2000),
+    propositionsFileMax: entier(env.PROPOSITIONS_FILE_MAX, 200, 1, 5000),
   };
 }
 

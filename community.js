@@ -18,7 +18,9 @@
   const IC={
     msg:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',
     mail:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
-    star:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>'
+    star:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+    list:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
+    pin:'<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><path d="M12 7.5v5M9.5 10h5"/></svg>'
   };
   let allNews=false;
   const lang=()=>document.documentElement.lang||'fr';
@@ -50,6 +52,8 @@
         <div class="pv-list pn-list">
           <a class="pv-row" data-ob-link="message">${IC.msg}<span class="pn-row-t"><b>Sur Instagram</b><small>En message privé</small></span>${chev}</a>
           <a class="pv-row pn-mail" href="${esc(S?S.mailto():'')}">${IC.mail}<span class="pn-row-t"><b>Par e-mail</b><small data-ob-email translate="no" data-no-i18n></small></span>${chev}</a>
+          <span class="pn-propose-slot" data-pn-propose-slot hidden></span>
+          ${miennesRow()}
         </div>
       </section>
       <section class="pn-sec pn-insta ui-card" aria-labelledby="pnInstaT">
@@ -67,6 +71,27 @@
     S?.apply(host);
     /* E-mail prérempli dans la langue de l’app, avec la vraie version (lue de façon asynchrone dans l’app iPhone). */
     window.OceanAvis?.mailUrl?.().then(u=>{const a=$('.pn-mail',host);if(a&&u)a.href=u;}).catch(()=>{});
+    proposeRow(host);
+  }
+  /* « Il manque un spot ? Propose-le » (proposer.js) : une seule ligne, seulement si le service est ouvert. */
+  function proposeRow(host){
+    const C=window.OceanContrib,PM=window.OceanPropositionsModel;
+    if(!C||typeof C.propositionsPossibles!=='function'||!PM)return;
+    C.propositionsPossibles().then(ok=>{
+      const slot=$('[data-pn-propose-slot]',host);if(!slot)return;
+      if(!ok){slot.hidden=true;slot.innerHTML='';return;}
+      const t=k=>PM.libelle(k,{traduire:window.obT,lang:lang()});
+      slot.outerHTML=`<button type="button" class="pv-row pn-propose" data-pn-propose>${IC.pin}<span class="pn-row-t"><b>${esc(t('entree'))}</b><small>${esc(t('entreeAide'))}</small></span>${chev}</button>`;
+    }).catch(()=>{});
+  }
+
+  /* « Mes propositions » : visible dès qu’un compte connecté a déjà proposé sur cet appareil (drapeau local), même service
+     fermé ou règles changées, pour suivre ou retirer ses propositions. Aucun appel réseau tant que la personne ne l’ouvre pas. */
+  function miennesRow(){
+    const C=window.OceanContrib,PM=window.OceanPropositionsModel;
+    if(!C||typeof C.miennesPossibles!=='function'||!PM||!C.miennesPossibles())return '';
+    const t=k=>PM.libelle(k,{traduire:window.obT,lang:lang()});
+    return `<button type="button" class="pv-row pn-propose pn-miennes" data-pn-miennes>${IC.list}<span class="pn-row-t"><b>${esc(t('miennes'))}</b><small>${esc(t('miennesAide'))}</small></span>${chev}</button>`;
   }
 
   /* Page « Le coin » d’une fiche : une ligne pour signaler une info fausse ou qui manque. Spot personnel : rien. */
@@ -86,11 +111,20 @@
   }
 
   document.addEventListener('click',e=>{
+    const p=e.target.closest('[data-pn-propose]');
+    if(p){window.OceanContrib?.proposerSpot?.(p);return;}
+    if(e.target.closest('[data-pn-miennes]')){window.OceanContrib?.mesPropositions?.();return;}
     const b=e.target.closest('[data-pn-news]');if(!b)return;
     allNews=!allNews;render();$('[data-pn-news]')?.focus({preventScroll:true});
   });
   const refresh=()=>render(),checkService=()=>render();
   window.OceanCommunity={render,mountSpot,refresh,checkService};
   window.addEventListener('ocean:navigate',e=>{if(e.detail==='community')render();});
+  /* Service fermé entre-temps par le serveur : la ligne disparaît. */
+  document.addEventListener('ob:propositions',()=>{const r=$('[data-pn-propose]');if(r)r.remove();});
+  /* Drapeau « j’ai déjà proposé » changé (envoi, liste vide) : la ligne « Mes propositions » suit, sans appel réseau. */
+  document.addEventListener('ob:propositions-miennes',()=>{const r=$('[data-pn-miennes]');
+    if(r&&!window.OceanContrib?.miennesPossibles?.())r.remove();
+    else if(!r){const after=$('[data-pn-propose],[data-pn-propose-slot]'),h=miennesRow();if(after&&h)after.insertAdjacentHTML('afterend',h);}});
   render();
 })();

@@ -9,6 +9,7 @@ import { instructionsSuppressionPepites, nuitPepites, exportPepites, recalculerG
 import { instructionsSuppressionTribus, nuitTribus, exportTribus } from "./tribus.js";
 import { tablesMotifs } from "./motifs.js";
 import { instructionsSuppressionApports, nuitApports, exportApports, tablesApports } from "./apports.js";
+import { instructionsSuppressionPropositions, nuitPropositions, exportPropositions } from "./propositions.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), C_RE = idRe("c");
 
@@ -20,6 +21,7 @@ export async function instructionsSuppressionCommunaute(db, sub, now) {
     ...instructionsSuppressionPepites(db, sub, now),
     ...instructionsSuppressionTribus(db, sub),
     ...(await instructionsSuppressionApports(db, sub)),
+    ...(await instructionsSuppressionPropositions(db, sub)),
     db.prepare("DELETE FROM signalements_contenus WHERE auteur = ?1").bind(sub),
     // Badge « vérifié » : le journal garde le pseudo (jamais l'identifiant) ; il part avec le compte. Avant l'effacement du
     // profil (même lot, ordre gardé par index.js).
@@ -44,6 +46,8 @@ export async function exportCommunaute(db, sub) {
     tribus: await exportTribus(db, sub),
     // Apports aux fiches et « Merci » donnés à des apports (null sans la migration 0007).
     apports: await exportApports(db, sub),
+    // Spots proposés, avec leur état et le motif d'un refus (null sans la migration 0008).
+    propositions: await exportPropositions(db, sub),
     signalements: sig.map((x) => ({ cible: { type: x.cible_type, id: x.cible_id }, motif: x.motif, precision: x.precision, explication: x.explication,
       bonneFoiLe: iso(x.bonne_foi_le), ouvert: x.ouvert === 1, le: iso(x.cree_le) })),
   };
@@ -87,7 +91,7 @@ export async function communauteNuit(env, deps, logEvent) {
   if (!(await tablesCommunaute(db))) return;
   try {
     const motifs = await tablesMotifs(db); // exposés des refus pour délai (migration 0006)
-    await db.batch([...nuitQuestions(db, now, motifs), ...nuitPepites(db, now, motifs), ...nuitTribus(db, now), ...(await nuitApports(db, now))]);
+    await db.batch([...nuitQuestions(db, now, motifs), ...nuitPepites(db, now, motifs), ...nuitTribus(db, now), ...(await nuitApports(db, now)), ...(await nuitPropositions(db, now))]);
   } catch {
     logEvent({ evt: "communaute_nuit", reason: "purge_echec" });
   }

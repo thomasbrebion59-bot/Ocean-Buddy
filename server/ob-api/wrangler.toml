@@ -70,6 +70,12 @@ REPONSES_BUDGET_JOUR = "300"
 APPORTS_OUVERTS = "0"
 APPORTS_BUDGET_JOUR = "100"
 APPORTS_FILE_MAX = "200"
+# E. « Proposer un spot » (src/propositions.js, PROPOSITIONS-CONTRAT.md) : un membre signale un spot qui manque ; l'équipe
+# relit. Une proposition n'est JAMAIS publique et n'entre JAMAIS seule dans le catalogue. Demande aussi RETOURS_OUVERTS = "1"
+# et la migration 0008_propositions_spots.sql. Fermé tant que Thomas n'a pas donné son accord écrit.
+PROPOSITIONS_OUVERTES = "0"
+PROPOSITIONS_BUDGET_JOUR = "50"
+PROPOSITIONS_FILE_MAX = "200"
 # B. Pépites et spots secrets (src/pepites.js) : demande aussi RETOURS_OUVERTS = "1" et la liaison R2 RETOURS_PHOTOS.
 # Relecture humaine de chaque pépite et de chaque secret, sans exception.
 PEPITES_OUVERTES = "0"

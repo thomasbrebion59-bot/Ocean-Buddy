@@ -12,6 +12,7 @@ import { recalculerGardien } from "./pepites.js";
 import { effacerTribu } from "./tribus.js";
 import { nettoyerTexte } from "./notify.js";
 import { fileApports, aModererApports, tablesApports } from "./apports.js";
+import { filePropositions, aModererPropositions, deciderProposition, tablesPropositions, N_RE } from "./propositions.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c");
@@ -28,6 +29,7 @@ function typeDe(cible) {
   if (G_RE.test(cible)) return "pepite";
   if (T_RE.test(cible)) return "tribu";
   if (C_RE.test(cible)) return "apport";
+  if (N_RE.test(cible)) return "proposition";
   return null;
 }
 
@@ -40,7 +42,7 @@ export async function aModererCommunaute(db) {
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM alertes_locales WHERE ouvert = 1 AND cible_type = 'spot'))
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1)) AS n`,
   ).first();
-  return (r?.n ?? 0) + (await aModererApports(db));
+  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db));
 }
 
 /** Listes ajoutées à GET /moderation. */
@@ -81,6 +83,8 @@ export async function fileCommunaute(db) {
   return {
     questions: questions.map((x) => ({ id: x.id, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
     apports: await fileApports(db),
+    // « Proposer un spot » : propositions en attente (jamais publiques ; sans identifiant de l'auteur).
+    propositions: await filePropositions(db),
     reponses: reponses.map((x) => ({ id: x.id, question: x.question_id, questionTexte: x.q_texte, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
     pepites: pepites.map((x) => ({
       id: x.id, spot: x.spot_id, type: x.type, categorie: x.categorie, ambiance: x.ambiance, activite: x.activite, niveauMin: x.niveau_min, danger: x.danger,
@@ -100,6 +104,9 @@ export async function fileCommunaute(db) {
  * Outils : { json, HttpError, logEvent }.
  */
 export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }) {
+  // « Proposer un spot » : ses deux décisions et sa liste de motifs à elle (src/propositions.js).
+  const prop = await deciderProposition(ctx, body, { json, HttpError, logEvent });
+  if (prop) return prop;
   const { action, cible } = body;
   const type = typeDe(cible);
   const nouvelle = ACTIONS_COMMUNAUTE.includes(action);
@@ -149,6 +156,28 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
     publier_apport: "apport", refuser_apport: "apport" }[action]
     ?? (["valider_pepite", "refuser_pepite", "garder_discret", "lever_discret", "classer_local"].includes(action) ? "pepite" : null);
   if (attendu && attendu !== type) throw new HttpError(400, "champ_invalide");
+
+  // « Proposer un spot » : seulement restreindre (ou lever) l'auteur d'une proposition abusive. L'auteur est retrouvé ici,
+  // jamais montré ; l'exposé des motifs est celui d'une restriction de compte (aucune nouvelle table).
+  if (type === "proposition") {
+    if (action !== "restreindre" && action !== "lever") throw new HttpError(400, "champ_invalide");
+    if (!(await tablesPropositions(db))) throw new HttpError(404, "introuvable");
+    const r = await db.prepare("SELECT user_id FROM propositions_spots WHERE id = ?1").bind(cible).first();
+    if (!r) throw new HttpError(404, "introuvable");
+    const stmts = [journal(cible)];
+    let restriction = null;
+    if (action === "restreindre") {
+      stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = ?2 WHERE user_id = ?1").bind(r.user_id, now));
+      if (motifs) { restriction = await exposesRestriction(db, r.user_id, { motif: motif ?? "autre", faits, now }, HttpError); stmts.push(...restriction.stmts); }
+    } else {
+      stmts.push(db.prepare("UPDATE profils_publics SET restreint_le = NULL WHERE user_id = ?1").bind(r.user_id));
+      if (motifs) stmts.push(...(await exposesLevee(db, r.user_id, { faits, now })));
+    }
+    await db.batch(stmts);
+    for (const spot of restriction?.spots ?? []) await recalculerGardien(db, spot, now);
+    logEvent({ evt: "moderation", reason: `proposition_${action}` });
+    return ok();
+  }
 
   if (type === "question" || type === "reponse" || type === "apport") {
     // Un apport à une fiche suit le même parcours qu'une question (attente, visible, masqué, refusé) ; sa publication

@@ -109,6 +109,44 @@
 .ct-oblig{align-items:flex-start;min-height:44px;padding:8px 0;margin-top:2px}
 .ct-oblig input{flex:none;margin-top:0}
 .ct-oblig span{padding-top:1px}
-@media(prefers-reduced-motion:reduce){.ct-add,.ct-btn,.ct-merci,.ct-choice>button,.ct-regles summary::after{transition:none}}
-body.reduce-motion :is(.ct-add,.ct-btn,.ct-merci,.ct-choice>button){transition:none}
+
+/* ---------- « Proposer un spot » et « Mes propositions » (proposer.js, même cadre) ---------- */
+.ocean-v2 .pn-list .pn-propose,.pn-propose{box-sizing:border-box;width:100%}
+.ct-prop input[type=text]{box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--t-edge);border-radius:14px;background:var(--t-card);color:var(--t-ink);font:400 16px/1.3 var(--body)}
+.ct-prop input[type=text]::placeholder{color:var(--t-ink2)}
+.ct-prop input[type=text][aria-invalid=true]{border-color:var(--t-danger)}
+.ct-prop .avis-err:not([hidden]){display:block;margin-top:4px!important}
+.ct-prop .avis-l{margin-top:12px}
+.ct-prop .avis-chips>button[role=checkbox][aria-checked=true]::before{content:"";display:inline-block;width:5px;height:9px;margin:0 8px 2px 1px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ct-prop .avis-send[hidden]{display:none}
+.cp-pos{display:grid;justify-items:start;gap:6px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--ui-wash,var(--t-wash))}
+.cp-pos-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:0;border-radius:999px;background:var(--t-card);color:var(--t-main);box-shadow:inset 0 0 0 1px var(--t-edge);font:700 15px/1.2 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s}
+.cp-pos-btn svg,.cp-pos-ok svg{flex:none;width:18px;height:18px}
+.cp-pos-btn:active{transform:scale(.97)}
+.cp-pos-btn:disabled{opacity:.7;cursor:default}
+.cp-pos-btn.is-soft{min-height:40px;padding:0 4px;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
+.cp-pos-aide{font:400 13px/1.4 var(--body);color:var(--t-ink2)}
+.cp-pos-aide.is-err{font-weight:600;color:var(--t-danger)}
+.cp-pos-ok{display:flex;align-items:flex-start;gap:6px;font:600 14px/1.4 var(--body);color:var(--t-ink)}
+.cp-pos-ok svg{margin-top:1px;color:var(--t-ok)}
+.ct-wrap .avis-alert.is-info{background:color-mix(in srgb,var(--t-sun) 22%,var(--t-card))}
+.cp-proche-t b{font:700 16px/1.35 var(--body);overflow-wrap:anywhere}
+.cp-proche-acts{display:grid;gap:0}
+.cp-proche-acts .avis-btn{margin-top:8px}
+.cp-wrap .avis-later{display:block;width:100%;margin-top:4px;text-align:center}
+.cp-list{display:grid;gap:10px;margin-top:12px}
+.cp-list[aria-busy=true]{min-height:96px}
+.cp-vide{font:400 16px/1.45 var(--body);color:var(--t-ink2)}
+.cp-row{display:grid;gap:4px;padding:12px 14px;border-radius:16px;background:var(--ui-wash,var(--t-wash))}
+.cp-row-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cp-row h3{margin:0;font:700 16px/1.3 var(--body);color:var(--t-ink);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.cp-where{font:500 14px/1.35 var(--body);color:var(--t-ink2);overflow-wrap:anywhere}
+.cp-detail{font:400 14px/1.4 var(--body);color:var(--t-ink)}
+.cp-row .ct-state.is-retenue{background:color-mix(in srgb,var(--t-ok) 18%,var(--t-card))}
+.cp-row .ct-state.is-refusee{background:color-mix(in srgb,var(--t-danger) 12%,var(--t-card))}
+.cp-row .ct-state.is-retiree{background:var(--t-card);color:var(--t-ink2)}
+.cp-row .ct-drop{margin-top:2px}
+.cp-pos :is(button):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.ct-add,.ct-btn,.ct-merci,.ct-choice>button,.cp-pos-btn,.ct-regles summary::after{transition:none}}
+body.reduce-motion :is(.ct-add,.ct-btn,.ct-merci,.ct-choice>button,.cp-pos-btn){transition:none}
 body.reduce-motion .ct-regles summary::after{transition:none}
