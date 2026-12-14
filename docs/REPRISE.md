@@ -90,6 +90,17 @@ Sur la branche `motion-plus`, pas encore en ligne.
   voir » ouvre Explorer sur la catégorie. Une fiche sans catégorie (44 % du catalogue) n'a pas cette rangée.
 - Tests : `tests/spot-around.test.js` (14 tests).
 
+## Corrigé le 14 décembre : la photo d'en-tête des fiches était descendue de moitié (défaut EN LIGNE depuis le 12)
+
+`motion-plus.css` (commit 7391c024, publié le 12 décembre) déclarait `scroll-timeline:--mp-page` sur `#screenWrap` et
+effaçait ainsi le nom `--ob-wrap` de `polish.css`. L'animation `ob-hero-drift` (légère dérive de la photo au
+défilement) n'avait plus de ligne de temps : avec `both`, elle restait sur sa dernière image, la photo descendait de
+252 px et le dessin de secours (soleil, colline) apparaissait au-dessus, sur téléphone comme sur ordinateur.
+Correctif : les deux noms sont déclarés ensemble. Garde-fou : `tests/lignes-de-defilement.test.js` (toute ligne de
+temps utilisée est déclarée ; `#screenWrap` garde tous ses noms). Contrôle à refaire après tout travail de mouvement :
+ouvrir une fiche et regarder le haut de page ; `document.getAnimations()` ne doit montrer aucune animation à ligne de
+temps nommée dont `timeline` vaut `null`.
+
 ## Fait le 13 décembre : la recherche d'Explorer propose les catégories
 
 Taper « lagon », « plongée », « île », « débuter », « froid » ou « légende » (aussi en anglais et en espagnol) affiche

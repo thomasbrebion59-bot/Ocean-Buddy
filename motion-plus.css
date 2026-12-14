@@ -73,7 +73,11 @@
   @keyframes mp-land-x{from{scale:.9;opacity:.55}}
   @keyframes mp-enter-y{from{translate:0 26px;scale:.965;opacity:.35}}
   @media (prefers-reduced-motion:no-preference){
-    body:not(.reduce-motion) #screenWrap{scroll-timeline:--mp-page block}
+    /* Les DEUX noms : polish.css nomme déjà ce défilement --ob-wrap (dérive de la photo d'en-tête de la fiche).
+       Déclarer --mp-page seul effaçait --ob-wrap : l'animation, sans ligne de temps, restait sur sa dernière image
+       et la photo de chaque fiche descendait de 252 px, laissant voir le dessin de secours (en ligne du 12 au
+       14 décembre 2026). Test : tests/lignes-de-defilement.test.js. */
+    body:not(.reduce-motion) #screenWrap{scroll-timeline:--ob-wrap block,--mp-page block}
     /* Accueil : la photo d’ouverture descend moins vite que la page et grandit un peu ; le texte du diaporama glisse
        un rien plus vite que sa photo quand on passe d’un spot à l’autre. */
     body:not(.reduce-motion) #home .ac-slide>picture{display:block;position:absolute;inset:0;transform-origin:50% 30%;animation:mp-hero-y linear both;animation-timeline:--mp-page;animation-range:0 560px}
