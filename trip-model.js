@@ -16,6 +16,8 @@
   const defaultChecklist=['Vérifier les conditions et l’accès aux spots','Préparer planche, leash et combinaison','Prévoir les transports','Choisir les hébergements','Préparer documents et assurance','Emporter gourde et protection solaire'];
   function create(fields={},spotIds=[],opts={}){
     const trip={id:uid(),name:text(fields.name,70)||'Mon voyage',destination:text(fields.destination,100),start:text(fields.start,10),end:text(fields.end,10),notes:'',accommodation:'',transport:'',budget:'',steps:[],checklist:checklistFor(opts&&opts.sport).map(label=>({id:uid(),label,done:false})),archived:false,deleted:false};
+    /* Voyage d’exemple (onglet Voyages vide) : étiqueté, jamais compté comme un voyage de la personne ; le modifier le lui donne. */
+    if(opts&&opts.example)trip.example=true;
     dates(trip.start,trip.end);spotIds.forEach(id=>trip.steps.push(newStep(id)));return trip;
   }
   function edit(trip,fields){
@@ -68,6 +70,7 @@
         return step;
       });
       const base={...t,steps,checklist:t.checklist.filter(c=>c&&typeof c.id==='string').map(c=>({id:text(c.id),label:text(c.label,160),done:!!c.done})),archived:!!t.archived,deleted:!!t.deleted};
+      if(t.example===true)base.example=true;else delete base.example;
       return edit(base,base);
     });
   }
@@ -121,5 +124,119 @@
       cheapest:cheapest&&uniqueSpots>1?cheapest:null};
   }
   function progress(t){const total=t.checklist.length,done=t.checklist.filter(c=>c.done).length;return {done,total,pct:total?Math.round(done/total*100):0};}
-  return {KEY,uid,create,edit,addStep,replaceStep,editStep,moveStep,removeTrip,restoreTrip,load,save,duration,countdown,nextTrip,progress,stepNights,lodging,defaultChecklist,checklistFor};
+  /* ---------- Où en est la préparation (14 déc. 2026) ----------
+     Quatre choses du plan (au moins une étape, les deux dates, un hébergement, un transport : noté pour le voyage ou pour
+     chaque étape) pèsent 60 % à parts égales ; la liste « Avant de partir » pèse 40 %, au prorata des cases cochées (sans
+     liste, le plan pèse tout). Le budget ne compte pas : beaucoup de voyages n’en ont pas, on ne bloque pas le 100 % dessus.
+     next : la première chose à faire, dans l’ordre où on prépare un voyage ; null quand tout est prêt. */
+  function readiness(t){
+    const steps=t.steps||[],n=steps.length,every=k=>n>0&&steps.every(s=>s[k]);
+    const items=[{key:'steps',done:n>0},{key:'dates',done:!!(t.start&&t.end)},{key:'stay',done:!!t.accommodation||every('accommodation')},{key:'transport',done:!!t.transport||every('transport')}];
+    const p=progress(t),plan=items.filter(i=>i.done).length/items.length;
+    const pct=Math.round(p.total?plan*60+p.done/p.total*40:plan*100);
+    const missing=items.find(i=>!i.done);
+    return {pct,items,checklist:{done:p.done,total:p.total},next:missing?missing.key:(p.total&&p.done<p.total?'checklist':null)};
+  }
+  /* ---------- Saison d’un voyage ----------
+     La table assets/data/spot-saisons.js (scripts/build-season-levels.cjs) donne, par spot et par sport, le niveau des douze
+     mois et les meilleurs mois, calculés par le modèle des fiches : un voyage ne dit jamais autre chose qu’une fiche. */
+  /* Mois (0-11) d’une étape : sa date, sinon le départ du voyage ; null sans date. */
+  function stepMonth(t,s){const m=/^\d{4}-(\d{2})/.exec((s&&s.date)||(t&&t.start)||'');return m?Number(m[1])-1:null;}
+  const own=(o,k)=>(o!=null&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined);
+  /* Entrée de la table : {levels:[0 à 3 ou null, ×12], best:[mois], unseen}. unseen : sport de vent que nos moyennes ne voient pas. */
+  function seasonEntry(table,spotId,sport){
+    const v=own(own(table,spotId),sport);
+    if(v==='u')return {levels:Array(12).fill(null),best:[],unseen:true};
+    if(!Array.isArray(v)||typeof v[0]!=='string'||v[0].length!==12)return null;
+    const levels=[...v[0]].map(ch=>(ch>='0'&&ch<='3'?Number(ch):null)),best=[];
+    for(let m=0;m<12;m++)if(v[1]&(1<<m))best.push(m);
+    return {levels,best,unseen:false};
+  }
+  /* Sport dont on lit la saison pour une étape : le sport voulu s’il est dans la table, sinon le premier sport du spot qui y est. */
+  function seasonPick(table,spotId,sports,want){
+    const list=[want,...(sports||[])].filter((a,i,all)=>a&&all.indexOf(a)===i);
+    for(const sport of list){const entry=seasonEntry(table,spotId,sport);if(entry)return {sport,entry};}
+    return null;
+  }
+  /* Le voyage mois par mois. entries : une entrée par étape (ou null). Pour chaque mois : combien d’étapes notées sont dans
+     leurs meilleurs mois (best) et combien sont « peu favorable » (low). window : les mois où le plus d’étapes sont au mieux
+     en même temps ; all : ces mois conviennent à toutes les étapes notées. Aucun classement : seulement ce que disent les fiches. */
+  function tripSeason(entries){
+    const rated=(entries||[]).filter(e=>e&&!e.unseen&&e.levels.some(v=>v!=null));
+    const months=[];
+    for(let m=0;m<12;m++)months.push({m,best:rated.filter(e=>e.best.includes(m)).length,low:rated.filter(e=>e.levels[m]===0).length});
+    const max=Math.max(0,...months.map(x=>x.best));
+    return {rated:rated.length,months,max,window:max>0?months.filter(x=>x.best===max).map(x=>x.m):[],all:max>0&&max===rated.length};
+  }
+  /* ---------- Ordre le plus court ----------
+     points : [{id,lat,lon}] dans l’ordre des étapes. La première étape reste le départ ; le trajet ne revient pas au départ.
+     Jusqu’à 9 étapes : toutes les permutations (40 320 au plus), puis l’ordre le plus naturel parmi les plus courts ;
+     au-delà : plus proche voisin, puis échanges 2-opt.
+     Rend l’ordre des identifiants et les deux longueurs à vol d’oiseau (km) ; null s’il manque une position ou sous 3 étapes. */
+  function shortestOrder(points){
+    const pts=points||[];
+    if(pts.length<3||pts.some(p=>!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lon)))return null;
+    const rad=Math.PI/180,km=(a,b)=>{const dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad,x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
+    const n=pts.length,d=pts.map(a=>pts.map(b=>km(a,b))),len=o=>o.reduce((sum,v,i)=>i?sum+d[o[i-1]][v]:0,0);
+    const start=pts.map((_,i)=>i),before0=len(start);let bestOrder=start.slice(),bestLen=before0;
+    if(n<=9){
+      const rest=start.slice(1),used=Array(rest.length).fill(false),cur=[0];
+      const search=(limit,found)=>(function walk(total){
+        if(total>limit())return;
+        if(cur.length===n){found(total);return;}
+        for(let i=0;i<rest.length;i++){if(used[i])continue;used[i]=true;const last=cur[cur.length-1];cur.push(rest[i]);walk(total+d[last][rest[i]]);cur.pop();used[i]=false;}
+      })(0);
+      search(()=>bestLen-1e-9,total=>{bestLen=total;bestOrder=cur.slice();});
+      /* Parmi les ordres à 3 % du plus court, celui qui garde les spots voisins ensemble (somme des racines des trajets la
+         plus basse : beaucoup de petits sauts et peu de grands). Sans cela, avec une étape lointaine, deux spots à 6 km
+         l’un de l’autre pouvaient être séparés par un aller-retour de 1 400 km pour deux kilomètres de gain. */
+      const near=Math.min(bestLen*1.03,before0-1e-9),hops=o=>o.reduce((sum,v,i)=>i?sum+Math.sqrt(d[o[i-1]][v]):0,0);
+      let calm=hops(bestOrder);
+      search(()=>near,total=>{const k=hops(cur);if(k<calm-1e-9){calm=k;bestLen=total;bestOrder=cur.slice();}});
+    }else{
+      const left=new Set(start.slice(1)),o=[0];
+      while(left.size){const last=o[o.length-1];let pick=null;for(const j of left)if(pick===null||d[last][j]<d[last][pick])pick=j;o.push(pick);left.delete(pick);}
+      for(let improved=true,guard=0;improved&&guard<200;guard++){
+        improved=false;
+        for(let i=1;i<n-1;i++)for(let j=i+1;j<n;j++){const next=o.slice(0,i).concat(o.slice(i,j+1).reverse(),o.slice(j+1));if(len(next)<len(o)-1e-9){o.splice(0,n,...next);improved=true;}}
+      }
+      if(len(o)<bestLen-1e-9){bestLen=len(o);bestOrder=o;}
+    }
+    const before=len(start);
+    return {order:bestOrder.map(i=>pts[i].id),before,after:bestLen,saved:before-bestLen,changed:bestOrder.some((v,i)=>v!==i)};
+  }
+  /* Applique un ordre d’identifiants d’étapes ; un ordre incomplet ou étranger laisse le voyage tel quel. */
+  function reorder(trip,ids){
+    const byId=new Map(trip.steps.map(s=>[s.id,s]));
+    if(!Array.isArray(ids)||ids.length!==trip.steps.length||new Set(ids).size!==ids.length||ids.some(id=>!byId.has(id)))return trip;
+    return {...trip,steps:ids.map(id=>byId.get(id))};
+  }
+  /* ---------- Lien de partage d’un voyage ----------
+     Le lien porte le voyage lui-même, sans serveur : son nom, sa destination, les identifiants des spots et, seulement si
+     la personne le demande, les deux dates. Jamais les notes, le budget, l’hébergement ni le transport. Forme : JSON compact
+     {v,n,d,s,a,b} en UTF-8, encodé en base64 pour adresse (lettres, chiffres, tiret et tiret bas). */
+  const SHARE_MAX=4000;
+  const toB64=str=>{const bytes=new TextEncoder().encode(str);let bin='';for(const b of bytes)bin+=String.fromCharCode(b);return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+  const fromB64=code=>{const bin=atob(code.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));};
+  function shareCode(trip,opts={}){
+    const ids=(trip&&trip.steps||[]).map(s=>s.spotId).filter(id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id));
+    if(!ids.length||ids.length>30)throw Error('Ajoute entre 1 et 30 étapes pour partager ce voyage.');
+    const data={v:1,n:text(trip.name,70),s:ids};
+    if(trip.destination)data.d=text(trip.destination,100);
+    if(opts.dates&&trip.start&&trip.end){data.a=trip.start;data.b=trip.end;}
+    return toB64(JSON.stringify(data));
+  }
+  /* Lecture d’un lien reçu : rien n’y est tenu pour sûr. Les spots absents du catalogue sont laissés de côté (lien fait par
+     une version plus récente) ; sans aucun spot connu, ou avec un code illisible, le lien est refusé. */
+  function fromShareCode(code,knownIds){
+    const bad=()=>Error('Ce lien de voyage ne peut pas être lu.');
+    if(typeof code!=='string'||!/^[\w-]{8,}$/.test(code)||code.length>SHARE_MAX)throw bad();
+    let data;try{data=JSON.parse(fromB64(code));}catch(_){throw bad();}
+    if(!data||typeof data!=='object'||data.v!==1||!Array.isArray(data.s)||data.s.length>30)throw bad();
+    const known=new Set(knownIds||[]),spotIds=data.s.filter(id=>typeof id==='string'&&known.has(id));
+    if(!spotIds.length)throw bad();
+    const str=(v,max)=>(typeof v==='string'?text(v,max):''),a=str(data.a,10),b=str(data.b,10),dated=!!a&&!!b&&validDate(a)&&validDate(b)&&b>=a;
+    return {name:str(data.n,70)||'Voyage partagé',destination:str(data.d,100),start:dated?a:'',end:dated?b:'',spotIds,missing:data.s.length-spotIds.length};
+  }
+  return {KEY,uid,create,edit,addStep,replaceStep,editStep,moveStep,removeTrip,restoreTrip,load,save,duration,countdown,nextTrip,progress,stepNights,lodging,defaultChecklist,checklistFor,readiness,stepMonth,seasonEntry,seasonPick,tripSeason,shortestOrder,reorder,shareCode,fromShareCode};
 });
