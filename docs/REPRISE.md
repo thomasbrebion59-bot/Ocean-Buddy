@@ -174,6 +174,16 @@ qui montre bien le lieu.
   - Le guide des pays (`data/country-guide.json`) doit avoir une section par famille de sports du pays : ajouter une
     plongée dans un pays pilote (Maroc, Inde, Égypte…) demande d'écrire sa section.
 
+## État en ligne au 14 décembre au soir
+
+- Site (Cloudflare Pages, https://oceanbuddy.app/ et https://ocean-buddy.pages.dev/) : déployé depuis `motion-plus`
+  b3d525fe (873 spots, lot 4 des contributions fusionné mais fermé). Déploiement précédent : a3e0bd9a (12 décembre).
+  Un aperçu reste à https://apercu-14-dec.ocean-buddy.pages.dev/.
+- `main`, GitHub Pages et `app-update/` : inchangés (2ca71fd9). Les apps installées ne reçoivent donc pas encore ces
+  changements : la mise à jour à distance et l'envoi à Apple attendent l'accord du fondateur.
+- Le Worker `ob-api` n'est pas déployé : `/api/v1/apports/etat` et `/api/v1/propositions/etat` répondent 404, et les
+  écrans de contribution ne s'affichent pas. C'est voulu.
+
 ## Fait le 13 décembre : la recherche d'Explorer propose les catégories
 
 Taper « lagon », « plongée », « île », « débuter », « froid » ou « légende » (aussi en anglais et en espagnol) affiche
