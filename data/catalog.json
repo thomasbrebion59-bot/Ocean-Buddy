@@ -37414,7 +37414,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "真栄田岬 Maeda Cape Point",
+      "src": "assets/spots/maeda.webp",
+      "source": "https://www.flickr.com/photos/18839421@N04/3712079583",
+      "author": "keiyac",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/2613/3712079583_2e941f6988_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/maeda.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Le cap Maeda, à Okinawa"
   },
   {
     "id": "niijima",
@@ -37820,7 +37833,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "2011_0602 澎湖22",
+      "src": "assets/spots/penghu.webp",
+      "source": "https://www.flickr.com/photos/7410286@N03/5798576084",
+      "author": "Joe Lo",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/5232/5798576084_2bb97cfc3e_h.jpg",
+      "width": 1575,
+      "height": 1050,
+      "thumb": "assets/spots/thumbs/penghu.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "La plage d’Aimen, à Penghu"
   },
   {
     "id": "hoihawan",
@@ -37936,7 +37962,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Turquoise Bay, Ningaloo Reef, Cape Range National Park",
+      "src": "assets/spots/turquoisebay.webp",
+      "source": "https://www.flickr.com/photos/29043563@N00/31935039018",
+      "author": "lamblukas",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/4815/31935039018_1d0ae63905_h.jpg",
+      "width": 1600,
+      "height": 900,
+      "thumb": "assets/spots/thumbs/turquoisebay.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Turquoise Bay, dans le parc national de Cape Range"
   },
   {
     "id": "yongala",
@@ -44922,7 +44961,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Olympics from San Juan County Park",
+      "src": "assets/spots/sanjuanpark.webp",
+      "source": "https://www.flickr.com/photos/99743766@N00/21419885492",
+      "author": "Ferrous Büller",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/773/21419885492_f442ea38c1_h.jpg",
+      "width": 1600,
+      "height": 1063,
+      "thumb": "assets/spots/thumbs/sanjuanpark.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Le rivage du San Juan County Park, face aux monts Olympiques"
   },
   {
     "id": "molokini",
@@ -45172,7 +45224,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Tunnels Beach (Kauai, Hawaii)",
+      "src": "assets/spots/tunnels.webp",
+      "source": "https://www.flickr.com/photos/101238772@N08/24519351196",
+      "author": "Clement Faydi",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/1441/24519351196_22f61f74bf_h.jpg",
+      "width": 1600,
+      "height": 1066,
+      "thumb": "assets/spots/thumbs/tunnels.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Le récif de Tunnels et la plage de Makua vus du ciel, à Kauaʻi"
   },
   {
     "id": "sandybeach",
@@ -46012,7 +46077,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Kiteboarders at Squamish Spit",
+      "src": "assets/spots/squamish.webp",
+      "source": "https://www.flickr.com/photos/26786061@N00/7927221958",
+      "author": "kcxd",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/8181/7927221958_3bea6d1546_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/squamish.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Kitesurfeurs au Squamish Spit, dans la baie de Howe"
   },
   {
     "id": "hopewell",
@@ -50366,7 +50444,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Kittiwake",
+      "src": "assets/spots/kittiwake.webp",
+      "source": "https://www.flickr.com/photos/36188337@N02/21857820294",
+      "author": "Hawthorne Ave",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/5800/21857820294_59ca781a47_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/kittiwake.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Plongeurs à la proue de l’épave du Kittiwake, à Grand Caïman"
   },
   {
     "id": "cayoscochinos",
@@ -50662,7 +50753,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Telegraph Cove",
+      "src": "assets/spots/telegraphcove.webp",
+      "source": "https://www.flickr.com/photos/8306673@N02/6615984273",
+      "author": "Paul Hamilton",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/7151/6615984273_118f1766b0_h.jpg",
+      "width": 1600,
+      "height": 1069,
+      "thumb": "assets/spots/thumbs/telegraphcove.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Telegraph Cove vue depuis l’eau"
   },
   {
     "id": "akyaka",
@@ -50967,7 +51071,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "bluelagoon.jpg",
+      "src": "assets/spots/bluelagoon_akamas.webp",
+      "source": "https://www.flickr.com/photos/118705982@N02/29634621924",
+      "author": "Jan Remund",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/5685/29634621924_21ca8110a6_h.jpg",
+      "width": 1600,
+      "height": 1066,
+      "thumb": "assets/spots/thumbs/bluelagoon_akamas.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Bateaux au mouillage dans le Blue Lagoon, péninsule d’Akamas"
   },
   {
     "id": "umelfaroud",
@@ -51016,7 +51133,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Um El Farud3 2014 105000.jpg",
+      "src": "assets/spots/umelfaroud.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Um_El_Farud3_2014_105000.jpg",
+      "author": "Pstraudo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Um_El_Farud3_2014_105000.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/umelfaroud.webp"
+    },
+    "photoContext": "Passerelle de l’épave de l’Um El Faroud"
   },
   {
     "id": "ghadira",
@@ -51261,7 +51390,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Blue Cave (Plava špilja), Bay of Kotor, Montenegro 03.jpg",
+      "src": "assets/spots/plavaspilja.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_Cave_(Plava_%C5%A1pilja),_Bay_of_Kotor,_Montenegro_03.jpg",
+      "author": "Miomir Magdevski",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg/1280px-Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 853,
+      "thumb": "assets/spots/thumbs/plavaspilja.webp"
+    },
+    "photoContext": "Intérieur de la grotte Bleue (Plava špilja)"
   },
   {
     "id": "rossnowlagh",
@@ -51580,7 +51721,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Wulfener Hals (Fehmarn), Blick zum IFA Fehmarn Hotel & Ferien-Centrum.JPG",
+      "src": "assets/spots/wulfen.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Wulfener_Hals_(Fehmarn),_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG",
+      "author": "Dguendel",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Wulfener_Hals_%28Fehmarn%29%2C_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG/1280px-Wulfener_Hals_%28Fehmarn%29%2C_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 828,
+      "thumb": "assets/spots/thumbs/wulfen.webp"
+    },
+    "photoContext": "Vue depuis le Wulfener Hals, à Fehmarn"
   },
   {
     "id": "bohinj",
@@ -51833,7 +51986,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Blockship off Churchill Barrier No.3 - geograph.org.uk - 6173840.jpg",
+      "src": "assets/spots/scapaflow.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg",
+      "author": "Andrew Abbott",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg/1280px-Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 853,
+      "thumb": "assets/spots/thumbs/scapaflow.webp"
+    },
+    "photoContext": "Épave d’un navire de barrage, près de la troisième barrière Churchill"
   },
   {
     "id": "bigwavebay",
@@ -53565,7 +53730,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "A Day at Inhaca Island-1069",
+      "src": "assets/spots/inhaca.webp",
+      "source": "https://www.flickr.com/photos/12503544@N04/50362793858",
+      "author": "Sam Sherratt",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/65535/50362793858_10282f109a_h.jpg",
+      "width": 1600,
+      "height": 1063,
+      "thumb": "assets/spots/thumbs/inhaca.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Bassins de marée sur l’île d’Inhaca"
   },
   {
     "id": "nosyiranja",
@@ -54185,7 +54363,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "São Miguel do Gostoso",
+      "src": "assets/spots/gostoso.webp",
+      "source": "https://www.flickr.com/photos/55953988@N00/5381215963",
+      "author": "Otávio Nogueira",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/5246/5381215963_08053c7cb7_h.jpg",
+      "width": 1600,
+      "height": 1044,
+      "thumb": "assets/spots/thumbs/gostoso.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Kitesurfeurs sur la plage de São Miguel do Gostoso"
   },
   {
     "id": "conchadeperla",
@@ -54420,7 +54611,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Marovo Lagoon",
+      "src": "assets/spots/marovo.webp",
+      "source": "https://www.flickr.com/photos/53219302@N02/4949490557",
+      "author": "Xplore Dive",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/4125/4949490557_b28cc28dc6_h.jpg",
+      "width": 1600,
+      "height": 1066,
+      "thumb": "assets/spots/thumbs/marovo.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Rivage du lagon de Marovo"
   },
   {
     "id": "palikir",
@@ -54815,7 +55019,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Tamri, Morocco - panoramio (7).jpg",
+      "src": "assets/spots/tamri.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Tamri,_Morocco_-_panoramio_(7).jpg",
+      "author": "karel291",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Tamri%2C_Morocco_-_panoramio_%287%29.jpg/1280px-Tamri%2C_Morocco_-_panoramio_%287%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/tamri.webp"
+    },
+    "photoContext": "Littoral de Tamri, vu du haut de la falaise"
   },
   {
     "id": "aglou",
@@ -55052,7 +55268,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Man fishing at sunset in Mehdia beach.jpg",
+      "src": "assets/spots/mehdia.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Man_fishing_at_sunset_in_Mehdia_beach.jpg",
+      "author": "Mohamed Haddi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Man_fishing_at_sunset_in_Mehdia_beach.jpg/1280px-Man_fishing_at_sunset_in_Mehdia_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 1086,
+      "thumb": "assets/spots/thumbs/mehdia.webp"
+    },
+    "photoContext": "Pêcheur au coucher du soleil sur la plage de Mehdia"
   },
   {
     "id": "plagedesnations",
@@ -55234,7 +55462,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Corniche Skhirat au coucher du soleil.jpg",
+      "src": "assets/spots/skhirat.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Corniche_Skhirat_au_coucher_du_soleil.jpg",
+      "author": "RACHID BAYA",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Corniche_Skhirat_au_coucher_du_soleil.jpg/1280px-Corniche_Skhirat_au_coucher_du_soleil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/skhirat.webp"
+    },
+    "photoContext": "Corniche de Skhirat au coucher du soleil"
   },
   {
     "id": "bouznika",
@@ -55354,7 +55594,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Jack beach.jpg",
+      "src": "assets/spots/darbouazza.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Jack_beach.jpg",
+      "author": "توفيق محسن",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Jack_beach.jpg/1280px-Jack_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/darbouazza.webp"
+    },
+    "photoContext": "Jack Beach, à Dar Bouazza"
   },
   {
     "id": "moulaybousselham",
@@ -55470,7 +55722,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Tangier (Morocco) - Tánger (Marruecos)",
+      "src": "assets/spots/achakar.webp",
+      "source": "https://www.flickr.com/photos/91124353@N05/52471672757",
+      "author": "José Antonio Cardoso Lagares",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/65535/52471672757_0974b3c208_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/achakar.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "La plage d’Achakar, près de Tanger"
   },
   {
     "id": "mdiq",
@@ -55698,7 +55963,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Boot in saidia.JPG",
+      "src": "assets/spots/saidia.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Boot_in_saidia.JPG",
+      "author": "Flodderinbelgie",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Boot_in_saidia.JPG/1280px-Boot_in_saidia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/saidia.webp"
+    },
+    "photoContext": "La plage de Saïdia, vue vers l’Algérie"
   },
   {
     "id": "binelouidane",

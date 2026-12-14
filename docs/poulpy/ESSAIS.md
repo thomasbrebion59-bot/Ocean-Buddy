@@ -1000,8 +1000,8 @@ Langue : fr. Suite de : « When is the best time for Bali? ». Avant : des saiso
 ```text
 Allemagne : j’ai 5 spots en tête. En voici trois.
   [carte] Walchensee, Bavière, Allemagne (Intermédiaire, Windsurf, Kitesurf, Baignade)
-  [carte] Sankt Peter-Ording, Frise-du-Nord, Schleswig-Holstein, Allemagne (Intermédiaire, Kitesurf, Windsurf, Baignade)
   [carte] Wulfen, Fehmarn, Schleswig-Holstein, Allemagne (Windsurf, Baignade)
+  [carte] Sankt Peter-Ording, Frise-du-Nord, Schleswig-Holstein, Allemagne (Intermédiaire, Kitesurf, Windsurf, Baignade)
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Partout dans le monde
 ```
 
