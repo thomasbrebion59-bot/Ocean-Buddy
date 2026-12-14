@@ -68,7 +68,7 @@
       return `${mosaic?`<div class="oy-mosaic oy-n${tiles.length}" aria-hidden="true">${tiles.map((id,i)=>`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) ${tiles.length%2&&!i?100:50}vw, ${tiles.length%2&&!i?430:215}px" alt="" decoding="async">`).join('')}</div>`:bg(back.numbers)}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr('Ton carnet {0}',S.year))}</p>
       <ul class="oy-figs${long?' oy-figs-s':''}">${cells.map(([n,l])=>fig(n,l)).join('')}</ul>
-      <p class="oy-foot oy-in">${esc([S.countries.slice(0,4).map(c=>tr(c)).join(', '),tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))].filter(Boolean).join(' · '))}</p>
+      <p class="oy-foot oy-parts oy-in">${[S.countries.slice(0,S.countries.length>4?3:4).map(c=>tr(c)).join(', ')+(S.countries.length>4?' +'+(S.countries.length-3):''),tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join(' · ')}</p>
       ${S.undated?`<p class="oy-foot oy-note oy-in">${esc(tr(S.undated>1?'{0} sessions plus anciennes, notées sans date complète, ne sont pas comptées.':'{0} session plus ancienne, notée sans date complète, n’est pas comptée.',nb(S.undated)))}</p>`:''}</div>`;},
     sport:S=>{
       const top=S.sports[0],shown=S.sports.slice(0,3),rest=S.total-shown.reduce((n,x)=>n+x.count,0),all=S.sports.length===1&&S.sportTotal===S.total,tie=S.sportTies.length>0;
@@ -87,7 +87,7 @@
       <h2 class="oy-big oy-in" translate="no">${esc(p.name)}</h2>
       <p class="oy-lead oy-in">${esc([p.country?tr(p.country):'',sessionsTxt(p.count)].filter(Boolean).join(' · '))}</p>
       <div class="oy-dots oy-in" role="img" aria-label="${esc(tr('Tes sessions ici, mois par mois')+' : '+p.months.map((n,m)=>monthName(m)+' '+n).join(', '))}">${p.months.map((n,m)=>`<span class="${n?'on':''}"><i translate="no">${n||''}</i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
-      <p class="oy-days oy-in">${days.map(t=>`<span translate="no">${esc(day(t))}</span>`).join('')}${more>0?`<span><span aria-hidden="true" translate="no">+${more}</span><span class="oy-sr">${esc(tr(more>1?'et {0} autres sessions':'et {0} autre session',more))}</span></span>`:''}</p>
+      <p class="oy-days oy-in">${days.map(t=>`<span translate="no">${esc(day(t))}</span>`).join('')}${more>0?`<span class="oy-more"><span aria-hidden="true" translate="no">+${more}</span><span class="oy-sr">${esc(tr(more>1?'et {0} autres sessions':'et {0} autre session',more))}</span></span>`:''}</p>
       ${tie?`<p class="oy-foot oy-tie oy-in">${esc(tr('À égalité avec {0}.',S.spotTies.slice(0,3).join(', ')))}</p>`:''}
       ${p.id?`<button type="button" class="oy-link oy-in" data-oy="spot" data-id="${esc(p.id)}">${esc(tr('Revoir la fiche'))}${ARROW}</button>`:''}</div>`;},
     month:S=>{
@@ -105,7 +105,7 @@
       <p class="oy-eyebrow oy-in">${esc(tr('Tes voyages'))}</p>
       <h2 class="oy-big oy-in">${esc(tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)))}</h2>
       <ul>${shown.map(t=>`<li class="oy-in">${photo(t.spotId,480)?`<img src="${esc(photo(t.spotId,480))}" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(t.name)}</b><small>${esc([range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>
-      <p class="oy-foot oy-in">${esc([more>0?tr(more>1?'et {0} autres voyages':'et {0} autre voyage',more):'',S.tripDays?tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays)):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).join(' · '))}</p></div>`;},
+      <p class="oy-foot oy-lines oy-in">${[more>0?tr(more>1?'et {0} autres voyages':'et {0} autre voyage',more):'',S.tripDays?tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays)):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</p></div>`;},
     next:(S,back)=>{
       const list=S.next.map(n=>({...n,spot:spotOf(n.id)})).filter(n=>n.spot),shown=list.slice(0,3),m=monthName(S.nextMonth);
       return `${bg(back.next)}<div class="oy-body">
@@ -243,6 +243,7 @@
   const load=src=>new Promise((res,rej)=>{const im=new Image();im.decoding='async';im.onload=()=>res(im);im.onerror=rej;im.src=src;});
   const sheet=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fill();};
   const font=(weight,px,family)=>weight+' '+px+'px '+family;
+  const fit=(c,t,max)=>{t=String(t);if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trimEnd()+'…';};
   function poster(R){
     const key=JSON.stringify([R.S.year,CELLS(R.S),posterLine(R.S),R.back.share,window.OB_I18N?.lang,document.documentElement.dataset.act]);
     if(posterJob&&key===posterKey)return posterJob;
@@ -260,7 +261,7 @@
         const ph=TOP+64,k=Math.max(W/im.naturalWidth,ph/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)/2,(ph-h)/2,w,h);
         /* Crédit de la photo, en haut à gauche, sur un voile léger. */
         const m=meta(R.back.share),credit=m&&m.author?tr('Photo : {0}',[m.author,m.license].filter(Boolean).join(' · ')):'';
-        if(credit){const g=c.createLinearGradient(0,0,0,120);g.addColorStop(0,scrim);g.addColorStop(1,'transparent');c.globalAlpha=.5;c.fillStyle=g;c.fillRect(0,0,W,120);c.globalAlpha=.94;c.fillStyle=on;c.font=font(600,26,BODY);c.textBaseline='alphabetic';c.fillText(credit,L-36,54,W-80);c.globalAlpha=1;}
+        if(credit){const g=c.createLinearGradient(0,0,0,120);g.addColorStop(0,scrim);g.addColorStop(1,'transparent');c.globalAlpha=.5;c.fillStyle=g;c.fillRect(0,0,W,120);c.globalAlpha=.94;c.fillStyle=on;c.font=font(600,26,BODY);c.textBaseline='alphabetic';c.fillText(fit(c,credit,W-80),L-36,54);c.globalAlpha=1;}
       }
       c.fillStyle=cream;sheet(c,0,TOP,W,H-TOP+120,64);
       if(mascot){
@@ -273,13 +274,13 @@
       c.fillStyle=acc;sheet(c,L,TOP+66,56,10,5);
       c.fillStyle=main;c.font=font(800,32,BODY);try{c.letterSpacing='5px';}catch(_){}c.fillText(BRAND.toUpperCase(),L+76,TOP+83);try{c.letterSpacing='0px';}catch(_){}
       c.font=font(800,270,IMPACT);c.fillText(String(S.year),L-6,TOP+308);
-      c.font=font(800,92,IMPACT);c.fillText(tr('Mon année d’océan').toUpperCase(),L,TOP+402,W-2*L);
+      {const title=tr('Mon année d’océan').toUpperCase();let px=92;c.font=font(800,px,IMPACT);while(px>56&&c.measureText(title).width>W-2*L){px-=4;c.font=font(800,px,IMPACT);}c.fillText(title,L,TOP+402);}
       c.fillStyle=rule;c.fillRect(L,TOP+442,W-2*L,3);
       const cells=CELLS(S),col=(W-2*L)/3;
-      cells.forEach(([n,l],i)=>{const x=L+i*col;c.fillStyle=main;c.font=font(800,124,IMPACT);c.fillText(nb(n),x,TOP+568);c.fillStyle=ink2;c.font=font(600,44,BODY);c.fillText(l,x,TOP+622,col-14);});
+      cells.forEach(([n,l],i)=>{const x=L+i*col;c.fillStyle=main;c.font=font(800,124,IMPACT);c.fillText(nb(n),x,TOP+568);c.fillStyle=ink2;c.font=font(600,44,BODY);c.fillText(fit(c,l,col-14),x,TOP+622);});
       const line=posterLine(S),y=TOP+708;
       c.textAlign='right';c.fillStyle=main;c.font=font(700,40,BODY);c.fillText(SITE,W-L,y);const site=c.measureText(SITE).width;c.textAlign='left';
-      if(line){const x=ico?L+76:L;if(ico)c.drawImage(ico,L,y-46,62,62);c.fillStyle=ink;c.font=font(700,42,BODY);c.fillText(line,x,y,W-L-site-40-x);}
+      if(line){const x=ico?L+76:L;if(ico)c.drawImage(ico,L,y-46,62,62);c.fillStyle=ink;c.font=font(700,42,BODY);c.fillText(fit(c,line,W-L-site-40-x),x,y);}
       return new Promise(res=>cv.toBlob(res,'image/jpeg',.92));
     })();
     posterJob.catch(()=>{posterJob=null;});
