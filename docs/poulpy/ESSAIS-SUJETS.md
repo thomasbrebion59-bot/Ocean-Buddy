@@ -474,7 +474,7 @@ Langue : fr. Suite de : « meilleures épaves à plonger ». Avant : 55 spots de
 Épaves, Plongée, Asie : 5 spots dans le catalogue. Commence par ces trois-là.
   [carte] USAT Liberty, Bali, Indonésie (Débutant, Plongée, Snorkeling)
   [carte] Sabang, Mindoro, Philippines (Intermédiaire, Plongée, Snorkeling)
-  [carte] Unawatuna, Province du Sud, Sri Lanka (Baignade, Snorkeling, Plongée)
+  [carte] Unawatuna, Province du Sud, Sri Lanka (Plongée, Baignade, Snorkeling)
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Partout dans le monde
 ```
 

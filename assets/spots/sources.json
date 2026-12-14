@@ -6987,6 +6987,19 @@
     "height": 768,
     "thumb": "assets/spots/thumbs/pigeonisland.webp"
   },
+  "maeda": {
+    "file": "真栄田岬 Maeda Cape Point",
+    "src": "assets/spots/maeda.webp",
+    "source": "https://www.flickr.com/photos/18839421@N04/3712079583",
+    "author": "keiyac",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "download": "https://live.staticflickr.com/2613/3712079583_2e941f6988_h.jpg",
+    "width": 1600,
+    "height": 1200,
+    "thumb": "assets/spots/thumbs/maeda.webp",
+    "provider": "Flickr"
+  },
   "niijima": {
     "file": "Niijima Habushiura Beach.jpg",
     "src": "assets/spots/niijima.webp",
@@ -7049,6 +7062,19 @@
     "thumb": "assets/spots/thumbs/greenisland.webp",
     "caption": "La côte de l’île Verte et son phare."
   },
+  "penghu": {
+    "file": "2011_0602 澎湖22",
+    "src": "assets/spots/penghu.webp",
+    "source": "https://www.flickr.com/photos/7410286@N03/5798576084",
+    "author": "Joe Lo",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "download": "https://live.staticflickr.com/5232/5798576084_2bb97cfc3e_h.jpg",
+    "width": 1575,
+    "height": 1050,
+    "thumb": "assets/spots/thumbs/penghu.webp",
+    "provider": "Flickr"
+  },
   "hoihawan": {
     "file": "HK HoiHaWan.JPG",
     "src": "assets/spots/hoihawan.webp",
@@ -7060,6 +7086,19 @@
     "width": 1280,
     "height": 960,
     "thumb": "assets/spots/thumbs/hoihawan.webp"
+  },
+  "turquoisebay": {
+    "file": "Turquoise Bay, Ningaloo Reef, Cape Range National Park",
+    "src": "assets/spots/turquoisebay.webp",
+    "source": "https://www.flickr.com/photos/29043563@N00/31935039018",
+    "author": "lamblukas",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/4815/31935039018_1d0ae63905_h.jpg",
+    "width": 1600,
+    "height": 900,
+    "thumb": "assets/spots/thumbs/turquoisebay.webp",
+    "provider": "Flickr"
   },
   "ladyelliot": {
     "file": "Lady Elliot Island.jpg",
@@ -8263,6 +8302,19 @@
     "height": 720,
     "thumb": "assets/spots/thumbs/shortsands.webp"
   },
+  "sanjuanpark": {
+    "file": "Olympics from San Juan County Park",
+    "src": "assets/spots/sanjuanpark.webp",
+    "source": "https://www.flickr.com/photos/99743766@N00/21419885492",
+    "author": "Ferrous Büller",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "download": "https://live.staticflickr.com/773/21419885492_f442ea38c1_h.jpg",
+    "width": 1600,
+    "height": 1063,
+    "thumb": "assets/spots/thumbs/sanjuanpark.webp",
+    "provider": "Flickr"
+  },
   "molokini": {
     "file": "Molokini-crater-maui.jpg",
     "src": "assets/spots/molokini.webp",
@@ -8298,6 +8350,19 @@
     "width": 1280,
     "height": 720,
     "thumb": "assets/spots/thumbs/twostep.webp"
+  },
+  "tunnels": {
+    "file": "Tunnels Beach (Kauai, Hawaii)",
+    "src": "assets/spots/tunnels.webp",
+    "source": "https://www.flickr.com/photos/101238772@N08/24519351196",
+    "author": "Clement Faydi",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/1441/24519351196_22f61f74bf_h.jpg",
+    "width": 1600,
+    "height": 1066,
+    "thumb": "assets/spots/thumbs/tunnels.webp",
+    "provider": "Flickr"
   },
   "sandybeach": {
     "file": "Sandybeach blowholeside.jpg",
@@ -8446,6 +8511,19 @@
     "width": 1280,
     "height": 960,
     "thumb": "assets/spots/thumbs/algonquin.webp"
+  },
+  "squamish": {
+    "file": "Kiteboarders at Squamish Spit",
+    "src": "assets/spots/squamish.webp",
+    "source": "https://www.flickr.com/photos/26786061@N00/7927221958",
+    "author": "kcxd",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/8181/7927221958_3bea6d1546_h.jpg",
+    "width": 1600,
+    "height": 1200,
+    "thumb": "assets/spots/thumbs/squamish.webp",
+    "provider": "Flickr"
   },
   "hopewell": {
     "file": "NB - Hopewell Rocks1.jpg",
@@ -9199,6 +9277,19 @@
     "height": 960,
     "thumb": "assets/spots/thumbs/laughingbird.webp"
   },
+  "kittiwake": {
+    "file": "Kittiwake",
+    "src": "assets/spots/kittiwake.webp",
+    "source": "https://www.flickr.com/photos/36188337@N02/21857820294",
+    "author": "Hawthorne Ave",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/5800/21857820294_59ca781a47_h.jpg",
+    "width": 1600,
+    "height": 1200,
+    "thumb": "assets/spots/thumbs/kittiwake.webp",
+    "provider": "Flickr"
+  },
   "cayoscochinos": {
     "file": "Cayos Cochinos 2023 01.jpg",
     "src": "assets/spots/cayoscochinos.webp",
@@ -9234,6 +9325,19 @@
     "width": 1280,
     "height": 960,
     "thumb": "assets/spots/thumbs/littlecorn.webp"
+  },
+  "telegraphcove": {
+    "file": "Telegraph Cove",
+    "src": "assets/spots/telegraphcove.webp",
+    "source": "https://www.flickr.com/photos/8306673@N02/6615984273",
+    "author": "Paul Hamilton",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "download": "https://live.staticflickr.com/7151/6615984273_118f1766b0_h.jpg",
+    "width": 1600,
+    "height": 1069,
+    "thumb": "assets/spots/thumbs/telegraphcove.webp",
+    "provider": "Flickr"
   },
   "akyaka": {
     "file": "Uçurtma Sörfü, Akyaka, Muğla 2015.jpg",
@@ -9283,6 +9387,31 @@
     "height": 851,
     "thumb": "assets/spots/thumbs/wijkaanzee.webp"
   },
+  "bluelagoon_akamas": {
+    "file": "bluelagoon.jpg",
+    "src": "assets/spots/bluelagoon_akamas.webp",
+    "source": "https://www.flickr.com/photos/118705982@N02/29634621924",
+    "author": "Jan Remund",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/5685/29634621924_21ca8110a6_h.jpg",
+    "width": 1600,
+    "height": 1066,
+    "thumb": "assets/spots/thumbs/bluelagoon_akamas.webp",
+    "provider": "Flickr"
+  },
+  "umelfaroud": {
+    "file": "Um El Farud3 2014 105000.jpg",
+    "src": "assets/spots/umelfaroud.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Um_El_Farud3_2014_105000.jpg",
+    "author": "Pstraudo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Um_El_Farud3_2014_105000.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "width": 1280,
+    "height": 720,
+    "thumb": "assets/spots/thumbs/umelfaroud.webp"
+  },
   "ghadira": {
     "file": "Mellieha Bay beach Malta 1.jpg",
     "src": "assets/spots/ghadira.webp",
@@ -9318,6 +9447,18 @@
     "width": 1280,
     "height": 960,
     "thumb": "assets/spots/thumbs/krutynia.webp"
+  },
+  "plavaspilja": {
+    "file": "Blue Cave (Plava špilja), Bay of Kotor, Montenegro 03.jpg",
+    "src": "assets/spots/plavaspilja.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue_Cave_(Plava_%C5%A1pilja),_Bay_of_Kotor,_Montenegro_03.jpg",
+    "author": "Miomir Magdevski",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg/1280px-Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 853,
+    "thumb": "assets/spots/thumbs/plavaspilja.webp"
   },
   "rossnowlagh": {
     "file": "Rossnowlagh beach - Looking north - geograph.org.uk - 1719886.jpg",
@@ -9367,6 +9508,18 @@
     "height": 641,
     "thumb": "assets/spots/thumbs/amagerstrand.webp"
   },
+  "wulfen": {
+    "file": "Wulfener Hals (Fehmarn), Blick zum IFA Fehmarn Hotel & Ferien-Centrum.JPG",
+    "src": "assets/spots/wulfen.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Wulfener_Hals_(Fehmarn),_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG",
+    "author": "Dguendel",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Wulfener_Hals_%28Fehmarn%29%2C_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG/1280px-Wulfener_Hals_%28Fehmarn%29%2C_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 828,
+    "thumb": "assets/spots/thumbs/wulfen.webp"
+  },
   "bohinj": {
     "file": "Autumn at Bohinj lake.jpg",
     "src": "assets/spots/bohinj.webp",
@@ -9402,6 +9555,18 @@
     "width": 1280,
     "height": 835,
     "thumb": "assets/spots/thumbs/achensee.webp"
+  },
+  "scapaflow": {
+    "file": "Blockship off Churchill Barrier No.3 - geograph.org.uk - 6173840.jpg",
+    "src": "assets/spots/scapaflow.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg",
+    "author": "Andrew Abbott",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg/1280px-Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 853,
+    "thumb": "assets/spots/thumbs/scapaflow.webp"
   },
   "bigwavebay": {
     "file": "Big wave bay 2025.jpg",
@@ -9679,6 +9844,19 @@
     "height": 767,
     "thumb": "assets/spots/thumbs/malindi.webp"
   },
+  "inhaca": {
+    "file": "A Day at Inhaca Island-1069",
+    "src": "assets/spots/inhaca.webp",
+    "source": "https://www.flickr.com/photos/12503544@N04/50362793858",
+    "author": "Sam Sherratt",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "download": "https://live.staticflickr.com/65535/50362793858_10282f109a_h.jpg",
+    "width": 1600,
+    "height": 1063,
+    "thumb": "assets/spots/thumbs/inhaca.webp",
+    "provider": "Flickr"
+  },
   "nosyiranja": {
     "file": "Nosy Iranja 097.jpg",
     "src": "assets/spots/nosyiranja.webp",
@@ -9775,6 +9953,19 @@
     "height": 720,
     "thumb": "assets/spots/thumbs/bahiainglesa.webp"
   },
+  "gostoso": {
+    "file": "São Miguel do Gostoso",
+    "src": "assets/spots/gostoso.webp",
+    "source": "https://www.flickr.com/photos/55953988@N00/5381215963",
+    "author": "Otávio Nogueira",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/5246/5381215963_08053c7cb7_h.jpg",
+    "width": 1600,
+    "height": 1044,
+    "thumb": "assets/spots/thumbs/gostoso.webp",
+    "provider": "Flickr"
+  },
   "tosua": {
     "file": "To Sua Ocean Trench.jpg",
     "src": "assets/spots/tosua.webp",
@@ -9798,6 +9989,19 @@
     "width": 1280,
     "height": 853,
     "thumb": "assets/spots/thumbs/hideaway.webp"
+  },
+  "marovo": {
+    "file": "Marovo Lagoon",
+    "src": "assets/spots/marovo.webp",
+    "source": "https://www.flickr.com/photos/53219302@N02/4949490557",
+    "author": "Xplore Dive",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/4125/4949490557_b28cc28dc6_h.jpg",
+    "width": 1600,
+    "height": 1066,
+    "thumb": "assets/spots/thumbs/marovo.webp",
+    "provider": "Flickr"
   },
   "aroa": {
     "file": "Beach at Rarotongan Resort.JPG",
@@ -9823,6 +10027,18 @@
     "height": 853,
     "thumb": "assets/spots/thumbs/lakemckenzie.webp"
   },
+  "tamri": {
+    "file": "Tamri, Morocco - panoramio (7).jpg",
+    "src": "assets/spots/tamri.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Tamri,_Morocco_-_panoramio_(7).jpg",
+    "author": "karel291",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Tamri%2C_Morocco_-_panoramio_%287%29.jpg/1280px-Tamri%2C_Morocco_-_panoramio_%287%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 720,
+    "thumb": "assets/spots/thumbs/tamri.webp"
+  },
   "aglou": {
     "file": "Aglou Beach under the sun.jpg",
     "src": "assets/spots/aglou.webp",
@@ -9846,6 +10062,18 @@
     "width": 1280,
     "height": 720,
     "thumb": "assets/spots/thumbs/legzira.webp"
+  },
+  "mehdia": {
+    "file": "Man fishing at sunset in Mehdia beach.jpg",
+    "src": "assets/spots/mehdia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Man_fishing_at_sunset_in_Mehdia_beach.jpg",
+    "author": "Mohamed Haddi",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Man_fishing_at_sunset_in_Mehdia_beach.jpg/1280px-Man_fishing_at_sunset_in_Mehdia_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 1086,
+    "thumb": "assets/spots/thumbs/mehdia.webp"
   },
   "plagedesnations": {
     "file": "Bouknadel, Morocco (387234841).jpg",
@@ -9871,6 +10099,18 @@
     "height": 960,
     "thumb": "assets/spots/thumbs/rabatplage.webp"
   },
+  "skhirat": {
+    "file": "Corniche Skhirat au coucher du soleil.jpg",
+    "src": "assets/spots/skhirat.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Corniche_Skhirat_au_coucher_du_soleil.jpg",
+    "author": "RACHID BAYA",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Corniche_Skhirat_au_coucher_du_soleil.jpg/1280px-Corniche_Skhirat_au_coucher_du_soleil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 720,
+    "thumb": "assets/spots/thumbs/skhirat.webp"
+  },
   "bouznika": {
     "file": "Bouznika beach from Kasbah Hotel.jpg",
     "src": "assets/spots/bouznika.webp",
@@ -9883,6 +10123,18 @@
     "height": 808,
     "thumb": "assets/spots/thumbs/bouznika.webp"
   },
+  "darbouazza": {
+    "file": "Jack beach.jpg",
+    "src": "assets/spots/darbouazza.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Jack_beach.jpg",
+    "author": "توفيق محسن",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Jack_beach.jpg/1280px-Jack_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 720,
+    "thumb": "assets/spots/thumbs/darbouazza.webp"
+  },
   "moulaybousselham": {
     "file": "Mollay Bouselham beach view.jpg",
     "src": "assets/spots/moulaybousselham.webp",
@@ -9894,6 +10146,19 @@
     "width": 1280,
     "height": 622,
     "thumb": "assets/spots/thumbs/moulaybousselham.webp"
+  },
+  "achakar": {
+    "file": "Tangier (Morocco) - Tánger (Marruecos)",
+    "src": "assets/spots/achakar.webp",
+    "source": "https://www.flickr.com/photos/91124353@N05/52471672757",
+    "author": "José Antonio Cardoso Lagares",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/65535/52471672757_0974b3c208_h.jpg",
+    "width": 1600,
+    "height": 1200,
+    "thumb": "assets/spots/thumbs/achakar.webp",
+    "provider": "Flickr"
   },
   "mdiq": {
     "file": "M'diq beach 2023-2.jpg",
@@ -9930,6 +10195,18 @@
     "width": 1280,
     "height": 900,
     "thumb": "assets/spots/thumbs/playaquemado.webp"
+  },
+  "saidia": {
+    "file": "Boot in saidia.JPG",
+    "src": "assets/spots/saidia.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Boot_in_saidia.JPG",
+    "author": "Flodderinbelgie",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Boot_in_saidia.JPG/1280px-Boot_in_saidia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/saidia.webp"
   },
   "binelouidane": {
     "file": "Barrage bin El ouidane.JPG",

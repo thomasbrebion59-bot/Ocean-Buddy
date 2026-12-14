@@ -22,11 +22,21 @@
   /* ================= Texte ================= */
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* Minuscules, sans accents ; l’élision est séparée (l’eau : « l eau »), l’apostrophe interne retirée (Teahupo’o). */
+  /* Les mêmes textes reviennent à chaque question (noms, faune et description des 980 fiches) : leur forme normalisée est gardée.
+     Mesuré le 14 décembre 2026 : « Où voir des tortues ? » passait un septième de son temps ici. */
+  const NORM_MEMO = new Map(), MONTH_MEMO = Object.create(null), GAUGE_MEMO = new WeakMap();
   function norm(text) {
-    return String(text == null ? '' : text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const s = String(text == null ? '' : text);
+    if (s.length > 900) return norm0(s);
+    let v = NORM_MEMO.get(s);
+    if (v === undefined) { if (NORM_MEMO.size > 40000) NORM_MEMO.clear(); v = norm0(s); NORM_MEMO.set(s, v); }
+    return v;
+  }
+  function norm0(text) {
+    return String(text == null ? '' : text).toLowerCase().replace(/\u0131/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/\u0153/g, 'oe').replace(/\u00e6/g, 'ae')
       .replace(/\b(qu|jusqu|lorsqu|puisqu|l|d|j|n|s|t|c|m)['\u2019\u2018`\u00b4]/g, '$1 ')
-      .replace(/['\u2019\u2018`\u00b4]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      .replace(/['\u2019\u2018`\u00b4\u02bb]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   }
   /* Distance d’édition avec transposition, arrêtée dès qu’elle dépasse max. */
   function dist(a, b, max) {
@@ -91,6 +101,7 @@
     ['baignade', /\b(baignade\w*|baigner|baigne|baignent|nager|nage|natation|swim\w*|bathing|nadar|banar\w*|nado)\b/],
     ['surf', /\b(surf|surfs|surfer|surfe|surfes|surfons|surfent|surfez|surfait|surfaient|surfera\w*|surferai\w*|surfing|surfeurs?|surfeuses?|surfear|surfistas?|surfant|longboard|shortboard)\b/]
   ];
+  const ACT_RX_ALL = ACT_RX.map(([id, rx]) => [id, new RegExp(rx.source, 'g')]);
   const OTHER_ACT_RX = /\b(wing ?foil\w*|wing|foil|voile|voilier|sailing|sail|vela|peche|pecher|fishing|pesca|jet ?ski|apnee|freediving|apnea|rafting|canyoning|ski|snowboard)\b/;
   const LEVEL_RX = [
     ['debutant', /\b(debut\w*|jamais touche (une|de|a une) planche|never (touched|been on|stood on) a (surf)?board|nunca (he |han |hemos )?(tocado|cogido|subido a) una tabla|novices?|baptemes?|premiers? cours|premiere lecon|try dives?|discover scuba|first (lesson|class)|bautismos?|bautizos?|primera clase|jamais (surfe|fait|pratique|plonge|essaye|kite)|premiere fois|apprendre|apprentissage|initiation|m initier|s initier|faciles?|tranquilles?|beginners?|first time|never (surfed|tried|done|dived)|learn\w*|easy|newbie|principiantes?|primera vez|aprender|nunca he|facil(es)?|iniciacion|novatos?)\b/],
@@ -787,6 +798,55 @@
     portosanto: ['porto_santo'], baskavelaplaza: ['vela_plaza'], playalaentrega: ['playa_la_entrega'], islablanca: ['isla_blanca'], playadelamor: ['playa_del_amor'],
     surfersbeach: ['surfers_beach_eleuthera'], stockingisland: ['stocking_island'], anselaraie: ['anse_la_raie'], steannemarine: ['sainte_anne_marine'], anseroyale: ['anse_royale'],
     spiaggialevanto: ['plage_de_levanto', 'spiaggia_di_levanto'] };
+  /* Audit du 14 décembre 2026 : 114 fiches sur 980 ne répondaient pas à leur propre nom (« Anchor Point », « Saint-Malo », « Santa
+     Teresa »), fait de mots courants, et une vingtaine ne répondaient pas à la fin de leur nom (« Sugiton », « Porto Moniz »). Le nom
+     entier désigne maintenant la fiche. Restent volontairement sans alias nu les noms qui sont aussi une description ou une
+     expression (« Grande Plage », « Sandy Beach », « La Ventana », « La Concha », « Kite Beach ») : ils répondent avec leur lieu
+     (« Sandy Beach Oahu », « Kite Beach Dubai »). Une règle automatique prendrait « viento », « diamant » ou « amor » pour des spots :
+     la table est choisie nom par nom. tests/poulpy-brain.test.js vérifie chaque fiche du catalogue. */
+  const SPOT_NAMES = {
+    quiberon: ['port_blanc'], capbreton: ['la_piste_capbreton', 'plage_de_la_piste'], lasanta: ['la_santa'], anchorpoint: ['anchor_point'],
+    santateresa: ['santa_teresa'], puntaroca: ['punta_roca'], mentawai: ['lances_right', 'lance_s_right', 'hollow_trees'],
+    gardalake: ['lac_de_garde', 'lake_garda', 'lago_di_garda', 'lago_de_garda'], hoodriver: ['hood_river'], saintmalo: ['saint_malo', 'st_malo'],
+    praiadorosa: ['praia_do_rosa'], puntadeleste: ['punta_del_este'], restaurants: ['restaurants_namotu', 'restaurants_fidji', 'restaurants_fiji'],
+    santabarbara: ['santa_barbara'], elpalmar: ['el_palmar'], loslocos: ['playa_de_los_locos'],
+    playagrande: ['playa_grande_guanacaste', 'playa_grande_costa_rica'], oceanbeachsf: ['ocean_beach_san_francisco', 'ocean_beach_sf'],
+    freshwater: ['freshwater_beach'], saintecroix: ['lac_de_sainte_croix', 'lac_sainte_croix', 'sainte_croix_du_verdon'],
+    laconcha: ['playa_de_la_concha', 'plage_de_la_concha', 'la_concha_san_sebastian', 'la_concha_donostia'], ilhagrande: ['ilha_grande'],
+    sanandres: ['san_andres'], cablebeach: ['cable_beach'], saintebarbe: ['sainte_barbe'], sunsetbeach: ['sunset_beach'], jaws: ['peahi', 'pe_ahi'],
+    catalina: ['casino_point'], laventana: ['la_ventana_baja', 'la_ventana_bcs', 'la_ventana_mexico', 'la_ventana_mexique'],
+    stingraycity: ['stingray_city'], praiamole: ['praia_mole'], puntahermosa: ['punta_hermosa'], cabodelavela: ['cabo_de_la_vela'],
+    lapaloma: ['la_paloma'], desertpoint: ['desert_point'], ishigaki: ['manta_scramble'], rainbowreef: ['rainbow_reef'], bluecorner: ['blue_corner'],
+    jellyfishlake: ['jellyfish_lake', 'lac_aux_meduses', 'lago_de_las_medusas'],
+    lerins: ['ile_sainte_marguerite', 'sainte_marguerite', 'iles_de_lerins'], conchebaleines: ['conche_des_baleines'],
+    cotesauvage: ['cote_sauvage_de_la_coubre', 'cote_sauvage_la_coubre'], santagiulia: ['santa_giulia'], lemoule: ['le_moule'],
+    petiteterre: ['iles_de_la_petite_terre', 'ilets_de_petite_terre', 'ilets_de_la_petite_terre', 'petite_terre_guadeloupe'],
+    orientbay: ['baie_orientale', 'orient_bay'], freshwaterwest: ['freshwater_west'],
+    como: ['lac_de_come', 'lake_como', 'lago_di_como', 'lago_de_como'], portopollo: ['porto_pollo'], boulders: ['boulders_beach'],
+    sailrock: ['sail_rock'], kovalam: ['lighthouse_beach'], covelong: ['covelong'], pigeonisland: ['pigeon_island'], pastapoint: ['pasta_point'],
+    greenisland: ['green_island', 'ile_verte_de_taiwan', 'ludao'], pointlookout: ['point_lookout'], agneswater: ['agnes_water'],
+    goatisland: ['goat_island'], champagnebeach: ['champagne_beach'], barragrande: ['barra_grande'], praiadoforte: ['praia_do_forte'],
+    piramides: ['puerto_piramides'], caboblanco: ['cabo_blanco'], isladelaplata: ['isla_de_la_plata'], puntacarola: ['punta_carola'],
+    rosario: ['islas_del_rosario', 'iles_du_rosaire', 'rosario_islands'], puntaperdiz: ['punta_perdiz'], catalina_do: ['isla_catalina'],
+    flamenco: ['playa_flamenco', 'flamenco_beach'], thebaths: ['the_baths'], champagnereef: ['champagne_reef'], barradelacruz: ['barra_de_la_cruz'],
+    santamaria: ['bahia_santa_maria'], apoyo: ['laguna_de_apoyo'], isladelcoco: ['isla_del_coco', 'cocos_island', 'ile_cocos'],
+    santacatalina: ['santa_catalina'], sandharbor: ['sand_harbor'], crystalriver: ['crystal_river'], shortsands: ['short_sand_beach', 'short_sands'],
+    tunnels: ['tunnels_beach'], sandybeach: ['sandy_beach_oahu'], southpadre: ['south_padre_island', 'south_padre'], grotto: ['the_grotto'],
+    algonquin: ['canoe_lake'], corralejo: ['grandes_playas_de_corralejo', 'grandes_playas_corralejo'], julianrocks: ['julian_rocks'],
+    surfersparadise: ['surfers_paradise'], souffleur: ['plage_du_souffleur'], diamant: ['rocher_du_diamant', 'diamond_rock', 'roca_del_diamante'],
+    creolerock: ['rocher_creole', 'creole_rock'], babybeach: ['baby_beach'],
+    grandansegrenada: ['grand_anse_beach', 'grand_anse_grenada', 'grand_anse_grenade'],
+    doctorscave: ['doctors_cave_beach', 'doctors_cave', 'doctor_s_cave'], sharpisland: ['sharp_island'], khorfakkan: ['shark_island'],
+    lakemckenzie: ['lake_mckenzie', 'lac_mckenzie'], steannemarine: ['parc_marin_de_sainte_anne'], anseroyale: ['fairyland_beach'],
+    calanques: ['sugiton'], saotorpes: ['sao_torpes'], serreponcon: ['serre_poncon'], portomoniz: ['porto_moniz'], walvisbay: ['walvis_bay'],
+    lanha: ['lan_ha'], mykhe: ['my_khe'], gorgestarn: ['tarn'], umelfaroud: ['um_el_faroud'], mdiq: ['m_diq', 'mdiq'],
+    binelouidane: ['bin_el_ouidane'], boisjolan: ['bois_jolan'], iletgosier: ['ilet_gosier'], cirali: ['cirali'], ladythetis: ['lady_thetis'],
+    lagoaobidos: ['obidos'], sanvitolocapo: ['san_vito_lo_capo', 'san_vito'], cetinaomis: ['cetina'], sidialielmekki: ['sidi_ali_el_mekki'],
+    guardaembau: ['embau'], cenote_dosojos: ['cenote_dos_ojos'], moliniere: ['sculptures_sous_marines'], apostle: ['apostle_islands'],
+    salkite: ['kite_beach_sal'], dubaikite: ['kite_beach_dubai'], comino: ['blue_lagoon_comino', 'lagon_bleu_de_comino'],
+    bluelagoon_akamas: ['blue_lagoon_akamas', 'lagon_bleu_d_akamas'], goldenbeach_paros: ['golden_beach_paros'], longbeach_kom: ['long_beach_kommetjie'],
+    grandeanse_deshaies: ['grande_anse_deshaies', 'grande_anse_de_deshaies'] };
+  for (const id of Object.keys(SPOT_NAMES)) SPOT_ALIAS[id] = (SPOT_ALIAS[id] || []).concat(SPOT_NAMES[id]);
 
   /* Mots courants : jamais pris pour un nom de spot, ni rapprochés d’un nom par tolérance aux fautes. */
   const COMMON = new Set((/sharp|plage|plages|beach|beaches|playa|playas|praia|point|pointe|punta|ponta|baie|bahia|port|porto|puerto|cap|cape|cabo|ile|iles|island|islands|isla|islas|lac|lake|lago|reef|recif|grande|grand|petit|petite|saint|sainte|santa|santo|san|nord|sud|est|ouest|north|south|east|west|main|blue|bleu|bleue|blanc|blanche|white|black|noire|noir|rouge|rocks|rock|roche|rocher|rochers|national|parc|park|parque|reserve|marine|marin|cote|coast|costa|mer|sea|ocean|oceano|monde|world|vieux|vieille|pass|passe|right|left|droite|gauche|hole|trou|wreck|epave|cave|grotte|lagoon|lagon|laguna|village|ville|city|kite|surf|diving|dive|paradise|sunset|sunrise|secret|public|publique|river|riviere|rio|mont|mount|monte|lighthouse|phare|faro|faros|farol|faroles|pier|jetee|harbour|harbor|centre|center|centro|club|house|home|garden|jardin|paradis|pirate|pirates|coral|corail|shark|sharks|turtle|tortue|dolphin|whale|manta|first|second|third|bonne|bonnes|vague|vagues|waves|wave|olas|spot|spots|pays|country|partir|aller|voyage|voyages|trip|trips|viaje|viajes|quand|comment|pourquoi|where|when|which|donde|cuando|quel|quelle|quels|quelles|avec|pour|dans|sans|sous|chez|entre|vers|plus|moins|tres|trop|bien|aussi|alors|apres|avant|pendant|depuis|encore|toujours|jamais|merci|bonjour|salut|hello|thanks|hola|gracias|please|faire|fait|faut|peux|peut|veux|veut|dois|sais|suis|sont|avoir|etre|have|what|that|this|with|from|your|about|there|their|would|could|should|para|como|esta|este|estos|pero|porque|tengo|tiene|quiero|puedo|meteo|weather|tiempo|saison|season|temporada|niveau|level|nivel|danger|dangers|safety|securite|seguridad|conditions|condiciones|matin|soir|jour|jours|semaine|semaines|mois|annee|week|weeks|month|months|year|dias|semana|semanas|meses|budget|prix|price|precio|eau|water|agua|vent|wind|viento|houle|swell|maree|marees|tide|tides|marea|froid|froide|chaud|chaude|cold|warm|fria|caliente|famille|family|familia|enfant|enfants|kids|ninos|debutant|debutants|debutante|beginner|beginners|principiante|expert|experts|facile|facil|easy|idee|idees|ideas|conseil|conseils|advice|tips|autre|autres|other|otros|meilleur|meilleure|meilleurs|meilleures|best|better|mejor|mejores|super|genial|great|cool|nice|parfait|perfect|vraiment|really|juste|just|solo|seulement|only|petits|petites|grands|grandes|small|large|little|pequeno|sable|sand|arena|soleil|sunny|playa|tropical|local|locale|locals|maison|hotel|camping|hostel|route|road|avion|plane|train|vol|flight|vuelo|ete|hiver|printemps|automne|summer|winter|spring|autumn|verano|invierno|primavera|otono|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|planche|board|tabla|combinaison|wetsuit|traje|materiel|gear|equipo|plongee|baignade|paddle|kayak|snorkeling|kitesurf|windsurf|bodyboard|poulpy|buddy|nager|surfer|voir|visiter|visit|visitar|manger|dormir|sleep|eat|comer|culture|cultura|monnaie|currency|moneda|urgence|urgences|emergency|emergencia|secours|rescue|numero|number|faune|animaux|animals|animales|poisson|poissons|fish|peces|tortues|dauphins|requins|baleines|turtles|dolphins|whales|ensuite|there|here|aqui|alla|maintenant|aujourd|today|ahora|demain|tomorrow|manana|prochain|prochaine|next|proximo|dernier|derniere|last|ultimo|cherche|looking|busco|trouve|find|montre|show|donne|give|dime|parle|tell|about|sobre|chose|thing|cosa|quelque|quelques|some|algun|alguna|algunos|temps|time|hora|heure|heures|hours|horas|court|long|longue|corto|largo|depart|departs|sejour|sejours|vacances|holiday|holidays|vacation|vacaciones|turquoise|turquoises|turquesa|turquesas/).source.split('|')
@@ -1011,7 +1071,10 @@
     /* v19 : noms du catalogue faits d’un mot des familles du repli prudent : retirés avant la lecture par familles. */
     const famNames = memoNames ? memoNames.fam : famNamesOf(phrase);
     if (!memoNames && env.spots && typeof env.spots === 'object') namesCache.set(env.spots, { net: netNames, fam: famNames });
-    return { spots, byId, countries, countryKey, phrase, placeLabel, single, alias, langKey, multi, cities, netNames, famNames };
+    /* Noms de plusieurs mots qui contiennent un mot de sport (« canoe lake », « kite beach dubai ») : voir understand(). */
+    const actKeys = [...phrase.keys()].filter(k => k.indexOf(' ') > 0 && ACT_RX.some(([, rx]) => rx.test(k))).sort((a, b) => b.length - a.length);
+    const actNames = actKeys.length ? new RegExp('\\b(' + actKeys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'g') : null;
+    return { spots, byId, countries, countryKey, phrase, placeLabel, single, alias, langKey, multi, cities, netNames, famNames, actNames, actKeys };
   }
 
   /* Lieux nommés dans un texte normalisé, dans l’ordre où ils sont écrits. */
@@ -1090,6 +1153,8 @@
     if (out.spots.length) out.places = out.places.filter(p => !out.spots.every(id => p.ids.includes(id)));
     /* Mots restés sans emploi (ni lieu, ni mot courant, ni mot du lexique) : ils disent qu’une partie de la question nous échappe. */
     out.residue = tokens.filter(x => !x.used && x.t.length >= 5 && !COMMON.has(x.t) && !/\d/.test(x.t) && !isLexical(x.t)).map(x => x.t);
+    /* Le message sans les noms de lieux reconnus : « Coral Bay », « Shark Bay » ne sont pas des questions sur les animaux. */
+    out.rest = s.replace(/\s+/g, ' ').trim();
     return out;
   }
   /* Filet de sécurité : le message sans les mots cités (entre guillemets, après « comment on dit », « c’est quoi », « que veut
@@ -2319,7 +2384,15 @@
     for (const [pattern, rx, label] of ANIMAL_RX) if (rx.test(n)) { u.animal = { pattern, label }; break; }
     if (u.animal) rest = rest.replace(/\b(nager|nage|swim|swimming|nadar|nada) (avec|with|con) /g, m => ' '.repeat(m.length));
     u.acts = [];
-    for (const [id, rx] of ACT_RX) { const before = rest; rest = rest.replace(rx, m => ' '.repeat(m.length)); if (rest !== before) u.acts.push(id); }
+    /* Un nom de fiche fait d’un mot de sport (« Canoe Lake », « Kite Beach Dubai ») garde ses lettres pour la recherche des lieux :
+       là, le mot nomme le spot, il ne dit pas le sport voulu. */
+    const named = [];
+    if (idx.actNames) for (const m of rest.matchAll(idx.actNames)) named.push([m.index, m.index + m[0].length]);
+    for (const [id, rx] of ACT_RX_ALL) {
+      let hit = false;
+      rest = rest.replace(rx, (m, ...a) => { const at = a[a.length - 2]; if (named.some(([x, y]) => at >= x && at < y)) return m; hit = true; return ' '.repeat(m.length); });
+      if (hit) u.acts.push(id);
+    }
     u.act = u.acts[0] || null;
     u.otherAct = !u.act && OTHER_ACT_RX.test(rest);
     u.level = null;
@@ -2403,11 +2476,15 @@
     const nWhen = n.replace(/\bquand meme\b/g, ' ');
     /* « Je suis au courant », « courant juillet », « l’eau courante » : pas une question de sécurité. */
     const nSafety = nFig.replace(DANGER_NOT_RX, ' ');
+    /* « Shark Island », « Jellyfish Lake » : le nom d’une fiche n’est pas une question sur les requins ou les méduses. */
+    const nSafetyGeo = g.spots.length && typeof g.rest === 'string' ? g.rest.replace(DANGER_NOT_RX, ' ') : nSafety;
     /* « Me cuesta caminar » : une difficulté, pas un prix (« cuánto cuesta alquilar » reste un prix). */
     const nBudget = n.replace(/\b(me|te|le|nos|les) cuesta\w* \w+(ar|er|ir)\b/g, ' ');
     /* « Eau turquoise », « crystal clear water » : une envie de plage, pas une question sur les conditions du jour. */
     const nCond = n.replace(/\b(eaux? (turquoises?|claires?|cristallines?|transparentes?|limpides?)|(turquoise|clear|crystal( clear)?|see through) waters?|aguas? (turquesas?|cristalinas?|transparentes?|claras?))\b/g, ' ');
-    for (const [id, rx, w] of INTENT_RX) if (rx.test(id === 'emergency' ? nSafe : id === 'when' ? nWhen : id === 'safety' ? nSafety : id === 'medical' ? nFig : id === 'budget' ? nBudget : id === 'conditions' ? nCond : n)) scores[id] = (scores[id] || 0) + w;
+    /* Un spot nommé d’après un animal (« Coral Bay », « Shark Bay ») : son nom ne fait pas une question de faune. */
+    const nFauna = g.spots.length && typeof g.rest === 'string' ? g.rest : n;
+    for (const [id, rx, w] of INTENT_RX) if (rx.test(id === 'emergency' ? nSafe : id === 'when' ? nWhen : id === 'safety' ? nSafetyGeo : id === 'medical' ? nFig : id === 'budget' ? nBudget : id === 'conditions' ? nCond : id === 'fauna' ? nFauna : n)) scores[id] = (scores[id] || 0) + w;
     /* « En saison sèche » : un critère de recherche, pas une question de saison. */
     u.dryOnly = DRY_RX.test(n) && !RAIN_RX.test(n.replace(new RegExp(DRY_RX.source, 'g'), ' '));
     if (u.dryOnly && scores.when === 1) delete scores.when;
@@ -2545,7 +2622,8 @@
     const party2 = party ? null : PARTY2_RX.exec(n), pw = party ? party[1] : party2 ? party2[3] || party2[4] : null;
     u.party = pw ? (/^\d$/.test(pw) ? +pw : NUM_WORDS.findIndex(r => r.test(pw)) + 1) || null : null;
     u.hz = null;
-    { const nz = n.replace(WHALE_SHARK_RX, ' '); for (const [id, rx, label] of HAZARD_RX) if (rx.test(nz)) { u.hz = { id, label }; break; } }
+    /* Le danger nommé se lit hors du nom de la fiche (« Shark Island », « Jellyfish Lake » ne demandent rien sur les requins). */
+    { const nz = (g.spots.length && typeof g.rest === 'string' ? g.rest : n).replace(WHALE_SHARK_RX, ' '); for (const [id, rx, label] of HAZARD_RX) if (rx.test(nz)) { u.hz = { id, label }; break; } }
     /* Langue nommée (« en grec », « in Greek ») : le pays dont le lexique connaît le bonjour et le merci. */
     u.lang = null;
     if (idx.langKey && idx.langKey.size && (scores.culture || /\b(mots?|words?|phrases?|palabras?|dire|dit|say|decir|dice|digo)\b/.test(n))) {
@@ -2753,11 +2831,22 @@
     const sportLabel = a => tr(SPORT_LABEL[a] || a);
     const levelLabel = l => tr(LEVEL_LABEL[l] || LEVEL_LABEL.variable);
     const countryName = c => (env.countryName ? env.countryName(c) : tr(c));
-    const monthName = m => (env.monthName ? env.monthName(m) : String(m + 1));
+    /* Le nom d’un mois ne change pas dans une langue : il est demandé une fois (l’app le compose avec Intl, coûteux à chaque appel). */
+    const monthName = m => { const k = lang() + ':' + m; return MONTH_MEMO[k] || (MONTH_MEMO[k] = env.monthName ? env.monthName(m) : String(m + 1)); };
     const inMonth = m => (SDM ? SDM.periodText([[m, m]], monthName, lang()) : monthName(m));
     const period = (ranges, mostly) => (SDM ? SDM.periodText(ranges, monthName, lang(), mostly) : '');
     const temp = v => (env.units ? env.units('temp', v) : Math.round(v) + ' °C');
-    const gaugeOf = s => { try { const g = env.gauge ? env.gauge(s) : null; return g && g.n != null ? g : null; } catch (e) { return null; } };
+    /* La jauge d’un spot ne dépend que de ses lignes de danger (celles de la fiche, sinon celles du carnet, qui arrive avec les données
+       du pays) : elle est gardée tant que ces lignes sont les mêmes. Une recherche la demandait pour des centaines de fiches. */
+    const gaugeOf = s => {
+      if (!s || typeof s !== 'object') return null;
+      const a = s.dangers, b = s.carnet && s.carnet.dangers, m = GAUGE_MEMO.get(s);
+      if (m && m.a === a && m.b === b && m.f === env.gauge) return m.g;
+      let g = null;
+      try { const x = env.gauge ? env.gauge(s) : null; g = x && x.n != null ? x : null; } catch (e) { g = null; }
+      GAUGE_MEMO.set(s, { a, b, f: env.gauge, g });
+      return g;
+    };
     const seasons = () => (env.seasons ? env.seasons() : null);
     const lite = () => (env.lite ? env.lite() : null);
     const climate = () => (env.climate ? env.climate() : null);
@@ -2823,8 +2912,9 @@
     const familyLabel = (f, list) => { const has = new Set(); for (const s of list) for (const a of sportsOf(s)) has.add(a); return cap(FAMILIES[f].filter(a => has.has(a)).map(a => low(sportLabel(a))).join(', ')); };
 
     /* ---------- Cartes, boutons, suggestions ---------- */
-    function card(s, lines) {
-      const sp = sportsOf(s).slice(0, 3).map(sportLabel);
+    /* « first » : le sport demandé. Une carte trouvée pour le paddle montre « Paddle », même si c’est le quatrième sport de la fiche. */
+    function card(s, lines, first) {
+      const all = sportsOf(s), sp = (first && all.includes(first) ? [first].concat(all.filter(a => a !== first)) : all).slice(0, 3).map(sportLabel);
       return { id: s.id, title: shortName(s), sub: tr(s.loc), tags: [s.level && s.level !== 'variable' ? levelLabel(s.level) : null].concat(sp).filter(Boolean), lines: (lines || []).filter(Boolean) };
     }
     const open = s => ({ label: txt('Ouvrir la fiche'), do: 'spot', id: s.id });
@@ -3016,8 +3106,9 @@
         ans.text.push([!hi.length ? say('*{0}* : aucun spot n’y est classé débutant.', critText)
           : hi.length === 1 ? say('*{0}* : *{1}* y est classé débutant, mais son danger estimé est de {2} sur 4.', critText, shortName(hi[0]), gaugeOf(hi[0]).n)
             : say('*{0}* : {1} spots y sont classés débutant, mais leur danger estimé est de 3 sur 4 ou plus.', critText, hi.length),
-        soft === 'rated' ? say('Voilà les moins exigeants, au danger estimé le plus bas : leur niveau se juge sur place.')
-          : say('Voilà ceux qui ne sont classés ni intermédiaire ni expert. Leur danger n’est pas évalué, ce qui ne veut pas dire sans danger : leur niveau se juge sur place.')].join(' '));
+        soft === 'rated' ? (n === 1 ? say('Voilà le moins exigeant, au danger estimé le plus bas : son niveau se juge sur place.') : say('Voilà les moins exigeants, au danger estimé le plus bas : leur niveau se juge sur place.'))
+          : n === 1 ? say('Voilà celui qui n’est classé ni intermédiaire ni expert. Son danger n’est pas évalué, ce qui ne veut pas dire sans danger : son niveau se juge sur place.')
+            : say('Voilà ceux qui ne sont classés ni intermédiaire ni expert. Leur danger n’est pas évalué, ce qui ne veut pas dire sans danger : leur niveau se juge sur place.')].join(' '));
       } else if (fallback === 'season' && act && order.length && order.every(s => { const yr = yearOf(s, act); return yr && !yr.unseen && yr.top.level < 2; })) {
         const when = q.months ? period(SDM.ranges(q.months), false) : inMonth(month);
         ans.text.push(n === 1 ? say('*{0}* : d’après nos moyennes, mon seul spot n’atteint pas le niveau « bon », même {1}. Le voilà quand même, avec son meilleur niveau.', noMonth, when)
@@ -3059,7 +3150,7 @@
         const sea = seaOf(s, mref);
         if (sea != null && (month != null || minSea != null) && fallback !== 'season') lines.push(txt('Eau {0} en moyenne', temp(sea)));
         if (q.cheap && env.budget) { const b = env.budget(s, mref + 1); if (b) lines.push(txt('Dès {0} € la nuit', b.lo)); }
-        ans.cards.push(card(s, lines));
+        ans.cards.push(card(s, lines, act));
       }
       ans.after = [];
       /* Critères que le catalogue ne sait pas trier : la distance, le plan d’eau plat. */
@@ -3310,7 +3401,7 @@
       }
       if (ans.facts.length) { ans.text.push(say('Les meilleurs mois, d’après nos moyennes :')); ans.note = txt(CLIM_NOTE); }
       else if (!climate()) ans.needs = ['climate'];
-      for (const s of ranked(list, { act: q.act || null }, today().getMonth()).slice(0, 2)) ans.cards.push(card(s, []));
+      for (const s of ranked(list, { act: q.act || null }, today().getMonth()).slice(0, 2)) ans.cards.push(card(s, [], q.act));
       ans.list = ans.cards.map(x => x.id);
       ans.chips.push(chip('Ses meilleurs spots', { intent: 'where' }), chip('Infos pratiques', { intent: 'practical' }), chip('Dire bonjour', { intent: 'culture' }), chip('Numéros d’urgence', { intent: 'emergency' }));
       return ans;
@@ -3356,7 +3447,7 @@
             (ans.facts.length ? ans.after : ans.text).push(say('Les conditions se lisent spot par spot. Lequel t’intéresse ?'));
           }
           const seas = pick.map(x => seaOf(x, m0));
-          ans.cards = pick.map((x, i) => { const yr = q.act && !q.family && SPORT_LABEL[q.act] && sportsOf(x).includes(q.act) ? yearOf(x, q.act) : null; return card(x, (water0 && seas[i] != null ? [txt('Eau {0} en moyenne {1}', temp(seas[i]), inMonth(m0))] : []).concat(yr && !yr.unseen && yr.ranges.length ? [kv(sportLabel(q.act), bestText(yr))] : [])); });
+          ans.cards = pick.map((x, i) => { const yr = q.act && !q.family && SPORT_LABEL[q.act] && sportsOf(x).includes(q.act) ? yearOf(x, q.act) : null; return card(x, (water0 && seas[i] != null ? [txt('Eau {0} en moyenne {1}', temp(seas[i]), inMonth(m0))] : []).concat(yr && !yr.unseen && yr.ranges.length ? [kv(sportLabel(q.act), bestText(yr))] : []), q.act); });
           ans.list = ans.cards.map(x => x.id); ans.ask = 'conditions'; ans.chips = ans.cards.map(x => ({ label: x.title, act: { intent: 'conditions', spot: x.id } })); return ans;
         }
         ans.text.push(say(vary('cond-ask', ['Pour quel spot ? Je te donne son dernier relevé, ou les moyennes du mois.', 'Dis-moi un spot : je regarde son dernier relevé et les moyennes du mois.'])));
@@ -4101,6 +4192,14 @@
         return ans;
       }
       const name = shortName(s), z = env.zone ? env.zone(s) : null;
+      /* L’animal demandé d’abord : sur la fiche, dans la zone seulement, ou nulle part dans ce que l’app sait de ce spot. */
+      if (q.animal) {
+        const hit = animalHit(s, q.animal), label = tr(q.animal.label);
+        ans.text.push(hit && animalOwn(s, q.animal) ? say('{0} : oui, la fiche de *{1}* en parle.', label, name)
+          : hit ? say('{0} : la fiche de *{1}* n’en parle pas, mais sa zone en compte ({2}).', label, name, low(hit))
+          : say('{0} : je n’en ai ni sur la fiche de *{1}*, ni dans sa zone.', label, name));
+        ans.chips.push(chip('Où en voir ailleurs ?', { intent: 'where', animal: q.animal, anywhere: true }));
+      }
       if (s.fauna) ans.text.push(say('*{0}* : {1}', name, tr(s.fauna)));
       else if (z && Array.isArray(z.sp) && z.sp.length) {
         ans.text.push(say('Autour de *{0}*, on est dans la zone « {1} ».', name, tr(z.l)) + ' ' + esc(tr(z.s)));
@@ -5696,6 +5795,10 @@
         else if (scr.spot || scr.country) { q.spot = null; q.country = null; }
         /* Une recherche de spots ne reste pas sur le spot dont on parlait : elle garde son pays. */
         if (q.intent === 'where' && q.spot) { const s = spotOf(q.spot); q.spot = null; if (s && (inherited || u.deictic)) q.country = s.country; }
+        /* Une envie ou une recherche d’animal (« je veux voir des raies manta », « plonger avec des tortues, c’est où ? ») cherche
+           partout : elle ne reste ni sur le lieu dont on parlait, ni sur la fiche ouverte. « Il y a des tortues ? », « des dauphins
+           là-bas ? », « tortues » tout court parlent du lieu. */
+        if (q.intent === 'fauna' && u.animal && !inherited && !u.deictic && faunaSearch(u)) { q.spot = null; q.country = null; q.place = null; q.group = null; q.world = null; q.faunaAnew = true; }
         /* Santé : jamais le pays d’une conversation passée, seulement celui de l’écran ou du message. Demande risquée : pareil. */
         if ((q.intent === 'medical' || q.intent === 'risk') && !fromScreen && !q.urgent && !q.riskFollow) { q.spot = null; q.country = null; q.place = null; q.group = null; q.world = null; }
         /* Non-nageur, peur de l’eau : le spot de la conversation seulement pour une reprise (« et pour ma fille qui ne sait pas nager ? »). */
@@ -5733,7 +5836,7 @@
       q.now = !!u.now;
       /* Une recherche ou un voyage demandé en toutes lettres repart de zéro : seuls ses propres critères comptent.
          Un nouveau lieu aussi. Ailleurs, le sport et le niveau suivent la conversation ; le mois, seulement dans le même fil. */
-      const anew = (q.intent === 'where' || q.intent === 'trip') && !inherited && !u.deictic;
+      const anew = ((q.intent === 'where' || q.intent === 'trip') && !inherited && !u.deictic) || !!q.faunaAnew;
       const newPlace = u.hasGeo && !inherited && !u.pinned && placeOf(q) !== placeOf(ctx);
       const reset = anew || newPlace;
       q.act = u.act || (anew || (u.hasGeo && !inherited) ? null : ctx.act) || null;
@@ -5779,6 +5882,10 @@
       return { q };
     }
     const scoresWhere = u => !!(u.scores && u.scores.where);
+    /* Ce qui fait d’une question sur un animal une recherche de lieux : un mot de recherche (« où », « quels endroits »), une envie
+       (« je veux », « j’aimerais »), ou l’activité elle-même (« plonger avec des tortues ») sans « on peut », « il y a ». */
+    const FAUNA_WHERE_RX = /\b(c est ou|ou (?:est ce qu|peut on|puis je|voir|nager|plonger|aller|trouver|observer|croiser|rencontrer|en voir)|quels? (?:spots?|endroits?|pays|coins?)|quelles? (?:iles?|plages?|destinations?)|endroits?|destinations?|where|which (?:spots?|places?|countr\w+)|places?|donde|que (?:sitios?|lugares?|playas?)|sitios?|lugares?|destinos?)\b/;
+    const faunaSearch = u => scoresWhere(u) || u.fam.has('desire') || FAUNA_WHERE_RX.test(u.n) || ((u.fam.has('activityW') || u.fam.has('dive')) && !u.fam.has('riskQ') && !u.fam.has('person') && !u.fam.has('we'));
     const ctxGeo = (scr, changed) => !!(ctx.spot || ctx.country || ctx.place || ctx.group || (changed && (scr.spot || scr.country)));
     /* Suggestion touchée : son intention est donnée telle quelle, sans relire le texte. */
     function fromAct(act, text) {

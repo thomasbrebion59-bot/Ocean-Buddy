@@ -16,7 +16,7 @@ de côté : on ne contourne la politique d'aucun des deux sites.
 Les vignettes de liste (assets/spots/thumbs) se fabriquent ensuite avec scripts/build_photo_variants.py.
 
 Usage : python3 scripts/fetch-spot-photos.py [identifiant ...]   (sans argument : toutes les photos manquantes)
-User-Agent descriptif, sans adresse e-mail (variable d'environnement SPOT_PHOTO_UA pour en donner un autre) ;
+User-Agent générique, sans nom de projet ni adresse (variable d'environnement SPOT_PHOTO_UA pour en donner un autre) ;
 une requête à la fois, pause entre les fichiers, Retry-After respecté.
 """
 from pathlib import Path
@@ -33,7 +33,7 @@ import urllib.request
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-UA = os.environ.get('SPOT_PHOTO_UA') or 'OceanBuddyBot/1.0 (https://oceanbuddy.app/)'
+UA = os.environ.get('SPOT_PHOTO_UA') or 'spot-photo-fetcher/1.0'
 API = 'https://commons.wikimedia.org/w/api.php'
 # Licences libres acceptées pour une photo Flickr, telles que la page de la photo les désigne.
 FLICKR_LICENCES = {'licenses/by/2.0': 'CC BY 2.0', 'licenses/by-sa/2.0': 'CC BY-SA 2.0', 'licenses/by/4.0': 'CC BY 4.0',
