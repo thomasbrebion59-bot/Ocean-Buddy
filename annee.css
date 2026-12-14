@@ -1,12 +1,12 @@
 /* @creme-tokens */
-/* « Ton année d’océan » (annee.js) : des cartes plein écran, fond = photo d’un spot du carnet, grands titres comme l’accueil.
+/* « Ton année d’océan » (annee.js) : des cartes qu’on passe d’un toucher, faites des photos des spots du carnet.
    Couleurs par jetons uniquement ; animations en transform et opacity, coupées avec « réduire les animations ». */
 
 /* ---------- Entrée dans l’onglet Voyages ---------- */
 .oy-entry{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;width:100%;min-height:156px;margin:0 0 24px;padding:20px;border:0;border-radius:22px;overflow:hidden;isolation:isolate;background:var(--t-deep);color:var(--t-on-main);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.oy-entry>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s cubic-bezier(.22,.8,.3,1)}
+.oy-entry>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;z-index:-2;transition:transform .6s cubic-bezier(.22,.8,.3,1)}
 .oy-entry:hover>img{transform:scale(1.04)}
-.oy-entry::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--t-scrim) 82%,transparent),color-mix(in srgb,var(--t-scrim) 22%,transparent))}
+.oy-entry::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--t-deep) 90%,transparent),color-mix(in srgb,var(--t-deep) 46%,transparent) 58%,color-mix(in srgb,var(--t-deep) 8%,transparent))}
 .oy-entry:focus-visible{outline:3px solid var(--t-acc);outline-offset:3px}
 .oy-entry-tx{display:grid;gap:3px;min-width:0}
 .oy-entry-tx small{font:800 12px/1.2 var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--t-acc)}
@@ -15,155 +15,242 @@
 .oy-entry-go{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;background:var(--t-acc);color:var(--t-acc-ink);font:800 14px/1 var(--body);flex:none}
 .oy-entry-go svg{width:18px;height:18px}
 
-/* ---------- Le lecteur ---------- */
+/* ---------- Le lecteur ----------
+   Trois familles de cartes pour le rythme : photo en haut et feuille crème en bas (couverture, spot, voyages, suite) ;
+   mosaïque des photos du carnet (chiffres) ; pleine couleur sans photo (sport en jaune, mois et partage en bleu).
+   Une photo n’occupe jamais plus de la moitié de l’écran : elle reste nette. */
 html.oy-open{overflow:hidden}
-.oy{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--t-scrim);color:var(--t-on-main);overflow:hidden}
+.oy{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--t-scrim);color:var(--t-ink);overflow:hidden}
 .oy:not([open]){display:none}
 .oy::backdrop{background:var(--t-scrim)}
 .oy-stage{position:absolute;inset:0;overflow:hidden;background:var(--t-deep);isolation:isolate;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .oy-cards,.oy-card{position:absolute;inset:0}
-.oy-card{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
-.oy-card.on{opacity:1;visibility:visible;transition:opacity .3s ease}
-.oy-bg{position:absolute;inset:0;overflow:hidden;background:var(--t-deep)}
-.oy-bg img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04)}
-.oy-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 56%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 12%,transparent) 24%,color-mix(in srgb,var(--t-scrim) 40%,transparent) 50%,color-mix(in srgb,var(--t-scrim) 92%,transparent) 100%)}
-/* Cartes de chiffres : la photo reste en fond, teintée par la couleur du sport pour que tout se lise. */
-/* Cartes de chiffres : la photo se voit en haut, le bas est teinté par la couleur du sport pour que tout se lise. */
-.oy-numbers .oy-bg::after,.oy-sport .oy-bg::after,.oy-month .oy-bg::after,.oy-trips .oy-bg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 54%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 6%,transparent) 18%,color-mix(in srgb,var(--t-deep) 34%,transparent) 34%,color-mix(in srgb,var(--t-deep) 88%,transparent) 48%,var(--t-deep) 58%,color-mix(in srgb,var(--t-deep) 62%,var(--t-scrim)) 100%)}
-.oy-numbers .oy-bg img,.oy-sport .oy-bg img,.oy-month .oy-bg img,.oy-trips .oy-bg img{height:64%;object-position:center 42%}
-.oy-bg-plain{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--t-main) 70%,var(--t-deep)),var(--t-deep) 60%,color-mix(in srgb,var(--t-deep) 60%,var(--t-scrim)))}
+/* Changement de carte : la nouvelle glisse par-dessus l’ancienne, dans le sens du geste, comme on tourne une page.
+   Les deux cartes restent pleines : jamais deux images ou deux textes mélangés par transparence. L’ancienne recule
+   un peu et s’assombrit dessous, puis disparaît (annee.js retire « was » à la fin). */
+.oy-card{display:flex;flex-direction:column;visibility:hidden;background:var(--t-deep)}
+.oy-card.on{visibility:visible;z-index:2;box-shadow:0 0 44px color-mix(in srgb,var(--t-scrim) 46%,transparent)}
+.oy-card.was{visibility:visible;z-index:1}
+.oy-bg{position:relative;flex:1000 1 0;min-height:24%;max-height:var(--ph,46%);overflow:hidden;background:var(--t-deep)}
+.oy .oy-bg img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.03);background:none}
+.oy-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 52%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 8%,transparent) 36%,transparent 60%)}
 .oy-bg-plain::after{display:none}
-/* Couleurs posées une à une : les règles générales de l’app (p, dt, button, img) ne s’appliquent pas ici. */
+.oy-body{position:relative;flex:1 0 auto;max-height:80%;margin-top:-34px;display:flex;flex-direction:column;justify-content:flex-start;padding:28px 26px max(28px,calc(env(safe-area-inset-bottom,0px) + 18px));background:var(--t-cream);border-radius:30px 30px 0 0;box-shadow:0 -14px 44px color-mix(in srgb,var(--t-scrim) 26%,transparent);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;color:var(--t-ink)}
+.oy-body::-webkit-scrollbar{display:none}
+/* Le dernier élément d’une feuille est calé en bas : l’espace libre se place avant lui, jamais sous lui. */
+.oy-body>:last-child{margin-top:auto}
 .oy .oy-stage img{background:none}
-.oy-body{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 84px) 28px calc(env(safe-area-inset-bottom,0px) + 46px)}
-.oy-end{justify-content:flex-end}
-.oy-scroll{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-.oy-scroll::-webkit-scrollbar{display:none}
+.oy-sr,.oy-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* La photo prend la place que le texte laisse, jusqu’à ce plafond : pas de vide au milieu d’une feuille. */
+.oy-c-cover{--ph:56%}.oy-c-spot{--ph:54%}.oy-c-trips{--ph:54%}.oy-c-next{--ph:44%}
 
-.oy-eyebrow{font:800 13px/1.2 var(--body);letter-spacing:1.7px;text-transform:uppercase;color:var(--t-acc);margin:0 0 14px}
-.oy-year{font:800 clamp(128px,42vw,176px)/.8 var(--impact);letter-spacing:-3px;color:var(--t-acc);margin:0 0 8px;font-variant-numeric:tabular-nums}
-.oy-title{font:800 clamp(42px,13vw,54px)/.96 var(--impact);text-transform:uppercase;margin:0 0 14px;color:var(--t-on-main)}
-.oy-big{font:800 clamp(58px,19.5vw,86px)/.9 var(--impact);text-transform:uppercase;margin:0 0 12px;color:var(--t-on-main);overflow-wrap:anywhere}
-.oy-lead{font:600 17px/1.45 var(--body);margin:0 0 18px;color:var(--t-on-main);max-width:30ch}
-.oy-foot{font:600 14px/1.5 var(--body);margin:22px 0 0;color:color-mix(in srgb,var(--t-on-main) 86%,transparent)}
-.oy-hint{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 var(--body);letter-spacing:.3px;margin:6px 0 0;color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+.oy-eyebrow{display:flex;align-items:center;gap:9px;font:800 13px/1.2 var(--body);letter-spacing:1.6px;text-transform:uppercase;color:var(--t-main);margin:0 0 12px}
+.oy-eyebrow::before{content:'';width:22px;height:4px;border-radius:4px;background:var(--t-acc);flex:none}
+.oy-year{font:800 clamp(108px,17.4vh,150px)/.8 var(--impact);letter-spacing:-3px;color:var(--t-main);margin:0 0 8px;font-variant-numeric:tabular-nums}
+.oy-title{font:800 clamp(34px,5.2vh,46px)/.96 var(--impact);text-transform:uppercase;margin:0 0 12px;color:var(--t-deep);text-wrap:balance}
+.oy-big{font:800 clamp(52px,8.6vh,78px)/.9 var(--impact);text-transform:uppercase;margin:0 0 10px;color:var(--t-main);overflow-wrap:anywhere}
+.oy-lead{font:600 17px/1.45 var(--body);margin:0 0 16px;color:var(--t-ink);max-width:32ch;text-wrap:pretty}
+.oy-foot{font:600 14px/1.5 var(--body);margin:18px 0 0;color:var(--t-ink2);text-wrap:balance}
+.oy-body>.oy-foot:last-child{padding-top:18px}
+.oy-hint{display:inline-flex;align-items:center;gap:8px;font:800 15px/1 var(--body);letter-spacing:.2px;margin:4px 0 4px;padding-top:14px;color:var(--t-main)}
 .oy-hint svg{width:18px;height:18px}
+.oy-note{margin-top:8px}
 
-/* Couverture */
-.oy-cover .oy-body{padding-right:24px}
-.oy-cover .oy-lead{max-width:calc(100% - 132px)}
-.oy-poulpy{position:absolute;right:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:156px;height:156px;object-fit:contain;filter:drop-shadow(0 12px 18px color-mix(in srgb,var(--t-scrim) 60%,transparent))}
+/* Couverture : Poulpy posé sur le bord de la feuille, avec son ombre de contact. */
+.oy-c-cover .oy-body{overflow:visible}
+.oy .oy-poulpy{position:absolute;right:8px;top:-100px;width:168px;height:168px;margin:0;object-fit:contain;filter:drop-shadow(0 5px 5px color-mix(in srgb,var(--t-scrim) 22%,transparent)) drop-shadow(0 14px 18px color-mix(in srgb,var(--t-scrim) 26%,transparent))}
 
-/* Chiffres */
-.oy-figs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.oy-figs li{display:flex;align-items:baseline;gap:14px}
-.oy-figs b{font:800 clamp(88px,28vw,116px)/.84 var(--impact);color:var(--t-acc);letter-spacing:-1px;font-variant-numeric:tabular-nums}
-.oy-figs span{font:800 clamp(27px,8.4vw,36px)/1 var(--impact);text-transform:uppercase;letter-spacing:.4px}
-.oy-faces{display:flex;align-items:center;margin:28px 0 0}
-.oy-faces img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--t-on-main);margin-left:-14px}
-.oy-faces img:first-child{margin-left:0}
-.oy-faces span{display:grid;place-items:center;min-width:60px;height:60px;padding:0 10px;margin-left:-14px;border-radius:999px;background:var(--t-acc);color:var(--t-acc-ink);border:3px solid var(--t-on-main);font:800 20px/1 var(--impact)}
-.oy-faces+.oy-foot{margin-top:14px}
+/* Chiffres : la mosaïque des spots du carnet, les trois chiffres dessous. La largeur de chaque chiffre est réservée
+   (chiffres de même largeur) : rien ne bouge pendant le comptage. */
+.oy-mosaic{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;background:var(--t-deep);overflow:hidden}
+.oy-mosaic.oy-n5,.oy-mosaic.oy-n6{grid-template-rows:repeat(3,minmax(0,1fr))}
+.oy .oy-mosaic img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+.oy-mosaic.oy-n3 img:first-child,.oy-mosaic.oy-n5 img:first-child{grid-column:1/-1}
+.oy-mosaic::after{content:'';position:absolute;inset:0 0 auto 0;height:130px;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 58%,transparent),transparent);pointer-events:none}
+.oy-c-numbers .oy-body{flex:0 0 auto;margin-top:-84px;padding-top:96px;border-radius:0;box-shadow:none;background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--t-deep) 86%,transparent) 62px,var(--t-deep) 104px);color:var(--t-on-main)}
+.oy-c-numbers .oy-bg{max-height:none}
+.oy-c-numbers .oy-eyebrow{color:var(--t-on-main)}
+.oy-figs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px 14px}
+.oy-figs li{min-width:0}
+.oy-figs b{display:block;font:800 clamp(72px,11.2vh,98px)/.84 var(--impact);letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--t-acc)}
+.oy-figs li>span{display:block;margin-top:8px;font:800 17px/1.1 var(--impact);text-transform:uppercase;letter-spacing:.9px;color:var(--t-on-main)}
+.oy-figs-s b{font-size:clamp(50px,7.4vh,62px)}
+.oy-c-numbers .oy-foot{color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
 
-/* Sport */
-.oy-sport-ico{width:104px;height:104px;border-radius:32px;background:var(--t-on-main);display:grid;place-items:center;margin:0 0 18px;box-shadow:0 14px 34px color-mix(in srgb,var(--t-scrim) 50%,transparent)}
-.oy .oy-sport-ico img{width:78px;height:78px;margin:0}
-.oy-split{display:flex;gap:4px;height:16px;margin:10px 0 18px}
-.oy-split i{display:block;min-width:10px;border-radius:5px;transform-origin:left}
-.oy-s0{background:var(--t-acc)}.oy-s1{background:var(--t-on-main)}.oy-s2{background:color-mix(in srgb,var(--t-on-main) 60%,transparent)}.oy-s3{background:color-mix(in srgb,var(--t-on-main) 34%,transparent)}
-.oy-legend{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.oy-legend li{display:flex;align-items:center;gap:12px;font:600 16px/1.2 var(--body)}
+/* Sport : pleine carte jaune, le Poulpy du sport en grand. */
+.oy-c-sport .oy-bg,.oy-c-month .oy-bg,.oy-c-share .oy-bg{position:absolute;inset:0;min-height:0;max-height:none}
+.oy-c-sport .oy-body,.oy-c-month .oy-body,.oy-c-share .oy-body{position:absolute;inset:0;max-height:none;margin:0;background:none;box-shadow:none;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
+.oy-c-sport .oy-bg-plain{background:radial-gradient(86% 56% at 50% 30%,color-mix(in srgb,var(--t-acc) 62%,var(--t-cream)),var(--t-acc) 78%)}
+.oy-c-sport .oy-body{color:var(--t-acc-ink)}
+/* Le Poulpy du sport prend toute la place libre ; son ombre est une ombre de contact, posée sous lui. */
+.oy .oy-stage .oy-hero{box-sizing:content-box;align-self:center;flex:1 1 0;min-height:0;max-height:min(calc(100vw - 64px),44dvh);width:auto;height:auto;aspect-ratio:1;margin:auto 0;padding-bottom:12px;object-fit:contain;background:radial-gradient(ellipse 31% 10px at 50% calc(100% - 13px),color-mix(in srgb,var(--t-acc-ink) 38%,transparent),transparent) no-repeat;filter:drop-shadow(0 3px 3px color-mix(in srgb,var(--t-acc-ink) 14%,transparent))}
+.oy-c-sport .oy-eyebrow,.oy-c-sport .oy-big,.oy-c-sport .oy-lead{color:var(--t-acc-ink)}
+.oy-c-sport .oy-eyebrow::before{background:var(--t-cream)}
+.oy-c-sport .oy-eyebrow{margin-top:16px}
+.oy-c-sport .oy-body>:last-child{margin-top:0}
+.oy-split{display:flex;gap:4px;height:16px;margin:4px 0 16px;transform-origin:left}
+.oy-split i{display:block;min-width:10px;border-radius:5px}
+.oy-s0{background:var(--t-acc-ink)}.oy-s1{background:var(--t-cream)}.oy-s2{background:color-mix(in srgb,var(--t-acc-ink) 46%,transparent)}.oy-s3{background:color-mix(in srgb,var(--t-acc-ink) 24%,transparent)}
+.oy-legend{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.oy-legend li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--t-acc-ink) 22%,transparent);font:600 16px/1.2 var(--body);color:var(--t-acc-ink)}
+.oy-legend li:first-child{border-top:0;padding-top:0}
 .oy-legend i{width:14px;height:14px;border-radius:5px;flex:none}
-.oy-legend b{margin-left:auto;font:800 26px/1 var(--impact);font-variant-numeric:tabular-nums}
+.oy-legend b{margin-left:auto;font:800 26px/1 var(--impact);color:var(--t-acc-ink);font-variant-numeric:tabular-nums}
 
-/* Spot */
-.oy-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
-.oy-chips span{padding:10px 15px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 46%,transparent);border:1px solid color-mix(in srgb,var(--t-on-main) 34%,transparent);font:700 14px/1 var(--body)}
-.oy-chips span:first-child{background:var(--t-acc);border-color:var(--t-acc);color:var(--t-acc-ink)}
-.oy-link{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:999px;border:0;background:var(--t-on-main);color:var(--t-deep);font:700 15px/1 var(--body);cursor:pointer}
+/* Spot : les douze mois (où la personne y était), puis les jours. */
+.oy-dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:2px 0 14px}
+.oy-dots span{display:grid;justify-items:center;gap:6px;min-width:0}
+.oy-dots i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--t-line);font:800 14px/1 var(--impact);font-style:normal;color:var(--t-on-main)}
+.oy-dots .on i{background:var(--t-main);border-color:var(--t-main)}
+.oy-dots em{font:700 12px/1 var(--body);font-style:normal;color:var(--t-ink2)}
+.oy-dots .on em{color:var(--t-main)}
+.oy-days{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.oy-days span{padding:8px 12px;border-radius:999px;background:var(--t-tint);color:var(--t-main);font:700 13px/1 var(--body)}
+.oy-days span:last-child:not(:first-child):not(:nth-child(-n+6)){background:var(--t-acc);color:var(--t-acc-ink)}
+.oy-tie{margin:-4px 0 14px}
+.oy-link{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--t-main);color:var(--t-on-main);font:700 15px/1 var(--body);cursor:pointer}
+.oy-body>.oy-link:last-child{margin-top:auto}
 .oy-link svg{width:18px;height:18px}
 
-/* Mois */
-.oy-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:200px;margin:10px 0 0}
-.oy-months span{display:grid;grid-template-rows:20px 1fr 18px;gap:6px;height:100%;text-align:center;min-width:0}
-.oy-months b{font:800 17px/20px var(--impact);color:var(--t-on-main)}
-.oy-months i{display:block;align-self:end;height:calc(var(--h)*100%);border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--t-on-main) 52%,transparent);transform-origin:bottom}
+/* Mois : pleine carte bleue, le graphique en grand. */
+.oy-c-month .oy-bg-plain,.oy-c-share .oy-bg-plain{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--t-main) 80%,var(--t-on-main)),var(--t-main) 44%,var(--t-deep))}
+.oy-c-month .oy-body,.oy-c-share .oy-body{color:var(--t-on-main)}
+.oy-c-month .oy-eyebrow,.oy-c-month .oy-big,.oy-c-month .oy-lead,.oy-c-share .oy-eyebrow,.oy-c-share .oy-title{color:var(--t-on-main)}
+.oy-c-month .oy-lead{margin-bottom:12px}
+.oy-where{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;margin:0;padding:6px 16px 6px 6px;border-radius:999px;background:color-mix(in srgb,var(--t-on-main) 14%,transparent);font:700 14px/1.2 var(--body);color:var(--t-on-main)}
+.oy .oy-where img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.oy-where:not(:has(img)){padding-left:16px}
+.oy-months{flex:1 1 0;min-height:150px;max-height:52vh;display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:auto 0 0;padding-top:20px}
+.oy-months span{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%;text-align:center;min-width:0}
+.oy-months b{flex:none;height:22px;font:800 19px/22px var(--impact);color:color-mix(in srgb,var(--t-on-main) 92%,transparent)}
+.oy-months i{display:block;flex:none;height:calc(var(--h)*(100% - 62px));border-radius:8px 8px 3px 3px;background:color-mix(in srgb,var(--t-on-main) 74%,transparent);transform-origin:bottom}
+.oy-months .none i{background:color-mix(in srgb,var(--t-on-main) 24%,transparent)}
 .oy-months .best i{background:var(--t-acc)}.oy-months .best b{color:var(--t-acc)}
-.oy-months .none i{background:color-mix(in srgb,var(--t-on-main) 22%,transparent)}
-.oy-months em{font:700 12px/18px var(--body);font-style:normal;color:color-mix(in srgb,var(--t-on-main) 84%,transparent)}
-.oy-months .best em{color:var(--t-acc)}
+.oy-months em{flex:none;margin-top:2px;font:700 14px/22px var(--body);font-style:normal;color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+.oy-months .best em{color:var(--t-acc-ink);background:var(--t-acc);border-radius:7px}
+.oy-c-month .oy-foot{color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+.oy-c-month .oy-body>.oy-foot:last-child{margin-top:16px;padding-top:0}
 
 /* Voyages */
-.oy-trips ul,.oy-trips .oy-trips{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
-.oy-trips li{display:flex;align-items:center;gap:13px;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--t-on-main) 12%,transparent);border:1px solid color-mix(in srgb,var(--t-on-main) 20%,transparent)}
-.oy-trips li img{width:58px;height:58px;border-radius:13px;object-fit:cover;flex:none}
-.oy-trips li span{min-width:0}
-.oy-trips li b{display:block;font:700 16px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.oy-trips li small{display:block;margin-top:2px;font:500 13px/1.4 var(--body);color:color-mix(in srgb,var(--t-on-main) 86%,transparent)}
+.oy-c-trips ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.oy-c-trips li{display:flex;align-items:center;gap:13px;padding:10px;border-radius:18px;background:var(--t-card);border:1px solid var(--t-line)}
+.oy .oy-c-trips li img{width:58px;height:58px;border-radius:13px;object-fit:cover;flex:none}
+.oy-c-trips li span{min-width:0}
+.oy-c-trips li b{display:block;font:700 16px/1.25 var(--body);color:var(--t-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oy-c-trips li small{display:block;margin-top:2px;font:500 13px/1.4 var(--body);color:var(--t-ink2)}
 
-/* Carte à partager */
-.oy-poster{position:relative;flex:none;align-self:center;width:min(100%,calc(46dvh*.8));aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--t-deep);box-shadow:0 20px 54px color-mix(in srgb,var(--t-scrim) 60%,transparent);isolation:isolate}
-.oy-poster>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.oy-poster::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 14%,transparent) 28%,color-mix(in srgb,var(--t-scrim) 94%,transparent) 100%)}
-.oy-poster>div{position:absolute;inset:auto 0 0 0;padding:18px 20px 16px}
-.oy-poster-year{font:800 80px/.82 var(--impact);letter-spacing:-1px;color:var(--t-acc);margin:0}
-.oy-poster-title{font:800 27px/1 var(--impact);text-transform:uppercase;margin:5px 0 12px}
-.oy-poster dl{display:flex;gap:24px;margin:0 0 10px}
-.oy-poster dt{font:800 40px/.9 var(--impact);font-variant-numeric:tabular-nums}
-.oy-poster dd{margin:3px 0 0;font:600 12px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
-.oy-poster-line{display:flex;align-items:center;gap:8px;font:700 14px/1.2 var(--body);margin:0 0 10px}
-.oy .oy-poster-line img{width:22px;height:22px;flex:none;margin:0;padding:3px;border-radius:8px;background:var(--t-on-main)}
-.oy-poster-foot{margin:0;font:700 12px/1 var(--body);letter-spacing:.4px;color:color-mix(in srgb,var(--t-on-main) 80%,transparent)}
-.oy-actions{display:flex;gap:10px;margin:16px 0 0;flex:none}
-.oy-send{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border:0;border-radius:17px;background:var(--t-acc);color:var(--t-acc-ink);font:800 15px/1 var(--body);cursor:pointer}
+/* Et maintenant ? : les favoris en pleine saison. */
+.oy-nextlist{display:grid;gap:10px;margin:2px 0 0}
+.oy-nextlist button{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;padding:9px 14px 9px 9px;border-radius:18px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-main);text-align:left;cursor:pointer}
+.oy .oy-nextlist img{width:76px;height:58px;border-radius:12px;object-fit:cover;flex:none}
+.oy-nextlist span{min-width:0;flex:1}
+.oy-nextlist b{display:block;font:700 16px/1.25 var(--body);color:var(--t-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oy-nextlist small{display:block;margin-top:2px;font:500 13px/1.4 var(--body);color:var(--t-ink2)}
+.oy-nextlist svg{width:20px;height:20px;flex:none}
+.oy-c-next .oy-body>.oy-nextlist:last-child{margin-top:2px}
+
+/* Carte à partager : l’aperçu est l’image elle-même. */
+.oy-c-share .oy-body{justify-content:center}
+.oy-c-share .oy-title{font-size:clamp(28px,4.2vh,36px);margin-bottom:16px}
+.oy-c-share .oy-body>.oy-actions{margin-top:20px}
+.oy-poster{position:relative;flex:none;align-self:center;width:min(100%,calc(50dvh*.8));aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:var(--t-cream);box-shadow:0 6px 10px color-mix(in srgb,var(--t-scrim) 26%,transparent),0 26px 60px color-mix(in srgb,var(--t-scrim) 50%,transparent);color:var(--t-main)}
+/* En attendant l’image (une fraction de seconde), les mêmes chiffres en texte. */
+.oy-poster-wait{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px}
+.oy-poster-year{font:800 76px/.82 var(--impact);letter-spacing:-1px;margin:0}
+.oy-poster-title{font:800 26px/1 var(--impact);text-transform:uppercase;margin:6px 0 14px}
+.oy-poster dl{display:flex;gap:18px;margin:0}
+.oy-poster dt{font:800 36px/.9 var(--impact);font-variant-numeric:tabular-nums}
+.oy-poster dd{margin:3px 0 0;white-space:nowrap;font:600 13px/1.2 var(--body);color:var(--t-ink2)}
+.oy .oy-poster>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s cubic-bezier(.22,.8,.3,1)}
+.oy .oy-poster.ready>img{opacity:1}
+.oy-poster.ready .oy-poster-wait{visibility:hidden}
+.oy-sharehint{margin:16px 0 0;text-align:center;font:600 14px/1.45 var(--body);color:color-mix(in srgb,var(--t-on-main) 92%,transparent)}
+.oy-actions{display:grid;gap:4px;margin:20px 0 0;flex:none}
+.oy-send{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border:0;border-radius:16px;background:var(--t-acc);color:var(--t-acc-ink);font:800 16px/1 var(--body);cursor:pointer}
 .oy-send svg{width:20px;height:20px}
 .oy-send:disabled{opacity:.6}
-.oy-again{min-height:54px;padding:0 20px;border-radius:17px;border:1px solid color-mix(in srgb,var(--t-on-main) 36%,transparent);background:color-mix(in srgb,var(--t-on-main) 12%,transparent);color:var(--t-on-main);font:700 15px/1 var(--body);cursor:pointer}
-.oy-nextbox{flex:none;margin:16px 0 0;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--t-on-main) 12%,transparent);border:1px solid color-mix(in srgb,var(--t-on-main) 20%,transparent)}
-.oy-nextbox p{margin:0 0 11px;font:600 14px/1.4 var(--body)}
-.oy-nextbox>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.oy-nextbox button{display:grid;gap:7px;padding:0;border:0;background:none;color:var(--t-on-main);text-align:left;cursor:pointer;min-width:0}
-.oy-nextbox img{width:100%;aspect-ratio:1.3;border-radius:13px;object-fit:cover;display:block}
-.oy-nextbox span{font:700 13px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oy-again{min-height:46px;border:0;background:none;color:var(--t-on-main);font:700 15px/1 var(--body);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;cursor:pointer}
+
+/* Écran court (petit téléphone) : un peu moins de photo, des titres un peu plus petits, trois voyages au plus déjà garantis par le gabarit. */
+@media (max-height:720px){
+  .oy-body{padding:22px 24px max(24px,calc(env(safe-area-inset-bottom,0px) + 16px))}
+  .oy-c-cover{--ph:50%}.oy-c-spot{--ph:48%}.oy-c-trips{--ph:48%}.oy-c-next{--ph:36%}
+  .oy .oy-poulpy{width:132px;height:132px;top:-78px}
+  .oy-lead{font-size:16px;margin-bottom:12px}
+  .oy-c-sport .oy-body,.oy-c-month .oy-body,.oy-c-share .oy-body{padding-top:calc(env(safe-area-inset-top,0px) + 66px)}
+  .oy-legend li{padding:8px 0}
+  .oy-nextlist button{min-height:68px}.oy .oy-nextlist img{height:50px}
+  .oy-poster{width:min(100%,calc(45dvh*.8))}
+  .oy-c-share .oy-title{margin-bottom:12px}.oy-sharehint{margin-top:12px}.oy-c-share .oy-body>.oy-actions{margin-top:14px}
+}
 
 /* Barre du haut, flèches */
 .oy-top{position:absolute;inset:0 0 auto 0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 0 20px}
 .oy-bars{flex:1;display:flex;gap:5px}
-.oy-bars i{flex:1;height:4px;border-radius:4px;background:color-mix(in srgb,var(--t-on-main) 32%,transparent);overflow:hidden}
-.oy-bars b{display:block;height:100%;background:var(--t-on-main);border-radius:4px;transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.22,.8,.3,1)}
+.oy-bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--t-on-main) 34%,transparent);overflow:hidden}
+.oy-bars b{display:block;height:100%;background:var(--t-on-main);border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.22,.8,.3,1)}
 .oy-bars i.done b,.oy-bars i.on b{transform:scaleX(1)}
+/* Sur la carte jaune, la barre du haut passe en couleur d’encre pour rester lisible. */
+.oy-stage[data-card="sport"] .oy-bars i{background:color-mix(in srgb,var(--t-acc-ink) 24%,transparent)}
+.oy-stage[data-card="sport"] .oy-bars b{background:var(--t-acc-ink)}
+.oy-stage[data-card="sport"] .oy-close{background:color-mix(in srgb,var(--t-acc-ink) 14%,transparent);color:var(--t-acc-ink)}
 .oy-close{width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,var(--t-scrim) 50%,transparent);color:var(--t-on-main);display:grid;place-items:center;cursor:pointer;flex:none}
 .oy-close svg{width:20px;height:20px}
-.oy-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.oy-prev,.oy-next{position:absolute;top:50%;width:54px;height:54px;margin-top:-27px;border-radius:50%;border:0;background:color-mix(in srgb,var(--t-on-main) 16%,transparent);color:var(--t-on-main);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;z-index:4}
-.oy-prev svg,.oy-next svg{width:22px;height:22px}
+/* Carte précédente, carte suivante : toujours présentes pour le clavier et le lecteur d’écran ; visibles au focus sur
+   téléphone (on y touche ou on y glisse la carte), toujours visibles sur grand écran. */
+.oy-prev,.oy-next{position:absolute;top:50%;z-index:4;width:44px;height:44px;margin-top:-22px;padding:0;border-radius:50%;border:0;background:var(--t-card);color:var(--t-main);box-shadow:0 8px 24px color-mix(in srgb,var(--t-shadow) 30%,transparent);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none}
+.oy-prev svg,.oy-next svg{width:20px;height:20px}
 .oy-prev svg{transform:scaleX(-1)}
 .oy-prev{left:8px}.oy-next{right:8px}
 .oy-prev:focus-visible,.oy-next:focus-visible{opacity:1;pointer-events:auto}
 .oy button:focus-visible{outline:3px solid var(--t-acc);outline-offset:3px}
 
-/* ---------- Mouvement ---------- */
-@keyframes oy-in{from{opacity:0;transform:translate3d(0,20px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes oy-drift{from{transform:scale(1.04)}to{transform:scale(1.14)}}
+/* ---------- Mouvement : une seule courbe, des entrées en cascade, rien qui saute ---------- */
+@keyframes oy-in{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes oy-drift{from{transform:scale(1.03)}to{transform:scale(1.11)}}
 @keyframes oy-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes oy-wide{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes oy-pop{from{opacity:0;transform:translate3d(0,34px,0) scale(.88)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-.oy-card.on .oy-bg img{animation:oy-drift 18s ease-out both}
-.oy-card.on .oy-in{animation:oy-in .6s cubic-bezier(.22,.8,.3,1) both}
-.oy-card.on .oy-in:nth-child(2){animation-delay:.08s}.oy-card.on .oy-in:nth-child(3){animation-delay:.16s}.oy-card.on .oy-in:nth-child(4){animation-delay:.24s}.oy-card.on .oy-in:nth-child(5){animation-delay:.32s}.oy-card.on .oy-in:nth-child(6){animation-delay:.4s}.oy-card.on .oy-in:nth-child(7){animation-delay:.48s}
-.oy-card.on .oy-figs li:nth-child(1){animation-delay:.1s}.oy-card.on .oy-figs li:nth-child(2){animation-delay:.24s}.oy-card.on .oy-figs li:nth-child(3){animation-delay:.38s}
-.oy-card.on .oy-months i{animation:oy-grow .7s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(.3s + var(--d)*40ms)}
-.oy-card.on .oy-split i{animation:oy-wide .7s .35s cubic-bezier(.22,.8,.3,1) both}
-.oy-card.on .oy-poulpy{animation:oy-pop .7s .4s cubic-bezier(.2,1.25,.3,1) both}
+@keyframes oy-pop{from{opacity:0;transform:translate3d(0,16px,0) scale(.94)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes oy-push{from{transform:translate3d(100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes oy-push-back{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes oy-away{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(-16%,0,0);opacity:.5}}
+@keyframes oy-away-back{from{transform:translate3d(0,0,0);opacity:1}to{transform:translate3d(16%,0,0);opacity:.5}}
+@keyframes oy-open{from{opacity:0}to{opacity:1}}
+/* Ouverture : la première carte et la barre du haut arrivent ensemble, d’un seul fondu. */
+.oy-card.on{animation:oy-push .42s cubic-bezier(.22,.8,.3,1) both}
+.oy-card.on.back{animation-name:oy-push-back}
+.oy-card.was{animation:oy-away .42s cubic-bezier(.22,.8,.3,1) both}
+.oy-card.was.back{animation-name:oy-away-back}
+/* La toute première carte ne glisse pas : elle arrive avec la scène, d’un seul fondu. */
+.oy-card.on.first{animation:none}
+.oy.opening .oy-stage{animation:oy-open .3s cubic-bezier(.22,.8,.3,1) both}
+/* La dérive de la photo s’arrête où elle en est quand on quitte la carte : pas de saut pendant le fondu. */
+.oy .oy-bg img{animation:oy-drift 14s cubic-bezier(.3,0,.7,1) both paused}
+.oy .oy-card.on .oy-bg img{animation-play-state:running}
+/* Les textes entrent pendant que la carte finit de glisser, l’un après l’autre. */
+.oy-card.on .oy-in{animation:oy-in .55s .14s cubic-bezier(.22,.8,.3,1) both}
+.oy-card.on .oy-in:nth-child(2){animation-delay:.21s}.oy-card.on .oy-in:nth-child(3){animation-delay:.28s}.oy-card.on .oy-in:nth-child(4){animation-delay:.35s}.oy-card.on .oy-in:nth-child(5){animation-delay:.42s}.oy-card.on .oy-in:nth-child(6){animation-delay:.49s}.oy-card.on .oy-in:nth-child(7){animation-delay:.56s}.oy-card.on .oy-in:nth-child(8){animation-delay:.63s}
+/* Les chiffres entrent au moment où ils se mettent à compter (mêmes décalages que dans annee.js) ; la ligne du bas attend le dernier. */
+.oy-card.on .oy-figs li:nth-child(1){animation-delay:.24s}.oy-card.on .oy-figs li:nth-child(2){animation-delay:.36s}.oy-card.on .oy-figs li:nth-child(3){animation-delay:.48s}
+.oy-card.on.oy-c-numbers .oy-body>.oy-foot{animation-delay:1.1s}.oy-card.on.oy-c-numbers .oy-body>.oy-note{animation-delay:1.2s}
+.oy-card.on .oy-hero{animation:oy-pop .6s .12s cubic-bezier(.22,.8,.3,1) both}
+.oy-card.on .oy-poulpy{animation:oy-pop .6s .34s cubic-bezier(.22,.8,.3,1) both}
+/* La barre des sports pousse d’un seul trait, de gauche à droite. */
+.oy-card.on .oy-split{animation:oy-wide .7s .42s cubic-bezier(.22,.8,.3,1) both}
+.oy-card.on .oy-months i{animation:oy-grow .7s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(.44s + var(--d)*40ms)}
+.oy-card.on .oy-months b{animation:oy-in .45s cubic-bezier(.22,.8,.3,1) both;animation-delay:calc(.8s + var(--d)*40ms)}
 body.reduce-motion .oy *,body.reduce-motion .oy-entry *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.oy *,.oy-entry *{animation:none!important;transition:none!important}}
 
 /* ---------- Tablette et ordinateur : la carte garde la taille d’un téléphone, flèches de part et d’autre ---------- */
 @media (min-width:760px){
+  /* Sur grand écran, l’app reste visible derrière, assombrie, comme pour les autres dialogues. */
+  .oy{background:transparent}
+  .oy::backdrop{background:color-mix(in srgb,var(--t-scrim) 72%,transparent)}
   .oy-stage{inset:auto;top:50%;left:50%;width:430px;height:min(880px,calc(100dvh - 48px));transform:translate(-50%,-50%);border-radius:32px;box-shadow:0 30px 90px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
-  .oy-prev,.oy-next{opacity:1;pointer-events:auto}
-  .oy-prev{left:calc(50% - 215px - 78px)}.oy-next{right:calc(50% - 215px - 78px)}
-  .oy-prev:disabled,.oy-next:disabled{opacity:.28;cursor:default}
-  .oy-year{font-size:176px}.oy-title{font-size:54px}.oy-big{font-size:84px}.oy-figs b{font-size:116px}.oy-figs span{font-size:36px}
+  .oy-prev,.oy-next{opacity:.9;pointer-events:auto}
+  .oy-prev{left:calc(50% - 215px - 64px)}.oy-next{right:calc(50% - 215px - 64px)}
+  .oy .oy-stage .oy-hero{max-height:min(366px,40dvh)}
+  .oy-prev[aria-disabled="true"],.oy-next[aria-disabled="true"]{opacity:.3;cursor:default}
   .oy-entry{min-height:190px;padding:26px}.oy-entry-tx b{font-size:88px}
 }

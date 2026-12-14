@@ -27,25 +27,29 @@
     const {year,sessions=[],trips=[],favs=[],spots=[],table=null,now=Date.now()}=input||{};
     const byId=new Map(spots.map(s=>[s.id,s])),byName=new Map(spots.map(s=>[short(s.name),s]));
     const months=Array(12).fill(0),days=new Set(),places=new Map(),sports=new Map(),countries=new Map();
-    let total=0,first=null,last=null;
+    let total=0,first=null,last=null,undated=0;
     for(const s of Array.isArray(sessions)?sessions:[]){
-      if(!s||typeof s.ts!=='number'||!Number.isFinite(s.ts)||s.ts>now)continue;
+      /* Une session notée avant que l’app n’enregistre la date complète n’a pas d’année : elle n’est pas comptée, et on le dit. */
+      if(s&&(typeof s.ts!=='number'||!Number.isFinite(s.ts))){undated++;continue;}
+      if(!s||s.ts>now)continue;
       const d=new Date(s.ts);if(d.getFullYear()!==year)continue;
       total++;months[d.getMonth()]++;days.add(d.getMonth()*32+d.getDate());
       if(first===null||s.ts<first)first=s.ts;if(last===null||s.ts>last)last=s.ts;
       const spot=(typeof s.id==='string'&&byId.get(s.id))||byName.get(short(s.spot))||null,key=spot?spot.id:'~'+short(s.spot);
-      const p=places.get(key)||{id:spot?spot.id:null,name:spot?short(spot.name):short(s.spot),country:spot&&spot.country||'',count:0,months:Array(12).fill(0),sports:new Map(),last:0};
-      p.count++;p.months[d.getMonth()]++;p.last=Math.max(p.last,s.ts);
+      const p=places.get(key)||{id:spot?spot.id:null,name:spot?short(spot.name):short(s.spot),country:spot&&spot.country||'',count:0,months:Array(12).fill(0),sports:new Map(),last:0,dates:[]};
+      p.count++;p.months[d.getMonth()]++;p.last=Math.max(p.last,s.ts);p.dates.push(s.ts);
       if(typeof s.act==='string'&&s.act){p.sports.set(s.act,(p.sports.get(s.act)||0)+1);sports.set(s.act,(sports.get(s.act)||0)+1);}
       places.set(key,p);
       if(p.country)countries.set(p.country,(countries.get(p.country)||0)+1);
     }
     const rank=(a,b)=>b.count-a.count||b.last-a.last;
-    const placeList=[...places.values()].sort(rank).map(p=>({id:p.id,name:p.name,country:p.country,count:p.count,runs:runs(p.months),sport:[...p.sports].sort((a,b)=>b[1]-a[1])[0]?.[0]||null}));
+    const placeList=[...places.values()].sort(rank).map(p=>({id:p.id,name:p.name,country:p.country,count:p.count,months:p.months,dates:p.dates.sort((a,b)=>a-b),runs:runs(p.months),sport:[...p.sports].sort((a,b)=>b[1]-a[1])[0]?.[0]||null}));
     const sportList=[...sports].map(([id,count])=>({id,count})).sort((a,b)=>b.count-a.count||(a.id<b.id?-1:1));
     const countryList=[...countries].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).map(([name])=>name);
     const max=Math.max(...months),bestMonth=max>0?months.indexOf(max):null,ties=max>0?months.filter(n=>n===max).length:0;
-    /* Voyages de l’année : datés, commencés dans l’année et déjà commencés aujourd’hui ; jamais l’exemple ni les archivés. */
+    /* Voyages de l’année : datés, commencés dans l’année et déjà commencés aujourd’hui ; jamais l’exemple ni les archivés.
+       Les jours comptés sont ceux déjà vécus, dans l’année : un voyage en cours ne compte pas ses jours à venir, un voyage
+       à cheval sur le 31 décembre ne compte pas ses jours de janvier. */
     const today=new Date(now),iso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
     const tripList=[];let tripKm=0,tripDays=0;
     for(const t of Array.isArray(trips)?trips:[]){
@@ -53,21 +57,31 @@
       const steps=(t.steps||[]).filter(s=>byId.has(s.spotId));if(!steps.length)continue;
       let dist=0,legs=0,prev=null;
       for(const s of steps){const c=point(byId.get(s.spotId));if(c&&prev){dist+=km(prev,c);legs++;}prev=c;}
-      const length=Math.round((Date.parse(t.end+'T12:00:00Z')-Date.parse(t.start+'T12:00:00Z'))/86400000)+1;
-      tripList.push({id:t.id,name:t.name,start:t.start,end:t.end,days:length>0?length:null,steps:steps.length,km:legs?Math.round(dist):null,spotId:steps[0].spotId});
-      if(legs)tripKm+=dist;if(length>0)tripDays+=length;
+      const until=[t.end,iso,year+'-12-31'].sort()[0];
+      const length=Math.round((Date.parse(until+'T12:00:00Z')-Date.parse(t.start+'T12:00:00Z'))/86400000)+1;
+      tripList.push({id:t.id,name:t.name,start:t.start,end:t.end,days:length>0?length:null,ongoing:t.end>iso,steps:steps.length,km:legs?Math.round(dist):null,spotId:steps[0].spotId});
+      /* La distance d’un voyage encore en cours n’est pas encore parcourue : elle n’entre pas dans le total. */
+      if(legs&&t.end<=iso)tripKm+=dist;if(length>0)tripDays+=length;
     }
     tripList.sort((a,b)=>a.start<b.start?-1:1);
-    /* La suite : les favoris qui sont dans leur meilleure période le mois qui vient (janvier quand le bilan sort). */
-    const nextMonth=(today.getMonth()+1)%12,next=[];
+    /* La suite : les favoris qui sont dans leur meilleure période le mois qui vient. En janvier (fin de la fenêtre du
+       bilan), c’est janvier lui-même : la carte parle de maintenant, pas de février. */
+    const nextMonth=today.getMonth()===0?0:(today.getMonth()+1)%12,next=[];
     if(table)for(const id of favs){
       const spot=byId.get(id),entry=spot&&table[id];if(!entry)continue;
       const sport=(spot.sports||[]).find(sp=>Array.isArray(entry[sp])&&typeof entry[sp][1]==='number'&&(entry[sp][1]>>nextMonth&1));
       if(sport)next.push({id,sport});
     }
     const top=placeList[0]&&placeList[0].count>=2?placeList[0]:null;
-    return {year,total,days:days.size,first,last,months,activeMonths:months.filter(Boolean).length,bestMonth,bestCount:max>0?max:0,bestShared:ties>1,
-      places:placeList,countries:countryList,sports:sportList,topSpot:top,
+    /* Égalités : jamais tranchées en silence. Le spot ou le sport « de l’année » est alors présenté comme l’un d’eux, avec les autres. */
+    const spotTies=top?placeList.slice(1).filter(p=>p.count===top.count&&p.name!==top.name).map(p=>p.name):[];
+    const sportTies=sportList.length?sportList.slice(1).filter(s=>s.count===sportList[0].count).map(s=>s.id):[];
+    const sportTotal=sportList.reduce((n,s)=>n+s.count,0);
+    /* Le spot du mois le plus actif : seulement s’il domine vraiment ce mois-là (au moins deux sessions, et plus que tout autre). */
+    const inBest=bestMonth===null||ties>1?[]:placeList.filter(p=>p.months[bestMonth]>0).sort((a,b)=>b.months[bestMonth]-a.months[bestMonth]);
+    const monthSpot=inBest[0]&&inBest[0].months[bestMonth]>=2&&(!inBest[1]||inBest[0].months[bestMonth]>inBest[1].months[bestMonth])?{id:inBest[0].id,name:inBest[0].name,count:inBest[0].months[bestMonth]}:null;
+    return {year,total,undated,days:days.size,first,last,months,activeMonths:months.filter(Boolean).length,bestMonth,bestCount:max>0?max:0,bestShared:ties>1,
+      places:placeList,countries:countryList,sports:sportList,sportTotal,sportTies,topSpot:top,spotTies,monthSpot,
       trips:tripList,tripKm:Math.round(tripKm),tripDays,nextMonth,next,
       enough:total>=MIN_SESSIONS||tripList.length>0};
   }
@@ -80,27 +94,27 @@
     if(S.topSpot)list.push('spot');
     if(S.total>=MIN_SESSIONS&&S.bestMonth!==null&&!S.bestShared)list.push('month');
     if(S.trips.length)list.push('trips');
+    if(S.next.length)list.push('next');
     list.push('share');
     return list;
   }
-  /* Photo de fond de chaque carte : toujours un spot du carnet de la personne, et une photo différente d’une carte à l’autre
-     tant qu’il en reste. Le spot de l’année garde sa carte et l’image à partager ; la couverture prend le suivant. */
-  function backdrops(S,list){
-    const visited=S.places.filter(p=>p.id),top=S.topSpot&&S.topSpot.id||null;
-    const pool=[...visited.map(p=>p.id),...S.trips.map(t=>t.spotId)].filter((id,i,a)=>a.indexOf(id)===i),out={};
+  /* Photos des cartes : toujours des spots du carnet de la personne, et une photo différente d’une carte à l’autre tant
+     qu’il en reste. Le spot de l’année garde sa carte et l’image à partager. La couverture prend, parmi les autres spots
+     où la personne est allée, la photo la plus grande (c’est elle qu’on voit en premier, en grand). Les voyages prennent une étape, la suite un favori
+     en saison. « mosaic » : jusqu’à six spots du carnet, pour la carte des chiffres.
+     opts.pixels(id) : nombre de points de la photo d’un spot (0 = pas de photo) ; sans lui, toutes se valent. */
+  function backdrops(S,list,opts){
+    const px=opts&&typeof opts.pixels==='function'?opts.pixels:()=>1;
+    const visited=S.places.filter(p=>p.id).map(p=>p.id),top=S.topSpot&&S.topSpot.id||null;
+    const pool=[...visited,...S.trips.map(t=>t.spotId),...S.next.map(n=>n.id)].filter((id,i,a)=>id&&a.indexOf(id)===i&&px(id)>0),out={};
+    out.mosaic=visited.filter(id=>px(id)>0).slice(0,6);
     if(!pool.length)return out;
-    const used=new Set(),pick=wanted=>{const all=[...wanted,...pool].filter(Boolean),id=all.find(x=>!used.has(x))||all[0];used.add(id);return id;};
-    if(list.includes('spot')){out.spot=top;used.add(top);}
-    const inMonth=m=>visited.filter(p=>p.runs.some(([a,b])=>m>=a&&m<=b)).map(p=>p.id);
-    for(const card of list){
-      if(card==='spot')continue;
-      out[card]=card==='share'?top||pool[0]
-        :card==='cover'?pick(pool.filter(id=>id!==top))
-        :card==='sport'?pick(visited.filter(p=>p.sport===S.sports[0].id).map(p=>p.id))
-        :card==='month'?pick(inMonth(S.bestMonth))
-        :card==='trips'?pick(S.trips.map(t=>t.spotId))
-        :pick([]);
-    }
+    const used=new Set(),pick=wanted=>{const all=[...wanted,...pool].filter(id=>id&&px(id)>0),id=all.find(x=>!used.has(x))||all[0];used.add(id);return id;};
+    const big=ids=>ids.map((id,i)=>({id,i,n:px(id)})).sort((a,b)=>b.n-a.n||a.i-b.i).map(o=>o.id);
+    const want={cover:()=>[...big(visited.filter(id=>id!==top&&px(id)>0)),...big(pool.filter(id=>id!==top))],trips:()=>S.trips.map(t=>t.spotId),next:()=>S.next.map(n=>n.id),numbers:()=>[]};
+    if(list.includes('spot')&&top&&px(top)>0){out.spot=top;used.add(top);}
+    for(const card of ['cover','trips','next','numbers'])if(list.includes(card))out[card]=pick(want[card]());
+    if(list.includes('share'))out.share=out.spot||out.cover;
     return out;
   }
   return {MIN_SESSIONS,season,stats,cards,backdrops,runs};

@@ -1,0 +1,223 @@
+/* « Ton année d’océan » : le calcul ne dit que ce que le carnet contient, et l’écran reste dans les règles de l’app. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const M = require('../annee-model.js');
+
+const ROOT = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const at = (y, m, d, h = 10) => new Date(y, m, d, h).getTime();
+const NOW = at(2026, 11, 14, 12);
+const SPOTS = [
+  { id: 'anchorpoint', name: 'Anchor Point — Taghazout', country: 'Maroc', sports: ['surf'], coords: { lat: 30.545, lon: -9.725 } },
+  { id: 'tamraght', name: 'Tamraght', country: 'Maroc', sports: ['surf'], coords: { lat: 30.51, lon: -9.68 } },
+  { id: 'mirleft', name: 'Mirleft', country: 'Maroc', sports: ['surf'], coords: { lat: 29.58, lon: -10.04 } },
+  { id: 'hossegor', name: 'Hossegor — La Gravière', country: 'France', sports: ['surf', 'bodyboard'], coords: { lat: 43.66, lon: -1.44 } },
+  { id: 'tarifa', name: 'Tarifa', country: 'Espagne', sports: ['kitesurf', 'windsurf'], coords: { lat: 36.01, lon: -5.6 } },
+  { id: 'lac', name: 'Lac sans pays', sports: ['paddle'] },
+];
+const S = (id, m, d, act = 'surf', extra = {}) => ({ spot: SPOTS.find(s => s.id === id).name.split(' — ')[0], date: 'x', act, ts: at(2026, m, d), id, ...extra });
+const BOOK = [S('anchorpoint', 0, 12), S('anchorpoint', 0, 14), S('mirleft', 1, 3), S('anchorpoint', 1, 8), S('hossegor', 7, 3), S('hossegor', 7, 5), S('tarifa', 7, 16, 'kitesurf'), S('tarifa', 7, 16, 'kitesurf', { ts: at(2026, 7, 16, 17) })];
+const stats = (over = {}) => M.stats({ year: 2026, now: NOW, sessions: BOOK, spots: SPOTS, ...over });
+
+test('fenêtre d’affichage : du 10 décembre au 15 janvier, sur l’année qui s’achève', () => {
+  assert.deepEqual(M.season(at(2026, 11, 9)), { open: false, year: 2026 });
+  assert.deepEqual(M.season(at(2026, 11, 10)), { open: true, year: 2026 });
+  assert.deepEqual(M.season(at(2026, 11, 31, 23)), { open: true, year: 2026 });
+  assert.deepEqual(M.season(at(2027, 0, 15, 23)), { open: true, year: 2026 });
+  assert.deepEqual(M.season(at(2027, 0, 16)), { open: false, year: 2026 });
+  assert.equal(M.season(at(2026, 5, 1)).open, false);
+});
+
+test('le carnet de l’année : totaux, spots, pays, sports, mois, jours distincts', () => {
+  const R = stats();
+  assert.equal(R.total, 8);
+  assert.equal(R.days, 7, 'deux sessions le même jour comptent pour un jour à l’eau');
+  assert.deepEqual(R.places.map(p => [p.name, p.count]), [['Anchor Point', 3], ['Tarifa', 2], ['Hossegor', 2], ['Mirleft', 1]]);
+  assert.deepEqual(R.countries, ['Maroc', 'Espagne', 'France']);
+  assert.deepEqual(R.sports, [{ id: 'surf', count: 6 }, { id: 'kitesurf', count: 2 }]);
+  assert.deepEqual(R.months, [2, 2, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0]);
+  assert.deepEqual([R.bestMonth, R.bestCount, R.bestShared, R.activeMonths], [7, 4, false, 3]);
+  assert.deepEqual(R.topSpot && [R.topSpot.id, R.topSpot.runs], ['anchorpoint', [[0, 1]]]);
+  assert.equal(R.enough, true);
+  assert.ok(R.days <= R.total && R.places.length <= R.total);
+});
+
+test('rien n’est inventé : sessions sans date complète, d’une autre année ou dans le futur ignorées ; spot inconnu compté sans pays', () => {
+  const R = stats({ sessions: [...BOOK,
+    { spot: 'Anchor Point', date: '3 mars', act: 'surf' },
+    { spot: 'Anchor Point', date: '3 mars', act: 'surf', ts: 'hier', id: 'anchorpoint' },
+    { spot: 'Mirleft', date: 'x', act: 'surf', ts: at(2025, 11, 31), id: 'mirleft' },
+    { spot: 'Mirleft', date: 'x', act: 'surf', ts: at(2026, 11, 30), id: 'mirleft' },
+    { spot: 'Hossegor', date: 'x', act: 'surf', ts: at(2026, 8, 2) },
+    { spot: 'Crique secrète', date: 'x', act: 'snorkeling', ts: at(2026, 8, 3), id: 'supprime' },
+    null, 7, {}] });
+  assert.equal(R.total, 10, 'seules deux sessions valables s’ajoutent');
+  assert.equal(R.places.find(p => p.name === 'Hossegor').count, 3, 'une session sans identifiant retrouve son spot par le nom');
+  assert.deepEqual(R.places.find(p => p.name === 'Crique secrète'), { id: null, name: 'Crique secrète', country: '', count: 1, months: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], dates: [at(2026, 8, 3)], runs: [[8, 8]], sport: 'snorkeling' });
+  assert.deepEqual(R.countries, ['Maroc', 'France', 'Espagne']);
+  assert.ok(!('eco' in R), 'les gestes pour l’océan n’ont pas d’année dans le carnet : ils n’entrent pas dans le bilan');
+  const none = stats({ sessions: 'pas un tableau', trips: null });
+  assert.deepEqual([none.total, none.enough, none.bestMonth, none.topSpot], [0, false, null, null]);
+  assert.deepEqual(M.cards(none), []);
+});
+
+test('voyages de l’année : datés, commencés, ni exemple ni archive ; distance entre les étapes', () => {
+  const step = id => ({ id: 's-' + id, spotId: id });
+  const trips = [
+    { id: 'a', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [step('anchorpoint'), step('tamraght'), step('mirleft')] },
+    { id: 'b', name: 'Exemple', start: '2026-02-01', end: '2026-02-05', example: true, steps: [step('hossegor')] },
+    { id: 'c', name: 'Archivé', start: '2026-03-01', end: '2026-03-05', archived: true, steps: [step('hossegor')] },
+    { id: 'd', name: 'Sans date', start: '', end: '', steps: [step('hossegor')] },
+    { id: 'e', name: 'L’an dernier', start: '2025-08-01', end: '2025-08-09', steps: [step('hossegor')] },
+    { id: 'f', name: 'Pas encore parti', start: '2026-12-26', end: '2026-12-30', steps: [step('tarifa')] },
+    { id: 'g', name: 'Spots retirés', start: '2026-04-01', end: '2026-04-03', steps: [step('disparu')] },
+    { id: 'h', name: 'Week-end', start: '2026-08-15', end: '2026-08-16', steps: [step('tarifa'), step('lac')] },
+  ];
+  const R = stats({ trips });
+  assert.deepEqual(R.trips.map(t => [t.name, t.days, t.steps, t.km]), [['Maroc', 11, 3, 115], ['Week-end', 2, 2, null]]);
+  assert.deepEqual([R.tripDays, R.tripKm], [13, 115]);
+  assert.equal(stats({ sessions: [], trips }).enough, true, 'un voyage suffit à ouvrir le bilan');
+  assert.deepEqual(M.cards(stats({ sessions: [], trips })), ['cover', 'trips', 'share']);
+  assert.deepEqual(M.cards(stats({ trips, favs: ['anchorpoint'], table: { anchorpoint: { surf: ['333322112233', 1] } } })), ['cover', 'numbers', 'sport', 'spot', 'month', 'trips', 'next', 'share']);
+});
+
+test('voyages : seuls les jours déjà vécus dans l’année comptent, et la distance d’un voyage en cours attend sa fin', () => {
+  const step = id => ({ id: 's-' + id, spotId: id });
+  const going = stats({ trips: [{ id: 'a', name: 'En route', start: '2026-12-12', end: '2026-12-20', steps: [step('anchorpoint'), step('mirleft')] }] });
+  assert.deepEqual(going.trips.map(t => [t.days, t.ongoing, t.km > 0]), [[3, true, true]], 'du 12 au 14 décembre : trois jours, pas neuf');
+  assert.deepEqual([going.tripDays, going.tripKm], [3, 0]);
+  const over = M.stats({ year: 2026, now: at(2027, 0, 8, 12), sessions: BOOK, spots: SPOTS, trips: [{ id: 'a', name: 'Réveillon', start: '2026-12-28', end: '2027-01-05', steps: [step('anchorpoint'), step('mirleft')] }] });
+  assert.deepEqual(over.trips.map(t => [t.days, t.ongoing]), [[4, false]], 'du 28 au 31 décembre : les jours de janvier sont à l’année suivante');
+  assert.ok(over.tripKm > 0, 'le voyage est fini : sa distance compte');
+  assert.equal(stats({ trips: [{ id: 'a', name: 'Fini', start: '2026-01-10', end: '2026-01-20', steps: [step('tamraght')] }] }).trips[0].ongoing, false);
+});
+
+test('la suite : les favoris dans leur meilleure période le mois qui vient', () => {
+  const table = { anchorpoint: { surf: ['333322112233', 0b111000000111] }, hossegor: { surf: ['112233332211', 0b001111110000], bodyboard: ['112233332211', 0b000000000001] }, tarifa: { kitesurf: ['------------', 'u'] } };
+  const R = stats({ favs: ['anchorpoint', 'hossegor', 'tarifa', 'inconnu', 'mirleft'], table });
+  assert.equal(R.nextMonth, 0);
+  assert.deepEqual(R.next, [{ id: 'anchorpoint', sport: 'surf' }, { id: 'hossegor', sport: 'bodyboard' }]);
+  assert.deepEqual(stats({ favs: ['anchorpoint'], table: null }).next, []);
+  /* En janvier, la carte parle de janvier : le mois qu’on vit, pas février. */
+  const jan = M.stats({ year: 2026, now: at(2027, 0, 8, 12), sessions: BOOK, spots: SPOTS, favs: ['anchorpoint', 'hossegor'], table });
+  assert.equal(jan.nextMonth, 0);
+  assert.deepEqual(jan.next, R.next);
+});
+
+test('sessions sans date complète : pas comptées, et leur nombre est connu pour le dire', () => {
+  const R = stats({ sessions: [...BOOK, { spot: 'Hossegor', date: '3 août', act: 'surf' }, { spot: 'Tarifa', date: '2 mai', act: 'kitesurf', ts: 'hier' }, null, { spot: 'Demain', ts: NOW + 86400000 }] });
+  assert.deepEqual([R.total, R.undated], [stats().total, 2], 'la session future et l’entrée vide ne sont ni comptées ni annoncées');
+  assert.equal(stats().undated, 0);
+});
+
+test('égalités et sessions sans sport : dites, jamais tranchées en silence', () => {
+  const tie = stats({ sessions: [S('hossegor', 7, 3), S('hossegor', 7, 5), S('tarifa', 7, 16, 'kitesurf'), S('tarifa', 7, 17, 'kitesurf'), S('mirleft', 1, 3)] });
+  assert.deepEqual([tie.topSpot.name, tie.spotTies], ['Tarifa', ['Hossegor']]);
+  assert.deepEqual([tie.sports[0].id, tie.sportTies], ['surf', []]);
+  const even = stats({ sessions: [S('hossegor', 7, 3), S('hossegor', 7, 5), S('tarifa', 7, 16, 'kitesurf'), S('tarifa', 7, 17, 'kitesurf')] });
+  assert.deepEqual([even.sports[0].count, even.sportTies.length], [2, 1]);
+  const partial = stats({ sessions: [S('hossegor', 7, 3), S('hossegor', 7, 5), ...BOOK.slice(0, 3).map(({ act, ...s }) => s)] });
+  assert.deepEqual([partial.total, partial.sportTotal, partial.sports.length], [5, 2, 1], 'un seul sport noté ne veut pas dire « toutes tes sessions »');
+  assert.deepEqual([stats().sportTotal, stats().spotTies, stats().sportTies], [8, [], []]);
+  /* Deux spots au même nom court : le nom n’est pas répété dans « à égalité avec ». */
+  const twins = stats({ spots: [...SPOTS, { id: 'tarifa2', name: 'Tarifa — Valdevaqueros', country: 'Espagne' }], sessions: [S('tarifa', 7, 16, 'kitesurf'), S('tarifa', 7, 17, 'kitesurf'), { spot: 'Tarifa', date: 'x', act: 'kitesurf', ts: at(2026, 7, 18), id: 'tarifa2' }, { spot: 'Tarifa', date: 'x', act: 'kitesurf', ts: at(2026, 7, 19), id: 'tarifa2' }] });
+  assert.deepEqual(twins.spotTies, []);
+});
+
+test('le mois le plus actif : son spot n’est nommé que s’il domine vraiment ce mois-là', () => {
+  assert.equal(stats().bestMonth, 7);
+  assert.equal(stats().monthSpot, null, 'en août, Hossegor et Tarifa ont deux sessions chacun : aucun n’est nommé');
+  const clear = stats({ sessions: [...BOOK, S('hossegor', 7, 9)] });
+  assert.deepEqual(clear.monthSpot, { id: 'hossegor', name: 'Hossegor', count: 3 });
+  const once = stats({ sessions: [S('mirleft', 1, 3), S('hossegor', 7, 3), S('tarifa', 7, 16, 'kitesurf'), S('anchorpoint', 7, 20)] });
+  assert.equal(once.monthSpot, null, 'une seule session par spot : personne ne domine');
+  assert.deepEqual(clear.topSpot.dates, [at(2026, 7, 3), at(2026, 7, 5), at(2026, 7, 9)], 'les jours du spot de l’année, dans l’ordre');
+});
+
+test('les cartes : une carte n’existe que si elle a quelque chose de vrai à dire', () => {
+  assert.deepEqual(M.cards(stats()), ['cover', 'numbers', 'sport', 'spot', 'month', 'share']);
+  const two = stats({ sessions: BOOK.slice(0, 2) });
+  assert.equal(two.enough, false); assert.deepEqual(M.cards(two), []);
+  const tie = stats({ sessions: [S('mirleft', 1, 3), S('hossegor', 7, 3), S('tarifa', 8, 16, 'kitesurf')] });
+  assert.equal(tie.bestShared, true);
+  assert.equal(tie.topSpot, null, 'un spot vu une seule fois n’est pas « le spot de l’année »');
+  assert.deepEqual(M.cards(tie), ['cover', 'numbers', 'sport', 'share']);
+  const noAct = stats({ sessions: BOOK.slice(0, 4).map(({ act, ...s }) => s) });
+  assert.deepEqual(noAct.sports, []); assert.ok(!M.cards(noAct).includes('sport'));
+});
+
+test('photos : des spots du carnet, différentes d’une carte à l’autre tant qu’il en reste ; la couverture prend la plus grande', () => {
+  const R = stats({ trips: [{ id: 'a', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [{ id: 's', spotId: 'tamraght' }] }] }), list = M.cards(R), back = M.backdrops(R, list);
+  /* Les cartes en pleine couleur (sport, mois) n’ont pas de photo ; la carte des chiffres a sa mosaïque. */
+  assert.deepEqual(Object.keys(back).sort(), ['cover', 'mosaic', 'numbers', 'share', 'spot', 'trips']);
+  assert.equal(back.spot, 'anchorpoint'); assert.equal(back.share, 'anchorpoint');
+  const others = ['cover', 'numbers', 'spot', 'trips'].map(c => back[c]);
+  assert.equal(new Set(others).size, 4, 'quatre cartes à photo, quatre photos différentes : ' + others.join(', '));
+  assert.notEqual(back.cover, 'anchorpoint');
+  assert.equal(back.trips, 'tamraght');
+  assert.deepEqual(back.mosaic, ['anchorpoint', 'tarifa', 'hossegor', 'mirleft'], 'la mosaïque : les spots où la personne est allée, les plus fréquentés d’abord (à égalité, le plus récent)');
+  for (const id of [...others, ...back.mosaic]) assert.ok(SPOTS.some(s => s.id === id));
+  /* Avec la taille des photos : la couverture prend la plus grande parmi les spots visités, et un spot sans photo n’est jamais choisi. */
+  const sized = M.backdrops(R, list, { pixels: id => ({ anchorpoint: 9, hossegor: 2, tarifa: 5, mirleft: 0, tamraght: 7 })[id] || 0 });
+  assert.equal(sized.cover, 'tarifa');
+  assert.deepEqual(sized.mosaic, ['anchorpoint', 'tarifa', 'hossegor']);
+  assert.ok(!Object.values(sized).flat().includes('mirleft'));
+  assert.deepEqual(M.backdrops(R, list, { pixels: () => 0 }), { mosaic: [] });
+  const lonely = stats({ sessions: [S('lac', 5, 1, 'paddle'), S('lac', 5, 2, 'paddle'), S('lac', 5, 3, 'paddle')] });
+  assert.deepEqual([...new Set(Object.values(M.backdrops(lonely, M.cards(lonely))).flat())], ['lac']);
+  assert.deepEqual(lonely.countries, []);
+});
+
+test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le carnet, règles de style de l’app', () => {
+  const js = read('annee.js'), css = read('annee.css'), trips = read('trips.js');
+  assert.ok(!/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon/.test(js), 'le bilan lit le carnet en mémoire et n’envoie rien');
+  assert.ok(!/\bIA\b|intelligence artificielle/i.test(js + css));
+  assert.match(trips, /const yearOpen=\(\)=>\{const d=new Date\(\),m=d\.getMonth\(\),day=d\.getDate\(\);return m===11&&day>=10\|\|m===0&&day<=15;\};/);
+  assert.match(trips, /if\(!t&&yearOpen\(\)&&!window\.OceanYear\)loadYear\(\)/);
+  assert.ok(!/src="annee[^"]*\.js/.test(read('index.html')), 'rien n’est chargé au démarrage');
+  assert.match(read('scripts/build-static.cjs'), /'annee-model\.js','annee\.js'/);
+  assert.ok(css.startsWith('/* @creme-tokens */'));
+  const sizes = [...css.matchAll(/font:(?:\d{3} )?(?:clamp\()?([\d.]+)px/g)].map(m => +m[1]);
+  assert.ok(sizes.length > 30 && Math.min(...sizes) >= 12, 'plus petit texte : ' + Math.min(...sizes) + ' px');
+  for (const [, name, body] of css.matchAll(/@keyframes (oy-[\w-]+)\{((?:[^{}]*\{[^{}]*\})+)\}/g))
+    for (const [, decl] of body.matchAll(/\{([^{}]*)\}/g))
+      for (const prop of decl.split(';').filter(Boolean).map(d => d.split(':')[0].trim())) assert.ok(['opacity', 'transform'].includes(prop), name + ' anime ' + prop);
+  assert.match(css, /body\.reduce-motion \.oy \*[^{]*\{animation:none!important;transition:none!important\}/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.oy \*[^{]*\{animation:none!important;transition:none!important\}\}/);
+  assert.match(js, /const still=\(\)=>document\.body\.classList\.contains\('reduce-motion'\)/);
+  /* Les cartes ont leur propre préfixe : une carte « next » ou « share » ne prend jamais le style d’un bouton du même nom. */
+  assert.match(js, /<section class="oy-card oy-c-\$\{id\}" data-card="\$\{id\}" role="group">/);
+  for (const id of M.cards(stats({ trips: [{ id: 'a', name: 'x', start: '2026-01-10', end: '2026-01-12', steps: [{ id: 's', spotId: 'mirleft' }] }], favs: ['anchorpoint'], table: { anchorpoint: { surf: ['3', 1] } } }))) {
+    assert.match(js, new RegExp('\\n    ' + id + ':(\\(S,back\\)|S)=>'), 'carte sans gabarit : ' + id);
+  }
+  /* L’aperçu de la dernière carte est l’image qui part : un seul dessin, 1080 × 1350, et un texte de remplacement complet. */
+  assert.match(js, /W=1080,H=1350/);
+  assert.match(js, /<img alt="\$\{esc\(posterAlt\(S\)\)\}" width="1080" height="1350" decoding="async" hidden>/);
+  assert.match(js, /if\(state\?\.url\)URL\.revokeObjectURL\(state\.url\)/, 'l’adresse temporaire de l’image est rendue à la fermeture');
+  assert.match(js, /say\(tr\('Image enregistrée\.'\)\)/);
+  assert.match(js, /say\(tr\('Partage impossible sur cet appareil\.'\)\)/);
+  /* Le texte des favoris en saison compte tous les favoris, pas seulement les trois montrés. */
+  assert.match(js, /const list=S\.next\.map\(n=>\(\{\.\.\.n,spot:spotOf\(n\.id\)\}\)\)\.filter\(n=>n\.spot\),shown=list\.slice\(0,3\)/);
+  assert.match(js, /tr\('En \{0\}, \{1\} de tes favoris sont dans leur meilleure période\.',m,list\.length\)/);
+  /* Ce que l’écran promet est vrai : l’aperçu est l’image qui part, la photo y est créditée, rien ne reste sur l’appareil. */
+  assert.match(js, /tr\('L’image contient seulement ce que tu vois ici\.'\)/);
+  assert.ok(!/ne contient que ces chiffres/.test(js), 'l’image porte aussi le sport, le spot et sa photo');
+  assert.match(js, /credit=m&&m\.author\?tr\('Photo : \{0\}',\[m\.author,m\.license\]\.filter\(Boolean\)\.join\(' · '\)\):''/, 'la photo quitte l’app avec son auteur et sa licence');
+  assert.match(js, /Filesystem\?\.deleteFile\(\{path:state\.file,directory:'CACHE'\}\)/, 'l’image écrite pour la feuille de partage est supprimée à la fermeture');
+  /* Lecteur d’écran et clavier : les boutons précèdent les cartes, restent focalisables au bout du parcours, chaque carte a son nom. */
+  assert.ok(js.indexOf('class="oy-prev"') < js.indexOf('<div class="oy-stage">') && js.indexOf('class="oy-next"') < js.indexOf('<div class="oy-stage">'));
+  assert.ok(!/\.oy-(prev|next)'\)\.disabled/.test(js)); assert.match(js, /setAttribute\('aria-disabled',i===n-1\?'true':'false'\)/);
+  assert.match(js, /dlg\.querySelectorAll\('\.oy-card'\)\.forEach\(c=>c\.setAttribute\('aria-label',spoken\(c\)\)\)/);
+  assert.match(js, /<span data-count="\$\{n\}" aria-hidden="true" translate="no">\$\{nb\(n\)\}<\/span><span class="oy-sr">\$\{nb\(n\)\}<\/span>/, 'le lecteur d’écran lit la valeur finale, pas un compteur en route');
+  assert.match(js, /if\(e\.target\.closest\('a,button,input,\.oy-poster'\)\)return;/, 'toucher l’image à partager ne change pas de carte');
+  /* Changement de carte : un glissement, jamais deux cartes mélangées par transparence ; la première carte ne glisse pas. */
+  assert.match(css, /\.oy-card\.on\{animation:oy-push /); assert.match(css, /\.oy-card\.on\.first\{animation:none\}/);
+  assert.match(js, /c\.classList\.toggle\('first',on&&first\)/);
+  assert.ok(!/\.oy-card\{[^}]*opacity:0/.test(css), 'les cartes ne se croisent pas en fondu');
+  /* Une seule boucle de comptage par chiffre, même en tapotant vite. */
+  assert.match(js, /run=\(el\._oy=\(el\._oy\|\|0\)\+1\)/); assert.match(js, /if\(el\._oy!==run\)return;/);
+  /* Les mots techniques (polices, nom de marque) ne passent pas par la traduction. */
+  assert.ok(!/'[^']*(Barlow Condensed|Figtree)[^']*'/.test(js), 'les polices viennent des jetons --impact et --body');
+});
