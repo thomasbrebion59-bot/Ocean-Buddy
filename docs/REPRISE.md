@@ -158,8 +158,10 @@ qui montre bien le lieu.
   (Jordanie, Israël, Venezuela, côte de l'Équateur, nord du Kenya, Cabo Delgado…).
 - Climat et accès : `scripts/fetch-climate.py`, `scripts/fetch-access.py`, puis `build-climate.py --only … --merge` et
   `build-access.py --only … --merge` (notice : `docs/climat-nouveaux-spots.md`). Les scripts de téléchargement de novembre
-  n'avaient pas été gardés ; ils sont recréés et vérifiés sur 36 spots existants. La faune (« Observé ici ») n'est pas
-  calculée pour ces 99 fiches : `build-wildlife.py` ne sait pas ajouter sans tout reconstruire.
+  n'avaient pas été gardés ; ils sont recréés et vérifiés sur 36 spots existants. La faune (« Observé ici ») est calculée
+  par lot depuis le 14 décembre au soir : `fetch-wildlife.py` puis `build-wildlife.py --only manquants:wildlife --merge`
+  (notice : `docs/faune-nouveaux-spots.md`). 866 fiches ont leur bloc ; 7 restent sans, faute d'au moins trois espèces
+  observées (safi, oualidia, lavanono, rishikesh, marmol, cuestadelviento, binelouidane).
 - Pièges rencontrés, à connaître pour le prochain lot :
   - Poulpy fait un mot-clé de chaque identifiant, de chaque partie de nom (autour d'un tiret) et de chaque partie de
     région. Un mot courant devient alors un lieu : « Salé » (sale), « Quemado » (quemado, brûlé en espagnol), « Cuesta
