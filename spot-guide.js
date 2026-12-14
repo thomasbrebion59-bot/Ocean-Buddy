@@ -431,6 +431,9 @@
       b.textContent=nf(0,dec);requestAnimationFrame(step);
     });
   }
+  /* « Le spot en un coup d’œil » est dans la page « Le coin » : à l’écran seulement quand cette page est ouverte. Cachée,
+     ni lecture forcée ni chiffres qui comptent (700 ms d’images pour rien) : les valeurs finales sont déjà écrites. */
+  const liveShown=()=>document.body.dataset.screen==='detail'&&document.getElementById('detail')?.dataset.page==='infos';
   function paintLive(s,animate){
     if(!section?.live)return;
     section.live.innerHTML=liveHTML(s);
@@ -439,7 +442,9 @@
     if(section.cost){const ctry=country(s),h=costHTML(ctry);section.cost.innerHTML=h;section.cost.hidden=!h;}
     if(section.prep)section.prep.innerHTML=practicalHTML(s,estimate(s),country(s));
     window.OceanNotebook?.sync?.();
-    if(animate){section.live.classList.remove('gl-in');void section.live.offsetWidth;section.live.classList.add('gl-in');countUp(section.live);}
+    /* La lecture forcée ne relance l’entrée que si la page « Le coin » est à l’écran : cachée (accueil de la fiche), ses
+       animations repartent d’elles-mêmes à son affichage, et la lecture coûtait un calcul de style de la fiche. */
+    if(animate){const shown=liveShown();section.live.classList.remove('gl-in');if(shown)void section.live.offsetWidth;section.live.classList.add('gl-in');if(shown)countUp(section.live);}
   }
 
   /* ---------- Aperçu en tête de fiche ---------- */
@@ -494,13 +499,16 @@
     badgeNearby();
     window.OceanNotebook?.sync();
   }
+  /* Le carnet remplit les pages « Le coin » et « Préparer », cachées à l’ouverture : peint au repos, ou tout de suite si
+     une page est à l’écran (app.js, detailLater). */
+  const later=s=>{const L=window.OceanDetailLater;if(L)L.add('guide',()=>paint(s));else paint(s);};
   function update(s){
     if(!s||!mount())return;
     current=s.id;
     /* Le conseil de Poulpy redevient visible à chaque fiche : seul spiritHTML (spot du catalogue) peut le masquer à
        nouveau. Sans cela, un spot personnel ouvert après un spot où le bon geste l’a remplacé n’aurait ni l’un ni l’autre. */
     document.getElementById('dTip')?.closest('.block')?.removeAttribute('data-in-geste');
-    if(has(s.id)){paint(s);return;}
+    if(has(s.id)){later(s);return;}
     section.spirit.innerHTML='<div class="guide-loading"><i></i><span>Poulpy ouvre son carnet de voyage…</span></div>';
     section.around.innerHTML='';section.sleep.innerHTML='';section.glance.innerHTML='';
     /* Avec les lots, une fiche peut attendre son carnet alors qu’une autre vient d’être peinte : rien de la fiche
@@ -509,7 +517,7 @@
     if(section.cost){section.cost.innerHTML='';section.cost.hidden=true;}
     if(section.prep)section.prep.innerHTML='';
     /* Chaque fiche attend son propre lot : une fiche ouverte entre-temps n’est ni peinte ni marquée en échec par celui-ci. */
-    loadFor(s.id).then(()=>{if(current===s.id)paint(spotById(current));}).catch(()=>{if(current===s.id)section.spirit.innerHTML='<p class="guide-note">Le carnet de voyage n’a pas pu se charger. Vérifie ta connexion puis rouvre la fiche.</p>';});
+    loadFor(s.id).then(()=>{if(current===s.id)later(spotById(current));}).catch(()=>{if(current===s.id)section.spirit.innerHTML='<p class="guide-note">Le carnet de voyage n’a pas pu se charger. Vérifie ta connexion puis rouvre la fiche.</p>';});
   }
   /* Prix « dès » sur les spots voisins, pour comparer d’un coup d’œil. */
   function badgeNearby(){
