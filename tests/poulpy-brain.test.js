@@ -23,6 +23,18 @@ test('entités : spots par leur nom, une partie du nom, un alias, sans accent, a
   for (const [q, id] of cases) assert.deepEqual(U(q).spots, [id], q);
 });
 
+test('entités : les fiches du lot du 14 décembre dont le nom n’est fait que de mots courants répondent à leur nom entier', () => {
+  const g = guide(), U = q => g.understand(q);
+  const cases = [['anses d arlet', 'ansesdarlet'], ['les Anses-d’Arlet en février', 'ansesdarlet'], ['anse michel', 'ansemichel'], ['tugboat curacao', 'tugboatcur'], ['aydincik', 'aydincik_gokceada'],
+    ['coral bay peyia', 'coralbay_peyia'], ['coral bay', 'coralbay'], ['on va à Porto Santo en juin', 'portosanto'], ['vela plaza', 'baskavelaplaza'], ['playa la entrega', 'playalaentrega'],
+    ['isla blanca', 'islablanca'], ['playa del amor', 'playadelamor'], ['surfers beach eleuthera', 'surfersbeach'], ['stocking island', 'stockingisland'], ['anse la raie', 'anselaraie'],
+    ['sainte anne marine', 'steannemarine'], ['anse royale', 'anseroyale'], ['plage de levanto', 'spiaggialevanto'], ['spiaggia di levanto', 'spiaggialevanto']];
+  for (const [q, id] of cases) { assert.ok(spot(id), 'fiche absente : ' + id); assert.deepEqual(U(q).spots, [id], q); }
+  /* Les mots courants de ces noms ne désignent toujours rien, et « levanto » seul ne capte pas le vent de Tarifa. */
+  assert.deepEqual(U('le levante souffle fort à Tarifa').spots, ['tarifa']);
+  for (const q of ['no se levanta el viento', 'une plage blanche sur une île', 'un amour de plage', 'la plage royale']) assert.deepEqual(U(q).spots, [], q);
+});
+
 test('entités : un mot courant, un prénom ou un nom d’animal ne désigne jamais un spot', () => {
   const g = guide(), U = q => g.understand(q);
   for (const q of ['une belle plage pour nager', 'je pars avec Marie et Martin', 'un petit port tranquille', 'the best beach for kids', 'una playa bonita',
