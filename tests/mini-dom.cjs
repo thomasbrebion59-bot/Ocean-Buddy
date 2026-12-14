@@ -1,7 +1,7 @@
 'use strict';
 /* Un DOM minimal pour faire tourner pour de bon les feuilles de contrib.js et proposer.js dans node:test (sans dépendance).
    Couvre : analyse des gabarits HTML, sélecteurs simples (balise, #id, .classe, [attr], [attr=v], descendant, listes « , »),
-   attributs, dataset, classList, hidden, disabled, value, textContent, événements qui remontent, click() qui soumet un
+   attributs, dataset, classList, hidden, disabled, value, textContent, id, firstChild, prepend, contains, événements qui remontent, click() qui soumet un
    formulaire, focus(). Rien de plus : si un écran a besoin d'autre chose, le test échoue au lieu de mentir. */
 const VIDES = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source']);
 const decode = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[k]));
@@ -31,6 +31,7 @@ function creerDocument() {
     removeAttribute(k) { this.attrs.delete(k); }
     hasAttribute(k) { return this.attrs.has(k); }
     get id() { return this.getAttribute('id') || ''; }
+    set id(v) { this.setAttribute('id', v); }
     get className() { return this.getAttribute('class') || ''; }
     set className(v) { this.setAttribute('class', v); }
     get classList() {
@@ -76,6 +77,9 @@ function creerDocument() {
     }
     vider() { this.childNodes.forEach((n) => { n.parentNode = null; }); this.childNodes = []; }
     ajouter(n) { if (n.parentNode) n.parentNode.childNodes.splice(n.parentNode.childNodes.indexOf(n), 1); n.parentNode = this; this.childNodes.push(n); }
+    get firstChild() { return this.childNodes[0] || null; }
+    prepend(n) { if (n.parentNode) n.parentNode.childNodes.splice(n.parentNode.childNodes.indexOf(n), 1); n.parentNode = this; this.childNodes.unshift(n); }
+    contains(n) { for (let e = n; e; e = e.parentNode) if (e === this) return true; return false; }
     append(...ns) { for (const n of ns) this.ajouter(typeof n === 'string' ? new Texte(n) : n); }
     remove() { if (this.parentNode) { this.parentNode.childNodes.splice(this.parentNode.childNodes.indexOf(this), 1); this.parentNode = null; } }
     descendants() { const out = []; const f = (e) => { for (const c of e.children) { out.push(c); f(c); } }; f(this); return out; }

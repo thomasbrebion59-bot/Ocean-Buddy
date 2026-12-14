@@ -129,6 +129,13 @@ Réponses : `201 {"id","etat":"attente"}` ; renvoi du même `id` : `200`, même 
 - `DELETE /account` efface les apports de la personne, leurs « Merci » et les signalements qui les visaient, dans le même lot que le compte.
 - Un apport visible reste en ligne tant que son auteur ou le fondateur ne le retire pas. Un apport refusé ou masqué est effacé 12 mois après sa dernière décision. Les signalements traités sont effacés 12 mois après leur dépôt, même si l'apport reste en ligne.
 
-## 7. Avant d'ouvrir
+## 7. Côté app (lot 5, 14 déc. 2026)
 
-Tout ce que demande `TRIBU-CONTRAT.md` pour la communauté, plus : la migration `0007_apports.sql`, les écrans « Mes décisions » et « Mes signalements », les règles de la communauté et la page de confidentialité mises à jour pour les apports, une relecture quotidienne par Thomas, et son accord écrit pour chaque geste.
+- **Signaler un apport** (`contrib.js`, feuille « Pourquoi signales-tu cet ajout ? ») : motif « Contenu illégal » (`illegal`). Il demande une explication de 10 à 1 000 caractères (compteur, erreur sous le champ), la case « Je signale de bonne foi : ce que j’écris est exact et complet, à ma connaissance. » et un compte connecté (sinon : bouton « Connecter mon compte », envoi désactivé). Le corps envoyé est `{apport, motif:"illegal", explication, bonneFoi:true}`, sans `precision`. Les codes `compte_requis`, `explication_requise`, `explication_trop_longue` et `bonne_foi_requise` ont chacun un message. Test serveur : `tests/ob-api-apports.test.mjs` (« motif « illegal » sur un apport … »), sans changement du serveur.
+- **« Merci » et « Masquer cet auteur » sans compte** : bouton « Connecter mon compte ». `403 compte_restreint` : le message renvoie vers « Mes décisions », avec un bouton pour l'ouvrir.
+- **« Mes décisions »** et **« Mes signalements »** (`suivi-model.js`, `suivi.js`) : deux feuilles ouvertes depuis la section « Tes contributions » de « Parle-nous » (`community.js`). Une seule ligne « Tu n’es pas d’accord ? » en bas, qui écrit à `oceanbuddy.contact@gmail.com` (délai de 6 mois, droit de saisir le juge). Les décisions sont marquées lues à l'ouverture (`POST /decisions/lues`, par paquets de 50) ; la pastille compte les non lues (99 au plus). Les lignes ne s'affichent qu'avec un compte connecté, et seulement si les apports ou les propositions sont ouverts, ou si la personne a déjà contribué ou signalé depuis cet appareil. Le texte des exposés vient du serveur (en français).
+- `ACCOUNT_PATH` (`mobile/client.js`) accepte aussi `/decisions`, `/decisions/lues` et `/signalements` (test : `tests/mobile.test.mjs`).
+
+## 8. Avant d'ouvrir
+
+Tout ce que demande `TRIBU-CONTRAT.md` pour la communauté, plus : la migration `0007_apports.sql`, les écrans « Mes décisions » et « Mes signalements » (écrits, § 7, à revoir sur iPhone), les règles de la communauté et la page de confidentialité mises à jour pour les apports, une relecture quotidienne par Thomas, et son accord écrit pour chaque geste.

@@ -88,7 +88,8 @@
     deja_propose:'Tu as déjà proposé ce spot.',
     propositions_en_attente:'Tu as déjà 10 propositions en relecture. Attends qu’elles soient relues.',
     file_pleine:'Beaucoup de propositions attendent déjà une relecture. Réessaie dans quelques jours.',
-    introuvable:'Cette proposition n’est plus disponible.'
+    introuvable:'Cette proposition n’est plus disponible.',
+    compte_restreint:'Ton compte ne peut plus publier. Tu trouveras pourquoi dans « Mes décisions ».'
   };
   const FERMES=['propositions_fermees'],PLEINS=['propositions_pleines','file_pleine'];
   const parmi=(v,l)=>typeof v==='string'&&l.includes(v)?v:null;

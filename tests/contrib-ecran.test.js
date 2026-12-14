@@ -83,7 +83,7 @@ test('feuilles : jamais deux à la fois, erreurs annoncées, brouillon en mémoi
   const js=code('contrib.js');
   /* La feuille du compte s'ouvre APRÈS la fermeture de celle-ci (elle serait cachée derrière sinon). */
   assert.match(js,/\[data-ct-compte\]'\)\)\{fermer\(true\);try\{window\.OceanAccount\.open\(\);/);
-  assert.equal((js.match(/class="avis-err" role="alert"/g)||[]).length,6);
+  assert.equal((js.match(/class="avis-err" role="alert"/g)||[]).length,8,'+ explication et bonne foi du signalement « Contenu illégal »');
   assert.match(js,/aria-describedby="ctTexteErr"/);assert.match(js,/ta\.setAttribute\('aria-invalid','true'\)/);
   for(const g of ['aria-label="${esc(question)}"','aria-label="${esc(f.titre)}"','aria-labelledby="ctSheetT"'])assert.ok(js.includes('role="radiogroup" '+g),g);
   assert.match(js,/let brouillon=null;/);
@@ -121,7 +121,7 @@ test('écran : tout texte venu du serveur passe par esc(), aucun stockage du tex
   for(const m of js.matchAll(/\$\{([^{}]*\b(?:texte|auteurNom|marque|etiquette|verifie|message|titre|libelle|detail)\b[^{}]*)\}/g))
     assert.ok(/esc\(/.test(m[1])||/^v\.(infos|commentaires|voirPlus)\?/.test(m[1].trim()),'non échappé : '+m[0].slice(0,90));
   assert.ok(!/innerHTML\s*=\s*[a-z.]*\.(texte|message)\b/.test(js));
-  assert.deepEqual([...js.matchAll(/(?:local|session)Storage\.setItem\('([^']+)'/g)].map(m=>m[1]).sort(),['ob_apports_essai','ob_apports_miens']);
+  assert.deepEqual([...js.matchAll(/(?:local|session)Storage\.setItem\('([^']+)'/g)].map(m=>m[1]).sort(),['ob_apports_essai','ob_apports_miens','ob_signalements_miens']);
   assert.ok(!/\bIA\b|intelligence artificielle/.test(read('contrib.js')));
   /* Les libellés viennent du modèle (traduits et vérifiés par tests/community-model.test.js), pas de chaînes en dur. */
   assert.ok(!/>[A-ZÀ-Ý][a-zà-ÿ]+ [a-zà-ÿ]+[^<$]*</.test(js),'texte en dur dans un gabarit');
@@ -136,9 +136,9 @@ test('page : feuille de style et scripts chargés dans l’ordre, crochet unique
   assert.match(html,/<link rel="stylesheet" href="contrib\.css/);
   assert.match(html,/<link rel="stylesheet" href="avis\.css/,'la feuille reprend le cadre d’avis.css');
   const c=code('community.js');
-  /* Trois crochets seulement : la fiche (mountSpot), et dans Parle-nous les lignes « Proposer un spot » et « Mes propositions »
-     (proposer.js : deux lectures du module, le clic sur chaque ligne, le drapeau qui change). */
-  assert.equal((c.match(/OceanContrib/g)||[]).length,6);
+  /* Crochets : la fiche (mountSpot), et dans Parle-nous le bloc « Tes contributions » (proposer.js : « Proposer un spot »,
+     « Mes propositions » ; suivi.js : « Mes décisions », « Mes signalements », pastille ; un clic par ligne). */
+  assert.equal((c.match(/OceanContrib/g)||[]).length,10);
   assert.match(c,/try\{window\.OceanContrib\?\.mountSpot\(id,box\);\}catch/);
   assert.match(c,/const C=window\.OceanContrib,PM=window\.OceanPropositionsModel;/);
   assert.match(c,/if\(p\)\{window\.OceanContrib\?\.proposerSpot\?\.\(p\);return;\}/);
@@ -154,12 +154,13 @@ test('app iPhone : liste fermée des chemins, paramètres seulement pour lire le
   assert.ok(a&&q&&f);
   const ok=vm.runInNewContext(`const ACCOUNT_PATH=${a[1]},APPORTS_QUERY=${q[1]};${f[0]};accountPathOk`);
   for(const p of ['/health','/me','/sync/pull','/account','/account/export','/auth/otp/request','/apports','/apports/etat','/apports/miens','/apports/retirer','/apports/merci','/apports/signaler','/blocages',
-    '/propositions','/propositions/etat','/propositions/miennes','/propositions/retirer',
+    '/propositions','/propositions/etat','/propositions/miennes','/propositions/retirer','/decisions','/decisions/lues','/signalements',
     '/apports?spot=hossegor','/apports?spot=hossegor&type=info','/apports?spot=hossegor&apres=c_0123456789abcdef&n=10','/profil/moi'])assert.equal(ok(p),true,p);
   for(const p of ['/moderation','/moderation/page','/apports/publier','/apports/','/apports?','/apports?spot=','/apports?spot=a b','/apports?spot=a&x=1','/apports?spot=../etat','/apports?spot=a%2F..','/apports/etat?spot=a','/me?x=1',
     '/account?spot=a','/apports?spot=a&type=b&apres=c&n=1&n=2','//evil.example/apports','/apports#x',null,undefined,42,'/questions',
     '/profil','/profil/','/profil/moi/','/profil/moi?x=1','/profil?pseudo=Lea_surf','/profil/public','/profil/moix','/retours','/retours/photos',
-    '/propositions/retenues','/propositions/','/propositions/etat?x=1','/propositions?pays=maroc','/propositions/mienne','/propositions/miennes/'])assert.equal(ok(p),false,String(p));
+    '/propositions/retenues','/propositions/','/propositions/etat?x=1','/propositions?pays=maroc','/propositions/mienne','/propositions/miennes/',
+    '/decisions/','/decisions/lu','/decisions?x=1','/signalements/','/signalements?id=1','/retours/signaler'])assert.equal(ok(p),false,String(p));
   /* La méthode passe telle quelle à la requête native : PUT /profil/moi part avec son corps JSON. */
   assert.match(src,/async function accountRequest\(path,\{method='GET',body\}=\{\}\)/);
   assert.match(src,/CapacitorHttp\.request\(\{url:ACCOUNT_API\+path,method,headers,data,/);
