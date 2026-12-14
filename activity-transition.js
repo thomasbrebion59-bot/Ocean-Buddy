@@ -14,15 +14,19 @@
   let currentEl = null;
   let seq = 0;
 
-  /* Les photos se chargent avant le premier toucher, pour que le voile ne montre jamais un trou. */
-  function preload() {
-    IDS.forEach(id => {
-      if (decoded.has(id)) return;
-      const im = new Image();
-      im.decoding = 'async';
-      im.src = FX[id].photo;
-      decoded.set(id, im);
-    });
+  /* Les photos se chargent avant le premier toucher, pour que le voile ne montre jamais un trou : au repos, après la
+     levée du rideau (1 Mo qui ne passe plus devant l’accueil), et à la demande si on touche une activité avant. */
+  function load(id) {
+    if (decoded.has(id) || !FX[id]) return;
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = FX[id].photo;
+    decoded.set(id, im);
+  }
+  function preload() { IDS.forEach(load); }
+  function preloadLater() {
+    const idle = () => typeof requestIdleCallback === 'function' ? requestIdleCallback(preload, { timeout: 4000 }) : setTimeout(preload, 1200);
+    if (window.OceanBoot && typeof window.OceanBoot.after === 'function') window.OceanBoot.after(idle); else idle();
   }
   function count(id) {
     try { return SPOTS.filter(s => spotSports(s).includes(id)).length; } catch (_) { return 0; }
@@ -111,6 +115,7 @@
       const calm = reduced();
 
       /* La photo doit être prête ; sinon on attend au plus 350 ms, le fond marine reste affiché. */
+      load(id);
       const img = decoded.get(id);
       if (img && !img.complete) await Promise.race([img.decode?.().catch(() => {}) ?? pause(350), pause(350)]);
       if (run.done) return;
@@ -168,5 +173,5 @@
     active?.finish();
   }
   window.OceanTransition = { play, neutral, cancel, preload, FX, get covered() { return !!active?.covered; } };
-  preload();
+  preloadLater();
 })();

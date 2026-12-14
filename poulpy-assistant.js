@@ -324,7 +324,7 @@
   document.querySelectorAll('.sidebar-poulpy,.mobile-poulpy').forEach(b => { b.onclick = () => window.openChat(); });
   /* L’ancienne vignette de Poulpy sur l’accueil (masquée) garde son image. */
   const art = $('#spotlightOcto');
-  if (art && !art.querySelector('image')) art.innerHTML = '<image href="assets/poulpy/adulte/voyageur.webp" x="12.6" y="12.6" width="114.8" height="114.8" preserveAspectRatio="xMidYMid meet"/>';
+  if (art && !art.querySelector('image')) art.innerHTML = '<image href="assets/poulpy/adulte/voyageur-160.webp" x="12.6" y="12.6" width="114.8" height="114.8" preserveAspectRatio="xMidYMid meet"/>';
   window.setChatStatus();
   window.OceanPoulpyChat = { start, ready: () => !!brain };
 })();

@@ -20,20 +20,9 @@ async function main(){
   fs.mkdirSync(path.join(dest,'vendor'),{recursive:true});
   fs.cpSync(path.join(root,'vendor/maplibre'),path.join(dest,'vendor/maplibre'),{recursive:true});
   fs.cpSync(path.join(root,'vendor/three'),path.join(dest,'vendor/three'),{recursive:true});
-  const fonts=[['barlow-condensed','Barlow Condensed',[600,700,800,900]],['figtree','Figtree',[400,500,600,700,800]]];
-  let css='';
-  fs.mkdirSync(path.join(dest,'vendor/fonts'),{recursive:true});
-  for(const [pkg,family,weights] of fonts){
-    // Every subset the package ships (latin-ext for cs/pl/ro/tr/hu…, vietnamese, cyrillic, greek), each
-    // limited by its unicode-range so a device only loads what the chosen language needs.
-    for(const weight of weights){
-      const faces=[...fs.readFileSync(path.join(root,'node_modules/@fontsource',pkg,`${weight}.css`),'utf8').matchAll(/url\(\.\/files\/([^)]+\.woff2)\)[^;]*;\s*unicode-range:\s*([^;]+);/g)];
-      if(!faces.some(face=>face[1]===`${pkg}-latin-${weight}-normal.woff2`))throw Error(`Latin subset missing for ${pkg} ${weight}`);
-      for(const [,filename,range] of faces){fs.copyFileSync(path.join(root,'node_modules/@fontsource',pkg,'files',filename),path.join(dest,'vendor/fonts',filename));css+=`@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url('./${filename}') format('woff2');unicode-range:${range.trim()}}\n`;}
-    }
-    fs.copyFileSync(path.join(root,'node_modules/@fontsource',pkg,'LICENSE'),path.join(dest,'vendor/fonts',pkg+'-LICENSE.txt'));
-  }
-  fs.writeFileSync(path.join(dest,'vendor/fonts/fonts.css'),css);
+  /* Polices locales : les mêmes fichiers que le site (vendor/fonts, scripts/build-fonts.cjs), refaits depuis @fontsource. */
+  const {writeFonts,PRELOAD}=require('./build-fonts.cjs');
+  writeFonts(path.join(dest,'vendor/fonts'));
   fs.copyFileSync(path.join(root,'mobile/native.css'),path.join(dest,'native.css'));
   // Numéro du contenu embarqué : les mises à jour directes (scripts/publish-app-update.cjs) le comparent à app-update/latest.json.
   const seq=Number(process.env.OB_BUNDLE_SEQ)||Number(new Date().toISOString().replace(/\D/g,'').slice(0,12));
@@ -56,9 +45,14 @@ async function main(){
   /* Manifeste d’application web : inutile dans l’app (et absent du paquet). */
   html=html.replace(/<link rel="manifest"[^>]*>\n?/,'');
   /* Polices des titres préchargées (Barlow Condensed des grands titres, Figtree du grand titre d’accueil) : pas de changement de police visible après le rideau. */
-  const preload=['barlow-condensed-latin-900-normal','barlow-condensed-latin-800-normal','figtree-latin-700-normal'].map(f=>`<link rel="preload" href="vendor/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('');
-  html=html.replace('</head>',preload+'<link rel="stylesheet" href="vendor/fonts/fonts.css"><link rel="stylesheet" href="native.css"></head>');
-  const scripts=[];html=html.replace(/<script src="([^\"]+)"[^>]*><\/script>/g,(tag,src)=>{if(src.split('?')[0]==='i18n.js')return tag;scripts.push(src);return '';});
+  /* index.html les déclare déjà (site et app) : ajoutées ici seulement pour une ancienne page qui ne les aurait pas. */
+  const preload=/vendor\/fonts\/fonts\.css/.test(html)?'':PRELOAD.map(f=>`<link rel="preload" href="vendor/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')+'<link rel="stylesheet" href="vendor/fonts/fonts.css">';
+  html=html.replace('</head>',preload+'<link rel="stylesheet" href="native.css"></head>');
+  /* Dictionnaire de langue : dans l’app, i18n.js l’écrit tout de suite dans le <head> (fichiers locaux, aucun temps
+     réseau) ; le relais i18n-dict.js du site ne servirait à rien (les scripts de l’app sont insérés plus tard). */
+  html=html.replace(/(<script src="i18n\.js[^"]*") data-dict="later"/,'$1');
+  if(/data-dict=/.test(html))throw Error('i18n.js garde data-dict="later" : le dictionnaire ne serait jamais chargé dans l’app');
+  const scripts=[];html=html.replace(/<script src="([^\"]+)"[^>]*><\/script>/g,(tag,src)=>{const file=src.split('?')[0];if(file==='i18n.js')return tag;if(file==='i18n-dict.js')return '';scripts.push(src);return '';});
   /* Scripts insérés d’un coup avec async=false : téléchargés en parallèle, exécutés dans l’ordre du HTML.
      appReady() suit le dernier script, sans attendre le rideau de démarrage (OceanBoot). */
   const loader=`<script src="native.js"></script><script>OceanMobile.boot().then(()=>new Promise((resolve,reject)=>{let last;for(const src of ${JSON.stringify(scripts)}){const s=document.createElement('script');s.src=src;s.async=false;s.onerror=reject;document.body.append(s);last=s;}last.onload=resolve;})).then(()=>OceanMobile.appReady()).catch(()=>{document.body.innerHTML='<main class="native-load-error"><h1>Ocean Buddy</h1><p>L’application n’a pas pu démarrer.</p><button onclick="location.reload()">Réessayer</button></main>'});</script>`;

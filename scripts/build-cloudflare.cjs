@@ -8,8 +8,8 @@ fs.cpSync(src,dest,{recursive:true});
 fs.mkdirSync(path.join(dest,'vendor/three'),{recursive:true});fs.copyFileSync(path.join(root,'vendor/three/three.globe.min.js'),path.join(dest,'vendor/three/three.globe.min.js'));
 /* Mises à jour directes de l'app : publiées aux deux endroits (GitHub Pages et Cloudflare), voir docs/ADRESSE-PUBLIQUE.md. */
 if(fs.existsSync(path.join(root,'app-update/latest.json')))fs.cpSync(path.join(root,'app-update'),path.join(dest,'app-update'),{recursive:true});
-/* Fichiers internes (notes, prompts de génération) : jamais publiés. */
-(function purge(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())purge(f);else if(!f.startsWith(path.join(dest,'app-update')+path.sep)&&/\.(md|txt|map)$/i.test(e.name)&&!(d===dest&&e.name==='robots.txt')||/prompts\.json$/.test(e.name))fs.rmSync(f);}})(dest);
+/* Fichiers internes (notes, prompts de génération) : jamais publiés. Les licences des polices (vendor/fonts/*-LICENSE.txt) restent à côté des polices. */
+(function purge(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())purge(f);else if(!f.startsWith(path.join(dest,'app-update')+path.sep)&&/\.(md|txt|map)$/i.test(e.name)&&!(d===dest&&e.name==='robots.txt')&&!(d===path.join(dest,'vendor','fonts')&&/-LICENSE\.txt$/.test(e.name))||/prompts\.json$/.test(e.name))fs.rmSync(f);}})(dest);
 const html=fs.readFileSync(path.join(dest,'index.html'),'utf8');
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 if(inline.length!==1)throw new Error('Attendu : exactement un script inline dans index.html, trouvé '+inline.length);

@@ -188,8 +188,17 @@
     var s = document.currentScript && document.currentScript.src;
     return s ? s.replace(/i18n\.js(\?.*)?$/, '') : '';
   })();
+  /* Balise <script src="i18n.js" data-dict="later"> (index.html du site) : le dictionnaire est demandé tout de suite en
+     préchargement, sans bloquer le <head>, et i18n-dict.js l’exécute juste avant le premier script de l’app (toujours
+     avant la traduction de la page). Autres pages et app iPhone : écrit ici, comme avant. */
+  var later = false;
+  try { later = !!(document.currentScript && document.currentScript.getAttribute('data-dict') === 'later'); } catch (e) {}
   if (document.readyState === 'loading' && VERSIONS[lang]) {
-    document.write('<script src="' + base + 'locales/' + lang + '.js?v=' + VERSIONS[lang] + '"><\/script>');
+    var dictSrc = base + 'locales/' + lang + '.js?v=' + VERSIONS[lang];
+    if (later) {
+      OB.dictSrc = dictSrc;
+      try { var pre = document.createElement('link'); pre.rel = 'preload'; pre.as = 'script'; pre.fetchPriority = 'high'; pre.href = dictSrc; document.head.appendChild(pre); } catch (e) {}
+    } else document.write('<script src="' + dictSrc + '"><\/script>');
   }
 
   /* ---------- Moteur de traduction ---------- */
@@ -534,12 +543,15 @@
     }
   }
 
+  /* OB.settled : la page est dans la langue du lecteur, ou le dictionnaire n’est pas venu. Le rideau de démarrage
+     (index.html, capFn) l’attend avant sa levée forcée, pour ne pas montrer la page en français. */
   function start() {
-    if (!prepare()) return;
+    if (!prepare()) { OB.settled = true; return; }
     document.title = translate(document.title);
     var metas = document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]');
     for (var k = 0; k < metas.length; k++) metas[k].setAttribute('content', translate(metas[k].getAttribute('content')));
     walk(document.body);
+    OB.settled = true;
     new MutationObserver(function (list) {
       for (var i = 0; i < list.length; i++) {
         var m = list[i];
