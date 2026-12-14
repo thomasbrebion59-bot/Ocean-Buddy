@@ -71,6 +71,10 @@ test('le fichier de jetons déclare les jetons crème utilisés par les CSS', ()
   const css = fs.readFileSync(path.join(ROOT, 'activity-theme.css'), 'utf8');
   const root = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map(m => m[1]).join(';');
   const declared = new Set([...root.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+  /* Aperçu des teintes (lot D) : un jeton déclaré dans chacun des trois blocs html[data-teinte="a|b|c"] compte comme
+     déclaré (--t-side*, barre latérale foncée) ; tests/teinte-apercu.test.js vérifie qu’il n’est lu que sous html[data-teinte]. */
+  const tint = ['a', 'b', 'c'].map(k => (css.match(new RegExp(`html\\[data-teinte="${k}"\\]\\s*,\\s*html\\[data-teinte="${k}"\\]\\[data-act\\]\\s*\\{([^}]*)\\}`)) || [, ''])[1]);
+  for (const m of tint[0].matchAll(/(--[\w-]+)\s*:/g)) if (tint.every(b => new RegExp(`${m[1]}\\s*:`).test(b))) declared.add(m[1]);
   /* Variables locales non colorées, déclarées dans leur propre fichier (pas des jetons de couleur). */
   const LOCAL_OK = { '--t-icon-rot': 'angle de hue-rotate des pictogrammes par activité (spot-immersion.css)' };
   const used = new Set();

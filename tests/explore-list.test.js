@@ -201,7 +201,10 @@ test('commandes actives de l’en-tête : le bleu pétrole de la maquette, pas l
   /* Les deux couleurs mélangées sont des constantes de marque, hors des palettes par sport. */
   const theme = read('activity-theme.css'), root = theme.slice(theme.indexOf(':root{'), theme.indexOf('html[data-act="surf"]'));
   const hex = k => root.match(new RegExp(k + ':(#[0-9a-f]{6})'))[1];
-  const palettes = theme.slice(theme.indexOf('html[data-act="surf"]'));
+  /* Les blocs de l’aperçu des teintes (lot D, html[data-teinte], local seulement) redéclarent tout le thème : ils ne
+     sont pas des palettes par sport, on les vérifie à part ci-dessous. */
+  const tintRe = /html\[data-teinte="([abc])"\],html\[data-teinte="\1"\]\[data-act\]\{([^}]*)\}/g;
+  const palettes = theme.slice(theme.indexOf('html[data-act="surf"]')).replace(tintRe, '');
   for (const k of ['--t-petrol', '--a-baignade', '--t-cream']) assert.ok(!palettes.includes(k + ':'), k + ' ne change pas avec le sport');
   /* Contraste du texte crème sur ce pétrole : AA (4,5) au moins. */
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
@@ -209,6 +212,16 @@ test('commandes actives de l’en-tête : le bleu pétrole de la maquette, pas l
   const a = rgb(hex('--t-petrol')), b = rgb(hex('--a-baignade')), mix = a.map((v, i) => v * .62 + b[i] * .38);
   const ratio = (lum(rgb(hex('--t-cream'))) + .05) / (lum(mix) + .05);
   assert.ok(ratio >= 4.5, 'contraste ' + ratio.toFixed(2));
+  /* Même contraste dans chacune des trois teintes (leur pétrole et leur crème ; --a-baignade ne change pas). */
+  const tints = [...theme.matchAll(tintRe)];
+  assert.equal(tints.length, 3, 'trois teintes');
+  for (const [, k, body] of tints) {
+    const tv = n => body.match(new RegExp(n + ':(#[0-9a-f]{6})'))[1];
+    assert.ok(!body.includes('--a-baignade:'), 'teinte ' + k + ' : couleur d’identité inchangée');
+    const tm = rgb(tv('--t-petrol')).map((v, i) => v * .62 + b[i] * .38);
+    const tr = (lum(rgb(tv('--t-cream'))) + .05) / (lum(tm) + .05);
+    assert.ok(tr >= 4.5, 'teinte ' + k + ' : contraste ' + tr.toFixed(2));
+  }
 });
 
 test('sélecteur Liste / Carte / Pays : un curseur qui glisse ; nombre de résultats qui défile sans bavarder au lecteur d’écran', () => {

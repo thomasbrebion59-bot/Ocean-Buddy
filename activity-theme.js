@@ -96,6 +96,9 @@
       clearTimeout(set.k);if(id&&wide.matches){readInk();set.k=setTimeout(readInk,450);}
       root.classList.add('act-swapped');clearTimeout(set.t);set.t=setTimeout(()=>root.classList.remove('act-swapped'),900);
     }
+    /* Aperçu des teintes (html[data-teinte], local seulement) : la barre d’état prend le fond de la teinte, dès le
+       premier appel (sans activité, id === cur et le bloc ci-dessus ne s’exécute pas). */
+    if(meta&&root.dataset.teinte)meta.content=getComputedStyle(root).getPropertyValue('--t-page').trim()||meta.content;
     chip(id);start();
   }
   /* Aperçu dans le choix d’activité : le fond suit la carte touchée. */

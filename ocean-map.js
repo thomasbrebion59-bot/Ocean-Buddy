@@ -116,7 +116,16 @@
     const latinSafe=/^(fr|en|es|it|pt|de|nl|ca|ro|sv|da|no|fi|pl|cs|sk|sl|hr|hu|tr|id|vi|ru|uk|el|bg|et|lv|lt|ja|ko|zh-Hans|zh-Hant|zh)$/.test(code);
     return latinSafe?['coalesce',['get','name:'+code],['get','name:latin'],['get','name']]:['coalesce',['get','name:latin'],['get','name']];
   }
+  /* Aperçu des teintes (html[data-teinte], local seulement) : le fond clair prend les jetons calculés de la teinte,
+     lus à la création du style. Sable, parcs, bois, eau et frontières gardent leurs couleurs naturelles. */
+  function tintPalette(){
+    if(!document.documentElement.dataset.teinte)return;
+    const page=themeColor('--t-page',P.halo),card=themeColor('--t-card',P.card),tint=themeColor('--t-tint',P.urban),line=themeColor('--t-line',P.buildingEdge);
+    Object.assign(P,{halo:page,sky:page,skyHorizon:page,fog:page,card,road:card,ice:card,land:themeColor('--t-bar',P.land),urban:tint,building:tint,
+      buildingEdge:line,roadMajorFar:line,country:themeColor('--t-ink',P.country),place:themeColor('--t-ink2',P.place)});
+  }
   function style(projection){
+    tintPalette();
     const name=labelName(),cls=['get','class'],src='omt';
     const text=(size,extra={})=>Object.assign({'text-field':name,'text-font':['Noto Sans Regular'],'text-size':size,'text-max-width':7},extra);
     return {version:8,glyphs:GLYPHS,projection:{type:projection||'mercator'},sky:{'sky-color':P.sky,'horizon-color':P.skyHorizon,'fog-color':P.fog,'sky-horizon-blend':.6,'horizon-fog-blend':.6,'fog-ground-blend':1,'atmosphere-blend':['interpolate',['linear'],['zoom'],0,.9,4,.6,6,0]},sources:{omt:{type:'vector',url:TILES}},layers:[

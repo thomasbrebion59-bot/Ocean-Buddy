@@ -55,6 +55,30 @@
   /* Plus de sur-titre en capitales au-dessus des quatre entrées (« Ton terrain de jeu », posé par design.js). */
   .ocean-v2 .nav .sidebar-label{display:none}
 }
+/* Aperçu des teintes (lot D de la refonte) : barre latérale foncée. Toutes ces règles sont préfixées par html[data-teinte]
+   (posé seulement en local avec ?teinte=a|b|c) : sans le paramètre, aucune ne s’applique et les jetons --t-side*
+   n’existent pas. Fond --t-side, texte --t-side-ink, entrée active en pastille pleine --t-side-on / --t-side-on-ink.
+   Contrastes vérifiés par tests/activity-palette.test.mjs. Le téléphone garde sa barre du bas claire. */
+@media(min-width:960px){
+  html[data-teinte] .ocean-v2 .nav{background:var(--t-side)!important;border-color:transparent!important;color:var(--t-side-ink)!important}
+  html[data-teinte] .sidebar-brand>span{color:var(--t-side-ink)!important}
+  html[data-teinte] .sidebar-brand b{color:var(--t-side-on)!important}
+  html[data-teinte] :is(.sidebar-brand small,.sidebar-user small,.sidebar-motto){color:color-mix(in srgb,var(--t-side-ink) 72%,var(--t-side))!important}
+  html[data-teinte] .ocean-v2 .nav>button[data-s]{color:color-mix(in srgb,var(--t-side-ink) 88%,var(--t-side))!important}
+  html[data-teinte] .ocean-v2 .nav>button[data-s]:hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))!important;color:var(--t-side-ink)!important}
+  html[data-teinte] .ocean-v2 .nav>button[data-s].active,html[data-teinte] .ocean-v2 .nav>button[aria-current=page]{background:var(--t-side-on)!important;color:var(--t-side-on-ink)!important;box-shadow:none!important}
+  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-deep))!important;border-color:color-mix(in srgb,var(--t-side-ink) 18%,transparent)!important}
+  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy b{color:var(--t-side-ink)}
+  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy span{color:color-mix(in srgb,var(--t-side-ink) 86%,var(--t-side))}
+  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy i{color:var(--t-acc)}
+  html[data-teinte] .ocean-v2 .nav :is(.sidebar-settings,.sidebar-user,.sidebar-community){color:var(--t-side-ink)!important;border-color:color-mix(in srgb,var(--t-side-ink) 18%,transparent)!important}
+  html[data-teinte] .ocean-v2 .nav :is(.sidebar-settings,.sidebar-community):hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))}
+  html[data-teinte] .ocean-v2 .nav :is(.sidebar-community.active,.sidebar-community[aria-current=page]){color:var(--t-side-on)!important}
+  html[data-teinte] .ocean-v2 .nav .sidebar-user b{color:var(--t-side-ink)}
+  /* L’avatar du profil se détache du fond foncé : anneau clair de 2 px. */
+  html[data-teinte] .ocean-v2 .nav .sidebar-user>.personal-poulpy{box-shadow:0 0 0 2px var(--t-side-ink)}
+  html[data-teinte] .ocean-v2 .nav :is(button,a):focus-visible{outline:3px solid var(--t-side-on);outline-offset:2px}
+}
 /* Communauté (ordinateur seulement) : elle garde son entrée en bas du menu, mais son écran prend le vocabulaire de
    l’interface v2 : un titre simple à la place de la grande affiche sombre, plus de sur-titres en capitales, titres en
    casse de phrase, cartes blanches à filet. Le contenu (community.js) ne change pas. */

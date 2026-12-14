@@ -176,6 +176,79 @@ test('les palettes restent distinctes (une couleur principale par activité)', (
   assert.equal(new Set(mains).size, mains.length);
 });
 
+/* ---------- Aperçu des trois teintes (lot D de la refonte, ?teinte=a|b|c en local) ----------
+   Chaque teinte est un bloc html[data-teinte="x"], html[data-teinte="x"][data-act] qui redéclare toute la palette
+   (et l’emporte sur l’activité choisie). Elle doit tenir les 54 couples ci-dessus, plus six couples propres :
+   texte clair sur --t-bright (bulles du chat, bouton d’action) et la barre latérale foncée (--t-side*). */
+export const TEINTES = ['a', 'b', 'c'];
+function tintDecls(k) {
+  const m = css.match(new RegExp(`html\\[data-teinte="${k}"\\]\\s*,\\s*html\\[data-teinte="${k}"\\]\\[data-act\\]\\s*\\{([^}]*)\\}`));
+  assert.ok(m, `bloc de la teinte ${k} introuvable`);
+  return decls(m[1]);
+}
+export function teintes() {
+  const base = rootDecls(), out = {};
+  for (const k of TEINTES) out[k] = { ...base, ...tintDecls(k) };
+  return out;
+}
+const SIDE_TOKENS = ['--t-side', '--t-side-ink', '--t-side-on', '--t-side-on-ink'];
+/* Couples ajoutés. « @side72 » : --t-side-ink à 72 % sur --t-side (niveau et devise de la barre latérale). */
+export const PAIRS_TEINTE = [
+  ['on-main / bright (bulles du chat, bouton d’action)', '--t-on-main', '--t-bright', 4.5],
+  ['side-ink / side (entrées de la barre latérale)', '--t-side-ink', '--t-side', 4.5],
+  ['side-ink 72 % / side (niveau, devise)', '@side72', '--t-side', 4.5],
+  ['side-on-ink / side-on (entrée active)', '--t-side-on-ink', '--t-side-on', 4.5],
+  ['side-on / side (pastille active, 3:1)', '--t-side-on', '--t-side', 3],
+  ['acc / side (« Discuter avec Poulpy »)', '--t-acc', '--t-side', 4.5]
+];
+const lumRGB = c => { const [r, g, b] = c.map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratioRGB = (a, b) => { const x = lumRGB(a), y = lumRGB(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+function tintRows(k, pal) {
+  const v = n => (n === '@side72' ? mix(pal['--t-side-ink'], pal['--t-side'], 72) : rgb255(n.startsWith('--') ? pal[n] : n));
+  return [...PAIRS, ...PAIRS_TEINTE].map(([label, fg, bg, min]) => ({ id: k, label, ratio: ratioRGB(v(fg), v(bg)), min }));
+}
+
+test('teintes : chaque bloc redéclare toute la palette, les constantes et --t-side* en couleurs opaques', () => {
+  for (const k of TEINTES) {
+    const own = tintDecls(k);
+    for (const n of [...PALETTE_TOKENS, ...CONSTANTS.filter(c => !['--t-alert', '--t-on-alert', '--t-danger', '--t-ok', '--t-warn'].includes(c)), ...SIDE_TOKENS])
+      assert.match(own[n] || '', /^#[0-9a-f]{6}$/i, `teinte ${k} ${n}`);
+    assert.equal(own['--t-page'], own['--t-cream'], `teinte ${k} : fond = crème de la teinte`);
+    assert.equal(own['--t-veil'], own['--t-page'], `teinte ${k} : voile = fond (la règle @supports ne change rien)`);
+  }
+});
+
+test('teintes : les 60 couples de contraste passent pour chacune (54 du thème + 6 ajoutés)', () => {
+  const bad = [];
+  for (const [k, pal] of Object.entries(teintes())) {
+    const rows = tintRows(k, pal);
+    assert.equal(rows.length, 60);
+    for (const r of rows) if (r.ratio < r.min) bad.push(`teinte ${k} ${r.label} = ${r.ratio.toFixed(2)} < ${r.min}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('texte clair sur --t-bright : 4,5:1 pour le thème par défaut (les neuf activités : dette notée au plan, 5.7)', () => {
+  const d = palettes().defaut;
+  assert.ok(ratio(d['--t-on-main'], d['--t-bright']) >= 4.5, `défaut ${ratio(d['--t-on-main'], d['--t-bright']).toFixed(2)}`);
+});
+
+test('teintes : --t-side* n’existent que dans les blocs de teinte, et l’accueil avec un sport garde la barre de la teinte', () => {
+  const root = rootDecls();
+  for (const n of SIDE_TOKENS) assert.equal(root[n], undefined, `${n} ne doit pas être dans :root`);
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*--t-side[\w-]*\s*:[^}]*)\}/g))
+    assert.match(m[1].trim(), /^html\[data-teinte="[abc]"\]/, `--t-side* déclaré hors d’un bloc de teinte : ${m[1].trim()}`);
+  for (const k of TEINTES) {
+    const own = tintDecls(k);
+    const m = css.match(new RegExp(`html\\[data-teinte="${k}"\\]\\[data-act\\]:has\\(body\\.ocean-v2\\[data-screen=home\\]\\)\\{([^}]*)\\}`));
+    assert.ok(m, `règle de l’accueil absente pour la teinte ${k}`);
+    const h = decls(m[1]);
+    assert.equal(h['--t-bar'], own['--t-bar'], `teinte ${k} --t-bar`);
+    assert.equal(h['--t-wash'], own['--t-wash'], `teinte ${k} --t-wash`);
+  }
+  assert.match(css, /html\[data-teinte\]\[data-act\] body\.ocean-v2\[data-screen=home\]\{--t-bar:inherit;--t-wash:inherit\}/);
+});
+
 if (process.argv.includes('--table')) {
   const rows = table();
   console.log('| activité | couple | texte | fond | ratio | min |\n|---|---|---|---|---|---|');
