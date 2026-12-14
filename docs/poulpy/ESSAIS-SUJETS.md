@@ -597,7 +597,7 @@ La fiche dit :
 Langue : fr. Avant : Cape Maclear, sur le lac Malawi, en premier.
 
 ```text
-Débutant, août : j’ai 50 spots en tête. En voici trois.
+Débutant, août : j’ai 51 spots en tête. En voici trois.
   [carte] Saint-Malo, Ille-et-Vilaine, France (Débutant, Baignade, Kayak, Paddle) : En saison en août ; Eau 18 °C en moyenne
   [carte] Cala Rossa, Favignana, Sicile, Italie (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne
   [carte] N’Gouja, Kani-Kéli, Mayotte (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne
