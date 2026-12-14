@@ -289,7 +289,9 @@
       cells.forEach(([n,l],i)=>{const x=L+i*col;c.fillStyle=main;c.font=font(800,124,IMPACT);c.fillText(nb(n),x,TOP+568);c.fillStyle=ink2;c.font=font(600,44,BODY);c.fillText(fit(c,l,col-14),x,TOP+622);});
       const line=posterLine(S),y=TOP+708;
       c.textAlign='right';c.fillStyle=main;c.font=font(700,40,BODY);c.fillText(SITE,W-L,y);const site=c.measureText(SITE).width;c.textAlign='left';
-      if(line){const x=ico?L+76:L;if(ico)c.drawImage(ico,L,y-46,62,62);c.fillStyle=ink;c.font=font(700,42,BODY);c.fillText(fit(c,line,W-L-site-40-x),x,y);}
+      if(line){const x=ico?L+76:L,room=W-L-site-40-x;if(ico)c.drawImage(ico,L,y-46,62,62);c.fillStyle=ink;
+        /* Un nom de spot long se resserre d’abord (42 → 32 px) ; il n’est coupé qu’au-delà. */
+        let fs=42;c.font=font(700,fs,BODY);while(fs>32&&c.measureText(line).width>room){fs-=2;c.font=font(700,fs,BODY);}c.fillText(fit(c,line,room),x,y);}
       return new Promise(res=>cv.toBlob(res,'image/jpeg',.92));
     })();
     posterJob.catch(()=>{posterJob=null;});
