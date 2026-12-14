@@ -123,7 +123,7 @@ Hossegor est classé expert, Lacanau Océan intermédiaire.
 Langue : fr.
 
 ```text
-Plongée, février, Asie : j’ai 53 spots en tête. En voici trois.
+Plongée, février, Asie : j’ai 61 spots en tête. En voici trois.
   [carte] Phú Quốc, Vietnam (Snorkeling, Plongée) : Plongée : top en février ; Eau 28 °C en moyenne
   [carte] Mu Ko Surin, Phang Nga, Thaïlande (Snorkeling, Plongée) : Plongée : top en février ; Eau 29 °C en moyenne
   [carte] Anilao, Batangas, Philippines (Intermédiaire, Plongée, Snorkeling) : Plongée : top en février ; Eau 26 °C en moyenne
@@ -248,7 +248,7 @@ Indonésie : « Selamat pagi » pour dire bonjour, « Terima kasih » pour dire 
 Langue : fr.
 
 ```text
-Tortues : j’ai 142 spots en tête. En voici trois.
+Tortues : j’ai 157 spots en tête. En voici trois.
   [carte] Anse de Colombier, Colombier, Saint-Barthélemy (Snorkeling, Baignade) : Sur sa fiche : Tortues
   [carte] Archipel des Abrolhos, Bahia, Brésil (Intermédiaire, Plongée, Snorkeling) : Sur sa fiche : Tortues
   [carte] Île Tintamarre, Île Tintamarre, Saint-Martin (Snorkeling, Baignade) : Sur sa fiche : Tortues
@@ -440,7 +440,7 @@ Banzai Pipeline or Teahupo'o? Here is what the spot pages say.
 Langue : es.
 
 ```text
-Buceo, febrero: tengo 166 spots en mente. Aquí van tres.
+Buceo, febrero: tengo 186 spots en mente. Aquí van tres.
   [carte] San Andrés, Archipiélago de San Andrés, Colombia (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 27 °C de media
   [carte] Akumal, Quintana Roo, México (Snorkel, Buceo) : Buceo: lo mejor en febrero ; Agua a 26 °C de media
   [carte] Diani Beach, Costa sur, Kenia (Kitesurf, Snorkel, Buceo) : Buceo: lo mejor en febrero ; Agua a 28 °C de media
@@ -1012,7 +1012,7 @@ Allemagne : j’ai 5 spots en tête. En voici trois.
 Langue : en. Suite de : « Tell me about Nazaré », puis « is it dangerous? ». Avant : des conseils de sécurité sans rapport.
 
 ```text
-Diving, Egypt: I have 9 spots in mind. Here are three.
+Diving, Egypt: I have 10 spots in mind. Here are three.
   [carte] Elphinstone Reef, Marsa Alam, Egypt (Expert, Diving)
   [carte] Sha’ab Samadai, Marsa Alam, Egypt (Intermediate, Snorkelling, Diving)
   [carte] Sha’ab Abu Nuhas, Red Sea, Egypt (Diving)
@@ -1026,10 +1026,10 @@ Diving, Egypt: I have 9 spots in mind. Here are three.
 Langue : en. Suite de : « where is warm in February? ». Avant : « février, eau chaude » gardés, aucun résultat.
 
 ```text
-Swimming, with family, Spain: 6 spots in the catalogue. Start with these three.
+Swimming, with family, Spain: 7 spots in the catalogue. Start with these three.
   [carte] Es Trenc, Majorca, Balearic Islands, Spain (Beginner, Swimming)
   [carte] Playa de Mónsul, Cabo de Gata, Andalusia, Spain (Beginner, Swimming, Snorkelling)
-  [carte] Playa de Papagayo, Lanzarote, Canary Islands, Spain (Beginner, Swimming, Snorkelling)
+  [carte] Playa de Maro, Nerja, Andalusia, Spain (Beginner, Kayak, Paddle, Snorkelling)
   (For a family outing, I keep the beginner spots with the lowest estimated danger.)
   [suggestions] More ideas | And in January? | Anywhere in the world
 ```
@@ -1198,11 +1198,11 @@ Langue : fr. Avant : « aucun spot ne correspond », sans rien d’autre.
 
 ```text
 Surf, octobre, Grèce : aucun spot du catalogue ne correspond.
-Grèce : 12 spots dans le catalogue (baignade, windsurf, snorkeling, kitesurf). Pas de surf.
+Grèce : 22 spots dans le catalogue (baignade, windsurf, kitesurf, snorkeling). Pas de surf.
   [suggestions] Baignade | Windsurf | Partout dans le monde | Que sais-tu faire ?
 ```
 
-- Vérifié : Poulpy dit ce qui existe : 12 spots en Grèce, aucun avec du surf
+- Vérifié : Poulpy dit ce qui existe : 22 spots en Grèce, aucun avec du surf
 - Vérifié : Suggestions par sport présent en Grèce
 
 ## 79. Quels spots au Japon pour le kitesurf en août ?
@@ -1211,11 +1211,11 @@ Langue : fr. Avant : « aucun spot ne correspond », sans alternative.
 
 ```text
 Kitesurf, août, Japon : aucun spot du catalogue ne correspond.
-Japon : 9 spots dans le catalogue (surf, snorkeling, plongée, bodyboard). Pas de kitesurf.
-  [suggestions] Surf | Snorkeling | Partout dans le monde | Que sais-tu faire ?
+Japon : 12 spots dans le catalogue (surf, plongée, snorkeling, baignade). Pas de kitesurf.
+  [suggestions] Surf | Plongée | Partout dans le monde | Que sais-tu faire ?
 ```
 
-- Vérifié : Le Japon a 9 spots, aucun de kitesurf
+- Vérifié : Le Japon a 12 spots, aucun de kitesurf
 
 ## 80. Je pars à Zanzibar en mai
 
@@ -1237,7 +1237,7 @@ Zanzibar : aucun de mes 5 spots n’est en saison en mai. Les voilà quand même
 Langue : fr. Avant : un spot à 21 °C.
 
 ```text
-Février, eau autour de 30 °C : j’ai 10 spots en tête. En voici trois.
+Février, eau autour de 30 °C : j’ai 13 spots en tête. En voici trois.
   [carte] Mu Ko Surin, Phang Nga, Thaïlande (Snorkeling, Plongée) : En saison en février ; Eau 29 °C en moyenne
   [carte] Parc national de Coiba, Veraguas, Panama (Intermédiaire, Snorkeling, Plongée) : En saison en février ; Eau 29 °C en moyenne
   [carte] Raja Ampat, Papouasie, Indonésie (Intermédiaire, Plongée, Snorkeling) : En saison en février ; Eau 29 °C en moyenne
@@ -1252,7 +1252,7 @@ Février, eau autour de 30 °C : j’ai 10 spots en tête. En voici trois.
 Langue : en. Avant : le budget ignoré.
 
 ```text
-January, warm water, small budget: I have 99 spots in mind. Here are three.
+January, warm water, small budget: I have 109 spots in mind. Here are three.
   [carte] Phú Quốc, Vietnam (Snorkelling, Diving) : In season in January ; Water 28 °C on average ; From 5 € per night
   [carte] Saracen Bay, Koh Rong Sanloem, Cambodia (Swimming, Kayak, Paddle) : In season in January ; Water 28 °C on average ; From 5 € per night
   [carte] Lighthouse Beach, Kerala, India (Swimming, Surf, Bodyboarding) : In season in January ; Water 28 °C on average ; From 6 € per night

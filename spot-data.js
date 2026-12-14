@@ -9,10 +9,10 @@
   'use strict';
   const M = window.SpotDataModel; if (!M) return;
   const URL = {
-    climate: 'assets/data/spot-climate.js?v=7e73f6dc7589',
-    lite: 'assets/data/spot-climate-lite.js?v=2c868c0d1cd5',
-    access: 'assets/data/spot-access.js?v=bf788be16a1f',
-    wild: 'assets/data/spot-wildlife.js?v=2f8f96b9ba4a'
+    climate: 'assets/data/spot-climate.js?v=3ffd68d46efb',
+    lite: 'assets/data/spot-climate-lite.js?v=bb711d63574e',
+    access: 'assets/data/spot-access.js?v=9b6f461834bb',
+    wild: 'assets/data/spot-wildlife.js?v=9aacec2bbca8'
   };
   const GLOBAL = { climate: 'OCEAN_CLIMATE', lite: 'OCEAN_CLIMATE_LITE', access: 'OCEAN_ACCESS', wild: 'OCEAN_WILDLIFE' };
   const $ = (s, r = document) => r.querySelector(s);

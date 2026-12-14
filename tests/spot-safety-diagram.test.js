@@ -257,7 +257,7 @@ const SCHEMAS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 's
 const byId = id => CATALOG.find(s => s.id === id);
 const kindOf = (L, id) => diagram(L.draw(byId(id), LIVE, MARINE).html);
 
-test('passe et rivière : le catalogue donne les 61 + 1 (Rocher du Diamant) + 3 (lots de décembre 2026) + 7 spots, et aucun autre', () => {
+test('passe et rivière : le catalogue donne les 61 + 1 (Rocher du Diamant) + 3 + 5 (lots de décembre 2026) + 8 spots, et aucun autre', () => {
   const L = load();
   const passe = [], riviere = [];
   for (const s of CATALOG) {
@@ -268,10 +268,14 @@ test('passe et rivière : le catalogue donne les 61 + 1 (Rocher du Diamant) + 3 
   /* 61 spots de la recherche + diamant (Figaro Nautisme : le rocher est « soumis aux courants »), ajouté avec l'édition de décembre 2026 */
   /* Lots du 14 décembre 2026 : trois plongées dont une source lue décrit un courant (Klein Bonaire, Wikipédia : courant le long de la plage ;
      Inhaca, Wikipédia : courant de marée dans le chenal de Ponta Torres ; Great Astrolabe Reef, Wikivoyage : courants très variables, passes). */
-  assert.equal(passe.length, 65, passe.join(','));
-  for (const id of ['diamant', 'kleinbonaire', 'inhaca', 'astrolabe']) assert.ok(passe.includes(id), id);
+  /* Lot « c » du 14 décembre 2026 : cinq plongées dont une source lue décrit un courant (Hin Daeng, Divernet : courants forts sur les deux
+     pitons ; Cabo de Palos, Wikipédia : conditions exposées, courants ; épave du Sapona, Snorkeling Report : courant de marée ; Gordon Reef :
+     courant en remontant la pente sud ; Stocking Island, Wikivoyage : courants très forts dans les passes des Exumas). */
+  assert.equal(passe.length, 70, passe.join(','));
+  for (const id of ['diamant', 'kleinbonaire', 'inhaca', 'astrolabe', 'hindaeng', 'cabopalos', 'sapona', 'gordonreef', 'stockingisland']) assert.ok(passe.includes(id), id);
   /* verzasca (décembre 2026) : « courants traîtres » selon Wikipédia, crues soudaines selon Swiss Activities. */
-  assert.deepEqual(riviere.sort(), ['futaleufu', 'gorgestarn', 'pontdarc', 'rishikesh', 'roquegageac', 'soca', 'verzasca']);
+  /* cetinaomis (lot « c ») : l'office de tourisme d'Omiš décrit une série de rapides sur le parcours sportif de la Cetina. */
+  assert.deepEqual(riviere.sort(), ['cetinaomis', 'futaleufu', 'gorgestarn', 'pontdarc', 'rishikesh', 'roquegageac', 'soca', 'verzasca']);
   for (const id of ['sipadan', 'saltstraumen', 'tikehau', 'rangiroa']) assert.ok(passe.includes(id), id);
   /* Un spot de passe garde ses lectures marines ; une rivière n'en a aucune. */
   assert.match(L.draw(byId('sipadan'), LIVE, MARINE).html, /Courant marin, modèle Open-\u2060Meteo/);
