@@ -1837,3 +1837,14 @@ body.reduce-motion #detail .sa-card{transition:none}
   #detail .px-med{gap:10px}
   #detail .px-med img{max-width:132px}
 }
+
+/* Grand écran (14 déc. 2026) : « Ici, on vit comme ça » s'étale sur toute la largeur, la photo à gauche et le texte à
+   droite. La carte s'arrêtait à 720 px et la moitié droite de l'onglet « Le coin » restait vide. */
+@media(min-width:960px){
+  #detail .gl-life>.gl-coin{max-width:none;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch;margin-bottom:16px}
+  #detail .gl-coin-img{height:100%;min-height:300px;max-height:380px;aspect-ratio:auto}
+  #detail .gl-coin-cred{right:auto;left:8px;max-width:40%}
+  #detail .gl-coin-tx{align-content:center;gap:8px;padding:28px 34px}
+  #detail .gl-coin-tx>.fx-title{font-size:calc(var(--fiche-title,22px) * 1.18)}
+  #detail .gl-coin-tx>.gl-vibe{font-size:var(--fiche-text);line-height:1.55;max-width:52ch}
+}

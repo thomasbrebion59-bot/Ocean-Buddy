@@ -107,6 +107,10 @@ temps nommée dont `timeline` vaut `null`.
   il est caché dès que `OceanAround` existe (le bloc reste dans la page, pour les replis et leurs tests).
 - « Dans le même esprit » : les spots qui ont une vraie photo passent devant (`alike()`, option `photo`).
 - Grand écran (960 px et plus) : les six médaillons de la fiche occupent toute la largeur (fin de `fiche.css`).
+- Accueil sur ordinateur : la colonne de gauche était bien plus haute que celle de droite (moitié droite vide en bas).
+  « Envies du moment » et « Les pays à découvrir » passent en pleine largeur sous les deux colonnes (fin de
+  `ui-accueil.css` : la première colonne devient `display:contents`, l'ordre du document ne change pas).
+- Onglet « Le coin » sur ordinateur : la carte « Ici, on vit comme ça » prend toute la largeur, photo à gauche.
 
 ## Fait le 13 décembre : la recherche d'Explorer propose les catégories
 

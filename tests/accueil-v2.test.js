@@ -785,3 +785,16 @@ test('vie après l’entrée : blocs révélés au défilement, signe de vie au 
   assert.doesNotMatch(noComments(v2), /setInterval|requestAnimationFrame/);
 });
 
+
+test('accueil, ordinateur : catégories et pays en pleine largeur sous les deux colonnes (14 déc.)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'ui-accueil.css'), 'utf8');
+  const bloc = css.slice(css.indexOf('Ordinateur : les deux colonnes s\'équilibrent'));
+  assert.match(bloc, /@media\(min-width:960px\)\{/);
+  assert.match(bloc, /\.hf-feed>\.ac-col:has\(>\.ac-month\)\{display:contents\}/, 'la première colonne se fond dans la grille');
+  assert.match(bloc, /\.ac-col>\.ac-types\{grid-column:1\/-1;grid-row:5\}/);
+  assert.match(bloc, /\.ac-col>\.ac-pays-sec\{grid-column:1\/-1;grid-row:6\}/);
+  assert.match(bloc, /\.ac-types-row\{grid-auto-columns:max\(152px,/, 'jamais de carte trop étroite pour son titre');
+  /* L'ordre du document ne bouge pas : c'est lui que lisent le téléphone et le lecteur d'écran. */
+  const L = require('../home-layout-model.js');
+  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'types', 'pays', 'voyage', 'carnet']);
+});
