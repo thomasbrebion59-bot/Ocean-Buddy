@@ -1,15 +1,14 @@
 {
   "hossegor": {
-    "file": "Surf at Hossegor.jpg",
-    "src": "assets/spots/hossegor.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Surf_at_Hossegor.jpg",
-    "author": "MarkYourWaves Surf",
-    "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/90136937@N04/10933480563/\">https://www.flickr.com/photos/90136937@N04/10933480563/</a>",
-    "download": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Surf_at_Hossegor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "width": 1024,
-    "height": 683,
+    "file": "Alex Knost (16496769).jpeg",
+    "src": "assets/spots/hossegor.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Alex_Knost_(16496769).jpeg",
+    "author": "Pedro Gómez Fernández",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Alex_Knost_%2816496769%29.jpeg/1920px-Alex_Knost_%2816496769%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1920,
+    "height": 1136,
     "thumb": "assets/spots/thumbs/hossegor.webp"
   },
   "lacanau": {
@@ -356,17 +355,17 @@
     "thumb": "assets/spots/thumbs/lasanta.webp"
   },
   "anchorpoint": {
-    "file": "Sunset on the Taghazout beach.jpg",
-    "src": "assets/spots/anchorpoint.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Sunset_on_the_Taghazout_beach.jpg",
-    "author": "Darymaister",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Sunset_on_the_Taghazout_beach.jpg/1280px-Sunset_on_the_Taghazout_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1280,
-    "height": 1707,
-    "thumb": "assets/spots/thumbs/anchorpoint.webp"
+    "file": "Tubing",
+    "src": "assets/spots/anchorpoint.webp",
+    "source": "https://www.flickr.com/photos/93472036@N00/8405962003",
+    "author": "eelke dekker",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/8223/8405962003_5abe727b9a_h.jpg",
+    "width": 1600,
+    "height": 1067,
+    "thumb": "assets/spots/thumbs/anchorpoint.webp",
+    "provider": "Flickr"
   },
   "pipeline": {
     "author": "Raita Futo from Tokyo, Japan",
@@ -2447,15 +2446,15 @@
     "thumb": "assets/spots/thumbs/sidiifni.webp"
   },
   "mirleft": {
-    "file": "Mirleft beach north side.jpg",
+    "file": "Grande plage-- 2013-12-12 19-58.JPG",
     "src": "assets/spots/mirleft.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Mirleft_beach_north_side.jpg",
-    "author": "Abdeaitali",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Mirleft_beach_north_side.jpg/1280px-Mirleft_beach_north_side.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1280,
-    "height": 720,
+    "source": "https://commons.wikimedia.org/wiki/File:Grande_plage--_2013-12-12_19-58.JPG",
+    "author": "QUAIN Didier",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Grande_plage--_2013-12-12_19-58.JPG/1920px-Grande_plage--_2013-12-12_19-58.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1920,
+    "height": 1280,
     "thumb": "assets/spots/thumbs/mirleft.webp"
   },
   "tamraght": {

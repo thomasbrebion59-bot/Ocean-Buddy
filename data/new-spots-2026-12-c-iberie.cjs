@@ -56,7 +56,7 @@ module.exports=[
   "dangers": [
    [
     "⚠",
-    "France Diplomatie signale des noyades fréquentes, notamment en Catalogne : surveille l’état de la mer avant d’entrer."
+    "France Diplomatie signale des accidents de baignade fréquents, notamment en Catalogne : surveille l’état de la mer avant d’entrer."
    ],
    [
     "🦔",
@@ -188,7 +188,7 @@ module.exports=[
    ],
    [
     "⚠",
-    "France Diplomatie signale des noyades fréquentes aux Baléares : surveille l’état de la mer avant d’entrer."
+    "France Diplomatie signale des accidents de baignade fréquents aux Baléares : surveille l’état de la mer avant d’entrer."
    ]
   ],
   "photoContext": "La baie de Cala Sant Vicenç et les falaises vers Formentor",
@@ -361,4 +361,4 @@ module.exports=[
   ],
   "sourceLabel": "Fiche Ocean Buddy · décembre 2026 · d’après le Kite and Windsurfing Guide et France Diplomatie · à vérifier localement"
  }
-];
+]

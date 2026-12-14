@@ -52,16 +52,15 @@
     "reviewed": null,
     "editorialStatus": "unverified",
     "photo": {
-      "file": "Surf at Hossegor.jpg",
-      "src": "assets/spots/hossegor.jpg",
-      "source": "https://commons.wikimedia.org/wiki/File:Surf_at_Hossegor.jpg",
-      "author": "MarkYourWaves Surf",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/90136937@N04/10933480563/\">https://www.flickr.com/photos/90136937@N04/10933480563/</a>",
-      "download": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Surf_at_Hossegor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1024,
-      "height": 683,
+      "file": "Alex Knost (16496769).jpeg",
+      "src": "assets/spots/hossegor.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Alex_Knost_(16496769).jpeg",
+      "author": "Pedro Gómez Fernández",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Alex_Knost_%2816496769%29.jpeg/1920px-Alex_Knost_%2816496769%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1136,
       "thumb": "assets/spots/thumbs/hossegor.webp"
     },
     "anecdote": "Dans les années 2000, Hossegor a accueilli le Quiksilver Pro France, étape du circuit mondial de la WSL. Aujourd’hui, le Quiksilver Festival y réunit des surfeurs fin septembre. Son atout : l’influence du Gouf de Capbreton sur les vagues.",
@@ -100,7 +99,8 @@
         ]
       },
       "reviewed": "2026-10-29"
-    }
+    },
+    "photoContext": "Surfeur dans un tube à Hossegor"
   },
   {
     "id": "lacanau",
@@ -2116,19 +2116,20 @@
     "reviewed": null,
     "editorialStatus": "unverified",
     "photo": {
-      "file": "Sunset on the Taghazout beach.jpg",
-      "src": "assets/spots/anchorpoint.jpg",
-      "source": "https://commons.wikimedia.org/wiki/File:Sunset_on_the_Taghazout_beach.jpg",
-      "author": "Darymaister",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Sunset_on_the_Taghazout_beach.jpg/1280px-Sunset_on_the_Taghazout_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1280,
-      "height": 1707,
-      "thumb": "assets/spots/thumbs/anchorpoint.webp"
+      "file": "Tubing",
+      "src": "assets/spots/anchorpoint.webp",
+      "source": "https://www.flickr.com/photos/93472036@N00/8405962003",
+      "author": "eelke dekker",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/8223/8405962003_5abe727b9a_h.jpg",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/anchorpoint.webp",
+      "provider": "Flickr"
     },
-    "country": "Maroc"
+    "country": "Maroc",
+    "photoContext": "Surfeur sur la vague d’Anchor Point"
   },
   {
     "id": "pipeline",
@@ -5530,7 +5531,7 @@
     "temp": "20°C",
     "tide": "Variable",
     "danger": 1,
-    "desc": "Immense lagune plate et peu profonde, vent thermique quasi quotidien : l’un des meilleurs spots d’apprentissage du kite au monde.",
+    "desc": "Immense lagune plate et peu profonde, vent thermique quasi quotidien : des conditions qui conviennent à l’apprentissage du kite.",
     "dangers": [
       [
         "💨",
@@ -6865,7 +6866,7 @@
     "temp": "16°C",
     "tide": "Variable",
     "danger": 3,
-    "desc": "Grande baie ventée entre le cap Gris-Nez et le cap Blanc-Nez : l’un des meilleurs spots de kite et windsurf du nord, avec un peu de vague.",
+    "desc": "Grande baie ventée entre le cap Gris-Nez et le cap Blanc-Nez : un spot de kite et de windsurf, avec un peu de vague.",
     "dangers": [
       [
         "💨",
@@ -8464,7 +8465,7 @@
     "temp": "27°C",
     "tide": "Variable",
     "danger": 1,
-    "desc": "Une réserve marine autour d’un îlot : tortues, poissons de récif et coraux à quelques mètres du bord. L’un des meilleurs sites de snorkeling de l’océan Indien.",
+    "desc": "Une réserve marine autour d’un îlot : tortues, poissons de récif et coraux à quelques mètres du bord.",
     "dangers": [
       [
         "🚤",
@@ -12982,15 +12983,15 @@
     "waterType": "sea",
     "editorialStatus": "reviewed",
     "photo": {
-      "file": "Mirleft beach north side.jpg",
+      "file": "Grande plage-- 2013-12-12 19-58.JPG",
       "src": "assets/spots/mirleft.webp",
-      "source": "https://commons.wikimedia.org/wiki/File:Mirleft_beach_north_side.jpg",
-      "author": "Abdeaitali",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Mirleft_beach_north_side.jpg/1280px-Mirleft_beach_north_side.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1280,
-      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:Grande_plage--_2013-12-12_19-58.JPG",
+      "author": "QUAIN Didier",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Grande_plage--_2013-12-12_19-58.JPG/1920px-Grande_plage--_2013-12-12_19-58.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1280,
       "thumb": "assets/spots/thumbs/mirleft.webp"
     },
     "country": "Maroc",
@@ -12999,7 +13000,8 @@
       "dangers": [],
       "status": "non vérifié",
       "from": "spot-guides.respect"
-    }
+    },
+    "photoContext": "Grande plage de Mirleft, vue de la falaise"
   },
   {
     "id": "tamraght",
@@ -19725,7 +19727,7 @@
       "baignade"
     ],
     "level": "debutant",
-    "desc": "Grande baie de la péninsule de Gower, parmi les plus belles plages de Grande-Bretagne. On y surfe face à l’île de Worm’s Head.",
+    "desc": "Grande baie de la péninsule de Gower. On y surfe face à l’île de Worm’s Head.",
     "dangers": [
       [
         "🌀",
@@ -20773,7 +20775,7 @@
       "windsurf"
     ],
     "level": "debutant",
-    "desc": "Lagune turquoise et peu profonde, balayée par le « Cape Doctor » l’été. Un des meilleurs endroits au monde pour apprendre le kite.",
+    "desc": "Lagune turquoise et peu profonde, balayée par le « Cape Doctor » l’été : des conditions qui conviennent à l’apprentissage du kite.",
     "dangers": [
       [
         "💨",
@@ -24873,7 +24875,7 @@
       "surf"
     ],
     "level": "expert",
-    "desc": "Gauche tubulaire interminable sur récif très peu profond, l’une des meilleures vagues du monde.",
+    "desc": "Longue gauche tubulaire sur un récif très peu profond.",
     "dangers": [
       [
         "🪸",
@@ -25604,7 +25606,7 @@
       "kitesurf"
     ],
     "level": "intermediaire",
-    "desc": "Lagune plate et venteuse, avec des dauphins au large. L’un des meilleurs spots de kite d’Asie.",
+    "desc": "Lagune plate et venteuse, avec des dauphins au large. Un spot de kite du nord-ouest du Sri Lanka.",
     "dangers": [
       [
         "💨",
@@ -27802,7 +27804,7 @@
       "kitesurf"
     ],
     "level": "debutant",
-    "desc": "Lagon triangulaire aux mille nuances de turquoise, parsemé d’îlots. Souvent cité parmi les plus beaux du monde.",
+    "desc": "Lagon triangulaire aux mille nuances de turquoise, parsemé d’îlots.",
     "dangers": [
       [
         "☀️",
@@ -30516,7 +30518,7 @@
       "bodyboard"
     ],
     "level": "intermediaire",
-    "desc": "Grande plage sauvage du parc national de la côte du Pembrokeshire, bordée de dunes. C’est l’un des meilleurs spots de surf du pays de Galles, réputé pour la puissance de ses vagues et de ses courants.",
+    "desc": "Grande plage sauvage du parc national de la côte du Pembrokeshire, bordée de dunes. Un spot de surf connu pour la puissance de ses vagues et de ses courants.",
     "dangers": [
       [
         "🌀",
@@ -45134,7 +45136,7 @@
       "plongee"
     ],
     "level": "intermediaire",
-    "desc": "Plage de la côte nord de Kauaʻi, bordée par un large récif frangeant creusé d’arches et de tunnels. Par mer calme, en été surtout, c’est l’un des meilleurs spots de snorkeling et de plongée du bord de l’île.",
+    "desc": "Plage de la côte nord de Kauaʻi, bordée par un large récif frangeant creusé d’arches et de tunnels. Par mer calme, en été surtout, on y fait du snorkeling et de la plongée du bord.",
     "dangers": [
       [
         "🌊",
@@ -56154,10 +56156,6 @@
         "Un hors-bord a tué une personne dans la zone ; les hélices doivent désormais être protégées (MV+, 2025)."
       ],
       [
-        "🐢",
-        "66 % des requins-baleines de South Ari ont été blessés au cours de leur vie ; les bateaux trop rapides multiplient les blessures d’hélice (Hotelier Maldives)."
-      ],
-      [
         "🚫",
         "Six bateaux au plus à moins de 250 m de la zone de contact, et pas de mise à l’eau côté récif (MV+, 2025)."
       ],
@@ -58582,7 +58580,7 @@
     "dangers": [
       [
         "⚠",
-        "France Diplomatie signale des noyades fréquentes, notamment en Catalogne : surveille l’état de la mer avant d’entrer."
+        "France Diplomatie signale des accidents de baignade fréquents, notamment en Catalogne : surveille l’état de la mer avant d’entrer."
       ],
       [
         "🦔",
@@ -58835,7 +58833,7 @@
       ],
       [
         "⚠",
-        "France Diplomatie signale des noyades fréquentes aux Baléares : surveille l’état de la mer avant d’entrer."
+        "France Diplomatie signale des accidents de baignade fréquents aux Baléares : surveille l’état de la mer avant d’entrer."
       ]
     ],
     "tip": "Entre dans l’eau par la plage de Cala Barques ou par les escaliers de Cala Clara, puis palme environ 70 m vers les rochers (Snorkeling Report).",
@@ -60785,7 +60783,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "🚤",
@@ -60842,7 +60840,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "🚫",
@@ -60900,7 +60898,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "🪸",
@@ -60957,7 +60955,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "💨",
@@ -61179,10 +61177,6 @@
       [
         "👥",
         "Site très fréquenté, et sans maître-nageur (Snorkeling Report)."
-      ],
-      [
-        "🦈",
-        "La mer Rouge abrite des requins, dont certaines espèces dangereuses ; les accidents sont rares, écrit France Diplomatie."
       ]
     ],
     "tip": "Passe par une sortie en bateau : l’accès par la route sans loger à l’hôtel est incertain. Pendant une sortie dugong, le gilet de flottaison est exigé, d’après Snorkeling Report.",
@@ -61233,10 +61227,6 @@
       [
         "🚤",
         "Site très fréquenté à certaines heures : attention aux bateaux et aux autres nageurs (Snorkeling Report)."
-      ],
-      [
-        "🦈",
-        "La mer Rouge abrite des requins, dont certaines espèces dangereuses ; les accidents sont rares, suis les consignes du centre (France Diplomatie)."
       ]
     ],
     "tip": "Choisis un centre sérieux, vérifie ton assurance plongée et le caisson de décompression le plus proche : France Diplomatie en recense deux à Charm el-Cheikh.",
@@ -61332,7 +61322,7 @@
     "dangers": [
       [
         "⚠",
-        "Plusieurs noyades ont lieu chaque année aux Seychelles : respecte les interdictions de baignade affichées (France Diplomatie)."
+        "Respecte les interdictions de baignade affichées aux Seychelles, comme le demande France Diplomatie."
       ],
       [
         "🏊",
@@ -61397,7 +61387,7 @@
       ],
       [
         "⚠",
-        "Plusieurs noyades ont lieu chaque année aux Seychelles : respecte les interdictions de baignade affichées (France Diplomatie)."
+        "Respecte les interdictions de baignade affichées aux Seychelles, comme le demande France Diplomatie."
       ]
     ],
     "tip": "Entre dans l’eau au bout de la plage, près des rochers ; si le lagon est trop peu profond, marche un peu vers l’îlot Souris (Snorkeling Report). La plage est desservie en bus.",

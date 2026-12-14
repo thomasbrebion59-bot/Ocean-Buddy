@@ -415,3 +415,11 @@ Pages rouvertes ce jour (toutes déjà citées dans la zone, `curl` à 3 s d’i
 - `anselaraie` : nom « Anse la Raie (Cap Malheureux) ».
 
 Poulpy fait un mot-clé de chaque partie de nom autour d’un tiret : un tiret quand la partie est un vrai nom de lieu, des parenthèses quand elle ferait un mot courant (Michel, raie, domino).
+
+### Jauge de danger : avertissements de pays (2026-12-14, complément)
+
+La jauge de danger d’une fiche prend le danger le plus grave de sa liste, mot à mot (« noyades », « requins », « mortelles » donnent 4 sur 4). Un avertissement de France Diplomatie valable pour tout un pays ou toute une mer mettait des criques pour débutants à 4 sur 4, au-dessus des fiches voisines déjà publiées. Règle retenue : « À surveiller » garde ce que les sources disent du lieu, et le danger général avec son conseil ; la phrase complète de France Diplomatie, avec ses conséquences, est dans le carnet de la fiche. Aucun fait n’est retiré.
+
+- `pereybere`, `coindemire`, `ileauxbenitiers`, `anselaraie` (Maurice) : « À surveiller » garde « de puissants courants marins à Maurice : respecte les panneaux » ; la phrase de France Diplomatie sur les disparitions et les noyades passe dans le carnet.
+- `steannemarine`, `anseroyale` (Seychelles) : « À surveiller » garde le respect des interdictions de baignade ; « plusieurs noyades chaque année » passe dans le carnet.
+- `marsamubarak`, `gordonreef` (mer Rouge) : la phrase générale de France Diplomatie sur les requins passe dans le carnet (les fiches voisines Abu Dabbab et Ras Mohammed sont à 2 sur 4).

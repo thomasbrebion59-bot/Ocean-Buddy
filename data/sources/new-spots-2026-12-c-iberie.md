@@ -289,3 +289,9 @@ Pages rouvertes (agent `spot-check/1.0`, une requête toutes les 3 s au plus) : 
 - `cabopalos` : nom « Cabo de Palos » ; région « Murcie, Espagne ».
 
 Poulpy fait un mot-clé de chaque partie de nom autour d’un tiret : un tiret quand la partie est un vrai nom de lieu, des parenthèses quand elle ferait un mot courant (Michel, raie, domino).
+
+### Jauge de danger : avertissements de pays (2026-12-14, complément)
+
+La jauge de danger d’une fiche prend le danger le plus grave de sa liste, mot à mot (« noyades », « requins », « mortelles » donnent 4 sur 4). Un avertissement de France Diplomatie valable pour tout un pays ou toute une mer mettait des criques pour débutants à 4 sur 4, au-dessus des fiches voisines déjà publiées. Règle retenue : « À surveiller » garde ce que les sources disent du lieu, et le danger général avec son conseil ; la phrase complète de France Diplomatie, avec ses conséquences, est dans le carnet de la fiche. Aucun fait n’est retiré.
+
+- `aiguablava`, `santvicenc` : « À surveiller » parle d’accidents de baignade fréquents (Catalogne, Baléares) ; la citation complète de France Diplomatie (« noyades ou hydrocutions […] notamment en Catalogne et aux Baléares ») passe dans le carnet.

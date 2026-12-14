@@ -62,7 +62,7 @@
       text: ['La jauge de danger va de 1 à 4. C’est une estimation d’Ocean Buddy, tirée des lignes de danger de la fiche. Sans ligne de danger, la fiche dit « non évalué », jamais « sans danger ».'] },
     { id: 'sources', always: true, re: /\b(d ou viennent (tes|les|vos) (donnees|infos|informations|chiffres)|tes sources|quelles? sources?|sources? (des|de tes) donnees|where (does|do) (your|the) data come|your sources|data sources?|de donde (vienen|salen) (tus|los) datos|tus fuentes)\b/,
       text: ['La météo et les marées viennent d’Open-Meteo. Les températures de l’eau sont des moyennes de la NOAA, l’air et le vent des moyennes de la NASA.',
-        'Chaque fiche et chaque page de pays cite ses sources. Les photos viennent de Wikimedia Commons et d’Unsplash, avec leurs auteurs dans l’app.'] },
+        'Chaque fiche et chaque page de pays cite ses sources. Les photos viennent de Wikimedia Commons, de Flickr et d’Unsplash, avec leurs auteurs dans l’app.'] },
     /* Débuter une activité (identifiant = identifiant du sport). */
     { id: 'surf', always: true, re: /\b((debuter|commencer|apprendre) (le |en |a faire du )?surf|apprendre a surfer|learn(ing)? to surf|start(ing)? surf\w*|aprender a surfear|empezar (a|con el) surf\w*)\b/,
       text: ['Pour débuter le surf : une plage aux vagues douces, une grande planche en mousse, et tu commences dans la mousse. Une école au début, c’est l’idéal pour la sécurité.'],

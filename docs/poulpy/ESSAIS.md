@@ -1026,10 +1026,10 @@ Diving, Egypt: I have 10 spots in mind. Here are three.
 Langue : en. Suite de : « where is warm in February? ». Avant : « février, eau chaude » gardés, aucun résultat.
 
 ```text
-Swimming, with family, Spain: 7 spots in the catalogue. Start with these three.
+Swimming, with family, Spain: 9 spots in the catalogue. Start with these three.
   [carte] Es Trenc, Majorca, Balearic Islands, Spain (Beginner, Swimming)
+  [carte] Cala Sant Vicenç, Pollença, Mallorca, Balearic Islands, Spain (Beginner, Snorkelling, Swimming)
   [carte] Playa de Mónsul, Cabo de Gata, Andalusia, Spain (Beginner, Swimming, Snorkelling)
-  [carte] Playa de Maro, Nerja, Andalusia, Spain (Beginner, Kayak, Paddle, Snorkelling)
   (For a family outing, I keep the beginner spots with the lowest estimated danger.)
   [suggestions] More ideas | And in January? | Anywhere in the world
 ```
