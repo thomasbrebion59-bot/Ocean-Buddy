@@ -23,7 +23,8 @@ html.oy-open{overflow:hidden}
 .oy{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--t-scrim);color:var(--t-ink);overflow:hidden}
 .oy:not([open]){display:none}
 .oy::backdrop{background:var(--t-scrim)}
-.oy-stage{position:absolute;inset:0;overflow:hidden;background:var(--t-deep);isolation:isolate;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+/* touch-action : le glissement horizontal est le nôtre (carte suivante, carte précédente) ; le défilement vertical d’une feuille reste au navigateur. */
+.oy-stage{position:absolute;inset:0;overflow:hidden;background:var(--t-deep);isolation:isolate;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .oy-cards,.oy-card{position:absolute;inset:0}
 /* Changement de carte : la nouvelle glisse par-dessus l’ancienne, dans le sens du geste, comme on tourne une page.
    Les deux cartes restent pleines : jamais deux images ou deux textes mélangés par transparence. L’ancienne recule

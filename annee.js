@@ -183,6 +183,7 @@
       /* Glisser d’un doigt : 40 px suffisent ; le toucher simple reste aux deux zones de côté. */
       let x0=null,y0=0;
       dlg.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;});
+      dlg.addEventListener('pointercancel',()=>{x0=null;});
       dlg.addEventListener('pointerup',e=>{if(x0===null||!state)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){state.swiped=Date.now();show(state.i+(dx<0?1:-1),dx<0?1:-1);}});
       dlg.addEventListener('click',e=>{
         if(!state)return;
