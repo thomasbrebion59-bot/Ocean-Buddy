@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = '633c606dd738';
+  const POULPY_V = 'a5a0a0a9639a';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -90,7 +90,9 @@
       gauge: s => dangerGauge(s), emergency: x => countryEmergency(x), inland: s => isInland(s),
       zone: s => (typeof BIOZONE !== 'undefined' && typeof SPOT_ZONE !== 'undefined' && BIOZONE[SPOT_ZONE[s.id]]) || null,
       seasons: () => window.OCEAN_SEASONS || null, photoScores: () => window.OCEAN_PHOTO_SCORES || null,
-      lite: () => window.OCEAN_CLIMATE_LITE || null, climate: () => (window.OCEAN_CLIMATE && window.OCEAN_CLIMATE.spots) || null,
+      /* Normales de TOUS les spots, sinon rien : une fiche ouverte ne pose que le lot de son pays dans OCEAN_CLIMATE
+         (marqué partial, spot-data.js) ; Poulpy ne classe jamais des spots sur un jeu incomplet. */
+      lite: () => window.OCEAN_CLIMATE_LITE || null, climate: () => { const C = window.OCEAN_CLIMATE; return (C && C.partial !== true && C.spots) || null; },
       cultures: () => cult, guide: () => guide,
       user: () => ({ level: chosenLevel || null, sport: activeSport || null, name: userName && userName !== 'Explorateur' ? userName : '', favs, xp }),
       screen: screenNow,

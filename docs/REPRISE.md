@@ -217,6 +217,38 @@ reprennent maintenant ce que l'app sait déjà, à la manière des pages « quan
   le dossier publié. Un test (`tests/seo-langues.test.js`) échoue tant que `spot/` et `spots/` ne sont pas régénérés
   après un lot de données : relancer `node scripts/build-seo.cjs`.
 
+## Fait le 14 décembre : la fiche ne charge plus que les données de son pays (branche `fiche-legere`, pas en ligne)
+
+Constat (point 5 de l'audit de fluidité) : la première fiche ouverte téléchargeait le climat, l'accès, la faune et le
+carnet des 873 spots, soit 2,8 Mo de JavaScript (0,8 Mo compressé) pour n'en lire qu'un.
+
+- `node scripts/build-spot-shards.cjs` découpe ces quatre jeux par pays dans `assets/data/lots/` : un fichier neutre
+  (climat + accès + faune) et un carnet par langue (`ma.js`, `ma.fr.js`, `ma.en.js`, `ma.es.js`), plus `index.js`
+  (6 Ko : pays → lot, et l'empreinte de chaque lot pour son `?v=`). 121 lots, 485 fichiers, 5 Mo ; un pays trop lourd
+  est recoupé en deux par la géographie (France, États-Unis, Australie), aucun fichier ne dépasse 120 Ko. Le script
+  vient après `build-climate.py`, `build-access.py`, `build-wildlife.py` et `build-spot-guides.cjs`, qu'il ne touche
+  pas : il relit leurs fichiers complets, qui restent générés et servis.
+- Règle à garder en tête : **seule la fiche lit les lots** (`spot-data.js` `forSpot`, `spot-guide.js` `loadFor`).
+  Tout ce qui lit plusieurs spots demande le jeu complet, comme avant : Poulpy, la page d'un pays, le comparateur, les
+  voyages (`OceanSpotData.load('climate')`, `OceanSpotGuide.load()`). Les lots remplissent les mêmes globales que les
+  fichiers complets (`OCEAN_CLIMATE`, `OCEAN_ACCESS`, `OCEAN_WILDLIFE`, `OCEAN_SPOT_GUIDES*`), marquées
+  `partial = true` ; le fichier complet, quand il arrive, les remplace. « La globale existe » ne veut donc plus dire
+  « tout est chargé » : tester `partial !== true`, ou passer par les deux chargeurs. Sans lot (spot personnel, lot
+  injoignable), la fiche se rabat sur le fichier complet.
+- Garde-fou : `tests/spot-shards.test.js` échoue si les lots ne correspondent plus aux fichiers complets (spot par
+  spot, dans les trois langues), si un fichier dépasse le plafond, ou si un nouveau fichier lit ces globales sans
+  passer par les chargeurs. Après tout changement de données : relancer le script, puis `version-assets.py`.
+- Piège rencontré : avant, le carnet était là pour tous les spots ou pour aucun. Maintenant une fiche peut s'ouvrir
+  sans le sien (lot en route, ou injoignable hors connexion) juste après une fiche déjà peinte : `update` de
+  `spot-guide.js` vide donc toutes ses sections avant d'attendre le lot, sinon « Ici, on vit comme ça » et le coût sur
+  place du spot précédent restaient affichés. Toute nouvelle section du carnet doit y être vidée aussi (le test le
+  rappelle).
+- Mesuré (Hossegor, français, cache coupé, processeur ralenti 4 fois) : 4 requêtes et 2 800 Ko deviennent 3 requêtes et
+  190 Ko (806 Ko → 48 Ko une fois compressé) ; 4,4 Mo de mémoire en moins. Le blocage de l'écran ne change pas : il vient
+  du dessin de la fiche (`openSpot`, environ 0,3 s à cette vitesse), pas des données, qui ne coûtaient que 20 ms.
+- Ce que cela change hors connexion sur le site : avant, une fiche ouverte mettait en cache les données de tous les
+  spots ; maintenant, seulement celles des pays déjà ouverts. L'app iPhone embarque tous les lots.
+
 ## État en ligne au 14 décembre au soir
 
 - Site (Cloudflare Pages, https://oceanbuddy.app/ et https://ocean-buddy.pages.dev/) : déployé depuis `motion-plus`

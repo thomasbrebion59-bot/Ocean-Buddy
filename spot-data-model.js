@@ -568,7 +568,18 @@
 
   const coachApi = { coach, coachKind, ripSafety, parseLive, windSide, windBand, swellBand, periodBand, COACH_LEVELS };
 
-  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, yearFor, hasHand, handFor, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
+  /* Lots de données des fiches (scripts/build-spot-shards.cjs) : rend la fonction « spot -> nom de son lot » d’après le
+     sommaire (assets/data/lots/index.js). Un pays tient dans un seul lot (sommaire.pays, par le champ country du
+     catalogue), sauf les plus gros, recoupés : leurs spots sont alors listés lot par lot (sommaire.spots).
+     Rend null pour un spot hors lot (spot personnel, pays inconnu) : l’app charge alors les fichiers complets. */
+  function lotResolver(index) {
+    const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+    const byId = Object.create(null), pays = (index && index.pays) || {};
+    for (const [lot, ids] of Object.entries((index && index.spots) || {})) for (const id of String(ids).split(' ')) if (id) byId[id] = lot;
+    return spot => (spot && typeof spot.id === 'string' && (byId[spot.id] || (own(pays, spot.country) ? pays[spot.country] : null))) || null;
+  }
+
+  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, yearFor, hasHand, handFor, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree, lotResolver });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SpotDataModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);
