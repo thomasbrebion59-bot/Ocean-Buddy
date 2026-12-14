@@ -81,6 +81,17 @@ if globe.exists():
         globe.write_text(stamped)
         print('Version des fichiers du globe mise à jour.')
 
+# Saison des voyages : trips.js charge à la demande la table assets/data/spot-saisons.js (scripts/build-season-levels.cjs) ;
+# son empreinte change son adresse à chaque nouvelle table.
+trips = root / 'trips.js'
+seasons = root / 'assets' / 'data' / 'spot-saisons.js'
+if trips.exists() and seasons.exists():
+    code = trips.read_text(encoding='utf-8')
+    stamped = re.sub(r"const SEASONS_V='[^']*';", f"const SEASONS_V='{hashlib.sha256(seasons.read_bytes()).hexdigest()[:12]}';", code, count=1)
+    if stamped != code:
+        trips.write_text(stamped, encoding='utf-8')
+        print('Version de la table des saisons mise à jour.')
+
 original = page.read_text()
 updated = re.sub(r'(src|href)="([^"?#]+\.(?:css|js))(?:\?v=[^"]+)?"', version, original)
 if updated != original:

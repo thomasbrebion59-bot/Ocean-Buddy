@@ -12,7 +12,7 @@
   const M=TripModel, $=s=>document.querySelector(s), knownIds=()=>SPOTS.map(s=>s.id);
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const icon=(path)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-  const I={trash:icon('M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'),plus:icon('M12 5v14M5 12h14'),route:icon('M5 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4m14 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4M5 9v4a4 4 0 0 0 4 4h4m-2-10h4a4 4 0 0 1 4 4v4'),calendar:icon('M5 5h14v16H5zM8 3v4m8-4v4M5 10h14'),bag:icon('M4 8h16v13H4zM8 8V3h8v5'),check:icon('m5 12 4 4 10-10'),close:icon('m6 6 12 12M6 18 18 6'),map:icon('m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16'),pin:icon('M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11zm0-13.300a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600'),clock:icon('M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17M12 7.500V12l3 2'),list:icon('M9 4h6v3H9zM9 5.500H6.500A1.500 1.500 0 0 0 5 7v12.500A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V7a1.500 1.500 0 0 0-1.500-1.500H15M9 14l2 2 4-4.500')};
+  const I={trash:icon('M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'),plus:icon('M12 5v14M5 12h14'),route:icon('M5 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4m14 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4M5 9v4a4 4 0 0 0 4 4h4m-2-10h4a4 4 0 0 1 4 4v4'),calendar:icon('M5 5h14v16H5zM8 3v4m8-4v4M5 10h14'),bag:icon('M4 8h16v13H4zM8 8V3h8v5'),check:icon('m5 12 4 4 10-10'),close:icon('m6 6 12 12M6 18 18 6'),map:icon('m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16'),pin:icon('M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11zm0-13.300a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600'),clock:icon('M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17M12 7.500V12l3 2'),drop:icon('M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0C6 9.700 12 3.500 12 3.500z'),chev:icon('m9 6 6 6-6 6'),list:icon('M9 4h6v3H9zM9 5.500H6.500A1.500 1.500 0 0 0 5 7v12.500A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V7a1.500 1.500 0 0 0-1.500-1.500H15M9 14l2 2 4-4.500')};
   /* Idées : trois thèmes (ceux de la maquette), puis trois destinations. Rien d’inventé : chaque thème s’appuie sur les
      données de l’app, et tests/voyages-v2.test.js le vérifie. « Surf d’hiver » : trois spots de surf, tous en saison de
      novembre à mars (data/seasons.json). « Plongée » et « Eau chaude » : la plus basse et la plus haute des températures de
@@ -33,6 +33,126 @@
   /* Sport de la liste « Avant de partir » : le sport choisi s’il se pratique sur ce spot, sinon le premier du spot. */
   const sportFor=id=>{const s=id&&spot(id);if(!s||typeof spotSports!=='function')return '';const list=spotSports(s),a=typeof activeSport!=='undefined'?activeSport:null;return list.includes(a)?a:list[0]||'';};
   const nameHtml=n=>window.SpotName?SpotName.html(n):esc(n);
+  /* ---------- Saison du voyage (14 déc. 2026) ----------
+     La table des saisons (assets/data/spot-saisons.js, 14 Ko compressés) n’est chargée qu’à l’ouverture d’un voyage. Elle vient du
+     modèle des fiches : une étape et sa fiche disent la même chose. Les températures de mer sont les moyennes mensuelles
+     que la fiche affiche (OceanSpotData « lite »). Tout ce bloc écrit ses phrases dans la langue choisie (tr) et se ferme
+     au traducteur de page (data-no-i18n) : un gabarit trop large n’y attrape rien. */
+  const SEASONS_V='85fdb909a89d';
+  const LEVEL_TXT=['Peu favorable','Possible','Bon','Top'];
+  /* Mêmes repères de combinaison que la fiche (spot-data.js, SUIT_TXT). */
+  const SUIT_TXT={'lycra':'shorty ou lycra','lycra,3/2':'shorty, lycra ou 3/2','3/2':'3/2','3/2,4/3':'3/2 ou 4/3 + chaussons','4/3':'4/3 + chaussons','5/4':'5/4 + chaussons/gants/cagoule'};
+  let seasonTable=window.OCEAN_SEASON_LEVELS||null,seasonLite=window.OCEAN_CLIMATE_LITE||null,seasonLoad=null,seasonMonth=null,seasonTrip=null;
+  const tr=(k,...v)=>{let out=typeof obT==='function'?obT(k):k;v.forEach((x,i)=>{out=out.split('{'+i+'}').join(x);});return out;};
+  const monthName=(m,style='long')=>new Intl.DateTimeFormat(window.OB_LOCALE||'fr-FR',{month:style}).format(new Date(2026,m,15));
+  const cap=v=>v.charAt(0).toUpperCase()+v.slice(1);
+  const temp=v=>window.OceanUnits?.show?window.OceanUnits.show('temp',v):Math.round(v)+' °C';
+  const sportName=id=>tr((SPORTMAP[id]?.label||id).replace(/\s*\(.*\)/,''));
+  const period=months=>window.SpotDataModel?SpotDataModel.periodText(SpotDataModel.ranges(months),m=>monthName(m),window.OB_I18N?.lang||'fr'):'';
+  function loadSeason(){
+    if(seasonLoad)return seasonLoad;
+    const table=seasonTable?Promise.resolve():new Promise(done=>{const tag=document.createElement('script');tag.src='assets/data/spot-saisons.js?v='+SEASONS_V;tag.onload=tag.onerror=()=>{seasonTable=window.OCEAN_SEASON_LEVELS||null;tag.remove();done();};document.head.append(tag);});
+    const lite=window.OceanSpotData?.load?window.OceanSpotData.load('lite').then(d=>{seasonLite=d||seasonLite;},()=>{}):Promise.resolve();
+    /* Table absente (hors connexion) : on réessaiera à la prochaine ouverture d’un voyage. */
+    seasonLoad=Promise.all([table,lite]).then(()=>{if(!seasonTable)seasonLoad=null;});
+    return seasonLoad;
+  }
+  const stepSeason=s=>{const p=spot(s.spotId);if(!p||!seasonTable)return null;const pick=M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id));return pick?{...pick,spot:p}:null;};
+  /* Mois au meilleur niveau de l’année mais hors des meilleurs mois (surf et vent : la fiche dit « hors pleine saison »). */
+  const offPeak=(e,m)=>{const L=e.levels[m],top=Math.max(-1,...e.levels.filter(v=>v!=null));return L!=null&&L===top&&e.best.length>0&&!e.best.includes(m);};
+  const seaOf=(id,m)=>{const v=seasonLite?.[id]?.[0]?.[m];return Number.isFinite(v)?v:null;};
+  const seaTag=(pick,m)=>{const sea=seaOf(pick.spot.id,m);if(sea===null)return '';const suit=window.SpotDataModel?.SUIT_ACTS.includes(pick.sport)?SUIT_TXT[SpotDataModel.wetsuit(sea).join(',')]:'';return `<span class="ts-sea">${I.drop}<span>${esc(temp(sea))}</span>${suit?`<em>${esc(tr(suit))}</em>`:''}</span>`;};
+  function seasonLead(Y,count){
+    if(!Y.rated)return '';
+    const when=period(Y.window);
+    return Y.rated===1&&count===1?tr('Ton étape est au mieux {0}.',when)
+      :Y.all?(Y.rated===count?tr('Tes {0} étapes sont au mieux {1}.',Y.rated,when):tr('Les {0} étapes notées sont au mieux {1}.',Y.rated,when))
+      :Y.max>1?tr('{0} étapes sur {1} sont au mieux en même temps {2}.',Y.max,Y.rated,when)
+      :tr('Tes étapes n’ont pas de meilleure période commune. Touche un mois pour comparer.');
+  }
+  /* Carte « Quand partir » : douze mois (hauteur = part des étapes dans leurs meilleurs mois ; pour une seule étape, le
+     niveau de sa fiche), la phrase qui en découle, puis, pour le mois touché, le niveau de chaque étape et la mer. */
+  function seasonCard(t){
+    const steps=t.steps.filter(s=>spot(s.spotId));
+    if(!steps.length)return '';
+    if(!seasonTable)return '<section class="trip-season is-wait" id="tripSeason" aria-hidden="true"></section>';
+    const picks=steps.map(stepSeason),Y=M.tripSeason(picks.map(x=>x&&x.entry));
+    if(!Y.rated&&!picks.some(x=>x&&x.entry.unseen))return '';
+    const tripM=M.stepMonth(t,null),now=new Date().getMonth();
+    if(seasonTrip!==t.id){seasonTrip=t.id;seasonMonth=null;}
+    const sel=seasonMonth??tripM??(Y.window.includes(now)||!Y.window.length?now:SpotDataModel.ranges(Y.window)[0][0]);
+    const single=Y.rated===1?picks.find(x=>x&&!x.entry.unseen&&x.entry.levels.some(v=>v!=null)).entry:null;
+    const bars=Y.months.map(x=>{
+      const L=single?single.levels[x.m]:(x.best===0?0:x.best===Y.rated?3:x.best*2>=Y.rated?2:1);
+      const label=single?(L==null?tr('donnée indisponible'):tr(LEVEL_TXT[L])):tr('{0} sur {1} au mieux',x.best,Y.rated);
+      return `<button type="button" class="ts-m b${L??'x'}${x.m===sel?' sel':''}${x.m===tripM?' trip':''}" data-action="season-month" data-month="${x.m}" data-focus="season-${x.m}" aria-pressed="${x.m===sel}" aria-label="${esc(cap(monthName(x.m)))} : ${esc(label)}"><i aria-hidden="true"></i><span class="ts-n" aria-hidden="true">${esc(monthName(x.m,'narrow'))}</span><span class="ts-s" aria-hidden="true">${esc(monthName(x.m,'short'))}</span></button>`;
+    }).join('');
+    let lead=seasonLead(Y,steps.length);
+    const rows=steps.map((s,i)=>{
+      const x=picks[i],name=`<b>${esc(stepName(s))}</b>`;
+      if(!x)return `<li><span class="ts-lv lx">–</span>${name}<small>${esc(tr('Pas de moyennes pour ce spot'))}</small></li>`;
+      if(x.entry.unseen)return `<li><span class="ts-lv lx">${esc(tr('Vent local'))}</span>${name}<small>${esc(sportName(x.sport))}</small></li>`;
+      const L=x.entry.levels[sel],off=offPeak(x.entry,sel);
+      return `<li><span class="ts-lv l${L??'x'}${off?' off':''}">${esc(L==null?'–':tr(LEVEL_TXT[L]))}</span>${name}<small>${esc(sportName(x.sport))}${off?', '+esc(tr('hors pleine saison')):''}</small>${seaTag(x,sel)}</li>`;
+    }).join('');
+    let verdict='',warn=false;
+    if(tripM!==null&&Y.rated){
+      const n=Y.months[tripM].best,mo=monthName(tripM);
+      verdict=n===Y.rated?(Y.rated===1?tr('En {0}, ton étape est dans sa meilleure période.',mo):tr('En {0}, tes étapes sont dans leur meilleure période.',mo))
+        :n===0?(Y.rated===1?tr('En {0}, ton étape n’est pas dans sa meilleure période.',mo):tr('En {0}, aucune étape n’est dans sa meilleure période.',mo))
+        :tr('En {0}, {1} étapes sur {2} sont dans leur meilleure période.',mo,n,Y.rated);
+      warn=n===0;if(n===Y.rated)lead='';
+    }
+    const title=tripM!==null?tr('Ton voyage en {0}',monthName(tripM)):tr('Quand partir'),chip=Y.rated>1?tr('{0} sur {1} au mieux',Y.months[sel].best,Y.rated):'';
+    return `<section class="trip-season" id="tripSeason" data-no-i18n translate="no" aria-label="${esc(title)}"><div class="ts-head"><h3>${esc(title)}</h3>${tripM===null?`<button type="button" class="ts-dates" data-action="edit">${I.calendar}<span>${esc(tr('Choisir mes dates'))}</span></button>`:''}</div>
+      ${verdict?`<p class="ts-lead${warn?' is-warn':''}">${esc(verdict)}</p>`:''}${lead?`<p class="ts-lead${verdict?' ts-lead2':''}">${esc(lead)}</p>`:''}
+      ${Y.rated?`<div class="ts-year" role="group" aria-label="${esc(tr('Les douze mois'))}">${bars}</div>`:''}
+      <div class="ts-pick"><p class="ts-sel"><b>${esc(cap(monthName(sel)))}</b>${chip?`<span>${esc(chip)}</span>`:''}</p><ul class="ts-rows">${rows}</ul></div>
+      <p class="ts-note">${esc(tr('Moyennes de plusieurs années, jamais une prévision.'))}</p></section>`;
+  }
+  /* Ligne de saison d’une étape. Avec une date (celle de l’étape, sinon le départ) : le niveau de ce mois, la mer, et la
+     meilleure période si le mois est peu favorable. Sans date : la meilleure période du sport. */
+  function stepSeasonHtml(t,s){
+    const x=stepSeason(s);if(!x)return '';
+    if(x.entry.unseen)return `<span class="ts-lv lx">${esc(tr('Vent local'))}</span><small>${esc(tr('Nos moyennes ne voient pas le vent de ce spot.'))}</small>`;
+    const m=M.stepMonth(t,s),best=x.entry.best.length?period(x.entry.best):'';
+    if(m===null)return best?`<span class="ts-when">${I.calendar}<span>${esc(sportName(x.sport))}</span><b>${esc(best)}</b></span>`:'';
+    const L=x.entry.levels[m];if(L==null)return '';
+    const off=offPeak(x.entry,m);
+    return `<span class="ts-lv l${L}${off?' off':''}">${esc(tr(LEVEL_TXT[L]))}</span><span class="ts-what">${esc(sportName(x.sport))}, ${esc(monthName(m))}${off?', '+esc(tr('hors pleine saison')):''}</span>${seaTag(x,m)}${(L===0||off)&&best?`<small class="ts-better">${esc(tr('Au mieux {0}.',best))}</small>`:''}`;
+  }
+  /* Préparation : un anneau, le pourcentage et la prochaine chose à faire (toucher y mène). */
+  const NEXT={steps:'À faire ensuite : choisir ton premier spot',dates:'À faire ensuite : choisir tes dates',stay:'À faire ensuite : noter ton hébergement',transport:'À faire ensuite : noter ton transport',checklist:'À faire ensuite : cocher la liste « Prêt à partir ? »'};
+  function readyRow(t){
+    const r=M.readiness(t);
+    return `<button type="button" class="trip-ready${r.next?'':' is-done'}" data-action="ready" data-next="${r.next||''}" data-k="${r.pct}|${r.next||''}" data-no-i18n translate="no"><span class="tr-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="tr-arc" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="${r.pct} 100"/></svg><b>${r.pct}</b></span><span class="tr-tx"><b>${esc(tr('Prêt à {0} %',r.pct))}</b><small>${esc(tr(r.next?NEXT[r.next]:'Tout est prêt. Bon voyage !'))}</small></span>${r.next?I.chev:''}</button>`;
+  }
+  /* Trajet plus court : proposé seulement s’il y a au moins trois étapes placées, aucune date d’étape (une date fixe
+     l’ordre) et un gain réel (10 km et 5 % au moins). Le départ ne bouge pas. */
+  function shorter(t){
+    if(t.steps.length<3||t.steps.some(s=>s.date||!COORDS[s.spotId]))return null;
+    const r=M.shortestOrder(t.steps.map(s=>({id:s.id,lat:COORDS[s.spotId].lat,lon:COORDS[s.spotId].lon})));
+    return r&&r.changed&&r.saved>=10&&r.saved>=r.before*.05?r:null;
+  }
+  /* Après une saisie sans nouveau rendu (date d’étape, hébergement, case cochée) : l’anneau et les lignes de saison suivent. */
+  function refreshLive(){
+    const t=current();if(!t)return;
+    const ready=$('#tripContent .trip-ready'),r=M.readiness(t);
+    if(ready&&ready.dataset.k!==r.pct+'|'+(r.next||''))ready.outerHTML=readyRow(t);
+    if(seasonTable)document.querySelectorAll('#tripContent [data-season-step]').forEach(el=>{const s=t.steps.find(x=>x.id===el.dataset.seasonStep);if(s)el.innerHTML=stepSeasonHtml(t,s);});
+  }
+  function refreshSeason(animate){
+    const t=current(),host=$('#tripSeason');if(!t||!host)return;
+    const focus=document.activeElement?.dataset.focus;
+    host.outerHTML=seasonCard(t)||'<section class="trip-season is-wait" id="tripSeason" hidden></section>';
+    if(focus&&focus.startsWith('season-'))document.querySelector(`[data-focus="${focus}"]`)?.focus({preventScroll:true});
+    if(animate)growSeason(0);
+  }
+  function growSeason(delay){
+    if(still())return;
+    const ease=window.OceanMotion?.easeOut||'cubic-bezier(.22,.8,.3,1)';
+    document.querySelectorAll('#tripSeason .ts-m>i').forEach((bar,i)=>bar.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:420,delay:delay+i*28,easing:ease,fill:'backwards'}));
+  }
   const photo=id=>spotPhotoUrl(id,1280)||spotIllustration(id);
   const date=v=>v?new Date(v+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'Dates à définir';
   /* « du 5 déc. au 12 déc. 2026 » : une phrase entière, traduite d’un bloc (« {0} to {1} »), sans tiret long. */
@@ -58,10 +178,10 @@
     if(loadError){toast(loadError);return false;}
     try{const before=trips;M.save(localStorage,next);trips=next;renderProfile();
       /* Note App Store (review-prompt.js) : un voyage qui atteint 2 spots arme une demande ; retirer, archiver ou supprimer ne compte pas. */
-      try{window.OceanNoteApp?.reussite('voyage',{avant:before,apres:next});}catch(_){}
+      try{const own=list=>list.filter(x=>!x.example);window.OceanNoteApp?.reussite('voyage',{avant:own(before),apres:own(next)});}catch(_){}
       return true}catch(e){toast('Enregistrement impossible. Vérifie l’espace disponible ou l’accès au stockage de ton navigateur.');return false;}
   }
-  function update(fn,{draw=true}={}){const t=current();if(!t)return false;try{const next=fn(t);if(persist(trips.map(x=>x.id===t.id?next:x))){if(draw)render();return true}}catch(e){toast(e.message)}return false;}
+  function update(fn,{draw=true}={}){const t=current();if(!t)return false;try{const next=fn(t);if(persist(trips.map(x=>x.id===t.id?next:x))){if(draw)render();else refreshLive();return true}}catch(e){toast(e.message)}return false;}
   const badge=t=>{const n=t.steps.length,d=M.duration(t),spots=n>1?`${n} spots`:`${n} spot`;return d?spots+', '+(d>1?`${d} jours`:`${d} jour`):spots;};
   const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
   const when=t=>{const c=M.countdown(t,todayKey());return c.state==='upcoming'?(c.days===1?'Départ demain':`J-${c.days}`):c.state==='ongoing'?`Jour ${c.days}, en route`:c.state==='past'?'Voyage terminé':'';};
@@ -123,7 +243,7 @@
     const count=c.state==='upcoming'?`<span class="tv-count"><b class="ui-num" data-tv-num="${c.days}" translate="no">${c.days}</b><span class="ui-unit">${c.days>1?obT('jours'):obT('jour')}</span></span>`
       :c.state==='ongoing'?`<span class="tv-count is-live"><span class="ui-unit">Jour</span><b class="ui-num" data-tv-num="${c.days}" translate="no">${c.days}</b></span>`
       :c.state==='past'?`<span class="tv-count is-done"><span class="ui-unit">Terminé</span></span>`:`<span class="tv-count is-open" aria-hidden="true">${I.calendar}</span>`;
-    return `<article class="tv-card" data-action="select" data-id="${esc(t.id)}" data-tv="${esc(t.id)}"><button type="button" class="tv-open">${photoTag}<span class="tv-body"><b class="tv-name">${esc(t.name)}</b>${dates?`<span class="tv-dates" translate="no" data-no-i18n>${esc(dates)}</span>`:'<span class="tv-dates">Dates à définir</span>'}<span class="tv-line">${I.pin}<span>${n>1?`${n} étapes`:n===1?`${n} étape`:'Aucune étape'}</span></span>${p.total?`<span class="tv-line tv-prep" role="img" aria-label="Avant de partir : ${p.done} sur ${p.total}">${I.list}<span class="tv-bar" style="--p:${(p.done/p.total).toFixed(3)};--n:${p.total}"><i></i></span><span class="tv-frac" translate="no" aria-hidden="true">${p.done}/${p.total}</span></span>`:''}</span>${count}</button>${withSteps?stepsRow(t):''}</article>`;
+    return `<article class="tv-card" data-action="select" data-id="${esc(t.id)}" data-tv="${esc(t.id)}"><button type="button" class="tv-open">${photoTag}<span class="tv-body"><b class="tv-name">${esc(t.name)}</b>${t.example?'<span class="tv-ex">Exemple</span>':''}${dates?`<span class="tv-dates" translate="no" data-no-i18n>${esc(dates)}</span>`:'<span class="tv-dates">Dates à définir</span>'}<span class="tv-line">${I.pin}<span>${n>1?`${n} étapes`:n===1?`${n} étape`:'Aucune étape'}</span></span>${p.total?`<span class="tv-line tv-prep" role="img" aria-label="Avant de partir : ${p.done} sur ${p.total}">${I.list}<span class="tv-bar" style="--p:${(p.done/p.total).toFixed(3)};--n:${p.total}"><i></i></span><span class="tv-frac" translate="no" aria-hidden="true">${p.done}/${p.total}</span></span>`:''}</span>${count}</button>${withSteps?stepsRow(t):''}</article>`;
   }
   function render(){
     /* Écran Voyages caché : on ne lit ni n’écrit la position de défilement de #screenWrap (cette lecture juste
@@ -141,6 +261,7 @@
     if(focus)document.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
     if(t&&view==='map')requestAnimationFrame(()=>drawMap(t));
     if(t)window.OceanSpotGuide?.fillTrip(t);
+    if(t&&t.steps.length&&!seasonTable)loadSeason().then(()=>{if(seasonTable&&current()?.id===t.id){refreshSeason(true);refreshLive();}});
     if(t)arriveTrip();else enliven();
   }
   /* Vie de « Mes voyages », à l’arrivée sur l’écran seulement (pas à chaque nouveau rendu) : les cartes puis les idées
@@ -182,6 +303,10 @@
     if(!fresh||still()||document.body.dataset.screen!=='trips')return;
     document.querySelectorAll('#tripContent .trip-banner>div>*,#tripContent .trip-banner>.trip-glass').forEach((el,i)=>rise(el,60+i*55,10,380));
     [...document.querySelectorAll('#tripContent .trip-step')].slice(0,4).forEach((el,i)=>rise(el,220+i*70,16,440));
+    document.querySelectorAll('#tripContent .trip-ready,#tripContent .trip-season:not(.is-wait)').forEach((el,i)=>rise(el,140+i*60,12,400));
+    const ring=document.querySelector('#tripContent .tr-ring');
+    if(ring)ring.animate([{opacity:0,transform:'scale(.72) rotate(-70deg)'},{opacity:1,transform:'scale(1) rotate(0deg)'}],{duration:560,delay:240,easing:window.OceanMotion?.easeOut||'cubic-bezier(.22,.8,.3,1)',fill:'backwards'});
+    growSeason(320);
   }
   function storedTrips(title,list,trash=false){
     if(!list.length)return '';
@@ -191,7 +316,7 @@
     const archived=trips.filter(t=>t.archived&&!t.deleted),deleted=trips.filter(t=>t.deleted),star=featured(saved);
     /* Sans voyage : une carte qui invite, « Nouveau voyage » en premier. Illustration dédiée (Poulpy devant sa carte
        d’étapes, au style des illustrations de la fiche) ; dessous, des étapes à remplir, dessinées comme celles d’un vrai voyage. */
-    const empty=`<div class="tv-empty"><span class="tv-empty-art"><img src="assets/ui/voyage-vide.webp" srcset="assets/ui/voyage-vide-960.webp 960w, assets/ui/voyage-vide.webp 1536w" sizes="(max-width:959px) 92vw, 640px" alt="" width="1536" height="864" decoding="async"></span><ol class="tv-steps" aria-hidden="true"><li class="tv-step"><span class="tv-ph">${I.pin}</span></li><li class="tv-link"></li><li class="tv-step"><span class="tv-ph">${I.pin}</span></li><li class="tv-link"></li><li class="tv-step"><span class="tv-ph">${I.pin}</span></li></ol><p class="ui-title">Pas encore de voyage</p><button type="button" class="ui-btn tv-new" data-action="new">${I.plus}<span>Nouveau voyage</span></button></div>`;
+    const empty=`<div class="tv-empty"><span class="tv-empty-art"><img src="assets/ui/voyage-vide.webp" srcset="assets/ui/voyage-vide-960.webp 960w, assets/ui/voyage-vide.webp 1536w" sizes="(max-width:959px) 92vw, 640px" alt="" width="1536" height="864" decoding="async"></span><ol class="tv-steps" aria-hidden="true"><li class="tv-step"><span class="tv-ph">${I.pin}</span></li><li class="tv-link"></li><li class="tv-step"><span class="tv-ph">${I.pin}</span></li><li class="tv-link"></li><li class="tv-step"><span class="tv-ph">${I.pin}</span></li></ol><p class="ui-title">Pas encore de voyage</p><button type="button" class="ui-btn tv-new" data-action="new">${I.plus}<span>Nouveau voyage</span></button><button type="button" class="tv-example" data-action="example">Voir un exemple</button></div>`;
     return `<section class="tv"><div class="ui-head"><h2 class="ui-title">Mes voyages</h2></div>
       ${saved.length?`<div class="tv-list">${saved.map(t=>tripCard(t,t.id===star)).join('')}</div><button type="button" class="ui-btn tv-new" data-action="new">${I.plus}<span>Nouveau voyage</span></button>`:empty}
       <div class="ui-head tv-ideas-head"><h2 class="ui-title">Idées</h2></div>
@@ -203,11 +328,12 @@
     /* Bannière : dates courtes (comme sur la carte du voyage), étapes et durée, chacune avec son pictogramme. */
     const n=t.steps.length,days=M.duration(t),dates=shortRange(t);
     const meta=`<p class="tv-meta"><span>${I.calendar}${dates?`<span translate="no" data-no-i18n>${esc(dates)}</span>`:'<span>Dates à définir</span>'}</span><span>${I.pin}<span>${n>1?`${n} étapes`:n===1?`${n} étape`:'Aucune étape'}</span></span>${days?`<span>${I.clock}<span>${days>1?`${days} jours`:`${days} jour`}</span></span>`:''}</p>`;
-    const distance=routeDistance(t),hasArchived=t.steps.some(s=>!spot(s.spotId));
-    return `<div class="trip-banner" style="--trip-cover:url('${esc(cover(t))}')"><div>${t.destination?`<span class="trip-pill">${esc(t.destination)}</span>`:''}${when(t)?`<span class="trip-when">${when(t)}</span>`:''}<h2>${esc(t.name)}</h2>${meta}</div><button class="trip-glass" data-action="edit">Modifier le voyage</button></div>
-      <div class="trip-layout"><div class="trip-main"><div class="trip-toolbar"><div class="trip-view"><button data-action="view" data-view="itinerary" class="${view==='itinerary'?'active':''}">${I.route} Itinéraire</button><button data-action="view" data-view="map" class="${view==='map'?'active':''}">${I.map} Carte</button></div><span class="trip-route-distance">${distance!==null?I.route+(hasArchived?`<span class="trip-dist">${prettyDistance(distance)} entre les étapes connues</span>`:`<span class="trip-dist">${prettyDistance(distance)} entre les spots</span>`):'Ajoute 2 spots consécutifs pour mesurer le trajet'}</span><button class="trip-primary" data-action="add">${I.plus} Ajouter un spot</button></div>
+    const distance=routeDistance(t),hasArchived=t.steps.some(s=>!spot(s.spotId)),sh=view==='itinerary'?shorter(t):null;
+    return `<div class="trip-banner" style="--trip-cover:url('${esc(cover(t))}')"><div>${t.example?'<span class="trip-pill trip-pill-ex">Exemple</span>':''}${t.destination?`<span class="trip-pill">${esc(t.destination)}</span>`:''}${when(t)?`<span class="trip-when">${when(t)}</span>`:''}<h2>${esc(t.name)}</h2>${meta}</div><button class="trip-glass" data-action="edit">Modifier le voyage</button></div>
+      ${t.example?'<p class="trip-example-note">Un exemple pour découvrir. Modifie-le pour en faire le tien, ou supprime-le.</p>':''}${readyRow(t)}
+      <div class="trip-layout"><div class="trip-main">${seasonCard(t)}<div class="trip-toolbar"><div class="trip-view"><button data-action="view" data-view="itinerary" class="${view==='itinerary'?'active':''}">${I.route} Itinéraire</button><button data-action="view" data-view="map" class="${view==='map'?'active':''}">${I.map} Carte</button></div><span class="trip-route-distance">${distance!==null?I.route+(hasArchived?`<span class="trip-dist">${prettyDistance(distance)} entre les étapes connues</span>`:`<span class="trip-dist">${prettyDistance(distance)} entre les spots</span>`):'Ajoute 2 spots consécutifs pour mesurer le trajet'}</span><button class="trip-primary" data-action="add">${I.plus} Ajouter un spot</button>${sh?`<button type="button" class="trip-shorter" data-action="shorter" data-no-i18n translate="no">${I.route}<span>${esc(tr('Raccourcir le trajet'))}</span><small>${esc(tr('{0} de moins',prettyDistance(sh.saved)))}</small></button>`:''}</div>
       ${view==='map'?`<div id="tripMap" class="trip-map" aria-label="Carte des étapes"></div><p class="trip-map-note">La ligne relie les étapes consécutives dans l’ordre prévu. Elle ne représente pas un trajet routier.${hasArchived?' Les étapes archivées ne figurent pas sur la carte.':''}</p>`:`<div class="trip-steps">${t.steps.length?t.steps.map((s,i)=>stepCard(t,s,i)).join(''):`<div class="trip-no-steps">${I.route}<button class="trip-primary" data-action="add">Choisir mon premier spot</button></div>`}</div>`}
-      <div class="trip-notes-panel"><h3>Le carnet de bord</h3><label for="tripNotes">Idées, bonnes adresses, envies à garder…</label><textarea id="tripNotes" data-field="notes" data-focus="notes" rows="3" maxlength="2000" placeholder="Un coucher de soleil à ne pas manquer, une adresse conseillée…">${esc(t.notes)}</textarea><div class="trip-footer-actions"><button data-action="export">Exporter mon carnet (.json)</button><button data-action="archive" class="trip-muted-button">Archiver ce voyage</button><button data-action="delete" data-id="${esc(t.id)}" class="trip-delete-action">${I.trash} Supprimer ce voyage</button></div></div></div>
+      <div class="trip-notes-panel"><h3>Le carnet de bord</h3><label for="tripNotes">Idées, bonnes adresses, envies à garder…</label><textarea id="tripNotes" data-field="notes" data-focus="notes" rows="3" maxlength="2000" placeholder="Un coucher de soleil à ne pas manquer, une adresse conseillée…">${esc(t.notes)}</textarea><div class="trip-footer-actions"><button data-action="share">Partager ce voyage</button><button data-action="export">Exporter mon carnet (.json)</button><button data-action="archive" class="trip-muted-button">Archiver ce voyage</button><button data-action="delete" data-id="${esc(t.id)}" class="trip-delete-action">${I.trash} Supprimer ce voyage</button></div></div></div>
       <aside class="trip-preparation"><div class="trip-check-panel"><div class="trip-panel-title">${I.bag}<h3>Prêt à partir ?</h3><span>${done}/${t.checklist.length}</span></div><div class="trip-progress"><i style="width:${t.checklist.length?done/t.checklist.length*100:0}%"></i></div><div class="trip-checklist">${t.checklist.map(c=>`<label class="${c.done?'done':''}"><input type="checkbox" data-check="${esc(c.id)}" data-focus="check-${esc(c.id)}" ${c.done?'checked':''}><span>${esc(c.label)}</span></label>`).join('')}</div><form id="tripCheckForm"><label class="sr-only" for="newCheck">Ajouter une tâche</label><input id="newCheck" maxlength="160" placeholder="Ajouter une tâche…" required><button aria-label="Ajouter la tâche">${I.plus}</button></form></div>
       <div class="trip-lodging-panel" id="tripLodging" hidden></div>
       <div class="trip-logistics"><h3>Les détails qui comptent</h3><label for="tripStay">Hébergement</label><input id="tripStay" data-field="accommodation" data-focus="stay" maxlength="2000" value="${esc(t.accommodation)}" placeholder="Adresse, réservation, contact…"><label for="tripTransport">Transport</label><input id="tripTransport" data-field="transport" data-focus="transport" maxlength="2000" value="${esc(t.transport)}" placeholder="Vol, train, voiture, bateau…"><label for="tripBudget">Budget prévu (€)</label><input id="tripBudget" data-field="budget" data-focus="budget" inputmode="decimal" value="${esc(t.budget)}" placeholder="Ton enveloppe pour le voyage"></div>
@@ -223,7 +349,7 @@
       return `<article class="trip-step trip-step-archived"><div class="trip-step-number">${String(i+1).padStart(2,'0')}</div><div class="trip-step-photo" aria-hidden="true">${I.map}</div><div class="trip-step-info"><small>${esc(loc)}, hors du catalogue actuel</small><h3>${esc(name)}</h3><span class="trip-level">Cette étape et tes notes sont conservées.</span><div class="trip-step-fields"><label>Date de l’étape<input type="date" aria-label="Date : ${esc(name)}" data-step-date="${esc(s.id)}" data-focus="date-${esc(s.id)}" value="${esc(s.date)}" ${t.start?`min="${t.start}"`:''} ${t.end?`max="${t.end}"`:''}></label><label>À prévoir<input type="text" aria-label="Notes : ${esc(name)}" maxlength="1000" data-step-notes="${esc(s.id)}" data-focus="step-${esc(s.id)}" value="${esc(s.notes)}"></label></div>${stepLogistics(s)}<button class="trip-primary" data-action="replace" data-id="${esc(s.id)}">Choisir un spot du catalogue pour cette étape</button></div><div class="trip-step-controls"><button data-action="up" data-id="${esc(s.id)}" ${i===0?'disabled':''} aria-label="Monter ${esc(name)}">↑</button><button data-action="down" data-id="${esc(s.id)}" ${i===t.steps.length-1?'disabled':''} aria-label="Descendre ${esc(name)}">↓</button><button data-action="remove" data-id="${esc(s.id)}" aria-label="Retirer ${esc(name)}">${I.close}</button></div></article>`;
     }
     const prev=i>0?spot(t.steps[i-1].spotId):null,leg=prev?distanceKm(COORDS[prev.id],COORDS[p.id]):null;
-    return `<article class="trip-step"><div class="trip-step-number">${String(i+1).padStart(2,'0')}</div><div class="trip-step-photo"><img src="${esc(photo(p.id))}" alt="" loading="lazy"><button data-action="spot" data-spot="${p.id}">Voir le spot</button></div><div class="trip-step-info"><small>${esc(p.loc)}${leg!==null?', '+`<span class="trip-dist">${prettyDistance(leg)} depuis l’étape précédente</span>`:''}</small><h3>${esc(p.name.split(' — ')[0])}</h3><span class="trip-level">${levelIcon(p.level)}${esc(lvlLabel[p.level])}, ${spotSports(p).slice(0,3).map(id=>esc(SPORTMAP[id].label)).join(', ')}</span><div class="trip-step-lodging" data-lodging-step="${esc(s.id)}"></div><div class="trip-step-fields"><label>Date de l’étape<input type="date" aria-label="Date : ${esc(p.name)}" data-step-date="${esc(s.id)}" data-focus="date-${esc(s.id)}" value="${esc(s.date)}" ${t.start?`min="${t.start}"`:''} ${t.end?`max="${t.end}"`:''}></label><label>À prévoir<input type="text" aria-label="Notes : ${esc(p.name)}" maxlength="1000" data-step-notes="${esc(s.id)}" data-focus="step-${esc(s.id)}" value="${esc(s.notes)}" placeholder="Session, accès, matériel…"></label></div>${stepLogistics(s)}</div><div class="trip-step-controls"><button data-action="up" data-id="${esc(s.id)}" ${i===0?'disabled':''} aria-label="Monter ${esc(p.name)}">↑</button><button data-action="down" data-id="${esc(s.id)}" ${i===t.steps.length-1?'disabled':''} aria-label="Descendre ${esc(p.name)}">↓</button><button data-action="remove" data-id="${esc(s.id)}" aria-label="Retirer ${esc(p.name)}">${I.close}</button></div></article>`;
+    return `<article class="trip-step"><div class="trip-step-number">${String(i+1).padStart(2,'0')}</div><div class="trip-step-photo"><img src="${esc(photo(p.id))}" alt="" loading="lazy"><button data-action="spot" data-spot="${p.id}">Voir le spot</button></div><div class="trip-step-info"><small>${esc(p.loc)}${leg!==null?', '+`<span class="trip-dist">${prettyDistance(leg)} depuis l’étape précédente</span>`:''}</small><h3>${esc(p.name.split(' — ')[0])}</h3><span class="trip-level">${levelIcon(p.level)}${esc(lvlLabel[p.level])}, ${spotSports(p).slice(0,3).map(id=>esc(SPORTMAP[id].label)).join(', ')}</span><div class="trip-step-season" data-season-step="${esc(s.id)}" data-no-i18n translate="no">${stepSeasonHtml(t,s)}</div><div class="trip-step-lodging" data-lodging-step="${esc(s.id)}"></div><div class="trip-step-fields"><label>Date de l’étape<input type="date" aria-label="Date : ${esc(p.name)}" data-step-date="${esc(s.id)}" data-focus="date-${esc(s.id)}" value="${esc(s.date)}" ${t.start?`min="${t.start}"`:''} ${t.end?`max="${t.end}"`:''}></label><label>À prévoir<input type="text" aria-label="Notes : ${esc(p.name)}" maxlength="1000" data-step-notes="${esc(s.id)}" data-focus="step-${esc(s.id)}" value="${esc(s.notes)}" placeholder="Session, accès, matériel…"></label></div>${stepLogistics(s)}</div><div class="trip-step-controls"><button data-action="up" data-id="${esc(s.id)}" ${i===0?'disabled':''} aria-label="Monter ${esc(p.name)}">↑</button><button data-action="down" data-id="${esc(s.id)}" ${i===t.steps.length-1?'disabled':''} aria-label="Descendre ${esc(p.name)}">↓</button><button data-action="remove" data-id="${esc(s.id)}" aria-label="Retirer ${esc(p.name)}">${I.close}</button></div></article>`;
   }
   const modal=document.createElement('dialog');modal.id='tripDialog';modal.className='trip-dialog';document.body.append(modal);
   function openDialog(html,initialFocus=null){lastFocus=document.activeElement;modal.innerHTML=`<img class="trip-dialog-poulpy" src="assets/poulpy/adulte/voyageur.webp" alt="" width="1254" height="1254" loading="lazy" decoding="async"><button class="trip-dialog-close" data-close aria-label="Fermer">${I.close}</button>${html}`;const heading=modal.querySelector('h2');if(heading){heading.id='tripDialogTitle';modal.setAttribute('aria-labelledby',heading.id);}modal.showModal();modal.querySelector(initialFocus||'input,select,button:not([data-close])')?.focus();}
@@ -250,7 +376,7 @@
     const fields=existing||{name:said(idea?.name),destination:said(idea?.destination)||(spotId?said(spot(spotId)?.loc):'')||'',start:'',end:''};
     openDialog(`<h2>${existing?'Les détails du voyage':'Nouveau voyage'}</h2><form id="tripEditForm"><label for="tripNameInput">Nom du voyage</label><input id="tripNameInput" name="name" value="${esc(fields.name)}" maxlength="70" placeholder="Mon été sur la côte basque" required><label for="tripDestinationInput">Destination</label><input id="tripDestinationInput" name="destination" value="${esc(fields.destination)}" maxlength="100" placeholder="Une région, un pays, un horizon…"><div class="trip-date-fields"><label>Départ<input name="start" type="date" value="${esc(fields.start)}"></label><label>Retour<input name="end" type="date" value="${esc(fields.end)}"></label></div><p class="trip-form-error" role="alert"></p><button class="trip-primary" type="submit">${existing?'Enregistrer les modifications':'Créer mon voyage'}</button></form>`);
     $('#tripEditForm').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{
-      let next=existing?M.edit(existing,f):M.create(f,spotId?[spotId]:(idea?.spots||[]),{sport:sportFor(spotId||idea?.spots?.[0])});
+      let next=existing?(({example,...own})=>M.edit(own,f))(existing):M.create(f,spotId?[spotId]:(idea?.spots||[]),{sport:sportFor(spotId||idea?.spots?.[0])});
       window.OceanNavigation?.begin();
       if(persist(existing?trips.map(t=>t.id===existing.id?next:t):[...trips,next])){selected=next.id;view='itinerary';closeDialog();go('trips');opening=!existing;render();$('#screenWrap').scrollTop=0;toast(existing?'Voyage mis à jour':'Ton voyage est créé. À toi de choisir la suite !');}
     }catch(err){modal.querySelector('.trip-form-error').textContent=err.message}};
@@ -274,6 +400,56 @@
     modal.querySelectorAll('[data-add-to]').forEach(b=>b.onclick=()=>{const t=trips.find(t=>t.id===b.dataset.addTo);if(persist(trips.map(x=>x.id===t.id?M.addStep(t,spotId,knownIds()):x))){selected=t.id;closeDialog();toast('Ajouté à « '+t.name+' »');}});
     $('#tripNewFromSpot').onclick=()=>{closeDialog();editor(null,null,spotId)};
   }
+  /* ---------- Partager un voyage par un lien (14 déc. 2026) ----------
+     Le lien porte le voyage (TripModel.shareCode) : nom, destination, spots, et les dates seulement si la case est cochée.
+     Il s’ouvre sur le site sans compte ; la personne voit le voyage et peut l’ajouter à son carnet. */
+  const PUBLIC_URL='https://oceanbuddy.app/';
+  function shareTrip(t){
+    const usable=t.steps.filter(s=>spot(s.spotId));
+    if(!usable.length){toast('Ajoute un spot avant de partager ce voyage.');return;}
+    openDialog(`<h2>Partager ce voyage</h2><div class="trip-delete-summary"><b>${esc(t.name)}</b><span>${badge(t)}</span></div><p>Le lien contient le nom du voyage, sa destination et ses spots. Tes notes, ton budget, ton hébergement et ton transport n’y figurent jamais.</p>${t.start&&t.end?'<label class="trip-share-dates"><input type="checkbox" id="tripShareDates"><span>Inclure les dates du voyage</span></label>':''}<p class="trip-form-error" role="alert"></p><button class="trip-primary" id="tripShareGo">Partager le lien</button>`,'#tripShareGo');
+    $('#tripShareGo').onclick=async()=>{
+      const fail=modal.querySelector('.trip-form-error');let url;
+      try{url=PUBLIC_URL+'#voyage='+M.shareCode({...t,steps:usable},{dates:!!$('#tripShareDates')?.checked});}catch(err){fail.textContent=err.message;return;}
+      const text=tr('Mon voyage sur Ocean Buddy : {0}',t.name);
+      try{
+        const Cap=window.Capacitor,P=Cap?.Plugins;
+        if(Cap?.isNativePlatform?.()&&P?.Share){await P.Share.share({title:t.name,text,url,dialogTitle:tr('Partager ce voyage')});closeDialog();return;}
+        if(navigator.share){await navigator.share({title:t.name,text,url});closeDialog();return;}
+        await navigator.clipboard.writeText(text+' '+url);closeDialog();toast('Lien du voyage copié !');
+      }catch(err){if(err?.name!=='AbortError')fail.textContent=tr('Partage impossible sur cet appareil.');}
+    };
+  }
+  function openShared(code){
+    let data;try{data=M.fromShareCode(code,knownIds());}catch(err){toast(err.message);return;}
+    const spots=data.spotIds.map(spot),dates=data.start?shortRange({start:data.start,end:data.end}):'';
+    openDialog(`<h2>Voyage partagé</h2><div class="trip-delete-summary"><b>${esc(data.name)}</b><span>${data.destination?esc(data.destination)+', ':''}${spots.length>1?`${spots.length} étapes`:`${spots.length} étape`}</span>${dates?`<span translate="no" data-no-i18n>${esc(dates)}</span>`:''}</div><ol class="trip-shared-steps">${spots.map(p=>`<li>${spotPhotoUrl(p.id,480)?`<img src="${esc(spotPhotoUrl(p.id,480))}" alt="" loading="lazy" decoding="async">`:`<span class="tv-ph" aria-hidden="true">${I.pin}</span>`}<span><b>${nameHtml(p.name)}</b><small>${esc(p.loc)}</small></span></li>`).join('')}</ol><p class="trip-shared-season" id="tripSharedSeason" data-no-i18n translate="no"></p>${data.missing?`<p class="trip-shared-missing">${data.missing>1?`${data.missing} étapes de ce lien ne sont pas dans ta version de l’app.`:'Une étape de ce lien n’est pas dans ta version de l’app.'}</p>`:''}<p class="trip-form-error" role="alert"></p><div class="trip-confirm-actions"><button data-close>Plus tard</button><button class="trip-primary" id="tripSharedAdd">${I.plus} Ajouter à mes voyages</button></div>`,'#tripSharedAdd');
+    loadSeason().then(()=>{
+      const host=$('#tripSharedSeason');if(!host||!seasonTable)return;
+      const Y=M.tripSeason(spots.map(p=>M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id))?.entry||null));
+      if(Y.rated&&Y.max>1||Y.rated===1)host.textContent=seasonLead(Y,spots.length);
+    });
+    $('#tripSharedAdd').onclick=()=>{
+      try{
+        const next=M.create({name:data.name,destination:data.destination,start:data.start,end:data.end},data.spotIds,{sport:sportFor(data.spotIds[0])});
+        window.OceanNavigation?.begin();
+        if(persist([...trips,next])){selected=next.id;view='itinerary';closeDialog();go('trips');opening=true;render();$('#screenWrap').scrollTop=0;toast('Voyage ajouté à ton carnet.');}
+      }catch(err){modal.querySelector('.trip-form-error').textContent=err.message;}
+    };
+  }
+  /* Lien reçu (#voyage=…) : à l’ouverture, après l’accueil prêt et une fois l’écran de bienvenue fermé ; app déjà ouverte, au
+     changement d’adresse. L’adresse est nettoyée tout de suite : recharger la page ne rouvre pas le dialogue. */
+  function sharedFromHash(){
+    const m=/^#voyage=([\w-]+)$/.exec(location.hash||'');if(!m)return;
+    try{history.replaceState(history.state,'',location.pathname+location.search);}catch(_){}
+    const onb=document.getElementById('onb'),hidden=()=>!onb||onb.classList.contains('hide')||onb.style.display==='none',run=()=>openShared(m[1]);
+    if(hidden()){run();return;}
+    if(typeof MutationObserver!=='function')return;
+    const mo=new MutationObserver(()=>{if(!hidden())return;mo.disconnect();setTimeout(run,300);});
+    mo.observe(onb,{attributes:true,attributeFilter:['class','style']});
+  }
+  if(window.OceanBoot?.after)OceanBoot.after(sharedFromHash);else addEventListener('ocean:home-ready',sharedFromHash,{once:true});
+  addEventListener('hashchange',sharedFromHash);
   function drawMap(t){
     const host=$('#tripMap');if(!host)return;
     const coords=t.steps.map((s,i)=>({s,i,c:COORDS[s.spotId]})).filter(x=>x.c);
@@ -291,6 +467,11 @@
     if(a==='overview'){window.OceanNavigation?.begin();selected=null;render();$('#screenWrap').scrollTop=0;}
     if(a==='select'){window.OceanNavigation?.begin();selected=id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}
     if(a==='add')picker();
+    if(a==='share')shareTrip(current());
+    if(a==='example'){const x=ideas[0];try{const next=M.create({name:tr(x.name),destination:tr(x.destination)},x.spots,{sport:x.sport,example:true});window.OceanNavigation?.begin();if(persist([...trips,next])){selected=next.id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}}catch(err){toast(err.message)}}
+    if(a==='season-month'){seasonMonth=+b.dataset.month;refreshSeason(false);}
+    if(a==='ready'){const n=b.dataset.next;if(n==='steps')picker();else if(n==='dates')editor(current());else{const el=n==='stay'?$('#tripStay'):n==='transport'?$('#tripTransport'):$('#tripContent .trip-checklist input:not(:checked)')||$('#tripContent .trip-check-panel');if(el){el.scrollIntoView({block:'center',behavior:still()?'auto':'smooth'});el.focus({preventScroll:true});}}}
+    if(a==='shorter'){const t=current(),r=shorter(t),before=t.steps.map(s=>s.id);if(r&&update(x=>M.reorder(x,r.order))){toast(tr('Trajet raccourci : {0} de moins.',prettyDistance(r.saved)));showUndo(()=>update(x=>M.reorder(x,before)),'Revenir à mon ordre');}}
     if(a==='replace')picker(id);
     if(a==='view'){view=b.dataset.view;render()}
     if(a==='spot')openSpot(b.dataset.spot);
@@ -310,7 +491,7 @@
     if(a==='export'&&window.OceanMobile?.native){const t=current();window.OceanMobile.shareJSON(t.name,{application:'Ocean Buddy',version:1,trip:t}).catch(()=>toast('Le partage est indisponible. Ton voyage reste enregistré.'));return;}
     if(a==='export'){const t=current(),blob=new Blob([JSON.stringify({application:'Ocean Buddy',version:1,trip:t},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(t.name.replace(/[^a-zA-Z0-9À-ÿ -]/g,'').slice(0,60)||'surf-trip')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
   });
-  function showUndo(fn){const b=document.createElement('button');b.className='trip-undo';b.textContent='Annuler le retrait';b.onclick=()=>{fn();b.remove()};$('#tripContent').append(b);setTimeout(()=>b.remove(),12000);}
+  function showUndo(fn,label='Annuler le retrait'){const b=document.createElement('button');b.className='trip-undo';b.textContent=label;b.onclick=()=>{fn();b.remove()};$('#tripContent').append(b);setTimeout(()=>b.remove(),12000);}
   // Save text as it is entered, including before a navigation replaces the form.
   $('#tripContent').addEventListener('input',e=>{
     const el=e.target,t=current();if(!t)return;
@@ -335,7 +516,7 @@
   window.addEventListener('ocean:navigate',e=>{const from=lastScreen;lastScreen=e.detail;if(e.detail==='trips'){if(from!=='trips')arriving=true;render();}});
   /* Fiche spot : « Ajouter à un voyage » n’existe plus qu’une fois, dans la barre d’actions du bas (ocean-hub.js). */
   const homeCTA=document.createElement('button');homeCTA.className='home-trip-link';homeCTA.innerHTML=I.route+' Préparer mon voyage';homeCTA.onclick=()=>go('trips');$('.hero-cta').after(homeCTA);
-  window.OceanTrips={count:()=>active().length,list:()=>active(),openTrip:id=>{if(!active().some(t=>t.id===id))return;selected=id;view='itinerary';go('trips');opening=true;render();$('#screenWrap').scrollTop=0;},fromSpot,open:()=>go('trips'),route:()=>({selected:current()?.id||null,view}),restoreRoute:r=>{selected=trips.some(t=>t.id===r?.selected&&!t.archived&&!t.deleted)?r.selected:null;view=r?.view==='map'?'map':'itinerary';}};
+  window.OceanTrips={count:()=>active().filter(t=>!t.example).length,list:()=>active().filter(t=>!t.example),openTrip:id=>{if(!active().some(t=>t.id===id))return;selected=id;view='itinerary';go('trips');opening=true;render();$('#screenWrap').scrollTop=0;},fromSpot,open:()=>go('trips'),route:()=>({selected:current()?.id||null,view}),restoreRoute:r=>{selected=trips.some(t=>t.id===r?.selected&&!t.archived&&!t.deleted)?r.selected:null;view=r?.view==='map'?'map':'itinerary';}};
   /* Démarrage : l’écran Voyages n’est construit qu’à sa première ouverture (ocean:navigate « trips » ci-dessus),
      sauf s’il est déjà l’écran affiché. */
   if($('#trips').classList.contains('active'))render();
