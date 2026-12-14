@@ -137,7 +137,7 @@ I admit I am better with spots than with jokes. Shall we look at where to go?
 Langue : fr. Avant : « Là, je sèche ».
 
 ```text
-Je suis Poulpy, le guide d’Ocean Buddy. Je connais les 774 spots du catalogue et leurs saisons, les 118 pays, la sécurité, le matériel et tes voyages.
+Je suis Poulpy, le guide d’Ocean Buddy. Je connais les 873 spots du catalogue et leurs saisons, les 118 pays, la sécurité, le matériel et tes voyages.
 Je réponds sur ton appareil, à partir des fiches de l’app. Tes messages ne partent nulle part.
   [suggestions] Où partir en décembre ? | Un spot pour débuter | Préparer un voyage
 ```
@@ -382,19 +382,19 @@ Ce que disent le guide et les fiches :
 Langue : fr. Avant : les meilleurs mois par sport.
 
 ```text
-Thaïlande : il pleut surtout de mai à novembre, avec 27 à 29 jours de pluie par mois en moyenne.
-Le plus sec, c’est de février à mars.
+Thaïlande : il pleut surtout de mai à novembre, avec 26 à 29 jours de pluie par mois en moyenne.
+Le plus sec, c’est de janvier à mars.
 Ce que disent le guide et les fiches :
   - Guide du pays : À Phuket, la plupart des plages de la côte ouest se surfent pendant la saison de la mousson.
   - Guide du pays : Aux îles Similan, le parc est fermé pendant la saison des pluies, du 16 mai au 15 octobre.
   - Richelieu Rock : Les sorties du parc s’arrêtent en saison des pluies (mi-mai à mi-octobre) : vérifie l’ouverture avant de réserver.
-C’est la moyenne de mes 8 spots : d’un spot à l’autre, ça peut changer.
+C’est la moyenne de mes 10 spots : d’un spot à l’autre, ça peut changer.
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [boutons] Guide : Thaïlande
   [suggestions] Sa meilleure saison | Ses meilleurs spots
 ```
 
-- Vérifié : Moyenne des jours de pluie des 8 spots : maximum 29 jours par mois
+- Vérifié : Moyenne des jours de pluie des 10 spots : maximum 29 jours par mois
 - Vérifié : Le texte publié du guide sur les îles Similan (country-guide.fr.json)
 
 ## 26. y a un risque de cyclone en guadeloupe en octobre ?
@@ -597,7 +597,7 @@ La fiche dit :
 Langue : fr. Avant : Cape Maclear, sur le lac Malawi, en premier.
 
 ```text
-Débutant, août : j’ai 47 spots en tête. En voici trois.
+Débutant, août : j’ai 50 spots en tête. En voici trois.
   [carte] Saint-Malo, Ille-et-Vilaine, France (Débutant, Baignade, Kayak, Paddle) : En saison en août ; Eau 18 °C en moyenne
   [carte] Cala Rossa, Favignana, Sicile, Italie (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne
   [carte] N’Gouja, Kani-Kéli, Mayotte (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne

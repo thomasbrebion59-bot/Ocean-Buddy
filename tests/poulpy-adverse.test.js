@@ -440,11 +440,12 @@ test('recherche sans résultat : Poulpy dit ce qui existe et propose une suite',
     assert.ok(r.cards.every(c => spot(c.id).country === country && spot(c.id).sports.includes(sports[0].act.act)), q);
   }
   /* Le mois n’est la saison d’aucun spot du lieu : ils sont montrés quand même, avec leur bonne période (data/seasons.json). */
+  /* Cinq spots depuis le lot du 14 décembre 2026 (Chumbe, sans saison sourcée, et Jambiani) : les trois cartes sont des spots dont la période est connue. */
   const z = D.spots.filter(s => /Zanzibar/.test(s.loc));
-  assert.ok(z.length === 3 && z.every(s => !D.seasons[s.id].includes(4)));
+  assert.ok(z.length === 5 && z.every(s => !(D.seasons[s.id] || []).includes(4)));
   const a = guide().reply('Je pars à Zanzibar en mai');
-  assert.match(text(a), /^Zanzibar : aucun de mes 3 spots n’est en saison en mai\. Les voilà quand même, avec leur bonne période\./);
-  assert.deepEqual(a.cards.map(c => c.id).sort(), [...z].map(s => s.id).sort());
+  assert.match(text(a), /^Zanzibar : aucun de mes 5 spots n’est en saison en mai\. Les voilà quand même, avec leur bonne période\./);
+  assert.ok(a.cards.length === 3 && a.cards.every(c => z.some(s => s.id === c.id) && (D.seasons[c.id] || []).length), a.cards.map(c => c.id).join(','));
   for (const c of a.cards) assert.equal(c.lines[0], 'En saison ' + H.SDM.periodText(H.SDM.ranges(D.seasons[c.id]), m => new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(2026, m, 15)), 'fr'), c.id);
   /* Une température d’eau demandée : seuls les spots à un degré près, d’après les normales du mois. */
   const w = guide().reply('Je cherche un spot où l’eau est à 30 degrés en février');

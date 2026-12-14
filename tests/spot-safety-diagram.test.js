@@ -257,7 +257,7 @@ const SCHEMAS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 's
 const byId = id => CATALOG.find(s => s.id === id);
 const kindOf = (L, id) => diagram(L.draw(byId(id), LIVE, MARINE).html);
 
-test('passe et rivière : le catalogue donne les 61 + 1 (Rocher du Diamant, décembre 2026) + 6 spots, et aucun autre', () => {
+test('passe et rivière : le catalogue donne les 61 + 1 (Rocher du Diamant) + 3 (lots de décembre 2026) + 7 spots, et aucun autre', () => {
   const L = load();
   const passe = [], riviere = [];
   for (const s of CATALOG) {
@@ -266,9 +266,12 @@ test('passe et rivière : le catalogue donne les 61 + 1 (Rocher du Diamant, déc
     if (kind === 'riviere') riviere.push(s.id);
   }
   /* 61 spots de la recherche + diamant (Figaro Nautisme : le rocher est « soumis aux courants »), ajouté avec l'édition de décembre 2026 */
-  assert.equal(passe.length, 62, passe.join(','));
-  assert.ok(passe.includes('diamant'));
-  assert.deepEqual(riviere.sort(), ['futaleufu', 'gorgestarn', 'pontdarc', 'rishikesh', 'roquegageac', 'soca']);
+  /* Lots du 14 décembre 2026 : trois plongées dont une source lue décrit un courant (Klein Bonaire, Wikipédia : courant le long de la plage ;
+     Inhaca, Wikipédia : courant de marée dans le chenal de Ponta Torres ; Great Astrolabe Reef, Wikivoyage : courants très variables, passes). */
+  assert.equal(passe.length, 65, passe.join(','));
+  for (const id of ['diamant', 'kleinbonaire', 'inhaca', 'astrolabe']) assert.ok(passe.includes(id), id);
+  /* verzasca (décembre 2026) : « courants traîtres » selon Wikipédia, crues soudaines selon Swiss Activities. */
+  assert.deepEqual(riviere.sort(), ['futaleufu', 'gorgestarn', 'pontdarc', 'rishikesh', 'roquegageac', 'soca', 'verzasca']);
   for (const id of ['sipadan', 'saltstraumen', 'tikehau', 'rangiroa']) assert.ok(passe.includes(id), id);
   /* Un spot de passe garde ses lectures marines ; une rivière n'en a aucune. */
   assert.match(L.draw(byId('sipadan'), LIVE, MARINE).html, /Courant marin, modèle Open-\u2060Meteo/);

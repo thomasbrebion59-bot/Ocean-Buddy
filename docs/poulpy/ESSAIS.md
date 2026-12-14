@@ -123,7 +123,7 @@ Hossegor est classé expert, Lacanau Océan intermédiaire.
 Langue : fr.
 
 ```text
-Plongée, février, Asie : j’ai 47 spots en tête. En voici trois.
+Plongée, février, Asie : j’ai 53 spots en tête. En voici trois.
   [carte] Phú Quốc, Vietnam (Snorkeling, Plongée) : Plongée : top en février ; Eau 28 °C en moyenne
   [carte] Mu Ko Surin, Phang Nga, Thaïlande (Snorkeling, Plongée) : Plongée : top en février ; Eau 29 °C en moyenne
   [carte] Anilao, Batangas, Philippines (Intermédiaire, Plongée, Snorkeling) : Plongée : top en février ; Eau 26 °C en moyenne
@@ -248,7 +248,7 @@ Indonésie : « Selamat pagi » pour dire bonjour, « Terima kasih » pour dire 
 Langue : fr.
 
 ```text
-Tortues : j’ai 129 spots en tête. En voici trois.
+Tortues : j’ai 142 spots en tête. En voici trois.
   [carte] Anse de Colombier, Colombier, Saint-Barthélemy (Snorkeling, Baignade) : Sur sa fiche : Tortues
   [carte] Archipel des Abrolhos, Bahia, Brésil (Intermédiaire, Plongée, Snorkeling) : Sur sa fiche : Tortues
   [carte] Île Tintamarre, Île Tintamarre, Saint-Martin (Snorkeling, Baignade) : Sur sa fiche : Tortues
@@ -306,7 +306,7 @@ Langue : fr.
 
 ```text
 Ça, je ne l’ai pas dans mes fiches. Voilà ce que je sais :
-Australie : 44 spots dans le catalogue. On y pratique surtout : surf, snorkeling, baignade.
+Australie : 45 spots dans le catalogue. On y pratique surtout : surf, snorkeling, baignade.
 Les meilleurs mois, d’après nos moyennes :
   - Surf, bodyboard : Surtout de décembre à octobre
   - Kitesurf, windsurf : De novembre à mars
@@ -319,7 +319,7 @@ Les meilleurs mois, d’après nos moyennes :
 ```
 
 - Vérifié : Hors de ses fiches : Poulpy le dit, puis donne ce qu’il sait
-- Vérifié : Nombre de spots du catalogue : 44
+- Vérifié : Nombre de spots du catalogue : 45
 
 ## 21. Raconte-moi une histoire de pirates
 
@@ -350,7 +350,7 @@ Je ne trouve pas « Tombouctou » dans le catalogue. Vérifie l’orthographe, o
 Langue : en.
 
 ```text
-Surf, beginner, March: I have 21 spots in mind. Here are three.
+Surf, beginner, March: I have 25 spots in mind. Here are three.
   [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: top in March ; Water 29 °C on average
   [carte] Sayulita, Mexico (Beginner, Surf, Paddle, Swimming) : Surf: top in March ; Water 24 °C on average
   [carte] Bureh Beach, Freetown Peninsula, Sierra Leone (Beginner, Surf, Swimming) : Surf: top in March ; Water 28 °C on average
@@ -365,7 +365,7 @@ Surf, beginner, March: I have 21 spots in mind. Here are three.
 Langue : en. Suite de : « Where can I surf in March as a beginner? ».
 
 ```text
-Surf, beginner, March, Asia: 4 spots in the catalogue. Start with these three.
+Surf, beginner, March, Asia: 7 spots in the catalogue. Start with these three.
   [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: top in March ; Water 29 °C on average
   [carte] Riyue Bay, Hainan, China (Beginner, Surf) : Surf: top in March ; Water 24 °C on average
   [carte] Shonan, Japan (Beginner, Surf) : Surf: top in March ; Water 16 °C on average
@@ -440,7 +440,7 @@ Banzai Pipeline or Teahupo'o? Here is what the spot pages say.
 Langue : es.
 
 ```text
-Buceo, febrero: tengo 146 spots en mente. Aquí van tres.
+Buceo, febrero: tengo 166 spots en mente. Aquí van tres.
   [carte] San Andrés, Archipiélago de San Andrés, Colombia (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 27 °C de media
   [carte] Akumal, Quintana Roo, México (Snorkel, Buceo) : Buceo: lo mejor en febrero ; Agua a 26 °C de media
   [carte] Diani Beach, Costa sur, Kenia (Kitesurf, Snorkel, Buceo) : Buceo: lo mejor en febrero ; Agua a 28 °C de media
@@ -998,14 +998,14 @@ L’eau est autour de 20 °C. Le meilleur créneau reste de mai à septembre.
 Langue : fr. Suite de : « When is the best time for Bali? ». Avant : des saisons.
 
 ```text
-Allemagne : j’ai 4 spots en tête. En voici trois.
+Allemagne : j’ai 5 spots en tête. En voici trois.
   [carte] Walchensee, Bavière, Allemagne (Intermédiaire, Windsurf, Kitesurf, Baignade)
   [carte] Sankt Peter-Ording, Frise-du-Nord, Schleswig-Holstein, Allemagne (Intermédiaire, Kitesurf, Windsurf, Baignade)
-  [carte] Eisbachwelle, Munich, Bavière, Allemagne (Expert, Surf)
+  [carte] Wulfen, Fehmarn, Schleswig-Holstein, Allemagne (Windsurf, Baignade)
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Partout dans le monde
 ```
 
-- Vérifié : Les spots d’Allemagne : 4
+- Vérifié : Les spots d’Allemagne : 5
 
 ## 64. what about diving in Egypt?
 
@@ -1222,22 +1222,22 @@ Japon : 9 spots dans le catalogue (surf, snorkeling, plongée, bodyboard). Pas d
 Langue : fr. Avant : « mai, Zanzibar : aucun spot du catalogue ne correspond ».
 
 ```text
-Zanzibar : aucun de mes 3 spots n’est en saison en mai. Les voilà quand même, avec leur bonne période.
+Zanzibar : aucun de mes 5 spots n’est en saison en mai. Les voilà quand même, avec leur bonne période.
   [carte] Atoll de Mnemba, Zanzibar, Tanzanie (Débutant, Snorkeling, Plongée) : En saison de janvier à février et en octobre
   [carte] Paje, Zanzibar, Tanzanie (Kitesurf) : En saison de juin à août
-  [carte] Kendwa, Zanzibar, Tanzanie (Débutant, Baignade, Snorkeling) : En saison de janvier à février et de juin à octobre
+  [carte] Jambiani, Zanzibar, Tanzanie (Kitesurf) : En saison de juin à août
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
-  [suggestions] Sans le mois | Pour débuter | Partout dans le monde | Pour le surf
+  [suggestions] D’autres idées | Sans le mois | Pour débuter | Partout dans le monde
 ```
 
-- Vérifié : Les 3 spots de Zanzibar sont montrés quand même, avec leur saison (data/seasons.json)
+- Vérifié : Trois spots de Zanzibar sont montrés quand même, avec leur saison (data/seasons.json)
 
 ## 81. Je cherche un spot où l’eau est à 30 degrés en février
 
 Langue : fr. Avant : un spot à 21 °C.
 
 ```text
-Février, eau autour de 30 °C : j’ai 9 spots en tête. En voici trois.
+Février, eau autour de 30 °C : j’ai 10 spots en tête. En voici trois.
   [carte] Mu Ko Surin, Phang Nga, Thaïlande (Snorkeling, Plongée) : En saison en février ; Eau 29 °C en moyenne
   [carte] Parc national de Coiba, Veraguas, Panama (Intermédiaire, Snorkeling, Plongée) : En saison en février ; Eau 29 °C en moyenne
   [carte] Raja Ampat, Papouasie, Indonésie (Intermédiaire, Plongée, Snorkeling) : En saison en février ; Eau 29 °C en moyenne
@@ -1252,10 +1252,10 @@ Février, eau autour de 30 °C : j’ai 9 spots en tête. En voici trois.
 Langue : en. Avant : le budget ignoré.
 
 ```text
-January, warm water, small budget: I have 91 spots in mind. Here are three.
+January, warm water, small budget: I have 99 spots in mind. Here are three.
   [carte] Phú Quốc, Vietnam (Snorkelling, Diving) : In season in January ; Water 28 °C on average ; From 5 € per night
+  [carte] Saracen Bay, Koh Rong Sanloem, Cambodia (Swimming, Kayak, Paddle) : In season in January ; Water 28 °C on average ; From 5 € per night
   [carte] Lighthouse Beach, Kerala, India (Swimming, Surf, Bodyboarding) : In season in January ; Water 28 °C on average ; From 6 € per night
-  [carte] Palolem, Goa, India (Beginner, Swimming, Kayak, Paddle) : In season in January ; Water 28 °C on average ; From 6 € per night
   (A marker calculated from multi-year averages, never a forecast.)
   [suggestions] More ideas | And in February? | For beginners | For surfing
 ```
