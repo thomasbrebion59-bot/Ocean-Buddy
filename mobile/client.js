@@ -194,7 +194,12 @@ async function accountRequest(path,{method='GET',body}={}){
     out={ok:true};
   }
   if((path==='/auth/refresh'&&r.status===401)||path==='/auth/logout'||(path==='/account'&&method==='DELETE'&&ok))await forgetSession();
-  if(!ok)throw accountError(out&&typeof out.error==='string'?out.error:'http_'+r.status,r.status);
+  if(!ok){
+    const e=accountError(out&&typeof out.error==='string'?out.error:'http_'+r.status,r.status);
+    /* Raison d'un texte refusé (422) : un mot de la liste du serveur, pour dire à la personne quoi corriger. */
+    if(out&&typeof out.raison==='string'&&/^[a-z_]{1,40}$/.test(out.raison))e.raison=out.raison;
+    throw e;
+  }
   return out;
 }
 const capabilities=Object.freeze({account:!!accountPlugin});

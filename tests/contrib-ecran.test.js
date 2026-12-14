@@ -10,7 +10,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const code=f=>read(f).replace(/\/\*[\s\S]*?\*\//g,'');
 
 /* contrib.js dans un DOM minimal : une boîte #spotFeedback, un faux serveur, une adresse au choix. */
-function monde({href='https://oceanbuddy.app/',etat={ouvert:false},liste=null,mobile}={}){
+function monde({href='https://oceanbuddy.app/',etat={ouvert:false},liste=null,mobile,panne=false}={}){
   const u=new URL(href),appels=[];
   const noeud=()=>({id:'',hidden:false,innerHTML:'',parentNode:null,dataset:{},classList:{add(){},remove(){},toggle(){},contains:()=>false},setAttribute(){},addEventListener(){},append(){},remove(){},querySelector:()=>null,querySelectorAll:()=>[]});
   const box=noeud();box.firstChild=null;box.prepend=n=>{n.parentNode=box;box.firstChild=n;};
@@ -21,7 +21,7 @@ function monde({href='https://oceanbuddy.app/',etat={ouvert:false},liste=null,mo
   const store=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v))};};
   const ctx={document,location:{protocol:u.protocol,hostname:u.hostname,search:u.search},sessionStorage:store(),localStorage:store(),console,URL,Intl,Promise,setTimeout,
     crypto:{getRandomValues:b=>b},encodeURIComponent,
-    fetch:async(url,o)=>{appels.push((o&&o.method||'GET')+' '+url);const d=url.endsWith('/apports/etat')?etat:url.includes('/apports?spot=')?liste:null;
+    fetch:async(url,o)=>{appels.push((o&&o.method||'GET')+' '+url);if(panne)throw Error('réseau');const d=url.endsWith('/apports/etat')?etat:url.includes('/apports?spot=')?liste:null;
       return {status:d?200:404,json:async()=>d};}};
   ctx.window=ctx;ctx.globalThis=ctx;if(mobile)ctx.OceanMobile=mobile;
   vm.createContext(ctx);
@@ -53,6 +53,42 @@ test('serveur fermé : une seule question par visite, rien d’affiché, aucune 
     assert.deepEqual(m.appels,['GET /api/v1/apports/etat'],JSON.stringify(etat));
     assert.equal(m.noeud.hidden,true);assert.equal(m.noeud.innerHTML,'');
   }
+});
+
+test('panne passagère : rien d’affiché, pas de réponse retenue pour la visite, au plus un nouvel essai par minute',async()=>{
+  const m=monde({etat:{ouvert:true},panne:true});
+  await m.ctx.OceanContrib.mountSpot('hossegor',m.box);await attendre();
+  assert.deepEqual(m.appels,['GET /api/v1/apports/etat']);
+  assert.equal(m.noeud.hidden,true);
+  /* Dans la minute : aucune nouvelle demande, quelle que soit la fiche. */
+  await m.ctx.OceanContrib.mountSpot('biarritz',m.box);await attendre();
+  await m.ctx.OceanContrib.mountSpot('hossegor',m.box);await attendre();
+  assert.equal(m.appels.length,1);
+  const js=code('contrib.js');
+  assert.match(js,/const passager=s=>s===0\|\|s===429\|\|\(s>=500&&s!==503\);/);
+  assert.match(js,/if\(passager\(r\.status\)\)\{etatP=null;etatApres=Date\.now\(\)\+60000;\}/);
+});
+
+test('codes d’erreur : jamais une propriété héritée ; l’app iPhone transmet la raison d’un texte refusé',()=>{
+  const A=require('../apports-model.js');
+  for(const c of ['constructor','toString','__proto__','hasOwnProperty']){
+    for(const s of [400,403,404,409,422,503]){const i=A.issue(s,{error:c});assert.equal(typeof i.message,'string',c+' '+s);assert.ok(i.message.length>3);}
+  }
+  const src=read('mobile/client.js');
+  assert.match(src,/if\(out&&typeof out\.raison==='string'&&\/\^\[a-z_\]\{1,40\}\$\/\.test\(out\.raison\)\)e\.raison=out\.raison;/);
+  assert.match(code('contrib.js'),/typeof e\.raison==='string'\?\{raison:e\.raison\}/);
+});
+
+test('feuilles : jamais deux à la fois, erreurs annoncées, brouillon en mémoire seulement',()=>{
+  const js=code('contrib.js');
+  /* La feuille du compte s'ouvre APRÈS la fermeture de celle-ci (elle serait cachée derrière sinon). */
+  assert.match(js,/\[data-ct-compte\]'\)\)\{fermer\(true\);try\{window\.OceanAccount\.open\(\);/);
+  assert.equal((js.match(/class="avis-err" role="alert"/g)||[]).length,3);
+  assert.match(js,/aria-describedby="ctTexteErr"/);assert.match(js,/ta\.setAttribute\('aria-invalid','true'\)/);
+  for(const g of ['aria-label="${esc(question)}"','aria-label="${esc(f.titre)}"','aria-labelledby="ctSheetT"'])assert.ok(js.includes('role="radiogroup" '+g),g);
+  assert.match(js,/let brouillon=null;/);
+  assert.ok(!/Storage\.setItem\([^)]*(texte|brouillon)/.test(js),'le brouillon ne quitte pas la mémoire');
+  assert.match(js,/opener&&opener\.isConnected\?opener:/);
 });
 
 test('serveur ouvert : la section s’affiche, les textes des membres sont échappés, rien sans date de vérification',async()=>{

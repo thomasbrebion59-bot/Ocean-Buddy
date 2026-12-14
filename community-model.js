@@ -112,26 +112,28 @@
   function issue(status,body,o={}){
     const tr=traducteur(o),msgs=isObj(o.messages)?o.messages:{};
     const code=isObj(body)&&typeof body.error==='string'&&body.error.length<=40?body.error:null;
-    const msg=c=>tr(msgs[c]||COMMUNS[c]||COMMUNS.erreur);
+    /* Jamais une propriété héritée (« constructor », « toString »…) : seulement un texte posé dans la table. */
+    const de=(t,c)=>typeof c==='string'&&Object.hasOwn(t,c)&&typeof t[c]==='string'?t[c]:null;
+    const msg=c=>tr(de(msgs,c)||de(COMMUNS,c)||COMMUNS.erreur);
     const out=(etat,c,extra)=>({ok:false,etat,code:c,message:msg(c),...extra});
     if(status>=200&&status<300)return {ok:true,etat:'ok',code:null,message:null};
     if(!Number.isInteger(status)||status===0||status===408||(status>=500&&status!==503))return out('reseau','reseau');
     if(status===429)return out('limite','limite');
     if(status===503){
       const fermes=Array.isArray(o.fermes)?o.fermes:[],pleins=Array.isArray(o.pleins)?o.pleins:[];
-      if(code&&pleins.includes(code))return {ok:false,etat:'plein',code,message:tr(msgs[code]||COMMUNS.plein)};
+      if(code&&pleins.includes(code))return {ok:false,etat:'plein',code,message:tr(de(msgs,code)||COMMUNS.plein)};
       /* Tout autre 503 (dont les codes « fermés ») : le service est fermé. */
       return {ok:false,etat:'ferme',code:code||'ferme',message:tr(COMMUNS.ferme)};
     }
     if(status===401)return out('compte','compte');
     if(status===403&&(code==='profil_requis'||code==='regles_requises'||code==='age_requis'))return out('profil',code==='regles_requises'?'regles_requises':'profil_requis');
     if(status===403&&code==='compte_restreint')return out('restreint','compte_restreint');
-    if(status===404)return out('introuvable',code&&msgs[code]?code:'introuvable');
+    if(status===404)return out('introuvable',code&&de(msgs,code)?code:'introuvable');
     if(status===422){
       const raison=isObj(body)&&Object.hasOwn(RAISONS,body.raison)?body.raison:'format';
-      return {ok:false,etat:'texte',code:code||'texte_refuse',raison,message:tr(msgs[code]||RAISONS[raison])};
+      return {ok:false,etat:'texte',code:code||'texte_refuse',raison,message:tr(de(msgs,code)||RAISONS[raison])};
     }
-    return {ok:false,etat:'refuse',code:code||'erreur',message:msg(code&&(msgs[code]||COMMUNS[code])?code:'erreur')};
+    return {ok:false,etat:'refuse',code:code||'erreur',message:msg(code&&(de(msgs,code)||de(COMMUNS,code))?code:'erreur')};
   }
   /* ---------- reconnaissance (GET /profil/moi : profil.fondateur, mercisRecus, gardien) ----------
      {ouvert:false} si la réponse ne dit pas exactement ouvert:true ou s'il n'y a pas de profil. mercisRecus : entier ou null

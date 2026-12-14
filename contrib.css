@@ -26,8 +26,8 @@
 .ct-card{min-width:0;padding:14px 14px 8px;border:1px solid var(--t-line);border-radius:18px;background:var(--t-card)}
 .ct-txt{margin:0;font:400 16px/1.45 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
 .ct-foot{display:grid;gap:2px;margin-top:10px}
-.ct-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.ct-av{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--t-main) var(--ct-mix,50%),var(--t-sun));color:var(--t-on-main);font:800 13px/1 var(--body)}
+.ct-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;min-width:0}
+.ct-av{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--t-main) var(--ct-mix,50%),var(--t-bright));color:var(--t-on-main);font:800 13px/1 var(--body)}
 .ct-av svg{width:15px;height:15px}
 .ct-who{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 13px/1.2 var(--body);color:var(--t-ink)}
 .ct-who b{font-weight:700;overflow-wrap:anywhere}
@@ -62,7 +62,7 @@
 .ct-mine-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:10px 12px;border-radius:14px;background:var(--ui-wash,var(--t-wash))}
 .ct-mine-row p{margin:0;font:400 15px/1.4 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
 .ct-mine-row small{grid-column:1/-1;font:500 13px/1.35 var(--body);color:var(--t-ink2)}
-.ct-drop{grid-column:1/-1;justify-self:start;min-height:36px;margin:0 0 -6px;padding:0;border:0;background:none;color:var(--t-main);font:700 14px/1 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ct-drop{grid-column:1/-1;justify-self:start;min-height:40px;margin:0 0 -8px;padding:0;border:0;background:none;color:var(--t-main);font:700 14px/1 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ct-state{padding:5px 9px;border-radius:999px;background:var(--t-card);color:var(--t-ink);font:700 13px/1.1 var(--body);white-space:nowrap}
 .ct-state.is-attente{background:color-mix(in srgb,var(--t-sun) 26%,var(--t-card))}
 .ct-state.is-refuse,.ct-state.is-masque{background:color-mix(in srgb,var(--t-danger) 12%,var(--t-card))}

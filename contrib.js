@@ -35,7 +35,7 @@
   async function raw(method,path,body){
     if(NATIVE){
       try{return {status:200,data:await MOB.account.request(path,{method,body})};}
-      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code}:null};}
+      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{})}:null};}
     }
     try{
       const opts={method,credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json','x-ob-csrf':'1'},body:body===undefined?undefined:JSON.stringify(body)};
@@ -50,10 +50,18 @@
     if(r.status===401){const k=await raw('POST','/auth/refresh',{});if(k.status>=200&&k.status<300)r=await raw(method,path,body);}
     return r;
   }
-  let etatP=null;
+  /* L’état du service : demandé une fois par visite. Seule une panne passagère (pas de réseau, trop de demandes, erreur du
+     serveur) n’est pas retenue : nouvel essai à la prochaine fiche, au plus une fois par minute. */
+  const passager=s=>s===0||s===429||(s>=500&&s!==503);
+  let etatP=null,etatApres=0;
   function etat(){
-    etatP??=possible()?raw('GET','/apports/etat').then(r=>M.lireEtat(r.status===200?r.data:null),()=>({ouvert:false})):Promise.resolve({ouvert:false});
-    return etatP;
+    if(!possible())return Promise.resolve({ouvert:false});
+    if(etatP)return etatP;
+    if(Date.now()<etatApres)return Promise.resolve({ouvert:false});
+    return etatP=raw('GET','/apports/etat').then(r=>{
+      if(passager(r.status)){etatP=null;etatApres=Date.now()+60000;}
+      return M.lireEtat(r.status===200?r.data:null);
+    });
   }
 
   /* ---------- pictogrammes (trait, couleur du texte) ---------- */
@@ -104,8 +112,20 @@
     return `<div class="ct-mine"><h4 ${NO}>${esc(L('tesAjouts'))}</h4>${l.map(a=>{const e=M.etatAffiche(a,o());
       return `<div class="ct-mine-row" data-ct-mien="${esc(a.id)}"><p ${NO}>${esc(a.texte)}</p><span class="ct-state is-${esc(e.etat)}" ${NO}>${esc(e.libelle)}</span>${e.detail&&e.etat==='refuse'?`<small ${NO}>${esc(e.detail)}</small>`:''}<button type="button" class="ct-drop" data-ct-drop ${NO}>${esc(L('retirer'))}</button></div>`;}).join('')}</div>`;
   }
+  /* Redessiner sans perdre le focus : le bouton équivalent (même carte, même geste) le reprend. */
+  const GESTES=['data-ct-merci','data-ct-more','data-ct-drop','data-ct-next','data-ct-open'];
   function render(){
     const n=noeud();if(!n||!cur)return;
+    const actif=typeof n.contains==='function'&&n.contains(document.activeElement)?document.activeElement:null;
+    const id=actif&&(actif.closest('[data-ct-id]')?.dataset.ctId||actif.closest('[data-ct-mien]')?.dataset.ctMien)||null;
+    const geste=actif?GESTES.find(g=>actif.hasAttribute(g)):null;
+    dessiner(n);
+    if(!actif||n.hidden)return;
+    const zone=id&&/^c_[a-z0-9]{16,32}$/.test(id)?(n.querySelector(`[data-ct-id="${id}"]`)||n.querySelector(`[data-ct-mien="${id}"]`)):n;
+    const cible=(zone&&geste&&zone.querySelector(`[${geste}]`))||(zone&&zone!==n&&zone.querySelector('button'))||n.querySelector('.ct-add,.ct-btn');
+    try{cible?.focus({preventScroll:true});}catch(_){}
+  }
+  function dessiner(n){
     const v=M.vue(cur.lect,o({masques:[...masques]}));
     if(v.etat==='ferme'){n.innerHTML='';n.hidden=true;return;}
     n.hidden=false;
@@ -133,6 +153,7 @@
     const r=await raw('GET','/apports?spot='+encodeURIComponent(spot));
     if(!cur||cur.spot!==spot)return;
     cur.lect=M.lireListe(r.status===200?r.data:null,spot);
+    cur.echec=passager(r.status);
     render();
     if(cur.lect.ouvert&&(suivi()||window.OceanAccount?.state?.().linked))chargerMiens(spot);
   }
@@ -148,17 +169,22 @@
     let n=noeud();
     if(!n){n=document.createElement('div');n.id='spotApports';n.hidden=true;}
     if(n.parentNode!==box||box.firstChild!==n)box.prepend(n);
-    if(cur&&cur.spot===id)return render();
-    cur={spot:id,lect:{ouvert:false},miens:[]};
+    /* Même fiche rouverte : rien à redemander, sauf après une panne passagère. */
+    if(cur&&cur.spot===id&&!cur.echec)return render();
+    cur={spot:id,lect:{ouvert:false},miens:[],echec:false};
     n.innerHTML='';n.hidden=true;
     if(!possible())return;
     const e=await etat();
-    if(!e.ouvert||!cur||cur.spot!==id)return;
+    if(!cur||cur.spot!==id)return;
+    if(!e.ouvert){cur.echec=!etatP;return;}
     charger(id);
   }
 
   /* ---------- feuilles (cadre de la feuille d’avis : avis.css) ---------- */
   let wrap=null,opener=null;
+  /* Texte commencé puis feuille fermée (geste de travers, connexion du compte) : gardé EN MÉMOIRE seulement, pour ce spot
+     et ce formulaire, jusqu’à l’envoi ou au rechargement de la page. */
+  let brouillon=null;
   function frame(html){
     const from=document.activeElement;
     fermer(true);
@@ -185,8 +211,10 @@
   function fermer(vite){
     const w=wrap;if(!w)return;
     wrap=null;
+    try{w.garde?.();}catch(_){}
     if(vite||reduced())w.remove();else{w.classList.remove('open');setTimeout(()=>w.remove(),260);}
-    if(!vite)try{opener?.focus?.({preventScroll:true});}catch(_){}
+    /* Le bouton d’origine a pu être redessiné entre-temps : à défaut, le bouton « Contribuer » de la section. */
+    if(!vite)try{(opener&&opener.isConnected?opener:$('#spotApports .ct-add,#spotApports .ct-btn'))?.focus?.({preventScroll:true});}catch(_){}
   }
   /* Choix uniques : boutons radio, flèches du clavier. */
   function radios(group,onPick){
@@ -217,27 +245,34 @@
   }
   /* Le formulaire. Le texte reste dans la feuille tant que l’envoi n’a pas réussi. */
   function ouvrirFormulaire(spot,type){
-    const f=M.formulaire(type,o()),st={id:M.nouvelId(octets),rubrique:null,nature:'ajout',origine:null};
-    const chips=(nom,choix,val)=>`<div class="avis-chips" role="radiogroup" data-ct-g="${nom}">${choix.map((c,i)=>radio(c.v,esc(c.libelle),c.v===val,{tab:val==null&&i===0})).join('')}</div>`;
+    const f=M.formulaire(type,o());
+    const b=brouillon&&brouillon.spot===spot&&brouillon.type===f.type?brouillon:null;
+    const st={id:M.nouvelId(octets),rubrique:b?b.rubrique:null,nature:b?b.nature:'ajout',origine:b?b.origine:null};
+    const chips=(nom,question,choix,val)=>`<div class="avis-chips" role="radiogroup" aria-label="${esc(question)}" data-ct-g="${nom}">${choix.map((c,i)=>radio(c.v,esc(c.libelle),c.v===val,{tab:val==null&&i===0})).join('')}</div>`;
     const w=frame(`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(f.titre)}</h2><p class="avis-spot" ${NO}>${esc(nomSpot(spot))}</p>
       <form class="avis-form ct-form" novalidate>
-        ${f.rubriques?`<fieldset class="avis-set"><legend ${NO}>${esc(f.rubriques.question)}</legend>${chips('rubrique',f.rubriques.choix,null)}<p class="avis-err" data-err="rubrique" hidden ${NO}></p></fieldset>
-        <div class="ct-seg" role="radiogroup" data-ct-g="nature">${f.natures.map(c=>radio(c.v,esc(c.libelle),c.v===st.nature)).join('')}</div>`:''}
+        ${f.rubriques?`<fieldset class="avis-set"><legend ${NO}>${esc(f.rubriques.question)}</legend>${chips('rubrique',f.rubriques.question,f.rubriques.choix,st.rubrique)}<p class="avis-err" role="alert" data-err="rubrique" hidden ${NO}></p></fieldset>
+        <div class="ct-seg" role="radiogroup" aria-label="${esc(f.titre)}" data-ct-g="nature">${f.natures.map(c=>radio(c.v,esc(c.libelle),c.v===st.nature)).join('')}</div>`:''}
         <label class="avis-l" for="ctTexte" ${NO}>${esc(L('tonTexte'))}</label>
-        <textarea id="ctTexte" name="texte" rows="4" maxlength="${f.texteMax*2}" placeholder="${esc(f.placeholder.ajout)}" ${f.rubriques?'':'data-ct-first'} ${NO}></textarea>
-        <div class="avis-under"><p class="avis-err" data-err="texte" hidden ${NO}></p><span class="avis-count" ${NO}>0 / ${f.texteMax}</span></div>
-        <fieldset class="avis-set"><legend ${NO}>${esc(f.origines.question)}${f.origines.obligatoire?'':` <small>${esc(L('facultatif'))}</small>`}</legend>${chips('origine',f.origines.choix,null)}<p class="avis-err" data-err="origine" hidden ${NO}></p></fieldset>
+        <textarea id="ctTexte" name="texte" rows="4" maxlength="${f.texteMax*2}" aria-describedby="ctTexteErr" placeholder="${esc(st.nature==='correction'?f.placeholder.correction:f.placeholder.ajout)}" ${f.rubriques?'':'data-ct-first'} ${NO}></textarea>
+        <div class="avis-under"><p class="avis-err" role="alert" id="ctTexteErr" data-err="texte" hidden ${NO}></p><span class="avis-count" ${NO}>0 / ${f.texteMax}</span></div>
+        <fieldset class="avis-set"><legend ${NO}>${esc(f.origines.question)}${f.origines.obligatoire?'':` <small>${esc(L('facultatif'))}</small>`}</legend>${chips('origine',f.origines.question,f.origines.choix,st.origine)}<p class="avis-err" role="alert" data-err="origine" hidden ${NO}></p></fieldset>
         <label class="ct-sign"><input type="checkbox" name="signe"><span ${NO}>${esc(f.signer)}</span></label>
         <div class="avis-alert" role="alert" hidden></div>
         <button type="submit" class="avis-send" ${NO}>${esc(f.envoyer)}</button>
         <p class="avis-fine ct-fine" ${NO}>${IC.check}<span>${esc(f.relu)} ${esc(f.regles)}</span></p>
       </form>`);
     const form=$('form',w),ta=$('textarea',form),count=$('.avis-count',form);
-    const err=(nom,msg)=>{const el=$(`[data-err="${nom}"]`,form);if(el){el.hidden=!msg;el.textContent=msg||'';}};
+    const err=(nom,msg)=>{const el=$(`[data-err="${nom}"]`,form);if(el){el.hidden=!msg;el.textContent=msg||'';}
+      if(nom==='texte'){if(msg)ta.setAttribute('aria-invalid','true');else ta.removeAttribute('aria-invalid');}};
+    if(b){ta.value=b.texte;$('[name=signe]',form).checked=b.signe;}
+    brouillon=null;
+    w.garde=()=>{brouillon=ta.value.trim()?{spot,type:f.type,texte:ta.value,rubrique:st.rubrique,nature:st.nature,origine:st.origine,signe:$('[name=signe]',form).checked}:null;};
     $$('[data-ct-g]',form).forEach(g=>radios(g,v=>{st[g.dataset.ctG]=v;err(g.dataset.ctG,'');
       if(g.dataset.ctG==='nature')ta.placeholder=v==='correction'?f.placeholder.correction:f.placeholder.ajout;}));
     const compte=()=>{const n=[...ta.value.trim()].length;count.textContent=n+' / '+f.texteMax;count.classList.toggle('is-over',n>f.texteMax);};
     ta.addEventListener('input',()=>{compte();err('texte','');});
+    compte();
     form.addEventListener('submit',async e=>{
       e.preventDefault();
       const btn=$('.avis-send',form),box=$('.avis-alert',form);if(btn.disabled)return;
@@ -254,15 +289,20 @@
       const r=await api('POST','/apports',c.corps),i=M.issue(r.status,r.data,o());
       if(i.ok&&M.lireEnvoi(r.data)){
         try{localStorage.setItem('ob_apports_miens','1');}catch(_){}
-        ouvrirMerci(f);if(cur&&cur.spot===spot)chargerMiens(spot);return;
+        w.garde=null;brouillon=null;
+        /* Feuille fermée pendant l’envoi : pas de fenêtre qui surgit, une ligne suffit. */
+        if(wrap===w)ouvrirMerci(f);else dire(f.envoye.titre);
+        if(cur&&cur.spot===spot)chargerMiens(spot);return;
       }
       btn.disabled=false;btn.textContent=label;
       if(i.etat==='ferme'){fermer();etatP=null;if(cur){cur.lect={ouvert:false};render();}return;}
       if(i.etat==='texte'){err('texte',i.message);ta.focus();return;}
-      box.innerHTML=`<p>${esc(i.ok?M.issue(0,null,o()).message:i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte>${esc(L('connecter'))}</button>`:''}`;
+      /* Réponse reçue mais illisible : l’ajout est peut-être arrivé ; renvoyer est sans risque (même identifiant). */
+      box.innerHTML=`<p>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte>${esc(L('connecter'))}</button>`:''}`;
       box.hidden=false;
     });
-    w.addEventListener('click',e=>{if(e.target.closest('[data-ct-compte]')){try{window.OceanAccount.open();}catch(_){}}});
+    /* La feuille du compte s’ouvre à la place de celle-ci (jamais deux feuilles) ; le texte attend dans le brouillon. */
+    w.addEventListener('click',e=>{if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}}});
   }
   function ouvrirMerci(f){
     frame(`<div class="avis-merci"><img src="assets/poulpy/adulte/voyageur.webp" alt="" width="96" height="96" decoding="async">
@@ -276,7 +316,7 @@
         <div class="avis-alert" role="alert" hidden></div>
         <button type="button" class="avis-btn" data-ct-retirer data-ct-first ${NO}>${esc(L('retirer'))}</button><button type="button" class="avis-later" data-ct-close ${NO}>${esc(L('annuler'))}</button>`
       :`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('signalerTitre'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
-        <form class="avis-form" novalidate><div class="avis-choix" role="radiogroup">${M.MOTIFS.map((m,i)=>radio(m,esc(L('signal.'+m)),false,{tab:i===0,first:i===0})).join('')}</div>
+        <form class="avis-form" novalidate><div class="avis-choix" role="radiogroup" aria-labelledby="ctSheetT">${M.MOTIFS.map((m,i)=>radio(m,esc(L('signal.'+m)),false,{tab:i===0,first:i===0})).join('')}</div>
         <label class="avis-l" for="ctPrec" ${NO}>${esc(L('precision'))} <small>${esc(L('facultatif'))}</small></label><textarea id="ctPrec" rows="2" maxlength="300" ${NO}></textarea>
         <div class="avis-alert" role="alert" hidden></div>
         <button type="submit" class="avis-send" disabled ${NO}>${esc(L('signaler'))}</button></form>
@@ -294,13 +334,15 @@
     w.addEventListener('click',async e=>{
       if(e.target.closest('[data-ct-retirer]')){
         const r=await api('POST','/apports/retirer',M.corpsRetirer(a.id).corps),i=M.issue(r.status,r.data,o());
-        if(!i.ok)return echec(i);
+        /* Déjà retiré ailleurs (404) : c’est fait. */
+        if(!i.ok&&i.etat!=='introuvable')return echec(i);
         if(cur&&cur.spot===spot){cur.lect=M.sansApport(cur.lect,a.id);cur.miens=(cur.miens||[]).filter(x=>x.id!==a.id);render();}
         fermer();dire(L('retire'));
       }else if(e.target.closest('[data-ct-masquer]')){
         const r=await api('POST','/blocages',M.corpsMasquerAuteur(a.id).corps),i=M.issue(r.status,r.data,o());
         if(!i.ok)return echec(i);
-        masques.add(a.auteur.h);if(cur&&cur.spot===spot)render();
+        /* Le serveur retient le masque pour tous les ajouts de cet auteur : la liste est relue. */
+        masques.add(a.auteur.h);if(cur&&cur.spot===spot){render();charger(spot);}
         fermer();dire(L('auteurMasque'));
       }
     });
@@ -316,7 +358,7 @@
       const r=await raw('GET','/apports?spot='+encodeURIComponent(spot)+'&apres='+encodeURIComponent(cur.lect.suite));
       if(!cur||cur.spot!==spot)return;
       const page=M.lireListe(r.status===200?r.data:null,spot);
-      if(page.ouvert)cur.lect=M.ajouterPage(cur.lect,page);
+      if(page.ouvert)cur.lect=M.ajouterPage(cur.lect,page);else dire(M.issue(r.status===200?0:r.status,r.data,o()).message);
       render();return;
     }
     const mien=e.target.closest('[data-ct-drop]')?.closest('[data-ct-mien]');
