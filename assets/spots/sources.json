@@ -7323,6 +7323,19 @@
     "height": 960,
     "thumb": "assets/spots/thumbs/bonegi.webp"
   },
+  "kimbe": {
+    "file": "Kimbe Bay islands.jpg",
+    "src": "assets/spots/kimbe.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Kimbe_Bay_islands.jpg",
+    "author": "Kimbe",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Kimbe_Bay_islands.jpg/1280px-Kimbe_Bay_islands.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/kimbe.webp",
+    "caption": "L’île Restorf, dans la baie de Kimbe."
+  },
   "lalomanu": {
     "author": "amanderson2",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/East_view_with_fales_Taufua_Beach_Fales_Samoa.jpg/1920px-East_view_with_fales_Taufua_Beach_Fales_Samoa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -7983,6 +7996,19 @@
     "height": 853,
     "thumb": "assets/spots/thumbs/smithsreef.webp"
   },
+  "bloodybay": {
+    "file": "Reef3860 - Flickr - NOAA Photo Library.jpg",
+    "src": "assets/spots/bloodybay.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Reef3860_-_Flickr_-_NOAA_Photo_Library.jpg",
+    "author": "Twilight Zone Expedition Team 2007, NOAA",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Reef3860_-_Flickr_-_NOAA_Photo_Library.jpg/1280px-Reef3860_-_Flickr_-_NOAA_Photo_Library.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/bloodybay.webp",
+    "caption": "Une éponge baril géante sur le récif de Little Cayman."
+  },
   "losislotes": {
     "file": "La lobera.JPG",
     "src": "assets/spots/losislotes.webp",
@@ -8055,6 +8081,19 @@
     "height": 816,
     "thumb": "assets/spots/thumbs/eltunco.webp"
   },
+  "utila": {
+    "file": "Ginglymostoma cirratum utila.jpg",
+    "src": "assets/spots/utila.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ginglymostoma_cirratum_utila.jpg",
+    "author": "Ross Garner",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Ginglymostoma_cirratum_utila.jpg/1280px-Ginglymostoma_cirratum_utila.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/utila.webp",
+    "caption": "Un requin-nourrice sur le récif d’Utila."
+  },
   "maderas": {
     "file": "Playa Maderas, Nicaragua (Unsplash eJQlw7FifGE).jpg",
     "src": "assets/spots/maderas.webp",
@@ -8089,6 +8128,32 @@
     "width": 1280,
     "height": 721,
     "thumb": "assets/spots/thumbs/isladelcoco.webp"
+  },
+  "bahiasalinas": {
+    "file": "Bahia Salinas-Guanacaste.JPG",
+    "src": "assets/spots/bahiasalinas.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Bahia_Salinas-Guanacaste.JPG",
+    "author": "Guanacaste",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Bahia_Salinas-Guanacaste.JPG/1280px-Bahia_Salinas-Guanacaste.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/bahiasalinas.webp",
+    "caption": "La baie de Salinas et l’île Bolaños, au coucher du soleil."
+  },
+  "salsabrava": {
+    "file": "Limón Province, Puerto Viejo de Talamanca, Costa Rica - panoramio (6).jpg",
+    "src": "assets/spots/salsabrava.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Limón_Province,_Puerto_Viejo_de_Talamanca,_Costa_Rica_-_panoramio_(6).jpg",
+    "author": "hh oldman",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Lim%C3%B3n_Province%2C_Puerto_Viejo_de_Talamanca%2C_Costa_Rica_-_panoramio_%286%29.jpg/1280px-Lim%C3%B3n_Province%2C_Puerto_Viejo_de_Talamanca%2C_Costa_Rica_-_panoramio_%286%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/salsabrava.webp",
+    "caption": "La plage de Puerto Viejo de Talamanca, à deux pas du récif de Salsa Brava."
   },
   "santacatalina": {
     "file": "Surf La Mochila.jpg",
@@ -8161,6 +8226,19 @@
     "width": 1000,
     "height": 666,
     "thumb": "assets/spots/thumbs/crystalriver.webp"
+  },
+  "ginnie": {
+    "file": "Ginnie Springs-2.jpg",
+    "src": "assets/spots/ginnie.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Ginnie_Springs-2.jpg",
+    "author": "Mistoffeles",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Ginnie_Springs-2.jpg/1280px-Ginnie_Springs-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/ginnie.webp",
+    "caption": "La source de Ginnie Springs et son eau claire."
   },
   "scorpionanchorage": {
     "file": "Santa Cruz Island 6.jpg",
@@ -8258,6 +8336,19 @@
     "height": 688,
     "thumb": "assets/spots/thumbs/northbar.webp"
   },
+  "looekey": {
+    "file": "Elkhorn 02 Looe Key 2010.jpg",
+    "src": "assets/spots/looekey.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Elkhorn_02_Looe_Key_2010.jpg",
+    "author": "Jstuby",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Elkhorn_02_Looe_Key_2010.jpg/1280px-Elkhorn_02_Looe_Key_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/looekey.webp",
+    "caption": "Des coraux corne d’élan sur le récif de Looe Key."
+  },
   "drytortugas": {
     "file": "Fort-Jefferson Dry-Tortugas.jpg",
     "src": "assets/spots/drytortugas.webp",
@@ -8268,6 +8359,19 @@
     "width": 1200,
     "height": 796,
     "thumb": "assets/spots/thumbs/drytortugas.webp"
+  },
+  "southpadre": {
+    "file": "South Padre Island.jpg",
+    "src": "assets/spots/southpadre.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:South_Padre_Island.jpg",
+    "author": "Satx usa",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/South_Padre_Island.jpg/1280px-South_Padre_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 640,
+    "thumb": "assets/spots/thumbs/southpadre.webp",
+    "caption": "South Padre Island vue d’avion, entre la lagune et le golfe."
   },
   "sebastian": {
     "file": "Sebastian Inlet, Florida 001.jpg",
@@ -8280,6 +8384,45 @@
     "width": 1100,
     "height": 822,
     "thumb": "assets/spots/thumbs/sebastian.webp"
+  },
+  "blueheron": {
+    "file": "Haemulon plumierii 595163579.jpg",
+    "src": "assets/spots/blueheron.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Haemulon_plumierii_595163579.jpg",
+    "author": "Tom Field",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Haemulon_plumierii_595163579.jpg/1280px-Haemulon_plumierii_595163579.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 960,
+    "thumb": "assets/spots/thumbs/blueheron.webp",
+    "caption": "Un gorette blanc croisé en plongée au pont Blue Heron."
+  },
+  "resurrectionbay": {
+    "file": "Mount Mary across Resurrection Bay in Alaska.jpg",
+    "src": "assets/spots/resurrectionbay.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Mount_Mary_across_Resurrection_Bay_in_Alaska.jpg",
+    "author": "Jon Gudorf Photography",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Mount_Mary_across_Resurrection_Bay_in_Alaska.jpg/1280px-Mount_Mary_across_Resurrection_Bay_in_Alaska.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 976,
+    "thumb": "assets/spots/thumbs/resurrectionbay.webp",
+    "caption": "Le mont Mary, de l’autre côté de Resurrection Bay."
+  },
+  "tadoussac": {
+    "file": "2016-08 Tadoussac 12.jpg",
+    "src": "assets/spots/tadoussac.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:2016-08_Tadoussac_12.jpg",
+    "author": "0x010C",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/2016-08_Tadoussac_12.jpg/1280px-2016-08_Tadoussac_12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1280,
+    "height": 853,
+    "thumb": "assets/spots/thumbs/tadoussac.webp",
+    "caption": "La plage de Tadoussac, au bord du Saint-Laurent."
   },
   "grotto": {
     "file": "Bruce Peninsula National Park – The Grotto–Ontario (1).jpg",
