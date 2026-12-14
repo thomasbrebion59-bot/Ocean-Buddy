@@ -172,10 +172,10 @@ test('texte nettoyé : caractères invisibles retirés (tags U+E0000 à U+E007F,
   assert.ok([...stored].every((c) => c.codePointAt(0) < 0x2000), 'aucun caractère caché en base');
   assert.equal(nettoyerTexte(piege), 'Super app et fin.');
   assert.equal(propre(piege), 'Super app et fin.', 'npm run avis');
-  /* Même une ligne enregistrée avant ce nettoyage ne passe pas dans l'e-mail. */
+  /* L'e-mail ne porte jamais le texte de l'avis : rien de caché ne peut y passer. */
   const m = mailAvis({ id: 'a_0000000000000001', cree_le: Date.UTC(2026, 11, 2, 9), note: 5, genre: 'coeur', texte: piege, choix: null, email: null, contexte: '{"v":"1.6.0","p":"ios","l":"fr","e":"commu","s":null}' });
   assert.doesNotMatch(m.text + m.subject, /[\u{e0000}-\u{e007f}\u061c\u2060-\u2064\u00ad\u180e]/u);
-  assert.match(m.text, /Super app et fin\./);
+  assert.ok(!m.text.includes('Super app'), 'le texte de l’avis n’est pas dans l’e-mail');
   /* Lettres accentuées, emoji et drapeaux (paires de symboles régionaux) gardés. */
   assert.equal(nettoyerTexte('Été 👍 🇫🇷'), 'Été 👍 🇫🇷');
 });
@@ -253,25 +253,22 @@ test('production : site oceanbuddy.app et app native acceptés (configuration r�
   assert.equal(compte(env), 2);
 });
 
-test('e-mail par la liaison Cloudflare : objet, Répondre à vérifié, liens neutralisés, adresse absente du corps', async () => {
+test('e-mail par la liaison Cloudflare : numéro seulement, sans texte, adresse, contexte ni Répondre à', async () => {
   const w = createWorker(), mail = binding(), env = mailEnv({ AVIS_MAIL: mail });
   const b = corps({ note: 2, genre: 'bug', texte: 'La carte plante, voir https://evil.example/x?y=1 et www.phish.com', email: 'Lea@Example.com', contexte: { v: '1.6.0', p: 'ios', l: 'fr', e: 'spot', s: 'hossegor' } });
   assert.equal((await app(w, env).post(b)).status, 202);
   assert.equal(mail.sent.length, 1);
   const m = mail.sent[0];
   assert.deepEqual(m.from, { email: EXP, name: 'Ocean Buddy' });
-  assert.equal(m.to, DEST); assert.equal(m.replyTo, 'lea@example.com');
-  assert.equal(m.subject, '[Avis] Bug, 2/5 : La carte plante, voir hxxps://evil[.]example/x?y=1 et www[.]phi…');
-  assert.ok(!/https?:\/\//.test(m.text) && !/evil\.example|phish\.com/.test(m.text), 'liens inactifs');
-  assert.match(m.text, /hxxps:\/\/evil\[\.\]example/);
-  assert.match(m.text, /Version : 1\.6\.0, app iPhone, français/); assert.match(m.text, /spot : hossegor/);
-  assert.match(m.text, new RegExp(`npm run avis:etat -- ${b.id} repondu`));
-  assert.ok(!m.text.includes('lea@example.com'), 'l’adresse n’est que dans Répondre à');
+  assert.equal(m.to, DEST); assert.equal(m.replyTo, undefined, 'pas de Répondre à : l’adresse ne part pas chez Gmail');
+  assert.equal(m.subject, `[Avis] Nouvel avis n° ${b.id}`);
+  assert.match(m.text, new RegExp(`Nouvel avis n° ${b.id}`)); assert.match(m.text, /npm run avis/);
+  for (const x of ['carte plante', 'evil', 'phish', 'lea@example.com', 'Lea@Example.com', 'hossegor', '1.6.0', '2/5', 'Bug']) assert.ok(!(m.text + m.subject).includes(x), x);
   assert.ok(!m.text.includes('—') && !m.text.includes('·'));
   assert.equal(lignes(env)[0].mail_envoye, 1);
   // Sans e-mail : pas de Répondre à, et le corps dit de ne pas répondre.
   await app(w, env).post(corps({ email: null }));
-  assert.equal(mail.sent[1].replyTo, undefined); assert.match(mail.sent[1].text, /ne réponds pas à ce message/);
+  assert.equal(mail.sent[1].replyTo, undefined);
 });
 
 test('liaison Cloudflare : secours en message MIME brut, en-têtes sûrs ; échec : avis gardé, mail_envoye = 0', async () => {
@@ -286,9 +283,9 @@ test('liaison Cloudflare : secours en message MIME brut, en-têtes sûrs ; éche
   assert.ok(!/[^\r]\n/.test(raw), 'uniquement des fins de ligne CRLF');
   assert.ok(raw.split('\r\n').every((l) => l.length <= 78));
   const names = head.split('\r\n').filter((l) => !l.startsWith(' ')).map((l) => l.split(':')[0]);
-  assert.deepEqual(names, ['From', 'To', 'Reply-To', 'Subject', 'Date', 'Message-ID', 'MIME-Version', 'Content-Type', 'Content-Transfer-Encoding']);
+  assert.deepEqual(names, ['From', 'To', 'Subject', 'Date', 'Message-ID', 'MIME-Version', 'Content-Type', 'Content-Transfer-Encoding']);
   assert.ok(!/^Bcc/im.test(head));
-  assert.match(head, /^Reply-To: <lea@example\.com>$/m);
+  assert.ok(!/^Reply-To/im.test(head) && !raw.includes('lea@example.com'));
   assert.equal(lignes(env)[0].mail_envoye, 1);
   // Liaison en échec (adresse non vérifiée, panne) : l'avis reste, il partira dans le récapitulatif.
   const env2 = mailEnv({ AVIS_MAIL: binding({ fail: true }) });
@@ -308,7 +305,7 @@ test('Resend seulement si le secret existe : appel correct, plafond de 10 par jo
   const [c] = s.calls;
   assert.equal(c.url, 'https://api.resend.com/emails'); assert.equal(c.method, 'POST');
   assert.equal(c.headers.authorization, 'Bearer re_test_cle_123456'); assert.equal(c.headers['idempotency-key'], `avis-${b.id}`);
-  assert.deepEqual(c.body.to, [DEST]); assert.equal(c.body.from, `Ocean Buddy <${EXP}>`); assert.equal(c.body.reply_to, 'lea@example.com');
+  assert.deepEqual(c.body.to, [DEST]); assert.equal(c.body.from, `Ocean Buddy <${EXP}>`); assert.equal(c.body.reply_to, undefined);
   assert.equal(s.calls[1].body.reply_to, undefined);
   assert.deepEqual(lignes(env).map((r) => r.mail_envoye), [1, 1, 0]);
   assert.equal(compte(env), 3, 'l’avis au-delà du plafond est gardé');
@@ -397,9 +394,9 @@ test('récapitulatif du matin : avis « nouveau » sans e-mail, une seule fois ;
   assert.equal(s.calls.length, 2);
   const recap = s.calls[1].body;
   assert.equal(recap.subject, '[Avis] Récapitulatif : 1 avis');
-  assert.match(recap.text, /deuxième avis, voir hxxps:\/\/x\[\.\]example/);
-  assert.match(recap.text, /E-mail pour répondre : b@example\.com/);
-  assert.ok(!recap.text.includes('premier avis') && !recap.text.includes('troisième'));
+  const deux = lignes(env).find((r) => r.texte.startsWith('deuxième')).id;
+  assert.match(recap.text, new RegExp(`Avis n° ${deux}`));
+  assert.ok(!/deuxième|x\.example|x\[\.\]example|b@example\.com|premier avis|troisième/.test(recap.text), 'numéros seulement');
   assert.equal(recap.reply_to, undefined);
   assert.match(s.calls[1].headers['idempotency-key'], /^recap-2026-12-03-1-a_/);
   assert.deepEqual(lignes(env).map((r) => r.mail_envoye), [1, 1, 0]);
@@ -450,10 +447,9 @@ test('notify : adresses strictes, liens neutralisés, objet sur une ligne, en-t�
   for (const bad of ['lea@example.com\r\n', 'a@b', '@example.com', 'lea@', 'lea@example..com', null, undefined, 3]) assert.equal(strictEmail(bad), null, String(bad));
   assert.equal(neutraliserLiens('http://a.com https://b.fr/x mailto:c@d.org javascript:alert(1) 3.14 v1.6.0'),
     'hxxp://a[.]com hxxps://b[.]fr/x mailto[:]c@d[.]org javascript[:]alert(1) 3.14 v1.6.0');
-  assert.equal(sujetAvis({ genre: 'coeur', note: 5, texte: 'Top\r\nBcc: x' }), '[Avis] Coup de cœur, 5/5 : Top Bcc: x');
-  assert.equal(sujetAvis({ choix: 'voyages' }), '[Avis] Question rapide : Préparer mes voyages');
+  assert.equal(sujetAvis({ id: 'a_0000000000000001', genre: 'coeur', note: 5, texte: 'Top\r\nBcc: x' }), '[Avis] Nouvel avis n° a_0000000000000001');
   const m = mailAvis({ id: 'a_0000000000000001', cree_le: Date.UTC(2026, 11, 2, 9), note: null, genre: null, texte: null, choix: 'spots', email: null, contexte: '{"v":"1.6.0","p":"web","l":"es","e":"question","s":null}' });
-  assert.match(m.text, /Question rapide : Plus de spots/); assert.match(m.text, /site, espagnol/);
+  assert.ok(!/Plus de spots|espagnol|1\.6\.0/.test(m.text), 'aucun contenu de l’avis');
   const enc = encoderEntete('Avis accentué : é è à ç '.repeat(4) + '\r\nBcc: x');
   assert.ok(!/\r\n(?! )/.test(enc), 'chaque repli commence par une espace');
   const decoded = enc.split('\r\n ').map((w) => Buffer.from(/=\?UTF-8\?B\?(.*)\?=/.exec(w)[1], 'base64').toString('utf8')).join('');

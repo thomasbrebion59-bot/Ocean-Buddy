@@ -5,6 +5,14 @@
 //   jetons rendus dans le corps (client:"native") puis gardés dans le Trousseau iOS, envoyés en Authorization: Bearer.
 // - Limites de débit partout (Durable Object Guard), journaux sans donnée personnelle, échec fermé si mal configuré.
 // - Avis sur l'app : POST /api/v1/avis (src/avis.js, src/notify.js), anonyme, jamais rattaché à un compte.
+// - « Ils y étaient » (retours des membres sur les spots, photos, profil public, modération) : src/retours.js,
+//   contrat RETOURS-CONTRAT.md, fermé par défaut (RETOURS_OUVERTS).
+// - Connecteur pour les agents (serveur MCP en lecture seule, POST /api/v1/mcp) : src/mcp.js, fermé par défaut (MCP_OUVERT).
+// - Étape 2 de la communauté (contrat TRIBU-CONTRAT.md), trois services FERMÉS par défaut : questions à ceux qui y étaient
+//   (src/questions.js, QUESTIONS_OUVERTES), pépites et spots secrets (src/pepites.js, PEPITES_OUVERTES), tribus de voyage
+//   (src/tribus.js, TRIBUS_OUVERTES). Jamais dans le connecteur MCP.
+// - DSA : exposé des motifs de chaque décision de modération (art. 17) et suivi des signalements faits avec un compte (art. 16) :
+//   src/motifs.js, migration 0006 ; GET /api/v1/decisions, POST /api/v1/decisions/lues, GET /api/v1/signalements.
 // Règles : ~/Projects/REGLES-SECURITE-COMPTES.md ; plan : Ocean-Buddy-orga-docs/comptes/PLAN-COMPTE.md.
 
 import Model from "../../../account-sync-model.js";
@@ -12,12 +20,24 @@ import { verifyJwt, authTime, JwtError } from "./jwt.js";
 import { supabaseIdentity, devIdentity, IdpError } from "./identity.js";
 import { supabaseKeepAlive } from "./keepalive.js";
 import { routeAvis, avisNuit, erreurAvis } from "./avis.js";
+import { routesRetours, instructionsSuppression, exportRetours, retoursNuit, effacerPhotosR2 } from "./retours.js";
+import { routesMcp } from "./mcp.js";
+import { configCommunaute, tablesCommunaute } from "./communaute.js";
+import { routesQuestions } from "./questions.js";
+import { routesPepites, recalculerGardien, gardienDe, mercisPepitesRecus } from "./pepites.js";
+import { routesTribus } from "./tribus.js";
+import { routesVerdicts, rafraichirVerdicts, CRON_VERDICTS } from "./verdicts.js";
+import { aModererCommunaute, fileCommunaute, deciderCommunaute } from "./communaute-moderation.js";
+import { instructionsSuppressionCommunaute, exportCommunaute, communauteNuit, auteurContenu, gardienSpots } from "./communaute-compte.js";
+import { routesMotifs, instructionsSuppressionMotifs, exportMotifs, motifsNuit } from "./motifs.js";
+import { envoyerMail, mailIdentitesEchec } from "./notify.js";
 export { Guard } from "./guard.js";
 
 const M = Model;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 const REAUTH_SECONDS = 600;
 const TOMBSTONE_DAYS = 90;
+const IDENTITY_MAX_ATTEMPTS = 20; // privacy.html : « un nouvel essai a lieu chaque nuit, 20 fois au plus »
 const PULL_PAGE = 500;
 const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 
@@ -202,6 +222,12 @@ async function requireUser(ctx) {
   if (!token) throw new HttpError(401, "unauthenticated");
   const claims = await verifyAccess(ctx, token);
   return { claims, sub: claims.sub, token };
+}
+/** Compte facultatif (ex. signaler un retour) : sans jeton, null ; avec un jeton, il doit être valide. */
+async function optionalUser(ctx) {
+  const hasBearer = /^Bearer /.test(ctx.request.headers.get("authorization") ?? "");
+  if (!hasBearer && !readCookie(ctx.request, cookieNames(ctx.cfg).at)) return null;
+  return requireUser(ctx);
 }
 async function ensureAccount(ctx, sub) {
   await ctx.env.DB.prepare("INSERT INTO accounts (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(sub, ctx.now()).run();
@@ -460,6 +486,12 @@ async function exportData(ctx) {
     account: { email: typeof u.claims.email === "string" ? u.claims.email : null, createdAt: new Date(a.created_at).toISOString() },
     consent: a.consent_version ? { version: a.consent_version, at: new Date(a.consent_at).toISOString() } : null,
     items: results.map((r) => ({ kind: r.kind, id: r.item_id, data: JSON.parse(r.data), updatedAt: new Date(r.updated_at).toISOString() })),
+    // « Ils y étaient » : profil public, retours, photos (sans les fichiers), mercis, signalements, auteurs masqués.
+    retours: await exportRetours(ctx.env.DB, u.sub),
+    // Étape 2 : questions, réponses, pépites (avec position, sans les fichiers), demandes, alertes, tribus (sans les autres membres).
+    communaute: await exportCommunaute(ctx.env.DB, u.sub),
+    // DSA : exposés des décisions qui me visent, et suivi de mes signalements (null sans la migration 0006).
+    moderation: await exportMotifs(ctx.env.DB, u.sub),
   };
   return json(200, body, { "content-disposition": 'attachment; filename="ocean-buddy-export.json"' });
 }
@@ -471,11 +503,18 @@ async function deleteAccount(ctx) {
   if (authTime(u.claims) < Math.floor(ctx.now() / 1000) - REAUTH_SECONDS) throw new HttpError(403, "reauth_required");
   const db = ctx.env.DB;
   await db.batch([
+    // Exposés des motifs et suivis de signalements (src/motifs.js, migration 0006).
+    ...(await instructionsSuppressionMotifs(db, u.sub)),
+    // Questions, pépites et secrets, tribus (rôle transmis, tribu restée seule effacée) : même lot (src/communaute-compte.js).
+    ...(await instructionsSuppressionCommunaute(db, u.sub, ctx.now())),
+    // Retours, photos, mercis, signalements, blocages, profil public : effacés dans le même lot (src/retours.js).
+    ...(await instructionsSuppression(db, u.sub, ctx.now())),
     db.prepare("DELETE FROM sync_items WHERE user_id = ?1").bind(u.sub),
     db.prepare("DELETE FROM apple_credentials WHERE user_id = ?1").bind(u.sub),
     db.prepare("DELETE FROM accounts WHERE user_id = ?1").bind(u.sub),
     db.prepare("INSERT INTO identity_deletions (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(u.sub, ctx.now()),
   ]);
+  await effacerPhotosR2(ctx.env, ctx.now, logEvent); // fichiers des photos dans R2 (sinon repris la nuit)
   let identity = "done";
   try {
     await ctx.cfg.idp.deleteUser(u.sub);
@@ -489,6 +528,23 @@ async function deleteAccount(ctx) {
 
 // Avis sur l'app (src/avis.js) : anonyme, jamais rattaché à un compte ; réponses {ok, error}.
 const avisPost = routeAvis({ json, limit, guardCall, readBody, HttpError, logEvent });
+// Étape 2 branchée sur les retours : file de modération commune, Gardien du spot, masques, profil ouvert aussi pour les tribus.
+const COMMUNAUTE = {
+  aModerer: aModererCommunaute,
+  file: fileCommunaute,
+  decider: (ctx, body) => deciderCommunaute(ctx, body, { json, HttpError, logEvent }),
+  recalculerGardien: async (db, spot, now) => { if (await tablesCommunaute(db)) await recalculerGardien(db, spot, now); },
+  gardienDe: async (db, spot) => ((await tablesCommunaute(db)) ? gardienDe(db, spot) : undefined),
+  gardienSpots,
+  mercisPepitesRecus,
+  tribusOuvertes: (env) => configCommunaute(env).tribus,
+  auteurContenu,
+};
+const OUTILS = { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket };
+// Retours des membres sur les spots (src/retours.js) : réponses {error} classiques, avec {raison} en plus pour certains refus.
+const RETOURS = routesRetours({ ...OUTILS, communaute: COMMUNAUTE });
+// Connecteur pour les agents (src/mcp.js, docs/agents/CONNECTEUR-MCP.md) : lecture seule, sans compte, fermé par défaut (MCP_OUVERT).
+const MCP = routesMcp({ json, limit, HttpError, logEvent, lireRetoursRoute: RETOURS["GET /api/v1/retours"][1] });
 
 const ROUTES = {
   "GET /api/v1/health": ["health", async (ctx) => json(200, { ok: true, mode: ctx.cfg.dev ? "essai-local" : "production" }), { csrf: false }],
@@ -506,6 +562,15 @@ const ROUTES = {
   "GET /api/v1/account/export": ["export", exportData, { csrf: false }],
   "DELETE /api/v1/account": ["account_delete", deleteAccount],
   "POST /api/v1/avis": ["avis", avisPost, { okField: true }],
+  ...RETOURS,
+  ...MCP,
+  ...routesQuestions(OUTILS),
+  ...routesPepites(OUTILS),
+  ...routesTribus(OUTILS),
+  // DSA : exposé des motifs des décisions qui me visent (art. 17), suivi de mes signalements (art. 16) : src/motifs.js.
+  ...routesMotifs(OUTILS),
+  // Verdicts de tous les spots (src/verdicts.js, VERDICTS-CONTRAT.md) : lecture seule, sans compte, fermé par défaut (VERDICTS_OUVERTS).
+  ...routesVerdicts({ json, HttpError }),
 };
 
 /** Origines : liste fermée. Requêtes qui modifient : en-tête X-OB-CSRF + Origin autorisée, sauf app native (Bearer, sans Origin web). */
@@ -558,7 +623,7 @@ export function createWorker(overrides = {}) {
         if (!origin || !ctx.cfg.origins.includes(origin)) throw new HttpError(403, "forbidden_origin");
         response = new Response(null, {
           status: 204,
-          headers: { ...BASE_HEADERS, ...corsHeaders(ctx), "access-control-allow-methods": "GET, POST, DELETE", "access-control-allow-headers": "content-type, x-ob-csrf", "access-control-max-age": "600" },
+          headers: { ...BASE_HEADERS, ...corsHeaders(ctx), "access-control-allow-methods": "GET, POST, PUT, DELETE", "access-control-allow-headers": "content-type, x-ob-csrf", "access-control-max-age": "600" },
         });
       } else {
         const entry = ROUTES[`${request.method} ${url.pathname}`];
@@ -573,7 +638,7 @@ export function createWorker(overrides = {}) {
       const err = e instanceof HttpError ? e : new HttpError(500, "internal");
       if (!(e instanceof HttpError)) console.error(JSON.stringify({ evt: "error", route, kind: e?.name ?? "Error" }));
       reason = err.code;
-      response = json(err.status, opts.okField ? { ok: false, error: erreurAvis(err.code) } : { error: err.code }, err.headers);
+      response = json(err.status, opts.okField ? { ok: false, error: erreurAvis(err.code) } : { error: err.code, ...(err.extra ?? {}) }, err.headers);
       withCookies(response, err.cookies ?? []);
     }
     if (ctx.cfg) for (const [k, v] of Object.entries(corsHeaders(ctx))) response.headers.set(k, v);
@@ -601,20 +666,50 @@ export function createWorker(overrides = {}) {
     }
   }
 
-  /** Tâche planifiée : maintien de Supabase, reprend les suppressions d'identité en attente, purge les suppressions de plus de 90 jours,
-   *  puis les avis (effacement à 12 mois, e-mails à 90 jours ou « repondu », récapitulatif) sans jamais bloquer le reste. */
+  /** Suppressions d'identité abandonnées après 20 échecs : Thomas est prévenu UNE fois par e-mail (src/notify.js, le nombre
+   *  seulement, aucun identifiant), puis la ligne est marquée (alerte_le, migration 0006) et GARDÉE : les identifiants sont
+   *  listés sur la page de modération (servie par le Worker), où Thomas confirme chaque suppression faite à la main
+   *  (action « identite_supprimee »). Sans canal d'e-mail ou si l'envoi échoue, rien n'est marqué et l'alerte repart la nuit
+   *  suivante. Sans la migration 0006 : journal seulement. Aucune liste de paramètres (pas de limite D1). Ne lève jamais d'erreur. */
+  async function alerterIdentites(env) {
+    try {
+      const db = env.DB;
+      const t = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'identity_deletions'").first();
+      if (!/alerte_le/.test(t?.sql ?? "")) {
+        const { n } = await db.prepare("SELECT COUNT(*) AS n FROM identity_deletions WHERE attempts >= ?1").bind(IDENTITY_MAX_ATTEMPTS).first();
+        if (n) logEvent({ evt: "identity_delete_abandoned", reason: "sans_migration_0006", pending: n });
+        return;
+      }
+      const { n } = await db.prepare("SELECT COUNT(*) AS n FROM identity_deletions WHERE attempts >= ?1 AND alerte_le IS NULL").bind(IDENTITY_MAX_ATTEMPTS).first();
+      if (!n) return;
+      const r = await envoyerMail(env, deps, { ...mailIdentitesEchec(n), cle: `identites-${new Date(deps.now()).toISOString().slice(0, 10)}` });
+      logEvent({ evt: "identity_delete_abandoned", status: r.status, reason: r.ok ? "alerte_envoyee" : r.reason, pending: n });
+      if (!r.ok) return;
+      await db.prepare("UPDATE identity_deletions SET alerte_le = ?2 WHERE attempts >= ?1 AND alerte_le IS NULL").bind(IDENTITY_MAX_ATTEMPTS, deps.now()).run();
+    } catch {
+      logEvent({ evt: "identity_delete_abandoned", reason: "echec" });
+    }
+  }
+
+  /** Tâche planifiée : maintien de Supabase, reprend les suppressions d'identité en attente (20 essais, puis une alerte à Thomas ;
+   *  la ligne reste jusqu'à sa suppression à la main), purge les éléments supprimés de plus de 90 jours, puis les avis (effacement à 12 mois, e-mails à 90 jours
+   *  ou « repondu », récapitulatif), les retours, la communauté et les exposés des motifs, sans jamais bloquer le reste. */
   async function scheduled(env) {
     await keepSupabaseAwake(env);
     const db = env.DB;
     await db.prepare("DELETE FROM sync_items WHERE deleted = 1 AND updated_at < ?1").bind(deps.now() - TOMBSTONE_DAYS * DAY).run();
     await avisNuit(env, deps, logEvent);
+    await retoursNuit(env, deps, logEvent);
+    await communauteNuit(env, deps, logEvent);
+    await motifsNuit(env, deps, logEvent);
     let idp;
     try {
       idp = readConfig(env, new URL(env.OB_ENV === "local" ? "http://localhost/" : "https://oceanbuddy.app/"), deps).idp;
     } catch {
+      await alerterIdentites(env);
       return;
     }
-    const { results } = await db.prepare("SELECT user_id FROM identity_deletions WHERE attempts < 20 LIMIT 50").all();
+    const { results } = await db.prepare("SELECT user_id FROM identity_deletions WHERE attempts < ?1 LIMIT 50").bind(IDENTITY_MAX_ATTEMPTS).all();
     for (const r of results) {
       try {
         await idp.deleteUser(r.user_id);
@@ -623,12 +718,18 @@ export function createWorker(overrides = {}) {
         await db.prepare("UPDATE identity_deletions SET attempts = attempts + 1 WHERE user_id = ?1").bind(r.user_id).run();
       }
     }
+    await alerterIdentites(env);
     logEvent({ evt: "scheduled", pending: results.length });
   }
 
   return {
     fetch: (request, env, ectx) => handle(request, env, ectx),
-    scheduled: (_event, env, ctx) => (ctx?.waitUntil ? ctx.waitUntil(scheduled(env)) : scheduled(env)),
+    // Tâche horaire des verdicts (CRON_VERDICTS) : seule, sans effet tant que VERDICTS_OUVERTS n'est pas "1" ; tout autre
+    // déclencheur (la nuit, ou un appel sans cron dans les tests) garde la tâche de la nuit d'avant.
+    scheduled: (event, env, ctx) => {
+      const task = event?.cron === CRON_VERDICTS ? rafraichirVerdicts(env, deps, logEvent) : scheduled(env);
+      return ctx?.waitUntil ? ctx.waitUntil(task) : task;
+    },
   };
 }
 

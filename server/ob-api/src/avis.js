@@ -173,7 +173,7 @@ async function notifierAvis(ctx, cfg, row, { guardCall, logEvent }) {
     const b = cfg.mailBudget > 0 ? await guardCall(ctx.env, `day:avis-mail:${day}`, "/budget", { limit: cfg.mailBudget }) : { ok: false };
     if (!b.ok) return logEvent({ evt: "avis_mail", kind: canal, reason: "plafond_jour" });
     const m = mailAvis(row);
-    const r = await envoyerMail(ctx.env, ctx.deps ?? {}, { ...m, replyTo: row.email, cle: `avis-${row.id}` });
+    const r = await envoyerMail(ctx.env, ctx.deps ?? {}, { ...m, cle: `avis-${row.id}` });
     logEvent({ evt: "avis_mail", kind: r.canal, status: r.status, reason: r.reason });
     if (r.ok) await ctx.env.DB.prepare("UPDATE avis SET mail_envoye = 1 WHERE id = ?1").bind(row.id).run();
   } catch {
@@ -203,7 +203,7 @@ export async function avisNuit(env, deps, logEvent) {
     const canal = canalMail(env);
     if (!canal) return logEvent({ evt: "avis_nuit", reason: "aucun_canal", pending: n });
     const { results } = await db
-      .prepare("SELECT id, cree_le, note, genre, texte, choix, email, contexte FROM avis WHERE mail_envoye = 0 AND etat = 'nouveau' ORDER BY cree_le LIMIT ?1")
+      .prepare("SELECT id FROM avis WHERE mail_envoye = 0 AND etat = 'nouveau' ORDER BY cree_le LIMIT ?1")
       .bind(RECAP_MAX)
       .all();
     const m = mailRecap(results, n);
