@@ -189,6 +189,34 @@ Idées tirées de l’étude des apps de voyage du 14 décembre (Tripsy : le pla
 - **Donnée** : `assets/data/spot-saisons.js` (65 Ko, 14 Ko compressés), générée par `node scripts/build-season-levels.cjs` avec le modèle des fiches (`yearFor`, `level`, `topMonths`), chargée à l’ouverture d’un voyage seulement. `tests/trip-saison.test.js` vérifie qu’elle est à jour et qu’elle dit la même chose que le modèle pour chaque spot et chaque sport. **À relancer après tout changement de `data/climate.json`, du catalogue ou du modèle.** Son adresse est versionnée par `scripts/version-assets.py` (`SEASONS_V` dans `trips.js`).
 - Pièges : tout le bloc saison écrit ses phrases lui-même (`tr`, clés à `{0}`) et porte `data-no-i18n` ; les animations de l’écran restent en `transform` et `opacity` (test `voyages-v2`) ; ajouter une expression `${…}` dans un gabarit de `trips.js` renumérote les clés de traduction voisines (`{10} Itinéraire`…) : reprendre leurs traductions.
 
+## Fait le 14 décembre : pages publiques enrichies, en trois langues, et « Où partir quand » (branche `pages-publiques`)
+
+Pas encore fusionné, pas en ligne. Les pages que Google indexe (`spot/<id>/`, `spots/…`) étaient pauvres ; elles
+reprennent maintenant ce que l'app sait déjà, à la manière des pages « quand partir » des agences de voyage.
+
+- **Fiche** : grande photo et titre, « En bref » (meilleure période du sport principal, eau au mois le plus froid et
+  le plus chaud, niveau, jauge de danger de l'app), « Quand partir » (une frise de douze mois par sport, aux quatre
+  niveaux de l'app, avec la période en toutes lettres et une légende écrite, puis le tableau des moyennes mois par
+  mois), « Y aller » (trois aéroports et leur distance), dangers, conseil, source, spots voisins.
+- **Anglais et espagnol** : toutes les pages existent sous `en/` et `es/`, avec hreflang réciproques (x-default =
+  anglais). Un texte du catalogue sans traduction arrête le générateur, qui le nomme.
+- **« Où partir quand »** : `quand-partir/<sport>/<mois>/` (et `en/when-to-go/…`, `es/cuando-ir/…`), 9 sports × 12
+  mois. Les spots dont le mois fait partie des meilleurs mois (règle `topMonths`, niveau « Bon » au moins), rangés par
+  continent, par pays puis par nom (pas un classement), avec les mêmes quatre mesures sur chaque carte, puis « À garder
+  pour plus tard » (les pays sans spot en saison ce mois-là, et quand ils le sont).
+- **Honnêteté** : les saisons viennent du modèle de l'app (`spot-data-model.js`), jamais d'un second calcul ; ce sont
+  des moyennes sur plusieurs années, écrites comme telles avec leurs sources ; un mois sans relevé reste vide ; un
+  sport de vent que nos moyennes ne voient pas n'a pas de frise, une phrase le dit.
+- **Chaîne** : seul le jeu français reste commité (adresse de secours). `en/`, `es/` et `quand-partir/` sont générés
+  à la construction par `scripts/build-static.cjs` (`build-seo.cjs --all --out .build/static`) et ignorés par git.
+  Détails, contrôle et limites de poids : `docs/catalog-maintenance.md`, « Pages publiques ».
+- **À savoir** : les pages de pays suivent maintenant le champ `country` du catalogue (traduit partout) au lieu du
+  dernier mot de `loc`. Treize anciennes adresses de regroupements bancals disparaissent (`spots/na/hawai-usa/`,
+  `spots/fr/pyrenees-atlantiques/`, `spots/af/france/`, `spots/oc/tahiti/`…) et `spots/af/la-reunion/` apparaît. Elles
+  sont redirigées (301) vers la page du pays par `cloudflare/_redirects`, que `scripts/build-cloudflare.cjs` copie dans
+  le dossier publié. Un test (`tests/seo-langues.test.js`) échoue tant que `spot/` et `spots/` ne sont pas régénérés
+  après un lot de données : relancer `node scripts/build-seo.cjs`.
+
 ## État en ligne au 14 décembre au soir
 
 - Site (Cloudflare Pages, https://oceanbuddy.app/ et https://ocean-buddy.pages.dev/) : déployé depuis `motion-plus`

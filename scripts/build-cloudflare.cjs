@@ -15,4 +15,6 @@ const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 if(inline.length!==1)throw new Error('Attendu : exactement un script inline dans index.html, trouvé '+inline.length);
 const hash='sha256-'+crypto.createHash('sha256').update(inline[0],'utf8').digest('base64');
 fs.writeFileSync(path.join(dest,'_headers'),fs.readFileSync(path.join(root,'cloudflare/_headers'),'utf8').replaceAll('__BOOT_HASH__',hash));
+/* Redirections des adresses publiques qui ont changé (cloudflare/_redirects) : lues par Cloudflare Pages, jamais servies comme page. */
+if(fs.existsSync(path.join(root,'cloudflare/_redirects')))fs.copyFileSync(path.join(root,'cloudflare/_redirects'),path.join(dest,'_redirects'));
 console.log('Cloudflare Pages prêt dans .cloudflare/publish ('+hash+')');

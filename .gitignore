@@ -39,3 +39,10 @@ out/audit/
 # Réglages locaux de Claude Code (permissions propres à la machine)
 .claude/settings.local.json
 .cloudflare/
+
+# Pages publiques en anglais, en espagnol et « où partir quand » : générées à la construction
+# (scripts/build-static.cjs appelle scripts/build-seo.cjs --all), jamais commitées. Le jeu français
+# de secours (spot/, spots/, sitemap.xml, robots.txt) reste suivi.
+/en/
+/es/
+/quand-partir/
