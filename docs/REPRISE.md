@@ -128,6 +128,9 @@ temps nommée dont `timeline` vaut `null`.
   `build-photo-scores.py`, `build-photo-sky.py`, `build-seo.cjs`, `i18n-extract.cjs`, traductions (légende, nom de
   l'auteur à l'identique, compteur « N photographies locales »), `i18n-build.cjs`, `version-assets.py`.
   `build_photo_variants.py` réécrit parfois des vignettes sans rapport : les remettre avec `git checkout`.
+- Second lot, 15 photos (737 en tout) : Excenevex, La Malène (gorges du Tarn), Maubuisson, Belharra, Côte Sauvage,
+  Pointe Faula, Torö, Ċirkewwa, Zenobia, Kaş, Sal Rei, Balicasag, Yonaguni, île Verte, Providencia. Outil hors dépôt :
+  `~/Documents/OceanBuddy-travail-en-cours/outils-verification-ecran/ajoute.py` (un fichier JSON en entrée, fait tout).
 - Pas de photo qui montre vraiment le lieu pour Bureh (Sierra Leone) ni Jukdo (Corée du Sud) : laissés sans photo
   plutôt que de montrer une plage voisine. Il reste 52 spots sans photo dans le catalogue.
 - Wikimedia limite les requêtes (erreur 429) : une requête toutes les 3 secondes, jamais en rafale.

@@ -28516,7 +28516,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "00 0475 La Malène - Gorges du Tarn.jpg",
+      "src": "assets/spots/gorgestarn.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:00_0475_La_Malène_-_Gorges_du_Tarn.jpg",
+      "author": "W. Bulach",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/00_0475_La_Mal%C3%A8ne_-_Gorges_du_Tarn.jpg/1280px-00_0475_La_Mal%C3%A8ne_-_Gorges_du_Tarn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 853,
+      "thumb": "assets/spots/thumbs/gorgestarn.webp",
+      "caption": "Le village de La Malène, au pied des falaises des gorges du Tarn."
+    }
   },
   {
     "id": "excenevex",
@@ -28571,7 +28583,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Rive du Léman à Excenevex (juin 2019).JPG",
+      "src": "assets/spots/excenevex.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Rive_du_Léman_à_Excenevex_(juin_2019).JPG",
+      "author": "Florian Pépellin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Rive_du_L%C3%A9man_%C3%A0_Excenevex_%28juin_2019%29.JPG/1280px-Rive_du_L%C3%A9man_%C3%A0_Excenevex_%28juin_2019%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/excenevex.webp",
+      "caption": "La rive du Léman à Excenevex."
+    }
   },
   {
     "id": "guerledan",
@@ -28749,7 +28773,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Mobeye-ÉtéDesVilles-Carcans-289.jpg",
+      "src": "assets/spots/maubuisson.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Mobeye-ÉtéDesVilles-Carcans-289.jpg",
+      "author": "Nanouk",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Mobeye-%C3%89t%C3%A9DesVilles-Carcans-289.jpg/1280px-Mobeye-%C3%89t%C3%A9DesVilles-Carcans-289.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/maubuisson.webp",
+      "caption": "La plage de Maubuisson, sous les pins."
+    }
   },
   {
     "id": "belharra",
@@ -28798,7 +28834,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Belharra by Gadjo Niglo.jpg",
+      "src": "assets/spots/belharra.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Belharra_by_Gadjo_Niglo.jpg",
+      "author": "Gadjo_Niglo",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Belharra_by_Gadjo_Niglo.jpg/1280px-Belharra_by_Gadjo_Niglo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/belharra.webp",
+      "caption": "La vague de Belharra vue depuis la côte."
+    }
   },
   {
     "id": "conchebaleines",
@@ -28914,7 +28962,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Forêt de la Coubre 01.jpg",
+      "src": "assets/spots/cotesauvage.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Forêt_de_la_Coubre_01.jpg",
+      "author": "Rémih",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/For%C3%AAt_de_la_Coubre_01.jpg/1280px-For%C3%AAt_de_la_Coubre_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/cotesauvage.webp",
+      "caption": "La plage de la Côte Sauvage et la forêt de la Coubre, vues du phare."
+    }
   },
   {
     "id": "lavezzi",
@@ -29470,7 +29530,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Vue sur le Vauclin et la Pointe Faula.JPG",
+      "src": "assets/spots/pointefaula.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Vue_sur_le_Vauclin_et_la_Pointe_Faula.JPG",
+      "author": "Olivier.jarfas",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Vue_sur_le_Vauclin_et_la_Pointe_Faula.JPG/1280px-Vue_sur_le_Vauclin_et_la_Pointe_Faula.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/pointefaula.webp",
+      "caption": "Le bourg du Vauclin et la plage de la Pointe Faula, en bas à droite."
+    }
   },
   {
     "id": "salines_mq",
@@ -29989,7 +30061,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Torö (6612942073).jpg",
+      "src": "assets/spots/toro.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Torö_(6612942073).jpg",
+      "author": "caspar s",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Tor%C3%B6_%286612942073%29.jpg/1280px-Tor%C3%B6_%286612942073%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 878,
+      "thumb": "assets/spots/thumbs/toro.webp",
+      "caption": "Une plage de galets à Torö."
+    }
   },
   {
     "id": "kosterhavet",
@@ -33397,7 +33481,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Cirkewwa 01.jpg",
+      "src": "assets/spots/cirkewwa.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Cirkewwa_01.jpg",
+      "author": "Pstraudo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Cirkewwa_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/cirkewwa.webp",
+      "caption": "Le site de plongée de Ċirkewwa vu du point d’accès nord."
+    }
   },
   {
     "id": "zenobia",
@@ -33446,7 +33542,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Exploring Zenobia Wreck Cyprus.jpg",
+      "src": "assets/spots/zenobia.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Exploring_Zenobia_Wreck_Cyprus.jpg",
+      "author": "Easydivers",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Exploring_Zenobia_Wreck_Cyprus.jpg/1280px-Exploring_Zenobia_Wreck_Cyprus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/zenobia.webp",
+      "caption": "Un plongeur sur l’épave du Zenobia, au large de Larnaca."
+    }
   },
   {
     "id": "capegreco",
@@ -33680,7 +33788,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "View Kas.jpg",
+      "src": "assets/spots/kas.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:View_Kas.jpg",
+      "author": "Luc Coekaerts",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/View_Kas.jpg/1280px-View_Kas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/kas.webp",
+      "caption": "Kaş et son port, au pied de la montagne."
+    }
   },
   {
     "id": "bureh",
@@ -33781,7 +33901,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Aerial-Sal-Reis-Cape-Verde-2012.JPG",
+      "src": "assets/spots/boavista.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Aerial-Sal-Reis-Cape-Verde-2012.JPG",
+      "author": "Bjørn Christian Tørrissen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Aerial-Sal-Reis-Cape-Verde-2012.JPG/1280px-Aerial-Sal-Reis-Cape-Verde-2012.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 901,
+      "thumb": "assets/spots/thumbs/boavista.webp",
+      "caption": "Sal Rei vue d’avion : le port, la ville et la baie."
+    }
   },
   {
     "id": "walvisbay",
@@ -36262,7 +36394,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Balicasag island - panoramio.jpg",
+      "src": "assets/spots/balicasag.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Balicasag_island_-_panoramio.jpg",
+      "author": "Qaalvin",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Balicasag_island_-_panoramio.jpg/1280px-Balicasag_island_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/balicasag.webp",
+      "caption": "La plage de l’île de Balicasag et ses pirogues."
+    }
   },
   {
     "id": "redang",
@@ -37378,7 +37522,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Yonaguni Monument Main Terrace.jpg",
+      "src": "assets/spots/yonaguni.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Yonaguni_Monument_Main_Terrace.jpg",
+      "author": "Melkov",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Yonaguni_Monument_Main_Terrace.jpg/1280px-Yonaguni_Monument_Main_Terrace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/yonaguni.webp",
+      "caption": "La « terrasse principale » du monument de Yonaguni."
+    }
   },
   {
     "id": "yoshino",
@@ -37600,7 +37756,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "綠島燈塔 Green Island Lighthouse - panoramio (1).jpg",
+      "src": "assets/spots/greenisland.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:綠島燈塔_Green_Island_Lighthouse_-_panoramio_(1).jpg",
+      "author": "lienyuan lee",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/%E7%B6%A0%E5%B3%B6%E7%87%88%E5%A1%94_Green_Island_Lighthouse_-_panoramio_%281%29.jpg/1280px-%E7%B6%A0%E5%B3%B6%E7%87%88%E5%A1%94_Green_Island_Lighthouse_-_panoramio_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 896,
+      "thumb": "assets/spots/thumbs/greenisland.webp",
+      "caption": "La côte de l’île Verte et son phare."
+    }
   },
   {
     "id": "penghu",
@@ -41561,7 +41729,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Providencia, Colombia - panoramio (22).jpg",
+      "src": "assets/spots/providencia.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Providencia,_Colombia_-_panoramio_(22).jpg",
+      "author": "Jose Rafael Luna Lop…",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Providencia%2C_Colombia_-_panoramio_%2822%29.jpg/1280px-Providencia%2C_Colombia_-_panoramio_%2822%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 853,
+      "thumb": "assets/spots/thumbs/providencia.webp",
+      "caption": "La plage de Manzanillo, à Providencia."
+    }
   },
   {
     "id": "malpelo",
