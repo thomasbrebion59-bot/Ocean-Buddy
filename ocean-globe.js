@@ -408,8 +408,10 @@
     const widthKm=(dist=view.dist)=>kpp(dist)*minSide();
     const distForWidth=km=>1+km/minSide()/KM*H/(2*tanHalf);
     const distForKpp=k=>1+k/KM*H/(2*tanHalf);
-    /* Globe entier : diamètre à 82 % du petit côté ; zoom max : environ 600 km de large. */
-    const maxDist=()=>{const f=mobile?.92:.82;return Math.sqrt(1+(H/(f*minSide()*tanHalf))**2);};
+    /* Globe entier : diamètre à 82 % du petit côté (92 % sur téléphone) ; zoom max : environ 600 km de large.
+       fill : part du petit côté, réglable par setFill (Explorer en grand écran, scène bord à bord : 86 %, lot C du 14 déc.). */
+    const FILL=mobile?.92:.82;let fill=FILL,padAnim=0;
+    const maxDist=()=>Math.sqrt(1+(H/(fill*minSide()*tanHalf))**2);
     const minDist=()=>distForWidth(opts.minWidthKm||600);
     const clampDist=d=>Math.max(minDist(),Math.min(maxDist()*1.35,d));
     function applyCamera(){
@@ -456,7 +458,7 @@
     function wake(){lastTouch=performance.now();invalidate();}
     const onVisible=()=>{if(!document.hidden)wake();};
     document.addEventListener('visibilitychange',onVisible);
-    undo.push(()=>{active=false;cancelAnimationFrame(raf);raf=0;clearTimeout(ambTimer);clearTimeout(sharpTimer);clearTimeout(snapTimer);clearTimeout(restTimer);document.removeEventListener('visibilitychange',onVisible);});
+    undo.push(()=>{active=false;cancelAnimationFrame(raf);raf=0;cancelAnimationFrame(padAnim);padAnim=0;clearTimeout(ambTimer);clearTimeout(sharpTimer);clearTimeout(snapTimer);clearTimeout(restTimer);document.removeEventListener('visibilitychange',onVisible);});
     const easeInOut=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
     /* Résolution adaptative : pendant un mouvement continu (doigt qui tourne la Terre, lancer, vol, plongée pilotée par
        pose()), si une dizaine d’images de suite passent sous ~45 i/s, la définition baisse d’un cran de 18 % (jamais sous
@@ -1058,13 +1060,19 @@
     /* ---------- Taille, textures, cycle de vie ---------- */
     /* Tampon de dessin à la définition courante (dprNow), sans toucher à la caméra. */
     function applyDpr(){
-      const dpr=dprEff=Math.min(devicePixelRatio||1,dprNow);
+      /* Plafond de mémoire hors téléphone : 6 millions de pixels de tampon au plus (M.budgetRatio, scène bord à bord en
+         grand écran). La taille réelle n’est connue qu’ici ; dprFull, calculé à la création, n’en sait rien. */
+      const dpr=dprEff=Math.min(devicePixelRatio||1,dprNow,mobile?Infinity:M.budgetRatio(W,H));
       /* Globe en pause longue (carte détaillée à l’écran) : tampon de dessin réduit à 1 px pour rendre la mémoire GPU. */
       renderer.setPixelRatio(released?1:dpr);renderer.setSize(released?1:W,released?1:H,false);
       dotU.uDpr.value=dpr;starU.uDpr.value=dpr;
     }
     function resize(){
-      const r=host.getBoundingClientRect();W=Math.max(1,Math.round(r.width));H=Math.max(1,Math.round(r.height));
+      const r=host.getBoundingClientRect();
+      /* Écran caché (fiche ouverte par-dessus Explorer) : un cadre vide ne change ni l’échelle gardée ni la vue. Sans ce
+         garde-fou, l’échelle était prise sur 1 px de haut et la Terre revenait toute petite au retour (lot C, 14 déc.). */
+      if(r.width<2||r.height<2)return;
+      W=Math.round(r.width);H=Math.round(r.height);
       applyDpr();
       ortho.right=W;ortho.bottom=H;ortho.updateProjectionMatrix();
       /* Le cadre change (tiroir, rotation, plein écran) : on garde l’échelle à l’écran, ou la vue d’ensemble. */
@@ -1170,7 +1178,22 @@
       setUser(pos){user=pos?{v:M.vec(pos.lat,pos.lon)}:null;invalidate();},
       /* Marges changées (en-tête d’Explorer mesuré après coup, tiroir) : une Terre vue en entier, encore jamais touchée, garde
          sa vue d’ensemble à la nouvelle taille au lieu de déborder sous l’en-tête ou le tiroir. */
-      setPadding(p){pad={...pad,...p};view.dist=clampDist(overviewOn||(pristine&&!touched)?maxDist():view.dist);invalidate();scheduleLabels();},
+      setPadding(p,o){
+        const to={...pad,...p},ms=o&&o.ms>0&&!reduced()&&!document.body.classList.contains('reduce-motion')?o.ms:0;
+        cancelAnimationFrame(padAnim);padAnim=0;
+        const put=q=>{pad=q;view.dist=clampDist(overviewOn||(pristine&&!touched)?maxDist():view.dist);invalidate();};
+        if(!ms||!active||(to.top===pad.top&&to.bottom===pad.bottom&&to.left===pad.left&&to.right===pad.right)){put(to);scheduleLabels();return;}
+        /* Glissement (panneau d’Explorer replié ou rouvert, aperçu du spot) : la marge est interpolée image par image, la
+           planète glisse vers son nouveau centre au lieu de sauter. Rien en mouvement réduit. */
+        const from={...pad},t0=performance.now();
+        const step=now=>{const k=Math.min(1,(now-t0)/ms),e=easeInOut(k),m=(a,b)=>a+(b-a)*e;
+          put({top:m(from.top,to.top),bottom:m(from.bottom,to.bottom),left:m(from.left,to.left),right:m(from.right,to.right)});
+          if(k<1&&!dead)padAnim=requestAnimationFrame(step);else{padAnim=0;scheduleLabels();}};
+        padAnim=requestAnimationFrame(step);
+      },
+      /* Part du petit côté occupée par la Terre entière (null : celle de la création). */
+      setFill(f){const v=f>0&&f<1?f:FILL;if(v===fill)return fill;fill=v;view.dist=clampDist(overviewOn||(pristine&&!touched)?maxDist():view.dist);invalidate();scheduleLabels();return fill;},
+      get fill(){return fill;},
       view:getView,flyTo,zoomIn,zoomOut,resize,
       /* Éclairage « studio » ou « live » (jour et nuit réels) ; nuages visibles ou non. */
       setLighting(m){lighting=m==='live'?'live':'studio';uniEarth.uStudio.value=lighting==='studio'?1:0;needSky();invalidate();return lighting;},

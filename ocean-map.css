@@ -319,3 +319,54 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
 @media(max-width:959px){
   .omap.sheet-open .omap-panel:has(#omapList>.omap-regions) .ex-regions{display:none}
 }
+
+/* ---------- Explorer en grand écran (lot C, 14 déc. 2026) ----------
+   body.explore-wide (app-shell.js) : la scène couvre toute la zone de contenu (app-shell.css). La liste de la zone devient
+   le bas du panneau flottant d’Explorer, sous son en-tête (ui-listes.css) : même largeur, même fond, et son haut est le bas
+   de l’en-tête (--exl-head-h, explore-list.js). Fermée à l’ouverture d’Explorer : la seule ligne « 774 spots dans le monde »,
+   qui la déplie jusqu’à 16 px du bas. L’aperçu du spot se pose en bas, centré dans la zone libre (--exw-free-l à gauche,
+   --exw-right à droite). Textes de 13 px au moins. */
+@media(min-width:960px){
+  body.explore-wide .omap-panel{position:absolute;z-index:6;top:var(--exl-head-h,404px);left:16px;width:var(--exw-panel,360px);height:auto;max-height:calc(100% - var(--exl-head-h,404px) - 16px);box-sizing:border-box;
+    border:0;border-radius:0 0 22px 22px;background:var(--t-card);box-shadow:0 26px 50px -22px color-mix(in srgb,var(--t-shadow) 80%,transparent);overflow:hidden}
+  body.explore-wide .omap.sheet-open .omap-panel{bottom:16px}
+  body.explore-wide .omap.full .omap-panel{top:16px;max-height:calc(100% - 32px);border-radius:22px}
+  body.explore-wide .omap-sheet-head{flex:none;min-height:56px;padding:8px 10px 8px 18px;border-top:1px solid var(--t-line);border-radius:0}
+  body.explore-wide .omap.full .omap-sheet-head{border-top:0}
+  body.explore-wide .omap-sheet-head:hover{background:var(--t-tint)}
+  body.explore-wide .omap-sheet-head:focus-visible{outline:2px solid var(--t-main);outline-offset:-3px}
+  body.explore-wide .omap-title{font-size:17px}
+  body.explore-wide .omap-sub{font-size:13px}
+  body.explore-wide .omap:not(.sheet-open) .omap-sub{display:none}
+  body.explore-wide .omap-sheet-toggle{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--t-tint);color:var(--t-main)}
+  body.explore-wide .omap-sheet-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.explore-wide .omap-chev{width:18px;height:18px;transform:rotate(90deg);transition:transform .22s ease}
+  body.explore-wide .omap.sheet-open .omap-chev{transform:rotate(180deg)}
+  body.explore-wide .omap:not(.sheet-open) .omap-list{display:none}
+  body.explore-wide .omap-list{padding:2px 10px 12px}
+  /* « Les régions » : le sous-titre le dit déjà (« Choisis une région pour commencer. ») ; cinq régions entières à 840 px. */
+  body.explore-wide .omap-list-intro{display:none}
+  body.explore-wide .omap-list>.omap-regions{padding-top:8px}
+  body.explore-wide .omap-regions button{margin-bottom:6px;padding:10px 12px 10px 14px}
+  body.explore-wide .omap-regions small,body.explore-wide .omap-regions em,body.explore-wide .omap-item-text small,body.explore-wide .omap-item-text .nm>.nm-sub,
+  body.explore-wide .omap-more,body.explore-wide .omap-none{font-size:13px}
+  body.explore-wide .omap-regions b{font-size:15px}
+  body.explore-wide .omap-item-text b{font-size:15px}
+  body.explore-wide .omap-item .omap-lvl{height:24px;font-size:13px}
+  /* Replié : la liste part avec l’en-tête (même glissement, ui-listes.css). */
+  body.explore-wide.explore-folded .omap-panel{transform:translate3d(-24px,0,0);opacity:0;visibility:hidden;pointer-events:none}
+  body.explore-wide.exl-fold-anim .omap-panel{transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .22s ease,visibility 0s}
+  body.explore-wide.exl-fold-anim.explore-folded .omap-panel{transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .22s ease,visibility 0s .22s}
+
+  /* Aperçu du spot : 420 px, à 24 px du bas, centré dans la zone libre ; ocean-map.js relève la planète d’autant. */
+  body.explore-wide .omap{--exw-card-w:min(420px,calc(100% - var(--exw-free-l,0px) - var(--exw-right,74px) - 32px))}
+  body.explore-wide .omap-card{inset-inline-start:calc(var(--exw-free-l,0px) + (100% - var(--exw-free-l,0px) - var(--exw-right,74px)) / 2);bottom:24px;width:var(--exw-card-w);margin-inline-start:calc(var(--exw-card-w) / -2);box-sizing:border-box}
+  body.explore-wide .omap-card-text small,body.explore-wide .omap-card-acts span,body.explore-wide .omap-live,body.explore-wide .omap-card-actions button,
+  body.explore-wide .omap-stack-sub,body.explore-wide .omap-card .omap-lvl{font-size:13px}
+  body.explore-wide .omap-card-acts span{height:26px}
+  body.explore-wide .omap-card .omap-lvl{height:24px}
+  body.explore-wide .omap-empty{left:calc(var(--exw-free-l,0px) + (100% - var(--exw-free-l,0px) - var(--exw-right,74px)) / 2)}
+  body.explore-wide .omap-credit{inset-inline-end:16px;bottom:12px;font-size:13px;color:color-mix(in srgb,var(--t-on-main) 55%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){body.explore-wide .omap-panel,body.explore-wide .omap-chev{transition:none!important}}
+body.reduce-motion.explore-wide .omap-panel,body.reduce-motion.explore-wide .omap-chev{transition:none!important}

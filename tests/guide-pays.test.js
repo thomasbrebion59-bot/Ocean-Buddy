@@ -269,9 +269,12 @@ test('titres et lien du guide dans les trois langues (articles corrects, tournur
   assert.equal(C.sportTitle('vent', ['kitesurf', 'windsurf'], 'Maroc', 'fr'), 'Le kite et la planche à voile au Maroc');
 });
 
-test('Explorer : une vue « Pays » à côté de Liste et Carte, et le lien du guide en bas de Le coin', () => {
+test('Explorer : les pays ont leur onglet (lot C), la vue « Pays » reste joignable, et le lien du guide en bas de Le coin', () => {
   const ex = read('explore-list.js'), app = read('app.js'), nav = read('navigation.js'), js = read('cultures.js'), css = read('cultures.css');
-  assert.match(ex, /data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>[^<]*<\/button><button type="button" data-exl-view="list" aria-pressed="false">Liste<\/button><button type="button" data-exl-view="countries"/);
+  /* Lot C (14 déc. 2026) : le sélecteur d’Explorer n’a plus que Planète et Liste ; « Pays » est l’onglet du menu, et un
+     ancien état d’historique « countries » y mène. */
+  assert.match(ex, /data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>[^<]*<\/button><button type="button" data-exl-view="list" aria-pressed="false">Liste<\/button><\/div>/);
+  assert.match(nav, /const toPays=route\.view==='countries'&&route\.screen==='spots';/);
   assert.match(ex, /const COUNTRIES_LABEL = \{ fr: 'Pays', en: 'Countries', es: 'Países' \};/);
   assert.match(read('index.html'), /<div id="countryView" style="display:none"><\/div>/);
   assert.match(app, /if\(v==='countries'&&window\.OceanCultures\)OceanCultures\.ensure\(\)\.then\(x=>x\.renderCountries\(cv\)\)/);

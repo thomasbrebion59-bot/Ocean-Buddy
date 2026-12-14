@@ -333,6 +333,34 @@ body.explore-immersive .ex-regions{display:flex}
   .tab-poulpy{display:none}
 }
 
+/* ================= Explorer en grand écran : la planète bord à bord (lot C, 14 déc. 2026) =================
+   body.explore-wide (app-shell.js, immersive : 960 px et plus, vue Planète). La scène 3D couvre toute la zone de contenu,
+   de la barre latérale au bord droit et du haut au bas de la fenêtre : ni gouttière, ni coins arrondis, ni cadre. Le reste
+   flotte dessus : le panneau d’Explorer à gauche (en-tête, ui-listes.css ; liste, ocean-map.css), la colonne de boutons à
+   droite, l’aperçu du spot en bas. --exw-panel : largeur du panneau ; --exw-top : son haut (72 px sous « Retour »). */
+@media(min-width:960px){
+  body.explore-wide{--exw-panel:clamp(332px,26vw,360px);--exw-top:16px;--exw-right:74px;--exw-free-l:calc(var(--exw-panel) + 32px)}
+  body.explore-wide.has-app-back{--exw-top:72px}
+  body.explore-wide.explore-folded{--exw-free-l:0px}
+  html body.ocean-v2.explore-wide .screen-wrap{padding:0!important;overflow:hidden!important}
+  html body.ocean-v2.explore-wide .app-chrome{left:calc(var(--sidebar) + 16px)}
+  body.explore-wide #spots{position:relative;height:100%;max-width:none;margin:0;padding:0}
+  body.explore-wide #spots>:not(#mapView,.exl-head,.exl-pill){display:none!important}
+  body.explore-wide #mapView{position:absolute;inset:0;display:block!important}
+  body.explore-wide .ocean-v2 #spotMapWrap.omap,body.ocean-v2.explore-wide #spotMapWrap.omap{display:block;height:100%!important;margin:0;border:0;border-radius:0;box-shadow:none}
+  body.explore-wide .omap .omap-stage{position:absolute;inset:0}
+  /* Plus de doublon : les activités sont les tuiles du panneau, « Quand ? » est la tuile, niveaux, saison et nouveautés
+     sont dans le volet du bouton rond (explore-list.js). */
+  body.explore-wide .omap-filters{display:none!important}
+  body.explore-wide .omap-ctrls{top:16px;inset-inline-end:16px}
+}
+/* Scène basse (moins de 520 px) : température, soleil, nuages et dés se rangent derrière « … », comme sur téléphone. */
+@media(min-width:960px) and (max-height:519px){
+  body.explore-wide .omap-ctrls>:is([data-ex-sst],[data-ex-sun],[data-ex-clouds],[data-ex-dice]){display:none}
+  body.explore-wide .omap-ctrls.more-open>:is([data-ex-sst],[data-ex-sun],[data-ex-clouds],[data-ex-dice]){display:grid}
+  body.explore-wide .omap-ctrls>[data-ex-more]{display:grid}
+}
+
 .omap-ctrls>button[data-ex-sun][aria-pressed=true]{background:var(--t-sun);color:var(--t-deep)}
 .omap-ctrls>button.is-off{opacity:.55}
 

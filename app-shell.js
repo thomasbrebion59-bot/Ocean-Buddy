@@ -93,15 +93,21 @@
 
   /* ---------- Explorer : la planète en plein écran ---------- */
   const mapShown=()=>$('#mapView')?.style.display!=='none';
+  /* Grand écran (960 px et plus, lot C du 14 déc. 2026) : en vue Planète, la scène 3D couvre toute la zone de contenu, bord
+     à bord, et l’en-tête d’Explorer devient un panneau flottant compact et repliable (body.explore-wide : app-shell.css,
+     ui-listes.css, ocean-map.css). explore-immersive reste réservé au téléphone. Un seul globe dans les deux modes. */
   function immersive(){
-    const on=phone()&&body.dataset.screen==='spots'&&typeof spotWorld!=='undefined'&&!!spotWorld&&mapShown();
-    if(on!==body.classList.contains('explore-immersive')){
-      /* En quittant la planète, l’écran Explorer s’efface sans repasser par sa mise en page classique. */
-      if(!on&&body.dataset.screen!=='spots'){const sp=$('#spots');if(sp){sp.style.visibility='hidden';setTimeout(()=>{sp.style.visibility='';},470);}}
-      body.classList.toggle('explore-immersive',on);
-      if(on){wrap.scrollTop=0;body.classList.remove('tabs-tucked','is-scrolled');}
-      requestAnimationFrame(()=>{window.OceanMap?.globe?.resize?.();window.OceanMap?.map?.resize?.();dispatchEvent(new Event('resize'));});
-    }
+    const shown=body.dataset.screen==='spots'&&typeof spotWorld!=='undefined'&&!!spotWorld&&mapShown();
+    const on=phone()&&shown,wide=!phone()&&shown;
+    const was=body.classList.contains('explore-immersive'),wasWide=body.classList.contains('explore-wide');
+    if(on===was&&wide===wasWide){syncSearch();return;}
+    /* En quittant la planète, l’écran Explorer s’efface sans repasser par sa mise en page classique. */
+    if(((was&&!on)||(wasWide&&!wide))&&body.dataset.screen!=='spots'){const sp=$('#spots');if(sp){sp.style.visibility='hidden';setTimeout(()=>{sp.style.visibility='';},470);}}
+    body.classList.toggle('explore-immersive',on);
+    body.classList.toggle('explore-wide',wide);
+    if(on){wrap.scrollTop=0;body.classList.remove('tabs-tucked','is-scrolled');}
+    if(wide&&!wasWide){wrap.scrollTop=0;body.classList.remove('is-scrolled');window.OceanExploreList?.enterWide?.();}
+    requestAnimationFrame(()=>{window.OceanMap?.globe?.resize?.();window.OceanMap?.map?.resize?.();dispatchEvent(new Event('resize'));});
     syncSearch();
   }
   /* Interface v2 : entrer dans Explorer ouvre la liste de tous les spots (avant : la Terre). La planète est le mode
@@ -339,7 +345,11 @@
   }
   new MutationObserver(applyScroll).observe(wrap,{attributes:true,attributeFilter:['class']});
 
-  window.OceanShell={news:()=>news(true),immersive,largeTitles,statusbar:()=>{bar='';statusbar();},closeTopOverlay,confirm:confirmDialog};
+  /* Panneau d’Explorer en grand écran (explore-list.js) : replié ou ouvert, gardé ici avec les autres préférences d’affichage
+     (la liste d’Explorer n’écrit rien dans le stockage). */
+  const PANEL_KEY='oceanbuddy_explore_panel';
+  const explorePanel={get:()=>store.get(PANEL_KEY,null),set:v=>store.set(PANEL_KEY,v==='folded'?'folded':'open')};
+  window.OceanShell={news:()=>news(true),immersive,explorePanel,largeTitles,statusbar:()=>{bar='';statusbar();},closeTopOverlay,confirm:confirmDialog};
   statusbar();
 
   /* Démarrage. */

@@ -162,6 +162,10 @@
      tight : le système a déjà retiré un contexte WebGL (mémoire graphique courte) ; téléphones et tablettes tactiles
      reviennent alors à ×2 au plus, soit 2,25 fois moins de pixels à garder en mémoire. */
   function pixelRatio(dpr,mobile,tight=false){const d=Number.isFinite(dpr)&&dpr>0?dpr:1;return Math.min(d,mobile&&tight?2:3);}
+  /* Plafond de mémoire des grands canevas (Explorer en grand écran, lot C du 14 déc. 2026) : la densité qui garde le tampon
+     de dessin sous `max` pixels (6 millions par défaut). Un écran Retina de 1470 × 840 (4,2 millions en ×2) reste en pleine
+     définition ; 1920 × 1080 en ×2 passe à 1,81, 2560 × 1440 en ×2 à 1,34. Taille inconnue : aucun plafond. */
+  function budgetRatio(w,h,max=6e6){const a=(Number(w)||0)*(Number(h)||0);return a>0&&max>0?Math.sqrt(max/a):Infinity;}
   /* Cache de tuiles de la carte détaillée : plus petit sur mobile (mémoire GPU partagée avec le globe). */
   const tileCache=(mobile,mini=false)=>mini?(mobile?40:60):(mobile?64:120);
   /* Pertes récentes (horodatages en ms) : reconstruction automatique tant qu’il y en a au plus max dans la fenêtre ;
@@ -175,5 +179,5 @@
     const recent=(errors||[]).filter(t=>now-t>=0&&now-t<windowMs);
     return recent.length>=min&&!(Number.isFinite(lastOk)&&lastOk>=recent[0]);
   }
-  return {slerp,divePlan,diveAt,diveProgress,diveBrake,pixelRatio,tileCache,recovery,tilesFailing,wantsHd8k,textureStrips,group,bounds,inView,distance,top,vec,latLon,arc,wrapLon,mapZoom,kmPerPx,clusterPx,LEVELS,clusterLevels,levelFor,cap,EARTH_KM};
+  return {slerp,divePlan,diveAt,diveProgress,diveBrake,pixelRatio,budgetRatio,tileCache,recovery,tilesFailing,wantsHd8k,textureStrips,group,bounds,inView,distance,top,vec,latLon,arc,wrapLon,mapZoom,kmPerPx,clusterPx,LEVELS,clusterLevels,levelFor,cap,EARTH_KM};
 });

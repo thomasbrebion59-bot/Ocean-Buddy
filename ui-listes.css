@@ -29,13 +29,13 @@
 @media(max-width:959px){body.has-app-back .exl-bar{padding-left:46px}}
 .exl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* Sélecteur Planète / Liste / Pays (maquette du 29 nov. 2026) : trois segments égaux sur toute la largeur, le mode actif
-   en plein. */
-.ocean-v2 .exl-seg{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:999px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair)}
+/* Sélecteur Planète / Liste (maquette du 29 nov. 2026 ; « Pays » a son onglet depuis le lot C du 14 déc. 2026) : deux
+   segments égaux sur toute la largeur, le mode actif en plein. */
+.ocean-v2 .exl-seg{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;border-radius:999px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair)}
 /* Le mode actif est un curseur plein qui glisse d'un segment à l'autre : position et largeur du segment actif mesurées
    par explore-list.js (placeSeg : --seg-x, --seg-w ; data-view posé aussi). Seul transform glisse (la largeur se pose,
    jamais de transition sur une propriété de mise en page). La première pose ne glisse pas. */
-.ocean-v2 .exl-seg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:0;width:var(--seg-w,calc((100% - 6px) / 3));border-radius:999px;background:var(--exl-on);transform:translateX(var(--seg-x,3px));transition:transform .34s cubic-bezier(.3,1.25,.4,1)}
+.ocean-v2 .exl-seg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:0;width:var(--seg-w,calc((100% - 6px) / 2));border-radius:999px;background:var(--exl-on);transform:translateX(var(--seg-x,3px));transition:transform .34s cubic-bezier(.3,1.25,.4,1)}
 .ocean-v2 .exl-seg:not([data-placed])::before{transition:none}
 .ocean-v2 .exl-seg button{min-width:0;height:40px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--t-ink);font:600 15px/1 var(--body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,color .18s ease}
 .ocean-v2 .exl-seg button[aria-pressed=true]{color:var(--exl-on-ink);font-weight:700}
@@ -342,3 +342,75 @@
 @keyframes exl-sugg-in{from{opacity:0;transform:translateY(-6px)}}
 @media(min-width:960px){.ocean-v2 .exl-sugg{max-width:560px}}
 @media(prefers-reduced-motion:reduce){.ocean-v2 .exl-sugg{animation:none;transition:none}}
+
+/* ================= Explorer en grand écran (lot C, 14 déc. 2026) =================
+   Vue Planète (body.explore-wide, app-shell.js) : l’en-tête devient le haut d’un panneau flottant posé sur la planète
+   (360 px, ou 26 % de la fenêtre et 332 px au moins), en colonne : titre et bouton « Replier le panneau », recherche et
+   bouton rond des autres filtres, sélecteur Planète | Liste, puis les onze tuiles en trois rangées de quatre. Le bas du
+   panneau est la ligne « 774 spots dans le monde » de la carte (ocean-map.css), qui déplie la liste. Replié : une
+   pastille « Explorer, 774 spots ». Vue Liste : le même en-tête, à l’horizontale et compact. */
+.exl-fold,.exl-pill{display:none}
+@media(min-width:960px){
+  .ocean-v2 #spots{max-width:1440px}
+  .ocean-v2 .exl-list{--exl-min:440px}
+  .ocean-v2 .exl-tile{font-size:13px}
+
+  body.explore-wide #spots>.exl-head{position:absolute;z-index:8;top:var(--exw-top,16px);left:16px;width:var(--exw-panel,360px);box-sizing:border-box;margin:0;padding:14px 14px 14px;gap:12px;
+    border-radius:22px 22px 0 0;background:var(--t-card);box-shadow:0 -10px 30px -18px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
+  body.explore-wide .exl-bar{min-height:40px;margin:0 0 0 4px}
+  body.explore-wide .exl-title{font-size:26px;letter-spacing:-.5px}
+  body.explore-wide .exl-fold{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--ui-wash,var(--t-tint));color:var(--t-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  body.explore-wide .exl-fold .ui-ic{width:20px;height:20px;stroke-width:2.2}
+  body.explore-wide .exl-fold:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+  body.explore-wide .exl-search{max-width:none}
+  body.explore-wide .exl-seg button{height:38px}
+  /* Onze tuiles (« Tout », neuf sports, « Quand ? ») : trois rangées de quatre, « Quand ? » sur deux colonnes ; un filtre en
+     cours (pays, région, catégorie) prend une rangée entière au-dessus. */
+  body.explore-wide .exl-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
+  body.explore-wide .exl-scroll{display:contents}
+  body.explore-wide .exl-tile{min-width:0;width:auto;padding:0 2px;font-size:13px;letter-spacing:-.1px}
+  body.explore-wide .exl-pills>.exl-when{grid-column:span 2;margin:0}
+  body.explore-wide .exl-pills>.exl-when::before{content:none}
+  body.explore-wide .exl-tile.exl-scope{grid-column:1/-1;height:44px;justify-content:center}
+  body.explore-wide .exl-tile.exl-coll{position:relative;left:auto}
+
+  /* Replié : le panneau glisse vers la gauche et s’efface, la pastille apparaît (transform et opacité, 220 ms, seulement
+     sur un geste : classe exl-fold-anim posée par explore-list.js). */
+  body.explore-wide.explore-folded #spots>.exl-head{transform:translate3d(-24px,0,0);opacity:0;visibility:hidden;pointer-events:none}
+  body.explore-wide .exl-pill{position:absolute;z-index:8;top:var(--exw-top,16px);left:16px;display:inline-flex;align-items:center;gap:10px;height:48px;margin:0;padding:0 12px 0 20px;border:0;border-radius:999px;
+    background:var(--t-card);color:var(--t-ink);font:inherit;cursor:pointer;box-shadow:0 14px 34px -16px color-mix(in srgb,var(--t-shadow) 80%,transparent);
+    opacity:0;visibility:hidden;transform:translate3d(-12px,0,0);-webkit-tap-highlight-color:transparent}
+  body.explore-wide.explore-folded .exl-pill{opacity:1;visibility:visible;transform:none}
+  body.explore-wide .exl-pill-t{font:800 17px/1 var(--body);letter-spacing:-.2px}
+  body.explore-wide .exl-pill-n{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--body);color:var(--ui-soft,var(--t-ink2));font-variant-numeric:tabular-nums}
+  body.explore-wide .exl-pill-n::before{content:"";width:1px;height:18px;background:var(--t-line)}
+  body.explore-wide .exl-pill .ui-ic{width:20px;height:20px;stroke-width:2.2}
+  body.explore-wide .exl-pill:hover{background:var(--t-tint)}
+  body.explore-wide .exl-pill:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+  body.explore-wide.exl-fold-anim #spots>.exl-head,body.explore-wide.exl-fold-anim .exl-pill{transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .22s ease,visibility 0s}
+  body.explore-wide.exl-fold-anim.explore-folded #spots>.exl-head,body.explore-wide.exl-fold-anim:not(.explore-folded) .exl-pill{transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .22s ease,visibility 0s .22s}
+
+  /* Autres filtres (niveau, saison, nouveautés, favoris, région) : un volet de 360 px à droite du panneau, la planète reste
+     visible derrière un voile léger. */
+  body.explore-wide .sd-sheet.exl-sheet.exl-side{left:calc(var(--sidebar,0px) + var(--exw-panel,360px) + 32px);top:var(--exw-top,16px);bottom:auto;width:360px;max-height:calc(100dvh - var(--exw-top,16px) - 16px);
+    padding:14px 18px 18px;border-radius:22px;transform:translate3d(-16px,0,0);opacity:0;transition:transform .24s cubic-bezier(.2,.8,.3,1),opacity .2s ease;
+    box-shadow:0 24px 60px -24px color-mix(in srgb,var(--t-shadow) 70%,transparent)}
+  body.explore-wide .sd-sheet.exl-sheet.exl-side.in{transform:none;opacity:1}
+  body.explore-wide .sd-sheet.exl-side .sd-sheet-grab{display:none}
+  body.explore-wide .sd-sheet.exl-side .exl-foot{position:static}
+  body.explore-wide .sd-sheet-back:has(+.sd-sheet.exl-side){background:color-mix(in srgb,var(--t-scrim) 16%,transparent)}
+
+  /* Vue Liste : l’en-tête à l’horizontale. Ligne 1 : « Explorer », la recherche (480 px au plus), le bouton des filtres,
+     et à droite le sélecteur (280 px) ; ligne 2 : les tuiles ; ligne 3 : le nombre de spots et « Danger estimé ». La
+     suggestion de catégorie s’ouvre sous la recherche, par-dessus les tuiles. */
+  .ocean-v2 .exl-head[data-view=list]{position:relative;grid-template-columns:auto minmax(0,560px) minmax(0,1fr) 280px;column-gap:20px;row-gap:12px;align-items:center}
+  .ocean-v2 .exl-head[data-view=list]>.exl-bar{grid-row:1;grid-column:1;min-height:48px}
+  .ocean-v2 .exl-head[data-view=list]>.exl-find{grid-row:1;grid-column:2}
+  .ocean-v2 .exl-head[data-view=list]>.exl-seg{grid-row:1;grid-column:4}
+  .ocean-v2 .exl-head[data-view=list]>.exl-pills{grid-row:2;grid-column:1/-1}
+  .ocean-v2 .exl-head[data-view=list]>.exl-meta{grid-row:3;grid-column:1/-1;margin:0 2px 6px}
+  .ocean-v2 .exl-head[data-view=list]>.exl-sugg{position:absolute;z-index:6;grid-row:1;grid-column:2;top:calc(100% + 8px);left:0;right:0;max-width:none;background:var(--t-card);
+    box-shadow:inset 0 0 0 1px var(--ui-hair),0 18px 40px -20px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){body.explore-wide :is(#spots>.exl-head,.exl-pill,.sd-sheet.exl-side){transition:none!important}}
+body.reduce-motion.explore-wide :is(#spots>.exl-head,.exl-pill,.sd-sheet.exl-side){transition:none!important}

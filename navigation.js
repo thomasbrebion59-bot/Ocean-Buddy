@@ -134,7 +134,10 @@
        vers l’accueil refaisait l’Explorer, l’accueil et les voyages : ~180 ms à x4, dont 135 ms de mise en page forcée). */
     const full=!booted,exploreChanged=full||exploreKey(before)!==exploreKey(after),homeChanged=full||homeKey(before)!==homeKey(after);
     if(exploreChanged){renderSportFilters();if(spotCountry&&spotWorld&&spotWorld!=='all')renderCountries();else renderWorlds();syncWorldUI();renderSpots(currentFilter,true);}
-    if(spotWorld)setView(route.view==='map'&&route.screen==='spots'?'map':route.view==='countries'&&route.screen==='spots'?'countries':'list'); /* pas de globe WebGL caché pendant le démarrage d’un autre écran ; la vue Pays revient telle quelle */
+    /* Lot C (14 déc. 2026) : « Pays » n’est plus une vue d’Explorer mais un onglet ; une ancienne entrée d’historique sur la vue
+       Pays d’Explorer ouvre l’onglet Pays. */
+    const toPays=route.view==='countries'&&route.screen==='spots';
+    if(spotWorld)setView(route.view==='map'&&route.screen==='spots'?'map':'list'); /* pas de globe WebGL caché pendant le démarrage d’un autre écran */
     setMapFull(!!route.mapFull&&route.screen==='spots'&&route.view==='map',true);
     if(homeChanged){showHomeCat(['jour','explorer','progres'].includes(route.homeTab)?route.homeTab:'jour');renderHome();}
     window.OceanTrips.restoreRoute(route.trip);
@@ -150,7 +153,7 @@
       if(route.detailSport)setDetailSport(route.detailSport);
       /* Page de sujet retrouvée au Retour (accueil de la fiche sinon), sans glissé ; la position est rendue plus bas. */
       if(typeof detailShowPage==='function')detailShowPage(route.page||'',{instant:true});
-    }else { if(route.screen==='community')window.OceanCommunity?.render(); go(route.screen==='detail'?'home':route.screen); }
+    }else { if(route.screen==='community')window.OceanCommunity?.render(); go(toPays?'pays':route.screen==='detail'?'home':route.screen); }
     applying=false;update();
   }
   /* Passage d’une page de la fiche à une autre : la même entrée d’historique, mise à jour (app.js, detailOpenPage). */

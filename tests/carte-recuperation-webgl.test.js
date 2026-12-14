@@ -37,6 +37,17 @@ test('modèle : densité de pixels de l’écran jusqu’à ×3 ; ×2 au plus su
   assert.equal(M.pixelRatio(0, false), 1);
 });
 
+test('modèle : budget de 6 millions de pixels de tampon pour la planète et la carte en grand (lot C)', () => {
+  /* 1470 × 840 en ×2 = 4,9 Mpx : sous le budget, la densité de l’écran est gardée (tampon 2484 × 1680 pour la scène). */
+  assert.ok(M.budgetRatio(1242, 840) >= 2);
+  /* 1920 × 1080 (scène 1692 × 1080) : ×2 donnerait 7,3 Mpx ; le plafond ramène à ≈ ×1,82. */
+  const r = M.budgetRatio(1692, 1080);
+  assert.ok(r > 1.8 && r < 1.9, String(r));
+  assert.ok(1692 * r * 1080 * r <= 6e6 + 1);
+  assert.equal(M.budgetRatio(0, 840), Infinity, 'taille inconnue : pas de plafond');
+  assert.equal(M.budgetRatio(1000, 1000, 4e6), 2);
+});
+
 test('modèle : cache de tuiles plus petit sur mobile et pour les petites cartes', () => {
   assert.equal(M.tileCache(true), 64);
   assert.equal(M.tileCache(false), 120);
@@ -121,7 +132,7 @@ function setup(over = {}) {
     LOSS_GRACE: 700, useGlobe: () => true,
     ensureMap() { log.ensureMap.push(ctx.restoreAt); const m = fakeMap(); ctx.map = m; ctx.restoreAt = null; return Promise.resolve(m); },
     ensurePlanet() { log.ensurePlanet++; const p = fakePlanet(); ctx.planet = p; return Promise.resolve(p); },
-    updateMinZoom() {}, setData() { log.setData++; }, placeSelected() {}, updateList() { log.updateList++; }, worldState() {}, planetPad: () => ({}), render() { log.render = (log.render || 0) + 1; }
+    updateMinZoom() {}, setData() { log.setData++; }, placeSelected() {}, updateList() { log.updateList++; }, worldState() {}, planetPad: () => ({}), wide: () => false, wideFill: null, render() { log.render = (log.render || 0) + 1; }
   }, over));
   ctx.__now = 1000000;
   const flush = async () => { while (timers.length) { timers.shift().fn(); await new Promise(r => setImmediate(r)); } await new Promise(r => setImmediate(r)); };
@@ -246,7 +257,10 @@ test('les accès au style passent par styled() (MapLibre détruit le style à la
 
 test('pression mémoire : densité plafonnée, cache réduit, globe libéré sous la carte, relief seul animé', () => {
   const src = read('ocean-map.js'), globe = read('ocean-globe.js');
-  assert.equal((src.match(/pixelRatio:DPR\(\)/g) || []).length, 3, 'carte, relief et petites cartes');
+  /* Lot C (14 déc.) : la carte détaillée passe par mapDpr(), même densité que DPR() mais plafonnée à 6 Mpx de tampon. */
+  assert.equal((src.match(/pixelRatio:DPR\(\)/g) || []).length, 2, 'relief et petites cartes');
+  assert.equal((src.match(/pixelRatio:mapDpr\(\)/g) || []).length, 1, 'carte détaillée');
+  assert.match(src, /const mapDpr=\(\)=>\{const c=\$\('#spotMap'\);return Math\.min\(DPR\(\),M\.budgetRatio\(c\?\.clientWidth,c\?\.clientHeight\)\);\};/);
   assert.match(src, /maxTileCacheSize:M\.tileCache\(coarse\)/);
   assert.match(src, /planet\?\.setActive\(false,\{release:true\}\)/);
   assert.match(fnSource(src, 'startTerrain'), /planet\.setActive\(false\)/);

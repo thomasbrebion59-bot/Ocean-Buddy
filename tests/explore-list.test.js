@@ -57,9 +57,11 @@ test('branchement : chargé avant app.js, renderSpots lui confie la liste, Explo
 
 /* Maquette du 29 nov. 2026 (sobre-29-nov/explorer-planete.png) : titre, recherche « Un spot, un pays » et bouton rond des
    autres filtres, sélecteur Planète / Liste / Pays (planète d’abord), tuiles des sports puis « Quand ? ». */
-test('en-tête : Explorer, recherche, Planète / Liste / Pays, tuiles des sports et « Quand ? », autres filtres, nombre de résultats', () => {
-  assert.match(src, /<h1 class="exl-title">Explorer<\/h1><\/div>\s*<div class="exl-find"><label class="exl-search">/);
-  assert.match(src, /<div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>\$\{esc\(PLANET_LABEL\[lang\(\)\] \|\| PLANET_LABEL\.fr\)\}<\/button><button type="button" data-exl-view="list" aria-pressed="false">Liste<\/button><button type="button" data-exl-view="countries"/);
+test('en-tête : Explorer, recherche, Planète / Liste (lot C : « Pays » a son onglet), tuiles des sports et « Quand ? », autres filtres, nombre de résultats', () => {
+  /* Lot C (14 déc.) : un bouton « Replier le panneau » suit le titre (visible seulement en grand écran, vue Planète). */
+  assert.match(src, /<h1 class="exl-title">Explorer<\/h1><button type="button" class="exl-fold" data-exl="fold" aria-expanded="true" aria-label="Replier le panneau" title="Replier le panneau">\$\{ic\(I\.back\)\}<\/button><\/div>\s*<div class="exl-find"><label class="exl-search">/);
+  assert.match(src, /<div class="exl-seg" role="group" aria-label="Affichage des spots"><button type="button" data-exl-view="map" aria-pressed="true" translate="no" data-no-i18n>\$\{esc\(PLANET_LABEL\[lang\(\)\] \|\| PLANET_LABEL\.fr\)\}<\/button><button type="button" data-exl-view="list" aria-pressed="false">Liste<\/button><\/div>/);
+  assert.ok(!src.includes('data-exl-view="countries"'), 'plus de bouton Pays dans Explorer : l’onglet Pays du menu le remplace');
   assert.match(src, /const PLANET_LABEL = \{ fr: 'Planète', en: 'Planet', es: 'Planeta' \};/);
   assert.match(src, /placeholder="Un spot, un pays"/);
   for (const k of ['data-exl-sport="${esc(id)}"', "tile('', 'Tout')", 'data-map-plan', 'data-exl="more"']) assert.ok(src.includes(k), k);
@@ -229,7 +231,8 @@ test('sélecteur Liste / Carte / Pays : un curseur qui glisse ; nombre de résul
      mesurées du segment actif, et glisse en transform seulement. */
   assert.match(src, /const view = A\.countriesShown\(\) && !!A\.world\(\) \? 'countries' : A\.mapShown\(\) && !!A\.world\(\) \? 'map' : 'list';\s*seg\.dataset\.view = view;/);
   assert.match(src, /seg\.style\.setProperty\('--seg-x', b\.offsetLeft \+ 'px'\); seg\.style\.setProperty\('--seg-w', b\.offsetWidth \+ 'px'\);/);
-  assert.match(src, /<button type="button" data-exl-view="countries" aria-pressed="false" translate="no" data-no-i18n>/);
+  /* Lot C (14 déc.) : deux segments, Planète et Liste ; le curseur garde sa mécanique (place et largeur mesurées). */
+  assert.match(css, /\.ocean-v2 \.exl-seg\{[^}]*grid-template-columns:repeat\(2,/);
   assert.match(css, /\.ocean-v2 \.exl-seg::before\{[^}]*transition:transform \.34s/);
   assert.match(css, /\.ocean-v2 \.exl-seg::before\{[^}]*width:var\(--seg-w,[^}]*transform:translateX\(var\(--seg-x,3px\)\)/);
   assert.doesNotMatch(css.match(/\.ocean-v2 \.exl-seg::before\{[^}]*\}/)[0], /transition:[^}]*width/, 'la largeur ne s’anime pas');
