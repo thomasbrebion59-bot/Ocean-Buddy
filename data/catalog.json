@@ -5531,7 +5531,7 @@
     "temp": "20°C",
     "tide": "Variable",
     "danger": 1,
-    "desc": "Immense lagune plate et peu profonde, vent thermique quasi quotidien : l’un des meilleurs spots d’apprentissage du kite au monde.",
+    "desc": "Immense lagune plate et peu profonde, vent thermique quasi quotidien : des conditions qui conviennent à l’apprentissage du kite.",
     "dangers": [
       [
         "💨",
@@ -6866,7 +6866,7 @@
     "temp": "16°C",
     "tide": "Variable",
     "danger": 3,
-    "desc": "Grande baie ventée entre le cap Gris-Nez et le cap Blanc-Nez : l’un des meilleurs spots de kite et windsurf du nord, avec un peu de vague.",
+    "desc": "Grande baie ventée entre le cap Gris-Nez et le cap Blanc-Nez : un spot de kite et de windsurf, avec un peu de vague.",
     "dangers": [
       [
         "💨",
@@ -8465,7 +8465,7 @@
     "temp": "27°C",
     "tide": "Variable",
     "danger": 1,
-    "desc": "Une réserve marine autour d’un îlot : tortues, poissons de récif et coraux à quelques mètres du bord. L’un des meilleurs sites de snorkeling de l’océan Indien.",
+    "desc": "Une réserve marine autour d’un îlot : tortues, poissons de récif et coraux à quelques mètres du bord.",
     "dangers": [
       [
         "🚤",
@@ -19727,7 +19727,7 @@
       "baignade"
     ],
     "level": "debutant",
-    "desc": "Grande baie de la péninsule de Gower, parmi les plus belles plages de Grande-Bretagne. On y surfe face à l’île de Worm’s Head.",
+    "desc": "Grande baie de la péninsule de Gower. On y surfe face à l’île de Worm’s Head.",
     "dangers": [
       [
         "🌀",
@@ -20775,7 +20775,7 @@
       "windsurf"
     ],
     "level": "debutant",
-    "desc": "Lagune turquoise et peu profonde, balayée par le « Cape Doctor » l’été. Un des meilleurs endroits au monde pour apprendre le kite.",
+    "desc": "Lagune turquoise et peu profonde, balayée par le « Cape Doctor » l’été : des conditions qui conviennent à l’apprentissage du kite.",
     "dangers": [
       [
         "💨",
@@ -24875,7 +24875,7 @@
       "surf"
     ],
     "level": "expert",
-    "desc": "Gauche tubulaire interminable sur récif très peu profond, l’une des meilleures vagues du monde.",
+    "desc": "Longue gauche tubulaire sur un récif très peu profond.",
     "dangers": [
       [
         "🪸",
@@ -25606,7 +25606,7 @@
       "kitesurf"
     ],
     "level": "intermediaire",
-    "desc": "Lagune plate et venteuse, avec des dauphins au large. L’un des meilleurs spots de kite d’Asie.",
+    "desc": "Lagune plate et venteuse, avec des dauphins au large. Un spot de kite du nord-ouest du Sri Lanka.",
     "dangers": [
       [
         "💨",
@@ -27804,7 +27804,7 @@
       "kitesurf"
     ],
     "level": "debutant",
-    "desc": "Lagon triangulaire aux mille nuances de turquoise, parsemé d’îlots. Souvent cité parmi les plus beaux du monde.",
+    "desc": "Lagon triangulaire aux mille nuances de turquoise, parsemé d’îlots.",
     "dangers": [
       [
         "☀️",
@@ -30518,7 +30518,7 @@
       "bodyboard"
     ],
     "level": "intermediaire",
-    "desc": "Grande plage sauvage du parc national de la côte du Pembrokeshire, bordée de dunes. C’est l’un des meilleurs spots de surf du pays de Galles, réputé pour la puissance de ses vagues et de ses courants.",
+    "desc": "Grande plage sauvage du parc national de la côte du Pembrokeshire, bordée de dunes. Un spot de surf connu pour la puissance de ses vagues et de ses courants.",
     "dangers": [
       [
         "🌀",
@@ -45136,7 +45136,7 @@
       "plongee"
     ],
     "level": "intermediaire",
-    "desc": "Plage de la côte nord de Kauaʻi, bordée par un large récif frangeant creusé d’arches et de tunnels. Par mer calme, en été surtout, c’est l’un des meilleurs spots de snorkeling et de plongée du bord de l’île.",
+    "desc": "Plage de la côte nord de Kauaʻi, bordée par un large récif frangeant creusé d’arches et de tunnels. Par mer calme, en été surtout, on y fait du snorkeling et de la plongée du bord.",
     "dangers": [
       [
         "🌊",
