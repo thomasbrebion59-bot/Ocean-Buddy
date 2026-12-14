@@ -28,7 +28,15 @@ test('Poulpy : réductions 160, 320 et 640 px des sept personnages, transparence
 
 test('Poulpy : plus aucun avatar ne demande le grand fichier de 1254 px', () => {
   const poulpy = read('poulpy.js');
-  assert.match(poulpy, /const fit = \(key,css=80\) => \{const w=SIZES\.find\(s=>s>=css\*2\);/, 'deux fois la taille affichée');
+  /* La réduction choisie couvre la taille affichée fois la densité de l'écran : 2 au moins, 3 sur iPhone. */
+  const pick = dpr => {
+    const body = poulpy.match(/const SIZES = [^\n]+\n\s*const sized = [^\n]+\n\s*const DENSITY = [^\n]+\n\s*const fit = [^\n]+/)[0];
+    return [...vm.runInNewContext(`(()=>{const src=()=>'voyageur.webp';${body};return [36,64,80,96,170,400].map(css=>fit('travel',css));})()`, { window: { devicePixelRatio: dpr }, Math })];
+  };
+  assert.deepEqual(pick(1), ['voyageur-160.webp', 'voyageur-160.webp', 'voyageur-160.webp', 'voyageur-320.webp', 'voyageur-640.webp', 'voyageur.webp'], 'écran ordinaire : deux fois la taille');
+  assert.deepEqual(pick(2), pick(1));
+  assert.deepEqual(pick(3), ['voyageur-160.webp', 'voyageur-320.webp', 'voyageur-320.webp', 'voyageur-320.webp', 'voyageur-640.webp', 'voyageur.webp'], 'iPhone : trois fois la taille');
+  assert.deepEqual(pick(undefined), pick(2), 'densité inconnue : deux');
   assert.match(poulpy, /<image href="\$\{fit\(key,css\)\}"/);
   assert.match(poulpy, /srcset="\$\{srcset\(key\)\}" sizes="\$\{sizes\}"/);
   assert.doesNotMatch(poulpy, /el\.src=src\(/, 'bulles et avatars : jamais l’original');
@@ -89,6 +97,79 @@ test('dictionnaire : préchargé depuis le <head>, exécuté juste avant le prem
   assert.equal(web.links[0].href, web.ctx.OB_I18N.dictSrc);
   vm.runInContext(read('i18n-dict.js'), web.ctx);
   assert.deepEqual(web.writes, ['<script src="' + web.ctx.OB_I18N.dictSrc + '"></script>']);
+});
+
+/* Défaut trouvé à la relecture du 14 déc. 2026 : sur une connexion lente, la levée forcée du rideau (4 s) montrait la
+   page en français à un lecteur anglais ou espagnol, jusqu'à l'arrivée du dictionnaire (34 s mesurées à 1,6 Mbit/s). */
+test('rideau : la levée forcée attend la traduction pour un lecteur anglais ou espagnol, 60 s au plus', () => {
+  const boot = html.match(/<script>(\/\* Rideau de démarrage[\s\S]*?)<\/script>/)[1];
+  const run = i18n => {
+    let now = 0; const timers = [];
+    const ctx = vm.createContext({
+      performance: { now: () => now }, Date, JSON,
+      setTimeout: (f, ms) => { const t = { f, at: now + ms }; timers.push(t); return t; },
+      clearTimeout: t => { const i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); },
+      requestAnimationFrame: f => f(), matchMedia: () => ({ matches: false }),
+      localStorage: { getItem: () => null }, location: { protocol: 'https:' },
+      document: { documentElement: { classList: { add() {}, remove() {} } }, getElementById: () => null,
+        head: { appendChild() {} }, createElement: () => ({ setAttribute() {} }) },
+      addEventListener() {}, dispatchEvent() {}, CustomEvent: function () {},
+    });
+    ctx.window = ctx; if (i18n) ctx.OB_I18N = i18n;
+    vm.runInContext(boot, ctx);
+    const B = ctx.OceanBoot;
+    const to = ms => { for (;;) { const t = timers.filter(x => x.at <= ms).sort((a, b) => a.at - b.at)[0]; if (!t) break; timers.splice(timers.indexOf(t), 1); now = t.at; t.f(); } now = ms; return B.lifted; };
+    return { B, to, i18n };
+  };
+  /* Français (pas de dictionnaire attendu) : le filet de 4 s, comme avant. */
+  for (const i18n of [null, { lang: 'fr' }]) {
+    const fr = run(i18n);
+    assert.equal(fr.to(3999), false); assert.equal(fr.to(4000), true); assert.equal(fr.B.reason, 'timeout');
+  }
+  /* Anglais, dictionnaire encore en route : pas de levée à 4 s ; levée dès que la page est traduite. */
+  const en = run({ lang: 'en', dictSrc: 'locales/en.js?v=1' });
+  assert.equal(en.to(4000), false, 'pas de page en français sous les yeux');
+  assert.equal(en.to(46000), false, 'cas mesuré : dictionnaire arrivé à 45 s sur une connexion à 1,6 Mbit/s');
+  en.i18n.settled = true;
+  assert.equal(en.to(46250), true); assert.equal(en.B.reason, 'timeout');
+  /* Déjà traduite avant 4 s : le filet ordinaire. */
+  const vite = run({ lang: 'es', dictSrc: 'locales/es.js?v=1', settled: true });
+  assert.equal(vite.to(3999), false); assert.equal(vite.to(4000), true);
+  /* Le dictionnaire n'arrive jamais et rien ne le signale : le rideau ne reste pas indéfiniment. */
+  const jamais = run({ lang: 'en', dictSrc: 'locales/en.js?v=1' });
+  assert.equal(jamais.to(59999), false); assert.equal(jamais.to(60250), true);
+  /* L'accueil prêt lève toujours le rideau tout de suite, sans attendre le filet. */
+  const pret = run({ lang: 'en', dictSrc: 'locales/en.js?v=1' });
+  pret.to(900); pret.B.done('shell'); pret.B.done('feed');
+  assert.equal(pret.B.lifted, true); assert.equal(pret.B.reason, 'ready');
+});
+
+test('i18n.js : signale au rideau que la page est traduite, ou que le dictionnaire n’est pas venu', () => {
+  const run = dict => {
+    let ready = null; const walked = [];
+    const body = { nodeType: 1, tagName: 'BODY', getAttribute: () => null, hasAttribute: () => false, attributes: [], closest: () => null, classList: { contains: () => false } };
+    const doc = { readyState: 'loading', documentElement: {}, title: 'Ocean Buddy', body, write() {}, getElementById: () => null,
+      addEventListener: (k, f) => { if (k === 'DOMContentLoaded' && /function start\b/.test(String(f))) ready = f; },
+      querySelectorAll: () => [], createTreeWalker: root => { walked.push(root); return { nextNode: () => null }; },
+      currentScript: { src: 'https://x/i18n.js?v=1', getAttribute: k => (k === 'data-dict' ? 'later' : null) },
+      createElement: () => ({}), head: { appendChild() {} } };
+    const ctx = vm.createContext({ document: doc, localStorage: { getItem: () => 'en', setItem() {} }, navigator: { languages: ['en'] },
+      location: { search: '', href: 'https://x/' }, URLSearchParams, URL, Intl, Number, console, setTimeout, NodeFilter: { SHOW_ELEMENT: 1, SHOW_TEXT: 4 },
+      MutationObserver: function () { this.observe = () => {}; } });
+    ctx.window = ctx;
+    vm.runInContext(read('i18n.js'), ctx);
+    assert.equal(typeof ready, 'function', 'la traduction de la page part à DOMContentLoaded');
+    assert.notEqual(ctx.OB_I18N.settled, true, 'rien de signalé avant la traduction');
+    if (dict) ctx.OB_I18N_DICT = dict;
+    ready();
+    return { ctx, walked, body };
+  };
+  const sans = run(null);
+  assert.equal(sans.ctx.OB_I18N.settled, true, 'dictionnaire absent : le rideau n’attend plus');
+  assert.equal(sans.walked.length, 0);
+  const avec = run({ 'Ocean Buddy': 'Ocean Buddy', 'Bonjour': 'Hello' });
+  assert.equal(avec.walked[0], avec.body, 'la page est parcourue');
+  assert.equal(avec.ctx.OB_I18N.settled, true, 'page traduite : le rideau peut se lever');
 });
 
 test('app iPhone : dictionnaire écrit dans le <head> comme avant, polices locales du site', () => {

@@ -8,7 +8,8 @@
 #obBoot img{display:block;width:calc(max(100vw,100vh) * .3294);height:auto;aspect-ratio:1}html:not(.native-app) #obBoot img{max-width:300px}</style>
 <script>/* Rideau de démarrage : un seul écran stable (identique au splash natif) jusqu’à ce que l’accueil soit prêt.
    Contrat (vérifié par npm run check:boot) : html.ob-booting, #obBoot, window.OceanBoot {t0, lifted, liftedAt, reason, ready()},
-   événement window « ocean:home-ready » ; levée forcée 4000 ms après t0. Le rideau ne retarde jamais appReady(). */
+   événement window « ocean:home-ready » ; levée forcée 4000 ms après t0. Le rideau ne retarde jamais appReady().
+   Seule exception à la levée forcée : anglais ou espagnol, tant que la page n’est pas traduite (voir capFn plus bas). */
 (function(){var d=document.documentElement,B;
 try{if(window.Capacitor||location.protocol==='capacitor:')d.classList.add('native-app');}catch(e){}
 d.classList.add('ob-booting');
@@ -30,7 +31,12 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
   }};
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
 B.wait('shell');B.wait('feed');
-B.cap=setTimeout(function(){B.ready('timeout');},4000);
+/* Filet : levée forcée 4000 ms après t0. Lecteur anglais ou espagnol sur le site (dictionnaire différé par i18n.js) : la page est déjà
+   construite, en français, sous le rideau, et le code de l’app attend le dictionnaire : lever le rideau ne montrerait
+   qu’une page inerte dans la mauvaise langue. Le filet patiente alors jusqu’à la traduction de la page (OB_I18N.settled,
+   posé par i18n.js à DOMContentLoaded, dictionnaire venu ou non), 60 s après t0 au plus. */
+B.capFn=function(){var o=window.OB_I18N;if(o&&o.dictSrc&&!o.settled&&performance.now()-B.t0<60000){B.cap=setTimeout(B.capFn,250);return;}B.ready('timeout');};
+B.cap=setTimeout(B.capFn,4000);
 /* Photo du haut de l’accueil (élément LCP, accueil v17 du 3 décembre 2026) : la destination du jour parmi les cinq du mois
    (même rotation que heroSlides() de home-feed.js : jour du mois modulo 5), demandée tout de suite (preload, priorité haute),
    pendant que les scripts se chargent ; home-feed.js pose les mêmes adresses sur la première photo du haut, à hauteur fixe.

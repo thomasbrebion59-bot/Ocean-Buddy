@@ -18,10 +18,11 @@
   try {const saved=localStorage.getItem(storageKey);if(saved==='auto'||Object.hasOwn(variants,saved))preferred=saved;} catch (_) { /* Session-only preferences remain usable. */ }
   const src = key => `assets/poulpy/adulte/${variants[Object.hasOwn(variants,key)?key:'travel'].file}.webp`;
   /* Réductions 160, 320 et 640 px (scripts/build-poulpy-sizes.py, même image, même cadrage) : la plus petite qui couvre
-     deux fois la taille affichée ; au-delà, l’original 1254 px. Le grand fichier (1,25 Mo) ne sert plus aux avatars. */
+     la taille affichée fois la densité de l’écran (2 au moins, 3 sur iPhone) ; au-delà, l’original 1254 px. Le grand fichier (1,25 Mo) ne sert plus aux avatars. */
   const SIZES = [160,320,640];
   const sized = (key,w) => src(key).replace(/\.webp$/,`-${w}.webp`);
-  const fit = (key,css=80) => {const w=SIZES.find(s=>s>=css*2);return w?sized(key,w):src(key);};
+  const DENSITY = Math.min(3,Math.max(2,Math.ceil(window.devicePixelRatio||2)));
+  const fit = (key,css=80) => {const w=SIZES.find(s=>s>=css*DENSITY);return w?sized(key,w):src(key);};
   const srcset = key => SIZES.map(w=>`${sized(key,w)} ${w}w`).join(', ')+`, ${src(key)} 1254w`;
   /* sizes : largeur affichée du cadre (CSS) ; l’attribut src (repli) prend la plus grande de ces largeurs. */
   const image = (key,cls='',lazy=true,sizes='96px') => `<img class="${cls}" src="${fit(key,Math.max(...sizes.match(/\d+(?=px)/g).map(Number)))}" srcset="${srcset(key)}" sizes="${sizes}" alt="" width="1254" height="1254" decoding="async" ${lazy?'loading="lazy"':''}>`;
