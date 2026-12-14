@@ -158,8 +158,10 @@ qui montre bien le lieu.
   (Jordanie, Israël, Venezuela, côte de l'Équateur, nord du Kenya, Cabo Delgado…).
 - Climat et accès : `scripts/fetch-climate.py`, `scripts/fetch-access.py`, puis `build-climate.py --only … --merge` et
   `build-access.py --only … --merge` (notice : `docs/climat-nouveaux-spots.md`). Les scripts de téléchargement de novembre
-  n'avaient pas été gardés ; ils sont recréés et vérifiés sur 36 spots existants. La faune (« Observé ici ») n'est pas
-  calculée pour ces 99 fiches : `build-wildlife.py` ne sait pas ajouter sans tout reconstruire.
+  n'avaient pas été gardés ; ils sont recréés et vérifiés sur 36 spots existants. La faune (« Observé ici ») est calculée
+  par lot depuis le 14 décembre au soir : `fetch-wildlife.py` puis `build-wildlife.py --only manquants:wildlife --merge`
+  (notice : `docs/faune-nouveaux-spots.md`). 866 fiches ont leur bloc ; 7 restent sans, faute d'au moins trois espèces
+  observées (safi, oualidia, lavanono, rishikesh, marmol, cuestadelviento, binelouidane).
 - Pièges rencontrés, à connaître pour le prochain lot :
   - Poulpy fait un mot-clé de chaque identifiant, de chaque partie de nom (autour d'un tiret) et de chaque partie de
     région. Un mot courant devient alors un lieu : « Salé » (sale), « Quemado » (quemado, brûlé en espagnol), « Cuesta
@@ -186,6 +188,66 @@ Idées tirées de l’étude des apps de voyage du 14 décembre (Tripsy : le pla
 - **« Partager ce voyage »** (pied du carnet) : un lien `https://oceanbuddy.app/#voyage=<code>` qui porte le voyage lui-même, sans serveur (`TripModel.shareCode` / `fromShareCode`) : nom, destination, identifiants des spots, et les dates seulement si la case est cochée. Jamais les notes, le budget, l’hébergement ni le transport (test dédié). À l’ouverture, le site montre « Voyage partagé » (étapes, photos, phrase de saison) et « Ajouter à mes voyages » ; pour une première visite, le dialogue attend la fin de l’écran de bienvenue. Lien abîmé ou spots inconnus : message, rien d’ajouté. Vérifié le 14 déc. avec un stockage vide.
 - **Donnée** : `assets/data/spot-saisons.js` (65 Ko, 14 Ko compressés), générée par `node scripts/build-season-levels.cjs` avec le modèle des fiches (`yearFor`, `level`, `topMonths`), chargée à l’ouverture d’un voyage seulement. `tests/trip-saison.test.js` vérifie qu’elle est à jour et qu’elle dit la même chose que le modèle pour chaque spot et chaque sport. **À relancer après tout changement de `data/climate.json`, du catalogue ou du modèle.** Son adresse est versionnée par `scripts/version-assets.py` (`SEASONS_V` dans `trips.js`).
 - Pièges : tout le bloc saison écrit ses phrases lui-même (`tr`, clés à `{0}`) et porte `data-no-i18n` ; les animations de l’écran restent en `transform` et `opacity` (test `voyages-v2`) ; ajouter une expression `${…}` dans un gabarit de `trips.js` renumérote les clés de traduction voisines (`{10} Itinéraire`…) : reprendre leurs traductions.
+
+## Fait le 14 décembre : pages publiques enrichies, en trois langues, et « Où partir quand » (branche `pages-publiques`)
+
+Pas encore fusionné, pas en ligne. Les pages que Google indexe (`spot/<id>/`, `spots/…`) étaient pauvres ; elles
+reprennent maintenant ce que l'app sait déjà, à la manière des pages « quand partir » des agences de voyage.
+
+- **Fiche** : grande photo et titre, « En bref » (meilleure période du sport principal, eau au mois le plus froid et
+  le plus chaud, niveau, jauge de danger de l'app), « Quand partir » (une frise de douze mois par sport, aux quatre
+  niveaux de l'app, avec la période en toutes lettres et une légende écrite, puis le tableau des moyennes mois par
+  mois), « Y aller » (trois aéroports et leur distance), dangers, conseil, source, spots voisins.
+- **Anglais et espagnol** : toutes les pages existent sous `en/` et `es/`, avec hreflang réciproques (x-default =
+  anglais). Un texte du catalogue sans traduction arrête le générateur, qui le nomme.
+- **« Où partir quand »** : `quand-partir/<sport>/<mois>/` (et `en/when-to-go/…`, `es/cuando-ir/…`), 9 sports × 12
+  mois. Les spots dont le mois fait partie des meilleurs mois (règle `topMonths`, niveau « Bon » au moins), rangés par
+  continent, par pays puis par nom (pas un classement), avec les mêmes quatre mesures sur chaque carte, puis « À garder
+  pour plus tard » (les pays sans spot en saison ce mois-là, et quand ils le sont).
+- **Honnêteté** : les saisons viennent du modèle de l'app (`spot-data-model.js`), jamais d'un second calcul ; ce sont
+  des moyennes sur plusieurs années, écrites comme telles avec leurs sources ; un mois sans relevé reste vide ; un
+  sport de vent que nos moyennes ne voient pas n'a pas de frise, une phrase le dit.
+- **Chaîne** : seul le jeu français reste commité (adresse de secours). `en/`, `es/` et `quand-partir/` sont générés
+  à la construction par `scripts/build-static.cjs` (`build-seo.cjs --all --out .build/static`) et ignorés par git.
+  Détails, contrôle et limites de poids : `docs/catalog-maintenance.md`, « Pages publiques ».
+- **À savoir** : les pages de pays suivent maintenant le champ `country` du catalogue (traduit partout) au lieu du
+  dernier mot de `loc`. Treize anciennes adresses de regroupements bancals disparaissent (`spots/na/hawai-usa/`,
+  `spots/fr/pyrenees-atlantiques/`, `spots/af/france/`, `spots/oc/tahiti/`…) et `spots/af/la-reunion/` apparaît. Elles
+  sont redirigées (301) vers la page du pays par `cloudflare/_redirects`, que `scripts/build-cloudflare.cjs` copie dans
+  le dossier publié. Un test (`tests/seo-langues.test.js`) échoue tant que `spot/` et `spots/` ne sont pas régénérés
+  après un lot de données : relancer `node scripts/build-seo.cjs`.
+
+## Fait le 14 décembre : la fiche ne charge plus que les données de son pays (branche `fiche-legere`, pas en ligne)
+
+Constat (point 5 de l'audit de fluidité) : la première fiche ouverte téléchargeait le climat, l'accès, la faune et le
+carnet des 873 spots, soit 2,8 Mo de JavaScript (0,8 Mo compressé) pour n'en lire qu'un.
+
+- `node scripts/build-spot-shards.cjs` découpe ces quatre jeux par pays dans `assets/data/lots/` : un fichier neutre
+  (climat + accès + faune) et un carnet par langue (`ma.js`, `ma.fr.js`, `ma.en.js`, `ma.es.js`), plus `index.js`
+  (6 Ko : pays → lot, et l'empreinte de chaque lot pour son `?v=`). 121 lots, 485 fichiers, 5 Mo ; un pays trop lourd
+  est recoupé en deux par la géographie (France, États-Unis, Australie), aucun fichier ne dépasse 120 Ko. Le script
+  vient après `build-climate.py`, `build-access.py`, `build-wildlife.py` et `build-spot-guides.cjs`, qu'il ne touche
+  pas : il relit leurs fichiers complets, qui restent générés et servis.
+- Règle à garder en tête : **seule la fiche lit les lots** (`spot-data.js` `forSpot`, `spot-guide.js` `loadFor`).
+  Tout ce qui lit plusieurs spots demande le jeu complet, comme avant : Poulpy, la page d'un pays, le comparateur, les
+  voyages (`OceanSpotData.load('climate')`, `OceanSpotGuide.load()`). Les lots remplissent les mêmes globales que les
+  fichiers complets (`OCEAN_CLIMATE`, `OCEAN_ACCESS`, `OCEAN_WILDLIFE`, `OCEAN_SPOT_GUIDES*`), marquées
+  `partial = true` ; le fichier complet, quand il arrive, les remplace. « La globale existe » ne veut donc plus dire
+  « tout est chargé » : tester `partial !== true`, ou passer par les deux chargeurs. Sans lot (spot personnel, lot
+  injoignable), la fiche se rabat sur le fichier complet.
+- Garde-fou : `tests/spot-shards.test.js` échoue si les lots ne correspondent plus aux fichiers complets (spot par
+  spot, dans les trois langues), si un fichier dépasse le plafond, ou si un nouveau fichier lit ces globales sans
+  passer par les chargeurs. Après tout changement de données : relancer le script, puis `version-assets.py`.
+- Piège rencontré : avant, le carnet était là pour tous les spots ou pour aucun. Maintenant une fiche peut s'ouvrir
+  sans le sien (lot en route, ou injoignable hors connexion) juste après une fiche déjà peinte : `update` de
+  `spot-guide.js` vide donc toutes ses sections avant d'attendre le lot, sinon « Ici, on vit comme ça » et le coût sur
+  place du spot précédent restaient affichés. Toute nouvelle section du carnet doit y être vidée aussi (le test le
+  rappelle).
+- Mesuré (Hossegor, français, cache coupé, processeur ralenti 4 fois) : 4 requêtes et 2 800 Ko deviennent 3 requêtes et
+  190 Ko (806 Ko → 48 Ko une fois compressé) ; 4,4 Mo de mémoire en moins. Le blocage de l'écran ne change pas : il vient
+  du dessin de la fiche (`openSpot`, environ 0,3 s à cette vitesse), pas des données, qui ne coûtaient que 20 ms.
+- Ce que cela change hors connexion sur le site : avant, une fiche ouverte mettait en cache les données de tous les
+  spots ; maintenant, seulement celles des pays déjà ouverts. L'app iPhone embarque tous les lots.
 
 ## État en ligne au 14 décembre au soir
 

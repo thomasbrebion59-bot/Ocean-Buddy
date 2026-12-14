@@ -56,6 +56,26 @@ test('barème : mots entiers, sans accents ni casse',()=>{
  assert.equal(gauge({dangers:[['☀️','Soleil fort'],['🦈','Requins de récif']]}).n,4);
 });
 
+test('requin-baleine et requin-pèlerin ne comptent pas comme des requins dangereux',()=>{
+ assert.equal(n('Requins-baleines de juin à septembre : garder ses distances.'),1);
+ assert.equal(n('Approche des requins-baleines réglementée : suis l’opérateur à la lettre.'),1);
+ assert.equal(n('Un requin baleine passe parfois au large'),1);assert.equal(n('Requins-pèlerins au printemps'),1);assert.equal(n('Requin pèlerin possible'),1);
+ /* les autres requins comptent toujours, même dans la même phrase */
+ assert.equal(n('Requins signalés au large.'),4);assert.equal(n('Requins-tigres'),4);assert.equal(n('Requins blancs fréquents'),4);
+ assert.equal(n('Requins-baleines en été, requins de récif toute l’année'),4);
+ /* le reste de la phrase garde son poids */
+ assert.equal(n('Requins-baleines : reste loin des bateaux en mouvement'),2);
+ /* fiches du catalogue : aucune ligne qui ne parle que de requins-baleines ou de requins-pèlerins ne vaut 4 sur 4
+    (Isla Mujeres et Arta Plage y étaient pour une consigne d’approche) */
+ let vues=0;
+ for(const s of catalog)for(const l of s.dangers||[]){
+  const t=String(Array.isArray(l)?l[1]:l);
+  if(!/requins?[- ](?:baleines?|p[eè]lerins?)/i.test(t)||/requins?(?![- ](?:baleines?|p[eè]lerins?))/i.test(t.replace(/requins?[- ](?:baleines?|p[eè]lerins?)/gi,'')))continue;
+  vues++;assert.ok(gauge({dangers:[l]}).n<4,s.id+' : '+t);
+ }
+ assert.ok(vues>=3,'lignes du catalogue vérifiées : '+vues);
+});
+
 test('« approche » ne compte pas comme « roche », ni « isolement » comme « isolé »',()=>{
  assert.equal(n('Approche par la plage seulement'),1);
  assert.equal(n('Rapprochez-vous du poste de secours'),1);

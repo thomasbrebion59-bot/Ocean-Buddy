@@ -1,0 +1,38 @@
+{
+ "playasosua": {
+  "file": "Sosua beach.jpg",
+  "src": "assets/spots/playasosua.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Sosua_beach.jpg",
+  "author": "Reimarhoven (Wikipédia en allemand)",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Sosua_beach.jpg/1280px-Sosua_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 960,
+  "thumb": "assets/spots/thumbs/playasosua.webp"
+ },
+ "bayahibe": {
+  "file": "Bayahíbe beach - 06.jpg",
+  "src": "assets/spots/bayahibe.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Bayahíbe_beach_-_06.jpg",
+  "author": "Oleg Yunakov",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Bayah%C3%ADbe_beach_-_06.jpg/1280px-Bayah%C3%ADbe_beach_-_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 960,
+  "thumb": "assets/spots/thumbs/bayahibe.webp"
+ },
+ "playamacao": {
+  "file": "Playa Macao.jpg",
+  "src": "assets/spots/playamacao.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Playa_Macao.jpg",
+  "author": "Carolinarondon",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Playa_Macao.jpg/1280px-Playa_Macao.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 771,
+  "thumb": "assets/spots/thumbs/playamacao.webp"
+ }
+}

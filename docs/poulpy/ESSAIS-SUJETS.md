@@ -137,7 +137,7 @@ I admit I am better with spots than with jokes. Shall we look at where to go?
 Langue : fr. Avant : « Là, je sèche ».
 
 ```text
-Je suis Poulpy, le guide d’Ocean Buddy. Je connais les 873 spots du catalogue et leurs saisons, les 118 pays, la sécurité, le matériel et tes voyages.
+Je suis Poulpy, le guide d’Ocean Buddy. Je connais les 980 spots du catalogue et leurs saisons, les 118 pays, la sécurité, le matériel et tes voyages.
 Je réponds sur ton appareil, à partir des fiches de l’app. Tes messages ne partent nulle part.
   [suggestions] Où partir en décembre ? | Un spot pour débuter | Préparer un voyage
 ```
@@ -332,7 +332,7 @@ Secours sur place : 112.
 Langue : fr. Avant : les consignes du guide, sans un mot sur les méduses.
 
 ```text
-Guadeloupe : aucune de mes 8 fiches ne signale de méduses dans ses lignes de danger. Ça ne veut pas dire qu’il n’y en a pas.
+Guadeloupe : aucune de mes 10 fiches ne signale de méduses dans ses lignes de danger. Ça ne veut pas dire qu’il n’y en a pas.
 Demande aux sauveteurs sur place et regarde les drapeaux : les consignes locales priment.
 En cas d’urgence, appelle le 112. Secours en mer : 196 (ou VHF 16).
 Numéro vérifié le 20 octobre 2026.
@@ -341,7 +341,7 @@ Numéro vérifié le 20 octobre 2026.
   [suggestions] Ses spots les plus sûrs | Numéros d’urgence
 ```
 
-- Vérifié : Aucune des 8 fiches de Guadeloupe ne parle de méduses dans ses lignes de danger (recompté ici) : Poulpy le dit, sans conclure qu’il n’y en a pas
+- Vérifié : Aucune des 10 fiches de Guadeloupe ne parle de méduses dans ses lignes de danger (recompté ici) : Poulpy le dit, sans conclure qu’il n’y en a pas
 - Vérifié : Le numéro des données : 112
 
 ## 23. mundaka marée montante ou descendante ?
@@ -383,18 +383,18 @@ Langue : fr. Avant : les meilleurs mois par sport.
 
 ```text
 Thaïlande : il pleut surtout de mai à novembre, avec 26 à 29 jours de pluie par mois en moyenne.
-Le plus sec, c’est de janvier à mars.
+Le plus sec, c’est de février à mars.
 Ce que disent le guide et les fiches :
   - Guide du pays : À Phuket, la plupart des plages de la côte ouest se surfent pendant la saison de la mousson.
   - Guide du pays : Aux îles Similan, le parc est fermé pendant la saison des pluies, du 16 mai au 15 octobre.
   - Richelieu Rock : Les sorties du parc s’arrêtent en saison des pluies (mi-mai à mi-octobre) : vérifie l’ouverture avant de réserver.
-C’est la moyenne de mes 10 spots : d’un spot à l’autre, ça peut changer.
+C’est la moyenne de mes 17 spots : d’un spot à l’autre, ça peut changer.
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [boutons] Guide : Thaïlande
   [suggestions] Sa meilleure saison | Ses meilleurs spots
 ```
 
-- Vérifié : Moyenne des jours de pluie des 10 spots : maximum 29 jours par mois
+- Vérifié : Moyenne des jours de pluie des 17 spots : maximum 29 jours par mois
 - Vérifié : Le texte publié du guide sur les îles Similan (country-guide.fr.json)
 
 ## 26. y a un risque de cyclone en guadeloupe en octobre ?

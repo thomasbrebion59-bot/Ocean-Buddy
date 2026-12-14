@@ -1,0 +1,31 @@
+# Redirections du site public (Cloudflare Pages). Une ligne : ancienne adresse, nouvelle adresse, code.
+# 14 déc. 2026 : les pages de pays suivent le champ « pays » du catalogue. Les treize anciens regroupements
+# (région ou État à la place du pays) renvoient vers la page du pays ; « na/france » regroupait la Martinique
+# et la Guadeloupe, qui ont chacune leur page : il renvoie vers le continent.
+
+/spots/af/france/ /spots/af/la-reunion/ 301
+/spots/af/france /spots/af/la-reunion/ 301
+/spots/eu/ecosse-uk/ /spots/eu/royaume-uni/ 301
+/spots/eu/ecosse-uk /spots/eu/royaume-uni/ 301
+/spots/eu/espagne-pays-basque/ /spots/eu/espagne/ 301
+/spots/eu/espagne-pays-basque /spots/eu/espagne/ 301
+/spots/eu/pays-de-galles/ /spots/eu/royaume-uni/ 301
+/spots/eu/pays-de-galles /spots/eu/royaume-uni/ 301
+/spots/fr/pyrenees-atlantiques/ /spots/fr/france/ 301
+/spots/fr/pyrenees-atlantiques /spots/fr/france/ 301
+/spots/na/californie-usa/ /spots/na/etats-unis/ 301
+/spots/na/californie-usa /spots/na/etats-unis/ 301
+/spots/na/france/ /spots/na/ 301
+/spots/na/france /spots/na/ 301
+/spots/na/hawai-usa/ /spots/na/etats-unis/ 301
+/spots/na/hawai-usa /spots/na/etats-unis/ 301
+/spots/na/hawai/ /spots/na/etats-unis/ 301
+/spots/na/hawai /spots/na/etats-unis/ 301
+/spots/na/rep-dominicaine/ /spots/na/republique-dominicaine/ 301
+/spots/na/rep-dominicaine /spots/na/republique-dominicaine/ 301
+/spots/na/usa/ /spots/na/etats-unis/ 301
+/spots/na/usa /spots/na/etats-unis/ 301
+/spots/oc/australie-occidentale/ /spots/oc/australie/ 301
+/spots/oc/australie-occidentale /spots/oc/australie/ 301
+/spots/oc/tahiti/ /spots/oc/polynesie-francaise/ 301
+/spots/oc/tahiti /spots/oc/polynesie-francaise/ 301

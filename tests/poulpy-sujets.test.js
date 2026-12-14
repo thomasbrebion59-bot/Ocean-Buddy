@@ -1284,7 +1284,8 @@ const SECONDE = [
     const a = ask('fr', [DIVE1, 'en mer rouge plutot']), all = D.spots.filter(s => redSea(s) && s.sports.includes('plongee') && easyFam(s));
     assert.equal(a.intent, 'where'); assert.ok(text(a).includes(`j’ai ${all.length} spots en tête`) || text(a).includes(`${all.length} spots`), text(a));
     assert.ok(a.cards.length && cardSpots(a).every(s => redSea(s) && s.sports.includes('plongee') && easyFam(s))); assert.match(text(a), /centre de plongée/);
-    assert.equal(D.spots.filter(redSea).length, 14);
+    /* 14 fiches, puis 17 avec le lot du 14 décembre 2026 (Marsa Mubarak, Gordon Reef, Hamata). */
+    assert.equal(D.spots.filter(redSea).length, 17);
   }],
   [7, '« le premier, l’eau est à combien ? » : la première carte, au mois dont on parlait (avant : « Pour quel spot ? »)', () => {
     const g = guide(), first = g.reply(RETRAITE).cards[0].id, a = g.reply('le premier, l\'eau est a combien ?');
@@ -1466,9 +1467,14 @@ const SECONDE = [
     const a = ask('fr', 'je kite depuis 10 ans, je cherche du flat et du vent fort en mars'), share = c => +(/soutenu (\d+) % des jours/.exec(c.lines.join(' ')) || [0, -1])[1];
     assert.match(text(a), /Le plan d’eau plat n’est pas un critère de mes fiches/); assert.ok(a.cards.every(c => share(c) >= 0)); assert.ok(upward(a.cards.map(share).reverse()));
   }],
-  [49, 'Seychelles en juin : « son seul spot n’est pas en pleine saison », jamais « 0 sur 1 »', () => {
+  [49, 'un pays en juin : « son seul spot n’est pas en pleine saison », jamais « 0 sur 1 » (Seychelles, puis l’Irlande pour le sport à un seul spot)', () => {
+    /* Depuis le lot du 14 décembre 2026, les Seychelles ont deux plongées : le paddle (un seul spot) sort des trois sports cités.
+       La phrase « son seul spot » se vérifie sur le bodyboard en Irlande, qui n’a qu’un spot. */
     const a = ask('fr', 'on part en lune de miel aux seychelles en juin, c une bonne période ?');
-    assert.ok(a.facts.some(f => f.k === 'Paddle' && /son seul spot (n’)?est (pas )?en pleine saison/.test(f.v))); assert.doesNotMatch(text(a), /\b0 sur 1\b|\b1 sur 1\b/);
+    assert.ok(a.facts.length); assert.doesNotMatch(text(a), /\b0 sur 1\b|\b1 sur 1\b/);
+    const b = ask('fr', 'Irlande en juin, c une bonne période ?');
+    assert.equal(D.spots.filter(s => s.country === 'Irlande' && s.sports.includes('bodyboard')).length, 1);
+    assert.ok(b.facts.some(f => f.k === 'Bodyboard' && /son seul spot (n’)?est (pas )?en pleine saison/.test(f.v))); assert.doesNotMatch(text(b), /\b0 sur 1\b|\b1 sur 1\b/);
   }],
   [50, 'la fête des Seychelles, pour un séjour en juin : elle a lieu en octobre, c’est dit', () => {
     const a = ask('fr', ['on part en lune de miel aux seychelles en juin, c une bonne période ?', 'on mange quoi de typique là-bas ?', 'et y a une fête ou un truc à voir ?']);

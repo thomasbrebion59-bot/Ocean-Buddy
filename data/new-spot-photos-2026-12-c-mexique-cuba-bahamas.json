@@ -1,0 +1,50 @@
+{
+ "playalaentrega": {
+  "file": "Playa La Entrega, Huatulco.jpg",
+  "src": "assets/spots/playalaentrega.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Playa_La_Entrega,_Huatulco.jpg",
+  "author": "ProtoplasmaKid",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Playa_La_Entrega%2C_Huatulco.jpg/1280px-Playa_La_Entrega%2C_Huatulco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 720,
+  "thumb": "assets/spots/thumbs/playalaentrega.webp"
+ },
+ "puertomorelos": {
+  "file": "PoMo from the sea - panoramio.jpg",
+  "src": "assets/spots/puertomorelos.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:PoMo_from_the_sea_-_panoramio.jpg",
+  "author": "Alfonzo Buscemi",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/PoMo_from_the_sea_-_panoramio.jpg/1280px-PoMo_from_the_sea_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 850,
+  "thumb": "assets/spots/thumbs/puertomorelos.webp"
+ },
+ "playadelamor": {
+  "file": "Lovers Beach Los Cabos 2008 (8997396795).jpg",
+  "src": "assets/spots/playadelamor.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Lovers_Beach_Los_Cabos_2008_(8997396795).jpg",
+  "author": "Kirt Edblom",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Lovers_Beach_Los_Cabos_2008_%288997396795%29.jpg/1280px-Lovers_Beach_Los_Cabos_2008_%288997396795%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 960,
+  "thumb": "assets/spots/thumbs/playadelamor.webp"
+ },
+ "pinksands": {
+  "file": "Pink Sands Beach - panoramio.jpg",
+  "src": "assets/spots/pinksands.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Pink_Sands_Beach_-_panoramio.jpg",
+  "author": "Oscar Flowers",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Pink_Sands_Beach_-_panoramio.jpg/1280px-Pink_Sands_Beach_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 796,
+  "thumb": "assets/spots/thumbs/pinksands.webp"
+ }
+}

@@ -1,6 +1,6 @@
 """
-Outils communs aux scripts d'un lot de spots : fetch-climate.py, fetch-access.py,
-build-climate.py --only et build-access.py --only.
+Outils communs aux scripts d'un lot de spots : fetch-climate.py, fetch-access.py, fetch-wildlife.py,
+build-climate.py --only, build-access.py --only et build-wildlife.py --only.
 
   resolve_spots(arg, catalog)   lit une liste de spots (fichier JSON, lot .cjs, édition, identifiants)
   Http                          téléchargements polis : une requête à la fois, pause, 429 respecté, reprise
@@ -44,8 +44,9 @@ def resolve_spots(arg, catalog=None):
       - un fichier .json : liste d'identifiants du catalogue, ou d'objets {"id","lat","lon","waterType"[,"country"]}
         (ou {"id","coords":{"lat","lon"},…}) ;
       - un lot .cjs (data/new-spots-<édition>-<lot>.cjs) ;
-      - « manquants:climate » ou « manquants:access » : les fiches du catalogue absentes de data/climate.json
-        ou de data/access.json (le cas d'un lot qui vient d'être ajouté au catalogue) ;
+      - « manquants:climate », « manquants:access » ou « manquants:wildlife » : les fiches du catalogue absentes
+        de data/climate.json, de data/access.json ou de data/wildlife.json (le cas d'un lot qui vient d'être
+        ajouté au catalogue) ;
       - « edition:catalogue-2026-12 » : toutes les fiches du catalogue de cette édition ;
       - « id1,id2,id3 » : identifiants du catalogue.
     Une fiche présente dans data/catalog.json y prend toujours ses coordonnées, son type d'eau et son pays :
@@ -53,7 +54,7 @@ def resolve_spots(arg, catalog=None):
     """
     catalog = load_catalog() if catalog is None else catalog
     by_id = {s['id']: s for s in catalog}
-    if arg in ('manquants:climate', 'manquants:access'):
+    if arg in ('manquants:climate', 'manquants:access', 'manquants:wildlife'):
         have = json.load(open(os.path.join(ROOT, 'data', arg[10:] + '.json'), encoding='utf8'))['spots']
         raw = [s['id'] for s in catalog if s['id'] not in have]
     elif arg.startswith('edition:'):
