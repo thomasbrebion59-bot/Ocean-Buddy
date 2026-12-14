@@ -196,6 +196,70 @@ test('relecture : retenir et refuser (motif obligatoire, liste courte), le fonda
   assert.throws(() => env.DB.raw.prepare("UPDATE propositions_spots SET etat = 'refusee', motif = NULL WHERE id = ?").run(a), /CHECK/);
 });
 
+test('décision et retrait en même temps : une proposition retirée entre la lecture et l’écriture reste retirée (409)', async () => {
+  const w = createWorker(), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com');
+  for (const [action, extra] of [['retenir_proposition', {}], ['refuser_proposition', { motif: 'imprecis' }]]) {
+    const id = (await proposer(lea, { nom: 'Spot ' + action })).data.id;
+    // Le retrait arrive juste après la lecture de l'état par la décision.
+    const prepare = env.DB.prepare;
+    env.DB.prepare = (sql) => {
+      const st = prepare(sql);
+      if (!sql.startsWith('SELECT etat FROM propositions_spots WHERE id = ?1')) return st;
+      return { ...st, bind: (...a) => { const b = st.bind(...a); return { ...b, first: async () => { const r = await b.first(); env.DB.raw.prepare("UPDATE propositions_spots SET etat = 'retiree' WHERE id = ?").run(id); return r; } }; } };
+    };
+    const r = await decider(owner, action, id, extra);
+    env.DB.prepare = prepare;
+    assert.deepEqual([r.status, r.data], [409, { error: 'statut_bloque' }], action);
+    assert.equal(env.DB.raw.prepare('SELECT etat FROM propositions_spots WHERE id = ?').get(id).etat, 'retiree');
+    assert.equal(compter(env, 'journal_moderation', 'cible = ?', id), 0, 'rien au journal');
+  }
+});
+
+test('retirer : une proposition refusée ne se retire pas et son effacement n’est pas repoussé', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com');
+  const id = (await proposer(lea)).data.id;
+  assert.deepEqual((await decider(owner, 'refuser_proposition', id, { motif: 'hors_sujet' })).data, { ok: true });
+  const avant = env.DB.raw.prepare('SELECT etat, maj_le FROM propositions_spots WHERE id = ?').get(id);
+  c.t += 60_000;
+  const r = await lea.call('POST', '/api/v1/propositions/retirer', { id });
+  assert.deepEqual([r.status, r.data], [409, { error: 'statut_bloque' }]);
+  assert.deepEqual({ ...env.DB.raw.prepare('SELECT etat, maj_le FROM propositions_spots WHERE id = ?').get(id) }, { ...avant });
+  // Une proposition retenue, elle, se retire.
+  const b = (await proposer(lea, { nom: 'Autre spot' })).data.id;
+  assert.deepEqual((await decider(owner, 'retenir_proposition', b)).data, { ok: true });
+  assert.deepEqual((await lea.call('POST', '/api/v1/propositions/retirer', { id: b })).data, { ok: true, etat: 'retiree' });
+});
+
+test('relecture : restreindre l’auteur d’une proposition abusive (retrouvé par le serveur, jamais montré), puis lever', async () => {
+  const w = createWorker(), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com');
+  const a = (await proposer(lea)).data.id;
+  // Un membre ne restreint personne ; une autre action partagée sur une proposition est refusée ; faits exigés.
+  assert.equal((await decider(lea, 'restreindre', a, { motif: 'pub', faits: 'Propositions publicitaires en série.' })).status, 404);
+  assert.deepEqual((await decider(owner, 'masquer', a, { motif: 'pub' })).data, { error: 'champ_invalide' });
+  assert.equal((await decider(owner, 'restreindre', nid('n'), { motif: 'pub', faits: 'Propositions publicitaires en série.' })).status, 404);
+  assert.equal((await decider(owner, 'restreindre', a, { motif: 'autre' })).status, 400);
+  const r = await decider(owner, 'restreindre', a, { motif: 'pub', faits: 'Propositions publicitaires en série.' });
+  assert.deepEqual([r.status, r.data], [200, { ok: true }]);
+  const sub = await subDe('lea@example.com');
+  assert.ok(env.DB.raw.prepare('SELECT restreint_le FROM profils_publics WHERE user_id = ?').get(sub).restreint_le);
+  assert.equal(env.DB.raw.prepare('SELECT restreint_le FROM profils_publics WHERE user_id = ?').get(await subDe('tom@example.com')).restreint_le, null);
+  assert.equal(compter(env, 'journal_moderation', "cible = ? AND action = 'restreindre'", a), 1);
+  // La file le dit, sans jamais l'identifiant ; l'auteur ne propose plus.
+  const file = (await owner.call('GET', '/api/v1/moderation')).data.propositions;
+  assert.equal(file.find((x) => x.id === a).restreint, true);
+  assert.ok(!JSON.stringify(file).includes(sub));
+  assert.deepEqual((await proposer(lea, { nom: 'Encore un spot' })).data, { error: 'compte_restreint' });
+  assert.equal((await proposer(tom, { nom: 'Spot de Tom' })).status, 201);
+  assert.deepEqual((await decider(owner, 'lever', a)).data, { ok: true });
+  assert.equal(env.DB.raw.prepare('SELECT restreint_le FROM profils_publics WHERE user_id = ?').get(sub).restreint_le, null);
+  const page = readFileSync(new URL('../server/ob-api/src/retours-moderation-page.js', import.meta.url), 'utf8');
+  assert.match(page, /agir\("restreindre",x\.id,m\.value,f\)/);
+  assert.match(page, /agir\("lever",x\.id,null,f\)/);
+});
+
 test('/propositions/retenues : le fondateur seul, JSON simple, aucune donnée sur l’auteur', async () => {
   const w = createWorker(), env = await ouvert();
   const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' });

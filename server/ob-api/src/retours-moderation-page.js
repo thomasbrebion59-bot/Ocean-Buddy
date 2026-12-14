@@ -112,7 +112,11 @@ async function charger(){
     if(x.proche)c.append(el("p","meta","Existe peut-être déjà : "+x.proche.nom+" ("+x.proche.id+")"));
     if(x.position){const a=el("a",null,"Voir le secteur sur la carte (arrondi à 3 décimales)");a.href="https://www.openstreetmap.org/?mlat="+encodeURIComponent(x.position.lat)+"&mlon="+encodeURIComponent(x.position.lon)+"#map=14/"+encodeURIComponent(x.position.lat)+"/"+encodeURIComponent(x.position.lon);a.rel="noopener noreferrer";a.target="_blank";c.append(a);}
     const mp=el("select");for(const[k,v]of Object.entries(MOTIFS_PROP)){const o=el("option",null,v);o.value=k;if(k===(x.proche?"deja_catalogue":"imprecis"))o.selected=true;mp.append(o);}
-    const b=el("div","btns");b.append(bouton("Retenir","oui",()=>agir("retenir_proposition",x.id)),bouton("Refuser","non",()=>agir("refuser_proposition",x.id,mp.value)),mp);c.append(b);return c;});
+    const b=el("div","btns");b.append(bouton("Retenir","oui",()=>agir("retenir_proposition",x.id)),bouton("Refuser","non",()=>agir("refuser_proposition",x.id,mp.value)),mp);c.append(b);
+    /* Propositions abusives : restreindre l'auteur (retrouvé par le serveur, jamais affiché), avec le motif et les faits de l'exposé. */
+    const m=choixMotif("hors_sujet"),f=champFaits(),r=el("div","btns");
+    r.append(x.restreint?bouton("Lever la restriction","neutre",()=>agir("lever",x.id,null,f)):bouton("Restreindre l'auteur","neutre",()=>{if(confirm("Restreindre cet auteur ?"))agir("restreindre",x.id,m.value,f);}),m);
+    c.append(r,f);return c;});
   liste("questions",d.questions,"Aucune question à relire.",(x)=>{const c=el("div","carte");c.append(el("div","meta",x.spot+" · "+x.etat+(x.signale?" · "+x.signale+" signalement(s)":"")+" · "+date(x.creeLe)));c.append(el("p","texte",x.texte));
     const m=choixMotif("hors_sujet"),f=champFaits();const b=el("div","btns");
     if(x.etat==="attente")b.append(bouton("Publier","oui",()=>agir("publier_question",x.id)),bouton("Refuser","non",()=>agir("refuser_question",x.id,m.value,f)),m);

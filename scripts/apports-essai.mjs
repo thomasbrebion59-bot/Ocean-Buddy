@@ -89,6 +89,9 @@ if (process.env.OB_ESSAI_VIDE !== '1') {
   ins.run(nid('n'), sub, 'Port de pêche de Tifnit', 'port de peche de tifnit', 'Souss-Massa', '["baignade"]', 'Une plage à côté du port, pratique pour se baigner.', 'refusee', 'lieu_interdit', t + 3_600_000, t + 2 * 86_400_000, t + 2 * 86_400_000);
 }
 
+// OB_ESSAI_PROPOSITIONS=fermees : exemples en place, puis service fermé (« Mes propositions » reste accessible au membre).
+if (process.env.OB_ESSAI_PROPOSITIONS === 'fermees') env.PROPOSITIONS_OUVERTES = '0';
+
 /* ---------- le Worker, appelé comme par le navigateur ---------- */
 async function versWorker(req, res, url) {
   const chunks = [];

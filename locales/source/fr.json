@@ -6990,6 +6990,7 @@
  "Où : ton avis passe par un Worker Cloudflare sur oceanbuddy.app et il est enregistré dans une base Cloudflare D1 (juridiction Union européenne). Une copie arrive par e-mail dans la boîte de contact d’Ocean Buddy, chez Gmail (Google). Cet e-mail est envoyé par le service d’e-mail de Cloudflare.",
  "où ?",
  "Où a été surfée la plus grosse vague du monde ?",
+ "Où en sont les spots que tu as proposés.",
  "Où et par qui : les données sauvegardées sont enregistrées dans une base Cloudflare D1 (juridiction Union européenne) et transitent par un Worker Cloudflare sur oceanbuddy.app, c’est-à-dire par le réseau de Cloudflare. Elles sont rattachées à un identifiant de compte aléatoire, sans adresse e-mail ni adresse IP. Supabase (projet hébergé à Francfort, Union européenne) vérifie seulement ton identité : il traite ton adresse e-mail, ton identifiant de compte et les codes de connexion. Resend (région Union européenne) envoie les e-mails de connexion. Ton navigateur et l’application ne parlent qu’à oceanbuddy.app, jamais directement à Supabase.",
  "Où pars-tu ce printemps ?",
  "Où pars-tu cet automne ?",

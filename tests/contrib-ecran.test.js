@@ -136,8 +136,9 @@ test('page : feuille de style et scripts chargés dans l’ordre, crochet unique
   assert.match(html,/<link rel="stylesheet" href="contrib\.css/);
   assert.match(html,/<link rel="stylesheet" href="avis\.css/,'la feuille reprend le cadre d’avis.css');
   const c=code('community.js');
-  /* Deux crochets seulement : la fiche (mountSpot) et la ligne « Proposer un spot » de Parle-nous (proposer.js). */
-  assert.equal((c.match(/OceanContrib/g)||[]).length,3);
+  /* Trois crochets seulement : la fiche (mountSpot), et dans Parle-nous les lignes « Proposer un spot » et « Mes propositions »
+     (proposer.js : deux lectures du module, le clic sur chaque ligne, le drapeau qui change). */
+  assert.equal((c.match(/OceanContrib/g)||[]).length,6);
   assert.match(c,/try\{window\.OceanContrib\?\.mountSpot\(id,box\);\}catch/);
   assert.match(c,/const C=window\.OceanContrib,PM=window\.OceanPropositionsModel;/);
   assert.match(c,/if\(p\)\{window\.OceanContrib\?\.proposerSpot\?\.\(p\);return;\}/);

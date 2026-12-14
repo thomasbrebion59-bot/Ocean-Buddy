@@ -33,6 +33,19 @@
   }
   const fermeAuServeur=()=>{etatP=Promise.resolve({ouvert:false});try{document.dispatchEvent(new CustomEvent('ob:propositions'));}catch(_){}};
 
+  /* ---------- « Mes propositions » sans le service : compte connecté + drapeau local « j’ai déjà proposé » ----------
+     Le drapeau ('1' seulement, jamais de contenu) est posé après un envoi réussi et suit la liste lue ensuite. */
+  const DRAPEAU='ob_propositions_miennes';
+  const aPropose=()=>{try{return localStorage.getItem(DRAPEAU)==='1';}catch(_){return false;}};
+  function marquer(on){
+    if(on===aPropose())return;
+    try{if(on)localStorage.setItem(DRAPEAU,'1');else localStorage.removeItem(DRAPEAU);}catch(_){}
+    try{document.dispatchEvent(new CustomEvent('ob:propositions-miennes'));}catch(_){}
+  }
+  /* Compte connecté sur cet appareil : l’état d’account-sync.js (chargé tard), ou sa copie locale (même clé, lecture seule). */
+  const connecte=()=>{try{const st=window.OceanAccount?.state?.()??JSON.parse(localStorage.getItem('oceanbuddy_sync_v1')||'null');return !!st&&st.linked===true;}catch(_){return false;}};
+  const miennesPossibles=()=>C.possible()&&connecte()&&aPropose();
+
   /* ---------- « Proposer un spot » ---------- */
   let brouillon=null;
   const PIN='<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>';
@@ -161,7 +174,7 @@
       btn.disabled=false;btn.textContent=label;
       if(lu&&lu.etat==='proche'){if(ouverte()===w)montrerProche(lu.proche);else{w.garde=null;}return;}
       if(lu){
-        w.garde=null;brouillon=null;
+        w.garde=null;brouillon=null;marquer(true);
         if(ouverte()===w)ouvrirMerci(f);else dire(f.merci.titre);
         return;
       }
@@ -189,6 +202,7 @@
     if(ouverte()!==w)return;
     list.removeAttribute('aria-busy');
     const lu=M.lireMiennes(r.status===200?r.data:null);
+    if(lu.ok)marquer(lu.propositions.length>0);
     if(!lu.ok){const i=M.issue(r.status===200?0:r.status,r.data,o());box.innerHTML=`<p ${NO}>${esc(i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte ${NO}>${esc(L('connecter'))}</button>`:''}`;box.hidden=false;}
     else if(!lu.propositions.length)list.innerHTML=`<p class="cp-vide" ${NO}>${esc(L('miennesVide'))}</p>`;
     else list.innerHTML=lu.propositions.map(x=>{const e=M.etatAffiche(x,o());
@@ -227,5 +241,7 @@
   }
   C.proposerSpot=proposerSpot;
   C.propositionsPossibles=propositionsPossibles;
-  C.mesPropositions=async()=>{if(await propositionsPossibles())ouvrirMiennes();};
+  C.miennesPossibles=miennesPossibles;
+  /* Geste explicite : ne dépend ni de l’état du service ni du profil, seulement du compte et du drapeau local. */
+  C.mesPropositions=()=>{if(!miennesPossibles())return false;ouvrirMiennes();return true;};
 })();

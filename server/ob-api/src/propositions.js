@@ -194,16 +194,22 @@ export function routesPropositions(t) {
     return json(201, { id: v.id, etat: "attente", proche });
   }
 
-  /** Retirer sa proposition : elle n'est plus relue ni utilisée ; effacée 12 mois plus tard. Possible même service fermé. */
+  /** Retirer sa proposition (en relecture ou retenue) : elle n'est plus relue ni utilisée ; effacée 12 mois plus tard.
+   *  Possible même service fermé. Une proposition refusée ne se retire pas (409 statut_bloque) : son effacement n'est pas repoussé. */
   async function retirer(ctx) {
     if (!(await tablesPropositions(ctx.env.DB))) throw fermes();
     const u = await requireUser(ctx);
     const body = await o.lireCorps(ctx, 256);
     if (typeof body.id !== "string" || !N_RE.test(body.id)) throw new HttpError(400, "champ_invalide");
     const db = ctx.env.DB;
-    if (!(await db.prepare("SELECT 1 AS x FROM propositions_spots WHERE id = ?1 AND user_id = ?2").bind(body.id, u.sub).first())) throw new HttpError(404, "introuvable");
+    const p = await db.prepare("SELECT etat FROM propositions_spots WHERE id = ?1 AND user_id = ?2").bind(body.id, u.sub).first();
+    if (!p) throw new HttpError(404, "introuvable");
+    if (p.etat === "retiree") return json(200, { ok: true, etat: "retiree" });
+    if (p.etat === "refusee") throw new HttpError(409, "statut_bloque");
     await o.ecritures(ctx, u.sub);
-    await db.prepare("UPDATE propositions_spots SET etat = 'retiree', maj_le = ?3 WHERE id = ?1 AND user_id = ?2 AND etat <> 'retiree'").bind(body.id, u.sub, ctx.now()).run();
+    const maj = await db.prepare("UPDATE propositions_spots SET etat = 'retiree', maj_le = ?3 WHERE id = ?1 AND user_id = ?2 AND etat IN ('attente','retenue')").bind(body.id, u.sub, ctx.now()).run();
+    // Refusée entre-temps : même réponse que plus haut.
+    if (!maj?.meta?.changes) throw new HttpError(409, "statut_bloque");
     return json(200, { ok: true, etat: "retiree" });
   }
 
@@ -312,12 +318,12 @@ export async function deciderProposition(ctx, body, { json, HttpError, logEvent 
   const r = await db.prepare("SELECT etat FROM propositions_spots WHERE id = ?1").bind(cible).first();
   if (!r) throw new HttpError(404, "introuvable");
   if (r.etat === "retiree") throw new HttpError(409, "statut_bloque");
-  await db.batch([
-    action === "retenir_proposition"
-      ? db.prepare("UPDATE propositions_spots SET etat = 'retenue', motif = NULL, decide_le = ?2, maj_le = ?2 WHERE id = ?1").bind(cible, now)
-      : db.prepare("UPDATE propositions_spots SET etat = 'refusee', motif = ?2, decide_le = ?3, maj_le = ?3 WHERE id = ?1").bind(cible, motif, now),
-    db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, ?2, ?3, ?4)").bind(cible, action, motif, now),
-  ]);
+  // Condition d'état dans l'UPDATE lui-même : une proposition retirée entre la lecture et l'écriture reste retirée.
+  const maj = await (action === "retenir_proposition"
+    ? db.prepare("UPDATE propositions_spots SET etat = 'retenue', motif = NULL, decide_le = ?2, maj_le = ?2 WHERE id = ?1 AND etat <> 'retiree'").bind(cible, now)
+    : db.prepare("UPDATE propositions_spots SET etat = 'refusee', motif = ?2, decide_le = ?3, maj_le = ?3 WHERE id = ?1 AND etat <> 'retiree'").bind(cible, motif, now)).run();
+  if (!maj?.meta?.changes) throw new HttpError(409, "statut_bloque");
+  await db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, ?2, ?3, ?4)").bind(cible, action, motif, now).run();
   logEvent({ evt: "moderation", reason: action });
   return json(200, { ok: true });
 }

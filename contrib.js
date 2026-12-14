@@ -40,7 +40,7 @@
   async function raw(method,path,body){
     if(NATIVE){
       try{return {status:200,data:await MOB.account.request(path,{method,body})};}
-      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{})}:null};}
+      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{}),...(typeof e.champ==='string'&&/^[a-z_]{1,20}$/.test(e.champ)?{champ:e.champ}:{})}:null};}
     }
     try{
       const opts={method,credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json','x-ob-csrf':'1'},body:body===undefined?undefined:JSON.stringify(body)};

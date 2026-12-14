@@ -196,8 +196,9 @@ async function accountRequest(path,{method='GET',body}={}){
   if((path==='/auth/refresh'&&r.status===401)||path==='/auth/logout'||(path==='/account'&&method==='DELETE'&&ok))await forgetSession();
   if(!ok){
     const e=accountError(out&&typeof out.error==='string'?out.error:'http_'+r.status,r.status);
-    /* Raison d'un texte refusé (422) : un mot de la liste du serveur, pour dire à la personne quoi corriger. */
+    /* Raison d'un texte refusé (422) et champ visé : des mots de la liste du serveur, pour dire quoi corriger, et où. */
     if(out&&typeof out.raison==='string'&&/^[a-z_]{1,40}$/.test(out.raison))e.raison=out.raison;
+    if(out&&typeof out.champ==='string'&&/^[a-z_]{1,20}$/.test(out.champ))e.champ=out.champ;
     throw e;
   }
   return out;

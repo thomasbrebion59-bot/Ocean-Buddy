@@ -48,8 +48,8 @@ Code : `src/propositions.js`, branché dans `src/communaute-moderation.js`, `src
 |---|---|---|
 | `GET /propositions/etat` | tous | `{ouvert, relecture:true, publique:false, ageMin, nomMax, paysMax, lieuMax, descriptionMin, descriptionMax, activites, niveaux, origines, decimales, rayonProcheKm, parJour, enAttenteMax}` |
 | `POST /propositions` | compte + profil | proposer (toujours `attente`) |
-| `GET /propositions/miennes` | compte | mes propositions : `{ouvert, propositions:[{id, nom, pays, lieu, position, activites, niveau, origine, description, etat, motif, creeLe, decideLe}]}` |
-| `POST /propositions/retirer {"id"}` | auteur | `200 {"ok":true,"etat":"retiree"}` ; `404 introuvable` si ce n'est pas la sienne. Marche même service fermé. |
+| `GET /propositions/miennes` | compte (sans profil exigé, même service fermé) | mes propositions : `{ouvert, propositions:[{id, nom, pays, lieu, position, activites, niveau, origine, description, etat, motif, creeLe, decideLe}]}` |
+| `POST /propositions/retirer {"id"}` | auteur | une proposition en relecture ou retenue : `200 {"ok":true,"etat":"retiree"}` (déjà retirée : même réponse, rien ne change) ; refusée : `409 statut_bloque` (son effacement n'est pas repoussé) ; `404 introuvable` si ce n'est pas la sienne. Marche même service fermé. |
 | `GET /propositions/retenues` | fondateur | `{propositions:[{id, nom, pays, lieu, position, activites, niveau, origine, description, retenueLe, proche}]}`, sans aucune donnée sur l'auteur ; `404` pour tout autre compte. |
 
 **Spot proche.** Si la position tombe à moins de 3 km d'un spot du catalogue (ou si le nom est celui d'un spot du catalogue), et sans `confirme:true` : `200 {"enregistre":false,"proche":{"id","nom"}}`, **rien n'est enregistré**. L'app dit « Ce spot existe peut-être déjà : … », avec un lien vers la fiche ; le membre peut renvoyer avec `confirme:true`.
@@ -73,7 +73,8 @@ Réponses de `POST /propositions` : `201 {"id","etat":"attente","proche"}` (`pro
 ## 5. Relecture (le fondateur seul)
 
 - `GET /moderation` reçoit en plus `propositions:[{id, nom, pays, lieu, position, activites, niveau, origine, description, etiquettes, proche, restreint, creeLe}]` : les propositions en attente, celles d'un compte restreint en dernier. Jamais d'identifiant de l'auteur.
-- `POST /moderation` : `retenir_proposition` ; `refuser_proposition` avec `motif` obligatoire (`400 motif_requis`), pris dans `deja_catalogue`, `imprecis`, `lieu_interdit`, `hors_sujet`, `autre`. Une proposition retirée par son auteur ne se juge plus (`409 statut_bloque`). Chaque décision entre au journal de modération.
+- `POST /moderation` : `retenir_proposition` ; `refuser_proposition` avec `motif` obligatoire (`400 motif_requis`), pris dans `deja_catalogue`, `imprecis`, `lieu_interdit`, `hors_sujet`, `autre`. Une proposition retirée par son auteur ne se juge plus (`409 statut_bloque`), même retirée entre la lecture et l'écriture : la condition d'état est dans la mise à jour elle-même. Chaque décision entre au journal de modération.
+- `POST /moderation` : `restreindre` (motif de modération et faits, comme pour les autres contenus) et `lever` avec pour `cible` l'identifiant d'une proposition : le serveur retrouve l'auteur, sans jamais le montrer ; l'exposé est celui d'une restriction de compte (`GET /decisions`). Toute autre action partagée sur une proposition : `400 champ_invalide`.
 - L'auteur voit l'état et le motif dans « Mes propositions ». Il n'y a pas d'exposé des motifs DSA (`GET /decisions`) : une proposition n'est jamais un contenu publié ; le motif lisible dans « Mes propositions » en tient lieu.
 - La page `GET /moderation/page` a une section « Spots proposés » (Retenir, Refuser et son motif, lien vers le secteur sur la carte, rappel d'un spot proche) et un lien vers les spots retenus.
 

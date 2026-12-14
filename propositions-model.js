@@ -27,6 +27,7 @@
   const L={
     entree:'Il manque un spot ? Propose-le',
     entreeAide:'L’équipe relit chaque proposition.',
+    miennesAide:'Où en sont les spots que tu as proposés.',
     titre:'Proposer un spot',
     intro:'Dis-nous où il est et ce qu’on y fait. L’équipe vérifie avant de préparer une fiche.',
     prive:'Ta proposition n’est pas publiée : seule l’équipe la lit.',
