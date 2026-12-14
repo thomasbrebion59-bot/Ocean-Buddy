@@ -1,0 +1,50 @@
+{
+ "spiaggialevanto": {
+  "file": "Levanto - Comune di Levanto - 2024-09-28 09-09-36 002.JPG",
+  "src": "assets/spots/spiaggialevanto.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Levanto_-_Comune_di_Levanto_-_2024-09-28_09-09-36_002.JPG",
+  "author": "Wiki rkit",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Levanto_-_Comune_di_Levanto_-_2024-09-28_09-09-36_002.JPG/1280px-Levanto_-_Comune_di_Levanto_-_2024-09-28_09-09-36_002.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 765,
+  "thumb": "assets/spots/thumbs/spiaggialevanto.webp"
+ },
+ "sanvitolocapo": {
+  "file": "San Vito Lo Capo Spiaggia e mare - panoramio.jpg",
+  "src": "assets/spots/sanvitolocapo.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:San_Vito_Lo_Capo_Spiaggia_e_mare_-_panoramio.jpg",
+  "author": "Filippo Piazza",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/San_Vito_Lo_Capo_Spiaggia_e_mare_-_panoramio.jpg/1280px-San_Vito_Lo_Capo_Spiaggia_e_mare_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 848,
+  "thumb": "assets/spots/thumbs/sanvitolocapo.webp"
+ },
+ "capocarbonara": {
+  "file": "Capo Carbonara - Villasimius, Cagliari, Italia - 30 Maggio 2026 01.jpg",
+  "src": "assets/spots/capocarbonara.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Capo_Carbonara_-_Villasimius,_Cagliari,_Italia_-_30_Maggio_2026_01.jpg",
+  "author": "Giorgio Galeotti",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Capo_Carbonara_-_Villasimius%2C_Cagliari%2C_Italia_-_30_Maggio_2026_01.jpg/1280px-Capo_Carbonara_-_Villasimius%2C_Cagliari%2C_Italia_-_30_Maggio_2026_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 853,
+  "thumb": "assets/spots/thumbs/capocarbonara.webp"
+ },
+ "ieranto": {
+  "file": "Area naturale Baia di Ieranto. 12221.jpg",
+  "src": "assets/spots/ieranto.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:Area_naturale_Baia_di_Ieranto._12221.jpg",
+  "author": "Giuseppe Guida",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Area_naturale_Baia_di_Ieranto._12221.jpg/1280px-Area_naturale_Baia_di_Ieranto._12221.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "width": 1280,
+  "height": 896,
+  "thumb": "assets/spots/thumbs/ieranto.webp"
+ }
+}

@@ -23,9 +23,10 @@ const APP_ID = '6811870966';
 const KB = 1024;
 
 /* Poids maximal d'une page (HTML seul), par type. Une fiche tient en 30 Ko, comme avant. Une liste porte une carte par
-   spot (environ 0,35 Ko) : 40 Ko pour un pays (la France, 98 spots, pèse 34 Ko) ; 120 Ko pour une page « où partir »
-   (jusqu'à 244 spots avec quatre mesures chacun, 112 Ko au plus ; environ 13 Ko une fois compressée). */
-export const MAX_BYTES = { fiche: 30 * KB, liste: 40 * KB, mois: 120 * KB };
+   spot (environ 0,35 Ko) : 40 Ko pour un pays (la France, 98 spots, pèse 34 Ko) ; 160 Ko pour une page « où partir »
+   (avec les 980 fiches de décembre 2026, la baignade en août en retient près de 300, avec quatre mesures chacune :
+   136 Ko au plus, environ 16 Ko une fois compressée). Au-delà, mieux vaut découper la page que relever encore la limite. */
+export const MAX_BYTES = { fiche: 30 * KB, liste: 40 * KB, mois: 160 * KB };
 
 /* Mots qui n'existent ni en anglais ni en espagnol, et élisions (« l'eau », « n'est ») : leur présence sur une page en/
    ou es/ signale un texte resté en français. Les noms propres (crédits photo, aéroports) sont retirés avant la
