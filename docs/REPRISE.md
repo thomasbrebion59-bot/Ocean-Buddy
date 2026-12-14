@@ -128,6 +128,12 @@ temps nommée dont `timeline` vaut `null`.
   `build-photo-scores.py`, `build-photo-sky.py`, `build-seo.cjs`, `i18n-extract.cjs`, traductions (légende, nom de
   l'auteur à l'identique, compteur « N photographies locales »), `i18n-build.cjs`, `version-assets.py`.
   `build_photo_variants.py` réécrit parfois des vignettes sans rapport : les remettre avec `git checkout`.
+- Troisième lot, 11 photos (748 en tout) : Ginnie Springs, Looe Key, South Padre, Resurrection Bay, Tadoussac,
+  Salsa Brava, Utila, Kimbe Bay, Blue Heron Bridge, Bloody Bay Wall, Bahía Salinas. Écartés faute de photo du lieu
+  même : Sail Rock (la catégorie Commons est un rocher de Taïwan), Santa María (photos de Malte), Tunnels, Squamish,
+  Fly Point, Yongala, Las Flores (photos de Punta Mango), et ceux sans aucun candidat.
+- Fiche pays sur ordinateur (`cultures.css`, bloc à la fin, `tests/pays-ordinateur.test.js`) : à partir de 960 px la page
+  passe de 720 à 1120 px et ses trois rangées (sports, culture, spots) deviennent des grilles, sans défilement de côté.
 - Second lot, 15 photos (737 en tout) : Excenevex, La Malène (gorges du Tarn), Maubuisson, Belharra, Côte Sauvage,
   Pointe Faula, Torö, Ċirkewwa, Zenobia, Kaş, Sal Rei, Balicasag, Yonaguni, île Verte, Providencia. Outil hors dépôt :
   `~/Documents/OceanBuddy-travail-en-cours/outils-verification-ecran/ajoute.py` (un fichier JSON en entrée, fait tout).

@@ -586,3 +586,27 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 @media(prefers-reduced-motion:reduce){:is(.pays-big,.pays-card){transition:none}:is(.pays-big,.pays-card):active{transform:none}}
 .reduce-motion :is(.pays-big,.pays-card){transition:none}
 .reduce-motion :is(.pays-big,.pays-card):active{transform:none}
+
+/* ---------- Fiche pays sur ordinateur (14 déc. 2026) ----------
+   Avant : une colonne de 720 px au milieu d'un écran de 1440, et trois rangées à faire défiler de côté, coupées à la
+   troisième carte, sans flèche pour la souris. Ici la page prend 1120 px et les rangées deviennent des grilles : tout
+   se voit d'un coup. Téléphone et tablette (moins de 960 px) inchangés. */
+@media(min-width:960px){
+  .cult-sheet .cult-hero-tx,.cult-sheet .cult-body{max-width:1120px}
+  .cult-sheet .cult-hero-tx{padding-inline:28px}
+  .cult-sheet .cult-body{gap:26px;padding-inline:28px}
+  .cult-body .cg-tiles{gap:14px}
+  .cult-body .cg-cards,.cult-body .cg-cults,.cult-body .cult-spots-rail{display:grid;grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;scroll-snap-type:none;margin:0;padding:0}
+  /* Sports : le nombre de colonnes suit le nombre de cartes, pour ne laisser ni carte seule à la ligne ni grand vide. */
+  .cult-body .cg-cards,.cult-body .cg-cards.is-many{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .cult-body .cg-cards:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,344px))}
+  .cult-body .cg-cards:has(>:nth-child(3):last-child),.cult-body .cg-cards:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cult-body .cg-cards.is-one{grid-template-columns:minmax(0,520px)}
+  .cult-body .cg-cults{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  .cult-body .cult-spots-rail{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .cult-body .cult-spots-rail .cult-spot{max-width:none;width:100%}
+  .cult-body .cult-next{max-width:560px}
+  .cult-body :is(.cg-card,.cg-cult,.cult-spot){transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s}
+  .cult-body :is(.cg-card,.cg-cult,.cult-spot):hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px color-mix(in srgb,var(--t-shadow) 75%,transparent)}
+}
+@media(min-width:960px) and (prefers-reduced-motion:reduce){.cult-body :is(.cg-card,.cg-cult,.cult-spot){transition:none}.cult-body :is(.cg-card,.cg-cult,.cult-spot):hover{transform:none}}
