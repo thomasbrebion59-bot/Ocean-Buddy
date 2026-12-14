@@ -1,0 +1,2 @@
+/* Généré par scripts/build-spot-shards.cjs. Ne pas modifier à la main. */
+(window.OCEAN_SPOT_LOTS=window.OCEAN_SPOT_LOTS||{})["bl.en"]={"countries":{},"spots":{"colombier":{"v":"Long white-sand beach on the leeward side, at the far north-west of Saint-Barth, in the marine nature reserve.","r":"Beach inside the marine nature reserve: respect the turtles and the seagrass.","s":"From December to May: Saint-Barth Tourisme gives the dry, mild season as December to May; the water is 27.3 °C in December and 26.4 °C in January, according to the NOAA normals."}}};
