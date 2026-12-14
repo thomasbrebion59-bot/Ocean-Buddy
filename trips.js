@@ -178,7 +178,8 @@
     if(loadError){toast(loadError);return false;}
     try{const before=trips;M.save(localStorage,next);trips=next;renderProfile();
       /* Note App Store (review-prompt.js) : un voyage qui atteint 2 spots arme une demande ; retirer, archiver ou supprimer ne compte pas. */
-      try{const own=list=>list.filter(x=>!x.example);window.OceanNoteApp?.reussite('voyage',{avant:own(before),apres:own(next)});}catch(_){}
+      /* Un voyage d’exemple n’est pas une réussite de la personne : les deux listes passent sans lui. */
+      ((before,next)=>{try{window.OceanNoteApp?.reussite('voyage',{avant:before,apres:next});}catch(_){}})(before.filter(x=>!x.example),next.filter(x=>!x.example));
       return true}catch(e){toast('Enregistrement impossible. Vérifie l’espace disponible ou l’accès au stockage de ton navigateur.');return false;}
   }
   function update(fn,{draw=true}={}){const t=current();if(!t)return false;try{const next=fn(t);if(persist(trips.map(x=>x.id===t.id?next:x))){if(draw)render();else refreshLive();return true}}catch(e){toast(e.message)}return false;}
@@ -423,7 +424,7 @@
   function openShared(code){
     let data;try{data=M.fromShareCode(code,knownIds());}catch(err){toast(err.message);return;}
     const spots=data.spotIds.map(spot),dates=data.start?shortRange({start:data.start,end:data.end}):'';
-    openDialog(`<h2>Voyage partagé</h2><div class="trip-delete-summary"><b>${esc(data.name)}</b><span>${data.destination?esc(data.destination)+', ':''}${spots.length>1?`${spots.length} étapes`:`${spots.length} étape`}</span>${dates?`<span translate="no" data-no-i18n>${esc(dates)}</span>`:''}</div><ol class="trip-shared-steps">${spots.map(p=>`<li>${spotPhotoUrl(p.id,480)?`<img src="${esc(spotPhotoUrl(p.id,480))}" alt="" loading="lazy" decoding="async">`:`<span class="tv-ph" aria-hidden="true">${I.pin}</span>`}<span><b>${nameHtml(p.name)}</b><small>${esc(p.loc)}</small></span></li>`).join('')}</ol><p class="trip-shared-season" id="tripSharedSeason" data-no-i18n translate="no"></p>${data.missing?`<p class="trip-shared-missing">${data.missing>1?`${data.missing} étapes de ce lien ne sont pas dans ta version de l’app.`:'Une étape de ce lien n’est pas dans ta version de l’app.'}</p>`:''}<p class="trip-form-error" role="alert"></p><div class="trip-confirm-actions"><button data-close>Plus tard</button><button class="trip-primary" id="tripSharedAdd">${I.plus} Ajouter à mes voyages</button></div>`,'#tripSharedAdd');
+    openDialog(`<h2>Voyage partagé</h2><div class="trip-delete-summary"><b>${esc(data.name)}</b><span>${data.destination?`<span>${esc(data.destination)}</span>, `:''}<span>${spots.length>1?`${spots.length} étapes`:`${spots.length} étape`}</span></span>${dates?`<span translate="no" data-no-i18n>${esc(dates)}</span>`:''}</div><ol class="trip-shared-steps">${spots.map(p=>`<li>${spotPhotoUrl(p.id,480)?`<img src="${esc(spotPhotoUrl(p.id,480))}" alt="" loading="lazy" decoding="async">`:`<span class="tv-ph" aria-hidden="true">${I.pin}</span>`}<span><b>${nameHtml(p.name)}</b><small>${esc(p.loc)}</small></span></li>`).join('')}</ol><p class="trip-shared-season" id="tripSharedSeason" data-no-i18n translate="no"></p>${data.missing?`<p class="trip-shared-missing">${data.missing>1?`${data.missing} étapes de ce lien ne sont pas dans ta version de l’app.`:'Une étape de ce lien n’est pas dans ta version de l’app.'}</p>`:''}<p class="trip-form-error" role="alert"></p><div class="trip-confirm-actions"><button data-close>Plus tard</button><button class="trip-primary" id="tripSharedAdd">${I.plus} Ajouter à mes voyages</button></div>`,'#tripSharedAdd');
     loadSeason().then(()=>{
       const host=$('#tripSharedSeason');if(!host||!seasonTable)return;
       const Y=M.tripSeason(spots.map(p=>M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id))?.entry||null));
@@ -438,11 +439,12 @@
     };
   }
   /* Lien reçu (#voyage=…) : à l’ouverture, après l’accueil prêt et une fois l’écran de bienvenue fermé ; app déjà ouverte, au
-     changement d’adresse. L’adresse est nettoyée tout de suite : recharger la page ne rouvre pas le dialogue. */
+     changement d’adresse. L’adresse est nettoyée quand le dialogue s’ouvre : recharger ensuite la page ne le rouvre pas, mais
+     recharger pendant l’écran de bienvenue ne perd pas le lien. */
   function sharedFromHash(){
     const m=/^#voyage=([\w-]+)$/.exec(location.hash||'');if(!m)return;
-    try{history.replaceState(history.state,'',location.pathname+location.search);}catch(_){}
-    const onb=document.getElementById('onb'),hidden=()=>!onb||onb.classList.contains('hide')||onb.style.display==='none',run=()=>openShared(m[1]);
+    const onb=document.getElementById('onb'),hidden=()=>!onb||onb.classList.contains('hide')||onb.style.display==='none';
+    const run=()=>{try{history.replaceState(history.state,'',location.pathname+location.search);}catch(_){}openShared(m[1]);};
     if(hidden()){run();return;}
     if(typeof MutationObserver!=='function')return;
     const mo=new MutationObserver(()=>{if(!hidden())return;mo.disconnect();setTimeout(run,300);});
