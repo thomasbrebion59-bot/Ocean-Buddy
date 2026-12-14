@@ -309,14 +309,21 @@ test('Prévisions et Conditions : un seul bloc météo, deux vues ; trois procha
 });
 
 test('police : Figtree pour tout le texte, Barlow Condensed pour les noms en affiche ; Manrope et DM Sans sortis', () => {
-  assert.match(html, /family=Barlow\+Condensed:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap/);
+  /* Polices locales (14 déc. 2026) : mêmes fichiers pour le site et l’app (scripts/build-fonts.cjs), plus de Google Fonts. */
+  assert.match(html, /<link rel="stylesheet" href="vendor\/fonts\/fonts\.css\?v=[0-9a-f]{12}">/);
+  assert.match(html, /<link rel="preload" href="vendor\/fonts\/figtree-latin-700-normal\.woff2" as="font" type="font\/woff2" crossorigin>/);
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   assert.match(read('design.css'), /--display:'Figtree',sans-serif;--body:'Figtree',sans-serif;/);
-  assert.match(read('scripts/build-mobile.cjs'), /\['barlow-condensed','Barlow Condensed',\[600,700,800,900\]\],\['figtree','Figtree',\[400,500,600,700,800\]\]\];/);
-  assert.match(read('scripts/build-mobile.cjs'), /'figtree-latin-700-normal'/, 'préchargée avant le rideau');
+  assert.match(read('scripts/build-fonts.cjs'), /\['barlow-condensed','Barlow Condensed',\[600,700,800,900\]\],\['figtree','Figtree',\[400,500,600,700,800\]\]\];/);
+  assert.match(read('scripts/build-fonts.cjs'), /'figtree-latin-700-normal'/, 'préchargée avant le rideau');
+  assert.match(read('scripts/build-mobile.cjs'), /require\('\.\/build-fonts\.cjs'\)/);
+  const css = read('vendor/fonts/fonts.css');
+  for (const w of [400, 500, 600, 700, 800]) assert.match(css, new RegExp(`font-family:'Figtree';font-style:normal;font-weight:${w};font-display:swap;src:url\\('\\./figtree-latin-${w}-normal\\.woff2'\\)`));
+  for (const f of ['barlow-condensed-LICENSE.txt', 'figtree-LICENSE.txt']) assert.match(read('vendor/fonts/' + f), /SIL Open Font License/, f);
   const pkg = JSON.parse(read('package.json')).dependencies;
   assert.equal(pkg['@fontsource/figtree'], '5.3.0');
   assert.ok(!('@fontsource/dm-sans' in pkg) && !('@fontsource/manrope' in pkg));
-  for (const f of ['index.html', 'design.css', 'i18n.css', 'adventure.css', 'spot-data.css', 'surf.css', 'badges.css', 'badges.js', 'home-feed.js', 'spot-voyage.css', 'field-guide.css', 'scripts/build-mobile.cjs'])
+  for (const f of ['index.html', 'design.css', 'i18n.css', 'adventure.css', 'spot-data.css', 'surf.css', 'badges.css', 'badges.js', 'home-feed.js', 'spot-voyage.css', 'field-guide.css', 'scripts/build-mobile.cjs', 'scripts/build-fonts.cjs'])
     assert.doesNotMatch(read(f), /DM Sans|Manrope|dm-sans/, f);
 });
 

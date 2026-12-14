@@ -17,12 +17,19 @@
   let preferred = 'auto';
   try {const saved=localStorage.getItem(storageKey);if(saved==='auto'||Object.hasOwn(variants,saved))preferred=saved;} catch (_) { /* Session-only preferences remain usable. */ }
   const src = key => `assets/poulpy/adulte/${variants[Object.hasOwn(variants,key)?key:'travel'].file}.webp`;
-  const image = (key,cls='',lazy=true) => `<img class="${cls}" src="${src(key)}" alt="" width="1254" height="1254" decoding="async" ${lazy?'loading="lazy"':''}>`;
+  /* Réductions 160, 320 et 640 px (scripts/build-poulpy-sizes.py, même image, même cadrage) : la plus petite qui couvre
+     deux fois la taille affichée ; au-delà, l’original 1254 px. Le grand fichier (1,25 Mo) ne sert plus aux avatars. */
+  const SIZES = [160,320,640];
+  const sized = (key,w) => src(key).replace(/\.webp$/,`-${w}.webp`);
+  const fit = (key,css=80) => {const w=SIZES.find(s=>s>=css*2);return w?sized(key,w):src(key);};
+  const srcset = key => SIZES.map(w=>`${sized(key,w)} ${w}w`).join(', ')+`, ${src(key)} 1254w`;
+  /* sizes : largeur affichée du cadre (CSS) ; l’attribut src (repli) prend la plus grande de ces largeurs. */
+  const image = (key,cls='',lazy=true,sizes='96px') => `<img class="${cls}" src="${fit(key,Math.max(...sizes.match(/\d+(?=px)/g).map(Number)))}" srcset="${srcset(key)}" sizes="${sizes}" alt="" width="1254" height="1254" decoding="async" ${lazy?'loading="lazy"':''}>`;
   const sportVariant = sport => ({surf:'surf',bodyboard:'surf',plongee:'dive',snorkeling:'dive',baignade:'dive',paddle:'paddle',kayak:'paddle',windsurf:'kite',kitesurf:'kite'}[sport]||'travel');
   /* Poulpy entier dans un cadre rond : l’image carrée est réduite à 82 % et centrée (casquette, tentacules et planche
      restent dans le cercle). svgImage sert aussi à app.js (poulpySVG) par window.OceanPoulpy. */
   const FIT = .82;
-  const svgImage = (key,width=140,height=140) => {const size=height*FIT;return `<image href="${src(key)}" x="${((width-size)/2).toFixed(1)}" y="${((height-size)/2).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`;};
+  const svgImage = (key,width=140,height=140,css=80) => {const size=height*FIT;return `<image href="${fit(key,css)}" x="${((width-size)/2).toFixed(1)}" y="${((height-size)/2).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`;};
   function context(page=document.body.dataset.screen) {
     if(page==='trips'||(page==='spots'&&!spotWorld))return 'travel';
     if(page==='challenges')return 'eco';
@@ -36,10 +43,12 @@
     if(!target)return;
     const current=$('image',target);
     const width=selector==='#octoHi'?210:140;
+    /* Taille affichée (px CSS) : 26 à 38 pour les avatars, 148 pour Poulpy qui fête la fin de l’accueil de première ouverture. */
+    const css={'#octoHi':160,'#logoOcto':112,'#logoOcto2':160}[selector]||80;
     target.setAttribute('viewBox',`0 0 ${width} 140`);
     target.setAttribute('preserveAspectRatio','xMidYMid meet');
     target.classList.add('poulpy-svg');
-    if(current?.getAttribute('href')!==src(key)||current.getAttribute('preserveAspectRatio')!=='xMidYMid meet')target.innerHTML=svgImage(key,width);
+    if(current?.getAttribute('href')!==fit(key,css)||current.getAttribute('preserveAspectRatio')!=='xMidYMid meet')target.innerHTML=svgImage(key,width,140,css);
     target.setAttribute('role','img');target.setAttribute('aria-label',variants[key].label);
   }
   function refresh() {
@@ -48,8 +57,9 @@
     const welcome=$('#welcomeBubble');if(welcome)welcome.textContent='Carte en main, boussole au cœur. Choisis ton prochain horizon avec moi.';setSvg('#octo',sportVariant(activeSport));
     setSvg('#octoProfile',preferred==='auto'?sportVariant(activeSport):preferred);
     setSvg('#chatOcto',key);setSvg('#dTipOcto',key);
-    document.querySelectorAll('.sidebar-poulpy img,.mobile-poulpy img').forEach(el=>{if(el.getAttribute('src')!==src(key))el.src=src(key);});
-    document.querySelectorAll('.personal-poulpy').forEach(el=>{el.src=src(preferred==='auto'?sportVariant(activeSport):preferred);});
+    /* Bulle de Poulpy (64 px au plus) : la réduction 160 px. */
+    document.querySelectorAll('.sidebar-poulpy img,.mobile-poulpy img').forEach(el=>{if(el.getAttribute('src')!==fit(key,64))el.src=fit(key,64);});
+    document.querySelectorAll('.personal-poulpy').forEach(el=>{const k=preferred==='auto'?sportVariant(activeSport):preferred;if(el.getAttribute('srcset')!==srcset(k)){el.srcset=srcset(k);el.src=fit(k,parseInt(el.getAttribute('sizes'))||96);}});
     const label=$('#poulpyPreference');if(label)label.textContent=preferred==='auto'?'Selon ton activité':variants[preferred].name;
     document.querySelectorAll('[data-poulpy-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.poulpyChoice===preferred)));
   }
@@ -69,17 +79,17 @@
 
   // The photographic destination catalogue remains the main exploration surface.
   const worldNote=document.createElement('aside');worldNote.className='poulpy-world-note';
-  worldNote.innerHTML=`${image('travel')}<div><span class="section-kicker">Poulpy le voyageur</span><p>Une carte. Mille envies.<br><b>Notre prochaine escale commence ici.</b></p></div><span class="world-note-step">01 <i>/</i> DESTINATION</span>`;
+  worldNote.innerHTML=`${image('travel','',true,'192px')}<div><span class="section-kicker">Poulpy le voyageur</span><p>Une carte. Mille envies.<br><b>Notre prochaine escale commence ici.</b></p></div><span class="world-note-step">01 <i>/</i> DESTINATION</span>`;
   $('#worldGrid').before(worldNote);
 
   const eco=document.createElement('aside');eco.className='poulpy-eco-banner';
-  eco.innerHTML=`${image('eco')}<div><span class="section-kicker">L’océan nous donne tant</span><h2>À nous de lui rendre.</h2><p>Un déchet ramassé, une bonne habitude partagée. <br>Avec Poulpy, chaque geste compte.</p></div><span class="eco-seal" aria-hidden="true">EXPLORE<br>PROGRESSE<br><b>PROTÈGE.</b></span>`;
+  eco.innerHTML=`${image('eco','',true,'(min-width: 960px) 330px, 144px')}<div><span class="section-kicker">L’océan nous donne tant</span><h2>À nous de lui rendre.</h2><p>Un déchet ramassé, une bonne habitude partagée. <br>Avec Poulpy, chaque geste compte.</p></div><span class="eco-seal" aria-hidden="true">EXPLORE<br>PROGRESSE<br><b>PROTÈGE.</b></span>`;
   /* Défis : le Quiz vient juste sous l’en-tête ; ce bandeau introduit les défis écolo, juste avant leur sélecteur. */
   const gsw=document.querySelector('#challenges .gsw');if(gsw)gsw.before(eco);else $('#chalTop').after(eco);
 
   // Native dialog supplies focus trapping, Escape and an inert background.
   const dialog=document.createElement('dialog');dialog.className='poulpy-dialog';dialog.id='poulpyDialog';dialog.setAttribute('aria-labelledby','poulpyDialogTitle');
-  dialog.innerHTML=`<div class="poulpy-dialog-heading"><div><span class="section-kicker">Toujours le même complice</span><h2 id="poulpyDialogTitle">À chacun son Poulpy.</h2><p>Choisis celui qui t’accompagne sur ton profil.</p></div><button type="button" class="poulpy-close" aria-label="Fermer le choix de Poulpy" autofocus>×</button></div><div class="poulpy-wardrobe"><button class="poulpy-choice choice-auto" type="button" data-poulpy-choice="auto" aria-pressed="false"><span class="choice-tick" aria-hidden="true">✓</span><span class="poulpy-choice-art poulpy-auto-art">${image('surf')}${image('dive')}${image('kite')}</span><b>Selon ton activité</b><span>Poulpy change avec le sport que tu explores.</span></button>${Object.entries(variants).map(([key,v])=>`<button class="poulpy-choice choice-${key}" type="button" data-poulpy-choice="${key}" aria-pressed="false"><span class="choice-tick" aria-hidden="true">✓</span><span class="poulpy-choice-art">${image(key)}</span><b>${v.name}</b><span>${v.caption}</span></button>`).join('')}</div><p class="poulpy-save-note" id="poulpySaveNote" role="status">Ton choix est enregistré sur cet appareil.</p>`;
+  dialog.innerHTML=`<div class="poulpy-dialog-heading"><div><span class="section-kicker">Toujours le même complice</span><h2 id="poulpyDialogTitle">À chacun son Poulpy.</h2><p>Choisis celui qui t’accompagne sur ton profil.</p></div><button type="button" class="poulpy-close" aria-label="Fermer le choix de Poulpy" autofocus>×</button></div><div class="poulpy-wardrobe"><button class="poulpy-choice choice-auto" type="button" data-poulpy-choice="auto" aria-pressed="false"><span class="choice-tick" aria-hidden="true">✓</span><span class="poulpy-choice-art poulpy-auto-art">${image('surf','',true,'90px')}${image('dive','',true,'90px')}${image('kite','',true,'90px')}</span><b>Selon ton activité</b><span>Poulpy change avec le sport que tu explores.</span></button>${Object.entries(variants).map(([key,v])=>`<button class="poulpy-choice choice-${key}" type="button" data-poulpy-choice="${key}" aria-pressed="false"><span class="choice-tick" aria-hidden="true">✓</span><span class="poulpy-choice-art">${image(key,'',true,'170px')}</span><b>${v.name}</b><span>${v.caption}</span></button>`).join('')}</div><p class="poulpy-save-note" id="poulpySaveNote" role="status">Ton choix est enregistré sur cet appareil.</p>`;
   document.body.append(dialog);let previousFocus=null;
   function openWardrobe(){previousFocus=document.activeElement;refresh();dialog.showModal();}
   $('.poulpy-close',dialog).onclick=()=>dialog.close();
@@ -92,10 +102,10 @@
     refresh();
   });
   const profileCard=document.createElement('button');profileCard.type='button';profileCard.className='poulpy-profile-card';profileCard.onclick=openWardrobe;
-  profileCard.innerHTML=`<span class="profile-poulpy-art">${image('travel','personal-poulpy',false)}</span><span><span class="section-kicker">Ton compagnon d’aventure</span><strong>Ton Poulpy, ton style.</strong><span id="poulpyPreference"></span></span><span class="profile-customize">Choisir</span>`;
+  profileCard.innerHTML=`<span class="profile-poulpy-art">${image('travel','personal-poulpy',false,'96px')}</span><span><span class="section-kicker">Ton compagnon d’aventure</span><strong>Ton Poulpy, ton style.</strong><span id="poulpyPreference"></span></span><span class="profile-customize">Choisir</span>`;
   /* Profil : le style de Poulpy se range à la fin du passeport complet (interface v2) ; l’avatar du Profil l’ouvre aussi. */
   const profEnd=document.getElementById('pvFullEnd');if(profEnd)profEnd.before(profileCard);else $('#profile')?.append(profileCard);
-  document.querySelectorAll('.chrome-user,.sidebar-user').forEach(button=>button.insertAdjacentHTML('afterbegin',image('travel','personal-poulpy',false)));
+  document.querySelectorAll('.chrome-user,.sidebar-user').forEach(button=>button.insertAdjacentHTML('afterbegin',image('travel','personal-poulpy',false,'40px')));
 
   // Illustrate the existing onboarding controls without changing their behaviour.
   function decorateOnboarding(){
@@ -105,7 +115,10 @@
     });
   }
   decorateOnboarding();
-  setSvg('#logoOcto','travel');setSvg('#logoOcto2','celebrate');
+  /* Poulpy qui fête (fin de l’accueil de première ouverture) : posé seulement quand cet écran s’affiche vraiment
+     (syncOnboarding), jamais pour une personne qui a déjà fait l’accueil. */
+  let onbArt=false;
+  function onboardingArt(){if(onbArt)return;onbArt=true;setSvg('#logoOcto','travel');setSvg('#logoOcto2','celebrate');}
 
   // A quick activity change can be cancelled without changing the saved preference.
   const gateClose=document.createElement('button');gateClose.type='button';gateClose.className='activity-gate-close';gateClose.textContent='Retour à l’application';gateClose.hidden=true;$('#onb').prepend(gateClose);
@@ -116,6 +129,7 @@
     gateClose.hidden=!quickGate;
     for(const el of [$('#screenWrap'),$('.app-chrome'),$('.nav'),$('.skip-link')])el.inert=visible;
     $('#onb').setAttribute('role','dialog');$('#onb').setAttribute('aria-modal',String(visible));$('#onb').inert=!visible;
+    if(visible)onboardingArt();
     if(visible&&!gateVisible){gateFocus=document.activeElement;focusOnboarding();}
     gateVisible=visible;
   }

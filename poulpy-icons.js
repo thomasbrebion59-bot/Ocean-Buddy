@@ -41,4 +41,13 @@
     return `<svg class="oi${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><image href="${f}" x="0" y="0" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></svg>`;
   }
   window.PoulpyIcons = Object.freeze({src, html, mono, file, has, svg, keys: Object.freeze(keys)});
+  /* app.js (chargé avant poulpy.js) dessine déjà Poulpy dans ses cadres ronds (poulpySVG) : sans window.OceanPoulpy, il
+     prenait le grand voyageur.webp (1,25 Mo) pour des avatars de 36 px. Ce relais donne la même image, à la même place,
+     en 160 px ; poulpy.js le remplace par le vrai window.OceanPoulpy. Les autres fonctions ne font rien, comme avant. */
+  if (!window.OceanPoulpy) {
+    const none = () => {};
+    window.OceanPoulpy = { early: true, context: () => 'travel', sportVariant: () => 'travel', src: () => 'assets/poulpy/adulte/voyageur.webp',
+      svgImage: (key, width = 140, height = 140) => { const size = height * .82; return `<image href="assets/poulpy/adulte/voyageur-160.webp" x="${((width - size) / 2).toFixed(1)}" y="${((height - size) / 2).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>`; },
+      refresh: none, openWorlds: none, openWardrobe: none, decorateOnboarding: none, focusOnboarding: none };
+  }
 })();

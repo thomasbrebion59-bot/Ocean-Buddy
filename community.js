@@ -38,7 +38,7 @@
     host.innerHTML=`<header class="pv-sub-head pn-head"><h1 tabindex="-1">Parle-nous</h1><p>Nouveautés et avis</p></header>
     <div class="pn">
       <section class="pn-intro ui-card">
-        <img src="assets/poulpy/adulte/voyageur.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+        <img src="assets/poulpy/adulte/voyageur-320.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
         <div><h2>Ocean Buddy grandit avec toi</h2>
         <p>Dis-nous ce qui te plaît, ce qui manque, ce qui coince. Je lis chaque message, et c’est avec eux que je choisis les prochaines nouveautés.</p>
         <p class="pn-sign">Thomas, créateur d’Ocean Buddy</p></div>

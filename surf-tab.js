@@ -24,10 +24,13 @@
     ctx.drawImage(img,0,0,cell,cell,0,0,canvas.width,canvas.height);
     canvas.classList.add('ready');
   }
-  $$all('.sf-char').forEach(btn=>{
+  /* Les deux planches de personnages (280 Ko) se chargent quand l’onglet Jeu s’affiche, plus au démarrage. */
+  const drawChars=()=>$$all('.sf-char').forEach(btn=>{
     const name=btn.dataset.sfChar,canvas=$('canvas',btn),im=new Image();
     im.onload=()=>drawFrame(canvas,im);im.src='assets/surf/'+name+'.webp?v=16';
   });
+  if(typeof IntersectionObserver==='function'){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();drawChars();}});io.observe(root);}
+  else drawChars();
   function $$all(s){return [...root.querySelectorAll(s)];}
 
   function mark(){

@@ -188,8 +188,17 @@
     var s = document.currentScript && document.currentScript.src;
     return s ? s.replace(/i18n\.js(\?.*)?$/, '') : '';
   })();
+  /* Balise <script src="i18n.js" data-dict="later"> (index.html du site) : le dictionnaire est demandé tout de suite en
+     préchargement, sans bloquer le <head>, et i18n-dict.js l’exécute juste avant le premier script de l’app (toujours
+     avant la traduction de la page). Autres pages et app iPhone : écrit ici, comme avant. */
+  var later = false;
+  try { later = !!(document.currentScript && document.currentScript.getAttribute('data-dict') === 'later'); } catch (e) {}
   if (document.readyState === 'loading' && VERSIONS[lang]) {
-    document.write('<script src="' + base + 'locales/' + lang + '.js?v=' + VERSIONS[lang] + '"><\/script>');
+    var dictSrc = base + 'locales/' + lang + '.js?v=' + VERSIONS[lang];
+    if (later) {
+      OB.dictSrc = dictSrc;
+      try { var pre = document.createElement('link'); pre.rel = 'preload'; pre.as = 'script'; pre.href = dictSrc; document.head.appendChild(pre); } catch (e) {}
+    } else document.write('<script src="' + dictSrc + '"><\/script>');
   }
 
   /* ---------- Moteur de traduction ---------- */
