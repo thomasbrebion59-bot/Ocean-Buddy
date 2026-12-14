@@ -10,9 +10,10 @@ const Q=require('../questions-model.js');
 const P=require('../pepites-model.js');
 const T=require('../tribu-voyage-model.js');
 const A=require('../apports-model.js');
+const PR=require('../profil-model.js');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const MODELES=[['community-model.js',C],['questions-model.js',Q],['pepites-model.js',P],['tribu-voyage-model.js',T],['apports-model.js',A]];
+const MODELES=[['community-model.js',C],['questions-model.js',Q],['pepites-model.js',P],['tribu-voyage-model.js',T],['apports-model.js',A],['profil-model.js',PR]];
 
 test('identifiants donnés par l appareil : préfixe et 16 caractères hexadécimaux',()=>{
   for(const p of C.PREFIXES){

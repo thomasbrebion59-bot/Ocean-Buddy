@@ -10,10 +10,11 @@
  * - Le site est servi sur le port 9851 et /api/* est donné au Worker : même origine, comme sur oceanbuddy.app.
  * - Quelques apports D'EXEMPLE sont déposés par de faux membres puis publiés par le faux fondateur, par les vraies routes.
  *   Ces exemples n'existent que dans cet essai : jamais dans l'app, jamais sur le serveur réel.
- * - /__essai/membre     connecte le navigateur comme un membre d'essai (profil et pseudo) puis ouvre la fiche du spot ;
+ * - /__essai/nouveau    connecte un compte d'essai SANS profil public (la feuille « Ton profil public ») ;
+ *   /__essai/membre     connecte le navigateur comme un membre d'essai (profil et pseudo) puis ouvre la fiche du spot ;
  *   /__essai/visiteur   ouvre la même fiche sans compte ;
  *   /__essai/fondateur  connecte le navigateur comme le fondateur d'essai et ouvre sa page de relecture.
- * Options : OB_ESSAI_PORT (9851), OB_ESSAI_SPOT (hossegor), OB_ESSAI_VIDE=1 (aucun exemple : l'invitation à contribuer).
+ * Options : OB_ESSAI_PORT (9851 par défaut), OB_ESSAI_SPOT (hossegor), OB_ESSAI_VIDE=1 (aucun exemple : l'invitation à contribuer).
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -29,6 +30,8 @@ const ICI = `http://localhost:${PORT}`;
 const worker = createWorker();
 const env = await envOuvert({ APPORTS_OUVERTS: '1', ALLOWED_ORIGINS: `${ORIGIN},${ICI},http://127.0.0.1:${PORT}` });
 const MEMBRE = 'essai@example.com';
+// Compte sans profil : un nouveau à chaque passage par /__essai/nouveau (la feuille du profil s'ouvre à chaque fois).
+let nouveaux = 0;
 
 /* ---------- exemples (essai local seulement) ---------- */
 const owner = await membre(worker, env, OWNER);
@@ -95,6 +98,7 @@ http.createServer(async (req, res) => {
     const url = new URL(req.url, ICI);
     if (url.pathname.startsWith('/api/')) return await versWorker(req, res, url);
     if (url.pathname === '/__essai/membre') return await connecter(res, MEMBRE, FICHE);
+    if (url.pathname === '/__essai/nouveau') return await connecter(res, `nouveau${++nouveaux}@example.com`, FICHE);
     if (url.pathname === '/__essai/fondateur') return await connecter(res, OWNER, '/api/v1/moderation/page');
     if (url.pathname === '/__essai/visiteur') { res.writeHead(302, { location: FICHE }); res.end(); return; }
     let rel;
@@ -112,6 +116,7 @@ http.createServer(async (req, res) => {
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`\nEssai « Ajouté par les membres » (exemples locaux, rien n'est publié) :`);
   console.log(`  membre connecté : ${ICI}/__essai/membre`);
+  console.log(`  compte sans profil : ${ICI}/__essai/nouveau`);
   console.log(`  visiteur        : ${ICI}/__essai/visiteur`);
   console.log(`  page de relecture du fondateur : ${ICI}/__essai/fondateur`);
   console.log(`Arrêt : Ctrl+C.\n`);

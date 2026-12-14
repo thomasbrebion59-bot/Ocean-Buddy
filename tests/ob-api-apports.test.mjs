@@ -36,6 +36,38 @@ test('fermé par défaut : sans APPORTS_OUVERTS="1" (ou sans RETOURS_OUVERTS="1"
   assert.match(readFileSync(new URL('../server/ob-api/wrangler.essai.toml', import.meta.url), 'utf8'), /^APPORTS_OUVERTS = "0"$/m);
 });
 
+test('profil public : utilisable dès que les apports sont ouverts (sans tribus), jamais quand tout est fermé', async () => {
+  const w = createWorker();
+  const PROFIL = { regles: '2026-12', age15: true, pseudo: 'Nina_essai', activites: ['surf'], niveau: 'debutant' };
+  // Apports ouverts, tribus fermées : le profil se crée, puis l'apport passe.
+  const env = devEnv({ RETOURS_OUVERTS: '1', APPORTS_OUVERTS: '1' });
+  const nina = await membre(w, env, 'nina@example.com', { profil: false });
+  const avant = await nina.call('GET', '/api/v1/profil/moi');
+  assert.deepEqual([avant.status, avant.data.ouvert, avant.data.profil, avant.data.aJour, avant.data.regles, avant.data.ageMin], [200, true, null, false, '2026-12', 15]);
+  assert.deepEqual((await proposer(nina)).data, { error: 'profil_requis' });
+  assert.deepEqual((await nina.call('PUT', '/api/v1/profil/moi', { ...PROFIL, age15: undefined })).data, { error: 'age_requis' });
+  assert.deepEqual((await nina.call('PUT', '/api/v1/profil/moi', { ...PROFIL, regles: undefined })).data, { error: 'regles_requises' });
+  assert.deepEqual((await nina.call('PUT', '/api/v1/profil/moi', { ...PROFIL, pseudo: 'a b' })).data, { error: 'pseudo_refuse', raison: 'format' });
+  const p = await nina.call('PUT', '/api/v1/profil/moi', PROFIL);
+  assert.deepEqual([p.status, p.data.aJour, p.data.profil.pseudo, p.data.profil.activites, p.data.profil.niveau], [200, true, 'Nina_essai', ['surf'], 'debutant']);
+  assert.equal((await proposer(nina)).status, 201);
+  // Le même pseudo pour un autre compte : 409 pseudo_pris.
+  const lou = await membre(w, env, 'lou@example.com', { profil: false });
+  assert.deepEqual((await lou.call('PUT', '/api/v1/profil/moi', { ...PROFIL, pseudo: 'nina_ESSAI' })).data, { error: 'pseudo_pris' });
+  // APPORTS_OUVERTS="1" seul (retours fermés) : les apports restent fermés (ils demandent aussi RETOURS_OUVERTS), le profil aussi.
+  // Tout fermé : aucune écriture du profil. La lecture de son propre profil reste possible (ouvert:false), jamais l'écriture.
+  for (const extra of [{ APPORTS_OUVERTS: '1' }, {}]) {
+    const e = devEnv({ RETOURS_OUVERTS: '0', ...extra });
+    const d = await membre(w, e, 'zoe@example.com', { profil: false });
+    const put = await d.call('PUT', '/api/v1/profil/moi', PROFIL);
+    assert.deepEqual([put.status, put.data.error], [503, 'retours_fermes'], JSON.stringify(extra));
+    assert.equal((await proposer(d)).status, 503);
+    const moi = await d.call('GET', '/api/v1/profil/moi');
+    assert.deepEqual([moi.status, moi.data.ouvert, moi.data.profil], [200, false, null]);
+    assert.equal(compter(e, 'profils_publics'), 0);
+  }
+});
+
 test('proposer : compte et profil exigés ; champs fermés ; filtre des textes ; renvoi sans doublon', async () => {
   const w = createWorker(), env = await ouvert();
   const anon = device(w, env, { ip: '203.0.113.40' });

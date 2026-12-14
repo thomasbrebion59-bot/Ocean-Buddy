@@ -88,5 +88,27 @@
 .ct-wrap .avis-alert .avis-btn{margin-top:8px}
 .ct-wrap #ctPrec{min-height:64px}
 .ct-wrap .avis-later{display:block;width:100%;margin-top:4px;text-align:center}
-@media(prefers-reduced-motion:reduce){.ct-add,.ct-btn,.ct-merci,.ct-choice>button{transition:none}}
+
+/* ---------- feuille « Ton profil public » (même cadre) ---------- */
+.ct-intro{color:var(--t-ink2)!important;font-weight:500!important;line-height:1.4!important}
+.ct-profil input[type=text]{box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--t-edge);border-radius:14px;background:var(--t-card);color:var(--t-ink);font:400 16px/1.3 var(--body)}
+.ct-profil input[type=text][aria-invalid=true]{border-color:var(--t-danger)}
+.ct-profil .ct-aide{margin-top:6px!important;font:400 13px/1.4 var(--body);color:var(--t-ink2)}
+.ct-profil .avis-err:not([hidden]){display:block;margin-top:4px!important}
+.ct-profil .avis-err:is([data-err=age15],[data-err=accord]){margin:-4px 0 6px!important;padding-left:32px}
+.ct-profil .avis-chips>button[role=checkbox][aria-checked=true]::before{content:"";display:inline-block;width:5px;height:9px;margin:0 8px 2px 1px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ct-regles{margin:14px 0 6px;border-radius:16px;background:var(--ui-wash,var(--t-wash))}
+.ct-regles summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;border-radius:16px;font:700 15px/1.25 var(--body);color:var(--t-main);cursor:pointer;list-style:none}
+.ct-regles summary::-webkit-details-marker{display:none}
+.ct-regles summary::after{content:"";flex:none;width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.ct-regles[open] summary::after{margin-top:4px;transform:rotate(-135deg)}
+.ct-regles summary:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.ct-regles ul{display:grid;gap:8px;margin:0;padding:2px 16px 14px 32px}
+.ct-regles li{font:400 14px/1.45 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+.ct-regles li::marker{color:var(--t-main)}
+.ct-oblig{align-items:flex-start;min-height:44px;padding:8px 0;margin-top:2px}
+.ct-oblig input{flex:none;margin-top:0}
+.ct-oblig span{padding-top:1px}
+@media(prefers-reduced-motion:reduce){.ct-add,.ct-btn,.ct-merci,.ct-choice>button,.ct-regles summary::after{transition:none}}
 body.reduce-motion :is(.ct-add,.ct-btn,.ct-merci,.ct-choice>button){transition:none}
+body.reduce-motion .ct-regles summary::after{transition:none}

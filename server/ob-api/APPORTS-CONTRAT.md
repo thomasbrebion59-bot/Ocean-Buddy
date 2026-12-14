@@ -13,7 +13,7 @@ Code : `src/apports.js`, branché dans `src/communaute-moderation.js`, `src/comm
 1. **Fermé par défaut.** `APPORTS_OUVERTS = "1"` exactement, avec `RETOURS_OUVERTS = "1"` et les migrations 0003 à 0007. Sinon : écritures `503 apports_fermes`, lecture `200` vide avec `ouvert:false`, et l'app n'affiche aucune partie du service.
 2. **Relecture humaine obligatoire.** Tout apport naît `attente`. Il ne devient visible que par la décision du fondateur (`publier_apport`). **Aucun réglage ne publie sans relecture.** Un apport visible porte toujours sa date de vérification (contrainte de la base).
 3. **La fiche officielle ne change jamais toute seule.** Un apport ne modifie ni le catalogue, ni la jauge, ni le verdict, ni le niveau du spot. Il s'affiche à part, signé d'un membre, avec « Vérifié le … ». Si une correction est juste, c'est l'équipe qui met le catalogue à jour.
-4. **Qui écrit.** Un compte et un profil (règles acceptées, « J'ai 15 ans ou plus »), compte non restreint. Lire ne demande pas de compte.
+4. **Qui écrit.** Un compte et un profil (règles acceptées, « J'ai 15 ans ou plus »), compte non restreint. Lire ne demande pas de compte. Le profil se crée par `PUT /profil/moi` (RETOURS-CONTRAT.md § 7), ouvert dès que les apports le sont (ils demandent `RETOURS_OUVERTS = "1"`) ; dans l'app : feuille « Ton profil public » de `contrib.js`.
 5. **Aucun faux contenu.** Le serveur ne crée jamais d'apport. Les exemples n'existent que dans `tests/`. Sans apport : l'app montre l'invitation à contribuer, jamais « 0 ».
 6. **Textes.** 3 à 500 caractères, toujours affichés comme du texte. Pas de lien, d'e-mail, de téléphone, de « @quelqu'un », de coordonnées ni de mot refusé : `422 texte_refuse` avec `raison` (`lien`, `email`, `telephone`, `pseudo`, `coordonnees`, `mot`, `longueur`, `format`, `doublon`).
 7. **Vie privée.** Jamais de `user_id`, d'e-mail, d'IP ni d'heure exacte dans une réponse (seulement le jour). Auteur = empreinte ; pseudo seulement si l'apport est signé. Un apport non signé ne se relie ni au pseudo ni aux autres apports de la personne.
@@ -58,7 +58,7 @@ Un commentaire n'a ni `rubrique` ni `nature` (`400 champ_invalide` sinon).
 | `POST /apports/signaler` | tous (compte facultatif) | signaler un apport |
 | `POST /blocages {"apport":"c_…"}` | compte | « Masquer cet auteur » |
 
-**À faire côté app** : ajouter ces chemins à la liste fermée `ACCOUNT_PATH` de `mobile/client.js`.
+Côté app : ces chemins, et `/profil/moi` (GET, PUT) pour créer le profil, sont dans la liste fermée `ACCOUNT_PATH` de `mobile/client.js`.
 
 ### Lire : `GET /apports?spot=hossegor`
 
