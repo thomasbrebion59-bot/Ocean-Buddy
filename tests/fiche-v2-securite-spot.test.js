@@ -287,7 +287,9 @@ test('Le spot : le conseil de Poulpy revient sur un spot personnel ouvert après
     culture: () => ({ respect: 'Entre avec des chaussons, ne te tiens jamais à l’épave.', grounded: true }), country: () => 'Indonésie',
     esc: v => String(v ?? ''), NT: '', svg: () => '', P: {}, document: { getElementById: () => ({ closest: () => block }) },
     window: { OCEAN_CLIMATE_LITE: {}, OCEAN_CULTURE_ZONES: { zones: {}, spots: {} }, OCEAN_SPOT_EXTRAS: { places: {}, prix: { c: {} } } }, data: {}, current: null, mount: () => true, section: { spirit: part(), around: part(), sleep: part(), glance: part(), live: part() }, lastLive: null, paintLive: () => {}, zoneLang: () => 'fr',
-    aroundHTML: () => '', sleepHTML: () => '', glanceHTML: () => '', badgeNearby: () => {}, spotById: () => null, load: () => Promise.resolve()
+    aroundHTML: () => '', sleepHTML: () => '', glanceHTML: () => '', badgeNearby: () => {}, spotById: () => null, load: () => Promise.resolve(),
+    /* Depuis les lots (spot-guide.js, loadFor) : update peint si le carnet de CE spot est là, ce que has(id) dit. */
+    has: () => true, loadFor: () => Promise.resolve()
   });
   vm.runInContext(src.slice(i, j) + src.slice(k, l) + ';this.update=update;', ctx);
   ctx.update({ id: 'tulamben', tip: 'Entre avec des chaussons.' });
