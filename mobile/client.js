@@ -157,7 +157,15 @@ const openStore=()=>{location.href=STORE_URL;};
  * ni écrits dans localStorage, les Préférences ou un journal. account-sync.js ne voit que {ok:true}. */
 const ACCOUNT_API=typeof __OB_ACCOUNT_API__==='string'?__OB_ACCOUNT_API__:SITE_BASE+'api/v1';
 const accountPlugin=native&&typeof Capacitor.isPluginAvailable==='function'&&Capacitor.isPluginAvailable('OceanAccount')?registerPlugin('OceanAccount'):null;
-const ACCOUNT_PATH=/^\/(?:health|me|consent|sync\/(?:pull|push)|account(?:\/export)?|auth\/(?:otp\/request|otp\/verify|refresh|logout))$/;
+const ACCOUNT_PATH=/^\/(?:health|me|consent|sync\/(?:pull|push)|account(?:\/export)?|auth\/(?:otp\/request|otp\/verify|refresh|logout)|apports(?:\/(?:etat|miens|retirer|merci|signaler))?|blocages)$/;
+/* Seule la lecture des apports d'un spot porte des paramètres : ?spot=…[&type=…][&apres=…][&n=…], valeurs simples. */
+const APPORTS_QUERY=/^(?:spot|type|apres|n)=[A-Za-z0-9_-]{1,80}(?:&(?:spot|type|apres|n)=[A-Za-z0-9_-]{1,80}){0,3}$/;
+function accountPathOk(path){
+  if(typeof path!=='string')return false;
+  const i=path.indexOf('?');
+  if(i<0)return ACCOUNT_PATH.test(path);
+  return path.slice(0,i)==='/apports'&&APPORTS_QUERY.test(path.slice(i+1));
+}
 let session=null,sessionRead=null;
 const accountError=(code,status)=>{const e=Error(code);e.code=code;e.status=status;return e;};
 function readSession(){
@@ -168,7 +176,7 @@ async function keepSession(t){await accountPlugin.setTokens({access:t.access_tok
 async function forgetSession(){session=null;sessionRead=Promise.resolve();try{await accountPlugin.clearTokens();}catch(_){}}
 async function accountRequest(path,{method='GET',body}={}){
   if(!accountPlugin)throw accountError('unavailable',0);
-  if(!ACCOUNT_PATH.test(path))throw accountError('not_found',404);
+  if(!accountPathOk(path))throw accountError('not_found',404);
   const login=path==='/auth/otp/verify'||path==='/auth/refresh',s=await readSession();
   let data=body;
   if(path==='/auth/otp/verify')data={...(body||{}),client:'native'};

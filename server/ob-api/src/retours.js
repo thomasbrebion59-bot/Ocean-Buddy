@@ -577,7 +577,7 @@ export function routesRetours(t) {
     if (typeof body.retour === "string" && RETOUR_ID_RE.test(body.retour)) {
       // Seulement un retour que la personne voit (visible) : sinon 404, comme s'il n'existait pas.
       r = await db.prepare("SELECT r.id, r.user_id, r.signe, p.pseudo FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1 AND r.etat = 'visible'").bind(body.retour).first();
-    } else if (co && ["question", "reponse", "pepite"].some((k) => typeof body[k] === "string")) {
+    } else if (co && ["question", "reponse", "pepite", "apport"].some((k) => typeof body[k] === "string")) {
       // Masquer l'auteur d'une question, d'une réponse ou d'une pépite : mêmes clés de masque que les retours, et seulement
       // un contenu que cette personne voit.
       r = await surCommunaute((c) => c.auteurContenu(db, body, u.sub), null);

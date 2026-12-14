@@ -39,6 +39,7 @@ export async function tablesMotifs(db) {
 const NOMS = {
   retour: ["Ton récit", "m"], conseil: ["Le conseil écrit de ton récit", "m"], photo: ["Ta photo", "f"], question: ["Ta question", "f"],
   reponse: ["Ta réponse", "f"], pepite: ["Ta pépite", "f"], tribu: ["La tribu dont tu étais membre", "f"], compte: ["Ton compte", "m"],
+  apport: ["Ton apport à la fiche", "m"],
 };
 const acc = (type, m, f) => (NOMS[type]?.[1] === "f" ? f : m);
 const nom = (type) => NOMS[type]?.[0] ?? "Ta contribution";
@@ -99,8 +100,8 @@ const REGLES = {
   hors_sujet: ["encourage", "Ce qu’on encourage : raconter ce que tu as vraiment vécu sur ce spot ; un texte sans rapport avec le spot n’est pas publié."],
   photo_personne: ["interdit", "Ce qui est interdit : un visage reconnaissable sans accord. Ce que tu publies : seulement des photos que tu as prises toi-même."],
   photo_qualite: ["moderation", "Comment on modère : les photos sont relues avant d’être visibles ; une photo floue ou qui ne montre pas le spot n’est pas publiée."],
-  delai: ["moderation", "Comment on modère : sans décision après 7 jours, un conseil, une question ou une réponse est refusé ; une photo ou une pépite l’est après 30 jours."],
-  signalements: ["moderation", "Comment on modère : trois signalements faits par des membres avec un compte masquent un récit, une question, une réponse ou une pépite jusqu’à son examen."],
+  delai: ["moderation", "Comment on modère : sans décision après 7 jours, un conseil, une question ou une réponse est refusé ; une photo, une pépite ou un apport à une fiche l’est après 30 jours."],
+  signalements: ["moderation", "Comment on modère : trois signalements faits par des membres avec un compte masquent un récit, une question, une réponse, une pépite ou un apport à une fiche jusqu’à son examen."],
   danger_spot: ["moderation", "Comment on modère : sur un spot noté 3 ou 4 sur 4 en danger, un seul signalement « danger », fait par un membre avec un compte, masque le conseil écrit d’un récit jusqu’à son examen."],
   local: ["secrets", "Pépites et spots secrets : un appui sur « Je suis du coin » met une pépite en retrait jusqu’à son examen ; sur un spot entier, il cache tous ses spots secrets jusqu’à l’examen."],
   zone_sensible: ["interdit", "Ce qui est interdit : indiquer ou encourager l’accès à une propriété privée ou à une zone interdite ; déranger la faune protégée ou indiquer où l’approcher."],
@@ -280,7 +281,7 @@ export function lireIllegal(body, u, { nettoyerTexte, HttpError, disponible }) {
   return { explication: e, bonneFoi: true };
 }
 
-const TYPES_FR = { retour: "récit", question: "question", reponse: "réponse", pepite: "pépite", tribu: "tribu" };
+const TYPES_FR = { retour: "récit", question: "question", reponse: "réponse", pepite: "pépite", tribu: "tribu", apport: "apport à une fiche" };
 function accuse(row) {
   return {
     id: row.id, cible: { type: row.cible_type, id: row.cible_id }, motif: row.motif, recuLe: new Date(row.recu_le).toISOString(),
@@ -416,8 +417,11 @@ export async function motifsNuit(env, deps, logEvent) {
        WHERE decision IS NULL AND cible_type = ?1 AND NOT EXISTS (SELECT 1 FROM ${table} x WHERE x.id = signalements_suivi.cible_id)`,
     ).bind(type, now, JSON.stringify(construireExposeSignaleur({ issue: "contenu_retire", motif: null, type })));
     const seuil = now - DUREE_MOTIFS_MS;
+    // Apports aux fiches : seulement si la migration 0007 est appliquée (sinon la table n'existe pas et le lot échouerait).
+    const apports = !!(await db.prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'apports_spots'").first());
     await db.batch([
       parti("retour", "retours"), parti("question", "questions_spots"), parti("reponse", "reponses_questions"), parti("pepite", "pepites"), parti("tribu", "tribus"),
+      ...(apports ? [parti("apport", "apports_spots")] : []),
       // L'exposé d'une restriction encore en cours est gardé : la personne peut en demander le réexamen à tout moment.
       db.prepare(`DELETE FROM decisions_motifs WHERE cree_le < ?1 AND NOT (decision = 'restriction'
         AND EXISTS (SELECT 1 FROM profils_publics p WHERE p.user_id = decisions_motifs.user_id AND p.restreint_le IS NOT NULL))`).bind(seuil),

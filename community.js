@@ -77,9 +77,12 @@
     const known=typeof SPOTS!=='undefined'&&SPOTS.some(s=>s.id===id&&!s.custom&&!s.archived);
     if(!known){box.innerHTML='';box.style.display='none';return;}
     box.style.display='';
-    if(box.dataset.spot===id&&box.firstChild)return;
-    box.dataset.spot=id;
-    box.innerHTML=`<p>Une info fausse ou qui manque sur ce spot ? <button type="button" class="pn-spot-btn" data-avis-open="spot" data-avis-spot="${esc(id)}">${esc(window.obT?obT('Dis-le-nous.'):'Dis-le-nous.')}</button></p>`;
+    if(box.dataset.spot!==id||!box.querySelector('p')){
+      box.dataset.spot=id;
+      box.innerHTML=`<p>Une info fausse ou qui manque sur ce spot ? <button type="button" class="pn-spot-btn" data-avis-open="spot" data-avis-spot="${esc(id)}">${esc(window.obT?obT('Dis-le-nous.'):'Dis-le-nous.')}</button></p>`;
+    }
+    /* « Ajouté par les membres » (contrib.js) : au-dessus de la ligne, seulement si le service est ouvert. */
+    try{window.OceanContrib?.mountSpot(id,box);}catch(e){console.warn('contrib',e);}
   }
 
   document.addEventListener('click',e=>{

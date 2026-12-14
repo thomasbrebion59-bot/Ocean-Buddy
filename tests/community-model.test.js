@@ -1,5 +1,5 @@
 'use strict';
-// Socle de la communauté, étape 2 (community-model.js) et textes des trois modèles (questions, pépites, tribus).
+// Socle de la communauté, étape 2 (community-model.js) et textes des modèles (questions, pépites, tribus, apports).
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -9,9 +9,10 @@ const C=require('../community-model.js');
 const Q=require('../questions-model.js');
 const P=require('../pepites-model.js');
 const T=require('../tribu-voyage-model.js');
+const A=require('../apports-model.js');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const MODELES=[['community-model.js',C],['questions-model.js',Q],['pepites-model.js',P],['tribu-voyage-model.js',T]];
+const MODELES=[['community-model.js',C],['questions-model.js',Q],['pepites-model.js',P],['tribu-voyage-model.js',T],['apports-model.js',A]];
 
 test('identifiants donnés par l appareil : préfixe et 16 caractères hexadécimaux',()=>{
   for(const p of C.PREFIXES){
@@ -25,7 +26,7 @@ test('identifiants donnés par l appareil : préfixe et 16 caractères hexadéci
   assert.ok(!C.idValide('q','q_'+'A'.repeat(16)));
   assert.match(Q.nouvelId(crypto.randomBytes),/^q_/);assert.match(Q.nouvelIdReponse(crypto.randomBytes),/^a_/);
   assert.match(P.nouvelId(crypto.randomBytes),/^g_/);assert.match(P.nouvelIdDemande(crypto.randomBytes),/^d_/);
-  assert.match(T.nouvelId(crypto.randomBytes),/^t_/);
+  assert.match(T.nouvelId(crypto.randomBytes),/^t_/);assert.match(A.nouvelId(crypto.randomBytes),/^c_/);
 });
 
 test('texte d un membre : texte brut, contrôle des longueurs en caractères',()=>{
@@ -68,7 +69,7 @@ test('issue : un 503 ferme le service, le réseau n est jamais une liste vide',(
   assert.equal(C.issue(0,null,{traduire:()=>{throw Error('x');}}).message,'Pas de connexion. Réessaie plus tard.');
 });
 
-test('langues : chaque texte des quatre modèles est une clé de fr.json, traduite en anglais et en espagnol',()=>{
+test('langues : chaque texte des modèles de la communauté est une clé de fr.json, traduite en anglais et en espagnol',()=>{
   const fr=new Set(JSON.parse(read('locales/source/fr.json')));
   const en=JSON.parse(read('locales/translations/en.json')),es=JSON.parse(read('locales/translations/es.json'));
   for(const [f,M] of MODELES)for(const s of M.textes()){

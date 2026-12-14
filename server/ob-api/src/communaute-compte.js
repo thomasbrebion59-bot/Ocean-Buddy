@@ -8,8 +8,9 @@ import { instructionsSuppressionQuestions, nuitQuestions, exportQuestions } from
 import { instructionsSuppressionPepites, nuitPepites, exportPepites, recalculerGardien, filtreVisible } from "./pepites.js";
 import { instructionsSuppressionTribus, nuitTribus, exportTribus } from "./tribus.js";
 import { tablesMotifs } from "./motifs.js";
+import { instructionsSuppressionApports, nuitApports, exportApports, tablesApports } from "./apports.js";
 
-const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g");
+const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), C_RE = idRe("c");
 
 /** Suppression du compte : questions, pépites (fichiers R2 mis en file), tribus, signalements faits. Vide sans 0004. */
 export async function instructionsSuppressionCommunaute(db, sub, now) {
@@ -18,6 +19,7 @@ export async function instructionsSuppressionCommunaute(db, sub, now) {
     ...instructionsSuppressionQuestions(db, sub),
     ...instructionsSuppressionPepites(db, sub, now),
     ...instructionsSuppressionTribus(db, sub),
+    ...(await instructionsSuppressionApports(db, sub)),
     db.prepare("DELETE FROM signalements_contenus WHERE auteur = ?1").bind(sub),
     // Badge « vérifié » : le journal garde le pseudo (jamais l'identifiant) ; il part avec le compte. Avant l'effacement du
     // profil (même lot, ordre gardé par index.js).
@@ -40,6 +42,8 @@ export async function exportCommunaute(db, sub) {
     questions: q.questions, reponses: q.reponses, mercisDonnes: [...q.mercisReponses, ...p.mercisPepites],
     pepites: p.pepites, demandesEnvoyees: p.demandesEnvoyees, demandesRecues: p.demandesRecues, alertesLocales: p.alertesLocales,
     tribus: await exportTribus(db, sub),
+    // Apports aux fiches et « Merci » donnés à des apports (null sans la migration 0007).
+    apports: await exportApports(db, sub),
     signalements: sig.map((x) => ({ cible: { type: x.cible_type, id: x.cible_id }, motif: x.motif, precision: x.precision, explication: x.explication,
       bonneFoiLe: iso(x.bonne_foi_le), ouvert: x.ouvert === 1, le: iso(x.cree_le) })),
   };
@@ -63,6 +67,10 @@ export async function auteurContenu(db, body, sub) {
     if (!G_RE.test(body.pepite)) return undefined;
     return sub ? sel("pepites g JOIN pepites x ON x.id = g.id", `g.id = ?1 AND ${filtreVisible("?2")}`, body.pepite, sub) : null;
   }
+  if (typeof body.apport === "string") {
+    if (!C_RE.test(body.apport)) return undefined;
+    return (await tablesApports(db)) ? sel("apports_spots x", "x.id = ?1 AND x.etat = 'visible'", body.apport) : null;
+  }
   return undefined;
 }
 
@@ -79,7 +87,7 @@ export async function communauteNuit(env, deps, logEvent) {
   if (!(await tablesCommunaute(db))) return;
   try {
     const motifs = await tablesMotifs(db); // exposés des refus pour délai (migration 0006)
-    await db.batch([...nuitQuestions(db, now, motifs), ...nuitPepites(db, now, motifs), ...nuitTribus(db, now)]);
+    await db.batch([...nuitQuestions(db, now, motifs), ...nuitPepites(db, now, motifs), ...nuitTribus(db, now), ...(await nuitApports(db, now))]);
   } catch {
     logEvent({ evt: "communaute_nuit", reason: "purge_echec" });
   }

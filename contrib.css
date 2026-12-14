@@ -1,0 +1,92 @@
+/* @creme-tokens */
+/* « Ajouté par les membres » sur la fiche d’un spot (contrib.js), dans la boîte #spotFeedback de la page « Le coin ».
+   La feuille « Contribuer » reprend le cadre de la feuille d’avis (avis.css) ; seuls ses ajouts sont ici.
+   Jetons du thème seulement (tests/cream-tokens.test.js). Aucun texte sous 13 px. Mouvement : transform et opacity,
+   coupé en mouvement réduit. */
+#spotApports{margin:0 0 18px}
+#spotApports[hidden]{display:none}
+.ct{display:grid;gap:12px;min-width:0}
+.ct-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ct h3{margin:0;font:800 21px/1.15 var(--body);letter-spacing:-.3px;color:var(--t-ink);text-transform:none}
+.ct-add{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px;padding:0 15px 0 11px;border:0;border-radius:999px;background:var(--t-main);color:var(--t-on-main);font:700 14px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s}
+.ct-add svg{width:18px;height:18px}
+.ct-add:active,.ct-btn:active,.ct-merci:active{transform:scale(.96)}
+.ct-relu{display:flex;align-items:flex-start;gap:6px;margin:-6px 0 0;font:500 13px/1.4 var(--body);color:var(--t-ink2)}
+.ct-relu svg,.ct-ok svg,.ct-fine svg{flex:none;width:15px;height:15px;margin-top:1px;color:var(--t-ok)}
+.ct-list{display:grid;gap:12px;min-width:0}
+.ct-group{display:grid;gap:8px;min-width:0}
+/* Grand écran : deux colonnes de rubriques, pour des lignes qui restent courtes à lire. */
+@media(min-width:1000px){.ct-list{display:block;columns:2;column-gap:20px}.ct-list>.ct-group{break-inside:avoid;margin-bottom:14px}.ct-empty{max-width:640px}}
+.ct-group h4,.ct-mine h4{display:flex;align-items:center;gap:8px;margin:6px 0 0;padding:0;font:700 15px/1.2 var(--body);letter-spacing:0;color:var(--t-ink);text-transform:none}
+.ct-ic{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:var(--t-tint);color:var(--t-main)}
+.ct-ic svg{width:18px;height:18px}
+.ct-ic.is-dangers{background:color-mix(in srgb,var(--t-danger) 12%,var(--t-card));color:var(--t-danger)}
+.ct-ic.is-periode{background:color-mix(in srgb,var(--t-sun) 30%,var(--t-card));color:var(--t-ink)}
+.ct-ic.is-sur_place,.ct-ic.is-materiel{background:color-mix(in srgb,var(--t-ok) 14%,var(--t-card));color:var(--t-ok)}
+.ct-card{min-width:0;padding:14px 14px 8px;border:1px solid var(--t-line);border-radius:18px;background:var(--t-card)}
+.ct-txt{margin:0;font:400 16px/1.45 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+.ct-foot{display:grid;gap:2px;margin-top:10px}
+.ct-line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.ct-av{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--t-main) var(--ct-mix,50%),var(--t-sun));color:var(--t-on-main);font:800 13px/1 var(--body)}
+.ct-av svg{width:15px;height:15px}
+.ct-who{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 13px/1.2 var(--body);color:var(--t-ink)}
+.ct-who b{font-weight:700;overflow-wrap:anywhere}
+.ct-who i{padding:4px 8px;border-radius:999px;background:var(--ui-wash,var(--t-wash));color:var(--t-ink2);font:600 13px/1.1 var(--body);font-style:normal}
+.ct-who i.is-fix{background:color-mix(in srgb,var(--t-warn) 18%,var(--t-card));color:var(--t-ink)}
+.ct-ok{display:inline-flex;align-items:center;gap:4px;font:500 13px/1.2 var(--body);color:var(--t-ink2)}
+.ct-ok svg{margin-top:0}
+.ct-acts{display:inline-flex;align-items:center;flex:none;gap:2px;margin-left:auto}
+.ct-merci{display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:var(--ui-wash,var(--t-wash));color:var(--t-ink);font:700 13px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s}
+.ct-merci svg{width:16px;height:16px}
+.ct-merci b{font-variant-numeric:tabular-nums}
+.ct-merci[aria-pressed=true]{background:var(--t-main);color:var(--t-on-main)}
+.ct-merci[aria-pressed=true] svg{fill:currentColor}
+.ct-merci:disabled{opacity:.6}
+.ct-more{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--t-ink2);cursor:pointer}
+.ct-more svg{width:20px;height:20px;stroke-width:2.6}
+.ct-next{justify-self:center;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ui-wash,var(--t-wash));color:var(--t-main);font:700 15px/1 var(--body);cursor:pointer}
+.ct-closed{margin:0 0 12px;font:500 15px/1.45 var(--body);color:var(--t-ink2)}
+
+/* Invitation : pas encore d’ajout sur ce spot (jamais « 0 »). */
+.ct-empty{justify-items:start;gap:8px;padding:18px;border-radius:22px;background:linear-gradient(135deg,var(--t-tint),var(--t-card))}
+.ct-badge{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--t-main);color:var(--t-on-main)}
+.ct-badge svg{width:20px;height:20px}
+.ct-empty>p{margin:0;font:400 15px/1.45 var(--body);color:var(--t-ink)}
+.ct-cta{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:6px}
+.ct-btn{flex:1 1 220px;min-height:48px;padding:8px 16px;border:0;border-radius:999px;background:var(--t-main);color:var(--t-on-main);font:700 15px/1.2 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s}
+.ct-btn.is-soft{background:var(--t-card);color:var(--t-main);box-shadow:inset 0 0 0 1px var(--t-edge)}
+
+/* Mes ajouts en relecture ou refusés, sur ce spot (visibles par moi seul). */
+.ct-mine{display:grid;gap:8px;width:100%;margin-top:6px;padding-top:12px;border-top:1px dashed var(--t-edge)}
+.ct-mine h4{margin:0}
+.ct-mine-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 10px;padding:10px 12px;border-radius:14px;background:var(--ui-wash,var(--t-wash))}
+.ct-mine-row p{margin:0;font:400 15px/1.4 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+.ct-mine-row small{grid-column:1/-1;font:500 13px/1.35 var(--body);color:var(--t-ink2)}
+.ct-drop{grid-column:1/-1;justify-self:start;min-height:36px;margin:0 0 -6px;padding:0;border:0;background:none;color:var(--t-main);font:700 14px/1 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ct-state{padding:5px 9px;border-radius:999px;background:var(--t-card);color:var(--t-ink);font:700 13px/1.1 var(--body);white-space:nowrap}
+.ct-state.is-attente{background:color-mix(in srgb,var(--t-sun) 26%,var(--t-card))}
+.ct-state.is-refuse,.ct-state.is-masque{background:color-mix(in srgb,var(--t-danger) 12%,var(--t-card))}
+
+.ct :is(button):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+
+/* ---------- feuille « Contribuer » (cadre : .avis-wrap, .avis-card d’avis.css) ---------- */
+.ct-choice{display:grid;gap:10px;margin-top:12px}
+.ct-choice>button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 12px;min-height:72px;padding:12px 14px;border:0;border-radius:18px;background:var(--ui-wash,var(--t-wash));color:var(--t-ink);text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s}
+.ct-choice>button:active{transform:scale(.98)}
+.ct-choice .ct-ic{grid-row:1/3;width:40px;height:40px;border-radius:13px;background:var(--t-card)}
+.ct-choice .ct-ic svg{width:22px;height:22px}
+.ct-choice b{align-self:end;font:700 16px/1.25 var(--body)}
+.ct-choice small{align-self:start;font:400 14px/1.35 var(--body);color:var(--t-ink2)}
+.ct-fine{display:flex;align-items:flex-start;gap:6px}
+.ct-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0 2px;padding:4px;border-radius:16px;background:var(--ui-wash,var(--t-wash))}
+.ct-seg>button{min-height:42px;padding:6px 8px;border:0;border-radius:12px;background:none;color:var(--t-ink2);font:700 14px/1.2 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ct-seg>button[aria-checked=true]{background:var(--t-card);color:var(--t-ink);box-shadow:0 1px 4px color-mix(in srgb,var(--t-shadow) 22%,transparent)}
+.ct-form .avis-count.is-over{color:var(--t-danger);font-weight:700}
+.ct-sign{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;font:600 15px/1.3 var(--body);color:var(--t-ink);cursor:pointer}
+.ct-sign input{width:22px;height:22px;margin:0;accent-color:var(--t-main)}
+.ct-quote{margin:6px 0 12px!important;padding:10px 12px;border-radius:14px;background:var(--ui-wash,var(--t-wash));font:400 15px/1.4 var(--body);color:var(--t-ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ct-wrap .avis-alert .avis-btn{margin-top:8px}
+.ct-wrap #ctPrec{min-height:64px}
+.ct-wrap .avis-later{display:block;width:100%;margin-top:4px;text-align:center}
+@media(prefers-reduced-motion:reduce){.ct-add,.ct-btn,.ct-merci,.ct-choice>button{transition:none}}
+body.reduce-motion :is(.ct-add,.ct-btn,.ct-merci,.ct-choice>button){transition:none}

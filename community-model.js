@@ -17,8 +17,8 @@
   const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   const entier=(v,min=0,max=1e7)=>Number.isInteger(v)&&v>=min&&v<=max?v:null;
   const HID=/^[0-9a-f]{20}$/,PSEUDO=/^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/,SPOT=/^[a-z0-9][a-z0-9_-]{1,79}$/,JOUR=/^\d{4}-\d{2}-\d{2}$/;
-  /* q question, a réponse, g pépite ou secret, d demande, p photo, t tribu, i invitation, o objet du sac. */
-  const PREFIXES=['q','a','g','d','p','t','i','o'];
+  /* q question, a réponse, g pépite ou secret, d demande, p photo, t tribu, i invitation, o objet du sac, c apport à une fiche. */
+  const PREFIXES=['q','a','g','d','p','t','i','o','c'];
   const ID_RE={};for(const p of PREFIXES)ID_RE[p]=new RegExp('^'+p+'_[a-z0-9]{16,32}$');
   const idValide=(p,id)=>typeof id==='string'&&!!ID_RE[p]&&ID_RE[p].test(id);
   /* randomBytes(n) : crypto.getRandomValues dans l'app, crypto.randomBytes dans les tests. */
