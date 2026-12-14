@@ -101,6 +101,13 @@ temps utilisée est déclarée ; `#screenWrap` garde tous ses noms). Contrôle �
 ouvrir une fiche et regarder le haut de page ; `document.getAnimations()` ne doit montrer aucune animation à ligne de
 temps nommée dont `timeline` vaut `null`.
 
+## Fait le 14 décembre : fiche sans doublon, photos d'abord, grand écran
+
+- « Dans les environs » (repli de l'onglet Préparer, `field-guide.js`) montrait les mêmes spots que « Autour d'ici » :
+  il est caché dès que `OceanAround` existe (le bloc reste dans la page, pour les replis et leurs tests).
+- « Dans le même esprit » : les spots qui ont une vraie photo passent devant (`alike()`, option `photo`).
+- Grand écran (960 px et plus) : les six médaillons de la fiche occupent toute la largeur (fin de `fiche.css`).
+
 ## Fait le 13 décembre : la recherche d'Explorer propose les catégories
 
 Taper « lagon », « plongée », « île », « débuter », « froid » ou « légende » (aussi en anglais et en espagnol) affiche

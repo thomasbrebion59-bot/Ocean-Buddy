@@ -74,10 +74,15 @@
       if (!match(id, spot)) continue;
       const pool = (spots || []).filter(s => s && s.id !== spot.id && !s.custom && !skip.has(s.id) && match(id, s) && (!sport || sportsOf(s).includes(sport)));
       if (pool.length < ALIKE_MIN) continue;
-      const mixed = pool.map(s => ({ s, k: hash(`${seed}|${spot.id}|${s.id}`) })).sort((a, b) => a.k - b.k || String(a.s.id).localeCompare(String(b.s.id))).map(x => x.s);
+      /* Les spots qui ont une vraie photo passent devant (opt.photo) : une rangée d’envies sans image ne donne pas
+         envie. Ce n’est pas un classement : dans chaque groupe, l’ordre reste celui du mélange du jour. */
+      const shown = typeof opt.photo === 'function' ? opt.photo : () => true;
+      const mixed = pool.map(s => ({ s, k: hash(`${seed}|${spot.id}|${s.id}`), p: shown(s) ? 0 : 1 })).sort((a, b) => a.p - b.p || a.k - b.k || String(a.s.id).localeCompare(String(b.s.id))).map(x => x.s);
       const list = [], seen = new Set(), later = [];
       for (const s of mixed) { if (s.country && seen.has(s.country)) later.push(s); else { seen.add(s.country); list.push(s); } }
-      return { id, list: list.concat(later).slice(0, max) };
+      /* Un second spot d’un pays déjà montré, avec photo, vaut mieux qu’un pays nouveau sans photo. */
+      const order = list.concat(later).map((s, i) => ({ s, i, p: shown(s) ? 0 : 1 })).sort((a, b) => a.p - b.p || a.i - b.i).map(x => x.s);
+      return { id, list: order.slice(0, max) };
     }
     return null;
   }
@@ -145,7 +150,7 @@
     } else drop('spotAround');
     /* 2. La même catégorie, ailleurs : jamais un spot déjà montré parmi les voisins. */
     const OC = window.OceanCollections;
-    const a = OC ? M.alike(spot, SPOTS, { match: (id, s) => OC.test(id, s), sports: sportsOf, sport, seed: dayKey(), exclude: new Set(r.list.map(x => x.s.id)) }) : null;
+    const a = OC ? M.alike(spot, SPOTS, { match: (id, s) => OC.test(id, s), sports: sportsOf, sport, seed: dayKey(), exclude: new Set(r.list.map(x => x.s.id)), photo: s => typeof spotPhotoUrl !== 'function' || !!spotPhotoUrl(s.id, 480) }) : null;
     const coll = a && OC.LIST.find(c => c.id === a.id);
     if (coll) {
       const el = section('spotAlike', page);

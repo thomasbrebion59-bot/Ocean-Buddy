@@ -1829,3 +1829,11 @@ html .ocean-v2 #detail .dcat[data-cat="infos"].field-overview>#spotAlike{order:6
 @media(min-width:960px){#detail .sa-rail{margin:0;padding:0 0 6px}#detail .sa-rail>li{flex-basis:176px}}
 body.reduce-motion #detail .sa-card{transition:none}
 @media(prefers-reduced-motion:reduce){#detail .sa-card{transition:none}}
+
+/* Grand écran (14 déc. 2026) : les six médaillons occupent toute la largeur de la page. Ils restaient serrés à gauche
+   et la moitié droite de la fiche était vide. */
+@media(min-width:960px){
+  #detail .px-meds{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+  #detail .px-med{gap:10px}
+  #detail .px-med img{max-width:132px}
+}

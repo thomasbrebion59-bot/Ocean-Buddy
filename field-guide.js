@@ -169,7 +169,9 @@
       return distKm(c.lat,c.lon,ca.lat,ca.lon)-distKm(c.lat,c.lon,cb.lat,cb.lon);
     }).slice(0,3);
     $('#fieldNearby').innerHTML=near.map(x=>`<button class="field-nearby-card" data-field-spot="${esc(x.id)}"><img src="${esc(spotPhotoUrl(x.id,480)||WORLD_PHOTOS[SPOT_WORLD[x.id]].src)}" alt="" loading="lazy"><span><small>${esc(x.loc)}</small><b>${esc(x.name.split(' — ')[0])}</b></span></button>`).join('');
-    $('#fieldNearbyBlock').hidden=!near.length;
+    /* « Autour d’ici » (spot-around.js, onglet « Le coin » : huit voisins en photo, avec la distance) montre déjà ces
+       spots : ce repli de l’onglet Préparer faisait doublon (14 déc. 2026). Il ne reste que si ce module manque. */
+    $('#fieldNearbyBlock').hidden=!near.length||!!window.OceanAround;
     $('#dDangers').closest('.block').hidden=false;
     try{renderSac(s,act);}catch(_){}
   }

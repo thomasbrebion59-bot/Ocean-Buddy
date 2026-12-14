@@ -166,3 +166,25 @@ test('aucun classement, et les textes sont traduits', () => {
   const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
   for (const t of texts) { assert.ok(js.includes(t), t); assert.ok(en[t], 'en : ' + t); assert.ok(es[t], 'es : ' + t); assert.doesNotMatch(t, /meilleur|\btop\b|classement/i); }
 });
+
+test('même esprit : les spots avec photo passent devant, sans changer l’ordre du jour dans chaque groupe', () => {
+  const mk = (id, country) => ({ id, country, sports: ['surf'] });
+  const spots = [mk('a', 'A'), mk('b', 'B'), mk('c', 'C'), mk('d', 'D'), mk('e', 'A'), mk('f', 'B')];
+  const o = { match: () => true, seed: '2026-12-14', max: 4 };
+  const here = mk('x', 'X');
+  const plain = M.alike(here, spots, o).list.map(s => s.id);
+  const noPhoto = new Set([plain[0], plain[1]]);
+  const withPhoto = M.alike(here, spots, { ...o, photo: s => !noPhoto.has(s.id) }).list.map(s => s.id);
+  assert.equal(withPhoto.length, 4);
+  for (const id of withPhoto) assert.ok(!noPhoto.has(id), `${id} n’a pas de photo et quatre spots en ont une`);
+  /* Sans assez de photos, les spots sans photo complètent la rangée, à la fin. */
+  const few = M.alike(here, spots, { ...o, photo: s => s.id === 'c' }).list.map(s => s.id);
+  assert.equal(few[0], 'c'); assert.equal(few.length, 4);
+  /* Sans l’option, rien ne change. */
+  assert.deepEqual(M.alike(here, spots, { ...o, photo: undefined }).list.map(s => s.id), plain);
+});
+
+test('autour d’ici : l’ancien repli « Dans les environs » de l’onglet Préparer ne fait plus doublon', () => {
+  const fg = fs.readFileSync(path.join(root, 'field-guide.js'), 'utf8');
+  assert.match(fg, /\$\('#fieldNearbyBlock'\)\.hidden=!near\.length\|\|!!window\.OceanAround;/);
+});
