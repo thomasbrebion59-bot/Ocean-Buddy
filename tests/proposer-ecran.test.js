@@ -89,7 +89,7 @@ test('tout texte venu du serveur ou d’un membre passe par esc(), sans traducti
 test('Parle-nous : une seule ligne, visible seulement si le service est ouvert ; rien dans Explorer, l’accueil ni la fiche pays',()=>{
   const c=code('community.js');
   assert.match(c,/<span class="pn-propose-slot" data-pn-propose-slot hidden><\/span>/);
-  assert.match(c,/if\(!ok\)\{slot\.hidden=true;slot\.innerHTML='';return;\}/);
+  assert.match(c,/if\(!ok\)\{slot\.hidden=true;slot\.innerHTML='';slot\.remove\(\);return;\}/);
   assert.match(c,/esc\(t\('entree'\)\)/);assert.match(c,/esc\(t\('entreeAide'\)\)/);
   for(const f of ['app.js','home-feed.js','explore-list.js','cultures.js'])assert.ok(!read(f).includes('proposerSpot')&&!read(f).includes('OceanPropositions'),f);
   const html=read('index.html'),at=f=>html.indexOf('<script src="'+f);

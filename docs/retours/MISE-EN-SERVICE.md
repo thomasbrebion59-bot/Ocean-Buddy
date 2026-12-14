@@ -104,6 +104,41 @@ Accord écrit : « OK ouverture site ».
 
 Accord écrit : « OK ouverture publique ».
 
+## Étape 8. Ajouts aux fiches (« apports ») : migration 0007, `APPORTS_OUVERTS` (ajouté le 14 déc. 2026, branche `contributions`)
+
+Contrat : `server/ob-api/APPORTS-CONTRAT.md`. Rien n'est appliqué ni déployé.
+
+**Dépend de** : étapes 0 à 6 faites (`RETOURS_OUVERTS = "1"`, `OWNER_SUB` posé), et les migrations **0004, 0005 et 0006** appliquées avant 0007 (la 0006 apporte « Mes décisions », « Mes signalements » et le motif « illegal » : sans elle, ces écrans restent vides). Les migrations s'appliquent dans l'ordre ; `migrations list` montre celles qui manquent.
+
+1. Textes publics : brouillons dans `docs/retours/textes-a-valider/` (`A-LIRE.md` d'abord), relus et publiés par Thomas dans `community-rules.html` (avec les ancres) et `privacy.html`. Rien ne s'ouvre avant.
+2. Migration (additive, retour arrière D1 Time Travel 7 jours) :
+   ```sh
+   cd server/ob-api
+   npx wrangler d1 migrations list ob-comptes --remote     # doit montrer 0004 à 0007 à appliquer, ou seulement 0007
+   npx wrangler d1 migrations apply ob-comptes --remote
+   ```
+3. Déployer **fermé** (`APPORTS_OUVERTS = "0"`), vérifier `curl -s https://oceanbuddy.app/api/v1/apports/etat` → `"ouvert":false`, et que le compte, l'export et la suppression marchent comme avant.
+4. Ouvrir : `APPORTS_OUVERTS = "1"` puis `npx wrangler deploy`. Relecture **chaque jour** sur la page de modération (section « Apports aux fiches ») : un apport sans décision après 30 jours est refusé tout seul.
+5. App iPhone : les chemins `/apports…`, `/profil/moi`, `/decisions`, `/decisions/lues` et `/signalements` sont déjà dans `ACCOUNT_PATH` (`mobile/client.js`) ; il faut une version App Store qui les contient avant de compter sur l'iPhone.
+
+Couper : `APPORTS_OUVERTS = "0"` puis `deploy` (l'app cache tout le service ; « Mes décisions » reste lisible pour qui a déjà contribué depuis cet appareil).
+
+Accord écrit : « OK migration 0007 », puis « OK ouverture apports ».
+
+## Étape 9. « Proposer un spot » : migration 0008, `PROPOSITIONS_OUVERTES` (ajouté le 14 déc. 2026)
+
+Contrat : `server/ob-api/PROPOSITIONS-CONTRAT.md`. Rien n'est appliqué ni déployé.
+
+**Dépend de** : étape 8 pour la migration (0008 vient après 0007 ; le service ne lit pas les apports, mais les migrations s'appliquent dans l'ordre), `RETOURS_OUVERTS = "1"`, `OWNER_SUB`.
+
+1. Textes : mêmes brouillons (`regles-communaute.md`, section « Proposer un spot » ; `confidentialite-ajouts.md`). Étiquette App Store : décider pour **Position approximative** (position arrondie à 3 décimales, envoyée seulement au toucher de « Utiliser ma position »).
+2. `npx wrangler d1 migrations apply ob-comptes --remote` (montre 0008), puis déploiement fermé, `curl -s https://oceanbuddy.app/api/v1/propositions/etat` → `"ouvert":false`.
+3. Ouvrir : `PROPOSITIONS_OUVERTES = "1"` puis `deploy`. Une proposition sans réponse après 60 jours est refusée toute seule (`sans_reponse`). Une proposition retenue n'entre jamais seule dans `data/catalog.json` : la fiche se fait à la main.
+
+Couper : `PROPOSITIONS_OUVERTES = "0"` puis `deploy`.
+
+Accord écrit : « OK migration 0008 », puis « OK ouverture propositions ».
+
 ---
 
 ## Ce que la tâche de nuit fait (cron `17 3 * * *`, déjà en place)
@@ -114,6 +149,9 @@ Accord écrit : « OK ouverture publique ».
 - Retours de plus de 24 mois : effacés avec leurs photos, mercis et signalements.
 - Fichiers R2 en attente d'effacement (suppression de compte pendant une panne) : repris.
 - Journal de modération de plus de 24 mois : effacé.
+- Avec la migration 0007 : apport sans décision après 30 jours refusé (`delai`, avec son exposé) ; apports refusés ou masqués effacés 12 mois après la dernière décision, avec leurs « Merci » et signalements ; signalements traités d'un apport effacés 12 mois après leur dépôt.
+- Avec la migration 0008 : proposition sans décision après 60 jours refusée (`sans_reponse`) ; propositions refusées ou retirées effacées 12 mois après leur dernier changement.
+- Avec la migration 0006 : exposés des décisions et suivis de signalements décidés effacés 12 mois après la décision (sauf une restriction en cours).
 
 ## Retour arrière
 

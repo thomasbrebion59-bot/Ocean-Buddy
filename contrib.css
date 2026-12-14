@@ -147,6 +147,58 @@
 .cp-row .ct-state.is-retiree{background:var(--t-card);color:var(--t-ink2)}
 .cp-row .ct-drop{margin-top:2px}
 .cp-pos :is(button):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+
+/* ---------- Signaler « Contenu illégal » (contrib.js) ---------- */
+.ct-signal [data-ct-prec][hidden],.ct-illegal[hidden],.ct-illegal-compte[hidden]{display:none}
+.ct-illegal{display:grid;gap:2px;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--ui-wash,var(--t-wash))}
+.ct-illegal .ct-aide{margin:0 0 4px!important;font:400 14px/1.45 var(--body);color:var(--t-ink)}
+.ct-illegal textarea{min-height:110px}
+.ct-illegal textarea[aria-invalid=true]{border-color:var(--t-danger)}
+.ct-illegal .avis-count.is-over{color:var(--t-danger);font-weight:700}
+.ct-illegal .ct-oblig{margin-top:6px}
+.ct-illegal .ct-oblig input[aria-invalid=true]{outline:2px solid var(--t-danger);outline-offset:2px}
+.ct-illegal .avis-err:not([hidden]){display:block}
+.ct-illegal .avis-err[data-err=bonneFoi]{margin:-4px 0 4px!important;padding-left:32px}
+.ct-illegal-compte{display:grid;gap:4px;margin-top:12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--t-sun) 22%,var(--t-card))}
+.ct-illegal-compte p{margin:0!important;font:600 15px/1.4 var(--body);color:var(--t-ink)}
+.ct-illegal-compte .avis-btn{margin-top:6px}
+
+/* ---------- « Tes contributions » dans Parle-nous (community.js) : pastille des décisions non lues ---------- */
+.ocean-v2 .pn-contrib[hidden]{display:none}
+.ocean-v2 .pn-list .pn-slot{display:none}
+.pn-badge{display:grid;place-items:center;flex:none;min-width:24px;height:24px;margin-left:auto;padding:0 7px;box-sizing:border-box;border-radius:999px;background:var(--t-danger);color:var(--t-card);font:800 13px/1 var(--body);font-variant-numeric:tabular-nums}
+.pn-badge+.pv-chev{margin-left:0!important}
+
+/* ---------- « Mes décisions » et « Mes signalements » (suivi.js, même cadre) ---------- */
+.sv-list{display:grid;gap:12px;margin-top:10px}
+.sv-list[aria-busy=true]{min-height:96px}
+.sv-intro{margin:0!important;font:400 15px/1.45 var(--body);color:var(--t-ink2)}
+.sv-vide{margin:4px 0 0!important;padding:16px;border-radius:16px;background:var(--ui-wash,var(--t-wash));font:500 16px/1.45 var(--body);color:var(--t-ink)}
+.sv-note{margin:0!important;font:400 13px/1.4 var(--body);color:var(--t-ink2)}
+.sv-card{display:grid;gap:8px;min-width:0;padding:14px;border:1px solid var(--t-line);border-radius:18px;background:var(--t-card)}
+.sv-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.sv-top small{margin-left:auto;font:500 13px/1.2 var(--body);color:var(--t-ink2)}
+.sv-chip{padding:5px 10px;border-radius:999px;background:var(--ui-wash,var(--t-wash));color:var(--t-ink);font:700 13px/1.1 var(--body);white-space:nowrap}
+.sv-chip:is(.is-refus,.is-masquage,.is-mise_en_retrait,.is-restriction,.is-perte_gardien,.is-tribu_fermee,.is-retire){background:color-mix(in srgb,var(--t-danger) 12%,var(--t-card))}
+.sv-chip:is(.is-retablissement,.is-levee_restriction,.is-maintenu){background:color-mix(in srgb,var(--t-ok) 18%,var(--t-card))}
+.sv-chip.is-en_examen{background:color-mix(in srgb,var(--t-sun) 26%,var(--t-card))}
+.sv-new{padding:5px 10px;border-radius:999px;background:var(--t-main);color:var(--t-on-main);font:700 13px/1.1 var(--body)}
+.sv-card h3{margin:0;font:700 16px/1.35 var(--body);letter-spacing:0;color:var(--t-ink);text-transform:none;overflow-wrap:anywhere}
+.sv-target{margin:0!important;font:600 14px/1.4 var(--body);color:var(--t-ink2);overflow-wrap:anywhere}
+.sv-target b{font-weight:700;color:var(--t-ink)}
+.sv-text,.sv-scope{margin:0!important;font:400 15px/1.45 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+.sv-scope{color:var(--t-ink2)}
+.sv-part{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--ui-wash,var(--t-wash))}
+.sv-part h4{margin:0;padding:0;font:700 13px/1.3 var(--body);letter-spacing:0;color:var(--t-ink2);text-transform:none}
+.sv-part p{margin:0!important;font:400 15px/1.45 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+.sv-part .sv-motif{font-weight:600}
+.sv-link{justify-self:start;display:inline-flex;align-items:center;min-height:40px;font:700 14px/1.2 var(--body);color:var(--t-main);text-decoration:underline;text-underline-offset:3px}
+.sv-ref{margin:0!important;font:500 13px/1.3 var(--body);color:var(--t-ink2);overflow-wrap:anywhere}
+.sv-recours{display:grid;gap:6px;margin-top:4px;padding:14px;border-radius:18px;background:var(--t-tint)}
+.sv-recours h3{margin:0;font:800 17px/1.25 var(--body);letter-spacing:0;color:var(--t-ink);text-transform:none}
+.sv-recours p{margin:0!important;font:400 15px/1.45 var(--body);color:var(--t-ink);overflow-wrap:anywhere}
+.sv-recours .sv-mail{display:flex;align-items:center;justify-content:center;margin-top:6px;text-decoration:none}
+.sv-card :is(a):focus-visible,.sv-recours :is(a):focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.ct-add,.ct-btn,.ct-merci,.ct-choice>button,.cp-pos-btn,.ct-regles summary::after{transition:none}}
 body.reduce-motion :is(.ct-add,.ct-btn,.ct-merci,.ct-choice>button,.cp-pos-btn){transition:none}
 body.reduce-motion .ct-regles summary::after{transition:none}

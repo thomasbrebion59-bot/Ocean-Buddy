@@ -14,7 +14,9 @@
  *   /__essai/membre     connecte le navigateur comme un membre d'essai (profil et pseudo) puis ouvre la fiche du spot ;
  *   /__essai/visiteur   ouvre la même fiche sans compte ;
  *   /__essai/fondateur  connecte le navigateur comme le fondateur d'essai et ouvre sa page de relecture.
- *   /__essai/parle      connecte le membre d'essai et ouvre l'app : « Parle-nous » a la ligne « Il manque un spot ? Propose-le ».
+ *   /__essai/parle      connecte le membre d'essai et ouvre l'app : « Parle-nous », bloc « Tes contributions » (« Mes propositions »,
+ *                       « Mes décisions » avec un apport refusé, « Mes signalements » avec un signalement décidé et un en examen,
+ *                       « Il manque un spot ? Propose-le »).
  * « Proposer un spot » (proposer.js) est ouvert aussi : trois propositions d'exemple d'autres membres attendent dans la page
  * du fondateur, et le membre d'essai en a déjà une retenue et une refusée dans « Mes propositions ».
  * Options : OB_ESSAI_PORT (9851 par défaut), OB_ESSAI_SPOT (hossegor), OB_ESSAI_VIDE=1 (aucun exemple : l'invitation à contribuer).
@@ -64,6 +66,23 @@ if (process.env.OB_ESSAI_VIDE !== '1') {
   await ids[2][1].call('POST', '/api/v1/apports/merci', { apport: ids[0][0] });
   await ids[0][1].call('POST', '/api/v1/apports/merci', { apport: ids[4][0] });
   await ids[3][1].call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'info', rubrique: 'materiel', nature: 'ajout', origine: 'jy_etais', texte: 'En octobre, une combinaison 4/3 suffit encore largement.' });
+
+  /* « Mes décisions » et « Mes signalements » du membre d'essai, par les vraies routes (RETOURS-CONTRAT.md § 12) :
+     - un de ses apports refusé par le fondateur, avec un motif et des faits écrits ;
+     - un signalement suivi jusqu'à la décision (« Contenu maintenu »), et un signalement « Contenu illégal » encore en examen. */
+  const moi = await membre(worker, env, MEMBRE, { pseudo: 'Thomas_essai' });
+  const refuse = await moi.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'info', rubrique: 'dangers', nature: 'correction', origine: 'jy_etais',
+    texte: 'Il n’y a jamais de courant ici, même à marée descendante : on peut se baigner partout.' });
+  if (refuse.status !== 201) throw Error(`apport d’essai refusé (${refuse.status}) : ${JSON.stringify(refuse.data)}`);
+  const dec = await owner.call('POST', '/api/v1/moderation', { action: 'refuser_apport', cible: refuse.data.id, motif: 'danger',
+    faits: 'Le texte dit qu’il n’y a jamais de courant, alors que la fiche et les sauveteurs signalent une baïne près de la digue nord à marée descendante.' });
+  if (dec.status !== 200) throw Error(`refus d’essai impossible (${dec.status}) : ${JSON.stringify(dec.data)}`);
+  const s1 = await moi.call('POST', '/api/v1/apports/signaler', { apport: ids[5][0], motif: 'faux', precision: 'Le vent ne se lève pas tous les après-midi.' });
+  const s2 = await moi.call('POST', '/api/v1/apports/signaler', { apport: ids[3][0], motif: 'illegal', bonneFoi: true,
+    explication: 'Exemple d’essai : ce texte donnerait un accès à une zone fermée au public.' });
+  if (s1.status !== 202 || s2.status !== 202) throw Error(`signalements d’essai refusés (${s1.status}, ${s2.status})`);
+  const cl = await owner.call('POST', '/api/v1/moderation', { action: 'classer_signalements', cible: ids[5][0] });
+  if (cl.status !== 200) throw Error(`classement d’essai impossible (${cl.status})`);
 }
 
 /* ---------- « Proposer un spot » : exemples (essai local seulement) ---------- */

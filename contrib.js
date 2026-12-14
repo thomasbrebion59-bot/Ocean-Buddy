@@ -303,11 +303,11 @@
       if(i.etat==='ferme'){fermer();etatP=null;if(cur){cur.lect={ouvert:false};render();}return;}
       if(i.etat==='texte'){err('texte',i.message);ta.focus();return;}
       /* Réponse reçue mais illisible : l’ajout est peut-être arrivé ; renvoyer est sans risque (même identifiant). */
-      box.innerHTML=`<p>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte>${esc(L('connecter'))}</button>`:''}${i.etat==='profil'&&P?`<button type="button" class="avis-btn is-soft" data-ct-profil ${NO}>${esc(LP(i.code==='regles_requises'?'majProfil':'creer'))}</button>`:''}`;
+      box.innerHTML=`<p ${NO}>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${suites(i)}${i.etat==='profil'&&P?`<button type="button" class="avis-btn is-soft" data-ct-profil ${NO}>${esc(LP(i.code==='regles_requises'?'majProfil':'creer'))}</button>`:''}`;
       box.hidden=false;
     });
-    /* La feuille du compte s’ouvre à la place de celle-ci (jamais deux feuilles) ; le texte attend dans le brouillon. */
-    w.addEventListener('click',e=>{if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}}});
+    /* La feuille du compte (ou « Mes décisions ») s’ouvre à la place de celle-ci (jamais deux feuilles) ; le texte attend dans le brouillon. */
+    suivre(w);
     /* Pas de profil, ou règles changées : la feuille du profil remplace celle-ci, puis le formulaire revient avec le texte. */
     w.addEventListener('click',async e=>{
       const b=e.target.closest('[data-ct-profil]');if(!b||b.disabled)return;
@@ -412,27 +412,81 @@
       <h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(f.envoye.titre)}</h2><p ${NO}>${esc(f.envoye.texte)}</p>
       <button type="button" class="avis-btn" data-ct-close data-ct-first ${NO}>${esc(L('fermer'))}</button></div>`);
   }
-  /* Plus d’actions sur une carte : retirer le mien ; signaler ou masquer l’auteur pour celui d’un autre. */
+  /* Compte connecté sur cet appareil : l’état d’account-sync.js (chargé tard), ou sa copie locale (même clé, lecture seule). */
+  const connecte=()=>{try{const st=window.OceanAccount?.state?.()??JSON.parse(localStorage.getItem('oceanbuddy_sync_v1')||'null');return !!st&&st.linked===true;}catch(_){return false;}};
+  /* Les boutons qui suivent un refus : se connecter (401), lire pourquoi le compte est restreint (« Mes décisions »). */
+  const suites=i=>`${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte ${NO}>${esc(L('connecter'))}</button>`:''}${i.etat==='restreint'&&typeof window.OceanContrib?.mesDecisions==='function'?`<button type="button" class="avis-btn is-soft" data-ct-decisions ${NO}>${esc(L('mesDecisions'))}</button>`:''}`;
+  /* Gestes communs à toutes les feuilles : la feuille du compte, ou « Mes décisions », remplace celle-ci (jamais deux). */
+  function suivre(w){
+    w.addEventListener('click',e=>{
+      if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}return;}
+      if(e.target.closest('[data-ct-decisions]')){fermer(true);try{window.OceanContrib.mesDecisions();}catch(_){}}
+    });
+    return w;
+  }
+  /* Un geste qui demande un compte (« Merci », « Masquer cet auteur ») fait sans compte : une feuille courte pour se connecter. */
+  function ouvrirCompte(i){
+    suivre(frame(`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(i.message)}</h2>
+      ${window.OceanAccount?.open?`<button type="button" class="avis-btn" data-ct-compte data-ct-first ${NO}>${esc(L('connecter'))}</button>`:''}
+      <button type="button" class="avis-later" data-ct-close ${NO}>${esc(L('annuler'))}</button>`));
+  }
+  /* Plus d’actions sur une carte : retirer le mien ; signaler (dont « Contenu illégal ») ou masquer l’auteur pour celui d’un autre. */
   function ouvrirActions(a){
     const spot=cur.spot;
-    const w=frame(a.mien?`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('retirerConfirme'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
+    const w=suivre(frame(a.mien?`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('retirerConfirme'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
         <div class="avis-alert" role="alert" hidden></div>
         <button type="button" class="avis-btn" data-ct-retirer data-ct-first ${NO}>${esc(L('retirer'))}</button><button type="button" class="avis-later" data-ct-close ${NO}>${esc(L('annuler'))}</button>`
       :`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('signalerTitre'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
-        <form class="avis-form" novalidate><div class="avis-choix" role="radiogroup" aria-labelledby="ctSheetT">${M.MOTIFS.map((m,i)=>radio(m,esc(L('signal.'+m)),false,{tab:i===0,first:i===0})).join('')}</div>
-        <label class="avis-l" for="ctPrec" ${NO}>${esc(L('precision'))} <small>${esc(L('facultatif'))}</small></label><textarea id="ctPrec" rows="2" maxlength="300" ${NO}></textarea>
+        <form class="avis-form ct-signal" novalidate><div class="avis-choix" role="radiogroup" aria-labelledby="ctSheetT">${M.MOTIFS.map((m,i)=>radio(m,esc(L('signal.'+m)),false,{tab:i===0,first:i===0})).join('')}</div>
+        <div class="ct-illegal" data-ct-illegal hidden>
+          <p class="ct-aide" ${NO}>${esc(L('illegalIntro'))}</p>
+          <label class="avis-l" for="ctExpl" ${NO}>${esc(L('illegalExplication'))}</label>
+          <textarea id="ctExpl" rows="5" maxlength="${M.EXPLICATION_MAX*2}" aria-describedby="ctExplErr" placeholder="${esc(L('illegalPlaceholder'))}" ${NO}></textarea>
+          <div class="avis-under"><p class="avis-err" role="alert" id="ctExplErr" data-err="explication" hidden ${NO}></p><span class="avis-count" ${NO}>0 / ${M.EXPLICATION_MAX}</span></div>
+          <label class="ct-sign ct-oblig"><input type="checkbox" name="bonneFoi" aria-describedby="ctFoiErr"><span ${NO}>${esc(L('illegalBonneFoi'))}</span></label>
+          <p class="avis-err" role="alert" id="ctFoiErr" data-err="bonneFoi" hidden ${NO}></p>
+        </div>
+        <div class="ct-illegal-compte" data-ct-illegal-compte hidden><p ${NO}>${esc(L('illegalCompte'))}</p>${window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte ${NO}>${esc(L('connecter'))}</button>`:''}</div>
+        <div data-ct-prec><label class="avis-l" for="ctPrec" ${NO}>${esc(L('precision'))} <small>${esc(L('facultatif'))}</small></label><textarea id="ctPrec" rows="2" maxlength="300" ${NO}></textarea></div>
         <div class="avis-alert" role="alert" hidden></div>
         <button type="submit" class="avis-send" disabled ${NO}>${esc(L('signaler'))}</button></form>
-        <button type="button" class="avis-later" data-ct-masquer ${NO}>${esc(L('masquerAuteur'))}</button>`);
-    const box=$('.avis-alert',w),echec=i=>{box.innerHTML=`<p>${esc(i.message)}</p>`;box.hidden=false;};
+        <button type="button" class="avis-later" data-ct-masquer ${NO}>${esc(L('masquerAuteur'))}</button>`));
+    const box=$('.avis-alert',w),echec=i=>{box.innerHTML=`<p ${NO}>${esc(i.message)}</p>${suites(i)}`;box.hidden=false;};
     let motif=null;
-    const g=$('[role=radiogroup]',w);if(g)radios(g,v=>{motif=v;$('.avis-send',w).disabled=false;});
+    const ill=$('[data-ct-illegal]',w),illCompte=$('[data-ct-illegal-compte]',w),prec=$('[data-ct-prec]',w),expl=$('#ctExpl',w),foi=$('[name=bonneFoi]',w),send=$('.avis-send',w);
+    const err=(nom,msg)=>{const el=w&&$(`[data-err="${nom}"]`,w);if(el){el.hidden=!msg;el.textContent=msg||'';}
+      const c=nom==='explication'?expl:nom==='bonneFoi'?foi:null;if(c){if(msg)c.setAttribute('aria-invalid','true');else c.removeAttribute('aria-invalid');}};
+    if(expl){const count=$('.ct-illegal .avis-count',w);
+      expl.addEventListener('input',()=>{const n=[...expl.value.trim()].length;count.textContent=n+' / '+M.EXPLICATION_MAX;count.classList.toggle('is-over',n>M.EXPLICATION_MAX);err('explication','');});
+      foi.addEventListener('change',()=>err('bonneFoi',''));}
+    /* « Contenu illégal » : explication et bonne foi, avec un compte seulement (l’équipe doit pouvoir répondre) ; sans compte,
+       le bouton pour se connecter, et rien ne part. */
+    const g=$('[role=radiogroup]',w);if(g)radios(g,v=>{motif=v;box.hidden=true;box.innerHTML='';
+      const illegal=v==='illegal',avec=connecte();
+      ill.hidden=!(illegal&&avec);illCompte.hidden=!(illegal&&!avec);prec.hidden=illegal;send.disabled=illegal&&!avec;});
     $('form',w)?.addEventListener('submit',async e=>{
-      e.preventDefault();const c=M.corpsSignalement(a.id,motif,$('#ctPrec',w).value);if(!c.ok)return;
-      const btn=$('.avis-send',w);btn.disabled=true;
+      e.preventDefault();if(send.disabled||!motif)return;
+      err('explication','');err('bonneFoi','');
+      const c=M.corpsSignalement(a.id,motif,motif==='illegal'?'':$('#ctPrec',w).value,motif==='illegal'?{explication:expl.value,bonneFoi:foi.checked===true}:null);
+      if(!c.ok){
+        if(c.erreur!=='illegal')return;
+        for(const k of ['explication','bonneFoi'])err(k,c.erreurs[k]?M.issue(400,{error:c.erreurs[k]},o()).message:'');
+        (c.erreurs.explication?expl:foi).focus();
+        return;
+      }
+      send.disabled=true;
       const r=await api('POST','/apports/signaler',c.corps),i=M.issue(r.status,r.data,o());
-      if(i.ok){fermer();dire(L('signalEnvoye'));return;}
-      btn.disabled=false;echec(i);
+      if(i.ok){
+        /* Signalé avec un compte : l’accusé de réception, et la ligne « Mes signalements » dans Parle-nous. */
+        const accuse=M.lireAccuse(r.data);
+        if(accuse){try{localStorage.setItem('ob_signalements_miens','1');}catch(_){}try{document.dispatchEvent(new CustomEvent('ob:suivi'));}catch(_){}}
+        fermer();dire(L(accuse?'signalSuivi':'signalEnvoye'));return;
+      }
+      send.disabled=false;
+      if(motif==='illegal'&&['explication_requise','explication_trop_longue','bonne_foi_requise'].includes(i.code)){
+        const k=i.code==='bonne_foi_requise'?'bonneFoi':'explication';err(k,i.message);(k==='bonneFoi'?foi:expl).focus();return;}
+      if(motif==='illegal'&&i.etat==='compte'){ill.hidden=true;illCompte.hidden=false;send.disabled=true;$('[data-ct-compte]',illCompte)?.focus();return;}
+      echec(i);
     });
     w.addEventListener('click',async e=>{
       if(e.target.closest('[data-ct-retirer]')){
@@ -474,7 +528,7 @@
       if(m.disabled)return;m.disabled=true;
       const r=await api('POST','/apports/merci',M.corpsMerci(a.id,!a.monMerci).corps),i=M.issue(r.status,r.data,o());
       if(!cur||cur.spot!==spot)return;
-      if(i.ok)cur.lect=M.appliquerMerci(cur.lect,a.id,r.data);else dire(i.message);
+      if(i.ok)cur.lect=M.appliquerMerci(cur.lect,a.id,r.data);else if(i.etat==='compte'){render();return ouvrirCompte(i);}else dire(i.message);
       render();
     }
   });
@@ -493,6 +547,6 @@
   }
   /* Outils partagés avec proposer.js : le même cadre de feuille, les mêmes appels, le même profil public. */
   const outils=Object.freeze({raw,api,passager,frame,fermer,ouverte:()=>wrap,radios,radio,IC,esc,o,NO,reduced,dire,octets,
-    profil:()=>P,lireProfil,ouvrirProfil,avecProfil});
+    profil:()=>P,lireProfil,ouvrirProfil,avecProfil,etat,connecte,suites,suivre});
   window.OceanContrib={mountSpot,possible,outils};
 })();

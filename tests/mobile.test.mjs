@@ -103,3 +103,18 @@ test('compte natif : rafraîchissement avec le jeton du Trousseau, oubli si refu
  assert.equal((await c.context.OceanMobile.account.request('/account',{method:'DELETE'})).deleted,true);assert.equal(kc.store,null);
  const del=http.seen.filter(x=>x.url.endsWith('/account')).at(-1);assert.equal(del.headers.Authorization,'Bearer x');
 });
+test('compte natif : « Mes décisions » et « Mes signalements » (DSA) passent la liste fermée, rien d’autre de nouveau',async()=>{
+ const kc=keychain();kc.store={access:'a',refresh:'r'};
+ const http=accountHttp({'GET /decisions':()=>({status:200,data:{decisions:[],nonLues:0}}),'POST /decisions/lues':o=>({status:200,data:{ok:true,nonLues:0,recu:o.data}}),
+   'GET /signalements':()=>({status:200,data:{signalements:[]}})});
+ const a=await native({oceanbuddy_v1:'{}'},{},{plugins:['OceanAccount'],registerPlugin:()=>kc,http:{...http,get:async()=>({status:404,data:''})}});
+ const M=a.context.OceanMobile;
+ assert.deepEqual(JSON.parse(JSON.stringify(await M.account.request('/decisions'))),{decisions:[],nonLues:0});
+ assert.deepEqual(JSON.parse(JSON.stringify(await M.account.request('/decisions/lues',{method:'POST',body:{tous:true}}))).recu,{tous:true});
+ assert.deepEqual(JSON.parse(JSON.stringify(await M.account.request('/signalements'))),{signalements:[]});
+ for(const r of http.seen)assert.equal(r.headers.Authorization,'Bearer a');
+ const avant=http.seen.length;
+ for(const p of ['/decisions/','/decisions/lu','/decisions/m_0123456789abcdef','/decisions?x=1','/decisions/lues/x','/signalements/','/signalements?id=s_1','/signalement','/moderation','/retours/signaler'])
+  await assert.rejects(M.account.request(p),e=>e.code==='not_found'&&e.status===404,p);
+ assert.equal(http.seen.length,avant,'aucun appel réseau pour un chemin hors liste');
+});
