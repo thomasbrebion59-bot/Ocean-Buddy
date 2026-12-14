@@ -330,6 +330,18 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 .ac-poulpy>img{width:104px;height:104px}
 }
 
+/* ---------- La porte vers Découverte (lot B de la refonte, 14 déc. 2026) ----------
+   Le carnet du mois vit dans l'onglet Découverte ; l'accueil se ferme sur une carte et une action : l'illustration du tour
+   du monde, « Découverte », une phrase, et le bouton qui ouvre l'onglet. Téléphone : le bouton sous le texte, sur toute la
+   largeur. Ordinateur : une bande de 112 px (grille de l'accueil, plus bas). */
+.ocean-v2 .ac-porte{--s:5}
+.ocean-v2 .ac-porte-card{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:14px;box-sizing:border-box;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 .ac-porte-card>img{display:block;width:72px;height:72px;border-radius:16px;object-fit:cover}
+.ocean-v2 .ac-porte-tx{display:grid;gap:4px;min-width:0}
+.ocean-v2 .ac-porte-tx>p{margin:0;font:500 14px/1.3 var(--body);color:var(--ui-soft)}
+.ocean-v2 .ac-porte-go{grid-column:1/-1;min-height:44px}
+.ocean-v2 .ac-porte-go:focus-visible{outline:2px solid var(--t-main);outline-offset:3px}
+
 /* ---------- Le carnet du mois : trois cartes au plus ----------
    La saison de vent (photo, grand chiffre, ruban des douze mois), puis le mot du jour et l'Avent côte à côte. */
 .ocean-v2 :is(#home,#decouverte) .ac-wind{display:grid;grid-template-rows:128px auto;width:100%;margin:0;padding:0;overflow:hidden;border:0;background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
@@ -587,20 +599,29 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 @media(min-width:700px){
   .ocean-v2 #home .ac-row:not(.is-end){-webkit-mask-image:linear-gradient(90deg,black calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,black calc(100% - 56px),transparent)}
 }
-/* Ordinateur : la photo en grande carte arrondie, avec à droite la liste des cinq destinations du mois (un clic y amène
-   la photo) ; dessous, deux colonnes : tes spots, « Pour toi », le mois et les pays à gauche ; ton voyage et le carnet à
-   droite. !important : design.css remet max-width:none sur chaque bloc direct d'un écran (sélecteur à identifiant). */
+/* Ordinateur (lot B de la refonte, 14 déc. 2026) : l'accueil sans vides. La photo en grande carte sur toute la largeur du
+   contenu (1440 px au plus : les photos font 1280 à 1600 px de large, au-delà elles seraient trop agrandies), à droite la
+   liste des cinq destinations du mois (un clic y amène la photo). Hauteur : la fenêtre moins 324 px, de 440 à 640 px (« Pour toi » reste visible sans défiler).
+   Dessous, la grille de 12 colonnes (bloc « grille de l'accueil » plus bas). !important : design.css remet max-width:none
+   et margin:0 sur chaque bloc direct d'un écran (sélecteur à identifiant). --ac-list-w : largeur de la liste, que
+   « Mon sport » et la recherche reprennent au-dessus d'elle. */
 @media(min-width:960px){
-  .ocean-v2 #home .ac-hero{--ac-hero-h:500px;max-width:1168px!important;margin:8px 0 0!important;border-radius:28px}
+  .ocean-v2 #home{max-width:1440px;padding-bottom:0;--ac-list-w:340px}
+  .ocean-v2 #home .ac-hero{--ac-hero-h:clamp(440px,calc(100dvh - 324px),640px);max-width:none!important;margin:0!important;border-radius:28px;container-type:inline-size}
+  .ocean-v2 #home .ac-hero.is-empty{--ac-hero-h:260px}
   .ocean-v2 .ac-slide::before{background:linear-gradient(90deg,color-mix(in srgb,var(--t-scrim) 55%,transparent) 0,transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 40%,transparent) 0,transparent 26%,transparent 50%,color-mix(in srgb,var(--t-scrim) 72%,transparent) 100%)}
-  .ocean-v2 .ac-slide-tx{left:40px;right:auto;bottom:36px;width:min(500px,calc(100% - 470px))}
+  .ocean-v2 .ac-slide-tx{left:40px;right:auto;bottom:36px;width:min(520px,calc(100% - var(--ac-list-w,340px) - 110px))}
   .ocean-v2 .ac-slide-name{font-size:54px}
-  .ocean-v2 .ac-credit{position:absolute;right:-422px;bottom:-22px;justify-self:auto;white-space:nowrap}
+  .ocean-v2 .ac-slide-acts small{font-size:13px}
+  /* Crédit de la photo : sous la liste, calé sur son bord droit, quelle que soit la largeur (100cqw : la largeur de la
+     photo ; le crédit est posé dans le bloc de texte de gauche, d'où le calcul). */
+  .ocean-v2 .ac-credit{position:absolute;right:calc(68px + min(520px,100cqw - var(--ac-list-w,340px) - 110px) - 100cqw);bottom:-22px;max-width:var(--ac-list-w,340px);overflow:hidden;justify-self:auto;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
   .ocean-v2 .ac-hero-top{left:40px;right:28px;top:28px}
-  .ocean-v2 .ac-search{width:auto;min-width:260px;gap:10px;padding:0 20px 0 16px;justify-content:flex-start}
+  .ocean-v2 #home .ac-tools{min-width:var(--ac-list-w,340px)}
+  .ocean-v2 .ac-search{flex:1 0 auto;width:auto;min-width:206px;gap:10px;padding:0 20px 0 16px;justify-content:flex-start}
   .ocean-v2 .ac-search-tx{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font:500 15.5px/1 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
   .ocean-v2 .ac-dots{display:none}
-  .ocean-v2 .ac-hero-list{position:absolute;z-index:2;right:28px;top:92px;width:340px;display:grid;align-content:start;gap:6px}
+  .ocean-v2 .ac-hero-list{position:absolute;z-index:2;right:28px;top:92px;width:var(--ac-list-w,340px);display:grid;align-content:start;gap:6px}
   .ocean-v2 .ac-hero-list-t{margin:0 0 2px 4px;font:700 14px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 90%,transparent);text-shadow:0 1px 6px color-mix(in srgb,var(--t-scrim) 50%,transparent)}
   .ocean-v2 .ac-hero-pick{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;height:60px;margin:0;padding:6px 16px 6px 6px;border:0;border-radius:16px;background:color-mix(in srgb,var(--t-scrim) 46%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t-on-main) 18%,transparent);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;transition:transform .12s}
   .ocean-v2 .ac-hero-pick:active{transform:scale(.985)}
@@ -610,13 +631,16 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 .ac-hero-pick small{overflow:hidden;font:500 13px/1.2 var(--body);opacity:.85;white-space:nowrap;text-overflow:ellipsis}
   .ocean-v2 .ac-hero-pick em{font:700 15px/1 var(--body);font-style:normal}
   .ocean-v2 .ac-hero-pick.on{background:var(--t-cream);box-shadow:none;color:var(--t-ink)}
-  .ocean-v2 #home .hf-feed{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 44px;align-items:start;max-width:1168px!important}
   .ocean-v2 #home .ac-row{margin:0;padding:0;grid-auto-columns:minmax(150px,31%)}
-  /* Deux cartes et le début d'une troisième (comme la rangée du mois) : on voit que la rangée continue. */
-  .ocean-v2 #home .ac-pays-row{grid-auto-columns:calc((100% - 20px) / 2.3)}
-  .ocean-v2 #home .ac-minis:not([data-n="1"]){grid-auto-flow:row;grid-template-columns:minmax(0,1fr);margin:0;padding:0;overflow:visible}
-  .ocean-v2 #home .ac-mine,.ocean-v2 #home .ac-mine[hidden]+.ac-good{margin-top:30px}
   .ocean-v2 :is(#home,#decouverte) .ac-cult .cult-quiz-go{max-width:260px}
+}
+/* Petite fenêtre d'ordinateur : la liste plus étroite (300 px sous 1100 px de large) ; ses lignes plus basses quand la
+   photo l'est (moins de 780 px de haut), pour que le crédit passe dessous. */
+@media(min-width:960px) and (max-width:1099px){.ocean-v2 #home{--ac-list-w:300px}}
+@media(min-width:960px) and (max-height:779px){
+  .ocean-v2 .ac-hero-pick{height:52px;padding:5px 14px 5px 5px}
+  .ocean-v2 .ac-hero-pick>img{width:42px;height:42px;border-radius:10px}
+  .ocean-v2 .ac-hero-pick small{display:none}
 }
 
 /* ================= Lot 1 (26 novembre 2026) : conditions d'abord, jamais vides (home-feed.js) =================
@@ -649,23 +673,129 @@ body.ocean-v2[data-screen="home"].is-offline .app-chrome::after{content:none}
 .ocean-v2 .ac-type-ic{left:10px;top:10px;justify-content:center;width:38px;height:38px;padding:0;border-radius:50%}
 .ocean-v2 .ac-type-ic>img{display:block;width:24px;height:24px}
 
-/* ---------- Ordinateur : les deux colonnes s'équilibrent (14 décembre 2026) ----------
-   La colonne de gauche (cinq rubriques) était bien plus haute que celle de droite : en bas de l'accueil, la moitié
-   droite de l'écran restait vide. « Envies du moment » et « Les pays à découvrir » prennent maintenant toute la
-   largeur sous les deux colonnes, leurs cartes à la bonne taille. La première colonne se fond dans la grille
-   (display:contents) ; la quatrième rangée, élastique, absorbe l'écart si la colonne de droite est la plus haute.
-   L'ordre du document ne change pas : le téléphone, la tablette et le lecteur d'écran lisent la même suite. */
+/* ---------- Ordinateur : la grille de l'accueil (lot B de la refonte, 14 décembre 2026) ----------
+   Avant : deux colonnes qui s'attendaient l'une l'autre (un trou de 487 × 594 px sous « Où partir » à 1470 px). Maintenant
+   une grille de 12 colonnes (écart de 24 px) et des bandes pleine largeur ; plus aucune colonne n'attend l'autre :
+   1. « Pour toi aujourd'hui », ouvert, ses cartes côte à côte (rangée 1, visible sans défiler) ;
+   2. « Mes spots », seulement s'il y en a (rangée 2) ;
+   3. « Où partir en <mois> » sur 8 colonnes et « Ton voyage » sur 4, à la même hauteur (sous 1280 px : le mois sur toute
+      la largeur, le voyage en bandeau dessous, rangée 4) ;
+   5. « Envies du moment », 6. « Les pays à découvrir », 7. la porte vers Découverte.
+   Les deux colonnes du document se fondent dans la grille (display:contents) : l'ordre du document ne change pas (le
+   téléphone, la tablette et le lecteur d'écran lisent la même suite). Chaque rubrique visible a 32 px au-dessus d'elle ;
+   une rubrique cachée ne laisse aucun écart (row-gap nul). */
 @media(min-width:960px){
-  .ocean-v2 #home .hf-feed{grid-template-rows:auto auto auto minmax(0,1fr)}
-  .ocean-v2 #home .hf-feed>.ac-col:has(>.ac-month){display:contents}
-  .ocean-v2 #home .hf-feed>.ac-col>.ac-mine{grid-column:1;grid-row:1}
-  .ocean-v2 #home .hf-feed>.ac-col>.ac-good{grid-column:1;grid-row:2}
-  .ocean-v2 #home .hf-feed>.ac-col>.ac-month{grid-column:1;grid-row:3}
-  .ocean-v2 #home .hf-feed>.ac-col:has(>.ac-month)~.ac-col{grid-column:2;grid-row:1/span 4}
-  .ocean-v2 #home .hf-feed>.ac-col>.ac-types{grid-column:1/-1;grid-row:5}
-  .ocean-v2 #home .hf-feed>.ac-col>.ac-pays-sec{grid-column:1/-1;grid-row:6}
-  /* Largeur minimale : sur un petit ordinateur, les titres tiennent et la rangée défile. */
-  .ocean-v2 #home .ac-types-row{grid-auto-columns:max(152px,calc((100% - 60px) / 6));gap:12px}
-  .ocean-v2 #home .ac-types .ac-type{height:212px}
-  .ocean-v2 #home .ac-pays-sec .ac-pays-row{grid-auto-columns:max(236px,calc((100% - 40px) / 4.3))}
+  .ocean-v2 #home .hf-feed{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:stretch;max-width:none!important;margin:0!important}
+  .ocean-v2 #home .hf-feed>.ac-col{display:contents}
+  .ocean-v2 #home .hf-feed .ac-sec{min-width:0;margin:32px 0 0}
+  .ocean-v2 #home .ac-good{grid-column:1/-1;grid-row:1}
+  .ocean-v2 #home .ac-mine{grid-column:1/-1;grid-row:2}
+  .ocean-v2 #home .ac-month{grid-column:1/span 8;grid-row:3}
+  .ocean-v2 #home .ac-trip{grid-column:9/span 4;grid-row:3}
+  .ocean-v2 #home .ac-types{grid-column:1/-1;grid-row:5}
+  .ocean-v2 #home .ac-pays-sec{grid-column:1/-1;grid-row:6}
+  .ocean-v2 #home .ac-porte{grid-column:1/-1;grid-row:7}
+
+  /* « Pour toi aujourd'hui » : trois cartes (deux sous 1100 px de fenêtre, home-feed.js) avec la photo, le vent, la houle,
+     l'eau et le créneau. Hauteur fixe, celle d'un nom sur deux lignes : une carte en attente a la hauteur d'une carte
+     remplie, rien ne bouge à l'arrivée des conditions. */
+  .ocean-v2 #home .ac-good-cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;padding:0;background:none;box-shadow:none}
+  .ocean-v2 #home .ac-good-cards>.ui-spot{box-sizing:border-box;grid-template-columns:96px minmax(0,1fr);column-gap:14px;align-content:center;min-height:144px;padding:12px 14px 12px 12px;border:0;border-radius:var(--ui-radius);background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair)}
+  .ocean-v2 #home .ac-good-cards>.ui-spot>.ui-ph{width:96px;height:96px;border-radius:16px}
+  .ocean-v2 #home .ac-good-cards .ui-spot-name{font-size:17px;line-height:20px}
+  .ocean-v2 #home .ac-good-cards .ui-spot-name small{line-height:20px}
+  .ocean-v2 #home .ac-good-cards .ui-cond{font-size:15.5px;gap:4px 14px}
+  .ocean-v2 #home .ac-good-cards .ui-cond small{font-size:13px}
+  /* La ligne des conditions (vent, houle, eau) demande 240 px : sous 1400 px de fenêtre, la photo passe à côté du nom
+     et les conditions prennent toute la largeur de la carte (même hauteur pour toutes les cartes). */
+  .ocean-v2 #home .ac-good-cards .ui-live .ui-cond{gap:4px 12px}
 }
+@media(min-width:960px) and (max-width:1399px){
+  .ocean-v2 #home .ac-good-cards>.ui-spot{grid-template-columns:56px minmax(0,1fr);grid-template-rows:40px 18px auto;align-content:center;row-gap:0;min-height:146px}
+  .ocean-v2 #home .ac-good-cards>.ui-spot>div{display:contents}
+  .ocean-v2 #home .ac-good-cards>.ui-spot>.ui-ph{grid-column:1;grid-row:1/3;align-self:center;width:56px;height:56px;border-radius:12px}
+  .ocean-v2 #home .ac-good-cards .ui-spot-name{grid-column:2;grid-row:1;align-self:end;margin:0}
+  .ocean-v2 #home .ac-good-cards .ui-spot-sub{grid-column:2;grid-row:2;align-self:start;margin:2px 0 0}
+  .ocean-v2 #home .ac-good-cards .ui-live{grid-column:1/-1;grid-row:3;margin-top:10px}
+}
+@media(min-width:1400px) and (max-width:1599px){
+  .ocean-v2 #home .ac-good-cards>.ui-spot{grid-template-columns:80px minmax(0,1fr)}
+  .ocean-v2 #home .ac-good-cards>.ui-spot>.ui-ph{width:80px;height:80px;border-radius:14px}
+}
+@media(min-width:960px){
+
+  /* « Mes spots » : jusqu'à trois cartes qui se partagent la largeur. Une seule : elle prend la ligne, en bandeau (le nom
+     à gauche, les conditions au milieu, le créneau à droite). */
+  .ocean-v2 #home .ac-minis,.ocean-v2 #home .ac-minis:not([data-n="1"]){grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));grid-auto-columns:auto;gap:16px 24px;margin:0;padding:0;overflow:visible}
+  .ocean-v2 #home .ac-mini .ui-verdict>b{font-size:13px}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini>div{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;column-gap:24px}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini .ui-spot-name{font-size:18px}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini .ui-live{display:contents}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini .ui-cond{justify-self:center}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini .ui-verdict{justify-self:end}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini .ui-cond>span{display:inline-flex}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini .ui-verdict>span{display:inline}
+  .ocean-v2 #home .ac-minis[data-n="1"] .ac-mini .ui-verdict>.ui-next{display:inline-flex}
+
+  /* Rangées de photos : un peu d'air dans la zone qui défile, pour que la carte survolée (relevée, ombrée) ne soit pas
+     coupée ; repris par une marge négative, la place occupée ne change pas. */
+  .ocean-v2 #home .hf-feed .ac-row{margin:-4px 0 -18px;padding:4px 0 18px}
+  /* « Où partir en <mois> » : cartes de 168 × 220 px ; ce qui tient, plus le début de la suivante, fondue à droite. */
+  .ocean-v2 #home .ac-month .ac-row{grid-auto-columns:168px;gap:12px}
+  .ocean-v2 #home .ac-month .ac-card{aspect-ratio:auto;height:220px}
+
+  /* « Ton voyage » (à partir de 1280 px) : à la hauteur de la rangée du mois. La carte de Poulpy reste horizontale :
+     l'illustration (assets/ui/voyage-vide-960.webp, 960 × 540) entière, sans bord coupé, à côté de la question et de sa
+     phrase ; le bouton dessous. Le billet d'un vrai voyage s'étire de la même façon. */
+  .ocean-v2 #home .ac-trip{display:flex;flex-direction:column}
+  .ocean-v2 #home .ac-trip-box{flex:1;display:flex;height:auto;min-height:156px}
+  .ocean-v2 #home .ac-trip-box>*{flex:1;min-width:0;height:auto}
+  .ocean-v2 #home .ac-poulpy{grid-template-columns:clamp(112px,44%,200px) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;align-items:center;gap:6px 16px;padding:16px}
+  .ocean-v2 #home .ac-poulpy>img{grid-column:1;grid-row:1/3;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;object-fit:contain}
+  .ocean-v2 #home .ac-poulpy-tx{display:contents}
+  .ocean-v2 #home .ac-poulpy-tx>h3{grid-column:2;grid-row:1;align-self:end}
+  .ocean-v2 #home .ac-poulpy-tx>p{grid-column:2;grid-row:2;align-self:start}
+  .ocean-v2 #home .ac-poulpy .ui-btn{grid-column:1/-1;grid-row:3;justify-self:start;margin:10px 0 0}
+
+  /* « Envies du moment » : six cartes sur toute la largeur (la rangée défile sous 152 px de carte). */
+  .ocean-v2 #home .ac-types-row{grid-auto-columns:max(152px,calc((100% - 60px) / 6));gap:12px}
+  .ocean-v2 #home .ac-types .ac-type{height:clamp(212px,15vw,260px)}
+  /* « Les pays à découvrir » : quatre cartes et le début de la cinquième. */
+  .ocean-v2 #home .ac-pays-sec .ac-pays-row{grid-auto-columns:clamp(236px,calc((100% - 56px) / 4.3),300px)}
+
+  /* La porte vers Découverte : une bande de 112 px, l'illustration, le titre et la phrase, le bouton à droite. */
+  .ocean-v2 #home .ac-porte-card{grid-template-columns:80px minmax(0,1fr) auto;gap:0 20px;height:112px;padding:16px 24px 16px 16px}
+  .ocean-v2 #home .ac-porte-card>img{width:80px;height:80px;border-radius:18px}
+  .ocean-v2 #home .ac-porte-go{grid-column:auto;min-height:48px;padding:0 24px}
+}
+/* Moins de 1280 px : le mois prend toute la largeur ; « Ton voyage » passe dessous, en bandeau de 128 px (illustration
+   de 96 px, la question et sa phrase, le bouton à droite). */
+@media(min-width:960px) and (max-width:1279px){
+  .ocean-v2 #home .ac-month{grid-column:1/-1}
+  .ocean-v2 #home .ac-trip{grid-column:1/-1;grid-row:4}
+  .ocean-v2 #home .ac-trip-box{flex:none;height:128px;min-height:0}
+  .ocean-v2 #home .ac-ticket{height:128px}
+  .ocean-v2 #home .ac-poulpy{grid-template-columns:171px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:18px;row-gap:4px;height:128px;padding:16px 24px 16px 16px}
+  .ocean-v2 #home .ac-poulpy>img{grid-row:1/3;width:171px;height:96px}
+  .ocean-v2 #home .ac-poulpy .ui-btn{grid-column:3;grid-row:1/3;align-self:center;margin:0}
+}
+/* Survol à la souris (lot B, point 6 du plan) : les cartes photo (mois, envies, pays) se relèvent de 2 px, leur photo se
+   pose à 1,04 en 400 ms, l'ombre se marque ; appui : 0,985. « Ce mois-ci » : la ligne s'éclaircit, sa vignette passe à
+   1,06 en 200 ms. Transform seulement pour le mouvement ; l'ombre et la couleur changent sans transition. Mouvement
+   réduit : l'ombre et la couleur seules. */
+@media(min-width:960px) and (hover:hover) and (pointer:fine){
+  .ocean-v2 #home :is(.ac-card,.ac-pays){transition:transform .4s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1))}
+  .ocean-v2 #home :is(.ac-card,.ac-pays)>img{transition:transform .4s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1))}
+  .ocean-v2 #home :is(.ac-card,.ac-pays):hover{transform:translate3d(0,-2px,0);box-shadow:0 12px 26px color-mix(in srgb,var(--t-shadow) 20%,transparent)}
+  .ocean-v2 #home :is(.ac-card,.ac-pays):hover>img{transform:scale(1.04)}
+  .ocean-v2 #home :is(.ac-card,.ac-pays):active{transform:scale(.985)}
+  .ocean-v2 .ac-hero-pick>img{transition:transform .2s ease-out}
+  .ocean-v2 .ac-hero-pick:not(.on):hover{background:color-mix(in srgb,var(--t-scrim) 28%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t-on-main) 34%,transparent)}
+  .ocean-v2 .ac-hero-pick:hover>img{transform:scale(1.06)}
+}
+@media (prefers-reduced-motion:reduce){
+  .ocean-v2 #home :is(.ac-card,.ac-pays),.ocean-v2 #home :is(.ac-card,.ac-pays)>img,.ocean-v2 .ac-hero-pick>img{transition:none}
+  .ocean-v2 #home :is(.ac-card,.ac-pays):is(:hover,:active),.ocean-v2 #home :is(.ac-card,.ac-pays):hover>img,.ocean-v2 .ac-hero-pick:hover>img{transform:none}
+}
+.ocean-v2.reduce-motion #home :is(.ac-card,.ac-pays),.ocean-v2.reduce-motion #home :is(.ac-card,.ac-pays)>img,.ocean-v2.reduce-motion .ac-hero-pick>img{transition:none}
+.ocean-v2.reduce-motion #home :is(.ac-card,.ac-pays):is(:hover,:active),.ocean-v2.reduce-motion #home :is(.ac-card,.ac-pays):hover>img,.ocean-v2.reduce-motion .ac-hero-pick:hover>img{transform:none}

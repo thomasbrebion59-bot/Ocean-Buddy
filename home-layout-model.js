@@ -116,8 +116,11 @@
      En haut, un vrai lieu en plein cadre (home-feed.js, topV2). Puis, sur téléphone à la suite et sur ordinateur en deux
      colonnes : « Mes spots » (compact, seulement avec des favoris ou des spots vus), « Pour toi aujourd’hui » sur une ligne,
      « Où partir en <mois> », « Les pays à découvrir » ; à droite « Ton voyage » (billet ou carte de Poulpy) et le carnet
-     du mois. */
-  const V17 = [['mesSpots', 'bon', 'mois', 'types', 'pays'], ['voyage', 'carnet']];
+     du mois.
+     Lot B de la refonte (14 déc. 2026) : le carnet du mois vit dans l’onglet Découverte ; l’accueil se ferme sur une porte
+     vers lui (« porte »). Sur ordinateur, les rubriques sont rangées dans une grille de 12 colonnes (ui-accueil.css) ;
+     l’ordre du document, lu par le téléphone et le lecteur d’écran, reste celui-ci. */
+  const V17 = [['mesSpots', 'bon', 'mois', 'types', 'pays'], ['voyage', 'porte']];
   /* Rotation du jour : la destination du jour en premier (jour du mois modulo la longueur de la liste), les autres à la
      suite. Même calcul que le préchargement de la photo dans index.html (L[jour % L.length]). */
   function rotate(list, day) {

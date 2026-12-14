@@ -42,8 +42,9 @@ test('ordre de la v2 : deux colonnes, quatre rubriques et l’Avent ; lues l’u
 });
 
 test('accueil v17 : rubriques, rotation du jour, saison, billet, saison de vent, carnet (modèle pur)', () => {
-  assert.deepEqual(L.V17, [['mesSpots', 'bon', 'mois', 'types', 'pays'], ['voyage', 'carnet']]);
-  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'types', 'pays', 'voyage', 'carnet'], 'téléphone : cet ordre, à la suite');
+  /* Lot B (14 déc. 2026) : le carnet du mois est parti dans Découverte ; la porte vers cet onglet ferme l’accueil. */
+  assert.deepEqual(L.V17, [['mesSpots', 'bon', 'mois', 'types', 'pays'], ['voyage', 'porte']]);
+  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'types', 'pays', 'voyage', 'porte'], 'téléphone : cet ordre, à la suite');
   assert.deepEqual(L.rotate(['a', 'b', 'c', 'd', 'e'], 3), ['d', 'e', 'a', 'b', 'c'], 'la destination du jour en premier');
   assert.deepEqual(L.rotate(['a', 'b', 'c', 'd', 'e'], 31), ['b', 'c', 'd', 'e', 'a']);
   assert.deepEqual(L.rotate([], 3), []);
@@ -173,10 +174,17 @@ test('haut (accueil v17) : un vrai lieu en plein cadre ; la date, le salut, le c
   assert.match(read('app-shell.js'), /heroMQ\?\.addEventListener\?\.\('change',statusbar\)/);
 });
 
-test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les pays à découvrir, Ton voyage, le carnet du mois', () => {
+test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les pays à découvrir, Ton voyage, la porte vers Découverte', () => {
   assert.match(feed, /function render\(\)\{\n    if\(V2\)return renderV2\(\);/);
   const r = fn('renderV2');
-  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.mois=monthSection(pool,used)', 'B.types=typesSection()', 'B.pays=paysSection()', 'B.voyage=tripSection()', 'B.carnet=carnetSection(all)']) assert.ok(r.includes(k), k);
+  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.mois=monthSection(pool,used)', 'B.types=typesSection()', 'B.pays=paysSection()', 'B.voyage=tripSection()', 'B.porte=doorSection()']) assert.ok(r.includes(k), k);
+  /* Lot B : le carnet du mois n’est plus rendu sur l’accueil (il vit dans Découverte) ; son code reste, ses cartes servent là-bas. */
+  assert.doesNotMatch(r, /B\.carnet|carnetSection\(/);
+  assert.ok(feed.includes('function carnetSection('), 'code gardé : carnetSection');
+  assert.match(fn('doorSection'), /<section class="ac-sec ac-porte" data-hf="porte" aria-labelledby="acPorteT">/);
+  assert.match(fn('doorSection'), /<h2 class="ui-title" id="acPorteT">Découverte<\/h2><p>Chaque jour : un pays, trois histoires, un mot à deviner\.<\/p>/);
+  assert.match(fn('doorSection'), /assets\/ui\/tour-du-monde\.webp/);
+  assert.match(feed, /if\(e\.target\.closest\('\[data-ac-porte\]'\)\)\{go\('decouverte'\);return;\}/, 'la porte ouvre l’onglet Découverte');
   assert.match(r, /Layout\?\.V17/);
   assert.match(r, /heroSlides\(\)\.forEach\(x=>used\.add\(x\.s\.id\)\)/, 'les destinations du haut ne reviennent pas plus bas');
   /* Retiré de l’accueil : aucun de ces blocs n’est rendu par la v2… */
@@ -521,9 +529,12 @@ test('Noël : les crochets de noel.css sont gardés, rien n’y est imité ; l�
 });
 
 /* ---------- Ordinateur ---------- */
-test('ordinateur (960 px et plus) : la photo en grande carte avec la liste des destinations, puis deux colonnes', () => {
+test('ordinateur (960 px et plus) : la photo en grande carte avec la liste des destinations, puis la grille de 12 colonnes', () => {
   const desk = [...noComments(css).matchAll(/@media\(min-width:960px\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map(m => m[1]).join('\n');
-  assert.match(desk, /\.ocean-v2 #home \.hf-feed\{display:grid;grid-template-columns:minmax\(0,1\.12fr\) minmax\(0,1fr\)/);
+  /* Lot B (14 déc. 2026) : une grille de 12 colonnes (écart de 24 px) remplace les deux colonnes qui s’attendaient. */
+  assert.match(desk, /\.ocean-v2 #home \.hf-feed\{display:grid;grid-template-columns:repeat\(12,minmax\(0,1fr\)\);gap:0 24px;align-items:stretch;max-width:none!important/);
+  assert.match(desk, /\.ocean-v2 #home\{max-width:1440px;/, 'contenu de 1440 px au plus, centré');
+  assert.match(desk, /\.ocean-v2 #home \.ac-hero\{--ac-hero-h:clamp\(440px,calc\(100dvh - 324px\),640px\);max-width:none!important;margin:0!important/);
   assert.match(desk, /\.ocean-v2 \.ac-hero-list\{position:absolute;/);
   assert.match(desk, /\.ocean-v2 \.ac-dots\{display:none\}/);
   assert.match(fn('renderV2'), /cols\.map\(c=>`<div class="ac-col">\$\{c\.map\(k=>B\[k\]\|\|''\)\.join\(''\)\}<\/div>`\)/);
@@ -544,7 +555,7 @@ test('textes : chaque texte de la v2 est une clé du dictionnaire, traduite en a
     'Où partir en', 'Choisis un mois', '{0} spots en saison dans {1} pays', 'Les pays à découvrir', 'Le plus de spots en saison en {0}', '{0} spots en saison', 'Les {0} pays', 'Par continent, avec leurs spots',
     'Ton voyage', 'Voyages', 'Du {0} au {1}', 'Départ le {0}', 'Eau {0}', 'jours', 'Jour', 'À dater', 'Où pars-tu cet hiver ?', 'Où pars-tu ce printemps ?', 'Où pars-tu cet été ?', 'Où pars-tu cet automne ?',
     'Poulpy te montre les spots en saison ce mois-ci.', 'Demander à Poulpy', 'Où partir {0} ?', 'Le carnet du mois', 'Saison de vent', 'des jours de {0} avec du vent fort', 'des jours d’{0} avec du vent fort',
-    'Normales NASA POWER 2010 à 2024', 'Ouvrir la case', 'Jour {0} sur 24'];
+    'Normales NASA POWER 2010 à 2024', 'Ouvrir la case', 'Jour {0} sur 24', 'Découverte', 'Chaque jour : un pays, trois histoires, un mot à deviner.', 'Voir la découverte du jour'];
   for (const k of keys) {
     assert.ok(fr.has(k), 'source FR : ' + k);
     assert.ok(typeof en[k] === 'string' && en[k].trim(), 'EN : ' + k);
@@ -791,15 +802,28 @@ test('vie après l’entrée : blocs révélés au défilement, signe de vie au 
 });
 
 
-test('accueil, ordinateur : catégories et pays en pleine largeur sous les deux colonnes (14 déc.)', () => {
+test('accueil, ordinateur : grille de 12 colonnes, bandes pleine largeur, plus aucune colonne qui attend l’autre (lot B, 14 déc.)', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'ui-accueil.css'), 'utf8');
-  const bloc = css.slice(css.indexOf('Ordinateur : les deux colonnes s\'équilibrent'));
+  const bloc = css.slice(css.indexOf('Ordinateur : la grille de l\'accueil'));
   assert.match(bloc, /@media\(min-width:960px\)\{/);
-  assert.match(bloc, /\.hf-feed>\.ac-col:has\(>\.ac-month\)\{display:contents\}/, 'la première colonne se fond dans la grille');
-  assert.match(bloc, /\.ac-col>\.ac-types\{grid-column:1\/-1;grid-row:5\}/);
-  assert.match(bloc, /\.ac-col>\.ac-pays-sec\{grid-column:1\/-1;grid-row:6\}/);
+  assert.match(bloc, /\.hf-feed>\.ac-col\{display:contents\}/, 'les deux colonnes du document se fondent dans la grille');
+  /* « Pour toi » avant « Mes spots » (par grid-row seulement), le mois et le voyage côte à côte, puis les bandes pleine largeur. */
+  for (const [k, v] of [['ac-good', '1\\/-1;grid-row:1'], ['ac-mine', '1\\/-1;grid-row:2'], ['ac-month', '1\\/span 8;grid-row:3'], ['ac-trip', '9\\/span 4;grid-row:3'], ['ac-types', '1\\/-1;grid-row:5'], ['ac-pays-sec', '1\\/-1;grid-row:6'], ['ac-porte', '1\\/-1;grid-row:7']])
+    assert.match(bloc, new RegExp('#home \\.' + k + '\\{grid-column:' + v + '\\}'), k);
+  /* Une rubrique cachée ne laisse aucun écart : pas d’écart de rangée, 32 px au-dessus de chaque rubrique visible. */
+  assert.match(bloc, /gap:0 24px/);
+  assert.match(bloc, /\.hf-feed \.ac-sec\{min-width:0;margin:32px 0 0\}/);
+  /* Sous 1280 px : le mois sur toute la largeur, le voyage en bandeau de 128 px dessous. */
+  assert.match(bloc, /@media\(min-width:960px\) and \(max-width:1279px\)\{\s*\.ocean-v2 #home \.ac-month\{grid-column:1\/-1\}\s*\.ocean-v2 #home \.ac-trip\{grid-column:1\/-1;grid-row:4\}/);
   assert.match(bloc, /\.ac-types-row\{grid-auto-columns:max\(152px,/, 'jamais de carte trop étroite pour son titre');
+  /* Ton voyage à la hauteur du mois, illustration entière (contain, jamais recadrée). */
+  assert.match(bloc, /\.ocean-v2 #home \.ac-trip-box\{flex:1;display:flex;/);
+  assert.match(bloc, /\.ocean-v2 #home \.ac-poulpy>img\{[^}]*object-fit:contain\}/);
   /* L'ordre du document ne bouge pas : c'est lui que lisent le téléphone et le lecteur d'écran. */
   const L = require('../home-layout-model.js');
-  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'types', 'pays', 'voyage', 'carnet']);
+  assert.deepEqual(L.V17.flat(), ['mesSpots', 'bon', 'mois', 'types', 'pays', 'voyage', 'porte']);
+  /* « Pour toi » ouvert en grand écran : deux cartes sous 1100 px, trois au-delà, réécrit sur place au franchissement. */
+  const feed = fs.readFileSync(path.join(__dirname, '..', 'home-feed.js'), 'utf8');
+  assert.match(feed, /const goodWide=\(\)=>!matchMedia\('\(min-width:960px\)'\)\.matches\?0:matchMedia\('\(min-width:1100px\)'\)\.matches\?3:2;/);
+  assert.match(feed, /for\(const q of \['\(min-width:960px\)','\(min-width:1100px\)'\]\)\{try\{matchMedia\(q\)\.addEventListener\('change',regood\);\}catch\(_\)\{\}\}/);
 });

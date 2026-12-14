@@ -975,12 +975,21 @@
   const CHEV='<svg class="ac-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   function fyPics(list){return list.map(s=>{const p=photo(s);return p?`<img src="${esc(p.thumb)}" alt="" decoding="async">`:'<i></i>';}).join('');}
   function fySub(list){return [...new Set(list.map(s=>cName(s.country||'')).filter(Boolean))].join(', ');}
+  /* Grand écran (lot B, 14 déc. 2026) : « Pour toi aujourd’hui » est ouvert d’office, un titre et « Tout voir », puis les
+     cartes côte à côte (trois à partir de 1100 px de fenêtre, deux en dessous ; la suite est derrière « Tout voir »).
+     Téléphone et tablette : la ligne repliée, inchangée. 0 = ligne repliée, sinon le nombre de cartes. */
+  const goodWide=()=>!matchMedia('(min-width:960px)').matches?0:matchMedia('(min-width:1100px)').matches?3:2;
+  let goodMode=-1,goodUsed=new Set();
   function goodInner(used){
     const cands=goodCands(used);goodIds=cands.map(s=>s.id);goodN=Math.min(3,cands.length);
+    const wide=goodWide();goodMode=wide;if(wide)goodN=Math.min(wide,goodN);
     if(!goodN)return '';
     /* Conditions déjà en cache (retour sur l’accueil dans la demi-heure) : les lignes sont écrites tout de suite. */
     const map=goodEntries(),ready=!Verdict||goodIds.every(id=>map.get(id)),picks=ready?goodPicks(map):[];
     const shown=ready?picks:cands.slice(0,goodN);
+    /* Cartes en attente : même hauteur qu’une carte remplie (ui-accueil.css) ; rien ne bouge à l’arrivée des conditions. */
+    if(wide)return `<div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acGoodT" data-ac-good-title>${goodTitle(picks,map,!ready)}</h2><button type="button" class="ui-link" data-hf-more="bon">Tout voir</button></div>
+      <div class="ui-spots ac-good-cards" data-ac-good data-n="${goodN}" data-ac-key="${ready?esc(picks.map(s=>s.id).join()):''}">${ready?picks.map((s,i)=>spotRow(s,i+1,{country:true})).join(''):Array.from({length:goodN},waitRow).join('')}</div>`;
     return `<button type="button" class="ui-card ac-fy ac-in"${rise(0)} data-ac-fy aria-expanded="false" aria-controls="acFyList">
         <span class="ac-fy-pics" data-ac-fy-pics aria-hidden="true">${fyPics(shown)}</span>
         <span class="ac-fy-tx"><b id="acGoodT" data-ac-good-title>${goodTitle(picks,map,!ready)}</b><small data-ac-fy-sub translate="no" data-no-i18n>${esc(fySub(shown))}</small></span>${CHEV}</button>
@@ -991,9 +1000,18 @@
   }
   /* La rubrique garde sa place dans le fil même sans candidat (cachée) : un changement de niveau la remplit sur place. */
   function goodSection(used){
+    goodUsed=new Set(used);
     const inner=goodInner(used);
     return `<section class="ac-sec ac-good hf-foryou" data-hf="bon" aria-labelledby="acGoodT"${inner?'':' hidden'}>${inner}</section>`;
   }
+  /* Fenêtre redimensionnée au-delà d’un seuil (960 ou 1100 px) : « Pour toi » est réécrit sur place, dans sa rubrique
+     (ligne repliée, deux ou trois cartes) ; rien d’autre ne bouge. Les conditions viennent du cache. */
+  function regood(){
+    if(!V2||!built||goodWide()===goodMode)return;
+    const sec=$('.hf-feed [data-hf="bon"]',home);if(!sec)return;
+    const inner=goodInner(new Set(goodUsed));sec.innerHTML=inner;sec.hidden=!inner;loadLive();
+  }
+  for(const q of ['(min-width:960px)','(min-width:1100px)']){try{matchMedia(q).addEventListener('change',regood);}catch(_){}}
   /* Déplier ou replier (geste volontaire) : seul ce qui est sous la ligne change. */
   function toggleFy(){
     const b=$('[data-ac-fy]',home),list=$('[data-ac-fy-list]',home);if(!b||!list)return;
@@ -1376,6 +1394,20 @@
     </section>`;
   }
 
+  /* ---------- La porte vers Découverte (lot B, 14 déc. 2026) ----------
+     Le carnet du mois (saison de vent, mot du jour, tour du monde) vit maintenant dans l’onglet Découverte. L’accueil se
+     ferme sur une carte et une action : l’illustration du tour du monde, une phrase, « Voir la découverte du jour ».
+     Hauteur fixe (ui-accueil.css). carnetSection reste dans le code : ses cartes servent à Découverte (carnet, plus bas). */
+  function doorSection(){
+    return `<section class="ac-sec ac-porte" data-hf="porte" aria-labelledby="acPorteT">
+      <div class="ui-card ac-porte-card ac-in"${rise(0)} data-ac-porte>
+        <img src="assets/ui/tour-du-monde.webp" alt="" width="600" height="600" loading="lazy" decoding="async">
+        <div class="ac-porte-tx"><h2 class="ui-title" id="acPorteT">Découverte</h2><p>Chaque jour : un pays, trois histoires, un mot à deviner.</p></div>
+        <button type="button" class="ui-btn ac-porte-go">Voir la découverte du jour</button>
+      </div>
+    </section>`;
+  }
+
   /* ---------- Rendu et vie ---------- */
   function renderV2(){
     const used=new Set();
@@ -1390,9 +1422,10 @@
     B.types=typesSection();
     B.pays=paysSection();
     B.voyage=tripSection();
-    B.carnet=carnetSection(all);
-    /* Accueil v17 : sur téléphone, les rubriques à la suite ; sur ordinateur, deux colonnes (HomeLayout.V17). */
-    const cols=Layout?.V17||[['mesSpots','bon','mois','types','pays'],['voyage','carnet']];
+    B.porte=doorSection();
+    /* Accueil v17 : sur téléphone, les rubriques à la suite (HomeLayout.V17) ; sur ordinateur, une grille de 12 colonnes
+       qui les range par bandes (ui-accueil.css, lot B). Le carnet du mois est parti dans l’onglet Découverte. */
+    const cols=Layout?.V17||[['mesSpots','bon','mois','types','pays'],['voyage','porte']];
     /* Blocs posés par d’autres scripts (Ton espace, immersion, nouveautés, Poulpy) : rangés hors de l’écran, à des places
        réservées cachées (order). Ils ne sont plus affichés sur l’accueil et aucun ne pousse le fil en arrivant tard. */
     return cols.map(c=>`<div class="ac-col">${c.map(k=>B[k]||'').join('')}</div>`).join('')+`<div class="ac-off" hidden>${Object.keys(OWNED).map(slot).join('')}</div>`;
@@ -1697,6 +1730,7 @@
     if(ty){window.OceanCollections?.open(ty.dataset.acType);return;}
     if(e.target.closest('[data-ac-pays-all]')){go('pays');return;}
     if(e.target.closest('[data-ac-ask]')){askPoulpy();return;}
+    if(e.target.closest('[data-ac-porte]')){go('decouverte');return;}
     const door=e.target.closest('[data-ac-avent-go]');
     if(door){openDoor(+door.dataset.acAventGo);return;}
     if(e.target.closest('[data-ac-month]'))return;
@@ -1797,7 +1831,7 @@
   /* Langue changée : on reconstruit (noms des mois). */
   window.addEventListener('ocean:lang',()=>{if(built)mount();});
   /* Découverte (lot A2, 14 déc. 2026) : le carnet du mois est réutilisé tel quel (mot du jour et saison de vent, mêmes
-     cartes, même jeu). Le carnet reste sur l’accueil jusqu’au lot B. Les écouteurs restent ceux de chaque écran :
+     cartes, même jeu). Depuis le lot B, il n’est plus que là (l’accueil a sa porte). Les écouteurs sont ceux de Découverte :
      word(root) pose la carte du mot du jour sans la ligne « Tour du monde » (elle a son bloc), watch(root) suit son jeu,
      guess(root) l’ouvre ; wind() rend la carte de la saison de vent (même tirage du jour que l’accueil). */
   const carnet={word:()=>wordCard(false,{tour:false}),wind:()=>windCard(),watch:root=>watchQuiz(root),guess:root=>openQuiz(root),ready:()=>built};

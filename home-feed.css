@@ -53,7 +53,6 @@
 .hf-dots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .hf-dots i{width:6px;height:6px;border-radius:999px;background:color-mix(in srgb,var(--t-card) 50%,transparent);transition:width .3s,background .3s}
 .hf-dots i.on{width:20px;background:var(--t-card)}
-@media(min-width:960px){.hf-hero{aspect-ratio:auto;height:520px;max-height:none}.hf-slide h2{font-size:76px}.hf-slide-tx{left:44px;bottom:48px;max-width:640px}.hf-acts{margin-inline:0;padding-inline:0}.hf-search{max-width:640px}}
 
 /* ---------- Carte du monde ---------- */
 .hf-world{margin:30px 0 4px;border-radius:var(--as-r-xl,28px);overflow:hidden;background:radial-gradient(90% 70% at 50% 16%,var(--t-main2) 0%,var(--t-deep) 100%);color:var(--t-on-main)}
