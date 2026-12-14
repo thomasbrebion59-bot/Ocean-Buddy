@@ -59,7 +59,7 @@
   }
   /* « Ton année d’océan » (annee.js) : du 10 décembre au 15 janvier, une entrée en tête de la liste des voyages.
      Les trois fichiers ne sont demandés que dans cette fenêtre : aucun coût le reste de l’année. */
-  const YEAR_V='224bec3165ca';
+  const YEAR_V='f3ab2a953b88';
   let yearLoad=null;
   const yearOpen=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11&&day>=10||m===0&&day<=15;};
   function loadYear(){
