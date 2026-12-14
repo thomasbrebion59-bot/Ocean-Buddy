@@ -56,6 +56,10 @@ export function configCommunaute(env) {
     tribusEcrituresBudget: entier(env.TRIBUS_ECRITURES_BUDGET_JOUR, 5000, 1, 100000),
     // Plafond par compte et par jour, toutes tribus confondues : un seul compte ne vide jamais le budget global.
     tribusEcrituresCompte: entier(env.TRIBUS_ECRITURES_COMPTE_JOUR, 500, 1, 5000),
+    // D. Apports aux fiches (src/apports.js) : relecture humaine de chaque apport, sans réglage pour la retirer.
+    apports: r.ouverts && un(env.APPORTS_OUVERTS),
+    apportsBudget: entier(env.APPORTS_BUDGET_JOUR, 100, 1, 5000),
+    apportsFileMax: entier(env.APPORTS_FILE_MAX, 200, 1, 5000),
   };
 }
 

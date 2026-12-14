@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/*
+ * Essai LOCAL de « Ajouté par les membres » (contrib.js), de bout en bout, sans déploiement ni wrangler.
+ *
+ *   node scripts/apports-essai.mjs            puis ouvrir http://localhost:9851/__essai/membre
+ *
+ * - Le Worker ob-api tourne DANS ce processus (createWorker), sur une base en mémoire faite des VRAIES migrations
+ *   (tests/ob-api-helpers.mjs, node:sqlite), avec le faux fournisseur d'identité du mode local. Rien ne sort de la machine,
+ *   rien n'est gardé à l'arrêt. Les réglages de production ne sont pas touchés (APPORTS_OUVERTS reste "0" dans wrangler.toml).
+ * - Le site est servi sur le port 9851 et /api/* est donné au Worker : même origine, comme sur oceanbuddy.app.
+ * - Quelques apports D'EXEMPLE sont déposés par de faux membres puis publiés par le faux fondateur, par les vraies routes.
+ *   Ces exemples n'existent que dans cet essai : jamais dans l'app, jamais sur le serveur réel.
+ * - /__essai/membre     connecte le navigateur comme un membre d'essai (profil et pseudo) puis ouvre la fiche du spot ;
+ *   /__essai/visiteur   ouvre la même fiche sans compte ;
+ *   /__essai/fondateur  connecte le navigateur comme le fondateur d'essai et ouvre sa page de relecture.
+ * Options : OB_ESSAI_PORT (9851), OB_ESSAI_SPOT (hossegor), OB_ESSAI_VIDE=1 (aucun exemple : l'invitation à contribuer).
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createWorker } from '../server/ob-api/src/index.js';
+import { ORIGIN } from '../tests/ob-api-helpers.mjs';
+import { envOuvert, membre, nid, OWNER } from '../tests/communaute-helpers.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = Number(process.env.OB_ESSAI_PORT) || 9851, SPOT = process.env.OB_ESSAI_SPOT || 'hossegor';
+const ICI = `http://localhost:${PORT}`;
+const worker = createWorker();
+const env = await envOuvert({ APPORTS_OUVERTS: '1', ALLOWED_ORIGINS: `${ORIGIN},${ICI},http://127.0.0.1:${PORT}` });
+const MEMBRE = 'essai@example.com';
+
+/* ---------- exemples (essai local seulement) ---------- */
+const owner = await membre(worker, env, OWNER);
+await membre(worker, env, MEMBRE, { pseudo: 'Thomas_essai' });
+if (process.env.OB_ESSAI_VIDE !== '1') {
+  const EXEMPLES = [
+    ['lea@example.com', 'Lea_surf', { type: 'info', rubrique: 'parking', nature: 'ajout', origine: 'jy_etais', signe: true, texte: 'Le grand parking de la plage est payant de juin à septembre. Celui derrière la dune, à cinq minutes à pied, reste gratuit.' }],
+    ['marco@example.com', null, { type: 'info', rubrique: 'dangers', nature: 'correction', origine: 'local', texte: 'Le courant le plus fort est à marée descendante, près de la digue nord, et pas au milieu de la plage.' }],
+    ['ines@example.com', 'Ines.glisse', { type: 'info', rubrique: 'periode', nature: 'ajout', origine: 'pro', signe: true, texte: 'Pour débuter, vise mai, juin ou septembre : des vagues plus petites et beaucoup moins de monde à l’eau.' }],
+    ['noe@example.com', null, { type: 'info', rubrique: 'acces', nature: 'ajout', origine: 'lu', texte: 'La navette de la ville s’arrête à l’entrée de la plage en été. Elle passe toutes les vingt minutes.' }],
+    ['ana@example.com', 'Ana_voyage', { type: 'commentaire', origine: 'jy_etais', signe: true, texte: 'Le lever du soleil ici vaut le réveil. On était six à l’eau à sept heures, et un café ouvre juste après.' }],
+    ['tom@example.com', null, { type: 'commentaire', texte: 'Très belle plage, mais prévois une veste : le vent se lève presque tous les après-midi.' }],
+  ];
+  const ids = [];
+  for (const [email, pseudo, corps] of EXEMPLES) {
+    const m = await membre(worker, env, email, pseudo ? { pseudo } : {});
+    const r = await m.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, ...corps });
+    if (r.status !== 201) throw Error(`exemple refusé (${r.status}) : ${JSON.stringify(r.data)}`);
+    ids.push([r.data.id, m]);
+  }
+  for (const [id] of ids) {
+    const r = await owner.call('POST', '/api/v1/moderation', { action: 'publier_apport', cible: id });
+    if (r.status !== 200) throw Error(`publication refusée (${r.status})`);
+  }
+  // Quelques « Merci », et un apport encore en relecture (visible dans la page du fondateur, pas sur la fiche).
+  await ids[1][1].call('POST', '/api/v1/apports/merci', { apport: ids[0][0] });
+  await ids[2][1].call('POST', '/api/v1/apports/merci', { apport: ids[0][0] });
+  await ids[0][1].call('POST', '/api/v1/apports/merci', { apport: ids[4][0] });
+  await ids[3][1].call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'info', rubrique: 'materiel', nature: 'ajout', origine: 'jy_etais', texte: 'En octobre, une combinaison 4/3 suffit encore largement.' });
+}
+
+/* ---------- le Worker, appelé comme par le navigateur ---------- */
+async function versWorker(req, res, url) {
+  const chunks = [];
+  for await (const c of req) chunks.push(c);
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) if (!['host', 'connection', 'content-length'].includes(k) && typeof v === 'string') headers.set(k, v);
+  headers.set('cf-connecting-ip', '127.0.0.1');
+  const r = await worker.fetch(new Request(ICI + url.pathname + url.search, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), env);
+  const out = {};
+  r.headers.forEach((v, k) => { if (k !== 'set-cookie' && k !== 'content-length') out[k] = v; });
+  const cookies = r.headers.getSetCookie();
+  if (cookies.length) out['set-cookie'] = cookies;
+  res.writeHead(r.status, out);
+  res.end(Buffer.from(await r.arrayBuffer()));
+}
+/* Connexion d'essai : le code du faux fournisseur, puis les cookies du Worker rendus au navigateur. */
+async function connecter(res, email, vers) {
+  const post = (p, body) => worker.fetch(new Request(ICI + p, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ob-csrf': '1', origin: ICI, 'cf-connecting-ip': '127.0.0.1' }, body: JSON.stringify(body) }), env);
+  await post('/api/v1/auth/otp/request', { email });
+  const r = await post('/api/v1/auth/otp/verify', { email, code: '123456' });
+  if (r.status !== 200) { res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Connexion d’essai impossible : ' + r.status); return; }
+  res.writeHead(302, { location: vers, 'set-cookie': r.headers.getSetCookie(), 'cache-control': 'no-store' });
+  res.end();
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm', '.avif': 'image/avif' };
+const FICHE = `/?apports=essai&spot=${encodeURIComponent(SPOT)}`;
+
+http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, ICI);
+    if (url.pathname.startsWith('/api/')) return await versWorker(req, res, url);
+    if (url.pathname === '/__essai/membre') return await connecter(res, MEMBRE, FICHE);
+    if (url.pathname === '/__essai/fondateur') return await connecter(res, OWNER, '/api/v1/moderation/page');
+    if (url.pathname === '/__essai/visiteur') { res.writeHead(302, { location: FICHE }); res.end(); return; }
+    let rel;
+    try { rel = decodeURIComponent(url.pathname); } catch { res.writeHead(400); res.end(); return; }
+    let file = path.normalize(path.join(root, rel));
+    if (!file.startsWith(root + path.sep) && file !== root) { res.writeHead(403); res.end(); return; }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (/\/(\.git|server|node_modules|\.wrangler|tests|scripts)(\/|$)/.test('/' + path.relative(root, file).replace(/\\/g, '/')) || !fs.existsSync(file)) { res.writeHead(404); res.end('404'); return; }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
+    fs.createReadStream(file).pipe(res);
+  } catch (e) {
+    res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('Erreur de l’essai : ' + (e && e.message));
+  }
+}).listen(PORT, '127.0.0.1', () => {
+  console.log(`\nEssai « Ajouté par les membres » (exemples locaux, rien n'est publié) :`);
+  console.log(`  membre connecté : ${ICI}/__essai/membre`);
+  console.log(`  visiteur        : ${ICI}/__essai/visiteur`);
+  console.log(`  page de relecture du fondateur : ${ICI}/__essai/fondateur`);
+  console.log(`Arrêt : Ctrl+C.\n`);
+});

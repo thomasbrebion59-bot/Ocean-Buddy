@@ -1,0 +1,380 @@
+/* Ocean Buddy : « Ajouté par les membres » sur la fiche d’un spot (page « Le coin »), et la feuille « Contribuer ».
+   Un membre complète ou corrige la fiche, ou laisse un commentaire ; l’équipe relit CHAQUE ajout avant qu’il soit visible.
+   - FERMÉ par défaut : rien ne s’affiche et rien n’est demandé au serveur tant qu’il ne répond pas ouvert:true à
+     /api/v1/apports/etat (une seule question par visite ; fermé = aucun autre appel). Contrat : server/ob-api/APPORTS-CONTRAT.md.
+   - Où : https://oceanbuddy.app (même origine, cookies HttpOnly, X-OB-CSRF), l’app iPhone avec la capacité « account »
+     (OceanMobile.account.request), ou l’essai local http://localhost…/?apports=essai (scripts/apports-essai.mjs).
+   - La fiche officielle ne change jamais : la section est à part, chaque carte dit qui l’a ajoutée et quand elle a été vérifiée.
+   - Les textes des membres sont toujours écrits comme du texte (échappés), jamais traduits ni interprétés.
+   - Aucun brouillon stocké : le texte reste en mémoire dans la feuille jusqu’à l’envoi.
+   Modèle : apports-model.js. Crochet : OceanCommunity.mountSpot (community.js). Styles : contrib.css (+ feuille d’avis.css). */
+(() => {
+  'use strict';
+  const M=window.OceanApportsModel;if(!M||window.OceanContrib)return;
+  const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const T=s=>window.obT?obT(s):s;
+  /* Date courte pour l’écran (« 14 déc. 2026 »), dans la langue de l’app. */
+  const jour=(v,l)=>new Intl.DateTimeFormat(l,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T12:00:00Z'));
+  const o=x=>({traduire:T,lang:window.OB_I18N?.lang||document.documentElement.lang||'fr',jour,...x});
+  const L=k=>M.libelle(k,o());
+  const reduced=()=>document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const dire=m=>{try{if(m&&typeof toast==='function')toast(m);}catch(_){}};
+  const NO='translate="no" data-no-i18n';
+
+  /* ---------- où le service peut être demandé ---------- */
+  const MOB=window.OceanMobile;
+  const NATIVE=!!(MOB&&MOB.native&&MOB.capabilities&&MOB.capabilities.account===true&&MOB.account&&typeof MOB.account.request==='function');
+  function essai(){
+    if(location.protocol!=='http:'||!['localhost','127.0.0.1'].includes(location.hostname))return false;
+    try{if(/(?:^|[?&])apports=essai(?:&|$)/.test(location.search))sessionStorage.setItem('ob_apports_essai','1');return sessionStorage.getItem('ob_apports_essai')==='1';}catch(_){return false;}
+  }
+  const possible=()=>NATIVE||(location.protocol==='https:'&&location.hostname==='oceanbuddy.app')||essai();
+
+  /* ---------- appels au serveur : {status, data} ; status 0 quand rien n’a pu partir ---------- */
+  async function raw(method,path,body){
+    if(NATIVE){
+      try{return {status:200,data:await MOB.account.request(path,{method,body})};}
+      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{})}:null};}
+    }
+    try{
+      const opts={method,credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json','x-ob-csrf':'1'},body:body===undefined?undefined:JSON.stringify(body)};
+      if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(20000);
+      const r=await fetch('/api/v1'+path,opts);
+      return {status:r.status,data:await r.json().catch(()=>null)};
+    }catch(_){return {status:0,data:null};}
+  }
+  /* Session expirée : un seul essai de renouvellement, puis la même demande. */
+  async function api(method,path,body){
+    let r=await raw(method,path,body);
+    if(r.status===401){const k=await raw('POST','/auth/refresh',{});if(k.status>=200&&k.status<300)r=await raw(method,path,body);}
+    return r;
+  }
+  /* L’état du service : demandé une fois par visite. Seule une panne passagère (pas de réseau, trop de demandes, erreur du
+     serveur) n’est pas retenue : nouvel essai à la prochaine fiche, au plus une fois par minute. */
+  const passager=s=>s===0||s===429||(s>=500&&s!==503);
+  let etatP=null,etatApres=0;
+  function etat(){
+    if(!possible())return Promise.resolve({ouvert:false});
+    if(etatP)return etatP;
+    if(Date.now()<etatApres)return Promise.resolve({ouvert:false});
+    return etatP=raw('GET','/apports/etat').then(r=>{
+      if(passager(r.status)){etatP=null;etatApres=Date.now()+60000;}
+      return M.lireEtat(r.status===200?r.data:null);
+    });
+  }
+
+  /* ---------- pictogrammes (trait, couleur du texte) ---------- */
+  const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  const IC={
+    acces:svg('<path d="M5 20c2-5 0-7 3-10s6 0 8-6"/><circle cx="17" cy="4" r="1.6"/><circle cx="5" cy="20" r="1.6"/>'),
+    parking:svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>'),
+    dangers:svg('<path d="M12 4 3 19h18z"/><path d="M12 10v4M12 16.6v.1"/>'),
+    periode:svg('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+    materiel:svg('<path d="M12 3c3 3 4.5 6.5 4.5 10S15 19 12 21c-3-2-4.5-4.5-4.5-8S9 6 12 3z"/><path d="M12 8v9"/>'),
+    sur_place:svg('<path d="M4 10h16l-1.5 9h-13z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),
+    niveau:svg('<path d="M5 19v-4M10 19v-8M15 19V8M20 19V5"/>'),
+    autre:svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.1"/>'),
+    commentaire:svg('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>'),
+    check:svg('<path d="M5 12.5 10 17 19 7.5"/>'),
+    plus:svg('<path d="M12 5v14M5 12h14"/>'),
+    merci:svg('<path d="M12 20s-7-4.3-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.7 12 20 12 20z"/>'),
+    points:svg('<path d="M6 12h.01M12 12h.01M18 12h.01"/>'),
+    membre:svg('<circle cx="12" cy="9" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+    close:svg('<path d="M6 6l12 12M18 6 6 18"/>')
+  };
+
+  /* ---------- la section de la fiche ---------- */
+  let cur=null;            /* {spot, lect, miens} */
+  const masques=new Set(); /* empreintes masquées pendant cette visite (le serveur les retient pour le compte) */
+  const noeud=()=>$('#spotApports');
+  const suivi=()=>{try{return localStorage.getItem('ob_apports_miens')==='1';}catch(_){return false;}};
+
+  /* Pastille de l’auteur : son initiale s’il signe, une silhouette sinon ; teinte tirée de son empreinte (jetons du thème). */
+  function pastille(a){
+    const mix=Math.round(parseInt(a.auteur.h.slice(0,2),16)/255*100);
+    return `<span class="ct-av" style="--ct-mix:${mix}%" aria-hidden="true" ${NO}>${a.auteur.pseudo?esc([...a.auteur.pseudo][0].toUpperCase()):IC.membre}</span>`;
+  }
+  function carteHtml(a){
+    return `<article class="ct-card" data-ct-id="${esc(a.id)}">
+      <p class="ct-txt" ${NO}>${esc(a.texte)}</p>
+      <footer class="ct-foot">
+        <span class="ct-who">${pastille(a)}<b ${NO}>${esc(a.auteurNom)}</b>${a.marque?`<i ${NO}>${esc(a.marque)}</i>`:''}${a.etiquette?`<i class="is-fix" ${NO}>${esc(a.etiquette)}</i>`:''}</span>
+        <span class="ct-line"><span class="ct-ok" ${NO}>${IC.check}${esc(a.verifie)}</span>
+        <span class="ct-acts">${a.mien?'':`<button type="button" class="ct-merci" data-ct-merci aria-pressed="${a.monMerci}" ${NO}>${IC.merci}<span>${esc(L('merci'))}</span>${a.mercis?`<b>${a.mercis}</b>`:''}</button>`}
+        <button type="button" class="ct-more" data-ct-more aria-label="${esc(L('plus'))}" ${NO}>${IC.points}</button></span></span>
+      </footer>
+    </article>`;
+  }
+  function miensHtml(){
+    const l=(cur&&cur.miens||[]).filter(a=>a.spot===cur.spot&&a.etat!=='visible');
+    if(!l.length)return '';
+    return `<div class="ct-mine"><h4 ${NO}>${esc(L('tesAjouts'))}</h4>${l.map(a=>{const e=M.etatAffiche(a,o());
+      return `<div class="ct-mine-row" data-ct-mien="${esc(a.id)}"><p ${NO}>${esc(a.texte)}</p><span class="ct-state is-${esc(e.etat)}" ${NO}>${esc(e.libelle)}</span>${e.detail&&e.etat==='refuse'?`<small ${NO}>${esc(e.detail)}</small>`:''}<button type="button" class="ct-drop" data-ct-drop ${NO}>${esc(L('retirer'))}</button></div>`;}).join('')}</div>`;
+  }
+  /* Redessiner sans perdre le focus : le bouton équivalent (même carte, même geste) le reprend. */
+  const GESTES=['data-ct-merci','data-ct-more','data-ct-drop','data-ct-next','data-ct-open'];
+  function render(){
+    const n=noeud();if(!n||!cur)return;
+    const actif=typeof n.contains==='function'&&n.contains(document.activeElement)?document.activeElement:null;
+    const id=actif&&(actif.closest('[data-ct-id]')?.dataset.ctId||actif.closest('[data-ct-mien]')?.dataset.ctMien)||null;
+    const geste=actif?GESTES.find(g=>actif.hasAttribute(g)):null;
+    dessiner(n);
+    if(!actif||n.hidden)return;
+    const zone=id&&/^c_[a-z0-9]{16,32}$/.test(id)?(n.querySelector(`[data-ct-id="${id}"]`)||n.querySelector(`[data-ct-mien="${id}"]`)):n;
+    const cible=(zone&&geste&&zone.querySelector(`[${geste}]`))||(zone&&zone!==n&&zone.querySelector('button'))||n.querySelector('.ct-add,.ct-btn');
+    try{cible?.focus({preventScroll:true});}catch(_){}
+  }
+  function dessiner(n){
+    const v=M.vue(cur.lect,o({masques:[...masques]}));
+    if(v.etat==='ferme'){n.innerHTML='';n.hidden=true;return;}
+    n.hidden=false;
+    if(v.etat==='spot_ferme'){n.innerHTML=`<p class="ct-closed" ${NO}>${esc(v.message)}</p>`;return;}
+    const b=v.boutons;
+    if(v.etat==='vide'){
+      n.innerHTML=`<section class="ct ct-empty" aria-labelledby="ctT">
+        <span class="ct-badge" aria-hidden="true">${IC.plus}</span>
+        <h3 id="ctT" ${NO}>${esc(v.invitation.titre)}</h3><p ${NO}>${esc(v.invitation.texte)}</p>
+        <div class="ct-cta"><button type="button" class="ct-btn" data-ct-open="info" ${NO}>${esc(b.completer)}</button>
+        <button type="button" class="ct-btn is-soft" data-ct-open="commentaire" ${NO}>${esc(b.commenter)}</button></div>
+        ${miensHtml()}</section>`;
+      return;
+    }
+    const groupe=g=>`<div class="ct-group"><h4 ${NO}><span class="ct-ic is-${esc(g.rubrique)}">${IC[g.rubrique]||IC.autre}</span>${esc(g.titre)}</h4>${g.apports.map(carteHtml).join('')}</div>`;
+    n.innerHTML=`<section class="ct" aria-labelledby="ctT">
+      <header class="ct-head"><h3 id="ctT" ${NO}>${esc(v.titre)}</h3><button type="button" class="ct-add" data-ct-open ${NO}>${IC.plus}<span>${esc(b.contribuer)}</span></button></header>
+      <p class="ct-relu" ${NO}>${IC.check}<span>${esc(v.relu)}</span></p>
+      <div class="ct-list">${v.infos?v.infos.groupes.map(groupe).join(''):''}
+      ${v.commentaires?`<div class="ct-group"><h4 ${NO}><span class="ct-ic">${IC.commentaire}</span>${esc(v.commentaires.titre)}</h4>${v.commentaires.apports.map(carteHtml).join('')}</div>`:''}</div>
+      ${v.voirPlus?`<button type="button" class="ct-next" data-ct-next ${NO}>${esc(v.voirPlus)}</button>`:''}
+      ${miensHtml()}</section>`;
+  }
+  async function charger(spot){
+    const r=await raw('GET','/apports?spot='+encodeURIComponent(spot));
+    if(!cur||cur.spot!==spot)return;
+    cur.lect=M.lireListe(r.status===200?r.data:null,spot);
+    cur.echec=passager(r.status);
+    render();
+    if(cur.lect.ouvert&&(suivi()||window.OceanAccount?.state?.().linked))chargerMiens(spot);
+  }
+  async function chargerMiens(spot){
+    const r=await api('GET','/apports/miens');
+    if(!cur||cur.spot!==spot)return;
+    const m=M.lireMiens(r.status===200?r.data:null);
+    cur.miens=m.ouvert?m.apports:[];
+    render();
+  }
+  async function mountSpot(id,box){
+    box=box||$('#spotFeedback');if(!box||!id)return;
+    let n=noeud();
+    if(!n){n=document.createElement('div');n.id='spotApports';n.hidden=true;}
+    if(n.parentNode!==box||box.firstChild!==n)box.prepend(n);
+    /* Même fiche rouverte : rien à redemander, sauf après une panne passagère. */
+    if(cur&&cur.spot===id&&!cur.echec)return render();
+    cur={spot:id,lect:{ouvert:false},miens:[],echec:false};
+    n.innerHTML='';n.hidden=true;
+    if(!possible())return;
+    const e=await etat();
+    if(!cur||cur.spot!==id)return;
+    if(!e.ouvert){cur.echec=!etatP;return;}
+    charger(id);
+  }
+
+  /* ---------- feuilles (cadre de la feuille d’avis : avis.css) ---------- */
+  let wrap=null,opener=null;
+  /* Texte commencé puis feuille fermée (geste de travers, connexion du compte) : gardé EN MÉMOIRE seulement, pour ce spot
+     et ce formulaire, jusqu’à l’envoi ou au rechargement de la page. */
+  let brouillon=null;
+  function frame(html){
+    const from=document.activeElement;
+    fermer(true);
+    if(from&&!from.closest?.('.ct-wrap'))opener=from;
+    wrap=document.createElement('div');wrap.classList.add('avis-wrap','ct-wrap');
+    wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','ctSheetT');
+    wrap.innerHTML=`<div class="avis-card"><button type="button" class="avis-x" data-ct-close aria-label="${esc(L('fermer'))}" ${NO}>${IC.close}</button><div class="avis-body">${html}</div></div>`;
+    document.body.append(wrap);
+    wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.closest('[data-ct-close]'))fermer();});
+    wrap.addEventListener('keydown',piege);
+    if(reduced())wrap.classList.add('open');else requestAnimationFrame(()=>wrap&&wrap.classList.add('open'));
+    setTimeout(()=>{(wrap&&($('[data-ct-first]',wrap)||$('.avis-x',wrap)))?.focus({preventScroll:true});},60);
+    return wrap;
+  }
+  function piege(e){
+    if(e.key==='Escape'){e.stopPropagation();fermer();return;}
+    if(e.key!=='Tab'||!wrap)return;
+    const f=$$('button:not([disabled]):not([tabindex="-1"]),a[href],input:not([tabindex="-1"]),textarea',wrap).filter(el=>el.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+  function fermer(vite){
+    const w=wrap;if(!w)return;
+    wrap=null;
+    try{w.garde?.();}catch(_){}
+    if(vite||reduced())w.remove();else{w.classList.remove('open');setTimeout(()=>w.remove(),260);}
+    /* Le bouton d’origine a pu être redessiné entre-temps : à défaut, le bouton « Contribuer » de la section. */
+    if(!vite)try{(opener&&opener.isConnected?opener:$('#spotApports .ct-add,#spotApports .ct-btn'))?.focus?.({preventScroll:true});}catch(_){}
+  }
+  /* Choix uniques : boutons radio, flèches du clavier. */
+  function radios(group,onPick){
+    group.addEventListener('click',e=>{
+      const b=e.target.closest('[role=radio]');if(!b)return;
+      $$('[role=radio]',group).forEach(x=>{x.setAttribute('aria-checked','false');x.tabIndex=-1;});
+      b.setAttribute('aria-checked','true');b.tabIndex=0;onPick(b.dataset.v);
+    });
+    group.addEventListener('keydown',e=>{
+      if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;
+      const all=$$('[role=radio]',group),i=all.indexOf(document.activeElement);if(i<0)return;
+      e.preventDefault();const n=all[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+all.length)%all.length];n.focus();n.click();
+    });
+  }
+  /* tab : option atteinte par Tab quand rien n’est coché ; first : premier élément focalisé à l’ouverture de la feuille. */
+  const radio=(v,label,on,{tab=false,first=false}={})=>`<button type="button" role="radio" aria-checked="${on?'true':'false'}" tabindex="${on||tab?0:-1}" data-v="${esc(v)}" ${NO}${first?' data-ct-first':''}>${label}</button>`;
+  const nomSpot=id=>{const s=typeof SPOTS!=='undefined'?SPOTS.find(x=>x.id===id):null;if(!s)return '';return window.SpotName?SpotName.parts(s.name).main:String(s.name).split(' — ')[0];};
+  const octets=n=>{const b=new Uint8Array(n);crypto.getRandomValues(b);return b;};
+
+  /* Choisir : compléter la fiche, ou commenter. */
+  function ouvrirChoix(spot){
+    const w=frame(`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('choixTitre'))}</h2><p class="avis-spot" ${NO}>${esc(nomSpot(spot))}</p>
+      <div class="ct-choice">
+        <button type="button" data-ct-pick="info" data-ct-first ${NO}><span class="ct-ic">${IC.plus}</span><b>${esc(L('completer'))}</b><small>${esc(L('completerAide'))}</small></button>
+        <button type="button" data-ct-pick="commentaire" ${NO}><span class="ct-ic">${IC.commentaire}</span><b>${esc(L('commenter'))}</b><small>${esc(L('commenterAide'))}</small></button>
+      </div><p class="avis-fine ct-fine" ${NO}>${IC.check}<span>${esc(L('relu'))}</span></p>`);
+    w.addEventListener('click',e=>{const b=e.target.closest('[data-ct-pick]');if(b)ouvrirFormulaire(spot,b.dataset.ctPick);});
+  }
+  /* Le formulaire. Le texte reste dans la feuille tant que l’envoi n’a pas réussi. */
+  function ouvrirFormulaire(spot,type){
+    const f=M.formulaire(type,o());
+    const b=brouillon&&brouillon.spot===spot&&brouillon.type===f.type?brouillon:null;
+    const st={id:M.nouvelId(octets),rubrique:b?b.rubrique:null,nature:b?b.nature:'ajout',origine:b?b.origine:null};
+    const chips=(nom,question,choix,val)=>`<div class="avis-chips" role="radiogroup" aria-label="${esc(question)}" data-ct-g="${nom}">${choix.map((c,i)=>radio(c.v,esc(c.libelle),c.v===val,{tab:val==null&&i===0})).join('')}</div>`;
+    const w=frame(`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(f.titre)}</h2><p class="avis-spot" ${NO}>${esc(nomSpot(spot))}</p>
+      <form class="avis-form ct-form" novalidate>
+        ${f.rubriques?`<fieldset class="avis-set"><legend ${NO}>${esc(f.rubriques.question)}</legend>${chips('rubrique',f.rubriques.question,f.rubriques.choix,st.rubrique)}<p class="avis-err" role="alert" data-err="rubrique" hidden ${NO}></p></fieldset>
+        <div class="ct-seg" role="radiogroup" aria-label="${esc(f.titre)}" data-ct-g="nature">${f.natures.map(c=>radio(c.v,esc(c.libelle),c.v===st.nature)).join('')}</div>`:''}
+        <label class="avis-l" for="ctTexte" ${NO}>${esc(L('tonTexte'))}</label>
+        <textarea id="ctTexte" name="texte" rows="4" maxlength="${f.texteMax*2}" aria-describedby="ctTexteErr" placeholder="${esc(st.nature==='correction'?f.placeholder.correction:f.placeholder.ajout)}" ${f.rubriques?'':'data-ct-first'} ${NO}></textarea>
+        <div class="avis-under"><p class="avis-err" role="alert" id="ctTexteErr" data-err="texte" hidden ${NO}></p><span class="avis-count" ${NO}>0 / ${f.texteMax}</span></div>
+        <fieldset class="avis-set"><legend ${NO}>${esc(f.origines.question)}${f.origines.obligatoire?'':` <small>${esc(L('facultatif'))}</small>`}</legend>${chips('origine',f.origines.question,f.origines.choix,st.origine)}<p class="avis-err" role="alert" data-err="origine" hidden ${NO}></p></fieldset>
+        <label class="ct-sign"><input type="checkbox" name="signe"><span ${NO}>${esc(f.signer)}</span></label>
+        <div class="avis-alert" role="alert" hidden></div>
+        <button type="submit" class="avis-send" ${NO}>${esc(f.envoyer)}</button>
+        <p class="avis-fine ct-fine" ${NO}>${IC.check}<span>${esc(f.relu)} ${esc(f.regles)}</span></p>
+      </form>`);
+    const form=$('form',w),ta=$('textarea',form),count=$('.avis-count',form);
+    const err=(nom,msg)=>{const el=$(`[data-err="${nom}"]`,form);if(el){el.hidden=!msg;el.textContent=msg||'';}
+      if(nom==='texte'){if(msg)ta.setAttribute('aria-invalid','true');else ta.removeAttribute('aria-invalid');}};
+    if(b){ta.value=b.texte;$('[name=signe]',form).checked=b.signe;}
+    brouillon=null;
+    w.garde=()=>{brouillon=ta.value.trim()?{spot,type:f.type,texte:ta.value,rubrique:st.rubrique,nature:st.nature,origine:st.origine,signe:$('[name=signe]',form).checked}:null;};
+    $$('[data-ct-g]',form).forEach(g=>radios(g,v=>{st[g.dataset.ctG]=v;err(g.dataset.ctG,'');
+      if(g.dataset.ctG==='nature')ta.placeholder=v==='correction'?f.placeholder.correction:f.placeholder.ajout;}));
+    const compte=()=>{const n=[...ta.value.trim()].length;count.textContent=n+' / '+f.texteMax;count.classList.toggle('is-over',n>f.texteMax);};
+    ta.addEventListener('input',()=>{compte();err('texte','');});
+    compte();
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=$('.avis-send',form),box=$('.avis-alert',form);if(btn.disabled)return;
+      box.hidden=true;box.innerHTML='';
+      err('rubrique',f.rubriques&&!st.rubrique?L('choisisRubrique'):'');
+      err('origine',f.origines.obligatoire&&!st.origine?L('choisisOrigine'):'');
+      const c=M.corpsApport({id:st.id,spot,type:f.type,...(f.rubriques?{rubrique:st.rubrique,nature:st.nature}:{}),origine:st.origine,texte:ta.value,signe:$('[name=signe]',form).checked});
+      if(!c.ok){
+        if(c.erreur==='texte_refuse'){err('texte',M.issue(422,{error:'texte_refuse',raison:c.raison},o()).message);ta.focus();}
+        else ($('[data-ct-g="rubrique"] [tabindex="0"]',form)||$('[data-ct-g="origine"] [tabindex="0"]',form))?.focus();
+        return;
+      }
+      btn.disabled=true;const label=btn.textContent;btn.textContent=L('envoi');
+      const r=await api('POST','/apports',c.corps),i=M.issue(r.status,r.data,o());
+      if(i.ok&&M.lireEnvoi(r.data)){
+        try{localStorage.setItem('ob_apports_miens','1');}catch(_){}
+        w.garde=null;brouillon=null;
+        /* Feuille fermée pendant l’envoi : pas de fenêtre qui surgit, une ligne suffit. */
+        if(wrap===w)ouvrirMerci(f);else dire(f.envoye.titre);
+        if(cur&&cur.spot===spot)chargerMiens(spot);return;
+      }
+      btn.disabled=false;btn.textContent=label;
+      if(i.etat==='ferme'){fermer();etatP=null;if(cur){cur.lect={ouvert:false};render();}return;}
+      if(i.etat==='texte'){err('texte',i.message);ta.focus();return;}
+      /* Réponse reçue mais illisible : l’ajout est peut-être arrivé ; renvoyer est sans risque (même identifiant). */
+      box.innerHTML=`<p>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte>${esc(L('connecter'))}</button>`:''}`;
+      box.hidden=false;
+    });
+    /* La feuille du compte s’ouvre à la place de celle-ci (jamais deux feuilles) ; le texte attend dans le brouillon. */
+    w.addEventListener('click',e=>{if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}}});
+  }
+  function ouvrirMerci(f){
+    frame(`<div class="avis-merci"><img src="assets/poulpy/adulte/voyageur.webp" alt="" width="96" height="96" decoding="async">
+      <h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(f.envoye.titre)}</h2><p ${NO}>${esc(f.envoye.texte)}</p>
+      <button type="button" class="avis-btn" data-ct-close data-ct-first ${NO}>${esc(L('fermer'))}</button></div>`);
+  }
+  /* Plus d’actions sur une carte : retirer le mien ; signaler ou masquer l’auteur pour celui d’un autre. */
+  function ouvrirActions(a){
+    const spot=cur.spot;
+    const w=frame(a.mien?`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('retirerConfirme'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
+        <div class="avis-alert" role="alert" hidden></div>
+        <button type="button" class="avis-btn" data-ct-retirer data-ct-first ${NO}>${esc(L('retirer'))}</button><button type="button" class="avis-later" data-ct-close ${NO}>${esc(L('annuler'))}</button>`
+      :`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('signalerTitre'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
+        <form class="avis-form" novalidate><div class="avis-choix" role="radiogroup" aria-labelledby="ctSheetT">${M.MOTIFS.map((m,i)=>radio(m,esc(L('signal.'+m)),false,{tab:i===0,first:i===0})).join('')}</div>
+        <label class="avis-l" for="ctPrec" ${NO}>${esc(L('precision'))} <small>${esc(L('facultatif'))}</small></label><textarea id="ctPrec" rows="2" maxlength="300" ${NO}></textarea>
+        <div class="avis-alert" role="alert" hidden></div>
+        <button type="submit" class="avis-send" disabled ${NO}>${esc(L('signaler'))}</button></form>
+        <button type="button" class="avis-later" data-ct-masquer ${NO}>${esc(L('masquerAuteur'))}</button>`);
+    const box=$('.avis-alert',w),echec=i=>{box.innerHTML=`<p>${esc(i.message)}</p>`;box.hidden=false;};
+    let motif=null;
+    const g=$('[role=radiogroup]',w);if(g)radios(g,v=>{motif=v;$('.avis-send',w).disabled=false;});
+    $('form',w)?.addEventListener('submit',async e=>{
+      e.preventDefault();const c=M.corpsSignalement(a.id,motif,$('#ctPrec',w).value);if(!c.ok)return;
+      const btn=$('.avis-send',w);btn.disabled=true;
+      const r=await api('POST','/apports/signaler',c.corps),i=M.issue(r.status,r.data,o());
+      if(i.ok){fermer();dire(L('signalEnvoye'));return;}
+      btn.disabled=false;echec(i);
+    });
+    w.addEventListener('click',async e=>{
+      if(e.target.closest('[data-ct-retirer]')){
+        const r=await api('POST','/apports/retirer',M.corpsRetirer(a.id).corps),i=M.issue(r.status,r.data,o());
+        /* Déjà retiré ailleurs (404) : c’est fait. */
+        if(!i.ok&&i.etat!=='introuvable')return echec(i);
+        if(cur&&cur.spot===spot){cur.lect=M.sansApport(cur.lect,a.id);cur.miens=(cur.miens||[]).filter(x=>x.id!==a.id);render();}
+        fermer();dire(L('retire'));
+      }else if(e.target.closest('[data-ct-masquer]')){
+        const r=await api('POST','/blocages',M.corpsMasquerAuteur(a.id).corps),i=M.issue(r.status,r.data,o());
+        if(!i.ok)return echec(i);
+        /* Le serveur retient le masque pour tous les ajouts de cet auteur : la liste est relue. */
+        masques.add(a.auteur.h);if(cur&&cur.spot===spot){render();charger(spot);}
+        fermer();dire(L('auteurMasque'));
+      }
+    });
+  }
+
+  /* ---------- gestes dans la section ---------- */
+  document.addEventListener('click',async e=>{
+    const n=e.target.closest('#spotApports');if(!n||!cur||!cur.lect||!cur.lect.ouvert)return;
+    const spot=cur.spot,open=e.target.closest('[data-ct-open]');
+    if(open){const t=open.dataset.ctOpen;if(t)ouvrirFormulaire(spot,t);else ouvrirChoix(spot);return;}
+    if(e.target.closest('[data-ct-next]')){
+      const b=e.target.closest('[data-ct-next]');b.disabled=true;
+      const r=await raw('GET','/apports?spot='+encodeURIComponent(spot)+'&apres='+encodeURIComponent(cur.lect.suite));
+      if(!cur||cur.spot!==spot)return;
+      const page=M.lireListe(r.status===200?r.data:null,spot);
+      if(page.ouvert)cur.lect=M.ajouterPage(cur.lect,page);else dire(M.issue(r.status===200?0:r.status,r.data,o()).message);
+      render();return;
+    }
+    const mien=e.target.closest('[data-ct-drop]')?.closest('[data-ct-mien]');
+    if(mien){const x=(cur.miens||[]).find(y=>y.id===mien.dataset.ctMien);if(x)ouvrirActions({...x,mien:true});return;}
+    const carte=e.target.closest('[data-ct-id]');if(!carte)return;
+    const a=cur.lect.apports.find(x=>x.id===carte.dataset.ctId);if(!a)return;
+    if(e.target.closest('[data-ct-more]')){ouvrirActions(a);return;}
+    const m=e.target.closest('[data-ct-merci]');
+    if(m){
+      if(m.disabled)return;m.disabled=true;
+      const r=await api('POST','/apports/merci',M.corpsMerci(a.id,!a.monMerci).corps),i=M.issue(r.status,r.data,o());
+      if(!cur||cur.spot!==spot)return;
+      if(i.ok)cur.lect=M.appliquerMerci(cur.lect,a.id,r.data);else dire(i.message);
+      render();
+    }
+  });
+
+  window.OceanContrib={mountSpot,possible};
+})();

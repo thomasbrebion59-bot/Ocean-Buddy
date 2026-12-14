@@ -64,6 +64,12 @@ QUESTIONS_OUVERTES = "0"
 QUESTIONS_RELECTURE = "1"
 QUESTIONS_BUDGET_JOUR = "100"
 REPONSES_BUDGET_JOUR = "300"
+# D. Apports aux fiches (src/apports.js, APPORTS-CONTRAT.md) : compléments, corrections et commentaires des membres sur un spot.
+# Demande aussi RETOURS_OUVERTS = "1" et la migration 0007_apports.sql. Relecture humaine de CHAQUE apport, sans exception :
+# il n'existe aucun réglage qui publie sans relecture. Fermé tant que Thomas n'a pas donné son accord écrit.
+APPORTS_OUVERTS = "0"
+APPORTS_BUDGET_JOUR = "100"
+APPORTS_FILE_MAX = "200"
 # B. Pépites et spots secrets (src/pepites.js) : demande aussi RETOURS_OUVERTS = "1" et la liaison R2 RETOURS_PHOTOS.
 # Relecture humaine de chaque pépite et de chaque secret, sans exception.
 PEPITES_OUVERTES = "0"

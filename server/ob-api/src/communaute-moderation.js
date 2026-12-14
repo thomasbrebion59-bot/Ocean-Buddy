@@ -11,11 +11,12 @@ import { tablesCommunaute, idRe } from "./communaute.js";
 import { recalculerGardien } from "./pepites.js";
 import { effacerTribu } from "./tribus.js";
 import { nettoyerTexte } from "./notify.js";
+import { fileApports, aModererApports, tablesApports } from "./apports.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
-const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t");
+const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c");
 export const ACTIONS_COMMUNAUTE = ["publier_question", "refuser_question", "publier_reponse", "refuser_reponse", "valider_pepite", "refuser_pepite",
-  "garder_discret", "lever_discret", "classer_local", "verifier", "retirer_verifie"];
+  "garder_discret", "lever_discret", "classer_local", "verifier", "retirer_verifie", "publier_apport", "refuser_apport"];
 const ACTIONS_PARTAGEES = ["masquer", "retablir", "classer_signalements", "restreindre", "lever"];
 export const MOTIFS_COMMUNAUTE = [...MOTIFS_MODERATION, "zone_sensible", "local"];
 const PSEUDO_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/;
@@ -26,6 +27,7 @@ function typeDe(cible) {
   if (A_RE.test(cible)) return "reponse";
   if (G_RE.test(cible)) return "pepite";
   if (T_RE.test(cible)) return "tribu";
+  if (C_RE.test(cible)) return "apport";
   return null;
 }
 
@@ -38,7 +40,7 @@ export async function aModererCommunaute(db) {
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM alertes_locales WHERE ouvert = 1 AND cible_type = 'spot'))
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1)) AS n`,
   ).first();
-  return r?.n ?? 0;
+  return (r?.n ?? 0) + (await aModererApports(db));
 }
 
 /** Listes ajoutées à GET /moderation. */
@@ -78,6 +80,7 @@ export async function fileCommunaute(db) {
   }
   return {
     questions: questions.map((x) => ({ id: x.id, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
+    apports: await fileApports(db),
     reponses: reponses.map((x) => ({ id: x.id, question: x.question_id, questionTexte: x.q_texte, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
     pepites: pepites.map((x) => ({
       id: x.id, spot: x.spot_id, type: x.type, categorie: x.categorie, ambiance: x.ambiance, activite: x.activite, niveauMin: x.niveau_min, danger: x.danger,
@@ -142,16 +145,21 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
     return ok();
   }
   if (!type) throw new HttpError(400, "champ_invalide");
-  const attendu = { publier_question: "question", refuser_question: "question", publier_reponse: "reponse", refuser_reponse: "reponse" }[action]
+  const attendu = { publier_question: "question", refuser_question: "question", publier_reponse: "reponse", refuser_reponse: "reponse",
+    publier_apport: "apport", refuser_apport: "apport" }[action]
     ?? (["valider_pepite", "refuser_pepite", "garder_discret", "lever_discret", "classer_local"].includes(action) ? "pepite" : null);
   if (attendu && attendu !== type) throw new HttpError(400, "champ_invalide");
 
-  if (type === "question" || type === "reponse") {
-    const table = type === "question" ? "questions_spots" : "reponses_questions";
+  if (type === "question" || type === "reponse" || type === "apport") {
+    // Un apport à une fiche suit le même parcours qu'une question (attente, visible, masqué, refusé) ; sa publication
+    // inscrit en plus la date de vérification (« Vérifié le … »). Sans la migration 0007 : introuvable.
+    if (type === "apport" && !(await tablesApports(db))) throw new HttpError(404, "introuvable");
+    const table = { question: "questions_spots", reponse: "reponses_questions", apport: "apports_spots" }[type];
+    const visible = type === "apport" ? "etat = 'visible', motif = NULL, verifie_le = ?2, maj_le = ?2" : "etat = 'visible', motif = NULL, maj_le = ?2";
     const r = await db.prepare(
-      type === "question"
-        ? "SELECT id, user_id, etat, motif, spot_id, cree_le FROM questions_spots WHERE id = ?1"
-        : "SELECT a.id, a.user_id, a.etat, a.motif, q.spot_id, a.cree_le FROM reponses_questions a JOIN questions_spots q ON q.id = a.question_id WHERE a.id = ?1",
+      type === "reponse"
+        ? "SELECT a.id, a.user_id, a.etat, a.motif, q.spot_id, a.cree_le FROM reponses_questions a JOIN questions_spots q ON q.id = a.question_id WHERE a.id = ?1"
+        : `SELECT id, user_id, etat, motif, spot_id, cree_le FROM ${table} WHERE id = ?1`,
     ).bind(cible).first();
     if (!r) throw new HttpError(404, "introuvable");
     // Masqué automatiquement (3 signalements) : mesure provisoire ; la décision de Thomas, elle, est définitive.
@@ -164,24 +172,29 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
     const signaleurs = (issue) => stmts.push(...avecMotifs(() => [informerSignaleurs(db, type, r.id, issue, motif, now)]));
     let restriction = null;
     switch (action) {
-      case "publier_question": case "publier_reponse":
-        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'visible', motif = NULL, maj_le = ?2 WHERE id = ?1`).bind(cible, now));
+      case "publier_question": case "publier_reponse": case "publier_apport":
+        stmts.push(db.prepare(`UPDATE ${table} SET ${visible} WHERE id = ?1`).bind(cible, now));
         if (r.etat === "masque") { expose("retablissement"); signaleurs("maintenu"); }
         break;
-      case "refuser_question": case "refuser_reponse":
+      case "refuser_question": case "refuser_reponse": case "refuser_apport":
         faitsSi(r.etat !== "refuse");
         stmts.push(db.prepare(`UPDATE ${table} SET etat = 'refuse', motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now));
         if (r.etat !== "refuse") expose("refus");
         signaleurs("retire");
         break;
       case "masquer":
+        // Un apport jamais mis en ligne (en attente, refusé) ne se « masque » pas : on le refuse (refuser_apport).
+        if (type === "apport" && r.etat !== "visible" && r.etat !== "masque") throw new HttpError(409, "statut_bloque");
         // Déjà masqué par Thomas : pas de second exposé. Masqué automatiquement : l'exposé définitif remplace la mesure provisoire.
         faitsSi(r.etat !== "masque" || masqueAuto);
         stmts.push(db.prepare(`UPDATE ${table} SET etat = 'masque', motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now), fermerSig);
         if (r.etat !== "masque" || masqueAuto) expose("masquage");
         signaleurs("retire"); break;
       case "retablir":
-        stmts.push(db.prepare(`UPDATE ${table} SET etat = 'visible', motif = NULL, maj_le = ?2 WHERE id = ?1`).bind(cible, now), fermerSig);
+        // Un apport ne revient en ligne par « rétablir » que s'il était masqué (donc déjà vérifié) ; le fondateur vient de le
+        // relire, la date de vérification est renouvelée. En attente ou refusé : il faut le publier (publier_apport).
+        if (type === "apport" && r.etat !== "masque") throw new HttpError(409, "statut_bloque");
+        stmts.push(db.prepare(`UPDATE ${table} SET ${visible} WHERE id = ?1`).bind(cible, now), fermerSig);
         if (r.etat === "masque") expose("retablissement");
         signaleurs("maintenu"); break;
       case "classer_signalements":

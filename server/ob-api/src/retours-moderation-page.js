@@ -28,9 +28,10 @@ a{color:#074459;font-weight:700}
 <h2>Retours masqués</h2><div id="masques"></div>
 <h2>Pépites et spots secrets</h2><div id="pepites"></div>
 <h2>« Je suis du coin »</h2><div id="locaux"></div>
+<h2>Apports aux fiches (compléments, corrections, commentaires)</h2><div id="apports"></div>
 <h2>Questions</h2><div id="questions"></div>
 <h2>Réponses</h2><div id="reponses"></div>
-<h2>Signalements (questions, réponses, pépites, tribus)</h2><div id="sigcontenus"></div>
+<h2>Signalements (questions, réponses, pépites, tribus, apports)</h2><div id="sigcontenus"></div>
 <h2>Identités à supprimer chez Supabase</h2><p class="n">Comptes déjà effacés d’Ocean Buddy dont l’identité n’a pas pu être supprimée automatiquement. Supprime CET identifiant exactement (Supabase › Authentication › Users), puis confirme ici.</p><div id="identites"></div>
 <h2>Badge vérifié (école, club, shaper)</h2>
 <div class="carte"><input id="pseudo" placeholder="pseudo exact du membre" autocomplete="off">
@@ -94,6 +95,13 @@ async function charger(){
   liste("locaux",(d.locaux||[]).filter((x)=>x.cibleType==="spot"),"Aucune alerte sur une fiche de spot.",(x)=>{const c=el("div","carte");
     c.append(el("div","meta",x.spot+" · "+x.nombre+" alerte(s) · "+date(x.creeLe)));c.append(el("p","texte","Un local demande que les secrets de ce spot restent discrets. Ils sont masqués jusqu'à ta décision."));
     const b=el("div","btns");b.append(bouton("Garder discret","non",()=>agir("garder_discret",x.cible,"local")),bouton("Classer","neutre",()=>agir("classer_local",x.cible)));c.append(b);return c;});
+  const RUB={acces:"Accès",parking:"Parking",dangers:"Dangers",periode:"Meilleure période",materiel:"Matériel",sur_place:"Sur place",niveau:"Niveau",autre:"Autre"},ORI={jy_etais:"J'y étais",local:"Du coin",pro:"C'est son métier",lu:"L'a lu"};
+  liste("apports",d.apports||[],"Aucun apport à relire.",(x)=>{const c=el("div","carte");
+    c.append(el("div","meta",x.spot+" · "+(x.type==="info"?(x.nature==="correction"?"Correction":"Ajout")+" · "+(RUB[x.rubrique]||x.rubrique):"Commentaire")+(x.origine?" · "+(ORI[x.origine]||x.origine):"")+" · "+x.etat+(x.restreint?" · auteur restreint":"")+(x.signale?" · "+x.signale+" signalement(s)":"")+((x.etiquettes||[]).length?" · à regarder : "+x.etiquettes.join(", "):"")+" · "+date(x.creeLe)));
+    c.append(el("p","texte",x.texte));const m=choixMotif(x.type==="info"?"faux":"hors_sujet"),f=champFaits();const b=el("div","btns");
+    if(x.etat==="attente")b.append(bouton("Publier (vérifié)","oui",()=>agir("publier_apport",x.id)),bouton("Refuser","non",()=>agir("refuser_apport",x.id,m.value,f)),m);
+    else if(x.etat==="masque")b.append(bouton("Rétablir (vérifié)","oui",()=>agir("retablir",x.id)),bouton("Laisser masqué","neutre",()=>agir("classer_signalements",x.id,m.value,f)),m);
+    else b.append(bouton("Masquer","non",()=>agir("masquer",x.id,m.value,f)),bouton("Classer","neutre",()=>agir("classer_signalements",x.id,m.value,f)),m);c.append(b,f);return c;});
   liste("questions",d.questions,"Aucune question à relire.",(x)=>{const c=el("div","carte");c.append(el("div","meta",x.spot+" · "+x.etat+(x.signale?" · "+x.signale+" signalement(s)":"")+" · "+date(x.creeLe)));c.append(el("p","texte",x.texte));
     const m=choixMotif("hors_sujet"),f=champFaits();const b=el("div","btns");
     if(x.etat==="attente")b.append(bouton("Publier","oui",()=>agir("publier_question",x.id)),bouton("Refuser","non",()=>agir("refuser_question",x.id,m.value,f)),m);
