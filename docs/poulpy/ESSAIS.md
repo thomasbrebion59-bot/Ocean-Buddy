@@ -124,8 +124,8 @@ Langue : fr.
 
 ```text
 Plongée, février, Asie : j’ai 61 spots en tête. En voici trois.
-  [carte] Phú Quốc, Vietnam (Snorkeling, Plongée) : Plongée : top en février ; Eau 28 °C en moyenne
-  [carte] Mu Ko Surin, Phang Nga, Thaïlande (Snorkeling, Plongée) : Plongée : top en février ; Eau 29 °C en moyenne
+  [carte] Phú Quốc, Vietnam (Plongée, Snorkeling) : Plongée : top en février ; Eau 28 °C en moyenne
+  [carte] Mu Ko Surin, Phang Nga, Thaïlande (Plongée, Snorkeling) : Plongée : top en février ; Eau 29 °C en moyenne
   [carte] Anilao, Batangas, Philippines (Intermédiaire, Plongée, Snorkeling) : Plongée : top en février ; Eau 26 °C en moyenne
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [suggestions] D’autres idées | Et en mars ? | Pour débuter | Partout dans le monde
@@ -442,8 +442,8 @@ Langue : es.
 ```text
 Buceo, febrero: tengo 186 spots en mente. Aquí van tres.
   [carte] San Andrés, Archipiélago de San Andrés, Colombia (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 27 °C de media
-  [carte] Akumal, Quintana Roo, México (Snorkel, Buceo) : Buceo: lo mejor en febrero ; Agua a 26 °C de media
-  [carte] Diani Beach, Costa sur, Kenia (Kitesurf, Snorkel, Buceo) : Buceo: lo mejor en febrero ; Agua a 28 °C de media
+  [carte] Akumal, Quintana Roo, México (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 26 °C de media
+  [carte] Diani Beach, Costa sur, Kenia (Buceo, Kitesurf, Snorkel) : Buceo: lo mejor en febrero ; Agua a 28 °C de media
   (Referencia calculada con medias de varios años, nunca una previsión.)
   [suggestions] Más ideas | ¿Y en marzo? | Para empezar | Agua caliente
 ```
@@ -1014,7 +1014,7 @@ Langue : en. Suite de : « Tell me about Nazaré », puis « is it dangerous? »
 ```text
 Diving, Egypt: I have 10 spots in mind. Here are three.
   [carte] Elphinstone Reef, Marsa Alam, Egypt (Expert, Diving)
-  [carte] Sha’ab Samadai, Marsa Alam, Egypt (Intermediate, Snorkelling, Diving)
+  [carte] Sha’ab Samadai, Marsa Alam, Egypt (Intermediate, Diving, Snorkelling)
   [carte] Sha’ab Abu Nuhas, Red Sea, Egypt (Diving)
   [suggestions] More ideas | And in January? | For beginners | Anywhere in the world
 ```
@@ -1028,7 +1028,7 @@ Langue : en. Suite de : « where is warm in February? ». Avant : « février, e
 ```text
 Swimming, with family, Spain: 9 spots in the catalogue. Start with these three.
   [carte] Es Trenc, Majorca, Balearic Islands, Spain (Beginner, Swimming)
-  [carte] Cala Sant Vicenç, Pollença, Mallorca, Balearic Islands, Spain (Beginner, Snorkelling, Swimming)
+  [carte] Cala Sant Vicenç, Pollença, Mallorca, Balearic Islands, Spain (Beginner, Swimming, Snorkelling)
   [carte] Playa de Mónsul, Cabo de Gata, Andalusia, Spain (Beginner, Swimming, Snorkelling)
   (For a family outing, I keep the beginner spots with the lowest estimated danger.)
   [suggestions] More ideas | And in January? | Anywhere in the world
