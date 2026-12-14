@@ -66,12 +66,13 @@ Lien de la fiche : https://apps.apple.com/fr/app/ocean-buddy/id6811870966
 
 ## 6. Ce qui est déjà prêt dans le site
 
-- Une page par spot (`spot/<id>/`), avec titre et description uniques, données structurées et lien vers l'App Store.
+- Une page par spot (`spot/<id>/`), avec titre et description uniques, données structurées et lien vers l'App Store. Depuis le 14 décembre 2026, elle montre aussi la saison de chaque sport (la frise de l'app, sur douze mois), le tableau des moyennes mois par mois et les aéroports proches.
 - Des pages d'index par continent et par pays (`spots/`).
+- Les mêmes pages en anglais (`en/`) et en espagnol (`es/`), reliées entre elles (hreflang), et les pages « Où partir quand » : un sport, un mois, les spots alors en saison (`quand-partir/surf/janvier/`, `en/when-to-go/surfing/january/`, `es/cuando-ir/surf/enero/`). Ces pages sont fabriquées au moment de la construction du site (`docs/catalog-maintenance.md`, « Pages publiques »).
 - `sitemap.xml` et `robots.txt`. Attention : sous `github.io/Ocean-Buddy/`, Google ne lit que le `robots.txt` placé à la racine de l'hôte (qui appartient à un autre dépôt), donc ce fichier est ignoré et le sitemap n'est PAS annoncé automatiquement. Il faut le soumettre à la main dans Search Console et Bing (étape 6). Le `robots.txt` ne prendra effet qu'avec un domaine personnalisé à la racine.
 - Une bannière Smart App Banner pour les visiteurs iPhone.
-- Contrôle automatique : `node scripts/check-seo.mjs` (ou `node --test tests/seo-site.test.js`). Il vérifie les 718 pages, le sitemap, les liens, les chemins relatifs, les données structurées et l'absence de texte caché ou de fausse note.
-- `scripts/build-static.cjs` (build Cloudflare) copie aussi les pages et le sitemap.
+- Contrôle automatique : `node scripts/check-seo.mjs` (ou `node --test tests/seo-site.test.js tests/seo-langues.test.js`). Il vérifie toutes les pages dans les trois langues, le sitemap, les liens, les chemins relatifs, les hreflang, les données structurées, l'absence de texte caché ou de fausse note, et qu'aucune phrase française ne reste sur une page anglaise ou espagnole.
+- `scripts/build-static.cjs` (build Cloudflare) copie le jeu français commité, puis génère le site complet par-dessus (`build-seo.cjs --all`).
 
 ## 7. Vérifier que ça marche
 

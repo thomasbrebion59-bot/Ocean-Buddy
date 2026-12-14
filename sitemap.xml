@@ -877,16 +877,13 @@
   <url><loc>https://oceanbuddy.app/spots/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/fr/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/fr/france/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/fr/pyrenees-atlantiques/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/allemagne/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/autriche/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/chypre/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/croatie/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/danemark/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/eu/ecosse-uk/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/espagne/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/eu/espagne-pays-basque/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/finlande/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/grece/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/hongrie/</loc></url>
@@ -897,7 +894,6 @@
   <url><loc>https://oceanbuddy.app/spots/eu/malte/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/montenegro/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/norvege/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/eu/pays-de-galles/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/pays-bas/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/pologne/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/eu/portugal/</loc></url>
@@ -912,10 +908,10 @@
   <url><loc>https://oceanbuddy.app/spots/af/cap-vert/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/djibouti/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/egypte/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/af/france/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/gambie/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/ghana/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/kenya/</loc></url>
+  <url><loc>https://oceanbuddy.app/spots/af/la-reunion/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/liberia/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/madagascar/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/af/malawi/</loc></url>
@@ -950,7 +946,6 @@
   <url><loc>https://oceanbuddy.app/spots/as/vietnam/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/australie/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/oc/australie-occidentale/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/fidji/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/iles-cook/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/iles-salomon/</loc></url>
@@ -961,7 +956,6 @@
   <url><loc>https://oceanbuddy.app/spots/oc/papouasie-nouvelle-guinee/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/polynesie-francaise/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/samoa/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/oc/tahiti/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/tonga/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/vanuatu/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/oc/wallis-et-futuna/</loc></url>
@@ -971,19 +965,15 @@
   <url><loc>https://oceanbuddy.app/spots/na/barbade/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/belize/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/bonaire/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/na/californie-usa/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/canada/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/costa-rica/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/cuba/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/curacao/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/dominique/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/etats-unis/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/na/france/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/grenade/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/guadeloupe/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/guatemala/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/na/hawai/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/na/hawai-usa/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/honduras/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/iles-caimans/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/iles-turques-et-caiques/</loc></url>
@@ -995,14 +985,12 @@
   <url><loc>https://oceanbuddy.app/spots/na/nicaragua/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/panama/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/porto-rico/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/na/rep-dominicaine/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/republique-dominicaine/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/saint-barthelemy/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/saint-martin/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/saint-vincent-et-les-grenadines/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/sainte-lucie/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/na/salvador/</loc></url>
-  <url><loc>https://oceanbuddy.app/spots/na/usa/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/sa/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/sa/argentine/</loc></url>
   <url><loc>https://oceanbuddy.app/spots/sa/bresil/</loc></url>
