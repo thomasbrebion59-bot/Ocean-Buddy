@@ -249,6 +249,35 @@ carnet des 873 spots, soit 2,8 Mo de JavaScript (0,8 Mo compressé) pour n'en li
 - Ce que cela change hors connexion sur le site : avant, une fiche ouverte mettait en cache les données de tous les
   spots ; maintenant, seulement celles des pays déjà ouverts. L'app iPhone embarque tous les lots.
 
+## Fait dans la nuit du 14 au 15 décembre : « Ton année d’océan », le bilan de fin d’année (branche `annee-ocean`, pas en ligne)
+
+Idée tirée de l’étude des grandes apps (bilans de fin d’année de Spotify, Strava, Polarsteps) : du 10 décembre au
+15 janvier, une bannière en tête de l’onglet Voyages ouvre six à huit cartes plein écran, qu’on passe d’un toucher ou
+d’un glissement, puis une image à partager. Tout est calculé sur l’appareil, à partir du carnet de la personne ; rien
+n’est envoyé, rien n’est inventé.
+
+- **Fichiers** : `annee-model.js` (calcul pur, testé), `annee.js` (écran et image), `annee.css`. Ils sont chargés à la
+  demande par `trips.js` (`YEAR_V`, tenu à jour par `version-assets.py`), seulement pendant la fenêtre : aucun coût le
+  reste de l’année. Comme ils ne sont pas dans `index.html`, ils sont nommés à la main dans `scripts/build-static.cjs`
+  (site) **et** `scripts/build-mobile.cjs` (app iPhone et mise à jour à distance) ; `tests/annee.test.js` le vérifie.
+- **Cartes** (`OceanYearModel.cards`) : couverture, chiffres du carnet, sport de l’année, spot de l’année, mois le plus
+  actif, voyages, « Et maintenant ? » (favoris dans leur meilleure période le mois prochain), image à garder. Une carte
+  n’apparaît que si le carnet permet de l’affirmer ; à égalité, l’écran le dit (« Un de tes spots de l’année », « à
+  égalité avec… »). Jamais de classement des spots, jamais de comparaison avec d’autres personnes.
+- **Trois gabarits** : photo d’un spot du carnet et feuille crème ; mosaïque des spots visités ; pleine couleur avec
+  Poulpy dans la tenue du sport. Les photos sont celles du catalogue, choisies par taille (`backdrops`, option `pixels`).
+- **Image partagée** (1080 × 1350, dessinée dans un canevas) : photo du spot de l’année avec le crédit de son auteur et
+  sa licence, les trois chiffres, le sport et le spot. L’aperçu de la dernière carte est l’image elle-même. Sur iPhone,
+  le fichier écrit pour la feuille de partage est supprimé à la fermeture.
+- **Mouvement** : la carte suivante glisse par-dessus l’ancienne (`oy-push`, `oy-away`), les chiffres comptent en
+  entrant, la photo dérive lentement ; `transform` et `opacity` seulement, tout coupé avec « réduire les animations ».
+- **Accessibilité** : les deux boutons de navigation précèdent les cartes, le focus arrive sur « Carte suivante », chaque
+  carte est annoncée avec son titre et ses chiffres, les flèches du clavier et Échap fonctionnent, les graphiques ont un
+  texte de remplacement.
+- Pièges : l’extracteur de traductions prend tout littéral qui ressemble à une phrase (éviter les attributs HTML avec
+  une espace dans une chaîne à part) ; les libellés seuls (« sessions ») sont tirés des phrases déjà traduites
+  (`unit('{0} sessions')`) ; `annee.css` est sous le test `cream-tokens` (aucune couleur en dur).
+
 ## État en ligne au 14 décembre au soir
 
 - Site (Cloudflare Pages, https://oceanbuddy.app/ et https://ocean-buddy.pages.dev/) : déployé depuis `motion-plus`

@@ -177,7 +177,8 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(trips, /const yearOpen=\(\)=>\{const d=new Date\(\),m=d\.getMonth\(\),day=d\.getDate\(\);return m===11&&day>=10\|\|m===0&&day<=15;\};/);
   assert.match(trips, /if\(!t&&yearOpen\(\)&&!window\.OceanYear\)loadYear\(\)/);
   assert.ok(!/src="annee[^"]*\.js/.test(read('index.html')), 'rien n’est chargé au démarrage');
-  assert.match(read('scripts/build-static.cjs'), /'annee-model\.js','annee\.js'/);
+  /* Chargés à la demande, donc absents d’index.html : ils doivent être nommés dans le paquet du site ET dans celui de l’app. */
+  for (const f of ['scripts/build-static.cjs', 'scripts/build-mobile.cjs']) assert.match(read(f), /'annee-model\.js','annee\.js'/, f);
   assert.ok(css.startsWith('/* @creme-tokens */'));
   const sizes = [...css.matchAll(/font:(?:\d{3} )?(?:clamp\()?([\d.]+)px/g)].map(m => +m[1]);
   assert.ok(sizes.length > 30 && Math.min(...sizes) >= 12, 'plus petit texte : ' + Math.min(...sizes) + ' px');
