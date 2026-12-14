@@ -154,7 +154,7 @@ body .omap .omap-status.is-error{background:var(--t-card);color:var(--t-deep)}
 .omap-empty[hidden]{display:none}.omap-empty b{display:block;font:800 16px var(--body);color:var(--t-deep)}.omap-empty p{margin:6px 0 0}
 
 /* ---------- Mobile : carte plein cadre, filtres flottants, liste en tiroir ---------- */
-@media(max-width:759px){
+@media(max-width:959px){
   .ocean-v2 #spotMapWrap.omap{display:block;border-radius:18px;margin-top:4px}
   .omap .omap-stage{position:absolute;inset:0}
   .omap-stage .omap-filters{position:absolute;z-index:4;top:10px;left:0;right:0;padding:0 10px;pointer-events:none}
@@ -199,7 +199,7 @@ body .omap .omap-status.is-error{background:var(--t-card);color:var(--t-deep)}
   body.explore-immersive .omap-stage .omap-acts{flex:1 1 100%;margin-right:52px}
 }
 @media(max-width:379px){.omap-sheet-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.omap-sheet-toggle{width:40px;padding:0;justify-content:center}.omap-title{font-size:14px}}
-@media(min-width:760px) and (max-width:1100px){.ocean-v2 #spotMapWrap.omap{grid-template-columns:300px minmax(0,1fr)}}
+@media(min-width:960px) and (max-width:1100px){.ocean-v2 #spotMapWrap.omap{grid-template-columns:300px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.omap-selected span,.omap-selected::before,.omap-user::after,.omap-card,.omap-panel{animation:none!important;transition:none!important}}
 .reduce-motion .omap-selected span,.reduce-motion .omap-selected::before,.reduce-motion .omap-user::after,.reduce-motion .omap-card{animation:none!important}
 
@@ -238,7 +238,7 @@ body.reduce-motion .omap .omap-card.is-landing{animation:omap-fade .3s ease-out 
 .omap-credit{position:absolute;z-index:2;inset-inline-end:12px;bottom:8px;margin:0;font:500 10px var(--body);color:color-mix(in srgb,var(--t-on-main) 50%,transparent);pointer-events:none;opacity:0;transition:opacity .3s}
 .omap.is-planet .omap-credit{opacity:1}
 .omap-status.is-soft{top:auto;bottom:24px;transform:translateX(-50%);background:color-mix(in srgb,var(--t-scrim) 90%,transparent);color:var(--t-on-main)}
-@media(max-width:759px){.omap-credit{bottom:70px}.omap.has-card .omap-credit{visibility:hidden}.omap-status.is-soft{bottom:84px}}
+@media(max-width:959px){.omap-credit{bottom:70px}.omap.has-card .omap-credit{visibility:hidden}.omap-status.is-soft{bottom:84px}}
 @media(prefers-reduced-motion:reduce){.omap .omap-globe{transition:none}}
 
 /* ---------- Petites cartes : fiche du spot, voyage ---------- */
@@ -312,3 +312,10 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
 /* Panneau ordinateur : les activités passent sur leur propre ligne (plus de colonne étroite coupée par le bord du panneau). */
 .omap-panel .omap-acts{flex:1 1 100%;min-width:0}
 .omap-panel .omap-acts button{max-width:100%}
+
+/* Feuille ouverte sur la liste des régions (téléphone et tablette, 14 déc. 2026) : la rangée de cartes des mêmes
+   régions faisait doublon juste dessous et cachait la dernière ligne. Elle reste quand la feuille est fermée (c'est
+   alors le seul accès aux régions) et quand la liste montre des spots. */
+@media(max-width:959px){
+  .omap.sheet-open .omap-panel:has(#omapList>.omap-regions) .ex-regions{display:none}
+}

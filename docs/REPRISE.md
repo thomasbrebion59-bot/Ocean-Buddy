@@ -112,6 +112,13 @@ temps nommée dont `timeline` vaut `null`.
   `ui-accueil.css` : la première colonne devient `display:contents`, l'ordre du document ne change pas).
 - Onglet « Le coin » sur ordinateur : la carte « Ici, on vit comme ça » prend toute la largeur, photo à gauche.
 
+## Fait le 14 décembre : Explorer sur tablette
+
+- La coque passe en mode téléphone jusqu'à 959 px, la carte gardait son panneau d'ordinateur dès 760 px : sur une
+  tablette tenue droite, le panneau glissait sous la barre du haut et la planète restait petite. Même seuil partout
+  maintenant (`ocean-map.css`, `mobile()` dans `ocean-map.js`), test `tests/carte-tablette.test.js`.
+- Feuille ouverte sur la liste des régions : la rangée de cartes des mêmes régions, en doublon, s'efface.
+
 ## Fait le 14 décembre : cinq photos pour quatre pays qui n'en avaient pas
 
 - Chuuk (épave du Fujikawa Maru), Yap, Munseom (Corée du Sud), Velika Plaža (Monténégro), Arta Plage (Djibouti) :

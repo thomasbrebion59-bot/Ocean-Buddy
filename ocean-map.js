@@ -75,7 +75,9 @@
   const levelOf=s=>['debutant','intermediaire','expert'].includes(s.level)?s.level:'variable';
   const regionsMode=()=>spotWorld==='all'&&!spotCountry&&!currentSearch&&!favOnly;
   const mapVisible=()=>$('#mapView')?.style.display!=='none';
-  const mobile=()=>matchMedia('(max-width:759px)').matches;
+  /* 959 px : le même seuil que la coque de l’app (app-shell.css). Entre 760 et 959 px, la carte gardait son panneau
+     d’ordinateur sous la barre du téléphone : panneau coupé, planète petite (14 déc. 2026). */
+  const mobile=()=>matchMedia('(max-width:959px)').matches;
   /* Sur un écran en hauteur, le globe montre le monde lisiblement ; en largeur, le planisphère montre tout. */
   const globe=()=>matchMedia('(max-aspect-ratio:1/1)').matches;
 
