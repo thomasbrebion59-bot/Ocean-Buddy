@@ -389,7 +389,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(css, /\.oy\.opening \.oy-card\.on>\.oy-body\{animation:oy-rise /); assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,100%,0\)\}/);
   assert.match(js, /const from=!still\(\)&&at<=0\?launch\(R\):null;/); assert.match(js, /outer\.push\(\{offset:t,transform:`translate\(/); assert.match(js, /inner\.push\(\{offset:t,transform:`translate\(/);
   assert.match(js, /im\.dataset\.id!==R\.back\.cover\)return null;/, 'seulement si la bannière montre bien la photo de la couverture');
-  assert.match(css, /@media \(min-width:760px\)\{[^]*\.oy\{background:color-mix\(in srgb,var\(--t-deep\) 90%,transparent\)\}/, 'grand écran : la page ne se lit plus derrière la carte');
+  assert.match(css, /@media \(min-width:760px\)\{[^]*\.oy\{background:color-mix\(in srgb,var\(--t-deep\) 94%,transparent\)\}/, 'grand écran : la page ne se lit plus derrière la carte');
   assert.match(css, /\.oy\.closing\{animation:oy-shut \.18s /); assert.match(js, /if\(still\(\)\)\{shut\(\);return;\}/);
   assert.match(css, /body\.reduce-motion \.oy \*,body\.reduce-motion \.oy-entry \*,body\.reduce-motion \.oy\{animation:none!important/);
   assert.match(css, /\.oy-card\.on \.oy-split\{animation:oy-wide \.45s \.2s /);

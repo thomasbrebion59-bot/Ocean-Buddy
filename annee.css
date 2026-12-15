@@ -369,14 +369,14 @@ body.reduce-motion .oy-card::after{animation:none!important;transition:none!impo
 
 /* ---------- Tablette et ordinateur : la carte garde la taille d’un téléphone, flèches de part et d’autre ---------- */
 @media (min-width:760px){
-  /* Sur grand écran, l’app derrière est couverte d’un voile pétrole à 90 % et floutée : on ne la lit plus, elle ne dispute
+  /* Sur grand écran, l’app derrière est couverte d’un voile pétrole à 94 % et floutée : on ne la lit plus, elle ne dispute
      plus le regard à la carte. Liseré clair autour de la carte : une carte sombre (la dernière) ne se fond pas dans le fond. */
-  .oy{background:color-mix(in srgb,var(--t-deep) 90%,transparent)}
+  .oy{background:color-mix(in srgb,var(--t-deep) 94%,transparent)}
   /* La photo de la bannière part de la page : la scène ne la coupe pas pendant l’ouverture. */
   .oy.opening .oy-stage{overflow:visible}
   .oy.flying .oy-c-cover .oy-bg{border-radius:32px}
   .phone{transition:filter .25s cubic-bezier(.22,.8,.3,1)}
-  html.oy-open .phone{filter:blur(5px)}
+  html.oy-open .phone{filter:blur(8px)}
   html.oy-open:has(.oy.closing) .phone{filter:none}
   body.reduce-motion .phone{transition:none}
   .oy-stage{inset:auto;top:50%;left:50%;width:430px;height:min(880px,calc(100dvh - 48px));transform:translate(-50%,-50%);border-radius:32px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 30%,transparent),0 30px 90px color-mix(in srgb,var(--t-shadow) 60%,transparent)}

@@ -192,7 +192,7 @@
       <p class="oy-eyebrow oy-in">${esc(tr('Et maintenant ?'))}</p>
       <h2 class="${big(m)} oy-in">${esc(cap(m))}</h2>
       <p class="oy-lead oy-in">${esc(list.length>1?tr('En {0}, {1} de tes favoris sont dans leur meilleure période.',m,list.length):tr('En {0}, un de tes favoris est dans sa meilleure période.',m))}</p>
-      <div class="oy-tiles oy-n${shown.length} oy-in">${shown.map(n=>`<button type="button" data-oy="spot" data-id="${esc(n.id)}">${!bare.has(n.id)&&photo(n.id,960)?`<img src="${esc(photo(n.id,960))}"${srcset(n.id)} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(String(n.spot.name).split(' — ')[0])}</b><small>${esc([tr('{0} en {1}',sportName(season(n)),m),n.spot.country?tr(n.spot.country):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button>`).join('')}</div>
+      <div class="oy-tiles oy-n${shown.length} oy-in">${shown.map(n=>`<button type="button" data-oy="spot" data-id="${esc(n.id)}">${!bare.has(n.id)&&photo(n.id,960)?`<img src="${esc(photo(n.id,960))}"${srcset(n.id)} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(String(n.spot.name).split(' — ')[0])}</b><small>${esc([tr('{0} en {1}',sportName(season(n)),m),n.spot.country?tr(n.spot.country):''].filter(Boolean).join('\u00a0· '))}</small></span>${ARROW}</button>`).join('')}</div>
       ${rest>0?`<button type="button" class="oy-more-link oy-in" data-oy="favs">${esc(tr('et {0} autres favoris',rest))}${ARROW}</button>`:''}</div>`;},
     share:S=>{
       const cells=CELLS(S),send=canFiles()?[SHARE,tr('Partager mon année')]:[SAVE,tr('Enregistrer l’image')];
