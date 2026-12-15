@@ -69,7 +69,7 @@
       730 px (carte sur une ligne). Sous 640 px de haut, elle défile.
    Textes de 13 px au moins, cibles de 40 px au moins. Téléphone et tablette (moins de 960 px) : rien ne change. */
 @media(min-width:960px){
-  html body.ocean-v2 .app-chrome{position:fixed;z-index:30;top:16px;left:calc(var(--sidebar) + var(--gutter));right:var(--gutter);height:44px;margin:0;padding:0;
+  html body.ocean-v2 .app-chrome{position:fixed;z-index:30;top:16px;left:calc(var(--sidebar) + var(--gutter) + max(0px,(100vw - var(--sidebar) - 2 * var(--gutter) - 1440px) / 2));right:var(--gutter);height:44px;margin:0;padding:0;
     display:flex;align-items:center;gap:12px;border:0;background:none;box-shadow:none;pointer-events:none}
   html body.ocean-v2 .app-chrome>*{pointer-events:auto}
   html body.ocean-v2 .app-chrome>:is(.chrome-title,.chrome-search,.chrome-user){display:none}
@@ -78,11 +78,17 @@
   html body.ocean-v2 .app-chrome>.app-back{height:44px;min-height:44px;padding:0 16px 0 12px;gap:8px;border:1px solid var(--t-line);border-radius:999px;background:var(--t-card);
     color:var(--t-main);font:700 14px/1 var(--body);box-shadow:0 8px 20px -12px color-mix(in srgb,var(--t-shadow) 55%,transparent)}
   html body.ocean-v2 .app-chrome>.app-back[hidden]{display:none}
+  /* Jury n° 3 : fiche défilée, « Retour » passait sur le titre ; il a maintenant sa bande à lui (fond de page). */
+  html body.ocean-v2.is-scrolled[data-screen=detail] .app-chrome::before{content:"";position:fixed;z-index:-1;top:0;left:var(--sidebar);right:0;height:76px;pointer-events:none;
+    background:color-mix(in srgb,var(--t-page) 94%,transparent);box-shadow:0 10px 18px -16px color-mix(in srgb,var(--t-shadow) 45%,transparent)}
   html body.ocean-v2 .app-chrome>.app-back:hover{background:var(--t-tint);border-color:var(--t-main)}
   /* Le premier bloc d’un écran n’ajoute pas de marge haute (la coque donne déjà 24 px, 72 sous « Retour »). L’accueil garde
      la marge de 8 px de son héros jusqu’au lot B (32 px du haut). */
   html body.ocean-v2 #spots>.exl-head,html body.ocean-v2 #trips .tv-h1,html body.ocean-v2 #detail>#detailHero{margin-top:0}
   html body.ocean-v2 #community{padding-top:0}
+  /* Jury n° 3 : Pays, Découverte et Profil finissaient 76 px au-dessus du bas (32 px de l’écran + 44 px de la zone de
+     défilement), l’accueil 44 px : même marge basse partout. */
+  html body.ocean-v2 :is(#pays,#decouverte,#profile){padding-bottom:0}
 
   html body.ocean-v2 .nav{gap:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;--sb-row:52px;--sb-over:24px}
   html body.ocean-v2 .nav::-webkit-scrollbar{display:none}

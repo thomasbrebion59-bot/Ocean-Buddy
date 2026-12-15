@@ -72,14 +72,19 @@
   };
   identity();new MutationObserver(identity).observe($('#xpText'),{childList:true,characterData:true,subtree:true});
   new MutationObserver(identity).observe($('#profName'),{childList:true,characterData:true,subtree:true});
+  let fromTab=null;
   window.addEventListener('ocean:navigate',event=>{
     const page=event.detail,pl=$('#pageLabel');
     /* Pays : libellé déjà dans la langue, hors traduction ; les autres pages repassent par le dictionnaire. */
     if(page==='pays'||page==='decouverte'){pl.setAttribute('translate','no');pl.setAttribute('data-no-i18n','');}else{pl.removeAttribute('translate');pl.removeAttribute('data-no-i18n');}
     pl.textContent=labels[page]||'Accueil';
+    /* Jury n° 3 : une fiche ouverte depuis Découverte (ou l’accueil, Pays, Voyages) gardait « Explorer » allumé ; elle garde
+       l’onglet d’où l’on vient (Explorer seulement en entrée directe). */
+    const tab=page==='detail'?(fromTab||'spots'):typeof tabOf==='function'?tabOf(page):page;
+    if(page!=='detail')fromTab=['home','spots','pays','decouverte','trips'].includes(tab)?tab:null;
     nav.querySelectorAll('[data-s]').forEach(button=>{
       /* Jeu et Défis : écrans rattachés au Profil, qui reste l’entrée active (tabOf, app.js). */
-      const selected=button.dataset.s===(page==='detail'?'spots':typeof tabOf==='function'?tabOf(page):page);
+      const selected=button.dataset.s===tab;
       if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
     });
     /* Ligne du profil : même fond actif que les entrées sur le Profil, le Jeu et les Défis (tabOf, app.js). */

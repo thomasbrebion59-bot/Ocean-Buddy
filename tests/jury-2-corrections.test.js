@@ -29,14 +29,15 @@ test('Pays : les premiers pays du continent en double largeur, jamais plus de de
   assert.ok(fn.length > 0);
   assert.match(fn, /el\.style\.gridColumn='span'\+' '\+2;/);
   assert.ok(!/base\+\(i<extra/.test(fn), 'plus de carte étirée sur toute la rangée');
-  assert.match(fn, /if\(cols-pos>=2&&need>0\)/, 'une carte large ne commence jamais sur la dernière colonne');
+  assert.match(fn, /if\(cols-pos>=2&&inRow<cap\)/, 'une carte large ne commence jamais sur la dernière colonne');
+  assert.match(fn, /plan\(Math\.max\(1,Math\.floor\(cols\/3\)\)\)/, 'jury n° 3 : au plus un tiers des colonnes élargies par rangée');
   assert.match(fn, /im\.sizes=w2\+'px'/, 'la photo suit la largeur de la carte');
 });
 
 test('crédit des photos : pastille au survol (accueil, Pays), sous la grande photo d’Explorer', () => {
   const feed = read('home-feed.js'), cult = read('cultures.js'), map = read('ocean-map.js'), css = read('ui-v2.css');
   for (const src of [feed, cult]) assert.match(src, /<span class="ph-credit" aria-hidden="true">\$\{esc\(`Photo : \$\{who\}`\)\}<\/span>/);
-  assert.equal((feed.match(/\$\{creditS\((s|cov)\.id\)\}/g) || []).length, 3, 'mois, pays, envies');
+  assert.equal((feed.match(/\$\{creditS\((s|cov)\.id\)\}/g) || []).length, 4, 'mois, pays, envies, saison de vent (jury n° 3)');
   assert.equal((cult.match(/\$\{creditS\(cv\.s\.id\)\}/g) || []).length, 2, 'carte pays et grande carte de saison');
   assert.match(map, /<img class="omap-card-photo"[^`]*\$\{cardCredit\(s\)\}/);
   assert.match(css, /\.ocean-v2 :is\(\.ac-card,\.ac-pays,\.pays-card,\.pays-big\):is\(:hover,:focus-visible\)>\.ph-credit\{opacity:1;transform:none\}/);

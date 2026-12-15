@@ -309,12 +309,12 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cg-strip{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:2px}
 .cg-strip>span{display:grid;gap:3px;justify-items:center}
 .cg-strip i,.cg-legend i{display:block;width:100%;height:10px;border-radius:3px;background:color-mix(in srgb,var(--t-ink) 7%,transparent)}
-.cg-strip small{font:700 11px/1 var(--body);color:var(--t-ink2)}
+.cg-strip small{font:700 13px/1 var(--body);color:var(--t-ink2)}
 .cg-strip .is-low i,.cg-legend .is-low{background:color-mix(in srgb,var(--t-ink) 14%,transparent)}
 .cg-strip .is-good i,.cg-legend .is-good{background:var(--g-soft)}
 .cg-strip .is-best i,.cg-legend .is-best{background:var(--g-main)}
 .cg-strip .is-best small{color:var(--t-ink)}
-.cg-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 0;font:600 12px/1.2 var(--body);color:var(--t-ink2)}
+.cg-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 0;font:600 13px/1.2 var(--body);color:var(--t-ink2)}
 .cg-legend span{display:inline-flex;align-items:center;gap:5px}
 .cg-legend i{display:inline-block;width:12px;height:8px;border-radius:2px}
 .cg-months.is-none .cg-legend{visibility:hidden}
@@ -463,6 +463,25 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cg-sub-art{width:min(62vw,240px);aspect-ratio:1;overflow:hidden;border-radius:24px;background:color-mix(in srgb,var(--t-tint) 60%,var(--t-card))}
 .cg-sub-art img{display:block;width:100%;height:100%;object-fit:cover}
 .cg-sub-text{margin:0;font:500 16px/1.5 var(--body);color:var(--t-ink)}
+/* Même casse que le panneau de Découverte sur ordinateur (« « Bonjour » en créole… »). */
+.cg-sub-text::first-letter{text-transform:uppercase}
+/* Page d’une carte de culture (jury n° 3) : photo du pays en 16/9 pleine largeur, vignette de 56 px, « Voir le pays »,
+   puis « À découvrir aussi » en deux colonnes. */
+.cg-sub-photo.cg-cult-photo{position:relative;height:auto;aspect-ratio:16/9;max-height:none}
+.cg-cult-credit{position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);box-sizing:border-box;padding:3px 9px;border-radius:999px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  background:color-mix(in srgb,var(--t-scrim) 62%,transparent);color:var(--t-on-main);font:600 13px/1.3 var(--body)}
+.cg-cultpage.has-photo{grid-template-columns:56px minmax(0,1fr);column-gap:12px;align-items:center}
+.cg-cultpage.has-photo>.cg-sub-art{grid-row:1;width:56px;border-radius:14px}
+.cg-cultpage.has-photo>.cult-label{grid-row:1;grid-column:2}
+.cg-cultpage.has-photo>:not(.cg-sub-art):not(.cult-label){grid-column:1/-1}
+.cg-cultpage>.cg-cult-go{justify-self:start;margin-top:6px}
+.cg-cult-more{margin-top:28px}
+.cg-cult-h3{margin:0 0 10px;font:700 16px/1.3 var(--body);color:var(--t-ink)}
+.cg-cult-others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cg-cult-other{display:grid;align-content:start;gap:3px;min-height:64px;margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--t-tint);box-shadow:inset 0 0 0 1px var(--t-line);text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cg-cult-other>small{font:600 13px/1.25 var(--body);color:var(--t-ink2)}
+.cg-cult-other>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 16px/1.2 var(--display);color:var(--t-main)}
+.cg-cult-other:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
 .cg-when-big{display:flex;align-items:center;gap:8px;margin:0;font:750 16px/1.3 var(--body);color:var(--t-ink)}
 .cg-when-big .cg-ic{margin:0}
 /* Pays sans photo dans la liste : fond clair et pictogramme du sport, jamais une case grise vide (revue, défaut 13). */
@@ -597,6 +616,9 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   .pays-rail{padding-bottom:26px;margin-bottom:-14px}
 }
 @media(min-width:960px) and (max-width:1199px){.pays-rail{grid-auto-columns:calc((100% - 28px)/3)}}
+/* Jury n° 3 : à 960 px, « Amérique du Sud » passait seul sur une deuxième ligne ; les filtres restent sur une ligne qui
+   défile, comme sur téléphone. */
+@media(min-width:960px) and (max-width:1279px){.pays-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}}
 @media(min-width:1628px){.pays-rail{grid-auto-columns:calc((100% - 56px)/5)}}
 @media(prefers-reduced-motion:reduce){:is(.pays-big,.pays-card){transition:none}:is(.pays-big,.pays-card):active{transform:none}}
 .reduce-motion :is(.pays-big,.pays-card){transition:none}
@@ -625,3 +647,25 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   .cult-body :is(.cg-card,.cg-cult,.cult-spot):hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px color-mix(in srgb,var(--t-shadow) 75%,transparent)}
 }
 @media(min-width:960px) and (prefers-reduced-motion:reduce){.cult-body :is(.cg-card,.cg-cult,.cult-spot){transition:none}.cult-body :is(.cg-card,.cg-cult,.cult-spot):hover{transform:none}}
+
+/* Jury n° 3 (15 déc.) : la page d’un sport (« Le surf en France ») gardait sa mise en page de téléphone sur toute la
+   largeur (lignes de 200 signes, marges de 16 px, rangée « Nos spots » coupée au bord). En grand écran, elle prend la
+   colonne de la page du pays (1064 px utiles, centrée), le texte s’arrête à 70 signes environ, la photo s’arrondit dans
+   la colonne et « Nos spots » passe en grille de cinq, comme « Les spots du pays ». */
+@media(min-width:960px){
+  .cg-subscroll{padding-inline:28px}
+  .cg-subpage .cg-subscroll>.cg-sport{max-width:1064px;margin-inline:auto}
+  .cg-subscroll>.cg-sub-photo.cg-cult-photo{margin:0 auto 6px;border-radius:var(--as-r-l,22px)}
+  .cg-subscroll>.cg-sport>.cg-sub-photo{margin:0 0 6px;height:clamp(220px,34vh,320px);border-radius:var(--as-r-l,22px)}
+  .cg-subpage .cg-sport :is(.cg-story,.cg-tips){max-width:70ch}
+  .cg-subpage .cg-sport .cult-spots-rail{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;overflow:visible;scroll-snap-type:none;margin:0;padding:0}
+  .cg-subpage .cg-sport .cult-spots-rail .cult-spot{max-width:none;width:100%}
+}
+/* Jury n° 3 : textes sous 13 px relevés en grand écran (pastille « 98 spots », sous-titre « Tour du monde » du compteur,
+   sports des cartes de spot et crédit de la page d’un pays). */
+@media(min-width:960px){
+  .pays-n{height:28px;font-size:13px}
+  .pays-tour small{font-size:13px}
+  .cult-spot small{font-size:13px}
+  .cult-hero .cult-photo-of{font-size:13px}
+}

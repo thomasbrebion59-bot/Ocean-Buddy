@@ -1848,3 +1848,24 @@ body.reduce-motion #detail .sa-card{transition:none}
   #detail .gl-coin-tx>.fx-title{font-size:calc(var(--fiche-title,22px) * 1.18)}
   #detail .gl-coin-tx>.gl-vibe{font-size:var(--fiche-text);line-height:1.55;max-width:52ch}
 }
+
+/* ================= Jury n° 3 (15 déc. 2026) : fiche en grand écran =================
+   1. Même colonne que les autres écrans (1440 px au plus, centrée) : à 1920 la fiche faisait 1240 px, décalée de 194 px
+      de son « Retour ». « Retour » se pose sur le bord gauche de cette colonne (ui-nav.css).
+   2. Plus de bande vide sous « Ajouter à un voyage » : l’accueil de la fiche n’a pas de barre du spot (actions dans la
+      page), la place qui lui était réservée (128 px) est rendue ; les pages (Sécurité, Préparer…) la gardent.
+   3. Aucun texte sous 13 px dans le héros : le sur-titre en capitales espacées (8 px, il répétait le lieu) est masqué
+      comme sur téléphone ; lieu, pastilles, crédit, « Voir la photo » et repères des médaillons à 13 px au moins.
+   4. Le titre prend la police des titres du site (Figtree, casse normale), comme le héros de l’accueil. */
+@media(min-width:960px){
+  html body.ocean-v2 #detail{max-width:1440px}
+  html body.ocean-v2[data-screen=detail]:not(.fx-paged) #detail{padding-bottom:0}
+  html body.ocean-v2[data-screen=detail]:not(.fx-paged) .spot-bar{display:none}
+  html .ocean-v2 #detail #detailHero .eyebrow{display:none}
+  html .ocean-v2 #detail #detailHero .loc,html .ocean-v2 #detail #detailHero .loc *{font-size:15px}
+  html .ocean-v2 #detail #detailHero :is(.dfact,.dfact .dfl,.dfact *){font-size:13.5px}
+  html .ocean-v2 #detail #detailHero .hero-credit{font-size:13px;line-height:1.4}
+  html .ocean-v2 #detail #detailHero :is(.hero-more,.hero-more *){font-size:13px}
+  html .ocean-v2 #detail .px-hint{font-size:13px}
+  html .ocean-v2 #detail #detailHero h2{font-family:var(--display);font-weight:800;text-transform:none;letter-spacing:-.025em;line-height:1.02;font-size:clamp(44px,4.4vw,68px)}
+}

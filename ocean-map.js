@@ -443,7 +443,7 @@
      zone libre garde au moins les trois quarts de la hauteur de la scène ; la planète passe alors en partie sous le
      panneau, qui flotte dessus, au lieu d’être coincée dans les 340 px restants. */
   const wideLeft=()=>{if(document.body.classList.contains('explore-folded'))return 0;const h=wrap?.classList.contains('full')?panel:document.querySelector('#spots>.exl-head');const w=h?.offsetWidth||0;if(!w)return 0;
-    const W=stage?.clientWidth||0,H=stage?.clientHeight||0;return W&&H?Math.max(0,Math.min(w+32,Math.round(W-74-H*.75))):w+32;};
+    const W=stage?.clientWidth||0,H=stage?.clientHeight||0;if(pickRegion)return w+32;return W&&H?Math.max(0,Math.min(w+32,Math.round(W-74-H*.75))):w+32;};
   /* Hauteur de l’aperçu du spot affiché (pas celui qui attend la fin d’une plongée). */
   const cardH=()=>card&&!card.hidden&&!card.classList.contains('is-waiting')?card.offsetHeight:0;
   let topProbe=null;
@@ -946,7 +946,11 @@
          ferme et la planète prend ses nouvelles marges AVANT le cadrage. */
       if(!wide()&&sheetOpen){setSheet(false);repad();}if(mode==='map')rise();
       if(!inside.length){planet.flyTo({lat:r.at[1],lon:r.at[0],widthKm:6000});return;}
-      planet.fit(inside.map(s=>COORDS[s.id]),{maxWidthKm:WORLD_KM*.9});
+      /* Jury n° 3 : en grand écran, la région se cadre dans la zone libre entière (à droite du panneau, sans le
+         chevauchement permis pour la vue du monde, wideLeft) et n’est plus bridée à 6 300 km : l’Afrique débordait en
+         haut, en bas et sous le panneau. La région choisie n’est jamais prise pour la vue du monde (isWorld). */
+      if(wide())repad();
+      planet.fit(inside.map(s=>COORDS[s.id]),{maxWidthKm:wide()?Infinity:WORLD_KM*.9});
       return;
     }
     if(!map)return;
@@ -964,6 +968,7 @@
   /* Vue du monde : le panneau propose les grandes régions. */
   function isWorld(){
     if(!regionsMode())return false;
+    if(pickRegion&&wide())return false;
     if(planet)return mode==='globe'&&planet.view().widthKm>WORLD_KM;
     return !!map&&map.getZoom()<worldZoom();
   }
@@ -997,7 +1002,12 @@
   }
 
   /* ---------- Liste de la zone visible ---------- */
+  /* Jury n° 3 : la pastille du panneau replié disait « 774 spots » avec l’Europe à l’écran ; elle reprend le titre du
+     panneau (« Europe · 238 spots », « 12 spots dans cette zone »). */
+  const zoneLabel=()=>wide()&&!isWorld()?(panel?.querySelector('.omap-title')?.textContent||'').trim():'';
+  function syncPill(){const t=zoneLabel(),el=document.querySelector('.exl-pill .exl-pill-n,[data-exl=pill] .exl-pill-n');if(t&&el&&el.textContent!==t)el.textContent=t;}
   function updateList(){
+    setTimeout(syncPill,0);
     const onGlobe=mode==='globe'&&!!planet;
     if(!panel)return;
     const title=panel.querySelector('.omap-title'),sub=panel.querySelector('.omap-sub');
@@ -1015,23 +1025,38 @@
       /* Spots de mer d’abord, lacs et rivières ensuite (revue du 14 déc. : l’Europe s’ouvrait sur quatre lacs et rivières),
          puis du plus proche au plus loin du centre de la vue. */
       const inl=s=>typeof isInland==='function'&&isInland(s)?1:0;
-      const center=viewCenter(),inside=rows.filter(s=>regionOf(s)?.id===reg.id).map(s=>({s,d:M.distance(COORDS[s.id],center),w:inl(s)})).sort((a,b)=>a.w-b.w||a.d-b.d).map(x=>x.s),n=inside.length;
+      /* Jury n° 3 : l’ordre suivait le centre de la vue, donc la liste se retriait 1 à 4 s après un choix (le vol déplace
+         la vue) et le second clic tombait sur un autre spot. L’ordre est maintenant fixe pour la région : mer d’abord,
+         spots avec une vraie photo ensuite (Poulpy dessiné après), puis du plus proche au plus loin du centre de la région. */
+      const noPhoto=s=>typeof spotPhotoUrl==='function'&&spotPhotoUrl(s.id,480)?0:1;
+      const center={lon:reg.at[0],lat:reg.at[1]},inside=rows.filter(s=>regionOf(s)?.id===reg.id).map(s=>({s,d:M.distance(COORDS[s.id],center),w:inl(s),f:noPhoto(s)})).sort((a,b)=>a.w-b.w||a.f-b.f||a.d-b.d).map(x=>x.s),n=inside.length;
       title.innerHTML=`<span>${esc(reg.lab)}</span> · <span>${esc(total(n))}</span>`;
       sub.textContent=n?M.top(inside.map(countryOf),3).map(trCountry).join(', '):'';
       const shown=inside.slice(0,40);
       list.innerHTML=`<button type="button" class="omap-back-regions" data-omap-regions>${icon('arrow','omap-back-ic')}<span>Toutes les régions</span></button>`+(n?`<ul class="omap-items">${shown.map(item).join('')}</ul>${n>shown.length?`<p class="omap-more">${n-shown.length>1?`Et ${n-shown.length} autres spots : zoome pour les voir.`:'Et 1 autre spot : zoome pour le voir.'}</p>`:''}`:'');
+      showOn();
       return;
     }
     let visible;
     if(onGlobe){const ids=new Set(planet.visibleIds());visible=rows.filter(s=>ids.has(s.id));}
     else{const b=map.getBounds(),view={west:b.getWest(),east:b.getEast(),south:b.getSouth(),north:b.getNorth()};visible=rows.filter(s=>M.inView(COORDS[s.id].lon,COORDS[s.id].lat,view));}
     const center=viewCenter();
-    const inside=visible.map(s=>({s,d:M.distance(COORDS[s.id],center)})).sort((a,b)=>a.d-b.d).map(x=>x.s);
+    let inside=visible.map(s=>({s,d:M.distance(COORDS[s.id],center)})).sort((a,b)=>a.d-b.d).map(x=>x.s);
+    /* Vol lancé par un choix dans la liste : l’ordre d’avant est gardé (le spot choisi reste sous le curseur). */
+    if(keepOrder&&performance.now()<keepOrder.until){const at=new Map(keepOrder.ids.map((id,i)=>[id,i]));inside=inside.slice().sort((a,b)=>(at.has(a.id)?at.get(a.id):1e4)-(at.has(b.id)?at.get(b.id):1e4));}
     const n=inside.length;
     title.textContent=n>1?`${n} spots dans cette zone`:n===1?'1 spot dans cette zone':'Aucun spot dans cette zone';
     sub.textContent=n?M.top(inside.map(countryOf),3).map(trCountry).join(', '):'Dézoome ou reviens à la vue du monde.';
     const shown=inside.slice(0,40);
     list.innerHTML=n?`<ul class="omap-items">${shown.map(item).join('')}</ul>${n>shown.length?`<p class="omap-more">${n-shown.length>1?`Et ${n-shown.length} autres spots : zoome pour les voir.`:'Et 1 autre spot : zoome pour le voir.'}</p>`:''}`:`<div class="omap-none"><p>Aucun spot dans cette zone avec ces filtres.</p><button type="button" data-omap-all>Voir tous les spots</button></div>`;
+    showOn();
+  }
+  let keepOrder=null;
+  /* Le spot choisi reste en vue dans la liste (défilement de la liste seule, jamais de la page). */
+  function showOn(){
+    const b=list?.querySelector('.omap-item.is-on');if(!b)return;
+    const lr=list.getBoundingClientRect(),br=b.getBoundingClientRect();
+    if(br.top<lr.top)list.scrollTop-=lr.top-br.top+8;else if(br.bottom>lr.bottom)list.scrollTop+=br.bottom-lr.bottom+8;
   }
   function item(s){
     const acts=spotSports(s),lvl=levelOf(s);
@@ -1039,9 +1064,9 @@
   }
   function onPanelClick(e){
     const r=e.target.closest('[data-region]');if(r){zoomRegion(r.dataset.region);return;}
-    const s=e.target.closest('[data-spot]');if(s){if(!wide())setSheet(false);select(s.dataset.spot,{fly:true});return;}
+    const s=e.target.closest('[data-spot]');if(s){keepOrder={ids:[...list.querySelectorAll('.omap-item')].map(b=>b.dataset.spot),until:performance.now()+6000};if(!wide())setSheet(false);select(s.dataset.spot,{fly:true});return;}
     if(e.target.closest('[data-omap-all]')){reset();setTimeout(()=>overview(true),50);}
-    if(e.target.closest('[data-omap-regions]')){pickRegion=null;overview(true);updateList();}
+    if(e.target.closest('[data-omap-regions]')){pickRegion=null;wideRepad();overview(true);updateList();}
   }
 
   /* ---------- Aperçu du spot ---------- */
@@ -1069,6 +1094,7 @@
       else{const pt=map.project([c.lon,c.lat]),w=map.getContainer().clientWidth,h=map.getContainer().clientHeight;if(pt.x<p.left||pt.x>w-p.right||pt.y<p.top+30||pt.y>h-p.bottom)map.easeTo({center:[c.lon,c.lat],padding:p,duration:500});}
     }
     list?.querySelectorAll('.omap-item').forEach(b=>b.classList.toggle('is-on',b.dataset.spot===id));
+    showOn();
   }
   function deselect(focusMap){
     if(flight&&flight.dir>0&&flight.spot)endFlight(true);
@@ -1373,5 +1399,5 @@
   const openList=()=>{if(wide()&&!sheetOpen)setSheet(true);};
   const pickFirst=()=>{const s=rows[0];if(s&&wide())select(s.id,{fly:true});};
   const closeList=()=>{if(sheetOpen)setSheet(false);};
-  window.OceanMap={repad,wideRepad,openList,closeList,pickFirst,dropRegion,dive:id=>select(id),rise:()=>ascend(),get flying(){return !!flight;},get lastFlight(){return lastFlight;},render,fit,mini,color,revealActivity,startTerrain,closeTerrain,showUser,select,overview:()=>overview(true),region:zoomRegion,count:()=>rows.length,get map(){return map;},get globe(){return planet;}};
+  window.OceanMap={zoneLabel,repad,wideRepad,openList,closeList,pickFirst,dropRegion,dive:id=>select(id),rise:()=>ascend(),get flying(){return !!flight;},get lastFlight(){return lastFlight;},render,fit,mini,color,revealActivity,startTerrain,closeTerrain,showUser,select,overview:()=>overview(true),region:zoomRegion,count:()=>rows.length,get map(){return map;},get globe(){return planet;}};
 })();

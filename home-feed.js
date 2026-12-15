@@ -918,7 +918,7 @@
   function mineSection(){
     const m=mineData();mineIds=m.spots.map(s=>s.id);mineKey=m.kind+':'+mineIds.join();
     return `<section class="ac-sec ac-mine" data-hf="mesSpots" aria-labelledby="acMineT"${m.spots.length?'':' hidden'}>
-      <div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acMineT">Mes spots</h2><span class="ac-fresh" data-ac-fresh role="button" tabindex="0" aria-label="Rafraîchir les conditions" hidden><i aria-hidden="true"></i><span data-ac-fresh-tx data-no-i18n></span></span><button type="button" class="ui-link" data-ac-edit>Modifier</button></div>
+      <div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acMineT">Mes spots</h2><span class="ac-fresh" data-ac-fresh role="button" tabindex="0" aria-label="Rafraîchir les conditions" hidden><i aria-hidden="true"></i><span data-ac-fresh-tx data-no-i18n></span><svg class="ac-fresh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></span><button type="button" class="ui-link" data-ac-edit>Modifier</button></div>
       <div data-ac-mine-box>${mineBody(m)}</div>
     </section>`;
   }
@@ -1413,7 +1413,7 @@
     const on=new Set(Layout?.windyMonths?Layout.windyMonths(v.kite):v.kite.map((x,i)=>x>=50?i:-1));
     const name=shortName(s),mn=monthName(m),cap=lang()==='fr'&&/^[aeiouâàéèêîôû]/i.test(mn)?`des jours d’${mn} avec du vent fort`:`des jours de ${mn} avec du vent fort`;
     return `<button type="button" class="ui-card ac-wind ac-in"${rise(1)} data-spot="${esc(s.id)}" aria-label="${esc(name)}, ${esc(cName(s.country))}">
-        <span class="ac-wind-ph"><img src="${esc(p.thumb)}"${sharp(p,'420px')} alt="" loading="lazy" decoding="async"></span>
+        <span class="ac-wind-ph"><img src="${esc(p.thumb)}"${sharp(p,'420px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>${creditS(s.id)}</span>
         <span class="ac-wind-body">
           <span class="ac-wind-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${DI.wind}</svg><span>Saison de vent</span></span>
           <span class="ac-wind-row"><span class="ac-wind-name"><b translate="no" data-no-i18n>${esc(name)}</b><small translate="no" data-no-i18n>${esc(cName(s.country))}</small></span><span class="ac-wind-big"><b>${esc(num(k))}</b><i>%</i></span></span>

@@ -294,7 +294,7 @@ function spotCard(s){
       ${s.catalogNew?'<span class="catalog-new">Nouveau</span>':''}
       ${s.custom?'<span class="spot-private">Spot privé</span>':''}
       ${!photo&&!s.custom?'<span class="spot-photo-pending">Photo du lieu à vérifier</span>':''}
-      <div class="glass-name"><h3>${window.SpotName?SpotName.html(s.name):esc(s.name)}</h3><div class="gn-loc"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg> ${esc(s.loc)}</div></div>
+      <div class="glass-name"><h3>${window.SpotName?SpotName.html(s.name):esc(s.name)}</h3><div class="gn-loc"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg> ${esc(locLabel(s.loc))}</div></div>
       <span class="spot-go">Voir</span>
     </div>
     <div class="spot-info">
@@ -596,6 +596,8 @@ function spotRankCtx(){
     seasons:window.OCEAN_SEASONS||null,photo:window.OCEAN_PHOTO_SCORES||null,pos,coords:s=>COORDS[s.id]||s.coords,
     gauge:s=>{if(!RANK_GAUGE.has(s.id))RANK_GAUGE.set(s.id,dangerGauge(s).n);return RANK_GAUGE.get(s.id);}};
 }
+/* Jury n° 3 : « Saint-Barthélemy, Saint-Barthélemy » (lieu égal au pays) : la partie répétée ne s’affiche qu’une fois. */
+function locLabel(l){const p=String(l||'').split(/,\s*/);return p.filter((x,i)=>!i||x.toLowerCase()!==p[i-1].toLowerCase()).join(', ');}
 /* Traits d'union, tirets et apostrophes comptent comme des espaces, des deux côtés : « saint gilles » trouve « Saint-Gilles-Croix-de-Vie ». */
 function searchable(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-\u2010-\u2015\x27\u2019\u2018\x60\u00b4]+/g,' ').replace(/\s+/g,' ').trim();}
 function clearSpotSearch(){const i=document.getElementById('spotSearch');if(i){i.value='';i.focus();}searchSpots('');}

@@ -206,7 +206,7 @@ test('aucun texte en dur hors de la chaîne de traduction : chaque texte du Prof
     if (!/\s/.test(t) && /[A-Z][a-z]+[A-Z]/.test(t)) continue;   /* noms de code (ArrowRight), comme le filtre de l’extraction */
     if (/[A-ZÀ-Ö]/.test(t[0]) || /[à-ÿ’]/.test(t)) need.add(t);
   }
-  for (const k of ['spot', 'spots', 'trophée', 'trophées', 'pays', 'un seul pays']) need.add(k);
+  for (const k of ['spot', 'spots', 'trophée', 'trophées', 'pays visités', 'un seul pays visité']) need.add(k);
   assert.ok(need.size >= 28, 'textes relevés : ' + need.size);
   for (const k of need) {
     assert.ok(src.has(k), 'clé absente de locales/source/fr.json : « ' + k + ' »');
@@ -214,7 +214,7 @@ test('aucun texte en dur hors de la chaîne de traduction : chaque texte du Prof
     assert.ok(typeof es[k] === 'string' && es[k].trim(), 'espagnol manquant : « ' + k + ' »');
   }
   /* Les mots isolés en minuscules ne passent le filtre de l’extraction que marqués data-i18n ou appelés par obT('…'). */
-  for (const k of ['spot', 'spots', 'trophée', 'trophées', 'pays', 'un seul pays']) assert.match(js, new RegExp("obT\\('" + k + "'\\)"));
+  for (const k of ['spot', 'spots', 'trophée', 'trophées', 'pays visités', 'un seul pays visité']) assert.match(js, new RegExp("obT\\('" + k + "'\\)"));
   assert.match(short, /<b data-i18n>Mini-jeu<\/b>/);
 });
 

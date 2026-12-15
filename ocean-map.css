@@ -214,6 +214,9 @@ body .omap .omap-status.is-error{background:var(--t-card);color:var(--t-deep)}
 /* Plongée cinématique : le globe et la carte sont visibles ensemble, l’opacité du globe est pilotée image par image. */
 .omap.is-flying .omap-globe{visibility:visible;transition:none;will-change:opacity}
 .omap.is-flying.is-map .omap-globe{pointer-events:none}
+/* Jury n° 3 : pendant le relais vers la carte détaillée, la texture de la planète, trop zoomée, montrait ses pixels et une
+   couture ; un léger flou le temps du fondu (une seconde environ). */
+.omap.is-handover .omap-globe{filter:blur(2px)}
 .omap.is-flying .omap-credit,.omap.is-flying .maplibregl-ctrl-attrib{opacity:0}
 .omap-card.is-waiting{opacity:0;transform:translateY(calc(100% + 130px));pointer-events:none;animation:none}
 .omap-card.is-landing{animation:omap-land .6s cubic-bezier(.2,.85,.25,1) both}
@@ -400,7 +403,8 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
   body.explore-wide .omap-empty{left:calc(var(--exw-free-l,0px) + (100% - var(--exw-free-l,0px) - var(--exw-right,74px)) / 2)}
   /* Attente du globe : la couleur du ciel final, pas un aplat turquoise qui bascule d’un coup sur le noir (revue du 14 déc.). */
   body.explore-wide .omap.is-globe:not(.is-map) #spotMap{background:transparent}
-  body.explore-wide .omap-credit{inset-inline-end:16px;bottom:12px;font-size:13px;color:color-mix(in srgb,var(--t-on-main) 55%,transparent)}
+  /* Jury n° 3 : des marqueurs passaient sur le crédit ; il a son fond et passe au-dessus d’eux. */
+  body.explore-wide .omap-credit{inset-inline-end:16px;bottom:12px;z-index:6;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 62%,transparent);font-size:13px;color:color-mix(in srgb,var(--t-on-main) 78%,transparent)}
 }
 @media(prefers-reduced-motion:reduce){body.explore-wide .omap-panel,body.explore-wide .omap-chev{transition:none!important}}
 body.reduce-motion.explore-wide .omap-panel,body.reduce-motion.explore-wide .omap-chev{transition:none!important}

@@ -60,6 +60,12 @@
 /* Revue du 14 déc. : l’anecdote se lit en entier (elle était coupée à trois lignes) ; la carte prend sa hauteur. */
 .ocean-v2 #decouverte .dc-story{height:auto;min-height:300px}
 .ocean-v2 #decouverte .dc-story-ph{position:relative;height:156px}
+/* Jury n° 3 : les cartes s’étiraient sur la plus longue et gardaient du vide sous le texte ; un lien « Voir le spot »
+   collé au bas de chaque carte fait de ce vide une action. */
+.ocean-v2 #decouverte .dc-story-tx{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.ocean-v2 #decouverte .dc-story-tx>*{max-width:100%}
+.ocean-v2 #decouverte .dc-story-go{display:inline-flex;align-items:center;gap:2px;margin-top:auto;padding-top:10px;font:700 14px/1.2 var(--body);color:var(--t-main)}
+.ocean-v2 #decouverte .dc-story-go>svg{width:16px;height:16px}
 /* Crédit de la photo (auteur et licence), petite pastille lisible en bas à gauche de la photo. */
 .ocean-v2 #decouverte .dc-credit{position:absolute;z-index:2;left:10px;bottom:10px;max-width:calc(100% - 20px);box-sizing:border-box;padding:3px 9px;border-radius:999px;overflow:hidden;
   background:color-mix(in srgb,var(--t-scrim) 58%,transparent);color:var(--t-on-main);font:500 13px/1.3 var(--body);white-space:nowrap;text-overflow:ellipsis;text-shadow:none;pointer-events:none}
@@ -136,7 +142,8 @@
   .ocean-v2 #decouverte .dc-story-ph{height:180px}
   .ocean-v2 #decouverte .dc-cults>.dc-cult-t{height:auto;padding:16px 18px}
   .ocean-v2 #decouverte .dc-cult-t>b{font-size:22px}
-  .ocean-v2 #decouverte .dc-duo{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}
+  /* Jury n° 3 : chaque carte prend la hauteur de son contenu (la carte du mot du jour s’étirait sur celle du vent). */
+  .ocean-v2 #decouverte .dc-duo{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;align-items:start}
   .ocean-v2 #decouverte .dc-duo.is-solo{grid-template-columns:minmax(0,1fr)}
   .ocean-v2 #decouverte .dc-play{grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:20px}
   /* Mot du jour en grand : le cadre illustré à gauche, gardé pendant que les trois réponses s’affichent. */
@@ -208,6 +215,8 @@
 .ocean-v2 #decouverte .dc-cult-t>b{align-self:start;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual;text-wrap:balance}
 .ocean-v2 #decouverte .dc-cult-d{align-self:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;margin-top:2px;font:500 13px/1.35 var(--body);color:var(--t-ink2);-webkit-hyphens:manual;hyphens:manual}
 .ocean-v2 #decouverte .dc-cult-d::first-letter{text-transform:uppercase}
+/* Jury n° 3 : le beige des cartes se détachait à peine du fond ; filet un peu plus marqué. */
+.ocean-v2 #decouverte .dc-cults>.dc-cult-t{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t-ink) 16%,transparent)}
 .ocean-v2 #decouverte .dc-cult-d.is-main{-webkit-line-clamp:4;line-clamp:4;font:600 15px/1.35 var(--body);color:var(--t-ink)}
 @media(min-width:960px){
   .ocean-v2 #decouverte .dc-cult-grid{grid-template-rows:minmax(300px,auto)}
@@ -248,11 +257,11 @@
 .ocean-v2 .dc-pn-src{display:inline-block;padding:10px 0;font:600 13px/1.3 var(--body);color:var(--t-ink2);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .ocean-v2 .dc-pn-go{display:inline-flex;align-items:center;gap:6px;min-height:48px;margin-top:6px;padding:0 18px 0 22px}
 .ocean-v2 .dc-pn-go>svg{width:18px;height:18px}
-.ocean-v2 .dc-pn-more{margin-top:auto;padding:20px 28px 28px}
+.ocean-v2 .dc-pn-more{padding:20px 28px 28px}
 .ocean-v2 .dc-pn-h3{margin:0 0 10px;font:700 16px/1.3 var(--body);color:var(--t-ink)}
 .ocean-v2 .dc-pn-others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ocean-v2 .dc-pn-other{display:grid;align-content:start;gap:3px;min-height:64px;margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--t-tint);box-shadow:inset 0 0 0 1px var(--t-line);
   color:var(--t-ink);text-align:start;font:inherit;cursor:pointer}
 .ocean-v2 .dc-pn-other:hover{background:var(--t-pill)}
 .ocean-v2 .dc-pn-other>small{font:600 13px/1.25 var(--body);color:var(--t-ink2)}
-.ocean-v2 .dc-pn-other>b{overflow:hidden;font:800 16px/1.2 var(--display);color:var(--t-main);white-space:nowrap;text-overflow:ellipsis}
+.ocean-v2 .dc-pn-other>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 16px/1.2 var(--display);color:var(--t-main)}

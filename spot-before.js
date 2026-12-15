@@ -101,6 +101,7 @@
   /* Les sports pour lesquels la houle compte (la même liste que la tuile « Houle en novembre » du chapitre Le coin). */
   const WAVE_SPORTS = ['surf', 'bodyboard', 'kitesurf', 'windsurf', 'wingfoil', 'foil'];
   const waveSpot = s => { let l = []; try { l = typeof spotSports === 'function' ? spotSports(s) : (s.sports || []); } catch (e) { l = s.sports || []; } return !l.length || l.some(a => WAVE_SPORTS.includes(a)); };
+  let heroWaitT = 0;
   function hero(s, l) {
     const el = $('#dHeroNow'); if (!el) return;
     if (!s || s.custom) { el.innerHTML = ''; el.hidden = true; return; }
@@ -127,6 +128,23 @@
     if (g.n != null) chips.push(`<button type="button" class="hx-chip hx-danger" data-hx="danger" data-fx-tab="securite" aria-label="Danger ${g.n} sur 4, voir la sécurité"><span class="hx-tx"><b class="hx-val"><span data-hx-count>${g.n}</span><small>/4</small></b><span class="hx-lab">Danger</span></span>${dots(g.n)}</button>`);
     el.className = 'hx-now'; el.classList.add('hx-n' + chips.length);
     el.innerHTML = chips.join('');
+    /* Jury n° 3 : météo marine muette (quota dépassé, réseau) : les cases gardaient leur gris de chargement sans fin.
+       Après 8 s sans relevé, la houle dit « — » et l’eau prend la moyenne du mois (même source que « Mes spots »), sinon « — ». */
+    clearTimeout(heroWaitT);
+    if (!ready) heroWaitT = setTimeout(() => {
+      if (spot !== s || !el.querySelector('.hx-wait')) return;
+      const put = (key, html, lab) => { const c = el.querySelector(`.hx-chip[data-hx="${key}"]`); if (!c) return; const v = c.querySelector('.hx-val'); if (v && v.querySelector('.hx-wait')) v.innerHTML = html; if (lab) { const l = c.querySelector('.hx-lab'); if (l) l.textContent = lab; } };
+      put('wave', '—'); put('wind', '—');
+      const SD = window.OceanSpotData, m = new Date().getMonth();
+      const fallback = () => put('temp', '—');
+      if (!SD || !SD.load) { fallback(); return; }
+      SD.load('lite').then(d => {
+        if (spot !== s) return;
+        const a = d && d[s.id] && d[s.id][0], v = a ? a[m] : null;
+        const t = Number.isFinite(v) ? split(disp(`${Math.round(v)} °C`)) : null;
+        if (t) put('temp', `${esc(t[0])}<small>${esc(t[1])}</small>`, 'Eau, moyenne du mois'); else fallback();
+      }, fallback);
+    }, 8000);
     try { document.dispatchEvent(new CustomEvent('ocean:hero-now', {detail: {id: s.id, ready}})); } catch (e) {}
   }
 

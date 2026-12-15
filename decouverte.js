@@ -207,7 +207,7 @@
   function storiesHTML(list){
     const card=(s,i)=>{const p=photo(s);return `<button type="button" class="dc-story" data-dc-spot="${esc(s.id)}" style="--i:${i}">
         <span class="dc-story-ph">${p?`<img src="${esc(p.thumb)}"${sharp(p,wide()?'380px':'80vw')} alt="" loading="lazy" decoding="async">${credit(s.id)}`:''}</span>
-        <span class="dc-story-tx"><b${NT}>${esc(shortName(s))}</b><small>${esc(s.country||'')}</small><span class="dc-story-anec">${esc(anec()[s.id]||'')}</span></span>
+        <span class="dc-story-tx"><b${NT}>${esc(shortName(s))}</b><small>${esc(s.country||'')}</small><span class="dc-story-anec">${esc(anec()[s.id]||'')}</span><span class="dc-story-go"><span>Voir le spot</span>${CHEVRON}</span></span>
       </button>`;};
     return `<section class="dc-sec dc-stories ac-in" style="--s:1" data-dc="histoires" aria-labelledby="dcStoriesT">
       <div class="ui-head"><h2 class="ui-title" id="dcStoriesT">Le savais-tu ?</h2></div>

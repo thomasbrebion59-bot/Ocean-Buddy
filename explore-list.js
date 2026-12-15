@@ -380,7 +380,7 @@
     cancelAnimationFrame(countFrame);
     const last = countLabel(n);
     count.textContent = last;
-    if (pill) $('.exl-pill-n', pill).textContent = last;
+    if (pill) $('.exl-pill-n', pill).textContent = window.OceanMap?.zoneLabel?.() || last;
     if (from == null || from === n || calm() || !onScreen()) { countShown.textContent = last; return; }
     if (!countMany) countMany = countLabel(7);
     const t0 = performance.now(), span = 420;

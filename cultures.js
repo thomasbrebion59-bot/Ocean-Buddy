@@ -126,7 +126,8 @@
   function syncMeta(){
     const metas=document.querySelectorAll('[data-cult-quiz-meta]');if(!metas.length)return;
     const s=read(),run=M.streak(s,new Date()),n=M.count(s,names());
-    const text=run>=2?`Série de ${run} bonnes réponses`:n===1?'1 tampon':n>1?`${n} tampons`:'';
+    /* Jury n° 3 : « 2 tampons » ne disait pas de quoi ; même mot que le Tour du monde. */
+    const text=run>=2?`Série de ${run} bonnes réponses`:n===1?'1 pays découvert':n>1?`${n} pays découverts`:'';
     metas.forEach(meta=>{if(meta.textContent!==text)meta.textContent=text;});
   }
 
@@ -436,6 +437,18 @@
      sans aucun plat, même style que saluer, merci et mer) ; le pictogramme en trait ne reste qu'en secours. */
   const LINE_ART={hello:CG.talk,thanks:CG.talk,food:CG.fork};
   const CULT_LABEL={hello:'Pour saluer',thanks:'Pour dire merci',food:'À goûter sur place',fete:'Une fête à vivre',sea:'La mer et ses traditions',respect:'Le bon geste'};
+  /* « Le bon geste » (jury n° 3) : le libellé servait aussi de titre (« Le bon geste / Le bon geste »). Le titre est
+     maintenant le début du geste, jusqu’à la première pause (virgule, deux-points, point, « et ») ; la suite devient le
+     texte. Sans pause avant 70 signes, le geste entier sert de titre. */
+  function respectParts(c){
+    const t=String((data?.[c]||{}).respect||'').trim();if(!t)return ['',''];
+    const rx=/(,\s|\s:\s|;\s|\.\s|\s(?:et|and|y)\s)/g;let m,cut=-1,len=0;
+    while((m=rx.exec(t))){if(m.index>=20&&m.index<=70){cut=m.index;len=m[0].length;break;}if(m.index>70)break;}
+    if(cut<0)return [t.replace(/\.$/,''),''];
+    const rest=t.slice(cut+len).trim();
+    return [t.slice(0,cut).trim(),rest.charAt(0).toUpperCase()+rest.slice(1)];
+  }
+  const respectTitle=c=>respectParts(c)[0];
   function cultureItems(c){
     const e=data?.[c]||{},out=[];
     if(e.hello)out.push(['hello',e.hello[0],true]);
@@ -443,7 +456,7 @@
     if(e.food)out.push(['food',e.food[0]]);
     if(e.fete)out.push(['fete',e.fete.title]);
     if(e.sea)out.push(['sea',e.sea.title]);
-    if(e.respect)out.push(['respect',window.obT?obT('Le bon geste'):'Le bon geste']);
+    if(e.respect)out.push(['respect',respectTitle(c)]);
     return out;
   }
   function cultureCards(c){
@@ -456,13 +469,13 @@
   /* Détail d’une carte de culture (page qui glisse). */
   function cultureHTML(c,k){
     const e=data?.[c]||{},art=artOf(k,c),pic=art?`<div class="cg-sub-art${artCls(k)}"><img src="${esc(art)}" alt="" width="210" height="210" decoding="async"></div>`:'';
-    const head=t=>`${k==='respect'?'':`<small class="cult-label">${esc(CULT_LABEL[k])}</small>`}<h2 class="cg-h cg-sub-title" id="cgSubTitle" tabindex="-1"${NT}>${t}</h2>`;
+    const head=t=>`${`<small class="cult-label">${esc(CULT_LABEL[k])}</small>`}<h2 class="cg-h cg-sub-title" id="cgSubTitle" tabindex="-1"${NT}>${t}</h2>`;
     if(k==='hello'&&e.hello)return `${pic}${head(qw(e.hello[0]))}${e.hello[1]?`<p class="cg-sub-text"${NT}>${esc(e.hello[1])}</p>`:''}${e.baseSrc?srcLink(e.baseSrc):''}`;
     if(k==='thanks'&&e.thanks)return `${pic}${head(qw(e.thanks.word))}<p class="cg-sub-text"${NT}>${esc(e.thanks.lang)}</p>${srcLink(e.thanks.src)}`;
     if(k==='food'&&e.food)return `${pic}${head(esc(e.food[0]))}${e.food[1]?`<p class="cg-sub-text"${NT}>${esc(e.food[1])}</p>`:''}`;
     if(k==='fete'&&e.fete)return `${pic}${head(esc(e.fete.title))}<p class="cg-when-big">${cg(CG.cal)}<b${NT}>${esc(e.fete.when)}</b></p><p class="cg-sub-text"${NT}>${esc(e.fete.text)}</p>${srcLink(e.fete.src)}`;
     if(k==='sea'&&e.sea)return `${pic}${head(esc(e.sea.title))}<p class="cg-sub-text"${NT}>${esc(e.sea.text)}</p>${srcLink(e.sea.src)}`;
-    if(k==='respect'&&e.respect)return `${pic}${head(esc(window.obT?obT('Le bon geste'):'Le bon geste'))}<p class="cg-sub-text"${NT}>${esc(e.respect)}</p>`;
+    if(k==='respect'&&e.respect){const [ti,rest]=respectParts(c);return `${pic}${head(esc(ti))}${rest?`<p class="cg-sub-text"${NT}>${esc(rest)}</p>`:''}`;}
     return '';
   }
   /* Meilleurs mois : normales climatiques des spots (OceanSpotData, chargées à la demande comme pour le chapitre Saisons),
@@ -540,11 +553,23 @@
     const f=subFrom;subFrom=null;if(!silent&&f?.isConnected)try{f.focus({preventScroll:true});}catch(_){}
     return true;
   }
+  /* Jury n° 3 (15 déc.) : la page d’une carte de culture laissait 430 px vides sous trois lignes. Elle reprend le panneau
+     de Découverte sur ordinateur : la vraie photo du pays en tête (et son crédit), l’illustration en vignette à côté du
+     libellé, le mot, le texte, « Voir le pays » (retour à la page du pays), puis les autres cartes en deux colonnes. */
+  function cultPageHTML(c,k,body){
+    const cv=cover(c),raw=cv?(window.OceanPhotos?.lead?.(cv.s.id,null)||window.SPOT_PHOTOS?.[cv.s.id]||{}):{};
+    const by=String(raw.author||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim(),who=[by,raw.license].filter(Boolean).join(', ');
+    const ph=cv?`<div class="cg-sub-photo cg-cult-photo"><img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,'100vw')||''} alt="" decoding="async">${by?`<span class="cg-cult-credit">${esc(`Photo : ${who}`)}</span>`:''}</div>`:'';
+    const others=cultureItems(c).filter(([k2])=>k2!==k).map(([k2,word])=>{const lab=window.obT?obT(CULT_LABEL[k2]):CULT_LABEL[k2];
+      const w=k2==='respect'?respectTitle(c):word;
+      return `<button type="button" class="cg-cult-other" data-cg-open="cult:${k2}" aria-label="${esc(lab)} : ${esc(w)}"><small>${esc(lab)}</small><b${NT}>${esc(w)}</b></button>`;}).join('');
+    return `${ph}<div class="cg-cultpage${cv?' has-photo':''}">${body}<button type="button" class="ui-btn cg-cult-go" data-cg-back><span>Voir le pays</span></button></div>${others?`<div class="cg-cult-more"><h3 class="cg-cult-h3">À découvrir aussi</h3><div class="cg-cult-others">${others}</div></div>`:''}`;
+  }
   function openSubFor(c,what,from){
     const [kind,k]=String(what).split(':');let html='';
     if(kind==='brief'){html=briefHTML(c).replace('<h2 class="cg-h" id="cgBriefTitle">','<h2 class="cg-h cg-sub-title" id="cgSubTitle" tabindex="-1">');}
     else if(kind==='sport'){const g=guide?.[c]?.sports?.[k];if(g)html=familyHTML(c,k,g);}
-    else if(kind==='cult'){html=cultureHTML(c,k);if(html)html=`<div class="cg-cultpage">${html}</div>`;}
+    else if(kind==='cult'){html=cultureHTML(c,k);if(html)html=cultPageHTML(c,k,html);}
     if(!html)return;
     openSub(html,from);
     if(kind==='brief'&&k){const f=$(`[data-cg-sub] [data-cg-fact="${k}"]`,dlg);if(f)f.classList.add('is-on');}
@@ -821,15 +846,20 @@
       const shown=cards.filter(el=>!el.hidden),tracks=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean),cols=tracks.length,r=shown.length%cols;
       if(!r||cols<2||!shown.length)return;
       const h=shown[0].offsetHeight,gap=parseFloat(getComputedStyle(g).columnGap)||0,w2=Math.round(2*(parseFloat(tracks[0])||0)+gap);
-      let need=cols-r,pos=0;
-      for(const el of shown){
-        if(!need)break;
-        if(cols-pos>=2&&need>0){
-          el.style.gridColumn='span'+' '+2;el.style.height=h+'px';el.classList.add('is-wide');
-          const im=el.querySelector(':scope>img[sizes]');if(im){if(!im.dataset.sz)im.dataset.sz=im.sizes;im.sizes=w2+'px';}
-          need--;pos+=2;
-        }else pos+=1;
-        if(pos>=cols)pos=0;
+      /* Jury n° 3 : à 1920 (7 colonnes), trois grandes cartes puis une petite (« Italie ») faisaient orpheline. Les cartes
+         élargies se répartissent sur les rangées : au plus un tiers des colonnes par rangée (2 + 2 + 1 + 1 + 1). */
+      const plan=cap=>{let need=cols-r,pos=0,inRow=0;const out=[];
+        for(const el of shown){
+          if(!need)break;
+          if(pos===0)inRow=0;
+          if(cols-pos>=2&&inRow<cap){inRow++;out.push(el);need--;pos+=2;}else pos+=1;
+          if(pos>=cols)pos=0;
+        }
+        return {out,need};};
+      const a=plan(Math.max(1,Math.floor(cols/3))),wides=a.need?plan(cols).out:a.out;
+      for(const el of wides){
+        el.style.gridColumn='span'+' '+2;el.style.height=h+'px';el.classList.add('is-wide');
+        const im=el.querySelector(':scope>img[sizes]');if(im){if(!im.dataset.sz)im.dataset.sz=im.sizes;im.sizes=w2+'px';}
       }
     });
   }

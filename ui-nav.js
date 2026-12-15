@@ -188,8 +188,10 @@
        change pas ; en anglais et en espagnol, seul un est au singulier (« 0 spots », « 1 country ») : la clé
        « un seul pays », jamais affichée en français, porte ce singulier. */
     const fr=String(root.lang||'fr').slice(0,2)==='fr',many=n=>fr?n>1:n!==1;
-    const tr=window.obT?{spot:obT('spot'),spots:obT('spots'),trophy:obT('trophée'),trophies:obT('trophées'),countries:obT('pays'),country:fr?'pays':obT('un seul pays')}
-      :{spot:'spot',spots:'spots',trophy:'trophée',trophies:'trophées',countries:'pays',country:'pays'};
+    /* Jury n° 3 : « 0 pays » ici et « 2/118 pays découverts » au Tour du monde se contredisaient ; ce sont les pays
+       visités (sessions notées), dit en clair. */
+    const tr=window.obT?{spot:obT('spot'),spots:obT('spots'),trophy:obT('trophée'),trophies:obT('trophées'),countries:obT('pays visités'),country:fr?'pays visité':obT('un seul pays visité')}
+      :{spot:'spot',spots:'spots',trophy:'trophée',trophies:'trophées',countries:'pays visités',country:'pays visité'};
     const lab=(sel,text)=>{const el=$(sel);if(el&&el.dataset.k!==text){el.dataset.k=text;el.textContent=text;}};
     lab('#pvLCountries',many(target.countries)?tr.countries:tr.country);
     lab('#pvLSpots',many(target.spots)?tr.spots:tr.spot);lab('#pvLTrophies',many(target.trophies)?tr.trophies:tr.trophy);
