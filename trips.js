@@ -41,8 +41,9 @@
      Aucun saut de page (15 déc. 2026) : la carte et les lignes de saison des étapes ne s’affichent que si la table et les
      mers sont là quand le voyage s’ouvre (seasonReady). Arrivées plus tard, elles attendent la prochaine ouverture : rien
      n’est réservé, rien ne s’insère au-dessus de ce qu’on lit. Pour qu’elles soient presque toujours là, la table est
-     demandée au repos après l’accueil prêt (le carnet s’ouvre souvent depuis l’accueil) et à l’arrivée sur « Mes voyages » ;
-     les mers sont déjà chargées par l’accueil. */
+     demandée au repos après l’accueil prêt si un voyage a des étapes (le carnet s’ouvre souvent depuis l’accueil), au repos
+     à chaque rendu de l’écran Voyages (même vide : le premier voyage d’une personne), à l’ouverture du formulaire d’un
+     nouveau voyage, et « Voir un exemple » l’attend un court instant ; les mers sont déjà chargées par l’accueil. */
   const SEASONS_V='4eaa9e81ad2b';
   const LEVEL_TXT=['Peu favorable','Possible','Bon','Très bon'];
   /* Mêmes repères de combinaison que la fiche (spot-data.js, SUIT_TXT). */
@@ -66,7 +67,20 @@
     return seasonLoad;
   }
   const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,400);
-  const prefetchSeason=()=>{if(!seasonReady&&active().some(t=>t.steps.length))idle(()=>loadSeason());};
+  /* seasonSoon : table demandée au repos, une demande à la fois. prefetchSeason (accueil prêt) : seulement si un voyage a
+     des étapes ; à l’écran Voyages, askSeason la demande même sans voyage (premier voyage d’une personne). */
+  let seasonIdle=false,exampleWait=false;
+  function seasonSoon(){if(seasonReady||seasonIdle)return;seasonIdle=true;idle(()=>{seasonIdle=false;loadSeason();});}
+  function prefetchSeason(){if(active().some(t=>t.steps.length))seasonSoon();}
+  /* Saison du voyage affiché (t, ou null pour la liste), à chaque rendu. Fixée au premier rendu du voyage qui a des étapes,
+     gardée tant qu’il reste affiché (voir seasonReady). Un voyage encore vide ne la fige pas : son premier spot, ajouté par
+     la personne, l’affiche si les données sont là. */
+  function seasonLock(t){if(!t)seasonShown=null;else if(seasonShown!==t.id){seasonOff=!seasonReady;if(t.steps.length)seasonShown=t.id;}}
+  /* Données absentes : demandées pour la prochaine ouverture, jamais insérées dans la page déjà affichée. Écran Voyages
+     sans voyage à étapes (liste, voyage encore vide) : demandées au repos quand même, pour que le premier voyage d’une
+     personne (« Voir un exemple », « Nouveau voyage » rempli ensuite) s’ouvre avec sa saison. data-screen est posé par
+     go() avant ocean:navigate : la classe active de l’écran, elle, arrive après ce rendu. */
+  function askSeason(t){if(seasonReady)return;if(t&&t.steps.length)loadSeason();else if(document.body.dataset.screen==='trips')seasonSoon();else if(!t)prefetchSeason();}
   const stepSeason=s=>{const p=spot(s.spotId);if(!p||!seasonOn())return null;const pick=M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id));return pick?{...pick,spot:p}:null;};
   /* Mois au meilleur niveau de l’année mais hors des meilleurs mois (surf et vent : la fiche dit « hors pleine saison »). */
   const offPeak=(e,m)=>{const L=e.levels[m],top=Math.max(-1,...e.levels.filter(v=>v!=null));return L!=null&&L===top&&e.best.length>0&&!e.best.includes(m);};
@@ -280,8 +294,7 @@
     const wrap=$('#screenWrap'),live=$('#trips').classList.contains('active'),scroll=live?wrap.scrollTop:0,focus=document.activeElement?.dataset.focus;
     if(tripMap){tripMap.destroy();tripMap=null;}
     const t=current(),saved=active();
-    /* Saison : fixée à l’ouverture d’un voyage, gardée tant qu’il reste affiché (voir seasonReady). */
-    if(!t)seasonShown=null;else if(seasonShown!==t.id){seasonShown=t.id;seasonOff=!seasonReady;}
+    seasonLock(t);
     $('#trips').classList.toggle('has-trip',!!t);$('#trips').classList.toggle('has-saved',saved.length>0);
     /* Voyage ouvert : la rangée des voyages (pour passer de l’un à l’autre) et « Nouveau voyage ». Liste : les cartes suffisent. */
     $('#tripContent').innerHTML=`${t?'':'<h1 class="tv-h1">Voyages</h1>'}${loadError?`<p class="trip-error" role="alert">${loadError}</p>`:''}
@@ -292,8 +305,7 @@
     if(focus)document.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
     if(t&&view==='map')requestAnimationFrame(()=>drawMap(t));
     if(t)window.OceanSpotGuide?.fillTrip(t);
-    /* Données absentes : demandées pour la prochaine ouverture, jamais insérées dans la page déjà affichée. */
-    if(t&&t.steps.length&&!seasonReady)loadSeason();else if(!t)prefetchSeason();
+    askSeason(t);
     if(t)arriveTrip();else enliven();
   }
   /* Vie de « Mes voyages », à l’arrivée sur l’écran seulement (pas à chaque nouveau rendu) : les cartes puis les idées
@@ -406,6 +418,8 @@
     /* Une idée (son nom et sa destination) ou le spot de départ (son lieu) se proposent dans la langue de l’app : la valeur d’un champ n’est pas traduite par la page. */
     const said=v=>(v&&typeof obT==='function'?obT(v):v)||'';
     const fields=existing||{name:said(idea?.name),destination:said(idea?.destination)||(spotId?said(spot(spotId)?.loc):'')||'',start:'',end:''};
+    /* Nouveau voyage (y compris depuis une fiche) : la table des saisons arrive pendant qu’on remplit le formulaire. */
+    if(!existing&&!seasonReady)loadSeason();
     openDialog(`<h2>${existing?'Les détails du voyage':'Nouveau voyage'}</h2><form id="tripEditForm"><label for="tripNameInput">Nom du voyage</label><input id="tripNameInput" name="name" value="${esc(fields.name)}" maxlength="70" placeholder="Mon été sur la côte basque" required><label for="tripDestinationInput">Destination</label><input id="tripDestinationInput" name="destination" value="${esc(fields.destination)}" maxlength="100" placeholder="Une région, un pays, un horizon…"><div class="trip-date-fields"><label>Départ<input name="start" type="date" value="${esc(fields.start)}"></label><label>Retour<input name="end" type="date" value="${esc(fields.end)}"></label></div><p class="trip-form-error" role="alert"></p><button class="trip-primary" type="submit">${existing?'Enregistrer les modifications':'Créer mon voyage'}</button></form>`);
     $('#tripEditForm').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{
       let next=existing?(({example,...own})=>M.edit(own,f))(existing):M.create(f,spotId?[spotId]:(idea?.spots||[]),{sport:sportFor(spotId||idea?.spots?.[0])});
@@ -505,7 +519,12 @@
     if(a==='select'){window.OceanNavigation?.begin();selected=id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}
     if(a==='add')picker();
     if(a==='share')shareTrip(current());
-    if(a==='example'){const x=ideas[0];try{const next=M.create({name:tr(x.name),destination:tr(x.destination)},x.spots,{sport:x.sport,example:true});window.OceanNavigation?.begin();if(persist([...trips,next])){selected=next.id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}}catch(err){toast(err.message)}}
+    /* « Voir un exemple » : le voyage s’ouvre avec ses étapes, la saison doit donc être là (rien n’est inséré après coup).
+       Table pas encore arrivée (toucher très rapide) : on l’attend 700 ms au plus, puis le voyage s’ouvre de toute façon. */
+    if(a==='example'&&!exampleWait){
+      const make=()=>{exampleWait=false;b.removeAttribute('aria-busy');if(document.body.dataset.screen!=='trips')return;const x=ideas[0];try{const next=M.create({name:tr(x.name),destination:tr(x.destination)},x.spots,{sport:x.sport,example:true});window.OceanNavigation?.begin();if(persist([...trips,next])){selected=next.id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}}catch(err){toast(err.message)}};
+      if(seasonReady)make();else{exampleWait=true;b.setAttribute('aria-busy','true');Promise.race([loadSeason(),new Promise(r=>setTimeout(r,700))]).then(make,make);}
+    }
     if(a==='season-month')pickSeasonMonth(+b.dataset.month);
     if(a==='ready'){const n=b.dataset.next;if(n==='steps')picker();else if(n==='dates')editor(current());else{const el=n==='stay'?$('#tripStay'):n==='transport'?$('#tripTransport'):$('#tripContent .trip-checklist input:not(:checked)')||$('#tripContent .trip-check-panel');if(el){el.scrollIntoView({block:'center',behavior:still()?'auto':'smooth'});el.focus({preventScroll:true});}}}
     if(a==='shorter'){const t=current(),r=shorter(t),before=t.steps.map(s=>s.id);if(r&&update(x=>M.reorder(x,r.order))){toast(tr('Trajet raccourci : {0} de moins.',prettyDistance(r.saved)));showUndo(()=>update(x=>M.reorder(x,before)),'Revenir à mon ordre');}}

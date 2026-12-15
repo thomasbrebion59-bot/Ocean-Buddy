@@ -194,7 +194,7 @@ test('carte « Quand partir » : rien de réservé ni inséré après coup, mois
   /* Pas de boîte d’attente : un repère caché, et les données arrivées en retard ne sont jamais insérées dans la page affichée. */
   assert.doesNotMatch(src + css, /is-wait/);
   assert.match(fnSource(src, 'seasonCard'), /if\(!seasonOn\(\)\)return '<section class="trip-season" id="tripSeason" hidden><\/section>';/);
-  assert.match(src, /if\(t&&t\.steps\.length&&!seasonReady\)loadSeason\(\);/);
+  assert.match(fnSource(src, 'render'), /seasonLock\(t\);[\s\S]*askSeason\(t\);/);
   assert.doesNotMatch(src, /loadSeason\(\)\.then\(\(\)=>\{if\(seasonTable&&current/);
   /* Toucher un mois : rien n’est reconstruit (le bouton garde le focus), le bloc du mois est annoncé poliment. */
   const pick = fnSource(src, 'pickSeasonMonth');
@@ -225,4 +225,51 @@ test('carte « Quand partir » : rien de réservé ni inséré après coup, mois
     const bg = rgb(main).map((v, i) => v * p + rgb(card)[i] * (1 - p));
     assert.ok(ratio(bg, text) >= 4.5, `${main} : ${ratio(bg, text).toFixed(2)}:1`);
   }
+});
+/* Premier voyage d’une personne (15 déc. 2026) : la table est demandée dès la liste vide de l’écran Voyages, et un voyage
+   ouvert vide ne fige pas la saison avant d’avoir des étapes. Fonctions de trips.js chargées avec un faux écran. */
+test('carte « Quand partir » : liste vide, la table est demandée au repos ; un voyage vide ne fige pas la saison', () => {
+  const { load } = require('./src-extract.cjs');
+  const queued = [], calls = [];
+  const ctx = load('trips.js', ['seasonSoon', 'prefetchSeason', 'seasonLock', 'askSeason'], {
+    seasonReady: false, seasonIdle: false, seasonOff: false, seasonShown: null, trips: [],
+    document: { body: { dataset: { screen: 'trips' } } },
+    idle: f => queued.push(f), loadSeason: () => { calls.push('load'); }, active: () => ctx.trips,
+  });
+  const run = () => { while (queued.length) queued.shift()(); };
+  /* Écran Voyages, aucun voyage : une seule demande au repos, même après plusieurs rendus. */
+  ctx.askSeason(null); ctx.askSeason(null);
+  assert.equal(queued.length, 1, 'une seule demande en attente');
+  assert.deepEqual(calls, []);
+  run(); assert.deepEqual(calls, ['load'], 'liste vide : table demandée');
+  /* Accueil (écran caché), aucun voyage à étapes : rien ; avec un voyage à étapes : au repos. */
+  calls.length = 0; ctx.document.body.dataset.screen = 'home';
+  ctx.askSeason(null); ctx.prefetchSeason(); run(); assert.deepEqual(calls, []);
+  ctx.trips = [{ id: 'a', steps: [{ spotId: 'anchorpoint' }] }];
+  ctx.prefetchSeason(); run(); assert.deepEqual(calls, ['load']);
+  /* Voyage à étapes ouvert sans les données : demandée tout de suite. Données là : plus rien n’est demandé. */
+  calls.length = 0; ctx.askSeason(ctx.trips[0]); assert.deepEqual(calls, ['load']);
+  ctx.seasonReady = true; calls.length = 0; ctx.document.body.dataset.screen = 'trips';
+  ctx.askSeason(null); ctx.askSeason(ctx.trips[0]); run(); assert.deepEqual(calls, []);
+  /* « Nouveau voyage » ouvert vide avant la table, rempli après son arrivée : la carte s’affiche avec le premier spot. */
+  ctx.seasonReady = false; ctx.seasonShown = null;
+  const fresh = { id: 'n', steps: [] };
+  ctx.seasonLock(fresh); assert.equal(ctx.seasonOff, true); assert.equal(ctx.seasonShown, null, 'vide : rien de figé');
+  ctx.seasonReady = true; ctx.seasonLock(fresh);
+  ctx.seasonLock({ ...fresh, steps: [{ spotId: 'anchorpoint' }] });
+  assert.deepEqual([ctx.seasonOff, ctx.seasonShown], [false, 'n'], 'premier spot : carte affichée');
+  /* Voyage à étapes ouvert sans les données : figé tant qu’il reste affiché (rien n’est inséré après coup). */
+  ctx.seasonReady = false; ctx.seasonShown = null;
+  const ex = { id: 'x', steps: [{ spotId: 'anchorpoint' }] };
+  ctx.seasonLock(ex); ctx.seasonReady = true; ctx.seasonLock(ex);
+  assert.deepEqual([ctx.seasonOff, ctx.seasonShown], [true, 'x']);
+  ctx.seasonLock(null); ctx.seasonLock(ex); assert.equal(ctx.seasonOff, false, 'rouvert : carte affichée');
+});
+test('« Voir un exemple » attend la table un court instant ; le formulaire d’un nouveau voyage la demande', () => {
+  const src = fs.readFileSync(path.join(root, 'trips.js'), 'utf8');
+  const { fnSource } = require('./src-extract.cjs');
+  assert.match(src, /if\(a==='example'&&!exampleWait\)\{/);
+  assert.match(src, /if\(seasonReady\)make\(\);else\{exampleWait=true;[^}]*Promise\.race\(\[loadSeason\(\),new Promise\(r=>setTimeout\(r,700\)\)\]\)\.then\(make,make\);\}/);
+  assert.match(src, /const make=\(\)=>\{exampleWait=false;b\.removeAttribute\('aria-busy'\);if\(document\.body\.dataset\.screen!=='trips'\)return;/);
+  assert.match(fnSource(src, 'editor'), /if\(!existing&&!seasonReady\)loadSeason\(\);/);
 });
