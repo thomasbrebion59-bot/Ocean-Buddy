@@ -91,12 +91,22 @@ html.oy-open{overflow:hidden}
    (écrite dessous, invisible ; le compteur est posé dessus) : rien ne bouge pendant le comptage. */
 .oy-mosaic{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;background:var(--t-deep);overflow:hidden}
 .oy-mosaic.oy-n5,.oy-mosaic.oy-n6{grid-template-rows:repeat(3,minmax(0,1fr))}
+.oy-mosaic.oy-n2{grid-template-rows:minmax(0,1fr)}
 .oy .oy-mosaic img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
 .oy-mosaic.oy-n3 img:first-child,.oy-mosaic.oy-n5 img:first-child{grid-column:1/-1}
 .oy-mosaic::after{content:'';position:absolute;inset:0 0 auto 0;height:130px;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 58%,transparent),transparent);pointer-events:none}
 .oy-c-numbers .oy-body{flex:0 0 auto;margin-top:-84px;padding-top:96px;border-radius:0;box-shadow:none;background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--t-deep) 86%,transparent) 62px,var(--t-deep) 104px);color:var(--t-on-main)}
 .oy-c-numbers .oy-bg{max-height:none}
 .oy-c-numbers .oy-eyebrow{color:var(--t-on-main)}
+/* Aucune photo dans tout le carnet : pas de trou, les chiffres prennent la carte, au milieu, sur le fond pétrole. */
+.oy-c-numbers:has(.oy-solo) .oy-bg{display:none}
+.oy-c-numbers .oy-body.oy-solo{flex:1 1 auto;max-height:none;margin-top:0;justify-content:center;padding-top:calc(env(safe-area-inset-top,0px) + 76px);background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--t-main) 80%,var(--t-on-main)),var(--t-main) 44%,var(--t-deep))}
+.oy-c-numbers .oy-solo>:last-child{margin-top:22px}
+/* Les trois chiffres l’un sous l’autre, en très grand, leurs noms alignés sur une même colonne. */
+.oy-c-numbers .oy-solo .oy-figs{grid-template-columns:auto minmax(0,1fr);justify-content:stretch;gap:10px 18px;margin:14px 0 0}
+.oy-c-numbers .oy-solo .oy-figs li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline}
+.oy-c-numbers .oy-solo .oy-figs b{font-size:clamp(92px,15vh,128px)}
+.oy-c-numbers .oy-solo .oy-figs li>span{margin-top:0;font-size:24px}
 .oy-figs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:end;gap:8px 18px}
 .oy-figs li{min-width:0}
 .oy-figs b{display:grid;justify-items:start;min-width:var(--w,0);font:800 clamp(72px,11.2vh,98px)/.84 var(--impact);letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--t-acc)}
@@ -194,15 +204,23 @@ button.oy-where{cursor:pointer;min-height:48px}
 .oy-c-trips li .oy-noimg svg{width:24px;height:24px}
 /* Quatre voyages : des lignes un peu plus serrées, la liste tient sans défiler. */
 .oy-c-trips ul.oy-n4{gap:8px}.oy-c-trips ul.oy-n4 li button{padding-top:8px;padding-bottom:8px}
-/* Pas de grande photo assez vive : fond pétrole, comme « Et maintenant ? », et des vignettes plus grandes. */
+/* Pas de grande photo assez vive : fond pétrole, comme « Et maintenant ? », et chaque voyage devient une tuile photo (sa
+   vignette en grand). La liste part du haut et remplit la carte jusqu’au pied : pas de vide au-dessus ni au-dessous. */
 .oy-c-trips .oy-bg-plain{position:absolute;inset:0;min-height:0;max-height:none;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--t-main) 80%,var(--t-on-main)),var(--t-main) 44%,var(--t-deep))}
 .oy-c-trips .oy-body.oy-flat{position:absolute;inset:0;max-height:none;margin:0;background:none;box-shadow:none;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + 76px);color:var(--t-on-main)}
 .oy-flat .oy-eyebrow,.oy-flat>.oy-foot{color:var(--t-on-main)}.oy-flat .oy-big{color:var(--t-acc)}
 .oy-flat>.oy-foot{color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
-/* Le bloc se centre dans la hauteur : pas de grand vide entre la liste et le pied. */
-.oy-c-trips .oy-body.oy-flat{justify-content:center}.oy-flat>:last-child{margin-top:0}
-.oy-flat ul{margin-top:10px}
-.oy .oy-flat li img,.oy-flat li .oy-noimg{width:84px;height:84px;border-radius:15px}
+.oy-flat>:last-child{margin-top:0}
+.oy-c-trips .oy-flat ul{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;margin:2px 0 14px}
+.oy-c-trips .oy-flat li{flex:1 1 0;min-height:76px;display:flex}
+.oy-c-trips .oy-flat ul li button{position:relative;flex:1;align-items:flex-end;gap:0;padding:0;border:0;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--t-on-main) 12%,transparent);color:var(--t-on-main)}
+.oy .oy-c-trips .oy-flat li img{position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-fit:cover}
+.oy-c-trips .oy-flat li button::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--t-scrim) 80%,transparent),transparent 66%);pointer-events:none}
+.oy-c-trips .oy-flat li .oy-noimg{position:absolute;left:14px;top:12px;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--t-on-main) 16%,transparent);color:var(--t-on-main)}
+.oy-c-trips .oy-flat li span{position:relative;z-index:1;padding:12px 4px 12px 14px}
+.oy-c-trips .oy-flat li b{color:var(--t-on-main);font:800 17px/1.15 var(--body);-webkit-line-clamp:1;line-clamp:1}
+.oy-c-trips .oy-flat li small{color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+.oy-c-trips .oy-flat li button>svg{position:relative;z-index:1;margin:0 12px 14px 0;color:var(--t-on-main)}
 .oy-flat .oy-more-link{color:var(--t-on-main)}
 .oy-c-trips .oy-flat button:focus-visible{outline-color:var(--t-acc)}
 

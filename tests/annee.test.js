@@ -169,9 +169,9 @@ test('photos : des spots du carnet, jamais deux fois la même dans tout le bilan
   /* Les cartes en pleine couleur (sport, mois) n’ont pas de photo. */
   assert.equal(back.spot, 'anchorpoint'); assert.equal(back.share, 'anchorpoint'); assert.equal(back.cover, 'tarifa');
   assert.deepEqual(back.thumbs, { a: 'tamraght' }); once(back);
-  /* Deux photos libres seulement après la couverture et la vignette : pas de mosaïque, une seule photo pour les chiffres ;
+  /* Deux photos libres seulement après la couverture et la vignette : les chiffres les montrent toutes deux, côte à côte ;
      plus rien pour la grande photo des voyages, qui passe en fond uni plutôt que de reprendre une photo déjà vue. */
-  assert.deepEqual(back.mosaic, []); assert.equal(back.numbers, 'hossegor'); assert.equal(back.trips, undefined);
+  assert.deepEqual(back.mosaic, ['hossegor', 'mirleft']); assert.equal(back.numbers, undefined); assert.equal(back.trips, undefined);
   for (const id of photos(back)) assert.ok(SPOTS.some(s => s.id === id));
   /* Avec la taille des photos : la couverture prend la plus grande parmi les spots visités, et un spot sans photo n’est jamais choisi. */
   const pxs = id => ({ anchorpoint: 9, hossegor: 2, tarifa: 5, mirleft: 0, tamraght: 7 })[id] || 0, sized = M.backdrops(R, list, { pixels: pxs });
@@ -214,7 +214,7 @@ test('photos : des spots du carnet, jamais deux fois la même dans tout le bilan
     const a = M.backdrops(before, M.cards(before), opts), z = M.backdrops(after, M.cards(after), opts);
     assert.equal(z.cover, a.cover, 'la couverture ne change pas quand les favoris arrivent'); once(z, opts.pixels || (() => 1));
   }
-  assert.deepEqual([b2.mosaic, b2.numbers], [[], 'imsouane'], 'deux photos vives seulement pour les chiffres : la plus vive, seule');
+  assert.deepEqual([b2.mosaic, b2.numbers], [['imsouane', 'tamraght'], undefined], 'deux photos vives libres pour les chiffres : les deux, la plus vive d’abord');
   /* Rien d’assez vif pour la grande photo des voyages : fond uni (annee.js agrandit alors les vignettes). */
   const dull = M.backdrops(R2, l2, { pixels: big, vivid: id => id === 'biarritz' ? 90 : 20, shows });
   assert.equal(dull.trips, undefined); once(dull, big);
@@ -228,6 +228,31 @@ test('mosaïque des chiffres : 4 cases quand le carnet a moins de 9 photos, 6 au
   const four = book(4), six = book(8);
   assert.equal(four.mosaic.length, 4, '8 photos dans le carnet : ' + four.mosaic); assert.equal(six.mosaic.length, 6, '12 photos : ' + six.mosaic);
   for (const b of [four, six]) assert.ok(!b.mosaic.includes('e1'), 'une photo terne ne prend pas une case');
+});
+
+test('carte des chiffres : jamais vide tant qu’une photo reste libre (carnet d’exemple, photos du 15 décembre)', () => {
+  /* Le carnet d’exemple des captures : 15 sessions sur 7 spots, deux voyages, huit favoris ; l’éclat mesuré dans l’app le
+     15 décembre sur les photos du catalogue (nouvelles photos d’Hossegor, Essaouira, Anchor Point). Toutes les photos vives
+     y sont prises par d’autres cartes : la carte des chiffres en montrait aucune (un aplat vide sur 60 % de l’écran). */
+  const more = ['biarritz', 'lacanau', 'portcros', 'imsouane', 'dakhla', 'essaouira'].map(id => ({ id, name: id, country: id === 'imsouane' || id === 'dakhla' || id === 'essaouira' ? 'Maroc' : 'France', sports: id === 'portcros' ? ['plongee'] : id === 'dakhla' ? ['kitesurf'] : ['surf', 'kitesurf'] }));
+  const step = id => ({ id: 's-' + id, spotId: id }), lvl = (...sp) => Object.fromEntries(sp.map(x => [x, ['3', 1]]));
+  const sessions = [['tamraght', 0, 12], ['mirleft', 0, 14], ['mirleft', 1, 3], ['tamraght', 1, 8], ['mirleft', 1, 9], ['hossegor', 5, 21], ['hossegor', 6, 4], ['hossegor', 7, 3], ['hossegor', 7, 5], ['lacanau', 7, 8],
+    ['tarifa', 7, 16, 'kitesurf'], ['tarifa', 7, 17, 'kitesurf'], ['hossegor', 7, 24], ['portcros', 8, 12, 'plongee'], ['biarritz', 9, 18]].map(([id, m, d, act = 'surf']) => ({ spot: id, act, ts: at(2026, m, d), id }));
+  const R = stats({ spots: [...SPOTS, ...more], sessions, favs: ['anchorpoint', 'tamraght', 'mirleft', 'hossegor', 'tarifa', 'imsouane', 'dakhla', 'essaouira'],
+    trips: [{ id: 'm', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [step('tamraght'), step('mirleft'), step('anchorpoint')] }, { id: 'b', name: 'Basque', start: '2026-08-02', end: '2026-08-12', steps: [step('hossegor'), step('biarritz'), step('lacanau')] }],
+    table: { anchorpoint: lvl('surf'), tamraght: lvl('surf'), mirleft: lvl('surf'), tarifa: lvl('surf', 'kitesurf'), essaouira: lvl('surf') } });
+  const list = M.cards(R), V = { tamraght: 76, mirleft: 84, hossegor: 41, lacanau: 41, tarifa: 43, biarritz: 86, anchorpoint: 64, imsouane: 80, essaouira: 105, portcros: 70, dakhla: 55 };
+  const shown = b => b.mosaic.length ? b.mosaic : [b.numbers].filter(Boolean);
+  assert.ok(list.includes('numbers'));
+  const b = M.backdrops(R, list, { pixels: () => 2e6, vivid: id => V[id] ?? null });
+  assert.ok(shown(b).length >= 1, 'la carte des chiffres montre au moins une photo : ' + JSON.stringify(b));
+  /* Toutes ternes : une seule, la moins terne, plutôt que rien. */
+  const grey = M.backdrops(R, list, { pixels: () => 2e6, vivid: id => (V[id] ?? 40) / 3 });
+  assert.equal(shown(grey).length, 1);
+  /* Et rien ne se répète pour autant. */
+  for (const x of [b, grey]) { const all = [x.cover, ...shown(x), x.spot, x.month, x.trips, ...Object.values(x.thumbs || {}), ...(x.next || []).slice(0, M.shown(x.next.length)).filter(id => !(x.bare || []).includes(id))].filter(Boolean); assert.equal(new Set(all).size, all.length, all.join(', ')); }
+  /* Aucune photo du tout : rien à montrer (l’écran recentre alors les chiffres, voir le test de l’écran). */
+  assert.deepEqual(M.backdrops(R, list, { pixels: () => 0 }).mosaic, []);
 });
 
 test('listes : tout jusqu’à quatre, sinon trois et un lien qui cache au moins deux éléments', () => {
@@ -413,6 +438,15 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.doesNotMatch(js, /'et \{0\} autre voyage'|'et \{0\} autre favori'/);
   /* Un toucher d’avance ne sort pas du bilan : une demi-seconde après l’arrivée d’une carte, ses sorties ne répondent pas au doigt. */
   assert.match(js, /if\(e\.detail>0&&EXITS\.includes\(a\)&&performance\.now\(\)-\(state\.shownAt\|\|0\)<500\)return;/);
+  /* Carte des chiffres : deux photos et plus en mosaïque (deux côte à côte), une seule en grand, aucune : les chiffres en très
+     grand au milieu de la carte (solo), jamais un aplat vide au-dessus. */
+  assert.match(js, /mosaic=tiles\.length>=2,solo=!mosaic&&!photo\(back\.numbers,960\)/); assert.match(js, /<div class="oy-body\$\{solo\?' oy-solo':''\}">/);
+  assert.match(css, /\.oy-mosaic\.oy-n2\{grid-template-rows:minmax\(0,1fr\)\}/);
+  assert.match(css, /\.oy-c-numbers:has\(\.oy-solo\) \.oy-bg\{display:none\}/); assert.match(css, /\.oy-c-numbers \.oy-body\.oy-solo\{flex:1 1 auto;max-height:none;margin-top:0;justify-content:center;/);
+  /* Voyages sans grande photo : chaque voyage devient une tuile photo qui remplit la carte depuis le haut (pas de bloc centré sur un vide). */
+  assert.match(css, /\.oy-c-trips \.oy-flat ul\{flex:1 1 0;/); assert.match(css, /\.oy-c-trips \.oy-flat li\{flex:1 1 0;min-height:76px;display:flex\}/);
+  assert.doesNotMatch(css, /\.oy-flat\{justify-content:center\}|oy-body\.oy-flat\{justify-content:center\}/);
+  assert.match(js, /\(flat\?`<img src="\$\{esc\(photo\(thumb\(t\),960\)\)\}"\$\{srcset\(thumb\(t\)\)\}/, 'tuile en grand : la photo en grand');
   /* Chiffres : la largeur du nombre final est réservée d’avance. */
   assert.match(js, /<b style="--w:\$\{String\(nb\(n\)\)\.length\}ch">/); assert.match(css, /\.oy-figs b\{display:grid;justify-items:start;min-width:var\(--w,0\);/);
   /* Grand écran : « Clique pour continuer ». Noms des sports propres au bilan, cohérents en anglais. Tournures du jury. */

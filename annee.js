@@ -124,8 +124,9 @@
       <p class="oy-lead oy-in">${esc(S.total>1?tr('{0} sessions notées en {1}. Voici ce qu’elles racontent.',nb(S.total),S.year):S.total===1?tr('Une session notée en {0}, et tes voyages de l’année.',S.year):tr('Tes voyages de l’année, en quelques cartes.'))}</p>
       <p class="oy-hint oy-in">${esc(tr(fine()?'Clique pour continuer':'Touche pour continuer'))}${ARROW}</p></div>`,
     numbers:(S,back)=>{
-      const tiles=(back.mosaic||[]).slice(0,6),mosaic=tiles.length>=3,cells=CELLS(S),long=cells.some(([v])=>String(v).length>2);
-      return `${mosaic?`<div class="oy-mosaic oy-n${tiles.length}" aria-hidden="true">${tiles.map((id,i)=>`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) ${tiles.length%2&&!i?100:50}vw, ${tiles.length%2&&!i?430:215}px" alt="" decoding="async">`).join('')}</div>`:bg(back.numbers)}<div class="oy-body">
+      const tiles=(back.mosaic||[]).slice(0,6),mosaic=tiles.length>=2,solo=!mosaic&&!photo(back.numbers,960),cells=CELLS(S),long=cells.some(([v])=>String(v).length>2);
+      /* Deux photos et plus : la mosaïque (deux : côte à côte) ; une : la photo seule ; aucune dans tout le carnet : les chiffres au milieu (solo). */
+      return `${mosaic?`<div class="oy-mosaic oy-n${tiles.length}" aria-hidden="true">${tiles.map((id,i)=>`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) ${tiles.length%2&&!i?100:50}vw, ${tiles.length%2&&!i?430:215}px" alt="" decoding="async">`).join('')}</div>`:bg(back.numbers)}<div class="oy-body${solo?' oy-solo':''}">
       <h2 class="oy-eyebrow oy-in">${esc(tr('Ton carnet {0}',S.year))}</h2>
       <ul class="oy-figs${long?' oy-figs-s':''}">${cells.map(([n,l])=>fig(n,l)).join('')}</ul>
       <p class="oy-foot oy-parts oy-in">${[S.countries.slice(0,S.countries.length>4?3:4).map(c=>tr(c)).join(', ')+(S.countries.length>4?' +'+(S.countries.length-3):''),tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join(' · ')}</p>
@@ -174,11 +175,12 @@
       const title=tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)),flat=!back.trips;
       /* La vignette d’un voyage est une de ses étapes, jamais une photo déjà montrée dans le bilan (annee-model.js) ; sans
          photo libre, une case pétrole et un repère. Sans grande photo assez vive ni assez grande, la carte passe en fond
-         pétrole (flat) et les vignettes grandissent : jamais une photo terne sur la moitié de l’écran. */
+         pétrole (flat) et chaque voyage devient une tuile photo qui remplit la carte : jamais une photo terne sur la moitié
+         de l’écran, jamais de vide au-dessus du titre. */
       return `${flat?PLAIN:bg(back.trips)}<div class="oy-body${flat?' oy-flat':''}">
       <p class="oy-eyebrow oy-in">${esc(tr('Tes voyages'))}</p>
       <h2 class="${big(title)} oy-in">${esc(title)}</h2>
-      <ul class="oy-n${shown.length}">${shown.map(t=>`<li class="oy-in"><button type="button" data-oy="trip" data-id="${esc(t.id)}">${photo(thumb(t),480)?`<img src="${esc(photo(thumb(t),480))}" alt="" loading="lazy" decoding="async">`:`<i class="oy-noimg" aria-hidden="true">${PIN}</i>`}<span><b translate="no">${esc(t.name)}</b><small>${esc([range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).map(x=>x.replace(/ /g,'\u00a0')).join(' · '))}</small></span>${ARROW}</button></li>`).join('')}</ul>
+      <ul class="oy-n${shown.length}">${shown.map(t=>`<li class="oy-in"><button type="button" data-oy="trip" data-id="${esc(t.id)}">${photo(thumb(t),480)?(flat?`<img src="${esc(photo(thumb(t),960))}"${srcset(thumb(t))} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:`<img src="${esc(photo(thumb(t),480))}" alt="" loading="lazy" decoding="async">`):`<i class="oy-noimg" aria-hidden="true">${PIN}</i>`}<span><b translate="no">${esc(t.name)}</b><small>${esc([range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).map(x=>x.replace(/ /g,'\u00a0')).join(' · '))}</small></span>${ARROW}</button></li>`).join('')}</ul>
       ${more>0?`<button type="button" class="oy-more-link oy-in" data-oy="alltrips">${esc(tr('et {0} autres voyages',more))}${ARROW}</button>`:''}
       <p class="oy-foot oy-lines oy-in">${[S.tripDays?tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays)):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</p></div>`;},
     next:(S,back)=>{

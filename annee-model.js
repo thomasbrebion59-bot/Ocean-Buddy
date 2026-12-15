@@ -120,8 +120,8 @@
      devant ceux dont la photo est libre et montre un sport de la saison), une étape par voyage montré, le spot du mois. Une
      tuile dont la photo est déjà prise reste sans photo (bare). Puis le décor, choisi par éclat et par taille : la grande
      photo des voyages (une étape de préférence ; aucune ne convient : fond uni),
-     la mosaïque des chiffres (photos vives seulement : 4 cases quand le carnet en a moins de 9, 6 au plus ; moins de 3 :
-     une seule photo).
+     la mosaïque des chiffres (les photos libres les plus vives, du carnet puis des favoris : 4 cases quand le carnet en a
+     moins de 9, 6 au plus ; une seule photo si une seule convient ; une photo terne plutôt que rien).
      opts.pixels(id) : nombre de points de la photo (0 = pas de photo) ; sans lui, toutes se valent.
      opts.vivid(id) : éclat de la photo (couleur et contraste, de 0 à 100 environ) ; null = pas encore mesurée, elle vaut le seuil.
      opts.shows(id) : le sport que montre la photo quand le catalogue le dit, sinon null. */
@@ -155,9 +155,13 @@
     if(on('month')&&S.monthSpot&&free(S.monthSpot.id))out.month=take(S.monthSpot.id);
     if(on('share'))out.share=out.spot||out.cover;
     if(on('trips'))out.trips=take(rank(legs.filter(id=>free(id)&&grand(id)))[0]);
+    /* Chiffres : jamais vide tant qu’il reste une photo libre. Les plus vives d’abord, celles du carnet puis celles des
+       favoris ; une photo terne seulement s’il n’y en a aucune vive, et alors une seule. Deux et plus : la mosaïque (4 cases
+       quand le carnet a moins de 9 photos, 6 au plus), une : la photo seule. */
     if(on('numbers')){
-      const tiles=rank(carnet.filter(id=>free(id)&&lively(id))).slice(0,carnet.length<9?4:6);
-      if(tiles.length>=3)out.mosaic=tiles.map(take);else out.numbers=take(rank(pool.filter(id=>free(id)&&lively(id)))[0]);
+      const own=rank(carnet.filter(free)),theirs=rank(pool.filter(id=>free(id)&&!carnet.includes(id)));
+      const live=[...own,...theirs].filter(lively),pick=(live.length?live:rank([...own,...theirs]).slice(0,1)).slice(0,carnet.length<9?4:6);
+      if(pick.length>=2)out.mosaic=pick.map(take);else if(pick.length)out.numbers=take(pick[0]);
     }
     if(on('trips')&&!out.trips)out.trips=take(rank(pool.filter(id=>free(id)&&grand(id)))[0]);
     for(const k of Object.keys(out))if(out[k]===undefined)delete out[k];
