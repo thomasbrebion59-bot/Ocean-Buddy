@@ -163,7 +163,7 @@ test('décision 4 : le bouton appelle l’urgence vitale, les autres numéros so
  assert.equal(emergency('Mayotte').call,'15');assert.equal(emergency('Grèce').call,'112');
  /* Maroc et Égypte, tranchés le 15 déc. 2026 (FCDO, Canada, ministère tchèque) : 150 et 123, jamais de 112 */
  assert.equal(emergency('Maroc').call,'150');assert.equal(emergency('Égypte').call,'123');
- assert.deepEqual([...emergency('Maroc').more],['Police : 190','Aussi : 15']);assert.deepEqual([...emergency('Égypte').more],['Police : 122','Aussi : 126']);
+ assert.deepEqual([...emergency('Maroc').more],['Police : 190','Protection civile (pompiers, ambulance) : 15']);assert.deepEqual([...emergency('Égypte').more],['Police : 122','Police touristique : 126']);
  /* Argentine : le 911 n'est dans aucune citation, donc pas de bouton */
  assert.equal(emergency('Argentine').call,null);
 });

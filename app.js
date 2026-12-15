@@ -790,7 +790,7 @@ function countryEmergency(s){
     :null;
   /* Autres numéros sourcés écrits à côté du bouton (police, ambulance, autre numéro général), un par ligne. */
   var more=(call&&row&&row[4]||[]).map(function(x){
-    return x[0]==='police'?`Police : ${x[1]}`:x[0]==='ambulance'?`Ambulance : ${x[1]}`:x[0]==='aussi'?`Aussi : ${x[1]}`:null;
+    return x[0]==='police'?`Police : ${x[1]}`:x[0]==='ambulance'?`Ambulance : ${x[1]}`:x[0]==='aussi'?`Aussi : ${x[1]}`:x[0]==='protection'?`Protection civile (pompiers, ambulance) : ${x[1]}`:x[0]==='touristique'?`Police touristique : ${x[1]}`:null;
   }).filter(Boolean);
   return {emergency:call||'À confirmer',sea:sea||'Repère le numéro des secours locaux avant ta sortie.',call:call,more:more,checked:row&&(call||n)?row[3]:null};
 }
@@ -825,7 +825,7 @@ var EMERGENCY_BY_COUNTRY={
  "danemark":["112","mer","112","2026-10-20"],
  "djibouti":[null,"ambulance","21 35 09 62 / 21 35 27 12","2026-11-04"],
  "dominique":["999",null,null,"2026-10-20"],
- "egypte":["123",null,null,"2026-12-15",[["police","122"],["aussi","126"]]],
+ "egypte":["123",null,null,"2026-12-15",[["police","122"],["touristique","126"]]],
  "emirats-arabes-unis":["999","ambulance","998","2026-10-20"],
  "equateur":["911",null,null,"2026-10-20"],
  "espagne":["112",null,null,"2026-10-20"],
@@ -866,7 +866,7 @@ var EMERGENCY_BY_COUNTRY={
  "malawi":["998",null,null,"2026-10-20"],
  "maldives":["102","garde","191","2026-10-20"],
  "malte":["112",null,null,"2026-10-20"],
- "maroc":["150",null,null,"2026-12-15",[["police","190"],["aussi","15"]]],
+ "maroc":["150",null,null,"2026-12-15",[["police","190"],["protection","15"]]],
  "martinique":["15","mer16","196","2026-10-20"],
  "maurice":["999","garde","177","2026-10-20"],
  "mayotte":["15",null,null,"2026-10-20"],
