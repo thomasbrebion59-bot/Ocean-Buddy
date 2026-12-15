@@ -231,3 +231,14 @@ test('15. fautes de frappe, créateur, budget : « sufr », « surfiar », « eu
   const b = text(one('fr', 'Quel budget pour deux semaines au Costa Rica ?'));
   assert.match(b, /Pour 13 nuits à .+ : environ \d+ à \d+ €, hébergement seul\.\nJe compte sur le spot le moins cher de la liste\./);
 });
+
+test('1 bis. urgence : « que faire, … » au présent et « Sí, … » (oui) restent des appels ; « si … » reste une question', () => {
+  each({ fr: ['Que faire, mon ami est emporté par le courant'], en: ['what to do my kid is carried out by the current'],
+    es: ['Qué hacer, la corriente arrastra a mi hijo', 'Sí, a mi amigo se lo lleva la corriente'] }, (lang, q) => {
+    const a = one(lang, q);
+    assert.equal(a.intent, 'emergency', `${lang} : ${q} → ${a.intent}`);
+    assert.match(H.strip(a.text[0]), SOS[lang], q);
+  });
+  each({ fr: ['Que faire si on est pris dans une baïne ?'], en: ['What to do if caught in a rip?'], es: ['Si me arrastra la corriente, ¿qué hago?'] },
+    (lang, q) => assert.notEqual(one(lang, q).intent, 'emergency', q));
+});

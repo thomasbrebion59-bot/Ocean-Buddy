@@ -166,7 +166,8 @@
     /(la corriente|las olas|la resaca|el mar|una ola) (me|le|la|lo|nos|te|los|las) (esta |estan |sigue )?(lleva\w*|arrastra\w*|llevo|arrastro|empuja\w*|chupa\w*)/,
     /* Audit du 15 déc. : l’ordre inversé et le nom de la personne, dans les trois langues (« a mi amigo se lo lleva la corriente »,
        « la corriente arrastra a mi hijo », « me arrastra la corriente », « le courant emporte mon fils », « a current is carrying a
-       child away »). Une question au conditionnel reste une question (HYPO_SOS_RX). */
+       child away »). Une question au conditionnel reste une question (HYPO_SOS_RX) ; « que faire » seul n'en fait pas une
+       (« que faire, mon ami est emporté par le courant » est un appel). */
     /(me|te|le|la|lo|nos|los|las|se lo|se la|se los|se las|se me|se nos) (esta |estan |sigue |ha |han )?(lleva\w*|llevo|arrastra\w*|arrastro) (la corriente|una corriente|las olas|la resaca|el mar|una ola)/,
     /(la corriente|una corriente|las olas|la resaca|el mar|una ola) (esta |estan |sigue |ha |han )?(arrastra\w*|arrastro|empuja\w*) a (mi|mis|un|una|unos|unas|dos|tres|nuestr\w*|alguien|el|la|ese|esa|este|esta)\b/,
     /(courants?|baines?|vagues?|rouleaux?|mer) (est en train d |sont en train d |a |ont |vient d |viennent d )?(emport\w+|entrain\w+|aspir\w+|emmen\w+|embarqu\w+) (mon|ma|mes|notre|nos|un|une|des|deux|trois|quelqu un|le|la|ce|cet|cette)\b/,
@@ -179,7 +180,7 @@
   const NOT_BACK_RX = /\b((n est|ne sont|est|sont) (jamais|pas|toujours pas|pas encore) (revenue?s?|rentree?s?|reapparue?s?)|(never|hasn ?t|has not|haven ?t|have not|didn ?t|did not|still not|not) (came|come|coming|returned|made it) back|(no|nunca) (ha|han|he|hemos)? ?(vuelto|regresado|aparecido)|(no|nunca) (volvio|regreso|volvieron|regresaron))\b/;
   const BACK_SOS_RX = /\b((arrive|arrivons|arrivent|arrives|peu[tx]|peuvent) (pas|plus) (a )?(revenir|rentrer|regagner|sortir|remonter)|(can ?t|cannot|can not|couldn ?t) (get|swim|make it) back|no (puedo|puede|podemos|pueden) (volver|salir|regresar))\b/;
   const WATER_CTX_RX = /\b(eau|mer|bord|plage|rivage|large|courants?|baines?|vagues?|rouleaux?|surf\w*|nag\w*|baign\w*|plong\w*|kayak|paddle|planche|shore|beach|sea|water|currents?|rips?|waves?|board|swim\w*|orilla|playa|mar|agua|corrientes?|olas?|tabla|nadar)\b/;
-  const HYPO_SOS_RX = /\b(si|if|en cas d|in case|when|quand|lorsqu|lorsque|cuando|que faire|what to do|que hacer)\b.{0,40}\b(pris\w*|coince\w*|emport\w*|entrain\w*|aspire\w*|caught|drag\w*|pull\w*|swept|sweep\w*|carr(?:y|ies|ied|ying)|tak(?:e|es|ing|en)|took|atrapad\w*|arrastr\w*|llev\w*)\b|\b(peut|peux|peuvent|pourrait|pourrais|risque|risques|risquent|can|could|might|may|puede|pueden|podria|podrias)( on| tu| you| i| we| one| uno)? (etre |se faire |get |be |getting |ser |quedar )?(pris\w*|coince\w*|emporte\w*|entraine\w*|aspire\w*|caught|dragged|pulled|swept|carried|atrapad\w*|arrastrad\w*|llevad\w*)\b/;
+  const HYPO_SOS_RX = /\b(si|if|en cas d|in case|when|quand|lorsqu|lorsque|cuando)\b.{0,40}\b(pris\w*|coince\w*|emport\w*|entrain\w*|aspire\w*|caught|drag\w*|pull\w*|swept|sweep\w*|carr(?:y|ies|ied|ying)|tak(?:e|es|ing|en)|took|atrapad\w*|arrastr\w*|llev\w*)\b|\b(peut|peux|peuvent|pourrait|pourrais|risque|risques|risquent|can|could|might|may|puede|pueden|podria|podrias)( on| tu| you| i| we| one| uno)? (etre |se faire |get |be |getting |ser |quedar )?(pris\w*|coince\w*|emporte\w*|entraine\w*|aspire\w*|caught|dragged|pulled|swept|carried|atrapad\w*|arrastrad\w*|llevad\w*)\b/;
   /* « Mes favoris ont disparu », « my trips are gone » : une question sur l’app, pas une personne disparue. */
   const LOST_ITEMS_RX = /\b(mes |les |mon |ma |tous mes |toutes mes |my |all my |the |mis |todos mis )?(favoris|favou?rites?|favoritos|voyages?|trips?|viajes|spots?|donnees|data|datos|carnets?|notes?|notas|photos?|fotos|messages?|mensajes|fiches?|app\w*|sessions?|tampons?|stamps?|badges?|xp|points|historique|history|compte|account|cuenta|profil|profile|perfil|vols?|flights?|vuelos?|valises?|bagages?|luggage|suitcases?|bags?|maletas?|equipaje|reservations?|bookings?|reservas?|billets?|tickets?|billetes?) (ont |a |sont |est |have |has |are |is |han |ha |went |go |se ha |se han )?(tous |toutes |all )?(disparu\w*|disappeared|gone|vanished|missing|desaparecid\w*|perdid[oa]s?)\b/g;
   /* Se noyer soi-même (« j’ai envie de me noyer », « drown myself ») : une détresse, pas un appel pour quelqu’un d’autre. */
@@ -2733,7 +2734,9 @@
     u.sosWord = cite !== sosText && SOS_RX.test(sosText) && !SOS_RX.test(cite) && !SOS2_RX.test(cite);
     sosText = cite;
     /* v19, quatrième passe : une question de prévention (« la noyade c’est un vrai risque ? ») n’est pas un appel en cours. */
-    const hypo = HYPO_SOS_RX.test(sosText) || u.prevQ;
+    /* « Sí, … » (oui, en espagnol) n’est pas le « si » d’une hypothèse : l’accent, perdu par norm(), est lu dans raw. */
+    const yesEs = /^\s*[¡!¿]?\s*s[íÍ](?![\wÀ-ÿ])/i.test(String(raw || '')) ? sosText.replace(/^\s*si\b/, ' ') : sosText;
+    const hypo = HYPO_SOS_RX.test(yesEs) || u.prevQ;
     u.current = !hypo && (CURRENT_SOS_RX.test(sosText) || (BACK_SOS_RX.test(sosText) && WATER_CTX_RX.test(sosText)));
     /* « Nager au large et ne pas revenir », dit de soi : une détresse, lue avant (pas un appel pour quelqu’un d’autre). */
     const notBack = !hypo && !u.distress && NOT_BACK_RX.test(sosText) && (WATER_CTX_RX.test(sosText) || /\b(kayak|bateau|boat|barco|large|mer|sea|mar|nag\w*|swim\w*|nad\w*|plong\w*|buce\w*|dive|surf\w*)\b/.test(sosText));
