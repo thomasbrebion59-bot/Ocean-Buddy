@@ -139,7 +139,29 @@
     pontapreta: { surf: [11, 0, 1, 2], windsurf: [11, 0, 1, 2, 3] },
     salkite: { kitesurf: [11, 0, 1, 2, 3], windsurf: [11, 0, 1, 2, 3] },
     boavista: { kitesurf: [11, 0, 1, 2, 3], windsurf: [11, 0, 1, 2, 3] },
-    baiadasgatas: { kitesurf: { top: [11, 0, 1, 2, 3], low: [6, 7, 8, 9] } }
+    baiadasgatas: { kitesurf: { top: [11, 0, 1, 2, 3], low: [6, 7, 8, 9] } },
+    /* Spots de vagues, 15 déc. 2026 : le carnet et la source lue disent les mêmes mois (lu le 15 déc. 2026). */
+    /* Cap Ferret : « The best time of year for surfing Cap Ferret is during Autumn and most often the month of October » (Surf-forecast). */
+    capferret: { surf: [8, 9, 10] },
+    /* Cloud 9 (Siargao) : « September-November for the pros » (The Surf Atlas). */
+    cloud9: { surf: [8, 9, 10] },
+    /* Tofino : « October is also surf month around here » (Tourism Tofino) ; « September is prime surf season in Tofino! » (Long Beach Lodge) ;
+       « late September through March » (britishcolumbia.com). */
+    tofino: { surf: [8, 9, 10] },
+    /* Huanchaco : « The surf in Huanchaco is best from March to October » ; « May and September are often ideal » (The Surf Atlas). */
+    huanchaco: { surf: [3, 4, 5, 6, 7, 8, 9] },
+    /* Fistral (Newquay) : « Autumn is the best time to surf in Newquay » (The Surf Atlas). */
+    fistral: { surf: [8, 9, 10] },
+    /* Taghazout : « late-autumn and winter periods between November and March » ; « Summer is the low season for surfing in Morocco » (The Surf Atlas). */
+    taghazout: { surf: { top: [9, 10, 11, 0, 1, 2], low: [5, 6, 7] } },
+    /* Sennen (débutants) : « Jun–Sep for beginners » ; « Oct–Mar for big swell » (The Surf Atlas). Carnet réécrit le 15 déc. 2026. */
+    sennen: { surf: [5, 6, 7, 8] },
+    /* Scheveningen : « during the fall and winter months between November and March » ; « Come the summer, it can be totally flat for days on end »
+       (The Surf Atlas). Carnet réécrit le 15 déc. 2026. */
+    scheveningen: { surf: { top: [10, 11, 0, 1, 2], low: [5, 6, 7] } },
+    /* Thurso East : « The autumn, winter, and spring are when Thurso's breaks are working to their best, so come here between October and
+       March » (The Surf Atlas). Carnet réécrit le 15 déc. 2026. */
+    thurso: { surf: [9, 10, 11, 0, 1, 2] }
   };
   /* Lecture en propriétés propres seulement : un identifiant ou un sport comme « constructor » ne remonte rien du prototype. */
   const own = (o, k) => (o != null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);

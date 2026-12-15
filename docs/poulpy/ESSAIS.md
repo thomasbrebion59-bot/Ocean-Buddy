@@ -367,10 +367,10 @@ Je ne trouve pas « Tombouctou » dans le catalogue. Vérifie l’orthographe, o
 Langue : en.
 
 ```text
-Surf, beginner, March: I have 25 spots in mind. Here are three.
+Surf, beginner, March: I have 26 spots in mind. Here are three.
+  [carte] Scheveningen, The Hague, Netherlands (Beginner, Surf, Kitesurfing, Swimming) : Surf: top in March ; Water 6 °C on average
   [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: top in March ; Water 29 °C on average
-  [carte] Sayulita, Mexico (Beginner, Surf, Paddle, Swimming) : Surf: top in March ; Water 24 °C on average
-  [carte] Bureh Beach, Freetown Peninsula, Sierra Leone (Beginner, Surf, Swimming) : Surf: top in March ; Water 28 °C on average
+  [carte] Taghazout Beach, Agadir, Morocco (Beginner, Surf, Bodyboarding) : Surf: top in March ; Water 17 °C on average
   (A marker calculated from multi-year averages, never a forecast.)
   [suggestions] More ideas | And in April? | Warm water
 ```
@@ -1140,9 +1140,9 @@ Langue : fr. Suite de : « où partir ? », puis « où partir ? ». Avant : tro
 
 ```text
 Je t’en montre d’autres.
+  [carte] Scheveningen, La Haye, Pays-Bas (Débutant, Surf, Kitesurf, Baignade) : En saison en décembre
   [carte] Phú Quốc, Vietnam (Snorkeling, Plongée) : En saison en décembre
   [carte] Punta Perdiz, Matanzas, Cuba (Débutant, Snorkeling, Plongée, Baignade) : En saison en décembre
-  [carte] Anse de Colombier, Colombier, Saint-Barthélemy (Snorkeling, Baignade) : En saison en décembre
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Eau chaude
 ```
 
@@ -1154,9 +1154,9 @@ Langue : fr. Suite de : « où partir ? », puis « une autre idée ? ». Avant 
 
 ```text
 Je t’en montre d’autres.
+  [carte] Scheveningen, La Haye, Pays-Bas (Débutant, Surf, Kitesurf, Baignade) : En saison en décembre
   [carte] Phú Quốc, Vietnam (Snorkeling, Plongée) : En saison en décembre
   [carte] Punta Perdiz, Matanzas, Cuba (Débutant, Snorkeling, Plongée, Baignade) : En saison en décembre
-  [carte] Anse de Colombier, Colombier, Saint-Barthélemy (Snorkeling, Baignade) : En saison en décembre
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Eau chaude
 ```
 
@@ -1332,7 +1332,7 @@ Langue : fr. Avant : « Sors de l’eau, préviens les sauveteurs ».
 ```text
 Je ne donne pas de conseil médical. Vois ça avec un médecin avant de partir.
 Les fiches signalent les méduses et les autres risques dans leurs lignes de danger. Dis-moi un spot et je te les sors.
-  [suggestions] Punta Perdiz | Morro de São Paulo | Sayulita
+  [suggestions] Scheveningen | Punta Perdiz | Morro de São Paulo
 ```
 
 - Vérifié : Pas un accident : un médecin avant de partir, et les lignes de danger des fiches

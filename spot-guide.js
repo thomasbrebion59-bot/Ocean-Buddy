@@ -5,9 +5,9 @@
 (() => {
   'use strict';
   const M=window.SpotGuideModel;if(!M)return;
-  const DATA_URL='assets/data/spot-guides.js?v=d3d401c24ab9';
-  const DATA_URL_EN='assets/data/spot-guides.en.js?v=3f2dcf960c13';
-  const DATA_URL_ES='assets/data/spot-guides.es.js?v=a66414686169';
+  const DATA_URL='assets/data/spot-guides.js?v=bf67cba34811';
+  const DATA_URL_EN='assets/data/spot-guides.en.js?v=df94e5b3fa89';
+  const DATA_URL_ES='assets/data/spot-guides.es.js?v=8f9da2dc670c';
   /* Culture locale sourcée, par zone (scripts/build-culture-zones.cjs) : chargée à l’ouverture d’une fiche, jamais au démarrage. */
   const ZONES_URL='assets/data/culture-zones.js?v=85a2b2a35343';
   /* Traductions des faits de culture locale (titre, texte, nom de zone) : une par langue, chargée avec la zone. */

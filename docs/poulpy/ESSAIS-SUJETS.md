@@ -220,9 +220,9 @@ Langue : fr. Avant : une liste de spots avec un spot expert.
 L’âge minimum (surf) n’est pas dans mes fiches : il se confirme sur place, avec l’école ou le club.
 Pour débuter le surf : une plage aux vagues douces, une grande planche en mousse, et tu commences dans la mousse. Une école au début, c’est l’idéal pour la sécurité.
 Des spots classés débutant, au danger estimé bas :
+  [carte] Scheveningen, La Haye, Pays-Bas (Débutant, Surf, Kitesurf, Baignade) : En saison en décembre
+  [carte] Plage de Taghazout, Agadir, Maroc (Débutant, Surf, Bodyboard) : En saison en décembre
   [carte] Sayulita, Mexique (Débutant, Surf, Paddle, Baignade) : En saison en décembre
-  [carte] Praia da Pipa, Rio Grande do Norte, Brésil (Débutant, Surf, Baignade) : En saison en décembre
-  [carte] Bureh Beach, Péninsule de Freetown, Sierra Leone (Débutant, Surf, Baignade) : En saison en décembre
   (Pour une sortie en famille, je garde les spots débutants au danger estimé le plus bas.)
   [suggestions] Conseils de sécurité | Plages calmes en famille
 ```
@@ -266,10 +266,10 @@ Langue : fr. Avant : « Dis-moi un spot ou un pays », avec trois spots sans rap
 ```text
 Le prix des cours n’est pas dans l’app : il se demande aux écoles sur place. Moi, je n’ai que le repère de prix de la nuit.
 Des spots classés débutant dont la fiche parle d’écoles :
-  [carte] Baie de Riyue, Hainan, Chine (Débutant, Surf) : Danger estimé : 2 sur 4, estimation Ocean Buddy
   [carte] Plage de Taghazout, Agadir, Maroc (Débutant, Surf, Bodyboard) : Danger estimé : 2 sur 4, estimation Ocean Buddy
+  [carte] Baie de Riyue, Hainan, Chine (Débutant, Surf) : Danger estimé : 2 sur 4, estimation Ocean Buddy
   [carte] Weligama, Sri Lanka (Débutant, Surf, Bodyboard, Baignade) : Danger estimé : 2 sur 4, estimation Ocean Buddy
-  [suggestions] Prix de la nuit : Baie de Riyue | Un spot pour débuter | Conseils de sécurité
+  [suggestions] Prix de la nuit : Plage de Taghazout | Un spot pour débuter | Conseils de sécurité
 ```
 
 - Vérifié : Le prix des cours n’est pas dans l’app : aucun chiffre
@@ -598,7 +598,7 @@ La fiche dit :
 Langue : fr. Avant : Cape Maclear, sur le lac Malawi, en premier.
 
 ```text
-Débutant, août : j’ai 63 spots en tête. En voici trois.
+Débutant, août : j’ai 64 spots en tête. En voici trois.
   [carte] Saint-Malo, Ille-et-Vilaine, France (Débutant, Baignade, Kayak, Paddle) : En saison en août ; Eau 18 °C en moyenne
   [carte] Cala Rossa, Favignana, Sicile, Italie (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne
   [carte] N’Gouja, Kani-Kéli, Mayotte (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne
