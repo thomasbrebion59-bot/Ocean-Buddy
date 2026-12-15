@@ -126,14 +126,16 @@ html.oy-open{overflow:hidden}
 .oy-c-numbers .oy-bg+.oy-body:not(.oy-solo) .oy-figs b{font-size:clamp(80px,12.6vh,112px)}.oy-c-numbers .oy-bg+.oy-body:not(.oy-solo) .oy-figs-s b{font-size:clamp(60px,9.4vh,82px)}
 .oy-c-numbers .oy-eyebrow{color:var(--t-on-main)}
 /* Aucune photo dans tout le carnet : pas de trou, les chiffres prennent la carte, au milieu, sur le fond pétrole. */
-.oy-c-numbers:has(.oy-solo) .oy-bg{display:none}
+/* Aussi quand ses photos ne sont pas encore là à l’arrivée de la carte (réseau lent, annee.js, arrive) : jamais un aplat
+   sous les chiffres. */
+.oy-c-numbers:has(.oy-solo) :is(.oy-bg,.oy-mosaic){display:none}
 .oy-c-numbers .oy-body.oy-solo{flex:1 1 auto;max-height:none;margin-top:0;justify-content:center;padding-top:calc(env(safe-area-inset-top,0px) + 76px);background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--t-main) 80%,var(--t-on-main)),var(--t-main) 44%,var(--t-deep))}
 .oy-c-numbers .oy-solo>:last-child{margin-top:22px}
-/* Les trois chiffres l’un sous l’autre, en très grand, alignés à droite sur une même colonne (les unités l’une sous
-   l’autre), leurs noms juste à côté. */
+/* Les trois chiffres l’un sous l’autre, en très grand, alignés à gauche sur le bord du surtitre (v11 : calés à droite,
+   ils laissaient un creux sous le surtitre), leurs noms juste à côté, sur une même colonne. */
 .oy-c-numbers .oy-solo .oy-figs{grid-template-columns:auto minmax(0,1fr);justify-content:stretch;gap:10px 18px;margin:14px 0 0}
 .oy-c-numbers .oy-solo .oy-figs li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline}
-.oy-c-numbers .oy-solo .oy-figs b{font-size:clamp(92px,15vh,128px);justify-items:end}
+.oy-c-numbers .oy-solo .oy-figs b{font-size:clamp(92px,15vh,128px);justify-items:start}
 .oy-c-numbers .oy-solo .oy-figs li>span{margin-top:0;font-size:24px}
 .oy-figs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:end;gap:8px 18px}
 .oy-figs li{min-width:0}
@@ -230,10 +232,12 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy-c-trips li>span{min-width:0;flex:1}
 /* Un nom long tient sur deux lignes ; il n’est coupé qu’au-delà. */
 .oy-c-trips li b{font:700 16px/1.25 var(--body);color:var(--t-ink);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
-/* Le nom et, à côté, l’étiquette « En cours » (jamais dans la ligne des dates). */
-.oy-tname{display:flex;align-items:baseline;gap:8px;min-width:0}
-.oy-tname>b{min-width:0;flex:0 1 auto}
-.oy-now{flex:none;padding:3px 8px 2px;border-radius:999px;background:var(--t-acc);color:var(--t-acc-ink);font:800 12px/1.2 var(--body);font-style:normal;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+/* Le nom seul sur sa ligne (deux au plus) ; l’étiquette « En cours » ouvre la ligne des faits, une pastille jaune, sans
+   « · » (celui du fait qui la suit est gardé pour l’écart, invisible ; annee.js, facts). Sa marge rattrape celle de la
+   ligne, où se cache le « · » du premier fait. */
+.oy-tname{display:block;min-width:0}
+.oy-now{display:inline-block;margin:0 0 0 .51em;padding:3px 8px 2px;border-radius:999px;background:var(--t-acc);color:var(--t-acc-ink);font:800 12px/1.2 var(--body);font-style:normal;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;vertical-align:1px}
+.oy-now+span::before{visibility:hidden}
 .oy-c-trips li small{display:block;margin-top:3px;font:500 13px/1.4 var(--body);color:var(--t-ink2)}
 /* Voyage dont aucune étape n’a de photo libre : une case teintée et un repère, à la place de la photo. */
 .oy-c-trips li .oy-noimg{display:grid;place-items:center;width:58px;height:58px;border-radius:13px;flex:none;background:var(--t-tint);color:var(--t-main)}
@@ -341,19 +345,25 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy-top{z-index:4;justify-content:flex-end}
 .oy-chrome{z-index:5}
 .oy-bars{flex:1;display:flex;gap:5px}
-.oy-bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--t-on-main) 50%,transparent);overflow:hidden}
-.oy-bars b{display:block;height:100%;background:var(--t-on-main);border-radius:3px;transform:scaleX(0);transform-origin:left}
+/* Barre de 4 px : le reste est un trait de 2 px centré (--rest) ; ce qui est fait et la carte en cours remplissent les
+   4 px, en encre pleine. L’épaisseur les distingue autant que la couleur. */
+.oy-bars i{--rest:color-mix(in srgb,var(--t-on-main) 60%,transparent);flex:1;height:4px;border-radius:2px;background:linear-gradient(var(--rest),var(--rest)) 0 50%/100% 2px no-repeat;overflow:hidden}
+.oy-bars b{display:block;height:100%;background:var(--t-on-main);border-radius:2px;transform:scaleX(0);transform-origin:left}
 .oy-bars i.done b,.oy-bars i.cur b{transform:scaleX(1)}
 .oy-x{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 50%,transparent);color:var(--t-on-main);display:grid;place-items:center;flex:none}
 .oy-x svg{width:20px;height:20px}
-/* Sur la carte jaune : l’encre pleine pour ce qui est fait, l’encre à 30 % pour le reste (mesuré sur capture : 1,7:1 sur
-   le jaune, 4,0:1 entre fait et reste, 6,6:1 fait sur jaune ; la crème n’y faisait que 1,2:1). Sur les photos, le reste
-   en crème à 50 % : 2,2 à 3:1 sur le haut des photos voilé, 2:1 et plus entre fait et reste. Sur la feuille crème des
-   voyages : le pétrole. */
-.oy-c-sport .oy-bars i{background:color-mix(in srgb,var(--t-acc-ink) 30%,transparent)}
+/* Le reste à 3:1 au moins sur son fond (WCAG, élément graphique), mesuré sur les captures v11 (pixels du trait) :
+   - sur les photos, crème à 60 % : RESTE_PHOTO ;
+   - sur la carte jaune, encre à 65 % : RESTE_JAUNE (le fait, encre pleine : 6,6:1) ;
+   - sur la feuille crème des voyages, pétrole à 60 % : RESTE_CREME.
+   (v10 : encre à 30 % sur le jaune, 1,7:1 ; crème à 50 % sur photo, 2,2 à 3:1.) */
+/* Sous la barre, sur une photo : un voile court en plus de celui de la photo, pour que le reste tienne 3:1 même sur un
+   ciel clair (v11 : 1,9:1 sur la mosaïque des chiffres sans lui ; même la crème pleine n’y faisait que 2,8:1). */
+.oy-card:not(.oy-c-sport):not(:has(.oy-solo)):has(>.oy-bg>img,>.oy-mosaic>img)>.oy-chrome::before{content:'';position:absolute;z-index:-1;inset:0 0 auto 0;height:calc(env(safe-area-inset-top,0px) + 96px);background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 50%,transparent),color-mix(in srgb,var(--t-scrim) 44%,transparent) calc(env(safe-area-inset-top,0px) + 42px),transparent);pointer-events:none}
+.oy-c-sport .oy-bars i{--rest:color-mix(in srgb,var(--t-acc-ink) 65%,transparent)}
 .oy-c-sport .oy-bars b{background:var(--t-acc-ink)}
 .oy-c-sport .oy-x{background:color-mix(in srgb,var(--t-cream) 50%,transparent);color:var(--t-acc-ink)}
-.oy-c-trips:has(.oy-flat) .oy-bars i{background:color-mix(in srgb,var(--t-main) 22%,transparent)}
+.oy-c-trips:has(.oy-flat) .oy-bars i{--rest:color-mix(in srgb,var(--t-main) 60%,transparent)}
 .oy-c-trips:has(.oy-flat) .oy-bars b{background:var(--t-main)}
 .oy-c-trips:has(.oy-flat) .oy-x{background:color-mix(in srgb,var(--t-main) 10%,transparent);color:var(--t-main)}
 .oy-close{width:44px;height:44px;padding:0;border-radius:50%;border:0;background:none;color:transparent;display:grid;place-items:center;cursor:pointer;flex:none;pointer-events:auto}
@@ -434,16 +444,33 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy.flying .oy-card.on>:is(.oy-bg,.oy-body){transform-origin:0 0}
 .oy.flying .oy-card.on>.oy-body::after{content:'';position:absolute;left:0;right:0;top:calc(100% - 4px);height:100vh;background:var(--t-cream)}
 .oy.flying .oy-card.on>.oy-bg::after{animation:oy-open .35s linear both}
-.oy .oy-bg img.oy-fly{position:absolute;left:0;top:0;max-width:none;max-height:none;object-fit:fill;transform:none;transform-origin:0 0;animation:none}
-/* Le texte de la bannière (« 2026 », « Voir ») part avec la photo et s’efface en 90 ms (annee.js, fly). */
+.oy .oy-bg :is(img,canvas).oy-fly{position:absolute;left:0;top:0;display:block;max-width:none;max-height:none;object-fit:fill;transform:none;transform-origin:0 0;animation:none}
+/* Le texte de la bannière (« 2026 », « Voir ») part avec la photo et s’efface en 60 ms, dès la première image (annee.js,
+   fly). */
 .oy .oy-ghost{position:absolute;left:0;top:0;margin:0;min-height:0;box-sizing:border-box;background:transparent;border-radius:0;transform-origin:0 0;pointer-events:none}
-/* Fermeture : vers la bannière (annee.js, shrink) ou, sans elle, un fondu court ; puis le dialogue se ferme. */
+/* Fermeture : vers la bannière depuis la couverture (annee.js, homeward) ; sinon la carte descend de 40 px (annee.js,
+   close) et tout s’efface en 180 ms, le voile avec elle ; puis le dialogue se ferme. */
 .oy.closing{animation:oy-shut .18s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 .oy.oy-shrink{pointer-events:none}
-.oy.oy-shrink .oy-stage{border-radius:28px;overflow:hidden}
-/* Une photo encore en route quand sa carte arrive : cachée, puis en fondu de 200 ms à son arrivée (annee.js, ready). */
-.oy .oy-card img.oy-late{opacity:0}
+/* Le clone de la bannière : sa photo (même image, même cadrage), le voile du haut de la carte (shade, qui cède), celui de
+   la bannière (tint, qui vient) et ses textes (face, à la taille de la bannière, contre-déformés : jamais étirés). */
+.oy-home{position:fixed;z-index:9;overflow:hidden;transform-origin:0 0;pointer-events:none}
+.oy-home>.oy-home-pic{position:absolute;left:0;top:0;display:block;max-width:none;max-height:none;object-fit:fill;transform-origin:0 0}
+.oy-home>i{position:absolute;left:0;right:0;top:0;height:100%}
+.oy-home>.oy-home-shade{background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 52%,transparent) 0%,color-mix(in srgb,var(--t-scrim) 8%,transparent) 36%,transparent 60%)}
+.oy-home>.oy-home-tint{background:linear-gradient(90deg,color-mix(in srgb,var(--t-deep) 90%,transparent),color-mix(in srgb,var(--t-deep) 46%,transparent) 58%,color-mix(in srgb,var(--t-deep) 8%,transparent))}
+.oy .oy-home>.oy-face{position:absolute;left:0;bottom:0;top:auto;margin:0;min-height:0;box-sizing:border-box;background:transparent;border-radius:0;transform-origin:0 100%;overflow:visible;isolation:auto}
+.oy .oy-home>.oy-face::after{content:none}
+/* Une photo encore en route quand sa carte arrive : cachée, puis en fondu de 200 ms à son arrivée, sa dérive partant de
+   là (annee.js, arrive) ; dessous, sa vignette floutée l’attend (oy-stand). */
+.oy .oy-card img.oy-late{opacity:0;animation-play-state:paused!important}
 .oy .oy-card img.oy-lit{transition:opacity .2s linear}
+.oy-bg,.oy-tile,.oy-c-trips li{isolation:isolate}
+.oy-c-trips li{position:relative}
+.oy-mosaic{isolation:isolate}
+.oy-stand{position:absolute;z-index:-1;overflow:hidden;pointer-events:none}
+.oy-stand>canvas{display:block;width:100%;height:100%;filter:blur(16px);transform:scale(1.12)}
+.oy-c-trips li .oy-stand{border-radius:13px}
 /* Poulpy en route : caché, sans son entrée ; arrivé, il se pose comme d’habitude (oy-perch repart de zéro). */
 .oy .oy-card img.oy-poulpy.oy-late{animation:none;opacity:0}
 /* La dérive de la photo s’arrête où elle en est quand on quitte la carte : pas de saut pendant le fondu. */
@@ -500,9 +527,10 @@ body.reduce-motion .oy-card::after{animation:none!important;transition:none!impo
   .oy-entry{min-height:190px;padding:26px}.oy-entry-tx b{font-size:88px}
 }
 
-/* Fermeture vers la bannière : au lâcher, le contenu de la carte (textes, barre, croix) s’efface en 100 ms ; seules la
-   forme et la photo voyagent (annee.js, shrink). En dernier, et plus précis que toutes les entrées des textes (la ligne
-   du bas des chiffres, la carte jaune et ses textes qui glissent) : ce fondu l’emporte toujours, sans délai. */
+/* Fermeture vers la bannière : le contenu de la carte (textes, Poulpy, barre, croix) s’efface dans les 100 premières ms,
+   pendant que le clone de la bannière se pose sur la photo (annee.js, homeward). En dernier, et plus précis que toutes
+   les entrées des textes (la ligne du bas des chiffres, la carte jaune et ses textes qui glissent) : ce fondu l’emporte
+   toujours, sans délai. */
 .oy.oy-shrink .oy-cards>.oy-card.on>.oy-body>*,.oy.oy-shrink .oy-cards>.oy-card.on>.oy-chrome{animation:oy-shut .1s linear both}
 /* Grand écran : les flèches de part et d’autre de la carte partent avec le contenu, jamais seules sur la liste. Depuis
    leur opacité du moment (oy-gone, sans « from ») : au téléphone, où elles sont cachées, elles ne surgissent jamais. */

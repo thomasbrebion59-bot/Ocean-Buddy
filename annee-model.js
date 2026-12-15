@@ -57,30 +57,36 @@
        l’ordre de la liste (le plus de sessions d’abord) ; le nom du pays lui-même en tête de son groupe. Un lieu seul de
        son pays garde son nom (['Martinique']) ; deux lieux d’outre-mer sans la métropole se rangent sous la France
        (['France', 'Martinique', 'Guadeloupe']), jamais « Martinique (Guadeloupe) », qui ferait de l’une une partie de
-       l’autre. Leur nombre est celui qu’on affiche : la liste et le chiffre ne peuvent pas se contredire. */
+       l’autre. Leur nombre est celui qu’on affiche : la liste et le chiffre ne peuvent pas se contredire.
+       homes : pour chaque pays, la métropole en fait-elle partie (Hossegor avec la Martinique) ? La ligne écrit alors
+       « France (dont Martinique) », jamais « France (Martinique) », qui se lirait « la France, c’est-à-dire la Martinique ». */
     const groups=new Map();
     for(const name of countryList){const k=nation(name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(name);}
     const nations=[...groups].map(([k,names])=>names.includes(k)?[k,...names.filter(n=>n!==k)]:names.length>1?[k,...names]:names);
+    const homes=[...groups].map(([k,names])=>names.includes(k)&&names.length>1);
     const countryCount=nations.length;
     const max=Math.max(...months),bestMonth=max>0?months.indexOf(max):null,ties=max>0?months.filter(n=>n===max).length:0;
-    /* Voyages de l’année : datés, commencés dans l’année et déjà commencés aujourd’hui ; jamais l’exemple ni les archivés.
-       Un voyage daté est un plan, pas un départ : il ne compte (carte, jours, kilomètres) que si au moins une session a
-       été notée entre ses dates.
+    /* Voyages de l’année : tous ceux que l’onglet Voyages dit « En cours » ou « Terminé » et qui ont commencé dans l’année ;
+       jamais l’exemple, ni un voyage archivé ou supprimé, ni un voyage pas encore commencé (consigne v11 : le chiffre est
+       celui de la liste, juste sous la bannière). Un voyage sans aucune session notée entre ses dates compte donc aussi,
+       ses jours et ses kilomètres avec lui ; logged le dit (la carte écrit alors « aucune session notée »). Un voyage dont
+       aucune étape n’est au catalogue compte aussi, sans étape ni distance.
        Les jours comptés sont ceux déjà vécus, dans l’année : un voyage en cours ne compte pas ses jours à venir, un voyage
        à cheval sur le 31 décembre ne compte pas ses jours de janvier. */
     const today=new Date(now),iso=isoOf(today),lived=[...noted];
     const tripList=[];let tripKm=0,tripDays=0;
     for(const t of Array.isArray(trips)?trips:[]){
-      if(!t||t.example||t.archived||typeof t.start!=='string'||typeof t.end!=='string'||!t.start.startsWith(year+'-')||t.start>iso)continue;
-      const steps=(t.steps||[]).filter(s=>byId.has(s.spotId));if(!steps.length)continue;
-      if(!lived.some(d=>d>=t.start&&d<=t.end))continue;
+      if(!t||t.example||t.archived||t.deleted||typeof t.start!=='string'||!/^\d{4}-\d\d-\d\d$/.test(t.start)||!t.start.startsWith(year+'-')||t.start>iso)continue;
+      /* Sans date de fin, l’onglet prend la date de départ (trip-model.js, countdown) : le bilan aussi. */
+      const end=typeof t.end==='string'&&/^\d{4}-\d\d-\d\d$/.test(t.end)&&t.end>=t.start?t.end:t.start;
+      const steps=(t.steps||[]).filter(s=>s&&byId.has(s.spotId));
       let dist=0,legs=0,prev=null;
       for(const s of steps){const c=point(byId.get(s.spotId));if(c&&prev){dist+=km(prev,c);legs++;}prev=c;}
-      const until=[t.end,iso,year+'-12-31'].sort()[0];
+      const until=[end,iso,year+'-12-31'].sort()[0];
       const length=Math.round((Date.parse(until+'T12:00:00Z')-Date.parse(t.start+'T12:00:00Z'))/86400000)+1;
-      tripList.push({id:t.id,name:t.name,start:t.start,end:t.end,days:length>0?length:null,ongoing:t.end>iso,steps:steps.length,km:legs?Math.round(dist):null,spotId:steps[0].spotId,stepIds:steps.map(x=>x.spotId)});
+      tripList.push({id:t.id,name:t.name,start:t.start,end,days:length>0?length:null,ongoing:end>iso,steps:steps.length,km:legs?Math.round(dist):null,spotId:steps[0]?steps[0].spotId:null,stepIds:steps.map(x=>x.spotId),logged:lived.some(d=>d>=t.start&&d<=end)});
       /* La distance d’un voyage encore en cours n’est pas encore parcourue : elle n’entre pas dans le total. */
-      if(legs&&t.end<=iso)tripKm+=dist;if(length>0)tripDays+=length;
+      if(legs&&end<=iso)tripKm+=dist;if(length>0)tripDays+=length;
     }
     tripList.sort((a,b)=>a.start<b.start?-1:1);
     /* La suite : les favoris qui sont dans leur meilleure période le mois qui vient. En janvier (fin de la fenêtre du
@@ -108,9 +114,12 @@
     const inBest=bestMonth===null||ties>1?[]:placeList.filter(p=>p.months[bestMonth]>0).sort((a,b)=>b.months[bestMonth]-a.months[bestMonth]);
     const monthSpot=inBest[0]&&inBest[0].months[bestMonth]>=2&&(!inBest[1]||inBest[0].months[bestMonth]>inBest[1].months[bestMonth])?{id:inBest[0].id,name:inBest[0].name,count:inBest[0].months[bestMonth]}:null;
     return {year,total,undated,days:days.size,first,last,months,activeMonths:months.filter(Boolean).length,bestMonth,bestCount:max>0?max:0,bestShared:ties>1,
-      places:placeList,countries:countryList,nations,countryCount,sports:sportList,sportTotal,sportShown,sportTies,topSpot:top,spotTies,monthSpot,
+      places:placeList,countries:countryList,nations,homes,countryCount,sports:sportList,sportTotal,sportShown,sportTies,topSpot:top,spotTies,monthSpot,
       trips:tripList,tripKm:Math.round(tripKm),tripDays,nextMonth,nextYear,next,
-      enough:total>=MIN_SESSIONS||tripList.length>0};
+      /* Assez pour un bilan : quelques sessions, ou un voyage pendant lequel une session a été notée. Des voyages sans
+         aucune session nulle part n’ouvrent pas de bilan (il n’aurait que des zéros à fêter) ; une fois ouvert, tous
+         comptent. */
+      enough:total>=MIN_SESSIONS||tripList.some(t=>t.logged)};
   }
   /* Les cartes à montrer, dans l’ordre. Une carte n’existe que si elle a quelque chose de vrai à dire. */
   function cards(S){
@@ -128,18 +137,22 @@
   /* Une liste longue (voyages, favoris) : tout jusqu’à quatre ; au-delà, trois et un lien vers la liste complète, qui
      cache donc toujours au moins deux éléments (jamais « et 1 autre »). */
   const shown=n=>n<=4?n:3;
-  /* La ligne des pays, sous les chiffres : une entrée par pays compté ; un pays qui regroupe plusieurs lieux s’écrit avec
-     le premier, puis les autres entre parenthèses (« France (Martinique) ») ; un lieu seul de son pays garde son nom
-     (« Martinique »). Même règle que les listes : tout jusqu’à quatre, sinon trois et « +N », qui compte des pays, jamais
-     des lieux. Entrées montrées + N = le nombre de pays affiché. name : la traduction d’un nom. */
-  function countryLine(S,name){
-    const tx=typeof name==='function'?name:x=>x,all=(S&&S.nations||[]).map(g=>tx(g[0])+(g.length>1?' ('+g.slice(1).map(tx).join(', ')+')':''));
+  /* La ligne des pays, sous les chiffres : une entrée par pays compté ; un lieu seul de son pays garde son nom
+     (« Martinique ») ; de l’outre-mer sans la métropole se range sous la France, entre parenthèses (« France (Martinique,
+     Guadeloupe) ») ; avec la métropole, « France (dont Martinique) » : jamais « France, dont Martinique », qui, dans une
+     liste à virgules, mettrait l’Espagne en France. Même règle que les listes : tout jusqu’à quatre, sinon trois et « +N »,
+     qui compte des pays, jamais des lieux. Entrées montrées + N = le nombre de pays affiché.
+     name : la traduction d’un nom ; incl(pays, lieux) : la tournure « dont » dans la langue (annee.js). */
+  function countryLine(S,name,incl){
+    const tx=typeof name==='function'?name:x=>x,dont=typeof incl==='function'?incl:(k,places)=>k+' (dont '+places.join(', ')+')',homes=S&&S.homes||[];
+    const all=(S&&S.nations||[]).map((g,i)=>g.length<2?tx(g[0]):homes[i]?dont(tx(g[0]),g.slice(1).map(tx),g.slice(1)):tx(g[0])+' ('+g.slice(1).map(tx).join(', ')+')');
     const n=shown(all.length);
     return {shown:all.slice(0,n),more:all.length-n};
   }
   /* Photos des cartes : toujours des spots du carnet de la personne, et jamais deux fois la même dans tout le bilan.
-     Exceptions : l’image à partager reprend la photo du spot de l’année (c’est son sujet, et c’est un aperçu) ; un carnet
-     qui n’a qu’une photo la montre en couverture et sur la carte de son spot.
+     Exceptions : l’image à partager reprend la photo du spot de l’année si elle est vive (c’est son sujet, et c’est un
+     aperçu), sinon celle de la couverture (la plus vive de l’année ; l’image nomme alors son lieu) ; un carnet qui n’a
+     qu’une photo la montre en couverture et sur la carte de son spot.
      D’abord le spot de l’année, puis la couverture (la photo de la bannière : du carnet seulement, une grande photo
      — 1 million de points au moins —, la plus vive, un spot visité de préférence ; une photo prise sous l’eau seulement s’il
      n’y en a pas d’autre : souvent voilée, et son bleu gonfle l’éclat ; aucune grande photo : pas de photo), puis les photos qui sont le sujet de leur carte : les favoris en saison montrés (passent
@@ -184,7 +197,9 @@
       for(const id of out.next.slice(0,shown(out.next.length))){if(free(id))take(id);else if(has(id))out.bare.push(id);}
     }
     if(on('month')&&S.monthSpot&&free(S.monthSpot.id))out.month=take(S.monthSpot.id);
-    if(on('share'))out.share=out.spot||out.cover;
+    /* L’image à partager : la photo du spot de l’année seulement si elle atteint l’éclat voulu (Hossegor, terne et voilée,
+       mesure 40) ; sinon celle de la couverture, et la photo terne seulement s’il n’y en a pas d’autre. */
+    if(on('share'))out.share=out.spot&&(lively(out.spot)||!out.cover)?out.spot:out.cover||out.spot;
     if(on('trips'))out.trips=take(wide(legs.filter(id=>free(id)&&grand(id)))[0]);
     /* Chiffres : les plus vives d’abord, celles du carnet puis celles des favoris ; chaque case est une grande photo (un
        million de points au moins : elle reste nette en bande), celles prises sous l’eau passent après toutes les autres.
