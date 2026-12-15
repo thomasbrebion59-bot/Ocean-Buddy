@@ -400,19 +400,21 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /legend\(tr\('Sport de l’année'\),L,w,CAP\)/); assert.match(js, /legend\(tr\('Spot de l’année'\),spotX,/);
   /* Jury n° 5 : le spot calé sur la 2e colonne des chiffres, une troisième mention vraie (mois le plus actif, sinon jours à
      l’eau) dans le tiers droit, le crédit en bas à gauche de la photo (loin de Poulpy), l’adresse alignée à gauche. */
-  assert.match(js, /col=\(R-L\)\/3,X=k=>L\+k\*col,spotX=X\(sport\?1:0\)/);
+  assert.match(js, /col=\(E-L\)\/3,X=k=>L\+k\*col,spotX=X\(sport\?1:0\)/);
   assert.match(js, /const busiest=S=>S\.total>=M\.MIN_SESSIONS&&S\.bestMonth!==null&&!S\.bestShared\?\{cap:tr\('Mois le plus actif'\)/);
   /* Jury n° 6 : le crédit court (auteur · licence, sans « from Paris ») en pied, sur la feuille, jamais sur le sujet ; marge
      basse de 72 px ; les chiffres en jaune sur un bandeau pétrole ; le pays entre parenthèses s’efface avant la troisième
      mention ; le calendrier à la hauteur du repère de lieu. */
-  assert.match(js, /c\.fillText\(SITE,L,H-72\)/); assert.match(js, /const line=fit\(c,credit,R-L-siteW-48\);c\.fillText\(line,R,H-72\)/);
+  assert.match(js, /c\.fillText\(SITE,L,H-72\)/); assert.match(js, /const line=fit\(c,credit,E-L-siteW-48\);c\.fillText\(line,E,H-72\)/);
   assert.doesNotMatch(js, /TOP-22|H-40/); assert.doesNotMatch(js, /textAlign='center'/);
   assert.match(js, /replace\(\/\\s\+from\\s\+\.\+\$\/i,''\)/);
   /* Jury n° 9 : un seul bord droit. Le bandeau va de 40 à 1040, le dernier chiffre est calé à droite dedans, les mentions
      et le crédit finissent à 1040. */
-  assert.match(js, /const R=W-40,\[sport,spot\]=posterFacts\(S\),more=busiest\(S\),col=\(R-L\)\/3/);
-  assert.match(js, /c\.fillStyle=deep;sheet\(c,L-36,TOP\+412,R-\(L-36\),196,28\);/); assert.match(js, /c\.fillStyle=acc;c\.font=font\(800,120,IMPACT\);c\.fillText\(nb\(n\),x,TOP\+526\)/);
-  assert.match(js, /const cellX=i=>i===cells\.length-1&&i>0\?R-36-cellW\[i\]:X\(i\);/); assert.match(js, /thirdX=more\?Math\.max\(X\(\(sport\?1:0\)\+\(spot\?1:0\)\),R-moreW\):null/);
+  assert.match(js, /const E=W-40,\[sport,spot\]=posterFacts\(S\),more=busiest\(S\),col=\(E-L\)\/3/);
+  /* Le bord droit ne s’appelle pas R : R est la lecture du carnet passée à poster (zone morte de const, image jamais faite). */
+  assert.doesNotMatch(js.slice(js.indexOf('function poster('), js.indexOf('const say=')), /const R=/);
+  assert.match(js, /c\.fillStyle=deep;sheet\(c,L-36,TOP\+412,E-\(L-36\),196,28\);/); assert.match(js, /c\.fillStyle=acc;c\.font=font\(800,120,IMPACT\);c\.fillText\(nb\(n\),x,TOP\+526\)/);
+  assert.match(js, /const cellX=i=>i===cells\.length-1&&i>0\?E-36-cellW\[i\]:X\(i\);/); assert.match(js, /thirdX=more\?Math\.max\(X\(\(sport\?1:0\)\+\(spot\?1:0\)\),E-moreW\):null/);
   assert.doesNotMatch(js, /bandR/);
   assert.match(js, /r=tryFit\(spot,w,TWO\.slice\(0,3\)\)\|\|tryFit\(short,w,TWO\)/);
   assert.match(js, /if\(more\)\{if\(sport\)\{thirdX=L;stack=true;\}else thirdX=null;\}/, 'nom long : le mois passe sous le sport');
@@ -479,7 +481,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Jury n° 5 : à l’ouverture, le voile est opaque d’emblée (le dialogue ne passe plus en fondu) ; la photo de la bannière grandit
      jusqu’à la couverture, transform seulement, l’image contre-déformée (jamais étirée) ; la feuille monte du bas. */
   assert.doesNotMatch(css, /\.oy\.opening\{animation/);
-  assert.match(css, /\.oy\.opening:not\(\.flying\) \.oy-card\.on\.first>\.oy-body\{animation:oy-rise /);
+  assert.match(css, /\.oy\.opening\.oy-plain \.oy-card\.on\.first>\.oy-body\{animation:oy-rise /);
   assert.match(js, /const from=!still\(\)&&at<=0\?launch\(R\):null;/); assert.match(js, /outer\.push\(\{offset:t,transform:`translate\(/); assert.match(js, /inner\.push\(\{offset:t,transform:`translate\(/);
   assert.match(js, /im\.dataset\.id!==R\.back\.cover\)return null;/, 'seulement si la bannière montre bien la photo de la couverture');
   assert.match(css, /@media \(min-width:760px\)\{[^]*\.oy-veil\{background:color-mix\(in srgb,var\(--t-deep\) 94%,transparent\)\}/, 'grand écran : la page ne se lit plus derrière la carte');
@@ -531,7 +533,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /name=glue\(bare\(p\.name,p\.country\)\)/);
   /* Mouvement : la feuille monte de 35 % au rythme de la photo ; Poulpy opaque dès le premier quart ; la barre et la croix
      changent de couleur d’un coup au milieu du glissement ; la carte d’avant reste dessous tant que la quittée arrive. */
-  assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,35%,0\)\}/); assert.match(css, /\.oy\.opening:not\(\.flying\) \.oy-card\.on\.first>\.oy-body\{animation:oy-rise \.35s cubic-bezier\(\.33,1,\.68,1\) both\}/);
+  assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,35%,0\)\}/); assert.match(css, /\.oy\.opening\.oy-plain \.oy-card\.on\.first>\.oy-body\{animation:oy-rise \.35s cubic-bezier\(\.33,1,\.68,1\) both\}/);
   assert.match(css, /@keyframes oy-perch\{0%\{opacity:0;transform:translate3d\(0,12px,0\)\}25%\{opacity:1\}/); assert.match(css, /\.oy-card\.on \.oy-poulpy\{animation:oy-perch /);
   /* Barre et croix dessinées dans chaque carte : elles glissent avec elle, jamais de couleur d’emprunt sur la carte jaune. */
   assert.match(js, /const chrome=\(list,k\)=>`<div class="oy-chrome" aria-hidden="true"><div class="oy-bars">/);
@@ -588,9 +590,9 @@ test('jury n° 9 : la ligne des pays tombe juste avec le nombre affiché (outre-
   /* La Martinique seule de son pays : son nom ne change pas. */
   const alone = M.stats({ year: 2026, now: NOW, sessions: [S('anchorpoint', 0, 12), go('stpierre', 6, 2), go('stpierre', 6, 3)], spots });
   assert.deepEqual(M.countryLine(alone), { shown: ['Martinique', 'Maroc'], more: 0 }); assert.equal(alone.countryCount, 2);
-  /* Sans la France, deux lieux d’outre-mer : un seul pays, le premier nom puis l’autre entre parenthèses. */
+  /* Sans la métropole, deux lieux d’outre-mer : un seul pays, rangés sous la France (jamais « Martinique (Guadeloupe) »). */
   const isles = M.stats({ year: 2026, now: NOW, sessions: [go('stpierre', 6, 2), go('stpierre', 6, 3), go('malendure', 6, 9)], spots });
-  assert.deepEqual([isles.countryCount, M.countryLine(isles).shown], [1, ['Martinique (Guadeloupe)']]);
+  assert.deepEqual([isles.countryCount, M.countryLine(isles).shown], [1, ['France (Martinique, Guadeloupe)']]);
   /* Au-delà de quatre pays : trois entrées et « +N », qui compte des pays (Italie, Grèce), jamais des lieux. */
   const many = M.stats({ year: 2026, now: NOW, sessions: [...book, S('tarifa', 7, 16, 'kitesurf'), go('cagliari', 8, 1), go('milos', 8, 2)], spots }), ml = M.countryLine(many);
   assert.equal(many.countryCount, 6); assert.equal(ml.shown.length, 3); assert.equal(ml.more, 3);
@@ -642,6 +644,9 @@ test('jury n° 9 : petits textes, lignes de faits, « à ce jour », tuile jamai
   const shift = css.match(/\.oy-fx\{display:block;margin-left:-([\d.]+)em\}/), dot = css.match(/\.oy-fx>span::before\{content:'·';display:inline-block;width:([\d.]+)em;/);
   assert.ok(shift && dot && shift[1] === dot[1], 'le point du premier fait d’une ligne tombe dans la marge cachée');
   assert.match(css, /\.oy-fx>span\{white-space:nowrap\}/);
+  /* Un fait libre trop long (liste de pays) passe à la ligne en bloc décalé : sa suite n’entre jamais dans la marge cachée
+     (« …France (Martinique), Espagne », jamais « spagne »). */
+  assert.match(css, /\.oy-fx>\.oy-free\{display:inline-block;white-space:normal;padding-left:\.51em\}/); assert.match(css, /\.oy-fx>\.oy-free::before\{margin-left:-\.51em\}/);
   /* « En cours » : une étiquette à côté du nom, plus dans la ligne des dates. */
   assert.doesNotMatch(js, /t\.ongoing\?tr\('en cours'\):''\]/); assert.match(css, /\.oy-now\{/);
   /* « 56 jours de voyage à ce jour » quand un voyage est en cours (ses jours à venir ne comptent pas). */
@@ -655,6 +660,7 @@ test('jury n° 9 : petits textes, lignes de faits, « à ce jour », tuile jamai
   assert.match(js, /\(\+p\.width\|\|0\)\*\(\+p\.height\|\|0\)>=1e6/);
   assert.match(js, /ready\(cards\[i\],cards\[i\+1\]\);/); assert.match(js, /if\(im\.loading==='lazy'\)im\.loading='eager';if\(!im\.complete&&!im\._oyDec\)/);
   assert.match(css, /\.oy \.oy-card img\.oy-late\{opacity:0\}/); assert.match(css, /\.oy \.oy-card img\.oy-lit\{transition:opacity \.2s linear\}/);
+  assert.match(js, /const PICS='[^']*img\.oy-poulpy'/); assert.match(css, /\.oy \.oy-card img\.oy-poulpy\.oy-late\{animation:none;opacity:0\}/);
   /* Hossegor à 375 px : le passant du bord gauche sort du cadre (réglage lié au fichier de la photo). */
   assert.match(js, /const FRAME=\{'assets\/spots\/hossegor\.webp':'62% 50%'\};/);
 });
@@ -666,12 +672,23 @@ test('jury n° 9 : mouvement, une barre à la fois, fermeture opaque, ouverture 
   /* Décalage d’entrée de la carte jaune : 24 px. */
   assert.match(css, /@keyframes oy-slide\{from\{transform:translate3d\(24px,0,0\)\}/); assert.doesNotMatch(css, /translate3d\(56px/);
   /* Fermeture : le contenu s’efface en 100 ms, le cadre reste opaque pendant le vol, le fondu ne commence qu’une fois posé. */
-  assert.match(css, /\.oy\.oy-shrink \.oy-card\.on \.oy-body>\*,\.oy\.oy-shrink \.oy-card\.on \.oy-chrome\{animation:oy-shut \.1s linear both\}/);
+  assert.match(css, /\.oy\.oy-shrink \.oy-cards>\.oy-card\.on>\.oy-body>\*,\.oy\.oy-shrink \.oy-cards>\.oy-card\.on>\.oy-chrome\{animation:oy-shut \.1s linear both\}/);
+  assert.ok(css.lastIndexOf('.oy.oy-shrink .oy-cards>') > css.lastIndexOf('.oy-card.on.oy-c-numbers .oy-body>.oy-foot{animation-delay'), 'le fondu de fermeture vient après les entrées');
+  assert.match(css, /\.oy\.oy-shrink>\.oy-prev,\.oy\.oy-shrink>\.oy-next\{animation:oy-shut \.1s linear both;pointer-events:none\}/);
+  /* Rafale h : le contenu s’efface avec la tirée (12 à 60 px, avant le seuil de 90 px), au-dessus des entrées CSS ; rendu
+     si on lâche sans fermer, mené à zéro au départ vers la bannière, jamais relancé d’un bout à l’autre. */
+  assert.match(js, /inks=\[\.\.\.c\.querySelectorAll\(':scope>\.oy-body>\*,:scope>\.oy-chrome'\)\]\.map\(el=>\{const a=el\.animate\(\[\{opacity:0\}\],\{duration:100,fill:'forwards'\}\);a\.pause\(\);return a;\}\);/);
+  assert.match(js, /function drop\(\)\{[^\n]*ink\(Math\.min\(1,Math\.max\(0,\(d-12\)\/48\)\)\);/);
+  assert.match(js, /function settle\(\)\{\n    unink\(\);/);
+  assert.match(js, /dlg\.classList\.add\('oy-shrink'\);if\(!inks\.length\)ink\(0\);inks\.forEach\(a=>\{if\(a\.currentTime<100\)a\.play\(\);\}\);/);
+  assert.match(js, /if\(!\(a\.currentTime>0\)\)\{a\.cancel\(\);return;\}a\.reverse\(\);/);
   assert.match(js, /s\.animate\(\[\{opacity:1\},\{opacity:0\}\],\{duration:FADE,delay:FLY,easing:'linear',fill:'both'\}\)/);
   assert.doesNotMatch(js.slice(js.indexOf('function shrink('), js.indexOf('const zoomed=')), /opacity:0\},\{translate|offset:\.5\}/);
   /* Ouverture : le voile d’abord (90 ms), la feuille opaque dès sa première image (aucun fondu), « 2026 / Voir » qui
      s’efface en 90 ms avec la photo. */
   assert.match(css, /\.oy\.opening \.oy-veil\{animation:oy-open \.09s linear both\}/);
   assert.doesNotMatch(js, /sheet\.push\(\{offset:t,opacity/);
-  assert.match(js, /gh\.push\(\{offset:t,opacity:Math\.max\(0,1-t\*350\/90\)/);
+  assert.match(js, /gh\.push\(\{offset:t,opacity:\(Math\.max\(0,1-t\*350\/90\)\*\*2\)/);
+  /* La fin de l’envol ne relance jamais l’entrée sans envol (feuille qui redescend, photo qui repart de zéro). */
+  assert.doesNotMatch(css, /opening:not\(\.flying\)/); assert.match(js, /dlg\.classList\.toggle\('oy-plain',!from\);/);
 });

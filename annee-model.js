@@ -54,11 +54,13 @@
     const sportList=[...sports].map(([id,count])=>({id,count})).sort((a,b)=>b.count-a.count||(a.id<b.id?-1:1));
     const countryList=[...countries].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).map(([name])=>name);
     /* Les pays comptés, chacun avec les lieux du carnet qui en font partie : [['Maroc'], ['France', 'Martinique']]. Dans
-       l’ordre de la liste (le plus de sessions d’abord) ; le nom du pays lui-même en tête de son groupe s’il est dans le
-       carnet. Leur nombre est celui qu’on affiche : la liste et le chiffre ne peuvent pas se contredire. */
+       l’ordre de la liste (le plus de sessions d’abord) ; le nom du pays lui-même en tête de son groupe. Un lieu seul de
+       son pays garde son nom (['Martinique']) ; deux lieux d’outre-mer sans la métropole se rangent sous la France
+       (['France', 'Martinique', 'Guadeloupe']), jamais « Martinique (Guadeloupe) », qui ferait de l’une une partie de
+       l’autre. Leur nombre est celui qu’on affiche : la liste et le chiffre ne peuvent pas se contredire. */
     const groups=new Map();
     for(const name of countryList){const k=nation(name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(name);}
-    const nations=[...groups].map(([k,names])=>names.includes(k)?[k,...names.filter(n=>n!==k)]:names);
+    const nations=[...groups].map(([k,names])=>names.includes(k)?[k,...names.filter(n=>n!==k)]:names.length>1?[k,...names]:names);
     const countryCount=nations.length;
     const max=Math.max(...months),bestMonth=max>0?months.indexOf(max):null,ties=max>0?months.filter(n=>n===max).length:0;
     /* Voyages de l’année : datés, commencés dans l’année et déjà commencés aujourd’hui ; jamais l’exemple ni les archivés.

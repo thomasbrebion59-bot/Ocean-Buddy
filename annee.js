@@ -394,15 +394,16 @@
   }
   /* Photos des cartes : celles de la carte qui suit sont chargées et décodées dès que la carte en cours s’affiche (elles
      quittent loading="lazy"). Une photo encore en route quand sa carte arrive reste cachée puis entre en fondu (200 ms),
-     jamais d’un coup (sauf la couverture pendant l’envol : la photo de la bannière la couvre déjà). */
-  const PICS='.oy-bg img,.oy-mosaic img,.oy-tile img,.oy-c-trips li img';
+     jamais d’un coup (sauf la couverture pendant l’envol : la photo de la bannière la couvre déjà). Poulpy aussi, même
+     pendant l’envol : sur réseau lent, il ne se dessine jamais par bandes ; il se pose (oy-perch) une fois arrivé. */
+  const PICS='.oy-bg img,.oy-mosaic img,.oy-tile img,.oy-c-trips li img,img.oy-poulpy';
   function ready(cur,next){
     if(next)for(const im of next.querySelectorAll(PICS)){if(im.loading==='lazy')im.loading='eager';if(!im.complete&&!im._oyDec){im._oyDec=1;try{im.decode().catch(()=>{});}catch(_){}}}
     if(!cur)return;
     const late=!still()&&!dlg.classList.contains('flying');
     for(const im of cur.querySelectorAll(PICS)){
       if(im.loading==='lazy')im.loading='eager';
-      if(!late||im.complete||im.classList.contains('oy-late')||im.classList.contains('oy-fly'))continue;
+      if(!(late||im.classList.contains('oy-poulpy')&&!still())||im.complete||im.classList.contains('oy-late')||im.classList.contains('oy-fly'))continue;
       im.classList.add('oy-late');const lit=()=>{im.classList.add('oy-lit');im.classList.remove('oy-late');};
       im.addEventListener('load',lit,{once:true});im.addEventListener('error',lit,{once:true});
     }
@@ -414,6 +415,7 @@
   function shut(){
     clearTimeout(closing);closing=0;
     if(dlg){dlg.classList.remove('closing','oy-shrink');if(dlg.open)try{dlg.close();}catch(_){}}
+    inks.forEach(a=>a.cancel());inks=[];
     const f=afterClose;afterClose=null;if(f)try{f();}catch(_){}
   }
   function close(after){
@@ -431,22 +433,25 @@
   const banner=()=>{const e=document.querySelector('.oy-entry');if(!e)return null;const B=e.getBoundingClientRect();return B.width>=40&&B.height>=40&&B.bottom>0&&B.top<innerHeight&&B.right>0&&B.left<innerWidth?B:null;};
   /* La scène part d’où elle est (le doigt l’a peut-être descendue) et rentre dans la bannière : son haut se pose sur le haut
      de la bannière, à sa largeur, et une découpe (clip-path) la ramène à la hauteur et à l’arrondi de la bannière, sans rien
-     écraser. Au lâcher, le contenu de la carte (textes, barre, croix) s’efface en 100 ms (annee.css, oy-shrink) : seules la
-     forme et la photo voyagent. La découpe prend les proportions de la bannière dans le premier tiers du chemin ; le cadre
-     reste opaque tout du long, et ne s’efface (130 ms) qu’une fois posé exactement sur la bannière. Jamais une carte
-     translucide sur la liste des voyages. */
+     écraser. Au lâcher, le contenu de la carte (textes, barre, croix) finit de s’effacer, en 100 ms au plus (ink, déjà
+     entamé par la tirée ; annee.css, oy-shrink, en secours) : seules la forme et la photo voyagent. La découpe prend les proportions de la bannière tout de suite, dans ces mêmes 100 ms (une
+     animation à elle) ; le cadre reste opaque tout du long, et ne s’efface (130 ms) qu’une fois posé exactement sur la
+     bannière. Jamais une carte translucide sur la liste des voyages. */
   function shrink(B){
     const s=dlg.querySelector('.oy-stage'),v=dlg.querySelector('.oy-veil');if(!s||typeof s.animate!=='function')return false;
     const cs=getComputedStyle(s),t0=cs.translate&&cs.translate!=='none'?cs.translate:'0px',k0=cs.scale&&cs.scale!=='none'?cs.scale:'1';
+    /* Le point fixe de l’échelle, mesuré (scale 2 un instant, sans image dessinée) : le centre de la carte au téléphone, mais
+       pas sur grand écran, où la carte est centrée par transform (translate −50 %) : la bannière y serait manquée. */
     s.style.translate='none';s.style.scale='none';
-    const R=s.getBoundingClientRect(),Lx=R.left+R.width/2,Ly=R.top+R.height/2;
+    const R=s.getBoundingClientRect();s.style.scale='2';const R2=s.getBoundingClientRect(),Lx=2*R.left-R2.left,Ly=2*R.top-R2.top;
     s.style.translate=t0;s.style.scale=k0;
     if(!R.width)return false;
     const e=document.querySelector('.oy-entry'),br=e?parseFloat(getComputedStyle(e).borderTopLeftRadius)||20:20;
     const k=B.width/R.width,tx=B.left-Lx-k*(R.left-Lx),ty=B.top-Ly-k*(R.top-Ly),cut=Math.max(0,R.height-B.height/k);
-    const r0=parseFloat(cs.borderTopLeftRadius)||28,rB=(br/k).toFixed(1),FLY=340,FADE=130;
-    dlg.classList.add('oy-shrink');
-    s.animate([{translate:t0,scale:k0,clipPath:`inset(0px 0px 0px 0px round ${r0}px)`},{clipPath:`inset(0px 0px ${cut.toFixed(1)}px 0px round ${rB}px)`,offset:.34},{translate:tx.toFixed(1)+'px '+ty.toFixed(1)+'px',scale:k.toFixed(4),clipPath:`inset(0px 0px ${cut.toFixed(1)}px 0px round ${rB}px)`}],{duration:FLY,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    const r0=parseFloat(cs.borderTopLeftRadius)||28,rB=(br/k).toFixed(1),CUT=100,FLY=340,FADE=130;
+    dlg.classList.add('oy-shrink');if(!inks.length)ink(0);inks.forEach(a=>{if(a.currentTime<100)a.play();});
+    s.animate([{clipPath:`inset(0px 0px 0px 0px round ${r0}px)`},{clipPath:`inset(0px 0px ${cut.toFixed(1)}px 0px round ${rB}px)`}],{duration:CUT,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'});
+    s.animate([{translate:t0,scale:k0},{translate:tx.toFixed(1)+'px '+ty.toFixed(1)+'px',scale:k.toFixed(4)}],{duration:FLY,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
     s.animate([{opacity:1},{opacity:0}],{duration:FADE,delay:FLY,easing:'linear',fill:'both'}).finished.then(shut,shut);
     if(v)v.animate([{opacity:getComputedStyle(v).opacity},{opacity:0}],{duration:FLY,easing:'linear',fill:'forwards'});
     return true;
@@ -491,9 +496,22 @@
     nx.style.translate=(dir>0?g.w+g.dx:g.dx-g.w).toFixed(1)+'px';
     cur.style.translate=(g.dx*.16).toFixed(1)+'px';cur.style.setProperty('--dim',(dimMax(cur)*p).toFixed(3));
   }
+  /* Le contenu de la carte (textes, tuiles, barre, croix) s’efface avec la tirée, de 12 à 60 px : au seuil de fermeture
+     (90 px) il n’y a plus rien à lire, jamais un texte de la carte sur la liste des voyages qui apparaît derrière ; seules la
+     forme et la photo restent. Animations de script (au-dessus des entrées CSS) tenues au doigt : rendues en douceur si on
+     lâche sans fermer (settle), menées à zéro au départ vers la bannière (shrink). */
+  let inks=[];
+  function ink(p){
+    if(!inks.length){const c=dlg&&dlg.querySelector('.oy-card.on');if(!c||typeof c.animate!=='function')return;
+      inks=[...c.querySelectorAll(':scope>.oy-body>*,:scope>.oy-chrome')].map(el=>{const a=el.animate([{opacity:0}],{duration:100,fill:'forwards'});a.pause();return a;});}
+    inks.forEach(a=>{a.currentTime=100*p;});
+  }
+  /* Jamais de play() ou de reverse() à un bout : l’animation repartirait de l’autre (le texte réapparaîtrait d’un coup). */
+  const unink=()=>{const back=inks;inks=[];back.forEach(a=>{if(!(a.currentTime>0)){a.cancel();return;}a.reverse();a.finished.then(()=>a.cancel(),()=>{});});};
   /* Tirer vers le bas : la scène suit le doigt et rapetisse un peu, le fond s’éclaircit et laisse voir l’app derrière. */
-  function drop(){const s=dlg.querySelector('.oy-stage'),d=Math.max(0,g.dy),p=Math.min(1,d/g.h);s.style.translate='0 '+d.toFixed(1)+'px';s.style.scale=(1-p*.1).toFixed(4);dlg.classList.add('oy-pull');dlg.style.setProperty('--veil',Math.max(.25,1-p*2.2).toFixed(3));}
+  function drop(){const s=dlg.querySelector('.oy-stage'),d=Math.max(0,g.dy),p=Math.min(1,d/g.h);ink(Math.min(1,Math.max(0,(d-12)/48)));s.style.translate='0 '+d.toFixed(1)+'px';s.style.scale=(1-p*.1).toFixed(4);dlg.classList.add('oy-pull');dlg.style.setProperty('--veil',Math.max(.25,1-p*2.2).toFixed(3));}
   function settle(){
+    unink();
     const tok=++settling,s=dlg.querySelector('.oy-stage'),cards=[...dlg.querySelectorAll('.oy-card')],cur=cards[state.i],moved=cards.filter(c=>c.classList.contains('drag'));
     const done=()=>{if(tok!==settling||!dlg||!state)return;/* Seulement ce que le doigt a posé : une carte encore en train d’arriver garde ses repères (--from), sans saut. */
       [cur,...moved].forEach(c=>{c.classList.remove('oy-settle');if(!c.classList.contains('was'))['transition','translate','--dim'].forEach(p=>c.style.removeProperty(p));});moved.forEach(c=>{if(!c.classList.contains('on'))c.classList.remove('drag','back');});['transition','translate','scale'].forEach(p=>s.style.removeProperty(p));dlg.classList.remove('oy-pull');dlg.style.removeProperty('--veil');};
@@ -534,7 +552,8 @@
     const PF={w:IW*K,h:IH*K,x:cx+(F.x+(F.w-IW)*op[0]-cx)*K,y:cy+(F.y+(F.h-IH)*(op[1]??.5)-cy)*K};
     const im=f.img;im.className='oy-fly';im.alt='';im.style.width=PF.w+'px';im.style.height=PF.h+'px';box.appendChild(im);
     /* Le « 2026 » et le « Voir » de la bannière partent avec la photo et s’effacent en 90 ms, au départ du vol (une copie,
-       posée sur la photo à la taille de la bannière) : rien ne disparaît d’une image à l’autre. */
+       posée sur la photo à la taille de la bannière) : rien ne disparaît d’une image à l’autre. Fondu en courbe (le
+       quart de l’opacité à mi-chemin) : jamais de double exposition lisible sur la photo qui grandit. */
     const e0=document.querySelector('.oy-entry'),ghost=e0?document.createElement('div'):null;
     if(ghost){ghost.classList.add('oy-entry','oy-ghost');ghost.setAttribute('aria-hidden','true');for(const n of e0.children)if(n.tagName!=='IMG')ghost.appendChild(n.cloneNode(true));ghost.style.width=f.B.w+'px';ghost.style.height=f.B.h+'px';box.appendChild(ghost);}
     /* La feuille : son bord haut suit le bas de la photo (posé dessous au départ, chevauchant de 34 px à l’arrivée), sa
@@ -549,7 +568,7 @@
       outer.push({offset:t,transform:`translate(${px(r.x-F.x)},${px(r.y-F.y)}) scale(${sx.toFixed(5)},${sy.toFixed(5)})`,borderRadius:`${px(rad/sx)} / ${px(rad/sy)}`});
       inner.push({offset:t,transform:`translate(${px((P.x-r.x)/sx)},${px((P.y-r.y)/sy)}) scale(${(P.w/sx/PF.w).toFixed(5)},${(P.h/sy/PF.h).toFixed(5)})`});
       if(Bd)sheet.push({offset:t,transform:`translate(${px(r.x-Bd.left)},${px(r.y+r.h-ov*e-Bd.top)}) scale(${k.toFixed(5)},${(k*Math.max(.001,u)).toFixed(5)})`});
-      if(ghost)gh.push({offset:t,opacity:Math.max(0,1-t*350/90).toFixed(3),transform:`scale(${(1/sx).toFixed(5)},${(1/sy).toFixed(5)})`});
+      if(ghost)gh.push({offset:t,opacity:(Math.max(0,1-t*350/90)**2).toFixed(3),transform:`scale(${(1/sx).toFixed(5)},${(1/sy).toFixed(5)})`});
     }
     const o={duration:350,easing:'linear',fill:'backwards'},a=box.animate(outer,o);im.animate(inner,o);if(Bd)body.animate(sheet,o);
     if(ghost)ghost.animate(gh,{duration:350,easing:'linear',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
@@ -692,7 +711,7 @@
     /* Ouverture (rien en mouvement réduit) : le fond pétrole vient en 120 ms ; la photo de la bannière, décodée avant la
        première image, grandit jusqu’à sa place sur la couverture (fly), la feuille collée sous elle, sans bande pétrole
        entre les deux ; la barre suit. Sans bannière visible (réouverture sur une autre carte), la photo apparaît en fondu. */
-    dlg.classList.toggle('opening',!still());dlg.classList.toggle('flying',!!from);
+    dlg.classList.toggle('opening',!still());dlg.classList.toggle('flying',!!from);dlg.classList.toggle('oy-plain',!from);
     /* Filet de sécurité : l’ouverture se termine d’elle-même (oy-top-in, fin de l’envol) ; sinon au bout de 1,6 s. */
     clearTimeout(opened);opened=setTimeout(()=>{dlg?.classList.remove('opening','flying');},1600);
     if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
@@ -759,11 +778,11 @@
          sinon deux, sinon deux en corps réduit ; sinon sans le pays entre parenthèses, jusqu’à trois lignes : la rangée garde
          ses trois colonnes. Seulement s’il n’y tient toujours pas, il prend aussi la troisième colonne (la troisième mention
          s’efface) et n’est coupé qu’au-delà. La feuille crème monte d’autant : la photo cède la place, le texte n’est jamais serré. */
-      /* Un seul bord droit : le bandeau des chiffres va de x = 40 à x = 1040 (R) ; les mentions et le pied finissent aussi
-         à R. Trois colonnes sur toute la largeur, de L à R : la première à gauche, la deuxième au tiers (le spot sous le
+      /* Un seul bord droit : le bandeau des chiffres va de x = 40 à x = 1040 (E) ; les mentions et le pied finissent aussi
+         à E. Trois colonnes sur toute la largeur, de L à E : la première à gauche, la deuxième au tiers (le spot sous le
          deuxième chiffre), la dernière calée à droite (son plus long texte finit au bord), comme sur la carte des chiffres.
          Le titre reste calé à gauche. */
-      const R=W-40,[sport,spot]=posterFacts(S),more=busiest(S),col=(R-L)/3,X=k=>L+k*col,spotX=X(sport?1:0),spotTX=spotX+54;
+      const E=W-40,[sport,spot]=posterFacts(S),more=busiest(S),col=(E-L)/3,X=k=>L+k*col,spotX=X(sport?1:0),spotTX=spotX+54;
       const short=spot?bare(spot,S.topSpot&&S.topSpot.country):'';
       const spaced=(f,ls,t)=>{c.font=f;try{c.letterSpacing=ls;}catch(_){}const w=c.measureText(t).width;try{c.letterSpacing='0px';}catch(_){}return w;};
       /* La troisième mention, calée à droite : sa largeur est celle de sa légende ou de sa valeur (calendrier compris). */
@@ -773,11 +792,11 @@
          sous le sport ; là, deux lignes, sinon trois en corps 30. */
       const tryFit=(t,w,steps)=>{for(const [px,n] of steps){c.font=font(700,px,BODY);const ls=balance(c,t,w,n);if(ls)return {px,ls};}return null;};
       const ONE=[[38,1],[38,2],[32,2]],TWO=[[38,1],[38,2],[32,2],[30,3]];
-      let spotPx=38,spotLines=[],span=false,thirdX=more?Math.max(X((sport?1:0)+(spot?1:0)),R-moreW):null,stack=false;
+      let spotPx=38,spotLines=[],span=false,thirdX=more?Math.max(X((sport?1:0)+(spot?1:0)),E-moreW):null,stack=false;
       if(spot){
         let r=thirdX!==null&&thirdX>spotTX?tryFit(spot,thirdX-24-spotTX,ONE)||tryFit(short,thirdX-24-spotTX,ONE):null;
         if(!r){
-          span=true;const w=R-spotTX;
+          span=true;const w=E-spotTX;
           r=tryFit(spot,w,TWO.slice(0,3))||tryFit(short,w,TWO)||{px:30,ls:(c.font=font(700,30,BODY),wrap(c,short,w,3))};r.ls=r.ls.map(t=>fit(c,t,w));
           /* Le mois ne disparaît pas : il passe sous le sport. (Sans sport noté de l’année, le spot prend toute la largeur et
              le mois n’a plus de place : il n’est pas écrit, et le texte de remplacement ne le dit pas.) */
@@ -785,7 +804,7 @@
         }
         spotPx=r.px;spotLines=r.ls;
       }
-      if(thirdX!==null&&thirdX>=R)thirdX=null;
+      if(thirdX!==null&&thirdX>=E)thirdX=null;
       /* Hauteur du bas de l’image : la dernière ligne reste au-dessus de l’adresse du site, en pied (marge basse de 72 px, 30 px
          au moins entre les deux). Mois sous le sport : sa légende 62 px sous la valeur du sport, sa valeur 50 px plus bas. */
       const STACK=112,extra=Math.max(spot?(spotLines.length-1)*(spotPx+8):0,stack?STACK:0),TOP=spot||sport||thirdX!==null?Math.round(508-extra):600;
@@ -804,29 +823,29 @@
       c.font=font(800,250,IMPACT);c.fillText(String(S.year),L-6,TOP+290);
       {const title=tr('Mon année d’océan').toUpperCase();let px=92;c.font=font(800,px,IMPACT);while(px>56&&c.measureText(title).width>W-2*L){px-=4;c.font=font(800,px,IMPACT);}c.fillText(title,L,TOP+382);}
       /* Les trois chiffres en jaune sur un bandeau pétrole, comme sur la carte des chiffres : un trophée, pas une fiche. Le
-         bandeau va de 40 à R (1040) ; dedans, 36 px de marge : le premier chiffre à gauche, le deuxième sur la colonne du
-         spot, le dernier calé à droite (à R − 36). */
+         bandeau va de 40 à E (1040) ; dedans, 36 px de marge : le premier chiffre à gauche, le deuxième sur la colonne du
+         spot, le dernier calé à droite (à E − 36). */
       const cells=CELLS(S),cellW=cells.map(([n,l])=>Math.max(spaced(font(800,120,IMPACT),'0px',nb(n)),Math.min(col-14,spaced(font(800,34,IMPACT),'2px',l.toUpperCase()))));
-      const cellX=i=>i===cells.length-1&&i>0?R-36-cellW[i]:X(i);
-      c.fillStyle=deep;sheet(c,L-36,TOP+412,R-(L-36),196,28);
+      const cellX=i=>i===cells.length-1&&i>0?E-36-cellW[i]:X(i);
+      c.fillStyle=deep;sheet(c,L-36,TOP+412,E-(L-36),196,28);
       cells.forEach(([n,l],i)=>{const x=cellX(i);c.fillStyle=acc;c.font=font(800,120,IMPACT);c.fillText(nb(n),x,TOP+526);c.fillStyle=on;c.font=font(800,34,IMPACT);try{c.letterSpacing='2px';}catch(_){}c.fillText(fit(c,l.toUpperCase(),col-14),x,TOP+578);try{c.letterSpacing='0px';}catch(_){}});
       const CAP=TOP+662,VAL=TOP+712;
       const legend=(t,x,w,y)=>{c.fillStyle=ink2;c.font=font(800,23,BODY);try{c.letterSpacing='3px';}catch(_){}c.fillText(fit(c,t.toUpperCase(),w),x,y);try{c.letterSpacing='0px';}catch(_){}};
       if(sport){
         /* Le picto du sport, en vecteurs (net à toute taille). */
-        const w=(spot||thirdX!==null?col-24:R-L);legend(tr('Sport de l’année'),L,w,CAP);
+        const w=(spot||thirdX!==null?col-24:E-L);legend(tr('Sport de l’année'),L,w,CAP);
         const x=drawPicto(c,S.sports[0].id,L-4,VAL-48,64,main,acc)?L+70:L;
         c.fillStyle=ink;c.font=font(700,38,BODY);c.fillText(fit(c,sport,L+w-x),x,VAL);
       }
       if(spotLines.length){
-        legend(tr('Spot de l’année'),spotX,(thirdX!==null&&!stack?thirdX-24-spotX:R-spotX),CAP);
+        legend(tr('Spot de l’année'),spotX,(thirdX!==null&&!stack?thirdX-24-spotX:E-spotX),CAP);
         c.fillStyle=main;pin(c,spotX+6,VAL-36,40);c.fillStyle=cream;c.beginPath();c.arc(spotX+26,VAL-20,6,0,Math.PI*2);c.fill();
         c.fillStyle=ink;c.font=font(700,spotPx,BODY);spotLines.forEach((t,i)=>c.fillText(t,spotTX,VAL+i*(spotPx+8)));
       }
       if(thirdX!==null){
         /* Un petit calendrier dessiné, à la hauteur du repère de lieu, puis la valeur. Sous le sport (stack) : même dessin, une
            rangée plus bas, dans la colonne du sport. */
-        const x=thirdX,V=stack?VAL+STACK:VAL,w=stack?col-24:R-x;legend(more.cap,x,w,V-50);
+        const x=thirdX,V=stack?VAL+STACK:VAL,w=stack?col-24:E-x;legend(more.cap,x,w,V-50);
         c.fillStyle=main;sheet(c,x+4,V-29,36,34,7);c.fillStyle=cream;c.fillRect(x+9,V-17,26,17);c.fillStyle=main;c.fillRect(x+12,V-35,4,10);c.fillRect(x+28,V-35,4,10);
         c.fillStyle=ink;c.font=font(700,38,BODY);c.fillText(fit(c,more.val,w-54),x+54,V);
       }
@@ -835,7 +854,7 @@
       c.fillStyle=ink2;c.font=font(600,26,BODY);try{c.letterSpacing='1px';}catch(_){}c.fillText(SITE,L,H-72);const siteW=c.measureText(SITE).width;try{c.letterSpacing='0px';}catch(_){}
       const m=im?meta(R.back.share):null,author=m&&m.author?String(m.author).replace(/https?:\S+/g,'').replace(/\s+from\s+.+$/i,'').replace(/,\s*user:.*$/i,'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim():'';
       const credit=author?tr('Photo : {0}',[author,m.license].filter(Boolean).join(' · ')):'';
-      if(credit){c.save();c.font=font(600,22,BODY);c.textAlign='right';c.fillStyle=ink2;const line=fit(c,credit,R-L-siteW-48);c.fillText(line,R,H-72);c.restore();}
+      if(credit){c.save();c.font=font(600,22,BODY);c.textAlign='right';c.fillStyle=ink2;const line=fit(c,credit,E-L-siteW-48);c.fillText(line,E,H-72);c.restore();}
       const alt=posterAlt(S,thirdX!==null);
       return new Promise(res=>cv.toBlob(b=>{if(b)b.alt=alt;res(b);},'image/jpeg',.92));
     })();
