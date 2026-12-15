@@ -144,6 +144,15 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
   .ocean-v2 .ac-slide-acts .ac-act-ic{width:38px;height:38px}
   .ocean-v2 .ac-hi{font-size:25px}
 }
+/* Jury n° 4 (téléphone et tablette) : sur une photo claire (sable, tronc de palmier d'Île Saona), « 27 °C » et « Eau en
+   décembre » se perdaient. Un voile sombre local monte du coin bas gauche, sous le nom, la température et les boutons ;
+   « Eau en décembre » et « Baignade » sont posés sur une pastille de verre foncé, comme « En saison ». */
+@media(max-width:959px){
+  .ocean-v2 .ac-slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64%;z-index:-1;pointer-events:none;
+    background:radial-gradient(140% 85% at 0 60%,color-mix(in srgb,var(--t-scrim) 68%,transparent) 0,color-mix(in srgb,var(--t-scrim) 42%,transparent) 50%,transparent 84%)}
+  .ocean-v2 .ac-slide-sea>small{justify-self:start;margin-top:6px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 50%,transparent);color:var(--t-on-main);text-shadow:none}
+  .ocean-v2 .ac-slide-acts small{padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 50%,transparent);text-shadow:none}
+}
 /* La feuille crème remonte sur la photo : coins arrondis, le fond de la page. */
 @media(max-width:959px){
   .ocean-v2 #home .hf-feed{position:relative;z-index:1;margin:-24px calc(-1 * var(--as-gutter,16px)) 0!important;padding:2px var(--as-gutter,16px) 0!important;border-radius:26px 26px 0 0;background:var(--t-page,var(--t-cream))}
@@ -723,10 +732,8 @@ body.ocean-v2[data-screen="home"].is-offline .app-chrome::after{content:none}
    une rubrique cachée ne laisse aucun écart (row-gap nul). */
 @media(min-width:960px){
   .ocean-v2 #home .hf-feed{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:stretch;max-width:none!important;margin:0!important}
-  /* Jury n° 3 : la touche Tab suivait l’ordre du document (« Mes spots » avant « Pour toi », « Ton voyage » après « Les
-     pays ») ; elle suit maintenant l’ordre de la grille à l’écran (reading-flow, Chrome 137 et plus ; ailleurs, l’ordre du
-     document, inchangé, qui est celui du téléphone). */
-  .ocean-v2 #home .hf-feed{reading-flow:grid-rows}
+  /* Jury n° 4 : sur ordinateur, l’ordre du document est déjà celui de la grille (home-layout-model.js, V17_WIDE) ;
+     reading-flow est retiré (avec les colonnes en display:contents, Chrome faisait passer Tab deux fois par « Mes spots »). */
   .ocean-v2 #home .hf-feed>.ac-col{display:contents}
   .ocean-v2 #home .hf-feed .ac-sec{min-width:0;margin:32px 0 0}
   .ocean-v2 #home .ac-good{grid-column:1/-1;grid-row:1}

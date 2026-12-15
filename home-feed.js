@@ -64,6 +64,8 @@
 
   /* seasons = mois prudents (carnet ∩ modèle climatique − mois à risque sourcés) : un repère indicatif, jamais une prévision. */
   let seasons=null,scores=null,built=false,lite=null;
+  /* Mise en page pour laquelle le fil a été rangé (ordinateur, 960 px et plus, ou téléphone) : voir rewide. */
+  let builtWide=null;
   /* Normales climatiques légères (eau, soleil, houle, vent) : repères chiffrés sur les cartes et rails de données. */
   const LI={sea:0,tx:1,sun:2,wet:3,kite:4,hs:5,calm:6};
   const val=(s,k,m)=>{const r=lite?.[s.id];const a=r&&r[LI[k]];return a?a[m]:null;};
@@ -1053,8 +1055,11 @@
     const picks=goodPicks(map),key=picks.map(s=>s.id).join();
     if(box.dataset.acKey!==key){
       box.dataset.acKey=key;
+      /* Une carte avait le focus (clavier) : la carte à la même place le reprend, la page ne remonte pas. */
+      const fi=[...box.children].findIndex(c=>c.contains(document.activeElement));
       /* À l’écran : les lignes entrent une à une. Sous le rideau : elles entreront avec le reste (ac-in). */
       box.innerHTML=picks.map((s,i)=>spotRow(s,anim?i:i+1,{cls:anim?'ac-row-in':'ac-in',country:true})).join('');
+      if(fi>=0)try{(box.children[fi]||box.lastElementChild)?.focus({preventScroll:true});}catch(_){}
       /* L’entrée jouée, sa classe part : elle ne se rejoue pas quand l’accueil réapparaît. */
       if(anim)setTimeout(()=>box.querySelectorAll('.ac-row-in').forEach(r=>r.classList.remove('ac-row-in')),900);
       /* La ligne repliée suit : les mêmes vignettes et les mêmes pays, à la même place. */
@@ -1478,11 +1483,18 @@
     B.porte=doorSection();
     /* Accueil v17 : sur téléphone, les rubriques à la suite (HomeLayout.V17) ; sur ordinateur, une grille de 12 colonnes
        qui les range par bandes (ui-accueil.css, lot B). Le carnet du mois est parti dans l’onglet Découverte. */
-    const cols=Layout?.V17||[['mesSpots','bon','mois','types','pays'],['voyage','porte']];
+    /* Jury n° 4 : sur ordinateur, l’ordre du document est celui de la grille à l’écran (HomeLayout.V17_WIDE) : la touche
+       Tab ne remonte plus de « Mes spots » à « Pour toi » et ne passe plus deux fois sur « Mes spots ». */
+    const wideNow=matchMedia('(min-width:960px)').matches;builtWide=wideNow;
+    const cols=(wideNow&&Layout?.V17_WIDE)||Layout?.V17||[['mesSpots','bon','mois','types','pays'],['voyage','porte']];
     /* Blocs posés par d’autres scripts (Ton espace, immersion, nouveautés, Poulpy) : rangés hors de l’écran, à des places
        réservées cachées (order). Ils ne sont plus affichés sur l’accueil et aucun ne pousse le fil en arrivant tard. */
     return cols.map(c=>`<div class="ac-col">${c.map(k=>B[k]||'').join('')}</div>`).join('')+`<div class="ac-off" hidden>${Object.keys(OWNED).map(slot).join('')}</div>`;
   }
+  /* Fenêtre qui franchit les 960 px (ou tablette tournée) : le fil est remonté dans l’ordre de la nouvelle mise en page,
+     comme après un changement de sport (geste volontaire ; la grille et la colonne n’ont de toute façon rien en commun). */
+  function rewide(){if(V2&&built&&matchMedia('(min-width:960px)').matches!==builtWide)mount();}
+  try{matchMedia('(min-width:960px)').addEventListener('change',rewide);}catch(_){}
   /* Rangée du mois arrivée au bout : son fondu de droite part (tablette et ordinateur, ui-accueil.css). */
   function watchRow(){
     home.querySelectorAll('.hf-feed .ac-row').forEach(row=>{

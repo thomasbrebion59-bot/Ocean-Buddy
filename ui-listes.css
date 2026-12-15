@@ -144,7 +144,15 @@
 .ocean-v2 .exl-live[data-state=wait]::after{width:104px;height:26px}
 .ocean-v2 .exl-row .ui-cond{flex-wrap:nowrap;gap:0 12px;min-height:20px;overflow:hidden}
 .ocean-v2 .exl-row .ui-verdict{flex-wrap:nowrap;min-height:26px;overflow:hidden;white-space:nowrap}
-/* Heures trop longues pour la ligne (« Demain 10 h à 13 h » sur un petit écran, anglais) : elles passent sur deux lignes
+/* Moyenne du mois sans relevé (jury n° 4) : la colonne d'une carte à trois colonnes (239 px à 1470) ne tenait pas
+   « 8 °C eau, moyenne en décembre » et la ligne, de hauteur fixe, coupait le mois. Ici, le chiffre et la pastille
+   « En saison » (ou la saison) sur la première ligne, « eau, moyenne en décembre » en entier sur la seconde. Même
+   hauteur réservée (56 px), rien ne bouge à l'arrivée ; le mois n'est jamais coupé. */
+.ocean-v2 .exl-live:has(>.ui-clim){grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center}
+.ocean-v2 .exl-live>.ui-clim{display:contents}
+.ocean-v2 .exl-live>.ui-clim>span:first-child{grid-area:1/1;min-height:26px}
+.ocean-v2 .exl-live>.ui-clim>.ui-clim-m{grid-area:2/1/3/3;min-width:0;font-size:13px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ocean-v2 .exl-live>.ui-clim~*{grid-area:1/2;justify-self:start;max-width:100%;min-width:0}/* Heures trop longues pour la ligne (« Demain 10 h à 13 h » sur un petit écran, anglais) : elles passent sur deux lignes
    serrées à côté de la pastille, jamais coupées ; la hauteur de la ligne ne change pas. */
 .ocean-v2 .exl-row .ui-verdict>b{flex:none}
 .ocean-v2 .exl-row .ui-verdict>span{min-width:0;max-height:26px;overflow:hidden;white-space:normal;line-height:13px}

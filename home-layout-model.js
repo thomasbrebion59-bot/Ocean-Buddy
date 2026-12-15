@@ -121,6 +121,10 @@
      vers lui (« porte »). Sur ordinateur, les rubriques sont rangées dans une grille de 12 colonnes (ui-accueil.css) ;
      l’ordre du document, lu par le téléphone et le lecteur d’écran, reste celui-ci. */
   const V17 = [['mesSpots', 'bon', 'mois', 'types', 'pays'], ['voyage', 'porte']];
+  /* Ordinateur (960 px et plus, jury n° 4) : l'ordre du document suit celui de la grille à l'écran, pour la touche Tab et
+     le lecteur d'écran : « Pour toi », « Mes spots », le mois et le voyage côte à côte, les types, les pays, la porte.
+     Mêmes rubriques, rangées autrement (home-feed.js, au rendu, et sur place au franchissement des 960 px). */
+  const V17_WIDE = [['bon', 'mesSpots', 'mois', 'voyage', 'types', 'pays'], ['porte']];
   /* Rotation du jour : la destination du jour en premier (jour du mois modulo la longueur de la liste), les autres à la
      suite. Même calcul que le préchargement de la photo dans index.html (L[jour % L.length]). */
   function rotate(list, day) {
@@ -172,5 +176,5 @@
     }
     return out;
   }
-  return { ORDER, FOLDED, DATA_RAILS, railShown, quick, V2, hello, mine, good, goodProven, V17, rotate, seasonOf, ticket, windyMonths, carnet, COLD_SPORTS, monthWarm };
+  return { ORDER, FOLDED, DATA_RAILS, railShown, quick, V2, hello, mine, good, goodProven, V17, V17_WIDE, rotate, seasonOf, ticket, windyMonths, carnet, COLD_SPORTS, monthWarm };
 });
