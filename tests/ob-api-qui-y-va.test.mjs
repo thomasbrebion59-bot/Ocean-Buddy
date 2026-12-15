@@ -858,3 +858,53 @@ test('§ 6.2 : redemandeLe — même date pour un refus et pour une demande igno
   assert.equal(e3.redemandeLe, null);
   assert.equal(carteDe(rt, 'surf').redemandeLe, null);
 });
+
+test('§ 6.2 : redemandeLe — un contact ouvert puis fermé (ou bloqué) ne rend jamais la date de fermeture', async () => {
+  const { c, lea, tom, bob } = await scene();
+  const x = await demandeVers(lea, 'kitesurf');
+  await ok(accepter(tom, x.id));
+  await avancer(c, 3 * DAY, lea, tom, bob);
+  await ok(tom.call('POST', '/api/v1/contacts/fermer', { id: x.id }));
+  const k = carteDe(await cartes(lea, lea.depart), 'kitesurf');
+  assert.equal(k.dejaDemande, true);
+  assert.equal(k.redemandeLe, null, 'la date trahirait le jour où Tom a fermé');
+  const e = await erreur(demander(lea, lea.depart, k.carte), 409, 'deja_demande');
+  assert.equal(e.redemandeLe, null);
+});
+
+test('§ 6.2 : limite du jour — possibleLe suit la plus ancienne des 3 demandes des dernières 24 h', async () => {
+  const { c, env, lea } = await scene();
+  const sub = await subDe('lea@example.com');
+  const H = 3600 * 1000;
+  const ins = env.DB.raw.prepare(`INSERT INTO demandes_contact (id, de, vers, phrase, etat, cree_le, expire_le) VALUES (?, ?, NULL, 'session', 'expiree', ?, ?)`);
+  for (const h of [20, 10, 1]) ins.run(nid('x'), sub, c.t - h * H, c.t - H);
+  const jourDe = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const attendu = jourDe(c.t - 20 * H + DAY);
+  assert.notEqual(attendu, jourDe(c.t - 1 * H + DAY), 'le test doit distinguer la plus ancienne de la plus récente');
+  const r = await cartes(lea, lea.depart);
+  const lim = await erreur(demander(lea, lea.depart, carteDe(r, 'kitesurf').carte), 429, 'limite_demandes');
+  assert.deepEqual([lim.limite, lim.possibleLe], ['jour', attendu]);
+});
+
+test('§ 6.2 : jour et semaine atteints ensemble — la plus tardive des deux dates, avec sa limite', async () => {
+  const { c, env, lea } = await scene();
+  const sub = await subDe('lea@example.com');
+  const H = 3600 * 1000;
+  const ins = env.DB.raw.prepare(`INSERT INTO demandes_contact (id, de, vers, phrase, etat, cree_le, expire_le) VALUES (?, ?, NULL, 'session', 'expiree', ?, ?)`);
+  for (let i = 0; i < 7; i++) ins.run(nid('x'), sub, c.t - 3 * DAY - i * H, c.t - H);
+  for (const h of [5, 3, 1]) ins.run(nid('x'), sub, c.t - h * H, c.t - H);
+  const r = await cartes(lea, lea.depart);
+  const lim = await erreur(demander(lea, lea.depart, carteDe(r, 'kitesurf').carte), 429, 'limite_demandes');
+  assert.equal(lim.limite, 'semaine');
+  assert.equal(lim.possibleLe, new Date(c.t - 3 * DAY - 6 * H + 7 * DAY).toISOString().slice(0, 10));
+});
+
+test('§ 6.2 : une demande close depuis plus de 180 jours ne compte plus, ni sur la carte, ni à l’envoi', async () => {
+  const { c, env, lea } = await scene();
+  const lea_ = await subDe('lea@example.com'), tom_ = await subDe('tom@example.com');
+  env.DB.raw.prepare(`INSERT INTO demandes_contact (id, de, vers, phrase, etat, cree_le, expire_le, ferme_le) VALUES (?, ?, ?, 'session', 'expiree', ?, ?, ?)`)
+    .run(nid('x'), lea_, tom_, c.t - 200 * DAY, c.t - 186 * DAY, c.t - 186 * DAY);
+  const k = carteDe(await cartes(lea, lea.depart), 'kitesurf');
+  assert.deepEqual([k.dejaDemande, k.redemandeLe], [false, null]);
+  await ok(demander(lea, lea.depart, k.carte), 201);
+});

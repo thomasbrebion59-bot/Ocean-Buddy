@@ -102,14 +102,14 @@ const debutJour = (ms) => Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).g
 const dernierJour = (ms) => jour(ms - 1);
 /**
  * Jour où l'on pourra redemander à cette personne (jury des maquettes v7, § 6.2), au jour près.
- * Ne parle que des demandes ENVOYÉES par le lecteur : la date d'une demande reçue trahirait le jour où l'autre l'a
- * envoyée (G4). Pour une demande non acceptée, la date part de MAX(fermeture, expiration) : un refus ferme avant
- * l'expiration, donc il donne la même date qu'une demande ignorée (le refus ne se voit pas). Un contact encore ouvert,
- * ou une demande reçue de l'autre, n'a pas de date : null.
+ * Ne parle que des demandes ENVOYÉES par le lecteur et jamais ouvertes : la date d'une demande reçue trahirait le jour
+ * où l'autre l'a envoyée, celle d'un contact ouvert le jour où il l'a fermé ou bloqué (G4). Pour une demande jamais
+ * ouverte, la date part de son expiration (FIN_PAIRE) : un refus donne la même date qu'une demande ignorée.
  */
 function redemandeLe(rows, moi, now) {
-  if (!rows.length || rows.some((r) => r.etat === "ouvert" || r.de !== moi)) return null;
-  const t = Math.max(...rows.map((r) => Math.max(r.ferme_le || 0, r.expire_le))) + PAIRE_MS;
+  // Un contact qui a été ouvert : sa date de fin trahirait le jour où l'autre l'a fermé ou bloqué → null.
+  if (!rows.length || rows.some((r) => r.ouvert_le != null || r.etat === "ouvert" || r.de !== moi)) return null;
+  const t = Math.max(...rows.map((r) => r.expire_le)) + PAIRE_MS;
   return t > now ? jour(t) : null;
 }
 /** Fenêtre d'un départ (§ 5.1) : de F jours avant le 1er de son mois au dernier jour de son mois ; jamais la quinzaine. */
@@ -195,6 +195,12 @@ async function dechiffrerCarte(ctx, lecteurHex, jeton, now) {
 
 // ---------- scellé (§ 3.6) ----------
 const PAIRE = "((de = ?1 AND vers = ?2) OR (de = ?2 AND vers = ?1))";
+/**
+ * Fin d'une demande pour la règle « une par paire et par 180 jours ». Jamais ouverte : son expiration, fixée à l'envoi
+ * (un refus, un blocage ou un rejet ne la déplacent pas, sinon leur jour se lirait dans la date rendue). Ouverte : sa
+ * fermeture, et cette date-là n'est jamais rendue (redemandeLe vaut null).
+ */
+const FIN_PAIRE = "(CASE WHEN ouvert_le IS NULL THEN expire_le ELSE MAX(COALESCE(ferme_le, 0), expire_le) END)";
 /**
  * Personne qui peut être mise en relation (G2, § 5.2) : pseudo, 18 ans et plus, ni suspendue, ni restreinte, ni bannie, compte
  * ouvert. `p` : alias de profils_publics, `a` : alias de accounts. Sert aux cartes, aux demandes reçues et à l'acceptation.
@@ -513,8 +519,10 @@ export function routesQuiYVa(t) {
     const rang = (id) => { let h = 2166136261; for (const c of graine + id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
     liste.sort((a, b) => rang(a.id) - rang(b.id) || (a.id < b.id ? -1 : 1));
     const montres = liste.slice(0, CARTES_MAX);
-    const { results: demandes } = await db.prepare(`SELECT de, vers, etat, ferme_le, expire_le FROM demandes_contact WHERE de = ?1 AND vers IN (${marques(montres.length, 2)})`)
-      .bind(u.sub, ...montres.map((r) => r.user_id)).all();
+    // Même filtre que la règle de la paire à l'envoi : une demande close il y a plus de 180 jours ne compte plus.
+    const { results: demandes } = await db.prepare(`SELECT de, vers, etat, ouvert_le, expire_le FROM demandes_contact WHERE de = ?1
+      AND (etat IN ${ACTIFS} OR ${FIN_PAIRE} > ?2) AND vers IN (${marques(montres.length, 3)})`)
+      .bind(u.sub, now - PAIRE_MS, ...montres.map((r) => r.user_id)).all();
     const deja = new Set(demandes.map((x) => x.vers));
     const redemande = (vers) => (deja.has(vers) ? redemandeLe(demandes.filter((x) => x.vers === vers), u.sub, now) : null);
     const lecteur = await o.hmac(ctx, `carte|${u.sub}`);
@@ -575,8 +583,8 @@ export function routesQuiYVa(t) {
     const cible = vise ? (await eligibles(ctx, u.sub, mien, cfg)).find((r) => r.id === vise) : null;
     if (!cible) throw new HttpError(404, "introuvable");
     // Une demande par paire : en cours, ou close il y a moins de 180 jours (un refus compte depuis son expiration : silencieux).
-    const { results: paires } = await db.prepare(`SELECT de, etat, ferme_le, expire_le FROM demandes_contact WHERE ${PAIRE}
-      AND (etat IN ${ACTIFS} OR MAX(COALESCE(ferme_le, 0), expire_le) > ?3) LIMIT 20`).bind(u.sub, cible.user_id, now - PAIRE_MS).all();
+    const { results: paires } = await db.prepare(`SELECT de, etat, ouvert_le, expire_le FROM demandes_contact WHERE ${PAIRE}
+      AND (etat IN ${ACTIFS} OR ${FIN_PAIRE} > ?3) LIMIT 20`).bind(u.sub, cible.user_id, now - PAIRE_MS).all();
     if (paires.length) throw erreur(HttpError, 409, "deja_demande", { redemandeLe: redemandeLe(paires, u.sub, now) });
     // En attente : une demande refusée compte jusqu'à son expiration, comme une demande sans réponse (sinon le refus se verrait).
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM demandes_contact WHERE de = ?1 AND etat IN ('relecture','envoyee','refusee') AND expire_le > ?2 AND retiree_le IS NULL")
@@ -587,8 +595,11 @@ export function routesQuiYVa(t) {
     const { results: recentes } = await db.prepare("SELECT cree_le FROM demandes_contact WHERE de = ?1 AND cree_le > ?2 ORDER BY cree_le DESC LIMIT 10")
       .bind(u.sub, now - 7 * DAY).all();
     const duJour = recentes.filter((r) => r.cree_le > now - DAY);
-    if (duJour.length >= 3) throw erreur(HttpError, 429, "limite_demandes", { limite: "jour", possibleLe: jour(duJour[2].cree_le + DAY) });
-    if (recentes.length >= 10) throw erreur(HttpError, 429, "limite_demandes", { limite: "semaine", possibleLe: jour(recentes[9].cree_le + 7 * DAY) });
+    const libreJour = duJour.length >= 3 ? duJour[2].cree_le + DAY : 0;
+    const libreSemaine = recentes.length >= 10 ? recentes[9].cree_le + 7 * DAY : 0;
+    // Les deux limites atteintes : la plus tardive des deux dates, sinon le demandeur reviendrait pour un second refus.
+    if (libreJour || libreSemaine)
+      throw erreur(HttpError, 429, "limite_demandes", { limite: libreSemaine >= libreJour ? "semaine" : "jour", possibleLe: jour(Math.max(libreJour, libreSemaine)) });
     await limit(ctx, "contacts-envoyer", u.sub, [[3, DAY], [10, 7 * DAY]]);
     const b = await guardCall(ctx.env, `day:contacts:${jour(now)}`, "/budget", { limit: cfg.contactsBudget });
     if (!b.ok) throw new HttpError(503, "contacts_pleins");
@@ -951,7 +962,7 @@ export async function quiYVaNuit(env, deps, logEvent) {
       db.prepare(`UPDATE demandes_contact SET texte = NULL WHERE texte IS NOT NULL AND scelle_jusqu_au IS NULL AND etat NOT IN ${ACTIFS}`),
       // Demandes closes : 180 jours (règle « une demande par paire »), puis effacées ; retirées des vues : dès la fin du scellé.
       db.prepare(`DELETE FROM demandes_contact WHERE scelle_jusqu_au IS NULL AND etat NOT IN ${ACTIFS}
-        AND (MAX(COALESCE(ferme_le, 0), expire_le) <= ?1 OR retiree_le IS NOT NULL)`).bind(now - PAIRE_MS),
+        AND (${FIN_PAIRE} <= ?1 OR retiree_le IS NOT NULL)`).bind(now - PAIRE_MS),
       // Départs : 30 jours après la fin de leur mois, ou retirés ; jamais tant qu'une demande en cours ou un contact ouvert pointe vers eux.
       db.prepare(`DELETE FROM departs WHERE scelle_jusqu_au IS NULL AND (retire_le IS NOT NULL OR mois < ?1)
         AND NOT EXISTS (SELECT 1 FROM demandes_contact x WHERE (x.depart_id = departs.id OR x.depart_vise_id = departs.id) AND x.etat IN ${ACTIFS})`)

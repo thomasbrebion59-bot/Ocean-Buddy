@@ -993,17 +993,19 @@ réponse à ce stade (§ 10).
   `404 introuvable` (carte périmée ou d'un autre lecteur, personne bloquée ou partie : même réponse),
   `409 deja_demande` avec `redemandeLe`, `409 demandes_en_attente` (10 envoyées en attente au plus ; l'app dit « Tu as
   déjà 10 demandes en attente. Attends des réponses avant d'en envoyer d'autres. »), `429 limite_demandes` avec
-  `limite: "jour"|"semaine"` et `possibleLe` (3 par jour : le lendemain ; 10 par semaine : le jour où la plus ancienne des
-  10 sort des 7 derniers jours), `429 rate_limited` (limite générale du Guard, sans date), `503 contacts_fermes`,
+  `limite: "jour"|"semaine"` et `possibleLe` (3 par jour : le jour où la plus ancienne des 3 sort des 24 dernières heures ;
+  10 par semaine : le jour où la plus ancienne des 10 sort des 7 derniers jours ; les deux atteintes : la plus tardive
+  des deux dates, avec sa limite), `429 rate_limited` (limite générale du Guard, sans date), `503 contacts_fermes`,
   `503 contacts_pleins`.
 - **Dates rendues au demandeur** (jury des maquettes v7 : une date est plus claire qu'un refus). Elles ne parlent que de
   ses propres gestes et ne trahissent rien de l'autre :
   - `redemandeLe` (sur la carte quand `dejaDemande` est vrai, et dans `409 deja_demande`) : pour une demande **qui n'a
     pas été acceptée** (refusée, ignorée ou expirée, sans distinction), **180 jours après son expiration** (`expireLe`,
-    fixée à l'envoi), jamais calculé depuis la date d'un refus ; pour un contact qui a été ouvert, 180 jours après sa
-    fermeture (les deux le savent) ; `null` tant que le contact est ouvert. Dans le code : MAX(fermeture, expiration) +
-    180 jours, et un refus ferme avant l'expiration, donc il donne la même date qu'une demande ignorée. La règle « une
-    demande par paire » suit exactement ces dates. Écart assumé : quand c'est **l'autre** qui avait écrit (demande
+    fixée à l'envoi), jamais calculé depuis la date d'un refus, d'un blocage ou d'un rejet ; pour un contact qui a été
+    **ouvert**, `null`, ouvert ou fermé : sa date de fin trahirait le jour où l'autre l'a fermé ou bloqué (relecture
+    indépendante du 15 déc.). La règle « une demande par paire » suit ces dates (`FIN_PAIRE` dans `src/qui-y-va.js` :
+    l'expiration pour une demande jamais ouverte, la fermeture pour un contact ouvert), et la carte applique le même
+    filtre que l'envoi : une demande close depuis plus de 180 jours ne compte plus. Écart assumé : quand c'est **l'autre** qui avait écrit (demande
     reçue), `redemandeLe` vaut `null`, car sa date trahirait le jour où l'autre a envoyé sa demande (G4) ; l'app dit
     alors seulement « Vous êtes déjà en lien, ou cette personne t'a déjà écrit ». `possibleLe` et `redemandeLe` sont au
     jour (UTC), jamais à l'heure.
@@ -1366,7 +1368,8 @@ Tests (horloge simulée) :
     **Dates du demandeur** : compte de 5 jours → `403 compte_trop_recent` avec `possibleLe` à 7 jours ; une demande
     refusée le 2ᵉ jour et une demande ignorée, envoyées le même jour, donnent le **même** `redemandeLe` (expiration +
     180 jours) sur la carte et dans `409 deja_demande` ; celui qui a reçu la demande lit `redemandeLe: null` ; un
-    contact ouvert puis fermé → fermeture + 180 jours. (Tests 7, 11 et « § 6.2 : redemandeLe » de
+    contact ouvert puis fermé → `null` ; jour et semaine atteints ensemble → la plus tardive ; une demande close depuis
+    plus de 180 jours ne compte plus, ni sur la carte, ni à l'envoi. (Tests 7, 11 et « § 6.2 : redemandeLe » de
     `tests/ob-api-qui-y-va.test.mjs`.)
 12. **Scellé** : blocage pendant un contact ouvert → tout disparaît des deux vues et des exports, la personne bloquée lit
     `404`, le fondateur voit la demande et les deux moyens ; la demande reste signalable par les deux ; la tâche de nuit
