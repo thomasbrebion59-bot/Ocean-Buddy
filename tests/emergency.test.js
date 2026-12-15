@@ -164,6 +164,10 @@ test('décision 4 : le bouton appelle l’urgence vitale, les autres numéros so
  /* Maroc et Égypte, tranchés le 15 déc. 2026 (FCDO, Canada, ministère tchèque) : 150 et 123, jamais de 112 */
  assert.equal(emergency('Maroc').call,'150');assert.equal(emergency('Égypte').call,'123');
  assert.deepEqual([...emergency('Maroc').more],['Police : 190','Protection civile (pompiers, ambulance) : 15']);assert.deepEqual([...emergency('Égypte').more],['Police : 122','Police touristique : 126']);
+ /* 15 déc. 2026 : Bonaire 911 (FCDO, Canada) et garde-côtes 913 ; Argentine sans bouton (107 limité à Buenos Aires d'après la recherche d'octobre) mais 106 de la Prefectura ; BVI toujours sans bouton (911 « depuis les fixes » selon le Canada). */
+ assert.equal(emergency('Bonaire').call,'911');assert.equal(emergency('Bonaire').sea,'Garde-côtes : 913');
+ assert.equal(emergency('Argentine').call,null);assert.equal(emergency('Argentine').sea,'Secours en mer : 106');
+ assert.equal(emergency('Îles Vierges britanniques').call,null);
  /* Argentine : le 911 n'est dans aucune citation, donc pas de bouton */
  assert.equal(emergency('Argentine').call,null);
 });
