@@ -1,6 +1,6 @@
 {
   "hossegor": {
-    "author": "Antoine Thibaud from Paris, France",
+    "author": "Antoine Thibaud",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_Day_of_Surfing_%2824832998247%29.jpg/1920px-A_Day_of_Surfing_%2824832998247%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "A Day of Surfing (24832998247).jpg",
     "height": 1000,
@@ -243,7 +243,7 @@
     "width": 1600
   },
   "nazare": {
-    "author": "Luis Ascenso from Lisbon, Portugal",
+    "author": "Luis Ascenso",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Nazar%C3%A9%2C_Praia_do_Norte_%2849278999301%29.jpg/1920px-Nazar%C3%A9%2C_Praia_do_Norte_%2849278999301%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Nazaré, Praia do Norte (49278999301).jpg",
     "height": 1068,
@@ -255,7 +255,7 @@
     "width": 1600
   },
   "supertubos": {
-    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "author": "Vitor Oliveira",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Praia_dos_Supertubos_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2853788095651%29.jpg/1920px-Praia_dos_Supertubos_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2853788095651%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Praia dos Supertubos - Portugal 🇵🇹 (53788095651).jpg",
     "height": 1057,
@@ -394,7 +394,7 @@
     "caption": "Surfeur sur une vague d’Anchor Point. Luminosité et contraste relevés."
   },
   "pipeline": {
-    "author": "Raita Futo from Tokyo, Japan",
+    "author": "Raita Futo",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Banzai_Pipeline_beach_%2853313375880%29.jpg/1920px-Banzai_Pipeline_beach_%2853313375880%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Banzai Pipeline beach (53313375880).jpg",
     "height": 1067,
@@ -541,7 +541,7 @@
     "width": 1600
   },
   "margaret": {
-    "author": "Michael_Spencer from Perth, WA, Australia",
+    "author": "Michael_Spencer",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Margaret_River_Surfers_Point_-_Drug_Aware_Pro_%284450646444%29.jpg/1920px-Margaret_River_Surfers_Point_-_Drug_Aware_Pro_%284450646444%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Margaret River Surfers Point - Drug Aware Pro (4450646444).jpg",
     "height": 1200,
@@ -838,7 +838,7 @@
     "file": "Barrel Sponge (Xestospongia testudinaria) (8500727224).jpg",
     "src": "assets/spots/sipadan.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Barrel_Sponge_(Xestospongia_testudinaria)_(8500727224).jpg",
-    "author": "Bernard DUPONT from FRANCE",
+    "author": "Bernard DUPONT",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/berniedup/8500727224/\">Barrel Sponge (Xestospongia testudinaria)</a>",
@@ -1011,7 +1011,7 @@
     "file": "Galápagos sealion- underwater (35566878280).jpg",
     "src": "assets/spots/galapagos.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Gal%C3%A1pagos_sealion-_underwater_(35566878280).jpg",
-    "author": "Derek Keats from Johannesburg, South Africa",
+    "author": "Derek Keats",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/dkeats/35566878280/\">Galápagos sealion: underwater</a>",
@@ -1272,7 +1272,7 @@
     "thumb": "assets/spots/thumbs/glenan.webp"
   },
   "capri": {
-    "author": "Alessio Maffeis from Stockholm, Sweden",
+    "author": "Alessio Maffeis",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Faraglioni_%2852215154472%29.jpg/1920px-Faraglioni_%2852215154472%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Faraglioni (52215154472).jpg",
     "height": 1070,
@@ -1641,7 +1641,7 @@
     "thumb": "assets/spots/thumbs/elandsbay.webp"
   },
   "muizenberg": {
-    "author": "South African Tourism from South Africa",
+    "author": "South African Tourism",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Muizenberg_beach_%288713795008%29.jpg/1920px-Muizenberg_beach_%288713795008%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Muizenberg beach (8713795008).jpg",
     "height": 1065,
@@ -1745,7 +1745,7 @@
     "file": "Mangrove Beach, Pulau Bunaken, Sulawesi (15216058132).jpg",
     "src": "assets/spots/bunaken.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Mangrove_Beach,_Pulau_Bunaken,_Sulawesi_(15216058132).jpg",
-    "author": "Fabio Achilli from Milano, Italy",
+    "author": "Fabio Achilli",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/travelourplanet/15216058132/\">Mangrove Beach, Pulau Bunaken, Sulawesi</a>",
@@ -1944,7 +1944,7 @@
     "thumb": "assets/spots/thumbs/mancora.webp"
   },
   "huanchaco": {
-    "author": "Melissa Thereliz from Trujillo, Perú",
+    "author": "Melissa Thereliz",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Huanchaco.jpg/1920px-Huanchaco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Huanchaco.jpg",
     "height": 1193,
@@ -2177,7 +2177,7 @@
     "file": "Isola Bella, Taormina, Sicily, Italy (4894718318).jpg",
     "src": "assets/spots/isolabella.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Isola_Bella,_Taormina,_Sicily,_Italy_(4894718318).jpg",
-    "author": "Michal Osmenda from Brussels, Belgium",
+    "author": "Michal Osmenda",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/michalo/4894718318/\">Isola Bella, Taormina, Sicily, Italy</a>",
@@ -2190,7 +2190,7 @@
     "file": "Famous beach on Brac island near the town of Bol (20125195098).jpg",
     "src": "assets/spots/zlatnirat.jpg",
     "source": "https://commons.wikimedia.org/wiki/File:Famous_beach_on_Brac_island_near_the_town_of_Bol_(20125195098).jpg",
-    "author": "Jeroen Komen from Utrecht, Netherlands",
+    "author": "Jeroen Komen",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "credit": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/ikreis/10766302936/\">Famous beach on Brac island, near the town of Bol. You'll see this beach on many postcards.</a>",
@@ -2309,7 +2309,7 @@
     "thumb": "assets/spots/thumbs/tanchet.webp"
   },
   "baleal": {
-    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "author": "Vitor Oliveira",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Baleal_-_Portugal_%286353926759%29.jpg/1920px-Baleal_-_Portugal_%286353926759%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Baleal - Portugal (6353926759).jpg",
     "height": 998,
@@ -2381,7 +2381,7 @@
     "width": 1600
   },
   "espinho": {
-    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "author": "Vitor Oliveira",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Praia_de_Paramos_-_Portugal_%284004050151%29.jpg/1920px-Praia_de_Paramos_-_Portugal_%284004050151%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Praia de Paramos - Portugal (4004050151).jpg",
     "height": 1019,
@@ -2393,7 +2393,7 @@
     "width": 1600
   },
   "buarcos": {
-    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "author": "Vitor Oliveira",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Buarcos_-_Portugal_%288647175304%29.jpg/1920px-Buarcos_-_Portugal_%288647175304%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Buarcos - Portugal (8647175304).jpg",
     "height": 1043,
@@ -2405,7 +2405,7 @@
     "width": 1600
   },
   "saotorpes": {
-    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "author": "Vitor Oliveira",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Praia_de_S%C3%A3o_Torpes_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854882038523%29.jpg/1920px-Praia_de_S%C3%A3o_Torpes_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854882038523%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Praia de São Torpes - Portugal 🇵🇹 (54882038523).jpg",
     "height": 1066,
@@ -2576,7 +2576,7 @@
     "file": "MA.SS.Tamraght 1404 16x9-R 6K.jpg",
     "src": "assets/spots/tamraght.webp",
     "source": "https://commons.wikimedia.org/wiki/File:MA.SS.Tamraght_1404_16x9-R_6K.jpg",
-    "author": "NOTE: This image is a panorama  consisting of multiple frames that were merged or stitched in software. As a result, this image necessarily underwent some form of digital manipulation. These manipulations may include blending, blurring, cloning, and color and perspective adjustments. As a result of these adjustments, the image content may be slightly different from reality at the points where multiple images were combined. This manipulation is often required due to lens, perspective, and parallax distortions.",
+    "author": "Roy Egloff",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/MA.SS.Tamraght_1404_16x9-R_6K.jpg/1280px-MA.SS.Tamraght_1404_16x9-R_6K.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -2585,7 +2585,7 @@
     "thumb": "assets/spots/thumbs/tamraght.webp"
   },
   "durban": {
-    "author": "South African Tourism from South Africa",
+    "author": "South African Tourism",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Durban_beach_front%2C_KwaZulu_Natal%2C_South_Africa_%2819892207393%29.jpg/1920px-Durban_beach_front%2C_KwaZulu_Natal%2C_South_Africa_%2819892207393%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Durban beach front, KwaZulu Natal, South Africa (19892207393).jpg",
     "height": 1200,
@@ -2786,7 +2786,7 @@
     "file": "Steamer Lane (21423069678).jpg",
     "src": "assets/spots/steamerlane.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Steamer_Lane_(21423069678).jpg",
-    "author": "Henry Zbyszynski from Capitola California, USA",
+    "author": "Henry Zbyszynski",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Steamer_Lane_%2821423069678%29.jpg/1280px-Steamer_Lane_%2821423069678%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3077,7 +3077,7 @@
     "thumb": "assets/spots/thumbs/kealakekua.webp"
   },
   "poipu": {
-    "author": "Robert Linsdell from St. Andrews, Canada",
+    "author": "Robert Linsdell",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Poipu_Beach%2C_Koloa_%28503230%29_%2816578077544%29.jpg/1920px-Poipu_Beach%2C_Koloa_%28503230%29_%2816578077544%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Poipu Beach, Koloa (503230) (16578077544).jpg",
     "height": 900,
@@ -3297,7 +3297,7 @@
     "file": "Paje_beach_at_low_tide.jpg",
     "src": "assets/spots/paje.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Paje_beach_at_low_tide.jpg",
-    "author": "Matt Kieffer from London, United Kingdom",
+    "author": "Matt Kieffer",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Paje_beach_at_low_tide.jpg/1280px-Paje_beach_at_low_tide.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3345,7 +3345,7 @@
     "file": "Cabo_Pulmo.jpg",
     "src": "assets/spots/cabopulmo.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Cabo_Pulmo.jpg",
-    "author": "John Markos O'Neill from San Francisco, California",
+    "author": "John Markos O'Neill",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Cabo_Pulmo.jpg/1280px-Cabo_Pulmo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -3564,7 +3564,7 @@
     "thumb": "assets/spots/thumbs/rottnest.webp"
   },
   "cablebeach": {
-    "author": "Travel &amp; Shit from Brighton, UK",
+    "author": "Travel & Shit",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Cable_Beach%2C_Broome%2C_Western_Australia_%287070613571%29.jpg/1920px-Cable_Beach%2C_Broome%2C_Western_Australia_%287070613571%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Cable Beach, Broome, Western Australia (7070613571).jpg",
     "height": 1200,
@@ -3722,7 +3722,7 @@
     "thumb": "assets/spots/thumbs/beauduc.webp"
   },
   "ribeiradilhas": {
-    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "author": "Vitor Oliveira",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Praia_de_Ribeira_d%27Ilhas_-_Portugal_%2810749844736%29.jpg/1920px-Praia_de_Ribeira_d%27Ilhas_-_Portugal_%2810749844736%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Praia de Ribeira d'Ilhas - Portugal (10749844736).jpg",
     "height": 1187,
@@ -3737,7 +3737,7 @@
     "file": "Praia do Guincho - Portugal (4145484252).jpg",
     "src": "assets/spots/guincho.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Praia_do_Guincho_-_Portugal_(4145484252).jpg",
-    "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
+    "author": "Vitor Oliveira",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Praia_do_Guincho_-_Portugal_%284145484252%29.jpg/1280px-Praia_do_Guincho_-_Portugal_%284145484252%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4267,7 +4267,7 @@
     "file": "Blue Bay Mauritius (23456132492).jpg",
     "src": "assets/spots/bluebay.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Blue_Bay_Mauritius_(23456132492).jpg",
-    "author": "Lukas von Daeniken from Schweiz",
+    "author": "Lukas von Daeniken",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Blue_Bay_Mauritius_%2823456132492%29.jpg/1280px-Blue_Bay_Mauritius_%2823456132492%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4423,7 +4423,7 @@
     "width": 1600
   },
   "kailua": {
-    "author": "Daniel Ramirez from Honolulu, USA",
+    "author": "Daniel Ramirez",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Kailua_Beach_%284674122024%29.jpg/1920px-Kailua_Beach_%284674122024%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Kailua Beach (4674122024).jpg",
     "height": 983,
@@ -4482,7 +4482,7 @@
     "file": "Fish and corals in John Pennekamp Marine Park (2351507031).jpg",
     "src": "assets/spots/keylargo.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Fish_and_corals_in_John_Pennekamp_Marine_Park_(2351507031).jpg",
-    "author": "Matt Kieffer from London, United Kingdom",
+    "author": "Matt Kieffer",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Fish_and_corals_in_John_Pennekamp_Marine_Park_%282351507031%29.jpg/1280px-Fish_and_corals_in_John_Pennekamp_Marine_Park_%282351507031%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4619,7 +4619,7 @@
     "file": "Southern stingrays at stingray city.jpg",
     "src": "assets/spots/stingraycity.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Southern_stingrays_at_stingray_city.jpg",
-    "author": "Barry Peters` from Doylestown",
+    "author": "Barry Peters`",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Southern_stingrays_at_stingray_city.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
@@ -4773,7 +4773,7 @@
     "file": "Maragogi - Alagoas (16364632559).jpg",
     "src": "assets/spots/maragogi.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Maragogi_-_Alagoas_(16364632559).jpg",
-    "author": "Marinelson Almeida - Traveling through Brazil from Niteroi, Brasil",
+    "author": "Marinelson Almeida - Traveling through Brazil",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Maragogi_-_Alagoas_%2816364632559%29.jpg/1280px-Maragogi_-_Alagoas_%2816364632559%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -4889,7 +4889,7 @@
     "file": "Cabo San Juan de la Guia - Tayrona park (4626291822).jpg",
     "src": "assets/spots/tayrona.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Cabo_San_Juan_de_la_Guia_-_Tayrona_park_(4626291822).jpg",
-    "author": "Jorge Láscar from Australia",
+    "author": "Jorge Láscar",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Cabo_San_Juan_de_la_Guia_-_Tayrona_park_%284626291822%29.jpg/1280px-Cabo_San_Juan_de_la_Guia_-_Tayrona_park_%284626291822%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -5438,7 +5438,7 @@
     "label": "Illustration"
   },
   "moorea": {
-    "author": "DANIEL JULIE from Paris, France",
+    "author": "DANIEL JULIE",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/DSC00042_Polyn%C3%A9sia_Moor%C3%A9a_Island_Motu_Mo%C3%A9a_Lagoon_and_transportation_Boat_%288076082190%29.jpg/1920px-DSC00042_Polyn%C3%A9sia_Moor%C3%A9a_Island_Motu_Mo%C3%A9a_Lagoon_and_transportation_Boat_%288076082190%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "DSC00042 Polynésia Mooréa Island Motu Moéa Lagoon and transportation Boat (8076082190).jpg",
     "height": 1067,
@@ -5503,7 +5503,7 @@
     "file": "Reef Shark at Blue Corner, Palau (9971847313).jpg",
     "src": "assets/spots/bluecorner.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Reef_Shark_at_Blue_Corner,_Palau_(9971847313).jpg",
-    "author": "Matt Kieffer from London, United Kingdom",
+    "author": "Matt Kieffer",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Reef_Shark_at_Blue_Corner%2C_Palau_%289971847313%29.jpg/1280px-Reef_Shark_at_Blue_Corner%2C_Palau_%289971847313%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -5537,7 +5537,7 @@
     "label": "Illustration"
   },
   "vavau": {
-    "author": "Sylke Rohrlach from Sydney",
+    "author": "Sylke Rohrlach",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Humpback_Whale-Megaptera_novaeangliae_%2816197459124%29.jpg/1920px-Humpback_Whale-Megaptera_novaeangliae_%2816197459124%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Humpback Whale-Megaptera novaeangliae (16197459124).jpg",
     "height": 1067,
@@ -6037,7 +6037,7 @@
     "thumb": "assets/spots/thumbs/tiree.webp"
   },
   "freshwaterwest": {
-    "author": "Mario Sánchez Prada from Staines, United Kingdom",
+    "author": "Mario Sánchez Prada",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Freshwater_West_beach_%2815367597384%29.jpg/1920px-Freshwater_West_beach_%2815367597384%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Freshwater West beach (15367597384).jpg",
     "height": 1067,
@@ -6292,7 +6292,7 @@
     "file": "La Pelosa beach, north Sardinia (Italy) (24167750496).jpg",
     "src": "assets/spots/pelosa.webp",
     "source": "https://commons.wikimedia.org/wiki/File:La_Pelosa_beach,_north_Sardinia_(Italy)_(24167750496).jpg",
-    "author": "Tommie Hansen from Stockholm, Sweden",
+    "author": "Tommie Hansen",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/La_Pelosa_beach%2C_north_Sardinia_%28Italy%29_%2824167750496%29.jpg/1280px-La_Pelosa_beach%2C_north_Sardinia_%28Italy%29_%2824167750496%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -6818,7 +6818,7 @@
     "file": "Mafia Island (51554991378).jpg",
     "src": "assets/spots/mafia.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Mafia_Island_(51554991378).jpg",
-    "author": "Nina R from Africa",
+    "author": "Nina R",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Mafia_Island_%2851554991378%29.jpg/1280px-Mafia_Island_%2851554991378%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -6830,7 +6830,7 @@
     "file": "Zazibar, kendwa beach (8300433141).jpg",
     "src": "assets/spots/kendwa.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Zazibar,_kendwa_beach_(8300433141).jpg",
-    "author": "Yoni Lerner from Tel Aviv, Israel",
+    "author": "Yoni Lerner",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Zazibar%2C_kendwa_beach_%288300433141%29.jpg/1280px-Zazibar%2C_kendwa_beach_%288300433141%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -7022,7 +7022,7 @@
     "file": "Cape McLear, Malawi (2498435659).jpg",
     "src": "assets/spots/capemaclear.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Cape_McLear,_Malawi_(2498435659).jpg",
-    "author": "Joachim Huber from Switzerland",
+    "author": "Joachim Huber",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Cape_McLear%2C_Malawi_%282498435659%29.jpg/1280px-Cape_McLear%2C_Malawi_%282498435659%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -7154,7 +7154,7 @@
     "file": "Stingless jellyfish.jpg",
     "src": "assets/spots/kakaban.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Stingless_jellyfish.jpg",
-    "author": "Riza Nugraha from Singapore, Singapore",
+    "author": "Riza Nugraha",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Stingless_jellyfish.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
@@ -7631,7 +7631,7 @@
     "file": "Cape Woolamai coastline.jpg",
     "src": "assets/spots/woolamai.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Cape_Woolamai_coastline.jpg",
-    "author": "Frankzed from Melbourne, Australia",
+    "author": "Frankzed",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Cape_Woolamai_coastline.jpg/1280px-Cape_Woolamai_coastline.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -7703,7 +7703,7 @@
     "file": "Cruising Milford Sound NZ (26555449925).jpg",
     "src": "assets/spots/milford.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Cruising_Milford_Sound_NZ_(26555449925).jpg",
-    "author": "Bernard Spragg. NZ from Christchurch, New Zealand",
+    "author": "Bernard Spragg. NZ",
     "license": "CC0",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Cruising_Milford_Sound_NZ_%2826555449925%29.jpg/1280px-Cruising_Milford_Sound_NZ_%2826555449925%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -7806,7 +7806,7 @@
     "file": "Champagne Beach Espiritu Santo (29173575952).jpg",
     "src": "assets/spots/champagnebeach.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Champagne_Beach_Espiritu_Santo_(29173575952).jpg",
-    "author": "Simon_sees from Australia",
+    "author": "Simon_sees",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Champagne_Beach_Espiritu_Santo_%2829173575952%29.jpg/1280px-Champagne_Beach_Espiritu_Santo_%2829173575952%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -7873,7 +7873,7 @@
     "file": "Cook Islands IMG 4554 - Version 2 (8453053518).jpg",
     "src": "assets/spots/muri.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Cook_Islands_IMG_4554_-_Version_2_(8453053518).jpg",
-    "author": "Christopher Johnson from Tokyo, Japan",
+    "author": "Christopher Johnson",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Cook_Islands_IMG_4554_-_Version_2_%288453053518%29.jpg/1280px-Cook_Islands_IMG_4554_-_Version_2_%288453053518%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -7992,7 +7992,7 @@
     "thumb": "assets/spots/thumbs/silveira.webp"
   },
   "guardaembau": {
-    "author": "Rodrigo Soldon from Rio de Janeiro, Brazil",
+    "author": "Rodrigo Soldon",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Guarda_do_Emba%C3%BA%2C_Santa_Catarina%2C_Brasil_%283590991459%29.jpg/1920px-Guarda_do_Emba%C3%BA%2C_Santa_Catarina%2C_Brasil_%283590991459%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Guarda do Embaú, Santa Catarina, Brasil (3590991459).jpg",
     "height": 1200,
@@ -8088,7 +8088,7 @@
     "thumb": "assets/spots/thumbs/praiadoforte.webp"
   },
   "paraty": {
-    "author": "Deni Williams from São Paulo, Brasil",
+    "author": "Deni Williams",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Paraty_-_Rio_de_Janeiro_%2822281939970%29.jpg/1920px-Paraty_-_Rio_de_Janeiro_%2822281939970%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Paraty - Rio de Janeiro (22281939970).jpg",
     "height": 1063,
@@ -8424,7 +8424,7 @@
     "thumb": "assets/spots/thumbs/jobos.webp"
   },
   "flamenco": {
-    "author": "Marco Zanferrari from Doha, Qatar",
+    "author": "Marco Zanferrari",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Playa_Flamenco_%2815584144756%29.jpg/1920px-Playa_Flamenco_%2815584144756%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "file": "Playa Flamenco (15584144756).jpg",
     "height": 1067,
@@ -8631,7 +8631,7 @@
     "file": "Grand Cenote 20101006.jpg",
     "src": "assets/spots/grancenote.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Grand_Cenote_20101006.jpg",
-    "author": "anjči from London, UK",
+    "author": "anjči",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Grand_Cenote_20101006.jpg/1280px-Grand_Cenote_20101006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -8643,7 +8643,7 @@
     "file": "Along the Malecon - Loreto - Baja California Sur - Mexico - 01 (23828035372).jpg",
     "src": "assets/spots/loreto.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Along_the_Malecon_-_Loreto_-_Baja_California_Sur_-_Mexico_-_01_(23828035372).jpg",
-    "author": "Adam Jones from Kelowna, BC, Canada",
+    "author": "Adam Jones",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Along_the_Malecon_-_Loreto_-_Baja_California_Sur_-_Mexico_-_01_%2823828035372%29.jpg/1280px-Along_the_Malecon_-_Loreto_-_Baja_California_Sur_-_Mexico_-_01_%2823828035372%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -8874,7 +8874,7 @@
     "file": "Short Sands Beach, Oregon (52048461130).jpg",
     "src": "assets/spots/shortsands.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Short_Sands_Beach,_Oregon_(52048461130).jpg",
-    "author": "lamblukas from San Francisco, United States",
+    "author": "lamblukas",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Short_Sands_Beach%2C_Oregon_%2852048461130%29.jpg/1280px-Short_Sands_Beach%2C_Oregon_%2852048461130%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -8923,7 +8923,7 @@
     "file": "Honaunau Bay, Captain Cook (504642) (23499177034).jpg",
     "src": "assets/spots/twostep.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Honaunau_Bay,_Captain_Cook_(504642)_(23499177034).jpg",
-    "author": "Robert Linsdell from St. Andrews, Canada",
+    "author": "Robert Linsdell",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Honaunau_Bay%2C_Captain_Cook_%28504642%29_%2823499177034%29.jpg/1280px-Honaunau_Bay%2C_Captain_Cook_%28504642%29_%2823499177034%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -9494,7 +9494,7 @@
     "file": "Maupiti, Polynésie Française (30599653413).jpg",
     "src": "assets/spots/maupiti.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Maupiti,_Polyn%C3%A9sie_Fran%C3%A7aise_(30599653413).jpg",
-    "author": "Pom' from France, European Union",
+    "author": "Pom'",
     "license": "Public domain",
     "download": "https://upload.wikimedia.org/wikipedia/commons/7/75/Maupiti%2C_Polyn%C3%A9sie_Fran%C3%A7aise_%2830599653413%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     "width": 1250,
@@ -11131,7 +11131,7 @@
     "file": "Playa An Bang, Hoi An, Vietnam (39510560665).jpg",
     "src": "assets/spots/anbang.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Playa_An_Bang,_Hoi_An,_Vietnam_(39510560665).jpg",
-    "author": "Edgardo W. Olivera from Montevideo, Uruguay",
+    "author": "Edgardo W. Olivera",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Playa_An_Bang%2C_Hoi_An%2C_Vietnam_%2839510560665%29.jpg/1280px-Playa_An_Bang%2C_Hoi_An%2C_Vietnam_%2839510560665%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -11945,7 +11945,7 @@
     "file": "Bahamas 1989 (581) Great Exuma Stocking Island (25265242850).jpg",
     "src": "assets/spots/stockingisland.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Bahamas_1989_(581)_Great_Exuma_Stocking_Island_(25265242850).jpg",
-    "author": "Rüdiger Stehn from Kiel, Deutschland",
+    "author": "Rüdiger Stehn",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Bahamas_1989_%28581%29_Great_Exuma_Stocking_Island_%2825265242850%29.jpg/1280px-Bahamas_1989_%28581%29_Great_Exuma_Stocking_Island_%2825265242850%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -11981,7 +11981,7 @@
     "file": "Île aux Bénitiers (23538328606).jpg",
     "src": "assets/spots/ileauxbenitiers.webp",
     "source": "https://commons.wikimedia.org/wiki/File:%C3%8Ele_aux_B%C3%A9nitiers_(23538328606).jpg",
-    "author": "Lukas von Daeniken from Schweiz",
+    "author": "Lukas von Daeniken",
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/%C3%8Ele_aux_B%C3%A9nitiers_%2823538328606%29.jpg/1280px-%C3%8Ele_aux_B%C3%A9nitiers_%2823538328606%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -12108,7 +12108,7 @@
     "file": "Tahiti, French Polynesia - PK 18 Punaauia Beach (48053313451).jpg",
     "src": "assets/spots/vaiava.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Tahiti,_French_Polynesia_-_PK_18_Punaauia_Beach_(48053313451).jpg",
-    "author": "Matthew Dillon from Hollywood, CA, USA",
+    "author": "Matthew Dillon",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Tahiti%2C_French_Polynesia_-_PK_18_Punaauia_Beach_%2848053313451%29.jpg/1280px-Tahiti%2C_French_Polynesia_-_PK_18_Punaauia_Beach_%2848053313451%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
