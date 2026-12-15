@@ -27,13 +27,15 @@ const SIGNALEMENTS={signalements:[{id:S1,cible:{type:'apport',id:C1},motif:'ille
     expose:{...EXPOSE,decision:{code:'retire',texte:'Thomas a examiné ton signalement : le contenu signalé n’est plus visible.',portee:'La décision porte seulement sur ce contenu.'},faits:'Ton signalement a été examiné.'}}]};
 
 /* contrib.js, proposer.js, suivi.js et community.js dans un DOM minimal. */
-function monde({href='https://oceanbuddy.app/',routes={},stock={},compte=true}={}){
+function monde({href='https://oceanbuddy.app/',routes={},stock={},compte=true,ecran='community'}={}){
   const u=new URL(href),appels=[],corps=[],toasts=[];let comptes=0;
   /* Minuteurs longs de l’écran (focus posé 60 ms après l’ouverture d’une feuille) : gardés ici et lancés par le test
      (tardifs()), jamais par l’horloge. Sur un Mac très chargé, celui de l’ouverture tombait au milieu du test et
      reprenait le focus au champ en erreur (échec vu le 14 déc. 2026 sous une charge de 90, vert trois fois seul). */
   const enAttente=[];const minuteur=(f,ms,...a)=>ms>=50?(enAttente.push(()=>f(...a)),0):setTimeout(f,ms,...a);
   const document=creerDocument();document.body.classList.add('reduce-motion');
+  /* Écran affiché (app.js, go() : body.dataset.screen) ; « Parle-nous » ouvert par défaut. */
+  if(ecran)document.body.dataset.screen=ecran;
   const host=document.createElement('div');host.setAttribute('id','communityContent');document.body.append(host);
   const store=init=>{const m=new Map(Object.entries(init));return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};};
   const ctx={document,location:{protocol:u.protocol,hostname:u.hostname,search:u.search},sessionStorage:store({}),localStorage:store(stock),console,URL,Intl,Promise,setTimeout:minuteur,clearTimeout,
@@ -94,6 +96,21 @@ test('Parle-nous, service ouvert : lignes pour un compte connecté, un seul comp
   const x=monde({routes:ouvert({'GET /api/v1/decisions':()=>[200,DECISIONS]}),stock:{ob_apports_miens:'1'},compte:'non'});
   await tick();
   assert.equal(x.$('[data-pn-decisions]'),null);assert.ok(!x.appels.some(a=>/decisions|apports\/etat/.test(a)));
+});
+
+test('Parle-nous caché au démarrage : ni l’état des apports ni les décisions avant l’ouverture de l’écran',async()=>{
+  let n=0;
+  const m=monde({routes:ouvert({'GET /api/v1/decisions':()=>{n++;return [200,DECISIONS];}}),stock:{oceanbuddy_sync_v1:LIEE},ecran:'home'});
+  await tick();
+  assert.ok(!m.appels.some(a=>/apports\/etat|decisions/.test(a)),'pendant le rideau : '+m.appels.join(', '));
+  assert.equal(m.$('[data-pn-decisions]'),null);assert.equal(n,0);
+  /* Un signalement fait depuis une fiche (ob:suivi) n’en pose pas non plus tant que l’écran est caché. */
+  m.document.dispatchEvent(new CEv('ob:suivi'));await tick();
+  assert.equal(n,0);
+  /* Ouverture de l’écran (go('community') pose data-screen puis envoie ocean:navigate, qui refait le rendu). */
+  m.document.body.dataset.screen='community';m.ctx.OceanCommunity.render();await tick();
+  assert.ok(m.appels.includes('GET /api/v1/apports/etat'));assert.equal(n,1);
+  assert.equal(m.$('[data-pn-decisions] .pn-badge').textContent,'2');
 });
 
 test('« Mes décisions » : au toucher, exposé complet échappé, contester une seule fois en bas, décisions marquées lues, pastille retirée',async()=>{
@@ -237,7 +254,8 @@ test('sans compte : « Merci » et « Masquer cet auteur » proposent « Connect
   box.querySelector('[data-ct-compte]').click();assert.equal(m.comptes(),2);
   /* Compte restreint en écrivant : le message dit où lire la décision, et le bouton l’ouvre. */
   const r=await fiche({routes,stock:{oceanbuddy_sync_v1:LIEE}});
-  r.$('[data-ct-open]').click();await tick();
+  const origine=r.$('[data-ct-open]');origine.focus();
+  origine.click();await tick();r.tardifs();
   r.$('[data-ct-pick=commentaire]').click();
   r.$('#ctTexte').value='Très beau spot au lever du jour.';
   r.$('.ct-form .avis-send').click();await tick();
@@ -245,6 +263,11 @@ test('sans compte : « Merci » et « Masquer cet auteur » proposent « Connect
   assert.match(b.textContent,/Tu trouveras pourquoi dans « Mes décisions »/);
   b.querySelector('[data-ct-decisions]').click();await tick();
   assert.equal(r.$('#ctSheetT').textContent,'Mes décisions');assert.equal(r.document.querySelectorAll('.sv-card').length,2);
+  assert.equal(r.document.querySelectorAll('.ct-wrap').length,1,'une seule feuille');
+  /* À la fermeture, le focus revient au bouton qui a ouvert la première feuille, pas sur <body>. */
+  r.tardifs();r.$('.ct-wrap [data-ct-close]').click();
+  assert.equal(r.$('.ct-wrap'),null);
+  assert.equal(r.document.activeElement,origine,'focus rendu à « '+origine.textContent.trim()+' »');
 });
 
 test('code : textes du serveur échappés, aucun stockage de texte, aucun appel au chargement, scripts dans l’ordre, styles du thème',()=>{

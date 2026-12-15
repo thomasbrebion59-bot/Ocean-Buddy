@@ -2,8 +2,8 @@
    Plan « Avis et communauté », phase 1 : carte d’ouverture signée Thomas, « Quoi de neuf » (nouveautes.js), « Écris-nous »
    (Donne ton avis, Instagram en message privé, e-mail), « La commu sur Instagram » et, dans l’app iPhone seulement, le lien
    permanent « Noter sur l’App Store » (permis par Apple dans un écran que la personne ouvre elle-même).
-   Aucun appel réseau à l’affichage, sauf les questions d’état des services de contribution (une fois par visite) et,
-   service ouvert et compte connecté, le compteur des décisions non lues (« Tes contributions » : proposer.js, suivi.js). Le nom « La commu » attend le jour où les gens se
+   Aucun appel réseau à l’affichage, sauf les questions d’état des services de contribution (une fois par visite ; celle
+   des apports, écran ouvert seulement) et, écran ouvert, service ouvert et compte connecté, le compteur des décisions non lues (« Tes contributions » : proposer.js, suivi.js). Le nom « La commu » attend le jour où les gens se
    verront entre eux dans l’app (phase 4). L’ancien code (connexion Supabase, fil, modération) est retiré ; les anciennes
    clés restent effacées par privacy.js. Nom global gardé : OceanCommunity {render, mountSpot, refresh, checkService}
    (navigation.js, app.js). mountSpot pose la ligne « Une info fausse ou qui manque sur ce spot ? » dans la page « Le coin »
@@ -74,9 +74,13 @@
     /* E-mail prérempli dans la langue de l’app, avec la vraie version (lue de façon asynchrone dans l’app iPhone). */
     window.OceanAvis?.mailUrl?.().then(u=>{const a=$('.pn-mail',host);if(a&&u)a.href=u;}).catch(()=>{});
     proposeRow(host);
-    suiviRows(host);
+    /* Les lignes « Mes décisions » et « Mes signalements » posent deux questions au serveur (état des apports, puis
+       décisions non lues) : seulement écran ouvert, jamais au chargement du script pendant le rideau de démarrage.
+       L’ouverture de l’écran (ocean:navigate « community ») refait ce rendu. */
+    if(ecranOuvert())suiviRows(host);
     majContrib(host);
   }
+  function ecranOuvert(){return document.body?.dataset?.screen==='community';}
   /* « Tes contributions » : un seul endroit pour retrouver « Mes propositions », « Mes décisions », « Mes signalements » et
      « Il manque un spot ? Propose-le ». Chaque ligne a sa règle (proposer.js, suivi.js) ; le bloc reste caché tant qu’aucune
      ligne n’est visible. Les emplacements sont retirés quand leur ligne ne vient pas (filets entre lignes intacts). */
@@ -182,7 +186,7 @@
     else if(!r){const after=$('[data-pn-miennes-slot]'),h=miennesRow();if(after&&h)after.insertAdjacentHTML('afterend',h);}
     majContrib();});
   /* Premier signalement suivi (contrib.js) : les lignes « Mes décisions » et « Mes signalements » arrivent, sans appel de plus. */
-  document.addEventListener('ob:suivi',()=>{if(!$('[data-pn-decisions]')&&$('[data-pn-suivi-slot]'))suiviRows(document);});
+  document.addEventListener('ob:suivi',()=>{if(ecranOuvert()&&!$('[data-pn-decisions]')&&$('[data-pn-suivi-slot]'))suiviRows(document);});
   document.addEventListener('ob:decisions-lues',()=>pastille());
   render();
 })();

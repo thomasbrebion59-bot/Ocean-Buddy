@@ -193,9 +193,12 @@
      et ce formulaire, jusqu’à l’envoi ou au rechargement de la page. */
   let brouillon=null;
   function frame(html){
-    const from=document.activeElement;
+    /* Bouton d’origine, rendu au focus à la fermeture. Une feuille qui en remplace une autre garde celui de la première ;
+       <body> (focus perdu, toucher sur WebKit) n’en est jamais un : à défaut, le bouton « Contribuer » de la section. */
+    const from=document.activeElement,remplace=!!wrap;
     fermer(true);
-    if(from&&!from.closest?.('.ct-wrap'))opener=from;
+    if(from&&from!==document.body&&!from.closest?.('.ct-wrap'))opener=from;
+    else if(!remplace)opener=null;
     wrap=document.createElement('div');wrap.classList.add('avis-wrap','ct-wrap');
     wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-labelledby','ctSheetT');
     wrap.innerHTML=`<div class="avis-card"><button type="button" class="avis-x" data-ct-close aria-label="${esc(L('fermer'))}" ${NO}>${IC.close}</button><div class="avis-body">${html}</div></div>`;
@@ -440,7 +443,9 @@
   function suivre(w){
     w.addEventListener('click',e=>{
       if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}return;}
-      if(e.target.closest('[data-ct-decisions]')){fermer(true);try{window.OceanContrib.mesDecisions();}catch(_){}}
+      /* « Mes décisions » remplace cette feuille (frame la ferme et garde le bouton d’origine) : ne pas la fermer avant,
+         le bouton touché quitterait la page et le focus tomberait sur <body>. */
+      if(e.target.closest('[data-ct-decisions]')){let ok=false;try{ok=window.OceanContrib.mesDecisions()!==false;}catch(_){}if(!ok)fermer();}
     });
     return w;
   }
