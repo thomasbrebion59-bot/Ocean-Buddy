@@ -13,7 +13,8 @@
   if(typeof module==='object'&&module.exports)module.exports=api;else root.OceanCommunityModel=api;
 })(typeof globalThis!=='undefined'?globalThis:this,()=>{
   'use strict';
-  const AGE_MIN=15;
+  /* Deux seuils (GENS-CONTRAT.md § 3.1) : 15 ans pour publier sans signer ; 18 ans pour signer et pour les tribus. */
+  const AGE_MIN=15,AGE_RELATION=18;
   const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   const entier=(v,min=0,max=1e7)=>Number.isInteger(v)&&v>=min&&v<=max?v:null;
   const HID=/^[0-9a-f]{20}$/,PSEUDO=/^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/,SPOT=/^[a-z0-9][a-z0-9_-]{1,79}$/,JOUR=/^\d{4}-\d{2}-\d{2}$/;
@@ -84,7 +85,12 @@
     compte:'Connecte ton compte gratuit pour ça.',
     profil_requis:'Crée ton profil public pour continuer (15 ans ou plus).',
     regles_requises:'Les règles ont changé : relis-les et accepte-les pour continuer.',
+    age_requis:'Réponds d’abord à la question sur ton âge, dans ton profil public.',
+    /* Jamais « majeurs » ni « vérifiés » : l'âge est confirmé par la personne, pas garanti. {0} : 18. */
+    age_18_requis:'Réservé aux membres qui ont confirmé avoir {0} ans ou plus.',
     compte_restreint:'Ton compte ne peut plus publier. Écris-nous.',
+    compte_banni:'Ce compte ne peut plus écrire sur Ocean Buddy. Écris-nous si tu penses que c’est une erreur.',
+    compte_ferme:'Ce compte est fermé : il ne peut plus rien publier.',
     introuvable:'Ce contenu n’est plus disponible.',
     champ_invalide:'Une information manque ou n’est pas valide.',
     erreur:'Ça n’a pas marché. Réessaie plus tard.'
@@ -115,7 +121,9 @@
     const code=isObj(body)&&typeof body.error==='string'&&body.error.length<=40?body.error:null;
     /* Jamais une propriété héritée (« constructor », « toString »…) : seulement un texte posé dans la table. */
     const de=(t,c)=>typeof c==='string'&&Object.hasOwn(t,c)&&typeof t[c]==='string'?t[c]:null;
-    const msg=c=>tr(de(msgs,c)||de(COMMUNS,c)||COMMUNS.erreur);
+    /* {0} : seuil d'âge de la mise en relation, celui que le serveur a donné (o.ageRelation), jamais sous 18. */
+    const ageRel=Math.max(AGE_RELATION,Number.isInteger(o.ageRelation)&&o.ageRelation<100?o.ageRelation:0);
+    const msg=c=>tr(de(msgs,c)||de(COMMUNS,c)||COMMUNS.erreur,ageRel);
     const out=(etat,c,extra)=>({ok:false,etat,code:c,message:msg(c),...extra});
     if(status>=200&&status<300)return {ok:true,etat:'ok',code:null,message:null};
     if(!Number.isInteger(status)||status===0||status===408||(status>=500&&status!==503))return out('reseau','reseau');
@@ -127,7 +135,8 @@
       return {ok:false,etat:'ferme',code:code||'ferme',message:tr(COMMUNS.ferme)};
     }
     if(status===401)return out('compte','compte');
-    if(status===403&&(code==='profil_requis'||code==='regles_requises'||code==='age_requis'))return out('profil',code==='regles_requises'?'regles_requises':'profil_requis');
+    /* Le profil d'abord : le créer, accepter les règles, ou répondre à la question sur l'âge (chacun son message). */
+    if(status===403&&(code==='profil_requis'||code==='regles_requises'||code==='age_requis'))return out('profil',code);
     if(status===403&&code==='compte_restreint')return out('restreint','compte_restreint');
     if(status===404)return out('introuvable',code&&de(msgs,code)?code:'introuvable');
     if(status===422){
@@ -157,6 +166,6 @@
   }
   const textes=()=>[...new Set([...Object.values(RAISONS),...Object.values(COMMUNS),...Object.values(RECONNAISSANCE)])];
 
-  return {AGE_MIN,PREFIXES,isObj,entier,idValide,nouvelId,spotValide,hValide,pseudoValide,jourValide,jourDe,nettoyer,longueur,
+  return {AGE_MIN,AGE_RELATION,PREFIXES,isObj,entier,idValide,nouvelId,spotValide,hValide,pseudoValide,jourValide,jourDe,nettoyer,longueur,
     verifierTexte,texteRecu,auteurPublic,sansMasques,traducteur,issue,lireReconnaissance,vueReconnaissance,RAISONS,COMMUNS,RECONNAISSANCE,textes};
 });

@@ -845,7 +845,7 @@ Non, pas avec des enfants. Teahupo'o : spot classé expert, danger estimé 3 sur
 La fiche dit :
   - Récif affleurant.
   - Vague extrêmement lourde.
-Le conseil de la fiche : L’une des vagues les plus dangereuses au monde ; à voir absolument, à surfer si tu es pro.
+Le conseil de la fiche : Une vague très dangereuse : à regarder, et à surfer seulement si tu es pro.
 Secours sur place : 15.
 Plus adapté pour débuter, dans le même pays :
   [carte] Bora Bora, Polynésie française (Débutant, Snorkeling, Plongée, Paddle) : Danger estimé : 2 sur 4, estimation Ocean Buddy
@@ -882,7 +882,7 @@ Non, pas avec des enfants. Teahupo'o : spot classé expert, danger estimé 3 sur
 La fiche dit :
   - Récif affleurant.
   - Vague extrêmement lourde.
-Le conseil de la fiche : L’une des vagues les plus dangereuses au monde ; à voir absolument, à surfer si tu es pro.
+Le conseil de la fiche : Une vague très dangereuse : à regarder, et à surfer seulement si tu es pro.
 Secours sur place : 15.
   (Les conditions réelles et les consignes locales priment toujours.)
   [boutons] Voir la sécurité du spot

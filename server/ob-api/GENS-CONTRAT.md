@@ -129,11 +129,16 @@ changer de nom de table. Les routes restent celles de `/apports`, élargies.
 | `commentaire` | commentaire sur la fiche (existe) | spot seulement | — | facultative | 3 à 500 |
 | `bon_plan` | bonne adresse, coin sympa, astuce | spot, pays, zone ou établissement | `manger`, `dormir`, `louer`, `ecole`, `transport`, `coin`, `autre` | `jy_etais`, `local`, `pro` | 10 à 500 |
 | `piege` | ce qu'il faut éviter | spot, pays, zone ou établissement | `arnaque`, `securite`, `sante`, `transport`, `manger`, `dormir`, `louer`, `ecole`, `administratif`, `autre` | `jy_etais`, `local` | 10 à 500 |
-| `coutume` | usages, politesse, à quoi s'attendre | pays ou zone | `politesse`, `tenue`, `religion`, `pourboire`, `langue`, `fete`, `autre` | `jy_etais`, `local`, `pro`, `lu` | 10 à 500 |
+| `coutume` | usages, politesse, à quoi s'attendre | pays ou zone | `politesse`, `tenue`, `religion`, `pourboire`, `langue`, `fete`, `regles_eau`, `autre` | `jy_etais`, `local`, `pro`, `lu` | 10 à 500 |
 | `recit` | récit de voyage court | spot, pays ou zone | — | `jy_etais` | 50 à 1 000 |
 | `question` | demander à ceux qui y sont allés | spot, pays, zone ou établissement | — | aucune | 10 à 200 |
 | `reponse` | répondre à une question | celui de la question | — | `jy_etais`, `local`, `pro` | 3 à 500 |
 | `proposition` | proposer un spot | (table `propositions_spots`) | — | voir `PROPOSITIONS-CONTRAT.md` | — |
+
+**Règles à l'eau** (`coutume`, sujet `regles_eau`, demandé par le jury des maquettes) : le savoir-vivre n° 1 d'un spot
+de surf : priorité au pic, ne pas prendre une vague déjà prise, attendre son tour, laisser la place aux locaux et aux
+écoles. Libellé dans l'app : « Règles à l'eau » (en : « Rules in the water », es : « Normas en el agua »). Comme toute
+coutume, elle vise un pays ou une zone ; elle décrit l'usage, jamais une personne (§ 2.4, point 5).
 
 Plafonds techniques : `filtrerConseil` refuse au-delà de 1 000 caractères (`src/retours-filtre.js`), d'où le récit à
 1 000. `POST /apports` lit le corps jusqu'à **8 192 octets** (4 096 aujourd'hui) : 1 000 caractères thaïs pèsent environ

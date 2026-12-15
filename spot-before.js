@@ -265,7 +265,7 @@
     put('temp', normals.sea); put('wave', normals.swell);
   }
 
-  /* Indice du mois sur le médaillon Saisons, pour le sport choisi sur la fiche (spot-data.js, renderTeaser) : « Top en
+  /* Indice du mois sur le médaillon Saisons, pour le sport choisi sur la fiche (spot-data.js, renderTeaser) : « Très bon en
      novembre », « Bon », « Possible » ou « Peu favorable », d’après les normales du spot. Rien quand la donnée manque
      (lv null : pas de normales, hors connexion, sport sans note). */
   const SEASON_TXT = ['Peu favorable', 'Possible', 'Bon'];
@@ -274,7 +274,7 @@
     const med = medHint('saisons'); if (!med) return;
     if (!s || !spot || s.id !== spot.id || lv == null || !(lv >= 0 && lv <= 3)) { med.hint.hidden = true; med.hint.textContent = ''; return; }
     med.hint.className = `px-hint px-hint-season l${lv}`;
-    med.hint.textContent = lv === 3 ? `Top en ${monthName(new Date().getMonth())}` : SEASON_TXT[lv];
+    med.hint.textContent = lv === 3 ? `Très bon en ${monthName(new Date().getMonth())}` : SEASON_TXT[lv];
     med.hint.hidden = false;
   }
 

@@ -21,7 +21,7 @@ test('lecture de GET /profil/moi : fermé, douteux ou en panne = rien à demande
 
 test('à créer, à relire, à jour : la feuille ne s’ouvre que s’il manque le profil ou l’accord',()=>{
   const a=P.lireProfilMoi(200,SANS);
-  assert.deepEqual(a,{etat:'a_creer',regles:'2026-12',ageMin:15,profil:null});
+  assert.deepEqual(a,{etat:'a_creer',regles:'2026-12',ageMin:15,ageRelation:18,age18:null,ageQuestion:false,profil:null});
   assert.equal(P.aDemander(a),true);
   const b=P.lireProfilMoi(200,{...AVEC,aJour:false});
   assert.equal(b.etat,'a_relire');assert.equal(P.aDemander(b),true);
@@ -68,7 +68,9 @@ test('réponses de PUT /profil/moi : erreur posée sous le bon champ, message cl
   assert.equal(P.issueProfil(400,{error:'pseudo_refuse',raison:'mot'}).message,'Ce pseudo n’est pas accepté. Choisis-en un autre.');
   assert.equal(P.issueProfil(400,{error:'pseudo_refuse',raison:'reserve'}).message,'Ce pseudo est réservé. Choisis-en un autre.');
   assert.equal(P.issueProfil(400,{error:'pseudo_refuse',raison:'constructor'}).message,'3 à 20 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.');
-  assert.deepEqual([P.issueProfil(403,{error:'age_requis'}).champ,P.issueProfil(403,{error:'age_requis'}).message],['age15','Il faut avoir 15 ans ou plus pour contribuer.']);
+  /* L'app envoie toujours age15:true : un 403 age_requis vise la question « As-tu 18 ans ou plus ? » (GENS-CONTRAT.md § 3.1). */
+  assert.deepEqual([P.issueProfil(403,{error:'age_requis'}).champ,P.issueProfil(403,{error:'age_requis'}).message],['age18','Réponds à cette question pour continuer.']);
+  assert.equal(P.messageErreur('age15','age_requis'),'Il faut avoir 15 ans ou plus pour contribuer.','15 ans pour publier sans signer : inchangé');
   assert.equal(P.issueProfil(403,{error:'regles_requises'}).champ,'accord');
   assert.equal(P.issueProfil(400,{error:'regles_perimees'}).etat,'perime');
   assert.equal(P.issueProfil(401,{error:'unauthenticated'}).etat,'compte');
@@ -107,4 +109,50 @@ test('modèle pur : ni DOM, ni réseau, ni stockage ; aucune adresse autre que l
   assert.deepEqual([...new Set(read('profil-model.js').match(/[\w.+-]+@[\w-]+\.[\w.]+/g))],['oceanbuddy.contact@gmail.com']);
   assert.ok(!/\bIA\b/.test(read('profil-model.js')));
   for(const s of P.textes())assert.ok(!/oceanbuddy\.contact/.test(s),'l’adresse n’est pas dans une clé de traduction : '+s);
+});
+
+/* ---------- Contenu des gens, lot (a) : « As-tu 18 ans ou plus ? » (server/ob-api/GENS-CONTRAT.md § 3.1) ---------- */
+const R27={ouvert:true,profil:null,regles:'2027-01',aJour:false,ageMin:15,ageRelation:18,age18:null,majeur:false,relationSuspendue:false};
+
+test('point 2, question d’âge : posée avec les règles, Oui / Non sans réponse choisie d’avance, sans dire ce qu’elle ouvre',()=>{
+  const lu=P.lireProfilMoi(200,R27);
+  assert.deepEqual([lu.age18,lu.ageQuestion,lu.ageRelation,P.questionAge(lu)],[null,true,18,true]);
+  const v=P.vue(lu);
+  assert.deepEqual(v.age18,{question:'As-tu 18 ans ou plus ?',oui:'Oui',non:'Non',visible:true});
+  /* Rien ne dit ce que la réponse ouvre (ni pseudo, ni signer, ni tribu) ; la case des 15 ans reste. */
+  assert.ok(!/pseudo|sign|tribu|débloqu|accès/i.test(v.age18.question+v.intro),v.age18.question);
+  assert.equal(v.age.libelle,'J’ai 15 ans ou plus');
+  /* Pas de réponse : rien ne part. Oui ou Non : age18 et la version des règles partent (PUT /profil/moi). */
+  assert.deepEqual(P.corpsProfil(lu,{age15:true,accord:true}),{ok:false,erreurs:{age18:'age_requis'}});
+  for(const x of [null,undefined,'true','oui',1])assert.equal(P.corpsProfil(lu,{age15:true,accord:true,age18:x}).erreurs.age18,'age_requis',String(x));
+  assert.deepEqual(P.corpsProfil(lu,{age15:true,accord:true,age18:true}).corps,{regles:'2027-01',age15:true,activites:[],niveau:null,age18:true});
+  assert.equal(P.corpsProfil(lu,{age15:true,accord:true,age18:false}).corps.age18,false);
+  assert.equal(P.messageErreur('age18','age_requis'),'Réponds à cette question pour continuer.');
+  /* Déjà répondu (Oui ou Non) : jamais reposée, rien n'est renvoyé. Serveur plus ancien (pas de clé age18) : pas de question. */
+  for(const d of [{...R27,age18:true},{...R27,age18:false},{...R27,age18:undefined},(({age18,...x})=>x)(R27)]){
+    const l=P.lireProfilMoi(200,d);
+    assert.equal(P.questionAge(l),false,JSON.stringify(d.age18));assert.equal(P.vue(l).age18.visible,false);
+    assert.ok(!('age18' in P.corpsProfil(l,{age15:true,accord:true,age18:true}).corps));
+  }
+  /* Seuil lu au serveur, jamais sous 18. */
+  assert.equal(P.lireProfilMoi(200,{...R27,ageRelation:16}).ageRelation,18);
+  assert.equal(P.vue(P.lireProfilMoi(200,{...R27,ageRelation:21})).age18.question,'As-tu 21 ans ou plus ?');
+  /* Réponses du serveur. */
+  assert.deepEqual([P.issueProfil(409,{error:'age_verrouille'}).champ,P.issueProfil(409,{error:'age_verrouille'}).message],['age18','Ta réponse ne peut pas changer pour l’instant. Écris-nous si c’est une erreur.']);
+});
+
+test('point 2, signer (pseudo visible) : réservé aux membres qui ont confirmé avoir 18 ans ou plus ; publier sans signer reste à 15 ans',()=>{
+  const de=d=>P.signature(P.lireProfilMoi(200,{...R27,aJour:true,profil:{pseudo:'Lea_surf',activites:[],niveau:null,regles:'2027-01',restreint:false},...d}));
+  assert.equal(de({age18:true}),'libre');
+  assert.equal(de({age18:false}),'reserve');
+  assert.equal(de({age18:null}),'a_confirmer','pas encore répondu : la question d’abord');
+  assert.equal(P.signature(P.lireProfilMoi(200,AVEC)),'libre','serveur plus ancien : il décide');
+  assert.equal(P.signature(null),'libre');assert.equal(P.signature({etat:'compte'}),'libre');
+  /* Le libellé du contrat, mot pour mot ; jamais « majeurs » ni « vérifiés ». */
+  const r=P.reserve(P.lireProfilMoi(200,{...R27,age18:false}));
+  assert.equal(r,'Réservé aux membres qui ont confirmé avoir 18 ans ou plus.');
+  for(const s of [...P.textes(),r])assert.ok(!/majeur|vérifiés|verifies/i.test(s),s);
+  /* Profil à jour mais question en attente : la feuille dit seulement de vérifier son profil. */
+  const v=P.vue(P.lireProfilMoi(200,{...R27,aJour:true,profil:{pseudo:'Lea_surf',activites:[],niveau:null}}));
+  assert.deepEqual([v.etat,v.intro,v.age18.visible,v.envoyer],['a_jour','Vérifie ton profil public avant de continuer.',true,'Accepter et continuer']);
 });

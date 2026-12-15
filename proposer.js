@@ -153,7 +153,7 @@
     });
     function echec(i){
       box.classList.remove('is-info');
-      box.innerHTML=`<p ${NO}>${esc(i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte ${NO}>${esc(L('connecter'))}</button>`:''}${i.etat==='profil'&&P()?`<button type="button" class="avis-btn is-soft" data-ct-profil ${NO}>${esc(P().libelle(i.code==='regles_requises'?'majProfil':'creer',o()))}</button>`:''}`;
+      box.innerHTML=`<p ${NO}>${esc(i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte ${NO}>${esc(L('connecter'))}</button>`:''}${i.etat==='profil'&&P()?`<button type="button" class="avis-btn is-soft" data-ct-profil ${NO}>${esc(P().libelle(i.code==='profil_requis'?'creer':'majProfil',o()))}</button>`:''}`;
       box.hidden=false;
     }
     const ORDRE=['nom','pays','lieu','activites','origine','description'];
