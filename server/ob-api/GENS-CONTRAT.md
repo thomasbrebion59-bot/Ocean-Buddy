@@ -1,9 +1,14 @@
 # Le contenu des gens et la mise en relation : proposition de contrat (ob-api)
 
-**PROPOSITION du 15 décembre 2026, révisée après deux critiques (sécurité des personnes et droit ; architecture). Rien
-n'est écrit dans le code, rien n'est déployé, aucune migration n'est appliquée.**
-Ce texte attend la lecture et les réponses de Thomas (§ 10) avant le premier lot. Les critiques que ce texte n'a pas
-reprises sont listées, avec leur motif, au § 11.
+**PROPOSITION du 15 décembre 2026, révision 2 (même jour). Rien n'est écrit dans le code, rien n'est déployé, aucune
+migration n'est appliquée.**
+Révision 1 : après deux critiques (sécurité des personnes et droit ; architecture). Révision 2 : après l'étude de
+l'existant du 15 décembre (`OceanBuddy-travail-en-cours/etude-plateforme-humaine-15-dec/SYNTHESE.md`, détail dans A.md à
+F.md : C = sécurité des rencontres, D = droit des avis et des commerces, E = Apple) et les remarques de la session données
+(brancher plus tard les **établissements** issus d'OpenStreetMap sans tout reconstruire).
+Ce texte attend la lecture et les réponses de Thomas (§ 10) avant le premier lot. Les remarques que ce texte n'a pas
+reprises, ou seulement en partie, sont listées avec leur motif au § 11. Ce qui viendra plus tard, avec son propre contrat,
+est au § 12.
 
 Cap du fondateur (15 déc., `Ocean-Buddy-orga-docs/ecosysteme/VISION-ECOSYSTEME.md`, « Cap du 15 déc. ») : remettre
 l'humain au centre. Partager bons plans, pièges et coutumes ; ajouter des spots ; un profil public avec des centres
@@ -23,9 +28,36 @@ gens passe par ces routes et vit dans la base D1 `ob-comptes`.
 
 Toutes les routes sont sous `https://oceanbuddy.app/api/v1`. Contact public : `oceanbuddy.contact@gmail.com`.
 
-**Préfixes d'identifiants** (donnés par l'app, puis `[a-z0-9]{16,32}`, un renvoi ne double pas) : `c_` contenu,
-`v_` départ, `x_` demande de contact. `d_` reste aux demandes de secret des tribus (0004) et `g_` aux pépites (0004) :
-aucun préfixe n'est partagé, donc une cible `{"demande":"x_…"}` n'est jamais ambiguë.
+**Préfixes d'identifiants.** Un identifiant donné par l'app est son préfixe puis `[a-z0-9]{16,32}` ; un renvoi ne double
+pas. Tous les préfixes, existants et nouveaux :
+
+| Préfixe | Ce qu'il désigne | Où |
+|---|---|---|
+| `a_` | avis (0002) ; réponse **gelée** (`reponses_questions`, 0004) | existe : deux tables distinctes qu'aucune route de ce contrat ne vise ensemble |
+| `c_` | contenu des gens (`apports_spots`) | existe (0007), tous les types |
+| `d_` | demande de secret de tribu | existe (0004) |
+| `g_` | pépite | existe (0004), gelée |
+| `i_`, `o_`, `t_` | invitation, sac, tribu | existe (0004, 0005) |
+| `m_` | exposé des motifs | existe (0006) |
+| `n_` | proposition de spot | existe (0008) |
+| `p_` | **photo** d'un retour ou d'une pépite | existe (0003, 0004, `idAleatoire("p_")` dans `src/retours.js` et `src/pepites.js`) |
+| `q_` | question **gelée** | existe (0004) |
+| `r_` | retour | existe (0003) |
+| `s_` | suivi d'un signalement (accusé) | existe (0006) |
+| `u_` | personne visée par un signalement : empreinte, jamais le compte (§ 3.3) | **nouveau** (0009) |
+| `v_` | départ de « Qui y va ? » | **nouveau** (0011) |
+| `x_` | demande de contact | **nouveau** (0011) |
+| `k_` | carte de « Qui y va ? » : jeton chiffré, jamais stocké, 100 caractères au plus (§ 5.2) | **nouveau** |
+| `l_` | établissement (école, loueur, café, hébergement, point d'eau, douche), puis 16 à 32 `[a-z0-9]` | **réservé** (0009, § 2.8) |
+
+Le préfixe `p_` servait trois fois dans la révision 1 (photos dans le code, cible `personne`, phrase `p_session`). Les
+photos existent dans la base : elles le gardent. La cible `personne` passe à `u_` et les phrases des demandes deviennent
+des codes sans préfixe (`session`, `decouverte`, `conseils`, § 6.2), puisque rien de cela n'est écrit. Plus aucun préfixe
+nouveau n'est partagé : une cible `{"demande":"x_…"}` ou `{"etablissement":"l_…"}` n'est jamais ambiguë.
+
+**Les mots.** Dans ce texte, « lieu » veut dire un spot, un pays ou une zone. Un **établissement** est un objet à part
+(une adresse précise, tirée plus tard d'OpenStreetMap), rattaché à un spot : `{"type":"etablissement","id":"l_…"}`. Le
+champ JSON `lieu` d'un contenu dit son rattachement : un lieu, ou un établissement (§ 2.8).
 
 ---
 
@@ -39,17 +71,19 @@ D1 simulée par `node:sqlite` avec les vraies migrations, clés étrangères act
 | G1 | Jamais de faux membres, faux avis ni faux chiffres | Le serveur ne crée **aucune** ligne de contenu, de profil, de départ ou de demande hors d'une route appelée par un compte. Base vide : toutes les lectures rendent des listes vides. Aucun compteur public de personnes : « Qui y va ? » rend au plus 20 cartes et `plus:true|false`, jamais un total. Les exemples n'existent que dans `tests/`. |
 | G2 | 18 ans et plus pour toute mise en relation | Toute route de « Qui y va ? », des demandes de contact et du profil enrichi répond `403 age_18_requis` tant que le profil n'a pas `majeur_confirme_le`. Un profil qui a répondu « non », ou dont la mise en relation est suspendue, ne peut ni apparaître, ni demander, ni recevoir. Sans `majeur_confirme_le`, un contenu n'est jamais rendu signé (§ 3.1). |
 | G3 | Un contact ne s'ouvre qu'avec l'accord des deux | Aucune réponse JSON ne contient le moyen de contact ni le pseudo de l'autre personne tant que les deux n'ont pas accepté (le destinataire voit le pseudo du demandeur, qui l'a choisi en envoyant). Aucune route ne transmet un texte libre d'un membre à un autre ; le message libre d'une demande est fermé au départ (§ 6.2). |
-| G4 | Jamais de position exacte d'une personne ni de dates précises visibles par tous | Aucune réponse lue par un autre que l'intéressé ne contient une date au jour liée à un pseudo : format `AAAA-MM` seulement. Aucun champ `lat`/`lon` dans le profil, les départs et les demandes. Un départ vise un pays ou une zone, jamais un spot ni un point. Une carte de « Qui y va ? » ne montre ni pseudo, ni zone, ni quinzaine (§ 5.2). Le profil des autres ne contient aucune liste de spots. |
+| G4 | Jamais de position exacte d'une personne ni de dates précises visibles par tous | Aucune réponse lue par un autre que l'intéressé ne contient une date au jour liée à un pseudo : format `AAAA-MM` seulement. **Seule exception** : dans `GET /contacts`, les dates au jour d'une demande (`recueLe`, `expireLe`, `ouvertLe`, `effaceLe`) sont lues par les deux personnes de cette demande et par personne d'autre ; elles datent la demande, jamais un voyage ni une position. Aucun champ `lat`/`lon` dans le profil, les départs et les demandes. Un départ vise un pays ou une zone, jamais un spot, un établissement ni un point. Une carte de « Qui y va ? » ne montre ni pseudo, ni zone, ni quinzaine (§ 5.2). Le profil des autres ne contient aucune liste de spots. **Aucune distance entre deux personnes dans aucune réponse** (aucune clé `distance`, aucun « à 3 km »). **Toute photo**, aujourd'hui ou plus tard, passe par le nettoyage côté serveur qui existe (`nettoyerImage`, `src/retours-images.js` : EXIF, GPS, XMP retirés) **avant** d'être stockée ; un floutage ne se fait jamais seulement à l'écran. Test : une photo envoyée avec des coordonnées GPS est relue sans elles (existe pour les retours, repris pour toute nouvelle route de photo). |
 | G5 | Bloquer, signaler, conseils de rencontre | Après un blocage, les deux personnes ne se voient plus nulle part (§ 3.2). Toute personne, tout contenu, tout départ et toute demande se signale. Signaler ou bloquer met les preuves sous scellé (§ 3.6). `POST /contacts` et `POST /contacts/repondre` exigent la version des conseils de rencontre affichés (`400 conseils_requis`). |
 | G6 | Contenus modérés (Apple 1.2, DSA) | Tout nouveau contenu naît `attente` et ne devient visible que par une décision du fondateur. Chaque refus, masquage ou restriction écrit un exposé des motifs. Chaque signalement avec compte reçoit un accusé et la décision. Contact publié dans l'app et sur le site. Recours par route (§ 3.5). |
-| G7 | Mise en avant payante toujours signalée, sans effet sur une note | Aucun champ payant n'existe dans ce contrat. Le jour où les commerces arrivent (hors de ce contrat), une mise en avant porte l'étiquette « Mis en avant · payant » et un test prouve que la note et l'ordre des avis sont identiques avec ou sans elle. |
-| G8 | Ouverture et mise en ligne sur accord écrit de Thomas | Chaque service a son interrupteur livré à `"0"` (§ 8). Un test lit `wrangler.toml` et échoue si l'un d'eux n'est pas `"0"`. Aucune migration n'est appliquée sans son accord écrit. |
+| G7 | Mise en avant payante toujours signalée ; aucune note, aucun classement | Aucun champ payant n'existe dans ce contrat. **Un établissement n'a ni note, ni moyenne, ni score** : aucune réponse des routes `/apports` n'en contient (aucune clé `note`, `moyenne`, `score`, `rang`, `etoiles`). (La note de 1 à 5 d'un retour, qui existe, juge une séance sur un spot, pas un établissement : elle n'est pas touchée ici.) **Les contenus ne sont jamais triés par « Merci »** : le plus récemment publié d'abord (§ 2.5), partout. Un total (`total`, `mercis`) ne s'affiche jamais comme une qualité (« le mieux noté », « top », étoiles). Le jour où les commerces arrivent (hors de ce contrat, § 12), une mise en avant porte l'étiquette « Mis en avant · payant » et un test prouve que l'ordre des contenus est identique avec ou sans elle ; jamais de classement payant. Une note demanderait un contrat à part. Test : 5 « Merci » sur le contenu le plus ancien ne changent pas l'ordre. |
+| G8 | Ouverture et mise en ligne sur accord écrit de Thomas | Chaque service a son interrupteur livré à `"0"` (§ 8), `ETABLISSEMENTS_OUVERTS` compris. Un test lit `wrangler.toml` et échoue si l'un d'eux n'est pas `"0"`. Aucune migration n'est appliquée sans son accord écrit. |
+| G9 | Un motif d'activité, jamais de code de rencontre amoureuse | Un départ exige au moins une activité et 1 à 3 envies (`sessions`, `decouverte`, `conseils`), sinon `400 champ_invalide`. Aucune réponse des routes des lots (b) et (c) (`PUT` et `GET /profil/moi`, `GET /profil`, `/departs*`, `GET /qui-y-va`, `/contacts*`, et dans `GET /account/export` les clés que ce contrat y ajoute, § 3.5 ; le reste de l'export copie les données de la personne elle-même, photos de ses retours comprises) ne contient une clé `genre`, `sexe`, `age`, `photo`, `avatar`, `distance`, `disponible`, `dispo`, `maintenant` ou `enLigne` (comparaison exacte du nom de clé, sans tenir compte des majuscules, à toute profondeur). Pas de balayage de profils : aucune route ne rend une liste de profils ou de personnes (`GET /profils` → `404`) ; les cartes viennent seulement d'un départ (§ 5.2). Pas de salon par ville, pas de « disponible maintenant ». C'est la preuve, par le produit, qu'Ocean Buddy n'est pas une app de rencontre (questionnaire d'âge d'Apple, § 8.3). Test : la liste de clés interdites cherchée dans toutes les réponses des lots (b) et (c). |
 
 Règles reprises telles quelles des contrats existants : jamais de `user_id`, d'e-mail ni d'IP dans une réponse ; textes
 toujours affichés comme du texte ; pas de lien, d'e-mail, de téléphone, de « @quelqu'un » ni de coordonnées dans un texte
 public ; aucune recherche publique par texte ou par pseudo ; « Merci » plutôt que « J'aime » ; aucune mention d'IA dans les
 textes de l'app. **Hors du connecteur des agents (`src/mcp.js`)** : profils enrichis, départs et demandes, pour toujours ;
-les nouveaux types de contenu, jusqu'à une décision de Thomas (un test cherche les noms des tables dans `src/mcp.js`).
+les nouveaux types de contenu et tout contenu rattaché à un établissement, jusqu'à une décision de Thomas (un test cherche
+dans `src/mcp.js` les noms des tables, `etablissement` et `l_`).
 
 ---
 
@@ -93,11 +127,11 @@ changer de nom de table. Les routes restent celles de `/apports`, élargies.
 |---|---|---|---|---|---|
 | `info` | compléter ou corriger la fiche (existe) | spot seulement | `rubrique` + `nature` (existent) | `jy_etais`, `local`, `pro`, `lu` | 3 à 500 |
 | `commentaire` | commentaire sur la fiche (existe) | spot seulement | — | facultative | 3 à 500 |
-| `bon_plan` | bonne adresse, coin sympa, astuce | spot, pays ou zone | `manger`, `dormir`, `louer`, `ecole`, `transport`, `coin`, `autre` | `jy_etais`, `local`, `pro` | 10 à 500 |
-| `piege` | ce qu'il faut éviter | spot, pays ou zone | `arnaque`, `securite`, `sante`, `transport`, `manger`, `dormir`, `louer`, `ecole`, `administratif`, `autre` | `jy_etais`, `local` | 10 à 500 |
+| `bon_plan` | bonne adresse, coin sympa, astuce | spot, pays, zone ou établissement | `manger`, `dormir`, `louer`, `ecole`, `transport`, `coin`, `autre` | `jy_etais`, `local`, `pro` | 10 à 500 |
+| `piege` | ce qu'il faut éviter | spot, pays, zone ou établissement | `arnaque`, `securite`, `sante`, `transport`, `manger`, `dormir`, `louer`, `ecole`, `administratif`, `autre` | `jy_etais`, `local` | 10 à 500 |
 | `coutume` | usages, politesse, à quoi s'attendre | pays ou zone | `politesse`, `tenue`, `religion`, `pourboire`, `langue`, `fete`, `autre` | `jy_etais`, `local`, `pro`, `lu` | 10 à 500 |
 | `recit` | récit de voyage court | spot, pays ou zone | — | `jy_etais` | 50 à 1 000 |
-| `question` | demander à ceux qui y sont allés | spot, pays ou zone | — | aucune | 10 à 200 |
+| `question` | demander à ceux qui y sont allés | spot, pays, zone ou établissement | — | aucune | 10 à 200 |
 | `reponse` | répondre à une question | celui de la question | — | `jy_etais`, `local`, `pro` | 3 à 500 |
 | `proposition` | proposer un spot | (table `propositions_spots`) | — | voir `PROPOSITIONS-CONTRAT.md` | — |
 
@@ -110,10 +144,11 @@ Champs communs à tous les types :
 | Champ | Valeurs |
 |---|---|
 | `id` | `c_` puis 16 à 32 caractères `[a-z0-9]`, donné par l'app. Même préfixe pour tous les types. |
-| `spot` \| `pays` \| `zone` | **exactement un des trois.** `spot` : identifiant du catalogue. `pays` : code ISO 3166-1 alpha-2 en majuscules (`PT`). `zone` : identifiant de `data/culture-zones.json` (`pt-ericeira`). Liste fermée côté serveur. Inconnu : `400 lieu_inconnu`. |
+| `spot` \| `pays` \| `zone` \| `etablissement` | **exactement un des quatre.** `spot` : identifiant du catalogue. `pays` : code ISO 3166-1 alpha-2 en majuscules (`PT`). `zone` : identifiant de `data/culture-zones.json` (`pt-ericeira`). `etablissement` : `l_…` (§ 2.8) ; tant que `ETABLISSEMENTS_OUVERTS` n'est pas `"1"`, toujours `400 lieu_inconnu`. Liste fermée côté serveur. Inconnu : `400 lieu_inconnu`. |
 | `langue` | langue d'origine du texte, **obligatoire** : code ISO 639-1 dans une liste fermée de 30 langues (`fr`, `en`, `es`, `pt`, `de`, `it`, `nl`, `ca`, `eu`, `id`, `th`, `ja`, …). L'app envoie la langue de l'interface, la personne peut la changer. Le texte n'est jamais traduit par le serveur. |
 | `vecu` | mois où la personne l'a vécu, `AAAA-MM`, pas dans le futur, 36 mois au plus en arrière. **Obligatoire** pour `piege` et `recit`, facultatif pour `bon_plan`, absent sinon. Sert à juger la fraîcheur. |
-| `vise` | `piege` et `bon_plan` seulement : `aucun` ou `commerce` (« Je parle d'un établissement précis »). Obligatoire pour ces deux types. |
+| `vise` | `piege` et `bon_plan` seulement : `aucun` ou `commerce` (« Je parle d'un établissement précis »). Obligatoire pour ces deux types. Un `piege` rattaché à un établissement commercial est enregistré `commerce`, quoi que l'auteur ait choisi (§ 2.8). |
+| `lien` | **obligatoire** pour un `bon_plan` ou un `piege` avec `vise = commerce`, et pour tout contenu rattaché à un établissement (une `reponse` suit sa question) ; absent sinon. Seule valeur admise : `false`, la case « Je n'ai aucun lien avec cet établissement : je n'y travaille pas, il n'est ni à moi ni à un proche, on ne me paie pas ». Absent → `400 lien_requis` ; `true` → `403 autopromotion` (l'app explique pourquoi : on ne recommande ni ne critique un établissement auquel on est lié). Le serveur garde la date de la déclaration (`sans_lien_le`). |
 | `question` | `reponse` seulement : `c_…` d'une question visible et non close. |
 | `signe` | `true` = afficher le pseudo (il faut un pseudo). Éteint par défaut. Sans `majeur_confirme_le`, le serveur enregistre `false` et ne rend jamais le pseudo, quel que soit le choix (§ 3.1). |
 | `texte` | voir le tableau. Filtre `filtrerConseil` réglé à la longueur du type. |
@@ -121,14 +156,21 @@ Champs communs à tous les types :
 **Les lieux, une seule source** : le script `scripts/build-lieux.mjs` produit `src/lieux-index.js` (même principe que
 `src/spots-retours.js`) à partir du catalogue et de `data/culture-zones.json`. Le catalogue range les pays par **nom
 français** (118) ; le script porte une table nom → code ISO écrite à la main et **échoue** si un pays du catalogue n'a pas
-de code ou si une zone vise un pays absent. `GET /apports/etat` rend cette table à l'app :
+de code ou si une zone vise un pays absent. **Outre-mer** : le catalogue range La Réunion, la Guadeloupe, la Martinique,
+la Polynésie française, la Nouvelle-Calédonie et Mayotte comme des pays à part (et aussi Saint-Martin, Saint-Barthélemy,
+Wallis-et-Futuna), et `data/culture-zones.json` les code déjà ainsi (`re-ermitage` → `RE`, `gp-…` → `GP`, `mq-…` → `MQ`,
+`pf-…` → `PF`, `yt-…` → `YT`). Règle : chaque territoire prend **son propre code ISO 3166-1** (`RE`, `GP`, `MQ`, `PF`,
+`NC`, `YT`, `GF` pour la Guyane, absente du catalogue aujourd'hui, `MF`, `BL`, `WF`) ; `FR` ne désigne que la France
+métropolitaine et la Corse. La table du script les porte tous, et le script **échoue** si un spot rangé « France » a des
+coordonnées hors de la métropole et de la Corse (aujourd'hui, aucun). `GET /apports/etat` rend cette table à l'app :
 `lieux: { pays: [{ "iso": "PT", "nom": "Portugal" }, …], zones: [{ "id": "pt-ericeira", "pays": "PT" }, …] }`. La page
 pays de l'app, indexée par le nom, passe par elle pour appeler `?pays=`.
 
 Contrôles de forme (`400 champ_invalide`) : zéro ou plusieurs rattachements ; `info` ou `commentaire` hors d'un spot ;
-`coutume` sur un spot ; `sujet` absent ou hors liste pour `bon_plan`, `piege`, `coutume` ; `origine` hors de la liste du
-type ; `vise` absent pour `piege` ou `bon_plan` ; `question` absent ou présent à tort ; `vecu` mal formé ou absent quand il
-est requis.
+`coutume` sur un spot ; `coutume`, `recit`, `info` ou `commentaire` sur un établissement (interrupteur ouvert ; fermé,
+c'est `400 lieu_inconnu` d'abord) ; `lien` présent à tort ou autre qu'un booléen (`true` donne `403 autopromotion`) ;
+`sujet` absent ou hors liste pour `bon_plan`, `piege`, `coutume` ; `origine` hors de la liste du type ; `vise` absent
+pour `piege` ou `bon_plan` ; `question` absent ou présent à tort ; `vecu` mal formé ou absent quand il est requis.
 
 ### 2.3 Les états
 
@@ -148,35 +190,76 @@ On garde les valeurs de la base (`apports_spots.etat`), avec leur nom dans l'app
    le fondateur lit chaque texte avant publication, il ne peut pas dire qu'il ignorait un contenu publié : en cas de
    doute sur un texte qui vise quelqu'un, **il refuse** (motif `diffamation` ou `personne_privee`).
 2. **Relecture normale** : le fondateur lit, publie ou refuse. Motifs de refus existants, plus `personne_privee`,
-   `diffamation`, `autopromotion`, `hors_lieu`.
-3. **Relecture renforcée** pour tout `piege` qui remplit **une** de ces conditions : `vise = commerce` ; `sujet` parmi
-   `manger`, `dormir`, `louer`, `ecole` ; étiquette `accusation` ou `nom_propre` posée par le filtre. (« Le loueur près du
-   port » désigne un commerce même si l'auteur a coché « aucun ».) `POST /moderation {action:"publier_apport"}` exige alors
-   `controle: {"vecu": true, "faits": true, "personne": true}` (sinon `400 controle_requis`) :
+   `diffamation`, `autopromotion`, `hors_lieu`, `lieu_fragile` (point 9).
+3. **Relecture renforcée** pour tout `piege` qui remplit **une** de ces conditions : `vise = commerce` (forcé sur un
+   établissement commercial, § 2.8) ; `sujet` parmi `manger`, `dormir`, `louer`, `ecole` ; étiquette `accusation` ou
+   `nom_propre` posée par le filtre. (« Le loueur près du port » désigne un commerce même si l'auteur a coché « aucun ».)
+   `POST /moderation {action:"publier_apport"}` exige alors
+   `controle: {"vecu": true, "faits": true, "personne": true, "promotion": true}` (sinon `400 controle_requis`) :
    - `vecu` : c'est une expérience personnelle, datée (`vecu`), pas une rumeur ;
    - `faits` : des faits (« on m'a facturé 40 € au lieu de 20 »), pas d'accusation pénale (« voleurs », « escrocs ») ;
-   - `personne` : aucun nom ni description d'une personne privée (un employé, un moniteur, un voisin).
+   - `personne` : aucun nom ni description d'une personne privée (un employé, un moniteur, un voisin) ;
+   - `promotion` : pas d'autopromotion (ni un concurrent qui dénigre, ni l'auteur lié à l'établissement, point 6).
    Le contenu publié s'affiche avec « Expérience personnelle de l'auteur, vécue en novembre 2026 » et la ligne « Vous êtes
    concerné par ce texte ? Écrivez à oceanbuddy.contact@gmail.com ».
+   **Relecture « commerce »** pour tout `bon_plan` avec `vise = commerce` ou rattaché à un établissement commercial :
+   `publier_apport` exige `controle: {"promotion": true}` (sinon `400 controle_requis`). `POST /apports` répond alors
+   `"relecture":"commerce"`. Les cases cochées et leur date sont gardées (`controle`, `controle_le`).
 4. **Droit de réponse** (LCEN, art. 6-IV) : ouvert à **toute personne nommée ou désignée** dans un contenu publié
    (établissement ou personne), pas seulement aux commerces. Elle écrit à l'adresse de contact **dans les 3 mois** qui
    suivent la publication ; le fondateur vérifie qui écrit, puis publie la réponse sous le contenu **dans les 3 jours**
    qui suivent la réception : `POST /moderation {action:"droit_de_reponse", cible:"c_…", qui:"etablissement"|"personne",
    texte}` (10 à 500 caractères, filtrés). Elle s'affiche « Réponse de l'établissement » ou « Réponse de la personne
    concernée ». Une seule par contenu, que le fondateur peut remplacer. Pas de compte pour les commerces à ce stade.
+   Quand le contenu est rattaché à un établissement, la réponse `qui:"etablissement"` porte aussi
+   `etablissement:"l_…"`, posé par le serveur depuis le contenu (pas saisi) : une fiche réclamée plus tard s'y reliera
+   sans changer la forme de `reponseConcernee`.
    **Délais à confirmer par un juriste avant d'ouvrir les pièges** (§ 10). Un refus de publier la réponse écrit un exposé
    des motifs envoyé par e-mail.
 5. **Jamais de nom de personne privée**, dans aucun type. Le filtre ne sait pas reconnaître un nom : il pose l'étiquette
    `nom_propre` (mot à majuscule hors début de phrase) pour aider la relecture, et le fondateur refuse avec le motif
    `personne_privee`. Les personnalités publiques et les établissements ne sont pas des personnes privées.
-6. **Pas d'autopromotion.** Recommander son propre commerce, ou celui d'un proche, est refusé (`autopromotion`).
-   L'origine `pro` veut dire « c'est mon métier », pas « c'est mon affaire ». Étiquette `pub` existante.
+6. **Pas d'autopromotion, pas d'auto-avis.** Recommander son propre commerce, ou celui d'un proche, ou critiquer un
+   concurrent, est refusé (`autopromotion`). L'origine `pro` veut dire « c'est mon métier », pas « c'est mon affaire ».
+   Étiquette `pub` existante. La case `lien` (§ 2.2) le fait déclarer avant l'envoi ; une **fausse déclaration**
+   découverte plus tard (signalement, aveu, autre contenu) donne un refus ou un retrait avec le motif `autopromotion` et,
+   selon la gravité, une restriction du compte (`restreindre`, existe), chacun avec son exposé des motifs.
+   **Note pour le juriste et pour le futur contrat des commerces** : l'article D111-17 du Code de la consommation demande
+   d'afficher la date de publication d'un avis et la date de l'expérience, la façon dont les avis sont contrôlés et les
+   motifs de refus, et de permettre au professionnel de signaler un avis. Ici, les dates sont au mois (G4) : le juriste
+   dira si c'est suffisant. Jamais de classement payant (G7).
 7. **Étiquettes d'aide** dans la file (aucune ne publie ni ne refuse seule) : `prudence` (existe), `pub` (existe),
-   `nom_propre`, `accusation` (arnaqueur, voleur, escroc… en fr, en, es, pt), `commerce` (`vise = commerce`),
-   `renforcee` (relecture renforcée), `langue_non_filtree` (langue hors fr, en, es, pt : la liste de mots refusés ne la
-   couvre pas).
-8. **Ordre de la file** : signalements urgents (§ 3.3), puis relecture renforcée et signalements ouverts, puis l'ordre
-   d'arrivée ; comptes restreints en dernier (existe).
+   `nom_propre`, `accusation` (arnaqueur, voleur, escroc… en fr, en, es, pt), `commerce` (`vise = commerce` ou
+   établissement commercial), `renforcee` (relecture renforcée), `discret` (point 9), `langue_non_filtree` (langue hors
+   fr, en, es, pt : la liste de mots refusés ne la couvre pas).
+8. **Ordre de la file** : signalements urgents (§ 3.3), puis relecture renforcée, relecture « commerce » et signalements
+   ouverts, puis l'ordre d'arrivée (les contenus repassés en attente `discret` y entrent à la date de leur retour en
+   attente) ; comptes restreints en dernier (existe).
+9. **Lieux fragiles.** Un `bon_plan`, un `recit` ou une `reponse` publié se signale avec le motif `discret` (« Ce coin
+   devrait rester discret ») : un récif fragile, un coin que les gens du lieu protègent. Ce n'est **pas une faute** :
+   un signalement `discret` n'entre jamais dans le compte des 3 signalements qui masquent, ne compte jamais comme abus
+   pour l'auteur, ni comme signalement infondé pour le signaleur. À **2 signaleurs fiables différents** (`discret`,
+   avec compte, « fiable » au sens du § 3.3 : sans cela, deux comptes neufs retireraient n'importe quel bon plan), le
+   contenu repasse `attente` avec `motif = 'discret'` et l'étiquette `discret` : l'auteur le voit « En relecture »,
+   pas « Retiré », sans exposé de faute. Un signalement `discret` d'un signaleur qui n'est pas fiable est enregistré et
+   lu par le fondateur, sans effet automatique. Journal : `auto_discret` (existe, 0004). Garde-fous contre l'abus :
+   - 3 signalements `discret` par jour et par compte (`429 rate_limited` au-delà) ;
+   - un contenu en attente `discret` ne compte **ni** dans les 10 contenus en attente de l'auteur
+     (`409 apports_en_attente`), **ni** dans `APPORTS_FILE_MAX` : l'auteur n'est pas pénalisé ;
+   - **un seul signalement par compte et par contenu** (clé de `signalements_contenus`, 0007) : un motif réel (`danger`,
+     `illegal`…) **remplace** un `discret` du même compte (mise à jour de la ligne, comme `illegal` aujourd'hui,
+     `src/communaute.js`) ; un `discret` ne remplace **jamais** un autre motif (la ligne reste telle quelle) ;
+   - la décision du fondateur (republier ou refuser) **clôt** les signalements `discret` ouverts du contenu (`ouvert = 0`) :
+     après une republication, il faut 2 nouveaux signaleurs fiables, et ceux qui ont déjà signalé ne peuvent pas le
+     refaire (même clé).
+   Le fondateur, ensuite :
+   - le republie (`publier_apport`) ;
+   - ou demande à l'auteur de retirer le détail qui situe le coin : `refuser_apport` avec `motif:"lieu_fragile"` et
+     `retouche:true` ; l'exposé dit « Retire le détail qui situe le coin et propose-le de nouveau » ;
+   - ou le refuse : `refuser_apport` avec `motif:"lieu_fragile"` (sans `retouche`).
+   Dans les deux cas de refus, l'exposé dit que ce n'est pas une faute et que le compte ne change pas (même texte que la
+   décision `discret` des pépites, `src/motifs.js`). Le motif `local` (« Je suis du coin ») reste réservé aux pépites
+   gelées. `discret` sur un autre type → `400 champ_invalide`.
 
 ### 2.5 Affichage public
 
@@ -188,6 +271,10 @@ On garde les valeurs de la base (`apports_spots.etat`), avec leur nom dans l'app
   jour sinon.
 - Langue : `langue` est toujours rendue. L'app affiche « Écrit en espagnol » quand elle diffère de la langue de
   l'interface. Pas de traduction automatique dans ce contrat.
+- **Ordre** : dans toutes les lectures publiques, le plus récemment publié d'abord (`verifie_le` décroissant, puis
+  `id`), comme `GET /apports` aujourd'hui (`src/apports.js`). **Jamais par « Merci »**, ni pour les contenus, ni pour
+  les réponses à une question (`src/questions.js` les trie aujourd'hui par « Merci » : cet ordre n'est pas repris au
+  lot d), ni pour les établissements (G7). Le nombre de « Merci » s'affiche à côté du contenu, jamais comme une note ni un rang.
 
 ### 2.6 Routes
 
@@ -196,8 +283,8 @@ Réutilise les routes de `APPORTS-CONTRAT.md` § 3, élargies. Nouvelles : `POST
 
 | Méthode et chemin | Qui | Rôle |
 |---|---|---|
-| `GET /apports/etat` | tous | réglages et listes fermées (types ouverts, sujets, origines par type, langues, `lieux`, limites, `ageMin`, `ageRelation`, `delaiTraitement`) |
-| `GET /apports?spot=ID` \| `?pays=PT[&inclure=zones]` \| `?zone=Z` `&type=T&langue=L&apres=C&n=K` | tous | contenus visibles d'un lieu, le plus récemment vérifié d'abord |
+| `GET /apports/etat` | tous | réglages et listes fermées (types ouverts, sujets, origines par type, langues, `lieux`, limites, `ageMin`, `ageRelation`, `delaiTraitement`, `etablissements: true\|false`) |
+| `GET /apports?spot=ID[&inclure=etablissements]` \| `?pays=PT[&inclure=zones]` \| `?zone=Z` \| `?etablissement=l_…` `&type=T&langue=L&apres=C&n=K` | tous | contenus visibles d'un lieu ou d'un établissement, le plus récemment publié d'abord (§ 2.5) |
 | `POST /apports` | compte + profil | proposer (toujours `attente`) |
 | `POST /apports/retirer` | auteur | effacer le sien |
 | `POST /apports/clore {"id"}` | auteur d'une question | clore sa question (`{ok:true}` ; repris de `POST /questions/clore`) — lot d |
@@ -236,9 +323,15 @@ Réutilise les routes de `APPORTS-CONTRAT.md` § 3, élargies. Nouvelles : `POST
 - Sans `inclure=zones`, `?pays=PT` ne rend **que** les contenus rattachés au pays lui-même. `inclure=zones` (avec `pays=`
   seulement) ajoute ceux des zones de ce pays ; chaque élément porte son propre `lieu`. Jamais les contenus rattachés aux
   spots : la fiche les lit par `spot=`.
+- `inclure=etablissements` (avec `spot=` seulement) ajoute les contenus des établissements rattachés à ce spot, chacun
+  avec son `lieu` (`{"type":"etablissement","id":"l_…"}`, rien d'autre : aucun champ d'OpenStreetMap, § 2.8). Tant que
+  `ETABLISSEMENTS_OUVERTS` n'est pas `"1"` : `?etablissement=` répond `200 {ouvert:false, apports:[]}` et
+  `inclure=etablissements` n'ajoute rien.
 - `total` compte, par type, les contenus visibles de **tout ce que la requête couvre** (pays, plus ses zones si
-  `inclure=zones`), sans le filtre `langue`. Il ne compte jamais des personnes.
-- `reponseConcernee` : `null` ou `{ "qui": "etablissement"|"personne", "texte": "…", "le": "2026-12" }` (§ 2.4).
+  `inclure=zones` ; spot, plus ses établissements si `inclure=etablissements`), sans le filtre `langue`. Il ne compte
+  jamais des personnes et ne s'affiche jamais comme une qualité (G7).
+- `reponseConcernee` : `null` ou `{ "qui": "etablissement"|"personne", "texte": "…", "le": "2026-12" }`, plus
+  `"etablissement": "l_…"` quand le contenu est rattaché à un établissement (§ 2.4).
 - `spot` reste présent (identifiant ou `null`) pour l'app actuelle (`contrib.js`).
 - Erreurs : `400 champ_invalide`, `400 lieu_inconnu`, `404 spot_inconnu` (existe), `429 rate_limited`. Fermé :
   `200 {ouvert:false, apports:[]}`.
@@ -247,22 +340,27 @@ Réutilise les routes de `APPORTS-CONTRAT.md` § 3, élargies. Nouvelles : `POST
 
 ```json
 { "id": "c_8f2c41d09a7b4e6f", "type": "piege", "zone": "pt-ericeira", "langue": "fr", "sujet": "louer",
-  "origine": "jy_etais", "vise": "commerce", "vecu": "2026-11", "signe": true,
+  "origine": "jy_etais", "vise": "commerce", "lien": false, "vecu": "2026-11", "signe": true,
   "texte": "Le loueur de planches près du port m'a facturé deux jours au lieu d'un. Demandez un reçu." }
 ```
 
-- `201 {"id":"c_…","etat":"attente","relecture":"renforcee"}` (`"normale"` sinon). Renvoi du même `id` : `200`, même forme.
+- `201 {"id":"c_…","etat":"attente","relecture":"renforcee"}` (`"commerce"` pour un bon plan qui vise un commerce,
+  `"normale"` sinon, § 2.4). Renvoi du même `id` : `200`, même forme.
 - Erreurs existantes : `400 champ_invalide`, `400 pseudo_requis`, `401`, `403 profil_requis`, `403 regles_requises`,
   `403 compte_restreint`, `403 spot_ferme`, `409 deja_publie`, `409 deja_propose`, `409 apports_en_attente`,
   `413` (corps de plus de 8 192 octets), `422 texte_refuse` avec `raison`, `429 rate_limited`, `503 apports_pleins`,
   `503 file_pleine`, `503 apports_fermes`.
-- Nouvelles : `400 lieu_inconnu` ; `403 type_ferme` (type pas encore ouvert, § 8) ; pour `reponse` : `404 introuvable`,
-  `409 question_close`, `409 deja_repondu`, `409 reponses_completes`, `403 propre_question`, `403 pas_y_etre_alle` (§ 7).
+- Nouvelles : `400 lieu_inconnu` (y compris tout `etablissement` tant que l'interrupteur est fermé) ;
+  `400 lien_requis`, `403 autopromotion` (§ 2.2) ; `403 type_ferme` (type pas encore ouvert, § 8) ; pour `reponse` :
+  `404 introuvable`, `409 question_close`, `409 deja_repondu`, `409 reponses_completes`, `403 propre_question`,
+  `403 pas_y_etre_alle` (§ 7) ; `403 compte_banni` (§ 3.7).
 
 **Les autres routes** gardent leurs réponses (`APPORTS-CONTRAT.md` § 3). `GET /apports/miens` ajoute à chaque élément
 `lieu`, `langue`, `sujet`, `vise`, `vecu`, et pour une question `close` et `reponses: {visibles, nouvelles}`.
-`POST /apports/signaler` garde ses motifs (`danger`, `faux`, `insulte`, `perso`, `pub`, `illegal`, `autre`) et son
-masquage automatique à 3 comptes.
+`POST /apports/signaler` garde ses motifs (`danger`, `faux`, `insulte`, `perso`, `pub`, `illegal`, `autre`), son
+formulaire de l'article 16 pour `illegal` (compte, explication, bonne foi) et son masquage automatique à 3 comptes, et
+ajoute le motif `discret` (§ 2.4, point 9 : `bon_plan`, `recit`, `reponse` seulement, jamais compté pour le masquage :
+le compte des 3 ajoute `motif <> 'discret'`).
 
 ### 2.7 Limites
 
@@ -271,10 +369,51 @@ masquage automatique à 3 comptes.
 | Proposer (tous types confondus, sauf `question` et `reponse`) | 5 par jour et par compte (existe) |
 | Poser une question | 3 par jour et par compte (repris de `src/questions.js`) |
 | Répondre | 2 par minute, 10 par jour et par compte (repris) |
-| En attente | 10 au plus par compte (existe), 200 dans la file (`APPORTS_FILE_MAX`) |
+| En attente | 10 au plus par compte (existe), 200 dans la file (`APPORTS_FILE_MAX`) ; un contenu repassé en attente `discret` ne compte dans aucune des deux (§ 2.4, point 9) |
+| Signaler `discret` | 3 par jour et par compte |
 | Service | `APPORTS_BUDGET_JOUR` (100) pour tous les types, `QUESTIONS_BUDGET_JOUR`, `REPONSES_BUDGET_JOUR` (existent) |
 | Lire | 120 par minute et par IP (existe) |
 | Merci | 100 par jour, compteur commun (existe) |
+
+### 2.8 Établissements : la place est prête, la porte est fermée
+
+Plus tard, des établissements tirés d'OpenStreetMap (école, loueur, café ou restaurant, hébergement, point d'eau,
+douche) se brancheront sur ce modèle **sans reconstruire `apports_spots` une seconde fois**. Ce contrat ne crée ni la
+table des établissements, ni leur import, ni leur fiche : il réserve leur place et la ferme.
+
+- **Cible** : `{"type":"etablissement","id":"l_…"}`, préfixe `l_` puis 16 à 32 `[a-z0-9]`. La migration 0009 crée la
+  colonne facultative `apports_spots.etablissement_id` (`CHECK (length(etablissement_id) BETWEEN 18 AND 34 AND etablissement_id GLOB 'l_*')`, sans clé étrangère : la
+  table n'existe pas encore). Le CHECK du rattachement devient « exactement un des quatre » (`spot_id`, `pays`, `zone`,
+  `etablissement_id`).
+- **Interrupteur** : `ETABLISSEMENTS_OUVERTS = "0"` (§ 8.1). Fermé, `POST /apports` refuse tout `etablissement` :
+  `400 lieu_inconnu` ; les lectures n'en rendent rien (§ 2.6). Ouvert, le serveur lit un index des établissements (même
+  principe que `src/lieux-index.js`, fourni par le futur contrat) qui donne pour chaque `l_…` sa **catégorie** (`ecole`,
+  `loueur`, `cafe`, `hebergement`, `point_eau`, `douche`) et son **spot** ; inconnu → `400 lieu_inconnu`. Le banc d'essai
+  fournit un petit index de test.
+- **Types admis** : `bon_plan`, `piege`, `question`, `reponse` (par sa question). Pas `coutume`, `recit`, `info`,
+  `commentaire` (`400 champ_invalide`).
+- **Établissement commercial** = `ecole`, `loueur`, `cafe`, `hebergement`. Un `piege` sur l'un d'eux est enregistré
+  `vise = commerce`, quoi que l'auteur ait choisi (donc relecture renforcée, § 2.4) ; un `bon_plan` sur l'un d'eux passe
+  en relecture « commerce ». Tout contenu rattaché à un établissement exige `lien:false` (§ 2.2).
+- **Spot fermé** : un établissement dont le spot est fermé (`fermer_spot`) refuse les contenus comme son spot
+  (`403 spot_ferme`).
+- **Pays** : le pays d'un établissement vient **de son spot**, par la table nom → code ISO du script (§ 2.2, règle de
+  l'outre-mer comprise), **jamais** du champ `addr:country` d'OpenStreetMap. Il sert aux preuves pour répondre (§ 7).
+- **Aucune note** : un établissement n'a ni note, ni moyenne, ni score (G7). Ses contenus suivent l'ordre du § 2.5.
+- **Connecteur des agents** : rien de ce qui est rattaché à un établissement n'y entre (§ 1).
+
+**OpenStreetMap (licence ODbL).**
+- Un contenu ne recopie **jamais** un champ d'OpenStreetMap (nom, position, horaires, téléphone) : il ne porte que l'id
+  `l_…`. La réponse de `GET /apports` n'en contient aucun.
+- Les faits d'un établissement (nom, catégorie, position) passeront par une **route à part**, dans le futur contrat, qui
+  rend toujours la source, la licence et l'attribution : « © les contributeurs d'OpenStreetMap », avec le lien
+  `https://www.openstreetmap.org/copyright`.
+- L'export d'un compte (`GET /account/export`) ne contient aucune donnée d'OpenStreetMap : seulement les `l_…` de ses
+  contenus.
+- **Rien n'est importé d'OpenStreetMap tant que Thomas n'a pas décidé** (§ 10). L'ODbL impose l'attribution, et le
+  partage sous la même licence de toute base dérivée qu'on publierait.
+- Plus tard, un signalement `ferme_ou_faux` (« fermé ou n'existe pas », cible `etablissement`, posé dès 0009) fera passer
+  l'établissement à « à vérifier », sans toucher aux données d'OpenStreetMap.
 
 ---
 
@@ -368,8 +507,9 @@ tables la colonne `vise_user_id` (référence `accounts`, remplie pour ces trois
 existants) et l'index `signalements_vise ON signalements_contenus(vise_user_id, cree_le)`.
 
 Valeur de `cible_id` (contrainte existante : 18 à 34 caractères) :
-- `personne` : `p_` + `HMAC(HASH_KEY, "personne|<sub>")` sur 20 caractères. Stable si la personne change de pseudo (le
-  pseudo peut changer 5 fois par jour) : le compteur ne repart pas à zéro.
+- `personne` : `u_` + `HMAC(HASH_KEY, "personne|<sub>")` sur 20 caractères (`p_` reste aux photos, voir les
+  préfixes). Stable si la personne change de pseudo (le pseudo peut changer 5 fois par jour) : le compteur ne repart
+  pas à zéro.
 - `depart` : l'identifiant `v_…` du départ (le serveur le retrouve depuis la carte, § 5.2).
 - `demande` : l'identifiant `x_…` de la demande.
 
@@ -381,7 +521,18 @@ ou `{"carte":"k_…", …}` (lot c) ou `{"demande":"x_…", …}` (lot c).
 
 - Motifs : ceux des contenus (`insulte`, `perso`, `pub`, `illegal`, `autre`) et cinq nouveaux : `mineur` (semble avoir
   moins de 18 ans), `faux_profil`, `harcelement`, `arnaque` (argent, papiers), `rencontre` (comportement dangereux lors
-  d'une rencontre). `illegal` suit `RETOURS-CONTRAT.md` § 12 (compte, explication, bonne foi).
+  d'une rencontre). `illegal` suit `RETOURS-CONTRAT.md` § 12.
+- **Formulaire de l'article 16 du DSA** (motif `illegal`), le même que pour les contenus (`lireIllegal`,
+  `src/motifs.js`, appelé par `src/communaute.js`) : compte (`401` sinon), `explication` de 10 à 1 000 caractères
+  (`400 explication_requise`, `400 explication_trop_longue`), `bonneFoi: true` (`400 bonne_foi_requise`). Corps lu
+  jusqu'à 6 144 octets, comme `POST /apports/signaler`. **Ce qui est visé est désigné précisément** : un profil par son
+  `pseudo` (enregistré en `u_…`, stable), un départ par sa `carte`, une demande par son `x_…`. Comme le pseudo peut
+  changer 5 fois par jour, le serveur garde aussi **le pseudo vu** au moment du signalement (colonne `pseudo_vu` de
+  `signalements_contenus`, ajoutée par 0009, 20 caractères au plus ; lue par le fondateur seul, jamais rendue à
+  personne d'autre ni exportée, effacée avec le signalement). Si l'information illégale
+  est dans un **contenu** de la personne, l'app propose « Signaler ce contenu » sur le contenu lui-même
+  (`POST /apports/signaler {"apport":"c_…"}`), qui le désigne par son identifiant : on ne signale pas une personne pour
+  un texte précis.
 - Réponse : `202 {"ok":true,"accuse":{"id":"s_…","recuLe":"2026-12-15"},"delaiTraitement":"48 h"}`.
 - Signaler une personne, un départ ou une demande demande un compte (`401` sinon) : on ne signale que ce qu'on a vu
   connecté. Le signalement **fonctionne même après un blocage** : une demande fermée par blocage reste signalable par les
@@ -404,8 +555,11 @@ ou `{"carte":"k_…", …}` (lot c) ou `{"demande":"x_…", …}` (lot c).
 - **À l'écran**, à chaque signalement d'une personne et dans les conseils de rencontre : « En danger, appelle tout de
   suite le 112 (ou le numéro d'urgence du pays). Ocean Buddy n'est pas un service d'urgence. » et le délai de traitement
   habituel (`delaiTraitement`, réglage `DELAI_TRAITEMENT = "48 h"`).
-- **Décisions du fondateur** : `suspendre_relation`, `retablir_relation`, `signaleur_abusif`, plus les actions existantes
-  (`restreindre`, `lever`). Chacune écrit un exposé (`decisions_motifs`, cible `personne`).
+- **Décisions du fondateur** : `suspendre_relation`, `retablir_relation`, `signaleur_abusif`, `bannir` et
+  `lever_bannissement` (§ 3.7), plus les actions existantes (`restreindre`, `lever`). Chacune écrit un exposé
+  (`decisions_motifs`, cible `personne`).
+- **Privé et suivi d'effets** (existe) : un signalement n'est jamais public ; celui qui signale avec un compte reçoit un
+  accusé, puis la décision ; la personne visée reçoit un exposé des motifs quand une mesure la touche.
 
 ### 3.4 Conseils de rencontre
 
@@ -429,8 +583,8 @@ première acceptation**, puis à chaque nouvelle version. Le serveur exige la ve
   décision écrit un nouvel exposé. L'e-mail reste possible. (Une micro-entreprise est sans doute dispensée du système
   interne de réclamation du DSA, art. 19 et 20 ; une route coûte peu et rassure Apple et les membres.)
 - **Export** (`GET /account/export`, réutilise `exportCommunaute`). Nouvelles clés, sans collision avec celles des
-  pépites (`demandesEnvoyees`, `demandesRecues`) : `age` (« oui » ou « non » et sa date), `profilEnrichi` (avec la date
-  de chaque consentement), `departs`, `contacts: {envoyes, recus, ouverts}`, `blocagesFaits`, `signalementsFaits`,
+  pépites (`demandesEnvoyees`, `demandesRecues`) : `reponseAge` (« oui » ou « non » et sa date ; pas `age`, clé
+  interdite par G9), `profilEnrichi` (avec la date de chaque consentement), `departs`, `contacts: {envoyes, recus, ouverts}`, `blocagesFaits`, `signalementsFaits`,
   `contestations`. Règles :
   - une demande **envoyée** est exportée avec l'état **tel que le demandeur le voit** (`relecture`, `envoyee`,
     `sans_suite`, `ouvert`, `ferme`, `rejetee`) : jamais `refusee` ;
@@ -465,6 +619,49 @@ Pour qu'une victime puisse être aidée après une rencontre qui tourne mal, **b
   `POST /moderation {action:"signalement_autorites", cible}` : elle écrit seulement la date et le pays dans le journal
   (jamais de texte) et prolonge le scellé jusqu'à ce que le fondateur le lève. Cette procédure est écrite dans les règles
   de la communauté.
+
+### 3.7 Bannir un compte
+
+Restreindre (existe) ne suffit pas quand une personne met les autres en danger : elle supprimerait son compte et en
+ouvrirait un autre avec le même e-mail.
+
+- **Décision** : `POST /moderation {action:"bannir", cible:"u_…"}` (la personne d'un dossier de signalement, retrouvée
+  par `vise_user_id`, § 3.3), avec un motif. Effets : `profils_publics.banni_le` posé, le compte restreint et sa mise en
+  relation suspendue (comme `restreindre` et `suspendre_relation` ensemble) ; un exposé des motifs (décision
+  `bannissement`) est écrit, lisible dans l'app, contestable (§ 3.5). La personne peut encore se connecter pour lire
+  l'exposé, contester, exporter et supprimer son compte.
+- **Empreinte de l'e-mail** : table `comptes_bannis` (migration 0009) : `empreinte` = `HMAC(HASH_KEY, "banni|" +
+  e-mail normalisé)` sur 20 caractères, comme les autres empreintes (`bucket`, `src/index.js`). Le préfixe `banni|`
+  tient lieu d'étiquette, comme `bloc|`, `personne|` ou `signal|` : une empreinte faite pour un usage ne coïncide jamais
+  avec celle d'un autre usage. (La clé dérivée par HKDF ne sert qu'au chiffrement de la carte, § 5.2.) `decision_id` (`m_…`,
+  sans clé étrangère), `cree_le`, `expire_le`. **Aucun `user_id`, aucun e-mail en clair** : la ligne survit à la
+  suppression du compte. Gardée **3 ans**, puis effacée par la tâche de nuit. Base légale : intérêt légitime (protéger
+  les membres du retour d'une personne bannie), à écrire dans la page de confidentialité.
+- **Quand l'empreinte est écrite** : le serveur ne garde aucun e-mail ; il ne le voit que dans le jeton de la personne
+  elle-même. L'empreinte est donc écrite à la **prochaine écriture** du compte banni (dans le contrôle de restriction
+  qui existe, `ecrivain`, `src/communaute.js`, et son pendant de `src/retours.js` : quand `banni_le` est posé,
+  `INSERT … ON CONFLICT DO NOTHING` avant `403 compte_restreint`) et, au plus tard, à la **suppression** de son compte
+  (`DELETE /account` exige la connexion). Tant que le compte existe, le même e-mail retombe sur ce compte restreint ; il
+  ne peut en ouvrir un neuf qu'après l'avoir supprimé.
+- **E-mail normalisé** : l'e-mail du jeton de connexion (`claims.email`), en minuscules, espaces retirés ; la partie
+  « +… » avant le `@` retirée ; pour `gmail.com` et `googlemail.com`, les points avant le `@` retirés aussi et le domaine
+  ramené à `gmail.com` (c'est la même boîte).
+- **Effet** : la création d'un profil (`PUT /profil/moi` sans profil) et la **première écriture** d'un compte (création
+  de la ligne `accounts`) dont l'e-mail normalisé a une empreinte dans `comptes_bannis` répondent `403 compte_banni`.
+  **Où** : dans `ensureAccount` (`src/index.js`), appelé par toutes les écritures, signalements compris ; il reçoit
+  désormais le jeton vérifié (`claims.email`) et, **quand la ligne `accounts` n'existe pas encore**, cherche
+  l'empreinte **avant** l'`INSERT` (une lecture par clé primaire ; un compte qui existe n'est jamais bloqué par cette
+  règle, mais par `banni_le`). `403 compte_banni` est donc une
+  **erreur commune** à toutes les écritures connectées, comme `401` (§§ 2.6, 4.3, 5.1, 6.2).
+  Les limites par IP qui existent (connexion, premiers départs, § 5.2) restent.
+- **Levée** : `POST /moderation {action:"lever_bannissement"}` avec `decision:"m_…"` (après une contestation fondée par
+  la route, § 3.5) ou `email:"…"` (la personne a écrit à l'adresse de contact après avoir supprimé son compte : le
+  serveur normalise et calcule l'empreinte, sans jamais garder ni journaliser l'e-mail). Elle efface l'empreinte, lève
+  `banni_le` si le compte existe et écrit un exposé (décision `levee_bannissement`) quand il y a encore un compte pour
+  le lire.
+- **La limite, honnêtement** : un autre e-mail contourne cette règle. C'est le niveau habituel sans pièce d'identité ; on
+  n'en demande pas (§ 3.1). Les autres freins restent : compte de 7 jours pour demander un contact, limite par IP des
+  premiers départs, signalements.
 
 ---
 
@@ -529,7 +726,7 @@ Règles :
 ```
 → `200` avec le profil privé complet (forme de `GET /profil/moi`). Erreurs : `400 champ_invalide`, `409 age_verrouille`,
 `403 age_18_requis` (`paysFaits`, `interets`, `langues` ou une visibilité autre que `personne` sans `majeur_confirme_le`),
-existantes sinon.
+`403 compte_banni` (création d'un profil, § 3.7), existantes sinon.
 
 `GET /profil/moi` ajoute :
 ```json
@@ -565,11 +762,19 @@ privées à une tribu) ne sont pas réutilisées : elles n'ont pas la même règ
 { "id": "v_4b1c9e0d2a7f6e58", "zone": "pt-ericeira", "mois": "2027-03", "quinzaine": 2,
   "activites": ["surf"], "envies": ["sessions", "conseils"], "visible": true }
 ```
-- Lieu : **exactement un** de `pays` ou `zone` (§ 2.2). **Jamais un spot, jamais une position.**
+- Lieu : **exactement un** de `pays` ou `zone` (§ 2.2). **Jamais un spot, un établissement ni une position.**
 - Période : `mois` (`AAAA-MM`, du mois courant à 18 mois plus tard), `quinzaine` facultative (`1` = du 1er au 15,
   `2` = du 16 à la fin). Jamais de jour. La zone et la quinzaine ne sont montrées à l'autre **qu'après le double accord**
   (§ 6.3) ; avant, la carte ne dit que le pays et le mois.
+- `activites` : 1 à 9 parmi les 9 sports du profil, **au moins une** (G9).
 - `envies` : 1 à 3 parmi `sessions` (pratiquer ensemble), `decouverte` (visiter), `conseils` (se donner des tuyaux).
+  Aucune autre envie n'existe : le motif d'une rencontre est toujours une activité (G9).
+- **Fenêtre** : on déclare un départ jusqu'à 18 mois à l'avance ; il reste dans son carnet, mais il n'apparaît chez les
+  autres, et ne permet de voir les autres, qu'à partir de `QUI_Y_VA_FENETRE_JOURS` (30) jours avant le **1er jour de son
+  mois**, jusqu'au **dernier jour de son mois**. Les deux bornes viennent toujours du mois, jamais de la quinzaine, pour
+  ne pas la trahir : une carte qui apparaîtrait le 16 ou disparaîtrait le 16 dirait la quinzaine. La quinzaine ne sert
+  qu'au carnet de la personne et, après le double accord, à l'autre (§ 6.3). Jours comptés en UTC.
+  `QUI_Y_VA_FENETRE_JOURS` est borné : une valeur illisible ou hors de 7 à 60 vaut 30.
 - `visible` : `true` seulement par un geste explicite (« Me montrer dans Qui y va ? »), `false` par défaut. Un départ
   invisible reste dans le carnet de la personne, mais ne permet pas de voir les autres (§ 5.2, réciprocité).
 - Réponses : `201 {"id":"v_…","visible":true}` ; renvoi : `200`. Erreurs : `400 champ_invalide`, `400 lieu_inconnu`,
@@ -577,9 +782,11 @@ privées à une tribu) ne sont pas réutilisées : elles n'ont pas la même règ
   `429 rate_limited`, `503 qui_y_va_ferme`, `503 departs_pleins`.
 - Pas de texte libre : rien à relire.
 
-Autres routes : `GET /departs/miens` → `{ouvert, departs:[{id, lieu, mois, quinzaine, activites, envies, visible}]}`
-(5 au plus, 60 lectures par minute et par compte) ; `POST /departs/visible {"id","visible"}` → `{ok, visible}` ;
-`POST /departs/retirer {"id"}` → `{ok}` (effacement réel, sauf départ sous scellé : il disparaît des vues).
+Autres routes : `GET /departs/miens` → `{ouvert, departs:[{id, lieu, mois, quinzaine, activites, envies, visible,
+visibleDes}]}` (5 au plus, 60 lectures par minute et par compte ; `visibleDes` : premier jour de la fenêtre,
+`AAAA-MM-JJ`, lu par la personne seule, pour que l'app dise « Tu seras visible à partir du … ») ;
+`POST /departs/visible {"id","visible"}` → `{ok, visible}` ; `POST /departs/retirer {"id"}` → `{ok}` (effacement réel,
+sauf départ sous scellé : il disparaît des vues).
 
 ### 5.2 Voir qui y va
 
@@ -600,6 +807,7 @@ Autres routes : `GET /departs/miens` → `{ouvert, departs:[{id, lieu, mois, qui
       "dejaDemande": false
     }
   ],
+  "assez": true,
   "plus": false
 }
 ```
@@ -607,9 +815,20 @@ Autres routes : `GET /departs/miens` → `{ouvert, departs:[{id, lieu, mois, qui
 Qui voit quoi :
 - **Réciprocité.** Il faut un départ **visible** dans le même pays (au pays ou à une zone de ce pays) dont le mois est à un
   mois près. Sinon `403 depart_requis`. Ainsi, pour voir qui va au Portugal en mars, on se montre soi-même : on ne regarde
-  pas sans être vu.
-- Sont listées seulement les personnes 18 ans et plus, avec pseudo, départ visible, non suspendues, non restreintes,
-  non bloquées dans un sens ou dans l'autre (§ 3.2), avec moins de 10 demandes reçues en attente (§ 6.4).
+  pas sans être vu. Ce départ doit aussi être **dans sa fenêtre** (§ 5.1) : sinon `403 hors_fenetre`, et l'app dit
+  « Tu seras visible à partir du … » (date de `visibleDes`).
+- Sont listées seulement les personnes 18 ans et plus, avec pseudo, départ visible **et dans sa fenêtre**, non
+  suspendues, non restreintes, non bloquées dans un sens ou dans l'autre (§ 3.2), avec moins de 10 demandes reçues en
+  attente (§ 6.4). Ce sont les **cartes éligibles** pour ce lecteur.
+- **Ensemble rendu** : les cartes éligibles du même pays que le départ du lecteur (au pays ou à une de ses zones), dont
+  le mois est à un mois près du sien, comme pour la réciprocité.
+- **Seuil.** Le seuil compte **exactement cet ensemble**, avant la coupe à 20 cartes. S'il a moins de
+  `QUI_Y_VA_SEUIL` (3) cartes, la réponse est `cartes:[]`, `assez:false`, `plus:false`, sans aucun chiffre. À partir de
+  3 : les cartes et `assez:true`. L'app ne montre jamais « 0 » ni un écran vide : elle montre du contenu utile du pays
+  (récits, coutumes, questions) et « Tu seras visible pour les prochains ». **La limite, honnêtement** : deux faux
+  comptes suffisent à atteindre le seuil. Il évite un écran presque vide et une carte seule trop facile à reconnaître ;
+  ce n'est pas une protection contre un curieux décidé. Celle-ci vient d'ailleurs : carte anonyme, réciprocité, compte
+  de 7 jours pour demander, limite par IP des premiers départs.
 - **La carte ne nomme personne.** Ni pseudo, ni alias, ni badge `fondateur`/`verifie` (ils réduisent trop le groupe), ni
   zone, ni quinzaine : seulement le pays, le mois, les sports, le niveau, les envies, et `langues` et `interets` si la
   personne les a mis au niveau `membres` ou `tous`. Jamais l'âge, le pays d'origine, les autres départs, ni rien qui date
@@ -622,10 +841,10 @@ Qui voit quoi :
   le jour même et le lendemain ; sinon `404 introuvable`. Pas de secret nouveau.
 
 Apparaître et disparaître :
-- On apparaît quand on déclare un départ visible ; on disparaît en le rendant invisible, en le retirant, à la fin de la
-  période (fin du mois ou de la quinzaine), en bloquant (pour la personne bloquée), sur suspension ou restriction, sur
-  réponse « non » à l'âge, à la suppression du compte. Un départ est effacé 30 jours après la fin de sa période (sauf
-  scellé, § 3.6).
+- On apparaît quand un départ visible entre dans sa fenêtre (§ 5.1) ; on disparaît en le rendant invisible, en le
+  retirant, à la fin de son mois (jamais à la fin de la quinzaine, § 5.1), en bloquant (pour la personne bloquée), sur
+  suspension ou restriction, sur réponse « non » à l'âge, à la suppression du compte. Un départ est effacé 30 jours après
+  la fin de son mois (sauf scellé, § 3.6).
 
 Anti-aspiration :
 - 20 cartes au plus, **ordre tiré au hasard** une fois par jour et par lecteur (même ordre pendant la journée), `plus:true`
@@ -637,8 +856,11 @@ Anti-aspiration :
 - **Nouveaux comptes** (contourner un blocage en recréant un compte) : le premier départ visible d'un compte est refusé
   (`429 rate_limited`) si 3 comptes ont déjà fait leur premier départ visible depuis la même IP dans les 30 jours
   (empreinte HMAC de l'IP, gardée 30 jours, comme le Guard). Les demandes exigent en plus un compte de 7 jours (§ 6.2).
-- Base vide ou personne au même endroit : `cartes:[]`, `plus:false`. L'app dit « Personne pour l'instant. Tu seras
-  visible pour les prochains », jamais un chiffre.
+- Base vide, personne au même endroit, ou moins de 3 cartes éligibles : `cartes:[]`, `assez:false`, `plus:false`
+  (seuil ci-dessus). L'app montre le contenu utile du pays et « Tu seras visible pour les prochains », jamais un
+  chiffre.
+- Pas de balayage de profils, pas de salon par ville, pas de « disponible maintenant » (G9) : on ne voit des cartes que
+  depuis son propre départ, au mois, et rien ne se fait d'un geste en série sur des personnes.
 
 ---
 
@@ -678,11 +900,11 @@ réponse à ce stade (§ 10).
 `POST /contacts`
 ```json
 { "id": "x_2f7a9c1e4b6d8a03", "depart": "v_4b1c9e0d2a7f6e58", "carte": "k_Q2hhcmdlIHV0aWxlIGNoaWZmcsOpZSBwYXIgbGUgc2VydmV1cg",
-  "phrase": "p_session", "moyen": { "type": "instagram", "valeur": "exemple.voyageur" }, "conseils": "2026-12" }
+  "phrase": "session", "moyen": { "type": "instagram", "valeur": "exemple.voyageur" }, "conseils": "2026-12" }
 ```
 - `phrase` : obligatoire, liste fermée écrite par l'équipe et traduite par l'app dans la langue de **celui qui reçoit** :
-  `p_session` (« Je serai aussi là-bas à cette période. Une session ensemble ? »), `p_decouverte` (« Ça te dit de découvrir
-  le coin ensemble ? »), `p_conseils` (« Tu connais déjà le coin ? J'aimerais quelques conseils. »).
+  `session` (« Je serai aussi là-bas à cette période. Une session ensemble ? »), `decouverte` (« Ça te dit de découvrir
+  le coin ensemble ? »), `conseils` (« Tu connais déjà le coin ? J'aimerais quelques conseils. »).
 - `texte` (message libre) : **fermé au départ** (`CONTACTS_TEXTE_LIBRE = "0"`) : présent → `400 champ_invalide`. S'il
   est ouvert un jour (accord de Thomas) : 10 à 280 caractères, filtre `filtrerConseil` (pas de lien, d'e-mail, de
   téléphone, de « @quelqu'un », de coordonnées), et la demande attend la relecture du fondateur (`etat:"relecture"`)
@@ -710,7 +932,7 @@ récentes, avec `plus` par liste)
     { "id": "x_2f7a9c1e4b6d8a03",
       "de": { "pseudo": "Tom_ride", "activites": ["surf"], "niveau": "intermediaire", "langues": ["fr"] },
       "pays": "PT", "mois": "2027-03",
-      "phrase": "p_session", "recueLe": "2026-12-15", "expireLe": "2026-12-29" }
+      "phrase": "session", "recueLe": "2026-12-15", "expireLe": "2026-12-29" }
   ],
   "envoyees": [
     { "id": "x_…", "vers": { "pays": "PT", "mois": "2027-03", "activites": ["surf"] }, "etat": "envoyee",
@@ -749,7 +971,8 @@ demande en `relecture` ni `rejetee`.
 
 ### 6.4 Durées, limites, blocage
 
-- Une demande expire **14 jours** après son envoi (ou à la fin du départ visé, si c'est avant).
+- Une demande expire au plus tôt de deux dates : **14 jours** après son envoi, ou le dernier jour du **mois** du départ
+  visé (jamais la fin de sa quinzaine : `expireLe`, lu par le demandeur, ne doit pas la trahir, § 5.1).
 - Un contact ouvert montre les moyens **30 jours**, puis les efface (tâche de nuit) ; on peut le fermer avant.
 - Le moyen du demandeur est effacé dès le refus ou l'expiration ; celui des deux, à la fermeture ou au bout des 30 jours.
 - Une demande close (sans moyen ni texte) est gardée **180 jours** pour la règle « une demande par paire », puis effacée.
@@ -767,8 +990,10 @@ demande en `relecture` ni `rejetee`.
 Sur le modèle commun : `type: "question"` et `type: "reponse"` dans les apports (§ 2). Le code de `src/questions.js` y
 passe.
 
-- **Poser** : compte + profil (15 ans et plus, comme les autres contenus). Rattachée à un spot, un pays ou une zone.
-  Relue avant d'être visible. Close par l'auteur (`POST /apports/clore`) ou après 30 jours (repris).
+- **Poser** : compte + profil (15 ans et plus, comme les autres contenus). Rattachée à un spot, un pays, une zone ou,
+  quand `ETABLISSEMENTS_OUVERTS = "1"`, un établissement (alors avec `lien:false`, § 2.8 ; les preuves ci-dessous se
+  lisent sur **son spot** et le pays de ce spot). Relue avant d'être visible. Close par l'auteur (`POST /apports/clore`)
+  ou après 30 jours (repris).
 - **Qui répond : seulement ceux qui y sont allés.** Deux preuves, une seule suffit :
   1. **un récit publié** : un retour visible (`retours`, 24 mois) sur ce spot, ou sur un spot de ce pays ou de cette zone,
      ou un `recit` visible au même lieu. La réponse porte le badge « Y est allé·e (récit publié) ». Seule preuve possible
@@ -782,6 +1007,8 @@ passe.
   (`409 reponses_completes`). Chaque réponse est relue.
 - **Lire** : `GET /apports?…&type=question` (questions du lieu, avec `reponses: n` et `close`) et
   `GET /apports/question?id=c_…` → `{question:{…comme § 2.6, close}, reponses:[{…comme § 2.6, preuve:"recit"|"declaration"}]}`.
+  Les réponses viennent dans l'ordre du § 2.5 (la plus récemment publiée d'abord), **jamais par « Merci »**, à la
+  différence de `src/questions.js` aujourd'hui.
 - **Prévenir sans notification poussée** :
   - l'auteur voit `reponses: {visibles, nouvelles}` dans `GET /apports/miens` (pastille dans l'app) ;
   - ceux qui peuvent répondre voient `GET /apports/a-repondre` → `{questions:[…10 au plus]}` : questions visibles, non
@@ -808,12 +1035,18 @@ Seul `"1"` exactement ouvre. Toute autre valeur ferme : écritures `503 <service
 | `PROFIL_ENRICHI_OUVERT` | `"0"` (nouveau) | champs du § 4, niveaux `membres` et `contacts` | `RETOURS_OUVERTS`, 0010 |
 | `QUI_Y_VA_OUVERT` | `"0"` (nouveau) | départs et cartes (§ 5) | `PROFIL_ENRICHI_OUVERT`, 0011 |
 | `CONTACTS_OUVERTS` | `"0"` (nouveau) | demandes de contact (§ 6) | `QUI_Y_VA_OUVERT` |
+| `ETABLISSEMENTS_OUVERTS` | `"0"` (nouveau) | contenus rattachés à un établissement (§ 2.8), en écriture et en lecture | `GENS_CONTENUS_OUVERTS` ou `QUESTIONS_OUVERTES` selon le type, 0009, l'index des établissements et le futur contrat des établissements |
 | `PEPITES_OUVERTES` | `"0"` (existe) | **reste fermé** : pépites gelées (§ 2.1) | — |
+
+`ETABLISSEMENTS_OUVERTS` fermé ne répond pas `503` : une écriture qui vise un établissement répond `400 lieu_inconnu`
+(§ 2.8), comme une cible qui n'existe pas.
 
 Réglages (pas des ouvertures) : `CONTACTS_TEXTE_LIBRE = "0"` (message libre des demandes fermé ; `"1"` l'ouvre, avec
 relecture du fondateur obligatoire), `CONSEILS_VERSION = "2026-12"`, `DEPARTS_BUDGET_JOUR = "200"`,
 `CONTACTS_BUDGET_JOUR = "50"`, `ALERTES_BUDGET_JOUR = "10"`, `DELAI_TRAITEMENT = "48 h"`,
-`RETOURS_REGLES_VERSION = "2027-01"` (au lot a, pour poser la question d'âge à tous).
+`RETOURS_REGLES_VERSION = "2027-01"` (au lot a, pour poser la question d'âge à tous), `QUI_Y_VA_SEUIL = "3"` (§ 5.2 ;
+une valeur illisible ou inférieure à 3 vaut 3, pour ne jamais montrer une ou deux personnes seules),
+`QUI_Y_VA_FENETRE_JOURS = "30"` (§ 5.1 ; une valeur illisible ou hors de 7 à 60 vaut 30).
 
 Observation : `AVIS_OUVERTS` vaut `"1"` dans `wrangler.toml` (seul interrupteur ouvert). Le Worker n'étant pas déployé,
 cela n'ouvre rien aujourd'hui ; à remettre à `"0"` ou à confirmer avec Thomas avant tout déploiement.
@@ -825,7 +1058,7 @@ instruction si relancée. Chaque lot ne dépend que de ses migrations et de cell
 
 | Fichier | Lot | Contenu |
 |---|---|---|
-| `0009_gens_contrat.sql` | a | **`apports_spots` reconstruite sur place** (même nom) : `spot_id` devient facultatif, ajout de `pays`, `zone` (CHECK : exactement un des trois), `langue`, `sujet`, `vise`, `vecu`, `question_id` (FK vers `apports_spots`), `close_le`, `reponse_concernee` (JSON), `controle_le`, `scelle_jusqu_au`, types élargis avec leurs CHECK. **Ordre imposé** (les clés étrangères de 0007 effaceraient les mercis en cascade au `DROP`) : créer `apports_spots_v2` et `apport_mercis_v2` ; copier les apports, puis les mercis ; `DROP TABLE apport_mercis` (l'enfant) puis `DROP TABLE apports_spots` ; renommer les deux `_v2` ; recréer les index. Un test le prouve sur une base remplie. Reconstruction des listes fermées une seule fois pour les lots a à d : `signalements_contenus` et `signalements_suivi` (cibles `personne`, `depart`, `demande` ; motifs `mineur`, `faux_profil`, `harcelement`, `arnaque`, `rencontre` ; colonne `vise_user_id` ; index `signalements_vise`), `decisions_motifs` (cible `personne` ; décisions `suspension_relation`, `retablissement_relation`, `age_leve`, `demande_rejetee`, `signaleur_abusif` ; colonnes `conteste_le`, `contestation`), `journal_moderation` (actions `droit_de_reponse`, `suspendre_relation`, `retablir_relation`, `lever_age`, `publier_demande`, `rejeter_demande`, `auto_suspension`, `signaleur_abusif`, `consulter_scelle`, `signalement_autorites`). `profils_publics` : `ADD COLUMN majeur_confirme_le`, `mineur_declare_le`, `relation_suspendue_le`, `signalements_infondes`. `CREATE INDEX blocages_cle ON blocages(auteur_masque)`. |
+| `0009_gens_contrat.sql` | a | **`apports_spots` reconstruite sur place** (même nom) : `spot_id` devient facultatif, ajout de `pays`, `zone`, `etablissement_id` (facultatif, `CHECK (length(etablissement_id) BETWEEN 18 AND 34 AND etablissement_id GLOB 'l_*')`, sans clé étrangère, § 2.8) avec le CHECK « exactement un des quatre » (`spot_id`, `pays`, `zone`, `etablissement_id`), `langue`, `sujet`, `vise`, `vecu`, `sans_lien_le` (date de la case « aucun lien », § 2.2), `question_id` (FK vers `apports_spots`), `close_le`, `reponse_concernee` (JSON, avec `etablissement` le cas échéant), `controle` (JSON des cases cochées : `vecu`, `faits`, `personne`, `promotion`) et `controle_le`, `scelle_jusqu_au`, types élargis avec leurs CHECK ; l'état `attente` avec `motif = 'discret'` sert aux lieux fragiles (§ 2.4, point 9), sans nouvelle valeur d'état. **Ordre imposé** (les clés étrangères de 0007 effaceraient les mercis en cascade au `DROP`) : créer `apports_spots_v2` et `apport_mercis_v2` ; copier les apports, puis les mercis ; `DROP TABLE apport_mercis` (l'enfant) puis `DROP TABLE apports_spots` ; renommer les deux `_v2` ; recréer les index. Un test le prouve sur une base remplie. Reconstruction des listes fermées **une seule fois** pour les lots a à d **et pour les établissements à venir** : `signalements_contenus` et `signalements_suivi` (cibles `personne`, `depart`, `demande`, `etablissement` ; motifs `mineur`, `faux_profil`, `harcelement`, `arnaque`, `rencontre`, `discret`, `ferme_ou_faux` ; colonne `vise_user_id` ; colonne `pseudo_vu` dans `signalements_contenus`, § 3.3 ; index `signalements_vise`), `decisions_motifs` (cible `personne` ; décisions `suspension_relation`, `retablissement_relation`, `age_leve`, `demande_rejetee`, `signaleur_abusif`, `bannissement`, `levee_bannissement` ; `discret` existe déjà ; colonnes `conteste_le`, `contestation`), `journal_moderation` (actions `droit_de_reponse`, `suspendre_relation`, `retablir_relation`, `lever_age`, `publier_demande`, `rejeter_demande`, `auto_suspension`, `signaleur_abusif`, `consulter_scelle`, `signalement_autorites`, `bannir`, `lever_bannissement` ; `auto_discret` existe déjà, 0004). Les motifs de refus (`lieu_fragile`, `autopromotion`…) vont dans la colonne libre `motif` (40 caractères), sans CHECK à changer. Nouvelle table `comptes_bannis` (`empreinte` clé primaire de 20 caractères, `decision_id`, `cree_le`, `expire_le` ; **sans `user_id`**, § 3.7). `profils_publics` : `ADD COLUMN majeur_confirme_le`, `mineur_declare_le`, `relation_suspendue_le`, `signalements_infondes`, `banni_le`. `CREATE INDEX blocages_cle ON blocages(auteur_masque)`. |
 | `0010_profil_enrichi.sql` | b | `profils_publics` : `ADD COLUMN pays_faits` (JSON code → date d'ajout), `interets`, `langues`, `visibilite` (JSON avec CHECK `json_valid` et longueur). |
 | `0011_qui_y_va.sql` | c | `departs` (id `v_…`, user_id, pays \| zone, mois, quinzaine, activites, envies, visible, cree_le, maj_le, scelle_jusqu_au) ; `demandes_contact` (id `x_…` avec CHECK `GLOB 'x_*'`, de, vers, depart_id, depart_vise_id, phrase, texte, etat, cree_le, expire_le, ouvert_le, ferme_le, scelle_jusqu_au) ; `contact_moyens` (demande_id, user_id, type `instagram`\|`telegram`, valeur, efface_le, scelle_jusqu_au) ; `relation_ip` (empreinte d'IP, jour, pour la limite des nouveaux comptes, § 5.2). Toutes `ON DELETE CASCADE` depuis `accounts` : la suppression différée (§ 3.5) garde la ligne `accounts` tant qu'un scellé court. |
 | aucune | d | tout est posé par 0009. |
@@ -840,8 +1073,17 @@ interrupteurs du § 8.1 et `CONTACTS_TEXTE_LIBRE` ; déployer le Worker ; change
 (15 → 18), retirer les spots du profil public et mettre au mois les dates des contenus signés ; publier les règles de la
 communauté (question d'âge, règle de doute, scellé, article 18), la page de confidentialité et l'étiquette Apple mises à
 jour pour le profil enrichi, « Qui y va ? » et les demandes ; mettre une version de l'app avec ces écrans sur l'App Store ;
-ouvrir quoi que ce soit au connecteur des agents. Et deux conditions de fond : une relecture quotidienne de la file, tenue
-par Thomas ; l'avis d'un juriste sur les pièges et le droit de réponse avant d'ouvrir `GENS_CONTENUS_OUVERTS`.
+ouvrir quoi que ce soit au connecteur des agents ; importer quoi que ce soit d'OpenStreetMap (§ 2.8). Et deux conditions
+de fond : une relecture quotidienne de la file, tenue par Thomas ; l'avis d'un juriste sur les pièges et le droit de
+réponse avant d'ouvrir `GENS_CONTENUS_OUVERTS`.
+
+**Une action que seul Thomas peut faire, avant le 12 janvier 2027** : remplir le nouveau questionnaire d'âge d'Apple
+dans App Store Connect (rubriques « Shared Location » et « Dating and Relationships »). Elle vaut pour **toutes** les
+apps et donc aussi pour la prochaine soumission d'Ocean Buddy, même sans communauté. Recommandation : **ne pas cocher**
+« Dating and Relationships » (la cocher passe toute l'app en 18+), et le prouver par le produit (G9) ; pour « Shared
+Location », répondre selon ce que l'app fait réellement (la position de la personne reste sur l'appareil, rien ne la
+partage avec d'autres, G4), après avoir relu le libellé exact d'Apple. En cas de doute, demander à Apple avant de
+soumettre.
 
 ---
 
@@ -857,13 +1099,20 @@ migrations) : pas de test qui lit seulement le code, sauf ceux qui vérifient `w
 
 ### Lot (a) : contrat et sécurité — `tests/ob-api-gens.test.mjs`
 
-Code : `src/age.js`, `src/lieux-index.js` (+ script), `src/apports.js` élargi (types, lieux, corps de 8 192 octets),
+Code : `src/age.js`, `src/lieux-index.js` (+ script, outre-mer compris), `src/apports.js` élargi (types, lieux,
+établissement refusé tant que l'interrupteur est fermé, `lien`, motif `discret`, ordre, corps de 8 192 octets),
 `src/retours.js` (blocage réciproque, signature réservée aux majeurs, dates au mois, spots retirés du profil public, âge),
-`src/pepites.js` (`recalculerGardien` compte les apports), `src/motifs.js` (contestation), `POST /personnes/signaler`
-(cible `personne` seulement), `POST /blocages {"pseudo"}`, alertes urgentes, migration 0009.
+`src/pepites.js` (`recalculerGardien` compte les apports), `src/motifs.js` (contestation, exposés `bannissement` et
+`lieu_fragile`), `src/communaute-moderation.js` (contrôle `promotion`, `bannir`, `lever_bannissement`, `refuser_apport`
+avec `retouche`), comptes bannis (contrôle à la création du compte et du profil ; empreinte écrite à la prochaine
+écriture du compte banni et à sa suppression ; effacement à 3 ans par la tâche de nuit),
+`POST /personnes/signaler` (cible `personne` seulement, formulaire de l'article 16), `POST /blocages {"pseudo"}`,
+alertes urgentes, migration 0009.
 Tests :
 1. La migration 0009 sur une base 0001 à 0008 remplie : apports, **mercis**, signalements et exposés conservés ; la table
-   s'appelle toujours `apports_spots`.
+   s'appelle toujours `apports_spots`. Après 0009, la base accepte (insertion SQL directe) un signalement de cible
+   `etablissement` avec le motif `ferme_ou_faux`, un signalement de motif `discret`, un exposé de décision
+   `bannissement`, et refuse un `etablissement_id` sans le préfixe `l_` ou de 17 caractères.
 2. Chaque type nouveau : `POST` → `201 attente` ; invisible en lecture ; visible après `publier_apport` ; `retirer` efface.
 3. Rattachement : aucun ou deux → `400 champ_invalide` ; `pays:"XX"` → `400 lieu_inconnu` ; `info` sur un pays →
    `400` ; `coutume` sur un spot → `400` ; `?pays=` sans `inclure` ne rend pas les zones, avec `inclure=zones` les rend ;
@@ -875,7 +1124,7 @@ Tests :
    `reponseConcernee` en lecture.
 6. Fermé : `GENS_CONTENUS_OUVERTS = "0"` → `403 type_ferme` pour les nouveaux types, `info` marche encore.
 7. G4 : sur toutes les réponses du lot lues par un autre que l'auteur, aucune clé `user_id`, `email`, `lat`, `lon`,
-   aucune clé `spots` dans `GET /profil?pseudo=` ; toute date liée à un pseudo est `AAAA-MM` (retours signés, `date` et
+   `distance`, aucune clé `spots` dans `GET /profil?pseudo=` ; toute date liée à un pseudo est `AAAA-MM` (retours signés, `date` et
    `verifieLe` des contenus signés).
 8. Âge : un profil de 16 ans qui signe → contenu rendu avec `pseudo:null` ; `age18:false` → `majeur:false`, profil `404`
    pour les autres ; `age18:true` le lendemain → `409 age_verrouille` ; `lever_age` → exposé ; tribu →
@@ -888,13 +1137,49 @@ Tests :
     deuxième `mineur` du jour → `429` ; 3 signaleurs fiables → suspension ; sans compte → `401` ; `mineur` → alerte
     envoyée, sans texte ni pseudo.
 11. `POST /decisions/contester` : une fois, dans les 6 mois, puis `409` ; entre dans la file.
-12. Export et suppression : `age`, `profilEnrichi` (vide à ce lot), `signalementsFaits`, `contestations` présents ;
+12. Export et suppression : `reponseAge`, `profilEnrichi` (vide à ce lot), `signalementsFaits`, `contestations` présents ;
     jamais les signalements qui visent la personne ; suppression d'un compte signalé → `differe`, plus de connexion,
     signalement toujours lisible par le fondateur.
-13. `wrangler.toml` : les interrupteurs du § 8.1 valent `"0"`, `CONTACTS_TEXTE_LIBRE` vaut `"0"` ; `src/mcp.js` ne nomme
-    aucune table nouvelle.
+13. `wrangler.toml` : les interrupteurs du § 8.1 valent `"0"`, `ETABLISSEMENTS_OUVERTS` compris, `CONTACTS_TEXTE_LIBRE`
+    vaut `"0"` ; `src/mcp.js` ne nomme aucune table nouvelle, ni `etablissement`, ni `l_`.
 14. G1 : base vide → toutes les lectures du lot rendent des listes vides.
 15. Gardien : 5 « Merci » sur un apport signé visible comptent pour le Gardien du spot.
+16. **Bannis** : `bannir` un compte connecté avec une adresse Gmail de test → exposé `bannissement`, écritures
+    `403 compte_restreint` ; sa suppression écrit l'empreinte ; un nouveau compte avec la même boîte écrite autrement
+    (majuscules, points ajoutés, partie « +voyage », domaine `googlemail.com`) → `403 compte_banni` à la première
+    écriture (y compris un signalement connecté : le contrôle vit dans `ensureAccount`) et à la création du profil, et
+    aucune ligne `accounts` n'est créée ; un autre e-mail passe ; `comptes_bannis` ne contient ni `user_id` ni e-mail
+    en clair ; la tâche de nuit l'efface après 3 ans (horloge simulée), pas avant ; `lever_bannissement` par `email` l'efface et le journal ne
+    contient pas l'e-mail.
+17. **Discret** : sur un `bon_plan` visible, un signalement `discret` ne change rien ; au 2ᵉ signaleur fiable différent →
+    `attente`, `motif = 'discret'`, étiquette `discret` dans la file, l'auteur lit « En relecture » sans exposé de
+    faute ; deux comptes de 2 jours → aucun effet ; 3 signalements `discret` ne masquent pas ; 4ᵉ `discret` du jour d'un
+    même compte → `429` ; un auteur avec 9 contenus en attente et un bon plan en attente `discret` peut encore en
+    proposer un, et la file à `APPORTS_FILE_MAX` ne compte pas ce bon plan ; après `publier_apport`, les
+    `discret` ouverts sont clos et un 3ᵉ signaleur seul ne le fait pas retomber ; `discret` sur une `coutume` → `400` ;
+    `refuser_apport` motif `lieu_fragile` → exposé « pas une faute », aucun compteur de l'auteur ni du signaleur ne bouge.
+    **Un signalement par compte** : `discret` puis `danger` du même compte → la ligne porte `danger` et compte pour le
+    masquage ; `danger` puis `discret` → la ligne garde `danger`.
+18. **Lien** : `bon_plan` `vise:commerce` sans `lien` → `400 lien_requis` ; `lien:true` → `403 autopromotion` ;
+    `lien:false` → `201`, `sans_lien_le` posé ; `lien` sur un contenu qui n'en demande pas → `400 champ_invalide`.
+19. **Établissement** : interrupteur fermé, `POST` avec `etablissement:"l_…"` → `400 lieu_inconnu`, `?etablissement=` →
+    `ouvert:false` ; ouvert dans le banc avec l'index de test : `201`, et le CHECK « exactement un des quatre » refuse
+    en SQL une ligne avec `spot_id` et `etablissement_id` ensemble, ou sans aucun des quatre ; `coutume` sur un
+    établissement → `400` ; `?spot=…&inclure=etablissements` rend ses contenus, chacun avec son `lieu` et aucun champ
+    d'OpenStreetMap ; `droit_de_reponse` sur un tel contenu → `reponseConcernee.etablissement`.
+20. **Commerce** : `piege` `vise:aucun` sur un établissement `loueur` → enregistré `vise:commerce`, `relecture:renforcee` ;
+    `publier_apport` sans `promotion` → `400 controle_requis` ; `bon_plan` `vise:commerce` → `relecture:commerce`,
+    publication sans `controle: {"promotion": true}` → `400 controle_requis`, avec → visible.
+21. **Ordre** : trois contenus publiés à des jours différents, 5 « Merci » sur le plus ancien → l'ordre reste le plus
+    récemment publié d'abord ; aucune clé `note`, `moyenne`, `score`, `rang`, `etoiles` dans les réponses des routes
+    `/apports`.
+22. **Article 16 sur `POST /personnes/signaler`** : motif `illegal` sans compte → `401` ; sans `explication` →
+    `400 explication_requise` ; 1 001 caractères → `400 explication_trop_longue` ; sans `bonneFoi` →
+    `400 bonne_foi_requise` ; complet → accusé, `cible_id` en `u_…`, explication et `pseudo_vu` lisibles par le
+    fondateur seul ; après un changement de pseudo de la personne visée, le fondateur lit toujours l'ancien pseudo vu ;
+    ni l'export du signaleur ni celui de la personne visée ne contiennent `pseudo_vu`.
+23. **Lieux** : le script, exécuté sur un petit catalogue de test, échoue si un pays n'a pas de code, et si un spot
+    « France » est hors de la métropole et de la Corse ; sur le vrai catalogue, `lieux.pays` contient `RE`, `GP`, `MQ`, `PF`, `NC`, `YT` et `FR` séparément.
 
 ### Lot (b) : profil public enrichi — `tests/ob-api-profil-enrichi.test.mjs`
 
@@ -910,6 +1195,10 @@ Tests :
    pays est gardée et jamais rendue aux autres.
 6. Limites : 200 lectures `membres` par jour ; `cache-control` public seulement au niveau `tous`.
 7. Fermé : `PROFIL_ENRICHI_OUVERT = "0"` → les champs nouveaux sont refusés en écriture et absents en lecture.
+8. **G9** : la liste de clés interdites (`genre`, `sexe`, `age`, `photo`, `avatar`, `distance`, `disponible`, `dispo`,
+   `maintenant`, `enLigne`) est cherchée, à toute profondeur, dans toutes les réponses des routes du lot (`PUT` et
+   `GET /profil/moi`, `GET /profil`) et dans les clés `reponseAge` et `profilEnrichi` de l'export ; aucune trouvée.
+   `GET /profils` → `404`.
 
 ### Lot (c) : « Qui y va ? » et demandes à double accord — `tests/ob-api-qui-y-va.test.mjs`
 
@@ -917,8 +1206,10 @@ Code : `src/qui-y-va.js` (départs, cartes chiffrées, demandes, scellé), branc
 `src/communaute-compte.js`, `src/motifs.js`, `src/index.js` ; `POST /personnes/signaler` et `POST /blocages` élargis aux
 cibles `carte` et `demande` ; migration 0011 ; tâche de nuit (expirations, effacements, fin des scellés).
 Tests (horloge simulée) :
-1. Départ : spot ou position → `400` ; mois passé ou à plus de 18 mois → `400` ; 6ᵉ départ actif → `409`.
-2. Réciprocité : sans départ visible dans le même pays à un mois près → `403 depart_requis` ; avec → cartes.
+1. Départ : spot, établissement ou position → `400` ; mois passé ou à plus de 18 mois → `400` ; 6ᵉ départ actif →
+   `409` ; sans activité, sans envie, 4 envies ou une envie hors liste → `400 champ_invalide` (G9).
+2. Réciprocité : sans départ visible dans le même pays à un mois près → `403 depart_requis` ; avec un départ visible
+   mais hors de sa fenêtre → `403 hors_fenetre` ; avec un départ dans sa fenêtre et au moins 3 cartes éligibles → cartes.
 3. Une zone voit les départs « pays » de son pays et inversement ; un autre pays, jamais.
 4. 25 personnes → 20 cartes et `plus:true` ; même ordre dans la journée ; autre ordre le lendemain ; jamais de total.
 5. **Carte anonyme** : aucune clé `pseudo`, `zone`, `quinzaine`, `fondateur`, `verifie` ; deux lectures donnent deux
@@ -946,6 +1237,20 @@ Tests (horloge simulée) :
     différée.
 15. Export : `departs`, `contacts` présents, jamais `refusee` côté demandeur, jamais le moyen de l'autre.
 16. `src/mcp.js` ne nomme ni `departs`, ni `demandes_contact`, ni `contact_moyens`.
+17. **Seuil** : 2 cartes éligibles → `cartes:[]`, `assez:false`, `plus:false`, et aucun nombre dans la réponse ; 3 →
+    3 cartes et `assez:true` ; une personne bloquée ne compte pas dans le seuil ; 2 cartes au mois du lecteur et une
+    à deux mois d'écart → `assez:false` (le seuil compte exactement l'ensemble rendu) ; 2 au mois du lecteur et une au
+    mois suivant → 3 cartes ; `QUI_Y_VA_SEUIL = "1"` dans le banc → traité comme 3.
+18. **Fenêtre** (horloge simulée) : un départ dont le mois commence dans 60 jours est absent des cartes des autres et
+    ne permet pas de voir (`403 hors_fenetre`) ; à 25 jours, présent ; un départ en 2ᵉ quinzaine dont le mois commence
+    dans 25 jours (quinzaine dans 40 jours) est présent : la fenêtre part du 1er du mois ; un départ en 1ʳᵉ quinzaine est
+    encore présent le 16 et jusqu'au dernier jour du mois, absent le lendemain ; une demande vers un départ en
+    1ʳᵉ quinzaine envoyée le 5 de ce mois a `expireLe` le 19 (14 jours), pas le 15 ; envoyée le 25, `expireLe` est le
+    dernier jour du mois ; `QUI_Y_VA_FENETRE_JOURS = "90"`
+    dans le banc → traité comme 30 ; `GET /departs/miens` rend `visibleDes`.
+19. **G9** : la liste de clés interdites du lot (b) est cherchée, à toute profondeur, dans toutes les réponses des
+    routes du lot (`/departs*`, `GET /qui-y-va`, `/contacts*`) et dans les clés `departs` et `contacts` de l'export ;
+    aucune trouvée.
 
 ### Lot (d) : questions et réponses — `tests/ob-api-gens-questions.test.mjs`
 
@@ -961,46 +1266,132 @@ Tests :
 5. `GET /apports/a-repondre` : ne liste que les questions où la personne a une preuve, ni les siennes, ni celles d'une
    personne bloquée.
 6. Les anciennes routes `/questions` répondent `404`.
+7. Ordre : trois réponses publiées à des jours différents, 5 « Merci » sur la plus ancienne → `GET /apports/question`
+   les rend la plus récemment publiée d'abord.
+8. Établissement (interrupteur ouvert dans le banc) : question sur un `l_…` sans `lien` → `400 lien_requis` ; la preuve
+   par récit se lit sur le spot de l'établissement.
 
 ---
 
 ## 10. Questions à Thomas
 
-1. **Âge** : 15 ans pour publier un contenu (non signé avant 18 ans), 18 ans pour signer, le profil public, « Qui y
-   va ? », les demandes et les tribus. D'accord, ou 18 ans partout ?
-2. **Question d'âge posée à tous** avec la nouvelle version des règles (janvier 2027) : chaque membre devra la réaccepter
-   une fois. D'accord ?
-3. **Profil public** : visible seulement à 18 ans et plus, et sans la liste des spots (seulement le nombre de retours et
-   de « Merci »). D'accord ?
-4. **Dates** des contenus signés au mois au lieu du jour. D'accord ?
-5. **Après l'accord** : échange d'un Instagram ou d'un Telegram seulement (ni téléphone, ni e-mail), plutôt qu'un fil
-   dans l'app. D'accord ?
-6. **Cartes anonymes** : « Qui y va ? » ne montre ni pseudo, ni zone, ni quinzaine avant le double accord. C'est moins
-   « humain » au premier regard, mais c'est la seule façon d'empêcher qu'on suive quelqu'un. D'accord ?
-7. **Réciprocité** : il faut se montrer dans « Qui y va ? » pour voir les autres. D'accord ?
-8. **Messages libres des demandes** : fermés au départ (seulement les trois phrases toutes faites). Tu les ouvriras plus
-   tard, avec ta relecture de chacun ?
-9. **Preuves sous scellé 12 mois** après un signalement ou un blocage, lisibles par toi seul, et suppression différée
-   d'un compte signalé. D'accord ? Tu acceptes de prévenir la police (ou PHAROS) en cas de danger pour une personne ?
-10. **Alertes urgentes** par e-mail (signalements « mineur » et « rencontre »), avec un objectif de décision en 24 h.
-    Tenable pour toi ?
-11. **Demander un contact** seulement depuis « Qui y va ? » au début, pas depuis un profil ni une réponse. D'accord ?
-12. **Répondre aux questions** : récit publié **ou** déclaration « j'y suis allé » avec le pays ajouté avant la question.
-    Assez strict ?
-13. **Pas de bio libre** pour l'instant, une liste fermée de centres d'intérêt. D'accord ?
-14. **Zones** : celles de la culture (78 aujourd'hui). Faut-il des régions plus larges (Algarve, Bali) ?
-15. **Pièges qui visent quelqu'un** : relecture renforcée, droit de réponse ouvert à toute personne visée. On fait
-    relire les délais (3 mois, 3 jours) et la page par un juriste **avant** d'ouvrir les pièges ?
-16. **Pépites publiques gelées**, remplacées par le `bon_plan` (sans photo pour l'instant). D'accord ?
-17. **Ménage** : on retire l'ancien schéma Supabase, `community-config.js` et `trip-sharing.js` ?
-18. **`AVIS_OUVERTS = "1"`** : on le remet à `"0"` jusqu'au déploiement ?
+Une seule liste : les questions de la révision 1, les dix décisions de l'étude du 15 décembre (`SYNTHESE.md` § 4) et les
+points nouveaux, sans doublon. Pour chacune, ma recommandation en une phrase.
+
+### Ce qui ne peut venir que de toi
+
+1. **Questionnaire d'âge d'Apple** : avant le 12 janvier 2027, il faut remplir dans App Store Connect le nouveau
+   questionnaire d'âge, même pour la prochaine version sans communauté. Tu t'en occupes ?
+   Recommandation : ne pas cocher « Dating and Relationships » (rencontres amoureuses : toute l'app passerait en 18 ans
+   et plus), répondre à « Shared Location » (position partagée) selon ce que fait vraiment l'app (ta position reste sur
+   ton téléphone), après avoir relu le texte exact d'Apple, en anglais dans App Store Connect, et leur écrire avant
+   d'envoyer en cas de doute.
+2. **Police et PHAROS** : si un signalement laisse craindre un danger pour quelqu'un, tu acceptes de prévenir toi-même
+   la police, la gendarmerie ou PHAROS, et de leur remettre les preuves gardées si elles les demandent ?
+   Recommandation : oui, c'est la loi et la procédure est écrite d'avance dans les règles.
+3. **Ton temps** : tu reçois un e-mail pour chaque signalement urgent (personne qui semble mineure, rencontre qui a mal
+   tourné), tu vises une décision en 24 heures, et tu relis la file d'attente chaque jour. Tenable ?
+   Recommandation : oui, sinon on n'ouvre pas les rencontres ; si le volume monte, filtre automatique puis aide payée.
+4. **Juriste (dépense)** : tu acceptes de payer un juriste avant d'ouvrir les pièges, l'option pour les femmes et la
+   vérification par selfie ?
+   Recommandation : oui, une seule consultation qui couvre les pièges et le droit de réponse (délais de 3 mois et
+   3 jours), les dates au mois pour les avis sur les commerces, l'option pour les femmes et le selfie.
+5. **Prestataire de selfie (dépense, plus tard)** : pour la recherche d'un binôme, on paiera un service qui vérifie un
+   selfie. D'accord sur le principe ?
+   Recommandation : oui, seulement pour débloquer la rencontre, avec un prestataire qui ne nous laisse ni pièce d'identité
+   ni empreinte du visage.
+6. **OpenStreetMap** : plus tard, on veut tirer les écoles, loueurs, cafés, hébergements, points d'eau et douches de
+   cette carte libre. Tu décides si on le fait ?
+   Recommandation : oui, plus tard, en affichant « © les contributeurs d'OpenStreetMap », en sachant que toute base
+   tirée d'elle et publiée devra être partagée sous la même licence.
+7. **Ménage** : on supprime le vieux code de l'ancienne communauté (l'ancien schéma Supabase et deux fichiers jamais
+   chargés), puis plus tard les tables vides des anciennes questions et des pépites ?
+   Recommandation : oui, après ton accord écrit pour chaque suppression.
+8. **Les avis** : leur réglage est sur « ouvert » dans le serveur alors que rien n'est en ligne. On le remet sur
+   « fermé » jusqu'à la mise en ligne ?
+   Recommandation : oui.
+9. **Spots pilotes** : quels 2 ou 3 spots pour ouvrir « Qui y va ? » en premier ?
+   Recommandation : ceux où viennent le plus de voyageurs seuls et où on a des écoles partenaires ; toi seul connais
+   l'usage de l'app pour choisir.
+10. **Ton accord, geste par geste** : chaque changement de la base, chaque ouverture d'un service et chaque mise en ligne
+    attend ton accord écrit, un par un (liste au § 8.3). D'accord sur ce rythme ?
+    Recommandation : oui.
+
+### Choix produit : j'applique ma recommandation sauf si tu dis non
+
+11. **Âge** : 15 ans pour publier sans son pseudo, 18 ans pour tout ce qui est signé ou met en relation (profil visible,
+    « Qui y va ? », demandes, tribus) ?
+    Recommandation : oui ; lire reste libre pour tous.
+12. **Question d'âge reposée à tous** : chaque membre répond une fois « As-tu 18 ans ou plus ? » avec les nouvelles
+    règles de janvier 2027 ?
+    Recommandation : oui.
+13. **Profil** : privé par défaut, visible seulement à 18 ans et plus, et sans la liste des spots fréquentés ?
+    Recommandation : oui, chacun choisit ce qu'il montre.
+14. **Dates** : les contenus signés sont datés au mois, pas au jour ?
+    Recommandation : oui, pour qu'on ne puisse pas suivre quelqu'un.
+15. **Après le double accord** : chacun montre seulement son Instagram ou son Telegram, pas de messagerie dans l'app ?
+    Recommandation : oui ; pas de téléphone ni d'e-mail, pas de groupes en dehors des tribus.
+16. **Cartes anonymes** : « Qui y va ? » ne montre ni le pseudo, ni l'endroit précis, ni la quinzaine avant le double
+    accord ?
+    Recommandation : oui, c'est la seule façon d'empêcher qu'on suive quelqu'un.
+17. **Réciprocité** : il faut se montrer soi-même pour voir qui part au même endroit ?
+    Recommandation : oui.
+18. **Seuil et délai** : « Qui y va ? » reste caché tant que moins de 3 personnes partent dans le même pays à un mois
+    près, et chacun n'y apparaît que 30 jours avant le début de son mois, jusqu'à la fin de ce mois ?
+    Recommandation : 3 personnes et 30 jours (l'étude proposait 14 jours ; 30 laisse le temps de s'organiser pour
+    voyager ensemble, et la carte reste anonyme et au mois).
+19. **Motif d'activité** : on ne se rencontre que pour une activité (session, découverte, conseils), sans profils à
+    faire défiler, sans salon par ville, sans « disponible maintenant » ?
+    Recommandation : oui, c'est aussi la preuve pour Apple qu'Ocean Buddy n'est pas une app de rencontre.
+20. **Messages libres** : les demandes de contact n'ont que trois phrases toutes faites au début ?
+    Recommandation : oui ; tu pourras ouvrir un message libre plus tard, en relisant chacun.
+21. **Preuves gardées** : après un signalement ou un blocage, les échanges entre les deux personnes sont gardés 12 mois,
+    lisibles par toi seul, et la suppression d'un compte signalé attend la fin de ce délai ?
+    Recommandation : oui.
+22. **Où demander un contact** : seulement depuis « Qui y va ? » au début, pas depuis un profil ni une réponse ?
+    Recommandation : oui.
+23. **Qui répond aux questions** : seulement ceux qui ont publié un récit du lieu, ou qui ont dit y être allés avant que
+    la question soit posée ?
+    Recommandation : oui.
+24. **Pas de présentation libre** dans le profil, seulement une liste de centres d'intérêt ?
+    Recommandation : oui, tout texte libre doit être relu et tu es seul à relire.
+25. **Zones** : on garde les 78 zones de la page culture, ou on ajoute des régions plus larges (Algarve, Bali) ?
+    Recommandation : garder les 78 zones et ajouter une région large seulement quand des membres la demandent.
+26. **Pépites** : on les met de côté et le « bon plan » les remplace, sans photo pour l'instant ?
+    Recommandation : oui.
+27. **Pièges** : un piège qui vise un commerce ou une personne est relu de plus près, signé et décrit par des faits, et
+    toute personne visée peut répondre ?
+    Recommandation : oui, une fois les délais relus par le juriste (question 4).
+28. **Lieux fragiles** : un bouton « Ce coin devrait rester discret » ; à 2 membres de confiance (comptes d'au moins
+    7 jours, sans abus), le contenu revient en relecture, sans que ce soit une faute pour l'auteur ?
+    Recommandation : oui.
+29. **Pas d'auto-avis** : avant de parler d'un commerce, on coche « Je n'ai aucun lien avec cet établissement », et une
+    fausse déclaration fait retirer le contenu ?
+    Recommandation : oui.
+30. **Aucune note** : pas d'étoiles ni de moyenne pour les lieux et les commerces, et les contenus s'affichent du plus
+    récent au plus ancien, jamais par nombre de « Merci » ?
+    Recommandation : oui ; une note demanderait son propre contrat.
+31. **Bannir** : pour une personne dangereuse, on garde 3 ans une trace chiffrée de son e-mail pour l'empêcher de revenir
+    avec la même adresse ?
+    Recommandation : oui, en sachant qu'une autre adresse permet de revenir (c'est la limite habituelle sans pièce
+    d'identité).
+32. **Délai affiché** : l'app annonce « traité sous 48 heures » et rappelle le 112 en cas de danger ?
+    Recommandation : oui.
+33. **Option pour les femmes (plus tard)** : un réglage personnel « visible seulement des femmes », plutôt qu'un espace
+    réservé où il faudrait contrôler le genre ?
+    Recommandation : réglage personnel, après avis du juriste (question 4).
+34. **Commerces (plus tard)** : une fiche enrichie payante toujours marquée « payant » et un label à critères, mais jamais
+    une meilleure place contre de l'argent ?
+    Recommandation : oui, avec son propre contrat.
 
 ---
 
-## 11. Remarques des critiques écartées
+## 11. Remarques écartées ou reprises en partie
 
-Toutes les autres remarques des deux critiques sont reprises dans le texte ci-dessus. Celles-ci ne le sont pas, ou
-seulement en partie :
+Toutes les autres remarques des deux critiques, de l'étude du 15 décembre et de la session données sont reprises dans le
+texte ci-dessus. Celles-ci ne le sont pas, ou seulement en partie.
+
+**Critiques de la révision 1 :**
 
 - **Alias propre à chaque lecteur sur la carte** (sécurité, 1) : remplacé par une carte sans aucun nom ; un alias n'apporte
   rien que le jeton `carte` ne fasse déjà, et c'est un identifiant de plus à tenir.
@@ -1016,3 +1407,48 @@ seulement en partie :
   lot (c), pour que chaque migration n'apporte que ce que son lot utilise.
 - **Relever le plafond de `filtrerConseil`** (architecture, 3, première option) : écartée ; on ramène le récit à 1 000
   caractères, ce qui garde un seul plafond pour tous les textes filtrés.
+
+**Étude du 15 décembre et session données (révision 2) :**
+
+- **Fenêtre de 14 jours** (étude, lot 2, sur le modèle de Hostelworld, qui montre les autres 7 jours avant) : reprise
+  avec **30 jours** (`QUI_Y_VA_FENETRE_JOURS`). « Voyager ensemble » demande du temps pour s'organiser (billets, logement,
+  école), et la carte est anonyme et au mois : 30 jours d'avance n'apprennent ni qui, ni où précisément, ni quand au
+  jour. Question 18 du § 10.
+- **Retrait de l'EXIF et flou côté serveur** (étude, lot 0) : repris comme règle (G4) ; aucune nouvelle route de photo
+  n'entre dans ce contrat (le bon plan reste sans photo, § 2.1), donc rien de neuf à flouter aujourd'hui.
+- **Carnet du spot comme preuve de passage** (étude, lot 1) : repris en partie ; la preuve reste un récit publié ou une
+  déclaration faite avant la question (§ 7). Un carnet privé n'est pas une preuve qu'un autre peut vérifier.
+- **« Demander à l'auteur » d'une pépite, avec double accord** (étude, lot 2) : écarté pour l'instant ; les pépites sont
+  gelées et une demande de contact ne part que de « Qui y va ? » (question 22 du § 10).
+- **Messages fermés automatiquement après la session** (étude, décision 10) : repris par l'effacement des moyens de
+  contact au bout de 30 jours (§ 6.4) ; il n'y a pas de messagerie à fermer.
+- **Binôme, selfie vérifié, option pour les femmes, plan de sortie, commerces** (étude, lots 3 et 4) : renvoyés au § 12,
+  chacun avec son propre contrat ; seules leurs bases sont posées ici (âge, motif d'activité, case « aucun lien »,
+  établissements fermés).
+- **« Discret » à 2 comptes différents** (décision A5) : repris avec **2 signaleurs fiables** (§ 3.3), 3 par jour et par
+  compte, et la republication qui clôt les signalements ouverts. Sans cela, deux comptes neufs retireraient n'importe
+  quel bon plan, autant de fois qu'ils le voudraient (critique de la révision 2).
+- **Fin de la fenêtre à la fin de la quinzaine** (décision A3, « jusqu'à la fin de sa période ») : reprise avec la fin
+  du **mois**, pour les cartes comme pour `expireLe` ; une carte qui disparaît le 16 trahirait la quinzaine.
+- **Signaler un établissement « fermé ou n'existe pas »** (session données) : repris en partie ; la cible et le motif
+  entrent dès 0009 dans les listes fermées, mais la route et le passage « à vérifier » viendront avec le contrat des
+  établissements.
+
+---
+
+## 12. Plus tard (hors de ce contrat)
+
+Chacun de ces sujets demandera son propre contrat, ses tests et l'accord écrit de Thomas. Rien n'est préparé ici
+au-delà de ce que disent les sections précédentes.
+
+- **« Cherche un binôme »** (18 ans et plus) : une sortie à deux autour d'une activité, avec double accord.
+- **Selfie vérifié par un prestataire**, seulement pour débloquer la rencontre ; aucune pièce d'identité ni empreinte
+  du visage stockée chez Ocean Buddy (question 5 du § 10).
+- **Option « visible seulement des femmes »**, en réglage personnel plutôt qu'un espace fermé avec contrôle du genre
+  (précédent australien Tickle c. Giggle, 2024) ; à faire valider par un juriste (question 33 du § 10).
+- **Plan de sortie partagé** avec un proche, **session confirmée à deux**, et une question privée « Tout s'est bien
+  passé ? » après la rencontre.
+- **Commerces** (lot 4 de l'étude) : fiches recommandées par ceux qui y sont allés, conformes à l'article D111-17,
+  label à critères, puis fiche enrichie payante étiquetée, jamais de classement payant (G7, question 34 du § 10).
+- **Établissements** : la table, l'import d'OpenStreetMap, la route des faits avec l'attribution, le passage « à
+  vérifier » (§ 2.8).
