@@ -52,7 +52,7 @@ const inSeason = (s, a, m) => {
 test('le site complet se génère et passe tous les contrôles (canonique, hreflang, liens, langue, poids)', async () => {
   assert.strictEqual(built.status, 0, built.stderr);
   const { checkSeo, MAX_BYTES } = await checker();
-  const { errors, stats } = checkSeo(full, { repo: ROOT });
+  const { errors, stats } = checkSeo(full, { repo: ROOT, pagesSeules: true });
   assert.deepStrictEqual(errors.slice(0, 20), []);
   assert.strictEqual(stats.full, true);
   for (const L of LANGS) {
@@ -167,10 +167,16 @@ test('jeu français autonome : sans les autres langues, et deux exécutions donn
   assert.ok(!/hreflang|quand-partir/.test(html), 'aucun renvoi vers des pages qui ne sont pas commitées');
   assert.ok(!fs.readFileSync(path.join(solo, 'sitemap.xml'), 'utf8').includes('xhtml:link'));
   const { checkSeo } = await checker();
-  const { errors, stats } = checkSeo(solo, { repo: ROOT });
+  const { errors, stats } = checkSeo(solo, { repo: ROOT, pagesSeules: true });
   assert.deepStrictEqual(errors.slice(0, 20), []);
   assert.strictEqual(stats.full, false);
   assert.strictEqual(stats.spotPages, D.catalog.length);
+  /* Le même dossier contrôlé comme un site construit (--root) : rien n'est plus emprunté au dépôt. Avant, seo.css et les
+     images des fiches étaient trouvées dans le dépôt, et un paquet sans elles passait le contrôle. */
+  const strict = checkSeo(solo, { repo: ROOT }).errors;
+  for (const e of ['seo.css : absente du site construit', 'index.html : absente du site', 'privacy.html : absente du site', 'assets/ : absent du site'])
+    assert.ok(strict.includes(e), e + ' (' + strict.slice(0, 3).join(' ; ') + ')');
+  assert.ok(strict.some((e) => /lien cassé « (\.\.\/)+assets\//.test(e)), 'les images des fiches doivent être dans le site');
 });
 
 test('les pages françaises commitées sont celles du catalogue courant (sinon : node scripts/build-seo.cjs)', () => {
@@ -217,11 +223,29 @@ test('le contrôle voit une phrase française, un hreflang retiré, un mot inter
   edit('spot/hossegor', (h) => h.replace('</h1>', '</h1><p>Recommandé par notre IA.</p>'));
   edit('quand-partir/surf/janvier', (h) => h.replace('</h1>', '</h1><p>Le meilleur spot du mois, notre top 10.</p>'));
   const { checkSeo } = await checker();
-  const { errors } = checkSeo(full, { repo: ROOT });
+  const { errors } = checkSeo(full, { repo: ROOT, pagesSeules: true });
   const has = (re) => assert.ok(errors.some((e) => re.test(e)), `attendu ${re} parmi : ${errors.slice(0, 8).join(' | ')}`);
   has(/^en\/spot\/legzira\/index\.html : texte français/);
   has(/^es\/spot\/tamri\/index\.html : hreflang/);
   has(/^spot\/tamri\/index\.html : hreflang non réciproque/);
   has(/^spot\/hossegor\/index\.html : mention de l'intelligence artificielle/);
   has(/^quand-partir\/surf\/janvier\/index\.html : classement/);
+});
+
+/* 15 déc. 2026 : la légende des pages publiques disait « Top » (« Lo mejor » en espagnol), un mot de classement, là où
+   l'app dit « Très bon ». Les quatre niveaux sont désormais ceux de la fiche de l'app, dans les trois langues. */
+test('niveaux de saison des pages publiques : les mots de l’app (« Très bon », jamais « Top »)', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'spot-data.js'), 'utf8').match(/const LEVEL_TXT = (\[[^\]]+\]);/);
+  const fr = JSON.parse(app[1].replace(/'/g, '"'));
+  assert.deepStrictEqual(T.fr.season, fr);
+  for (const L of ['en', 'es']) {
+    const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales/translations', L + '.json'), 'utf8'));
+    assert.deepStrictEqual(T[L].season, fr.map((x) => dict[x]), L);
+  }
+  for (const L of LANGS) {
+    for (const lv of T[L].season) assert.doesNotMatch(lv, /\btop\b|mejor|best|meilleur/i, L + ' : ' + lv);
+    assert.doesNotMatch(T[L].monthRule('mai', 'de surf'), /\btop\b|lo mejor/i, L);
+  }
+  /* Le jeu français commité suit (node scripts/build-seo.cjs). */
+  assert.ok(!fs.readFileSync(path.join(ROOT, 'spot/legzira/index.html'), 'utf8').includes('<b>Top :</b>'));
 });

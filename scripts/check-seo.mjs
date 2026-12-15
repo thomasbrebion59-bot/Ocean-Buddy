@@ -4,11 +4,14 @@
 //       Le jeu français commité à la racine du dépôt, puis le site complet (français, en/, es/, « où partir quand »),
 //       généré pour l'occasion dans un dossier temporaire avec « build-seo.cjs --all ».
 //   node scripts/check-seo.mjs --fr              seulement le jeu français commité (rapide)
-//   node scripts/check-seo.mjs --root=<dossier>  un site déjà construit, par exemple .build/static
+//   node scripts/check-seo.mjs --root=<dossier>  un site déjà construit, par exemple .build/static : contrôle strict,
+//       tout ce que les pages appellent doit être dans ce dossier (index.html, seo.css, privacy.html, assets/).
 //
-// Exporte checkSeo(root, { repo }) -> { errors, warnings, stats } (tests/seo-site.test.js, tests/seo-langues.test.js).
-// « root » contient les pages ; « repo » est le dépôt (catalogue, traductions, et les fichiers que les pages appellent
-// quand le dossier ne contient que des pages : assets/, seo.css, privacy.html).
+// Exporte checkSeo(root, { repo, pagesSeules }) -> { errors, warnings, stats } (tests/seo-site.test.js,
+// tests/seo-langues.test.js). « root » contient les pages ; « repo » est le dépôt (catalogue, traductions). Avec
+// pagesSeules (dossier temporaire de build-seo.cjs --out, qui ne contient que des pages), les fichiers que les pages
+// appellent hors des pages générées (assets/, seo.css, privacy.html) se cherchent aussi dans le dépôt. Sans, un dossier
+// autre que le dépôt est un site construit : rien n'y est emprunté au dépôt, et l'accueil y est exigé.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -80,8 +83,10 @@ const around = (text, m) => text.slice(Math.max(0, m.index - 30), m.index + m[0]
 const TREES = ['spot', 'spots', 'en', 'es', 'quand-partir'];
 const walk = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name === 'index.html' ? [path.join(d, e.name)] : [])) : []);
 
-export function checkSeo(root = REPO, { repo = REPO } = {}) {
+export function checkSeo(root = REPO, { repo = REPO, pagesSeules = false } = {}) {
   root = path.resolve(root); repo = path.resolve(repo);
+  /* Le dépôt sert de secours seulement pour un dossier de pages seules. */
+  const emprunte = pagesSeules && root !== repo;
   const errors = [], warnings = [];
   const catalog = JSON.parse(fs.readFileSync(path.join(repo, 'data/catalog.json'), 'utf8'));
   const spots = Array.isArray(catalog) ? catalog : catalog.spots;
@@ -94,14 +99,15 @@ export function checkSeo(root = REPO, { repo = REPO } = {}) {
   const stats = { full, spotPages: 0, indexPages: 0, sitemapUrls: 0, langs: {} };
   for (const L of langs) stats.langs[L] = { pages: 0, bytes: 0, max: 0, maxPage: '', types: {} };
 
-  /* Un fichier appelé par une page : dans le dossier contrôlé, sinon (hors pages générées) dans le dépôt. */
+  /* Un fichier appelé par une page : dans le dossier contrôlé ; pour un dossier de pages seules, sinon (hors pages
+     générées) dans le dépôt. */
   const exists = (target) => {
     const rel = path.relative(root, target);
     if (rel.startsWith('..')) return 'dehors';
     const t = fs.existsSync(target) && fs.statSync(target).isDirectory() ? path.join(target, 'index.html') : target;
     if (fs.existsSync(t)) return 'ok';
     const r = path.relative(root, t);
-    if (root !== repo && !TREES.includes(r.split(path.sep)[0]) && fs.existsSync(path.join(repo, r))) return 'ok';
+    if (emprunte && !TREES.includes(r.split(path.sep)[0]) && fs.existsSync(path.join(repo, r))) return 'ok';
     return 'absent';
   };
   function checkLinks(html, file, label) {
@@ -272,15 +278,20 @@ export function checkSeo(root = REPO, { repo = REPO } = {}) {
     if (!/^Sitemap:\s*https:\/\/\S+\/sitemap\.xml/mi.test(r)) errors.push('robots.txt : pas de ligne Sitemap absolue');
     if (/^Disallow:\s*\/\s*$/mi.test(r)) errors.push('robots.txt : bloque tout le site');
   }
-  const cssPath = [root, repo].map((d) => path.join(d, 'seo.css')).find((f) => fs.existsSync(f));
-  if (!cssPath) errors.push('seo.css : absente');
+  const cssPath = (emprunte ? [root, repo] : [root]).map((d) => path.join(d, 'seo.css')).find((f) => fs.existsSync(f));
+  if (!cssPath) errors.push('seo.css : absente' + (root !== repo && !emprunte ? ' du site construit' : ''));
   else {
     const css = fs.readFileSync(cssPath, 'utf8');
     if (Buffer.byteLength(css) > 14 * KB) errors.push(`seo.css : ${Buffer.byteLength(css)} octets, plus que 14 Ko`);
     if (/@import|url\(\s*["']?https?:|@font-face/i.test(css)) errors.push('seo.css : ressource ou police externe');
   }
 
-  /* ---------- Accueil de l'app et paquet statique (seulement là où ils sont) ---------- */
+  /* ---------- Accueil de l'app et paquet statique ---------- */
+  /* Site construit (--root) : l'accueil, la page de confidentialité et les images que les pages appellent y sont. */
+  if (!emprunte) {
+    for (const f of ['index.html', 'privacy.html']) if (!fs.existsSync(path.join(root, f))) errors.push(`${f} : absente du site`);
+    if (!fs.existsSync(path.join(root, 'assets')) || !fs.statSync(path.join(root, 'assets')).isDirectory()) errors.push('assets/ : absent du site');
+  }
   if (fs.existsSync(path.join(root, 'index.html'))) {
     const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     if (!/<title>[\s\S]+?<\/title>/i.test(home)) errors.push('index.html : pas de titre');
@@ -309,7 +320,7 @@ export function checkFullSite({ repo = REPO } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ob-seo-'));
   try {
     execFileSync(process.execPath, [path.join(repo, 'scripts/build-seo.cjs'), '--all', '--out', tmp], { stdio: ['ignore', 'pipe', 'pipe'] });
-    return checkSeo(tmp, { repo });
+    return checkSeo(tmp, { repo, pagesSeules: true });
   } catch (e) {
     return { errors: ['build-seo.cjs --all : ' + String((e.stderr && e.stderr.toString()) || e.message).trim()], warnings: [], stats: { full: true, langs: {} } };
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
