@@ -25,7 +25,7 @@ function load({idle=true}={}){
     ctx.requestIdleCallback=(fn,o)=>{timers.push({id:++tid,fn,ms:o&&o.timeout,kind:'i'});return tid;};
     ctx.cancelIdleCallback=id=>{const i=timers.findIndex(t=>t.id===id&&t.kind==='i');if(i>=0)timers.splice(i,1);};
   }
-  vm.runInNewContext(functionSource('const DETAIL_LATER_WAIT','/* Ouvre une page')+';this.later=detailLater;this.flush=detailLaterFlush;this.drop=detailLaterDrop;this.setOpening=v=>{detailOpening=v;};',ctx);
+  vm.runInNewContext(functionSource('const DETAIL_LATER_WAIT','/* Ouvre une page')+';this.later=detailLater;this.flush=detailLaterFlush;this.drop=detailLaterDrop;this.setOpening=v=>{detailOpening=v;};this.rearm=()=>{detailLaterCancel();detailLaterArm(DETAIL_LATER_WAIT);};',ctx);
   /* Fait passer le temps : chaque minuterie ou rappel de repos en attente, dans l'ordre (le repos dit « pas le temps »). */
   ctx.tick=()=>{let n=0;while(timers.length&&n<100){const t=timers.shift();n++;t.kind==='i'?t.fn({didTimeout:false,timeRemaining:()=>0}):t.fn();}return n;};
   ctx.timers=timers;ctx.detail=detail;ctx.body=body;
@@ -108,10 +108,14 @@ test('un travail qui échoue n’arrête pas les suivants', () => {
 
 test('openSpot : les blocs des pages passent par detailLater, le haut de fiche reste immédiat', () => {
   const open=functionSource('function openSpot','function renderSpotSource');
-  for(const k of ['faune','dangers','autour'])assert.match(open,new RegExp(`detailLater\\('${k}'`),k);
+  for(const k of ['urgences','fiche','faune','dangers','autour'])assert.match(open,new RegExp(`detailLater\\('${k}'`),k);
+  /* Les urgences passent avant « fiche » : une erreur dans « fiche » ne laisse jamais le numéro du spot d'avant. */
+  assert.ok(open.indexOf("detailLater('urgences'")<open.indexOf("detailLater('fiche'"));
   /* L'ouverture vide la file de la fiche précédente et la marque « en ouverture » jusqu'à go(). */
   assert.match(open,/detailLaterDrop\(\);detailOpening=true;/);
-  assert.match(open,/detailOpening=false;\n  go\('detail'\);/);
+  /* Drapeau baissé dans un finally (une erreur pendant l'ouverture ne le laisse pas levé), puis la minuterie de la file
+     repart de go() : les travaux ne tombent pas pendant le glissé (revue du 15 déc.). */
+  assert.match(open,/\}finally\{detailOpening=false;\}\n[\s\S]*detailLaterCancel\(\);detailLaterArm\(DETAIL_LATER_WAIT\);\n  go\('detail'\);\n\}\n?$/);
   /* Les repères du haut (niveau, sport) restent écrits tout de suite. */
   const facts=functionSource('function renderDetailFacts','function carnetTag');
   assert.match(facts,/e\.innerHTML=h;\n/);
@@ -152,4 +156,30 @@ test('replis : « Le spot » se recalcule quand le travail « fiche » écrit au
   const replis=fs.readFileSync(path.join(root,'replis.js'),'utf8');
   assert.match(replis,/queueMicrotask\(\(\) => \{ queued = false; mount\(\); for \(const cat in TAB_GROUPS\) mountTab\(cat\);/);
   assert.match(functionSource("detailLater('fiche',function(){",'renderDetailFacts(s,act);'),/anecBlock\.style\.display=/);
+});
+
+test('la minuterie de la file repart de go() : un travail posé tôt dans l’ouverture attend quand même 360 ms après le glissé', () => {
+  const c=load(),runs=[];
+  c.setOpening(true);
+  c.later('pays',()=>runs.push('pays'));          /* posé au tout début d'openSpot */
+  const first=c.timers.map(t=>t.id);
+  c.later('fiche',()=>runs.push('fiche'));
+  c.setOpening(false);
+  c.rearm();                                        /* juste avant go('detail') */
+  assert.equal(c.timers.length,1,'une seule minuterie en attente');
+  assert.ok(!first.includes(c.timers[0].id),'l’ancienne minuterie est annulée');
+  assert.equal(c.timers[0].ms,360);
+  assert.deepEqual(runs,[]);
+  c.tick();
+  assert.deepEqual(runs,['pays','fiche']);
+});
+
+test('une erreur pendant l’ouverture ne laisse pas le drapeau levé : une page à l’écran est de nouveau mise à jour tout de suite', () => {
+  /* Le vrai corps d'openSpot n'est pas exécutable ici ; on rejoue sa forme (try/finally) avec le vrai drapeau. */
+  const c=load(),runs=[];
+  c.detail.dataset.page='saisons';
+  vm.runInContext('this.ouvre=fn=>{detailLaterDrop();detailOpening=true;try{fn();}finally{detailOpening=false;}};',c);
+  assert.throws(()=>c.ouvre(()=>{throw new Error('panne');}));
+  c.later('saisons',()=>runs.push('saisons'));
+  assert.deepEqual(runs,['saisons'],'page à l’écran : faite tout de suite, pas 360 ms plus tard');
 });

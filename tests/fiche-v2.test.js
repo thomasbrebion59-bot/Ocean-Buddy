@@ -103,7 +103,7 @@ test('Sécurité ouverte juste après un autre spot (avant le repos) : le numér
   const w = tabWorld(), call = { href: '' }, atShow = [];
   vm.runInContext(fnSource(app, 'detailLaterDrop'), w.ctx);
   /* Hossegor ouvert, son bloc urgences laissé pour le repos ; puis Pipeline ouvert tout de suite (openSpot : drop, file). */
-  const queue = tel => vm.runInContext(`detailLaterQ.delete("fiche");detailLaterQ.set("fiche",()=>{__call.href="tel:${tel}";__atShow.push(document.getElementById("detail").dataset.page||"accueil");});`, Object.assign(w.ctx, { __call: call, __atShow: atShow }));
+  const queue = tel => vm.runInContext(`detailLaterQ.delete("urgences");detailLaterQ.set("urgences",()=>{__call.href="tel:${tel}";__atShow.push(document.getElementById("detail").dataset.page||"accueil");});`, Object.assign(w.ctx, { __call: call, __atShow: atShow }));
   queue('112');
   w.ctx.detailLaterDrop();
   queue('911');
@@ -111,9 +111,10 @@ test('Sécurité ouverte juste après un autre spot (avant le repos) : le numér
   assert.equal(call.href, 'tel:911');
   assert.deepEqual(atShow, ['accueil'], 'écrit avant que la page ne s’affiche, une seule fois, jamais le 112');
   assert.equal(w.detail.dataset.page, 'securite');
-  /* Et c'est bien le travail « fiche » d'openSpot qui écrit le bouton d'appel : la garantie ci-dessus le couvre. */
-  const open = fnSource(app, 'openSpot'), job = open.indexOf("detailLater('fiche',function(){"), btn = open.indexOf("const callButton=document.getElementById('dCall')");
-  assert.ok(job > 0 && btn > job && btn < open.indexOf('renderDetailFacts(s,act);'), 'bouton d’appel dans le travail « fiche »');
+  /* Et c'est bien le travail « urgences » d'openSpot qui écrit le bouton d'appel, avant le travail « fiche » : la garantie
+     ci-dessus le couvre, et une erreur dans « fiche » ne peut pas laisser le numéro du spot d'avant. */
+  const open = fnSource(app, 'openSpot'), job = open.indexOf("detailLater('urgences',function(){"), next = open.indexOf("detailLater('fiche',function(){"), btn = open.indexOf("const callButton=document.getElementById('dCall')");
+  assert.ok(job > 0 && btn > job && btn < next, 'bouton d’appel dans le travail « urgences », posé avant « fiche »');
 });
 
 test('ouvrir un sujet : sa page seule, l’historique ajoute l’entrée depuis l’accueil, les anciens noms d’onglets marchent toujours', () => {

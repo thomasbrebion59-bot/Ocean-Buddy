@@ -1522,6 +1522,9 @@ function openSpot(id){
   const s=SPOTS.find(x=>x.id===id);if(!s)return;
   /* Travaux des pages encore en attente (fiche précédente) : remplacés par ceux de ce spot. */
   detailLaterDrop();detailOpening=true;
+  /* try/finally : une erreur pendant l'ouverture ne laisse jamais le drapeau levé (sinon une page déjà à l'écran ne
+     serait plus mise à jour tout de suite, revue du 15 déc.). L'erreur continue de remonter, comme avant. */
+  try{
   window.OceanNavigation?.begin();
   if(id!==currentSpot)detailSport=null;   /* le choix d'activite ne suit pas d'un spot a l'autre */
   currentSpot=id;
@@ -1541,16 +1544,10 @@ function openSpot(id){
   /* Pages Le coin, Préparer et Sécurité (texte, sources, guide pratique, zones, anecdotes, conseil, urgences) : cachées à
      l'ouverture, construites au repos ou à l'ouverture d'une page (detailLater). La photo et le nom ci-dessus, les
      repères et les trois chiffres du moment ci-dessous restent immédiats. */
-  detailLater('fiche',function(){
-    document.getElementById('dDesc').textContent=s.desc;
-    renderSpotSource(s);
-    renderDetailSports(s,act);
-    const sp0=act;
-    const spLab=SPORTMAP[sp0]?SPORTMAP[sp0].label.replace(/\s*\(.*\)/,'').toLowerCase():'sports nautiques';
-    const cc=COORDS[s.id]||null,near=s.loc.split(',')[0];
-    document.getElementById('dShop').onclick=()=>mapsSearch('magasin '+spLab+' '+near,cc);
-    document.getElementById('dSchool').onclick=()=>mapsSearch('école '+spLab+' cours '+near,cc);
-    document.getElementById('dLogBtn').innerHTML=ctaLabel(sp0);
+  const cc=COORDS[s.id]||null,near=s.loc.split(',')[0];
+  /* Urgences d'abord, dans leur propre travail : une erreur plus bas dans « fiche » ne peut jamais laisser à l'écran le
+     numéro de secours du spot d'avant (revue du 15 déc.). */
+  detailLater('urgences',function(){
     var em=countryEmergency(s);
     document.getElementById('dEmerg').textContent=em.emergency;
     document.getElementById('dSea').textContent=isInland(s)?(em.call?'Secours : '+em.emergency:'Numéro local à confirmer avant la sortie.'):em.sea;
@@ -1572,6 +1569,16 @@ function openSpot(id){
     /* Fiche v2 : « Appeler le {numéro} », avec le numéro local réel de ce spot (jamais un numéro en dur). */
     if(em.call){var _ci=callButton.querySelector('svg');callButton.replaceChildren(...(_ci?[_ci]:[]),document.createTextNode(`Appeler le ${em.call}`));}
     document.getElementById('dRescue').onclick=function(){mapsSearch('poste de secours plage sauveteurs '+near,cc);};
+  });
+  detailLater('fiche',function(){
+    document.getElementById('dDesc').textContent=s.desc;
+    renderSpotSource(s);
+    renderDetailSports(s,act);
+    const sp0=act;
+    const spLab=SPORTMAP[sp0]?SPORTMAP[sp0].label.replace(/\s*\(.*\)/,'').toLowerCase():'sports nautiques';
+    document.getElementById('dShop').onclick=()=>mapsSearch('magasin '+spLab+' '+near,cc);
+    document.getElementById('dSchool').onclick=()=>mapsSearch('école '+spLab+' cours '+near,cc);
+    document.getElementById('dLogBtn').innerHTML=ctaLabel(sp0);
     document.getElementById('dGuide').innerHTML=renderGuide(s,act);
     renderGuideSub(s,act);
     var z=ZONES[s.id],_zb=document.getElementById('dZonesBlock');
@@ -1623,7 +1630,10 @@ function openSpot(id){
   try{window.OceanSpotGuide?.update(s);}catch(e){console.warn('guide',e);}
   try{window.OceanSpotData?.update(s);}catch(e){console.warn('data',e);}
   detailLater('autour',function(){try{window.OceanAround?.update(s);}catch(e){console.warn('autour',e);}});
-  detailOpening=false;
+  }finally{detailOpening=false;}
+  /* La file part une fois le glissé passé : ses 360 ms comptent depuis go(), pas depuis le premier travail posé au début
+     de l'ouverture (revue du 15 déc. : sans cela, sur iPhone, les travaux tombaient pendant le glissé). */
+  detailLaterCancel();detailLaterArm(DETAIL_LATER_WAIT);
   go('detail');
 }
 function renderSpotSource(s){
