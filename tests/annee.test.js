@@ -63,7 +63,7 @@ test('rien n’est inventé : sessions sans date complète, d’une autre année
   assert.deepEqual(M.cards(none), []);
 });
 
-test('voyages de l’année : datés, commencés, ni exemple ni archive ; distance entre les étapes', () => {
+test('voyages de l’année : datés, commencés, ni exemple ni archive, avec une session notée entre leurs dates ; distance entre les étapes', () => {
   const step = id => ({ id: 's-' + id, spotId: id });
   const trips = [
     { id: 'a', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [step('anchorpoint'), step('tamraght'), step('mirleft')] },
@@ -74,21 +74,33 @@ test('voyages de l’année : datés, commencés, ni exemple ni archive ; distan
     { id: 'f', name: 'Pas encore parti', start: '2026-12-26', end: '2026-12-30', steps: [step('tarifa')] },
     { id: 'g', name: 'Spots retirés', start: '2026-04-01', end: '2026-04-03', steps: [step('disparu')] },
     { id: 'h', name: 'Week-end', start: '2026-08-15', end: '2026-08-16', steps: [step('tarifa'), step('lac')] },
+    { id: 'i', name: 'Prévu, sans session notée', start: '2026-05-01', end: '2026-05-09', steps: [step('tarifa'), step('hossegor')] },
   ];
   const R = stats({ trips });
   assert.deepEqual(R.trips.map(t => [t.name, t.days, t.steps, t.km]), [['Maroc', 11, 3, 115], ['Week-end', 2, 2, null]]);
   assert.deepEqual([R.tripDays, R.tripKm], [13, 115]);
-  assert.equal(stats({ sessions: [], trips }).enough, true, 'un voyage suffit à ouvrir le bilan');
-  assert.deepEqual(M.cards(stats({ sessions: [], trips })), ['cover', 'trips', 'share']);
+  /* Un voyage daté et commencé sans aucune session notée pendant ses dates : le carnet prouve un plan, pas un départ. */
+  assert.ok(!R.trips.some(t => t.id === 'i'), 'un voyage sans session entre ses dates n’est pas compté');
+  const planned = stats({ sessions: [], trips });
+  assert.deepEqual([planned.trips, planned.tripDays, planned.tripKm, planned.enough], [[], 0, 0, false]);
+  assert.deepEqual(M.cards(planned), [], 'des voyages sans aucune session : pas de bilan');
+  const outside = stats({ sessions: [S('mirleft', 1, 3), S('hossegor', 5, 3), S('tarifa', 8, 16, 'kitesurf'), S('tarifa', 8, 17, 'kitesurf')], trips });
+  assert.deepEqual(outside.trips, []); assert.ok(!M.cards(outside).includes('trips'), 'aucun voyage prouvé : pas de carte voyages');
+  /* Les bornes comptent : une session le premier ou le dernier jour suffit ; la veille ou le lendemain, non. */
+  const edge = (m, d, h) => stats({ sessions: [{ ...S('tarifa', m, d), ts: at(2026, m, d, h) }], trips: [trips[8]] }).trips.length;
+  assert.deepEqual([edge(3, 30, 23), edge(4, 1, 0), edge(4, 9, 23), edge(4, 10, 0)], [0, 1, 1, 0]);
+  const one = stats({ sessions: [S('tamraght', 0, 12)], trips });
+  assert.equal(one.enough, true, 'un voyage avec une session suffit à ouvrir le bilan');
+  assert.deepEqual(M.cards(one), ['cover', 'numbers', 'trips', 'share']);
   assert.deepEqual(M.cards(stats({ trips, favs: ['anchorpoint'], table: { anchorpoint: { surf: ['333322112233', 1] } } })), ['cover', 'numbers', 'sport', 'spot', 'month', 'trips', 'next', 'share']);
 });
 
 test('voyages : seuls les jours déjà vécus dans l’année comptent, et la distance d’un voyage en cours attend sa fin', () => {
   const step = id => ({ id: 's-' + id, spotId: id });
-  const going = stats({ trips: [{ id: 'a', name: 'En route', start: '2026-12-12', end: '2026-12-20', steps: [step('anchorpoint'), step('mirleft')] }] });
+  const going = stats({ sessions: [...BOOK, S('anchorpoint', 11, 13)], trips: [{ id: 'a', name: 'En route', start: '2026-12-12', end: '2026-12-20', steps: [step('anchorpoint'), step('mirleft')] }] });
   assert.deepEqual(going.trips.map(t => [t.days, t.ongoing, t.km > 0]), [[3, true, true]], 'du 12 au 14 décembre : trois jours, pas neuf');
   assert.deepEqual([going.tripDays, going.tripKm], [3, 0]);
-  const over = M.stats({ year: 2026, now: at(2027, 0, 8, 12), sessions: BOOK, spots: SPOTS, trips: [{ id: 'a', name: 'Réveillon', start: '2026-12-28', end: '2027-01-05', steps: [step('anchorpoint'), step('mirleft')] }] });
+  const over = M.stats({ year: 2026, now: at(2027, 0, 8, 12), sessions: [...BOOK, S('anchorpoint', 11, 29)], spots: SPOTS, trips: [{ id: 'a', name: 'Réveillon', start: '2026-12-28', end: '2027-01-05', steps: [step('anchorpoint'), step('mirleft')] }] });
   assert.deepEqual(over.trips.map(t => [t.days, t.ongoing]), [[4, false]], 'du 28 au 31 décembre : les jours de janvier sont à l’année suivante');
   assert.ok(over.tripKm > 0, 'le voyage est fini : sa distance compte');
   assert.equal(stats({ trips: [{ id: 'a', name: 'Fini', start: '2026-01-10', end: '2026-01-20', steps: [step('tamraght')] }] }).trips[0].ongoing, false);

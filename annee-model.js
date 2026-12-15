@@ -28,11 +28,13 @@
     const byId=new Map(spots.map(s=>[s.id,s])),byName=new Map(spots.map(s=>[short(s.name),s]));
     const months=Array(12).fill(0),days=new Set(),places=new Map(),sports=new Map(),countries=new Map();
     let total=0,first=null,last=null,undated=0;
+    /* Les jours (AAAA-MM-JJ, heure du téléphone) où une session datée a été notée, toutes années confondues : ils prouvent qu’un voyage a eu lieu. */
+    const noted=new Set(),isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     for(const s of Array.isArray(sessions)?sessions:[]){
       /* Une session notée avant que l’app n’enregistre la date complète n’a pas d’année : elle n’est pas comptée, et on le dit. */
       if(s&&(typeof s.ts!=='number'||!Number.isFinite(s.ts))){undated++;continue;}
       if(!s||s.ts>now)continue;
-      const d=new Date(s.ts);if(d.getFullYear()!==year)continue;
+      const d=new Date(s.ts);noted.add(isoOf(d));if(d.getFullYear()!==year)continue;
       total++;months[d.getMonth()]++;days.add(d.getMonth()*32+d.getDate());
       if(first===null||s.ts<first)first=s.ts;if(last===null||s.ts>last)last=s.ts;
       const spot=(typeof s.id==='string'&&byId.get(s.id))||byName.get(short(s.spot))||null,key=spot?spot.id:'~'+short(s.spot);
@@ -48,13 +50,16 @@
     const countryList=[...countries].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).map(([name])=>name);
     const max=Math.max(...months),bestMonth=max>0?months.indexOf(max):null,ties=max>0?months.filter(n=>n===max).length:0;
     /* Voyages de l’année : datés, commencés dans l’année et déjà commencés aujourd’hui ; jamais l’exemple ni les archivés.
+       Un voyage daté est un plan, pas un départ : il ne compte (carte, jours, kilomètres) que si au moins une session a
+       été notée entre ses dates.
        Les jours comptés sont ceux déjà vécus, dans l’année : un voyage en cours ne compte pas ses jours à venir, un voyage
        à cheval sur le 31 décembre ne compte pas ses jours de janvier. */
-    const today=new Date(now),iso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    const today=new Date(now),iso=isoOf(today),lived=[...noted];
     const tripList=[];let tripKm=0,tripDays=0;
     for(const t of Array.isArray(trips)?trips:[]){
       if(!t||t.example||t.archived||typeof t.start!=='string'||typeof t.end!=='string'||!t.start.startsWith(year+'-')||t.start>iso)continue;
       const steps=(t.steps||[]).filter(s=>byId.has(s.spotId));if(!steps.length)continue;
+      if(!lived.some(d=>d>=t.start&&d<=t.end))continue;
       let dist=0,legs=0,prev=null;
       for(const s of steps){const c=point(byId.get(s.spotId));if(c&&prev){dist+=km(prev,c);legs++;}prev=c;}
       const until=[t.end,iso,year+'-12-31'].sort()[0];
