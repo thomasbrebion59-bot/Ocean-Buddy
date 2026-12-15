@@ -1,0 +1,2 @@
+/* Généré par scripts/build-spot-shards.cjs. Ne pas modifier à la main. */
+(window.OCEAN_SPOT_LOTS=window.OCEAN_SPOT_LOTS||{})["bl.es"]={"countries":{},"spots":{"colombier":{"v":"Larga playa de arena blanca a sotavento, en el extremo noroeste de San Bartolomé, dentro de la reserva natural marina.","r":"Playa dentro de la reserva natural marina: respeta las tortugas y los herbarios.","s":"De diciembre a mayo: Saint-Barth Tourisme da la estación seca y suave de diciembre a mayo; el agua está a 27,3 °C en diciembre y a 26,4 °C en enero, según las normales de la NOAA."}}};
