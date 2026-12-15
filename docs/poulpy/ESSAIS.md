@@ -1252,7 +1252,7 @@ Février, eau autour de 30 °C : j’ai 13 spots en tête. En voici trois.
 Langue : en. Avant : le budget ignoré.
 
 ```text
-January, warm water, small budget: I have 111 spots in mind. Here are three.
+January, warm water, small budget: I have 114 spots in mind. Here are three.
   [carte] Phú Quốc, Vietnam (Snorkelling, Diving) : In season in January ; Water 28 °C on average ; From 5 € per night
   [carte] Saracen Bay, Koh Rong Sanloem, Cambodia (Swimming, Kayak, Paddle) : In season in January ; Water 28 °C on average ; From 5 € per night
   [carte] Lighthouse Beach, Kerala, India (Swimming, Surf, Bodyboarding) : In season in January ; Water 28 °C on average ; From 6 € per night
