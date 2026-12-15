@@ -116,6 +116,27 @@ test('la suite : les favoris dans leur meilleure période le mois qui vient', ()
   const jan = M.stats({ year: 2026, now: at(2027, 0, 8, 12), sessions: BOOK, spots: SPOTS, favs: ['anchorpoint', 'hossegor'], table });
   assert.equal(jan.nextMonth, 0);
   assert.deepEqual(jan.next, R.next);
+  /* Le titre dit l’année du mois qui vient : « Janvier 2027 » vu en décembre 2026 comme en janvier 2027. */
+  assert.equal(R.nextYear, 2027); assert.equal(jan.nextYear, 2027);
+});
+
+test('pays : l’outre-mer compte avec la France (le nom affiché ne change pas)', () => {
+  /* Carnet chargé : Maroc, France, Martinique, Espagne, Guadeloupe → 3 pays, et 4 avec le Portugal ; jamais 5. */
+  const far = [
+    { id: 'stpierre', name: 'Épaves de la rade de Saint-Pierre', country: 'Martinique', sports: ['plongee'] },
+    { id: 'malendure', name: 'Malendure', country: 'Guadeloupe', sports: ['plongee'] },
+    { id: 'reunion', name: 'Saint-Leu', country: 'La Réunion', sports: ['surf'] },
+    { id: 'peniche', name: 'Peniche', country: 'Portugal', sports: ['surf'] },
+  ];
+  const book = [...BOOK, S2('stpierre', 6, 2), S2('malendure', 6, 9)], spots = [...SPOTS, ...far];
+  function S2(id, m, d) { return { spot: far.find(s => s.id === id).name, date: 'x', act: 'plongee', ts: at(2026, m, d), id }; }
+  const R = M.stats({ year: 2026, now: NOW, sessions: book, spots });
+  assert.ok(R.countries.includes('Martinique') && R.countries.includes('Guadeloupe'), 'les noms restent ceux du carnet');
+  assert.equal(R.countryCount, 3);
+  assert.equal(M.stats({ year: 2026, now: NOW, sessions: [...book, S2('reunion', 7, 1), S2('peniche', 7, 3)], spots }).countryCount, 4);
+  assert.deepEqual(['Martinique', 'La Réunion', 'Polynésie française', 'Nouvelle-Calédonie', 'Saint-Barthélemy', 'Maroc'].map(M.nation), ['France', 'France', 'France', 'France', 'France', 'Maroc']);
+  /* L’écran et l’image partagée comptent le même nombre. */
+  assert.match(read('annee.js'), /S\.countryCount\?\[S\.countryCount,/); assert.match(read('annee.js'), /const cells=CELLS\(S\)/);
 });
 
 test('sessions sans date complète : pas comptées, et leur nombre est connu pour le dire', () => {
@@ -362,7 +383,9 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /more=S\.sportTotal-shown\.reduce\(\(n,x\)=>n\+x\.count,0\),none=S\.total-S\.sportTotal;/);
   assert.match(js, /name:tr\('Autres sports'\),count:more/); assert.match(js, /name:tr\('Sans sport noté'\),count:none/);
   /* Jury n° 6 : teintes pleines de la charte (pétrole à 100, 60 et 30 % vers le crème), « Autres » en hachures fines, pastilles rondes. */
-  assert.match(css, /\.oy-s1\{background:color-mix\(in srgb,var\(--t-acc-ink\) 60%,var\(--t-cream\)\)\}\.oy-s2\{background:color-mix\(in srgb,var\(--t-acc-ink\) 30%,var\(--t-cream\)\)\}/);
+  /* Légende des sports : trois teintes franches (3:1 au moins sur le jaune), un filet crème entre les parts, « Autres » hachuré. */
+  assert.match(css, /\.oy-s1\{background:color-mix\(in srgb,var\(--t-alert\) 88%,var\(--t-ink\)\)\}\.oy-s2\{background:color-mix\(in srgb,var\(--t-bright\) 75%,var\(--t-acc-ink\)\)\}/);
+  assert.match(css, /\.oy-split i\+i\{border-left:2px solid var\(--t-cream\)\}/);
   assert.match(css, /\.oy-s3\{background:repeating-linear-gradient\(135deg,var\(--t-acc-ink\) 0 1\.5px,var\(--t-cream\) 1\.5px 4\.5px\)\}/);
   assert.doesNotMatch(css, /\.oy-s\d\{[^}]*(--t-acc\)|background:none)/, 'jamais mêlé au jaune, jamais une case vide');
   assert.match(css, /\.oy-legend i\{width:14px;height:14px;border-radius:50%;/);
@@ -371,7 +394,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(css, /\.oy-big\.oy-big-xl\{font-size:clamp\(34px,/);
   assert.match(css, /\.oy-big\.oy-wrap\{line-height:1;/);
   /* Image : légendes « Sport de l’année » et « Spot de l’année », crédit en bas à droite de la photo, site en pied. */
-  assert.match(js, /legend\(tr\('Sport de l’année'\),L,w\)/); assert.match(js, /legend\(tr\('Spot de l’année'\),spotX,/);
+  assert.match(js, /legend\(tr\('Sport de l’année'\),L,w,CAP\)/); assert.match(js, /legend\(tr\('Spot de l’année'\),spotX,/);
   /* Jury n° 5 : le spot calé sur la 2e colonne des chiffres, une troisième mention vraie (mois le plus actif, sinon jours à
      l’eau) dans le tiers droit, le crédit en bas à gauche de la photo (loin de Poulpy), l’adresse alignée à gauche. */
   assert.match(js, /col=\(W-2\*L\)\/3,X=k=>L\+k\*col,spotX=X\(sport\?1:0\)/);
@@ -382,9 +405,12 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /c\.fillText\(SITE,L,H-72\)/); assert.match(js, /const line=fit\(c,credit,W-2\*L-siteW-48\);c\.fillText\(line,W-L,H-72\)/);
   assert.doesNotMatch(js, /TOP-22|H-40/); assert.doesNotMatch(js, /textAlign='center'/);
   assert.match(js, /replace\(\/\\s\+from\\s\+\.\+\$\/i,''\)/);
-  assert.match(js, /c\.fillStyle=deep;sheet\(c,L-36,TOP\+412,W-2\*L\+72,196,28\);/); assert.match(js, /c\.fillStyle=acc;c\.font=font\(800,120,IMPACT\);c\.fillText\(nb\(n\),x,TOP\+526\)/);
-  assert.match(js, /tryFit\(spot,w,2\)\|\|tryFit\(short,w,3\)/);
-  assert.match(js, /sheet\(c,x\+4,VAL-29,36,34,7\)/);
+  /* Le bandeau des chiffres s’arrête 44 px après le dernier chiffre : plus de grand vide pétrole à droite. */
+  assert.match(js, /bandR=cells\.length\?Math\.min\(W-L\+36,X\(cells\.length-1\)\+cellW\[cells\.length-1\]\+44\):W-L\+36;/);
+  assert.match(js, /c\.fillStyle=deep;sheet\(c,L-36,TOP\+412,bandR-\(L-36\),196,28\);/); assert.match(js, /c\.fillStyle=acc;c\.font=font\(800,120,IMPACT\);c\.fillText\(nb\(n\),x,TOP\+526\)/);
+  assert.match(js, /r=tryFit\(spot,w,TWO\.slice\(0,3\)\)\|\|tryFit\(short,w,TWO\)/);
+  assert.match(js, /if\(more\)\{if\(sport\)\{thirdX=L;stack=true;\}else thirdX=null;\}/, 'nom long : le mois passe sous le sport');
+  assert.match(js, /sheet\(c,x\+4,V-29,36,34,7\)/);
   assert.match(js, /const alt=posterAlt\(S,thirdX!==null\)/, 'le texte de remplacement dit ce que l’image montre, ni plus ni moins');
   /* Les boutons ronds : au clavier seulement (le focus donné par autofocus ne les fait pas apparaître au doigt). */
   assert.match(css, /\.oy-kbd \.oy-prev:focus-visible,\.oy-kbd \.oy-next:focus-visible\{opacity:1/);
@@ -404,10 +430,14 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Égalités : au-delà de trois noms, le nombre des autres est dit. Un mois vide n’a qu’un trait, et n’est pas lu. */
   assert.match(js, /tr\(others>1\?'À égalité avec \{0\} et \{1\} autres\.':'À égalité avec \{0\} et \{1\} autre\.',named,others\)/);
   assert.match(js, /const spokenMonths=months=>months\.map\(\(n,m\)=>n\?monthName\(m\)\+' '\+n:''\)\.filter\(Boolean\)/);
-  assert.match(js, /--h:\$\{n\?Math\.max\(\.1,n\/max\)\.toFixed\(3\):0\}/); assert.match(css, /\.oy-months \.none i\{height:2px/);
+  assert.match(js, /--h:\$\{n\?Math\.max\(\.1,n\/max\)\.toFixed\(3\):0\}/); assert.match(css, /\.oy-months \.none i\{height:3px;border-radius:2px;background:color-mix\(in srgb,var\(--t-on-main\) 65%,transparent\)\}/);
   /* Ce qui ressemble à un lien en est un : le spot du mois ouvre sa fiche, une ligne de voyage ouvre ce voyage. */
   assert.match(js, /<button type="button" class="oy-where oy-in" data-oy="spot" data-id="\$\{esc\(where\.id\)\}">/);
-  assert.match(js, /<button type="button" data-oy="trip" data-id="\$\{esc\(t\.id\)\}">/);
+  /* Voyages : rien n’est un lien sur une photo ; un seul bouton, en bas, ouvre l’onglet Voyages. */
+  assert.match(js, /return `<li class="oy-in">\$\{pic\}<span><b translate="no">\$\{esc\(t\.name\)\}<\/b><small>\$\{esc\(info\)\}<\/small><\/span><\/li>`;/);
+  assert.match(js, /<button type="button" class="oy-link oy-in" data-oy="alltrips">\$\{esc\(tr\('Ouvrir mes voyages'\)\)\}\$\{CHEV\}<\/button>/);
+  assert.match(js, /<button type="button" class="oy-link oy-in" data-oy="favs">\$\{esc\(tr\('Voir mes favoris'\)\)\}\$\{CHEV\}<\/button>/);
+  assert.match(js, /<p class="oy-rest oy-in">\$\{esc\(tr\('et \{0\} autres favoris aussi dans leur bonne période',rest\)\)\}<\/p>/);
   assert.match(js, /if\(a==='trip'\)\{const id=b\.dataset\.id;leave\('trip'\);close\(\(\)=>\{try\{window\.OceanTrips\.openTrip\(id\);\}catch\(_\)\{\}\}\);\}/);
   assert.match(trips, /openTrip:id=>\{if\(!active\(\)\.some\(t=>t\.id===id\)\)return;[^}]*window\.OceanNavigation\?\.begin\(\);selected=id;/, 'ouvert depuis la liste (le bilan), le voyage a son entrée d’historique : le Retour ramène à la liste');
   /* Couverture : tout toucher avance. Reprise à la même carte dans le quart d’heure, en mémoire seulement. */
@@ -442,19 +472,20 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Jury n° 5 : à l’ouverture, le voile est opaque d’emblée (le dialogue ne passe plus en fondu) ; la photo de la bannière grandit
      jusqu’à la couverture, transform seulement, l’image contre-déformée (jamais étirée) ; la feuille monte du bas. */
   assert.doesNotMatch(css, /\.oy\.opening\{animation/);
-  assert.match(css, /\.oy\.opening \.oy-card\.on>\.oy-body\{animation:oy-rise /);
+  assert.match(css, /\.oy\.opening:not\(\.flying\) \.oy-card\.on\.first>\.oy-body\{animation:oy-rise /);
   assert.match(js, /const from=!still\(\)&&at<=0\?launch\(R\):null;/); assert.match(js, /outer\.push\(\{offset:t,transform:`translate\(/); assert.match(js, /inner\.push\(\{offset:t,transform:`translate\(/);
   assert.match(js, /im\.dataset\.id!==R\.back\.cover\)return null;/, 'seulement si la bannière montre bien la photo de la couverture');
-  assert.match(css, /@media \(min-width:760px\)\{[^]*\.oy\{background:color-mix\(in srgb,var\(--t-deep\) 94%,transparent\)\}/, 'grand écran : la page ne se lit plus derrière la carte');
+  assert.match(css, /@media \(min-width:760px\)\{[^]*\.oy-veil\{background:color-mix\(in srgb,var\(--t-deep\) 94%,transparent\)\}/, 'grand écran : la page ne se lit plus derrière la carte');
   assert.match(css, /\.oy\.closing\{animation:oy-shut \.18s /); assert.match(js, /if\(still\(\)\)\{shut\(\);return;\}/);
   assert.match(css, /body\.reduce-motion \.oy \*,body\.reduce-motion \.oy-entry \*,body\.reduce-motion \.oy\{animation:none!important/);
-  assert.match(css, /\.oy-card\.on \.oy-split\{animation:oy-wide \.45s \.2s /);
+  assert.match(css, /\.oy-card\.on \.oy-split\{animation:oy-wide \.4s \.18s /);
   assert.match(css, /@media \(hover:hover\) and \(pointer:fine\)\{\.oy-entry:hover>img\{transform:scale\(1\.04\)\}\}/);
   assert.doesNotMatch(css, /(^|\n)\.oy-entry:hover>img/);
   /* Graphique des mois : le bloc ne bouge pas ; les barres poussent une fois la carte arrivée, chaque chiffre en fondu au bout de sa barre. */
   assert.match(js, /<div class="oy-months" role="img"/);
-  assert.match(css, /\.oy-card\.on \.oy-months i\{animation:oy-grow \.45s [^}]*animation-delay:calc\(\.42s \+ var\(--d\)\*20ms\)\}/);
-  assert.match(css, /\.oy-card\.on \.oy-months b\{animation:oy-open \.2s linear both;animation-delay:calc\(\.82s \+ var\(--d\)\*20ms\)\}/);
+  /* Tout est posé avant 0,9 s : décembre (d = 11) finit à 0,26 + 0,11 + 0,36 = 0,73 s, son chiffre à 0,62 + 0,11 + 0,1 = 0,83 s. */
+  assert.match(css, /\.oy-card\.on \.oy-months i\{animation:oy-grow \.36s [^}]*animation-delay:calc\(\.26s \+ var\(--d\)\*10ms\)\}/);
+  assert.match(css, /\.oy-card\.on \.oy-months b\{animation:oy-open \.1s linear both;animation-delay:calc\(\.62s \+ var\(--d\)\*10ms\)\}/);
   /* L’image : le sport et le spot en deux mentions, jamais une seule ligne qui les associe. */
   assert.doesNotMatch(js, /posterLine/); assert.match(js, /const posterFacts=S=>\[/);
   /* Jury n° 5. Pictos des sports en vecteurs (nets à 300 px), sur la carte comme sur l’image ; plus de picto en pixels sur l’image. */
@@ -462,7 +493,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /\$\{picto\(id\)\|\|/); assert.match(js, /drawPicto\(c,S\.sports\[0\]\.id,/); assert.doesNotMatch(js, /get\(S\.sports\[0\]\?'assets/);
   /* « et 8 autres » en texte, pas une pastille jaune ; « Surf en janvier · Espagne » ; égalités de la légende jamais coupées. */
   assert.match(js, /esc\(tr\(more>1\?'et \{0\} autres':'et \{0\} autre',nb\(more\)\)\)/); assert.doesNotMatch(css, /\.oy-more\{[^}]*--t-acc\)/);
-  assert.match(js, /tr\('\{0\} en \{1\}',sportName\(season\(n\)\),m\)/);
+  assert.match(js, /\[sportName\(season\(n\)\),n\.spot\.country\?tr\(n\.spot\.country\):''\]/, 'sous la tuile : « Surf · Maroc »');
   assert.match(js, /shown=S\.sports\.slice\(0,S\.sportShown\|\|3\)/);
   /* Quatre voyages ou quatre favoris : tous montrés ; le lien n’existe qu’à partir de deux cachés. */
   assert.match(js, /shown=S\.trips\.slice\(0,M\.shown\(S\.trips\.length\)\)/); assert.match(js, /shown=list\.slice\(0,M\.shown\(list\.length\)\)/);
@@ -474,16 +505,15 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /mosaic=tiles\.length>=2,solo=!mosaic&&!photo\(back\.numbers,960\)/); assert.match(js, /<div class="oy-body\$\{solo\?' oy-solo':''\}">/);
   assert.match(css, /\.oy-mosaic\.oy-n2\{grid-template-rows:minmax\(0,1fr\)\}/);
   assert.match(css, /\.oy-c-numbers:has\(\.oy-solo\) \.oy-bg\{display:none\}/); assert.match(css, /\.oy-c-numbers \.oy-body\.oy-solo\{flex:1 1 auto;max-height:none;margin-top:0;justify-content:center;/);
-  /* Voyages sans grande photo : chaque voyage devient une tuile photo qui remplit la carte depuis le haut (pas de bloc centré sur un vide). */
-  assert.match(css, /\.oy-c-trips \.oy-flat ul\{flex:1 1 0;/); assert.match(css, /\.oy-c-trips \.oy-flat li\{position:relative;flex:1 1 0;min-height:76px;display:flex;/);
-  /* Jury n° 6 : sur une tuile (voyage, favori), la photo fait avancer le bilan ; seule la bande du nom, avec sa flèche, est un
-     bouton (52 px de haut au moins). Les favoris sur deux lignes, sans « · » ; un nom trop long coupé au mot, sans espace avant « … ». */
-  assert.match(js, /return flat\?`<li class="oy-in">\$\{pic\}<button type="button" data-oy="trip"/);
-  assert.match(js, /`<div class="oy-tile">\$\{[^`]*`<img [^`]*`:''\}<button type="button" data-oy="spot"/);
-  assert.match(css, /\.oy-tiles button\{[^}]*min-height:52px/); assert.match(css, /\.oy-c-trips \.oy-flat ul li button\{[^}]*min-height:52px/);
-  assert.match(css, /\.oy-tiles small>span\{display:block;/); assert.doesNotMatch(js, /join\('\\u00a0· '\)\)\}<\/small>/);
-  // La flèche à droite du nom, les deux lignes du dessous sur toute la largeur (« Surfing in January » entier en demi-tuile).
-  assert.match(css, /\.oy-tiles button>span\{display:contents\}/); assert.match(css, /\.oy-tiles small\{grid-area:2\/1\/3\/3;/);
+  /* Voyages sans grande photo : des cartes postales sur la crème (photo, puis le nom à côté, jamais sur la photo : aucun voile),
+     une ou deux en grand ; les favoris, eux, en tuiles photo sur le pétrole (pas la même forme). */
+  assert.match(css, /\.oy-c-trips \.oy-flat ul\{flex:1 1 0;/); assert.match(css, /\.oy-c-trips \.oy-flat li img,\.oy-c-trips \.oy-flat li \.oy-noimg\{width:auto;height:auto;flex:0 0 40%;/);
+  assert.match(css, /\.oy-c-trips \.oy-flat ul\.oy-wide li\{flex-direction:column;/); assert.match(js, /wide=flat&&shown\.length<=2/);
+  /* Jury n° 8 : aucune flèche ni pastille sur une photo, la toucher fait avancer ; le voile des favoris ne couvre que la bande
+     du nom ; sous le nom, « Surf · Maroc » sur une ligne. */
+  assert.match(js, /`<div class="oy-tile">\$\{[^`]*`<img [^`]*`:''\}<p class="oy-cap">/); assert.doesNotMatch(js, /<button type="button" data-oy="(trip|spot)"/);
+  assert.match(css, /\.oy-tile::after\{content:'';position:absolute;inset:auto 0 0 0;height:92px;/);
+  assert.match(css, /\.oy-tiles small\{display:block;[^}]*white-space:nowrap\}/);
   assert.match(js, /b\.textContent=w\.join\(' '\)\.replace\(\/\[\\s,;:·–—-\]\+\$\/,''\)\+'…'/);
   /* Petit téléphone : le titre des voyages en tuiles ne saute pas ; les dates du spot en texte simple ; dates à la britannique. */
   assert.match(css, /\.oy-c-share \.oy-body,\.oy-c-trips \.oy-body\.oy-flat\{padding-top:calc\(env\(safe-area-inset-top,0px\) \+ 66px\)\}/);
@@ -494,24 +524,34 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /name=glue\(bare\(p\.name,p\.country\)\)/);
   /* Mouvement : la feuille monte de 35 % au rythme de la photo ; Poulpy opaque dès le premier quart ; la barre et la croix
      changent de couleur d’un coup au milieu du glissement ; la carte d’avant reste dessous tant que la quittée arrive. */
-  assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,35%,0\)\}/); assert.match(css, /\.oy\.opening \.oy-card\.on>\.oy-body\{animation:oy-rise \.35s cubic-bezier\(\.33,1,\.68,1\) both\}/);
+  assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,35%,0\)\}/); assert.match(css, /\.oy\.opening:not\(\.flying\) \.oy-card\.on\.first>\.oy-body\{animation:oy-rise \.35s cubic-bezier\(\.33,1,\.68,1\) both\}/);
   assert.match(css, /@keyframes oy-perch\{0%\{opacity:0;transform:translate3d\(0,12px,0\)\}25%\{opacity:1\}/); assert.match(css, /\.oy-card\.on \.oy-poulpy\{animation:oy-perch /);
-  assert.match(css, /\.oy-close\{[^}]*transition:background-color 0s \.21s,color 0s \.21s\}/); assert.doesNotMatch(css, /background-color \.3s/);
+  /* Barre et croix dessinées dans chaque carte : elles glissent avec elle, jamais de couleur d’emprunt sur la carte jaune. */
+  assert.match(js, /const chrome=\(list,k\)=>`<div class="oy-chrome" aria-hidden="true"><div class="oy-bars">/);
+  assert.match(css, /\.oy-close\{[^}]*background:none;color:transparent;/); assert.doesNotMatch(css, /background-color \.3s/);
+  assert.match(css, /\.oy-c-sport \.oy-bars i\{background:color-mix\(in srgb,var\(--t-cream\) 55%,transparent\)\}/);
+  /* Carte jaune sous le voile : 0,3 au plus. Ouverture : la photo du vol décodée avant la première image (100 ms au plus). */
+  assert.match(js, /const dimMax=c=>c&&c\.dataset\.card==='sport'\?\.3:\.5;/);
+  assert.match(js, /Promise\.race\(\[typeof im\.decode==='function'\?im\.decode\(\):Promise\.resolve\(\),new Promise\(r=>setTimeout\(r,100\)\)\]\)/);
+  /* Fermeture : le fond devient translucide pendant le geste ; la feuille rentre dans la bannière quand elle est visible. */
+  assert.match(js, /function shrink\(B\)\{/); assert.match(css, /\.oy-veil\{position:fixed;inset:0;background:var\(--t-scrim\);opacity:var\(--veil,1\)\}/);
   assert.match(css, /\.oy-card\.oy-hold\{visibility:visible;z-index:0\}/); assert.match(js, /keep=moving&&open&&!on&&!isOld&&\(c\.classList\.contains\('was'\)\|\|c\.classList\.contains\('oy-hold'\)\)/);
   assert.match(css, /\.oy-c-numbers \.oy-bg\{max-height:54%\}/); assert.match(css, /\.oy-c-numbers \.oy-bg\+\.oy-body:not\(\.oy-solo\)\{flex:1 0 auto;justify-content:center\}/);
   assert.doesNotMatch(css, /\.oy-bg\+\.oy-body[ >{]/, 'les règles de la photo seule ne touchent pas les chiffres sans photo (solo)');
   assert.doesNotMatch(css, /\.oy-flat\{justify-content:center\}|oy-body\.oy-flat\{justify-content:center\}/);
-  assert.match(js, /\(flat\?`<img src="\$\{esc\(photo\(thumb\(t\),960\)\)\}"\$\{srcset\(thumb\(t\)\)\}/, 'tuile en grand : la photo en grand');
+  assert.match(js, /wide\?`<img src="\$\{esc\(photo\(id,960\)\)\}"\$\{srcset\(id\)\}/, 'carte postale en grand : la photo en grand');
   /* Chiffres : la largeur du nombre final est réservée d’avance. */
   assert.match(js, /<b style="--w:\$\{String\(nb\(n\)\)\.length\}ch">/); assert.match(css, /\.oy-figs b\{display:grid;justify-items:start;min-width:var\(--w,0\);/);
   /* Grand écran : « Clique pour continuer ». Noms des sports propres au bilan, cohérents en anglais. Tournures du jury. */
   const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
   assert.deepEqual(['Surf', 'Kitesurf', 'Plongée', 'Windsurf', 'Paddle'].map(k => en[k + ' (bilan de l’année)']), ['Surfing', 'Kitesurfing', 'Diving', 'Windsurfing', 'Paddleboarding']);
-  assert.equal(es['Ton carnet {0}'], 'Tu diario {0}'); assert.equal(es['À l’eau {0} mois sur 12.'], '{0} de 12 meses en el agua.');
+  assert.equal(es['Ton carnet {0}'], 'Tu bitácora {0}'); assert.equal(es['Le plus souvent : {0}'], 'Sobre todo en {0}');
+  assert.equal(en['{0} jour de voyage'], '{0} day of travel'); assert.equal(en['{0} jours de voyage'], '{0} days of travel');
+  assert.equal(es['Voir mes favoris'], 'Ver mis favoritos'); assert.equal(en['et {0} autres favoris aussi dans leur bonne période'], 'and {0} more favourites in their best season too'); assert.equal(es['À l’eau {0} mois sur 12.'], '{0} de 12 meses en el agua.');
   assert.equal(en['L’image contient seulement ce que tu vois ici.'], 'The image contains only what you see here.');
   assert.equal(en['Clique pour continuer'], 'Click to continue');
   for (const d of [en, es]) for (const k of ['Clique pour continuer', 'et {0} autres', '{0} en {1}', 'Mois le plus actif', 'Jours à l’eau']) assert.ok(d[k], k);
-  assert.ok(!/\b(su|usted)\b/i.test(['Tu diario {0}', 'Haz clic para continuar'].map(k => es[k] || k).join(' ')));
+  assert.ok(!/\b(su|usted)\b/i.test(['Tu bitácora {0}', 'Haz clic para continuar'].map(k => es[k] || k).join(' ')));
   /* Les mots techniques (polices, nom de marque) ne passent pas par la traduction. */
   assert.ok(!/'[^']*(Barlow Condensed|Figtree)[^']*'/.test(js), 'les polices viennent des jetons --impact et --body');
 });

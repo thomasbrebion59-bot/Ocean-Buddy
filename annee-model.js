@@ -13,6 +13,11 @@
     return {open:false,year:m===0?y-1:y};
   }
   const short=name=>String(name||'').split(' — ')[0].trim();
+  /* Le nombre de pays compte les départements et collectivités d’outre-mer avec la France (décision du 15 déc. 2026) ;
+     les noms montrés, eux, ne changent pas (« Martinique » reste écrit). */
+  const OVERSEAS=new Set(['martinique','guadeloupe','guyane','guyane-francaise','la-reunion','reunion','mayotte','polynesie-francaise','nouvelle-caledonie','saint-martin','saint-barthelemy']);
+  const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[\s\u2011-]+/g,'-');
+  const nation=country=>OVERSEAS.has(fold(country))?'France':String(country||'');
   const km=(a,b)=>{const r=Math.PI/180,dLat=(b.lat-a.lat)*r,dLon=(b.lon-a.lon)*r,x=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
   const point=s=>{const c=s&&s.coords;if(!c)return null;const lat=Number(c.lat),lon=Number(c.lon??c.lng);return Number.isFinite(lat)&&Number.isFinite(lon)?{lat,lon}:null;};
   /* Suites de mois consécutifs (0 à 11) où il y a eu au moins une session : [[0,3],[7,8]]. Pas de boucle sur décembre-janvier :
@@ -48,6 +53,7 @@
     const placeList=[...places.values()].sort(rank).map(p=>({id:p.id,name:p.name,country:p.country,count:p.count,months:p.months,dates:p.dates.sort((a,b)=>a-b),runs:runs(p.months),sport:[...p.sports].sort((a,b)=>b[1]-a[1])[0]?.[0]||null}));
     const sportList=[...sports].map(([id,count])=>({id,count})).sort((a,b)=>b.count-a.count||(a.id<b.id?-1:1));
     const countryList=[...countries].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).map(([name])=>name);
+    const countryCount=new Set(countryList.map(nation)).size;
     const max=Math.max(...months),bestMonth=max>0?months.indexOf(max):null,ties=max>0?months.filter(n=>n===max).length:0;
     /* Voyages de l’année : datés, commencés dans l’année et déjà commencés aujourd’hui ; jamais l’exemple ni les archivés.
        Un voyage daté est un plan, pas un départ : il ne compte (carte, jours, kilomètres) que si au moins une session a
@@ -72,6 +78,8 @@
     /* La suite : les favoris qui sont dans leur meilleure période le mois qui vient. En janvier (fin de la fenêtre du
        bilan), c’est janvier lui-même : la carte parle de maintenant, pas de février. */
     const nextMonth=today.getMonth()===0?0:(today.getMonth()+1)%12,next=[];
+    /* L’année de ce mois-là : janvier qui suit décembre est l’année d’après (« Janvier 2027 », jamais un mois passé). */
+    const nextYear=today.getFullYear()+(today.getMonth()===11&&nextMonth===0?1:0);
     /* sport : le premier sport du spot dans sa meilleure période ce mois-là ; sports : tous ceux qui le sont (la photo du
        spot peut en montrer un autre, annee.js choisit alors celui-là). */
     if(table)for(const id of favs){
@@ -92,8 +100,8 @@
     const inBest=bestMonth===null||ties>1?[]:placeList.filter(p=>p.months[bestMonth]>0).sort((a,b)=>b.months[bestMonth]-a.months[bestMonth]);
     const monthSpot=inBest[0]&&inBest[0].months[bestMonth]>=2&&(!inBest[1]||inBest[0].months[bestMonth]>inBest[1].months[bestMonth])?{id:inBest[0].id,name:inBest[0].name,count:inBest[0].months[bestMonth]}:null;
     return {year,total,undated,days:days.size,first,last,months,activeMonths:months.filter(Boolean).length,bestMonth,bestCount:max>0?max:0,bestShared:ties>1,
-      places:placeList,countries:countryList,sports:sportList,sportTotal,sportShown,sportTies,topSpot:top,spotTies,monthSpot,
-      trips:tripList,tripKm:Math.round(tripKm),tripDays,nextMonth,next,
+      places:placeList,countries:countryList,countryCount,sports:sportList,sportTotal,sportShown,sportTies,topSpot:top,spotTies,monthSpot,
+      trips:tripList,tripKm:Math.round(tripKm),tripDays,nextMonth,nextYear,next,
       enough:total>=MIN_SESSIONS||tripList.length>0};
   }
   /* Les cartes à montrer, dans l’ordre. Une carte n’existe que si elle a quelque chose de vrai à dire. */
@@ -175,5 +183,5 @@
     for(const k of Object.keys(out))if(out[k]===undefined)delete out[k];
     return out;
   }
-  return {MIN_SESSIONS,VIVID,season,stats,cards,backdrops,runs,shown};
+  return {MIN_SESSIONS,VIVID,season,stats,cards,backdrops,runs,shown,nation};
 });
