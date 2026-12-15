@@ -8,6 +8,9 @@ export const AGE_RELATION = 18; // signer, profil visible, tribus, mise en relat
 export const VERROU_AGE_MS = 365 * 86_400_000; // un « non » est verrouillé 12 mois (levée : lever_age, par le fondateur)
 export const REGLES_AGE = "2027-01"; // à partir de cette version des règles, la question d'âge fait partie de l'acceptation
 export const BANNI_DUREE_MS = 3 * 365 * 86_400_000; // empreinte d'un e-mail banni gardée 3 ans
+// Preuves sous scellé (GENS-CONTRAT.md § 3.6) : 12 mois après le dernier signalement ou blocage. Partagé par src/personnes.js
+// et src/qui-y-va.js (qui ne s'importent pas l'un l'autre dans ce sens).
+export const SCELLE_MS = 365 * 86_400_000;
 export const DELAI_TRAITEMENT = "48 h";
 /** Délai de traitement annoncé (réglage DELAI_TRAITEMENT : « 48 h », « 3 jours »… ; illisible : 48 h). */
 export function delaiTraitement(env) {

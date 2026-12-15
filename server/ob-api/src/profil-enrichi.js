@@ -9,7 +9,7 @@
 //     profil_enrichi_ferme) et absents des lectures ; « tous » et « personne » restent réglables pour les champs qui existaient ;
 //   - un champ caché est ABSENT de la réponse (pas null) ; un champ jamais réglé vaut « personne » (nouveau profil privé) ;
 //   - consentement champ par champ : un niveau ne se règle qu'en nommant le champ, jamais « * » ni « tout d'un coup » ;
-//   - « contacts » vaut « personne » tant que les contacts n'existent pas (lot c) ;
+//   - « contacts » : seulement les personnes avec qui un contact est ouvert (lot c, src/qui-y-va.js) ;
 //   - jamais de date d'ajout d'un pays ni de date de consentement chez les autres : seulement dans l'export de la personne ;
 //   - jamais d'âge, de genre, de photo, de ville, de distance ni de texte libre (G4, G9).
 import LIEUX from "./lieux-index.js";
@@ -67,21 +67,24 @@ function niveauChoisi(vis, champ, ouvert) {
   if (!ouvert && NIVEAUX_OUVERTS.includes(v)) return "personne";
   return v;
 }
-/** Niveau servi aux autres : « contacts » vaut « personne » au lot (b), aucun contact n'existe encore (§ 4.2). */
+/**
+ * Niveau servi aux autres. « contacts » (lot c) : seulement les personnes avec qui un contact est ouvert (§ 6) ; c'est
+ * l'appelant qui le sait (`vu`), jamais ce module.
+ */
 export function niveauDe(vis, champ, ouvert) {
-  const v = niveauChoisi(vis, champ, ouvert);
-  return v === "contacts" ? "personne" : v;
+  return niveauChoisi(vis, champ, ouvert);
 }
 /**
  * « Ce lecteur voit-il ce champ ? » pour GET /profil. `vu` : « tous » (sans compte, ou lecteur qui n'est pas un membre de
- * 18 ans et plus) ou « membres ». Sans la migration 0010 (`vis` null) : règle d'avant, passeport public, rien de nouveau.
+ * 18 ans et plus), « membres », ou « contacts » (un contact est ouvert entre eux : il voit aussi le niveau « membres »).
+ * Sans la migration 0010 (`vis` null) : règle d'avant, passeport public, rien de nouveau.
  */
 export function visiblePour(vis, vu, ouvert) {
   return (champ) => {
     if (!vis) return CHAMPS_ANCIENS.includes(champ);
     if (CHAMPS_NOUVEAUX.includes(champ) && !ouvert) return false;
     const n = niveauDe(vis, champ, ouvert);
-    return n === "tous" || (n === "membres" && vu === "membres");
+    return n === "tous" || (n === "membres" && (vu === "membres" || vu === "contacts")) || (n === "contacts" && vu === "contacts");
   };
 }
 /** Carte des niveaux pour la personne elle-même (GET /profil/moi) : sans les champs nouveaux quand le service est fermé. */

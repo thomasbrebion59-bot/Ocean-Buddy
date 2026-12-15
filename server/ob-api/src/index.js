@@ -35,6 +35,7 @@ import { routesMotifs, instructionsSuppressionMotifs, exportMotifs, motifsNuit }
 import { envoyerMail, mailIdentitesEchec, nettoyerTexte } from "./notify.js";
 import { tablesGens, empreinteBanni, BANNI_DUREE_MS } from "./age.js";
 import { routesPersonnes, suppressionDifferee, personnesNuit } from "./personnes.js";
+import { routesQuiYVa, quiYVaNuit, personneDeCarte, personneDeDemande, instructionsBlocage, instructionsFermerRelations, contactOuvert, departsPourContact } from "./qui-y-va.js";
 export { Guard } from "./guard.js";
 
 const M = Model;
@@ -536,7 +537,7 @@ async function exportData(ctx) {
     // « Ils y étaient » : profil public, retours, photos (sans les fichiers), mercis, signalements, auteurs masqués.
     retours: await exportRetours(ctx.env.DB, u.sub),
     // Étape 2 : questions, réponses, pépites (avec position, sans les fichiers), demandes, alertes, tribus (sans les autres membres).
-    communaute: await exportCommunaute(ctx.env.DB, u.sub),
+    communaute: await exportCommunaute(ctx.env.DB, u.sub, ctx.now()),
     // DSA : exposés des décisions qui me visent, et suivi de mes signalements (null sans la migration 0006).
     moderation: await exportMotifs(ctx.env.DB, u.sub),
   };
@@ -595,6 +596,8 @@ const COMMUNAUTE = {
   mercisPepitesRecus,
   tribusOuvertes: (env) => configCommunaute(env).tribus,
   auteurContenu,
+  // « Qui y va ? » (lot c, src/qui-y-va.js) : bloquer par une carte ou une demande, réponse « non » à l'âge, niveau « contacts ».
+  quiYVa: { personneDeCarte, personneDeDemande, instructionsBlocage, instructionsFermerRelations, contactOuvert, departsPourContact },
 };
 const OUTILS = { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket, emailBanni, marquerBanni,
   // Gardien du spot recalculé après un « Merci » ou une décision sur un contenu des gens (src/apports.js).
@@ -632,6 +635,8 @@ const ROUTES = {
   ...routesMotifs({ ...OUTILS, nettoyerTexte }),
   // Signaler une personne (GENS-CONTRAT.md § 3.3) : compte obligatoire, jamais public.
   ...routesPersonnes(OUTILS),
+  // « Qui y va ? » et demandes de contact à double accord (GENS-CONTRAT.md § 5, § 6) : fermés par défaut.
+  ...routesQuiYVa(OUTILS),
   // Verdicts de tous les spots (src/verdicts.js, VERDICTS-CONTRAT.md) : lecture seule, sans compte, fermé par défaut (VERDICTS_OUVERTS).
   ...routesVerdicts({ json, HttpError }),
 };
@@ -766,6 +771,7 @@ export function createWorker(overrides = {}) {
     await communauteNuit(env, deps, logEvent);
     await motifsNuit(env, deps, logEvent);
     await personnesNuit(env, deps, logEvent);
+    await quiYVaNuit(env, deps, logEvent);
     let idp;
     try {
       idp = readConfig(env, new URL(env.OB_ENV === "local" ? "http://localhost/" : "https://oceanbuddy.app/"), deps).idp;

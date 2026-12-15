@@ -15,6 +15,7 @@ import { fileApports, aModererApports, tablesApports, relectureDe, indexEtabliss
 import { filtrerConseil } from "./retours-filtre.js";
 import { filePropositions, aModererPropositions, deciderProposition, tablesPropositions, N_RE } from "./propositions.js";
 import { filePersonnes, aModererPersonnes, deciderPersonne } from "./personnes.js";
+import { fileQuiYVa, aModererQuiYVa, deciderQuiYVa } from "./qui-y-va.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c"), M_RE = idRe("m");
@@ -46,7 +47,7 @@ export async function aModererCommunaute(db) {
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM alertes_locales WHERE ouvert = 1 AND cible_type = 'spot'))
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1 AND cible_type NOT IN ('personne','depart','demande'))) AS n`,
   ).first();
-  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db)) + (await aModererPersonnes(db)) + (await aContester(db));
+  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db)) + (await aModererPersonnes(db)) + (await aModererQuiYVa(db)) + (await aContester(db));
 }
 
 /** Listes ajoutées à GET /moderation. ctx : index des établissements (relecture « commerce »). */
@@ -100,6 +101,8 @@ export async function fileCommunaute(db, ctx) {
     locaux: locaux.map((x) => ({ cibleType: x.cible_type, cible: x.cible_id, spot: x.cible_type === "spot" ? x.cible_id : x.pepite_spot, nombre: x.nombre, creeLe: x.cree_le })),
     // Personnes signalées (GENS-CONTRAT.md § 3.3), urgentes d'abord ; décisions contestées (§ 3.5), à réexaminer.
     personnes: await filePersonnes(db, ctx?.now?.()),
+    // « Qui y va ? » (lot c) : demandes en relecture (message libre) et preuves sous scellé (§ 3.6), lues par le fondateur seul.
+    quiYVa: await fileQuiYVa(db, ctx?.now?.() ?? Date.now()),
     contestations: await fileContestations(db),
     signalementsContenus: sig.map((s) => ({ cibleType: s.cible_type, cible: s.cible_id, motif: s.motif, precision: s.precision, avecCompte: s.avec_compte === 1, creeLe: s.cree_le,
       ...(s.motif === "illegal" ? { explication: s.explication, bonneFoi: !!s.bonne_foi_le } : {}),
@@ -167,6 +170,9 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent, 
   // Sécurité de la personne : âge, mise en relation, signaleur abusif, bannissement (src/personnes.js).
   const pers = await deciderPersonne(ctx, body, { json, HttpError, logEvent, bucket });
   if (pers) return pers;
+  // « Qui y va ? » : publier ou rejeter une demande en relecture, signaler aux autorités (src/qui-y-va.js).
+  const qui = await deciderQuiYVa(ctx, body, { json, HttpError, logEvent });
+  if (qui) return qui;
   // « Proposer un spot » : ses deux décisions et sa liste de motifs à elle (src/propositions.js).
   const prop = await deciderProposition(ctx, body, { json, HttpError, logEvent });
   if (prop) return prop;

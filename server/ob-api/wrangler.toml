@@ -85,6 +85,14 @@ QUI_Y_VA_OUVERT = "0"
 CONTACTS_OUVERTS = "0"
 # Réglage : message libre des demandes de contact fermé ("1" l'ouvre, avec relecture obligatoire du fondateur).
 CONTACTS_TEXTE_LIBRE = "0"
+# Version des conseils de sécurité à accepter avant d'envoyer ou d'accepter une demande de contact (src/qui-y-va.js).
+CONSEILS_VERSION = "2027-01"
+# « Qui y va ? » : en dessous de QUI_Y_VA_SEUIL personnes, aucune carte ni aucun chiffre (illisible ou moins de 3 : 3) ;
+# fenêtre de visibilité d'un départ, en jours avant le 1er de son mois (7 à 60, sinon 30) ; budgets globaux par jour.
+QUI_Y_VA_SEUIL = "3"
+QUI_Y_VA_FENETRE_JOURS = "30"
+DEPARTS_BUDGET_JOUR = "200"
+CONTACTS_BUDGET_JOUR = "50"
 # Sécurité de la personne (§ 3.3) : alertes e-mail « Un signalement urgent attend » par jour au plus (sans texte ni pseudo),
 # et délai de traitement annoncé dans l'accusé de réception d'un signalement de personne.
 ALERTES_BUDGET_JOUR = "10"

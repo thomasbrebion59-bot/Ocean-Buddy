@@ -655,6 +655,13 @@ export function routesRetours(t) {
       const v = await db.prepare(`SELECT p.user_id, p.pseudo, ${sqlMajeur(gens)} AS majeur FROM profils_publics p WHERE p.pseudo_cle = ?1 AND p.restreint_le IS NULL`)
         .bind(body.pseudo.toLowerCase()).first();
       r = v && v.majeur === 1 ? { id: null, user_id: v.user_id, signe: 1, pseudo: v.pseudo, majeur: 1 } : null;
+    } else if (co?.quiYVa && (typeof body.carte === "string" || typeof body.demande === "string")) {
+      // Bloquer depuis une carte de « Qui y va ? » ou une demande reçue ou envoyée (lot c) : la personne n'est jamais nommée.
+      // Même clé « bloc|<sub> » qu'un pseudo : blocage réciproque, demandes fermées et scellées (§ 3.2, § 3.6).
+      const c = typeof body.carte === "string"
+        ? await co.quiYVa.personneDeCarte(ctx, { hmac }, body.carte, u.sub)
+        : await co.quiYVa.personneDeDemande(db, body.demande, u.sub);
+      r = c ? { id: null, user_id: c.user_id, signe: 1, pseudo: "-", majeur: 1 } : null;
     } else if (co && ["question", "reponse", "pepite", "apport"].some((k) => typeof body[k] === "string")) {
       // Masquer l'auteur d'une question, d'une réponse ou d'une pépite : mêmes clés de masque que les retours, et seulement
       // un contenu que cette personne voit.
@@ -668,7 +675,12 @@ export function routesRetours(t) {
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM blocages WHERE user_id = ?1").bind(u.sub).first();
     if (n >= 500) throw new HttpError(413, "trop_de_blocages");
     const cle = await cleMasque(ctx, r.user_id, cleSigne(r), r.id);
-    await db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, cle, ctx.now()).run();
+    // Bloquer une personne (clé « bloc|<sub> ») : ce qui la relie à « Qui y va ? » est fermé, retiré des vues et mis sous scellé.
+    const relations = cle === (await hmac(ctx, `bloc|${r.user_id}`)) && co?.quiYVa ? await co.quiYVa.instructionsBlocage(db, u.sub, r.user_id, ctx.now()) : [];
+    await db.batch([
+      db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, cle, ctx.now()),
+      ...relations,
+    ]);
     return blocagesLire(ctx);
   }
 
@@ -908,6 +920,8 @@ export function routesRetours(t) {
       ).bind(u.sub, pseudo, cle, JSON.stringify(activites), niveau, cfg.regles, now, fondateur));
     }
     if (age) stmts.push(db.prepare("UPDATE profils_publics SET majeur_confirme_le = ?2, mineur_declare_le = ?3 WHERE user_id = ?1").bind(u.sub, age.majeur, age.mineur));
+    // Réponse « non » (§ 3.1, point 1) : départs effacés, demandes et contacts fermés, retirés des vues et scellés (lot c).
+    if (age && !age.majeur && co?.quiYVa) stmts.push(...(await co.quiYVa.instructionsFermerRelations(db, u.sub, now)));
     // Noms de colonnes fixes (src/profil-enrichi.js, lireEnrichi), jamais tirés du corps.
     const cols = Object.entries(enrichi?.colonnes ?? {});
     if (cols.length) stmts.push(db.prepare(`UPDATE profils_publics SET ${cols.map(([c], i) => `${c} = ?${i + 2}`).join(", ")} WHERE user_id = ?1`).bind(u.sub, ...cols.map(([, v]) => v)));
@@ -947,6 +961,8 @@ export function routesRetours(t) {
       if (moi && !moi.restreint_le && estMajeur(moi)) vu = "membres";
     }
     if (vu === "membres") await limit(ctx, "profil-membres", lecteur.sub, [[LECTURES_MEMBRES_JOUR, DAY]]);
+    // Niveau « contacts » (§ 4.2, lot c) : un contact est ouvert entre eux (et les demandes de contact sont ouvertes).
+    if (vu === "membres" && lecteur.sub !== p.user_id && co?.quiYVa && (await surCommunaute((c) => c.quiYVa.contactOuvert(ctx.env, db, lecteur.sub, p.user_id), false))) vu = "contacts";
     const voit = visiblePour(enr.tables ? lireVisibilite(p.visibilite) : null, vu, enr.ouvert);
     const out = { pseudo: p.pseudo, fondateur: p.fondateur === 1, ...(p.verifie === undefined ? {} : { verifie: p.verifie === 1 }) };
     // Gardien : vrai ou faux, jamais la liste de ses spots (G4, § 4.2 : elle révélerait le spot habituel d'un local). La
@@ -957,6 +973,8 @@ export function routesRetours(t) {
     if (voit("niveau")) out.niveau = p.niveau;
     const nouveaux = enr.ouvert ? champsNouveaux(p) : {};
     for (const k of ["paysFaits", "interets", "langues"]) if (voit(k)) out[k] = nouveaux[k];
+    // Départs (§ 4.1) : à ses contacts seulement, lieu large, mois et quinzaine ; jamais un jour.
+    if (vu === "contacts" && voit("departs")) out.departs = await surCommunaute((c) => c.quiYVa.departsPourContact(db, p.user_id, now), []);
     if (voit("passeport")) {
       // Plus aucune liste de spots chez les autres (§ 4.2, G4) : elle révélait le spot habituel d'un local.
       const tot = await db.prepare(

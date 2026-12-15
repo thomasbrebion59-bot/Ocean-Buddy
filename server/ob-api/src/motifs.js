@@ -67,6 +67,7 @@ function texteDecision(decision, type, spots, origine = null) {
     case "signaleur_abusif": return "Tes signalements « semble avoir moins de 18 ans » et « rencontre » ne déclenchent plus de mesure automatique.";
     case "bannissement": return "Ton compte est banni : tu ne peux plus publier ni être mis en relation, et ton adresse e-mail ne peut plus ouvrir un nouveau compte.";
     case "levee_bannissement": return "Le bannissement de ton compte est levé.";
+    case "demande_rejetee": return "Ta demande de contact n’a pas été transmise : son message ne respecte pas les règles de la communauté.";
     default: return "Une décision de modération te concerne.";
   }
 }
@@ -96,6 +97,7 @@ function portee(decision, type, motif) {
     case "signaleur_abusif": return "Tes signalements restent lus par Thomas ; ton compte ne change pas.";
     case "bannissement": return "Tout ton compte est concerné. Tu peux encore te connecter pour lire cet exposé, le contester, exporter tes données et supprimer ton compte. L’empreinte de ton adresse e-mail (jamais l’adresse elle-même) est gardée 3 ans.";
     case "retablissement_relation": case "levee_bannissement": return "La mesure précédente prend fin.";
+    case "demande_rejetee": return "Seule cette demande est concernée : l’autre personne ne l’a jamais vue et ton moyen de contact est effacé. Ton compte ne change pas.";
     case "decision_maintenue": return "La décision d’origine reste en vigueur, avec la même portée. Ta contestation est close.";
     default: return "";
   }
@@ -509,9 +511,12 @@ export async function motifsNuit(env, deps, logEvent) {
     const seuil = now - DUREE_MOTIFS_MS;
     // Apports aux fiches : seulement si la migration 0007 est appliquée (sinon la table n'existe pas et le lot échouerait).
     const apports = !!(await db.prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'apports_spots'").first());
+    // Départs et demandes de contact (migration 0011, lot c) : un signalement dont la cible a disparu est clos pour son auteur.
+    const quiYVa = !!(await db.prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'demandes_contact'").first());
     await db.batch([
       parti("retour", "retours"), parti("question", "questions_spots"), parti("reponse", "reponses_questions"), parti("pepite", "pepites"), parti("tribu", "tribus"),
       ...(apports ? [parti("apport", "apports_spots")] : []),
+      ...(quiYVa ? [parti("depart", "departs"), parti("demande", "demandes_contact")] : []),
       // L'exposé d'une restriction encore en cours est gardé : la personne peut en demander le réexamen à tout moment.
       db.prepare(`DELETE FROM decisions_motifs WHERE cree_le < ?1 AND NOT (decision = 'restriction'
         AND EXISTS (SELECT 1 FROM profils_publics p WHERE p.user_id = decisions_motifs.user_id AND p.restreint_le IS NOT NULL))`).bind(seuil),
