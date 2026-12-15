@@ -322,7 +322,7 @@ test('html : ligne .ui-cond (vent, houle, eau, pictogrammes de la fiche) puis li
   assert.match(h, /stroke-width="1\.6"/);
   for (const n of ['Vent', 'Houle', 'Eau']) assert.ok(h.includes(`aria-label="${n}"`), n);
   /* Libellés. */
-  const label = (v, day, slot) => V.html(Object.assign({}, e, { verdict: v, day: day || 'today', slot: slot === undefined ? null : slot }));
+  const label = (v, day, slot) => V.html(Object.assign({}, e, { verdict: v, day: day || 'today', slot: slot === undefined ? null : slot, h: undefined }));
   assert.match(label('possible', 'today', '14 h à 16 h'), /<p class="ui-verdict" data-v="possible"><b>Possible<\/b><span>14 h à 16 h<\/span><\/p>$/);
   assert.match(label('non'), /<p class="ui-verdict" data-v="non"><b>Pas aujourd’hui<\/b><\/p>$/);
   assert.match(label('bon', 'tomorrow', '9 h à 12 h'), /<b>Bon pour toi<\/b><span>Demain 9 h à 12 h<\/span>/);
@@ -402,7 +402,7 @@ test('next : journée « non », le meilleur créneau de demain, même calcul qu
   const w = weather(), m = marine({ wave: (h, i) => (i < 24 ? 3 : 1) });
   const e = V.compute(s, rec(w, m), o, at(10));
   assert.deepEqual([e.verdict, e.slot, e.day], ['non', null, 'today'], 'verdict, slot et day ne changent pas : la journée reste « non »');
-  assert.deepEqual(e.next, { verdict: 'bon', slot: '7 h à 21 h', day: 'tomorrow' });
+  assert.deepEqual(e.next, { verdict: 'bon', slot: '7 h à 21 h', h: [7, 21], day: 'tomorrow' });
   /* Même calcul, fait à la main avec les fonctions de la fiche, sur la date du lendemain. */
   const list = W.hours(w, m, { inland: false }), rule = W.rule('surf', false, 'intermediaire');
   const r = W.bestSlot(list, { act: 'surf', inland: false, level: 'intermediaire', date: iso(24).slice(0, 10), nowIso: null, catalogWind: s.wind });
@@ -441,7 +441,7 @@ test('next : journée « non », le meilleur créneau de demain, même calcul qu
 test('next par forSpots et cached : la même entrée, sans nouvelle demande', async () => {
   const w = world({ marine: { wave: (h, i) => (i < 24 ? 3 : 1) } });
   const e = (await V.forSpots(['surf'])).get('surf');
-  assert.deepEqual(e.next, { verdict: 'bon', slot: '7 h à 21 h', day: 'tomorrow' });
+  assert.deepEqual(e.next, { verdict: 'bon', slot: '7 h à 21 h', h: [7, 21], day: 'tomorrow' });
   const calls = w.calls.length;
   assert.deepEqual(V.cached('surf').next, e.next);
   assert.equal(w.calls.length, calls);

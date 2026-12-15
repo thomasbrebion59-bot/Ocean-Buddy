@@ -408,9 +408,11 @@
     const widthKm=(dist=view.dist)=>kpp(dist)*minSide();
     const distForWidth=km=>1+km/minSide()/KM*H/(2*tanHalf);
     const distForKpp=k=>1+k/KM*H/(2*tanHalf);
-    /* Globe entier : diamètre à 82 % du petit côté (92 % sur téléphone) ; zoom max : environ 600 km de large.
+    /* Globe entier : diamètre à 82 % du petit côté (86 % sur téléphone) ; zoom max : environ 600 km de large.
        fill : part du petit côté, réglable par setFill (Explorer en grand écran, scène bord à bord : 86 %, lot C du 14 déc.). */
-    const FILL=mobile?.92:.82;let fill=FILL,padAnim=0;
+    /* Jury n° 5 : à 92 % sur téléphone, le bord droit passait sous les boutons ronds (position, planète, plus) ; 86 % le
+       garde entier, un peu d’air de chaque côté. */
+    const FILL=mobile?.86:.82;let fill=FILL,padAnim=0;
     const maxDist=()=>Math.sqrt(1+(H/(fill*minSide()*tanHalf))**2);
     const minDist=()=>distForWidth(opts.minWidthKm||600);
     const clampDist=d=>Math.max(minDist(),Math.min(maxDist()*1.35,d));

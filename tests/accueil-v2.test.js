@@ -106,7 +106,9 @@ test('haut (accueil v17) : un vrai lieu en plein cadre ; la date, le salut, le c
   assert.match(feed, /function hero\(\)\{\n    if\(V2\)return topV2\(\);/);
   const top = fn('topV2');
   const at = s => { const i = top.indexOf(s); assert.ok(i >= 0, s); return i; };
-  assert.ok(at('data-ac-slides') < at('data-ac-date') && at('data-ac-date') < at('data-ac-hi') && at('data-ac-hi') < at('data-ac-me') && at('data-ac-me') < at('data-hf-search'));
+  /* Jury n° 5 : l’en-tête d’abord dans l’ordre du clavier, puis les photos. */
+  assert.ok(at('data-hf-search') < at('data-ac-slides'));
+  assert.ok(at('data-ac-date') < at('data-ac-hi') && at('data-ac-hi') < at('data-ac-me') && at('data-ac-me') < at('data-hf-search'));
   assert.match(top, /class="hf-top ac-top ac-hero/, 'le haut garde .hf-top (contrôle du démarrage : premier bloc visible à la levée)');
   assert.match(top, /aria-label="Où veux-tu aller \?"/);
   assert.doesNotMatch(top, /quickRow\(\)|acts\(\)|heroBox\(\)/);
@@ -439,8 +441,9 @@ test('aucun saut : places réservées pour les conditions, les lignes, les pasti
   assert.match(ui, /\.ocean-v2 \.ui-cond \.ui-n\{display:inline-block;text-align:start\}/);
   /* Images : paresseuses et décodées hors du fil principal sous le premier écran ; srcset de l’app. */
   /* Netteté : la largeur utile d’une photo paysage recadrée dans une carte verticale (sa hauteur commande), jamais moins. */
-  /* Revue du 14 déc. : le crédit de la photo en infobulle (creditT), sans changer la place réservée. */
-  assert.match(fn('monthCard'), /<img src="\$\{esc\(p\.thumb\)\}"\$\{sharp\(p,'380px'\)\} alt="" loading="lazy" decoding="async"\$\{creditT\(s\.id\)\}>/);
+  /* Revue du 14 déc. : le crédit de la photo en infobulle (creditT), sans changer la place réservée. Jury n° 5 : l’infobulle
+     est sur la carte, plus sur l’image (le nom lu de la carte commençait par le crédit). */
+  assert.match(fn('monthCard'), /aria-label="[^"]*"\$\{creditT\(s\.id\)\}>\s*<img src="\$\{esc\(p\.thumb\)\}"\$\{sharp\(p,'380px'\)\} alt="" loading="lazy" decoding="async">/);
   assert.match(fn('spotRow'), /decoding="async"\$\{eager\?'':' loading="lazy"'\}/);
 });
 

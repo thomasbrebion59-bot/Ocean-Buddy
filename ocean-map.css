@@ -139,6 +139,9 @@ body.mapfull .app-chrome{visibility:hidden}
 .omini-pop-body b .nm>.nm-sub{font-size:11.5px;font-weight:600}
 .omap-item .omap-lvl{justify-self:start;grid-column:2;height:20px;font-size:10px}
 .omap-item-text{grid-column:2}
+/* Jury n° 5 : pays, sports et niveau sur une ligne qui ne passe à la ligne que si elle ne tient pas (ocean-map.js, item). */
+.omap-item-text small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;white-space:normal}
+.omap-item-text small>.omap-lvl{margin-inline-start:8px}
 .omap-dot{position:absolute;top:52px;inset-inline-start:52px;width:13px;height:13px;border:2.5px solid var(--t-card);border-radius:50%;background:var(--c);box-shadow:0 1px 3px color-mix(in srgb,var(--t-deep) 35%,transparent)}
 .omap-more{margin:10px 8px 4px;font:600 12px var(--body);color:var(--t-ink2);text-align:center}
 .omap-none{padding:26px 16px;text-align:center;font:600 13px/1.5 var(--body);color:var(--t-ink2)}

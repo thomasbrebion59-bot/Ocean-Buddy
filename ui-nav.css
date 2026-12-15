@@ -22,11 +22,15 @@
   .ocean-v2 .nav>button[data-s].active .tab-label,.ocean-v2 .nav>button[aria-current=page] .tab-label{margin-left:0;margin-right:0}
   .ocean-v2 .nav .tab-label{padding:0 2px}
   .ocean-v2 .nav.ob-tab-move>.nav-pill{top:5px;bottom:5px;border-radius:999px;background:color-mix(in srgb,var(--t-main) 9%,transparent)!important;box-shadow:none}
-  @media(max-width:430px){.ocean-v2 .nav{padding:5px!important}.ocean-v2 .nav>button[data-s]{font-size:12px;letter-spacing:0}.ocean-v2 .nav .tab-label{padding:0 2px}}
+  @media(max-width:430px){.ocean-v2 .nav{padding:5px!important}.ocean-v2 .nav>button[data-s]{font-size:13px;letter-spacing:-.1px}.ocean-v2 .nav .tab-label{padding:0 2px}}
   /* Cinq onglets depuis le 3 déc. 2026 (Pays) : sur un téléphone étroit, les libellés gardent leur mot entier, jamais
      « … » (« Voyages », « Countries » en gras à 375 px) : pas d’espace entre les onglets, corps et interlettrage un peu
      réduits. */
-  @media(max-width:400px){.ocean-v2 .nav{gap:0}.ocean-v2 .nav>button[data-s]{font-size:11px;letter-spacing:-.2px}.ocean-v2 .nav .tab-label{padding:0}}
+  /* Jury n° 5 : 11 px seulement sous 360 px (règle du dépôt) ; de 360 à 430 px, 13 px, les mots tiennent entiers. */
+  @media(max-width:400px){.ocean-v2 .nav{gap:0}.ocean-v2 .nav .tab-label{padding:0}}
+  /* De 360 à 374 px, 13 px tiennent avec la place prise au rond de Poulpy et aux marges (règles plus bas, comme sous 360 px). */
+  @media(min-width:360px) and (max-width:374px){.ocean-v2 .nav>button[data-s]{letter-spacing:-.3px}}
+  @media(max-width:359px){.ocean-v2 .nav>button[data-s]{font-size:11px;letter-spacing:-.2px}}
   /* Revue du 14 déc. : jamais sous 11 px. Jury n° 2 (15 déc.) : sous 360 px, les cinq libellés restent (un nouveau venu
      ne devine pas qu’un globe mène aux Pays) ; la place vient des marges de la barre (8 px) et du rond de Poulpy (44 px,
      règles plus bas). Libellés : 194 px en tout pour 242 px de barre utile à 320 px. */
@@ -78,8 +82,10 @@
   html body.ocean-v2 .app-chrome>.app-back{height:44px;min-height:44px;padding:0 16px 0 12px;gap:8px;border:1px solid var(--t-line);border-radius:999px;background:var(--t-card);
     color:var(--t-main);font:700 14px/1 var(--body);box-shadow:0 8px 20px -12px color-mix(in srgb,var(--t-shadow) 55%,transparent)}
   html body.ocean-v2 .app-chrome>.app-back[hidden]{display:none}
-  /* Jury n° 3 : fiche défilée, « Retour » passait sur le titre ; il a maintenant sa bande à lui (fond de page). */
-  html body.ocean-v2.is-scrolled[data-screen=detail] .app-chrome::before{content:"";position:fixed;z-index:-1;top:0;left:var(--sidebar);right:0;height:76px;pointer-events:none;
+  /* Jury n° 3 : fiche défilée, « Retour » passait sur le titre ; il a maintenant sa bande à lui (fond de page). Jury n° 5 :
+     la bande mordait le haut de la photo et le bouton Partager ; elle n’apparaît qu’une fois la photo passée sous elle
+     (fx-past-hero, polish.js), ou sur les pages de la fiche (Sécurité, Préparer…), qui n’ont pas de photo en tête. */
+  html body.ocean-v2.is-scrolled[data-screen=detail]:is(.fx-paged,.fx-past-hero) .app-chrome::before{content:"";position:fixed;z-index:-1;top:0;left:var(--sidebar);right:0;height:76px;pointer-events:none;
     background:color-mix(in srgb,var(--t-page) 94%,transparent);box-shadow:0 10px 18px -16px color-mix(in srgb,var(--t-shadow) 45%,transparent)}
   html body.ocean-v2 .app-chrome>.app-back:hover{background:var(--t-tint);border-color:var(--t-main)}
   /* Le premier bloc d’un écran n’ajoute pas de marge haute (la coque donne déjà 24 px, 72 sous « Retour »). L’accueil garde
@@ -174,9 +180,11 @@ html .ocean-v2 .nav>button[data-s=profile]{display:none!important}
     background:var(--t-card)!important;box-shadow:var(--as-glass-shadow);transition:transform .25s var(--ob-ease-out,cubic-bezier(.22,.8,.3,1))}
   /* Revue du 14 déc. : la tête de Poulpy est réservée au guide (bouton rond de la barre du bas) ; le profil prend l’initiale
      de la personne, sur un rond plein, pour qu’on ne confonde plus les deux pastilles. */
-  html body.ocean-v2 .app-chrome>.chrome-user>.personal-poulpy{display:none}
+  /* Jury n° 5 : le même profil avait deux visages (l’initiale « E » en haut, Poulpy voyageur sur l’écran Profil et dans la
+     barre latérale de l’ordinateur). Le bouton du haut montre le même portrait choisi (poulpy.js, personal-poulpy). */
+  html body.ocean-v2 .app-chrome>.chrome-user>.personal-poulpy{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
   html body.ocean-v2 .app-chrome>.chrome-user>.user-name{display:none}
-  html body.ocean-v2 .app-chrome>.chrome-user>.user-initial{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--t-main);color:var(--t-on-main);font:800 17px/1 var(--body)}
+  html body.ocean-v2 .app-chrome>.chrome-user>.user-initial{display:none}
   html body.ocean-v2:is([data-screen]) .app-chrome>.chrome-sound.on+.mobile-search+.chrome-user{margin-left:8px}
   html body.ocean-v2 .app-chrome>.chrome-user:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
   /* La barre du haut, transparente tant qu’on n’a pas défilé, laisse passer le toucher vers la ligne du titre. */
@@ -194,7 +202,7 @@ html .ocean-v2 .nav>button[data-s=profile]{display:none!important}
 }
 /* Moins de 360 px (jury n° 2) : barre et rond de Poulpy à 8 px des bords, Poulpy en 44 px ; 242 px pour cinq onglets
    de 44 px au moins (cible tactile), chacun avec son libellé entier. */
-@media(max-width:359px){
+@media(max-width:374px){
   .tab-poulpy{right:8px;width:44px;height:44px;bottom:calc(var(--as-tab-bottom) + 9px)}
   .tab-poulpy img{width:38px;height:38px}
   .tab-poulpy i{top:1px;right:1px;width:10px;height:10px}
@@ -402,6 +410,8 @@ html .ocean-v2 .nav>button[data-s=profile]{display:none!important}
 .ocean-v2 .pv-stamp:nth-child(3n+2){rotate:1.5deg}
 .ocean-v2 .pv-stamp:nth-child(3n){rotate:-1deg}
 .ocean-v2 .pv-stamp.is-more{border-style:solid;border-color:var(--ui-hair);color:var(--ui-soft);rotate:none}
+.ocean-v2 .pv-found{margin-inline-start:auto;font:500 13.5px/1.2 var(--body);color:var(--ui-soft);white-space:nowrap}
+.ocean-v2 .pv-found>b{font-weight:800;color:var(--t-ink);font-variant-numeric:tabular-nums}
 .ocean-v2 .pv-stamp.is-todo{border-color:color-mix(in srgb,var(--t-ink) 30%,transparent);color:var(--ui-soft);font-weight:600;rotate:none}
 
 /* Réglages et aide. */

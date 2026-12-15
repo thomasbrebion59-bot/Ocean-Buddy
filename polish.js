@@ -108,6 +108,9 @@
       const y = wrap.scrollTop;
       /* classe écrite seulement quand elle change (avant : à chaque image de défilement) */
       if (document.body.classList.contains('is-scrolled') !== y > 8) document.body.classList.toggle('is-scrolled', y > 8);
+      /* Jury n° 5 : la bande de « Retour » (ui-nav.css) attend que la photo de la fiche soit passée sous elle. */
+      const past = document.body.dataset.screen === 'detail' && (() => { const h = document.getElementById('detailHero'); return !h || !h.offsetParent || h.getBoundingClientRect().bottom < 80; })();
+      if (document.body.classList.contains('fx-past-hero') !== past) document.body.classList.toggle('fx-past-hero', past);
       if (cssParallax || document.body.dataset.screen !== 'detail' || calm()) return;
       const photo = document.getElementById('dHeroPhoto');
       if (photo && y < 900) photo.style.translate = '0 ' + Math.round(y * 0.28) + 'px';
@@ -117,7 +120,7 @@
   window.addEventListener('ocean:navigate', () => {
     const photo = document.getElementById('dHeroPhoto');
     if (photo) photo.style.translate = '';
-    document.body.classList.remove('is-scrolled');
+    document.body.classList.remove('is-scrolled', 'fx-past-hero');
   });
 
   /* ---- Connexion ---- */

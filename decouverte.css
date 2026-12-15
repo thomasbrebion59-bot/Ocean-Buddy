@@ -282,3 +282,30 @@
 .ocean-v2 .dc-pn-other:last-child:nth-child(odd){grid-column:1/-1}
 .ocean-v2 .dc-pn-other>small{font:600 13px/1.25 var(--body);color:var(--t-ink2)}
 .ocean-v2 .dc-pn-other>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 16px/1.2 var(--display);color:var(--t-main)}
+
+/* ---------- Jury n° 5 (15 déc. 2026) : plus aucun titre ni crédit coupé, tuiles de même densité, tampons entiers ----------
+   Grand écran : chaque rangée de cartes de culture prend la hauteur de son contenu (la rangée du haut, au mot court, ne garde
+   plus 60 px vides) ; le mot passe sur trois lignes au plus et la phrase sur six, sans couper un mot. De 1280 à 1439 px,
+   le mot est un peu plus petit. Les titres et les crédits de « Le savais-tu ? » passent à la ligne au lieu d'être coupés. */
+@media(min-width:960px){
+  .ocean-v2 #decouverte .dc-cults{grid-auto-rows:auto}
+  .ocean-v2 #decouverte .dc-cult-t>b{-webkit-line-clamp:3;line-clamp:3}
+  .ocean-v2 #decouverte .dc-cult-d{-webkit-line-clamp:6;line-clamp:6}
+}
+@media(min-width:1280px) and (max-width:1439px){.ocean-v2 #decouverte .dc-cult-t>b{font-size:18px}}
+.ocean-v2 #decouverte .dc-story-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;text-wrap:balance}
+.ocean-v2 #decouverte .dc-credit,.ocean-v2 #decouverte .ac-wind-ph>.ph-credit{white-space:normal;text-wrap:balance;border-radius:12px}
+/* La bande de crédit au survol (ui-v2.css, right:0) ne s'applique pas à ce crédit-ci, toujours visible : il garde sa largeur. */
+.ocean-v2 #decouverte .ac-wind-ph>.ph-credit{right:auto;width:fit-content}
+.ocean-v2 #decouverte .dc-cult-ph>.dc-credit{max-width:min(60%,calc(100% - 24px))}
+/* Tour du monde : des tampons entiers seulement, puis « +N » (decouverte.js, fitTour) qui ouvre le carnet. */
+.ocean-v2 #decouverte .dc-stamp[hidden]{display:none}
+.ocean-v2 #decouverte .dc-more-n{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border-radius:50%;border:2px dashed color-mix(in srgb,var(--t-main) 55%,transparent);
+  background:var(--t-tint);color:var(--t-main);font:800 18px/1 var(--body);font-variant-numeric:tabular-nums}
+.ocean-v2 #decouverte .dc-stamp-more:hover .dc-more-n{background:var(--t-pill)}
+.ocean-v2 #decouverte .dc-stamp-more:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
+/* Jury n° 5 : à 1920 px, la carte du mot du jour (7/12 de la rangée) laissait une large bande vide à droite du mot. Dès
+   1680 px, la rangée se partage à parts égales : le mot occupe sa colonne, la carte du vent gagne de la place. */
+@media(min-width:1680px){
+  .ocean-v2 #decouverte .dc-duo:not(.is-solo){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}

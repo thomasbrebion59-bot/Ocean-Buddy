@@ -128,7 +128,7 @@ test('idées : six affiches, trois thèmes de la maquette puis trois destination
     assert.equal(countries.size, 1, x.short + ' : un seul pays'); assert.equal([...countries][0], x.destination, x.short);
     /* La pastille du sport : pratiqué à chaque étape d’un thème, à la plupart des étapes d’une destination. */
     const n = x.spots.filter(id => spotOf(id).sports.includes(x.sport)).length;
-    assert.ok(x.months || x.sea ? n === 3 : n >= 2, x.short + ' : ' + x.sport + ' à ' + n + ' étapes');
+    assert.ok(ideas.indexOf(x) < 3 ? n === 3 : n >= 2, x.short + ' : ' + x.sport + ' à ' + n + ' étapes');
     assert.ok(x.name && x.place && x.destination);
   }
 });
@@ -146,14 +146,19 @@ test('idées : aucun chiffre inventé (saison de data/seasons.json, mer des norm
     assert.deepEqual(x.sea, [Math.min(...all), Math.max(...all)], x.short);
   }
   assert.ok(warm.sea[0] >= 24, '« Eau chaude » : au moins le seuil « 24 °C et plus » du planificateur, toute l’année');
-  /* Les destinations n’annoncent ni saison ni température : leurs étapes n’ont pas de mois de saison en commun. */
-  for (const x of ideas.slice(3)) { assert.ok(!x.months && !x.sea, x.short); }
+  /* Jury n° 5 : une pastille sur chaque idée. Les destinations n’ont pas de mois de saison commun à leurs trois étapes
+     (data/seasons.json) : elles annoncent la mer, la plus basse et la plus haute des normales mensuelles des étapes. */
+  for (const x of ideas.slice(3)) {
+    assert.ok(!x.months, x.short);
+    const all = x.spots.flatMap(id => lite[id][0]);
+    assert.deepEqual(x.sea, [Math.min(...all), Math.max(...all)], x.short);
+  }
 });
 
 test('repère d’une idée : écrit dans la langue choisie, jamais passé au traducteur de page', () => {
   const run = (lang, tag) => { const c = vm.createContext({ window: { OB_I18N: { lang }, OB_LOCALE: tag }, Intl: vm.runInNewContext('Intl'), Date, String }); vm.runInContext(`${fnSource(src, 'ideaFact')};this.f=ideaFact;`, c); return c.f; };
   const fr = run('fr', 'fr-FR'), en = run('en', 'en'), es = run('es', 'es');
-  assert.equal(fr(ideas[0]), 'Nov. à mars'); assert.equal(fr(ideas[1]), '22 à 29 °C'); assert.equal(fr(ideas[2]), '26 à 29 °C'); assert.equal(fr(ideas[3]), '');
+  assert.equal(fr(ideas[0]), 'Nov. à mars'); assert.equal(fr(ideas[1]), '22 à 29 °C'); assert.equal(fr(ideas[2]), '26 à 29 °C'); assert.equal(fr(ideas[3]), '12 à 22 °C');
   assert.match(en(ideas[0]), /^Nov\s?[–-]\s?Mar$/); assert.equal(en(ideas[2]), '26–29 °C');
   assert.match(es(ideas[0]), /^Nov\.?\s?[–-]\s?mar\.?$/); assert.equal(es(ideas[1]), '22–29 °C');
   assert.match(src, /\$\{fact\?`<span class="tv-idea-fact" translate="no" data-no-i18n>\$\{esc\(fact\)\}<\/span>`:''\}/);
@@ -194,7 +199,9 @@ test('sans voyage : illustration dédiée, en WebP de bonne définition, dans un
 });
 
 test('ordinateur : toute la largeur utile, voyages en colonnes, carte vide partagée entre l’illustration et l’invitation', () => {
-  const wide = css.slice(css.indexOf('@media(min-width:960px){\n  .ocean-v2 .tv{max-width:1180px}'));
+  /* Jury n° 5 : plus de plafond à 1180 px (Voyages prend la largeur des autres pages). */
+  assert.doesNotMatch(css, /\.ocean-v2 \.tv\{max-width:1180px\}/);
+  const wide = css.slice(css.indexOf('@media(min-width:960px){\n  /* Jury n° 5 : plus de plafond à 1180 px'));
   assert.ok(wide.length > 100, 'bloc ordinateur de Voyages');
   assert.match(wide, /\.ocean-v2 \.tv-list\{grid-template-columns:repeat\(auto-fill,minmax\(440px,1fr\)\);/);
   assert.match(wide, /\.ocean-v2 \.tv-empty\{grid-template-columns:minmax\(0,1\.35fr\) minmax\(280px,1fr\);/);

@@ -318,7 +318,8 @@ test('passeport plus parlant : terres teintées, halo des spots visités, pays v
   /* Les tampons sont les pays des spots visités, ceux qui font le chiffre « pays » (passport.js). */
   assert.match(js, /countries:d\?d\.countries\.size:0,countryNames:d\?\[\.\.\.d\.countries\]:\[\]/);
   const fn = js.slice(js.indexOf('function renderStamps(m){'), js.indexOf('\n  }', js.indexOf('function renderStamps(m){')));
-  assert.match(fn, /const names=m\.countryNames,sig=names\.join\('\|'\);\s*if\(sig===stampsSig\)return;/, 'rien n’est réécrit si rien n’a changé');
+  /* Jury n° 5 : la signature compte aussi les pays découverts du Tour du monde (même ligne). */
+  assert.match(fn, /const names=m\.countryNames,found=foundText\(\),sig=names\.join\('\|'\)\+'#'\+found;\s*if\(sig===stampsSig\)return;/, 'rien n’est réécrit si rien n’a changé');
   assert.match(fn, /names\.slice\(0,STAMPS\)\.map\(n=>`<span class="pv-stamp">\$\{esc\(n\)\}<\/span>`\)/, 'noms échappés');
   assert.match(fn, /<span class="pv-stamp is-more" translate="no" data-no-i18n>\+\$\{more\}<\/span>/);
   assert.match(fn, /<span class="pv-stamp is-todo">Note ta première session<\/span>/, 'sans pays visité : comment gagner le premier');

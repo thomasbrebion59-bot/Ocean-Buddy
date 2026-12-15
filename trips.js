@@ -22,9 +22,9 @@
     {name:'Surf d’hiver au Maroc',short:'Surf d’hiver',place:'Maroc',destination:'Maroc',sport:'surf',months:[10,2],photo:'mirleft',spots:['anchorpoint','tamraght','mirleft']},
     {name:'Plongée en mer Rouge',short:'Plongée',place:'Mer Rouge',destination:'Égypte',sport:'plongee',sea:[22,29],photo:'dahab',spots:['rasmohammed','dahab','abudabbab']},
     {name:'Eau chaude en Polynésie',short:'Eau chaude',place:'Polynésie',destination:'Polynésie française',sport:'baignade',sea:[26,29],photo:'moorea',spots:['moorea','borabora','maupiti']},
-    {name:'La côte basque, au rythme des vagues',short:'Côte basque',place:'France',destination:'France',sport:'surf',photo:'biarritz',spots:['biarritz','anglet','hossegor']},
-    {name:'Du soleil et des vagues au Portugal',short:'Côte portugaise',place:'Portugal',destination:'Portugal',sport:'surf',photo:'praia_marinha',spots:['ericeira','supertubos','praia_marinha']},
-    {name:'Bali, d’une côte à l’autre',short:'Bali',place:'Indonésie',destination:'Indonésie',sport:'surf',photo:'uluwatu',spots:['uluwatu','padang','keramas']}
+    {name:'La côte basque, au rythme des vagues',short:'Côte basque',place:'France',destination:'France',sport:'surf',sea:[12,22],photo:'biarritz',spots:['biarritz','anglet','hossegor']},
+    {name:'Du soleil et des vagues au Portugal',short:'Côte portugaise',place:'Portugal',destination:'Portugal',sport:'surf',sea:[14,20],photo:'praia_marinha',spots:['ericeira','supertubos','praia_marinha']},
+    {name:'Bali, d’une côte à l’autre',short:'Bali',place:'Indonésie',destination:'Indonésie',sport:'surf',sea:[26,29],photo:'uluwatu',spots:['uluwatu','padang','keramas']}
   ];
   let trips=[],selected=null,view='itinerary',loadError='',tripMap=null,lastFocus=null,pendingSpot=null;
   try{trips=M.load(localStorage,knownIds())}catch(e){loadError='Ton carnet ne peut pas être chargé. Les données existantes sont conservées. Réessaie après avoir rechargé la page.';}

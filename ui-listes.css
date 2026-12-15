@@ -67,7 +67,7 @@
 .ocean-v2 .exl-pills{display:flex;align-items:stretch;gap:8px;min-width:0}
 .ocean-v2 .exl-scroll{display:flex;flex:1;gap:8px;min-width:0;margin:-4px 0 -4px -16px;padding:4px 14px 4px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent)}
 .ocean-v2 .exl-scroll::-webkit-scrollbar{display:none}
-.ocean-v2 .exl-tile{display:inline-grid;justify-items:center;align-content:center;gap:5px;flex:none;min-width:62px;height:60px;padding:0 10px;border:0;border-radius:16px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink);font:700 12.5px/1 var(--body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1),background-color .18s ease,color .18s ease}
+.ocean-v2 .exl-tile{display:inline-grid;justify-items:center;align-content:center;gap:5px;flex:none;min-width:62px;height:60px;padding:0 10px;border:0;border-radius:16px;background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink);font:700 13px/1 var(--body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.2,.7,.3,1),background-color .18s ease,color .18s ease}
 .ocean-v2 .exl-tile b{font-weight:inherit}
 .ocean-v2 .exl-tile .ui-ic{width:22px;height:22px;color:inherit}
 .ocean-v2 .exl-tile .exl-mark{width:23px;height:23px}
@@ -262,7 +262,7 @@
 .ocean-v2 .tv-idea::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 22%,transparent) 0%,transparent 30%,transparent 46%,color-mix(in srgb,var(--t-scrim) 78%,transparent) 100%);pointer-events:none}
 .ocean-v2 .tv-idea-sport{position:absolute;z-index:1;top:8px;left:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--t-card) 92%,transparent);color:var(--t-ink)}
 .ocean-v2 .tv-idea-sport .exl-mark{width:18px;height:18px}
-.ocean-v2 .tv-idea-fact{position:absolute;z-index:1;top:11px;right:8px;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 62%,transparent);color:var(--t-on-main);font:700 12px/1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ocean-v2 .tv-idea-fact{position:absolute;z-index:1;top:11px;right:8px;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:color-mix(in srgb,var(--t-scrim) 62%,transparent);color:var(--t-on-main);font:700 13px/1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ocean-v2 .tv-idea-tx{position:absolute;z-index:1;left:12px;right:10px;bottom:11px;display:grid;gap:3px}
 .ocean-v2 .tv-idea-tx b{font:800 17px/1.12 var(--body);letter-spacing:-.01em;text-wrap:balance}
 .ocean-v2 .tv-idea-tx small{font:600 13px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -285,7 +285,7 @@
 /* Ordinateur : l'écran prend toute la largeur utile. Les voyages se rangent en colonnes d'au moins 440 px, les six idées
    tiennent sur une rangée ; sans voyage, l'illustration et l'invitation se partagent une carte large. */
 @media(min-width:960px){
-  .ocean-v2 .tv{max-width:1180px}
+  /* Jury n° 5 : plus de plafond à 1180 px ; Voyages prend la largeur des autres pages (1440 px, base de l'écran). */
   .ocean-v2 .tv-list{grid-template-columns:repeat(auto-fill,minmax(440px,1fr));align-items:start;gap:16px;margin:0}
   .ocean-v2 .tv-open{grid-template-columns:132px minmax(0,1fr) auto;column-gap:18px;padding:12px 20px 12px 12px}
   .ocean-v2 .tv-bar{max-width:180px}
@@ -296,11 +296,13 @@
   .ocean-v2 .tv-new{width:auto;min-width:320px;margin-top:18px}
   .ocean-v2 .tv-ideas{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:0;padding:0;overflow:visible}
   .ocean-v2 .tv-idea-tx{left:14px;right:12px;bottom:13px}
-  .ocean-v2 .tv-empty{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:32px;row-gap:16px;justify-items:center;max-width:none;margin:0;padding:12px 28px 12px 12px}
+  .ocean-v2 .tv-empty{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:32px;row-gap:16px;justify-items:center;max-width:none;margin:0;padding:12px 28px 12px 12px}
   .ocean-v2 .tv-empty-art{grid-column:1;grid-row:1/-1}
   .ocean-v2 .tv-empty>.tv-steps{grid-column:2;grid-row:2;--tv-round:56px}
   .ocean-v2 .tv-empty>.ui-title{grid-column:2;grid-row:3;font-size:26px}
   .ocean-v2 .tv-empty>.tv-new{grid-column:2;grid-row:4;width:auto;min-width:260px;margin-top:6px}
+  /* « Voir un exemple » sous le bouton (il se plaçait seul dans la première rangée, au-dessus du titre). */
+  .ocean-v2 .tv-empty>.tv-example{grid-column:2;grid-row:5;margin-top:-8px}
 }
 @media(min-width:960px) and (max-width:1199px){.ocean-v2 .tv-ideas{grid-template-columns:repeat(3,minmax(0,1fr))}.ocean-v2 .tv-idea{aspect-ratio:5/4}}
 @media (prefers-reduced-motion:reduce){.ocean-v2 :is(.tv-card,.tv-idea){transition:none}.ocean-v2 :is(.tv-card,.tv-idea):active{transform:none}
@@ -404,6 +406,15 @@
   body.explore-wide .exl-pills>.exl-when::before{content:none}
   body.explore-wide .exl-tile.exl-scope{grid-column:1/-1;height:44px;justify-content:center}
   body.explore-wide .exl-tile.exl-coll{position:relative;left:auto}
+  /* Jury n° 5 : une liste de spots ouverte (région, zone ou recherche : body.exl-spots, ocean-map.js) n’a plus que 3 spots
+     visibles à 840 px de haut ; les tuiles passent sur une seule rangée qui défile (comme au téléphone), la liste gagne
+     environ 140 px. Retour aux régions : la grille revient. */
+  body.explore-wide.exl-spots .exl-pills{display:flex}
+  body.explore-wide.exl-spots .exl-scroll{display:flex;margin:-4px 0 -4px -14px;padding:4px 14px 4px 14px}
+  body.explore-wide.exl-spots .exl-tile{flex:none;min-width:62px;width:auto;height:54px;padding:0 10px}
+  body.explore-wide.exl-spots .exl-tile>b{white-space:nowrap}
+  body.explore-wide.exl-spots .exl-pills>.exl-when{grid-column:auto}
+  body.explore-wide.exl-spots .exl-tile.exl-scope{grid-column:auto;height:54px}
 
   /* Replié : le panneau glisse vers la gauche et s’efface, la pastille apparaît (transform et opacité, 220 ms, seulement
      sur un geste : classe exl-fold-anim posée par explore-list.js). */

@@ -43,6 +43,9 @@
     for (const k of NOW_FIELDS) out[k] = num(n[k]);
     return NOW_FIELDS.some(k => out[k] != null) ? out : null;
   }
+  /* Jury n° 5 : le créneau était gardé déjà écrit (« 7 h à 17 h ») et réaffiché tel quel en anglais. Les heures de début et
+     de fin sont gardées en nombres (h : [7, 17]) ; spot-verdict.js écrit le créneau dans la langue active. */
+  const hours = x => (Array.isArray(x) && x.length === 2 && x.every(n => Number.isInteger(n) && n >= 0 && n <= 24) ? [x[0], x[1]] : null);
   function cleanRec(r) {
     if (!r || typeof r !== 'object') return null;
     const at = num(r.at), now = cleanNow(r.now);
@@ -51,9 +54,10 @@
     const v = r.v;
     if (v && typeof v === 'object' && typeof v.key === 'string' && VERDICTS.includes(v.verdict)) {
       out.v = { key: v.key, verdict: v.verdict, slot: typeof v.slot === 'string' ? v.slot : null, day: v.day === 'tomorrow' ? 'tomorrow' : 'today' };
+      if (hours(v.h)) out.v.h = hours(v.h);
       if (num(v.until) != null && +v.until > 0) out.v.until = +v.until;
       const n = v.next;
-      if (n && typeof n === 'object' && (n.verdict === 'bon' || n.verdict === 'possible') && typeof n.slot === 'string') out.v.next = { verdict: n.verdict, slot: n.slot, day: 'tomorrow' };
+      if (n && typeof n === 'object' && (n.verdict === 'bon' || n.verdict === 'possible') && typeof n.slot === 'string') { out.v.next = { verdict: n.verdict, slot: n.slot, day: 'tomorrow' }; if (hours(n.h)) out.v.next.h = hours(n.h); }
     }
     return out;
   }
@@ -95,6 +99,7 @@
     const rec = { at: entry.at, inland: !!entry.inland, now: entry.now };
     if (VERDICTS.includes(entry.verdict) && typeof key === 'string') {
       rec.v = { key, verdict: entry.verdict, slot: entry.slot || null, day: entry.day === 'tomorrow' ? 'tomorrow' : 'today' };
+      if (hours(entry.h)) rec.v.h = hours(entry.h);
       if (entry.until > 0) rec.v.until = entry.until;
       if (entry.next) rec.v.next = entry.next;
     }
@@ -118,7 +123,7 @@
     /* Créneau déjà terminé (rec.v.until : fin réelle de sa dernière heure) : plus de verdict, les chiffres et l'heure seuls. */
     if (rec.v && rec.v.until > 0 && nowMs >= rec.v.until) return out;
     if (rec.v && rec.v.key === o.key && sameDay(rec.at, nowMs)) {
-      out.verdict = rec.v.verdict; out.slot = rec.v.slot; out.day = rec.v.day;
+      out.verdict = rec.v.verdict; out.slot = rec.v.slot; out.day = rec.v.day; if (rec.v.h) out.h = rec.v.h.slice();
       if (rec.v.next) out.next = Object.assign({}, rec.v.next);
     }
     return out;

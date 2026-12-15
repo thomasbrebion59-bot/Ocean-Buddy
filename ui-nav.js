@@ -206,15 +206,28 @@
      visités (traduits comme partout ailleurs). Sans pays visité, une case en pointillé dit comment gagner le premier. */
   const STAMPS=3;
   let stampsSig=null;
+  /* Jury n° 5 : « 0 pays visité » ici et « 9/118 pays découverts » au Tour du monde semblaient se contredire. Le Passeport
+     montre aussi le compteur du Tour du monde, avec son propre libellé, au bout de la ligne des tampons (même chiffre que
+     Découverte et Pays : cultures.js, tour). */
+  let foundAsked=false;
+  function foundText(){
+    const C=window.OceanCultures,t=C?._view?.tour?.();
+    if(t)return `${t.n}/${t.total}`;
+    if(!foundAsked&&C?.ensure){foundAsked=true;C.ensure().then(()=>{stampsSig=null;renderStamps(lastPass);}).catch(()=>{});}
+    return '';
+  }
+  let lastPass=null;
   function renderStamps(m){
     const host=$('#pvStamps');if(!host)return;
-    const names=m.countryNames,sig=names.join('|');
+    lastPass=m;
+    const names=m.countryNames,found=foundText(),sig=names.join('|')+'#'+found;
     if(sig===stampsSig)return;
     stampsSig=sig;
     const more=names.length-STAMPS;
     host.innerHTML=names.length
       ?names.slice(0,STAMPS).map(n=>`<span class="pv-stamp">${esc(n)}</span>`).join('')+(more>0?`<span class="pv-stamp is-more" translate="no" data-no-i18n>+${more}</span>`:'')
       :`<span class="pv-stamp is-todo">Note ta première session</span>`;
+    if(found)host.insertAdjacentHTML('beforeend',`<span class="pv-found"><b translate="no" data-no-i18n>${esc(found)}</b> <span>pays découverts</span></span>`);
   }
   /* Une fois, quand la carte du passeport entre à l’écran : les chiffres montent et les points se posent. */
   function play(){

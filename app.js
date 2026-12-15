@@ -450,14 +450,22 @@ function exploreSpots(filter=currentFilter,options={}){
   /* Filtres combinables (spot-rank-model.js) : niveaux (plusieurs à la fois), « en saison », « nouveautés ». */
   const SR=typeof SpotRank!=='undefined'?SpotRank:null,fparts=filter&&filter!=='all'?(SR?SR.parseFilter(filter):null):null;
   const fpass=s=>filter==='all'||!filter?true:SR?SR.matchFilter(s,fparts,{inSeason:x=>inSeason(x.id)}):(filter==='new'?s.catalogNew:filter==='season'?inSeason(s.id):s.level===filter);
-  return SPOTS.filter(s=>(!world||world==='all'||SPOT_WORLD[s.id]===world)
+  const hay=s=>searchable(s.name+' '+s.loc+' '+countryOf(s)+' '+spotSports(s).map(id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id).join(' '));
+  const found=SPOTS.filter(s=>(!world||world==='all'||SPOT_WORLD[s.id]===world)
     &&(!country||countryOf(s)===country)
     &&(!sport||spotSports(s).includes(sport))
     &&fpass(s)
     &&(!favorite||favs.has(s.id))
     &&(!withPlan||typeof OceanPlan==='undefined'||OceanPlan.ok(s))
     &&(!coll||!OC||OC.test(coll,s))
-    &&(!search||searchable(s.name+' '+s.loc+' '+countryOf(s)+' '+spotSports(s).map(id=>(typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id).join(' ')).includes(search)));
+    &&(!search||hay(s).includes(search)));
+  /* Jury n° 5 : « Bali » ramenait Balicasag (Philippines) et Mahabalipuram (Inde), trouvés dans un autre mot. Le mot entier
+     d’abord ; à défaut, le début d’un mot (« hoss ») ; à défaut, un morceau de mot. */
+  if(!search||found.length<2)return found;
+  const q=search.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),whole=new RegExp('(^|[^a-z0-9])'+q+'($|[^a-z0-9])'),head=new RegExp('(^|[^a-z0-9])'+q);
+  const words=found.filter(s=>whole.test(hay(s)));if(words.length)return words;
+  const starts=found.filter(s=>head.test(hay(s)));
+  return starts.length?starts:found;
 }
 /* Meilleure saison (data/seasons.json, chargé par home-feed.js) : le spot est-il en saison ce mois-ci ? */
 function inSeason(id){const m=window.OCEAN_SEASONS?.[id];return !!m&&m.includes(new Date().getMonth());}

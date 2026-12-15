@@ -181,6 +181,14 @@
   /* « 10 h à 13 h » : le mot de liaison et « Demain » passent par le dictionnaire (obT), le reste par l'heure de la langue. */
   const obT = s => env.t(s);
   const range = (a, b) => (a === b ? hour(a) : [hour(a), obT('à'), hour(b)].join(' '));
+  /* Jury n° 5 : le créneau s'écrit au moment de l'affichage, dans la langue active (heures gardées en nombres, h). Un relevé
+     gardé avant ce changement n'a que le texte : « 7 h à 17 h » (français ou espagnol) est relu, sinon le texte reste. */
+  function slotText(x) {
+    if (!x) return '';
+    if (Array.isArray(x.h) && x.h.length === 2) return range(x.h[0], x.h[1]);
+    const m = /^(\d{1,2}) h(?: (?:à|a) (\d{1,2}) h)?$/.exec(String(x.slot || '').trim());
+    return m ? range(+m[1], m[2] != null ? +m[2] : +m[1]) : x.slot || '';
+  }
 
   function compute(s, rec, o, nowMs) {
     const danger = dangerOf(s);
@@ -214,7 +222,7 @@
     }
     const x = F.slotSummary(rule, r);
     if (x.status === 'ok') {
-      out.verdict = x.quality === 'good' ? 'bon' : 'possible'; out.slot = range(x.start, x.end); out.day = day;
+      out.verdict = x.quality === 'good' ? 'bon' : 'possible'; out.slot = range(x.start, x.end); out.h = [x.start, x.end]; out.day = day;
       /* Fin réelle du créneau (dernière heure comprise) : un relevé gardé n'en reprend plus le verdict une fois le créneau passé. */
       const end = W.instant ? W.instant(r.end, wx.utc_offset_seconds) : NaN;
       if (Number.isFinite(end)) out.until = end + 36e5;
@@ -225,7 +233,7 @@
       const tomorrow = day === 'today' ? (list.find(q => q.date > today) || {}).date : null;
       if (tomorrow) {
         const y = F.slotSummary(rule, W.bestSlot(list, Object.assign({ date: tomorrow, nowIso: null }, base)));
-        if (y.status === 'ok') out.next = { verdict: y.quality === 'good' ? 'bon' : 'possible', slot: range(y.start, y.end), day: 'tomorrow' };
+        if (y.status === 'ok') out.next = { verdict: y.quality === 'good' ? 'bon' : 'possible', slot: range(y.start, y.end), h: [y.start, y.end], day: 'tomorrow' };
       }
     }
     return out;
@@ -378,10 +386,10 @@
     if (LABEL[e.verdict]) {
       const tomorrow = e.day === 'tomorrow';
       const label = e.verdict === 'non' && tomorrow ? 'Pas demain' : LABEL[e.verdict];
-      const when = e.slot ? (tomorrow ? obT('Demain') + ' ' + e.slot : e.slot) : '';
+      const slot = slotText(e), when = slot ? (tomorrow ? obT('Demain') + ' ' + slot : slot) : '';
       /* Journée sans créneau, mais un créneau demain (entrée.next) : le repère positif, à la couleur de son verdict. */
       const n = e.verdict === 'non' && !tomorrow && e.next && (e.next.verdict === 'bon' || e.next.verdict === 'possible') && e.next.slot ? e.next : null;
-      const next = n ? `<span class="ui-next" data-v="${n.verdict}">${SUNRISE}<span><em>${esc(obT('Demain'))}</em> ${esc(n.slot)}</span></span>` : '';
+      const next = n ? `<span class="ui-next" data-v="${n.verdict}">${SUNRISE}<span><em>${esc(obT('Demain'))}</em> ${esc(slotText(n))}</span></span>` : '';
       h += `<p class="ui-verdict" data-v="${e.verdict}"><b>${label}</b>${when ? `<span>${esc(when)}</span>` : ''}${next}</p>`;
       if (e.kept && e.at > 0 && CM) h += stampLine(e);
     }

@@ -83,7 +83,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-slide-sea>small{grid-column:1/-1;margin-top:4px;font:500 14px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
 .ocean-v2 .ac-slide-acts{display:flex;gap:10px;margin:0}
 .ocean-v2 .ac-slide-acts>span{display:grid;justify-items:center;gap:5px;min-width:52px}
-.ocean-v2 .ac-slide-acts small{font:600 12.5px/1 var(--body);white-space:nowrap;text-shadow:0 1px 3px color-mix(in srgb,var(--t-scrim) 80%,transparent),0 0 10px color-mix(in srgb,var(--t-scrim) 60%,transparent)}
+.ocean-v2 .ac-slide-acts small{font:600 13px/1 var(--body);white-space:nowrap;text-shadow:0 1px 3px color-mix(in srgb,var(--t-scrim) 80%,transparent),0 0 10px color-mix(in srgb,var(--t-scrim) 60%,transparent)}
 .ocean-v2 .ac-slide-acts .ac-act-ic{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 70%,transparent);background:color-mix(in srgb,var(--t-scrim) 45%,transparent);position:relative}
 .ocean-v2 .ac-act-ic{position:relative;display:inline-block;flex:none;width:18px;height:18px}
 .ocean-v2 .ac-act-ic::before{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
@@ -92,7 +92,7 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-go:active{transform:scale(.98)}
 .ocean-v2 .ac-hero .ac-fav{position:relative;inset:auto;flex:none;display:grid;place-items:center;width:54px;height:54px;margin:0;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 48%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 65%,transparent);color:var(--t-on-main);cursor:pointer}
 .ocean-v2 .ac-hero .ac-fav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9}
-.ocean-v2 .ac-credit{justify-self:end;margin:-2px 0 0;font:500 12px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 78%,transparent);text-shadow:0 1px 4px color-mix(in srgb,var(--t-scrim) 60%,transparent)}
+.ocean-v2 .ac-credit{justify-self:end;margin:-2px 0 0;font:500 13px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 78%,transparent);text-shadow:0 1px 4px color-mix(in srgb,var(--t-scrim) 60%,transparent)}
 .ocean-v2 .ac-credit:empty{display:none}
 /* Haut de la photo : posé sur le voile, au-dessus des photos ; seuls ses boutons se touchent (le reste laisse passer le geste). */
 .ocean-v2 .ac-hero-top{position:absolute;z-index:2;left:16px;right:16px;top:calc(var(--as-top,0px) + 12px);pointer-events:none;color:var(--t-on-main);text-shadow:0 1px 8px color-mix(in srgb,var(--t-scrim) 50%,transparent)}
@@ -299,6 +299,8 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-pays-n svg{width:16px;height:16px;color:var(--t-warn)}
 .ocean-v2 .ac-pays-tx{position:absolute;left:16px;right:16px;bottom:14px;display:grid;justify-items:start;gap:3px}
 .ocean-v2 .ac-pays-tx>b{max-width:100%;overflow:hidden;font:800 29px/1.05 var(--display);letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
+/* Jury n° 5 : « République dom… » ; le nom passe sur deux lignes entières, comme sur l’écran Pays. */
+.ocean-v2 .ac-pays:not(.ac-type)>.ac-pays-tx>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;text-wrap:balance;overflow-wrap:normal}
 .ocean-v2 .ac-pays-tx>q{max-width:100%;overflow:hidden;font:italic 500 16px/1.25 var(--body);white-space:nowrap;text-overflow:ellipsis;quotes:none}
 .ocean-v2 .ac-pays-tx>q::before,.ocean-v2 .ac-pays-tx>q::after{content:none}
 .ocean-v2 .ac-pays-tx>small{font:500 14px/1.25 var(--body);color:var(--ui-soft)}
@@ -767,6 +769,21 @@ body.ocean-v2[data-screen="home"].is-offline .app-chrome::after{content:none}
   .ocean-v2 #home .ac-good-cards .ui-spot-name{grid-column:2;grid-row:1;align-self:end;margin:0}
   .ocean-v2 #home .ac-good-cards .ui-spot-sub{grid-column:2;grid-row:2;align-self:start;margin:2px 0 0}
   .ocean-v2 #home .ac-good-cards .ui-live{grid-column:1/-1;grid-row:3;margin-top:10px}
+}
+/* Jury n° 5 : les points de danger toujours en haut à droite de la carte (ils suivaient le nom quand il tenait sur une
+   ligne) ; les noms calés en haut sur les trois cartes ; le relevé collé au bas de la carte (40 px vides sous Las Grutas). */
+@media(min-width:960px){
+  .ocean-v2 #home .ac-good-cards .ui-spot-name>.ui-dots{margin-inline-start:auto}
+}
+@media(min-width:1400px){
+  .ocean-v2 #home .ac-good-cards>.ui-spot{align-content:stretch;grid-template-rows:minmax(0,1fr)}
+  .ocean-v2 #home .ac-good-cards>.ui-spot>div{align-self:stretch;display:flex;flex-direction:column}
+  .ocean-v2 #home .ac-good-cards .ui-live{margin-top:auto}
+}
+@media(min-width:960px) and (max-width:1399px){
+  .ocean-v2 #home .ac-good-cards>.ui-spot{grid-template-rows:auto auto minmax(0,1fr)}
+  .ocean-v2 #home .ac-good-cards .ui-spot-name{align-self:start}
+  .ocean-v2 #home .ac-good-cards .ui-live{align-self:end;margin-top:10px}
 }
 @media(min-width:1400px) and (max-width:1599px){
   .ocean-v2 #home .ac-good-cards>.ui-spot{grid-template-columns:80px minmax(0,1fr)}

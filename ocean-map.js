@@ -978,6 +978,9 @@
     if(!force&&world===worldOn)return;
     const changed=world!==worldOn;worldOn=world;
     wrap.classList.toggle('is-world',world);
+    /* Jury n° 5 : une liste de spots est ouverte (région, zone, recherche) ; en grand écran, les tuiles des sports se
+       rangent sur une seule ligne qui défile (ui-listes.css, body.exl-spots) pour laisser la hauteur à la liste. */
+    document.body.classList.toggle('exl-spots',!world);
     if(changed&&force!==true)updateList();
   }
   let planetData='';
@@ -1029,7 +1032,10 @@
          la vue) et le second clic tombait sur un autre spot. L’ordre est maintenant fixe pour la région : mer d’abord,
          spots avec une vraie photo ensuite (Poulpy dessiné après), puis du plus proche au plus loin du centre de la région. */
       const noPhoto=s=>typeof spotPhotoUrl==='function'&&spotPhotoUrl(s.id,480)?0:1;
-      const center={lon:reg.at[0],lat:reg.at[1]},inside=rows.filter(s=>regionOf(s)?.id===reg.id).map(s=>({s,d:M.distance(COORDS[s.id],center),w:inl(s),f:noPhoto(s)})).sort((a,b)=>a.w-b.w||a.f-b.f||a.d-b.d).map(x=>x.s),n=inside.length;
+      /* Jury n° 5 : l’en-tête annonce « France, Espagne, Portugal » (les pays les plus fournis) ; la liste suit le même ordre
+         (pays du plus fourni au moins fourni), puis mer d’abord, photo, et distance au centre de la région. */
+      const mine=rows.filter(s=>regionOf(s)?.id===reg.id),rank=new Map(M.top(mine.map(countryOf),Infinity).map((c,i)=>[c,i]));
+      const center={lon:reg.at[0],lat:reg.at[1]},inside=mine.map(s=>({s,c:rank.has(countryOf(s))?rank.get(countryOf(s)):1e4,d:M.distance(COORDS[s.id],center),w:inl(s),f:noPhoto(s)})).sort((a,b)=>a.c-b.c||a.w-b.w||a.f-b.f||a.d-b.d).map(x=>x.s),n=inside.length;
       title.innerHTML=`<span>${esc(reg.lab)}</span> · <span>${esc(total(n))}</span>`;
       sub.textContent=n?M.top(inside.map(countryOf),3).map(trCountry).join(', '):'';
       const shown=inside.slice(0,40);
@@ -1058,9 +1064,11 @@
     const lr=list.getBoundingClientRect(),br=b.getBoundingClientRect();
     if(br.top<lr.top)list.scrollTop-=lr.top-br.top+8;else if(br.bottom>lr.bottom)list.scrollTop+=br.bottom-lr.bottom+8;
   }
+  /* Jury n° 5 : le niveau suit le pays et les sports sur la même ligne (elle passe à la ligne seulement s’il le faut) ; un
+     niveau inconnu n’a plus de pastille grise « Niveau à évaluer » : chaque ligne perd 25 à 30 px. */
   function item(s){
     const acts=spotSports(s),lvl=levelOf(s);
-    return `<li><button type="button" class="omap-item${s.id===selected?' is-on':''}" data-spot="${esc(s.id)}"><img src="${esc(photoOf(s))}" alt="" width="56" height="56" loading="lazy" decoding="async"><span class="omap-item-text"><b>${nameHtml(s)}</b><small>${esc(countryOf(s))}${sportsHtml(acts)}</small></span><span class="omap-dot" style="--c:${color(primary(s))}" aria-hidden="true"></span><span class="omap-lvl lvl-${lvl}">${esc(lvlLabel[lvl]||'Niveau à évaluer')}</span></button></li>`;
+    return `<li><button type="button" class="omap-item${s.id===selected?' is-on':''}" data-spot="${esc(s.id)}"><img src="${esc(photoOf(s))}" alt="" width="56" height="56" loading="lazy" decoding="async"><span class="omap-item-text"><b>${nameHtml(s)}</b><small>${esc(countryOf(s))}${sportsHtml(acts)}${lvl&&lvl!=='variable'&&lvlLabel[lvl]?`<span class="omap-lvl lvl-${lvl}">${esc(lvlLabel[lvl])}</span>`:''}</small></span><span class="omap-dot" style="--c:${color(primary(s))}" aria-hidden="true"></span></button></li>`;
   }
   function onPanelClick(e){
     const r=e.target.closest('[data-region]');if(r){zoomRegion(r.dataset.region);return;}

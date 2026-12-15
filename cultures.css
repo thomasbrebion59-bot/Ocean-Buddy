@@ -148,7 +148,7 @@ html.cult-open{overflow:hidden}
 .cult-hero h1{margin:12px 0 6px;font:900 58px/.9 var(--as-condensed);letter-spacing:-.6px;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere;color:var(--t-on-main);
   text-shadow:0 4px 26px color-mix(in srgb,var(--t-shadow) 45%,transparent)}
 .cult-langs{margin:0;font:600 15px/1.4 var(--body);color:color-mix(in srgb,var(--t-on-main) 92%,transparent)}
-.cult-photo-of{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 -12px;padding:0;border:0;background:none;color:color-mix(in srgb,var(--t-on-main) 84%,transparent);font:600 12.5px/1.2 var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cult-photo-of{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 -12px;padding:0;border:0;background:none;color:color-mix(in srgb,var(--t-on-main) 84%,transparent);font:600 13px/1.2 var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .cult-hero .cult-stamp.is-big{position:absolute;z-index:1;top:calc(env(safe-area-inset-top,0px) + 70px);right:18px;color:var(--t-sun);border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 42%,transparent)}
 .cult-body{display:grid;gap:14px;box-sizing:border-box;max-width:720px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom,0px))}
 .cult-body>:first-child{margin-top:16px}
@@ -387,7 +387,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cult-count .cg-ic{width:19px;height:19px;margin:0;color:var(--t-on-main)}
 .cult-langs{font:600 14.5px/1.35 var(--body)}
 /* Crédit de la photo : discret, en bas à droite de la photo (il ouvre la fiche du spot). */
-.cult-hero .cult-photo-of{position:absolute;z-index:1;right:12px;bottom:4px;min-height:32px;margin:0;font:600 11.5px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 80%,transparent)}
+.cult-hero .cult-photo-of{position:absolute;z-index:1;right:12px;bottom:4px;min-height:32px;max-width:calc(100% - 24px);margin:0;font:600 13px/1.25 var(--body);text-align:end;color:color-mix(in srgb,var(--t-on-main) 80%,transparent)}
 .cult-hero .cult-stamp.is-big{--sf:11px;width:76px;height:76px;top:calc(env(safe-area-inset-top,0px) + 64px);right:16px}
 /* Barre Fermer / Partager une fois la photo passée : une bande pleine derrière elle, les titres ne passent plus sous
    les boutons (revue du 29 nov., défaut 12). */
@@ -478,6 +478,8 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 .cg-cult-more{margin-top:28px}
 .cg-cult-h3{margin:0 0 10px;font:700 16px/1.3 var(--body);color:var(--t-ink)}
 .cg-cult-others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* Jury n° 5 : la 5e tuile restait seule à gauche, une case vide à côté ; une tuile seule sur sa ligne prend toute la largeur. */
+.cg-cult-others>:last-child:nth-child(odd){grid-column:1/-1}
 .cg-cult-other{display:grid;align-content:start;gap:3px;min-height:64px;margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--t-tint);box-shadow:inset 0 0 0 1px var(--t-line);text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cg-cult-other>small{font:600 13px/1.25 var(--body);color:var(--t-ink2)}
 .cg-cult-other>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:800 16px/1.2 var(--display);color:var(--t-main)}
@@ -515,7 +517,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   box-shadow:inset 0 0 0 1px var(--ui-hair,color-mix(in srgb,var(--t-ink) 12%,transparent));color:var(--t-ink);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pays-tour img{flex:none;width:38px;height:38px;border-radius:50%;object-fit:cover}
 .pays-tour b{display:block;min-width:4ch;font:800 15px/1.1 var(--body);font-variant-numeric:tabular-nums}
-.pays-tour small{display:block;font:500 12px/1.15 var(--body);color:var(--t-ink2);white-space:nowrap}
+.pays-tour small{display:block;font:500 13px/1.15 var(--body);color:var(--t-ink2);white-space:nowrap}
 .pays-search{display:flex;align-items:center;gap:10px;min-width:0;height:48px;margin:0;padding:0 6px 0 16px;border-radius:999px;background:var(--t-card);
   box-shadow:inset 0 0 0 1px var(--ui-hair,color-mix(in srgb,var(--t-ink) 12%,transparent));color:var(--t-ink);cursor:text}
 .pays-search:focus-within{box-shadow:inset 0 0 0 2px var(--t-main)}
@@ -576,7 +578,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 /* Bonjour entier, jamais coupé par « … » : sur deux lignes s’il le faut. */
 .pays-tx i{font:italic 600 13.5px/1.2 var(--body);opacity:.94;overflow-wrap:normal}
 .pays-n{position:absolute;top:9px;left:9px;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 7px;border-radius:999px;
-  background:color-mix(in srgb,var(--t-scrim) 52%,transparent);color:var(--t-on-main);font:700 12px/1 var(--body);white-space:nowrap;font-variant-numeric:tabular-nums}
+  background:color-mix(in srgb,var(--t-scrim) 52%,transparent);color:var(--t-on-main);font:700 13px/1 var(--body);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pays-n .pays-ic{width:13px;height:13px}
 .pays-card.is-season .pays-n{background:var(--t-cream);color:var(--t-main)}
 .pays-card.is-season .pays-n .pays-ic{color:var(--t-warn)}
@@ -585,9 +587,9 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
 /* Pays visité : un petit tampon rond, droit, dans le coin. */
 .pays-stamp{position:absolute;top:9px;right:8px;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 2px var(--t-cream),0 3px 8px -2px color-mix(in srgb,var(--t-scrim) 45%,transparent)}
 /* Carte étroite : la pastille « 13 en temporada » laisse sa place au tampon. */
-@media(max-width:400px){.pays-body.is-season-mode .pays-n{gap:3px;padding:0 8px 0 6px;font-size:11px}}
+@media(max-width:400px){.pays-body.is-season-mode .pays-n{gap:3px;padding:0 8px 0 6px}}
 @media(max-width:370px){.pays-body.is-season-mode .pays-n{padding:0 7px 0 5px;letter-spacing:-.15px}.pays-stamp{width:24px;height:24px;top:10px;right:7px}}
-@media(max-width:345px){.pays-body.is-season-mode .pays-n{font-size:10px}}
+@media(max-width:345px){.pays-body.is-season-mode .pays-n{letter-spacing:-.3px}}
 .pays-empty{padding-bottom:40px}
 /* Place réservée avant la galerie (première ouverture). */
 .pays-wait{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -668,4 +670,12 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   .pays-tour small{font-size:13px}
   .cult-spot small{font-size:13px}
   .cult-hero .cult-photo-of{font-size:13px}
+}
+
+/* Jury n° 5 (15 déc. 2026) : en grand écran, la fiche pays ne couvre plus la barre latérale ; elle occupe la zone de
+   contenu (feuille non modale, cultures.js, show). */
+@media(min-width:960px){
+  /* « Prochaine escale » sur toute la largeur de la colonne (la moitié droite restait vide). */
+  .cult-sheet .cult-body .cult-next{max-width:none}
+  .cult-sheet.is-side{z-index:150;left:var(--sidebar,0px);width:calc(100% - var(--sidebar,0px));box-shadow:-18px 0 40px -30px color-mix(in srgb,var(--t-shadow) 60%,transparent)}
 }

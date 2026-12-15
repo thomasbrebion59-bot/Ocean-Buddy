@@ -753,8 +753,9 @@
   }
   function topV2(){
     const list=heroSlides();
+    /* Jury n° 5 : l’en-tête (date, salut, Mon sport, recherche) vient avant les photos dans l’ordre du clavier, comme à
+       l’écran (il est posé dessus, z-index 2). */
     return `<section class="hf-top ac-top ac-hero${list.length?'':' is-empty'}" aria-label="Trouve ton spot" data-ac-hero>
-      <div class="ac-slides" role="list" data-ac-slides>${list.map((x,i)=>heroSlide(x,i,list.length)).join('')}</div>
       <div class="ac-hero-top">
         <header class="ac-head ac-in"${rise(0)}>
           <p class="ac-date" data-ac-date data-no-i18n>${esc(dateText())}</p>
@@ -763,6 +764,7 @@
         </header>
         <p class="ac-offline" data-ac-offline role="status"${offlineNow()?'':' hidden'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 19H17a4 4 0 0 0 1.2-7.8 6 6 0 0 0-10.9-1.6A4.6 4.6 0 0 0 7.5 19z"/><path d="m3.5 3.5 17 17"/></svg><span>Hors connexion. Derniers relevés gardés.</span></p>
       </div>
+      <div class="ac-slides" role="list" data-ac-slides>${list.map((x,i)=>heroSlide(x,i,list.length)).join('')}</div>
       ${list.length>1?`<div class="ac-dots" role="group" aria-label="Destinations du mois">${list.map(({s},i)=>`<button type="button" class="ac-dot${i?'':' on'}" data-ac-pick="${i}" aria-label="${esc(shortName(s))}" aria-pressed="${!i}"><i></i></button>`).join('')}</div>`:''}
       ${list.length>1?heroList(list):''}
     </section>`;
@@ -1106,8 +1108,8 @@
   const monthChips=(s,m)=>dataChip(s,'sea',m);
   function monthCard(s,i,m){
     const p=photo(s);if(!p)return '';const a=actOfCard(s);
-    return `<button type="button" class="ac-card ac-in"${rise(i+1)} data-spot="${esc(s.id)}" data-hf-m="${m}" aria-label="${esc(shortName(s))}, ${esc(cName(s.country||''))}">
-      <img src="${esc(p.thumb)}"${sharp(p,'380px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>${creditS(s.id)}
+    return `<button type="button" class="ac-card ac-in"${rise(i+1)} data-spot="${esc(s.id)}" data-hf-m="${m}" aria-label="${esc(shortName(s))}, ${esc(cName(s.country||''))}"${creditT(s.id)}>
+      <img src="${esc(p.thumb)}"${sharp(p,'380px')} alt="" loading="lazy" decoding="async">${creditS(s.id)}
       <span class="ac-card-top"><span class="ac-card-chips" data-ac-chips>${monthChips(s,m)}</span>${a?`<span class="ac-card-act" title="${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}">${actIc(a)}</span>`:''}</span>
       <span class="ac-card-tx"><b translate="no" data-no-i18n>${esc(shortName(s))}</b><small translate="no" data-no-i18n>${esc(cName(s.country||''))}</small></span>
     </button>`;
@@ -1167,8 +1169,8 @@
   function paysCard(r,i){
     const s=spotOf(r.id),p=s&&photo(s);if(!p)return '';
     const t=r.sea!=null?tempParts(r.sea):null,name=cName(r.c);
-    return `<button type="button" class="ac-pays ac-in"${rise(i+1)} data-cult-open="${esc(r.c)}" data-cult-from="home" aria-label="${esc(name)}">
-      <img src="${esc(p.thumb)}"${sharp(p,'360px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>${creditS(s.id)}
+    return `<button type="button" class="ac-pays ac-in"${rise(i+1)} data-cult-open="${esc(r.c)}" data-cult-from="home" aria-label="${esc(name)}"${creditT(s.id)}>
+      <img src="${esc(p.thumb)}"${sharp(p,'360px')} alt="" loading="lazy" decoding="async">${creditS(s.id)}
       <span class="ac-pays-n">${ICO.sun}<span>${esc(`${r.n} spots en saison`)}</span></span>
       <span class="ac-pays-tx"><b translate="no" data-no-i18n>${esc(name)}</b>${r.hello?`<q translate="no" data-no-i18n>${esc(quote(r.hello))}</q>`:''}
         <span class="ac-pays-meta">${t?`<span class="ac-pays-sea">${ICO.sea}${esc(num(t.n))} ${esc(t.u)}</span>`:''}${(r.sports||[]).filter(a=>sportLabel(a)).map(a=>`<span class="ac-pays-act" title="${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}">${actIc(a)}</span>`).join('')}</span></span>
@@ -1203,8 +1205,8 @@
     const hand=list.find(x=>x.id===c.cover&&free(x)),cov=(hand&&photo(hand)?hand:null)||list.find(x=>photo(x)&&free(x))||list.find(x=>photo(x)),p=cov&&photo(cov);if(!p)return '';
     if(seen)seen.add(cov.id);
     const count=`${n} spots`;
-    return `<button type="button" class="ac-pays ac-type ac-in"${rise(i+1)} data-ac-type="${esc(c.id)}">
-      <img src="${esc(p.thumb)}"${sharp(p,TYPE_SIZES)} alt="" loading="lazy" decoding="async"${creditT(cov.id)}>${creditS(cov.id)}
+    return `<button type="button" class="ac-pays ac-type ac-in"${rise(i+1)} data-ac-type="${esc(c.id)}"${creditT(cov.id)}>
+      <img src="${esc(p.thumb)}"${sharp(p,TYPE_SIZES)} alt="" loading="lazy" decoding="async">${creditS(cov.id)}
       <span class="ac-pays-n ac-type-ic"><img src="${esc(c.picto)}" alt="" width="22" height="22" decoding="async"></span>
       <span class="ac-pays-tx"><b>${esc(c.title)}</b><small>${esc(count)}</small></span>
     </button>`;
@@ -1902,4 +1904,48 @@
      guess(root) l’ouvre ; wind() rend la carte de la saison de vent (même tirage du jour que l’accueil). */
   const carnet={word:()=>wordCard(false,{tour:false}),wind:()=>windCard(),watch:root=>watchQuiz(root),guess:root=>openQuiz(root),ready:()=>built};
   window.OceanHomeFeed={refresh:mount,seasonLabel,syncActs,carnet};
+})();
+
+/* ---------- Jury n° 5 (15 déc. 2026) : « Crédits photos » au bas de l’accueil et de Pays ----------
+   Au toucher, les crédits des cartes photo (.ph-credit) ne se voient pas : pas de survol. Un lien au bas de ces deux écrans
+   ouvre une fenêtre qui liste, pour chaque carte photo visible de l’écran, son nom et son crédit (auteur et licence), et
+   renvoie à la page de toutes les photos. Le lien est posé en dernier enfant de l’écran (et y reste après chaque rendu). */
+(() => {
+  'use strict';
+  const doc = window.document; if (!doc) return;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tr = s => (typeof window.obT === 'function' ? window.obT(s) : s) || s;
+  function foot(screen) {
+    let f = screen.querySelector(':scope>.ph-credits-foot');
+    if (!f) { f = doc.createElement('p'); f.className = 'ph-credits-foot'; f.innerHTML = '<button type="button" class="ph-credits-open" data-ph-credits>Crédits photos</button>'; }
+    if (screen.lastElementChild !== f) screen.appendChild(f);
+  }
+  function list(screen) {
+    const seen = new Set(), out = [];
+    screen.querySelectorAll('.ph-credit').forEach(c => {
+      const card = c.closest('button,a,article,.ac-wind') || c.parentElement;
+      if (!card || card.closest('[hidden]') || !card.getClientRects().length) return;
+      const name = (card.querySelector('b')?.textContent || card.getAttribute('aria-label') || '').trim(), who = c.textContent.trim();
+      const key = name + '|' + who; if (!who || seen.has(key)) return; seen.add(key); out.push({ name, who });
+    });
+    return out;
+  }
+  function open(btn) {
+    const screen = btn.closest('.screen'); if (!screen) return;
+    let d = doc.querySelector('.ph-credits-dlg');
+    if (!d) { d = doc.createElement('dialog'); d.className = 'ph-credits-dlg'; d.setAttribute('aria-labelledby', 'phCreditsT'); doc.body.appendChild(d);
+      d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-ph-close]')) d.close(); }); }
+    const rows = list(screen);
+    d.innerHTML = `<h2 id="phCreditsT" tabindex="-1">${esc(tr('Crédits photos'))}</h2><ul>${rows.map(r => `<li>${r.name ? `<b translate="no" data-no-i18n>${esc(r.name)}</b>` : ''}<span translate="no" data-no-i18n>${esc(r.who)}</span></li>`).join('')}</ul>
+      <p><a href="photos.html" target="_blank" rel="noopener">${esc(tr('Toutes les photos'))}</a></p><button type="button" class="ui-btn ph-credits-x" data-ph-close>${esc(tr('Fermer'))}</button>`;
+    d.showModal(); d.scrollTop = 0; d.querySelector('h2')?.focus({ preventScroll: true });
+  }
+  doc.addEventListener('click', e => { const b = e.target.closest?.('[data-ph-credits]'); if (b) open(b); });
+  function watch(id) {
+    const s = doc.getElementById(id); if (!s) return;
+    foot(s);
+    if ('MutationObserver' in window) new MutationObserver(() => foot(s)).observe(s, { childList: true });
+  }
+  const go = () => { watch('home'); watch('pays'); };
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go, { once: true }); else go();
 })();

@@ -269,6 +269,9 @@
     dlg.addEventListener('cancel',e=>{if(closeSub())e.preventDefault();});
     /* Chrome ordinateur : le 3e Échap de suite n'est plus annulable (cancel non annulable) et fermait toute la feuille ; on prend la touche avant. */
     dlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&closeSub()){e.preventDefault();e.stopPropagation();}});
+    /* Feuille non modale (grand écran) : Échap n’envoie pas « cancel » ; un clic hors de la feuille (barre latérale) la ferme. */
+    dlg.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.open&&!dlg.matches(':modal')){e.preventDefault();dlg.close();}});
+    document.addEventListener('click',e=>{if(dlg.open&&!dlg.matches(':modal')&&!dlg.contains(e.target)&&!e.target.closest?.('dialog'))dlg.close();},true);
     $('[data-cult-scroll]',dlg).addEventListener('scroll',()=>{if(!barRaf)barRaf=requestAnimationFrame(syncBar);},{passive:true});
     dlg.addEventListener('close',()=>{closeSub(true);freeze(false);document.documentElement.classList.remove('cult-open');current=null;const o=opener;opener=null;if(o?.isConnected)try{o.focus({preventScroll:true});}catch(_){}});
     dlg.addEventListener('click',e=>{
@@ -286,7 +289,10 @@
     closeSub(true);
     box.innerHTML=html;
     if(label)d.setAttribute('aria-label',label);else d.removeAttribute('aria-label');
-    if(!d.open){try{d.showModal();}catch(_){d.setAttribute('open','');}freezeT=setTimeout(()=>{if(d.open)freeze(true);},reduced()?0:380);}
+    /* Jury n° 5 : en grand écran, la fiche pays s’ouvre dans la zone de contenu, à droite de la barre latérale qui reste
+       visible et utilisable (feuille non modale, cultures.css) ; un clic dans la barre latérale ou Échap la ferme. */
+    const side=!!window.matchMedia?.('(min-width:960px)').matches;d.classList.toggle('is-side',side);
+    if(!d.open){try{if(side)d.show();else d.showModal();}catch(_){d.setAttribute('open','');}freezeT=setTimeout(()=>{if(d.open)freeze(true);},reduced()?0:380);}
     /* Chaque page s’ouvre en haut (la feuille garde sinon la position de la page précédente). */
     box.scrollTop=0;requestAnimationFrame(()=>{box.scrollTop=0;syncBar();});
     document.documentElement.classList.add('cult-open');
@@ -576,6 +582,13 @@
     if(kind==='sport')fillMonths(c);
   }
 
+  /* Jury n° 5 : le crédit du haut de la fiche pays disait seulement le spot (« Photo : Lac du Bourget ») ; il dit aussi
+     l’auteur et la licence de cette photo. */
+  function photoWho(cv){
+    const raw=(cv?.p&&cv.p.author?cv.p:null)||window.OceanPhotos?.lead?.(cv?.s?.id,null)||window.SPOT_PHOTOS?.[cv?.s?.id]||{};
+    const by=String(raw.author||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();
+    return by?[by,raw.license].filter(Boolean).join(', '):'';
+  }
   function pageHTML(c,{fresh=false}={}){
     const e=data?.[c]||{},cv=cover(c),s=read(),list=spotsOf(c),name=local(c);
     const next=M.nextCountry(names(),s,c,new Date()),nv=next&&cover(next);
@@ -591,7 +604,7 @@
           ${list.length?`<p class="cult-count">${cg(CG.pin)}<span>${esc(spotsLabel(list.length))}</span></p>`:''}
           ${e.langs?`<p class="cult-langs"${NT}>${esc(e.langs)}</p>`:''}
         </div>
-        ${cv?`<button type="button" class="cult-photo-of" data-cult-spot="${esc(cv.s.id)}"><span>Photo :</span> <span${NT}>${esc(shortName(cv.s))}</span></button>`:''}
+        ${cv?`<button type="button" class="cult-photo-of" data-cult-spot="${esc(cv.s.id)}"><span>Photo :</span> <span${NT}>${esc(shortName(cv.s))}${photoWho(cv)?` · ${esc(photoWho(cv))}`:''}</span></button>`:''}
         ${s.stamps[c]?stampHTML(c,s.stamps[c],{big:true,fresh}):''}
       </header>
       <div class="cult-body">
@@ -771,8 +784,8 @@
   }
   function paysCard(r,s){
     const c=r.country,cv=coverOf(spotsOf(c)),w=word(c),on=!!s.stamps[c],sp=cv?[]:sportsIn(c);
-    return `<button type="button" class="pays-card${r.season?' is-season':''}${on?' is-on':''}${cv?'':' no-photo'}" data-cult-open="${esc(c)}" data-cult-from="pays" data-pays-key="${esc(searchKey(c))}">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes(cv.p))||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
+    return `<button type="button" class="pays-card${r.season?' is-season':''}${on?' is-on':''}${cv?'':' no-photo'}" data-cult-open="${esc(c)}" data-cult-from="pays" data-pays-key="${esc(searchKey(c))}"${cv?creditT(cv.s.id):''}>
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes(cv.p))||''} alt="" loading="lazy" decoding="async">${creditS(cv.s.id)}`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
       <span class="pays-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}</span>
       <span class="pays-n">${r.season?SUN:PIN}<span class="pays-n-all">${esc(spotsLabel(r.n))}</span>${r.season?`<span class="pays-n-in">${esc(`${r.season} en saison`)}</span><span class="pays-sr">En saison</span>`:''}</span>
       ${on?'<img class="pays-stamp" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span class="pays-sr">Pays tamponné</span>':''}
@@ -784,8 +797,8 @@
     const cv=coverOf(inS,false)||coverOf(spotsOf(c),false),w=word(c);
     const set=new Set();for(const x of inS)for(const a of x.s.sports||[])set.add(a);
     const sp=(typeof SPORTS!=='undefined'?SPORTS.map(x=>x.id):[...set]).filter(a=>set.has(a)).slice(0,4);
-    return `<button type="button" class="pays-big" data-cult-open="${esc(c)}" data-cult-from="pays">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,bigSizes(cv.p))||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:''}
+    return `<button type="button" class="pays-big" data-cult-open="${esc(c)}" data-cult-from="pays"${cv?creditT(cv.s.id):''}>
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,bigSizes(cv.p))||''} alt="" loading="lazy" decoding="async">${creditS(cv.s.id)}`:''}
       <span class="pays-big-n">${SUN}<span>${esc(seasonLabel(r.season))}</span></span>
       <span class="pays-big-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}${sp.length?`<span class="pays-big-sp" role="img" aria-label="${esc(sp.map(sportName).join(', '))}"${NT}>${sp.map(sportMark).join('')}</span>`:''}</span>
     </button>`;

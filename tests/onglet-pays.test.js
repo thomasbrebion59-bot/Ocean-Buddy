@@ -165,7 +165,9 @@ test('mise en page : marges de 16 px, rangée qui défile jusqu’au bord, mouve
   assert.doesNotMatch(block, /animation|rotate\(/, 'aucune animation d’entrée, tampon droit');
   for (const m of block.matchAll(/transition:([^;}]+)/g)) { assert.match(m[1], /^(none|transform )/, m[1]); assert.doesNotMatch(m[1], /\b(all|width|height|top|left|margin|padding)\b/, m[1]); }
   /* Libellés de la barre entiers sur un téléphone étroit (cinq onglets). */
-  assert.match(read('ui-nav.css'), /@media\(max-width:400px\)\{\.ocean-v2 \.nav\{gap:0\}\.ocean-v2 \.nav>button\[data-s\]\{font-size:11px;letter-spacing:-\.2px\}/);
+  /* Jury n° 5 : 11 px seulement sous 360 px. */
+  assert.match(read('ui-nav.css'), /@media\(max-width:400px\)\{\.ocean-v2 \.nav\{gap:0\}/);
+  assert.match(read('ui-nav.css'), /@media\(max-width:359px\)\{\.ocean-v2 \.nav>button\[data-s\]\{font-size:11px;letter-spacing:-\.2px\}/);
 });
 
 test('aide de Poulpy : « où sont les pays ? » mène au nouvel onglet', () => {

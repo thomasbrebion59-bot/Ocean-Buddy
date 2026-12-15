@@ -239,6 +239,27 @@
     if(list._dcHtml!==html){list.innerHTML=html;list._dcHtml=html;}
     list.classList.toggle('is-empty',!t.recent.length);
     list.removeAttribute('aria-busy');
+    /* Jury n° 5 : à 960 px, six tampons ne tiennent pas (le cinquième était coupé, le sixième invisible). Autant de tampons
+       entiers qu'il en tient, puis une pastille « +N » qui ouvre le carnet (Mes tampons), N comptant tous les pays tamponnés. */
+    list.dataset.n=String(t.n);
+    if(!list._dcFit){list._dcFit=()=>fitTour(list);if(window.ResizeObserver)new ResizeObserver(list._dcFit).observe(list);}
+    list._dcFit();
+  }
+
+  function fitTour(list){
+    const st=[...list.querySelectorAll('.dc-stamp:not(.dc-stamp-more)')],old=list.querySelector('.dc-stamp-more');
+    if(!st.length||list.classList.contains('is-empty')){old?.remove();return;}
+    const w=list.clientWidth;if(!w)return;
+    const fit=Math.max(1,Math.floor((w+10)/98)),total=Math.max(+list.dataset.n||0,st.length);
+    const show=total<=fit?st.length:Math.min(st.length,fit-1),rest=total-show;
+    st.forEach((s,i)=>{const h=i>=show;if(s.hidden!==h)s.hidden=h;});
+    if(rest<=0){old?.remove();return;}
+    const label=`+${rest}`;
+    if(old&&old.dataset.rest===label)return;
+    old?.remove();
+    const b=doc.createElement('button');b.type='button';b.classList.add('dc-stamp','dc-stamp-more');b.setAttribute('data-cult-index','');b.dataset.rest=label;
+    b.innerHTML=`<span class="dc-more-n" translate="no" aria-hidden="true">${label}</span><span class="dc-stamp-n">Mes tampons</span>`;
+    list.appendChild(b);
   }
 
   /* 7. Le quiz. */

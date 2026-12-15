@@ -133,7 +133,8 @@ test('0.6 texte de partage d’un spot : nom en clair puis niveau et sport entre
 /* ---------- 0.7 : sports en pictogrammes ---------- */
 test('0.7 feuille de région : trois pictogrammes de sport, lus par une étiquette, au lieu des mots coupés', () => {
   const js = read('ocean-map.js'), css = read('ocean-map.css');
-  assert.match(js, /<small>\$\{esc\(countryOf\(s\)\)\}\$\{sportsHtml\(acts\)\}<\/small>/);
+  /* Jury n° 5 : le niveau suit les sports dans la même ligne (et disparaît quand il est variable ou inconnu). */
+  assert.match(js, /<small>\$\{esc\(countryOf\(s\)\)\}\$\{sportsHtml\(acts\)\}\$\{lvl&&lvl!=='variable'/);
   assert.match(js, /role="img" aria-label="\$\{esc\(label\)\}"/);
   assert.match(js, /:`, \$\{esc\(label\)\}`;/, 'repli sans pictogrammes : « Espagne, Surf, Plongée » (virgule après le pays)');
   assert.doesNotMatch(js, /esc\(countryOf\(s\)\)\} · \$\{esc\(acts\.slice/);

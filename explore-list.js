@@ -532,6 +532,13 @@
      sports du spot et un chevron ; affiché seulement quand la fiche a la place (ui-listes.css, requête de conteneur). */
   const CHEV = '<svg class="exl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const sideHTML = s => `<span class="exl-aside" aria-hidden="true"><span class="exl-aside-sp">${spotSports(s).slice(0, 4).map(sportMark).join('')}</span>${CHEV}</span>`;
+  /* Jury n° 5 : la précision du nom n’est un lieu que si elle n’est pas le pays lui-même (« Saint-Barthélemy,
+     Saint-Barthélemy ») ni un nom commun (« Yap — raies manta » : « raies manta, Micronésie »). */
+  const placeSub = (sub, s) => {
+    const v = String(sub || '').trim();
+    if (!v || /^\p{Ll}/u.test(v)) return '';
+    return v.toLocaleLowerCase() === String(countryName(s) || '').trim().toLocaleLowerCase() ? '' : v;
+  };
   function rowHTML(s) {
     const nm = window.SpotName ? SpotName.parts(s.name) : { main: String(s.name || '').split(' — ')[0], sub: '' };
     const g = gaugeOf(s), photo = typeof spotPhotoUrl === 'function' ? spotPhotoUrl(s.id, 480) : null;
@@ -540,7 +547,7 @@
     /* La photo vit dans un cadre (.ui-ph, comme les lignes de l’accueil) : motion.js l’emprunte le temps du vol vers la
        fiche, le cadre garde sa place et le texte de la ligne ne change pas de colonne. */
     const media = photo ? `<span class="ui-ph exl-frame"><img src="${esc(photo)}"${typeof spotPhotoSrcset === 'function' ? spotPhotoSrcset(s.id) : ''} sizes="(min-width:960px) 150px, 36vw" alt="" loading="lazy" decoding="async" draggable="false"></span>` : `<span class="ui-ph exl-ph" aria-hidden="true">${sportMark(sport)}</span>`;
-    return `<div class="ui-spot exl-row" role="button" tabindex="0" data-spot-id="${esc(s.id)}" aria-label="Découvrir ${esc(s.name)}">${media}<div><p class="ui-spot-name"><span translate="no" data-no-i18n>${esc(nm.main)}</span>${dotsHTML(g.n, g.basis)}</p><p class="ui-spot-sub">${nm.sub && !above ? `<span class="exl-part" translate="no" data-no-i18n>${esc(nm.sub)}</span>` : ''}<span class="exl-country">${esc(countryName(s))}</span>${dist != null ? `<span class="exl-dist" translate="no">${esc(fmtDist(dist))}</span>` : ''}${above ? '<span class="exl-warn">Au-dessus de ton niveau</span>' : ''}</p><div class="exl-live" data-state="wait"></div></div>${sideHTML(s)}</div>`;
+    return `<div class="ui-spot exl-row" role="button" tabindex="0" data-spot-id="${esc(s.id)}" aria-label="Découvrir ${esc(s.name)}">${media}<div><p class="ui-spot-name"><span translate="no" data-no-i18n>${esc(nm.main)}</span>${dotsHTML(g.n, g.basis)}</p><p class="ui-spot-sub">${placeSub(nm.sub, s) && !above ? `<span class="exl-part" translate="no" data-no-i18n>${esc(nm.sub)}</span>` : ''}<span class="exl-country">${esc(countryName(s))}</span>${dist != null ? `<span class="exl-dist" translate="no">${esc(fmtDist(dist))}</span>` : ''}${above ? '<span class="exl-warn">Au-dessus de ton niveau</span>' : ''}</p><div class="exl-live" data-state="wait"></div></div>${sideHTML(s)}</div>`;
   }
   /* Spot à ne pas proposer à ton niveau (spot-rank-model.js : deux crans au-dessus, ou danger fort pour un débutant) :
      la ligne le dit, comme les anciennes lignes. Sans niveau enregistré, pas de repère. */

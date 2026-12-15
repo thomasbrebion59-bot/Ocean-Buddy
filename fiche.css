@@ -1869,3 +1869,21 @@ body.reduce-motion #detail .sa-card{transition:none}
   html .ocean-v2 #detail .px-hint{font-size:13px}
   html .ocean-v2 #detail #detailHero h2{font-family:var(--display);font-weight:800;text-transform:none;letter-spacing:-.025em;line-height:1.02;font-size:clamp(44px,4.4vw,68px)}
 }
+
+/* ---------- Jury n° 5 (15 déc. 2026) ----------
+   1. Les pavés Houle, Eau et Danger commencent sur la même ligne que le titre (même marge que le bloc du titre :
+      clamp(25px,4vw,60px), ocean-explore.css), et non 27 px plus à gauche.
+   2. Le héros prend la hauteur libre de la fenêtre : à 1920 × 1080, plus de 163 px vides sous « Ajouter à un voyage » ;
+      à 1470 × 840, la fiche tient sans défiler (la bande de « Retour » ne passe plus sur la photo).
+   3. Téléphone : crédit, « Voir la photo », pastilles du héros, libellés des pavés et repères des médaillons à 13 px. */
+@media(min-width:960px){
+  #detail .hx-now{max-width:calc(496px + 2 * clamp(25px,4vw,60px));padding-left:clamp(25px,4vw,60px);padding-right:clamp(25px,4vw,60px)}
+  html .ocean-v2 #detail #detailHero{min-height:clamp(380px,calc(100vh - 400px),720px)}
+}
+@media(max-width:959px){
+  html body.ocean-v2 #detail #detailHero .hero-credit{font-size:13px!important;line-height:1.35}
+  html body.ocean-v2 #detail #detailHero :is(.hero-more,.hero-more *){font-size:13px!important}
+  html body.ocean-v2 #detail #detailHero .dfacts :is(.dfact,.dfact *){font-size:13px}
+  #detail .hx-lab,#detail .hx-val small{font-size:13px}
+  html body.ocean-v2 #detail .px-hint{font-size:13px}
+}
