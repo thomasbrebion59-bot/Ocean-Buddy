@@ -315,7 +315,7 @@ test('merci, signalements (3 comptes masquent), Gardien du spot (5 « Merci » s
   assert.deepEqual((await fans[0].call('GET', `/api/v1/retours?spot=${SPOT}`)).data.synthese.gardien, { pseudo: 'Lea_surf' });
   // Passeport rendu public par Lea (nouveau profil privé par défaut, GENS-CONTRAT.md § 4.2).
   await lea.call('PUT', '/api/v1/profil/moi', { visibilite: { passeport: 'tous' } });
-  assert.deepEqual((await fans[0].call('GET', '/api/v1/profil?pseudo=Lea_surf')).data.gardien, [SPOT]);
+  assert.equal((await fans[0].call('GET', '/api/v1/profil?pseudo=Lea_surf')).data.gardien, true, 'vrai ou faux, jamais la liste de ses spots (GENS-CONTRAT.md G4)');
   await fans[0].call('POST', '/api/v1/pepites/merci', { pepite: p.id, merci: false });
   assert.equal((await lire(fans[0])).data.gardien, null, 'sous 5 « Merci », personne n’a le titre (la pépite non signée ne compte pas)');
   // 3 signalements de comptes différents : masquée.

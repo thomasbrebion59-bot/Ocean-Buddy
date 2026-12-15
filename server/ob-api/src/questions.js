@@ -105,11 +105,10 @@ export function routesQuestions(t) {
     if (visibles.length) {
       const ids = visibles.map((q) => q.id);
       const r = await db.prepare(
-        `SELECT a.id, a.question_id, a.user_id, a.texte, a.signe, a.cree_le, p.pseudo, p.verifie, ${majeur} AS majeur,
-           (SELECT COUNT(*) FROM reponse_mercis m WHERE m.reponse_id = a.id) AS mercis
+        `SELECT a.id, a.question_id, a.user_id, a.texte, a.signe, a.cree_le, p.pseudo, p.verifie, ${majeur} AS majeur
            ${u ? `, EXISTS (SELECT 1 FROM reponse_mercis m WHERE m.reponse_id = a.id AND m.user_id = ?${ids.length + 1}) AS mon_merci` : ", 0 AS mon_merci"}
          FROM reponses_questions a LEFT JOIN profils_publics p ON p.user_id = a.user_id
-         WHERE a.etat = 'visible' AND a.question_id IN (${marques(ids.length)}) ORDER BY mercis DESC, ${sqlMois("a.cree_le")} DESC, a.id DESC`,
+         WHERE a.etat = 'visible' AND a.question_id IN (${marques(ids.length)}) ORDER BY ${sqlMois("a.cree_le")} DESC, a.id DESC`,
       ).bind(...ids, ...(u ? [u.sub] : [])).all();
       reps = await o.filtrerMasques(ctx, r.results, masques);
     }
@@ -122,7 +121,7 @@ export function routesQuestions(t) {
         reponses.push({
           id: a.id, texte: a.texte,
           auteur: { h: await o.empreinte(ctx, a.user_id, a.id, s), pseudo: s ? a.pseudo : null, yEtait: true, verifie: s && a.verifie === 1 },
-          date: jour(a.cree_le).slice(0, 7), mercis: a.mercis, monMerci: !!u && a.mon_merci === 1, mienne: !!u && a.user_id === u.sub,
+          date: jour(a.cree_le).slice(0, 7), monMerci: !!u && a.mon_merci === 1, mienne: !!u && a.user_id === u.sub,
         });
       }
       questions.push({
@@ -296,8 +295,8 @@ export function routesQuestions(t) {
     await t.ensureAccount(ctx, u.sub);
     if (oui) await db.prepare("INSERT INTO reponse_mercis (reponse_id, user_id, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(body.reponse, u.sub, ctx.now()).run();
     else await db.prepare("DELETE FROM reponse_mercis WHERE reponse_id = ?1 AND user_id = ?2").bind(body.reponse, u.sub).run();
-    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM reponse_mercis WHERE reponse_id = ?1").bind(body.reponse).first();
-    return json(200, { ok: true, merci: oui, mercis: n });
+    // Jamais le nombre de « Merci » (GENS-CONTRAT.md § 2.5 et § 4.3) : l'état du bouton seulement.
+    return json(200, { ok: true, merci: oui });
   }
 
   async function signaler(ctx) {

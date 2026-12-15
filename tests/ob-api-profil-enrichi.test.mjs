@@ -51,13 +51,19 @@ test('§ 9 test 1 (lot b) : matrice de visibilité — chaque champ × chaque ni
   const jeune = await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: false }); // membre qui a répondu « non »
   const bob = await membre(w, env, 'bob@example.com', { pseudo: 'Bob_ride' });                   // bloqué par Lea
   const zoe = await membre(w, env, 'zoe@example.com', { pseudo: 'Zoe_vague' });                  // a bloqué Lea
+  // Lecteurs majeurs mais suspendus, restreints ou bannis : servis comme sans compte (« tous »).
+  const suspendu = await membre(w, env, 'suspendu@example.com', { pseudo: 'Sus_pendu' });
+  const restreint = await membre(w, env, 'restreint@example.com', { pseudo: 'Res_treint' });
+  const banni = await membre(w, env, 'banni@example.com', { pseudo: 'Ban_ni' });
+  const poser = (col, pseudo) => env.DB.raw.prepare(`UPDATE profils_publics SET ${col} = ? WHERE pseudo = ?`).run(c.t, pseudo);
+  poser('relation_suspendue_le', 'Sus_pendu'); poser('restreint_le', 'Res_treint'); poser('banni_le', 'Ban_ni');
   const anon = device(w, env, { ip: '203.0.113.80' });
   await retour(lea, SPOT, '2026-12-07', { signe: true });
   await ok(ecrire(lea, ENRICHI));
   await ok(lea.call('POST', '/api/v1/blocages', { pseudo: 'Bob_ride' }));
   await ok(zoe.call('POST', '/api/v1/blocages', { pseudo: 'Lea_surf' }));
-  const lecteurs = { anon, tom, jeune, lea };
-  const voitNiveau = { anon: ['tous'], tom: ['tous', 'membres'], jeune: ['tous'], lea: ['tous', 'membres'] };
+  const lecteurs = { anon, tom, jeune, lea, suspendu, restreint, banni };
+  const voitNiveau = { anon: ['tous'], tom: ['tous', 'membres'], jeune: ['tous'], lea: ['tous', 'membres'], suspendu: ['tous'], restreint: ['tous'], banni: ['tous'] };
   for (const niveau of QUATRE) {
     const visibilite = Object.fromEntries(Object.entries(PERMIS).map(([champ, permis]) => [champ, permis.includes(niveau) ? niveau : 'personne']));
     const prive = await ok(ecrire(lea, { visibilite }));
@@ -206,6 +212,10 @@ test('§ 9 test 6 (lot b) : limites — 200 lectures « membres » par jour et p
   const jeune = await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: false });
   await ok(ecrire(lea, { ...ENRICHI, visibilite: { activites: 'tous', interets: 'membres' } }));
   const anon = device(w, env, { ip: '203.0.113.83' });
+  // Lectures servies au niveau « tous » par le même compte (service fermé) : jamais comptées dans les 200.
+  env.PROFIL_ENRICHI_OUVERT = '0';
+  for (let i = 0; i < 30; i++) assert.equal((await voir(autreAppareil(w, env, tom, `198.19.0.${i + 1}`))).data.vu, 'tous');
+  env.PROFIL_ENRICHI_OUVERT = '1';
   const reponses = [];
   for (const d of [anon, jeune, tom]) reponses.push(await voir(d));
   for (const r of reponses) {
@@ -222,8 +232,11 @@ test('§ 9 test 6 (lot b) : limites — 200 lectures « membres » par jour et p
   }
   const trop = await voir(autreAppareil(w, env, tom, '198.18.1.1'));
   assert.deepEqual([trop.status, trop.data], [429, { error: 'rate_limited' }]);
-  // Les lectures au niveau « tous » ne sont pas comptées dans cette limite.
-  assert.equal((await voir(device(w, env, { ip: '203.0.113.84' }))).status, 200);
+  // Limite atteinte, le même compte lit encore au niveau « tous » (service fermé) : 200, pas 429.
+  env.PROFIL_ENRICHI_OUVERT = '0';
+  const tous = await voir(autreAppareil(w, env, tom, '198.18.1.3'));
+  assert.deepEqual([tous.status, tous.data.vu], [200, 'tous']);
+  env.PROFIL_ENRICHI_OUVERT = '1';
   // Le lendemain, de nouveau permis (fenêtre de 24 h du Guard, horloge réelle : on vide le compteur).
   for (const [, g] of env.GUARD.inst) await g.alarm();
   assert.equal((await voir(autreAppareil(w, env, tom, '198.18.1.2'))).data.vu, 'membres');
@@ -278,6 +291,8 @@ test('§ 9 test 8 (lot b) : G9 — aucune clé interdite dans PUT et GET /profil
   // G4 : chez les autres, ni identifiant, ni position, ni spot, ni date au jour.
   for (const x of reponses.slice(2, 5)) {
     for (const k of ['user_id', 'email', 'lat', 'lon', 'spots', 'distance', 'departs']) assert.ok(!cles(x).has(k), k);
+    // Aucune liste de spots chez les autres, Gardien compris : vrai ou faux seulement.
+    assert.equal(typeof x.gardien, 'boolean');
     assert.ok(!/\d{4}-\d{2}-\d{2}/.test(JSON.stringify(x)), 'aucune date au jour');
   }
   // Pas de balayage de profils : aucune route ne rend une liste de profils.
@@ -293,7 +308,7 @@ test('§ 9 test 9 (lot b) : passeport sans chiffre — aide:true|false, aucun no
   const r = await retour(lea, SPOT, '2026-12-07', { signe: true });
   // Aucun « Merci » : aide:false.
   let p = await ok(voir(anon));
-  assert.deepEqual([p.retours, p.aide], [1, false]);
+  assert.deepEqual([p.retours, p.aide, p.gardien], [1, false, false]);
   const fans = [];
   for (let i = 0; i < 5; i++) fans.push(await membre(w, env, `fan${i}@example.com`));
   const reponses = [];
@@ -302,7 +317,8 @@ test('§ 9 test 9 (lot b) : passeport sans chiffre — aide:true|false, aucun no
   assert.equal(env.DB.raw.prepare('SELECT mercis FROM gardiens_spots WHERE spot_id = ?').get(SPOT).mercis, 5, 'le nombre reste en base pour le Gardien');
   // 5 « Merci » reçus : aide:true, aucune clé `mercis`, aucun nombre de « Merci ».
   p = await ok(voir(anon));
-  assert.deepEqual([p.aide, p.retours, p.gardien], [true, 1, [SPOT]]);
+  assert.deepEqual([p.aide, p.retours, p.gardien], [true, 1, true], 'Gardien : vrai ou faux, jamais la liste de ses spots (G4)');
+  assert.deepEqual((await moi(lea)).gardien, [SPOT], 'la liste reste dans GET /profil/moi');
   const retoursAnon = await ok(anon.call('GET', `/api/v1/retours?spot=${SPOT}`)), retoursFan = await ok(fans[0].call('GET', `/api/v1/retours?spot=${SPOT}`));
   assert.deepEqual(retoursAnon.synthese.gardien, { pseudo: 'Lea_surf' });
   assert.equal(retoursFan.recents.find((x) => x.id === r).monMerci, true);

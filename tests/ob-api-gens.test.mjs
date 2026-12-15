@@ -272,7 +272,9 @@ test('§ 9 test 13 : wrangler.toml livre les interrupteurs du § 8.1 à "0" ; sr
     'ETABLISSEMENTS_OUVERTS', 'PEPITES_OUVERTES', 'CONTACTS_TEXTE_LIBRE'])
     assert.match(toml, new RegExp(`^${nom} = "0"$`, 'm'), nom);
   const mcp = readFileSync(new URL('../server/ob-api/src/mcp.js', import.meta.url), 'utf8');
-  for (const motCle of ['apports_spots', 'apport_mercis', 'comptes_bannis', 'etablissement']) assert.ok(!mcp.includes(motCle), motCle);
+  // Ni le profil enrichi (lot b : colonnes, module, visibilité), ni un nombre de « Merci ».
+  for (const motCle of ['apports_spots', 'apport_mercis', 'comptes_bannis', 'etablissement', 'pays_faits', 'visibilite', 'profil-enrichi', 'mercis'])
+    assert.ok(!mcp.includes(motCle), motCle);
   assert.ok(!/["'`]l_/.test(mcp), 'aucun identifiant l_');
 });
 
@@ -304,7 +306,9 @@ test('§ 9 test 15 : 5 « Merci » sur un apport signé visible comptent pour le
   assert.deepEqual({ ...env.DB.raw.prepare('SELECT user_id, mercis FROM gardiens_spots WHERE spot_id = ?').get(SPOT) }, { user_id: await subDe('lea@example.com'), mercis: 5 });
   // Passeport rendu public par Lea (nouveau profil privé par défaut, § 4.2).
   await lea.call('PUT', '/api/v1/profil/moi', { visibilite: { passeport: 'tous' } });
-  assert.deepEqual((await lea.call('GET', '/api/v1/profil?pseudo=Lea_surf')).data.gardien, [SPOT]);
+  // Chez les autres, vrai ou faux (G4 : jamais la liste de ses spots) ; la liste dans GET /profil/moi.
+  assert.equal((await lea.call('GET', '/api/v1/profil?pseudo=Lea_surf')).data.gardien, true);
+  assert.deepEqual((await lea.call('GET', '/api/v1/profil/moi')).data.gardien, [SPOT]);
   // Masqué par le fondateur : le titre tombe.
   assert.equal((await decider(owner, 'masquer', signe, { motif: 'faux' })).status, 200);
   assert.equal(compter(env, 'gardiens_spots', 'spot_id = ?', SPOT), 0);

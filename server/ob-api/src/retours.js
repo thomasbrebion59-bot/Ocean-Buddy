@@ -832,7 +832,7 @@ export function routesRetours(t) {
     if (!cfg.ouverts && !(co && co.tribusOuvertes(ctx.env))) throw fermes();
     if (!(await tablesPresentes(ctx.env.DB))) throw fermes();
     const u = await requireUser(ctx);
-    // 2 Ko : 60 pays faits, 8 intérêts, 6 langues et leurs niveaux de visibilité tiennent avec le reste (§ 4.3).
+    // 2 Ko : de la marge pour les champs nouveaux (60 pays font environ 300 octets) et leurs niveaux de visibilité (§ 4.3).
     const body = await lireCorps(ctx, 2048);
     const db = ctx.env.DB, now = ctx.now();
     await ensureAccount(ctx, u.sub);
@@ -949,7 +949,9 @@ export function routesRetours(t) {
     if (vu === "membres") await limit(ctx, "profil-membres", lecteur.sub, [[LECTURES_MEMBRES_JOUR, DAY]]);
     const voit = visiblePour(enr.tables ? lireVisibilite(p.visibilite) : null, vu, enr.ouvert);
     const out = { pseudo: p.pseudo, fondateur: p.fondateur === 1, ...(p.verifie === undefined ? {} : { verifie: p.verifie === 1 }) };
-    if (voit("passeport") && co) out.gardien = await surCommunaute((c) => c.gardienSpots(db, p.user_id), []);
+    // Gardien : vrai ou faux, jamais la liste de ses spots (G4, § 4.2 : elle révélerait le spot habituel d'un local). La
+    // liste reste dans GET /profil/moi, lue par la personne seule.
+    if (voit("passeport") && co) out.gardien = (await surCommunaute((c) => c.gardienSpots(db, p.user_id), [])).length > 0;
     out.membreDepuis = jour(p.cree_le).slice(0, 7);
     if (voit("activites")) out.activites = lireJson(p.activites, []);
     if (voit("niveau")) out.niveau = p.niveau;

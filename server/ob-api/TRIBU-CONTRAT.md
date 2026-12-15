@@ -339,7 +339,7 @@ ALTER TABLE journal_moderation_v2 RENAME TO journal_moderation;
 
 - Une question est attachée à **un spot du catalogue**. Elle fait de 3 à 140 caractères. Exemple : « Le parking est-il payant en juillet ? »
 - **Ne répond que celui qui y était** : un membre qui a au moins un retour **visible** sur ce spot dans les 24 mois. Une réponse fait de 3 à 280 caractères.
-- On remercie une réponse avec « Merci », jamais avec « J'aime ». Les réponses sont classées par nombre de « Merci », puis de la plus récente à la plus ancienne.
+- On remercie une réponse avec « Merci », jamais avec « J'aime ». Les réponses sont rangées au mois, de la plus récente à la plus ancienne, puis par identifiant ; jamais par « Merci », et le nombre n'est pas rendu (`GENS-CONTRAT.md` G7 et § 4.3, lot b).
 - Une réponse porte seulement la marque « Y était ». Il n'y a **aucune date** ni aucun lien vers le retour : la date d'un retour non signé, sur un spot peu fréquenté, suffirait à le relier au pseudo.
 - Pas de messagerie privée, pas de réponse à une réponse, pas de fil. L'auteur ne peut pas être contacté.
 
@@ -366,7 +366,7 @@ ALTER TABLE journal_moderation_v2 RENAME TO journal_moderation;
 | `POST /questions/retirer` | auteur | `{id}` | `200 {ok:true}` : effacée pour de vrai, réponses et « Merci » compris |
 | `POST /questions/repondre` | compte, profil et un retour visible sur le spot | `{id:"a_…", question:"q_…", texte, signe}` | `201 {id, etat}` |
 | `POST /questions/reponses/retirer` | auteur de la réponse | `{id}` | `200 {ok:true}` |
-| `POST /questions/merci` | compte | `{reponse:"a_…", merci:true\|false}` | `{ok, merci, mercis}` |
+| `POST /questions/merci` | compte | `{reponse:"a_…", merci:true\|false}` | `{ok, merci}` (jamais le nombre, `GENS-CONTRAT.md` § 4.3) |
 | `POST /questions/signaler` | tous (compte facultatif) | `{cible:"q_…"\|"a_…", motif, precision?}` | `202 {ok:true}` |
 | `GET /questions/miennes` | compte | | `{ouvert, questions:[{id, spot, texte, signe, etat, motif, close, nReponses, nouvelles, creeLe}], reponses:[{id, question, spot, texte, signe, etat, motif, mercis, creeLe}]}` |
 
@@ -606,7 +606,7 @@ publiee ──(3 signalements de comptes différents, ou fondateur)──▶ mas
 
 - Le titre va au membre qui a reçu **le plus de « Merci »** sur un spot, en comptant ses retours **signés** et ses pépites **signées** publiées, **à partir de 5 « Merci »**. À égalité, le premier arrivé au total garde le titre.
 - Les contenus non signés ne comptent jamais : sinon, le titre, affiché avec un pseudo, trahirait l'auteur d'un retour anonyme. Les réponses aux questions ne comptent pas non plus.
-- Le titre est recalculé dans `gardiens_spots` à chaque « Merci » donné ou retiré sur ce spot, et chaque nuit. Il est rendu dans `GET /pepites?spot=` (`gardien`), dans `GET /retours?spot=` (`synthese.gardien`, ajout rétrocompatible) et dans `GET /profil?pseudo=` (`gardien:["hossegor", …]`). Sous 5 « Merci », personne n'a le titre.
+- Le titre est recalculé dans `gardiens_spots` à chaque « Merci » donné ou retiré sur ce spot, et chaque nuit. Il est rendu dans `GET /pepites?spot=` (`gardien`), dans `GET /retours?spot=` (`synthese.gardien`, ajout rétrocompatible) et dans `GET /profil?pseudo=` (`gardien: true|false` depuis le lot b de `GENS-CONTRAT.md` : jamais la liste de ses spots, G4 ; la liste reste dans `GET /profil/moi`). Sous 5 « Merci », personne n'a le titre.
 
 ### B.8 Budgets par jour (tout le service)
 
@@ -893,5 +893,5 @@ Demandes de la session interface (`docs/interface/CONTRAT-MOTEUR.md`, M5). La le
 `GET /profil/moi` :
 
 - `mercisRecus` : tous les « Merci » reçus sur ses retours et sur ses pépites, signés ou non (c'est le membre qui lit ses propres données). Les « Merci » des pépites ne comptent que si les pépites sont ouvertes.
-- `gardien` : les spots dont le membre est Gardien (50 au plus), comme dans `GET /profil?pseudo=`.
+- `gardien` : les spots dont le membre est Gardien (50 au plus), lus par lui seul (`GET /profil?pseudo=` rend seulement `true|false`).
 - Retours fermés, migration absente ou pas de profil : les deux champs sont absents. Le badge « Membre fondateur » reste `profil.fondateur`.

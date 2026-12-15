@@ -706,7 +706,7 @@ migration 0010 (`ALTER TABLE … ADD COLUMN`, pas de reconstruction).
 | `interets` | 0 à 8 parmi une liste fermée : `photo`, `faune`, `rando`, `yoga`, `cuisine_locale`, `musique`, `fete`, `calme`, `famille`, `van`, `camping`, `voile`, `peche`, `ecologie`, `culture`, `langues` | **nouveau** |
 | `langues` | 1 à 6 codes ISO 639-1 (même liste fermée que § 2.2) | **nouveau** |
 | `departs` | ses départs de « Qui y va ? » (§ 5) | **nouveau** (table `departs`, lot c) |
-| `retours`, `aide`, `membreDepuis`, `fondateur`, `verifie`, `gardien` | existent (passeport) ; `aide` (vrai ou faux, « A aidé des voyageurs ») remplace au lot (b) le nombre `mercis`, qui n'est plus rendu (§ 2.5) | existe |
+| `retours`, `aide`, `membreDepuis`, `fondateur`, `verifie`, `gardien` | existent (passeport) ; `aide` (vrai ou faux, « A aidé des voyageurs ») remplace au lot (b) le nombre `mercis`, qui n'est plus rendu (§ 2.5) ; `gardien` vaut `true\|false` chez les autres, jamais la liste de ses spots (G4) | existe |
 | `spots` | existe, **retiré des réponses servies aux autres** : seulement dans `GET /profil/moi` | changé |
 
 Pas de bio libre, pas de photo de profil, pas d'âge, pas de ville : chaque texte libre se modère, et une seule personne
@@ -764,7 +764,7 @@ Règles :
 
 `GET /profil?pseudo=Lea_surf` (membre connecté, 18 ans et plus) :
 ```json
-{ "pseudo": "Lea_surf", "fondateur": false, "verifie": false, "gardien": [], "membreDepuis": "2026-11",
+{ "pseudo": "Lea_surf", "fondateur": false, "verifie": false, "gardien": false, "membreDepuis": "2026-11",
   "activites": ["surf"], "niveau": "intermediaire",
   "paysFaits": ["PT", "MA"], "interets": ["photo"], "langues": ["fr", "en"],
   "retours": 3, "aide": true,
@@ -779,7 +779,7 @@ Limites : 60 par minute et par IP (existe) ; en plus 200 par jour et par compte 
   `503 profil_enrichi_ferme` en écriture ; ils sont absents de `GET /profil` et de `GET /profil/moi`, et un niveau
   `membres` déjà choisi vaut `personne`. Les niveaux `tous` et `personne` de `activites`, `niveau` et du passeport restent
   réglables (ils ne montrent rien de nouveau). Rien n'est effacé : rouvert, tout revient.
-- `PUT /profil/moi` lit le corps jusqu'à **2 Ko** (1 Ko avant : 60 pays n'y tenaient pas). `visibilite` est un objet qui
+- `PUT /profil/moi` lit le corps jusqu'à **2 Ko** (1 Ko avant ; 60 pays font environ 300 octets : c'est de la marge). `visibilite` est un objet qui
   nomme chaque champ (`activites`, `niveau`, `passeport`, `paysFaits`, `interets`, `langues`, `departs`) ; une chaîne, un
   objet vide, `"*"` ou un niveau non permis → `400 champ_invalide`. Renvoyer le même niveau garde la date du consentement.
   `langues: null` retire toutes les langues (une liste vide est refusée : 1 à 6). `403 age_18_requis` vise un champ nouveau
@@ -788,8 +788,13 @@ Limites : 60 par minute et par IP (existe) ; en plus 200 par jour et par compte 
   `personne` à ce lot. La personne qui lit son propre profil par `GET /profil` le voit comme un membre (`vu:"membres"`).
 - `aide` vaut `true` dès qu'un « Merci » touche un de ses retours **ou** un de ses contenus des gens, signés et visibles ;
   jamais un nombre. Aucune lecture publique ne rend plus de nombre de « Merci » : retours (`monMerci` seulement, comme les
-  apports), réponse de `POST /retours/merci` (`{ok, merci}`) et Gardien du spot (`{pseudo}`, dans `GET /retours` et
-  `GET /pepites`) ; le nombre reste en base. `GET /profil/moi` garde `mercisRecus`, lu par la personne seule.
+  apports), réponses aux questions gelées (`GET /questions` : `monMerci` seulement, rangées au mois puis par identifiant,
+  car `QUESTIONS_OUVERTES` resservira au lot d), réponse de `POST /retours/merci` et de `POST /questions/merci`
+  (`{ok, merci}`) et Gardien du spot (`{pseudo}`, dans `GET /retours` et `GET /pepites`) ; le nombre reste en base.
+  `GET /profil/moi` garde `mercisRecus`, lu par la personne seule. **Seule exception** : les pépites publiques gelées
+  (`/pepites*`, § 2.1) gardent leur compteur et leur ordre ; `PEPITES_OUVERTES` reste `"0"` et n'est jamais réutilisé.
+- `gardien` vaut `true|false` dans `GET /profil?pseudo=` (G4 : la liste de ses spots révélerait son spot habituel) ; la
+  liste (50 au plus) n'est rendue que dans `GET /profil/moi`.
 - Export : `profilEnrichi = {paysFaits:[{pays, ajouteLe}], interets, langues, visibilite:{champ:{niveau, le}}}`.
 
 ---
@@ -1263,22 +1268,23 @@ Tests :
 
 Code : `src/retours.js` (`profilEcrire`, `profilPublic`, `profilMoi`), migration 0010.
 Tests :
-1. Matrice de visibilité : chaque champ × chaque niveau × lecteur (sans compte, membre majeur, membre mineur, personne
-   bloquée, soi-même) → champ présent ou absent. Le niveau `contacts` vaut `personne` à ce lot.
+1. Matrice de visibilité : chaque champ × chaque niveau × lecteur (sans compte, membre majeur, membre mineur, membre
+   suspendu, restreint ou banni, personne bloquée, soi-même) → champ présent ou absent. Le niveau `contacts` vaut `personne` à ce lot.
 2. Valeurs par défaut : nouveau profil = tout à `personne` ; profil existant = `activites`, `niveau`, passeport à `tous`.
 3. Consentement : `visibilite` sans nommer le champ, ou `"*"` → `400` ; la date de chaque consentement est exportée.
 4. Mineur ou sans réponse d'âge : `GET /profil` → `404` pour tous ; `paysFaits` ou `membres` demandé →
    `403 age_18_requis`.
 5. Listes fermées (`paysFaits`, `interets`, `langues`) : hors liste ou trop longues → `400` ; la date d'ajout de chaque
    pays est gardée et jamais rendue aux autres.
-6. Limites : 200 lectures `membres` par jour ; `cache-control` public seulement au niveau `tous`.
+6. Limites : 200 lectures `membres` par jour ; le même compte, lu au niveau `tous`, n'est pas compté ; `cache-control`
+   public seulement au niveau `tous`.
 7. Fermé : `PROFIL_ENRICHI_OUVERT = "0"` → les champs nouveaux sont refusés en écriture et absents en lecture.
 8. **G9** : la liste de clés interdites (`genre`, `sexe`, `age`, `photo`, `avatar`, `distance`, `disponible`, `dispo`,
    `maintenant`, `enLigne`) est cherchée, à toute profondeur, dans toutes les réponses des routes du lot (`PUT` et
    `GET /profil/moi`, `GET /profil`) et dans les clés `reponseAge` et `profilEnrichi` de l'export ; aucune trouvée.
-   `GET /profils` → `404`.
-9. **Passeport sans chiffre** : 5 « Merci » reçus → `GET /profil?pseudo=` rend `aide:true` et aucune clé `mercis` ; aucun
-   « Merci » → `aide:false`.
+   `GET /profils` → `404`. G4 : chez les autres, `gardien` est un booléen, jamais une liste de spots.
+9. **Passeport sans chiffre** : 5 « Merci » reçus → `GET /profil?pseudo=` rend `aide:true`, `gardien:true` et aucune clé
+   `mercis` ; aucun « Merci » → `aide:false`, `gardien:false`.
 
 ### Lot (c) : « Qui y va ? » et demandes à double accord — `tests/ob-api-qui-y-va.test.mjs`
 

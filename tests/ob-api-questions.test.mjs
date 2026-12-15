@@ -79,7 +79,7 @@ test('répondre : seulement celui qui y était (retour visible sur ce spot dans 
   const [qq] = r.data.questions;
   assert.deepEqual(Object.keys(qq).sort(), ['auteur', 'close', 'date', 'id', 'mienne', 'reponses', 'texte']);
   assert.equal(qq.auteur.pseudo, null); assert.match(qq.auteur.h, /^[0-9a-f]{20}$/);
-  assert.deepEqual(Object.keys(qq.reponses[0]).sort(), ['auteur', 'date', 'id', 'mercis', 'mienne', 'monMerci', 'texte']);
+  assert.deepEqual(Object.keys(qq.reponses[0]).sort(), ['auteur', 'date', 'id', 'mienne', 'monMerci', 'texte']);
   assert.deepEqual(qq.reponses[0].auteur, { h: qq.reponses[0].auteur.h, pseudo: 'Tom_kite', yEtait: true, verifie: false });
   // Réponse signée : date au mois (GENS-CONTRAT.md G4), jamais au jour avec un pseudo.
   assert.match(qq.reponses[0].date, /^\d{4}-\d{2}$/);
@@ -102,7 +102,7 @@ test('répondre : seulement celui qui y était (retour visible sur ce spot dans 
   assert.equal((await lire(anon)).data.questions[0].close, true);
 });
 
-test('merci : classement par « Merci », jamais sur sa réponse ; 20 réponses au plus ; fermer et retirer', async () => {
+test('merci : jamais de nombre ni de classement par « Merci » (GENS-CONTRAT.md G7, § 4.3), jamais sur sa réponse ; 20 réponses au plus ; fermer et retirer', async () => {
   const w = createWorker(), env = await envOuvert({ QUESTIONS_RELECTURE: '0' });
   const owner = await membre(w, env, OWNER);
   const lea = await membre(w, env, 'lea@example.com');
@@ -117,13 +117,18 @@ test('merci : classement par « Merci », jamais sur sa réponse ; 20 réponses 
     reps.push({ d, id: a.data.id });
   }
   assert.deepEqual((await reps[0].d.call('POST', '/api/v1/questions/merci', { reponse: reps[0].id })).data, { error: 'propre_reponse' });
-  assert.deepEqual((await lea.call('POST', '/api/v1/questions/merci', { reponse: reps[2].id })).data, { ok: true, merci: true, mercis: 1 });
-  assert.equal((await reps[1].d.call('POST', '/api/v1/questions/merci', { reponse: reps[2].id })).data.mercis, 2);
+  // Ordre au mois puis par identifiant (G4), jamais par « Merci » (G7) : 2 « Merci » sur la première ne la font pas monter.
+  const ordre = (await lire(lea)).data.questions[0].reponses.map((x) => x.id);
+  assert.deepEqual(ordre, reps.map((x) => x.id).sort().reverse());
+  const basse = ordre.at(-1), haute = reps.find((x) => x.id !== basse);
+  assert.deepEqual((await lea.call('POST', '/api/v1/questions/merci', { reponse: basse })).data, { ok: true, merci: true });
+  assert.deepEqual((await haute.d.call('POST', '/api/v1/questions/merci', { reponse: basse })).data, { ok: true, merci: true });
   const lu = (await lire(lea)).data.questions[0].reponses;
-  assert.equal(lu[0].id, reps[2].id); assert.equal(lu[0].mercis, 2); assert.equal(lu[0].monMerci, true);
-  assert.equal(lu[1].monMerci, false);
+  assert.deepEqual(lu.map((x) => x.id), ordre);
+  assert.ok(lu.every((x) => !('mercis' in x)), 'aucun nombre de « Merci »');
+  assert.equal(lu.at(-1).monMerci, true); assert.equal(lu[0].monMerci, false);
   assert.ok(!JSON.stringify(lu).includes('a@example.com'));
-  assert.deepEqual((await lea.call('POST', '/api/v1/questions/merci', { reponse: reps[2].id, merci: false })).data, { ok: true, merci: false, mercis: 1 });
+  assert.deepEqual((await lea.call('POST', '/api/v1/questions/merci', { reponse: basse, merci: false })).data, { ok: true, merci: false });
   // 20 réponses au plus par question.
   env.DB.raw.exec('PRAGMA foreign_keys = OFF');
   for (let i = 0; i < 17; i++) env.DB.raw.prepare("INSERT INTO reponses_questions (id, question_id, user_id, texte, etat, cree_le, maj_le) VALUES (?, ?, ?, 'Réponse de remplissage', 'visible', 1, 1)").run(nid('a'), q, `faux-${i}`);

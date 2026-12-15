@@ -346,9 +346,9 @@ test('profil public = passeport : pseudo unique, retours SIGNÉS seulement, badg
   const anon = device(w, env, { origin: null, ip: '203.0.113.20' });
   const p = await anon.call('GET', '/api/v1/profil?pseudo=LEA_SURF');
   assert.equal(p.status, 200);
-  // verifie (badge des écoles, clubs, shapers) et gardien (spots dont le membre est Gardien) : ajouts de l'étape 2 (migration 0004).
+  // verifie (badge des écoles, clubs, shapers) et gardien (vrai s'il est Gardien d'un spot, jamais la liste : G4) : ajouts de l'étape 2 (migration 0004).
   // « A aidé des voyageurs » (aide) remplace le nombre de « Merci » (GENS-CONTRAT.md § 4.1) ; vu : niveau servi.
-  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, verifie: false, gardien: [], membreDepuis: '2026-12', retours: 2, aide: false, vu: 'tous' });
+  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, verifie: false, gardien: false, membreDepuis: '2026-12', retours: 2, aide: false, vu: 'tous' });
   // Ses spots ne sont plus que dans GET /profil/moi, pour elle seule, « dernier » au mois.
   const miens = (await lea.call('GET', '/api/v1/profil/moi')).data.profil.spots;
   assert.deepEqual(miens.find((x) => x.id === SPOT_DOUX), { id: SPOT_DOUX, n: 2, dernier: '2026-12' });
