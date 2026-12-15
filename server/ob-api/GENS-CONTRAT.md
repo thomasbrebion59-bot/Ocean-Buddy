@@ -844,7 +844,8 @@ Apparaître et disparaître :
 - On apparaît quand un départ visible entre dans sa fenêtre (§ 5.1) ; on disparaît en le rendant invisible, en le
   retirant, à la fin de son mois (jamais à la fin de la quinzaine, § 5.1), en bloquant (pour la personne bloquée), sur
   suspension ou restriction, sur réponse « non » à l'âge, à la suppression du compte. Un départ est effacé 30 jours après
-  la fin de son mois (sauf scellé, § 3.6).
+  la fin de son mois, ou plus tard, à l'effacement des moyens du dernier contact ouvert qui le vise ou qui en part
+  (`effaceLe`, § 6.4) : un contact ne pointe jamais vers un départ effacé (sauf scellé, § 3.6).
 
 Anti-aspiration :
 - 20 cartes au plus, **ordre tiré au hasard** une fois par jour et par lecteur (même ordre pendant la journée), `plus:true`
@@ -888,7 +889,7 @@ Pourquoi pas un fil limité dans l'app :
   coup, sur signalement, avec des messages privés dans la base : plus de données sensibles, plus de risque en cas de fuite,
   plus d'heures.
 - **Risque assumé** : la conversation sort de l'app, donc hors de notre blocage, et l'autre peut garder le moyen qu'on lui
-  a montré. L'effacement au bout de 30 jours ne protège **que nos données** : il ne reprend pas ce que l'autre a déjà noté.
+  a montré. L'effacement des moyens (§ 6.4) ne protège **que nos données** : il ne reprend pas ce que l'autre a déjà noté.
   On le compense par les conseils de rencontre (§ 3.4, qui le disent), le choix d'un moyen qui n'est pas un numéro, le
   signalement `rencontre` qui suspend tout de suite et garde les preuves (§ 3.6).
 
@@ -912,7 +913,7 @@ réponse à ce stade (§ 10).
 - `moyen` : le moyen que la personne **montrera** si l'autre accepte. Formats contrôlés : `instagram`
   `^[a-z0-9._]{1,30}$`, `telegram` `^[A-Za-z0-9_]{5,32}$`. Il est retiré dès le refus, l'expiration ou la fermeture
   (sauf scellé).
-- Réponses : `201 {"id":"x_…","etat":"envoyee","expireLe":"2026-12-29"}` ; renvoi : `200`. (`expireLe` est au jour : il
+- Réponses : `201 {"id":"x_…","etat":"envoyee","expireLe":"2027-02-22"}` ; renvoi : `200`. (`expireLe` est au jour : il
   n'est montré qu'au demandeur lui-même.)
 - Erreurs : `400 champ_invalide`, `400 conseils_requis`, `403 age_18_requis`, `403 pseudo_requis`,
   `403 relation_suspendue`, `403 compte_trop_recent` (compte de moins de 7 jours), `404 introuvable` (carte périmée ou
@@ -932,16 +933,16 @@ récentes, avec `plus` par liste)
     { "id": "x_2f7a9c1e4b6d8a03",
       "de": { "pseudo": "Tom_ride", "activites": ["surf"], "niveau": "intermediaire", "langues": ["fr"] },
       "pays": "PT", "mois": "2027-03",
-      "phrase": "session", "recueLe": "2026-12-15", "expireLe": "2026-12-29" }
+      "phrase": "session", "recueLe": "2027-02-08", "expireLe": "2027-02-22" }
   ],
   "envoyees": [
     { "id": "x_…", "vers": { "pays": "PT", "mois": "2027-03", "activites": ["surf"] }, "etat": "envoyee",
-      "expireLe": "2026-12-29" }
+      "expireLe": "2027-02-22" }
   ],
   "ouverts": [
     { "id": "x_…", "avec": { "pseudo": "Lea_surf" }, "moyen": { "type": "instagram", "valeur": "exemple.voyageuse" },
       "lieu": { "type": "zone", "id": "pt-ericeira" }, "periode": { "mois": "2027-03", "quinzaine": 2 },
-      "ouvertLe": "2026-12-16", "effaceLe": "2027-01-15" }
+      "ouvertLe": "2027-02-10", "effaceLe": "2027-04-30" }
   ]
 }
 ```
@@ -973,8 +974,15 @@ demande en `relecture` ni `rejetee`.
 
 - Une demande expire au plus tôt de deux dates : **14 jours** après son envoi, ou le dernier jour du **mois** du départ
   visé (jamais la fin de sa quinzaine : `expireLe`, lu par le demandeur, ne doit pas la trahir, § 5.1).
-- Un contact ouvert montre les moyens **30 jours**, puis les efface (tâche de nuit) ; on peut le fermer avant.
-- Le moyen du demandeur est effacé dès le refus ou l'expiration ; celui des deux, à la fermeture ou au bout des 30 jours.
+- Un contact ouvert montre les moyens jusqu'à `effaceLe`, puis les efface (tâche de nuit) ; on peut le fermer avant.
+  `effaceLe` = **30 jours après la plus tardive** de trois dates : le dernier jour du mois du départ visé, le dernier jour
+  du mois du départ du demandeur, le jour de l'ouverture. Ainsi un contact accepté le 10 février pour un voyage en mars
+  reste ouvert jusqu'au 30 avril, et ne s'efface jamais avant le voyage (remarque du jury des maquettes : avec « 30 jours
+  après l'ouverture », un départ de fin janvier accepté mi-décembre s'effaçait avant de partir). Toujours la fin du
+  **mois**, jamais celle de la quinzaine (même règle que § 5.1). Bornes : la fenêtre de 30 jours (§ 5.2) et l'expiration
+  des demandes à la fin du mois visé (ci-dessus) limitent un contact à environ 3 mois.
+- Le moyen du demandeur est effacé dès le refus ou l'expiration ; celui des deux, à la fermeture, au blocage par l'un des
+  deux, ou à `effaceLe`.
 - Une demande close (sans moyen ni texte) est gardée **180 jours** pour la règle « une demande par paire », puis effacée.
 - Tout ce qui est sous scellé (§ 3.6) échappe à ces effacements jusqu'à la fin du scellé.
 - Limites : 3 demandes envoyées par jour, 10 par semaine ; 10 envoyées en attente ; une personne reçoit 10 demandes en
@@ -1224,7 +1232,9 @@ Tests (horloge simulée) :
 9. **Refus silencieux** : après un refus, le demandeur lit `envoyee` jusqu'à `expireLe`, puis `sans_suite`, dans
    `GET /contacts` **et dans son export** ; même suite d'états pour une demande ignorée ; le moyen du demandeur est
    effacé dès le refus.
-10. Expiration à 14 jours ; moyens effacés à 30 jours ; `fermer` efface les deux moyens ; demande close effacée à
+10. Expiration à 14 jours ; moyens effacés à `effaceLe` : départ visé en mars et ouverture le 10 février → 30 avril ;
+    départ du demandeur en avril → 30 mai ; ouverture après la fin des deux mois → ouverture + 30 jours ; quinzaine 1
+    → toujours depuis la fin du mois ; `fermer` et le blocage effacent les deux moyens ; demande close effacée à
     180 jours.
 11. Limites : 4ᵉ demande du jour → `429` ; même paire dans les 180 jours → `409 deja_demande` ; 4ᵉ premier départ
     visible depuis la même IP en 30 jours → `429`.
@@ -1421,7 +1431,7 @@ texte ci-dessus. Celles-ci ne le sont pas, ou seulement en partie.
 - **« Demander à l'auteur » d'une pépite, avec double accord** (étude, lot 2) : écarté pour l'instant ; les pépites sont
   gelées et une demande de contact ne part que de « Qui y va ? » (question 22 du § 10).
 - **Messages fermés automatiquement après la session** (étude, décision 10) : repris par l'effacement des moyens de
-  contact au bout de 30 jours (§ 6.4) ; il n'y a pas de messagerie à fermer.
+  contact 30 jours après la fin du voyage (§ 6.4) ; il n'y a pas de messagerie à fermer.
 - **Binôme, selfie vérifié, option pour les femmes, plan de sortie, commerces** (étude, lots 3 et 4) : renvoyés au § 12,
   chacun avec son propre contrat ; seules leurs bases sont posées ici (âge, motif d'activité, case « aucun lien »,
   établissements fermés).
