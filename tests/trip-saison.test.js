@@ -202,11 +202,21 @@ test('carte « Quand partir » : rien de réservé ni inséré après coup, mois
   assert.match(pick, /setAttribute\('aria-pressed'/);
   assert.match(src, /if\(a==='season-month'\)pickSeasonMonth\(\+b\.dataset\.month\);/);
   assert.match(src, /<div class="ts-pick" aria-live="polite">/);
-  /* Douze boutons jointifs : 24 px de large au moins dès 360 px, deux rangées de six en dessous, 44 px de haut au moins. */
+  /* Boutons jointifs, 44 px de large au moins : douze sur une rangée seulement si la carte a 12 × 44 = 528 px de contenu,
+     sinon deux rangées de six. Téléphones : par la largeur de l’écran (sous 480 px) ; iPad en portrait et fenêtres étroites :
+     par la largeur de la carte (@container). */
   assert.match(css, /\.ts-year\{display:grid;grid-template-columns:repeat\(12,minmax\(0,1fr\)\);gap:0;/);
   assert.match(css, /\.ts-m\{[^}]*min-height:44px/);
-  assert.match(css, /@media\(max-width:359px\)\{\.ts-year\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
-  assert.ok((360 - 2 * 18 - 2 * 14 - 2) / 12 >= 24, 'marges de l’écran et de la carte sous 480 px');
+  assert.match(css, /@media\(max-width:479px\)\{[^}]*\}\.ts-year\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\);row-gap:8px\}/);
+  assert.match(css, /\.trip-season\{container-type:inline-size\}/);
+  const two = css.match(/@container \(max-width:(\d+)px\)\{\.ts-year\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\);row-gap:8px\}/);
+  assert.ok(two && +two[1] + 1 >= 12 * 44, 'deux rangées de six sous 528 px de contenu');
+  assert.doesNotMatch(css, /@media\(max-width:359px\)\{\.ts-year/);
+  /* Ordinateur : chaque ligne du mois garde ses trois zones (pas de sous-grille sur les colonnes de 260 px). */
+  assert.match(css, /@media\(min-width:960px\)\{[^@]*\.ts-rows\{grid-template-columns:repeat\(auto-fit,minmax\(260px,1fr\)\);gap:10px 22px\}\.ts-rows li\{grid-column:auto;grid-template-columns:auto minmax\(0,1fr\) auto\}\}/);
+  /* Contenu de la carte sous 480 px : écran moins 2 × 18 px de marge, moins 2 × 14 px de remplissage et 2 × 1 px de bord. */
+  const inner = w => w - 2 * 18 - 2 * 14 - 2;
+  for (const w of [360, 375, 393, 430, 440]) { assert.ok(inner(w) < 12 * 44, w + ' px : deux rangées'); assert.ok(inner(w) / 6 >= 48, w + ' px : ' + (inner(w) / 6).toFixed(1) + ' px par mois'); }
   /* « Bon » : 4,5:1 au moins dans chaque thème (texte de 12 px). */
   const theme = fs.readFileSync(path.join(root, 'activity-theme.css'), 'utf8');
   const tok = (block, name) => (block.match(new RegExp('--' + name + ':(#[0-9a-f]{6})')) || [])[1];

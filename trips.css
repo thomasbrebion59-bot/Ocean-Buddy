@@ -134,8 +134,10 @@ body.has-app-back #trips>.as-large{padding-left:48px}
 .ts-dates{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border:0;border-radius:999px;background:var(--t-tint);color:var(--t-main);font:700 12.5px/1.2 var(--body);cursor:pointer;white-space:nowrap}
 .ts-dates svg{width:16px;height:16px}
 .ts-lead{margin:7px 0 0;font:500 14px/1.45 var(--body);color:var(--t-ink)}
-/* Mois : des boutons jointifs (aucun écart entre eux), l’écart visible est pris dans la barre. Sur un téléphone de 360 px,
-   chaque mois fait 24,5 px de large et plus de 44 px de haut ; plus étroit, l’année passe sur deux rangées de six. */
+/* Mois : des boutons jointifs (aucun écart entre eux), l’écart visible est pris dans la barre. Douze sur une rangée seulement
+   quand chacun a 44 px de large ou plus (carte de 528 px de contenu au moins) ; plus étroite, l’année passe sur deux rangées
+   de six : 49 px par mois à 360 px, 54 px à 393 px. Tous les téléphones par la largeur de l’écran (sous 480 px, sûr partout),
+   iPad en portrait et fenêtres étroites par la largeur de la carte (@container, plus bas). */
 .ts-year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;align-items:end;margin:14px 0 4px}
 .ts-m{display:grid;grid-template-rows:62px auto;align-items:end;justify-items:center;gap:5px;min-width:0;min-height:44px;margin:0;padding:4px 0 6px;border:0;border-radius:11px;background:none;color:var(--t-ink2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ts-m>i{display:block;width:calc(100% - 4px);max-width:26px;height:22%;border-radius:7px 7px 4px 4px;background:var(--ts0);transform-origin:50% 100%}
@@ -185,10 +187,13 @@ body.has-app-back #trips>.as-large{padding-left:48px}
 .trip-shorter{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;border:1px dashed color-mix(in srgb,var(--t-main) 55%,transparent);border-radius:999px;background:none;color:var(--t-main);font:700 12.5px/1.2 var(--body);cursor:pointer}
 .trip-shorter svg{width:16px;height:16px}
 .trip-shorter small{font:600 12px/1.2 var(--body);color:var(--t-ink2)}
-@media(max-width:479px){.trip-shorter{order:4;width:100%;justify-content:center}.ts-m{grid-template-rows:54px auto}.trip-season{padding:16px 14px 12px}.ts-rows .ts-sea em{display:none}}
-@media(max-width:359px){.ts-year{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:8px}}
+@media(max-width:479px){.trip-shorter{order:4;width:100%;justify-content:center}.ts-year{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:8px}.ts-m{grid-template-rows:44px auto}.trip-season{padding:16px 14px 12px}.ts-rows .ts-sea em{display:none}}
 .ts-m>.ts-s{display:none;text-transform:none}
-@media(min-width:960px){.ts-m{grid-template-rows:74px auto}.ts-m>i{max-width:46px}.ts-m>.ts-n{display:none}.ts-m>.ts-s{display:block}.ts-year{gap:6px}.ts-rows{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px}}
+/* Ordinateur : les lignes du mois en colonnes de 260 px ; chaque ligne garde sa propre grille (en sous-grille de toute la
+   largeur, ses trois zones tombaient dans deux colonnes et le nom passait sous la température). */
+@media(min-width:960px){.ts-m{grid-template-rows:74px auto}.ts-m>i{max-width:46px}.ts-m>.ts-n{display:none}.ts-m>.ts-s{display:block}.ts-year{gap:6px}.ts-rows{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px}.ts-rows li{grid-column:auto;grid-template-columns:auto minmax(0,1fr) auto}}
+.trip-season{container-type:inline-size}
+@container (max-width:527px){.ts-year{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:8px}.ts-m{grid-template-rows:44px auto}}
 @media(prefers-reduced-motion:reduce){.trip-ready:active{transform:none}}
 .trip-share-dates{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 10px;font:600 14px/1.35 var(--body);color:var(--t-ink);cursor:pointer}
 .trip-share-dates input{width:20px;height:20px;accent-color:var(--t-main);flex:none}
