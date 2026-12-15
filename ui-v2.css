@@ -154,3 +154,15 @@
 /* Le mois n'est plus coupé : si « eau, moyenne en novembre » ne tient pas à côté du chiffre, il passe à la ligne entier. */
 .ocean-v2 .ui-clim .ui-clim-m{white-space:normal;min-width:0;overflow-wrap:anywhere}
 .ocean-v2 .ui-verdict.ui-season{min-height:26px}
+/* Crédit des photos des cartes (jury n° 2, 15 déc. 2026) : auteur et licence (CC BY-SA, etc.) en pastille sur la photo,
+   révélée au survol ou au focus de la carte sur ordinateur (accueil : mois, envies, pays ; onglet Pays). Sur téléphone,
+   rien ne change : l’infobulle et la fiche du spot portent le crédit. Mouvement : opacité et transform seulement. */
+.ocean-v2 .ph-credit{display:none}
+@media(min-width:960px) and (hover:hover) and (pointer:fine){
+  .ocean-v2 .ph-credit{position:absolute;z-index:3;top:8px;left:8px;display:block;max-width:calc(100% - 16px);box-sizing:border-box;padding:4px 10px;border-radius:10px;
+    background:color-mix(in srgb,var(--t-scrim) 80%,transparent);color:var(--t-on-main);font:500 13px/1.3 var(--body);text-align:start;text-shadow:none;text-wrap:balance;overflow-wrap:anywhere;
+    pointer-events:none;opacity:0;transform:translate3d(0,-4px,0);transition:opacity .2s ease-out,transform .2s ease-out}
+  .ocean-v2 :is(.ac-card,.ac-pays,.pays-card,.pays-big):is(:hover,:focus-visible)>.ph-credit{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){.ocean-v2 .ph-credit{transition:none;transform:none}}
+.ocean-v2.reduce-motion .ph-credit{transition:none;transform:none}

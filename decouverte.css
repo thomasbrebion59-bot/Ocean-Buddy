@@ -198,3 +198,61 @@
 }
 .ocean-v2.reduce-motion #decouverte :is(.dc-story,.dc-cult-ph,.dc-quiz,.dc-next,.dc-stamp),.ocean-v2.reduce-motion #decouverte :is(.dc-story-ph,.dc-cult-ph,.dc-quiz-art)>img,.ocean-v2.reduce-motion #decouverte .dc-tour-bar>i{transition:none}
 .ocean-v2.reduce-motion #decouverte :is(.dc-story,.dc-cult-ph,.dc-quiz,.dc-next,.dc-stamp):is(:hover,:active),.ocean-v2.reduce-motion #decouverte :is(.dc-story,.dc-cult-ph,.dc-quiz):hover :is(.dc-story-ph,.dc-quiz-art)>img,.ocean-v2.reduce-motion #decouverte .dc-cult-ph:hover>img{transform:none}
+
+/* ---------- Jury n° 2 (15 déc. 2026) : cartes de culture pleines, jamais de mot coupé ----------
+   Chaque carte : l’étiquette, le mot (deux lignes au plus, jamais coupé par un trait d’union) et la phrase qui l’explique
+   (deux lignes) ; « Le bon geste » montre le geste. Plus de cases à moitié vides. Grand écran : la rangée de la photo prend
+   la hauteur des cartes (300 px au moins) ; de 960 à 1279 px, deux colonnes de cartes (trois étaient trop étroites :
+   « Des cacha-lots »). */
+.ocean-v2 #decouverte .dc-cults>.dc-cult-t{grid-template-rows:auto auto minmax(0,1fr);align-content:start;gap:4px}
+.ocean-v2 #decouverte .dc-cult-t>b{align-self:start;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual;text-wrap:balance}
+.ocean-v2 #decouverte .dc-cult-d{align-self:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;margin-top:2px;font:500 13px/1.35 var(--body);color:var(--t-ink2);-webkit-hyphens:manual;hyphens:manual}
+.ocean-v2 #decouverte .dc-cult-d::first-letter{text-transform:uppercase}
+.ocean-v2 #decouverte .dc-cult-d.is-main{-webkit-line-clamp:4;line-clamp:4;font:600 15px/1.35 var(--body);color:var(--t-ink)}
+@media(min-width:960px){
+  .ocean-v2 #decouverte .dc-cult-grid{grid-template-rows:minmax(300px,auto)}
+  .ocean-v2 #decouverte .dc-cults{height:auto;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+  .ocean-v2 #decouverte .dc-cults>.dc-cult-t{padding:14px 18px 16px}
+}
+@media(min-width:960px) and (max-width:1279px){
+  .ocean-v2 #decouverte .dc-cults{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ocean-v2 #decouverte .dc-cult-t>b{font-size:19px}
+}
+
+/* ---------- Jury n° 2 : panneau d’une carte de culture (grand écran, decouverte.js, openPanel) ----------
+   À droite de la zone de contenu, 520 px au plus, toute la hauteur moins 16 px de marge ; Découverte reste visible
+   derrière un voile léger (la barre latérale n’est pas voilée). Entrée : glissé de 24 px et fondu (decouverte.js, Web
+   Animations), rien en mouvement réduit. */
+.ocean-v2 .dc-panel-scrim{position:fixed;z-index:120;top:0;bottom:0;left:var(--sidebar,0px);right:0;background:color-mix(in srgb,var(--t-scrim) 28%,transparent)}
+.ocean-v2 .dc-panel{position:fixed;z-index:121;top:16px;bottom:16px;right:16px;display:flex;flex-direction:column;width:min(520px,calc(100vw - var(--sidebar,0px) - 64px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+  border-radius:24px;background:var(--t-card);color:var(--t-ink);box-shadow:0 30px 70px -20px color-mix(in srgb,var(--t-shadow) 45%,transparent),0 0 0 1px var(--ui-hair,var(--t-line))}
+.ocean-v2 .dc-panel-scrim[hidden],.ocean-v2 .dc-panel[hidden]{display:none}
+.ocean-v2 .dc-pn-ph{position:relative;flex:none;height:clamp(200px,34vh,300px);overflow:hidden;background:var(--t-deep)}
+.ocean-v2 .dc-pn-ph>img{display:block;width:100%;height:100%;object-fit:cover}
+.ocean-v2 .dc-pn-ph>.dc-credit{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);box-sizing:border-box;padding:3px 9px;border-radius:999px;overflow:hidden;
+  background:color-mix(in srgb,var(--t-scrim) 62%,transparent);color:var(--t-on-main);font:500 13px/1.3 var(--body);white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
+.ocean-v2 .dc-pn-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;
+  background:color-mix(in srgb,var(--t-scrim) 55%,transparent);color:var(--t-on-main);cursor:pointer}
+.ocean-v2 .dc-pn-close:hover{background:color-mix(in srgb,var(--t-scrim) 72%,transparent)}
+.ocean-v2 .dc-pn-close>svg{width:22px;height:22px}
+.ocean-v2 .dc-pn-close:focus-visible,.ocean-v2 .dc-pn-other:focus-visible,.ocean-v2 .dc-pn-go:focus-visible{outline:3px solid var(--t-main);outline-offset:2px}
+.ocean-v2 .dc-pn-body{display:grid;justify-items:start;gap:10px;padding:24px 28px 8px}
+.ocean-v2 .dc-pn-label{margin:0;font:650 13px/1.3 var(--body);letter-spacing:.5px;text-transform:uppercase;color:var(--t-ink2)}
+.ocean-v2 .dc-pn-title{margin:0;font:800 34px/1.1 var(--display);letter-spacing:-.02em;color:var(--t-main);text-wrap:balance;-webkit-hyphens:manual;hyphens:manual}
+.ocean-v2 .dc-pn-title:focus{outline:none}
+.ocean-v2 .dc-pn-when{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px 6px 10px;border-radius:999px;background:var(--t-tint);color:var(--t-ink);font:700 15px/1.2 var(--body)}
+.ocean-v2 .dc-pn-when>svg{width:18px;height:18px;color:var(--t-main)}
+.ocean-v2 .dc-pn-when>b::first-letter{text-transform:uppercase}
+.ocean-v2 .dc-pn-text{margin:0;font:400 17px/1.55 var(--body);color:var(--t-ink)}
+.ocean-v2 .dc-pn-text::first-letter{text-transform:uppercase}
+.ocean-v2 .dc-pn-src{display:inline-block;padding:10px 0;font:600 13px/1.3 var(--body);color:var(--t-ink2);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ocean-v2 .dc-pn-go{display:inline-flex;align-items:center;gap:6px;min-height:48px;margin-top:6px;padding:0 18px 0 22px}
+.ocean-v2 .dc-pn-go>svg{width:18px;height:18px}
+.ocean-v2 .dc-pn-more{margin-top:auto;padding:20px 28px 28px}
+.ocean-v2 .dc-pn-h3{margin:0 0 10px;font:700 16px/1.3 var(--body);color:var(--t-ink)}
+.ocean-v2 .dc-pn-others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ocean-v2 .dc-pn-other{display:grid;align-content:start;gap:3px;min-height:64px;margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--t-tint);box-shadow:inset 0 0 0 1px var(--t-line);
+  color:var(--t-ink);text-align:start;font:inherit;cursor:pointer}
+.ocean-v2 .dc-pn-other:hover{background:var(--t-pill)}
+.ocean-v2 .dc-pn-other>small{font:600 13px/1.25 var(--body);color:var(--t-ink2)}
+.ocean-v2 .dc-pn-other>b{overflow:hidden;font:800 16px/1.2 var(--display);color:var(--t-main);white-space:nowrap;text-overflow:ellipsis}

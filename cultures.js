@@ -733,10 +733,16 @@
     const raw=window.OceanPhotos?.lead?.(id,null)||window.SPOT_PHOTOS?.[id]||{},by=String(raw.author||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();
     return by?` title="${esc(`Photo : ${[by,raw.license].filter(Boolean).join(', ')}`)}"`:'';
   }
+  /* Jury n° 2 : le même crédit en pastille, visible au survol ou au focus de la carte sur ordinateur (cultures.css). */
+  function creditS(id){
+    const raw=window.OceanPhotos?.lead?.(id,null)||window.SPOT_PHOTOS?.[id]||{},by=String(raw.author||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();
+    const who=[by,raw.license].filter(Boolean).join(', ');
+    return by?`<span class="ph-credit" aria-hidden="true">${esc(`Photo : ${who}`)}</span>`:'';
+  }
   function paysCard(r,s){
     const c=r.country,cv=coverOf(spotsOf(c)),w=word(c),on=!!s.stamps[c],sp=cv?[]:sportsIn(c);
     return `<button type="button" class="pays-card${r.season?' is-season':''}${on?' is-on':''}${cv?'':' no-photo'}" data-cult-open="${esc(c)}" data-cult-from="pays" data-pays-key="${esc(searchKey(c))}">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes())||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes())||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
       <span class="pays-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}</span>
       <span class="pays-n">${r.season?SUN:PIN}<span class="pays-n-all">${esc(spotsLabel(r.n))}</span>${r.season?`<span class="pays-n-in">${esc(`${r.season} en saison`)}</span><span class="pays-sr">En saison</span>`:''}</span>
       ${on?'<img class="pays-stamp" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span class="pays-sr">Pays tamponné</span>':''}
@@ -749,7 +755,7 @@
     const set=new Set();for(const x of inS)for(const a of x.s.sports||[])set.add(a);
     const sp=(typeof SPORTS!=='undefined'?SPORTS.map(x=>x.id):[...set]).filter(a=>set.has(a)).slice(0,4);
     return `<button type="button" class="pays-big" data-cult-open="${esc(c)}" data-cult-from="pays">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,BIG_SIZES)||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>`:''}
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,BIG_SIZES)||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:''}
       <span class="pays-big-n">${SUN}<span>${esc(seasonLabel(r.season))}</span></span>
       <span class="pays-big-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}${sp.length?`<span class="pays-big-sp" role="img" aria-label="${esc(sp.map(sportName).join(', '))}"${NT}>${sp.map(sportMark).join('')}</span>`:''}</span>
     </button>`;
@@ -796,17 +802,30 @@
   /* Grand écran (revue du 14 déc. 2026) : une rangée incomplète en fin de continent laissait un trou (952 px à côté de
      « Sainte-Lucie », seule sur sa ligne). Les cartes de la dernière rangée se partagent la ligne entière (grid-column:
      span), à la hauteur des autres. Recalculé au filtre, à la recherche et au redimensionnement ; rien sous 960 px. */
+  /* Jury n° 2 : étirer la dernière carte inversait la hiérarchie (Sainte-Lucie, 1 spot, en bandeau de 1178 px, photo
+     floue). Maintenant ce sont les premiers pays du continent (ceux qui ont le plus de spots) qui prennent deux colonnes,
+     autant qu’il manque de places dans la dernière rangée : jamais plus de deux colonnes, jamais de trou (une carte large
+     ne commence pas sur la dernière colonne d’une rangée). Leur photo suit leur largeur (sizes), nette. */
   let pBalT=0;
   function paysBalance(){
     if(!pHost)return;const wide=matchMedia('(min-width:960px)').matches;
     pHost.querySelectorAll('.pays-grid').forEach(g=>{
       const cards=[...g.querySelectorAll(':scope>.pays-card')];
-      cards.forEach(el=>{if(el.style.gridColumn){el.style.gridColumn='';el.style.height='';el.classList.remove('is-wide');}});
+      cards.forEach(el=>{if(el.style.gridColumn){el.style.gridColumn='';el.style.height='';el.classList.remove('is-wide');const im=el.querySelector(':scope>img[sizes]');if(im&&im.dataset.sz)im.sizes=im.dataset.sz;}});
       if(!wide||!g.offsetWidth)return;
-      const shown=cards.filter(el=>!el.hidden),cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length,r=shown.length%cols;
+      const shown=cards.filter(el=>!el.hidden),tracks=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean),cols=tracks.length,r=shown.length%cols;
       if(!r||cols<2||!shown.length)return;
-      const h=shown[0].offsetHeight,last=shown.slice(-r),base=Math.floor(cols/r),extra=cols%r;
-      last.forEach((el,i)=>{el.style.gridColumn='span'+' '+(base+(i<extra?1:0));el.style.height=h+'px';el.classList.add('is-wide');});
+      const h=shown[0].offsetHeight,gap=parseFloat(getComputedStyle(g).columnGap)||0,w2=Math.round(2*(parseFloat(tracks[0])||0)+gap);
+      let need=cols-r,pos=0;
+      for(const el of shown){
+        if(!need)break;
+        if(cols-pos>=2&&need>0){
+          el.style.gridColumn='span'+' '+2;el.style.height=h+'px';el.classList.add('is-wide');
+          const im=el.querySelector(':scope>img[sizes]');if(im){if(!im.dataset.sz)im.dataset.sz=im.sizes;im.sizes=w2+'px';}
+          need--;pos+=2;
+        }else pos+=1;
+        if(pos>=cols)pos=0;
+      }
     });
   }
   addEventListener('resize',()=>{clearTimeout(pBalT);pBalT=setTimeout(paysBalance,160);});

@@ -703,6 +703,13 @@
     const raw=window.OceanPhotos?.lead?.(id,null)||window.SPOT_PHOTOS?.[id]||{},by=authorText(raw.author);
     return by?` title="${esc(`Photo : ${[by,raw.license].filter(Boolean).join(', ')}`)}"`:'';
   }
+  /* Jury n° 2 : l’infobulle ne suffisait pas (aucun crédit visible). Le même crédit en pastille sur la photo, qui
+     apparaît au survol ou au focus de la carte sur ordinateur (ui-accueil.css, .ph-credit) ; l’infobulle reste. */
+  function creditS(id){
+    const raw=window.OceanPhotos?.lead?.(id,null)||window.SPOT_PHOTOS?.[id]||{},by=authorText(raw.author);
+    const who=[by,raw.license].filter(Boolean).join(', ');
+    return by?`<span class="ph-credit" aria-hidden="true">${esc(`Photo : ${who}`)}</span>`:'';
+  }
   /* Photo du haut sur téléphone (599 px et moins, où le cadre est plus haut que large) : un recadrage portrait fait pour
      elle (assets/hero/, scripts/build-home-hero.py), tiré de la photo d’origine de Commons, 1320 et 880 px de large (×3 et
      ×2), sans agrandissement. Tablette (cadre presque carré) et ordinateur (grande carte en paysage) : la photo de la
@@ -1088,7 +1095,7 @@
   function monthCard(s,i,m){
     const p=photo(s);if(!p)return '';const a=actOfCard(s);
     return `<button type="button" class="ac-card ac-in"${rise(i+1)} data-spot="${esc(s.id)}" data-hf-m="${m}" aria-label="${esc(shortName(s))}, ${esc(cName(s.country||''))}">
-      <img src="${esc(p.thumb)}"${sharp(p,'380px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>
+      <img src="${esc(p.thumb)}"${sharp(p,'380px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>${creditS(s.id)}
       <span class="ac-card-top"><span class="ac-card-chips" data-ac-chips>${monthChips(s,m)}</span>${a?`<span class="ac-card-act" title="${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}">${actIc(a)}</span>`:''}</span>
       <span class="ac-card-tx"><b translate="no" data-no-i18n>${esc(shortName(s))}</b><small translate="no" data-no-i18n>${esc(cName(s.country||''))}</small></span>
     </button>`;
@@ -1149,7 +1156,7 @@
     const s=spotOf(r.id),p=s&&photo(s);if(!p)return '';
     const t=r.sea!=null?tempParts(r.sea):null,name=cName(r.c);
     return `<button type="button" class="ac-pays ac-in"${rise(i+1)} data-cult-open="${esc(r.c)}" data-cult-from="home" aria-label="${esc(name)}">
-      <img src="${esc(p.thumb)}"${sharp(p,'360px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>
+      <img src="${esc(p.thumb)}"${sharp(p,'360px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>${creditS(s.id)}
       <span class="ac-pays-n">${ICO.sun}<span>${esc(`${r.n} spots en saison`)}</span></span>
       <span class="ac-pays-tx"><b translate="no" data-no-i18n>${esc(name)}</b>${r.hello?`<q translate="no" data-no-i18n>${esc(quote(r.hello))}</q>`:''}
         <span class="ac-pays-meta">${t?`<span class="ac-pays-sea">${ICO.sea}${esc(num(t.n))} ${esc(t.u)}</span>`:''}${(r.sports||[]).filter(a=>sportLabel(a)).map(a=>`<span class="ac-pays-act" title="${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}">${actIc(a)}</span>`).join('')}</span></span>
@@ -1185,7 +1192,7 @@
     if(seen)seen.add(cov.id);
     const count=`${n} spots`;
     return `<button type="button" class="ac-pays ac-type ac-in"${rise(i+1)} data-ac-type="${esc(c.id)}">
-      <img src="${esc(p.thumb)}"${sharp(p,TYPE_SIZES)} alt="" loading="lazy" decoding="async"${creditT(cov.id)}>
+      <img src="${esc(p.thumb)}"${sharp(p,TYPE_SIZES)} alt="" loading="lazy" decoding="async"${creditT(cov.id)}>${creditS(cov.id)}
       <span class="ac-pays-n ac-type-ic"><img src="${esc(c.picto)}" alt="" width="22" height="22" decoding="async"></span>
       <span class="ac-pays-tx"><b>${esc(c.title)}</b><small>${esc(count)}</small></span>
     </button>`;

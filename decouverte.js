@@ -93,19 +93,29 @@
   }
   function cultureFill(view,c){
     const box=$('[data-dc-cult]',screen);if(!box)return;
-    const cv=view.cover(c),name=view.local(c),w=view.word(c);
+    const cv=view.cover(c),name=view.local(c);
     /* Les six cartes de la page du pays (cultures.js, cultureCards), sans leur titre : toucher une carte ouvre la page du
        pays, puis le détail de cette carte. */
     const t=doc.createElement('div');t.innerHTML=view.cultureCards(c)||'';
     /* Revue du 14 déc. : les peintures génériques (frangipanier, hibiscus, lampions) ne disaient rien du pays. Ici, le mot
        seul, en grande typographie, sous son étiquette (« Pour saluer », « À goûter sur place »…). */
+    /* Jury n° 2 : chaque carte dit aussi ce qu’il y a derrière le mot (la phrase de la page de détail du pays : « en créole
+       dominiquais », le plat, le mois de la fête) ; « Le bon geste » montre le geste lui-même, plus seulement son titre. */
+    const facts=k=>{const d=doc.createElement('div');d.innerHTML=(view.culturePage&&view.culturePage(c,k))||'';
+      const tx=d.querySelector('.cg-sub-text')?.textContent.trim()||'',when=d.querySelector('.cg-when-big')?.textContent.trim()||'';
+      return {tx,when};};
     const cards=[...t.querySelectorAll('.cg-cult')].map(b=>{
       const label=String(b.getAttribute('aria-label')||'').split(' : ')[0],word=b.querySelector('.cg-cult-word')?.textContent||'';
-      return `<button type="button" class="cg-cult dc-cult-t" data-dc-cult="${esc(b.dataset.cgOpen||'')}" data-dc-country="${esc(c)}" aria-label="${esc(b.getAttribute('aria-label')||'')}">${label&&label!==word?`<small>${esc(label)}</small>`:''}<b${NT}>${esc(word)}</b></button>`;
+      const k=String(b.dataset.cgOpen||'').split(':')[1]||'',f=facts(k),same=!label||label===word;
+      const detail=k==='fete'&&f.when?[f.when,f.tx].filter(Boolean).join(' · '):f.tx;
+      const body=same&&detail?`<small>${esc(word)}</small><span class="dc-cult-d is-main"${NT}>${esc(detail)}</span>`
+        :`${same?'':`<small>${esc(label)}</small>`}<b${NT}>${esc(word)}</b>${detail?`<span class="dc-cult-d"${NT}>${esc(detail)}</span>`:''}`;
+      return `<button type="button" class="cg-cult dc-cult-t" data-dc-cult="${esc(b.dataset.cgOpen||'')}" data-dc-country="${esc(c)}" aria-label="${esc(b.getAttribute('aria-label')||'')}">${body}</button>`;
     }).join('');
+    /* Le bonjour n’est plus répété sous le nom du pays (jury n° 2) : il ouvre la première carte, juste à côté. */
     box.innerHTML=`<button type="button" class="dc-cult-ph" data-cult-open="${esc(c)}" data-cult-from="decouverte" aria-label="${esc(name)}">
         ${cv?`<img src="${esc(cv.p.thumb)}"${sharp(cv.p,wide()?'520px':'100vw')} alt="" decoding="async">`:''}
-        <span class="dc-cult-tx"><b${NT}>${esc(name)}</b>${w?`<i${NT}>${esc(w)}</i>`:''}<span class="dc-pill"><span>Voir le pays</span>${CHEVRON}</span></span>
+        <span class="dc-cult-tx"><b${NT}>${esc(name)}</b><span class="dc-pill"><span>Voir le pays</span>${CHEVRON}</span></span>
         ${cv?credit(cv.s.id):''}
       </button><div class="dc-cults">${cards}</div>`;
     box.removeAttribute('aria-busy');
@@ -114,6 +124,70 @@
     const box=$('[data-dc-cult]',screen);if(!box)return;
     box.removeAttribute('aria-busy');
     const ph=$('.dc-cult-ph',box);if(ph)ph.innerHTML='<span class="dc-off">La culture du jour arrive dès que tu es en ligne.</span>';
+  }
+
+  /* 2 bis. Grand écran (jury n° 2, 15 déc.) : une carte de culture s’ouvrait dans la page du pays, en plein écran, avec
+     une illustration de 240 px et trois lignes de texte (85 % de l’écran vide). Elle s’ouvre maintenant dans un panneau à
+     droite (520 px au plus), par-dessus Découverte qui reste visible avec la barre latérale : la vraie photo du pays et son
+     crédit, l’étiquette, le mot, le texte et sa source, « Voir le pays », puis les autres cartes du jour. Fermeture : le
+     bouton, Échap, un clic à côté, le Retour de l’app (app-shell.js). Téléphone : rien ne change (page du pays). */
+  const CLOSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  let panel=null,scrim=null,panelFrom=null;
+  function panelHTML(view,c,k){
+    const d=doc.createElement('div');d.innerHTML=(view.culturePage&&view.culturePage(c,k))||'';
+    const title=d.querySelector('.cg-sub-title');if(!title)return '';
+    const label=d.querySelector('.cult-label')?.textContent.trim()||'',when=d.querySelector('.cg-when-big b')?.textContent.trim()||'';
+    const texts=[...d.querySelectorAll('.cg-sub-text')].map(x=>x.textContent.trim()).filter(Boolean),src=d.querySelector('.cult-src');
+    if(src)src.className='dc-pn-src';
+    const cv=view.cover(c);
+    const others=[...screen.querySelectorAll('.dc-cult-t[data-dc-country]')].filter(b=>b.dataset.dcCountry===c&&b.dataset.dcCult!=='cult:'+k).map(b=>{
+      const [lab,word]=String(b.getAttribute('aria-label')||'').split(' : ');
+      return `<button type="button" class="dc-pn-other" data-dc-cult="${esc(b.dataset.dcCult)}" data-dc-country="${esc(c)}" aria-label="${esc(b.getAttribute('aria-label')||'')}"><small>${esc(lab||'')}</small><b${NT}>${esc(word&&word!==lab?word:lab||'')}</b></button>`;
+    }).join('');
+    return `<div class="dc-pn-ph">${cv?`<img src="${esc(cv.p.thumb)}"${sharp(cv.p,'520px')} alt="" decoding="async">${credit(cv.s.id)}`:''}
+        <button type="button" class="dc-pn-close" data-dc-close aria-label="Fermer">${CLOSE}</button></div>
+      <div class="dc-pn-body">
+        ${label?`<p class="dc-pn-label">${esc(label)}</p>`:''}
+        <h2 class="dc-pn-title" id="dcPanelT" tabindex="-1"${NT}>${title.innerHTML}</h2>
+        ${when?`<p class="dc-pn-when">${CAL}<b${NT}>${esc(when)}</b></p>`:''}
+        ${texts.map(x=>`<p class="dc-pn-text"${NT}>${esc(x)}</p>`).join('')}
+        ${src?src.outerHTML:''}
+        <button type="button" class="ui-btn dc-pn-go" data-cult-open="${esc(c)}" data-cult-from="decouverte"><span>Voir le pays</span>${CHEVRON}</button>
+      </div>
+      ${others?`<div class="dc-pn-more"><h3 class="dc-pn-h3">À découvrir aussi</h3><div class="dc-pn-others">${others}</div></div>`:''}`;
+  }
+  const panelOpen=()=>!!panel&&!panel.hidden;
+  function closePanel(silent){
+    if(!panelOpen())return false;
+    panel.hidden=true;scrim.hidden=true;panel.innerHTML='';
+    const f=panelFrom;panelFrom=null;if(!silent&&f?.isConnected)try{f.focus({preventScroll:true});}catch(_){}
+    return true;
+  }
+  function openPanel(view,c,k,from){
+    const html=panelHTML(view,c,k);if(!html)return false;
+    if(!panel){
+      scrim=doc.createElement('div');scrim.className='dc-panel-scrim';scrim.hidden=true;
+      panel=doc.createElement('aside');panel.className='dc-panel';panel.hidden=true;
+      panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','dcPanelT');
+      doc.body.append(scrim,panel);
+      scrim.addEventListener('click',()=>closePanel());
+      panel.addEventListener('click',e=>{
+        if(e.target.closest('[data-dc-close]')){closePanel();return;}
+        /* « Voir le pays » : la page du pays s’ouvre (cultures-boot.js, au niveau du document), le panneau part ensuite. */
+        if(e.target.closest('[data-cult-open]')){setTimeout(()=>closePanel(true),0);return;}
+        const o=e.target.closest('[data-dc-cult]');
+        if(o){const C=root.OceanCultures;C?.ensure?.().then(v=>openPanel(v,o.dataset.dcCountry,String(o.dataset.dcCult).split(':')[1]||'',panelFrom)).catch(()=>{});}
+      });
+      doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&panelOpen()){e.preventDefault();closePanel();}});
+      root.addEventListener('ocean:navigate',()=>closePanel(true));
+      matchMedia('(min-width:960px)').addEventListener?.('change',e=>{if(!e.matches)closePanel(true);});
+    }
+    const was=panelOpen();
+    panel.innerHTML=html;panel.hidden=false;scrim.hidden=false;panel.scrollTop=0;
+    if(!was){panelFrom=from||null;if(!calm()&&panel.animate){panel.animate([{opacity:0,transform:'translate3d(24px,0,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,.8,.3,1)'});scrim.animate([{opacity:0},{opacity:1}],{duration:200});}}
+    $('#dcPanelT',panel)?.focus({preventScroll:true});
+    return true;
   }
 
   /* Mot du jour hors connexion : le même message que sur l’accueil (cultures-boot.js), même hauteur ; le jeu reste à remplir. */
@@ -225,6 +299,7 @@
     if(card&&card.dataset.dcCountry){
       const c=card.dataset.dcCountry,k=card.dataset.dcCult,C=root.OceanCultures;
       if(!C||!C.ensure)return;
+      if(wide()){C.ensure().then(view=>{if(!openPanel(view,c,String(k||'').split(':')[1]||'',card))return view.open(c,{from:'decouverte',opener:card});}).catch(()=>{});return;}
       C.ensure().then(view=>view.open(c,{from:'decouverte',opener:card}).then(()=>{
         const inSheet=k&&doc.querySelector(`dialog.cult-sheet [data-cg-open="${CSS.escape(k)}"]`);
         if(inSheet)view.openSubFor(c,k,inSheet);
@@ -242,5 +317,5 @@
   root.addEventListener('ocean:lang',()=>{if(!built)return;built='';if(doc.body.dataset.screen==='decouverte')show();});
   /* Application rouverte sur l’onglet Découverte (navigation.js) : rempli après la levée du rideau. */
   if(doc.body.dataset.screen==='decouverte')show();
-  root.OceanDecouverte={render:()=>render(),refresh,model:Model};
+  root.OceanDecouverte={render:()=>render(),refresh,model:Model,panelOpen,closePanel:()=>closePanel()};
 })(typeof window!=='undefined'?window:globalThis);

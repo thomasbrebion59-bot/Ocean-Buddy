@@ -75,6 +75,7 @@ body.mapfull .app-chrome{visibility:hidden}
 .omap-card-top{display:grid;grid-template-columns:92px minmax(0,1fr);gap:13px;align-items:start}
 .omap-card-photo{width:92px;height:92px;border-radius:14px;object-fit:cover;background:var(--t-tint);display:block}
 .omap-card-text{min-width:0;padding-inline-end:28px}
+.omap-card-credit{display:none}
 .omap-card-text small{display:block;font:650 11px/1.3 var(--body);color:var(--t-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .omap-card-text h3{margin:3px 0 7px;font:800 17px/1.2 var(--body);color:var(--t-deep);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .omap-card-acts{display:flex;flex-wrap:wrap;gap:5px;margin:0}
@@ -386,6 +387,11 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
     body.explore-wide .omap-card-close{top:10px;inset-inline-end:10px;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);color:var(--t-on-main)}
     body.explore-wide .omap-card-close:hover{background:color-mix(in srgb,var(--t-scrim) 70%,transparent);color:var(--t-on-main)}
     body.explore-wide .omap-card-text{padding-inline-end:0}
+    /* Crédit de la grande photo (jury n° 2) : pastille en bas à gauche de la photo, posée dans la même case de grille. */
+    body.explore-wide .omap-card-photo{grid-row:1;grid-column:1}
+    body.explore-wide .omap-card-text{grid-row:2;grid-column:1}
+    body.explore-wide .omap-card-credit{grid-row:1;grid-column:1;align-self:end;justify-self:start;display:block;max-width:calc(100% - 8px);box-sizing:border-box;margin:0 0 8px -4px;padding:3px 9px;border-radius:999px;overflow:hidden;
+      background:color-mix(in srgb,var(--t-scrim) 62%,transparent);color:var(--t-on-main);font:500 13px/1.3 var(--body);white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
   }
   body.explore-wide .omap-card-text small,body.explore-wide .omap-card-acts span,body.explore-wide .omap-live,body.explore-wide .omap-card-actions button,
   body.explore-wide .omap-stack-sub,body.explore-wide .omap-card .omap-lvl{font-size:13px}

@@ -27,13 +27,11 @@
      « … » (« Voyages », « Countries » en gras à 375 px) : pas d’espace entre les onglets, corps et interlettrage un peu
      réduits. */
   @media(max-width:400px){.ocean-v2 .nav{gap:0}.ocean-v2 .nav>button[data-s]{font-size:11px;letter-spacing:-.2px}.ocean-v2 .nav .tab-label{padding:0}}
-  /* Revue du 14 déc. : jamais sous 11 px. Sous 360 px de large, cinq libellés de 11 px ne tiennent pas : seul l’onglet
-     actif garde le sien (il prend la place), les autres gardent leur pictogramme et leur nom pour les lecteurs d’écran
-     (aria-label posé par design.js). */
+  /* Revue du 14 déc. : jamais sous 11 px. Jury n° 2 (15 déc.) : sous 360 px, les cinq libellés restent (un nouveau venu
+     ne devine pas qu’un globe mène aux Pays) ; la place vient des marges de la barre (8 px) et du rond de Poulpy (44 px,
+     règles plus bas). Libellés : 194 px en tout pour 242 px de barre utile à 320 px. */
   @media(max-width:359px){
     .ocean-v2 .nav>button[data-s]{font-size:11px;letter-spacing:-.2px}
-    .ocean-v2 .nav>button[data-s]:not(.active):not([aria-current=page]) .tab-label{display:none}
-    html .ocean-v2 .nav.nav>button[data-s].active,html .ocean-v2 .nav.nav>button[data-s][aria-current=page]{flex-grow:2.2}
   }
 
   /* Profil, Jeu, Défis : pas de loupe en haut à droite (la recherche est l’onglet Explorer). */
@@ -188,13 +186,14 @@ html .ocean-v2 .nav>button[data-s=profile]{display:none!important}
   /* Onglets : largeur selon le libellé. */
   .ocean-v2 .nav>button[data-s],html[data-act] .ocean-v2 .nav>button[data-s]{flex:1 1 auto;width:auto;min-width:44px}
 }
-@media(max-width:339px){
-  .tab-poulpy{width:48px;height:48px;bottom:calc(var(--as-tab-bottom) + 7px)}
-  .tab-poulpy img{width:40px;height:40px}
-  .tab-poulpy i{top:2px;right:2px;width:10px;height:10px}
-  .ocean-v2 .nav,html[data-act] .ocean-v2 .nav{right:calc(16px + 48px + 10px)}
-  /* 218 px pour cinq onglets : 40 px au moins chacun (cible tactile), « Découverte » prend la place de son mot entier. */
-  .ocean-v2 .nav>button[data-s],html[data-act] .ocean-v2 .nav>button[data-s]{min-width:40px}
+/* Moins de 360 px (jury n° 2) : barre et rond de Poulpy à 8 px des bords, Poulpy en 44 px ; 242 px pour cinq onglets
+   de 44 px au moins (cible tactile), chacun avec son libellé entier. */
+@media(max-width:359px){
+  .tab-poulpy{right:8px;width:44px;height:44px;bottom:calc(var(--as-tab-bottom) + 9px)}
+  .tab-poulpy img{width:38px;height:38px}
+  .tab-poulpy i{top:1px;right:1px;width:10px;height:10px}
+  .ocean-v2 .nav,html[data-act] .ocean-v2 .nav{left:8px;right:calc(8px + 44px + 8px)}
+  .ocean-v2 .nav>button[data-s],html[data-act] .ocean-v2 .nav>button[data-s]{min-width:44px}
 }
 @media(max-width:959px) and (prefers-reduced-motion:reduce){html body.ocean-v2 .app-chrome>:is(.chrome-user,.chrome-sound){transition:none}}
 @media(max-width:959px){html body.ocean-v2.reduce-motion .app-chrome>:is(.chrome-user,.chrome-sound){transition:none}}
@@ -270,6 +269,26 @@ html .ocean-v2 .nav>button[data-s=profile]{display:none!important}
   .ocean-v2 .pv-side>.pv-sec:nth-child(2){grid-column:2;grid-row:3}
   .ocean-v2 .pv-side>.pv-list{grid-column:1/-1;grid-row:4;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px;padding:2px 20px}
   .ocean-v2 .pv-side>.pv-list>.pv-row+.pv-row{border-top:0;border-left:1px solid var(--ui-hair);padding-left:16px}
+}
+/* Jury n° 2 (15 déc.) : la colonne de gauche grandit (vignette « Ajouter un spot », rangée « En saison ») ; les réglages
+   remontent dans la colonne de droite, sous le passeport, en liste : les deux colonnes finissent ensemble, plus de bande
+   vide sous le Profil. Le Profil complet (passeport ouvert) n’est pas touché. */
+@media(min-width:1200px){
+  .ocean-v2 .pv{grid-template-rows:auto auto auto 1fr}
+  .ocean-v2 #pvMain>.pv-col:not(.pv-side){grid-row:2/span 3}
+  .ocean-v2 .pv-side>.pv-list{grid-column:2;grid-row:4;align-self:start;grid-template-columns:minmax(0,1fr);column-gap:0;padding:2px 20px}
+  .ocean-v2 .pv-side>.pv-list>.pv-row+.pv-row{border-left:0;border-top:1px solid var(--ui-hair);padding-left:0}
+}
+@media(min-width:960px){
+  /* « Ajouter un spot » : une vignette en pointillés, à la taille des autres, qui mène à Explorer. */
+  .ocean-v2 .pv-add>.pv-add-ph{display:grid;place-items:center;background:var(--t-tint);box-shadow:inset 0 0 0 1.5px var(--t-line)}
+  .ocean-v2 .pv-add-plus{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--t-card);color:var(--t-main);font:600 28px/1 var(--body)}
+  .ocean-v2 .pv-add .pv-spot-n{color:var(--t-main)}
+  .ocean-v2 .pv-add:hover>.pv-add-ph{background:var(--t-pill)}
+  .ocean-v2 .pv-season-row{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));row-gap:16px;min-height:0;margin:0;padding:0;overflow:visible}
+  .ocean-v2 .pv-season-row>[hidden],.ocean-v2 .pv-season[hidden]{display:none}
+  .ocean-v2 .pv-season .ui-head{margin:0 0 12px}
+  .ocean-v2 .pv-spots:not(.is-empty){min-height:0}
 }
 .ocean-v2 .pv>*,.ocean-v2 .pv-col>*{min-width:0;margin:0}
 .ocean-v2 .pv :is(h1,h2):focus{outline:none}

@@ -149,7 +149,7 @@ test('accueil, « Envies du moment » : envie de saison, jamais la même photo d
   const grab = (start, end) => feed.slice(feed.indexOf(start), feed.indexOf(end, feed.indexOf(start)));
   const src = grab('  const typeInSeason=', '\n') + '\n' + grab('  function typeTile(c,i,seen){', '\n  /* « L’été au frais »');
   const spots = { plongees: [{ id: 'bluecorner' }, { id: 'yap' }, { id: 'tubbataha' }] };
-  const ctx = { window: { OceanCollections: { spots: id => spots[id] || [] } }, photo: s => ({ thumb: s.id + '.webp' }), sharp: () => '', rise: () => '', esc: String, TYPE_SIZES: '', creditT: () => '' };
+  const ctx = { window: { OceanCollections: { spots: id => spots[id] || [] } }, photo: s => ({ thumb: s.id + '.webp' }), sharp: () => '', rise: () => '', esc: String, TYPE_SIZES: '', creditT: () => '', creditS: () => '' };
   vm.createContext(ctx); vm.runInContext(src + '\nthis.typeTile=typeTile;this.typeInSeason=typeInSeason;', ctx);
   assert.equal(ctx.typeInSeason({ id: 'nord' }, 11), false, 'pas en décembre');
   assert.equal(ctx.typeInSeason({ id: 'nord' }, 6), true, 'en juillet');

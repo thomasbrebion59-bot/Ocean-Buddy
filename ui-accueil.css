@@ -85,10 +85,10 @@ html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page
 .ocean-v2 .ac-slide-acts .ac-act-ic{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 70%,transparent);background:color-mix(in srgb,var(--t-scrim) 45%,transparent);position:relative}
 .ocean-v2 .ac-act-ic{position:relative;display:inline-block;flex:none;width:18px;height:18px}
 .ocean-v2 .ac-act-ic::before{content:"";position:absolute;inset:0;margin:auto;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-.ocean-v2 .ac-slide-cta{display:flex;gap:10px;width:100%;margin-top:6px}
+.ocean-v2 .ac-slide-cta{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px}
 .ocean-v2 .ac-go{flex:1;min-height:54px;border:0;border-radius:999px;background:var(--t-cream);color:var(--t-deep);font:700 17px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 .ocean-v2 .ac-go:active{transform:scale(.98)}
-.ocean-v2 .ac-hero .ac-fav{position:relative;flex:none;display:grid;place-items:center;width:54px;height:54px;margin:0;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 48%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 65%,transparent);color:var(--t-on-main);cursor:pointer}
+.ocean-v2 .ac-hero .ac-fav{position:relative;inset:auto;flex:none;display:grid;place-items:center;width:54px;height:54px;margin:0;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 48%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-on-main) 65%,transparent);color:var(--t-on-main);cursor:pointer}
 .ocean-v2 .ac-hero .ac-fav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9}
 .ocean-v2 .ac-credit{justify-self:end;margin:-2px 0 0;font:500 12px/1.2 var(--body);color:color-mix(in srgb,var(--t-on-main) 78%,transparent);text-shadow:0 1px 4px color-mix(in srgb,var(--t-scrim) 60%,transparent)}
 .ocean-v2 .ac-credit:empty{display:none}
@@ -785,6 +785,15 @@ body.ocean-v2[data-screen="home"].is-offline .app-chrome::after{content:none}
   .ocean-v2 #home .ac-porte-card>img{width:80px;height:80px;border-radius:18px}
   .ocean-v2 #home .ac-porte-go{grid-column:auto;min-height:48px;padding:0 24px}
 }
+/* Jury n° 2 : sous 1200 px de fenêtre, trois cartes « Mes spots » tombaient à 222 px et la ligne des mesures était rognée
+   (« 29 °C » lu « 2 »). Deux colonnes (cartes de 280 px au moins), « Ajouter un spot » en bande basse dessous. La ligne
+   des mesures passe à la ligne plutôt que d'être coupée, et la carte grandit avec elle : jamais un nombre tronqué. */
+@media(min-width:960px) and (max-width:1199px){
+  .ocean-v2 #home .ac-minis[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ocean-v2 #home .ac-minis[data-n="2"]>.ac-mini-add{grid-column:1/-1;height:56px;min-height:56px;padding:0 16px}
+}
+.ocean-v2 #home .ac-mini{height:auto;min-height:98px}
+.ocean-v2 #home .ac-mini .ui-live .ui-cond:not(.ui-clim){flex-wrap:wrap;overflow:visible}
 /* Moins de 1280 px : le mois prend toute la largeur ; « Ton voyage » passe dessous, en bandeau de 128 px (illustration
    de 96 px, la question et sa phrase, le bouton à droite). */
 @media(min-width:960px) and (max-width:1279px){

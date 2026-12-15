@@ -52,7 +52,7 @@ var A=/*ambient*/[[['tobagocays','assets/spots/tobagocays.webp'],['saona','asset
 if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l.rel='preload';l.as='image';if(matchMedia('(max-width:599px)').matches){l.setAttribute('imagesrcset','assets/hero/'+P[0]+'-880.jpg 880w, assets/hero/'+P[0]+'.jpg 1320w');l.setAttribute('imagesizes','100vw');}else l.href=P[1];l.setAttribute('fetchpriority','high');document.head.appendChild(l);}catch(e){}
 })();</script>
 <noscript><style>#obBoot{display:none}</style></noscript>
-<script src="i18n.js?v=044ed80824bf"></script>
+<script src="i18n.js?v=1e3801d189f0"></script>
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
 <meta name="theme-color" content="#fef9eb">
 <meta name="color-scheme" content="light only">
@@ -80,7 +80,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="spot-guide.css?v=5dab4e238f32">
 <link rel="stylesheet" href="spot-voyage.css?v=a0c0d36daf34">
 <link rel="stylesheet" href="ocean-blue.css?v=5bda5f8ed7bb">
-<link rel="stylesheet" href="ocean-map.css?v=528d126080a4">
+<link rel="stylesheet" href="ocean-map.css?v=7e81bd6dc5aa">
 <link rel="stylesheet" href="activity-theme.css?v=f65f19585a74">
 <link rel="stylesheet" href="activity-transition.css?v=b23e383473cf">
 <link rel="stylesheet" href="app-update.css?v=ef23f78eb66e">
@@ -103,10 +103,10 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="cultures.css?v=87e7587bb6ad">
 <link rel="stylesheet" href="replis.css?v=77a2f8a11fa2">
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
-<link rel="stylesheet" href="ui-v2.css?v=e46b0a8cc35f">
-<link rel="stylesheet" href="ui-accueil.css?v=119e7aef09b7">
-<link rel="stylesheet" href="decouverte.css?v=14843847c47e">
-<link rel="stylesheet" href="ui-nav.css?v=5e5226e79417">
+<link rel="stylesheet" href="ui-v2.css?v=43114b49bdc9">
+<link rel="stylesheet" href="ui-accueil.css?v=2a2e03ccc0e9">
+<link rel="stylesheet" href="decouverte.css?v=0954ad22d5f6">
+<link rel="stylesheet" href="ui-nav.css?v=88274c2de7b0">
 <link rel="stylesheet" href="ui-listes.css?v=c619efaf513b">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
 <link rel="stylesheet" href="poulpy-chat.css?v=9f42fcda8880">
@@ -521,6 +521,11 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
           </div>
           <div class="pv-spots" id="pvSpots" role="tabpanel" aria-labelledby="pvTabFav"></div>
         </section>
+        <!-- Ordinateur (jury n° 2) : des spots en saison ce mois-ci, ceux des pays de tes favoris d’abord (ui-nav.js). -->
+        <section class="pv-sec pv-season" id="pvSeason" hidden aria-labelledby="pvSeasonT">
+          <div class="ui-head"><h2 class="ui-title" id="pvSeasonT">En saison</h2></div>
+          <div class="pv-spots pv-season-row" id="pvSeasonRow"></div>
+        </section>
         </div>
         <div class="pv-col pv-side">
         <section class="pv-sec" aria-labelledby="pvPlayT">
@@ -733,7 +738,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="spot-name.js?v=83a630af59dd"></script>
 <script src="ocean-map-model.js?v=a394acffd8bc"></script>
 <script src="ocean-globe.js?v=7bd1b104b6a6"></script>
-<script src="ocean-map.js?v=3e4dfe610ad9"></script>
+<script src="ocean-map.js?v=539fbdbaca83"></script>
 <script src="activity-theme.js?v=437e9ff287cf"></script>
 <script src="activity-transition.js?v=9115991e9dfb"></script>
 <script src="spot-photos.js?v=ece4f2871d12"></script>
@@ -794,19 +799,19 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="ocean-home.js?v=ae17e09b75f3"></script>
 <script src="badges.js?v=5dd0c97a7359"></script>
 <script src="noel-model.js?v=8c56a36f106f"></script>
-<script src="cultures-boot.js?v=6608ff5a453e"></script>
+<script src="cultures-boot.js?v=800540949c11"></script>
 <script src="assets/data/home-mois.js?v=05602f6ed7b7"></script>
 <script src="home-layout-model.js?v=f66c6bd92879"></script>
-<script src="home-feed.js?v=c6c02300966e"></script>
+<script src="home-feed.js?v=3d38597589d8"></script>
 <script src="passport.js?v=1807a8ddf71f"></script>
 <script src="surf-model.js?v=db29a0e31c9a"></script>
 <script src="surf-render.js?v=f094a635d338"></script>
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
 <script src="surf-tab.js?v=d409d86bb9e3"></script>
-<script src="app-shell.js?v=9aff371003be"></script>
-<script src="ui-nav.js?v=bfe1827ac157"></script>
-<script src="decouverte.js?v=9242d2b10be5"></script>
+<script src="app-shell.js?v=effcd169e02f"></script>
+<script src="ui-nav.js?v=a12f9ec6e0ce"></script>
+<script src="decouverte.js?v=fffff96b369f"></script>
 <script src="native-glass-model.js?v=39f071ff515e"></script>
 <script src="native-glass.js?v=1e031ad3005b"></script>
 <script src="motion.js?v=b3569ec952f1"></script>

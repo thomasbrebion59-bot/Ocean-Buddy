@@ -91,7 +91,9 @@
     if(sig===spotsSig)return;
     spotsSig=sig;
     host.classList.toggle('is-empty',!list.length);host.classList.remove('has-sugg');
-    if(list.length){host.innerHTML=list.map(spotCard).join('');host.scrollLeft=0;return;}
+    /* Ordinateur (jury n° 2) : une vignette « Ajouter un spot » au bout des favoris (elle mène à Explorer). */
+    const add=tab==='fav'&&matchMedia('(min-width:960px)').matches?`<button type="button" class="pv-spot pv-add" data-pv-explore><span class="pv-ph pv-add-ph" aria-hidden="true"><span class="pv-add-plus">+</span></span><span class="pv-spot-n">Ajouter un spot</span></button>`:'';
+    if(list.length){host.innerHTML=list.map(spotCard).join('')+add;host.scrollLeft=0;return;}
     /* Ordinateur, aucun favori (revue du 14 déc. : grand vide à droite de l’état vide) : trois spots en photo, de trois
        pays, changés chaque jour ; on les ouvre pour les ajouter en favori. */
     const picks=tab==='fav'&&matchMedia('(min-width:960px)').matches?suggestions():[];
@@ -104,6 +106,46 @@
     host.innerHTML=`<span class="pv-ph pv-empty-art"><img src="assets/ui/mes-spots-vide.webp" alt="" width="800" height="800" loading="lazy" decoding="async"></span>`
       +`<div class="pv-empty"><p class="ui-text">${tab==='been'?'Pas encore de spot visité':'Pas encore de favori'}</p><button type="button" class="ui-btn" data-pv-explore>Explorer</button></div>`;
   }
+  /* « En saison en <mois> » (ordinateur, jury n° 2 : 365 px vides à droite des favoris, 148 px sous le Profil à 1470 px) :
+     des spots en saison ce mois-ci d’après data/seasons.json (jamais une prévision), ceux des pays de tes favoris
+     d’abord, puis un par pays ; une rangée pleine (deux si la fenêtre est haute), jamais une vignette coupée. */
+  let seasonSig='';
+  function seasonPicks(fav,n){
+    const S=window.OCEAN_SEASONS;if(!S||typeof SPOTS==='undefined'||typeof spotPhotoUrl!=='function')return [];
+    const m=new Date().getMonth(),favIds=new Set(fav.map(s=>s.id)),near=new Set(fav.map(s=>s.country));
+    const pool=SPOTS.filter(s=>!s.custom&&!favIds.has(s.id)&&Array.isArray(S[s.id])&&S[s.id].includes(m)&&spotPhotoUrl(s.id,480)).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+    const out=[],seen=new Map();
+    const take=(list,max)=>{for(const s of list){if(out.length>=n)return;const k=seen.get(s.country)||0;if(k>=max)continue;seen.set(s.country,k+1);out.push(s);}};
+    take(pool.filter(s=>near.has(s.country)),2);
+    const d=new Date(),day=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5);
+    const rest=pool.filter(s=>!near.has(s.country)),rot=window.HomeLayout?.rotate?HomeLayout.rotate(rest,day*5):rest;
+    take(rot,1);
+    return out;
+  }
+  function fitSeason(){
+    const row=$('#pvSeasonRow');if(!row||!row.children.length)return;
+    [...row.children].forEach(c=>{c.hidden=false;});
+    const cols=getComputedStyle(row).gridTemplateColumns.split(' ').filter(Boolean).length||1,rows=matchMedia('(min-height:1000px)').matches?2:1;
+    [...row.children].forEach((c,i)=>{c.hidden=i>=cols*rows;});
+  }
+  function renderSeason(m){
+    const sec=$('#pvSeason'),row=$('#pvSeasonRow');if(!sec||!row)return;
+    const on=matchMedia('(min-width:960px)').matches&&m.fav.length>0;
+    const picks=on?seasonPicks(m.fav,12):[];
+    const sig=picks.map(s=>s.id).join(',')+'|'+(typeof activeSport!=='undefined'?activeSport:'')+'|'+((window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'');
+    sec.hidden=picks.length<3;
+    if(sec.hidden){seasonSig='';row.innerHTML='';return;}
+    if(sig!==seasonSig){
+      seasonSig=sig;
+      const l=(window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'fr';
+      const t=$('#pvSeasonT');let month='';try{month=new Intl.DateTimeFormat(['fr','en','es'].includes(l)?l:'en',{month:'long'}).format(new Date());}catch(_){}
+      if(t)t.textContent=month?`En saison en ${month}`:'En saison';
+      row.innerHTML=picks.map(spotCard).join('');
+    }
+    fitSeason();
+  }
+  window.addEventListener('resize',()=>{if($('#pvSeason')&&!$('#pvSeason').hidden)fitSeason();});
+  $('#pvSeasonRow')?.addEventListener('click',e=>{const card=e.target.closest('[data-spot]');if(card&&typeof openSpot==='function')openSpot(card.dataset.spot);});
   $('#pvTabs')?.addEventListener('click',e=>{
     const b=e.target.closest('[data-pv-tab]');if(!b||b.dataset.pvTab===tab)return;
     tab=b.dataset.pvTab;tabChosen=true;renderSpots(model());
@@ -209,7 +251,7 @@
   /* ================= Rendu ================= */
   function render(){
     const m=model();
-    renderLevel();renderSpots(m);renderPlay();renderPass(m);
+    renderLevel();renderSpots(m);renderSeason(m);renderPlay();renderPass(m);
   }
   /* go('profile') et les autres modules appellent renderProfile : le Profil court se met à jour avec eux. */
   const original=window.renderProfile;

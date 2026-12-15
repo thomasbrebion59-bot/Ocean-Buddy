@@ -72,6 +72,14 @@
   const regionOf=s=>REGIONS.find(r=>r.worlds.includes(s.world||SPOT_WORLD?.[s.id]));
   const primary=s=>activeSport&&spotSports(s).includes(activeSport)?activeSport:spotSports(s)[0];
   const photoOf=s=>(typeof spotPhotoUrl==='function'&&spotPhotoUrl(s.id,480))||(typeof spotIllustration==='function'?spotIllustration(s.id):'assets/poulpy/adulte/voyageur.webp');
+  /* Crédit de la grande photo de l’aperçu (jury n° 2) : la photo montrée par photoOf (même choix : la photo de tête pour
+     l’activité), son auteur et sa licence ; rien pour une illustration ou une photo sans auteur. Vue seulement quand la
+     photo est en grand (ocean-map.css, .omap-card-credit). */
+  const cardCredit=s=>{
+    const raw=(typeof spotPhotoUrl==='function'&&spotPhotoUrl(s.id,480))?(window.OceanPhotos?.lead?.(s.id,typeof activeSport!=='undefined'?activeSport:null)||window.SPOT_PHOTOS?.[s.id]):null;
+    const by=String(raw?.author||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();
+    return by?`<span class="omap-card-credit">${esc(`Photo : ${[by,raw.license].filter(Boolean).join(', ')}`)}</span>`:'';
+  };
   const levelOf=s=>['debutant','intermediaire','expert'].includes(s.level)?s.level:'variable';
   const regionsMode=()=>spotWorld==='all'&&!spotCountry&&!currentSearch&&!favOnly;
   const mapVisible=()=>$('#mapView')?.style.display!=='none';
@@ -932,7 +940,10 @@
     pickRegion=id;
     const inside=rows.filter(s=>regionOf(s)?.id===id);
     if(planet){
-      if(!wide())setSheet(false);if(mode==='map')rise();
+      /* Jury n° 2 : sur téléphone, la feuille se refermait après le calcul du cadrage ; la zone libre grandissait ensuite
+         et l’Europe restait vue de trop loin (10 400 km, donc « vue du monde » : la région ne s’ouvrait pas). La feuille se
+         ferme et la planète prend ses nouvelles marges AVANT le cadrage. */
+      if(!wide()&&sheetOpen){setSheet(false);repad();}if(mode==='map')rise();
       if(!inside.length){planet.flyTo({lat:r.at[1],lon:r.at[0],widthKm:6000});return;}
       planet.fit(inside.map(s=>COORDS[s.id]),{maxWidthKm:WORLD_KM*.9});
       return;
@@ -1074,7 +1085,7 @@
   }
   function renderCard(s,waiting=false){
     const acts=spotSports(s),lvl=levelOf(s),reg=regionOf(s);
-    card.innerHTML=`<button type="button" class="omap-card-close" data-card="close" aria-label="Fermer l’aperçu">${icon('close')}</button><div class="omap-card-top"><img class="omap-card-photo" src="${esc(photoOf(s))}" alt="" width="96" height="96" decoding="async"><div class="omap-card-text"><small>${esc(countryOf(s))}${reg?`, ${esc(reg.lab)}`:''}</small><h3>${window.SpotName?SpotName.html(s.name):esc(s.name)}</h3><p class="omap-card-acts">${acts.slice(0,4).map(id=>`<span style="--c:${color(id)}"${id===activeSport?' class="is-on"':''}><i aria-hidden="true"></i>${esc(SPORTMAP[id].label)}</span>`).join('')}${acts.length>4?`<span class="omap-more-acts">+${acts.length-4}</span>`:''}</p><p class="omap-card-meta"><span class="omap-lvl lvl-${lvl}">${esc(lvlLabel[lvl]||'Niveau à évaluer')}</span></p>${liveLine(s)}</div></div><div class="omap-card-actions"><button type="button" class="omap-go" data-card="open">Voir le spot ${icon('arrow')}</button><button type="button" class="omap-trip" data-card="trip">${icon('trip')}Ajouter à un voyage</button><button type="button" class="omap-relief" data-card="relief" aria-label="Relief 3D" title="Relief 3D">${icon('relief')}</button></div>`;
+    card.innerHTML=`<button type="button" class="omap-card-close" data-card="close" aria-label="Fermer l’aperçu">${icon('close')}</button><div class="omap-card-top"><img class="omap-card-photo" src="${esc(photoOf(s))}" alt="" width="96" height="96" decoding="async">${cardCredit(s)}<div class="omap-card-text"><small>${esc(countryOf(s))}${reg?`, ${esc(reg.lab)}`:''}</small><h3>${window.SpotName?SpotName.html(s.name):esc(s.name)}</h3><p class="omap-card-acts">${acts.slice(0,4).map(id=>`<span style="--c:${color(id)}"${id===activeSport?' class="is-on"':''}><i aria-hidden="true"></i>${esc(SPORTMAP[id].label)}</span>`).join('')}${acts.length>4?`<span class="omap-more-acts">+${acts.length-4}</span>`:''}</p><p class="omap-card-meta"><span class="omap-lvl lvl-${lvl}">${esc(lvlLabel[lvl]||'Niveau à évaluer')}</span></p>${liveLine(s)}</div></div><div class="omap-card-actions"><button type="button" class="omap-go" data-card="open">Voir le spot ${icon('arrow')}</button><button type="button" class="omap-trip" data-card="trip">${icon('trip')}Ajouter à un voyage</button><button type="button" class="omap-relief" data-card="relief" aria-label="Relief 3D" title="Relief 3D">${icon('relief')}</button></div>`;
     card.dataset.spot=s.id;card.classList.remove('is-landing');card.classList.toggle('is-waiting',!!waiting);card.hidden=false;wrap.classList.add('has-card');
     if(!waiting)wideRepad();
     card.querySelector('img').addEventListener('error',e=>{e.target.src=typeof spotIllustration==='function'?spotIllustration(s.id):'assets/poulpy/adulte/voyageur.webp';},{once:true});
