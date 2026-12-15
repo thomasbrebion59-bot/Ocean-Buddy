@@ -20,7 +20,7 @@
   function photo(s){
     const p=window.OceanPhotos?.lead?.(s.id,null)||window.SPOT_PHOTOS?.[s.id]||s.photo;
     if(!p||p.ai||!p.src)return null;
-    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0};
+    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0,hd:p.hd||null};
   }
   /* Saison : mois consécutifs regroupés, « Toute l’année » si les 12 mois. */
   function seasonLabel(ms){
@@ -717,6 +717,13 @@
      déjà demandée). */
   const HERO_MQ='(max-width:599px)';
   const heroSet=id=>`assets/hero/${id}-880.jpg 880w, assets/hero/${id}.jpg 1320w`;
+  /* Tablette et ordinateur, sur le site : la photo de la fiche et sa version grand écran (photo.hd, 2560 px), au choix du
+     navigateur (OceanPhotos.big). Largeur réelle de la photo (mesurée le 15 déc.) : toute la largeur sous 960 px ; puis
+     la page moins la barre latérale et les marges (246 px jusqu’à 1279 px, 292 px ensuite), 1440 px au plus. Mêmes
+     srcset et sizes que le préchargement de index.html (HERO_SIZES), sinon la photo serait demandée deux fois. Rien dans
+     l’app native (pas de dossier assets/spots/hd). */
+  const HERO_SIZES=['(min-width:1732px)','1440px,','(min-width:1280px)','calc(100vw - 292px),','(min-width:960px)','calc(100vw - 246px),','100vw'].join(' ');
+  const heroBig=(p,lazy)=>{const a=window.OceanPhotos?.big?.(p,HERO_SIZES)||'';return lazy?a.replace(' srcset=',' data-srcset='):a;};
   function heroSlide({h,s},i,n){
     const p=photo(s),m=new Date().getMonth(),name=shortName(s),fav=typeof favs!=='undefined'&&favs.has(s.id);
     const st=seasonText(h.season,m),t=h.sea!=null?tempParts(h.sea):null,acts=(s.sports||[]).filter(a=>sportLabel(a)).slice(0,2);
@@ -726,7 +733,7 @@
     /* Première photo : celle que le démarrage a préchargée (même adresse), sans attente. Les autres (hors de l’écran, à
        côté) ne sont demandées qu’après la levée du rideau, une à la fois : la suivante seulement (heroLoad). */
     return `<article class="ac-slide" data-spot="${esc(s.id)}" role="listitem" aria-label="${esc(name)}, ${esc(cName(s.country))}">
-      <picture><source media="${HERO_MQ}" ${i?'data-srcset':'srcset'}="${esc(heroSet(s.id))}" sizes="100vw"><img class="ac-slide-img" ${i?'data-src':'src'}="${esc(p.src)}" alt="" decoding="async"${i?'':' fetchpriority="high"'}></picture>
+      <picture><source media="${HERO_MQ}" ${i?'data-srcset':'srcset'}="${esc(heroSet(s.id))}" sizes="100vw"><img class="ac-slide-img"${heroBig(p,i)} ${i?'data-src':'src'}="${esc(p.src)}" alt="" decoding="async"${i?'':' fetchpriority="high"'}></picture>
       <div class="ac-slide-tx">
         <p class="ac-slide-season"${st?'':' hidden'}>${ICO.sun}<span>${esc(st)}</span></p>
         <h2 class="ac-slide-name" translate="no" data-no-i18n>${esc(name)}</h2>
@@ -781,7 +788,7 @@
      choisie et la suivante. Sur le site, on ne télécharge que ce qu’on va voir ; photos entières, jamais réduites. */
   function heroLoad(i){
     const sl=home.querySelectorAll('[data-ac-hero] .ac-slide')[i];if(!sl)return;
-    sl.querySelectorAll('source[data-srcset]').forEach(x=>{x.srcset=x.dataset.srcset;x.removeAttribute('data-srcset');});
+    sl.querySelectorAll('source[data-srcset],img[data-srcset]').forEach(x=>{x.srcset=x.dataset.srcset;x.removeAttribute('data-srcset');});
     const img=sl.querySelector('img[data-src]');if(img){img.src=img.dataset.src;img.removeAttribute('data-src');}
   }
   function heroLater(){heroLoad(heroAt+1);}

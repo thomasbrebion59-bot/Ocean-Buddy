@@ -102,7 +102,7 @@ test('dictionnaire : préchargé depuis le <head>, exécuté juste avant le prem
 /* Défaut trouvé à la relecture du 14 déc. 2026 : sur une connexion lente, la levée forcée du rideau (4 s) montrait la
    page en français à un lecteur anglais ou espagnol, jusqu'à l'arrivée du dictionnaire (34 s mesurées à 1,6 Mbit/s). */
 test('rideau : la levée forcée attend la traduction pour un lecteur anglais ou espagnol, 60 s au plus', () => {
-  const boot = html.match(/<script>(\/\* Rideau de démarrage[\s\S]*?)<\/script>/)[1];
+  const boot = html.match(/(\/\* Rideau de démarrage[\s\S]*?)<\/script>/)[1];
   const run = i18n => {
     let now = 0; const timers = [];
     const ctx = vm.createContext({

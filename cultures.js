@@ -69,7 +69,7 @@
   function photo(s){
     const p=window.OceanPhotos?.lead?.(s.id,null)||window.SPOT_PHOTOS?.[s.id]||s.photo;
     if(!p||p.ai||!p.src)return null;
-    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0};
+    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0,h:p.height||0,hd:p.hd||null};
   }
   const score=id=>window.OCEAN_PHOTO_SCORES?.[id]??55;
   /* Spots du pays : photos réelles d’abord, les plus lumineuses et en haute définition devant (même règle que l’accueil). */
@@ -560,7 +560,7 @@
     if(e.baseSrc&&(e.hello||e.langs))foot.push(`<p class="cult-base-src">${srcLink(e.baseSrc)}</p>`);
     return `<div class="cult-bar"><button type="button" class="cult-icon cult-close" data-cult-close aria-label="Fermer">${ICON.close}</button>${navigator.share||navigator.clipboard?`<button type="button" class="cult-icon" data-cult-share aria-label="Partager ce pays">${ICON.share}</button>`:''}</div>
       <header class="cult-hero${cv?'':' no-photo'}">
-        ${cv?`<img class="cult-hero-img" src="${esc(cv.p.src)}" alt="" decoding="async" fetchpriority="high">`:''}
+        ${cv?`<img class="cult-hero-img"${window.OceanPhotos?.big?.(cv.p,'100vw')||''} src="${esc(cv.p.src)}" alt="" decoding="async" fetchpriority="high">`:''}
         <div class="cult-hero-tx">
           <h1 id="cultTitle"${NT}>${esc(name)}</h1>
           ${list.length?`<p class="cult-count">${cg(CG.pin)}<span>${esc(spotsLabel(list.length))}</span></p>`:''}
@@ -724,7 +724,12 @@
   const SUN='<svg class="pays-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/></svg>';
   const PIN='<svg class="pays-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
   /* Largeur utile de la photo (une photo en paysage, rognée dans une carte verticale, s’affiche sur toute sa hauteur). */
-  const tileSizes=()=>matchMedia('(min-width:960px)').matches?'380px':'calc((100vw - 42px) * .9)',BIG_SIZES='380px';
+  /* Grand écran (mesuré le 15 déc. de 960 à 2560 px) : une carte fait au plus 250 px de large sur 290 de haut, une grande
+     carte « en saison » 320 sur 264. La photo couvre la carte : une photo très large (panorama) s’y affiche sur toute la
+     hauteur, plus large que la carte. sizes = la plus grande des deux largeurs, pour que le navigateur prenne la version
+     grand écran (photo.hd, 1920 px) seulement quand l’écran en a besoin. */
+  const coverW=(p,w,h)=>Math.round(Math.max(w,p&&p.w&&p.h?h*p.w/p.h:0))+'px';
+  const tileSizes=p=>matchMedia('(min-width:960px)').matches?coverW(p,380,290):'calc((100vw - 42px) * .9)',bigSizes=p=>coverW(p,380,264);
   let pHost=null,pRows=null,pRow=new Map(),pMonth=-1,pSeasons,pFilter='all',pQuery='',pBound=false;
   const seasonLabel=n=>n===1?'1 spot en saison':`${n} spots en saison`;
   const countriesLabel=n=>n===1?'1 pays':`${n} pays`;
@@ -742,7 +747,7 @@
   function paysCard(r,s){
     const c=r.country,cv=coverOf(spotsOf(c)),w=word(c),on=!!s.stamps[c],sp=cv?[]:sportsIn(c);
     return `<button type="button" class="pays-card${r.season?' is-season':''}${on?' is-on':''}${cv?'':' no-photo'}" data-cult-open="${esc(c)}" data-cult-from="pays" data-pays-key="${esc(searchKey(c))}">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes())||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes(cv.p))||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
       <span class="pays-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}</span>
       <span class="pays-n">${r.season?SUN:PIN}<span class="pays-n-all">${esc(spotsLabel(r.n))}</span>${r.season?`<span class="pays-n-in">${esc(`${r.season} en saison`)}</span><span class="pays-sr">En saison</span>`:''}</span>
       ${on?'<img class="pays-stamp" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span class="pays-sr">Pays tamponné</span>':''}
@@ -755,7 +760,7 @@
     const set=new Set();for(const x of inS)for(const a of x.s.sports||[])set.add(a);
     const sp=(typeof SPORTS!=='undefined'?SPORTS.map(x=>x.id):[...set]).filter(a=>set.has(a)).slice(0,4);
     return `<button type="button" class="pays-big" data-cult-open="${esc(c)}" data-cult-from="pays">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,BIG_SIZES)||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:''}
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,bigSizes(cv.p))||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>${creditS(cv.s.id)}`:''}
       <span class="pays-big-n">${SUN}<span>${esc(seasonLabel(r.season))}</span></span>
       <span class="pays-big-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}${sp.length?`<span class="pays-big-sp" role="img" aria-label="${esc(sp.map(sportName).join(', '))}"${NT}>${sp.map(sportMark).join('')}</span>`:''}</span>
     </button>`;

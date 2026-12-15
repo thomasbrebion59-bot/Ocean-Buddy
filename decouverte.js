@@ -59,7 +59,7 @@
   function photo(s){
     const p=root.OceanPhotos?.lead?.(s.id,null)||root.SPOT_PHOTOS?.[s.id]||s.photo;
     if(!p||p.ai||!p.src)return null;
-    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0};
+    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0,h:p.height||0,hd:p.hd||null};
   }
   const sharp=(p,sizes)=>root.OceanPhotos?.sharp?.(p,sizes)||'';
   /* Crédit d’une vraie photo (revue du 14 déc. : aucune n’était créditée, dont une en CC BY-SA) : l’auteur et la licence
@@ -72,6 +72,13 @@
   }
   /* Largeur d’affichage des photos (attribut sizes) : une seule valeur, selon la largeur de l’écran au moment de la pose. */
   const wide=()=>matchMedia('(min-width:960px)').matches;
+  /* Photo du pays du jour sur grand écran (mesurée le 15 déc.) : 290 × 436 px de 960 à 1279 px, puis 41 % de la page
+     moins la barre latérale (292 px) sur 300 px de haut, 592 px au plus. La photo couvre le cadre : une photo large y est
+     affichée sur toute la hauteur. La version grand écran (photo.hd) n’est prise que si l’écran la demande. */
+  function cultSizes(p){
+    const r=p&&p.w&&p.h?p.w/p.h:4/3,tall=Math.round(300*r);
+    return tall>=600?tall+'px':['(min-width:1280px)','calc((100vw - 292px) * .41),',Math.round(Math.max(290,436*r))+'px'].join(' ');
+  }
   const shortName=s=>root.SpotName?.label?root.SpotName.label(s.name):String(s.name).split(' — ')[0];
   const spots=()=>typeof SPOTS!=='undefined'?SPOTS:[];
   const anec=()=>typeof ANEC!=='undefined'?ANEC:{};
@@ -114,7 +121,7 @@
     }).join('');
     /* Le bonjour n’est plus répété sous le nom du pays (jury n° 2) : il ouvre la première carte, juste à côté. */
     box.innerHTML=`<button type="button" class="dc-cult-ph" data-cult-open="${esc(c)}" data-cult-from="decouverte" aria-label="${esc(name)}">
-        ${cv?`<img src="${esc(cv.p.thumb)}"${sharp(cv.p,wide()?'520px':'100vw')} alt="" decoding="async">`:''}
+        ${cv?`<img src="${esc(cv.p.thumb)}"${sharp(cv.p,wide()?cultSizes(cv.p):'100vw')} alt="" decoding="async">`:''}
         <span class="dc-cult-tx"><b${NT}>${esc(name)}</b><span class="dc-pill"><span>Voir le pays</span>${CHEVRON}</span></span>
         ${cv?credit(cv.s.id):''}
       </button><div class="dc-cults">${cards}</div>`;

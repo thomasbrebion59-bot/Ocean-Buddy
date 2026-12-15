@@ -11,7 +11,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/build-cultures.cjs. */
-  const V='97efb392cb37';
+  const V='e435dba760e5';
   const api=window.OceanCultures={};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const lang=()=>(window.OB_I18N&&OB_I18N.lang)||document.documentElement.lang||'fr';
@@ -207,8 +207,14 @@
     }catch(_){}
   }
   /* Retour du réseau : un seul nouvel essai par coupure (une seule écoute, jamais de boucle de requêtes). */
-  let waitNet=false;
-  function whenOnline(fn){if(waitNet)return;waitNet=true;addEventListener('online',()=>{waitNet=false;fn();},{once:true});}
+  /* Une seule écoute, mais chaque demandeur (accueil, Pays, Découverte) est rappelé : avant, seul le premier l’était, et
+     Découverte restait « hors connexion » au retour du réseau (relecture du 14 déc.). Un même rappel n’est noté qu’une fois. */
+  const netWait=new Set();
+  function whenOnline(fn){
+    if(typeof fn!=='function')return;
+    const first=!netWait.size;netWait.add(fn);if(!first)return;
+    addEventListener('online',()=>{const l=[...netWait];netWait.clear();l.forEach(f=>{try{f();}catch(_){}});},{once:true});
+  }
 
   /* ---------- Lien #culture=<pays> ---------- */
   /* Première visite : l’onboarding (#onb) passe d’abord ; la page du pays s’ouvre quand il se ferme (comme deep-link.js). */

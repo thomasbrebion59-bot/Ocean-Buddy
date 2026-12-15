@@ -5,7 +5,8 @@ en saison, à l'eau chaude, avec une vraie photo de paysage (liste DREAM, choisi
 des lieux, pas des poissons) et son recadrage portrait en haute définition (assets/hero/<id>.jpg, fait par
 scripts/build-home-hero.py depuis la photo d'origine : une destination sans recadrage n'entre pas). Le script écrit :
 
-1. le bloc /*ambient*/…/*/ambient*/ du script de démarrage de index.html : pour chaque mois, les cinq [id, photo]. Le
+1. le bloc /*ambient*/…/*/ambient*/ du script de démarrage de index.html : pour chaque mois, les cinq [id, photo]
+   (avec, si la photo a une version grand écran photo.hd, [id, photo, largeur, photo hd, largeur hd]). Le
    démarrage précharge la photo du jour (élément LCP) avant que les scripts ne s'exécutent : sur téléphone (599 px et
    moins), le recadrage portrait (assets/hero/<id>-880.jpg et <id>.jpg), ailleurs la photo ; home-feed.js pose les mêmes
    adresses sur la première photo du haut (même rotation : jour du mois modulo 5) ;
@@ -180,10 +181,23 @@ def vent_month(m):
     return out
 
 
+def ambient_entry(sid):
+    """[id, photo] ; avec une version grand écran (photo.hd, assets/spots/hd/, plus large que la photo) :
+    [id, photo, largeur, photo hd, largeur hd], pour le srcset du préchargement sur ordinateur (jamais dans l'app native)."""
+    p = photo(spots[sid])
+    hd = p.get('hd') or {}
+    w = max(641, int(p.get('width') or 1280))
+    if hd.get('src') and int(hd.get('width') or 0) > w:
+        if not (ROOT / hd['src']).is_file():
+            raise SystemExit(f'Photo grand écran introuvable : {hd["src"]}')
+        return [sid, p['src'], w, hd['src'], int(hd['width'])]
+    return [sid, p['src']]
+
+
 months, ambient, cited = [], [], set()
 for m in range(12):
     hero = hero_month(m)
-    ambient.append([[sid, photo(spots[sid])['src']] for sid in hero])
+    ambient.append([ambient_entry(sid) for sid in hero])
     pays = pays_month(m, set(hero))
     vent = vent_month(m)
     months.append({

@@ -138,7 +138,7 @@ test('photos des pays : éclat, haute définition et pas trop de ciel (Danemark 
   /* La règle est bien celle de l’écran : cartes verticales avec le ciel, grandes cartes en paysage sans retrait. */
   assert.match(cultures, /const k=M\.coverKey\(window\.OCEAN_PHOTO_SCORES\?\.\[x\.s\.id\],x\.p\.w,tall\?sky\?\.\[x\.s\.id\]:0\);/);
   assert.match(cultures, /const cv=coverOf\(inS,false\)\|\|coverOf\(spotsOf\(c\),false\)/);
-  assert.match(cultures, /window\.OceanPhotos\?\.sharp\?\.\(cv\.p,tileSizes\(\)\)/, 'pleine définition sur écran dense');
+  assert.match(cultures, /window\.OceanPhotos\?\.sharp\?\.\(cv\.p,tileSizes\(cv\.p\)\)/, 'pleine définition sur écran dense');
   /* Le fichier est dans assets/ : pris par le site, l’app et Cloudflare. */
   assert.match(cultures, /fetch\('assets\/data\/photo-sky\.json'\)/);
   assert.match(read('scripts/build-photo-sky.py'), /assets\/data\/photo-sky\.json/);
