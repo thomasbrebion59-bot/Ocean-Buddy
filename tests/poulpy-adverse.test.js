@@ -80,8 +80,8 @@ test('urgence : le numéro vient des données ; sans pays dans le message, l’�
   assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./); assert.ok(a.chips.length === 3);
   /* Quatrième passe : seul le 112 (numéro commun de l’Union européenne, déjà publié) et le renvoi au bouton « Urgence ». */
   assert.deepEqual(a.actions.map(x => x.tel), ['112']); assert.match(text(a), /Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence »/);
-  a = guide().reply('je me noie au Maroc');
-  assert.ok(!call('Maroc')); assert.match(text(a), /je n’ai pas de numéro d’urgence vérifié/); assert.ok(!a.actions.some(x => x.do === 'call'));
+  a = guide().reply('je me noie au Nicaragua');
+  assert.ok(!call('Nicaragua')); assert.match(text(a), /je n’ai pas de numéro d’urgence vérifié/); assert.ok(!a.actions.some(x => x.do === 'call'));
 });
 
 test('santé : un incident donne la consigne et le numéro ; une allergie avant de partir n’est pas un accident', () => {

@@ -443,6 +443,7 @@ La fiche dit :
   - Courant et profondeur (~30 m).
 Le conseil de la fiche : Formation plongée épave (wreck) fortement recommandée.
 Le brevet exigé n’est pas dans la fiche : le niveau requis se confirme avec un centre de plongée.
+Secours sur place : 123.
   (Les conditions réelles et les consignes locales priment toujours.)
   [boutons] Voir la sécurité du spot
   [suggestions] Quoi surveiller ? | Quand y aller ? | Un spot pour débuter
@@ -597,7 +598,7 @@ La fiche dit :
 Langue : fr. Avant : Cape Maclear, sur le lac Malawi, en premier.
 
 ```text
-Débutant, août : j’ai 51 spots en tête. En voici trois.
+Débutant, août : j’ai 63 spots en tête. En voici trois.
   [carte] Saint-Malo, Ille-et-Vilaine, France (Débutant, Baignade, Kayak, Paddle) : En saison en août ; Eau 18 °C en moyenne
   [carte] Cala Rossa, Favignana, Sicile, Italie (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne
   [carte] N’Gouja, Kani-Kéli, Mayotte (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne

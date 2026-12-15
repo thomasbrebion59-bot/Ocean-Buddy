@@ -11,7 +11,7 @@ const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'ut
 const urgences=JSON.parse(fs.readFileSync(path.join(root,'data/sources/urgences.json'),'utf8'));
 const build=require('../scripts/build-emergency.cjs');
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
-const NO_BUTTON=['Maroc','Nicaragua','Liberia','Angola','Sierra Leone','Égypte'];
+const NO_BUTTON=['Nicaragua','Liberia','Angola','Sierra Leone'];
 const DEFAULT_LINE='Repère le numéro des secours locaux avant ta sortie.';
 const CONFLICT_LINE='Les sources officielles se contredisent : demande le numéro sur place.';
 
@@ -80,7 +80,7 @@ test('aucun bouton d’appel sans numéro « sourcé »',()=>{
  assert.throws(()=>build.check({...fake,line:{kind:'conflit',n:null}}),/conflit/);
 });
 
-test('Maroc, Nicaragua, Liberia, Angola, Sierra Leone et Égypte : pas de bouton, sources contradictoires signalées',()=>{
+test('Nicaragua, Liberia, Angola et Sierra Leone : pas de bouton, sources contradictoires signalées',()=>{
  const {emergency}=load();
  for(const c of NO_BUTTON){
   const r=emergency(c);
@@ -88,7 +88,7 @@ test('Maroc, Nicaragua, Liberia, Angola, Sierra Leone et Égypte : pas de bouton
   assert.equal(r.sea,CONFLICT_LINE,c);
   assert.equal(byCountry.get(c).call.status,'conflit',c);
  }
- /* le 112 n'est pas remis au Maroc */
+ /* le 112 n'est pas remis au Maroc (bouton 150 depuis le 15 déc. 2026) */
  assert.doesNotMatch(JSON.stringify(load().table.maroc),/112/);
 });
 
@@ -123,7 +123,7 @@ test('fiches de la planche : Canada, Papouasie, Maurice, Maroc, Nicaragua, Japon
  assert.equal(spot('lawrencetown').call,'911');assert.equal(spot('lawrencetown').sea,'Garde-côtes : VHF 16');
  assert.equal(spot('kavieng').call,'111');assert.equal(spot('kavieng').sea,DEFAULT_LINE);
  assert.equal(spot('lemorne').call,'999');assert.equal(spot('lemorne').sea,'Garde-côtes : 177');
- assert.equal(spot('taghazout').call,null);assert.equal(spot('popoyo').call,null);
+ assert.equal(spot('taghazout').call,'150');assert.equal(spot('popoyo').call,null);
  assert.equal(spot('miyazaki').call,'119');assert.equal(spot('miyazaki').sea,'Garde-côtes : 118');
  assert.equal(spot('kohtao').call,'1669');
  assert.equal(spot('hossegor').call,'112');assert.equal(spot('hossegor').sea,'Secours en mer : 196 (ou VHF 16)');
@@ -161,8 +161,9 @@ test('décision 4 : le bouton appelle l’urgence vitale, les autres numéros so
  /* lignes « en mer » retirées : Mayotte, Grèce, Jamaïque */
  for(const c of ['Mayotte','Grèce','Jamaïque']){assert.equal(emergency(c).sea,DEFAULT_LINE,c);assert.notEqual(byCountry.get(c).sea.status,'sourcé',c);}
  assert.equal(emergency('Mayotte').call,'15');assert.equal(emergency('Grèce').call,'112');
- /* Maroc : « à vérifier », jamais de 112 */
- assert.equal(emergency('Maroc').call,null);
+ /* Maroc et Égypte, tranchés le 15 déc. 2026 (FCDO, Canada, ministère tchèque) : 150 et 123, jamais de 112 */
+ assert.equal(emergency('Maroc').call,'150');assert.equal(emergency('Égypte').call,'123');
+ assert.deepEqual([...emergency('Maroc').more],['Police : 190','Aussi : 15']);assert.deepEqual([...emergency('Égypte').more],['Police : 122','Aussi : 126']);
  /* Argentine : le 911 n'est dans aucune citation, donc pas de bouton */
  assert.equal(emergency('Argentine').call,null);
 });

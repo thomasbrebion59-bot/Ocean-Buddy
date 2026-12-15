@@ -58,7 +58,9 @@ const ESSAIS = [
     ['Aucun relevé gardé : Poulpy le dit et ne donne aucun chiffre du jour', /relevé/.test(H.strip(a.text[0])) && !/\d/.test(H.strip(a.text[0]))],
     ['Moyennes de décembre : eau ' + sea('lacanau', 11) + ' °C, air ' + D.lite.lacanau[1][11] + ' °C, ' + D.lite.lacanau[3][11] + ' jours de pluie', JSON.stringify(a.facts.slice(0, 3).map(f => f.v)) === JSON.stringify([sea('lacanau', 11) + ' °C', D.lite.lacanau[1][11] + ' °C au plus chaud', D.lite.lacanau[3][11] + ' jours dans le mois'])]] },
   { lang: 'fr', q: ['numéro d’urgence au Maroc'], check: a => [
-    ['Les sources officielles se contredisent (data/sources/urgences.json) : aucun numéro, aucun bouton d’appel', !D.app.countryEmergency('Maroc').call && !a.actions.some(x => x.do === 'call') && has(a, 'je n’ai pas de numéro d’urgence vérifié')]] },
+    ['Le numéro du bouton vient de data/sources/urgences.json (150, tranché le 15 déc. 2026), avec la police et le 15 écrits à côté', D.app.countryEmergency('Maroc').call === '150' && a.actions.some(x => x.do === 'call' && x.tel === '150') && has(a, 'Police : 190') && has(a, 'Aussi : 15')]] },
+  { lang: 'fr', q: ['numéro d’urgence au Nicaragua'], check: a => [
+    ['Les sources officielles se contredisent (data/sources/urgences.json) : aucun numéro, aucun bouton d’appel', !D.app.countryEmergency('Nicaragua').call && !a.actions.some(x => x.do === 'call') && has(a, 'je n’ai pas de numéro d’urgence vérifié')]] },
   { lang: 'fr', q: ['Je me suis fait piquer par une méduse à Hawaï'], check: a => [
     ['Aucun conseil médical : la consigne, puis le numéro des données', /^Je ne donne pas de conseil médical/.test(H.strip(a.text[0])) && !/rince|vinaigre|eau chaude/i.test(H.plain(a))],
     ['Hawaï est aux États-Unis : ' + D.app.countryEmergency('États-Unis').call, has(a, 'appelle le ' + D.app.countryEmergency('États-Unis').call)]] },

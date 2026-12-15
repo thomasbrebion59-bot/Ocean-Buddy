@@ -402,7 +402,8 @@ test('urgences : le numéro de countryEmergency pour chaque pays, et rien d’in
     }
   }
   assert.equal(withNumber + without, 118); assert.ok(without >= 6, 'pays sans numéro sûr : ' + without);
-  assert.match(text(guide().reply('numéro d’urgence au Maroc')), /Les sources officielles se contredisent : demande le numéro sur place\./);
+  assert.match(text(guide().reply('numéro d’urgence au Nicaragua')), /Les sources officielles se contredisent : demande le numéro sur place\./);
+  assert.ok(text(guide().reply('numéro d’urgence au Maroc')).includes('150'), 'Maroc : 150 depuis le 15 déc. 2026');
   /* Sans pays : Poulpy le demande, il ne devine pas. */
   const a = guide().reply('urgence !');
   assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./);

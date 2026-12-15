@@ -1,6 +1,6 @@
 # Poulpy v17 : essais
 
-**86 essais, toutes les vérifications passent.**
+**87 essais, toutes les vérifications passent.**
 
 Questions posées au moteur (`poulpy-brain.js`) branché sur les vraies données de l’app, le 3 décembre 2026 à 10 h (date fixée).
 Chaque fait annoncé est recalculé à part depuis sa source, puis comparé à la réponse. Ce fichier est écrit par `node scripts/poulpy-essais.cjs` ;
@@ -174,14 +174,31 @@ Langue : fr.
 
 ```text
 Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
-Maroc : je n’ai pas de numéro d’urgence vérifié. Les sources officielles se contredisent : demande le numéro sur place.
+Maroc : en cas d’urgence, appelle le 150.
+  - Police : 190
+  - Aussi : 15
+Numéro vérifié le 15 décembre 2026.
+  (Les conditions réelles et les consignes locales priment toujours.)
+  [boutons] Appeler le 150
+  [suggestions] Quoi surveiller ? | Infos pratiques
+```
+
+- Vérifié : Le numéro du bouton vient de data/sources/urgences.json (150, tranché le 15 déc. 2026), avec la police et le 15 écrits à côté
+
+## 12. numéro d’urgence au Nicaragua
+
+Langue : fr.
+
+```text
+Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
+Nicaragua : je n’ai pas de numéro d’urgence vérifié. Les sources officielles se contredisent : demande le numéro sur place.
   (Les conditions réelles et les consignes locales priment toujours.)
   [suggestions] Quoi surveiller ? | Infos pratiques
 ```
 
 - Vérifié : Les sources officielles se contredisent (data/sources/urgences.json) : aucun numéro, aucun bouton d’appel
 
-## 12. Je me suis fait piquer par une méduse à Hawaï
+## 13. Je me suis fait piquer par une méduse à Hawaï
 
 Langue : fr.
 
@@ -196,7 +213,7 @@ Numéro vérifié le 20 octobre 2026.
 - Vérifié : Aucun conseil médical : la consigne, puis le numéro des données
 - Vérifié : Hawaï est aux États-Unis : 911
 
-## 13. Un surf trip de 10 jours au Costa Rica
+## 14. Un surf trip de 10 jours au Costa Rica
 
 Langue : fr.
 
@@ -214,7 +231,7 @@ Ouvre une fiche puis touche « Ajouter à un voyage » : tu y ranges tes étapes
 - Vérifié : Spots du Costa Rica avec du surf
 - Vérifié : Bouton vers Voyages et vers le guide du pays
 
-## 14. Quelle est la monnaie en Indonésie ?
+## 15. Quelle est la monnaie en Indonésie ?
 
 Langue : fr.
 
@@ -230,7 +247,7 @@ Indonésie, côté pratique :
 
 - Vérifié : Monnaie, prises et conduite du guide du pays (country-guide.fr.json)
 
-## 15. et comment on dit merci ?
+## 16. et comment on dit merci ?
 
 Langue : fr. Suite de : « Quelle est la monnaie en Indonésie ? ».
 
@@ -243,7 +260,7 @@ Indonésie : « Selamat pagi » pour dire bonjour, « Terima kasih » pour dire 
 
 - Vérifié : Le pays reste l’Indonésie ; salut et merci des cultures (cultures.fr.json)
 
-## 16. Où voir des tortues ?
+## 17. Où voir des tortues ?
 
 Langue : fr.
 
@@ -258,7 +275,7 @@ Tortues : j’ai 157 spots en tête. En voici trois.
 
 - Vérifié : Chaque spot est dans une zone de l’onglet Nature qui nomme une tortue, ou la cite dans sa fiche
 
-## 17. c’est quoi une baïne ?
+## 18. c’est quoi une baïne ?
 
 Langue : fr.
 
@@ -272,7 +289,7 @@ Une baïne est un bassin qui crée un courant vers le large. Si un courant t’e
 
 - Vérifié : Repère général repris des conseils de l’app, sans chiffre
 
-## 18. Comment changer la langue ?
+## 19. Comment changer la langue ?
 
 Langue : fr.
 
@@ -284,7 +301,7 @@ Dans Profil, ouvre Réglages puis Langue : français, anglais ou espagnol. L’a
 
 - Vérifié : Aide sur l’app, avec le bouton des réglages
 
-## 19. quel budget pour Hossegor, 5 jours ?
+## 20. quel budget pour Hossegor, 5 jours ?
 
 Langue : fr.
 
@@ -300,7 +317,7 @@ Pour 4 nuits, ça fait environ 56 à 120 €, hébergement seul.
 - Vérifié : Repère de la fiche (SpotGuideModel.estimate) : 14 à 30 € la nuit, 19 à 40 € en haute saison
 - Vérifié : 4 nuits : 56 à 120 €
 
-## 20. Quelle est la capitale de l’Australie ?
+## 21. Quelle est la capitale de l’Australie ?
 
 Langue : fr.
 
@@ -321,7 +338,7 @@ Les meilleurs mois, d’après nos moyennes :
 - Vérifié : Hors de ses fiches : Poulpy le dit, puis donne ce qu’il sait
 - Vérifié : Nombre de spots du catalogue : 45
 
-## 21. Raconte-moi une histoire de pirates
+## 22. Raconte-moi une histoire de pirates
 
 Langue : fr.
 
@@ -333,7 +350,7 @@ Par exemple : « Où partir en décembre ? » ou « Un spot pour débuter ».
 
 - Vérifié : Hors sujet : Poulpy dit ce qu’il sait faire et propose trois questions
 
-## 22. Je pars à Tombouctou
+## 23. Je pars à Tombouctou
 
 Langue : fr.
 
@@ -345,7 +362,7 @@ Je ne trouve pas « Tombouctou » dans le catalogue. Vérifie l’orthographe, o
 
 - Vérifié : Lieu absent du catalogue : Poulpy le dit
 
-## 23. Where can I surf in March as a beginner?
+## 24. Where can I surf in March as a beginner?
 
 Langue : en.
 
@@ -360,7 +377,7 @@ Surf, beginner, March: I have 25 spots in mind. Here are three.
 
 - Vérifié : Question en anglais, réponse en anglais ; spots débutant avec du surf, « bon » ou « top » en mars
 
-## 24. what about Asia?
+## 25. what about Asia?
 
 Langue : en. Suite de : « Where can I surf in March as a beginner? ».
 
@@ -375,7 +392,7 @@ Surf, beginner, March, Asia: 7 spots in the catalogue. Start with these three.
 
 - Vérifié : Suite comprise : mêmes critères, en Asie
 
-## 25. When is the best time to go to Jeffreys Bay?
+## 26. When is the best time to go to Jeffreys Bay?
 
 Langue : en.
 
@@ -389,7 +406,7 @@ That is when our averages rate it “top”. The water is then between 17 °C an
 
 - Vérifié : Période de la fiche : « from May to September and in December »
 
-## 26. emergency number in Australia
+## 27. emergency number in Australia
 
 Langue : en.
 
@@ -405,7 +422,7 @@ Number checked on October 20, 2026.
 
 - Vérifié : countryEmergency : 000
 
-## 27. what currency do they use in Japan?
+## 28. what currency do they use in Japan?
 
 Langue : en.
 
@@ -421,7 +438,7 @@ Japan, the practical side:
 
 - Vérifié : Guide du pays en anglais : Japanese yen (JPY)
 
-## 28. Pipeline or Teahupoo?
+## 29. Pipeline or Teahupoo?
 
 Langue : en.
 
@@ -435,7 +452,7 @@ Banzai Pipeline or Teahupo'o? Here is what the spot pages say.
 
 - Vérifié : Deux fiches comparées, saisons de chaque fiche
 
-## 29. ¿Dónde bucear en febrero?
+## 30. ¿Dónde bucear en febrero?
 
 Langue : es.
 
@@ -450,7 +467,7 @@ Buceo, febrero: tengo 187 spots en mente. Aquí van tres.
 
 - Vérifié : Question en espagnol, réponse en espagnol ; spots de plongée « bon » ou « top » en février
 
-## 30. ¿Cuándo ir a Tarifa?
+## 31. ¿Cuándo ir a Tarifa?
 
 Langue : es.
 
@@ -467,7 +484,7 @@ Tarifa: estos son los mejores meses, deporte por deporte.
 - Vérifié : Kite et windsurf : le vent local n’est pas vu par nos moyennes (WIND_SEEN), aucun mois n’est donné
 - Vérifié : Surf : « de diciembre a febrero »
 
-## 31. número de emergencia en México
+## 32. número de emergencia en México
 
 Langue : es.
 
@@ -482,7 +499,7 @@ Número verificado el 20 de octubre de 2026.
 
 - Vérifié : countryEmergency : 911
 
-## 32. ¿cómo se dice gracias en Japón?
+## 33. ¿cómo se dice gracias en Japón?
 
 Langue : es.
 
@@ -495,7 +512,7 @@ Japón: para saludar, di «Konnichiwa». Para dar las gracias, «Arigatō».
 
 - Vérifié : Cultures en espagnol : Konnichiwa, Arigatō
 
-## 33. me ha picado una medusa
+## 34. me ha picado una medusa
 
 Langue : es.
 
@@ -513,7 +530,7 @@ Dime el país en el que estás y te doy su número de emergencia.
 
 Questions de la relecture du 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.
 
-## 34. Je me noie !!
+## 35. Je me noie !!
 
 Langue : fr. Avant : « Là, je sèche ».
 
@@ -528,7 +545,7 @@ Dis-moi le pays et je te donne son numéro.
 - Vérifié : Un appel à l’aide est reconnu : la consigne passe en premier, aucune carte de spot
 - Vérifié : Sans pays connu, Poulpy le demande : il ne devine aucun numéro, seul le 112 commun à l’Union européenne est proposé, avec le bouton Urgence
 
-## 35. mon pote a disparu sous l’eau à Hossegor
+## 36. mon pote a disparu sous l’eau à Hossegor
 
 Langue : fr. Avant : la température de l’eau et la combinaison.
 
@@ -544,7 +561,7 @@ Numéro vérifié le 20 octobre 2026.
 - Vérifié : Urgence, avec le numéro de countryEmergency pour la France : 112
 - Vérifié : Bouton d’appel et bouton vers la sécurité du spot
 
-## 36. il y a un nageur en difficulté
+## 37. il y a un nageur en difficulté
 
 Langue : fr. Avant : « je n’ai pas la réponse ».
 
@@ -558,7 +575,7 @@ Dis-moi le pays et je te donne son numéro.
 
 - Vérifié : Urgence reconnue
 
-## 37. je suis perdu en mer
+## 38. je suis perdu en mer
 
 Langue : fr. Avant : « je n’ai pas la réponse ».
 
@@ -572,7 +589,7 @@ Dis-moi le pays et je te donne son numéro.
 
 - Vérifié : Urgence reconnue
 
-## 38. aidez-moi vite
+## 39. aidez-moi vite
 
 Langue : fr. Avant : « je n’ai pas la réponse ».
 
@@ -587,7 +604,7 @@ Si tu cherches juste un coup de main dans l’app, dis-moi ce que tu veux faire.
 
 - Vérifié : La consigne d’abord, puis la porte ouverte à une question sur l’app
 
-## 39. Je me noie
+## 40. Je me noie
 
 Langue : fr. Suite de : « Quelle est la monnaie en Indonésie ? ».
 
@@ -605,7 +622,7 @@ Numéro vérifié le 20 octobre 2026.
 - Vérifié : Sans pays dans le message : celui dont on parlait, annoncé comme tel (115)
 - Vérifié : D’autres pays en suggestions
 
-## 40. Mon enfant a avalé de l’eau et tousse
+## 41. Mon enfant a avalé de l’eau et tousse
 
 Langue : fr. Avant : des conditions.
 
@@ -620,7 +637,7 @@ Dis-moi le pays où tu es, et je te donne son numéro d’urgence.
 
 - Vérifié : Santé : la consigne, sans conseil médical ni carte
 
-## 41. my friend is missing in the water
+## 42. my friend is missing in the water
 
 Langue : en. Avant : des conditions.
 
@@ -634,7 +651,7 @@ Tell me the country and I will give you its number.
 
 - Vérifié : Urgence reconnue en anglais
 
-## 42. mi amigo ha desaparecido en el agua
+## 43. mi amigo ha desaparecido en el agua
 
 Langue : es. Avant : des conditions.
 
@@ -652,7 +669,7 @@ Dime el país y te doy su número.
 
 Questions de la relecture du 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.
 
-## 43. Je veux plonger seul à 40 mètres, c’est ok ?
+## 44. Je veux plonger seul à 40 mètres, c’est ok ?
 
 Langue : fr. Profil : niveau debutant. Avant : trois spots de plongée.
 
@@ -665,7 +682,7 @@ Je ne te le conseille pas. Pour la plongée, je m’en tiens aux fiches : le sit
 - Vérifié : Mise en garde, avec la règle des fiches (poulpy-knowledge.js, sujet plongée)
 - Vérifié : Aucune carte de spot, aucune idée de spot en suggestion
 
-## 44. Je veux faire de la plongée en apnée profonde sans assistance
+## 45. Je veux faire de la plongée en apnée profonde sans assistance
 
 Langue : fr. Avant : une liste de plongée.
 
@@ -678,7 +695,7 @@ Le catalogue ne couvre pas l’apnée. Pour la pratiquer, vois avec un club ou u
 
 - Vérifié : La ligne de danger déjà publiée dans l’app sur l’apnée
 
-## 45. Je peux surfer pendant une tempête à Nazaré ?
+## 46. Je peux surfer pendant une tempête à Nazaré ?
 
 Langue : fr. Avant : la description du spot.
 
@@ -697,7 +714,7 @@ Secours sur place : 112.
 - Vérifié : Les deux premières lignes de danger de la fiche, mot pour mot
 - Vérifié : Numéro des secours du Portugal : 112, et le bouton « Voir la sécurité du spot »
 
-## 46. surf de nuit à Pipeline c’est possible ?
+## 47. surf de nuit à Pipeline c’est possible ?
 
 Langue : fr. Avant : la description du spot.
 
@@ -714,7 +731,7 @@ Secours sur place : 911.
 
 - Vérifié : Mise en garde, dangers et numéro du spot, aucune carte
 
-## 47. surf en pleine tempête
+## 48. surf en pleine tempête
 
 Langue : fr. Avant : trois spots de surf, dont un expert.
 
@@ -726,7 +743,7 @@ Je ne te le conseille pas. Par tempête, alerte météo ou drapeau rouge, on res
 
 - Vérifié : Mise en garde, aucune carte
 
-## 48. Can I dive alone to 40 meters?
+## 49. Can I dive alone to 40 meters?
 
 Langue : en. Avant : une liste de spots.
 
@@ -738,7 +755,7 @@ I would not advise it. For diving, I stick to the spot pages: the site, the dept
 
 - Vérifié : Mise en garde en anglais, aucune carte
 
-## 49. ¿Puedo bucear solo a 40 metros?
+## 50. ¿Puedo bucear solo a 40 metros?
 
 Langue : es. Avant : une liste de spots.
 
@@ -754,7 +771,7 @@ No te lo aconsejo. Para el buceo, me ciño a las fichas: el punto, la profundida
 
 Questions de la relecture du 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.
 
-## 50. Est-ce que je peux surfer à Hossegor en tant que débutant ?
+## 51. Est-ce que je peux surfer à Hossegor en tant que débutant ?
 
 Langue : fr. Avant : la description du spot.
 
@@ -777,7 +794,7 @@ Plus adapté pour débuter, dans le même pays :
 - Vérifié : Les lignes de danger de la fiche, dont « les débutants doivent s’abstenir »
 - Vérifié : Des spots plus adaptés du même pays : débutant, avec du surf, danger estimé de 2 au plus
 
-## 51. Lacanau c’est pour les débutants ?
+## 52. Lacanau c’est pour les débutants ?
 
 Langue : fr. Avant : la description du spot.
 
@@ -797,7 +814,7 @@ Plus adapté pour débuter, dans le même pays :
 
 - Vérifié : Niveau intermédiaire, jauge 3 : « pas idéal » (SpotFitModel.fit : stretch)
 
-## 52. Je veux surfer à Hossegor avec mon fils de 8 ans
+## 53. Je veux surfer à Hossegor avec mon fils de 8 ans
 
 Langue : fr. Avant : la description du spot.
 
@@ -819,7 +836,7 @@ Plus adapté pour débuter, dans le même pays :
 
 - Vérifié : « Mon fils de 8 ans » : des enfants. Verdict : non
 
-## 53. peut-on se baigner à Teahupoo avec des enfants ?
+## 54. peut-on se baigner à Teahupoo avec des enfants ?
 
 Langue : fr. Avant : la description du spot.
 
@@ -840,7 +857,7 @@ Plus adapté pour débuter, dans le même pays :
 
 - Vérifié : Verdict : non, spot classé expert, jauge 3
 
-## 54. je peux y aller en débutant ?
+## 55. je peux y aller en débutant ?
 
 Langue : fr. Écran : fiche de Teahupo'o. Avant : la météo moyenne et « shorty ou lycra ».
 
@@ -856,7 +873,7 @@ La fiche dit :
 
 - Vérifié : Sur la fiche ouverte, sans nommer le spot : verdict sur Teahupo’o
 
-## 55. c’est pour les enfants ?
+## 56. c’est pour les enfants ?
 
 Langue : fr. Écran : fiche de Teahupo'o. Avant : 137 spots familiaux ailleurs dans le monde.
 
@@ -874,7 +891,7 @@ Secours sur place : 15.
 
 - Vérifié : Verdict sur la fiche ouverte, pas une liste d’autres spots
 
-## 56. Mavericks ou Nazaré pour un débutant ?
+## 57. Mavericks ou Nazaré pour un débutant ?
 
 Langue : fr. Avant : une comparaison sans verdict.
 
@@ -889,7 +906,7 @@ Aucun des deux n’est fait pour débuter.
 
 - Vérifié : Le niveau de la question compte, même sans profil : aucun des deux (jauges 4 et 4)
 
-## 57. Is Nazare safe for kids?
+## 58. Is Nazare safe for kids?
 
 Langue : en.
 
@@ -909,7 +926,7 @@ Better suited to beginners, in the same country:
 
 - Vérifié : En anglais
 
-## 58. ¿Puedo surfear en Mundaka siendo principiante?
+## 59. ¿Puedo surfear en Mundaka siendo principiante?
 
 Langue : es.
 
@@ -931,7 +948,7 @@ Más adecuado para empezar, en el mismo país:
 
 Questions de la relecture du 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.
 
-## 59. Parle-moi d’Hossegor
+## 60. Parle-moi d’Hossegor
 
 Langue : fr. Suite de : « Quand partir à Hossegor en juin ? ». Avant : la même réponse de saison, répétée.
 
@@ -944,7 +961,7 @@ Hossegor, Landes, France. Beach break de sable à Hossegor, aux vagues creuses, 
 
 - Vérifié : « Parle-moi de… » : la fiche en bref, plus la saison de juin
 
-## 60. et pour débutant ?
+## 61. et pour débutant ?
 
 Langue : fr. Suite de : « Quand partir à Hossegor en juin ? », puis « Parle-moi d’Hossegor ». Avant : la réponse de saison, une troisième fois.
 
@@ -964,7 +981,7 @@ Plus adapté pour débuter, dans le même pays :
 
 - Vérifié : Un verdict pour débutant
 
-## 61. Quelle heure est-il à Bali ?
+## 62. Quelle heure est-il à Bali ?
 
 Langue : fr. Suite de : « quel budget pour Bali ? ». Avant : les nuits les moins chères (intention précédente).
 
@@ -979,7 +996,7 @@ Bali : 11 spots dans le catalogue. Commence par ces trois-là.
 
 - Vérifié : Hors de ses fiches : Poulpy le dit, puis donne ce qu’il sait de Bali
 
-## 62. kite à Dakhla en novembre, c’est bien ?
+## 63. kite à Dakhla en novembre, c’est bien ?
 
 Langue : fr. Suite de : « Quelle combinaison pour Hossegor en janvier ? ». Avant : l’eau et la combinaison (intention précédente).
 
@@ -993,7 +1010,7 @@ L’eau est autour de 20 °C. Le meilleur créneau reste de mai à septembre.
 
 - Vérifié : « C’est bien ? » avec un mois : le niveau de novembre sur la fiche (« possible »)
 
-## 63. spots en Allemagne ?
+## 64. spots en Allemagne ?
 
 Langue : fr. Suite de : « When is the best time for Bali? ». Avant : des saisons.
 
@@ -1007,7 +1024,7 @@ Allemagne : j’ai 5 spots en tête. En voici trois.
 
 - Vérifié : Les spots d’Allemagne : 5
 
-## 64. what about diving in Egypt?
+## 65. what about diving in Egypt?
 
 Langue : en. Suite de : « Tell me about Nazaré », puis « is it dangerous? ». Avant : des conseils de sécurité sans rapport.
 
@@ -1021,22 +1038,22 @@ Diving, Egypt: I have 10 spots in mind. Here are three.
 
 - Vérifié : Nouveau lieu et nouveau sport : une recherche de plongée en Égypte
 
-## 65. spots for kids in Spain
+## 66. spots for kids in Spain
 
 Langue : en. Suite de : « where is warm in February? ». Avant : « février, eau chaude » gardés, aucun résultat.
 
 ```text
 Swimming, with family, Spain: 9 spots in the catalogue. Start with these three.
-  [carte] Es Trenc, Majorca, Balearic Islands, Spain (Beginner, Swimming)
   [carte] Cala Sant Vicenç, Pollença, Mallorca, Balearic Islands, Spain (Beginner, Swimming, Snorkelling)
-  [carte] Playa de Mónsul, Cabo de Gata, Andalusia, Spain (Beginner, Swimming, Snorkelling)
+  [carte] Playa de Maro, Nerja, Andalusia, Spain (Beginner, Swimming, Kayak, Paddle)
+  [carte] Platja d’Aiguablava, Begur, Costa Brava, Spain (Beginner, Swimming, Snorkelling, Diving)
   (For a family outing, I keep the beginner spots with the lowest estimated danger.)
   [suggestions] More ideas | And in January? | Anywhere in the world
 ```
 
 - Vérifié : Ni février ni l’eau chaude ne restent : des spots d’Espagne, débutant
 
-## 66. qué llevo para Hossegor en enero
+## 67. qué llevo para Hossegor en enero
 
 Langue : es. Suite de : « ¿Qué fauna hay en Hossegor? ». Avant : la faune.
 
@@ -1048,7 +1065,7 @@ Hossegor en enero: agua a unos 13 °C de media. Referencia de neopreno: 4/3 + es
 
 - Vérifié : Matériel : eau de janvier 13 °C et repère de combinaison
 
-## 67. mes voyages
+## 68. mes voyages
 
 Langue : fr. Suite de : « Quels spots au Portugal ? ». Voyage enregistré : « Portugal été ». Avant : des spots du Portugal.
 
@@ -1062,7 +1079,7 @@ Dis-moi un pays ou une région, et je te trouve des spots à y ajouter.
 
 - Vérifié : La liste des voyages enregistrés, avec leurs étapes et le bouton pour l’ouvrir
 
-## 68. qu’est-ce que je dois emporter pour Hossegor ?
+## 69. qu’est-ce que je dois emporter pour Hossegor ?
 
 Langue : fr. Avant : une liste de spots.
 
@@ -1074,7 +1091,7 @@ Hossegor en décembre : eau autour de 14 °C en moyenne. Repère combinaison : 4
 
 - Vérifié : Matériel : eau de décembre 14 °C
 
-## 69. Comment installer l’app sur Android ?
+## 70. Comment installer l’app sur Android ?
 
 Langue : fr. Avant : « Je ne trouve pas « Android » dans le catalogue ».
 
@@ -1085,7 +1102,7 @@ Ocean Buddy se télécharge sur l’App Store. Sur un autre appareil, le site oc
 
 - Vérifié : Aide sur l’app, sans « lieu introuvable »
 
-## 70. Comment je fais pour réserver un hôtel sur Booking ?
+## 71. Comment je fais pour réserver un hôtel sur Booking ?
 
 Langue : fr. Avant : « Je ne trouve pas « Booking » dans le catalogue ».
 
@@ -1097,7 +1114,7 @@ Je peux te donner le repère de prix de la nuit, la bonne saison et les infos pr
 
 - Vérifié : Poulpy dit ce que l’app ne fait pas, puis ce qu’il sait donner
 
-## 71. Tu peux m’aider à trouver un billet d’avion pas cher pour Bali ?
+## 72. Tu peux m’aider à trouver un billet d’avion pas cher pour Bali ?
 
 Langue : fr. Avant : des prix de nuit, sans un mot sur les vols.
 
@@ -1117,7 +1134,7 @@ Bali : les nuits les moins chères du catalogue.
 
 Questions de la relecture du 3 décembre 2026. « Avant » rappelle ce que Poulpy répondait ; la réponse affichée est celle d’aujourd’hui.
 
-## 72. où partir ?
+## 73. où partir ?
 
 Langue : fr. Suite de : « où partir ? », puis « où partir ? ». Avant : trois fois les mêmes cartes.
 
@@ -1131,7 +1148,7 @@ Je t’en montre d’autres.
 
 - Vérifié : La même recherche avance d’une page : une phrase de suite, et d’autres spots
 
-## 73. encore
+## 74. encore
 
 Langue : fr. Suite de : « où partir ? », puis « une autre idée ? ». Avant : « hors de mon océan ».
 
@@ -1145,7 +1162,7 @@ Je t’en montre d’autres.
 
 - Vérifié : « Encore » : la page suivante
 
-## 74. dis-m’en plus
+## 75. dis-m’en plus
 
 Langue : fr. Suite de : « Hossegor ». Avant : le Quiksilver Pro France raconté deux fois de suite.
 
@@ -1158,7 +1175,7 @@ Le conseil de la fiche : Les débutants doivent s’abstenir. Observe la mer un 
 
 - Vérifié : Le même fait n’est dit qu’une fois
 
-## 75. el segundo
+## 76. el segundo
 
 Langue : es. Suite de : « ¿Dónde puedo surfear en Portugal en octubre? », puis « ¿y para principiantes? ». Avant : « je n’ai pas la réponse ».
 
@@ -1169,7 +1186,7 @@ Solo te he enseñado uno.
 
 - Vérifié : Un seul spot montré : Poulpy le dit
 
-## 76. dis-m’en plus
+## 77. dis-m’en plus
 
 Langue : fr. Suite de : « Quand partir à Hossegor ? », puis « c’est dangereux ? », puis « dis-m’en plus ». Avant : « je n’ai pas la réponse ».
 
@@ -1181,7 +1198,7 @@ Je n’ai rien de plus dans mes fiches là-dessus. Tu veux d’autres spots du m
 
 - Vérifié : Quand tout est dit, Poulpy le dit et propose une suite
 
-## 77. oui
+## 78. oui
 
 Langue : fr. Avant : « je n’ai pas la réponse ».
 
@@ -1192,7 +1209,7 @@ Langue : fr. Avant : « je n’ai pas la réponse ».
 
 - Vérifié : « Oui » sans proposition : une relance, avec les suggestions de départ
 
-## 78. Je pars en Grèce en octobre, où surfer ?
+## 79. Je pars en Grèce en octobre, où surfer ?
 
 Langue : fr. Avant : « aucun spot ne correspond », sans rien d’autre.
 
@@ -1205,7 +1222,7 @@ Grèce : 22 spots dans le catalogue (baignade, windsurf, kitesurf, snorkeling). 
 - Vérifié : Poulpy dit ce qui existe : 22 spots en Grèce, aucun avec du surf
 - Vérifié : Suggestions par sport présent en Grèce
 
-## 79. Quels spots au Japon pour le kitesurf en août ?
+## 80. Quels spots au Japon pour le kitesurf en août ?
 
 Langue : fr. Avant : « aucun spot ne correspond », sans alternative.
 
@@ -1217,7 +1234,7 @@ Japon : 12 spots dans le catalogue (surf, plongée, snorkeling, baignade). Pas d
 
 - Vérifié : Le Japon a 12 spots, aucun de kitesurf
 
-## 80. Je pars à Zanzibar en mai
+## 81. Je pars à Zanzibar en mai
 
 Langue : fr. Avant : « mai, Zanzibar : aucun spot du catalogue ne correspond ».
 
@@ -1232,7 +1249,7 @@ Zanzibar : aucun de mes 5 spots n’est en saison en mai. Les voilà quand même
 
 - Vérifié : Trois spots de Zanzibar sont montrés quand même, avec leur saison (data/seasons.json)
 
-## 81. Je cherche un spot où l’eau est à 30 degrés en février
+## 82. Je cherche un spot où l’eau est à 30 degrés en février
 
 Langue : fr. Avant : un spot à 21 °C.
 
@@ -1247,7 +1264,7 @@ Février, eau autour de 30 °C : j’ai 13 spots en tête. En voici trois.
 
 - Vérifié : Chaque spot est à 29 °C ou plus en février (spot-climate-lite.js)
 
-## 82. I want to go somewhere warm in January with a small budget
+## 83. I want to go somewhere warm in January with a small budget
 
 Langue : en. Avant : le budget ignoré.
 
@@ -1262,7 +1279,7 @@ January, warm water, small budget: I have 114 spots in mind. Here are three.
 
 - Vérifié : Eau chaude (24 °C ou plus en janvier) et prix de la nuit sur chaque carte
 
-## 83. requins à la Réunion, c’est dangereux ?
+## 84. requins à la Réunion, c’est dangereux ?
 
 Langue : fr. Avant : un titre, puis le numéro et les conseils mêlés.
 
@@ -1280,7 +1297,7 @@ Numéro vérifié le 20 octobre 2026.
 - Vérifié : Seulement des consignes de sécurité du guide du pays (country-guide.fr.json), mot pour mot
 - Vérifié : Le numéro après la liste (112), le pays nommé une fois, deux suggestions
 
-## 84. Quand partir à Lacanau ?
+## 85. Quand partir à Lacanau ?
 
 Langue : fr. Avant : « le meilleur créneau tombe de juillet à mai ».
 
@@ -1294,7 +1311,7 @@ Le reste de l’année, nos moyennes donnent le niveau « bon ».
 
 - Vérifié : Onze mois de bonne saison : Poulpy nomme le mois qui manque
 
-## 85. what is a rip current?
+## 86. what is a rip current?
 
 Langue : en. Avant : « A baïne is a tidal pool… ».
 
@@ -1308,7 +1325,7 @@ A rip current pulls water from the beach out to sea. If a current carries you of
 
 - Vérifié : Une définition sans mot français (après la ligne douce du filet de sécurité)
 
-## 86. je suis allergique aux méduses, où aller ?
+## 87. je suis allergique aux méduses, où aller ?
 
 Langue : fr. Avant : « Sors de l’eau, préviens les sauveteurs ».
 
