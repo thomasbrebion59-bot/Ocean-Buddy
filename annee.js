@@ -289,7 +289,8 @@
   function drop(){const s=dlg.querySelector('.oy-stage'),d=Math.max(0,g.dy),p=Math.min(1,d/g.h);s.style.translate='0 '+d.toFixed(1)+'px';s.style.scale=(1-p*.1).toFixed(4);}
   function settle(){
     const tok=++settling,s=dlg.querySelector('.oy-stage'),cards=[...dlg.querySelectorAll('.oy-card')],cur=cards[state.i],moved=cards.filter(c=>c.classList.contains('drag'));
-    const done=()=>{if(tok!==settling||!dlg||!state)return;[cur,...moved].forEach(c=>{if(!c.classList.contains('was'))clean(c);});moved.forEach(c=>{if(!c.classList.contains('on'))c.classList.remove('drag','back');});['transition','translate','scale'].forEach(p=>s.style.removeProperty(p));};
+    const done=()=>{if(tok!==settling||!dlg||!state)return;/* Seulement ce que le doigt a posé : une carte encore en train d’arriver garde ses repères (--from), sans saut. */
+      [cur,...moved].forEach(c=>{if(!c.classList.contains('was'))['transition','translate','opacity'].forEach(p=>c.style.removeProperty(p));});moved.forEach(c=>{if(!c.classList.contains('on'))c.classList.remove('drag','back');});['transition','translate','scale'].forEach(p=>s.style.removeProperty(p));};
     if(still()){done();return;}
     const T=['translate','scale','opacity'].map(p=>p+' .3s '+EASE).join();
     [s,cur,...moved].forEach(c=>{c.style.transition=T;});
@@ -319,7 +320,8 @@
       dlg.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)dlg.classList.add('oy-kbd');},true);
       dlg.addEventListener('keydown',e=>{if(!state||closing||zoomed())return;if(e.key==='ArrowRight'){e.preventDefault();show(state.i+1,1);}if(e.key==='ArrowLeft'){e.preventDefault();show(state.i-1,-1);}});
       dlg.addEventListener('pointerdown',e=>{
-        if(!state||closing||g||!e.isPrimary||e.button>0||zoomed())return;
+        /* Un geste déjà engagé continue ; un toucher resté sans suite (pointerup perdu) ne bloque jamais le suivant. */
+        if(!state||closing||g&&g.mode||!e.isPrimary||e.button>0||zoomed())return;
         const s=dlg.querySelector('.oy-stage');if(!s||!s.contains(e.target))return;
         g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mode:null,dx:0,dy:0,w:s.clientWidth,h:s.clientHeight};
       });
@@ -355,8 +357,9 @@
       dlg.addEventListener('click',e=>{
         if(!state||closing)return;
         if(e.target===dlg){close();return;}
-        if(Date.now()-(state.swiped||0)<350)return;
         const b=e.target.closest('[data-oy]');
+        /* Le clic qui suit un geste tombe sur la scène (capture du pointeur) : il est ignoré ; un bouton touché ensuite répond. */
+        if(!b&&Date.now()-(state.swiped||0)<350)return;
         /* Toucher la carte elle-même : le tiers gauche revient en arrière, le reste avance (comme une story).
            Sur la première carte il n’y a pas d’arrière : tout toucher avance, les mots « Touche pour continuer » compris.
            Jamais sur l’image à partager : on la touche pour la regarder, pas pour changer de carte. */

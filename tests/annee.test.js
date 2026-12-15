@@ -314,6 +314,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Le glissement suit le doigt, finit avec la même courbe dans le temps qui reste ; vers le bas, le bilan se ferme. */
   assert.match(js, /if\(ok\)show\(to,dir,\{dur:Math\.max\(180,Math\.round\(430\*\(1-Math\.min\(1,Math\.abs\(G\.dx\)\/G\.w\)\)\)\)\}\);else settle\(\);/);
   assert.match(js, /else if\(!cancel&&\(G\.dy>90\|\|G\.dy>24&&v>\.5\)\)close\(\);/);
+  assert.match(js, /if\(!b&&Date\.now\(\)-\(state\.swiped\|\|0\)<350\)return;/, 'après un geste, seul le clic sur la scène est ignoré, pas un bouton');
   assert.match(js, /if\(still\(\)\)return;\n\s*if\(g\.mode==='x'\)follow\(\);else drop\(\);/, 'mouvement réduit : le geste marche, sans suivi');
   assert.match(css, /isolation:isolate;touch-action:none;/); assert.match(css, /\.oy-body\{touch-action:none\}\.oy-body\.oy-scroll\{touch-action:pan-y\}/);
   /* Ouverture : le fond avec la scène ; fermeture : un fondu court, coupé en mouvement réduit. */
