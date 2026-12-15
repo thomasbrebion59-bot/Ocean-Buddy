@@ -18,29 +18,36 @@
     }
   },
   "lacanau": {
-    "file": "Lacanau-ocean plage 2013(02).JPG",
-    "src": "assets/spots/lacanau.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Lacanau-ocean_plage_2013(02).JPG",
-    "author": "Azotte",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Lacanau-ocean_plage_2013%2802%29.JPG/1280px-Lacanau-ocean_plage_2013%2802%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1280,
-    "height": 960,
-    "thumb": "assets/spots/thumbs/lacanau.webp"
-  },
-  "latorche": {
-    "author": "Schorle",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Surfing_Pointe_de_la_Torche_02.jpg/1920px-Surfing_Pointe_de_la_Torche_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "file": "Surfing Pointe de la Torche 02.jpg",
-    "height": 1067,
+    "file": "45iéme parallele Nord à Lacanau.jpg",
+    "src": "assets/spots/lacanau.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:45i%C3%A9me_parallele_Nord_%C3%A0_Lacanau.jpg",
+    "author": "PeyoMz",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Surfing_Pointe_de_la_Torche_02.jpg",
-    "src": "assets/spots/latorche-cover.webp",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/6/6a/45i%C3%A9me_parallele_Nord_%C3%A0_Lacanau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 1600,
+    "height": 1067,
+    "thumb": "assets/spots/thumbs/lacanau.webp",
+    "hd": {
+      "src": "assets/spots/hd/lacanau.webp",
+      "width": 1920,
+      "height": 1280,
+      "download": "https://upload.wikimedia.org/wikipedia/commons/6/6a/45i%C3%A9me_parallele_Nord_%C3%A0_Lacanau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "caption": "Coucher de soleil sur la plage de Lacanau-Océan. Photographie recadrée sans agrandissement."
+  },
+  "latorche": {
+    "file": "Baie d'Audierne @ Pointe de la Torche 03.jpg",
+    "src": "assets/spots/latorche.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Baie_d'Audierne_@_Pointe_de_la_Torche_03.jpg",
+    "author": "Rémih",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Baie_d%27Audierne_%40_Pointe_de_la_Torche_03.jpg/3840px-Baie_d%27Audierne_%40_Pointe_de_la_Torche_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 1600,
+    "height": 1067,
     "thumb": "assets/spots/thumbs/latorche.webp",
-    "width": 1600
+    "caption": "La baie d’Audierne et la plage de la Torche depuis la pointe. Photographie recadrée sans agrandissement."
   },
   "biarritz": {
     "author": "Alberto-g-rovi",
@@ -126,16 +133,22 @@
     "width": 1600
   },
   "sauveterre": {
-    "author": "Llann Wé²",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/W2259-OlonneSM_Sauveterre_93168.JPG/1920px-W2259-OlonneSM_Sauveterre_93168.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "file": "W2259-OlonneSM Sauveterre 93168.JPG",
-    "height": 1067,
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:W2259-OlonneSM_Sauveterre_93168.JPG",
-    "src": "assets/spots/sauveterre-cover.webp",
+    "file": "Plage de Sauveterre (Olonne-sur-Mer).JPG",
+    "src": "assets/spots/sauveterre.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Plage_de_Sauveterre_(Olonne-sur-Mer).JPG",
+    "author": "Florian Pépellin",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Plage_de_Sauveterre_%28Olonne-sur-Mer%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 1600,
+    "height": 1066,
     "thumb": "assets/spots/thumbs/sauveterre.webp",
-    "width": 1600
+    "hd": {
+      "src": "assets/spots/hd/sauveterre.webp",
+      "width": 1920,
+      "height": 1280,
+      "download": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Plage_de_Sauveterre_%28Olonne-sur-Mer%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    }
   },
   "latranche": {
     "author": "Minou85",
@@ -1396,16 +1409,22 @@
     "width": 1600
   },
   "lehavre": {
+    "file": "Plage du Havre à marée basse (juillet 2024).JPG",
+    "src": "assets/spots/lehavre.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Plage_du_Havre_%C3%A0_mar%C3%A9e_basse_(juillet_2024).JPG",
     "author": "Florian Pépellin",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Cap_de_la_H%C3%A8ve_et_Sainte-Adresse_depuis_Plage_du_Havre_%28juillet_2024%29.JPG/1920px-Cap_de_la_H%C3%A8ve_et_Sainte-Adresse_depuis_Plage_du_Havre_%28juillet_2024%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "file": "Cap de la Hève et Sainte-Adresse depuis Plage du Havre (juillet 2024).JPG",
-    "height": 1190,
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Cap_de_la_H%C3%A8ve_et_Sainte-Adresse_depuis_Plage_du_Havre_(juillet_2024).JPG",
-    "src": "assets/spots/lehavre-cover.webp",
+    "download": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Plage_du_Havre_%C3%A0_mar%C3%A9e_basse_%28juillet_2024%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 1600,
+    "height": 1067,
     "thumb": "assets/spots/thumbs/lehavre.webp",
-    "width": 1600
+    "hd": {
+      "src": "assets/spots/hd/lehavre.webp",
+      "width": 1920,
+      "height": 1280,
+      "download": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Plage_du_Havre_%C3%A0_mar%C3%A9e_basse_%28juillet_2024%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+    }
   },
   "etretat": {
     "author": "Txllxt TxllxT",
