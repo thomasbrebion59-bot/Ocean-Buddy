@@ -174,7 +174,7 @@ Les conditions du jour se lisent dans l’onglet Conditions de chaque fiche, et 
 Langue : es. Avant : « Eso queda fuera de mi océano ».
 
 ```text
-Ocean Buddy lo ha creado Thomas. Lee cada mensaje, y con ellos elige las próximas novedades.
+Ocean Buddy lo ha creado Thomas. Lee cada mensaje enviado desde Háblanos, y con ellos elige las próximas novedades.
 Para escribirle, abre Háblanos: es opcional y sin cuenta.
   [boutons] Abrir Háblanos
   [suggestions] ¿Adónde ir en diciembre? | Un spot para empezar | Preparar un viaje

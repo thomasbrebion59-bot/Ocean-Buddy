@@ -248,6 +248,9 @@ const KEEP_KEYS = [
   // Pays du catalogue (champ country) au nom à trait d’union : écartés par le même filtre, ils restaient en français
   // dans la liste d’Explorer et sur les fiches pour les lecteurs anglais et espagnols (« Royaume-Uni », 13 déc. 2026).
   'Royaume-Uni', 'Pays-Bas', 'Cap-Vert', 'Saint-Martin', 'Saint-Vincent-et-les-Grenadines', 'Sainte-Lucie', 'Wallis-et-Futuna',
+  // Poulpy (poulpy-brain.js, A.conditions) : intervalle des moyennes d’une région (« 27 °C à 29 °C », « 28 à 30 jours ») ; le
+  // filtre l’écarte (une seule lettre hors des valeurs), il restait « à » en anglais et en espagnol (audit du 15 déc. 2026).
+  '{0} à {1}',
 ];
 for (const k of KEEP_KEYS) add(k, 'app.js (conservé)', true);
 
