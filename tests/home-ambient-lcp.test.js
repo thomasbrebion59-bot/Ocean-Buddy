@@ -92,23 +92,27 @@ test('destinations du mois : en saison ce mois-là, eau d’au moins 21 °C (nor
 });
 
 test('le démarrage précharge la photo du jour (priorité haute) et attend toujours « shell » et « feed »',()=>{
-  for(const [y,mo,d,phone] of [[2026,11,3,true],[2027,0,14,false],[2027,6,31,true],[2026,11,3,false]]){
+  const HERO_SIZES=eval(feed.match(/const HERO_SIZES=(\[[^\]]+\]\.join\(' '\));/)[1]);
+  for(const [y,mo,d,phone,native] of [[2026,11,3,true],[2027,0,14,false],[2027,6,31,true],[2026,11,3,false],[2026,11,3,false,true]]){
     const links=[];
-    const el=()=>({classList:{add(){},remove(){},contains(){return false;}},setAttribute(k,v){this[k]=v;}});
+    const el=()=>({classList:{c:new Set(),add(k){this.c.add(k);},remove(k){this.c.delete(k);},contains(k){return this.c.has(k);}},setAttribute(k,v){this[k]=v;}});
     class FakeDate extends Date{constructor(...a){super(...(a.length?a:[y,mo,d,9]));}}
     const context={
       Date:FakeDate,
       document:{documentElement:el(),getElementById:()=>null,createElement:()=>el(),head:{appendChild:l=>links.push(l)}},
-      location:{protocol:'https:'},performance:{now:()=>0},localStorage:{getItem:()=>null},
+      location:{protocol:native?'capacitor:':'https:'},performance:{now:()=>0},localStorage:{getItem:()=>null},
       setTimeout:()=>1,clearTimeout(){},addEventListener(){},
       matchMedia:q=>({matches:q==='(max-width:599px)'&&phone})
     };
     context.window=context;vm.createContext(context);vm.runInContext(bootSource,context);
     assert.equal(links.length,1);
     assert.equal(links[0].rel,'preload');assert.equal(links[0].as,'image');assert.equal(links[0].fetchpriority,'high');
-    const list=ambient[mo],[id,src]=list[d%list.length];
-    /* Téléphone : le recadrage portrait, même srcset et même sizes que la photo (home-feed.js) ; ordinateur : la photo. */
+    const list=ambient[mo],[id,src,w,hd,hw]=list[d%list.length];
+    /* Téléphone : le recadrage portrait, même srcset et même sizes que la photo (home-feed.js) ; ordinateur sur le site :
+       la photo et sa version grand écran (photo.hd), mêmes srcset et sizes que la photo (HERO_SIZES) ; app native : la
+       photo seule (pas de dossier assets/spots/hd dans l’app). */
     if(phone){assert.equal(links[0].imagesrcset,`assets/hero/${id}-880.jpg 880w, assets/hero/${id}.jpg 1320w`,`${d}/${mo+1}`);assert.equal(links[0].imagesizes,'100vw');assert.equal(links[0].href,undefined);}
+    else if(hd&&!native){assert.equal(links[0].imagesrcset,`${src} ${w}w, ${hd} ${hw}w`,`${d}/${mo+1}`);assert.equal(links[0].imagesizes,HERO_SIZES);assert.equal(links[0].href,undefined);}
     else{assert.equal(links[0].href,src,`${d}/${mo+1}`);assert.equal(links[0].imagesrcset,undefined);}
     /* Même rotation que l’accueil (HomeLayout.rotate) : la destination du jour en premier. */
     assert.equal(L.rotate(list,d)[0][0],id);
@@ -123,7 +127,7 @@ test('le démarrage précharge la photo du jour (priorité haute) et attend touj
 test('home-feed.js : la première photo du haut est celle du démarrage, en priorité haute, sans chargement différé, attendue avant la levée',()=>{
   const v2=feed.slice(feed.indexOf('/* ================= Accueil v2'),feed.indexOf('/* ================= Fin de l’accueil v2'));
   assert.match(v2,/const day=Layout\?\.rotate\?Layout\.rotate\(list,now\.getDate\(\)\):list;/);
-  assert.match(v2,/<picture><source media="\$\{HERO_MQ\}" \$\{i\?'data-srcset':'srcset'\}="\$\{esc\(heroSet\(s\.id\)\)\}" sizes="100vw"><img class="ac-slide-img" \$\{i\?'data-src':'src'\}="\$\{esc\(p\.src\)\}" alt="" decoding="async"\$\{i\?'':' fetchpriority="high"'\}><\/picture>/);
+  assert.match(v2,/<picture><source media="\$\{HERO_MQ\}" \$\{i\?'data-srcset':'srcset'\}="\$\{esc\(heroSet\(s\.id\)\)\}" sizes="100vw"><img class="ac-slide-img"\$\{heroBig\(p,i\)\} \$\{i\?'data-src':'src'\}="\$\{esc\(p\.src\)\}" alt="" decoding="async"\$\{i\?'':' fetchpriority="high"'\}><\/picture>/);
   /* Les autres photos (entières), une à la fois : la suivante après la levée du rideau ou au premier geste sur la photo. */
   assert.match(feed,/if\(V2\)setTimeout\(heroLater,900\);\}\);/);
   assert.match(v2,/\['pointerdown','touchstart'\]\.forEach\(t=>track\.addEventListener\(t,heroLater,\{passive:true,once:true\}\)\);/);

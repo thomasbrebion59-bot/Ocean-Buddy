@@ -20,7 +20,7 @@
   function photo(s){
     const p=window.OceanPhotos?.lead?.(s.id,null)||window.SPOT_PHOTOS?.[s.id]||s.photo;
     if(!p||p.ai||!p.src)return null;
-    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0};
+    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0,hd:p.hd||null};
   }
   /* Saison : mois consécutifs regroupés, « Toute l’année » si les 12 mois. */
   function seasonLabel(ms){
@@ -704,6 +704,13 @@
      déjà demandée). */
   const HERO_MQ='(max-width:599px)';
   const heroSet=id=>`assets/hero/${id}-880.jpg 880w, assets/hero/${id}.jpg 1320w`;
+  /* Tablette et ordinateur, sur le site : la photo de la fiche et sa version grand écran (photo.hd, 2560 px), au choix du
+     navigateur (OceanPhotos.big). Largeur réelle de la photo (mesurée le 15 déc. 2026) : toute la largeur sous 960 px ;
+     puis la page moins la barre latérale et les marges (246 px jusqu’à 1199 px, 292 px ensuite), 1168 px au plus. Mêmes
+     srcset et sizes que le préchargement de index.html, sinon la photo serait demandée deux fois. Rien dans l’app
+     native (pas de dossier assets/spots/hd). */
+  const HERO_SIZES=['(min-width:1460px)','1168px,','(min-width:1200px)','calc(100vw - 292px),','(min-width:960px)','calc(100vw - 246px),','100vw'].join(' ');
+  const heroBig=(p,lazy)=>{const a=window.OceanPhotos?.big?.(p,HERO_SIZES)||'';return lazy?a.replace(' srcset=',' data-srcset='):a;};
   function heroSlide({h,s},i,n){
     const p=photo(s),m=new Date().getMonth(),name=shortName(s),fav=typeof favs!=='undefined'&&favs.has(s.id);
     const st=seasonText(h.season,m),t=h.sea!=null?tempParts(h.sea):null,acts=(s.sports||[]).filter(a=>sportLabel(a)).slice(0,2);
@@ -713,7 +720,7 @@
     /* Première photo : celle que le démarrage a préchargée (même adresse), sans attente. Les autres (hors de l’écran, à
        côté) ne sont demandées qu’après la levée du rideau, une à la fois : la suivante seulement (heroLoad). */
     return `<article class="ac-slide" data-spot="${esc(s.id)}" role="listitem" aria-label="${esc(name)}, ${esc(cName(s.country))}">
-      <picture><source media="${HERO_MQ}" ${i?'data-srcset':'srcset'}="${esc(heroSet(s.id))}" sizes="100vw"><img class="ac-slide-img" ${i?'data-src':'src'}="${esc(p.src)}" alt="" decoding="async"${i?'':' fetchpriority="high"'}></picture>
+      <picture><source media="${HERO_MQ}" ${i?'data-srcset':'srcset'}="${esc(heroSet(s.id))}" sizes="100vw"><img class="ac-slide-img"${heroBig(p,i)} ${i?'data-src':'src'}="${esc(p.src)}" alt="" decoding="async"${i?'':' fetchpriority="high"'}></picture>
       <div class="ac-slide-tx">
         <p class="ac-slide-season"${st?'':' hidden'}>${ICO.sun}<span>${esc(st)}</span></p>
         <h2 class="ac-slide-name" translate="no" data-no-i18n>${esc(name)}</h2>
@@ -765,7 +772,7 @@
      choisie et la suivante. Sur le site, on ne télécharge que ce qu’on va voir ; photos entières, jamais réduites. */
   function heroLoad(i){
     const sl=home.querySelectorAll('[data-ac-hero] .ac-slide')[i];if(!sl)return;
-    sl.querySelectorAll('source[data-srcset]').forEach(x=>{x.srcset=x.dataset.srcset;x.removeAttribute('data-srcset');});
+    sl.querySelectorAll('source[data-srcset],img[data-srcset]').forEach(x=>{x.srcset=x.dataset.srcset;x.removeAttribute('data-srcset');});
     const img=sl.querySelector('img[data-src]');if(img){img.src=img.dataset.src;img.removeAttribute('data-src');}
   }
   function heroLater(){heroLoad(heroAt+1);}
@@ -1340,6 +1347,13 @@
      Une saison de vent (grand chiffre et ruban des mois), puis le mot du jour et, en décembre, l’Avent côte à côte
      (HomeLayout.carnet). La saison de vent vient de assets/data/home-mois.js : des spots de kitesurf ou de windsurf en
      saison, où le vent fort souffle le plus souvent ce mois-ci (normales NASA POWER), un par jour. */
+  /* Crédit de la photo de la saison de vent (licence libre : auteur et licence de la fiche de la photo), posé sur la
+     photo et visible en permanence, au toucher comme à la souris ; rien sans auteur. */
+  function windCredit(id){
+    const raw=window.OceanPhotos?.lead?.(id,null)||window.SPOT_PHOTOS?.[id]||{},by=authorText(raw.author);
+    const who=[by,raw.license].filter(Boolean).join(', ');
+    return by?`<span class="ph-credit" aria-hidden="true">${esc(`Photo : ${who}`)}</span>`:'';
+  }
   function windCard(){
     const m=new Date().getMonth();let list=(monthOf(m)?.vent||[]).map(v=>({v,s:spotOf(v.id)})).filter(x=>x.s&&photo(x.s)&&Array.isArray(x.v.kite));
     /* Pour rêver : l'eau chaude d'abord (même règle que « Où partir », un seul pays suffit), sauf si le sport choisi se
@@ -1350,7 +1364,7 @@
     const on=new Set(Layout?.windyMonths?Layout.windyMonths(v.kite):v.kite.map((x,i)=>x>=50?i:-1));
     const name=shortName(s),mn=monthName(m),cap=lang()==='fr'&&/^[aeiouâàéèêîôû]/i.test(mn)?`des jours d’${mn} avec du vent fort`:`des jours de ${mn} avec du vent fort`;
     return `<button type="button" class="ui-card ac-wind ac-in"${rise(1)} data-spot="${esc(s.id)}" aria-label="${esc(name)}, ${esc(cName(s.country))}">
-        <span class="ac-wind-ph"><img src="${esc(p.thumb)}"${sharp(p,'420px')} alt="" loading="lazy" decoding="async"></span>
+        <span class="ac-wind-ph"><img src="${esc(p.thumb)}"${sharp(p,'420px')} alt="" loading="lazy" decoding="async">${windCredit(s.id)}</span>
         <span class="ac-wind-body">
           <span class="ac-wind-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${DI.wind}</svg><span>Saison de vent</span></span>
           <span class="ac-wind-row"><span class="ac-wind-name"><b translate="no" data-no-i18n>${esc(name)}</b><small translate="no" data-no-i18n>${esc(cName(s.country))}</small></span><span class="ac-wind-big"><b>${esc(num(k))}</b><i>%</i></span></span>

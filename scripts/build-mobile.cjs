@@ -2,13 +2,20 @@
 const fs=require('node:fs'),path=require('node:path'),esbuild=require('esbuild');
 const root=path.resolve(__dirname,'..'),dest=path.join(root,'mobile/www');
 function copyLocales(dest){fs.mkdirSync(path.join(dest,'locales'),{recursive:true});for(const f of fs.readdirSync(path.join(root,'locales')))if(f.endsWith('.js'))fs.copyFileSync(path.join(root,'locales',f),path.join(dest,'locales',f));}
+/* Fichiers sources de la marque (gros PNG et JPG de travail, dont la source de l’icône Poulpy) : inutiles dans l’app, exclus du paquet.
+   Photos grand écran du site (assets/spots/hd/, 2560 et 1920 px, photo.hd) : jamais dans l’app ni dans ses mises à jour
+   directes (app-update/ est fait depuis mobile/www) ; spot-photos.js ne les propose pas dans l’app native. */
+const brandSource=/^(manta-[^/]*-source\.[a-z]+|manta-app-icon-[^/]*\.png|poulpy-app-icon-source\.png)$/;
+const hdDir=path.join(root,'assets','spots','hd');
+function keepAsset(src){
+  if(src===hdDir||src.startsWith(hdDir+path.sep))return false;
+  return !(path.dirname(src)===path.join(root,'assets','brand')&&brandSource.test(path.basename(src)));
+}
 async function main(){
   fs.rmSync(dest,{recursive:true,force:true});fs.mkdirSync(dest,{recursive:true});
   const declaredScripts=new Set([...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^\"]+)"[^>]*><\/script>/g)].map(match=>match[1].split('?')[0]).filter(src=>!src.includes('/')&&src.endsWith('.js')));
   for(const item of fs.readdirSync(root,{withFileTypes:true}))if(item.isFile()&&(/\.(html|css|ico)$/.test(item.name)||declaredScripts.has(item.name)||['account-sync-model.js','account-sync.js','cultures-model.js','cultures.js','poulpy-brain.js','poulpy-knowledge.js'].includes(item.name)))fs.copyFileSync(path.join(root,item.name),path.join(dest,item.name));
-  /* Fichiers sources de la marque (gros PNG et JPG de travail, dont la source de l’icône Poulpy) : inutiles dans l’app, exclus du paquet. */
-  const brandSource=/^(manta-[^/]*-source\.[a-z]+|manta-app-icon-[^/]*\.png|poulpy-app-icon-source\.png)$/;
-  fs.cpSync(path.join(root,'assets'),path.join(dest,'assets'),{recursive:true,filter:src=>!(path.dirname(src)===path.join(root,'assets','brand')&&brandSource.test(path.basename(src)))});
+  fs.cpSync(path.join(root,'assets'),path.join(dest,'assets'),{recursive:true,filter:keepAsset});
   /* Données de l’accueil (home-feed.js) : saisons des spots et éclat des photos, comme sur le site. */
   fs.mkdirSync(path.join(dest,'data'),{recursive:true});
   for(const f of ['seasons.json','photo-scores.json'])fs.copyFileSync(path.join(root,'data',f),path.join(dest,'data',f));
@@ -61,4 +68,5 @@ async function main(){
   fs.writeFileSync(path.join(dest,'bundle.json'),JSON.stringify(localAccountApi?{seq,accountApi:'essai-local'}:{seq})+'\n');
   console.log(`Mobile bundle ${seq} ready: ${scripts.length} local scripts, fonts and map engine included.`);
 }
-main().catch(error=>{console.error(error);process.exit(1)});
+module.exports={keepAsset};
+if(require.main===module)main().catch(error=>{console.error(error);process.exit(1)});

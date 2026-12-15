@@ -69,7 +69,7 @@
   function photo(s){
     const p=window.OceanPhotos?.lead?.(s.id,null)||window.SPOT_PHOTOS?.[s.id]||s.photo;
     if(!p||p.ai||!p.src)return null;
-    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0};
+    return {src:p.src,thumb:p.thumb||p.src,w:p.width||0,hd:p.hd||null};
   }
   const score=id=>window.OCEAN_PHOTO_SCORES?.[id]??55;
   /* Spots du pays : photos réelles d’abord, les plus lumineuses et en haute définition devant (même règle que l’accueil). */
@@ -524,7 +524,7 @@
     if(e.baseSrc&&(e.hello||e.langs))foot.push(`<p class="cult-base-src">${srcLink(e.baseSrc)}</p>`);
     return `<div class="cult-bar"><button type="button" class="cult-icon cult-close" data-cult-close aria-label="Fermer">${ICON.close}</button>${navigator.share||navigator.clipboard?`<button type="button" class="cult-icon" data-cult-share aria-label="Partager ce pays">${ICON.share}</button>`:''}</div>
       <header class="cult-hero${cv?'':' no-photo'}">
-        ${cv?`<img class="cult-hero-img" src="${esc(cv.p.src)}" alt="" decoding="async" fetchpriority="high">`:''}
+        ${cv?`<img class="cult-hero-img"${window.OceanPhotos?.big?.(cv.p,'100vw')||''} src="${esc(cv.p.src)}" alt="" decoding="async" fetchpriority="high">`:''}
         <div class="cult-hero-tx">
           <h1 id="cultTitle"${NT}>${esc(name)}</h1>
           ${list.length?`<p class="cult-count">${cg(CG.pin)}<span>${esc(spotsLabel(list.length))}</span></p>`:''}
