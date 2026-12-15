@@ -26,7 +26,7 @@ CREATE TABLE apports_spots_v2 (
   nature TEXT CHECK (nature IS NULL OR nature IN ('ajout','correction')),
   origine TEXT CHECK (origine IS NULL OR origine IN ('jy_etais','local','pro','lu')),   -- d'où la personne le sait
   sujet TEXT CHECK (sujet IS NULL OR sujet IN ('manger','dormir','louer','ecole','transport','coin','arnaque','securite','sante',
-                                               'administratif','politesse','tenue','religion','pourboire','langue','fete','autre')),
+                                               'administratif','politesse','tenue','religion','pourboire','langue','fete','regles_eau','autre')),
   vise TEXT CHECK (vise IS NULL OR vise IN ('aucun','commerce')),                -- « Je parle d'un établissement précis »
   vecu TEXT CHECK (vecu IS NULL OR (length(vecu) = 7 AND vecu GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]')),  -- mois vécu, AAAA-MM
   -- Langue d'origine du texte (ISO 639-1) ; NULL pour les apports écrits avant 0009 (langue inconnue, jamais devinée).
