@@ -58,6 +58,34 @@ function data() {
   };
   return cache;
 }
+/* La page « Le coin » (le vécu, 15 déc.) : faits des zones et carnet traduits, chargés au premier besoin (gros fichiers). */
+let coinData = null;
+function coinData0() {
+  if (coinData) return coinData;
+  coinData = {
+    zones: windowData('assets/data/culture-zones.js', 'OCEAN_CULTURE_ZONES'),
+    zonesI18n: { en: windowData('assets/data/culture-zones.en.js', 'OCEAN_CULTURE_ZONES_EN'), es: windowData('assets/data/culture-zones.es.js', 'OCEAN_CULTURE_ZONES_ES') },
+    guidesI18n: { en: windowData('assets/data/spot-guides.en.js', 'OCEAN_SPOT_GUIDES_EN'), es: windowData('assets/data/spot-guides.es.js', 'OCEAN_SPOT_GUIDES_ES') }
+  };
+  return coinData;
+}
+/* Comme spot-guide.js (zoneOf, culture) : les faits du coin dans la langue (sinon le français), le plat et le bon geste du
+   carnet (l’espagnol par-dessus l’anglais, par-dessus le français). */
+function coinOf(D, lang, s) {
+  const C = coinData0(), id = s && C.zones.spots[s.id], z = id && C.zones.zones[id];
+  let zone = null;
+  if (z && Array.isArray(z.f) && z.f.length) {
+    const tz = lang === 'fr' ? null : C.zonesI18n[lang] && C.zonesI18n[lang].zones[id];
+    zone = { name: (tz && tz.n) || z.n, facts: z.f.map((f, i) => { const x = tz && Array.isArray(tz.f) && tz.f[i]; return Array.isArray(x) && x[0] && x[1] ? [f[0], x[0], x[1]] : [f[0], f[1], f[2]]; }) };
+  }
+  const layers = [D.guides].concat(lang === 'en' ? [C.guidesI18n.en] : lang === 'es' ? [C.guidesI18n.en, C.guidesI18n.es] : []);
+  const g = {}, cty = {}, country = (D.guides.spots[s.id] && D.guides.spots[s.id].c) || s.country;
+  for (const L of layers) {
+    const e = L.spots[s.id]; if (e && D.guides.spots[s.id]) for (const k of ['f', 'r']) if (e[k]) g[k] = e[k];
+    const c = L.countries[country]; if (c && D.guides.countries[country]) Object.assign(cty, c);
+  }
+  return { zone, food: g.f || cty.food || null, respect: g.r || cty.respect || '' };
+}
 const i18n = {};
 /* Traducteur de la langue : le dictionnaire d’abord (clé exacte), sinon le moteur de l’app (gabarits, libellés assemblés). */
 function translator(lang) {
@@ -106,6 +134,10 @@ function makeEnv(opts = {}) {
     checklist: () => [],
     social: () => ({ instagram: Social && Social.handle ? Social.handle() : null }),
     budgetReady: () => state.budget,
+    /* Le vécu : sans : ['coin'] simule la page « Le coin » pas encore chargée ; gens : true, la communauté ouverte. */
+    coinReady: () => !sans.has('coin'),
+    coin: s => (sans.has('coin') ? null : coinOf(D, lang, s)),
+    gens: () => opts.gens === true,
     budget: s => {
       const g = D.guides.spots[s.id] || {}, e = Guide.estimate({ country: g.c || s.country, loc: s.loc, world: s.world }, state.budget ? g.z : null);
       return e ? { lo: e.lo, hi: e.hi, peakLo: e.peakLo, peakHi: e.peakHi, peak: e.peak, label: e.label } : null;
