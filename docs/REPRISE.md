@@ -251,8 +251,8 @@ carnet des 873 spots, soit 2,8 Mo de JavaScript (0,8 Mo compressé) pour n'en li
 
 ## État en ligne au 15 décembre au soir
 
-- `main` = `motion-plus` = b80564bc, en ligne partout : site (Cloudflare Pages, https://oceanbuddy.app/ et
-  https://ocean-buddy.pages.dev/), GitHub Pages, et mise à jour à distance 202612151500 pour les apps ≥ 1.4.0
+- `main` = `motion-plus` = e411faa0, en ligne partout : site (Cloudflare Pages, https://oceanbuddy.app/ et
+  https://ocean-buddy.pages.dev/), GitHub Pages, et mise à jour à distance 202612151834 pour les apps ≥ 1.4.0
   (`app-update/latest.json` identique aux trois adresses). 981 spots.
 - Contenu : « Très bon » remplace « Top » partout (app et pages publiques) ; carte « Quand partir » des voyages
   corrigée (phrases vides, pluriel, contraste, mois en deux rangées sur téléphone) ; photos remplacées (Cable Beach,
@@ -260,8 +260,14 @@ carnet des 873 spots, soit 2,8 Mo de JavaScript (0,8 Mo compressé) pour n'en li
 - Avant la mise en ligne : revue du code par 5 relecteurs et 5 contradicteurs (17 défauts confirmés, aucun grave,
   tous corrigés et contre-vérifiés) ; `npm test` 2340 tests sans échec ; `check:boot` 5/5 ; contrôle SEO ; vérifié à
   l'écran.
-- Le Worker `ob-api` (lots a à d des contributions, branche `contributions`) n'est **pas** déployé : c'est une décision
-  du fondateur. L'app étant en ligne, le serveur peut maintenant la suivre (exporter D1 avant la migration 0009).
+- Le Worker `ob-api` est **en ligne depuis le 15 décembre vers 19 h 45, tout fermé** (accord écrit du fondateur) :
+  déployé depuis `main` e411faa0 (même code serveur que `contributions` 8b19d8be) ; base D1 passée de la migration
+  0002 à 0011 après un signet Time Travel et un export complet. `/api/v1/health` répond 200 ; les `/etat` des apports,
+  retours, pépites, propositions et tribus répondent `"ouvert":false` ; `/questions/etat` répond 404 (voulu : les
+  questions passent par `/apports`). Seuls les avis (`AVIS_OUVERTS` = "1") sont ouverts, comme avant. Vérifié à
+  l'écran sur oceanbuddy.app : aucun écran de contribution ne s'affiche, aucune erreur.
+- Ouvrir un service = changer son interrupteur dans la configuration du Worker puis redéployer, **avec l'accord du
+  fondateur à chaque fois**. Retour arrière du Worker : `npx wrangler rollback`.
 - En cours, hors ligne : bilan « Ton année d'océan » (branche `annee-ocean`) et maquettes « l'humain au centre » et
   « questions à ceux qui y étaient », jugés par trois critiques jusqu'à 9,8 avant d'être codés.
 
