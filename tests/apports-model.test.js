@@ -32,7 +32,7 @@ test('état du service : bornes du contrat, âge jamais sous 15 ans, relecture t
 test('lecture champ par champ : rien d inventé, rien sans date de vérification',()=>{
   const l=A.lireListe(liste(),'hossegor');
   assert.deepEqual(l.apports.map(a=>a.id),[ID1,ID2]);
-  assert.deepEqual(Object.keys(l.apports[0]),['id','type','rubrique','nature','origine','texte','auteur','date','verifieLe','mercis','monMerci','mien']);
+  assert.deepEqual(Object.keys(l.apports[0]),['id','type','rubrique','nature','origine','texte','auteur','date','verifieLe','monMerci','mien']);
   assert.deepEqual(l.total,{info:1,commentaire:1});
   /* Champs en trop ignorés (jamais d'identifiant de compte ni d'heure qui traverse). */
   const sale=A.apportPublic(info({user_id:'u_1',cree_le:1765700000000,auteur:{h:H1,pseudo:null,email:'x@example.com'}}));
@@ -111,7 +111,7 @@ test('envois : contrôlés avant de partir, le serveur refait tout',()=>{
   const id=A.nouvelId(crypto.randomBytes);
   assert.match(id,/^c_[0-9a-f]{16}$/);
   const base={id,spot:'hossegor',type:'info',rubrique:'parking',nature:'ajout',origine:'jy_etais',texte:'  Le parking du nord\nest gratuit avant 9 h.  '};
-  assert.deepEqual(A.corpsApport(base),{ok:true,corps:{id,spot:'hossegor',type:'info',rubrique:'parking',nature:'ajout',origine:'jy_etais',texte:'Le parking du nord est gratuit avant 9 h.',signe:false}});
+  assert.deepEqual(A.corpsApport(base),{ok:true,corps:{id,spot:'hossegor',type:'info',langue:'fr',rubrique:'parking',nature:'ajout',origine:'jy_etais',texte:'Le parking du nord est gratuit avant 9 h.',signe:false}});
   for(const [o,erreur] of [[{id:'c_court'},'champ_invalide'],[{id:'q_'+'a'.repeat(16)},'champ_invalide'],[{type:'article'},'champ_invalide'],[{spot:'A B'},'spot_inconnu'],
     [{rubrique:'bons_plans'},'champ_invalide'],[{nature:undefined},'champ_invalide'],[{origine:null},'champ_invalide'],[{signe:true,aPseudo:false},'pseudo_requis']])
     assert.equal(A.corpsApport({...base,...o}).erreur,erreur,JSON.stringify(o));
@@ -121,7 +121,7 @@ test('envois : contrôlés avant de partir, le serveur refait tout',()=>{
   assert.equal(A.corpsApport({...base,signe:true,aPseudo:true}).corps.signe,true);
   /* Commentaire : ni rubrique ni nature ; origine facultative. */
   const c={id,spot:'hossegor',type:'commentaire',texte:'Très beau spot au lever du jour.'};
-  assert.deepEqual(A.corpsApport(c).corps,{id,spot:'hossegor',type:'commentaire',texte:'Très beau spot au lever du jour.',signe:false});
+  assert.deepEqual(A.corpsApport(c).corps,{id,spot:'hossegor',type:'commentaire',langue:'fr',texte:'Très beau spot au lever du jour.',signe:false});
   assert.equal(A.corpsApport({...c,origine:'local'}).corps.origine,'local');
   for(const o of [{rubrique:'parking'},{nature:'ajout'},{origine:'internet'}])assert.equal(A.corpsApport({...c,...o}).erreur,'champ_invalide',JSON.stringify(o));
   assert.deepEqual(A.corpsRetirer(ID1),{ok:true,corps:{id:ID1}});assert.equal(A.corpsRetirer('x').ok,false);
@@ -138,9 +138,11 @@ test('envois : contrôlés avant de partir, le serveur refait tout',()=>{
 
 test('merci et retrait appliqués à la lecture, sans la modifier',()=>{
   const l=A.lireListe(liste(),'hossegor');
-  const m=A.appliquerMerci(l,ID1,{ok:true,merci:true,mercis:3});
-  assert.deepEqual([m.apports[0].mercis,m.apports[0].monMerci,l.apports[0].mercis],[3,true,2]);
-  assert.equal(A.appliquerMerci(l,ID1,{ok:false}),l);assert.equal(A.appliquerMerci(l,ID1,{ok:true,mercis:'3'}),l);
+  /* Réponse du serveur : {ok, merci}, sans nombre (GENS-CONTRAT.md § 2.5). Seul l'état du bouton change. */
+  const m=A.appliquerMerci(l,ID1,{ok:true,merci:true});
+  assert.deepEqual([m.apports[0].monMerci,l.apports[0].monMerci],[true,false]);
+  assert.equal(A.appliquerMerci(m,ID1,{ok:true,merci:false}).apports[0].monMerci,false);
+  assert.equal(A.appliquerMerci(l,ID1,{ok:false}),l);assert.equal(A.appliquerMerci(l,ID1,{ok:true,merci:'true'}),l);
   const r=A.sansApport(l,ID1);
   assert.deepEqual([r.apports.map(a=>a.id),r.total,l.apports.length],[[ID2],{info:0,commentaire:1},2]);
   assert.equal(A.sansApport(l,ID3),l);
@@ -190,4 +192,82 @@ test('textes : simples, sans mention d IA, sans tiret long ; le modèle correspo
     assert.ok(m,nom);assert.deepEqual(JSON.parse(m[1].replace(/'/g,'"')),l,nom);
   }
   assert.match(src,new RegExp('export const APPORT_MAX\\s*=\\s*'+A.TEXTE_MAX+'\\b'));
+});
+
+/* ---------- Contenu des gens, lot (a) côté app (server/ob-api/GENS-CONTRAT.md) ---------- */
+
+test('point 1, langue : envoyée avec CHAQUE apport, info et commentaire compris ; la langue de l’interface par défaut',()=>{
+  const id=A.nouvelId(crypto.randomBytes);
+  const info={id,spot:'hossegor',type:'info',rubrique:'acces',nature:'ajout',origine:'local',texte:'Accès par le chemin du nord.'};
+  const com={id,spot:'hossegor',type:'commentaire',texte:'Très beau spot au lever du jour.'};
+  for(const base of [info,com]){
+    /* Sans langue : le français, langue source de l'app (jamais un envoi sans langue, le serveur répondrait 400). */
+    assert.equal(A.corpsApport(base).corps.langue,'fr',base.type);
+    for(const [l,attendu] of [['fr','fr'],['en','en'],['es','es'],['en-GB','en'],['es-419','es'],['pt_BR','pt'],['PT','pt'],['nb','no'],
+      ['xx','fr'],['',  'fr'],[null,'fr'],[42,'fr'],['zh-Hans','zh']])
+      assert.equal(A.corpsApport({...base,langue:l}).corps.langue,attendu,base.type+' '+String(l));
+  }
+  /* La liste fermée est celle du serveur (src/apports.js, LANGUES : 30 langues). */
+  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','server','ob-api','src','apports.js'),'utf8');
+  const m=src.match(/export const LANGUES\s*=\s*(\[[^\]]*\])/);
+  assert.ok(m);assert.deepEqual(JSON.parse(m[1]),A.LANGUES);assert.equal(A.LANGUES.length,30);
+  /* Le serveur la rend obligatoire : la règle est bien dans son code. */
+  assert.match(src,/if \(!LANGUES\.includes\(body\.langue\)\) throw new HttpError\(400, "champ_invalide"\);/);
+});
+
+test('point 4, « Merci » : aucun nombre lu ni affiché, seulement l’état du bouton (monMerci)',()=>{
+  /* Un serveur plus ancien renvoie encore « mercis » : il n'est jamais lu. */
+  const l=A.lireListe(liste({apports:[info({mercis:12,monMerci:true}),com({mercis:3})]}),'hossegor');
+  for(const a of l.apports)assert.ok(!('mercis' in a),'aucun nombre dans la lecture');
+  assert.deepEqual(l.apports.map(a=>a.monMerci),[true,false]);
+  const v=A.vue(l);
+  assert.ok(!/mercis/.test(JSON.stringify(v)),'aucun nombre dans la section affichée');
+  /* POST /apports/merci : {ok, merci} ; un nombre en trop est ignoré, jamais recopié. */
+  const m=A.appliquerMerci(l,ID2,{ok:true,merci:true,mercis:99});
+  assert.equal(m.apports[1].monMerci,true);assert.ok(!('mercis' in m.apports[1]));
+  /* Mes ajouts : aide (au moins un « Merci »), jamais un nombre. */
+  const miens=A.lireMiens({ouvert:true,apports:[{id:ID1,spot:'hossegor',type:'commentaire',texte:'Un commentaire.',etat:'visible',aide:true,mercis:5,creeLe:'2026-12-14'},
+    {id:ID2,spot:'hossegor',type:'commentaire',texte:'Un autre.',etat:'visible',creeLe:'2026-12-14'}]});
+  assert.deepEqual(miens.apports.map(a=>[a.aide,'mercis' in a]),[[true,false],[false,false]]);
+  /* L'écran ne lit plus de nombre de « Merci ». */
+  const js=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','contrib.js'),'utf8');
+  assert.ok(!/\.mercis\b/.test(js),'contrib.js ne lit aucun nombre de « Merci »');
+});
+
+test('signé : le serveur ne rend que le mois (G4) ; l’apport reste affiché, « Vérifié en décembre 2026 »',()=>{
+  const signe=com({auteur:{h:H2,pseudo:'Lea_surf',verifie:false},date:'2026-12',verifieLe:'2026-12'});
+  const a=A.apportPublic(signe);
+  assert.ok(a);assert.deepEqual([a.date,a.verifieLe,a.auteur.pseudo],['2026-12','2026-12','Lea_surf']);
+  const v=A.vue(A.lireListe(liste({apports:[signe]}),'hossegor'));
+  assert.equal(v.commentaires.apports[0].verifie,'Vérifié en décembre 2026');
+  assert.equal(A.vue(A.lireListe(liste({apports:[signe]}),'hossegor'),{lang:'en',traduire:s=>s==='Vérifié en {0}'?'Checked in {0}':s}).commentaires.apports[0].verifie,'Checked in December 2026');
+  for(const d of ['2026-13','2026-1','2026','12-2026'])assert.equal(A.apportPublic(com({verifieLe:d})),null,d);
+});
+
+test('point 3, erreurs du contrat : un message humain en français simple, sans code ni jargon',()=>{
+  const cas=[[400,'lieu_inconnu','Ce lieu n’est pas dans le catalogue.'],
+    [400,'lien_requis','Coche la case « Je n’ai aucun lien avec cet établissement » pour envoyer.'],
+    [403,'autopromotion','Tu ne peux ni recommander ni critiquer un établissement auquel tu es lié (ton travail, un proche, un paiement).'],
+    [403,'type_ferme','Ce type d’ajout n’est pas encore ouvert.'],
+    [403,'compte_banni','Ce compte ne peut plus écrire sur Ocean Buddy. Écris-nous si tu penses que c’est une erreur.'],
+    [403,'compte_ferme','Ce compte est fermé : il ne peut plus rien publier.'],
+    [403,'regles_requises','Les règles ont changé : relis-les et accepte-les pour continuer.'],
+    [403,'age_requis','Réponds d’abord à la question sur ton âge, dans ton profil public.']];
+  for(const [s,code,message] of cas){
+    const i=A.issue(s,{error:code});
+    assert.equal(i.message,message,code);assert.equal(i.ok,false);
+    assert.ok(!/[a-z]+_[a-z]+|\b(40\d|HTTP|erreur \d)/i.test(i.message),'pas de code dans le message : '+i.message);
+  }
+  /* Règles et âge : le bouton du profil (« Mettre à jour mon profil ») suit le message. */
+  assert.deepEqual(['regles_requises','age_requis'].map(c=>[A.issue(403,{error:c}).etat,A.issue(403,{error:c}).code]),[['profil','regles_requises'],['profil','age_requis']]);
+  assert.equal(A.issue(403,{error:'profil_requis'}).code,'profil_requis');
+  /* Texte refusé : chaque raison du filtre du serveur a son message. */
+  const filtre=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','server','ob-api','src','retours-filtre.js'),'utf8');
+  const corps=filtre.slice(filtre.indexOf('export function filtrerConseil'),filtre.indexOf('\n}',filtre.indexOf('export function filtrerConseil')));
+  const raisons=[...new Set([...corps.matchAll(/raison: "([a-z_]+)"/g)].map(m=>m[1]))];
+  assert.ok(raisons.length>=6,raisons.join(','));
+  for(const r of [...raisons,'doublon']){
+    const t=A.issue(422,{error:'texte_refuse',raison:r});
+    assert.equal(t.raison,r,r);assert.equal(t.etat,'texte');assert.ok(t.message.length>10&&!/_/.test(t.message),r);
+  }
 });
