@@ -264,6 +264,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Le focus ne se perd pas dans une carte quittée ; anneau d’encre sur la carte jaune. */
   assert.match(js, /f\.closest\('\.oy-card:not\(\.on\)'\)\)\)dlg\.querySelector\('\.oy-next'\)\.focus/);
   assert.match(css, /\.oy-stage\[data-card="sport"\] button:focus-visible\{outline-color:var\(--t-acc-ink\)\}/);
+  assert.match(css, /:is\(\.oy-c-spot,\.oy-c-trips,\.oy-c-next\) \.oy-body button:focus-visible\{outline-color:var\(--t-main\)\}/);
   /* Mouvement : retour en arrière posé, tapotage rapide sans carte qui repart de zéro, barres du mois en une seconde. */
   assert.match(js, /countUp\(cards\[i\],dir<0\)/); assert.match(css, /\.oy-card\.on\.back :is\(\.oy-in,\.oy-hero,\.oy-poulpy,\.oy-split\)/);
   assert.match(css, /\.oy-card\.was\.snap\{animation:none\}/);

@@ -228,6 +228,8 @@ button.oy-where{cursor:pointer;min-height:48px}
 .oy button:focus-visible{outline:3px solid var(--t-acc);outline-offset:3px}
 /* Sur la carte jaune, un anneau jaune ne se voit pas : couleur d’encre (et pour les boutons ronds posés sur elle, au téléphone). */
 .oy-stage[data-card="sport"] button:focus-visible{outline-color:var(--t-acc-ink)}
+/* Sur les feuilles crème (spot, voyages, suite), un anneau jaune se voit mal aussi : pétrole. */
+:is(.oy-c-spot,.oy-c-trips,.oy-c-next) .oy-body button:focus-visible{outline-color:var(--t-main)}
 @media (max-width:759px){.oy:has(.oy-stage[data-card="sport"]) .oy-prev:focus-visible,.oy:has(.oy-stage[data-card="sport"]) .oy-next:focus-visible{outline-color:var(--t-acc-ink)}}
 
 /* ---------- Mouvement : une seule courbe, des entrées en cascade, rien qui saute ---------- */
