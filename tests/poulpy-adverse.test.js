@@ -252,7 +252,7 @@ test('adéquation : « ce spot, c’est pour un débutant ? pour des enfants ? �
   assert.match(text(a), /^Ça dépend de ton niveau\./); assert.deepEqual(a.chips.map(c => c.act.level), ['debutant', 'intermediaire', 'expert']);
   /* En anglais et en espagnol. */
   assert.match(text(guide({ lang: 'en' }).reply('Is Nazare safe for kids?')), /^No, not with children\. Nazaré: rated expert, estimated danger 4 out of 4\./);
-  assert.match(text(guide({ lang: 'en' }).reply('Can I surf at Hossegor as a beginner?')), /^No\. Hossegor: rated expert, estimated danger 3 out of 4\. That is beyond the comfort zone of a beginner level\./);
+  assert.match(text(guide({ lang: 'en' }).reply('Can I surf at Hossegor as a beginner?')), /^No\. Hossegor: rated expert, estimated danger 3 out of 4\. That is beyond the comfort zone of the beginner level\./);
   assert.match(text(guide({ lang: 'es' }).reply('¿Puedo surfear en Mundaka siendo principiante?')), /^No\. Mundaka: spot clasificado como experto, peligro estimado 3 de 4\./);
   assert.match(text(guide({ lang: 'es' }).reply('¿Teahupoo es para niños?')), /^No, con niños no\./);
 });
