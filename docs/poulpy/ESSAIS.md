@@ -176,14 +176,14 @@ Langue : fr.
 Si quelqu’un est en danger maintenant, préviens les sauveteurs ou appelle les secours tout de suite.
 Maroc : en cas d’urgence, appelle le 150.
   - Police : 190
-  - Aussi : 15
+  - Protection civile (pompiers, ambulance) : 15
 Numéro vérifié le 15 décembre 2026.
   (Les conditions réelles et les consignes locales priment toujours.)
   [boutons] Appeler le 150
   [suggestions] Quoi surveiller ? | Infos pratiques
 ```
 
-- Vérifié : Le numéro du bouton vient de data/sources/urgences.json (150, tranché le 15 déc. 2026), avec la police et le 15 écrits à côté
+- Vérifié : Le numéro du bouton vient de data/sources/urgences.json (150, tranché le 15 déc. 2026), avec la police et la protection civile (15) écrits à côté
 
 ## 12. numéro d’urgence au Nicaragua
 
