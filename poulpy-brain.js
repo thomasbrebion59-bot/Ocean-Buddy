@@ -3369,7 +3369,7 @@
           ans.facts = rows;
           ans.note = txt(CLIM_NOTE);
           if (q.country) ans.actions.push(guideBtn(q.country));
-          ans.chips.push(chip('Plages calmes en famille', { intent: 'where', family: true }), chip('Ses meilleurs spots', { intent: 'where' }));
+          ans.chips.push(chip('Plages calmes en famille', { intent: 'where', family: true }), chip('Ses spots', { intent: 'where' }));
           if (q.country) ans.chips.push(chip('Infos pratiques', { intent: 'practical' }));
           return ans;
         }
@@ -3395,7 +3395,7 @@
           ans.facts = rows;
           ans.note = txt(CLIM_NOTE);
           if (q.country) ans.actions.push(guideBtn(q.country));
-          ans.chips.push(chip('Ses meilleurs spots', { intent: 'where' }), chip('Sa meilleure période', { intent: 'when', month: null }));
+          ans.chips.push(chip('Ses spots', { intent: 'where' }), chip('Sa meilleure période', { intent: 'when', month: null }));
           if (q.country) ans.chips.push(chip('Infos pratiques', { intent: 'practical' }));
           return ans;
         }
@@ -3408,7 +3408,7 @@
         else if (rows.length) { ans.text.push(say('*{0}*, spots classés {1} : voilà leurs meilleurs mois, d’après nos moyennes.', g.label, low(levelLabel(q.level)))); ans.facts = rows; ans.note = txt(CLIM_NOTE); }
         if (!pool.length || rows.length) {
           if (q.country) ans.actions.push(guideBtn(q.country));
-          ans.chips.push(chip('Ses meilleurs spots', { intent: 'where' }), chip('Tous les niveaux', { intent: 'when', level: null }));
+          ans.chips.push(chip('Ses spots', { intent: 'where' }), chip('Tous les niveaux', { intent: 'when', level: null }));
           if (q.country) ans.chips.push(chip('Infos pratiques', { intent: 'practical' }));
           return ans;
         }
@@ -3441,7 +3441,7 @@
         }
         ans.note = txt(CLIM_NOTE);
         if (q.country) ans.actions.push(guideBtn(q.country));
-        ans.chips.push(chip('Ses meilleurs spots', { intent: 'where' }));
+        ans.chips.push(chip('Ses spots', { intent: 'where' }));
         if (q.country) ans.chips.push(chip('Infos pratiques', { intent: 'practical' }), chip('Dire bonjour', { intent: 'culture' }));
         return ans;
       }
@@ -3502,7 +3502,7 @@
       else if (!climate()) ans.needs = ['climate'];
       for (const s of ranked(list, { act: q.act || null }, today().getMonth()).slice(0, 2)) ans.cards.push(card(s, [], q.act));
       ans.list = ans.cards.map(x => x.id);
-      ans.chips.push(chip('Ses meilleurs spots', { intent: 'where' }), chip('Infos pratiques', { intent: 'practical' }), chip('Dire bonjour', { intent: 'culture' }), chip('Numéros d’urgence', { intent: 'emergency' }));
+      ans.chips.push(chip('Ses spots', { intent: 'where' }), chip('Infos pratiques', { intent: 'practical' }), chip('Dire bonjour', { intent: 'culture' }), chip('Numéros d’urgence', { intent: 'emergency' }));
       return ans;
     };
 
@@ -3994,7 +3994,7 @@
         /* v19, quatrième passe : sans pays connu, le 112 et le renvoi au bouton Urgence. */
         else if (q.fatal) noCountry(ans, q);
         /* La règle de plongée sans refus (« plongée profonde aux Maldives ») : la suite naturelle, ce sont les spots du lieu. */
-        if (!refuse && (c || q.place || q.group || q.world)) ans.chips.push(chip('Ses meilleurs spots', { intent: 'where' }));
+        if (!refuse && (c || q.place || q.group || q.world)) ans.chips.push(chip('Ses spots', { intent: 'where' }));
         ans.chips.push(chip('Conseils de sécurité', { intent: 'learn', topic: 'safety' }), chip('Numéros d’urgence', { intent: 'emergency' }));
       }
       ans.note = txt(SAFE_NOTE);
@@ -4902,7 +4902,7 @@
         ans.text.push(say(q.family ? '*{0}* : je connais le guide du pays, la bonne saison, les plages en famille et le numéro d’urgence.' : '*{0}* : je connais le guide du pays, la bonne saison, les spots et le numéro d’urgence.', countryName(c)));
         ans.actions.push(guideBtn(c));
         ans.chips.push(chip('Infos pratiques', { intent: 'practical', country: c }), chip('Sa meilleure saison', { intent: 'when', country: c }),
-          q.family ? chip('Plages calmes en famille', { intent: 'where', family: true, country: c }) : chip('Ses meilleurs spots', { intent: 'where', country: c }), chip('Numéros d’urgence', { intent: 'emergency', country: c }));
+          q.family ? chip('Plages calmes en famille', { intent: 'where', family: true, country: c }) : chip('Ses spots', { intent: 'where', country: c }), chip('Numéros d’urgence', { intent: 'emergency', country: c }));
       } else {
         ans.text.push(say('Je peux préparer le voyage avec toi, te proposer des plages en famille ou t’ouvrir le guide d’un pays.'));
         ans.chips.push(chip('Préparer un voyage', { intent: 'trip' }), chip('Plages calmes en famille', { intent: 'where', family: true }), chip('Où partir {0} ?', { intent: 'where', month: today().getMonth() }, inMonth(today().getMonth())));
@@ -4992,7 +4992,7 @@
       if (c && env.guide && !env.guide()) ans.needs = (ans.needs || []).concat('guide');
       ans.note = txt(CLIM_NOTE);
       if (s) { ans.actions.push(tab(s, 'saisons', 'Voir les saisons')); ans.chips.push(chip('Quand y aller ?', { intent: 'when', spot: s.id }), chip('Les conditions du jour', { intent: 'conditions', spot: s.id })); }
-      else { if (c) ans.actions.push(guideBtn(c)); ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses meilleurs spots', { intent: 'where' })); }
+      else { if (c) ans.actions.push(guideBtn(c)); ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses spots', { intent: 'where' })); }
       return ans;
     };
     /* « Il pleut, on fait quoi ? » : les activités à terre ne sont pas dans les fiches. */
@@ -5065,7 +5065,7 @@
         if (!guide && env.guide) ans.needs = ['guide'];
         if (b && b.driving && b.driving.t) { if (!access) ans.text.push(say('*{0}*, ce que dit le guide du pays :', countryName(c))); ans.facts.push({ k: txt('Conduite'), v: b.driving.t }); }
         ans.actions.push(guideBtn(c));
-        ans.chips.push(chip('Infos pratiques', { intent: 'practical', country: c }), chip('Ses meilleurs spots', { intent: 'where', country: c }), chip('Numéros d’urgence', { intent: 'emergency', country: c }));
+        ans.chips.push(chip('Infos pratiques', { intent: 'practical', country: c }), chip('Ses spots', { intent: 'where', country: c }), chip('Numéros d’urgence', { intent: 'emergency', country: c }));
       } else ans.chips = askChips('practical', true);
       return ans;
     };
@@ -5483,7 +5483,7 @@
       if (pick && b) ans.text.push(say('Pour *{0}*, c’est {1} à {2} € la nuit ({3}) : la nuit en van n’y est pas comptée.', shortName(pick), b.lo, b.hi, low(tr(b.label))));
       ans.text.push(say('Le stationnement et le bivouac en van ne sont pas dans l’app : les règles se vérifient sur place.'));
       if (pick) ans.chips.push(chip('Quand y aller ?', { intent: 'when', spot: pick.id }), chip('Les conditions du jour', { intent: 'conditions', spot: pick.id }));
-      else ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses meilleurs spots', { intent: 'where' }));
+      else ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses spots', { intent: 'where' }));
       return ans;
     };
     /* Camper sur la plage : la fiche le dit rarement ; les règles se vérifient à la mairie ou à l’office de tourisme. */
@@ -5520,7 +5520,7 @@
       else ans.text.push(say('*{0}* : mes fiches ne disent pas d’où regarder les vagues. Demande sur place, à l’office de tourisme.', label));
       ans.note = txt(SAFE_NOTE);
       if (s) { ans.actions.push(open(s), tab(s, 'securite', 'Voir la sécurité du spot')); ans.chips.push(chip('Quand y aller ?', { intent: 'when', spot: s.id }), chip('Quoi surveiller ?', { intent: 'safety', spot: s.id })); ans.told = s.id; }
-      else if (c) { ans.actions.push(guideBtn(c)); ans.chips.push(chip('Ses meilleurs spots', { intent: 'where', country: c }), chip('Infos pratiques', { intent: 'practical', country: c })); }
+      else if (c) { ans.actions.push(guideBtn(c)); ans.chips.push(chip('Ses spots', { intent: 'where', country: c }), chip('Infos pratiques', { intent: 'practical', country: c })); }
       return ans;
     };
     /* Sécurité en voyage (voyager seule, criminalité) : hors des fiches, dit d’abord ; puis les numéros du guide, puis la mer. */
@@ -5569,7 +5569,7 @@
       }
       ans.note = txt('Ce sont des moyennes de plusieurs années, pas une prévision.');
       if (q.country) ans.actions.push(guideBtn(q.country));
-      ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses meilleurs spots', { intent: 'where' }));
+      ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses spots', { intent: 'where' }));
       return ans;
     };
     /* « Combien de temps pour savoir surfer ? » : ça dépend de chacun ; l’école le dit mieux ; puis des spots pour débuter. */
@@ -5591,7 +5591,7 @@
         if (!lite()) ans.needs = ['lite'];
         if (st && !st.flat && st.wet.length) { const wetLo = Math.min(...st.wet.map(m => st.avg[m])); ans.text.push(say('*{0}* : il pleut surtout {1}, avec {2} à {3} jours de pluie par mois en moyenne.', g.label, period(SDM.ranges(st.wet), false), wetLo, st.hi)); }
         if (c) ans.actions.push(guideBtn(c));
-        ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses meilleurs spots', { intent: 'where' }));
+        ans.chips.push(chip('Sa meilleure saison', { intent: 'when' }), chip('Ses spots', { intent: 'where' }));
         ans.note = txt(CLIM_NOTE);
       } else ans.chips = [chip('Préparer un voyage', { intent: 'trip' })].concat(askChips('practical', true).slice(0, 2));
       return ans;
@@ -5728,7 +5728,7 @@
     function starters() {
       const scr = screen(), now = today().getMonth();
       if (scr.spot && spotOf(scr.spot)) return [chip('Quand y aller ?', { intent: 'when', spot: scr.spot }), chip('Quoi surveiller ?', { intent: 'safety', spot: scr.spot }), chip('Les conditions du jour', { intent: 'conditions', spot: scr.spot })];
-      if (scr.country) return [chip('Sa meilleure saison', { intent: 'when', country: scr.country }), chip('Ses meilleurs spots', { intent: 'where', country: scr.country }), chip('Infos pratiques', { intent: 'practical', country: scr.country })];
+      if (scr.country) return [chip('Sa meilleure saison', { intent: 'when', country: scr.country }), chip('Ses spots', { intent: 'where', country: scr.country }), chip('Infos pratiques', { intent: 'practical', country: scr.country })];
       return [chip('Où partir {0} ?', { intent: 'where', month: now }, inMonth(now)), chip('Un spot pour débuter', { intent: 'where', level: 'debutant' }), chip('Préparer un voyage', { intent: 'trip' })];
     }
     /* « Pour quel spot ? » : les spots de la dernière liste, sinon les favoris, sinon des pays. */
@@ -6196,7 +6196,7 @@
       /* La fréquentation (« pas trop blindé de monde ») n’est pas dans les fiches : Poulpy le dit avant de répondre au reste. */
       q.crowd = CROWD_RX.test(u.n);
       /* Un classement demandé sans autre critère qu’un sport : Poulpy dit qu’il ne classe pas, avant sa recherche habituelle. */
-      q.rankAsk = !!u.rankAsk && !fromChip && q.intent === 'where' && !u.hasGeo && u.month == null && !u.level && !u.family && !u.warm && !u.cheap && !u.animal && !q.sort && !u.hottest;
+      q.rankAsk = !!u.rankAsk && q.intent === 'where' && !u.hasGeo && u.month == null && !u.level && !u.family && !u.warm && !u.cheap && !u.animal && !q.sort && !u.hottest;
       /* Lieu reconnu mais question hors de nos fiches (« quelle heure est-il à… », « quelle est la capitale de… ») : on le dira. */
       q.hedge = !u.intent && !inherited && !explicit && !locked && (u.asks || UNKNOWN_FACT_RX.test(u.n));
       q.animal = u.animal || (u.clearAnimal ? null : sameThread ? ctx.animal : null);

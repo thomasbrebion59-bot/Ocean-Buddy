@@ -391,7 +391,7 @@ Ce que disent le guide et les fiches :
 C’est la moyenne de mes 17 spots : d’un spot à l’autre, ça peut changer.
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [boutons] Guide : Thaïlande
-  [suggestions] Sa meilleure saison | Ses meilleurs spots
+  [suggestions] Sa meilleure saison | Ses spots
 ```
 
 - Vérifié : Moyenne des jours de pluie des 17 spots : maximum 29 jours par mois

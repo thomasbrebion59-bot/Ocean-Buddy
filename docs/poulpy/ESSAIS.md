@@ -43,7 +43,7 @@ Langue : fr. Suite de : « Quel spot pour débuter le surf au Portugal ? », pui
 
 ```text
 Surf, débutant, juillet, Espagne : un seul spot correspond. Le voilà.
-  [carte] Somo, Cantabrie, Espagne (Débutant, Surf) : Surf : top en juillet ; Eau 20 °C en moyenne
+  [carte] Somo, Cantabrie, Espagne (Débutant, Surf) : Surf : très bon en juillet ; Eau 20 °C en moyenne
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [suggestions] Et en août ? | Tous les niveaux | Partout dans le monde
 ```
@@ -56,7 +56,7 @@ Langue : fr.
 
 ```text
 Hossegor (surf) : le meilleur créneau tombe de septembre à octobre.
-C’est là que nos moyennes donnent le niveau « top ». L’eau est alors entre 18 °C et 21 °C.
+C’est là que nos moyennes donnent le niveau « très bon ». L’eau est alors entre 18 °C et 21 °C.
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [boutons] Voir les saisons
   [suggestions] Et en décembre ? | Quoi surveiller ? | Quoi mettre dans le sac ?
@@ -124,9 +124,9 @@ Langue : fr.
 
 ```text
 Plongée, février, Asie : j’ai 61 spots en tête. En voici trois.
-  [carte] Phú Quốc, Vietnam (Plongée, Snorkeling) : Plongée : top en février ; Eau 28 °C en moyenne
-  [carte] Mu Ko Surin, Phang Nga, Thaïlande (Plongée, Snorkeling) : Plongée : top en février ; Eau 29 °C en moyenne
-  [carte] Anilao, Batangas, Philippines (Intermédiaire, Plongée, Snorkeling) : Plongée : top en février ; Eau 26 °C en moyenne
+  [carte] Phú Quốc, Vietnam (Plongée, Snorkeling) : Plongée : très bon en février ; Eau 28 °C en moyenne
+  [carte] Mu Ko Surin, Phang Nga, Thaïlande (Plongée, Snorkeling) : Plongée : très bon en février ; Eau 29 °C en moyenne
+  [carte] Anilao, Batangas, Philippines (Intermédiaire, Plongée, Snorkeling) : Plongée : très bon en février ; Eau 26 °C en moyenne
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [suggestions] D’autres idées | Et en mars ? | Pour débuter | Partout dans le monde
 ```
@@ -332,7 +332,7 @@ Les meilleurs mois, d’après nos moyennes :
   [carte] Julian Rocks, Byron Bay, Nouvelle-Galles du Sud, Australie (Snorkeling, Plongée)
   (Repère calculé sur des moyennes de plusieurs années, jamais une prévision.)
   [boutons] Guide : Australie
-  [suggestions] Ses meilleurs spots | Infos pratiques | Dire bonjour | Numéros d’urgence
+  [suggestions] Ses spots | Infos pratiques | Dire bonjour | Numéros d’urgence
 ```
 
 - Vérifié : Hors de ses fiches : Poulpy le dit, puis donne ce qu’il sait
@@ -368,9 +368,9 @@ Langue : en.
 
 ```text
 Surf, beginner, March: I have 26 spots in mind. Here are three.
-  [carte] Scheveningen, The Hague, Netherlands (Beginner, Surf, Kitesurfing, Swimming) : Surf: top in March ; Water 6 °C on average
-  [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: top in March ; Water 29 °C on average
-  [carte] Taghazout Beach, Agadir, Morocco (Beginner, Surf, Bodyboarding) : Surf: top in March ; Water 17 °C on average
+  [carte] Scheveningen, The Hague, Netherlands (Beginner, Surf, Kitesurfing, Swimming) : Surf: very good in March ; Water 6 °C on average
+  [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: very good in March ; Water 29 °C on average
+  [carte] Taghazout Beach, Agadir, Morocco (Beginner, Surf, Bodyboarding) : Surf: very good in March ; Water 17 °C on average
   (A marker calculated from multi-year averages, never a forecast.)
   [suggestions] More ideas | And in April? | Warm water
 ```
@@ -383,9 +383,9 @@ Langue : en. Suite de : « Where can I surf in March as a beginner? ».
 
 ```text
 Surf, beginner, March, Asia: 7 spots in the catalogue. Start with these three.
-  [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: top in March ; Water 29 °C on average
-  [carte] Riyue Bay, Hainan, China (Beginner, Surf) : Surf: top in March ; Water 24 °C on average
-  [carte] Shonan, Japan (Beginner, Surf) : Surf: top in March ; Water 16 °C on average
+  [carte] Weligama, Sri Lanka (Beginner, Surf, Bodyboarding, Swimming) : Surf: very good in March ; Water 29 °C on average
+  [carte] Riyue Bay, Hainan, China (Beginner, Surf) : Surf: very good in March ; Water 24 °C on average
+  [carte] Shonan, Japan (Beginner, Surf) : Surf: very good in March ; Water 16 °C on average
   (A marker calculated from multi-year averages, never a forecast.)
   [suggestions] More ideas | And in April? | Anywhere in the world
 ```
@@ -398,7 +398,7 @@ Langue : en.
 
 ```text
 Jeffreys Bay (surf): the best window falls from May to September and in December.
-That is when our averages rate it “top”. The water is then between 17 °C and 20 °C.
+That is when our averages rate it “very good”. The water is then between 17 °C and 20 °C.
   (A marker calculated from multi-year averages, never a forecast.)
   [boutons] See the seasons
   [suggestions] And in December? | What to watch out for? | What to pack?
@@ -458,9 +458,9 @@ Langue : es.
 
 ```text
 Buceo, febrero: tengo 187 spots en mente. Aquí van tres.
-  [carte] San Andrés, Archipiélago de San Andrés, Colombia (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 27 °C de media
-  [carte] Akumal, Quintana Roo, México (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 26 °C de media
-  [carte] Diani Beach, Costa sur, Kenia (Buceo, Kitesurf, Snorkel) : Buceo: lo mejor en febrero ; Agua a 28 °C de media
+  [carte] San Andrés, Archipiélago de San Andrés, Colombia (Buceo, Snorkel) : Buceo: muy bueno en febrero ; Agua a 27 °C de media
+  [carte] Akumal, Quintana Roo, México (Buceo, Snorkel) : Buceo: muy bueno en febrero ; Agua a 26 °C de media
+  [carte] Diani Beach, Costa sur, Kenia (Buceo, Kitesurf, Snorkel) : Buceo: muy bueno en febrero ; Agua a 28 °C de media
   (Referencia calculada con medias de varios años, nunca una previsión.)
   [suggestions] Más ideas | ¿Y en marzo? | Para empezar | Agua caliente
 ```

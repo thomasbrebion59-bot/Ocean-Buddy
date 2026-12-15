@@ -154,6 +154,21 @@ test('9. classement : Poulpy dit qu’il ne classe pas les spots, puis montre sa
   for (const f of ['poulpy-brain.js', 'locales/en.js', 'locales/es.js']) assert.doesNotMatch(H.read(f).replace(/"[^"]*mes trois préférés[^"]*":\s*"[^"]*",?/g, ''), /mes trois préférés|my three favourites|mis tres favoritos/, f);
 });
 
+test('9 bis. aucune puce ne propose un classement : « Ses spots », jamais « Ses meilleurs spots », en trois langues', () => {
+  const src = H.read('poulpy-brain.js');
+  const labels = [...new Set([...src.matchAll(/chip\('([^']+)'/g)].map(m => m[1]))];
+  assert.ok(labels.includes('Ses spots') && labels.length > 20, labels.length + ' libellés');
+  const RANK = /meilleurs? spots?|plus beaux spots|best spots?|mejores spots|top ?\d/i;
+  const en = H.read('locales/en.js'), es = H.read('locales/es.js'), dict = f => JSON.parse(f.slice(f.indexOf('{'), f.lastIndexOf('}') + 1));
+  const E = dict(en), S = dict(es);
+  for (const l of labels) for (const v of [l, E[l] || '', S[l] || '']) assert.doesNotMatch(v, RANK, l + ' → ' + v);
+  assert.equal(E['Ses spots'], 'Its spots'); assert.equal(S['Ses spots'], 'Sus spots');
+  /* Une puce n’échappe plus à la règle : taper le texte d’une puce donne la même réponse que la toucher. */
+  assert.doesNotMatch(src, /rankAsk = !!u\.rankAsk && !fromChip/);
+  const a = last('fr', ['Portugal']);
+  assert.ok(a.chips.some(c => /Ses spots/.test(c.label || c.text || JSON.stringify(c))), 'la puce est proposée après « Portugal »');
+});
+
 test('10. le ski n’est pas dans le catalogue : Poulpy le dit, sans spots de mer', () => {
   const SAY = { fr: /^Le catalogue couvre le surf.*Pas encore cette activité\./, en: /^The catalogue covers surfing.*Not that activity yet\./, es: /^El catálogo cubre el surf.*Esa actividad, todavía no\./ };
   each({ fr: ['Où skier en février ?', 'Où faire du ski en février ?'], en: ['Where to go skiing in February?', 'Where to go skiing'], es: ['¿Dónde esquiar en febrero?', '¿Dónde esquiar?'] }, (lang, q) => {
