@@ -38971,7 +38971,25 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Yogurberry Nudibranch-Splendid Chromodoris-Chromodoris splendida (16005693444).jpg",
+      "src": "assets/spots/flypoint.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Yogurberry_Nudibranch-Splendid_Chromodoris-Chromodoris_splendida_(16005693444).jpg",
+      "author": "Sylke Rohrlach",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Yogurberry_Nudibranch-Splendid_Chromodoris-Chromodoris_splendida_%2816005693444%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/flypoint.webp",
+      "hd": {
+        "src": "assets/spots/hd/flypoint.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Yogurberry_Nudibranch-Splendid_Chromodoris-Chromodoris_splendida_%2816005693444%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
+    },
+    "photoContext": "Un nudibranche Chromodoris splendida à Fly Point, Port Stephens"
   },
   {
     "id": "woolamai",
