@@ -184,6 +184,7 @@ test('photos : des spots du carnet, différentes d’une carte à l’autre tant
 
 test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le carnet, règles de style de l’app', () => {
   const js = read('annee.js'), css = read('annee.css'), trips = read('trips.js');
+  assert.match(css, /\.oy-c-spot \.oy-days\{margin-bottom:24px\}/, 'carte du spot : le bouton suit les dates');
   assert.ok(!/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon/.test(js), 'le bilan lit le carnet en mémoire et n’envoie rien');
   assert.ok(!/\bIA\b|intelligence artificielle/i.test(js + css));
   assert.match(trips, /const yearOpen=\(\)=>\{const d=new Date\(\),m=d\.getMonth\(\),day=d\.getDate\(\);return m===11&&day>=10\|\|m===0&&day<=15;\};/);
@@ -246,6 +247,29 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.ok(!/\.oy-card\{[^}]*opacity:0/.test(css), 'les cartes ne se croisent pas en fondu');
   /* Une seule boucle de comptage par chiffre, même en tapotant vite. */
   assert.match(js, /run=\(el\._oy=\(el\._oy\|\|0\)\+1\)/); assert.match(js, /if\(el\._oy!==run\)return;/);
+  /* Jury n° 3. Un seul Poulpy : la pose « surfeur » (plus jeune, mèche blonde) n’est jamais montrée. */
+  assert.doesNotMatch(js, /'surfeur'/);
+  /* Égalités : au-delà de trois noms, le nombre des autres est dit. Un mois vide n’a qu’un trait, et n’est pas lu. */
+  assert.match(js, /tr\(others>1\?'À égalité avec \{0\} et \{1\} autres\.':'À égalité avec \{0\} et \{1\} autre\.',named,others\)/);
+  assert.match(js, /const spokenMonths=months=>months\.map\(\(n,m\)=>n\?monthName\(m\)\+' '\+n:''\)\.filter\(Boolean\)/);
+  assert.match(js, /--h:\$\{n\?Math\.max\(\.1,n\/max\)\.toFixed\(3\):0\}/); assert.match(css, /\.oy-months \.none i\{height:2px/);
+  /* Ce qui ressemble à un lien en est un : le spot du mois ouvre sa fiche, une ligne de voyage ouvre ce voyage. */
+  assert.match(js, /<button type="button" class="oy-where oy-in" data-oy="spot" data-id="\$\{esc\(where\.id\)\}">/);
+  assert.match(js, /<button type="button" data-oy="trip" data-id="\$\{esc\(t\.id\)\}">/);
+  assert.match(js, /if\(a==='trip'\)\{const id=b\.dataset\.id;close\(\);try\{window\.OceanTrips\.openTrip\(id\);\}catch\(_\)\{\}\}/);
+  assert.match(trips, /openTrip:id=>\{/);
+  /* Couverture : tout toucher avance. Reprise à la même carte dans le quart d’heure, en mémoire seulement. */
+  assert.match(js, /if\(state\.i>0&&e\.clientX-r\.left<r\.width\*\.3\)show\(state\.i-1,-1\);else show\(state\.i\+1,1\);/);
+  assert.match(js, /RESUME=15\*60\*1000/); assert.match(js, /Date\.now\(\)-left\.at<RESUME\?R\.list\.indexOf\(left\.card\)/);
+  /* Le focus ne se perd pas dans une carte quittée ; anneau d’encre sur la carte jaune. */
+  assert.match(js, /f\.closest\('\.oy-card:not\(\.on\)'\)\)\)dlg\.querySelector\('\.oy-next'\)\.focus/);
+  assert.match(css, /\.oy-stage\[data-card="sport"\] button:focus-visible\{outline-color:var\(--t-acc-ink\)\}/);
+  /* Mouvement : retour en arrière posé, tapotage rapide sans carte qui repart de zéro, barres du mois en une seconde. */
+  assert.match(js, /countUp\(cards\[i\],dir<0\)/); assert.match(css, /\.oy-card\.on\.back :is\(\.oy-in,\.oy-hero,\.oy-poulpy,\.oy-split\)/);
+  assert.match(css, /\.oy-card\.was\.snap\{animation:none\}/);
+  assert.match(css, /\.oy-card\.on \.oy-months i\{animation:oy-grow \.5s [^}]*animation-delay:calc\(\.26s \+ var\(--d\)\*25ms\)\}/);
+  /* L’image : le sport et le spot en deux mentions, jamais une seule ligne qui les associe. */
+  assert.doesNotMatch(js, /posterLine/); assert.match(js, /const posterFacts=S=>\[/);
   /* Les mots techniques (polices, nom de marque) ne passent pas par la traduction. */
   assert.ok(!/'[^']*(Barlow Condensed|Figtree)[^']*'/.test(js), 'les polices viennent des jetons --impact et --body');
 });

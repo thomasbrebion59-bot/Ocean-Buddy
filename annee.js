@@ -301,7 +301,9 @@
       let spotPx=40,spotLines=[];
       if(spot)for(const px of [40,40,34]){spotPx=px;c.font=font(700,px,BODY);spotLines=wrap(c,spot,spotW,spotLines.length?2:1);if(spotLines.every(t=>c.measureText(t).width<=spotW))break;}
       spotLines=spotLines.map(t=>fit(c,t,spotW));
-      const rows=(sport?1:0)+spotLines.length,TOP=rows>2?500:rows>1?540:570;
+      /* Lignes du bas : la première porte le sport (s’il y en a un) et l’adresse du site, le spot vient dessous ; la marge du
+         bas reste d’au moins 54 px. */
+      const rows=1+spotLines.length,TOP=[570,528,484][rows-1];
       c.fillStyle=deep;c.fillRect(0,0,W,H);
       if(im){
         const ph=TOP+64,k=Math.max(W/im.naturalWidth,ph/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)/2,(ph-h)/2,w,h);

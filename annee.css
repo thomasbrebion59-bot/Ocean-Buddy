@@ -44,7 +44,9 @@ html.oy-open{overflow:hidden}
 .oy .oy-stage img{background:none}
 .oy-sr,.oy-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* La photo prend la place que le texte laisse, jusqu’à ce plafond : pas de vide au milieu d’une feuille. */
-.oy-c-cover{--ph:56%}.oy-c-spot{--ph:54%}.oy-c-trips{--ph:54%}.oy-c-next{--ph:44%}
+.oy-c-cover{--ph:56%}.oy-c-spot{--ph:60%}.oy-c-trips{--ph:54%}.oy-c-next{--ph:44%}
+/* Carte du spot : la photo du spot de l’année prend le reste, le bouton suit les dates (pas de vide entre eux). */
+.oy-c-spot .oy-days{margin-bottom:24px}
 
 .oy-eyebrow{display:flex;align-items:center;gap:9px;font:800 13px/1.2 var(--body);letter-spacing:1.6px;text-transform:uppercase;color:var(--t-main);margin:0 0 12px}
 .oy-eyebrow::before{content:'';width:22px;height:4px;border-radius:4px;background:var(--t-acc);flex:none}
@@ -193,7 +195,7 @@ button.oy-where{cursor:pointer;min-height:48px}
 /* Écran court (petit téléphone) : un peu moins de photo, des titres un peu plus petits, trois voyages au plus déjà garantis par le gabarit. */
 @media (max-height:720px){
   .oy-body{padding:22px 24px max(24px,calc(env(safe-area-inset-bottom,0px) + 16px))}
-  .oy-c-cover{--ph:50%}.oy-c-spot{--ph:48%}.oy-c-trips{--ph:48%}.oy-c-next{--ph:36%}
+  .oy-c-cover{--ph:50%}.oy-c-spot{--ph:52%}.oy-c-trips{--ph:48%}.oy-c-next{--ph:36%}
   .oy .oy-poulpy{width:132px;height:132px;top:-78px}
   .oy-lead{font-size:16px;margin-bottom:12px}
   .oy-c-sport .oy-body,.oy-c-month .oy-body,.oy-c-share .oy-body{padding-top:calc(env(safe-area-inset-top,0px) + 66px)}
