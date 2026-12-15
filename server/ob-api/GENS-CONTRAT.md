@@ -442,6 +442,10 @@ pour **tous** les profils existants à la prochaine version des règles (`RETOUR
 lot a ; tant qu'elle n'est pas acceptée, les écritures répondent `403 regles_requises`, comme aujourd'hui). Elle n'est
 donc jamais posée à l'entrée de « Qui y va ? ». Envoi : `PUT /profil/moi {"age18": true|false, "regles": "2027-01"}`.
 
+**Ce que l'app dit.** L'âge est **confirmé** par la personne, jamais garanti par Ocean Buddy (aucune pièce d'identité,
+§ 3.1 plus bas). Partout où une fonction est réservée, le libellé est : « Réservé aux membres qui ont confirmé avoir
+18 ans ou plus », jamais « réservé aux majeurs » ni « membres vérifiés ».
+
 **Ce que le serveur garde.** Seulement deux dates, jamais l'âge ni la date de naissance (migration 0009,
 `profils_publics`) : `majeur_confirme_le` (« oui ») ou `mineur_declare_le` (« non »).
 
@@ -558,8 +562,9 @@ ou `{"carte":"k_…", …}` (lot c) ou `{"demande":"x_…", …}` (lot c).
   file ». Budget : 10 alertes par jour (`ALERTES_BUDGET_JOUR`). Objectif de décision : 24 h pour ces deux motifs (un
   objectif, pas une promesse affichée).
 - **À l'écran**, à chaque signalement d'une personne et dans les conseils de rencontre : « En danger, appelle tout de
-  suite le 112 (ou le numéro d'urgence du pays). Ocean Buddy n'est pas un service d'urgence. » et le délai de traitement
-  habituel (`delaiTraitement`, réglage `DELAI_TRAITEMENT = "48 h"`).
+  suite les secours du pays (numéros dans l'app, bouton Urgence). Ocean Buddy n'est pas un service d'urgence. », et le délai de traitement
+  habituel (`delaiTraitement`, réglage `DELAI_TRAITEMENT = "48 h"`). Jamais « le 112 » seul : ce n'est pas
+  le numéro officiel partout (au Maroc, par exemple).
 - **Décisions du fondateur** : `suspendre_relation`, `retablir_relation`, `signaleur_abusif`, `bannir` et
   `lever_bannissement` (§ 3.7), plus les actions existantes (`restreindre`, `lever`). Chacune écrit un exposé
   (`decisions_motifs`, cible `personne`).
@@ -568,9 +573,10 @@ ou `{"carte":"k_…", …}` (lot c) ou `{"demande":"x_…", …}` (lot c).
 
 ### 3.4 Conseils de rencontre
 
-Texte court, versionné (`CONSEILS_VERSION`, ex. `"2026-12"`), affiché **avant la première demande envoyée et avant la
+Texte court, versionné (`CONSEILS_VERSION`, `"2027-01"` ; la version `"2026-12"` disait « le 112 », faux au Maroc),
+affiché **avant la première demande envoyée et avant la
 première acceptation**, puis à chaque nouvelle version. Le serveur exige la version affichée dans le corps
-(`"conseils":"2026-12"`, sinon `400 conseils_requis`). Texte proposé :
+(`"conseils":"2027-01"`, sinon `400 conseils_requis`). Texte proposé :
 
 > **Avant de retrouver quelqu'un**
 > - Premier rendez-vous de jour, dans un lieu public : la plage, un café, l'école de surf.
@@ -579,7 +585,7 @@ première acceptation**, puis à chaque nouvelle version. Le serveur exige la ve
 > - À l'eau, reste dans ton niveau, même si l'autre va plus loin.
 > - Ne prête pas d'argent, n'envoie aucun papier d'identité.
 > - Ce que tu donnes (ton Instagram, ton Telegram), l'autre peut le garder : ne le donne qu'à qui tu veux bien.
-> - Un doute ? Pars, signale, puis bloque. En danger, appelle le 112 (ou le numéro d'urgence du pays).
+> - Un doute ? Pars, signale, puis bloque. En danger : appelle les secours du pays (numéros dans l'app, bouton Urgence).
 
 ### 3.5 Recours, export, suppression
 
@@ -906,7 +912,7 @@ réponse à ce stade (§ 10).
 `POST /contacts`
 ```json
 { "id": "x_2f7a9c1e4b6d8a03", "depart": "v_4b1c9e0d2a7f6e58", "carte": "k_Q2hhcmdlIHV0aWxlIGNoaWZmcsOpZSBwYXIgbGUgc2VydmV1cg",
-  "phrase": "session", "moyen": { "type": "instagram", "valeur": "exemple.voyageur" }, "conseils": "2026-12" }
+  "phrase": "session", "moyen": { "type": "instagram", "valeur": "exemple.voyageur" }, "conseils": "2027-01" }
 ```
 - `phrase` : obligatoire, liste fermée écrite par l'équipe et traduite par l'app dans la langue de **celui qui reçoit** :
   `session` (« Je serai aussi là-bas à cette période. Une session ensemble ? »), `decouverte` (« Ça te dit de découvrir
@@ -933,7 +939,7 @@ récentes, avec `plus` par liste)
 ```json
 {
   "ouvert": true,
-  "conseils": "2026-12",
+  "conseils": "2027-01",
   "recues": [
     { "id": "x_2f7a9c1e4b6d8a03",
       "de": { "pseudo": "Tom_ride", "activites": ["surf"], "niveau": "intermediaire", "langues": ["fr"] },
@@ -987,8 +993,10 @@ demande en `relecture` ni `rejetee`.
 - Une demande expire au plus tôt de deux dates : **14 jours** après son envoi, ou le dernier jour du **mois** du départ
   visé (jamais la fin de sa quinzaine : `expireLe`, lu par le demandeur, ne doit pas la trahir, § 5.1).
 - Un contact ouvert montre les moyens jusqu'à `effaceLe`, puis les efface (tâche de nuit) ; on peut le fermer avant.
-  `effaceLe` = **30 jours après la plus tardive** de trois dates : le dernier jour du mois du départ visé, le dernier jour
-  du mois du départ du demandeur, le jour de l'ouverture. Ainsi un contact accepté le 10 février pour un voyage en mars
+  `effaceLe` = **30 jours après la fin du plus tardif des deux voyages** (la fin d'un voyage est le dernier jour du mois
+  de son départ), ou 30 jours après l'ouverture si le contact s'ouvre après la fin des deux voyages. L'app peut donc
+  afficher « jusqu'au 30 avril (30 jours après la fin de vos voyages) ».
+  Ainsi un contact accepté le 10 février pour un voyage en mars
   reste ouvert jusqu'au 30 avril, et ne s'efface jamais avant le voyage (remarque du jury des maquettes : avec « 30 jours
   après l'ouverture », un départ de fin janvier accepté mi-décembre s'effaçait avant de partir). Toujours la fin du
   **mois**, jamais celle de la quinzaine (même règle que § 5.1). Bornes : la fenêtre de 30 jours (§ 5.2) et l'expiration
@@ -1062,7 +1070,7 @@ Seul `"1"` exactement ouvre. Toute autre valeur ferme : écritures `503 <service
 (§ 2.8), comme une cible qui n'existe pas.
 
 Réglages (pas des ouvertures) : `CONTACTS_TEXTE_LIBRE = "0"` (message libre des demandes fermé ; `"1"` l'ouvre, avec
-relecture du fondateur obligatoire), `CONSEILS_VERSION = "2026-12"`, `DEPARTS_BUDGET_JOUR = "200"`,
+relecture du fondateur obligatoire), `CONSEILS_VERSION = "2027-01"`, `DEPARTS_BUDGET_JOUR = "200"`,
 `CONTACTS_BUDGET_JOUR = "50"`, `ALERTES_BUDGET_JOUR = "10"`, `DELAI_TRAITEMENT = "48 h"`,
 `RETOURS_REGLES_VERSION = "2027-01"` (au lot a, pour poser la question d'âge à tous), `QUI_Y_VA_SEUIL = "3"` (§ 5.2 ;
 une valeur illisible ou inférieure à 3 vaut 3, pour ne jamais montrer une ou deux personnes seules),
@@ -1406,7 +1414,7 @@ points nouveaux, sans doublon. Pour chacune, ma recommandation en une phrase.
     avec la même adresse ?
     Recommandation : oui, en sachant qu'une autre adresse permet de revenir (c'est la limite habituelle sans pièce
     d'identité).
-32. **Délai affiché** : l'app annonce « traité sous 48 heures » et rappelle le 112 en cas de danger ?
+32. **Délai affiché** : l'app annonce « traité sous 48 heures » et rappelle d'appeler les secours du pays (bouton Urgence) en cas de danger ?
     Recommandation : oui.
 33. **Option pour les femmes (plus tard)** : un réglage personnel « visible seulement des femmes », plutôt qu'un espace
     réservé où il faudrait contrôler le genre ?
