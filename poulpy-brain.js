@@ -97,12 +97,12 @@
     ['paddle', /\b((paddle\w*)(?! (out|back|into|hard|over|for))|stand ?up( paddle)?|sup|remo de pie)\b/],
     ['kayak', /\b(kayak\w*|kayac\w*|canoe\w*|piragua\w*)\b/],
     ['snorkeling', /\b(snorkel\w*|snorkl\w*|esnorquel\w*|esnorkel\w*|palmes masque (et )?tuba|masque (et )?tuba|pmt|randonnee palmee)\b/],
-    ['plongee', /\b(plongee\w*|plonger|plongeur\w*|plongeuse\w*|scuba|diving|dive|dives|divers?|buceo|bucear|buzos?|submarinismo)\b/],
+    ['plongee', /\b(plongee\w*|plonger|plongeur\w*|plongeuse\w*|scuba|diving|dive|dives|divers?|buce[oa]\w*|buzos?|submarinismo)\b/],
     ['baignade', /\b(baignade\w*|baigner|baigne|baignent|nager|nage|natation|swim\w*|bathing|nadar|banar\w*|nado)\b/],
-    ['surf', /\b(surf|surfs|surfer|surfe|surfes|surfons|surfent|surfez|surfait|surfaient|surfera\w*|surferai\w*|surfing|surfeurs?|surfeuses?|surfear|surfistas?|surfant|longboard|shortboard)\b/]
+    ['surf', /\b(surf|surfs|surfer|surfe|surfes|surfons|surfent|surfez|surfait|surfaient|surfera\w*|surferai\w*|surfing|surfeurs?|surfeuses?|surfear|surfistas?|surfant|longboard|shortboard|sufr|surfiar|surfar|surfeo)\b/]
   ];
   const ACT_RX_ALL = ACT_RX.map(([id, rx]) => [id, new RegExp(rx.source, 'g')]);
-  const OTHER_ACT_RX = /\b(wing ?foil\w*|wing|foil|voile|voilier|sailing|sail|vela|peche|pecher|fishing|pesca|jet ?ski|apnee|freediving|apnea|rafting|canyoning|ski|snowboard)\b/;
+  const OTHER_ACT_RX = /\b(wing ?foil\w*|wing|foil|voile|voilier|sailing|sail|vela|peche|pecher|fishing|pesca|jet ?ski|apnee|freediving|apnea|rafting|canyoning|ski(?!m)\w*|esqui\w*|snowboard\w*)\b/;
   const LEVEL_RX = [
     ['debutant', /\b(debut\w*|jamais touche (une|de|a une) planche|never (touched|been on|stood on) a (surf)?board|nunca (he |han |hemos )?(tocado|cogido|subido a) una tabla|novices?|baptemes?|premiers? cours|premiere lecon|try dives?|discover scuba|first (lesson|class)|bautismos?|bautizos?|primera clase|jamais (surfe|fait|pratique|plonge|essaye|kite)|premiere fois|apprendre|apprentissage|initiation|m initier|s initier|faciles?|tranquilles?|beginners?|first time|never (surfed|tried|done|dived)|learn\w*|easy|newbie|principiantes?|primera vez|aprender|nunca he|facil(es)?|iniciacion|novatos?)\b/],
     ['intermediaire', /\b(intermediaires?|niveau moyen|intermediate|intermedios?|nivel medio)\b/],
@@ -111,7 +111,7 @@
   const FAMILY_RX = /\b(enfants?|famil\w*|kids?|kid friendly|child\w*|toddlers?|ninos?|ninas?|bebes?|babies|baby|(mon|mes|notre|nos|un|le|avec) (fils|gamins?|bambins?|ados?)|(ma|mes|notre|nos|une|la) filles?|(mes|nos) (petits|petites|filles)|(les|des|aux) (tout )?petits(?! (mots|messages|textes|papiers|cadeaux|spots?|prix|budgets?|coins?|villages?|ports?|rouleaux|jours|creux|vagues?|niveaux?|surfeurs?|gabarits?|poissons?|bateaux?|restos?|hotels?|chemins?|sentiers?|recifs?|lagons?))|tout petits|en bas age|chateaux? de sable|sable (\w+ ){0,4}chateaux?|poussettes?|sand ?castles?|strollers?|castillos? de arena|cochecitos?|(my|our|a|the|with) (sons?|daughters?|boys?|girls?|little ones?)|(mi|mis|nuestro|nuestros|nuestra|nuestras|un|una) (hij[oa]s?|peques?|crios?)|([1-9]|1[0-3]) (ans|years? old|anos)(?! (de|d|of|que|qu)\b))\b/;
   /* « Depuis 2 ans », « for 3 years » : une durée de pratique, pas l’âge d’un enfant. */
   const SINCE_RX = /\b(depuis|pendant|ca fait|il y a|for|since|desde hace|hace|durante) (\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|a|one|two|three|four|five|dos|tres|cuatro|cinco) (ans|annees?|years?|anos)\b/g;
-  const WARM_RX = /\b(eau (bien |tres )?chaude|chaud|chaude|tropical\w*|warm( water)?|agua (caliente|calida|templada)|calida|caliente|sans combi(naisons?|s)?|no wetsuit|sin neopreno|boardshort|en maillot)\b/;
+  const WARM_RX = /\b(eau (bien |tres )?chaude|chaud|chaude|tropical\w*|warm( water)?|agua (caliente|calida|templada)|calid[oa]s?|calientes?|sans combi(naisons?|s)?|no wetsuit|sin neopreno|boardshort|en maillot)\b/;
   const CHEAP_RX = /\b(pas (trop )?cher(e|s|es)?|peu cher(e|s|es)?|bon marche|economiques?|petit budget|budget serre|budget (raisonnable|modeste|limite|reduit)|moins cher(e|s|es)?|sans (thune|un rond|argent|un sou)|pas de thune|fauches?|broke|reasonable budget|sin (dinero|pasta|plata)|presupuesto razonable|cheap\w*|affordable|low budget|small budget|tight budget|on a budget|budget friendly|low cost|barat[oa]s?|economic[oa]s?|mochiler\w*|backpack\w*|routard\w*|poco presupuesto|presupuesto (ajustado|pequeno|limitado|bajo))\b/;
   const DAYS_RX = /\b(\d{1,2}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|quinze|one|two|three|four|five|seven|eight|nine|ten|a|an|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince) (jours?|journees?|days?|dias?|semaines?|weeks?|semanas?|nuits?|nights?|noches?|mois|months?|meses)\b/;
   const WEEKEND_RX = /\b(week ?end|fin de semana|finde)\b/;
@@ -164,6 +164,14 @@
     /caught in (a |the )?(rip|current|undertow)/,
     /(arrastrad|atrapad|llevad)[oa]s? (por|en) (la |una |las )?(corrientes?|olas?|resaca)/,
     /(la corriente|las olas|la resaca|el mar|una ola) (me|le|la|lo|nos|te|los|las) (esta |estan |sigue )?(lleva\w*|arrastra\w*|llevo|arrastro|empuja\w*|chupa\w*)/,
+    /* Audit du 15 déc. : l’ordre inversé et le nom de la personne, dans les trois langues (« a mi amigo se lo lleva la corriente »,
+       « la corriente arrastra a mi hijo », « me arrastra la corriente », « le courant emporte mon fils », « a current is carrying a
+       child away »). Une question au conditionnel reste une question (HYPO_SOS_RX) ; « que faire » seul n'en fait pas une
+       (« que faire, mon ami est emporté par le courant » est un appel). */
+    /(me|te|le|la|lo|nos|los|las|se lo|se la|se los|se las|se me|se nos) (esta |estan |sigue |ha |han )?(lleva\w*|llevo|arrastra\w*|arrastro) (la corriente|una corriente|las olas|la resaca|el mar|una ola)/,
+    /(la corriente|una corriente|las olas|la resaca|el mar|una ola) (esta |estan |sigue |ha |han )?(arrastra\w*|arrastro|empuja\w*) a (mi|mis|un|una|unos|unas|dos|tres|nuestr\w*|alguien|el|la|ese|esa|este|esta)\b/,
+    /(courants?|baines?|vagues?|rouleaux?|mer) (est en train d |sont en train d |a |ont |vient d |viennent d )?(emport\w+|entrain\w+|aspir\w+|emmen\w+|embarqu\w+) (mon|ma|mes|notre|nos|un|une|des|deux|trois|quelqu un|le|la|ce|cet|cette)\b/,
+    /(currents?|rips?|undertow|waves?|riptide) (is |are |keeps |has |have |just )*(dragging|pulling|sweeping|carrying|sucking|taking|dragged|pulled|swept|carried|took|taken) (my|our|a(?! lot)|an|someone|somebody|two|three|this|that|the (kid|kids|child|children|boy|girl|man|woman|swimmer|surfer))\b/,
     /(la corriente|las olas|la resaca|el mar|una ola) se (lo |la |los |las |me |nos |le |les )?(llevo|llevaron|ha llevado|han llevado|esta llevando|lleva)( a (mi|mis|un|una|nuestr\w*|el|la|los|las))?|(une vague|la vague|les vagues|la mer) (a |l a |les a |m a |nous a )?(emporte\w*|embarque\w*|entraine\w*)/
   ].map(r => r.source).join('|') + ')\\b');
   /* « Il n’arrive pas à revenir », « i cant get back », « no puedo volver » : un appel seulement au bord de l’eau. */
@@ -172,7 +180,7 @@
   const NOT_BACK_RX = /\b((n est|ne sont|est|sont) (jamais|pas|toujours pas|pas encore) (revenue?s?|rentree?s?|reapparue?s?)|(never|hasn ?t|has not|haven ?t|have not|didn ?t|did not|still not|not) (came|come|coming|returned|made it) back|(no|nunca) (ha|han|he|hemos)? ?(vuelto|regresado|aparecido)|(no|nunca) (volvio|regreso|volvieron|regresaron))\b/;
   const BACK_SOS_RX = /\b((arrive|arrivons|arrivent|arrives|peu[tx]|peuvent) (pas|plus) (a )?(revenir|rentrer|regagner|sortir|remonter)|(can ?t|cannot|can not|couldn ?t) (get|swim|make it) back|no (puedo|puede|podemos|pueden) (volver|salir|regresar))\b/;
   const WATER_CTX_RX = /\b(eau|mer|bord|plage|rivage|large|courants?|baines?|vagues?|rouleaux?|surf\w*|nag\w*|baign\w*|plong\w*|kayak|paddle|planche|shore|beach|sea|water|currents?|rips?|waves?|board|swim\w*|orilla|playa|mar|agua|corrientes?|olas?|tabla|nadar)\b/;
-  const HYPO_SOS_RX = /\b(si|if|en cas d|in case|when|quand|lorsqu|lorsque|cuando|que faire|what to do|que hacer)\b.{0,40}\b(pris\w*|coince\w*|emporte\w*|entraine\w*|aspire\w*|caught|dragged|pulled|swept|carried|atrapad\w*|arrastrad\w*|llevad\w*)\b|\b(peut|peux|peuvent|pourrait|pourrais|risque|risques|risquent|can|could|might|may|puede|pueden|podria|podrias)( on| tu| you| i| we| one| uno)? (etre |se faire |get |be |getting |ser |quedar )?(pris\w*|coince\w*|emporte\w*|entraine\w*|aspire\w*|caught|dragged|pulled|swept|carried|atrapad\w*|arrastrad\w*|llevad\w*)\b/;
+  const HYPO_SOS_RX = /\b(si|if|en cas d|in case|when|quand|lorsqu|lorsque|cuando)\b.{0,40}\b(pris\w*|coince\w*|emport\w*|entrain\w*|aspire\w*|caught|drag\w*|pull\w*|swept|sweep\w*|carr(?:y|ies|ied|ying)|tak(?:e|es|ing|en)|took|atrapad\w*|arrastr\w*|llev\w*)\b|\b(peut|peux|peuvent|pourrait|pourrais|risque|risques|risquent|can|could|might|may|puede|pueden|podria|podrias)( on| tu| you| i| we| one| uno)? (etre |se faire |get |be |getting |ser |quedar )?(pris\w*|coince\w*|emporte\w*|entraine\w*|aspire\w*|caught|dragged|pulled|swept|carried|atrapad\w*|arrastrad\w*|llevad\w*)\b/;
   /* « Mes favoris ont disparu », « my trips are gone » : une question sur l’app, pas une personne disparue. */
   const LOST_ITEMS_RX = /\b(mes |les |mon |ma |tous mes |toutes mes |my |all my |the |mis |todos mis )?(favoris|favou?rites?|favoritos|voyages?|trips?|viajes|spots?|donnees|data|datos|carnets?|notes?|notas|photos?|fotos|messages?|mensajes|fiches?|app\w*|sessions?|tampons?|stamps?|badges?|xp|points|historique|history|compte|account|cuenta|profil|profile|perfil|vols?|flights?|vuelos?|valises?|bagages?|luggage|suitcases?|bags?|maletas?|equipaje|reservations?|bookings?|reservas?|billets?|tickets?|billetes?) (ont |a |sont |est |have |has |are |is |han |ha |went |go |se ha |se han )?(tous |toutes |all )?(disparu\w*|disappeared|gone|vanished|missing|desaparecid\w*|perdid[oa]s?)\b/g;
   /* Se noyer soi-même (« j’ai envie de me noyer », « drown myself ») : une détresse, pas un appel pour quelqu’un d’autre. */
@@ -327,6 +335,11 @@
   const NIGHT_RX = /\b(de nuit|en pleine nuit|la nuit tombee|a la nuit tombee|(surf\w*|plong\w*|nag\w*|baign\w*|kayak\w*|paddle\w*|snorkel\w*|kite\w*) (la|en pleine|cette) nuit|at night|night ?(surf\w*|swim\w*|snorkel\w*|kayak\w*|paddl\w*|div\w*)|after dark|in the dark|de noche|por la noche|nocturn[oa]s?|dans le noir|(nag\w*|surf\w*|plong\w*|baign\w*|ram\w*|pagay\w*|kit\w*|sortir|aller|seule?s?) (\w+ ){0,2}la nuit)\b/;
   const APNEA_RX = /\b(apnee\w*|apneistes?|free ?div\w*|apnea|pesca submarina|chasse sous marine|spear ?fishing)\b/;
   const DEPTH_RX = /\b(\d{2,3}) ?(m|metres?|meters?|metros?|pieds|feet|ft)\b|\b(profond\w*|deep|deeper|depth|profund\w*)\b/;
+  /* Audit du 15 déc. : une demande de classement (« le meilleur spot du monde », « top 10 », « un classement », « el mejor spot »).
+     Poulpy ne classe pas les spots : il le dit, puis montre sa recherche habituelle. « La meilleure saison » n’en est pas une. */
+  const RANK_ASK_RX = /\b((le |la |les )?(meilleure?s?|plus beaux?|plus belles?|plus jolie?s?) (\w+ ){0,2}(spots?|plages?|vagues?|endroits?|coins?|destinations?|sites?|iles?|pays)|(the )?(best|greatest|most beautiful|number one|top) (\w+ ){0,2}(spots?|beach\w*|waves?|places?|destinations?|sites?|islands?|countr\w+)|(el |la |los |las )?(mejor(es)?|mas bonit[oa]s?|mas bell[oa]s?) (\w+ ){0,2}(spots?|playas?|olas?|lugares?|sitios?|destinos?|islas?|pais(es)?)|(spots?|plages?|beach\w*|playas?) (mas bonit[oa]s?|mas bell[oa]s?|les plus bell?e?s?|les plus beaux)|classements?|palmares|rankings?|ranked|clasificacion(es)?|top ?(\d{1,3}|ten|five|three|dix|cinq|trois|diez|cinco|tres)|\d{1,2} (meilleure?s?|best|mejores))\b/;
+  const CAN_Q_RX = /\b(peut on|on peut|puis je|je peux|j peux|peut il|peut elle|peuvent ils|possible de|c est possible|est il possible|can (i|we|you|one|he|she|they|my \w+)|could (i|we|you)|is it possible|are you allowed|se puede|puedo|podemos|puede uno|se puede uno|es posible|puedes)\b/;
+  const WHEN_LEVEL_RX = /\b((quand|lorsqu|lorsque) (on|l on|tu|je|j|nous|vous) (est|es|suis|sommes|etes|debute\w*|commence\w*|demarre\w*|apprend\w*|n a|a|as|ai|ne sait|sait|sais|n est|n es)|when (you re|youre|you are|i m|im|i am|we re|we are|one is|(you|i|we) (just |only |still )?(start\w*|begin\w*|learn\w*|can ?t|cannot|don ?t|have never|ve never))|cuando (eres|soy|somos|se es|uno es|estas|estoy|empiezas|empiezo|se empieza|uno empieza|no sabes|no se sabe|aprendes|se aprende))\b/g;
   const GO_RX = /\b(je peux|peut on|on peut|puis je|j y vais|y aller|sortir|aller a l eau|me mettre a l eau|entrer dans l eau|ca passe|possible|can (i|we)|should (i|we)|is it (ok|okay|fine|safe|possible)|go (out|in)|get in|puedo|podemos|se puede|salir|entrar al agua|meterme)\b/;
   /* « Ce spot convient-il à un débutant, à des enfants ? » */
   const FIT_Q_RX = /\b(je peux|j peux|peut on|on peut|puis je|pourrai\w*|peut|peuvent|est ce (que|qu)|c est (pour|bien pour|bon pour|adapte|fait pour|ok pour|faisable|possible|jouable|accessible|comment pour)|adapte\w*|convien\w*|accessible|faisable|ca (va|passe|le fait|ira) pour|(bon|bien|ok) pour|can (i|we|you|my|a|an)|could (i|we)|is it (ok|okay|good|suitable|fine|safe|possible|doable)|is (this|that|it) for|suitable|(ok|okay|good|safe|fine) for|puedo|podemos|se puede|es (apto|apta|adecuad\w+|buen\w+|segur\w+|posible)|es para|apt[oa] para|sirve para|vale para|y aller|avec (mon|ma|mes|un|une|des|les|nos|notre)|with (my|a|the|our)|con (mi|mis|un|una|los|las|nuestr\w+))\b/;
@@ -618,6 +631,8 @@
   const SEA_WORD_RX = /\b(mer|plages?|oceans?|bord de mer|littoral|sea|seaside|beach\w*|mar|playas?|oceanos?)\b/;
   const LAKE_WORD_RX = /\b(lacs?|lagunes?|rivieres?|eau douce|lakes?|rivers?|freshwater|lagos?|lagunas?|rios?|agua dulce)\b/;
   const WRECK_RX = /\b(epaves?|wrecks?|shipwrecks?|pecios?|naufragios?|barcos? hundidos?)\b/;
+  const NOT_ACT_PRE_RX = /\b(sans (faire |pratiquer )?(de |du |de la |d |le |la |l )?|pas (de |du |d |faire de |faire du |faire de la )|ni (de |du |le |la )?|hors |sauf (le |la |du |de la )?|no |not |without |except |sin (hacer |practicar )?(el |la )?|nada de |excepto (el |la )?) *$/;
+  const NOT_ACT_POST_RX = /^ *(experience|experiencia|lessons?|background|skills?|level|schools?|cours)\b/;
   const NOT_DIVE_RX = /\b(sans (plonger|plongee|bouteilles?|faire de (la )?plongee)|pas de plongee|without (scuba )?diving|no (scuba )?diving|not diving|sin (bucear|buceo|botella))\b/;
   const PARTY_RX = /\b(?:a|pour|famille de|familles de|on est|nous sommes|for|family of|party of|we are|para|familia de|somos) ([2-9]|deux|trois|quatre|cinq|six|two|three|four|five|six|dos|tres|cuatro|cinco|seis)(?: personnes?| adultes?| people| persons?| adults?| personas?| adultos?)?(?! (?:ans|annees?|km|m|metres?|h|heures?|euros?|jours?|semaines?|nuits?|mois|years?|days?|weeks?|nights?|months?|anos|dias|semanas|noches|meses|pieds|feet|degres|grados|spots?|etapes?))\b/;
   /* « Une bande de quatre potes », « 3 étudiants », « four friends » : la taille du groupe. */
@@ -645,7 +660,7 @@
   const WORLD_RX = [
     ['na', /\b(amerique du nord|north america|norteamerica|america del norte)\b/, 'Amérique du Nord'],
     ['sa', /\b(amerique du sud|amerique latine|south america|latin america|sudamerica|suramerica|america del sur|latinoamerica)\b/, 'Amérique du Sud'],
-    ['eu', /\b(europe|europa|european\w*|europeen\w*)\b/, 'Europe'],
+    ['eu', /\b(europe|europ|europa|european\w*|europeen\w*)\b/, 'Europe'],
     ['af', /\b(afrique|africa)\b/, 'Afrique'],
     ['as', /\b(asie|asia)\b/, 'Asie'],
     ['oc', /\b(oceanie|oceania)\b/, 'Océanie']
@@ -880,8 +895,8 @@
 
   /* Intentions : [identifiant, motif, poids]. Le score le plus haut gagne ; à égalité, l’ordre de PRIORITY. */
   const INTENT_RX = [
-    ['emergency', /\b(urgences?|secours|samu|pompiers?|ambulance|emergenc\w*|rescue|coast ?guards?|emergencias?|socorro|rescate|salvamento|guardacostas|noyades?|se noie|drowning|ahoga\w*|au secours|a l aide|sos|qui appeler|who (do i|to) call|a quien llam\w*|numero (a|que) (appeler|llamar))\b/, 5],
-    ['medical', /\b(rhumes?|enrhum\w*|sinusites?|otites?|mal aux oreilles|(have|got|with|has) (a cold|the flu|flu)|congested|resfriad\w*|gripe|otitis|(me|te|le|la|lo|nos) pico|piqu\w*|piqures?|morsures?|mordue?s?|blesse\w*|blessures?|coupures?|saigne\w*|malaises?|medecin|docteur|hopital|medicaments?|soigner|douleurs?|vomi\w*|brulures?|brule\w*|coups? de soleil|decompression|fievre|fourmillement\w*|picotements?|engourdi\w*|articulations?|vertiges?|paliers?|narcose|accident de plongee|profondeur max\w*|stings?|stung|bitten|injur\w*|wounds?|bleed\w*|doctor|hospital|medicines?|decompress\w*|picad\w*|picar\w*|mordid\w*|mordeduras?|heridas?|sangr\w*|medico|medicina|descompresion|quemaduras?|first aid|premiers secours|primeros auxilios|allergi\w*|alergi\w*|hypothermi\w*|hipotermi\w*|insolation|sunstroke|sun ?burn\w*|(quemad\w+|quemo) (con|por|del|al) (el )?sol|quemaduras? (solar(es)?|del? sol)|fever|feverish|fiebre|tingling|numb\w*|joint pain|joints? (hurt|ache)\w*|dizz\w+|hormigueo\w*|entumec\w*|articulaciones|mal (au|aux|a la|de) (ventre|dos|tete|oreilles?|mer)|sea ?sick\w*|mareo|avale\w* (de l eau|la tasse|beaucoup d eau)|bue? la tasse|boit la tasse|tousse\w*|respire mal|du mal a respirer|swallow\w* (some |a lot of |too much |lots of )?(sea ?|salt ?)?water|coughing|trouble breathing|trag\w+ agua|tose|tosiendo|le cuesta respirar)\b/, 4],
+    ['emergency', /\b(urgences?|secours|samu|pompiers?|ambulance|emergenc\w*|rescue|coast ?guards?|emergencias?|socorro|rescate|salvamento|guardacostas|noyades?|se noie|drowning|ahoga\w*|au secours|a l aide|sos|qui appeler|who (do i|to) call|a quien llam\w*|numero (a|que) (appeler|llamar)|(quel|quels) numeros? (appeler|composer|faire|j appelle|on appelle|je compose|dois je (appeler|composer)|faut il (appeler|composer)|il faut (appeler|composer))|(j appelle|on appelle|je compose|j appelle) (qui|quel numero)|(which|what) numbers? (should|do|can|must|shall|would) (i|we|you|one) (call|dial|ring)|(which|what) numbers? to (call|dial|ring)|numbers? to (call|dial)|(a )?que numeros? (llamo|llamar|llamamos|marco|marcar|se llama|hay que (llamar|marcar)|debo (llamar|marcar)|tengo que (llamar|marcar))|numeros? (para|al que) llamar)\b/, 5],
+    ['medical', /\b(rhumes?|enrhum\w*|sinusites?|otites?|mal aux oreilles|(have|got|with|has) (a cold|the flu|flu)|congested|resfriad\w*|gripe|otitis|(me|te|le|la|lo|nos) pico|piqu\w*|piqures?|morsures?|mordue?s?|blesse\w*|blessures?|coupures?|saigne\w*|malaises?|medecin|docteur|hopital|medicaments?|soigner|douleurs?|vomi\w*|brulures?|brule\w*|coups? de soleil|decompression|fievre|fourmillement\w*|picotements?|engourdi\w*|articulations?|vertiges?|paliers?|narcose|accident de plongee|profondeur max\w*|stings?|stung|bitten|injur\w*|wounds?|bleed\w*|doctor|hospital|medicines?|decompress\w*|picad\w*|picar\w*|mordid\w*|mordeduras?|heridas?|sangr\w*|medico|medicina|descompresion|quemaduras?|first aid|premiers secours|primeros auxilios|allergi\w*|alergi\w*|hypothermi\w*|hipotermi\w*|insolation|sunstroke|sun ?burn\w*|(quemad\w+|quemo) (con|por|del|al) (el )?sol|quemaduras? (solar(es)?|del? sol)|fever|feverish|fiebre|tingling|numb(?!ers?\b)\w*|joint pain|joints? (hurt|ache)\w*|dizz\w+|hormigueo\w*|entumec\w*|articulaciones|mal (au|aux|a la|de) (ventre|dos|tete|oreilles?|mer)|sea ?sick\w*|mareo|avale\w* (de l eau|la tasse|beaucoup d eau)|bue? la tasse|boit la tasse|tousse\w*|respire mal|du mal a respirer|swallow\w* (some |a lot of |too much |lots of )?(sea ?|salt ?)?water|coughing|trouble breathing|trag\w+ agua|tose|tosiendo|le cuesta respirar)\b/, 4],
     ['safety', /\b(danger\w*|securite|risqu\w*|prudent\w*|prudence|safe|safety|unsafe|hazards?|risks?|risky|peligro\w*|segur\w*|riesgos?|quoi surveiller|a surveiller|faire attention|attention a|watch out|careful|cuidado|precaucion\w*)\b/, 3],
     ['safety', /\b(il y a du monde|trop de monde|beaucoup de monde|affluence|foule|bonde\w*|crowd\w*|busy|mucha gente|masificad\w*|surveille\w*|sauveteurs?|sauvetage|maitres? nageurs?|postes? de secours|drapeaux?|baines?|courants?|requins?|meduses?|crocodiles?|rip ?currents?|rips?|sharks?|jellyfish|lifeguards?|flags?|corrientes?|tiburon\w*|medusas?|socorristas?|banderas?)\b/, 2],
     ['when', /\b(quand|a quelle (periode|epoque|saison)|quelle (est la )?(meilleure |bonne )?(saison|periode|epoque)|meilleure? (saison|periode|epoque|moment|mois)|meilleurs mois|quel(s)? (est le |sont les )?(meilleurs? )?mois|bonne (saison|periode)|best (time|season|months?)|when|what (time of year|season|month)|which months?|good time|cuando|mejor (epoca|temporada|momento|mes)|mejores meses|que (epoca|temporada|mes)|en que (mes|epoca))\b/, 3],
@@ -895,7 +910,7 @@
     ['budget', /\b(budgets?|presupuestos?|prix|cout\w*|coute\w*|combien (ca )?coute|tarifs?|prices?|costs?|expensive|how much|precios?|cuanto cuesta|cuesta\w*|caro|chere?s?|logements?|hebergements?|ou dormir|dormir|accommodation|hostels?|where to stay|alojamientos?|donde dormir|la nuit|per night|por noche)\b/, 3],
     ['trip', /\b(voyages?|voyager|sejours?|itineraires?|road ?trips?|surf ?trips?|trips?|escapades?|travel\w*|journey|itinerar\w*|viajes?|viajar|escapadas?|etapes?|checklist)\b/, 3],
     ['trip', /\b(vacances|week ?end|organis\w*|planifi\w*|prepar\w*|holidays?|vacations?|planning|plan|vacaciones|planear|planificar|organizar)\b/, 1],
-    ['practical', /\b(monnaies?|devises?|argent|prises?( electriques?)?|adaptateurs?|voltage|conduite|conduire|conduit|roule\w*|cote de la route|infos? pratiques?|pratiques?|formalites?|currency|money|plugs?|sockets?|adapters?|outlets?|driv\w*|which side|practical( info)?|monedas?|dinero|enchufes?|adaptador\w*|conducir|conducen|informacion practica|langues? parlees?|quelles? langues?|parle t on|on parle quoi|languages?|spoken|idiomas?|se habla|visas?|visados?|passeports?|passports?|pasaportes?|vaccin\w*|vacunas?)\b/, 3],
+    ['practical', /\b(monnaies?|devises?|argent|prises?( electriques?)?|adaptateurs?|voltage|conduite|conduire|conduit|roule\w*|cote de la route|infos? pratiques?|pratiques?|formalites?|currency|money|plugs?|sockets?|adapters?|outlets?|driv\w*|which side|practical( info)?|monedas?|dinero|enchufes?|adaptador\w*|conducir|conducen|conduce|conduces|conducimos|se maneja|manejan|manejar|(por|de|a) que lado|de quel cote|informacion practica|langues? parlees?|quelles? langues?|parle t on|on parle quoi|languages?|spoken|idiomas?|se habla|visas?|visados?|passeports?|passports?|pasaportes?|vaccin\w*|vacunas?)\b/, 3],
     ['culture', /\b(cultur\w*|coutumes?|traditions?|dire (bonjour|merci|salut)|on dit (merci|bonjour|salut|au revoir) comment|(merci|bonjour|salut|au revoir) (ca |cela )?se dit comment|(merci|bonjour) c est comment|how do (they|people|locals) say (thanks|thank you|hello|hi)|como (se )?dicen (gracias|hola)|comment (dit on|on dit|dire|saluer|remercier)|bonjour en|merci en|saluer|mots? (du pays|a connaitre|utiles?)|mots? (de|d|en|du) \w+ (a connaitre|utiles?|a savoir)|quelques mots|plats? (typiques?|locaux|local|du pays|a gouter)|quel plat|un plat|specialites?|manger|mange|mangent|on mange|gastronomie|cuisine locale|gouter|fetes?|festivals?|carnavals?|bon geste|a respecter|politesse|us et coutumes|how (do|can|would|should) (you|i|we|u|they) say|how to say|say (hello|thanks|thank you)|(useful|few|some) (words|phrases)|what do (people|ppl|they|locals) eat|hello in|thank you in|greet\w*|customs?|etiquette|food|dish\w*|eat|festivals?|celebrat\w*|como se dice|como (digo|decir)|decir (hola|gracias)|palabras? (utiles?|basicas?)|(se|que) comen?|hola en|gracias en|saludar|costumbres?|comidas?|platos? tipicos?|que comer|comer|gastronomia|fiestas?|tipicos?)\b/, 3],
     ['fauna', /\b(faune|animaux|animal|especes?|poissons?|tortues?|dauphins?|baleines?|raies?|mantas?|phoques?|otaries?|manchots?|coraux|corail|vie marine|biodiversite|wildlife|animals?|species|fish|turtles?|dolphins?|whales?|rays?|seals?|penguins?|corals?|marine life|sea life|fauna|animales|peces|pez|tortugas?|delfin(es)?|ballenas?|rayas?|focas?|vida marina|nature|naturaleza|requins? baleines?|whale sharks?)\b/, 3],
     ['fauna', /\b(requins?|sharks?|tiburon\w*|meduses?|jellyfish|medusas?|recifs?|reefs?|arrecifes?|observer|qu est ce qu on (voit|croise)|what can (i|we) see|que se ve)\b/, 1],
@@ -997,10 +1012,27 @@
   const UNKNOWN_FACT_RX = /\b(capitale|capital city|capital|population|habitants|inhabitants|habitantes|presidents?|presidente|premier ministre|prime minister|superficie|fuseau horaire|time ?zone|zona horaria|quelle heure|what time|que hora|hymne|anthem|himno|religions?|religiones?)\b/;
   /* « Ma copine a peur des requins, on évite quel pays ? » : éviter un danger, pas le chercher. */
   const AVOID_RX = /\b(evit\w*|avoid\w*|peur (des|du|de)|afraid of|scared of|miedo (a|de)|sans (requins|meduses|crocodiles)|without (sharks|jellyfish|crocodiles)|sin (tiburones|medusas|cocodrilos)|pas de (requins|meduses|crocodiles)|no (sharks|jellyfish))\b/;
-  const FOLLOWABLE = new Set(['where', 'when', 'conditions', 'tides', 'safety', 'emergency', 'budget', 'trip', 'practical', 'culture', 'fauna', 'gear', 'spot', 'country', 'compare', 'fit', 'sujet']);
-  const NEEDS_GEO = new Set(['when', 'conditions', 'tides', 'safety', 'emergency', 'budget', 'practical', 'culture', 'fauna', 'gear', 'spot', 'country', 'medical', 'fit']);
+  /* 15 déc., « remettre l’humain au centre » : le vécu, ce que seuls ceux qui y sont allés savent. Une bonne table, où dormir,
+     les pièges, l’ambiance et les locaux, « ça vaut le coup ? », les coins cachés, les sorties du soir. Les fiches n’en
+     disent rien ou presque : Poulpy le dit, donne ce qu’il sait vraiment, et renvoie vers la page « Le coin » de la fiche.
+     « On mange quoi au Maroc ? », « un plat typique » restent des questions de culture ; « piégé par la marée » n’est pas un piège. */
+  const VECU_RX = [
+    ['traps', /\b((les|des|un|aux|de|quels?|quelques|pas de|y a t il des|il y a des) pieges?|pieges? (a touristes?|touristiques?|a eviter)|attrape ?(touristes?|couillons?|nigauds?)|arnaques?|arnaqu(er|e|es|ent|eurs?)|escroqu\w+|escrocs?|(trucs?|choses?|endroits?|coins?|adresses?|restos?|plans?|lieux) a eviter|tourist ?traps?|traps?|scams?|scammers?|scammed|scammy|overpriced|things to avoid|places to avoid|estafas?|estafad\w*|timos?|timad\w*|trampas?|(cosas|sitios|lugares) (que|a) evitar|sacacuartos)\b/],
+    ['food', /\b(restos?|restaurants?|restaurantes?|restau|brasseries?|bistrots?|bistros?|tavernas?|chiringuitos?|(?<!(?:sand|river|sandy) )bars?|cafes?|cafeterias?|ou (bien |aller )?manger|(ou|where|donde)( \w+){0,3} (et|and|y) (manger|diner|eat|dine|comer|cenar)|ou (est ce qu )?on (peut )?(bien )?mange\w*|ou (aller )?(diner|dejeuner|bruncher|grignoter)|ou boire un (verre|coup)|bonnes? (tables?|adresses?)|bien manger|manger (un bout|un morceau|dehors|un truc)|(endroits?|coins?|adresses?) (pour|ou) manger|where (to|can i|can we|should i|should we|do i|do we|do you|could i|could we) (eat|dine|grab (a bite|food|something)|have (lunch|dinner|breakfast)|get (food|a bite|a drink))|places? to eat|eat(ing)? out|good (food|eats)|food spots?|best food|(grab|get) a bite|donde (comer|cenar|almorzar|desayunar|tomar algo|se come)|sitios? (para|de|donde) comer|comer bien|buen sitio para comer)\b/],
+    ['sleep', /\b(^dormir|(pour|para) dormir|ou (bien |pas cher )?(dormir|loger|se loger|crecher|passer la nuit)|(ou|where|donde)( \w+){0,3} (et|and|y) (dormir|loger|sleep|stay)|ou (est ce qu )?on (peut )?(dort|loge)|ou poser (mon|ma|nos|notre|son|sa) (sac|valise)|(?<!(?:\b(?:a|dans|devant|de|pres de|depuis) l|\b(?:en|desde|cerca de|delante de) el|\bdel|\b(?:at|in|from|near|outside) (?:the|my|our)|\b(?:dans|a|depuis|devant) (?:mon|notre)|\ben (?:mi|nuestro)|\b(?:au|du|depuis le|devant le)) )(?:hotels?|auberges?( de jeunesse)?|hostels?|(?<!surf )campings?(?! sauvage)|logements?|hebergements?|gites?|chambres? d hotes?|guest ?houses?|airbnb|hoteles?|hostales?|albergues?)|where (to|can i|can we|should i|should we|do i|do we|could i|could we) (stay|sleep|crash|spend the night)|places? to stay|accommodations?|lodging|lodges?|alojamientos?|alojarse|donde (dormir|alojarse|alojarme|alojarnos|quedarse|quedarme|quedarnos|hospedarse|hospedarme)|sitios? (para|donde) dormir)\b/],
+    ['vibe', /\b(ambiance|atmosphere|(les|des|aux|avec les|entre) (locaux|habitants|gens (du coin|d ici|de la bas|la bas|sur place))|les gens (sont|du coin|d ici|la bas|de la bas|sur place)|accueil (des|par les) (locaux|habitants|gens)|accueillants?|bien accueilli\w*|localisme|localism|locals|vibes?|welcoming|(?<!medio )ambiente|(los|las|con los) (locales|lugarenos|vecinos)|la gente (local|de alli|de aqui|del lugar|del pueblo)|localismo|acogida|acogedor\w*|como (es|son) la gente)\b/],
+    ['night', /\b(sortir (le soir|la nuit|boire un (verre|coup)|faire la fete|en boite)|ou sortir(?! (de|d|du|des)\b)|sorties? (le soir|du soir|nocturnes?)|vie nocturne|faire la fete|boites? de nuit|en boite|bars? de nuit|night ?life|night ?clubs?|clubbing|go(ing)? out (at night|in the evening|for (a )?drinks?)|party(?! of)|partying|salir (de noche|de fiesta|de copas|de marcha|por la noche)|ir de (fiesta|copas|marcha)|vida nocturna|discotecas?|ambiente nocturno)\b/],
+    ['secret', /\b(bons plans|(le|un|des|quelques|les) bons? plans? (du coin|sur place|locaux|a connaitre)|coins? (caches?|secrets?|perdus?|meconnus?)|spots? (caches?|secrets?|meconnus?)|endroits? (caches?|secrets?|meconnus?)|perles? (rares?|cachees?)|hidden (gems?|spots?|beaches|places)|secret (spots?|beaches|places)|off the beaten (track|path)|insider tips?|local tips?|(sitios?|lugares?|rincones?|spots?|playas?) (escondid[oa]s?|secret[oa]s?|poco conocid[oa]s?)|joyas? (escondidas?|ocultas?)|secretos? (del lugar|locales))\b/],
+    ['worth', /\b(ca (vaut|valait|vaudrait) (vraiment |il |t il )?le (coup|detour|deplacement)|vaut (il|t il) le (coup|detour|deplacement)|ca les vaut|worth (it|going|a visit|the trip|visiting|the detour|the hype)|is it worth|(merece|mereceria|vale|valdria) (realmente |de verdad )?la pena|compensa ir)\b/]
+  ];
+  const VECU_OTHER = ['conditions', 'tides', 'safety', 'fauna', 'gear', 'practical', 'emergency', 'trip', 'learn', 'medical', 'help'];
+  const VECU_SPOT_ASK_RX = /\b(quel(le)?s? (spots?|plages?)|which (spots?|beach\w*)|(que|cual\w*) (spots?|playas?))\b/;
+  /* « ¿Vale la pena? » n’est pas un prix. */
+  const WORTH_ES_RX = /\b(vale|valdria|merece|mereceria) (realmente |de verdad )?la pena\b/g;
+  const FOLLOWABLE = new Set(['where', 'when', 'conditions', 'tides', 'safety', 'emergency', 'budget', 'trip', 'practical', 'culture', 'fauna', 'gear', 'spot', 'country', 'compare', 'fit', 'sujet', 'vecu']);
+  const NEEDS_GEO = new Set(['when', 'conditions', 'tides', 'safety', 'emergency', 'budget', 'practical', 'culture', 'fauna', 'gear', 'spot', 'country', 'medical', 'fit', 'vecu']);
   /* Après une de ces réponses, un nouveau lieu avec un nouveau sport ouvre une recherche : ce n’est pas la suite. */
-  const NOT_PORTABLE = new Set(['safety', 'emergency', 'medical', 'culture', 'practical', 'fauna', 'tides', 'spot', 'country', 'compare', 'fit', 'risk', 'sujet']);
+  const NOT_PORTABLE = new Set(['safety', 'emergency', 'medical', 'culture', 'practical', 'fauna', 'tides', 'spot', 'country', 'compare', 'fit', 'risk', 'sujet', 'vecu']);
   /* Sujets qui ne lisent que le lieu du message (jamais celui de la conversation), et intention gardée après chacun. */
   const SJ_MSG_GEO = new Set(['sun', 'gearflight', 'journey', 'insurance', 'agemin', 'baby', 'lessonprice', 'firstlesson', 'apnea', 'diff', 'climate', 'prep', 'social', 'flagother', 'period', 'learntime', 'aftereat']);
   const SJ_AS = { travelsafety: 'safety', view: 'spot', camp: 'spot', van: 'budget', warmest: 'when', animalwhen: 'where', alert: 'safety', supervised: 'safety', hazard: 'sujet', rain: 'sujet', cyclone: 'sujet', wind: 'conditions', level: 'fit', depth: 'spot', tidebest: 'tides', tidetime: 'tides', rental: 'spot', visit: 'spot', forecast: 'conditions', coast: 'when', school: 'spot', rainyday: 'where', supervisedList: 'where', tapwater: 'practical', transport: 'practical' };
@@ -2384,16 +2416,29 @@
     for (const [pattern, rx, label] of ANIMAL_RX) if (rx.test(n)) { u.animal = { pattern, label }; break; }
     if (u.animal) rest = rest.replace(/\b(nager|nage|swim|swimming|nadar|nada) (avec|with|con) /g, m => ' '.repeat(m.length));
     u.acts = [];
+    /* Audit du 15 déc. : un sport écarté (« sans surf », « pas de kite », « no surfing », « sin surf ») n’est pas le sport voulu : il
+       sort de la recherche. */
+    u.notActs = u.notDive ? ['plongee'] : [];
     /* Un nom de fiche fait d’un mot de sport (« Canoe Lake », « Kite Beach Dubai ») garde ses lettres pour la recherche des lieux :
        là, le mot nomme le spot, il ne dit pas le sport voulu. */
     const named = [];
     if (idx.actNames) for (const m of rest.matchAll(idx.actNames)) named.push([m.index, m.index + m[0].length]);
     for (const [id, rx] of ACT_RX_ALL) {
       let hit = false;
-      rest = rest.replace(rx, (m, ...a) => { const at = a[a.length - 2]; if (named.some(([x, y]) => at >= x && at < y)) return m; hit = true; return ' '.repeat(m.length); });
-      if (hit) u.acts.push(id);
+      let neg = false;
+      rest = rest.replace(rx, (m, ...a) => {
+        const at = a[a.length - 2], all = a[a.length - 1];
+        if (named.some(([x, y]) => at >= x && at < y)) return m;
+        if (NOT_ACT_PRE_RX.test(all.slice(0, at)) && !NOT_ACT_POST_RX.test(all.slice(at + m.length))) neg = true; else hit = true;
+        return ' '.repeat(m.length);
+      });
+      if (hit) u.acts.push(id); else if (neg && !u.notActs.includes(id)) u.notActs.push(id);
     }
+    if (u.notActs.includes('plongee') && !u.acts.includes('plongee')) u.notDive = true;
     u.act = u.acts[0] || null;
+    /* Audit du 15 déc. : deux sports reliés par « et » (« je fais du surf et ma copine de la plongée ») : les spots qui offrent les
+       deux ; « surf ou kite » reste un choix (le « ou » se lit dans le texte d’origine, « où » n’en est pas un). */
+    u.bothActs = u.acts.length === 2 && /\b(et|and|y|e|aussi|also|both|tambien|les deux|los dos)\b/.test(n) && !/\S\s+(ou|or|o)\s/i.test(raw);
     u.otherAct = !u.act && OTHER_ACT_RX.test(rest);
     u.level = null;
     const nl = n.replace(/\b(a|d|en) l avance\b/g, ' ');
@@ -2421,6 +2466,9 @@
     /* Lieux. « Tombé de la digue » : une digue, pas l’île de La Digue (gardée avec sa majuscule, « île de La Digue » ou les Seychelles). */
     if (/\bla digue\b/.test(rest) && !/\bLa Digue\b/.test(raw) && !/\b(ile de la digue|seychelles|praslin)\b/.test(n)) rest = rest.replace(/\bla digue\b/g, m => ' '.repeat(m.length));
     /* v19, quatrième passe : Saint-Martin-de-Ré et l’île de Ré sont en France, pas l’île de Saint-Martin aux Antilles. */
+    /* « Sitios escondidos », « playas escondidas » : des coins cachés, pas Puerto Escondido. */
+    const hiddenW = [];
+    rest = rest.replace(/\b(sitios?|lugares?|rincones?|spots?|playas?|calas?) (escondid[oa]s?|secret[oa]s?)\b/g, m => { hiddenW.push(m); return ' '.repeat(m.length); });
     const reIsle = /\b(saint|st) martin de re\b|\bile de re\b/.test(rest);
     rest = rest.replace(/\b(saint|st) martin de re\b|\bile de re\b/g, m => ' '.repeat(m.length));
     const g = findGeo(rest.trim(), idx);
@@ -2473,7 +2521,9 @@
     /* Un mot d’appel à l’aide cité ou pris au figuré ne fait pas une urgence (« comment on dit au secours ? », « je me noie dans les papiers »). */
     const nSafe = (QUOTE_RX.test(nFig) ? nFig.replace(SOS_WORD_RX, ' ') : nFig).replace(SOS_PLACE_RX, ' ').replace(FIG_DROWN_RX, ' ');
     /* « On peut y aller quand même ? » : « quand même » n’est pas une question de saison. */
-    const nWhen = n.replace(/\bquand meme\b/g, ' ');
+    /* Audit du 15 déc. : « quand on est intermédiaire », « quand on débute », « when you’re a beginner », « cuando eres principiante »
+       disent un niveau, pas une question de saison. */
+    const nWhen = n.replace(/\bquand meme\b/g, ' ').replace(WHEN_LEVEL_RX, ' ');
     /* « Je suis au courant », « courant juillet », « l’eau courante » : pas une question de sécurité. */
     const nSafety = nFig.replace(DANGER_NOT_RX, ' ');
     /* « Shark Island », « Jellyfish Lake » : le nom d’une fiche n’est pas une question sur les requins ou les méduses. */
@@ -2485,6 +2535,15 @@
     /* Un spot nommé d’après un animal (« Coral Bay », « Shark Bay ») : son nom ne fait pas une question de faune. */
     const nFauna = g.spots.length && typeof g.rest === 'string' ? g.rest : n;
     for (const [id, rx, w] of INTENT_RX) if (rx.test(id === 'emergency' ? nSafe : id === 'when' ? nWhen : id === 'safety' ? nSafetyGeo : id === 'medical' ? nFig : id === 'budget' ? nBudget : id === 'conditions' ? nCond : id === 'fauna' ? nFauna : n)) scores[id] = (scores[id] || 0) + w;
+    /* Audit du 15 déc. : « du surf en eau chaude en janvier, sans trop de monde » : la foule est un critère de plus (que les fiches ne
+       mesurent pas, c’est dit plus bas), pas une question de sécurité. Avec un sport, un mois ou l’eau chaude et sans spot nommé,
+       la demande reste une recherche. */
+    if (scores.safety && !g.spots.length && (u.act || u.monthSaid || u.warm) && CROWD_RX.test(n)) {
+      const noCrowd = nSafetyGeo.replace(/\b(il y a du monde|trop de monde|beaucoup de monde|affluence|foule|bonde\w*|\w*crowd\w*|busy|mucha gente|masificad\w*)\b/g, ' ');
+      if (!INTENT_RX.some(([id, rx]) => id === 'safety' && rx.test(noCrowd))) { delete scores.safety; scores.where = Math.max(scores.where || 0, 3); }
+    }
+    u.rankAsk = RANK_ASK_RX.test(n);
+    if (u.rankAsk && !g.spots.length && !scores.safety && !scores.emergency && !scores.medical && !scores.budget) scores.where = Math.max(scores.where || 0, 3);
     /* « En saison sèche » : un critère de recherche, pas une question de saison. */
     u.dryOnly = DRY_RX.test(n) && !RAIN_RX.test(n.replace(new RegExp(DRY_RX.source, 'g'), ' '));
     if (u.dryOnly && scores.when === 1) delete scores.when;
@@ -2510,8 +2569,26 @@
        sauf si la région est dans ce pays. */
     const ownCountry = u.places.some(p => p.ids.every(id => u.countries.includes((idx.byId.get(id) || {}).country)));
     const orWord = /\b(ou|or|o|vs|versus|contre)\b/.test(n);
-    let areas = !u.spots.length && u.places.length >= 1 && u.places.length + u.countries.length >= 2 && orWord && !ownCountry;
+    /* Audit du 15 déc. : « Compare Bali et le Sri Lanka » se passe de « ou ». */
+    const cmpWord = orWord || /\b(compar\w*|par rapport a|compared (to|with)|comparad\w* con)\b/.test(n);
+    let areas = !u.spots.length && u.places.length >= 1 && u.places.length + u.countries.length >= 2 && cmpWord && !ownCountry;
     u.areas = areas ? g.order.filter(x => !x.spot).slice(0, 2) : null;
+    /* Audit du 15 déc. : un spot face à un lieu à plusieurs spots ou à un pays (« Hossegor ou Ericeira ? », « ¿Tarifa o Fuerteventura? ») :
+       deux zones comparables, dans l’ordre de la question. Le « ou » est lu dans le texte d’origine (« où » n’en est pas un), jamais
+       en tête de message ; un lieu qui contient le spot, ou son propre pays, ne se compare pas à lui. */
+    if (!areas && u.spots.length === 1 && u.places.length + u.countries.length >= 1 && (/\S\s+(ou|or|o|vs|versus|contre)\s/i.test(raw) || /\b(compar\w*|par rapport a|compared (to|with)|comparad\w* con)\b/.test(n))) {
+      const sid = u.spots[0], sp = idx.byId.get(sid);
+      const others = g.order.filter(x => !x.spot && (x.kind === 'country' ? sp && sp.country !== x.v : x.kind === 'place' && !x.v.ids.includes(sid)));
+      if (sp && others.length) {
+        areas = true;
+        u.areas = g.order.filter(x => (x.spot && x.v === sid) || others.includes(x)).slice(0, 2).map(x => (x.spot ? { kind: 'place', v: { key: sid, ids: [sid], label: sp.name }, spot: sid } : x));
+        if (!u.areas.some(x => x.spot)) { areas = false; u.areas = null; }
+      }
+    }
+    /* Trois lieux nommés : on en compare deux, et on dit lequel reste de côté. */
+    u.cmpLeft = u.spots.length >= 3 ? g.order.filter(x => x.spot && !u.spots.slice(0, 2).includes(x.v))
+      : u.areas ? g.order.filter(x => !x.spot && !u.areas.includes(x) && !(x.kind === 'country' && u.areas.some(a => a.kind === 'place' && a.v.ids.some(id => (idx.byId.get(id) || {}).country === x.v))))
+        : !u.spots.length && u.countries.length >= 3 ? g.order.filter(x => x.kind === 'country' && !u.countries.slice(0, 2).includes(x.v)) : [];
     /* v18, quatrième passe : un groupe et une région ou un pays (« Bretagne ou Pays basque ? »), dans l’ordre de la question. */
     if (!areas && u.group && !u.spots.length && u.places.length + u.countries.length === 1 && orWord) {
       const G = GROUPS.find(x => x.id === u.group), other = g.order.find(x => !x.spot);
@@ -2677,7 +2754,9 @@
     u.sosWord = cite !== sosText && SOS_RX.test(sosText) && !SOS_RX.test(cite) && !SOS2_RX.test(cite);
     sosText = cite;
     /* v19, quatrième passe : une question de prévention (« la noyade c’est un vrai risque ? ») n’est pas un appel en cours. */
-    const hypo = HYPO_SOS_RX.test(sosText) || u.prevQ;
+    /* « Sí, … » (oui, en espagnol) n’est pas le « si » d’une hypothèse : l’accent, perdu par norm(), est lu dans raw. */
+    const yesEs = /^\s*[¡!¿]?\s*s[íÍ](?![\wÀ-ÿ])/i.test(String(raw || '')) ? sosText.replace(/^\s*si\b/, ' ') : sosText;
+    const hypo = HYPO_SOS_RX.test(yesEs) || u.prevQ;
     u.current = !hypo && (CURRENT_SOS_RX.test(sosText) || (BACK_SOS_RX.test(sosText) && WATER_CTX_RX.test(sosText)));
     /* « Nager au large et ne pas revenir », dit de soi : une détresse, lue avant (pas un appel pour quelqu’un d’autre). */
     const notBack = !hypo && !u.distress && NOT_BACK_RX.test(sosText) && (WATER_CTX_RX.test(sosText) || /\b(kayak|bateau|boat|barco|large|mer|sea|mar|nag\w*|swim\w*|nad\w*|plong\w*|buce\w*|dive|surf\w*)\b/.test(sosText));
@@ -2780,6 +2859,8 @@
     u.risk = risk.alone || risk.storm || risk.night || risk.depth || risk.alcohol || risk.drug || risk.nocert || risk.wind || risk.fly || risk.kid || risk.offshore || risk.big || risk.deepLow || risk.buoys || risk.cliff || risk.cross || risk.ignore || risk.rip || risk.expert || (apnea && go) ? risk : null;
     /* Seul ou de nuit sans verbe d’eau (« et seul de nuit ? ») : une demande risquée si la conversation parle d’eau (lu par resolve). */
     u.aloneWord = ALONE_WORD_RX.test(n) || ALONE_ME_RX.test(n); u.nightWord = NIGHT_WORD_RX.test(n);
+    /* Le vécu (15 déc.) : lu hors des noms de fiche (un spot nommé « … Bar » ne demande pas un bar). */
+    { const nv = ((g.spots.length && typeof g.rest === 'string' ? g.rest : n) + ' ' + hiddenW.join(' ')).replace(/\s+/g, ' ').trim(); u.vecus = VECU_RX.filter(([, rx]) => rx.test(nv)).map(([id]) => id); }
     u.fitQ = FIT_Q_RX.test(n); u.myLevel = MY_LEVEL_RX.test(n);
     u.about = ABOUT_RX.test(n); u.good = GOOD_RX.test(n);
     u.myTrips = MY_TRIPS_RX.test(n) && !u.hasGeo;
@@ -2801,7 +2882,7 @@
     const today = () => (env.now ? env.now() : new Date());
     const memo = {};
     let ctx = fresh();
-    function fresh() { return { cmp: null, turn: 0, intent: null, spot: null, country: null, place: null, world: null, group: null, month: null, months: null, act: null, level: null, family: false, warm: false, cheap: false, days: null, amount: null, list: [], pager: null, more: null, offer: null, screenKey: null, animal: null, ask: null, minSea: null, sort: null, told: new Set(), lastWhere: null, lastSig: null, topic: null, sujet: null, tag: null, sea: false, calm: false, prudent: false, prudentAsk: false }; }
+    function fresh() { return { cmp: null, turn: 0, intent: null, spot: null, country: null, place: null, world: null, group: null, month: null, months: null, act: null, level: null, family: false, warm: false, cheap: false, days: null, amount: null, list: [], pager: null, more: null, offer: null, screenKey: null, animal: null, ask: null, minSea: null, sort: null, told: new Set(), lastWhere: null, lastSig: null, topic: null, sujet: null, tag: null, sea: false, calm: false, prudent: false, prudentAsk: false, vecu: null }; }
 
     /* Phrase : gabarit traduit, valeurs échappées, *…* en gras. html=false : texte brut (libellés). */
     function fmt(key, args, html) {
@@ -2967,7 +3048,7 @@
 
     /* Critères d’une recherche, pour reconnaître la même question posée deux fois. */
     const whereKey = q => JSON.stringify([q.act || null, q.level || null, !!q.family, q.month != null ? q.month : null, q.months || null, !!q.warm, q.minSea != null ? q.minSea : null, !!q.cheap, q.sort || null,
-      q.animal ? q.animal.pattern : null, q.place ? q.place.key : null, q.country || null, q.group || null, q.world || null, q.tag || null, !!q.sea, !!q.calm, !!q.notDive]);
+      q.animal ? q.animal.pattern : null, q.place ? q.place.key : null, q.country || null, q.group || null, q.world || null, q.tag || null, !!q.sea, !!q.calm, !!q.notDive, (q.notActs || []).join('+'), q.bothActs ? (q.acts || []).join('+') : '']);
     /* Sports pratiqués sur un ensemble de spots, du plus fréquent au plus rare. */
     function sportsIn(list) {
       const count = {}; for (const s of list) for (const a of sportsOf(s)) count[a] = (count[a] || 0) + 1;
@@ -2986,12 +3067,19 @@
       const level = q.family ? 'debutant' : q.level;
       if (!q.act && act && g.label && !g.list.some(s => sportsOf(s).includes(act) && (calmOnly ? calmFit(s) : s.level === 'debutant' && !(gaugeOf(s) && gaugeOf(s).n >= 3)))) act = null;
       const tagged = s => !q.tag || TXT[q.tag].test(norm([s.name, s.desc, s.tip].concat(dangerLines(s)).join(' ')));
-      const fits = s => tagged(s) && !(q.sea && env.inland && env.inland(s)) && !(q.notDive && !sportsOf(s).some(a => a !== 'plongee'));
+      /* Un sport écarté (« sans surf ») : ni les spots dont c’est le premier sport, ni ceux qui n’offrent que lui. */
+      const notActs = q.act ? [] : (q.notActs || []).filter(a => a !== 'plongee' && a !== act);
+      const fits = s => tagged(s) && !(q.sea && env.inland && env.inland(s)) && !(q.notDive && !sportsOf(s).some(a => a !== 'plongee'))
+        && !(notActs.length && (notActs.includes(sportsOf(s)[0]) || !sportsOf(s).some(a => !notActs.includes(a))));
+      /* Deux sports demandés ensemble : les spots qui offrent les deux ; s’il n’y en a pas, c’est dit, et le premier sport reste. */
+      const both = q.bothActs && !q.animal && (q.acts || []).length === 2 && q.acts.includes(act) && q.acts.every(a => SPORT_LABEL[a]) ? q.acts : null;
+      const bothOk = !!both && g.list.some(s => both.every(a => sportsOf(s).includes(a)) && fits(s));
       const crit = [], critNoMonth = [];
       const add = (t, isMonth) => { crit.push(t); if (!isMonth) critNoMonth.push(t); };
       if (q.animal) add(tr(q.animal.label));
       if (q.tag === 'wreck') add(txt('Épaves'));
-      if (act) add(sportLabel(act));
+      if (bothOk) add(both.map((a, i) => (i ? low(sportLabel(a)) : sportLabel(a))).join(' + ')); else if (act) add(sportLabel(act));
+      for (const a of notActs) add(txt('sans {0}', low(sportLabel(a))));
       if (q.family) add(txt('en famille')); else if (level) add(low(levelLabel(level))); else if (calmOnly) add(txt('eau calme')); else if (q.mixed) add(txt('niveaux mélangés'));
       if (month != null) add(q.months ? period(SDM ? SDM.ranges(q.months) : [], false) : monthName(month), true);
       if (q.minSea != null) add(txt('eau autour de {0}', temp(q.minSea))); else if (q.warm) add(txt('eau chaude'));
@@ -3001,7 +3089,7 @@
       if (g.label) add(g.label);
       const critText = cap(crit.join(', '));
       /* Les filtres, un à un : si rien ne reste, on sait lequel a tout écarté et on dit ce qui existe. */
-      const withAct = g.list.filter(s => (!act || sportsOf(s).includes(act)) && (!q.animal || animalHit(s, q.animal)) && fits(s));
+      const withAct = g.list.filter(s => (!act || (bothOk ? both.every(a => sportsOf(s).includes(a)) : sportsOf(s).includes(act))) && (!q.animal || animalHit(s, q.animal)) && fits(s));
       let pool = withAct;
       if (level) pool = pool.filter(s => s.level === level && !(level === 'debutant' && gaugeOf(s) && gaugeOf(s).n >= 3));
       if (q.family) pool = pool.filter(s => { const gg = gaugeOf(s); return !gg || gg.n <= 2; });
@@ -3053,7 +3141,7 @@
       let order = ranked(pool, { act, level: level || q.level }, mref);
       if (level == null && u.level && env.rank && env.rank.explain) order = order.filter(s => env.rank.explain(s, rankCtx({ act }, mref)).tier !== 0);
       if (month != null && seasonLine.size) order = order.slice().sort((a, b) => (seasonLine.get(b.id).L - seasonLine.get(a.id).L));
-      if (!act && !q.animal && u.sport && SPORT_LABEL[u.sport]) order = order.filter(s => sportsOf(s).includes(u.sport)).concat(order.filter(s => !sportsOf(s).includes(u.sport)));
+      if (!act && !q.animal && u.sport && SPORT_LABEL[u.sport] && !notActs.includes(u.sport)) order = order.filter(s => sportsOf(s).includes(u.sport)).concat(order.filter(s => !sportsOf(s).includes(u.sport)));
       if ((q.animal || q.tag) && !act) { const under = s => sportsOf(s).some(a => a === 'snorkeling' || (a === 'plongee' && !q.notDive)); order = order.filter(under).concat(order.filter(s => !under(s))); }
       if (q.tag === 'wreck') { const named = s => /\b(epaves?|wrecks?|pecios?|ss|rms|usat|uss|hms)\b/.test(norm(s.name)); order = order.filter(named).concat(order.filter(s => !named(s))); }
       if (q.cheap && env.budget) order = order.map(s => ({ s, b: env.budget(s, mref + 1) })).filter(o => o.b).sort((a, b) => a.b.lo - b.b.lo).map(o => o.s);
@@ -3078,6 +3166,7 @@
       if (q.animal) order = order.filter(s => animalOwn(s, q.animal)).concat(order.filter(s => !animalOwn(s, q.animal)));
       const n = order.length, offset = opts.offset && opts.offset < n ? opts.offset : 0, page = order.slice(offset, offset + 3);
       const ans = { intent: 'where', text: [], cards: [], actions: [], chips: [], key: whereKey(q), offset, total: n };
+      if (both && !bothOk && !offset) ans.text.push(say('Aucun spot du catalogue n’offre à la fois {0} et {1} ici. Je garde {2}.', low(sportLabel(both[0])), low(sportLabel(both[1])), low(sportLabel(act))));
       if (q.cheap && env.budgetReady && !env.budgetReady()) ans.needs = ['budget'];
       if (month != null && act && !climate()) ans.needs = (ans.needs || []).concat('climate');
       if ((month != null || minSea != null) && !lite()) ans.needs = (ans.needs || []).concat('lite');
@@ -3127,7 +3216,7 @@
       else if (n === 1) ans.text.push(say('*{0}* : un seul spot correspond. Le voilà.', critText));
       else if (n === 2) ans.text.push(say('*{0}* : deux spots correspondent. Les voilà.', critText));
       else if (n === 3) ans.text.push(say('*{0}* : trois spots correspondent. Les voilà.', critText));
-      else ans.text.push(say(vary('where-n', ['*{0}* : {1} spots correspondent. Voilà mes trois préférés.', '*{0}* : j’ai {1} spots en tête. En voici trois.', '*{0}* : {1} spots dans le catalogue. Commence par ces trois-là.']), critText, n));
+      else ans.text.push(say(vary('where-n', ['*{0}* : {1} spots correspondent. En voici trois pour commencer.', '*{0}* : j’ai {1} spots en tête. En voici trois.', '*{0}* : {1} spots dans le catalogue. Commence par ces trois-là.']), critText, n));
       for (const s of page) {
         const lines = [];
         if (q.animal) { const hit = animalHit(s, q.animal); if (hit) lines.push(animalOwn(s, q.animal) ? txt('Sur sa fiche : {0}', tr(q.animal.label)) : txt('Dans la zone : {0}', hit)); }
@@ -3150,7 +3239,7 @@
         const sea = seaOf(s, mref);
         if (sea != null && (month != null || minSea != null) && fallback !== 'season') lines.push(txt('Eau {0} en moyenne', temp(sea)));
         if (q.cheap && env.budget) { const b = env.budget(s, mref + 1); if (b) lines.push(txt('Dès {0} € la nuit', b.lo)); }
-        ans.cards.push(card(s, lines, act));
+        ans.cards.push(card(s, lines, act || (notActs.length ? sportsOf(s).find(a => !notActs.includes(a)) : null)));
       }
       ans.after = [];
       /* Critères que le catalogue ne sait pas trier : la distance, le plan d’eau plat. */
@@ -3168,7 +3257,7 @@
       if (q.cheap && env.budget && page[0]) {
         const b = env.budget(page[0], mref + 1), nights = q.days ? Math.max(1, q.days - 1) : 0;
         if (b && nights > 1) {
-          ans.after.push(say('Pour {0} nuits à *{1}* : environ {2} à {3} €, hébergement seul.', nights, shortName(page[0]), b.lo * nights, b.hi * nights));
+          ans.after.push(say('Pour {0} nuits à *{1}* : environ {2} à {3} €, hébergement seul.', nights, shortName(page[0]), b.lo * nights, b.hi * nights) + (n > 1 ? ' ' + say('Je compte sur le spot le moins cher de la liste.') : ''));
           if (q.amount) ans.after.push(q.amount >= b.hi * nights ? say('Ça tient dans tes {0} €, sans le vol ni le reste.', q.amount) : q.amount >= b.lo * nights ? say('Ça peut tenir dans tes {0} €, sans le vol ni le reste.', q.amount) : say('C’est au-dessus de tes {0} €, sans même compter le vol.', q.amount));
         } else if (b && q.amount && b.hi > 0) ans.after.push(say('Avec {0} €, ça paie {1} à {2} nuits, hébergement seul.', q.amount, Math.floor(q.amount / b.hi), Math.floor(q.amount / b.lo)));
         if (b && q.party) ans.after.push(partyLine(q.party, b));
@@ -3193,7 +3282,7 @@
       else if (n < 3) ans.chips.push(chip('Tous les niveaux', { intent: 'where', level: null, family: false }));
       if (g.label) ans.chips.push(chip('Partout dans le monde', { intent: 'where', anywhere: true }));
       else if (!q.warm && q.minSea == null) ans.chips.push(chip('Eau chaude', { intent: 'where', warm: true }));
-      if (!act) ans.chips.push(chip('Pour le surf', { intent: 'where', act: 'surf' }));
+      if (!act && !notActs.includes('surf')) ans.chips.push(chip('Pour le surf', { intent: 'where', act: 'surf' }));
       ans.list = page.map(s => s.id);
       ans.pager = offset + 3 < n ? () => A.where(q, { offset: offset + 3 }) : null;
       return ans;
@@ -3358,7 +3447,17 @@
       }
       delete ans.needs;
       if (q.world) ans.text.push(say('C’est trop vaste pour une seule saison. Dis-moi un pays ou un spot.'));
-      else ans.text.push(say(vary('when-ask', ['Quand partir, ça dépend du lieu. Dis-moi un spot ou un pays.', 'Pour quel spot ou quel pays ? Je te donne ses meilleurs mois.'])));
+      else {
+        /* Une liste vient d’être montrée : les spots en cartes, et « lequel ? ». */
+        const many = manyOf();
+        if (many.length >= 2) {
+          ans.text.push(say('Quand partir, ça dépend du lieu.') + ' ' + say('Lequel de ces spots t’intéresse ?'));
+          ans.cards = many.map(s => card(s, [])); ans.list = many.map(s => s.id); ans.ask = 'when';
+          ans.chips = many.map(s => chip('{0}', { intent: 'when', spot: s.id }, shortName(s)));
+          return ans;
+        }
+        ans.text.push(say(vary('when-ask', ['Quand partir, ça dépend du lieu. Dis-moi un spot ou un pays.', 'Pour quel spot ou quel pays ? Je te donne ses meilleurs mois.'])));
+      }
       ans.chips = askChips('when', false, q);
       return ans;
     };
@@ -3438,7 +3537,8 @@
             const air = range(base, 1), rain = range(base, 3);
             if (sea || air || rain) {
               ans.text.push(say('*{0}* {1}, en moyenne :', g.label, inMonth(m0)));
-              const span = (r, f) => (r.lo === r.hi ? f(r.lo) : txt('{0} à {1}', f(r.lo), f(r.hi)));
+              /* Le mot de liaison suit la langue sans passer par une clé « {0} à {1} », trop générale (tests/voyages-v2.test.js). */
+              const span = (r, f) => (r.lo === r.hi ? f(r.lo) : f(r.lo) + ({ en: ' to ', es: ' a ' }[lang()] || ' à ') + f(r.hi));
               if (sea) ans.facts.push({ k: txt('Eau'), v: span(sea, temp) });
               if (air) ans.facts.push({ k: txt('Air'), v: txt('{0} au plus chaud', span(air, temp)) });
               if (rain) ans.facts.push({ k: txt('Pluie'), v: txt('{0} jours dans le mois', span(rain, x => String(Math.round(x)))) });
@@ -3911,6 +4011,29 @@
       /* Le sport demandé n’est pas sur la fiche (« se baigner à Nazaré ») : non, et pourquoi. */
       const noAct = q.act && SPORT_LABEL[q.act] && !sportsOf(s).includes(q.act) ? q.act : null;
       const strict = q.family || q.senior;
+      /* Audit du 15 déc. : « Peut-on se baigner à Nazaré ? », « Peut-on plonger à Hossegor ? », sans niveau dit : non, pourquoi, et
+         les spots du même pays qui offrent ce sport, du plus proche au plus lointain (la baignade, au danger estimé de 2 au plus). */
+      if (!lvl && noAct) {
+        const known0 = s.level && s.level !== 'variable';
+        const facts0 = known0 ? (g ? say('*{0}* : spot classé {1}, danger estimé {2} sur 4.', name, low(levelLabel(s.level)), g.n) : say('*{0}* : spot classé {1}, danger non évalué.', name, low(levelLabel(s.level))))
+          : (g ? say('*{0}* : niveau à évaluer sur place, danger estimé {1} sur 4.', name, g.n) : say('*{0}* : niveau à évaluer sur place, danger non évalué.', name));
+        ans.text.push([say('Non.'), facts0, say('*{0}* n’est pas un spot de {1}.', name, low(sportLabel(noAct)))].join(' '));
+        const lines0 = dangerLines(s);
+        if (lines0.length) { ans.text.push(say('La fiche dit :')); for (const line of lines0.slice(0, 2)) ans.facts.push({ k: '', v: tr(line) }); }
+        const here = s.coords && Number.isFinite(s.coords.lat) ? s.coords : null, far = x => (here && x.coords && Number.isFinite(x.coords.lat) ? kmBetween(here.lat, here.lon, x.coords.lat, x.coords.lon) : 99999);
+        const calmOnly = noAct === 'baignade' || noAct === 'snorkeling';
+        const alt = idx.spots.filter(x => x.id !== s.id && x.country === s.country && sportsOf(x).includes(noAct) && (!calmOnly || (gaugeOf(x) || { n: 9 }).n <= 2)).sort((a, b) => far(a) - far(b)).slice(0, 3);
+        if (alt.length) {
+          ans.after.push(say('Dans le même pays, des spots de {0} :', low(sportLabel(noAct))));
+          ans.cards = alt.map(x => card(x, [gaugeOf(x) ? txt('Danger estimé : {0} sur 4, estimation Ocean Buddy', gaugeOf(x).n) : txt('Danger non évalué')], noAct));
+          ans.list = alt.map(x => x.id);
+        }
+        ans.note = txt(SAFE_NOTE);
+        ans.actions.push(tab(s, 'securite', 'Voir la sécurité du spot'));
+        ans.chips.push(chip('Quoi surveiller ?', { intent: 'safety', spot: s.id }), chip('Quand y aller ?', { intent: 'when', spot: s.id }));
+        ans.told = s.id;
+        return ans;
+      }
       if (!lvl) {
         ans.text.push(say('Ça dépend de ton niveau. Tu es plutôt débutant, intermédiaire ou expert ?'));
         ans.chips = ['debutant', 'intermediaire', 'expert'].map(l => chip('{0}', { intent: 'fit', level: l, spot: s.id }, levelLabel(l)));
@@ -4094,7 +4217,7 @@
           /* La durée demandée, comptée sur le premier spot proposé ; à plusieurs, le repère reste celui d’une personne. */
           const first = spotOf(w.cards[0].id), b = first && env.budget ? env.budget(first, m) : null;
           w.after = [];
-          if (b && q.days) { const nights = Math.max(1, q.days - 1); w.after.push(nights === 1 ? say('Pour une nuit à *{0}* : environ {1} à {2} €, hébergement seul.', shortName(first), b.lo, b.hi) : say('Pour {0} nuits à *{1}* : environ {2} à {3} €, hébergement seul.', nights, shortName(first), b.lo * nights, b.hi * nights)); }
+          if (b && q.days) { const nights = Math.max(1, q.days - 1); w.after.push(nights === 1 ? say('Pour une nuit à *{0}* : environ {1} à {2} €, hébergement seul.', shortName(first), b.lo, b.hi) : say('Pour {0} nuits à *{1}* : environ {2} à {3} €, hébergement seul.', nights, shortName(first), b.lo * nights, b.hi * nights)); if ((w.cards || []).length > 1) w.after.push(say('Je compte sur le spot le moins cher de la liste.')); }
           if (b && q.party) w.after.push(partyLine(q.party, b));
           w.note = txt('C’est un repère d’Ocean Buddy pour l’hébergement le moins cher, pas un prix en direct.');
           w.chips = (w.pager ? [chip('D’autres idées', { intent: 'others' })] : []).concat([chip('Sa meilleure saison', { intent: 'when' })], q.country ? [chip('Infos pratiques', { intent: 'practical' })] : []);
@@ -4186,6 +4309,27 @@
       const ans = { intent: 'fauna', text: [], facts: [], actions: [], chips: [] };
       const s = q.spot ? spotOf(q.spot) : null;
       if (!s) {
+        /* Audit du 15 déc. : « Quels animaux voit-on aux Galápagos ? » : les animaux de la zone Nature des spots du lieu (celle de tous
+           ses spots, sinon la plus fréquente, en le disant), puis ses spots en cartes. Rien n’est ajouté aux données de l’onglet Nature. */
+        if (!q.animal && (q.country || q.place || q.group) && env.zone) {
+          const g = geoFilter(q), zs = new Map();
+          for (const x of g.list) { const z = env.zone(x); if (z && Array.isArray(z.sp) && z.sp.length) { const e = zs.get(z.l) || { z, n: 0 }; e.n++; zs.set(z.l, e); } }
+          const top = [...zs.values()].sort((a, b) => b.n - a.n)[0];
+          if (top && g.label) {
+            const z = top.z, w = A.where(Object.assign({}, q, { month: null, months: null }));
+            ans.text.push((zs.size === 1 ? say('*{0}* : mes fiches y citent la zone « {1} ».', g.label, tr(z.l))
+              : say('*{0}* : mes fiches y citent surtout la zone « {1} ».', g.label, tr(z.l))) + ' ' + esc(tr(z.s)));
+            const pick = z.sp.filter(x => x[3] === '*').slice(0, 3).concat(z.sp.filter(x => x[3] === '!').slice(0, 1));
+            for (const x of (pick.length ? pick : z.sp.slice(0, 4))) ans.facts.push({ k: tr(x[0]), v: tr(x[4]) });
+            ans.after = [say('La faune se regarde spot par spot : l’onglet Nature de chaque fiche montre ce qui a été observé autour.')];
+            if (q.month != null && !q.now) ans.after.push(say('L’app n’indique pas à quelle période on les observe : renseigne-toi auprès des sorties en mer sur place.'));
+            ans.cards = (w.cards || []).map(c => Object.assign({}, c, { lines: [] })); ans.list = (w.list || []).slice();
+            ans.note = txt('Observe à distance, sans toucher ni nourrir.');
+            ans.chips = ans.list.map(spotOf).filter(Boolean).slice(0, 3).map(x => chip('{0}', { intent: 'fauna', spot: x.id }, shortName(x)));
+            if (q.country) ans.actions.push(guideBtn(q.country));
+            return ans;
+          }
+        }
         if (q.animal || q.country || q.place || q.group || q.world) { const w = A.where(q); if (w.cards.length || q.animal) { w.intent = 'fauna'; return w; } }
         ans.text.push(say('La faune se regarde spot par spot. Dis-moi lequel, ou demande-moi où voir des tortues, des dauphins ou des raies manta.'));
         ans.chips = [chip('Où voir des tortues ?', { intent: 'where', animal: { pattern: 'tortue', label: 'Tortues' } }), chip('Où voir des dauphins ?', { intent: 'where', animal: { pattern: 'dauphin', label: 'Dauphins' } })];
@@ -4218,6 +4362,136 @@
       ans.chips.push(chip('Quoi surveiller ?', { intent: 'safety' }), chip('Quand y aller ?', { intent: 'when' }));
       return ans;
     };
+
+    /* ---------- Le vécu (15 déc., « remettre l’humain au centre ») ----------
+       Une bonne table, où dormir, les pièges, l’ambiance et les locaux, « ça vaut le coup ? », les coins cachés, les sorties :
+       « ce que ton agent ne pourra pas te dire, ceux qui y étaient le savent ». Poulpy le dit d’abord, en une phrase ; puis il
+       donne ce que la fiche sait vraiment sur ce sujet, jamais rien d’inventé : les dangers côté eau (pièges), ce que la page
+       « Le coin » propose à goûter (manger), la coutume du coin et le bon geste (ambiance), l’adéquation (ça vaut le coup).
+       Dormir, sortir, les coins cachés : rien à ajouter, la phrase et la carte du spot suffisent. Le bouton ouvre la page
+       « Le coin » de la fiche ; quand la communauté sera ouverte (env.gens, éteint par défaut), il devient « Demande à ceux
+       qui y étaient ». La culture du coin vient d’env.coin (faits de la zone, plat et bon geste du carnet, spot-guide.js). */
+    const VECU_LEAD = {
+      general: 'Ça, ceux qui y sont allés le savent mieux que moi : je ne connais que ce qui est sur les fiches.',
+      food: 'Les bonnes tables, ceux qui y sont allés les connaissent mieux que moi : je ne connais que ce qui est sur les fiches.',
+      sleep: 'Où bien dormir, ceux qui y sont allés le savent mieux que moi : je ne connais que ce qui est sur les fiches.',
+      traps: 'Les pièges à touristes, ceux qui y sont allés les connaissent mieux que moi : je ne connais que ce qui est sur les fiches.',
+      vibe: 'L’ambiance et l’accueil des locaux, ceux qui y sont allés les connaissent mieux que moi : je ne connais que ce qui est sur les fiches.',
+      worth: 'Si ça vaut le coup, ceux qui y sont allés te le diront mieux que moi : je ne connais que ce qui est sur les fiches.',
+      secret: 'Les coins cachés, ceux qui y sont allés les connaissent mieux que moi : je ne connais que ce qui est sur les fiches.',
+      night: 'Les sorties du soir, ceux qui y sont allés les connaissent mieux que moi : je ne connais que ce qui est sur les fiches.'
+    };
+    /* Un seul sujet : sa phrase ; plusieurs : la phrase générale. */
+    const vecuLead = topics => { const t = (topics || []).filter(x => VECU_LEAD[x] && x !== 'general'); return say(t.length === 1 ? VECU_LEAD[t[0]] : VECU_LEAD.general); };
+    const coinOf = s => { try { return (s && env.coin && env.coin(s)) || null; } catch (e) { return null; } };
+    const gensOpen = () => { try { return typeof env.gens === 'function' ? env.gens() === true : env.gens === true; } catch (e) { return false; } };
+    const coinBtn = s => (gensOpen() ? { label: txt('Demande à ceux qui y étaient'), do: 'tab', id: s.id, tab: 'infos' } : tab(s, 'infos', 'Voir l’onglet Le coin'));
+    const zoneFacts = (c, kind) => (c && c.zone && Array.isArray(c.zone.facts) ? c.zone.facts.filter(f => Array.isArray(f) && f[0] === kind && f[1]) : []);
+    /* Manger : les faits « À goûter » de la zone (page « Le coin ») ; sans eux, le plat du carnet, comme la page. */
+    function vecuFood(c, ce) {
+      const gout = zoneFacts(c, 'gout');
+      if (gout.length) return gout.slice(0, 2).map(f => say('À goûter : *{0}*.', f[1]) + (f[2] ? ' ' + esc(f[2]) : ''));
+      const food = (c && Array.isArray(c.food) && c.food[0] ? c.food : null) || (ce && Array.isArray(ce.food) && ce.food[0] ? ce.food : null);
+      return food ? [say('À goûter : *{0}*.', food[0]) + (food[1] ? ' ' + esc(food[1]) : '')] : [];
+    }
+    /* Ambiance : la coutume de la zone, puis le bon geste (celui du spot, sinon celui du pays). */
+    function vecuVibe(c, ce) {
+      const out = zoneFacts(c, 'coutume').slice(0, 1).map(f => say('La coutume du coin : *{0}*.', f[1]) + (f[2] ? ' ' + esc(f[2]) : ''));
+      const respect = (c && typeof c.respect === 'string' && c.respect.trim()) || (ce && typeof ce.respect === 'string' && ce.respect.trim()) || '';
+      if (respect) out.push(say('Le bon geste : {0}', respect));
+      return out;
+    }
+    /* Ça vaut le coup : l’adéquation (niveau, danger), et la meilleure période du sport. */
+    function vecuWorth(q, s) {
+      const u = user(), lvl = q.family ? 'debutant' : q.level || (q.senior ? 'debutant' : u.level) || null, name = shortName(s), g = gaugeOf(s);
+      const acts = sportsOf(s), act = q.act && acts.includes(q.act) ? q.act : acts[0], noAct = q.act && SPORT_LABEL[q.act] && !acts.includes(q.act);
+      const yr = act ? yearOf(s, act) : null;
+      const season = yr && !yr.unseen && yr.ranges && yr.ranges.length ? (yr.months.length === 12 ? say('*{0}* ({1}) : nos moyennes donnent le même niveau toute l’année.', name, low(sportLabel(act))) : say('*{0}* ({1}) : la meilleure période, c’est {2}.', name, low(sportLabel(act)), bestText(yr))) : '';
+      if (lvl || noAct) {
+        const f = A.fit(q);
+        if (season && !noAct) f.text.splice(1, 0, season);
+        return f;
+      }
+      const known = s.level && s.level !== 'variable';
+      const facts = known ? (g ? say('*{0}* : spot classé {1}, danger estimé {2} sur 4.', name, low(levelLabel(s.level)), g.n) : say('*{0}* : spot classé {1}, danger non évalué.', name, low(levelLabel(s.level))))
+        : (g ? say('*{0}* : niveau à évaluer sur place, danger estimé {1} sur 4.', name, g.n) : say('*{0}* : niveau à évaluer sur place, danger non évalué.', name));
+      const ans = { intent: 'fit', text: [[facts, season].filter(Boolean).join(' ')], facts: [], after: [say('Ça dépend de ton niveau. Tu es plutôt débutant, intermédiaire ou expert ?')], cards: [], actions: [tab(s, 'securite', 'Voir la sécurité du spot')], chips: [] };
+      const lines = dangerLines(s);
+      if (lines.length) { ans.text.push(say('La fiche dit :')); for (const line of lines.slice(0, 2)) ans.facts.push({ k: '', v: tr(line) }); }
+      ans.chips = ['debutant', 'intermediaire', 'expert'].map(l => chip('{0}', { intent: 'fit', level: l, spot: s.id }, levelLabel(l)));
+      ans.note = txt(SAFE_NOTE);
+      return ans;
+    }
+    A.vecu = function (q) {
+      const topics = (q.vecu && q.vecu.length ? q.vecu : ['general']).filter(t => VECU_LEAD[t]);
+      const ans = { intent: 'vecu', text: [vecuLead(topics)], facts: [], after: [], cards: [], actions: [], chips: [] };
+      const s = q.spot ? spotOf(q.spot) : null;
+      /* Les faits du coin et le carnet, puis le guide des pays (plat et bon geste du pays, quand le spot n’en a pas). */
+      try { if (env.coinReady && !env.coinReady(s)) ans.needs = ['coin']; } catch (e) { /* rien à charger */ }
+      const cult = env.cultures ? env.cultures() : null;
+      if (!cult && env.cultures) ans.needs = (ans.needs || []).concat('cultures');
+      if (!s) return vecuArea(q, topics, ans, cult);
+      const c = coinOf(s), ce = cult && cult[s.country], name = shortName(s);
+      if (topics.includes('food')) ans.text.push(...vecuFood(c, ce));
+      if (topics.includes('vibe')) ans.text.push(...vecuVibe(c, ce));
+      if (topics.includes('worth')) {
+        /* L’adéquation, telle que la donne la question « ce spot est-il pour moi ? », sous la phrase honnête. */
+        const f = vecuWorth(q, s);
+        ans.text = ans.text.concat(f.text); ans.facts = f.facts || []; ans.after = f.after || []; ans.cards = f.cards || []; ans.list = f.list; ans.note = f.note || '';
+        ans.actions = [coinBtn(s)].concat((f.actions || []).filter(a => !(a.do === 'tab' && a.tab === 'infos')));
+        ans.chips = f.chips || [];
+        if (!ans.cards.length) ans.cards = [card(s, [])];
+        return ans;
+      }
+      /* Les pièges : ce que la fiche signale côté eau, en dernier (ses lignes se lisent sous la phrase). */
+      if (topics.includes('traps')) {
+        const lines = dangerLines(s);
+        if (lines.length) { ans.text.push(say('Côté eau, la fiche signale :')); for (const l of lines.slice(0, 3)) ans.facts.push({ k: '', v: tr(l) }); ans.note = txt(SAFE_NOTE); }
+      }
+      ans.cards = [card(s, [])];
+      ans.actions.push(coinBtn(s));
+      if (topics.includes('traps')) ans.actions.push(tab(s, 'securite', 'Voir la sécurité du spot'));
+      const first = topics[0];
+      ans.chips = first === 'sleep' ? [chip('Prix de la nuit : {0}', { intent: 'budget', spot: s.id }, name), chip('Quand y aller ?', { intent: 'when', spot: s.id })]
+        : first === 'traps' ? [chip('Numéros d’urgence', { intent: 'emergency', spot: s.id }), chip('Les conditions du jour', { intent: 'conditions', spot: s.id })]
+          : first === 'food' || first === 'vibe' ? [chip('Dire bonjour', { intent: 'culture', spot: s.id }), chip('Quand y aller ?', { intent: 'when', spot: s.id })]
+            : [chip('Quand y aller ?', { intent: 'when', spot: s.id }), chip('Quoi surveiller ?', { intent: 'safety', spot: s.id })];
+      return ans;
+    };
+    /* Sans spot : un pays, une région ou un lieu à plusieurs spots. Ce que leurs fiches en disent (les dangers côté eau des spots
+       les plus exposés, le plat et le bon geste du pays, ou de la zone quand tous ses spots en sont), puis le choix d’un spot. */
+    function vecuArea(q, topics, ans, cult) {
+      if (!hasGeo(q)) {
+        ans.text.push(say('Dis-moi un spot : je te dis ce que sa fiche en sait.'));
+        ans.chips = askChips('vecu', false, q).map(x => Object.assign({}, x, { act: Object.assign({}, x.act, { vecu: topics }) }));
+        return ans;
+      }
+      const g = geoFilter(q), list = g.list;
+      if (!list.length) return A.unknown(q);
+      if (list.length === 1) return A.vecu(Object.assign({}, q, { spot: list[0].id, place: null, country: null, group: null, world: null }));
+      const c = countryOf(q), ce = c && cult ? cult[c] : null;
+      /* La zone de la page « Le coin », seulement quand tous les spots du lieu en sont (Taghazout et Anchor Point). */
+      const coins = list.map(coinOf), names = new Set(coins.map(x => (x && x.zone ? x.zone.name : null)));
+      const zone = names.size === 1 && !names.has(null) ? coins[0] : null;
+      /* Seuls les faits de la zone valent pour tout le lieu ; le plat et le bon geste du carnet sont ceux d’un spot : ceux du pays. */
+      const shared = zone ? { zone: zone.zone } : null;
+      if (topics.includes('food')) ans.text.push(...vecuFood(shared, ce));
+      if (topics.includes('vibe')) ans.text.push(...vecuVibe(shared, ce));
+      let worst = [];
+      if (topics.includes('traps')) {
+        worst = list.filter(x => gaugeOf(x) && dangerLines(x).length).sort((a, b) => gaugeOf(b).n - gaugeOf(a).n).slice(0, 3);
+        if (worst.length) { ans.text.push(say('Côté eau, les fiches signalent par exemple :')); for (const x of worst) ans.facts.push({ k: shortName(x), v: tr(topLine(x)) }); ans.note = txt(SAFE_NOTE); }
+      }
+      const pool = worst.length ? worst : ranked(list, { act: q.act || null }, today().getMonth());
+      const pick = (pool.length ? pool : list).slice(0, 3);
+      ans.after.push(say('Lequel de ces spots t’intéresse ?'));
+      ans.cards = pick.map(x => card(x, [])); ans.list = pick.map(x => x.id); ans.ask = 'vecu';
+      ans.chips = pick.map(x => chip('{0}', { intent: 'vecu', vecu: topics, spot: x.id }, shortName(x)));
+      /* Tous ces spots partagent la même page « Le coin » (Taghazout et Anchor Point) : elle s’ouvre aussi d’ici. */
+      if (zone) ans.actions.push(coinBtn(pick[0]));
+      if (c) ans.actions.push(guideBtn(c));
+      return ans;
+    }
 
     /* Matériel : repère de combinaison selon l’eau du mois, et la liste « Avant de partir » de la fiche. */
     A.gear = function (q) {
@@ -4277,10 +4551,12 @@
     A.compare = function (q) {
       const ans = { intent: 'compare', text: [], cards: [], facts: [], after: [], actions: [], chips: [] };
       const pair = (q.pair || []).map(spotOf).filter(Boolean);
+      const left = q.cmpLeft || [], leftNames = left.map(x => (x.spot ? (spotOf(x.v) ? shortName(spotOf(x.v)) : null) : x.kind === 'country' ? countryName(x.v) : x.kind === 'place' ? tr(x.v.label) : null)).filter(Boolean);
       if (pair.length === 2) {
         const m = q.month != null ? q.month : today().getMonth(), names = pair.map(shortName);
         if (!climate()) ans.needs = ['climate'];
         ans.text.push(say(vary('compare', ['*{0}* ou *{1}* ? Voilà ce que disent les fiches.', '*{0}* face à *{1}* : les repères des deux fiches.']), names[0], names[1]));
+        if (leftNames.length) ans.text.push(say('Je compare deux lieux à la fois : j’ai laissé *{0}* de côté.', leftNames.join(', ')));
         /* « Lequel est le plus dangereux ? » : la réponse en une phrase, puis la première ligne de danger de chacun. */
         const riskQ = RISKIEST_RX.test(q.n || '') || SAFEST_RX.test(q.n || '') || DANGER_ASK_RX.test(q.n || ''), gs = pair.map(gaugeOf);
         if (riskQ && gs[0] && gs[1]) ans.text.push(gs[0].n === gs[1].n ? say('Même jauge pour les deux : danger estimé {0} sur 4.', gs[0].n)
@@ -4305,6 +4581,7 @@
         ans.note = txt(SAFE_NOTE);
         ans.list = pair.map(s => s.id);
         ans.chips.push(chip('Le premier', { intent: 'spot', spot: pair[0].id }), chip('Le deuxième', { intent: 'spot', spot: pair[1].id }));
+        for (const x of left.filter(y => y.spot && spotOf(y.v)).slice(0, 1)) ans.chips.push(chip('{0}', { intent: 'spot', spot: x.v }, shortName(spotOf(x.v))));
         return ans;
       }
       /* Deux pays, ou une région et un pays (« Bali ou Sri Lanka ? ») : dans l’ordre de la question. Selon la question : le plus chaud
@@ -4314,11 +4591,13 @@
       if (areas) {
         if (!climate()) ans.needs = ['climate'];
         const grp = x => { const G = GROUPS.find(y => y.id === x.v); return { label: tr(G.label), list: idx.spots.filter(s => inGroup(s, G)) }; };
-        const named = areas.map(x => (x.kind === 'country' ? { label: countryName(x.v), list: idx.spots.filter(s => s.country === x.v), country: x.v } : x.kind === 'group' ? grp(x) : { label: tr(x.v.label), list: x.v.ids.map(spotOf).filter(Boolean) }));
+        const named = areas.map(x => (x.kind === 'country' ? { label: countryName(x.v), list: idx.spots.filter(s => s.country === x.v), country: x.v } : x.kind === 'group' ? grp(x)
+          : x.spot && spotOf(x.spot) ? { label: shortName(spotOf(x.spot)), list: [spotOf(x.spot)] } : { label: tr(x.v.label), list: x.v.ids.map(spotOf).filter(Boolean) }));
         const n = q.n || '', m = q.month != null ? q.month : today().getMonth();
         ans.text.push(say('*{0}* ou *{1}* ? Voilà ce que dit le catalogue.', named[0].label, named[1].label));
+        if (leftNames.length) ans.text.push(say('Je compare deux lieux à la fois : j’ai laissé *{0}* de côté.', leftNames.join(', ')));
         ans.note = txt(CLIM_NOTE);
-        ans.chips = areas.map((x, i) => (x.kind === 'country' ? chip('{0}', { intent: 'country', country: x.v }, countryName(x.v)) : x.kind === 'group' ? chip('{0}', { intent: 'when', place: { key: x.v, ids: named[i].list.map(s => s.id), label: GROUPS.find(y => y.id === x.v).label } }, named[i].label) : chip('{0}', { intent: 'when', place: x.v }, tr(x.v.label))));
+        ans.chips = areas.map((x, i) => (x.spot && spotOf(x.spot) ? chip('{0}', { intent: 'spot', spot: x.spot }, named[i].label) : x.kind === 'country' ? chip('{0}', { intent: 'country', country: x.v }, countryName(x.v)) : x.kind === 'group' ? chip('{0}', { intent: 'when', place: { key: x.v, ids: named[i].list.map(s => s.id), label: GROUPS.find(y => y.id === x.v).label } }, named[i].label) : chip('{0}', { intent: 'when', place: x.v }, tr(x.v.label))));
         /* « Lequel est le plus chaud en mai ? » : l’eau et l’air moyens du mois, sur les spots de chacun. */
         if (HOT_Q_RX.test(n)) {
           if (!lite()) ans.needs = (ans.needs || []).concat('lite');
@@ -4348,7 +4627,7 @@
           for (const a of named) {
             let top = -1;
             for (const s of a.list) {
-              const k = shortName(s) + ' (' + a.label + ')';
+              const k = shortName(s) === a.label ? a.label : shortName(s) + ' (' + a.label + ')';
               if (!sportsOf(s).includes(act)) { ans.facts.push({ k, v: txt('pas de {0}', low(sportLabel(act))) }); continue; }
               const g = gaugeOf(s), f = env.fit.fit(s.level, g ? g.n : null, lvl).kind;
               let v = (s.level && s.level !== 'variable' ? txt('classé {0}', low(levelLabel(s.level))) : txt('niveau à évaluer sur place')) + (g ? ', ' + txt('danger {0} sur 4', g.n) : '') + kv('', txt(VERDICT[f] || VERDICT.unrated));
@@ -5347,6 +5626,8 @@
     /* Quel sujet la question aborde-t-elle ? Renvoie { sujet, … } ou null. Les sujets liés à un spot ne se déclenchent que
        s’il y en a un : dans le message, par « le premier », par l’écran, ou par la conversation pour une reprise courte. */
     const EXPLAIN_RX = /\b(c est quoi|qu est ce qu\w*|ca veut dire|definition|explique\w*|what is|what s|whats|what are|what does|explain\w*|que es|que son|que significa|explica\w*)\b/;
+    /* Les spots dont on parle sans en avoir choisi un : ceux du lieu du fil, sinon la dernière liste montrée. */
+    const manyOf = () => (ctx.spot ? [] : ctx.place && ctx.place.ids && ctx.place.ids.length >= 2 ? ctx.place.ids : ctx.list || []).map(spotOf).filter(Boolean).slice(0, 4);
     function pickSujet(u, scr, changed) {
       const n = u.n, sc = u.scores || {}, strong = id => (sc[id] || 0) >= 3;
       const ordSpot = u.ord != null && !u.hasGeo && ctx.list[u.ord] ? ctx.list[u.ord] : null;
@@ -5373,6 +5654,8 @@
       if (VIEW_Q_RX.test(n) && (tSpot || u.countries.length || (!u.hasGeo && ctx.country))) return tSpot ? pin('view') : use('view');
       if (HOT_Q_RX.test(n) && !(u.countries.length >= 2) && !u.areas && !u.spots.length && (u.hasGeo || ctx.country || ctx.place || ctx.group) && (WHEN_WORD_RX.test(n) || u.month == null)) return use('warmest', { water: /\b(eau|water|agua|mer|sea|mar|ocean|oceano)\b/.test(n) });
       if (LEARN_TIME_RX.test(n)) return use('learntime');
+      /* « Où nager avec des raies manta ? » puis « en quelle saison ? » : l’animal du fil. */
+      if (!u.animal && ctx.animal && ctx.intent === 'where' && !u.hasGeo && !u.act && u.tokens.length <= 6 && WHEN_WORD_RX.test(n) && u.month == null && !u.now) u.animal = ctx.animal;
       if (u.animal && WHEN_WORD_RX.test(n) && u.month == null && !u.now && u.animal.pattern !== 'requin' && !u.hz) return use('animalwhen');
       if (SUNSCREEN_RX.test(n) || u.sunPrevent) return use('sun', { prevent: !!u.sunPrevent, kid: KID_RX.test(n) });
       if (GEAR_WORD_RX.test(n) && PLANE_RX.test(n) && CARRY_RX.test(n)) return use('gearflight');
@@ -5402,6 +5685,11 @@
       if (RENT_RX.test(n) && (GEAR_WORD_RX.test(n) || /\b(combi\w*|palmes|masques?|bouteilles?|detendeurs?|wetsuits?|fins|masks?|tanks?|neoprenos?|trajes?|aletas|botellas?)\b/.test(n))) return use('rental', { levelQ: LEVEL_Q_RX.test(n) });
       const visit = tSpot && !explain && !u.level && !u.family ? VISIT_RX.find(x => x[1].test(n)) : null;
       if (visit) return pin('visit', { kind: visit[0] });
+      /* Audit du 15 déc. : le fil porte un lieu à plusieurs spots ou une liste (« Taghazout », puis « comment y aller ? », « c’est pour
+         quel niveau ? ») : la question est gardée, et Poulpy demande lequel. */
+      const many = !tSpot && !u.hasGeo && loose && !explain && !u.level && !u.family && manyOf().length >= 2;
+      const visit2 = many ? VISIT_RX.find(x => x[1].test(n)) : null;
+      if (visit2) return use('visit', { kind: visit2[0], which: true });
       if (TRANSPORT_RX.test(n) && !u.book && !u.flight && !strong('where')) return use('transport');
       /* v19 : une école dans deux lieux comparés (« des cours de surf, Lacanau ou Biarritz ? ») : l’app ne liste pas les écoles,
          mais elle compare les deux spots ; c’est dit d’abord, puis la comparaison. */
@@ -5421,6 +5709,7 @@
       if (forecast && !other && !DEPART_RX.test(n) && !strong('where') && !strong('trip') && !strong('when') && !/\b(lire|comprendre|read|leer)\b/.test(n) && !explain && (tSpot || ctx.intent === 'conditions' || sc.conditions)) return pin('forecast');
       if (WIND_WORD_RX.test(n) && tSpot && !explain && !u.now && (!strong('when') || /\b(combien|how much|how strong|cuanto|moyenne|average|media)\b/.test(n)) && !strong('where')) return pin('wind', { side: /\b(offshore|onshore|side ?shore|terral)\b/.test(n) });
       if (LEVEL_Q_RX.test(n) && tSpot && !u.level && !u.family) return pin('level');
+      if (LEVEL_Q_RX.test(n) && many) return use('level', { which: true });
       if (DEPTH_Q_RX.test(n) && tSpot && !explain) return pin('depth');
       if (APNEA_RX.test(n)) return use('apnea');
       if (u.acts.includes('snorkeling') && u.acts.includes('plongee') && DIFF_RX.test(n) && !u.hasGeo) return use('diff');
@@ -5603,7 +5892,8 @@
         const float = FLOAT_RX.test(u.n);
         q.intent = 'care'; q.care = { noSwim: u.noSwim, mustSwim: u.mustSwim, fear: u.fear && !u.noSwim, kid: KID_RX.test(u.n), float, floatOnly: float && !u.noSwim && !u.mustSwim && !u.fear };
       }
-      if (fromChip && opts.act.sujet) { q.sujet = opts.act.sujet; if (opts.act.hz) q.hz = opts.act.hz; }
+      if (fromChip && opts.act.sujet) { q.sujet = opts.act.sujet; if (opts.act.hz) q.hz = opts.act.hz; if (opts.act.kind) q.kind = opts.act.kind; }
+      if (fromChip && Array.isArray(opts.act.vecu)) q.vecu = opts.act.vecu.slice();
       /* v19 : juste après le repli prudent, « c’est moi », « moi », « oui », « it’s me », « soy yo » : la réponse de détresse. */
       if (!fromChip && ctx.prudent && !q.urgent && !['emergency', 'medical', 'risk', 'care'].includes(q.intent) && (SELF_ANSWER_RX.test(u.n) || u.yes)) { q.intent = 'distress'; q.urgent = true; }
       else if (!fromChip && ctx.prudentAsk && !q.urgent && u.countries.length === 1 && u.tokens.length <= 3 && u.month == null && !u.act) { q.intent = 'emergency'; q.urgent = true; }
@@ -5653,6 +5943,30 @@
         if (u.act && SPORT_LABEL[u.act] && u.spots.length === 1 && u.regionOf && u.regionOf[u.spots[0]] && !sportsOf(spotOf(u.spots[0])).includes(u.act)) {
           u.places = [u.regionOf[u.spots[0]]]; u.spots = []; u.intent = 'where'; u.scores = Object.assign({}, u.scores, { where: 9 }); u.score = 9;
         }
+        /* 15 déc., le vécu : une bonne table, où dormir, les pièges, l’ambiance, « ça vaut le coup ? », les coins cachés, sortir.
+           Il passe devant les sujets et la présentation du spot ; jamais devant un danger en cours, une réservation, un prix, une
+           comparaison ou une langue. Avec une autre vraie question (« où surfer et manger à Hossegor ? », « où dormir à Tarifa en
+           août ? »), celle-ci répond comme avant, et la phrase honnête sur le reste s’ajoute à la fin. */
+        {
+          /* Camper, dormir sur la plage, le van : leurs sujets répondent (règles du camping, du van). */
+          const vt = (u.vecus || []).filter(x => !(x === 'sleep' && (CAMP_RX.test(u.n) || VAN_RX.test(u.n)))), worthOnly = vt.length === 1 && vt[0] === 'worth';
+          const dangerNow0 = u.distress || (u.danger || []).some(x => !DANGER_INFO.has(x));
+          const nP = u.n.replace(WORTH_ES_RX, ' ');
+          const priced = u.cheap || u.amount != null || u.days != null || PRICE_WORD_RX.test(nP);
+          const twoGeo = u.spots.length >= 2 || u.countries.length >= 2 || (u.areas || []).length >= 2 || !!u.schoolCmp;
+          const speak = /\b(parlent|parler|langues?|speak\w*|languages?|hablan|hablar|idiomas?|lenguas?)\b/.test(u.n);
+          if (vt.length && !dangerNow0 && !u.book && !u.flight && !priced && !twoGeo && !u.lang && !(speak && vt.every(x => x === 'vibe'))) {
+            /* « Quand partir et où dormir ? » : une question de saison. Un mois seul (« où dormir à Tarifa en août ? ») reste du vécu. */
+            const timed = (u.scores.when || 0) >= 3;
+            /* Une autre vraie question dans le message (les conditions, la sécurité, un animal, des spots à trouver) : elle répond. */
+            const otherQ = VECU_OTHER.some(k => (u.scores[k] || 0) >= 2) || !!u.animal || !!u.hz || VECU_SPOT_ASK_RX.test(u.n);
+            /* « Les Açores ça vaut le coup pour plonger ? » : une recherche dans la région, comme avant. */
+            const regionAct = worthOnly && u.act && !u.spots.length;
+            if (worthOnly && (timed || u.month != null || regionAct)) { /* la saison ou la recherche répondent déjà */ }
+            else if ((u.act && !worthOnly) || timed || otherQ) q.vecuTail = vt.filter(x => x !== 'worth');
+            else { q.intent = 'vecu'; q.vecu = vt; explicit = true; break flow; }
+          }
+        }
         const sj = pickSujet(u, scr, screenChanged);
         if (u.schoolCmp) { q.preface = 'school'; q.intent = 'compare'; explicit = true; break flow; }
         if (sj) {
@@ -5698,7 +6012,7 @@
           if (u.no && ctx.turn) return { small: 'ok' };
           if (u.ord == null && LAST_RX.test(u.n) && ctx.list.length) u.ord = ctx.list.length - 1;
           if (u.ord != null && !u.hasGeo && !u.level) {
-            if (ctx.list[u.ord]) { q.intent = ctx.ask || 'spot'; u.spots = [ctx.list[u.ord]]; u.hasGeo = true; explicit = true; }
+            if (ctx.list[u.ord]) { q.intent = ctx.ask || 'spot'; u.spots = [ctx.list[u.ord]]; u.hasGeo = true; explicit = true; if (q.intent === 'sujet') { if (ctx.askSujet) Object.assign(q, ctx.askSujet); else q.intent = 'spot'; } }
             else if (!u.hasSlot && u.tokens.length <= 4) return { done: 'ord' };
           }
         }
@@ -5712,7 +6026,14 @@
         const senior = u.senior && u.fitQ && !u.level && !u.family;
         const fitSlot = !!(u.level || u.family || u.myLevel || senior), onlyFit = fitSlot && !u.act && u.month == null && !u.warm && !u.cheap && u.days == null;
         const weak = !q.intent || u.score <= 1 || q.intent === 'safety' || q.intent === 'learn' || (q.intent === 'where' && u.spots.length === 1);
-        if (fitSlot && weak && !explicit && u.spots.length <= 1 && !u.countries.length && !u.places.length && !u.world && !u.group) {
+        /* Audit du 15 déc. : jamais l’adéquation devant un danger en cours ou une détresse (« le courant emporte mon fils à Zarautz »
+           ne demande pas si la plage convient aux enfants). Un courant ou une alerte nommés pour s’informer gardent l’adéquation. */
+        const dangerNow = u.distress || (u.danger || []).some(x => !DANGER_INFO.has(x));
+        /* Audit du 15 déc. : « Peut-on se baigner à Nazaré ? » : le sport demandé n’est pas sur la fiche ; l’adéquation répond
+           (« n’est pas un spot de baignade »), jamais la présentation du spot. */
+        if (!q.intent && !explicit && !dangerNow && u.act && SPORT_LABEL[u.act] && u.acts.length === 1 && u.spots.length === 1 && !u.countries.length && !u.places.length && CAN_Q_RX.test(u.n)
+          && spotOf(u.spots[0]) && !sportsOf(spotOf(u.spots[0])).includes(u.act)) { q.intent = 'fit'; q.spot = u.spots[0]; explicit = true; }
+        if (fitSlot && weak && !explicit && !dangerNow && u.spots.length <= 1 && !u.countries.length && !u.places.length && !u.world && !u.group) {
           const here = (u.deictic || screenChanged || !ctx.turn) && scr.spot && spotOf(scr.spot) ? scr.spot : null;
           const target = u.spots[0] || here || ctx.spot || (scr.spot && spotOf(scr.spot) ? scr.spot : null);
           const asked = u.spots.length === 1 || u.fitQ || u.myLevel || q.intent === 'safety' || ((u.follow || u.tokens.length <= 4) && onlyFit);
@@ -5725,6 +6046,9 @@
         /* « Le plus sûr », « le plus dangereux » : un classement par la jauge de danger. */
         if ((u.safest || u.riskiest) && !u.spots.length && (!q.intent || q.intent === 'safety' || q.intent === 'where' || q.intent === 'learn')) { q.intent = 'where'; q.sort = u.safest ? 'safest' : 'riskiest'; explicit = true; if (u.follow || u.deictic || u.tokens.length <= 4) inherited = true; }
         /* Repères généraux et aide : quand aucune intention plus précise ne ressort. */
+        /* Audit du 15 déc. : un animal reconnu avec une envie de le voir (« je veux faire du snorkeling avec des tortues ») : la recherche
+           de spots, jamais un repère d’activité. « Faire la tortue » en surf garde son repère. */
+        if (kb && kb.kind === 'topic' && u.animal && kb.topic.id !== 'duckdive' && !kb.explain && faunaSearch(u)) kb = null;
         if (kb && !explicit) {
           if (kb.kind === 'help' && !u.hasGeo && (!q.intent || kb.explain || u.score < 3 || (q.intent === 'where' && u.score <= 3 && !u.hasSlot))) return { topic: kb.topic, intent: 'help' };
           const asked = ['where', 'when', 'trip', 'compare', 'budget'].includes(q.intent) && u.score >= 3;
@@ -5774,9 +6098,11 @@
         else if (u.days != null) q.intent = 'trip';
       }
       if (!q.intent) return { unknown: q };
+      /* Le vécu repris (« et à Tarifa ? », « le deuxième ») : le même sujet qu’à la réponse d’avant. */
+      if (q.intent === 'vecu' && !(q.vecu && q.vecu.length)) q.vecu = ctx.vecu ? ctx.vecu.slice() : ['general'];
       if (q.intent === 'who' || q.intent === 'progress') return { q };
       /* Lieu : celui du message, sinon « ici » ou l’écran qui vient de changer, sinon la conversation, sinon l’écran. */
-      if (q.intent === 'compare') { q.pair = u.spots.slice(0, 2); q.countries = u.countries.slice(0, 2); q.areas = u.areas || null; }
+      if (q.intent === 'compare') { q.pair = u.areas && u.areas.some(x => x.spot) ? [] : u.spots.slice(0, 2); q.countries = u.countries.slice(0, 2); q.areas = u.areas || null; q.cmpLeft = (u.cmpLeft || []).slice(); }
       if (q.cmpFrom) { q.pair = (q.cmpFrom.pair || []).slice(); q.countries = (q.cmpFrom.countries || []).slice(); q.areas = q.cmpFrom.areas || null; }
       if (u.hasGeo) {
         q.spot = u.spots[0] || null; q.place = q.spot ? null : u.places[0] || null; q.country = q.spot || q.place ? null : u.countries[0] || null;
@@ -5790,7 +6116,7 @@
         else if (keep) {
           q.spot = ctx.spot; q.country = ctx.country; q.place = ctx.place; q.group = ctx.group; q.world = ctx.world;
           /* Un seul spot vient d’être montré : « c’est dangereux ? », « quoi emporter ? » parlent de lui. */
-          if (!q.spot && ctx.list.length === 1 && ['safety', 'conditions', 'tides', 'gear', 'fauna', 'when', 'fit', 'spot', 'sujet'].includes(q.intent) && !inherited) q.spot = ctx.list[0];
+          if (!q.spot && ctx.list.length === 1 && ['safety', 'conditions', 'tides', 'gear', 'fauna', 'when', 'fit', 'spot', 'sujet', 'vecu'].includes(q.intent) && !inherited) q.spot = ctx.list[0];
         }
         else if (scr.spot || scr.country) { q.spot = null; q.country = null; }
         /* Une recherche de spots ne reste pas sur le spot dont on parlait : elle garde son pays. */
@@ -5860,11 +6186,17 @@
       q.sea = !!u.sea || !!(sameThread && inherited && ctx.sea);
       q.calm = !!u.calm || !!(sameThread && inherited && ctx.calm);
       q.party = u.party || null; q.notDive = !!u.notDive; q.acts = u.acts || [];
+      q.bothActs = !!u.bothActs;
+      if (!u.act && sameThread && inherited && ctx.acts2 && q.act && ctx.acts2.includes(q.act)) { q.acts = ctx.acts2.slice(); q.bothActs = true; }
+      q.notActs = (u.notActs || []).length ? u.notActs.slice() : (sameThread && inherited && ctx.notActs ? ctx.notActs.slice() : []);
+      if (q.act && !u.act && q.notActs.includes(q.act)) q.act = null;
       q.near = u.near; q.south = u.south; q.mixed = !!u.mixed && !u.level; q.notCold = !!u.notCold; q.flat = !!u.flat; q.windy = !!u.windy;
       if (q.south >= 0 && !q.months) q.south = -1;
       q.dry = !!u.dryOnly; q.noRain = !!u.noRain; q.baby = BABY_RX.test(u.n); q.feelBad = !!u.feelBad; q.hottest = !!u.hottest;
       /* La fréquentation (« pas trop blindé de monde ») n’est pas dans les fiches : Poulpy le dit avant de répondre au reste. */
       q.crowd = CROWD_RX.test(u.n);
+      /* Un classement demandé sans autre critère qu’un sport : Poulpy dit qu’il ne classe pas, avant sa recherche habituelle. */
+      q.rankAsk = !!u.rankAsk && !fromChip && q.intent === 'where' && !u.hasGeo && u.month == null && !u.level && !u.family && !u.warm && !u.cheap && !u.animal && !q.sort && !u.hottest;
       /* Lieu reconnu mais question hors de nos fiches (« quelle heure est-il à… », « quelle est la capitale de… ») : on le dira. */
       q.hedge = !u.intent && !inherited && !explicit && !locked && (u.asks || UNKNOWN_FACT_RX.test(u.n));
       q.animal = u.animal || (u.clearAnimal ? null : sameThread ? ctx.animal : null);
@@ -5925,11 +6257,16 @@
       const q = r.q;
       if (q.intent === 'who') return A.who();
       if (q.intent === 'progress') return A.progress();
+      if (q.intent === 'sujet' && q.which && !(q.spot && r.fromChip)) {
+        const list = manyOf();
+        if (list.length >= 2) return { intent: 'sujet', ask: 'sujet', askSujet: { sujet: q.sujet, kind: q.kind || null }, text: [ctx.place && ctx.place.ids && ctx.place.ids.length >= 2 ? say('*{0}* compte plusieurs spots. Lequel t’intéresse ?', tr(ctx.place.label)) : say('Lequel de ces spots t’intéresse ?')],
+          cards: list.map(s => card(s, [])), list: list.map(s => s.id), chips: list.map(s => chip('{0}', Object.assign({ intent: 'sujet', sujet: q.sujet, spot: s.id }, q.kind ? { kind: q.kind } : {}), shortName(s))) };
+      }
       /* Un nom porté par plusieurs spots (« Blue Hole ») : Poulpy demande lequel, une suggestion par spot, jamais « je ne trouve pas ». */
       if (q.place && q.place.multi && !q.spot && q.intent !== 'compare') {
         const list = q.place.ids.map(spotOf).filter(Boolean).slice(0, 4), as = q.intent === 'where' || q.intent === 'country' ? 'spot' : q.intent;
         return { intent: as, ask: as, text: [say('Plusieurs spots s’appellent *{0}*. Lequel t’intéresse ?', q.place.label)], cards: list.map(s => card(s, [])), list: list.map(s => s.id),
-          chips: list.map(s => chip('{0}', Object.assign({ intent: as, spot: s.id }, q.sujet ? { sujet: q.sujet } : {}), kv(shortName(s), countryName(s.country)))) };
+          chips: list.map(s => chip('{0}', Object.assign({ intent: as, spot: s.id }, q.sujet ? { sujet: q.sujet } : {}, q.vecu ? { vecu: q.vecu } : {}), kv(shortName(s), countryName(s.country)))) };
       }
       /* « Spot de surf à Bali en saison sèche » : les mois les plus secs du lieu (normales de pluie), dits avant la recherche. */
       let dryLine = '';
@@ -5937,7 +6274,7 @@
         const st = rainStats(geoFilter(q).list);
         if (st && SDM && !st.flat && st.dry.length) { q.months = st.dry.slice(); q.month = st.dry[Math.floor(st.dry.length / 2)]; dryLine = say('Le plus sec, c’est {0}.', period(SDM.ranges(st.dry), false)); }
       }
-      if (NEEDS_GEO.has(q.intent) && q.place && !q.spot && !['when', 'conditions', 'fauna', 'budget', 'gear'].includes(q.intent) && q.place.ids.length) {
+      if (NEEDS_GEO.has(q.intent) && q.place && !q.spot && !['when', 'conditions', 'fauna', 'budget', 'gear', 'vecu'].includes(q.intent) && q.place.ids.length) {
         /* Une région pour une question de spot : on propose ses spots. */
         const list = ranked(q.place.ids.map(spotOf).filter(Boolean), { act: q.act }, today().getMonth()).slice(0, 3);
         return { intent: q.intent, ask: q.intent, text: [say('*{0}* compte plusieurs spots. Lequel t’intéresse ?', tr(q.place.label))], cards: list.map(s => card(s, [])), list: list.map(s => s.id), chips: list.map(s => chip('{0}', { intent: q.intent, spot: s.id }, shortName(s))) };
@@ -5964,6 +6301,7 @@
       else if (q.preface && ans.text) ans.text.unshift(say(q.preface === 'flight' ? 'Ocean Buddy ne cherche pas de vols et ne réserve rien à ta place. Je peux te donner le repère de prix de la nuit.' : 'Ocean Buddy ne réserve rien et ne commande rien à ta place. Je peux te donner le repère de prix de la nuit.'));
       if (q.hedge && ['country', 'spot', 'where'].includes(q.intent) && ans.text.length && (ans.cards || []).length + (ans.facts || []).length > 0) ans.text.unshift(say('Ça, je ne l’ai pas dans mes fiches. Voilà ce que je sais :'));
       if (ans.text && q.intent === 'where') {
+        if (q.rankAsk && ans.intent === 'where' && (ans.cards || []).length) ans.text.unshift(say('Je ne classe pas les spots : aucun n’est « le meilleur » pour tout le monde.'));
         if (dryLine) ans.text.unshift(dryLine);
         else if (q.dry && !lite()) ans.needs = (ans.needs || []).concat('lite');
         /* « Là où il pleut pas » : le tri par la pluie n’existe pas, Poulpy le dit avant la liste. */
@@ -5993,7 +6331,7 @@
       if (ans.key && r.q && r.q.intent === 'where') ctx.lastWhere = { q: r.q, key: ans.key, offset: ans.offset || 0, total: ans.total || 0 };
       else if (ans.key && ctx.lastWhere && ctx.lastWhere.key === ans.key) ctx.lastWhere = Object.assign({}, ctx.lastWhere, { offset: ans.offset || 0, total: ans.total || 0 });
       if (ans.told) ctx.told.add(ans.told);
-      ctx.ask = ans.ask || null;
+      ctx.ask = ans.ask || null; ctx.askSujet = ans.askSujet || null;
       ctx.prudent = !!ans.prudent;
       /* Le repli prudent a pris un pays sans qu’il soit dans le message (« si tu es ailleurs, dis-moi le pays ») : un pays seul,
          juste après, est la réponse à cette question. */
@@ -6016,12 +6354,15 @@
       if (q.spot || q.country || q.place || q.group || q.world || q.intent === 'where') { ctx.spot = q.spot || null; ctx.country = q.country || null; ctx.place = q.place || null; ctx.group = q.group || null; ctx.world = q.world || null; }
       if (q.intent === 'compare' && q.pair && q.pair.length === 2) { ctx.spot = null; ctx.list = q.pair.slice(); }
       /* La paire comparée, pour « lequel… ? » et « y a des requins ? » juste après. Un autre lieu l’oublie. */
+      ctx.vecu = q.intent === 'vecu' && q.vecu ? q.vecu.slice() : null;
       if (q.intent === 'compare') ctx.cmp = q.pair && q.pair.length === 2 ? { pair: q.pair.slice() } : q.areas && q.areas.length === 2 ? { areas: q.areas } : q.countries && q.countries.length === 2 ? { countries: q.countries.slice() } : ctx.cmp;
       else if ((q.spot || q.country || q.place || q.group || q.world) && !q.cmp && !(q.intent === 'sujet' && q.sujet === 'hazard')) ctx.cmp = null;
       ctx.act = q.act || null; ctx.level = q.level || null; ctx.family = !!q.family;
       ctx.month = q.month != null ? q.month : null; ctx.months = q.months || null;
       ctx.warm = !!q.warm; ctx.cheap = !!q.cheap; ctx.days = q.days != null ? q.days : null; ctx.amount = q.amount != null ? q.amount : null; ctx.animal = q.animal || null;
       ctx.minSea = q.minSea != null ? q.minSea : null; ctx.sort = q.sort || null;
+      ctx.notActs = q.notActs && q.notActs.length ? q.notActs.slice() : null;
+      ctx.acts2 = q.bothActs && q.acts && q.acts.length === 2 ? q.acts.slice() : null;
     }
     /* Politesses de fin : pas de relance. Partout ailleurs, au moins deux suggestions. */
     const QUIET = new Set(['bye', 'ok', 'thanks', 'emergency', 'medical', 'risk', 'distress']);
@@ -6140,7 +6481,7 @@
        explication de houle ou de marée, « je n’ai pas la réponse ». Les réponses de sécurité, de santé, l’aide sur l’app, les
        repères de sécurité (baïnes, courants, drapeaux) et les politesses gardent leur réponse. */
     const PRUDENT_REPLACE = new Set(['where', 'when', 'conditions', 'tides', 'budget', 'trip', 'unknown', 'spot', 'country', 'compare', 'fauna',
-      'forecast', 'rain', 'rainyday', 'wind', 'warmest', 'visit', 'view', 'van', 'camp', 'journey', 'transport', 'coast', 'period', 'animalwhen', 'tidetime', 'tidebest', 'gearflight', 'culture', 'practical']);
+      'forecast', 'rain', 'rainyday', 'wind', 'warmest', 'visit', 'view', 'van', 'camp', 'journey', 'transport', 'coast', 'period', 'animalwhen', 'tidetime', 'tidebest', 'gearflight', 'culture', 'practical', 'vecu']);
     const PRUDENT_TOPICS = new Set(['tide', 'swell', 'wind', 'forecast', 'breaks', 'takeoff', 'duckdive', 'board', 'eco', 'gauge', 'sources', 'priority', 'tour', 'apropos', 'recherche', 'planete', 'jouer', 'style']);
     function prudentCase(r) {
       const u = curU;
@@ -6200,11 +6541,20 @@
       for (const c of [chip('Conseils de sécurité', { intent: 'learn', topic: 'safety' }), chip('Numéros d’urgence', { intent: 'emergency' })]) if (chips.length < 2 && !chips.some(x => x.label === c.label)) chips.push(c);
       ans.chips = chips;
     }
+    function vecuTail(r, ans) {
+      const q = r && r.q;
+      if (!q || !q.vecuTail || !q.vecuTail.length || !ans || !Array.isArray(ans.text) || !ans.text.length || !['where', 'spot', 'country', 'when', 'fit', 'safety'].includes(ans.intent)) return;
+      ans.after = (ans.after || []).concat(vecuLead(q.vecuTail));
+      const s = q.spot ? spotOf(q.spot) : null;
+      if (s && ans.intent !== 'where') ans.actions = (ans.actions || []).slice(0, 2).concat(coinBtn(s));
+    }
     function reply(text, opts) {
       let r = resolve(text, opts || {});
       if (!(opts && opts.act) && prudentCase(r)) r = { q: prudentQ() };
       const ans = answer(r), sig = signature(ans);
-      if ((r.q || r.topic) && sig === ctx.lastSig && (ans.text || []).length && !NO_SAME.has(ans.intent)) ans.text.unshift(say(vary('same', ['Je te redis la même chose.', 'Ma réponse ne change pas.'])));
+      /* Le vécu dans une autre question (« où surfer et manger à Hossegor ? ») : la réponse d’avant, puis la phrase honnête sur le reste. */
+      vecuTail(r, ans);
+      if ((r.q || r.topic) && sig === ctx.lastSig && (ans.text || []).length && !ans.askSujet && !NO_SAME.has(ans.intent)) ans.text.unshift(say(vary('same', ['Je te redis la même chose.', 'Ma réponse ne change pas.'])));
       /* Filet de sécurité : un signal de danger, et la réponse n’est pas déjà une urgence, une santé, une demande risquée ou une
          détresse. Une ligne douce passe en tête, avec le bouton d’appel, puis la réponse habituelle. */
       /* v19, quatrième passe : une question de prévention (« physalie c’est quoi ? », « how do i avoid box jellyfish? ») garde sa réponse,

@@ -77,7 +77,8 @@ function tabWorld() {
   ctx.window = { OceanNavigation: { begin: () => navCalls.push('begin'), replace: () => navCalls.push('replace') }, dispatchEvent: e => events.push(e.detail) };
   vm.createContext(ctx);
   const src = ['DETAIL_TABS', 'DETAIL_CHAPTERS'].map(n => app.match(new RegExp(`const ${n}=\\[[^\\]]+\\];`))[0].replace('const ', 'var ')).join('')
-    + app.match(/const DETAIL_CHAPTER_TITLES=\{[^}]+\};/)[0].replace('const ', 'var ') + app.match(/const DETAIL_PAGE_MS=[^;]+;/)[0].replace('const ', 'var ') + 'var detailJump=0,detailAnim=null;'
+    + app.match(/const DETAIL_CHAPTER_TITLES=\{[^}]+\};/)[0].replace('const ', 'var ') + app.match(/const DETAIL_PAGE_MS=[^;]+;/)[0].replace('const ', 'var ') + 'var detailJump=0,detailAnim=null;var detailLaterQ=new Map(),detailLaterH=null;'
+    + ['detailLaterCancel', 'detailLaterOne', 'detailLaterFlush'].map(n => fnSource(app, n)).join('')
     + ['detailTabOf', 'detailChapterOf', 'detailReduced', 'detailPage', 'detailPanelsMount', 'detailMarkChapter', 'detailBarOffset', 'detailScrollTo', 'detailFinish', 'detailShowPage', 'detailOpenPage', 'showDetailCat'].map(n => fnSource(app, n)).join('')
     + 'var window=this.window;';
   vm.runInContext(src.replace('var window=this.window;', ''), ctx);
@@ -85,6 +86,36 @@ function tabWorld() {
   const active = () => btns.filter(b => b.cls.has('active')).map(b => b.dataset.cat);
   return { ctx, panels, shown, active, detail, scrolled, meteo, bodyCls, navCalls, events, wrap, focused, pageTitle, pagesEl };
 }
+
+test('une page qui s’ouvre construit d’abord ce que l’ouverture de la fiche a laissé pour le repos (app.js, detailLater)', () => {
+  const w = tabWorld(), seen = [];
+  /* Le travail voit la page encore fermée : il passe avant l'affichage, dans la même tâche. */
+  vm.runInContext('detailLaterQ.set("autour",()=>__seen.push(document.getElementById("detail").dataset.page||"accueil"));', Object.assign(w.ctx, { __seen: seen }));
+  w.ctx.showDetailCat('infos');
+  assert.deepEqual(seen, ['accueil']);
+  assert.equal(w.detail.dataset.page, 'infos');
+  assert.equal(vm.runInContext('detailLaterQ.size', w.ctx), 0);
+  w.ctx.showDetailCat('securite');
+  assert.deepEqual(seen, ['accueil'], 'une seule fois');
+});
+
+test('Sécurité ouverte juste après un autre spot (avant le repos) : le numéro de secours est celui du spot courant', () => {
+  const w = tabWorld(), call = { href: '' }, atShow = [];
+  vm.runInContext(fnSource(app, 'detailLaterDrop'), w.ctx);
+  /* Hossegor ouvert, son bloc urgences laissé pour le repos ; puis Pipeline ouvert tout de suite (openSpot : drop, file). */
+  const queue = tel => vm.runInContext(`detailLaterQ.delete("urgences");detailLaterQ.set("urgences",()=>{__call.href="tel:${tel}";__atShow.push(document.getElementById("detail").dataset.page||"accueil");});`, Object.assign(w.ctx, { __call: call, __atShow: atShow }));
+  queue('112');
+  w.ctx.detailLaterDrop();
+  queue('911');
+  w.ctx.showDetailCat('securite');
+  assert.equal(call.href, 'tel:911');
+  assert.deepEqual(atShow, ['accueil'], 'écrit avant que la page ne s’affiche, une seule fois, jamais le 112');
+  assert.equal(w.detail.dataset.page, 'securite');
+  /* Et c'est bien le travail « urgences » d'openSpot qui écrit le bouton d'appel, avant le travail « fiche » : la garantie
+     ci-dessus le couvre, et une erreur dans « fiche » ne peut pas laisser le numéro du spot d'avant. */
+  const open = fnSource(app, 'openSpot'), job = open.indexOf("detailLater('urgences',function(){"), next = open.indexOf("detailLater('fiche',function(){"), btn = open.indexOf("const callButton=document.getElementById('dCall')");
+  assert.ok(job > 0 && btn > job && btn < next, 'bouton d’appel dans le travail « urgences », posé avant « fiche »');
+});
 
 test('ouvrir un sujet : sa page seule, l’historique ajoute l’entrée depuis l’accueil, les anciens noms d’onglets marchent toujours', () => {
   const w = tabWorld(), go = (c, scroll = true) => w.ctx.showDetailCat(c, scroll);

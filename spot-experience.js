@@ -547,8 +547,14 @@
     /* Une seule entrée vers l’immersion : la bannière « Vis … » (ocean-home.js), posée juste avant ce panneau.
        Le bouton « Mode immersion » du haut reste masqué ; ici, la photo ouvre la galerie de l’app. */
     if(btn){btn.hidden=true;btn.onclick=null;}
-    if(panel){panel.hidden=false;panel.innerHTML=videoPanel(s,act);panel.querySelector('[data-experience-open]')?.addEventListener('click',()=>{if(window.OceanGallery)window.OceanGallery.open(s,0);else openImmersion(s);});}
-    updateAreaMap(s);
+    /* Photos du spot et carte du secteur : page « Le coin », construite au repos (app.js, detailLater). La carte lisait
+       une couleur calculée (calcul de style forcé) pendant l’ouverture de la fiche. */
+    const area = () => {
+      if (activeSpot !== s) return;
+      if(panel){panel.hidden=false;panel.innerHTML=videoPanel(s,act);panel.querySelector('[data-experience-open]')?.addEventListener('click',()=>{if(window.OceanGallery)window.OceanGallery.open(s,0);else openImmersion(s);});}
+      updateAreaMap(s);
+    };
+    if (window.OceanDetailLater) window.OceanDetailLater.add('experience', area); else area();
     drawSafety(s,window.LIVE?.[s.id]);loadWeek(s,act);
   }
   function refreshConditions(s, live, marine) {

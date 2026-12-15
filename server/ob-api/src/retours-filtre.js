@@ -110,6 +110,31 @@ export function filtrerConseil(brut, { max = CONSEIL_MAX, min = CONSEIL_MIN } = 
   return { ok: true, texte, norme: norme.slice(0, 200), etiquettes };
 }
 
+// Accusations pénales (GENS-CONTRAT.md § 2.4, point 7) : FR, EN, ES, PT, normalisées ; « * » final = préfixe.
+const ACCUSATIONS = [
+  "arnaqueur*", "arnaqueuse*", "voleur*", "voleuse*", "escroc*", "escroquerie*", "mafieux", "mafia*", "criminel*",
+  "scammer*", "thief", "thieves", "crook*", "fraudster*", "conman", "conmen", "criminal*",
+  "estafador*", "ladron*", "timador*", "ratero*", "delincuente*",
+  "golpista*", "ladrao", "ladroes", "ladra", "vigarista*", "trapaceiro*",
+].map((m) => (m.endsWith("*") ? `${normaliser(m.slice(0, -1))}*` : normaliser(m)));
+
+/**
+ * Étiquettes d'aide propres au contenu des gens (aucune ne publie ni ne refuse seule) :
+ *   « accusation » : arnaqueur, voleur, escroc… ;
+ *   « nom_propre » : mot à majuscule hors début de phrase (le filtre ne sait pas reconnaître un nom : il aide la relecture).
+ */
+export function etiquettesGens(texte) {
+  const t = String(texte ?? "");
+  const out = [];
+  const mots = normaliser(t).split(" ");
+  if (ACCUSATIONS.some((a) => (a.endsWith("*") ? mots.some((m) => m.startsWith(a.slice(0, -1))) : mots.includes(a)))) out.push("accusation");
+  for (const phrase of t.split(/[.!?…:;\n]+/)) {
+    const ms = phrase.trim().split(/[\s,()«»"“”]+/).filter(Boolean);
+    if (ms.slice(1).some((m) => /^\p{Lu}/u.test(m) && m !== "I" && !/^\p{Lu}+$/u.test(m))) { out.push("nom_propre"); break; }
+  }
+  return out;
+}
+
 /** Un texte minimise-t-il le danger ? (utilisé aussi pour les tests de la règle « jamais rassurant »). */
 export function minimiseLeDanger(texte) {
   const norme = normaliser(texte);

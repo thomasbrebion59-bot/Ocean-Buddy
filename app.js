@@ -628,7 +628,8 @@ function syncViewBtn(v){
    est prêt, pour une fiche restaurée avant son chargement (relance du WebView, revue du 2 déc. 2026). */
 function paintSpotLoc(s,_cty){
   document.getElementById('dLoc').innerHTML=_cty?'<button type="button" class="loc-link" data-cult-open="'+esc(_cty)+'" data-cult-from="fiche">'+uic('pin')+' <span>'+esc(s.loc)+'</span>'+(window.OceanCultures&&OceanCultures.guideLink?'<span class="sr-only" translate="no" data-no-i18n>, '+esc(OceanCultures.guideLink(_cty))+'</span>':'')+'</button>':uic('pin')+' '+esc(s.loc);
-  renderCountryGuideLink(_cty);
+  /* Lien vers le guide du pays : page « Le coin » (detailLater). */
+  detailLater('pays',function(){renderCountryGuideLink(_cty);});
 }
 addEventListener('ob-cultures-ready',function(){var s=currentSpot&&SPOTS.find(function(x){return x.id===currentSpot;});if(!s||!document.getElementById('dLoc'))return;paintSpotLoc(s,!s.custom&&typeof s.country==='string'&&s.country.trim()?s.country.trim():'');});
 function renderCountryGuideLink(country){
@@ -789,7 +790,7 @@ function countryEmergency(s){
     :null;
   /* Autres numéros sourcés écrits à côté du bouton (police, ambulance, autre numéro général), un par ligne. */
   var more=(call&&row&&row[4]||[]).map(function(x){
-    return x[0]==='police'?`Police : ${x[1]}`:x[0]==='ambulance'?`Ambulance : ${x[1]}`:x[0]==='aussi'?`Aussi : ${x[1]}`:null;
+    return x[0]==='police'?`Police : ${x[1]}`:x[0]==='ambulance'?`Ambulance : ${x[1]}`:x[0]==='aussi'?`Aussi : ${x[1]}`:x[0]==='protection'?`Protection civile (pompiers, ambulance) : ${x[1]}`:x[0]==='touristique'?`Police touristique : ${x[1]}`:null;
   }).filter(Boolean);
   return {emergency:call||'À confirmer',sea:sea||'Repère le numéro des secours locaux avant ta sortie.',call:call,more:more,checked:row&&(call||n)?row[3]:null};
 }
@@ -800,14 +801,14 @@ var EMERGENCY_BY_COUNTRY={
  "afrique-du-sud":["112","mer","NSRI 087 094 9774","2026-10-20"],
  "allemagne":["112","mer16","+49 421 536 870","2026-10-20"],
  "angola":[null,"conflit",null,"2026-10-20"],
- "argentine":[null,null,null,"2026-10-20"],
+ "argentine":[null,"mer","106","2026-12-15"],
  "aruba":["911","garde","913","2026-10-20"],
  "australie":["000","mer","1800 641 792","2026-10-20"],
  "autriche":["112","ambulance","144","2026-10-20"],
  "bahamas":["911",null,null,"2026-10-20"],
  "barbade":["511",null,null,"2026-10-20"],
  "belize":["911",null,null,"2026-10-20"],
- "bonaire":[null,"garde","913","2026-10-20"],
+ "bonaire":["911","garde","913","2026-12-15"],
  "bresil":["192",null,null,"2026-10-20"],
  "cambodge":["119",null,null,"2026-10-20"],
  "canada":["911","garde","VHF 16","2026-10-20"],
@@ -824,7 +825,7 @@ var EMERGENCY_BY_COUNTRY={
  "danemark":["112","mer","112","2026-10-20"],
  "djibouti":[null,"ambulance","21 35 09 62 / 21 35 27 12","2026-11-04"],
  "dominique":["999",null,null,"2026-10-20"],
- "egypte":[null,"conflit",null,"2026-10-20"],
+ "egypte":["123",null,null,"2026-12-15",[["police","122"],["touristique","126"]]],
  "emirats-arabes-unis":["999","ambulance","998","2026-10-20"],
  "equateur":["911",null,null,"2026-10-20"],
  "espagne":["112",null,null,"2026-10-20"],
@@ -865,7 +866,7 @@ var EMERGENCY_BY_COUNTRY={
  "malawi":["998",null,null,"2026-10-20"],
  "maldives":["102","garde","191","2026-10-20"],
  "malte":["112",null,null,"2026-10-20"],
- "maroc":[null,"conflit",null,"2026-10-20"],
+ "maroc":["150",null,null,"2026-12-15",[["police","190"],["protection","15"]]],
  "martinique":["15","mer16","196","2026-10-20"],
  "maurice":["999","garde","177","2026-10-20"],
  "mayotte":["15",null,null,"2026-10-20"],
@@ -1195,6 +1196,46 @@ function detailScrollTo(el){
 }
 /* Fin immédiate d'un passage en cours (nouveau toucher, autre spot, autre écran) : chaque élément retrouve sa place. */
 function detailFinish(){var a=detailAnim;detailAnim=null;if(a)a.end();}
+/* Pages de la fiche (Le coin, Nature, Sécurité, Saisons, Préparer) : cachées à l'ouverture d'un spot (#dPages est en
+   display:none sur l'accueil de la fiche, fiche.css). Leur contenu ne se construit plus pendant l'ouverture, mais juste
+   après, au repos : une tâche à la fois (requestIdleCallback, repli setTimeout), une fois le glissé d'arrivée passé.
+   Une page qui s'ouvre avant (médaillon, rangée des sujets, lien d'un module, retour restauré) fait d'abord, dans la
+   même tâche, tout ce qui reste : elle n'est jamais vue vide ni avec le spot d'avant. Hors ouverture d'un spot, une
+   page déjà à l'écran est mise à jour tout de suite. Une clé ne garde que son dernier travail. */
+const DETAIL_LATER_WAIT=360;
+var detailLaterQ=new Map(),detailLaterH=null,detailOpening=false;
+function detailPageShown(){var d=document.getElementById('detail');return !!(d&&d.dataset.page)&&document.body.dataset.screen==='detail';}
+function detailLaterCancel(){
+  if(detailLaterH===null)return;
+  if(detailLaterH<0&&window.cancelIdleCallback)cancelIdleCallback(-detailLaterH);else clearTimeout(detailLaterH);
+  detailLaterH=null;
+}
+function detailLaterOne(){
+  var it=detailLaterQ.entries().next();if(it.done)return false;
+  detailLaterQ.delete(it.value[0]);
+  try{it.value[1]();}catch(e){console.warn('fiche',it.value[0],e);}
+  return true;
+}
+function detailLaterStep(deadline){
+  detailLaterH=null;
+  /* Au moins un travail par passage ; d'autres tant que le navigateur dit avoir le temps. */
+  while(detailLaterOne()&&deadline&&!deadline.didTimeout&&deadline.timeRemaining()>12){}
+  detailLaterArm(0);
+}
+function detailLaterArm(wait){
+  if(detailLaterH!==null||!detailLaterQ.size)return;
+  detailLaterH=setTimeout(function(){
+    detailLaterH=window.requestIdleCallback?-requestIdleCallback(detailLaterStep,{timeout:500}):setTimeout(detailLaterStep,16);
+  },wait);
+}
+function detailLater(key,fn){
+  detailLaterQ.delete(key);detailLaterQ.set(key,fn);
+  if(!detailOpening&&detailPageShown()){detailLaterFlush();return;}
+  detailLaterArm(DETAIL_LATER_WAIT);
+}
+function detailLaterFlush(){detailLaterCancel();while(detailLaterOne()){}}
+function detailLaterDrop(){detailLaterCancel();detailLaterQ.clear();}
+window.OceanDetailLater={add:detailLater,flush:detailLaterFlush,pending:function(){return detailLaterQ.size;}};
 /* Ouvre une page ('' = l'accueil de la fiche).
    o.instant : sans mouvement (ouverture d'un spot, retour restauré, appelant qui fait lui-même défiler) ;
    o.target  : bloc à montrer une fois la page posée ; o.restoreY : position de l'accueil retrouvée au retour.
@@ -1206,6 +1247,8 @@ function detailShowPage(page,o){
   var detail=document.getElementById('detail'),wrap=document.getElementById('screenWrap'),pages=document.getElementById('dPages');
   if(!detail||!wrap||!pages)return;
   page=DETAIL_CHAPTERS.indexOf(page)>=0?page:'';
+  /* Une page s'affiche : son contenu d'abord (voir detailLater). */
+  if(page)detailLaterFlush();
   detailFinish();
   detailPanelsMount();
   var from=detail.dataset.page||'';
@@ -1305,6 +1348,7 @@ function detailOpenPage(chap,o){
   if(from&&from!==chap&&onDetail&&nav&&nav.replace)nav.replace();
 }
 function showDetailCat(cat,shouldScroll=true){
+  detailLaterFlush();
   var tab=detailTabOf(cat),chap=detailChapterOf(cat);
   detailPanelsMount();
   var meteo=document.querySelector('#detail .dcat[data-cat="meteo"]');
@@ -1363,7 +1407,11 @@ document.addEventListener('keydown',function(e){
     if(photo&&photo.style.transform)photo.style.transform='';
     if(arrived===id||detailReduced()){arrived=id;return;}
     arrived=id;counted=null;
-    detail.classList.remove('px-in');void detail.offsetWidth;detail.classList.add('px-in');
+    /* La lecture forcée (offsetWidth) ne sert qu'à relancer une entrée encore en cours (px-in toujours posé) ; sinon, poser
+       la classe suffit à démarrer les animations au prochain calcul de style. Avant : un calcul de style de tout le
+       document (environ 1 100 éléments, la teinte de page change avec l'écran) puis un second dans go() : ~60 ms à x4. */
+    if(detail.classList.contains('px-in')){detail.classList.remove('px-in');void detail.offsetWidth;}
+    detail.classList.add('px-in');
     setTimeout(function(){detail.classList.remove('px-in');},1100);
   });
   document.addEventListener('ocean:hero-now',function(e){
@@ -1434,6 +1482,8 @@ function renderGuideSub(s,act){
   e.textContent=spotSports(s).length<2?'':'Choisis ton activité pour adapter ta préparation.';
 }
 function setDetailSport(id){
+  /* Un bloc de page encore en attente garde l'ancienne activité : fait avant, jamais après ce choix. */
+  detailLaterFlush();
   var s=SPOTS.find(function(x){return x.id===currentSpot;}); if(!s)return;
   if(spotSports(s).indexOf(id)<0)return;
   detailSport=id;
@@ -1460,8 +1510,8 @@ function renderDetailFacts(s,act){
   h+='<span class="dfact lv-'+safeLevel+'">'+levelIcon(safeLevel)+lvl+'</span>';
   if(lab)h+='<span class="dfact">'+sportIcon(act)+' '+lab+'</span>';
   e.innerHTML=h;
-  window.OceanFieldGuide?.update(s,act);
-  window.OceanImmersion?.update(s,act);
+  /* Guide de terrain et immersion : pages Le coin et Préparer seulement (detailLater). */
+  detailLater('terrain',function(){window.OceanFieldGuide?.update(s,act);window.OceanImmersion?.update(s,act);});
   window.OceanExperience?.update(s,act);
 }
 /* Étiquette des phrases reprises du carnet (champ « carnet » du catalogue) : elles ne sont jamais présentées comme vérifiées. */
@@ -1470,6 +1520,11 @@ function carnetTag(id){
 }
 function openSpot(id){
   const s=SPOTS.find(x=>x.id===id);if(!s)return;
+  /* Travaux des pages encore en attente (fiche précédente) : remplacés par ceux de ce spot. */
+  detailLaterDrop();detailOpening=true;
+  /* try/finally : une erreur pendant l'ouverture ne laisse jamais le drapeau levé (sinon une page déjà à l'écran ne
+     serait plus mise à jour tout de suite, revue du 15 déc.). L'erreur continue de remonter, comme avant. */
+  try{
   window.OceanNavigation?.begin();
   if(id!==currentSpot)detailSport=null;   /* le choix d'activite ne suit pas d'un spot a l'autre */
   currentSpot=id;
@@ -1485,68 +1540,77 @@ function openSpot(id){
   if(_eb)_eb.textContent=worldLab(s.id);
   document.getElementById('detailHero').querySelectorAll('svg.scene').forEach(e=>e.remove());
   document.getElementById('detailHero').insertAdjacentHTML('afterbegin',scene(s,true));
-  document.getElementById('dDesc').textContent=s.desc;
-  renderSpotSource(s);
-  renderDetailSports(s,act);
-  const sp0=act;
-  const spLab=SPORTMAP[sp0]?SPORTMAP[sp0].label.replace(/\s*\(.*\)/,'').toLowerCase():'sports nautiques';
-  const cc=COORDS[s.id]||null,near=s.loc.split(',')[0];
-  document.getElementById('dShop').onclick=()=>mapsSearch('magasin '+spLab+' '+near,cc);
-  document.getElementById('dSchool').onclick=()=>mapsSearch('école '+spLab+' cours '+near,cc);
   setHeroPhoto(s);
-  document.getElementById('dLogBtn').innerHTML=ctaLabel(sp0);
-  var em=countryEmergency(s);
-  document.getElementById('dEmerg').textContent=em.emergency;
-  document.getElementById('dSea').textContent=isInland(s)?(em.call?'Secours : '+em.emergency:'Numéro local à confirmer avant la sortie.'):em.sea;
-  /* Date de vérification du numéro (data/sources/urgences.json), seulement quand un numéro est affiché. */
-  var _seaEl=document.getElementById('dSea'),_ck=document.getElementById('dEmergChecked');
-  if(!_ck&&_seaEl){_ck=document.createElement('div');_ck.id='dEmergChecked';_ck.className='sc-sea';_seaEl.after(_ck);}
-  var _more=document.getElementById('dEmergMore');
-  if(!_more&&_seaEl){_more=document.createElement('div');_more.id='dEmergMore';_seaEl.after(_more);}
-  if(_more){_more.innerHTML='';em.more.forEach(function(t){var d=document.createElement('div');d.className='sc-sea';d.textContent=t;_more.appendChild(d);});_more.hidden=!em.more.length;}
-  var _shown=em.checked&&(em.call||!isInland(s));
-  /* Date dans le format de la langue (20 octobre 2026, October 20, 2026, 20 de octubre de 2026). */
-  var _cd=em.checked?new Date(em.checked+'T12:00:00'):null,_cds=_cd&&!isNaN(_cd)?_cd.toLocaleDateString(window.OB_LOCALE||'fr-FR',{day:'numeric',month:'long',year:'numeric'}):String(em.checked||'');
-  if(/^fr/i.test(window.OB_LOCALE||'fr'))_cds=_cds.replace(/^1 /,'1er ');
-  if(_ck){_ck.textContent=_shown?`Numéro vérifié le ${_cds}`:'';_ck.hidden=!_shown;}
-  /* Le 112 n’est rappelé que pour un spot de l’Union européenne (régions ultrapériphériques comprises). */
-  var _eu=document.getElementById('dSafeEU');if(_eu)_eu.hidden=!inEU(s);
-  const callButton=document.getElementById('dCall');callButton.hidden=!em.call;
-  if(em.call)callButton.href='tel:'+em.call;else callButton.removeAttribute('href');
-  /* Fiche v2 : « Appeler le {numéro} », avec le numéro local réel de ce spot (jamais un numéro en dur). */
-  if(em.call){var _ci=callButton.querySelector('svg');callButton.replaceChildren(...(_ci?[_ci]:[]),document.createTextNode(`Appeler le ${em.call}`));}
-  document.getElementById('dRescue').onclick=function(){mapsSearch('poste de secours plage sauveteurs '+near,cc);};
-  document.getElementById('dGuide').innerHTML=renderGuide(s,act);
-  renderGuideSub(s,act);
-  var z=ZONES[s.id],_zb=document.getElementById('dZonesBlock');
-  if(_zb)_zb.style.display=z?'':'none';
-  document.getElementById('dZones').innerHTML=z?('<div class="zwrap">'+z.map(function(zz){
-    return '<div class="zone zl-'+zz.l+'"><div class="zh"><span class="zn">'+zz.n+'</span>'
-         + '<span class="zlvl zl-'+zz.l+'">'+(LVLTXT[zz.l]||'')+'</span></div>'
-         + (zz.d?('<div class="zd">'+zz.d+'</div>'):'')+'</div>';
-  }).join('')+'</div>'):'';
-  document.getElementById('dAnec').textContent=ANEC[s.id]||"Ce spot garde encore quelques secrets… 🐙";
-  const fun=FUN[s.id];const fb=document.getElementById('dFunBlock');
-  /* Pas d'anecdote ni d'histoire : on masque le bloc plutôt que d'afficher une phrase de remplissage. */
-  const anecBlock=document.getElementById('dAnec').closest('.anec-block');if(anecBlock)anecBlock.style.display=(ANEC[s.id]||fun)?'':'none';
-  if(fun){fb.style.display='';document.getElementById('dFun').textContent=fun;}else{fb.style.display='none';}
-  /* Pas de conseil au catalogue : la phrase reprise mot pour mot du carnet, sous l'étiquette « non vérifié ».
-     Sans l'une ni l'autre, on masque tout le bloc plutôt que d'afficher un titre sans texte. */
-  var _hasTip=typeof s.tip==='string'&&s.tip.trim()!=='';
-  var _carnetTip=!_hasTip&&s.carnet&&typeof s.carnet.tip==='string'&&s.carnet.tip.trim()!==''?s.carnet.tip:'';
-  var _tipEl=document.getElementById('dTip');
-  _tipEl.textContent=_hasTip?s.tip:_carnetTip;
-  var _tipTag=document.getElementById('dTipCarnet');
-  if(!_tipTag&&_carnetTip){_tipEl.insertAdjacentHTML('afterend',carnetTag('dTipCarnet'));_tipTag=document.getElementById('dTipCarnet');}
-  if(_tipTag)_tipTag.style.display=_carnetTip?'block':'none';
-  var _tipBlock=_tipEl.closest('.block');
-  if(_tipBlock)_tipBlock.style.display=(_hasTip||_carnetTip)?'':'none';
-  var _to=document.getElementById('dTipOcto');
-  if(_to&&!_to.innerHTML)_to.innerHTML=octoTag();
+  /* Pages Le coin, Préparer et Sécurité (texte, sources, guide pratique, zones, anecdotes, conseil, urgences) : cachées à
+     l'ouverture, construites au repos ou à l'ouverture d'une page (detailLater). La photo et le nom ci-dessus, les
+     repères et les trois chiffres du moment ci-dessous restent immédiats. */
+  const cc=COORDS[s.id]||null,near=s.loc.split(',')[0];
+  /* Urgences d'abord, dans leur propre travail : une erreur plus bas dans « fiche » ne peut jamais laisser à l'écran le
+     numéro de secours du spot d'avant (revue du 15 déc.). */
+  detailLater('urgences',function(){
+    var em=countryEmergency(s);
+    document.getElementById('dEmerg').textContent=em.emergency;
+    document.getElementById('dSea').textContent=isInland(s)?(em.call?'Secours : '+em.emergency:'Numéro local à confirmer avant la sortie.'):em.sea;
+    /* Date de vérification du numéro (data/sources/urgences.json), seulement quand un numéro est affiché. */
+    var _seaEl=document.getElementById('dSea'),_ck=document.getElementById('dEmergChecked');
+    if(!_ck&&_seaEl){_ck=document.createElement('div');_ck.id='dEmergChecked';_ck.className='sc-sea';_seaEl.after(_ck);}
+    var _more=document.getElementById('dEmergMore');
+    if(!_more&&_seaEl){_more=document.createElement('div');_more.id='dEmergMore';_seaEl.after(_more);}
+    if(_more){_more.innerHTML='';em.more.forEach(function(t){var d=document.createElement('div');d.className='sc-sea';d.textContent=t;_more.appendChild(d);});_more.hidden=!em.more.length;}
+    var _shown=em.checked&&(em.call||!isInland(s));
+    /* Date dans le format de la langue (20 octobre 2026, October 20, 2026, 20 de octubre de 2026). */
+    var _cd=em.checked?new Date(em.checked+'T12:00:00'):null,_cds=_cd&&!isNaN(_cd)?_cd.toLocaleDateString(window.OB_LOCALE||'fr-FR',{day:'numeric',month:'long',year:'numeric'}):String(em.checked||'');
+    if(/^fr/i.test(window.OB_LOCALE||'fr'))_cds=_cds.replace(/^1 /,'1er ');
+    if(_ck){_ck.textContent=_shown?`Numéro vérifié le ${_cds}`:'';_ck.hidden=!_shown;}
+    /* Le 112 n’est rappelé que pour un spot de l’Union européenne (régions ultrapériphériques comprises). */
+    var _eu=document.getElementById('dSafeEU');if(_eu)_eu.hidden=!inEU(s);
+    const callButton=document.getElementById('dCall');callButton.hidden=!em.call;
+    if(em.call)callButton.href='tel:'+em.call;else callButton.removeAttribute('href');
+    /* Fiche v2 : « Appeler le {numéro} », avec le numéro local réel de ce spot (jamais un numéro en dur). */
+    if(em.call){var _ci=callButton.querySelector('svg');callButton.replaceChildren(...(_ci?[_ci]:[]),document.createTextNode(`Appeler le ${em.call}`));}
+    document.getElementById('dRescue').onclick=function(){mapsSearch('poste de secours plage sauveteurs '+near,cc);};
+  });
+  detailLater('fiche',function(){
+    document.getElementById('dDesc').textContent=s.desc;
+    renderSpotSource(s);
+    renderDetailSports(s,act);
+    const sp0=act;
+    const spLab=SPORTMAP[sp0]?SPORTMAP[sp0].label.replace(/\s*\(.*\)/,'').toLowerCase():'sports nautiques';
+    document.getElementById('dShop').onclick=()=>mapsSearch('magasin '+spLab+' '+near,cc);
+    document.getElementById('dSchool').onclick=()=>mapsSearch('école '+spLab+' cours '+near,cc);
+    document.getElementById('dLogBtn').innerHTML=ctaLabel(sp0);
+    document.getElementById('dGuide').innerHTML=renderGuide(s,act);
+    renderGuideSub(s,act);
+    var z=ZONES[s.id],_zb=document.getElementById('dZonesBlock');
+    if(_zb)_zb.style.display=z?'':'none';
+    document.getElementById('dZones').innerHTML=z?('<div class="zwrap">'+z.map(function(zz){
+      return '<div class="zone zl-'+zz.l+'"><div class="zh"><span class="zn">'+zz.n+'</span>'
+           + '<span class="zlvl zl-'+zz.l+'">'+(LVLTXT[zz.l]||'')+'</span></div>'
+           + (zz.d?('<div class="zd">'+zz.d+'</div>'):'')+'</div>';
+    }).join('')+'</div>'):'';
+    document.getElementById('dAnec').textContent=ANEC[s.id]||"Ce spot garde encore quelques secrets… 🐙";
+    const fun=FUN[s.id];const fb=document.getElementById('dFunBlock');
+    /* Pas d'anecdote ni d'histoire : on masque le bloc plutôt que d'afficher une phrase de remplissage. */
+    const anecBlock=document.getElementById('dAnec').closest('.anec-block');if(anecBlock)anecBlock.style.display=(ANEC[s.id]||fun)?'':'none';
+    if(fun){fb.style.display='';document.getElementById('dFun').textContent=fun;}else{fb.style.display='none';}
+    /* Pas de conseil au catalogue : la phrase reprise mot pour mot du carnet, sous l'étiquette « non vérifié ».
+       Sans l'une ni l'autre, on masque tout le bloc plutôt que d'afficher un titre sans texte. */
+    var _hasTip=typeof s.tip==='string'&&s.tip.trim()!=='';
+    var _carnetTip=!_hasTip&&s.carnet&&typeof s.carnet.tip==='string'&&s.carnet.tip.trim()!==''?s.carnet.tip:'';
+    var _tipEl=document.getElementById('dTip');
+    _tipEl.textContent=_hasTip?s.tip:_carnetTip;
+    var _tipTag=document.getElementById('dTipCarnet');
+    if(!_tipTag&&_carnetTip){_tipEl.insertAdjacentHTML('afterend',carnetTag('dTipCarnet'));_tipTag=document.getElementById('dTipCarnet');}
+    if(_tipTag)_tipTag.style.display=_carnetTip?'block':'none';
+    var _tipBlock=_tipEl.closest('.block');
+    if(_tipBlock)_tipBlock.style.display=(_hasTip||_carnetTip)?'':'none';
+    var _to=document.getElementById('dTipOcto');
+    if(_to&&!_to.innerHTML)_to.innerHTML=octoTag();
+  });
   renderDetailFacts(s,act);
   try{window.OceanBefore?.update(s);}catch(e){console.warn('avant',e);}
   renderConditions(s,LIVE[s.id]?.live?LIVE[s.id]:null);fetchConditions(s);
-  try{renderFaune(s);}catch(e){}
+  detailLater('faune',function(){try{renderFaune(s);}catch(e){}});
   /* Lignes du catalogue ; à défaut, celles du carnet, précédées une seule fois de l'étiquette « non vérifié ». */
   /* La première ligne est le danger principal, déjà écrit en entier en tête de l'onglet Sécurité (data-main : elle n'est
      pas répétée dans « À surveiller », fiche.css). Sans danger listé, « Danger non évalué » est déjà le titre de l’onglet :
@@ -1557,7 +1621,7 @@ function openSpot(id){
   const dangerRow=(d,i)=>dangerLine(d[0],d[1],i===0);
   const ownDangers=(Array.isArray(s.dangers)?s.dangers:[]).filter(dangerOk);
   const carnetDangers=!ownDangers.length&&s.carnet&&Array.isArray(s.carnet.dangers)?s.carnet.dangers.filter(dangerOk):[];
-  document.getElementById('dDangers').innerHTML=ownDangers.map(dangerRow).join('')||(carnetDangers.length?carnetTag()+carnetDangers.map(dangerRow).join(''):'')||'<p data-unrated><b>Danger non évalué</b></p><p>Vérifie les consignes locales avant ta sortie.</p>';
+  detailLater('dangers',function(){document.getElementById('dDangers').innerHTML=ownDangers.map(dangerRow).join('')||(carnetDangers.length?carnetTag()+carnetDangers.map(dangerRow).join(''):'')||'<p data-unrated><b>Danger non évalué</b></p><p>Vérifie les consignes locales avant ta sortie.</p>';});
   /* La fiche s'ouvre sur son accueil (photo, chiffres, médaillons) ; les prévisions détaillées repartent fermées. */
   document.querySelector('#detail .dcat[data-cat="meteo"]')?.removeAttribute('data-forecast');
   detailShowPage('',{instant:true,noFocus:true});
@@ -1565,7 +1629,11 @@ function openSpot(id){
   try{window.OceanCommunity?.mountSpot(id);}catch(e){console.warn('community',e);}
   try{window.OceanSpotGuide?.update(s);}catch(e){console.warn('guide',e);}
   try{window.OceanSpotData?.update(s);}catch(e){console.warn('data',e);}
-  try{window.OceanAround?.update(s);}catch(e){console.warn('autour',e);}
+  detailLater('autour',function(){try{window.OceanAround?.update(s);}catch(e){console.warn('autour',e);}});
+  }finally{detailOpening=false;}
+  /* La file part une fois le glissé passé : ses 360 ms comptent depuis go(), pas depuis le premier travail posé au début
+     de l'ouverture (revue du 15 déc. : sans cela, sur iPhone, les travaux tombaient pendant le glissé). */
+  detailLaterCancel();detailLaterArm(DETAIL_LATER_WAIT);
   go('detail');
 }
 function renderSpotSource(s){
@@ -2479,6 +2547,8 @@ let goTimer=null,goSeq=0;
 let wrapScrollY=0;
 document.getElementById('screenWrap')?.addEventListener?.('scroll',function(){wrapScrollY=this.scrollTop;},{passive:true});
 let liveScreenId=(document.querySelector('.screen.active')||{id:'home'}).id;
+/* Remplissage de la zone de défilement et largeur max. de l'écran qui part (glissé de go). */
+function readGoBox(wrap,cur){const pad=getComputedStyle(wrap);return {padT:pad.paddingTop,padL:pad.paddingLeft,padR:pad.paddingRight,maxC:getComputedStyle(cur).maxWidth};}
 function go(s){
   window.OceanNavigation?.begin();
   if(s!=='spots'&&typeof setMapFull==='function')setMapFull(false);
@@ -2489,6 +2559,12 @@ function go(s){
   if(!covered)target.classList.remove('sw-covered');
   const curId=liveScreenId;
   const cur=(curId&&curId!==s)?document.getElementById(curId):null;
+  /* Lectures de style du glissé faites ICI, avant toute écriture (data-screen, écouteurs de navigation, classes) : le
+     style est encore à jour, elles ne coûtent presque rien. Faites plus bas, elles forçaient un calcul de style de tout
+     le document (la teinte de la page suit l'écran : ~1 100 éléments), refait aussitôt par wrap.scrollTop : deux calculs
+     complets au lieu d'un (~45 % du blocage de l'ouverture d'une fiche, mesuré à x4). Ni le remplissage de la zone de
+     défilement ni la largeur max. de l'écran ne dépendent de l'écran affiché. Passage déjà en cours : lues plus bas. */
+  const goBox=cur&&!covered&&!goTimer?readGoBox(wrap,cur):null;
   liveScreenId=s;
   document.body.dataset.screen=s;
   window.dispatchEvent(new CustomEvent("ocean:navigate",{detail:s}));
@@ -2532,8 +2608,7 @@ function go(s){
      revenaient dans le flux, soit une seconde mise en page complète en fin de transition, jusqu’à 186 ms à x4 au
      retour vers l’accueil). Lectures de style seulement, faites avant toute écriture : ni clientHeight ni offsetWidth. */
   resetScreenLive(target);
-  const pad=getComputedStyle(wrap),padT=pad.paddingTop,padL=pad.paddingLeft,padR=pad.paddingRight;
-  const maxC=getComputedStyle(cur).maxWidth;
+  const box=goBox||readGoBox(wrap,cur),padT=box.padT,padL=box.padL,padR=box.padR,maxC=box.maxC;
   wrap.classList.add('transitioning');
   target.classList.add('active','sw-done');cur.classList.add('sw-live','sw-done');
   /* L’écran qui part reste là où on le regardait ; celui qui arrive s’affiche déjà à sa position de défilement

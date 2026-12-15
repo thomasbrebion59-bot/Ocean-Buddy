@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   /* Empreinte des fichiers chargés à la demande : écrite par scripts/version-assets.py. */
-  const POULPY_V = '465156350bcb';
+  const POULPY_V = '7ec0a4ca4512';
   const $ = s => document.querySelector(s);
   const sheet = $('#chatSheet'), msgs = $('#chatMsgs'), quick = $('#chatQuick'), input = $('#chatInput');
   if (!sheet || !msgs || !quick || !input) return;
@@ -50,7 +50,9 @@
     lite: () => (window.OceanSpotData ? OceanSpotData.load('lite') : Promise.resolve()),
     climate: () => (window.OceanSpotData ? OceanSpotData.load('climate') : Promise.resolve()),
     cultures: loadCultures, guide: loadCultures,
-    budget: () => (window.OceanSpotGuide ? OceanSpotGuide.load() : Promise.resolve())
+    budget: () => (window.OceanSpotGuide ? OceanSpotGuide.load() : Promise.resolve()),
+    /* Le vécu : les faits de la page « Le coin » et le carnet (plat, bon geste). */
+    coin: () => (window.OceanSpotGuide && OceanSpotGuide.loadZones ? Promise.all([OceanSpotGuide.load(), OceanSpotGuide.loadZones()]) : Promise.resolve())
   };
   const load = keys => Promise.all([...new Set(keys)].map(k => (LOADERS[k] ? LOADERS[k]().catch(() => {}) : null)));
 
@@ -101,7 +103,16 @@
       checklist: (s, act) => (window.OceanFieldGuide ? OceanFieldGuide.checklist(s, act).map(i => ({ label: i.label, copy: i.copy })) : []),
       social: () => ({ instagram: window.OceanSocial && OceanSocial.handle ? OceanSocial.handle() : null }),
       budgetReady: () => !!(window.OceanSpotGuide && OceanSpotGuide.ready()),
-      budget: s => { const e = window.OceanSpotGuide ? OceanSpotGuide.estimate(s) : null; return e ? { lo: e.lo, hi: e.hi, peakLo: e.peakLo, peakHi: e.peakHi, peak: e.peak, label: e.label } : null; }
+      budget: s => { const e = window.OceanSpotGuide ? OceanSpotGuide.estimate(s) : null; return e ? { lo: e.lo, hi: e.hi, peakLo: e.peakLo, peakHi: e.peakHi, peak: e.peak, label: e.label } : null; },
+      /* Le vécu (15 déc.) : ce que la page « Le coin » d’un spot sait (faits de la zone, plat et bon geste du carnet). */
+      coinReady: s => !!(window.OceanSpotGuide && OceanSpotGuide.zonesReady && OceanSpotGuide.zonesReady() && OceanSpotGuide.ready(s ? s.id : undefined)),
+      coin: s => {
+        const G = window.OceanSpotGuide; if (!G || !G.zone) return null;
+        const c = G.ready(s.id) ? G.culture(s) : null;
+        return { zone: G.zone(s), food: c && Array.isArray(c.food) ? c.food : null, respect: (c && c.respect) || '' };
+      },
+      /* La communauté (« Demande à ceux qui y étaient ») : éteinte tant que rien n’allume window.OB_GENS_OUVERT. */
+      gens: () => window.OB_GENS_OUVERT === true
     };
   }
   let brain = null, starting = null;

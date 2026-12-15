@@ -316,7 +316,7 @@ test('sans la migration 0008 : service fermé, le reste du serveur marche, la su
   assert.equal((await proposer(lea)).status, 503);
   assert.deepEqual(await miennes(lea), { ouvert: false, propositions: [] });
   assert.equal((await lea.call('POST', '/api/v1/propositions/retirer', { id: nid('n') })).status, 503);
-  assert.equal((await lea.call('POST', '/api/v1/apports', { id: nid('c'), spot: Object.keys(POSITIONS)[0], type: 'commentaire', texte: 'Un commentaire qui passe toujours.' })).status, 201);
+  assert.equal((await lea.call('POST', '/api/v1/apports', { id: nid('c'), spot: Object.keys(POSITIONS)[0], type: 'commentaire', langue: 'fr', texte: 'Un commentaire qui passe toujours.' })).status, 201); // langue : GENS-CONTRAT.md § 2.2
   assert.equal((await lea.call('GET', '/api/v1/account/export')).data.communaute.propositions, null);
   await w.scheduled({}, env); // la nuit ne casse pas
   const owner = await membre(w, env, OWNER);

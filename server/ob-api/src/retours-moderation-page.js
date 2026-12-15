@@ -34,6 +34,11 @@ a{color:#074459;font-weight:700}
 <h2>Questions</h2><div id="questions"></div>
 <h2>Réponses</h2><div id="reponses"></div>
 <h2>Signalements (questions, réponses, pépites, tribus, apports)</h2><div id="sigcontenus"></div>
+<h2>Personnes signalées</h2><p class="n">Urgents d’abord (« semble avoir moins de 18 ans », « rencontre ») : objectif, décider en 24 h. Jamais de pièce d’identité ni de photo ; dans le doute sur l’âge, la mise en relation reste fermée.</p><div id="personnes"></div>
+<h2>Décisions contestées</h2><p class="n">Réexamine, puis décide de nouveau (lever, rétablir) : la nouvelle décision écrit un nouvel exposé.</p><div id="contestations"></div>
+<h2>Âge : lever une réponse « Non »</h2>
+<div class="carte"><input id="pseudoage" placeholder="pseudo exact du membre qui a écrit" autocomplete="off">
+<div class="btns"><button class="neutre" id="leverage">Lever la réponse « Non »</button></div></div>
 <h2>Identités à supprimer chez Supabase</h2><p class="n">Comptes déjà effacés d’Ocean Buddy dont l’identité n’a pas pu être supprimée automatiquement. Supprime CET identifiant exactement (Supabase › Authentication › Users), puis confirme ici.</p><div id="identites"></div>
 <h2>Badge vérifié (école, club, shaper)</h2>
 <div class="carte"><input id="pseudo" placeholder="pseudo exact du membre" autocomplete="off">
@@ -131,11 +136,25 @@ async function charger(){
     if(x.textes){c.append(el("p","texte","Tribu : "+x.textes.nom));c.append(el("p","meta","Surnoms : "+x.textes.surnoms.join(", ")));if(x.textes.objets.length)c.append(el("p","meta","Objets : "+x.textes.objets.join(", ")));}
     const m=choixMotif(x.motif),f=champFaits();
     const b=el("div","btns");b.append(bouton(x.cibleType==="tribu"?"Fermer la tribu":"Masquer","non",()=>{if(x.cibleType!=="tribu"||confirm("Effacer cette tribu ?"))agir("masquer",x.cible,m.value,f);}),bouton("Classer","neutre",()=>agir("classer_signalements",x.cible,m.value,f)),bouton("Restreindre l'auteur","neutre",()=>{if(x.cibleType!=="tribu"&&confirm("Restreindre cet auteur ?"))agir("restreindre",x.cible,m.value,f);}),m);c.append(b,f);return c;});
+  const MP={mineur:"Semble avoir moins de 18 ans",rencontre:"Rencontre dangereuse",harcelement:"Harcèlement",arnaque:"Arnaque (argent, papiers)",faux_profil:"Faux profil",insulte:"Insulte",perso:"Donnée personnelle",pub:"Pub ou spam",illegal:"Contenu illégal",autre:"Autre"};
+  liste("personnes",d.personnes||[],"Aucune personne signalée.",(x)=>{const c=el("div","carte");
+    c.append(el("div","meta",(x.urgent?"URGENT · ":"")+x.signalements.length+" signalement(s)"+(x.relationSuspendue?" · mise en relation suspendue":"")+(x.banni?" · banni":"")+(x.compteFerme?" · compte fermé (sous scellé)":"")+" · "+date(x.creeLe)));
+    for(const s of x.signalements){c.append(el("p","meta",(MP[s.motif]||s.motif)+(s.pseudoVu?" · pseudo vu : "+s.pseudoVu:"")+" · "+date(s.creeLe)));
+      if(s.precision)c.append(el("p","texte",s.precision));if(s.explication)c.append(el("p","texte","Pourquoi c’est illégal (bonne foi déclarée) : "+s.explication));
+      if(s.signalement){const b=el("div","btns");b.append(bouton("Signalement infondé","neutre",()=>{if(confirm("Compter ce signalement comme infondé à son auteur ?"))agir("signaleur_abusif",s.signalement);}));c.append(b);}}
+    const m=el("select");for(const[k,v]of Object.entries(MP)){const o=el("option",null,v);o.value=k;if(k===x.signalements[0].motif)o.selected=true;m.append(o);}
+    const f=champFaits(),b=el("div","btns");
+    b.append(x.relationSuspendue?bouton("Rétablir la mise en relation","oui",()=>agir("retablir_relation",x.cible,null,f)):bouton("Suspendre la mise en relation","non",()=>agir("suspendre_relation",x.cible,m.value,f)));
+    if(!x.banni)b.append(bouton("Bannir le compte","non",()=>{if(confirm("Bannir ce compte ? L’empreinte de son e-mail sera gardée 3 ans."))agir("bannir",x.cible,m.value,f);}));
+    b.append(m);c.append(b,f);return c;});
+  liste("contestations",d.contestations||[],"Aucune décision contestée.",(x)=>{const c=el("div","carte");
+    c.append(el("div","meta",x.code+(x.motif?" · "+x.motif:"")+" · "+(x.cibleType||"")+" · contestée le "+date(x.contesteLe)));c.append(el("p","texte",x.texte));return c;});
   liste("identites",d.identites,"Aucune identité en attente.",(x)=>{const c=el("div","carte");c.append(el("div","meta","Demandée le "+date(x.demandeLe)+" · "+x.essais+" essai(s)"+(x.abandonnee?" · essais arrêtés, à supprimer à la main":" · nouvel essai cette nuit")));
     c.append(el("p","texte",x.id));const b=el("div","btns");b.append(bouton("Supprimée chez Supabase","oui",()=>{if(confirm("As-tu supprimé l'identité "+x.id+" chez Supabase ?"))agir("identite_supprimee",x.id);}));c.append(b);return c;});
 }
 document.getElementById("verifier").addEventListener("click",()=>{const v=document.getElementById("pseudo").value.trim();if(v)agir("verifier",v);});
 document.getElementById("nonverifie").addEventListener("click",()=>{const v=document.getElementById("pseudo").value.trim();if(v)agir("retirer_verifie",v);});
+document.getElementById("leverage").addEventListener("click",()=>{const v=document.getElementById("pseudoage").value.trim();if(v)agir("lever_age",v);});
 document.getElementById("fermer").addEventListener("click",()=>{const v=document.getElementById("spot").value.trim();if(v)agir("fermer_spot",v,"autre");});
 document.getElementById("ouvrir").addEventListener("click",()=>{const v=document.getElementById("spot").value.trim();if(v)agir("ouvrir_spot",v);});
 charger();

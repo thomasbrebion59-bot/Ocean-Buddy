@@ -28,6 +28,9 @@ test('fermé par défaut : sans TRIBUS_OUVERTES="1" ou sans le secret TRIBUS_LIE
   assert.deepEqual((await creer(d)).data, { error: 'profil_requis' });
   assert.deepEqual((await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12' })).data, { error: 'age_requis' });
   assert.equal((await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true })).status, 200);
+  // Tribus : 18 ans et plus (GENS-CONTRAT.md § 3.1). Sans « oui » à la question d'âge : 403 age_18_requis.
+  assert.deepEqual((await creer(d)).data, { error: 'age_18_requis' });
+  assert.equal((await d.call('PUT', '/api/v1/profil/moi', { age18: true })).status, 200);
   assert.equal((await creer(d)).status, 201);
   assert.equal((await d.call('POST', '/api/v1/retours', {})).status, 503, 'les retours restent fermés');
   assert.deepEqual((await device(w, env).call('GET', '/api/v1/tribus/etat')).data, { ouvert: true, membresMax: 8, spotsMax: 20, sacMax: 60, invitationJoursMax: 7 });

@@ -11,8 +11,8 @@
   'use strict';
   const M = window.SpotDataModel; if (!M) return;
   const URL = {
-    climate: 'assets/data/spot-climate.js?v=3ffd68d46efb',
-    lite: 'assets/data/spot-climate-lite.js?v=bb711d63574e',
+    climate: 'assets/data/spot-climate.js?v=34277ff13834',
+    lite: 'assets/data/spot-climate-lite.js?v=645ae39ae37a',
     access: 'assets/data/spot-access.js?v=9b6f461834bb',
     wild: 'assets/data/spot-wildlife.js?v=9aacec2bbca8'
   };
@@ -22,7 +22,11 @@
   const lang = () => window.OB_LOCALE || 'fr-FR';
   const isFr = () => !(window.OB_I18N && OB_I18N.lang && OB_I18N.lang !== 'fr');
   const NT = ' translate="no" data-no-i18n';
-  const num = (v, d = 0) => v == null ? '–' : new Intl.NumberFormat(lang(), { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
+  /* Formats Intl gardés par langue : en construire un à chaque nombre ou mois coûtait ~40 ms à x4 par fiche ouverte
+     (« Quand partir », plusieurs centaines d'appels). La langue change au rechargement : la clé la contient quand même. */
+  const INTL = new Map();
+  const intl = (key, make) => { let f = INTL.get(key); if (!f) { f = make(); INTL.set(key, f); } return f; };
+  const num = (v, d = 0) => v == null ? '–' : intl(`n|${lang()}|${d}`, () => new Intl.NumberFormat(lang(), { maximumFractionDigits: d, minimumFractionDigits: d })).format(v);
   /* Unités d'affichage (lot 1, réglage « Unités ») : les normales et les relevés restent métriques ici, seul l'affichage
      convertit. Chaque texte reçoit sa valeur AVEC son unité (« 16 °C » ou « 61 °F »), jamais une unité écrite en dur. */
   const OU = () => window.OceanUnits || null;
@@ -31,10 +35,15 @@
   const uUnit = kind => uConv(kind, 0).unit;
   /* Écart de température (pas de décalage de 32 en °F). */
   const uDelta = d => { const f = OU() && OU().get().temp === 'F'; return f ? `${num(Math.round(Math.abs(d) * 9 / 5), 0)} °F` : `${num(Math.abs(d), 0)} °C`; };
-  const monthName = (m, style = 'long') => new Intl.DateTimeFormat(lang(), { month: style }).format(new Date(2026, m, 15));
+  const MONTHS = new Map();
+  const monthName = (m, style = 'long') => {
+    const k = `${lang()}|${style}|${m}`; let t = MONTHS.get(k);
+    if (t == null) { t = intl(`m|${lang()}|${style}`, () => new Intl.DateTimeFormat(lang(), { month: style })).format(new Date(2026, m, 15)); MONTHS.set(k, t); }
+    return t;
+  };
   const monthLetter = m => monthName(m, 'narrow');
   /* Jours de pluie dans la langue de l’interface (« 21 j », « 21 days », « 21 d ») : Intl, sans phrase à traduire. */
-  const days = v => v == null ? '–' : new Intl.NumberFormat(lang(), { style: 'unit', unit: 'day', unitDisplay: 'short', maximumFractionDigits: 0 }).format(v);
+  const days = v => v == null ? '–' : intl(`d|${lang()}`, () => new Intl.NumberFormat(lang(), { style: 'unit', unit: 'day', unitDisplay: 'short', maximumFractionDigits: 0 })).format(v);
   const sportLabel = id => (typeof SPORTMAP !== 'undefined' && SPORTMAP[id] ? SPORTMAP[id].label.replace(/\s*\(.*\)/, '') : id);
   const icon = (d, cls = '') => `<svg class="sd-ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
@@ -81,7 +90,7 @@
   /* Lots : le sommaire (moins de 15 Ko, chargé avec la première fiche, jamais au démarrage) dit dans quel lot est
      chaque spot et donne l’empreinte de chaque lot, qui change son adresse dès que son contenu change. Chaque fichier
      de lot se dépose dans window.OCEAN_SPOT_LOTS sous son nom. Le carnet (spot-guide.js) passe par le même chargeur. */
-  const LOTS_URL = 'assets/data/lots/index.js?v=ffd2747605a7';
+  const LOTS_URL = 'assets/data/lots/index.js?v=db278a83ead4';
   const lots = (() => {
     const inject = src => new Promise((resolve, reject) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
@@ -622,14 +631,23 @@
   function update(s) {
     cur = s; selMonth = new Date().getMonth(); selAct = null;
     const go = $('#dGo'); if (go) go.hidden = true;
-    try { renderRip(s); } catch (e) {}
-    try { renderCoach(); } catch (e) {}
+    /* Courants de baïne (Sécurité) et lecture des conditions (Conditions) : pages cachées à l’ouverture (detailLater). */
+    const pages = () => { if (cur !== s) return; try { renderRip(s); } catch (e) {} try { renderCoach(); } catch (e) {} };
+    if (window.OceanDetailLater) window.OceanDetailLater.add('risques', pages); else pages();
     // « Quand partir ? » et « Observé ici » gardent leur place le temps du chargement, puis se replient s’il n’y a rien à montrer.
     const marine = M.marineSpot(s);
     teaserSlot(true); wildOn(false);
     if (marine) wildSlot(true); else { const w = $('#dWild'); if (w) w.hidden = true; }
     const host = $('#dSeasons'); if (host) host.innerHTML = '<p class="sd-empty">Chargement des normales…</p>';
-    forSpot('climate', s).then(C => { if (cur !== s) return; climFor = s; const c = C.spots[s.id]; renderSeasons(s, c); renderTeaser(s, c); if (lastLive && lastLive.s === s) live(s, lastLive.l); else renderCoach(); })
+    /* La page Saisons (cachée à l’ouverture) se construit au repos (app.js, detailLater) ; l’aperçu et le repère « Eau »
+       du haut de fiche, eux, tout de suite. */
+    forSpot('climate', s).then(C => { if (cur !== s) return; climFor = s; const c = C.spots[s.id];
+      const seasons = () => { if (cur === s && climFor === s) renderSeasons(s, c); };
+      if (window.OceanDetailLater) window.OceanDetailLater.add('saisons', seasons); else seasons();
+      renderTeaser(s, c);
+      /* Écart à la normale et lecture des conditions : page Conditions (detailLater). */
+      const normals = () => { if (cur !== s) return; if (lastLive && lastLive.s === s) live(s, lastLive.l); else renderCoach(); };
+      if (window.OceanDetailLater) window.OceanDetailLater.add('normales', normals); else normals(); })
       .catch(() => { const t = $('#dSeasonTeaser'); if (t) t.hidden = true; try { if (cur === s) window.OceanBefore?.season(s, null); } catch (e) {} if (host) host.innerHTML = '<p class="sd-empty">Normales indisponibles hors connexion.</p>'; });
     forSpot('access', s).then(A => { if (cur === s) renderGo(s, A); }).catch(() => {});
     if (marine) forSpot('wild', s).then(W => { if (cur === s) renderWild(s, W); }).catch(() => { if (cur === s) { const w = $('#dWild'); if (w) w.hidden = true; } });

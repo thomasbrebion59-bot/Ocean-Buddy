@@ -17,8 +17,11 @@ worlds = {
  'as':('rajaampat','Raja Ampat, Indonésie'),
  'oc':('whitehaven','Whitehaven, Australie')
 }
-fields = ['src','source','author','license','licenseUrl','provider','caption','label','view','position','featured','thumb','width','height']
+fields = ['src','source','author','license','licenseUrl','provider','caption','label','view','position','featured','thumb','width','height','hd']
 catalog = {k:{field:p[field] for field in fields if field in p} for k,p in meta.items()}
+# Version grand écran : le navigateur n'a besoin que de l'adresse et de la taille (la source de téléchargement reste dans sources.json).
+for p in catalog.values():
+ if 'hd' in p: p['hd']={k:p['hd'][k] for k in ('src','width','height')}
 (ROOT/'photo-catalog.js').write_text('/* Real photographs. Sources and licences: photos.html. */\nwindow.SPOT_PHOTOS = '+json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+';\nwindow.SPOT_GALLERIES = '+json.dumps({id:[{k:p[k] for k in fields if k in p} for p in rows] for id,rows in galleries.items()},ensure_ascii=False,separators=(',',':'))+';\n')
 world = {k:{**catalog[id],'place':place} for k,(id,place) in worlds.items()}
 if '--update-world' in sys.argv:

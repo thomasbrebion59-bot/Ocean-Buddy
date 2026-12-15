@@ -38,7 +38,7 @@
      modèle des fiches : une étape et sa fiche disent la même chose. Les températures de mer sont les moyennes mensuelles
      que la fiche affiche (OceanSpotData « lite »). Tout ce bloc écrit ses phrases dans la langue choisie (tr) et se ferme
      au traducteur de page (data-no-i18n) : un gabarit trop large n’y attrape rien. */
-  const SEASONS_V='710fa5b325ad';
+  const SEASONS_V='4eaa9e81ad2b';
   const LEVEL_TXT=['Peu favorable','Possible','Bon','Top'];
   /* Mêmes repères de combinaison que la fiche (spot-data.js, SUIT_TXT). */
   const SUIT_TXT={'lycra':'shorty ou lycra','lycra,3/2':'shorty, lycra ou 3/2','3/2':'3/2','3/2,4/3':'3/2 ou 4/3 + chaussons','4/3':'4/3 + chaussons','5/4':'5/4 + chaussons/gants/cagoule'};
@@ -115,6 +115,7 @@
       const n=Y.months[tripM].best,mo=monthName(tripM);
       verdict=n===Y.rated?(Y.rated===1?tr('En {0}, ton étape est dans sa meilleure période.',mo):tr('En {0}, tes étapes sont dans leur meilleure période.',mo))
         :n===0?(Y.rated===1?tr('En {0}, ton étape n’est pas dans sa meilleure période.',mo):tr('En {0}, aucune étape n’est dans sa meilleure période.',mo))
+        :n===1?tr('En {0}, 1 étape sur {1} est dans sa meilleure période.',mo,Y.rated)
         :tr('En {0}, {1} étapes sur {2} sont dans leur meilleure période.',mo,n,Y.rated);
       warn=n===0;if(n===Y.rated)lead='';
     }
