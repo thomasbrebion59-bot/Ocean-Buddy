@@ -474,7 +474,7 @@ Langue : fr. Suite de : « meilleures épaves à plonger ». Avant : 55 spots de
 Épaves, Plongée, Asie : 5 spots dans le catalogue. Commence par ces trois-là.
   [carte] USAT Liberty, Bali, Indonésie (Débutant, Plongée, Snorkeling)
   [carte] Sabang, Mindoro, Philippines (Intermédiaire, Plongée, Snorkeling)
-  [carte] Unawatuna, Province du Sud, Sri Lanka (Baignade, Snorkeling, Plongée)
+  [carte] Unawatuna, Province du Sud, Sri Lanka (Plongée, Baignade, Snorkeling)
   [suggestions] D’autres idées | Et en janvier ? | Pour débuter | Partout dans le monde
 ```
 
@@ -597,7 +597,7 @@ La fiche dit :
 Langue : fr. Avant : Cape Maclear, sur le lac Malawi, en premier.
 
 ```text
-Débutant, août : j’ai 50 spots en tête. En voici trois.
+Débutant, août : j’ai 51 spots en tête. En voici trois.
   [carte] Saint-Malo, Ille-et-Vilaine, France (Débutant, Baignade, Kayak, Paddle) : En saison en août ; Eau 18 °C en moyenne
   [carte] Cala Rossa, Favignana, Sicile, Italie (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne
   [carte] N’Gouja, Kani-Kéli, Mayotte (Débutant, Snorkeling, Baignade) : En saison en août ; Eau 26 °C en moyenne

@@ -228,7 +228,7 @@ test('lots « Noël au soleil » de décembre 2026 : sourcés, crédités, tradu
  for(const s of additions4){
   assert.match(s.source.label,/décembre 2026/,s.id);assert.equal(s.source.url,null,s.id);assert.equal(s.catalogNew,true,s.id);
   assert.ok(Number.isFinite(s.coords.lat)&&Number.isFinite(s.coords.lon),s.id);
-  if(s.photo){assert.match(s.photo.license,/CC BY|CC0|Public domain/i,s.id);assert.ok(s.photo.author&&s.photo.source.startsWith('https://commons.wikimedia.org/'),s.id);assert.ok(fs.existsSync(path.join(root,s.photo.src))&&fs.existsSync(path.join(root,s.photo.thumb)),s.id);}
+  if(s.photo){assert.match(s.photo.license,/CC BY|CC0|Public domain/i,s.id);/* origine : Wikimedia Commons, ou Flickr quand la fiche le déclare (photo.provider ; détail dans photo-origines.test.js) */assert.ok(s.photo.author&&s.photo.source.startsWith(s.photo.provider==='Flickr'?'https://www.flickr.com/photos/':'https://commons.wikimedia.org/'),s.id);assert.ok(fs.existsSync(path.join(root,s.photo.src))&&fs.existsSync(path.join(root,s.photo.thumb)),s.id);}
   /* le pays seul (« Cap-Vert », « Saint-Martin », « Wallis-et-Futuna ») n'est pas extrait par i18n-extract (mot composé sans accent) : il reste en français, comme avant */
   for(const x of [s.name,s.loc,s.source.label,s.fauna,s.photoContext].filter(Boolean)){assert.ok(en[x],'en '+s.id+' : '+x);assert.ok(es[x],'es '+s.id+' : '+x);}
  }

@@ -243,10 +243,6 @@ module.exports=[
     "Un hors-bord a tué une personne dans la zone ; les hélices doivent désormais être protégées (MV+, 2025)."
    ],
    [
-    "🐢",
-    "66 % des requins-baleines de South Ari ont été blessés au cours de leur vie ; les bateaux trop rapides multiplient les blessures d’hélice (Hotelier Maldives)."
-   ],
-   [
     "🚫",
     "Six bateaux au plus à moins de 250 m de la zone de contact, et pas de mise à l’eau côté récif (MV+, 2025)."
    ],
@@ -556,4 +552,4 @@ module.exports=[
   ],
   "sourceLabel": "Fiche Ocean Buddy · décembre 2026 · d’après Wikivoyage et Vietnam Tourism · à vérifier localement"
  }
-];
+]

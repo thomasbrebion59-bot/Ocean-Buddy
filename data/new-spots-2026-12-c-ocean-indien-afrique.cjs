@@ -23,7 +23,7 @@ module.exports=[
   "dangers": [
    [
     "🌀",
-    "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+    "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
    ],
    [
     "🚤",
@@ -58,7 +58,7 @@ module.exports=[
   "dangers": [
    [
     "🌀",
-    "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+    "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
    ],
    [
     "🚫",
@@ -94,7 +94,7 @@ module.exports=[
   "dangers": [
    [
     "🌀",
-    "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+    "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
    ],
    [
     "🪸",
@@ -129,7 +129,7 @@ module.exports=[
   "dangers": [
    [
     "🌀",
-    "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+    "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
    ],
    [
     "💨",
@@ -263,10 +263,6 @@ module.exports=[
    [
     "👥",
     "Site très fréquenté, et sans maître-nageur (Snorkeling Report)."
-   ],
-   [
-    "🦈",
-    "La mer Rouge abrite des requins, dont certaines espèces dangereuses ; les accidents sont rares, écrit France Diplomatie."
    ]
   ],
   "sourceLabel": "Fiche Ocean Buddy · décembre 2026 · d’après Snorkeling Report, Climats et Voyages et France Diplomatie · à vérifier localement"
@@ -295,10 +291,6 @@ module.exports=[
    [
     "🚤",
     "Site très fréquenté à certaines heures : attention aux bateaux et aux autres nageurs (Snorkeling Report)."
-   ],
-   [
-    "🦈",
-    "La mer Rouge abrite des requins, dont certaines espèces dangereuses ; les accidents sont rares, suis les consignes du centre (France Diplomatie)."
    ]
   ],
   "sourceLabel": "Fiche Ocean Buddy · décembre 2026 · d’après Snorkeling Report, Circle Divers, Climats et Voyages et France Diplomatie · à vérifier localement"
@@ -350,7 +342,7 @@ module.exports=[
   "dangers": [
    [
     "⚠",
-    "Plusieurs noyades ont lieu chaque année aux Seychelles : respecte les interdictions de baignade affichées (France Diplomatie)."
+    "Respecte les interdictions de baignade affichées aux Seychelles, comme le demande France Diplomatie."
    ],
    [
     "🏊",
@@ -393,7 +385,7 @@ module.exports=[
    ],
    [
     "⚠",
-    "Plusieurs noyades ont lieu chaque année aux Seychelles : respecte les interdictions de baignade affichées (France Diplomatie)."
+    "Respecte les interdictions de baignade affichées aux Seychelles, comme le demande France Diplomatie."
    ]
   ],
   "sourceLabel": "Fiche Ocean Buddy · décembre 2026 · d’après Snorkeling Report, Wikipédia, Climats et Voyages et France Diplomatie · à vérifier localement"
@@ -552,4 +544,4 @@ module.exports=[
   ],
   "sourceLabel": "Fiche Ocean Buddy · décembre 2026 · d’après Tahiti Tourisme, Service du tourisme de Polynésie, Snorkeling Report, Lonely Planet et Climats et Voyages · à vérifier localement"
  }
-];
+]

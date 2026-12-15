@@ -52,16 +52,15 @@
     "reviewed": null,
     "editorialStatus": "unverified",
     "photo": {
-      "file": "Surf at Hossegor.jpg",
-      "src": "assets/spots/hossegor.jpg",
-      "source": "https://commons.wikimedia.org/wiki/File:Surf_at_Hossegor.jpg",
-      "author": "MarkYourWaves Surf",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "credit": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/90136937@N04/10933480563/\">https://www.flickr.com/photos/90136937@N04/10933480563/</a>",
-      "download": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Surf_at_Hossegor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1024,
-      "height": 683,
+      "file": "Alex Knost (16496769).jpeg",
+      "src": "assets/spots/hossegor.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Alex_Knost_(16496769).jpeg",
+      "author": "Pedro Gómez Fernández",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Alex_Knost_%2816496769%29.jpeg/1920px-Alex_Knost_%2816496769%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1136,
       "thumb": "assets/spots/thumbs/hossegor.webp"
     },
     "anecdote": "Dans les années 2000, Hossegor a accueilli le Quiksilver Pro France, étape du circuit mondial de la WSL. Aujourd’hui, le Quiksilver Festival y réunit des surfeurs fin septembre. Son atout : l’influence du Gouf de Capbreton sur les vagues.",
@@ -100,7 +99,8 @@
         ]
       },
       "reviewed": "2026-10-29"
-    }
+    },
+    "photoContext": "Surfeur dans un tube à Hossegor"
   },
   {
     "id": "lacanau",
@@ -2116,19 +2116,20 @@
     "reviewed": null,
     "editorialStatus": "unverified",
     "photo": {
-      "file": "Sunset on the Taghazout beach.jpg",
-      "src": "assets/spots/anchorpoint.jpg",
-      "source": "https://commons.wikimedia.org/wiki/File:Sunset_on_the_Taghazout_beach.jpg",
-      "author": "Darymaister",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Sunset_on_the_Taghazout_beach.jpg/1280px-Sunset_on_the_Taghazout_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1280,
-      "height": 1707,
-      "thumb": "assets/spots/thumbs/anchorpoint.webp"
+      "file": "Tubing",
+      "src": "assets/spots/anchorpoint.webp",
+      "source": "https://www.flickr.com/photos/93472036@N00/8405962003",
+      "author": "eelke dekker",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/8223/8405962003_5abe727b9a_h.jpg",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/anchorpoint.webp",
+      "provider": "Flickr"
     },
-    "country": "Maroc"
+    "country": "Maroc",
+    "photoContext": "Surfeur sur la vague d’Anchor Point"
   },
   {
     "id": "pipeline",
@@ -5530,7 +5531,7 @@
     "temp": "20°C",
     "tide": "Variable",
     "danger": 1,
-    "desc": "Immense lagune plate et peu profonde, vent thermique quasi quotidien : l’un des meilleurs spots d’apprentissage du kite au monde.",
+    "desc": "Immense lagune plate et peu profonde, vent thermique quasi quotidien : des conditions qui conviennent à l’apprentissage du kite.",
     "dangers": [
       [
         "💨",
@@ -6865,7 +6866,7 @@
     "temp": "16°C",
     "tide": "Variable",
     "danger": 3,
-    "desc": "Grande baie ventée entre le cap Gris-Nez et le cap Blanc-Nez : l’un des meilleurs spots de kite et windsurf du nord, avec un peu de vague.",
+    "desc": "Grande baie ventée entre le cap Gris-Nez et le cap Blanc-Nez : un spot de kite et de windsurf, avec un peu de vague.",
     "dangers": [
       [
         "💨",
@@ -8464,7 +8465,7 @@
     "temp": "27°C",
     "tide": "Variable",
     "danger": 1,
-    "desc": "Une réserve marine autour d’un îlot : tortues, poissons de récif et coraux à quelques mètres du bord. L’un des meilleurs sites de snorkeling de l’océan Indien.",
+    "desc": "Une réserve marine autour d’un îlot : tortues, poissons de récif et coraux à quelques mètres du bord.",
     "dangers": [
       [
         "🚤",
@@ -12982,15 +12983,15 @@
     "waterType": "sea",
     "editorialStatus": "reviewed",
     "photo": {
-      "file": "Mirleft beach north side.jpg",
+      "file": "Grande plage-- 2013-12-12 19-58.JPG",
       "src": "assets/spots/mirleft.webp",
-      "source": "https://commons.wikimedia.org/wiki/File:Mirleft_beach_north_side.jpg",
-      "author": "Abdeaitali",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Mirleft_beach_north_side.jpg/1280px-Mirleft_beach_north_side.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1280,
-      "height": 720,
+      "source": "https://commons.wikimedia.org/wiki/File:Grande_plage--_2013-12-12_19-58.JPG",
+      "author": "QUAIN Didier",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Grande_plage--_2013-12-12_19-58.JPG/1920px-Grande_plage--_2013-12-12_19-58.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1920,
+      "height": 1280,
       "thumb": "assets/spots/thumbs/mirleft.webp"
     },
     "country": "Maroc",
@@ -12999,7 +13000,8 @@
       "dangers": [],
       "status": "non vérifié",
       "from": "spot-guides.respect"
-    }
+    },
+    "photoContext": "Grande plage de Mirleft, vue de la falaise"
   },
   {
     "id": "tamraght",
@@ -19725,7 +19727,7 @@
       "baignade"
     ],
     "level": "debutant",
-    "desc": "Grande baie de la péninsule de Gower, parmi les plus belles plages de Grande-Bretagne. On y surfe face à l’île de Worm’s Head.",
+    "desc": "Grande baie de la péninsule de Gower. On y surfe face à l’île de Worm’s Head.",
     "dangers": [
       [
         "🌀",
@@ -20773,7 +20775,7 @@
       "windsurf"
     ],
     "level": "debutant",
-    "desc": "Lagune turquoise et peu profonde, balayée par le « Cape Doctor » l’été. Un des meilleurs endroits au monde pour apprendre le kite.",
+    "desc": "Lagune turquoise et peu profonde, balayée par le « Cape Doctor » l’été : des conditions qui conviennent à l’apprentissage du kite.",
     "dangers": [
       [
         "💨",
@@ -24873,7 +24875,7 @@
       "surf"
     ],
     "level": "expert",
-    "desc": "Gauche tubulaire interminable sur récif très peu profond, l’une des meilleures vagues du monde.",
+    "desc": "Longue gauche tubulaire sur un récif très peu profond.",
     "dangers": [
       [
         "🪸",
@@ -25604,7 +25606,7 @@
       "kitesurf"
     ],
     "level": "intermediaire",
-    "desc": "Lagune plate et venteuse, avec des dauphins au large. L’un des meilleurs spots de kite d’Asie.",
+    "desc": "Lagune plate et venteuse, avec des dauphins au large. Un spot de kite du nord-ouest du Sri Lanka.",
     "dangers": [
       [
         "💨",
@@ -27802,7 +27804,7 @@
       "kitesurf"
     ],
     "level": "debutant",
-    "desc": "Lagon triangulaire aux mille nuances de turquoise, parsemé d’îlots. Souvent cité parmi les plus beaux du monde.",
+    "desc": "Lagon triangulaire aux mille nuances de turquoise, parsemé d’îlots.",
     "dangers": [
       [
         "☀️",
@@ -30516,7 +30518,7 @@
       "bodyboard"
     ],
     "level": "intermediaire",
-    "desc": "Grande plage sauvage du parc national de la côte du Pembrokeshire, bordée de dunes. C’est l’un des meilleurs spots de surf du pays de Galles, réputé pour la puissance de ses vagues et de ses courants.",
+    "desc": "Grande plage sauvage du parc national de la côte du Pembrokeshire, bordée de dunes. Un spot de surf connu pour la puissance de ses vagues et de ses courants.",
     "dangers": [
       [
         "🌀",
@@ -37412,7 +37414,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "真栄田岬 Maeda Cape Point",
+      "src": "assets/spots/maeda.webp",
+      "source": "https://www.flickr.com/photos/18839421@N04/3712079583",
+      "author": "keiyac",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/2613/3712079583_2e941f6988_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/maeda.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Le cap Maeda, à Okinawa"
   },
   {
     "id": "niijima",
@@ -37818,7 +37833,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "2011_0602 澎湖22",
+      "src": "assets/spots/penghu.webp",
+      "source": "https://www.flickr.com/photos/7410286@N03/5798576084",
+      "author": "Joe Lo",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/5232/5798576084_2bb97cfc3e_h.jpg",
+      "width": 1575,
+      "height": 1050,
+      "thumb": "assets/spots/thumbs/penghu.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "La plage d’Aimen, à Penghu"
   },
   {
     "id": "hoihawan",
@@ -37934,7 +37962,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Turquoise Bay, Ningaloo Reef, Cape Range National Park",
+      "src": "assets/spots/turquoisebay.webp",
+      "source": "https://www.flickr.com/photos/29043563@N00/31935039018",
+      "author": "lamblukas",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/4815/31935039018_1d0ae63905_h.jpg",
+      "width": 1600,
+      "height": 900,
+      "thumb": "assets/spots/thumbs/turquoisebay.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Turquoise Bay, dans le parc national de Cape Range"
   },
   {
     "id": "yongala",
@@ -44920,7 +44961,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Olympics from San Juan County Park",
+      "src": "assets/spots/sanjuanpark.webp",
+      "source": "https://www.flickr.com/photos/99743766@N00/21419885492",
+      "author": "Ferrous Büller",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/773/21419885492_f442ea38c1_h.jpg",
+      "width": 1600,
+      "height": 1063,
+      "thumb": "assets/spots/thumbs/sanjuanpark.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Le rivage du San Juan County Park, face aux monts Olympiques"
   },
   {
     "id": "molokini",
@@ -45134,7 +45188,7 @@
       "plongee"
     ],
     "level": "intermediaire",
-    "desc": "Plage de la côte nord de Kauaʻi, bordée par un large récif frangeant creusé d’arches et de tunnels. Par mer calme, en été surtout, c’est l’un des meilleurs spots de snorkeling et de plongée du bord de l’île.",
+    "desc": "Plage de la côte nord de Kauaʻi, bordée par un large récif frangeant creusé d’arches et de tunnels. Par mer calme, en été surtout, on y fait du snorkeling et de la plongée du bord.",
     "dangers": [
       [
         "🌊",
@@ -45170,7 +45224,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Tunnels Beach (Kauai, Hawaii)",
+      "src": "assets/spots/tunnels.webp",
+      "source": "https://www.flickr.com/photos/101238772@N08/24519351196",
+      "author": "Clement Faydi",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/1441/24519351196_22f61f74bf_h.jpg",
+      "width": 1600,
+      "height": 1066,
+      "thumb": "assets/spots/thumbs/tunnels.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Le récif de Tunnels et la plage de Makua vus du ciel, à Kauaʻi"
   },
   {
     "id": "sandybeach",
@@ -46010,7 +46077,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Kiteboarders at Squamish Spit",
+      "src": "assets/spots/squamish.webp",
+      "source": "https://www.flickr.com/photos/26786061@N00/7927221958",
+      "author": "kcxd",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/8181/7927221958_3bea6d1546_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/squamish.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Kitesurfeurs au Squamish Spit, dans la baie de Howe"
   },
   {
     "id": "hopewell",
@@ -50364,7 +50444,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Kittiwake",
+      "src": "assets/spots/kittiwake.webp",
+      "source": "https://www.flickr.com/photos/36188337@N02/21857820294",
+      "author": "Hawthorne Ave",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/5800/21857820294_59ca781a47_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/kittiwake.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Plongeurs à la proue de l’épave du Kittiwake, à Grand Caïman"
   },
   {
     "id": "cayoscochinos",
@@ -50660,7 +50753,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Telegraph Cove",
+      "src": "assets/spots/telegraphcove.webp",
+      "source": "https://www.flickr.com/photos/8306673@N02/6615984273",
+      "author": "Paul Hamilton",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/7151/6615984273_118f1766b0_h.jpg",
+      "width": 1600,
+      "height": 1069,
+      "thumb": "assets/spots/thumbs/telegraphcove.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Telegraph Cove vue depuis l’eau"
   },
   {
     "id": "akyaka",
@@ -50965,7 +51071,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "bluelagoon.jpg",
+      "src": "assets/spots/bluelagoon_akamas.webp",
+      "source": "https://www.flickr.com/photos/118705982@N02/29634621924",
+      "author": "Jan Remund",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/5685/29634621924_21ca8110a6_h.jpg",
+      "width": 1600,
+      "height": 1066,
+      "thumb": "assets/spots/thumbs/bluelagoon_akamas.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Bateaux au mouillage dans le Blue Lagoon, péninsule d’Akamas"
   },
   {
     "id": "umelfaroud",
@@ -51014,7 +51133,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Um El Farud3 2014 105000.jpg",
+      "src": "assets/spots/umelfaroud.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Um_El_Farud3_2014_105000.jpg",
+      "author": "Pstraudo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Um_El_Farud3_2014_105000.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/umelfaroud.webp"
+    },
+    "photoContext": "Passerelle de l’épave de l’Um El Faroud"
   },
   {
     "id": "ghadira",
@@ -51259,7 +51390,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Blue Cave (Plava špilja), Bay of Kotor, Montenegro 03.jpg",
+      "src": "assets/spots/plavaspilja.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_Cave_(Plava_%C5%A1pilja),_Bay_of_Kotor,_Montenegro_03.jpg",
+      "author": "Miomir Magdevski",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg/1280px-Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 853,
+      "thumb": "assets/spots/thumbs/plavaspilja.webp"
+    },
+    "photoContext": "Intérieur de la grotte Bleue (Plava špilja)"
   },
   {
     "id": "rossnowlagh",
@@ -51578,7 +51721,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Wulfener Hals (Fehmarn), Blick zum IFA Fehmarn Hotel & Ferien-Centrum.JPG",
+      "src": "assets/spots/wulfen.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Wulfener_Hals_(Fehmarn),_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG",
+      "author": "Dguendel",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Wulfener_Hals_%28Fehmarn%29%2C_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG/1280px-Wulfener_Hals_%28Fehmarn%29%2C_Blick_zum_IFA_Fehmarn_Hotel_%26_Ferien-Centrum.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 828,
+      "thumb": "assets/spots/thumbs/wulfen.webp"
+    },
+    "photoContext": "Vue depuis le Wulfener Hals, à Fehmarn"
   },
   {
     "id": "bohinj",
@@ -51831,7 +51986,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Blockship off Churchill Barrier No.3 - geograph.org.uk - 6173840.jpg",
+      "src": "assets/spots/scapaflow.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg",
+      "author": "Andrew Abbott",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg/1280px-Blockship_off_Churchill_Barrier_No.3_-_geograph.org.uk_-_6173840.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 853,
+      "thumb": "assets/spots/thumbs/scapaflow.webp"
+    },
+    "photoContext": "Épave d’un navire de barrage, près de la troisième barrière Churchill"
   },
   {
     "id": "bigwavebay",
@@ -53563,7 +53730,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "A Day at Inhaca Island-1069",
+      "src": "assets/spots/inhaca.webp",
+      "source": "https://www.flickr.com/photos/12503544@N04/50362793858",
+      "author": "Sam Sherratt",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/65535/50362793858_10282f109a_h.jpg",
+      "width": 1600,
+      "height": 1063,
+      "thumb": "assets/spots/thumbs/inhaca.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Bassins de marée sur l’île d’Inhaca"
   },
   {
     "id": "nosyiranja",
@@ -54183,7 +54363,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "São Miguel do Gostoso",
+      "src": "assets/spots/gostoso.webp",
+      "source": "https://www.flickr.com/photos/55953988@N00/5381215963",
+      "author": "Otávio Nogueira",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/5246/5381215963_08053c7cb7_h.jpg",
+      "width": 1600,
+      "height": 1044,
+      "thumb": "assets/spots/thumbs/gostoso.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Kitesurfeurs sur la plage de São Miguel do Gostoso"
   },
   {
     "id": "conchadeperla",
@@ -54418,7 +54611,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Marovo Lagoon",
+      "src": "assets/spots/marovo.webp",
+      "source": "https://www.flickr.com/photos/53219302@N02/4949490557",
+      "author": "Xplore Dive",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/4125/4949490557_b28cc28dc6_h.jpg",
+      "width": 1600,
+      "height": 1066,
+      "thumb": "assets/spots/thumbs/marovo.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Rivage du lagon de Marovo"
   },
   {
     "id": "palikir",
@@ -54813,7 +55019,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Tamri, Morocco - panoramio (7).jpg",
+      "src": "assets/spots/tamri.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Tamri,_Morocco_-_panoramio_(7).jpg",
+      "author": "karel291",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Tamri%2C_Morocco_-_panoramio_%287%29.jpg/1280px-Tamri%2C_Morocco_-_panoramio_%287%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/tamri.webp"
+    },
+    "photoContext": "Littoral de Tamri, vu du haut de la falaise"
   },
   {
     "id": "aglou",
@@ -55050,7 +55268,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Man fishing at sunset in Mehdia beach.jpg",
+      "src": "assets/spots/mehdia.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Man_fishing_at_sunset_in_Mehdia_beach.jpg",
+      "author": "Mohamed Haddi",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Man_fishing_at_sunset_in_Mehdia_beach.jpg/1280px-Man_fishing_at_sunset_in_Mehdia_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 1086,
+      "thumb": "assets/spots/thumbs/mehdia.webp"
+    },
+    "photoContext": "Pêcheur au coucher du soleil sur la plage de Mehdia"
   },
   {
     "id": "plagedesnations",
@@ -55232,7 +55462,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Corniche Skhirat au coucher du soleil.jpg",
+      "src": "assets/spots/skhirat.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Corniche_Skhirat_au_coucher_du_soleil.jpg",
+      "author": "RACHID BAYA",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Corniche_Skhirat_au_coucher_du_soleil.jpg/1280px-Corniche_Skhirat_au_coucher_du_soleil.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/skhirat.webp"
+    },
+    "photoContext": "Corniche de Skhirat au coucher du soleil"
   },
   {
     "id": "bouznika",
@@ -55352,7 +55594,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Jack beach.jpg",
+      "src": "assets/spots/darbouazza.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Jack_beach.jpg",
+      "author": "توفيق محسن",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Jack_beach.jpg/1280px-Jack_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 720,
+      "thumb": "assets/spots/thumbs/darbouazza.webp"
+    },
+    "photoContext": "Jack Beach, à Dar Bouazza"
   },
   {
     "id": "moulaybousselham",
@@ -55468,7 +55722,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Tangier (Morocco) - Tánger (Marruecos)",
+      "src": "assets/spots/achakar.webp",
+      "source": "https://www.flickr.com/photos/91124353@N05/52471672757",
+      "author": "José Antonio Cardoso Lagares",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/65535/52471672757_0974b3c208_h.jpg",
+      "width": 1600,
+      "height": 1200,
+      "thumb": "assets/spots/thumbs/achakar.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "La plage d’Achakar, près de Tanger"
   },
   {
     "id": "mdiq",
@@ -55696,7 +55963,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Boot in saidia.JPG",
+      "src": "assets/spots/saidia.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Boot_in_saidia.JPG",
+      "author": "Flodderinbelgie",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Boot_in_saidia.JPG/1280px-Boot_in_saidia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "width": 1280,
+      "height": 960,
+      "thumb": "assets/spots/thumbs/saidia.webp"
+    },
+    "photoContext": "La plage de Saïdia, vue vers l’Algérie"
   },
   {
     "id": "binelouidane",
@@ -56152,10 +56431,6 @@
       [
         "🚤",
         "Un hors-bord a tué une personne dans la zone ; les hélices doivent désormais être protégées (MV+, 2025)."
-      ],
-      [
-        "🐢",
-        "66 % des requins-baleines de South Ari ont été blessés au cours de leur vie ; les bateaux trop rapides multiplient les blessures d’hélice (Hotelier Maldives)."
       ],
       [
         "🚫",
@@ -58582,7 +58857,7 @@
     "dangers": [
       [
         "⚠",
-        "France Diplomatie signale des noyades fréquentes, notamment en Catalogne : surveille l’état de la mer avant d’entrer."
+        "France Diplomatie signale des accidents de baignade fréquents, notamment en Catalogne : surveille l’état de la mer avant d’entrer."
       ],
       [
         "🦔",
@@ -58835,7 +59110,7 @@
       ],
       [
         "⚠",
-        "France Diplomatie signale des noyades fréquentes aux Baléares : surveille l’état de la mer avant d’entrer."
+        "France Diplomatie signale des accidents de baignade fréquents aux Baléares : surveille l’état de la mer avant d’entrer."
       ]
     ],
     "tip": "Entre dans l’eau par la plage de Cala Barques ou par les escaliers de Cala Clara, puis palme environ 70 m vers les rochers (Snorkeling Report).",
@@ -60785,7 +61060,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "🚤",
@@ -60842,7 +61117,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "🚫",
@@ -60900,7 +61175,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "🪸",
@@ -60957,7 +61232,7 @@
     "dangers": [
       [
         "🌀",
-        "France Diplomatie signale que de puissants courants marins causent régulièrement des disparitions et des noyades à Maurice : respecte les panneaux."
+        "France Diplomatie signale de puissants courants marins à Maurice : respecte les panneaux."
       ],
       [
         "💨",
@@ -61179,10 +61454,6 @@
       [
         "👥",
         "Site très fréquenté, et sans maître-nageur (Snorkeling Report)."
-      ],
-      [
-        "🦈",
-        "La mer Rouge abrite des requins, dont certaines espèces dangereuses ; les accidents sont rares, écrit France Diplomatie."
       ]
     ],
     "tip": "Passe par une sortie en bateau : l’accès par la route sans loger à l’hôtel est incertain. Pendant une sortie dugong, le gilet de flottaison est exigé, d’après Snorkeling Report.",
@@ -61233,10 +61504,6 @@
       [
         "🚤",
         "Site très fréquenté à certaines heures : attention aux bateaux et aux autres nageurs (Snorkeling Report)."
-      ],
-      [
-        "🦈",
-        "La mer Rouge abrite des requins, dont certaines espèces dangereuses ; les accidents sont rares, suis les consignes du centre (France Diplomatie)."
       ]
     ],
     "tip": "Choisis un centre sérieux, vérifie ton assurance plongée et le caisson de décompression le plus proche : France Diplomatie en recense deux à Charm el-Cheikh.",
@@ -61332,7 +61599,7 @@
     "dangers": [
       [
         "⚠",
-        "Plusieurs noyades ont lieu chaque année aux Seychelles : respecte les interdictions de baignade affichées (France Diplomatie)."
+        "Respecte les interdictions de baignade affichées aux Seychelles, comme le demande France Diplomatie."
       ],
       [
         "🏊",
@@ -61397,7 +61664,7 @@
       ],
       [
         "⚠",
-        "Plusieurs noyades ont lieu chaque année aux Seychelles : respecte les interdictions de baignade affichées (France Diplomatie)."
+        "Respecte les interdictions de baignade affichées aux Seychelles, comme le demande France Diplomatie."
       ]
     ],
     "tip": "Entre dans l’eau au bout de la plage, près des rochers ; si le lagon est trop peu profond, marche un peu vers l’îlot Souris (Snorkeling Report). La plage est desservie en bus.",
