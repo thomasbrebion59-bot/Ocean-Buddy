@@ -153,6 +153,8 @@ body.has-app-back #trips>.as-large{padding-left:48px}
 .ts-rows{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .ts-rows li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lv name sea" "lv sport sea";align-items:center;column-gap:10px;row-gap:1px}
 .ts-rows .ts-lv{grid-area:lv}
+/* Pastilles d'une même largeur, celle de la plus longue (« Peu favorable », « Muy bueno ») : les noms des spots s'alignent. */
+@supports (grid-template-columns:subgrid){.ts-rows{grid-template-columns:auto minmax(0,1fr) auto}.ts-rows li{grid-column:1/-1;grid-template-columns:subgrid}}
 .ts-rows b{grid-area:name;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13.5px/1.25 var(--body);color:var(--t-ink)}
 .ts-rows small{grid-area:sport;font:500 12px/1.25 var(--body);color:var(--t-ink2)}
 .ts-rows .ts-sea{grid-area:sea}

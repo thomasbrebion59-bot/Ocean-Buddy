@@ -39,7 +39,7 @@
      que la fiche affiche (OceanSpotData « lite »). Tout ce bloc écrit ses phrases dans la langue choisie (tr) et se ferme
      au traducteur de page (data-no-i18n) : un gabarit trop large n’y attrape rien. */
   const SEASONS_V='4eaa9e81ad2b';
-  const LEVEL_TXT=['Peu favorable','Possible','Bon','Top'];
+  const LEVEL_TXT=['Peu favorable','Possible','Bon','Très bon'];
   /* Mêmes repères de combinaison que la fiche (spot-data.js, SUIT_TXT). */
   const SUIT_TXT={'lycra':'shorty ou lycra','lycra,3/2':'shorty, lycra ou 3/2','3/2':'3/2','3/2,4/3':'3/2 ou 4/3 + chaussons','4/3':'4/3 + chaussons','5/4':'5/4 + chaussons/gants/cagoule'};
   let seasonTable=window.OCEAN_SEASON_LEVELS||null,seasonLite=window.OCEAN_CLIMATE_LITE||null,seasonLoad=null,seasonMonth=null,seasonTrip=null;

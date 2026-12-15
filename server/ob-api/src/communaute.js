@@ -11,12 +11,21 @@
 import { configRetours, tablesPresentes } from "./retours.js";
 import { nettoyerTexte, longueur } from "./notify.js";
 import { MOTIFS_SIGNALEMENT } from "./retours.js";
-import { tablesMotifs, lireIllegal, accuserReception, SUR_CONFLIT_ILLEGAL } from "./motifs.js";
+import { tablesMotifs, lireIllegal, accuserReception, SUR_CONFLIT_ILLEGAL, SUR_CONFLIT_DISCRET } from "./motifs.js";
+import { AGE_CONTENUS } from "./age.js";
+import { blocagesDe, cleSigne } from "./retours.js";
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
-export const AGE_MIN = 15;
+export const AGE_MIN = AGE_CONTENUS; // seuil unique : src/age.js
 export const SPOT_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;
 export const MOTIFS_CONTENU = [...MOTIFS_SIGNALEMENT, "local"];
+// Signaleur « fiable » (GENS-CONTRAT.md § 3.3) : compte de 7 jours au moins, avec profil, sans restriction, et moins de 3
+// signalements « mineur » ou « rencontre » jugés infondés. Lui seul déclenche une mesure automatique (« discret », personnes).
+export const FIABLE_APRES_MS = 7 * 86_400_000;
+export const INFONDES_MAX = 3;
+/** Condition SQL : `col` (user_id du signaleur) est fiable à l'instant `now` (paramètre SQL, ex. « ?2 »). Migration 0009. */
+export const sqlFiable = (col, now) => `EXISTS (SELECT 1 FROM accounts fa JOIN profils_publics fp ON fp.user_id = fa.user_id
+  WHERE fa.user_id = ${col} AND fa.created_at <= ${now} - ${FIABLE_APRES_MS} AND fp.restreint_le IS NULL AND fp.signalements_infondes < ${INFONDES_MAX})`;
 
 export const jour = (ms) => new Date(ms).toISOString().slice(0, 10);
 export const absent = (v) => v === undefined || v === null;
@@ -60,6 +69,11 @@ export function configCommunaute(env) {
     apports: r.ouverts && un(env.APPORTS_OUVERTS),
     apportsBudget: entier(env.APPORTS_BUDGET_JOUR, 100, 1, 5000),
     apportsFileMax: entier(env.APPORTS_FILE_MAX, 200, 1, 5000),
+    // Contenu des gens (GENS-CONTRAT.md § 8.1) : bons plans, pièges, coutumes, récits ; demande APPORTS_OUVERTS.
+    // GENS-CONTRAT.md § 8.1 : seul "1" exactement ouvre (sans espace).
+    gens: r.ouverts && un(env.APPORTS_OUVERTS) && env.GENS_CONTENUS_OUVERTS === "1",
+    // Contenus rattachés à un établissement (§ 2.8) : fermé, toute cible « etablissement » répond 400 lieu_inconnu.
+    etablissements: r.ouverts && un(env.APPORTS_OUVERTS) && env.ETABLISSEMENTS_OUVERTS === "1",
     // E. « Proposer un spot » (src/propositions.js) : relecture humaine de chaque proposition, jamais publique, jamais
     // ajoutée seule au catalogue. Même dépendance que les apports (RETOURS_OUVERTS = "1").
     propositions: r.ouverts && un(env.PROPOSITIONS_OUVERTES),
@@ -99,7 +113,7 @@ export function erreur(HttpError, status, code, extra) {
  * { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket }.
  */
 export function outilsCommunaute(t) {
-  const { limit, readBody, HttpError, requireUser, optionalUser, ensureAccount, bucket } = t;
+  const { limit, readBody, HttpError, requireUser, optionalUser, ensureAccount, bucket, marquerBanni } = t;
   const memo = new Map();
   async function hmac(ctx, texte) {
     const k = `${ctx.cfg.hashKey}|${texte}`;
@@ -122,16 +136,21 @@ export function outilsCommunaute(t) {
   async function lecteur(ctx) {
     try { return await optionalUser(ctx); } catch { return null; }
   }
+  /** Masques de la personne qui lit, et comptes qui l'ont bloquée (blocage réciproque, GENS-CONTRAT.md § 3.2). */
   async function masquesDe(ctx, u) {
     if (!u) return null;
-    const { results } = await ctx.env.DB.prepare("SELECT auteur_masque FROM blocages WHERE user_id = ?1 LIMIT 500").bind(u.sub).all();
-    return new Set(results.map((r) => r.auteur_masque));
+    return blocagesDe(ctx.env.DB, u.sub, await hmac(ctx, `bloc|${u.sub}`));
   }
-  /** rows : { id, user_id, signe, pseudo } ; retire les auteurs masqués par la personne qui lit. */
+  /** rows : { id, user_id, signe, pseudo, majeur? } ; retire les auteurs masqués par la personne qui lit, et les contenus
+   *  signés de ceux qui l'ont bloquée. */
   async function filtrerMasques(ctx, rows, masques) {
-    if (!masques || !masques.size) return rows;
+    if (!masques || (!masques.size && !masques.bloqueurs.size)) return rows;
     const out = [];
-    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo, r.id))) out.push(r);
+    for (const r of rows) {
+      const signe = cleSigne(r);
+      if (signe && masques.bloqueurs.has(r.user_id)) continue;
+      if (!masques.has(await cleMasque(ctx, r.user_id, signe, r.id))) out.push(r);
+    }
     return out;
   }
   const avecCompte = (ctx) => /^Bearer /.test(ctx.request.headers.get("authorization") ?? "") || /(?:^|[;\s])(?:__Host-|__Secure-)?ob_(?:at|rt)=/.test(ctx.request.headers.get("cookie") ?? "");
@@ -154,6 +173,9 @@ export function outilsCommunaute(t) {
     await ensureAccount(ctx, u.sub);
     const p = await profil(ctx, u.sub);
     if (!p) throw new HttpError(403, "profil_requis");
+    // Compte banni (GENS-CONTRAT.md § 3.7) : l'empreinte de son e-mail est écrite à cette écriture, avant tout refus (règles
+    // à accepter comprises).
+    if (p.banni_le && marquerBanni) await marquerBanni(ctx, u.sub);
     if (p.regles_version !== configRetours(ctx.env).regles) throw new HttpError(403, "regles_requises");
     if (p.restreint_le) throw new HttpError(403, "compte_restreint");
     return { u, p };
@@ -188,6 +210,8 @@ export function outilsCommunaute(t) {
   async function signalerContenu(ctx, { type, id, u, motif, precision, illegal = null }) {
     let auteur;
     if (u) {
+      // Un signalement connecté est une écriture : 403 compte_banni pour un e-mail banni (GENS-CONTRAT.md § 3.7), avant tout comptage.
+      await ensureAccount(ctx, u.sub);
       await limit(ctx, "contenus-signaler", u.sub, [[10, HOUR], [30, DAY]]);
       auteur = u.sub;
     } else {
@@ -199,14 +223,15 @@ export function outilsCommunaute(t) {
       ? await db.prepare(
         // Motif « illegal » après un premier signalement de la même personne : la ligne est mise à jour et rouverte (motifs.js).
         `INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, explication, bonne_foi_le, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
-         ON CONFLICT(cible_type, cible_id, auteur) ${illegal ? SUR_CONFLIT_ILLEGAL : "DO NOTHING"}`,
+         ON CONFLICT(cible_type, cible_id, auteur) ${illegal ? SUR_CONFLIT_ILLEGAL : motif === "discret" ? "DO NOTHING" : SUR_CONFLIT_DISCRET}`,
       ).bind(type, id, auteur, u ? 1 : 0, motif, precision, illegal?.explication ?? null, illegal ? now : null, now).run()
       : await db.prepare(
         "INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING",
       ).bind(type, id, auteur, u ? 1 : 0, motif, precision, now).run();
     const accuse = await accuserReception(db, u, type, id, motif, now);
     if (!ins?.meta?.changes || !u) return { n: 0, accuse };
-    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND avec_compte = 1 AND ouvert = 1").bind(type, id).first();
+    // « discret » n'est pas une faute : il n'entre jamais dans le compte des 3 signalements qui masquent.
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND avec_compte = 1 AND ouvert = 1 AND motif <> 'discret'").bind(type, id).first();
     return { n, accuse };
   }
 

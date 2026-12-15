@@ -44,7 +44,7 @@ async function membre(w, env, email, { profil = true, pseudo } = {}) {
   const r = await d.login(email);
   assert.equal(r.status, 200);
   if (profil) {
-    const p = await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, activites: ['surf'], niveau: 'intermediaire', ...(pseudo ? { pseudo } : {}) });
+    const p = await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, age18: true, activites: ['surf'], niveau: 'intermediaire', ...(pseudo ? { pseudo } : {}) });
     assert.equal(p.status, 200, JSON.stringify(p.data));
   }
   return d;
@@ -318,7 +318,7 @@ test('vie privée : un retour non signé ne partage AUCUN champ d’auteur avec 
   assert.deepEqual(vus, [s1.id, n2.id].sort());
 });
 
-test('profil public = passeport : pseudo unique, spots des retours SIGNÉS seulement, badge fondateur', async () => {
+test('profil public = passeport : pseudo unique, retours SIGNÉS seulement, badge fondateur, aucune liste de spots (GENS-CONTRAT.md § 4.2)', async () => {
   const c = clock(), w = createWorker({ now: c.now }), env = await retEnv({ OUVERTURE_PUBLIQUE: '2026-12-08' });
   const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' });
   assert.equal((await lea.call('GET', '/api/v1/profil/moi')).data.profil.fondateur, false, 'compte créé le jour même de l’ouverture : pas fondateur');
@@ -337,7 +337,11 @@ test('profil public = passeport : pseudo unique, spots des retours SIGNÉS seule
   const p = await anon.call('GET', '/api/v1/profil?pseudo=LEA_SURF');
   assert.equal(p.status, 200);
   // verifie (badge des écoles, clubs, shapers) et gardien (spots dont le membre est Gardien) : ajouts de l'étape 2 (migration 0004).
-  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, verifie: false, gardien: [], membreDepuis: '2026-12', retours: 2, mercis: 0, spots: [{ id: SPOT_DOUX, n: 2, dernier: '2026-12-07' }] });
+  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, verifie: false, gardien: [], membreDepuis: '2026-12', retours: 2, mercis: 0 });
+  // Ses spots ne sont plus que dans GET /profil/moi, pour elle seule, « dernier » au mois.
+  const miens = (await lea.call('GET', '/api/v1/profil/moi')).data.profil.spots;
+  assert.deepEqual(miens.find((x) => x.id === SPOT_DOUX), { id: SPOT_DOUX, n: 2, dernier: '2026-12' });
+  assert.equal(miens.length, 2);
   assert.ok(!JSON.stringify(p.data).includes(SPOT_AUTRE), 'un retour non signé ne rejoint jamais le pseudo');
   assert.equal((await anon.call('GET', '/api/v1/profil?pseudo=inconnu')).status, 404);
   // Retirer son pseudo : plus aucun retour signé.

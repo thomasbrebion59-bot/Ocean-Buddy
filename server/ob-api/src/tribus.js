@@ -12,6 +12,7 @@
 import { spotConnu } from "./retours.js";
 import { filtrerConseil } from "./retours-filtre.js";
 import { signerJeton, lireJeton, signatureValide, lienInvitation, datesCommunes, dateValide } from "./tribus-lien.js";
+import { tablesGens, exiger18 } from "./age.js";
 import { configCommunaute, tablesCommunaute, outilsCommunaute, erreur, absent, jour, idAleatoire, idRe, MIN, HOUR, DAY, SPOT_RE, MOTIFS_CONTENU } from "./communaute.js";
 
 export const MEMBRES_MAX = 8;
@@ -137,9 +138,14 @@ export function routesTribus(t) {
   }
 
   // ---------- créer, modifier, supprimer ----------
+  /** Tribus : 18 ans et plus (GENS-CONTRAT.md § 3.1), un groupe fait entrer des inconnus. 403 age_18_requis. */
+  async function majeur(ctx, p) {
+    if (await tablesGens(ctx.env.DB)) exiger18(p, HttpError);
+  }
   async function creer(ctx) {
     const cfg = await ouvert(ctx);
-    const { u } = await o.ecrivain(ctx);
+    const { u, p } = await o.ecrivain(ctx);
+    await majeur(ctx, p);
     const body = await o.lireCorps(ctx, 512);
     if (typeof body.id !== "string" || !T_RE.test(body.id)) throw new HttpError(400, "champ_invalide");
     const nom = texte(body.nom, 40, "texte_refuse");
@@ -299,7 +305,8 @@ export function routesTribus(t) {
   }
   async function rejoindre(ctx) {
     const cfg = await ouvert(ctx);
-    const { u } = await o.ecrivain(ctx);
+    const { u, p } = await o.ecrivain(ctx);
+    await majeur(ctx, p);
     const body = await o.lireCorps(ctx, 512);
     await essaisLien(ctx, u.sub);
     const { inv } = await verifierLien(ctx, cfg, body.jeton);

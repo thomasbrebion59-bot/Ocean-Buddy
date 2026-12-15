@@ -1298,7 +1298,7 @@ const SECONDE = [
   }],
   [9, 'étudiants sans le sou : du surf en Europe en septembre, trié par prix, pour une personne (avant : kite, plongée, baignade)', () => {
     const a = ask('fr', 'on est 3 etudiants sans thune, un spot de surf pas cher en europe en septembre ?');
-    assert.ok(a.cards.length && cardSpots(a).every(s => (s.world === 'eu' || s.world === 'fr') && s.sports.includes('surf'))); assert.ok(lines(a).every(l => /Surf : (bon|top) en septembre/.test(l)));
+    assert.ok(a.cards.length && cardSpots(a).every(s => (s.world === 'eu' || s.world === 'fr') && s.sports.includes('surf'))); assert.ok(lines(a).every(l => /Surf : (bon|très bon) en septembre/.test(l)));
     assert.ok(upward(a.cards.map(price))); assert.match(text(a), /Ce repère vaut pour une personne/);
   }],
   [10, '« on dort dans un van, ça change quoi ? » : le repère porte sur l’hébergement, le van se vérifie sur place (avant : « Je te redis la même chose »)', () => {

@@ -175,7 +175,7 @@
   const wildOn = on => { const tab = $('#detail .dcat[data-cat="faune"]'); if (tab) tab.classList.toggle('sd-has-wild', !!on); };
 
   /* ---------------- Onglet Saisons ---------------- */
-  const LEVEL_TXT = ['Peu favorable', 'Possible', 'Bon', 'Top'];
+  const LEVEL_TXT = ['Peu favorable', 'Possible', 'Bon', 'Très bon'];
   /* Combinaison : repères de Poulpy (voir SpotDataModel.wetsuit). Chaque texte est écrit en entier pour être traduit tel quel. */
   const SUIT_TXT = {
     'lycra': 'shorty ou lycra',
