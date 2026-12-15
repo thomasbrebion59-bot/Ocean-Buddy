@@ -14529,6 +14529,8 @@
  "À égalité avec {0}.": "Empatado con {0}.",
  "et {0} autre session": "y {0} sesión más",
  "et {0} autres sessions": "y {0} sesiones más",
+ "À égalité avec {0} et {1} autres.": "Empatado con {0} y {1} más.",
+ "À égalité avec {0} et {1} autre.": "Empatado con {0} y {1} más.",
  "« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages": "«Antes de salir» en la pestaña Preparar de cada ficha, y la lista de Viajes",
  "« Mon carnet de sessions » est dans Profil. Pour y noter une session, ouvre la fiche d’un spot et touche le bouton « J’ai surfé ici » (ou « J’ai plongé ici », « J’ai nagé ici »… selon le sport).": "«Mi diario de sesiones» está en Perfil. Para apuntar una sesión, abre la ficha de un spot y toca el botón «He surfeado aquí» (o «He buceado aquí», «He nadado aquí»… según el deporte).",
  "{0} : vent de {1}.": "{0}: viento de {1}.",
