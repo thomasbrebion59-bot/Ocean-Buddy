@@ -156,3 +156,35 @@ test('lien de partage : un lien abîmé, étranger ou trop long est refusé ; le
   assert.equal(M.fromShareCode(enc({ v: 1, s: ['biarritz'] }), ids).name, 'Voyage partagé');
   assert.throws(() => M.shareCode(M.create({ name: 'vide' })), /entre 1 et 30/);
 });
+/* Carte « Quand partir » (trips.js) : la phrase de tête et le verdict, avec la vraie table. tr écrit le gabarit tel quel ;
+   period et monthName rendent des repères lisibles. */
+test('carte « Quand partir » : jamais « au mieux . », singulier quand une seule étape est notée, « ton étape » pour une étape seule', () => {
+  const { load } = require('./src-extract.cjs');
+  const fill = (k, ...v) => v.reduce((s, x, i) => s.split('{' + i + '}').join(String(x)), k);
+  const ctx = load('trips.js', ['seasonLead', 'seasonVerdict'], { tr: fill, period: w => w.length ? 'de ' + w.join('-') : '', monthName: m => 'mois' + m });
+  const pick = (id, sport) => M.seasonEntry(table, id, sport);
+  /* Une étape dont tous les mois sont « peu favorable » : aucun meilleur mois. */
+  const flat = Object.keys(table).map(id => Object.keys(table[id]).map(a => [id, a])).flat().find(([id, a]) => Array.isArray(table[id][a]) && table[id][a][1] === 0 && /^0+$/.test(table[id][a][0]));
+  assert.ok(flat, 'la table a des entrées sans meilleur mois');
+  const none = M.tripSeason([pick(...flat)]);
+  assert.deepEqual([none.rated, none.max, none.window.length], [1, 0, 0]);
+  assert.equal(ctx.seasonLead(none, 1), 'Pas de meilleure période connue pour cette étape.');
+  assert.equal(ctx.seasonLead(none, 2), '', 'plusieurs étapes : rien plutôt qu’une phrase vide');
+  assert.equal(ctx.seasonVerdict(none, 1, 6), '', 'pas de verdict sans meilleure période');
+  for (const n of [1, 2, 3]) assert.doesNotMatch(ctx.seasonLead(none, n), /au mieux \./);
+  /* Une seule étape notée parmi plusieurs (l’autre n’a pas de moyennes). */
+  const surf = pick('anchorpoint', 'surf'), one = M.tripSeason([surf, null]);
+  assert.deepEqual([one.rated, one.all], [1, true]);
+  assert.match(ctx.seasonLead(one, 2), /^Une seule étape a des moyennes : elle est au mieux de [\d-]+\.$/);
+  assert.match(ctx.seasonLead(one, 1), /^Ton étape est au mieux de [\d-]+\.$/);
+  for (const n of [2, 3]) assert.doesNotMatch(ctx.seasonLead(one, n), /Les 1 étapes/);
+  const inSeason = surf.best[0], off = [...Array(12).keys()].find(m => !surf.best.includes(m));
+  assert.equal(ctx.seasonVerdict(one, 1, inSeason), `En mois${inSeason}, ton étape est dans sa meilleure période.`);
+  assert.equal(ctx.seasonVerdict(one, 3, inSeason), `En mois${inSeason}, l’étape qui a des moyennes est dans sa meilleure période.`);
+  assert.equal(ctx.seasonVerdict(one, 3, off), `En mois${off}, l’étape qui a des moyennes n’est pas dans sa meilleure période.`);
+  assert.equal(ctx.seasonVerdict(one, 1, null), '');
+  /* Plusieurs étapes notées : le pluriel, inchangé. */
+  const three = M.tripSeason(['anchorpoint', 'tamraght', 'mirleft'].map(id => pick(id, 'surf')));
+  assert.match(ctx.seasonLead(three, 3), /^Tes 3 étapes sont au mieux de [\d-]+\.$/);
+  assert.match(ctx.seasonLead(three, 4), /^Les 3 étapes notées sont au mieux/);
+});

@@ -62,13 +62,26 @@
   const offPeak=(e,m)=>{const L=e.levels[m],top=Math.max(-1,...e.levels.filter(v=>v!=null));return L!=null&&L===top&&e.best.length>0&&!e.best.includes(m);};
   const seaOf=(id,m)=>{const v=seasonLite?.[id]?.[0]?.[m];return Number.isFinite(v)?v:null;};
   const seaTag=(pick,m)=>{const sea=seaOf(pick.spot.id,m);if(sea===null)return '';const suit=window.SpotDataModel?.SUIT_ACTS.includes(pick.sport)?SUIT_TXT[SpotDataModel.wetsuit(sea).join(',')]:'';return `<span class="ts-sea">${I.drop}<span>${esc(temp(sea))}</span>${suit?`<em>${esc(tr(suit))}</em>`:''}</span>`;};
+  /* Phrase de tête. Jamais de période vide : une étape notée dont tous les mois sont « peu favorable » n’a pas de meilleurs
+     mois (44 entrées de la table) ; seule dans le voyage, on le dit, sinon rien. Une seule étape notée parmi plusieurs : la
+     phrase au singulier. tests/trip-saison.test.js */
   function seasonLead(Y,count){
     if(!Y.rated)return '';
-    const when=period(Y.window);
-    return Y.rated===1&&count===1?tr('Ton étape est au mieux {0}.',when)
-      :Y.all?(Y.rated===count?tr('Tes {0} étapes sont au mieux {1}.',Y.rated,when):tr('Les {0} étapes notées sont au mieux {1}.',Y.rated,when))
+    const when=Y.max>0?period(Y.window):'';
+    if(!when)return Y.rated===1&&count===1&&!Y.max?tr('Pas de meilleure période connue pour cette étape.'):'';
+    if(Y.rated===1)return count===1?tr('Ton étape est au mieux {0}.',when):tr('Une seule étape a des moyennes : elle est au mieux {0}.',when);
+    return Y.all?(Y.rated===count?tr('Tes {0} étapes sont au mieux {1}.',Y.rated,when):tr('Les {0} étapes notées sont au mieux {1}.',Y.rated,when))
       :Y.max>1?tr('{0} étapes sur {1} sont au mieux en même temps {2}.',Y.max,Y.rated,when)
       :tr('Tes étapes n’ont pas de meilleure période commune. Touche un mois pour comparer.');
+  }
+  /* Le mois du voyage face aux meilleures périodes. Rien si aucune étape notée n’en a (la phrase de tête le dit) ; « ton
+     étape » seulement pour un voyage d’une étape. */
+  function seasonVerdict(Y,count,m){
+    if(m===null||!Y.rated||!Y.max)return '';
+    const n=Y.months[m].best,mo=monthName(m),one=Y.rated===1,solo=count===1;
+    if(n===Y.rated)return one?(solo?tr('En {0}, ton étape est dans sa meilleure période.',mo):tr('En {0}, l’étape qui a des moyennes est dans sa meilleure période.',mo)):tr('En {0}, tes étapes sont dans leur meilleure période.',mo);
+    if(n===0)return one?(solo?tr('En {0}, ton étape n’est pas dans sa meilleure période.',mo):tr('En {0}, l’étape qui a des moyennes n’est pas dans sa meilleure période.',mo)):tr('En {0}, aucune étape n’est dans sa meilleure période.',mo);
+    return n===1?tr('En {0}, 1 étape sur {1} est dans sa meilleure période.',mo,Y.rated):tr('En {0}, {1} étapes sur {2} sont dans leur meilleure période.',mo,n,Y.rated);
   }
   /* Carte « Quand partir » : douze mois (hauteur = part des étapes dans leurs meilleurs mois ; pour une seule étape, le
      niveau de sa fiche), la phrase qui en découle, puis, pour le mois touché, le niveau de chaque étape et la mer. */
@@ -95,15 +108,8 @@
       const L=x.entry.levels[sel],off=offPeak(x.entry,sel);
       return `<li><span class="ts-lv l${L??'x'}${off?' off':''}">${esc(L==null?'–':tr(LEVEL_TXT[L]))}</span>${name}<small>${esc(sportName(x.sport))}${off?', '+esc(tr('hors pleine saison')):''}</small>${seaTag(x,sel)}</li>`;
     }).join('');
-    let verdict='',warn=false;
-    if(tripM!==null&&Y.rated){
-      const n=Y.months[tripM].best,mo=monthName(tripM);
-      verdict=n===Y.rated?(Y.rated===1?tr('En {0}, ton étape est dans sa meilleure période.',mo):tr('En {0}, tes étapes sont dans leur meilleure période.',mo))
-        :n===0?(Y.rated===1?tr('En {0}, ton étape n’est pas dans sa meilleure période.',mo):tr('En {0}, aucune étape n’est dans sa meilleure période.',mo))
-        :n===1?tr('En {0}, 1 étape sur {1} est dans sa meilleure période.',mo,Y.rated)
-        :tr('En {0}, {1} étapes sur {2} sont dans leur meilleure période.',mo,n,Y.rated);
-      warn=n===0;if(n===Y.rated)lead='';
-    }
+    const verdict=seasonVerdict(Y,steps.length,tripM),warn=!!verdict&&Y.months[tripM].best===0;
+    if(verdict&&Y.months[tripM].best===Y.rated)lead='';
     const title=tripM!==null?tr('Ton voyage en {0}',monthName(tripM)):tr('Quand partir'),chip=Y.rated>1?tr('{0} sur {1} au mieux',Y.months[sel].best,Y.rated):'';
     return `<section class="trip-season" id="tripSeason" data-no-i18n translate="no" aria-label="${esc(title)}"><div class="ts-head"><h3>${esc(title)}</h3>${tripM===null?`<button type="button" class="ts-dates" data-action="edit">${I.calendar}<span>${esc(tr('Choisir mes dates'))}</span></button>`:''}</div>
       ${verdict?`<p class="ts-lead${warn?' is-warn':''}">${esc(verdict)}</p>`:''}${lead?`<p class="ts-lead${verdict?' ts-lead2':''}">${esc(lead)}</p>`:''}
@@ -429,7 +435,9 @@
     loadSeason().then(()=>{
       const host=$('#tripSharedSeason');if(!host||!seasonTable)return;
       const Y=M.tripSeason(spots.map(p=>M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id))?.entry||null));
-      if(Y.rated&&Y.max>1||Y.rated===1)host.textContent=seasonLead(Y,spots.length);
+      /* Une phrase seulement quand il y a une période à dire (seasonLead ne rend jamais « au mieux . »). */
+      const lead=Y.max>1||Y.rated===1&&Y.max>0?seasonLead(Y,spots.length):'';
+      if(lead)host.textContent=lead;
     });
     $('#tripSharedAdd').onclick=()=>{
       try{
