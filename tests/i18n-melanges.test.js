@@ -70,3 +70,17 @@ test('langues : les phrases assemblées dans la fiche ont chacune leur élément
   const fr = JSON.parse(read('locales/source/fr.json'));
   assert.ok(fr.includes('(texte du carnet Ocean Buddy, non vérifié)'), 'la mention a sa traduction');
 });
+
+/* 15 déc. 2026 : une même ligne de source (« Fiche Ocean Buddy · mois · d’après … ») était traduite de quatre façons, et de
+   nouvelles phrases anglaises suivaient l’orthographe américaine. L’app parle l’anglais britannique. */
+test('traductions : « Fiche Ocean Buddy » a un seul nom par langue ; anglais britannique (snorkelling, catalogue, -ise)', () => {
+  const tr = l => JSON.parse(read('locales/translations/' + l + '.json'));
+  const en = tr('en'), es = tr('es'), fiches = Object.keys(en).filter(k => k.startsWith('Fiche Ocean Buddy · '));
+  assert.ok(fiches.length > 200, fiches.length + ' lignes de source');
+  for (const k of fiches) {
+    assert.match(en[k], /^Ocean Buddy spot page · /, k);
+    assert.match(es[k], /^Ficha de Ocean Buddy · /, k);
+  }
+  for (const [k, v] of Object.entries(en))
+    assert.doesNotMatch(v, /\bsnorkel(?:ing|er|ers)\b|\bcatalogs?\b|\bcriticiz/, k.slice(0, 60) + ' → ' + v.slice(0, 80));
+});
