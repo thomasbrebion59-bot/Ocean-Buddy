@@ -70,6 +70,20 @@ REPONSES_BUDGET_JOUR = "300"
 APPORTS_OUVERTS = "0"
 APPORTS_BUDGET_JOUR = "100"
 APPORTS_FILE_MAX = "200"
+# Le contenu des gens et la mise en relation (GENS-CONTRAT.md § 8.1) : six interrupteurs FERMÉS, chacun ouvert seulement sur
+# l'accord écrit de Thomas (§ 8.3), après sa migration (0009, 0010, 0011). Seul "1" exactement ouvre.
+# Bons plans, pièges, coutumes, récits (src/apports.js) : demande aussi APPORTS_OUVERTS = "1" et la migration 0009 ; l'avis
+# d'un juriste sur les pièges et le droit de réponse est attendu avant de l'ouvrir.
+GENS_CONTENUS_OUVERTS = "0"
+# Contenus rattachés à un établissement (école, loueur, café, hébergement…) : fermé, toute cible « etablissement » répond
+# 400 lieu_inconnu. Demande aussi l'index des établissements et le futur contrat des établissements (rien d'OpenStreetMap avant).
+ETABLISSEMENTS_OUVERTS = "0"
+# Profil public enrichi (lot b, migration 0010), « Qui y va ? » (lot c, 0011), demandes de contact à double accord (lot c).
+PROFIL_ENRICHI_OUVERT = "0"
+QUI_Y_VA_OUVERT = "0"
+CONTACTS_OUVERTS = "0"
+# Réglage : message libre des demandes de contact fermé ("1" l'ouvre, avec relecture obligatoire du fondateur).
+CONTACTS_TEXTE_LIBRE = "0"
 # E. « Proposer un spot » (src/propositions.js, PROPOSITIONS-CONTRAT.md) : un membre signale un spot qui manque ; l'équipe
 # relit. Une proposition n'est JAMAIS publique et n'entre JAMAIS seule dans le catalogue. Demande aussi RETOURS_OUVERTS = "1"
 # et la migration 0008_propositions_spots.sql. Fermé tant que Thomas n'a pas donné son accord écrit.

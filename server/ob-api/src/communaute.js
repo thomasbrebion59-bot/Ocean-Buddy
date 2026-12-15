@@ -11,12 +11,19 @@
 import { configRetours, tablesPresentes } from "./retours.js";
 import { nettoyerTexte, longueur } from "./notify.js";
 import { MOTIFS_SIGNALEMENT } from "./retours.js";
-import { tablesMotifs, lireIllegal, accuserReception, SUR_CONFLIT_ILLEGAL } from "./motifs.js";
+import { tablesMotifs, lireIllegal, accuserReception, SUR_CONFLIT_ILLEGAL, SUR_CONFLIT_DISCRET } from "./motifs.js";
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 export const AGE_MIN = 15;
 export const SPOT_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;
 export const MOTIFS_CONTENU = [...MOTIFS_SIGNALEMENT, "local"];
+// Signaleur « fiable » (GENS-CONTRAT.md § 3.3) : compte de 7 jours au moins, avec profil, sans restriction, et moins de 3
+// signalements « mineur » ou « rencontre » jugés infondés. Lui seul déclenche une mesure automatique (« discret », personnes).
+export const FIABLE_APRES_MS = 7 * 86_400_000;
+export const INFONDES_MAX = 3;
+/** Condition SQL : `col` (user_id du signaleur) est fiable à l'instant `now` (paramètre SQL, ex. « ?2 »). Migration 0009. */
+export const sqlFiable = (col, now) => `EXISTS (SELECT 1 FROM accounts fa JOIN profils_publics fp ON fp.user_id = fa.user_id
+  WHERE fa.user_id = ${col} AND fa.created_at <= ${now} - ${FIABLE_APRES_MS} AND fp.restreint_le IS NULL AND fp.signalements_infondes < ${INFONDES_MAX})`;
 
 export const jour = (ms) => new Date(ms).toISOString().slice(0, 10);
 export const absent = (v) => v === undefined || v === null;
@@ -60,6 +67,11 @@ export function configCommunaute(env) {
     apports: r.ouverts && un(env.APPORTS_OUVERTS),
     apportsBudget: entier(env.APPORTS_BUDGET_JOUR, 100, 1, 5000),
     apportsFileMax: entier(env.APPORTS_FILE_MAX, 200, 1, 5000),
+    // Contenu des gens (GENS-CONTRAT.md § 8.1) : bons plans, pièges, coutumes, récits ; demande APPORTS_OUVERTS.
+    // GENS-CONTRAT.md § 8.1 : seul "1" exactement ouvre (sans espace).
+    gens: r.ouverts && un(env.APPORTS_OUVERTS) && env.GENS_CONTENUS_OUVERTS === "1",
+    // Contenus rattachés à un établissement (§ 2.8) : fermé, toute cible « etablissement » répond 400 lieu_inconnu.
+    etablissements: r.ouverts && un(env.APPORTS_OUVERTS) && env.ETABLISSEMENTS_OUVERTS === "1",
     // E. « Proposer un spot » (src/propositions.js) : relecture humaine de chaque proposition, jamais publique, jamais
     // ajoutée seule au catalogue. Même dépendance que les apports (RETOURS_OUVERTS = "1").
     propositions: r.ouverts && un(env.PROPOSITIONS_OUVERTES),
@@ -199,14 +211,15 @@ export function outilsCommunaute(t) {
       ? await db.prepare(
         // Motif « illegal » après un premier signalement de la même personne : la ligne est mise à jour et rouverte (motifs.js).
         `INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, explication, bonne_foi_le, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
-         ON CONFLICT(cible_type, cible_id, auteur) ${illegal ? SUR_CONFLIT_ILLEGAL : "DO NOTHING"}`,
+         ON CONFLICT(cible_type, cible_id, auteur) ${illegal ? SUR_CONFLIT_ILLEGAL : motif === "discret" ? "DO NOTHING" : SUR_CONFLIT_DISCRET}`,
       ).bind(type, id, auteur, u ? 1 : 0, motif, precision, illegal?.explication ?? null, illegal ? now : null, now).run()
       : await db.prepare(
         "INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING",
       ).bind(type, id, auteur, u ? 1 : 0, motif, precision, now).run();
     const accuse = await accuserReception(db, u, type, id, motif, now);
     if (!ins?.meta?.changes || !u) return { n: 0, accuse };
-    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND avec_compte = 1 AND ouvert = 1").bind(type, id).first();
+    // « discret » n'est pas une faute : il n'entre jamais dans le compte des 3 signalements qui masquent.
+    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND avec_compte = 1 AND ouvert = 1 AND motif <> 'discret'").bind(type, id).first();
     return { n, accuse };
   }
 

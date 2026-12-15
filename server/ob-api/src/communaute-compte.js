@@ -100,7 +100,8 @@ export async function communauteNuit(env, deps, logEvent) {
     const { results } = await db.prepare(
       `SELECT spot_id FROM gardiens_spots
        UNION SELECT r.spot_id FROM retour_mercis m JOIN retours r ON r.id = m.retour_id WHERE m.cree_le >= ?1
-       UNION SELECT g.spot_id FROM pepite_mercis m JOIN pepites g ON g.id = m.pepite_id WHERE m.cree_le >= ?1 LIMIT 500`,
+       UNION SELECT g.spot_id FROM pepite_mercis m JOIN pepites g ON g.id = m.pepite_id WHERE m.cree_le >= ?1
+       ${(await tablesApports(db)) ? "UNION SELECT c.spot_id FROM apport_mercis m JOIN apports_spots c ON c.id = m.apport_id WHERE m.cree_le >= ?1 AND c.spot_id IS NOT NULL" : ""} LIMIT 500`,
     ).bind(now - 2 * 86_400_000).all();
     for (const r of results) await recalculerGardien(db, r.spot_id, now);
     logEvent({ evt: "communaute_nuit", reason: "ok", pending: results.length });

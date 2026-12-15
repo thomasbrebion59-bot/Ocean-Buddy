@@ -8,11 +8,13 @@ import { envOuvert, membre, nid, compter, clock, devEnv, device, subDe, SPOT, SP
 
 const ouvert = (extra = {}) => envOuvert({ APPORTS_OUVERTS: '1', ...extra });
 const lire = (d, spot = SPOT, q = '') => d.call('GET', `/api/v1/apports?spot=${spot}${q}`);
-const INFO = { type: 'info', rubrique: 'parking', nature: 'ajout', origine: 'jy_etais', texte: 'Le parking du nord est gratuit avant 9 h, payant ensuite.' };
+// GENS-CONTRAT.md § 2.2 : la langue d'origine du texte est obligatoire pour tous les types.
+const INFO = { type: 'info', rubrique: 'parking', nature: 'ajout', origine: 'jy_etais', langue: 'fr', texte: 'Le parking du nord est gratuit avant 9 h, payant ensuite.' };
 const proposer = (d, extra = {}) => d.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, ...INFO, ...extra });
-const commenter = (d, extra = {}) => d.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'commentaire', texte: 'Très beau spot au lever du jour, peu de monde en semaine.', ...extra });
+const commenter = (d, extra = {}) => d.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'commentaire', langue: 'fr', texte: 'Très beau spot au lever du jour, peu de monde en semaine.', ...extra });
 const decider = (owner, action, cible, extra = {}) => owner.call('POST', '/api/v1/moderation', { action, cible, ...extra });
-const VIDE = { spot: SPOT, ouvert: false, total: { info: 0, commentaire: 0 }, apports: [], suite: null };
+// GENS-CONTRAT.md § 2.6 : chaque lecture dit aussi son rattachement (« lieu »).
+const VIDE = { lieu: { type: 'spot', id: SPOT }, spot: SPOT, ouvert: false, total: { info: 0, commentaire: 0 }, apports: [], suite: null };
 
 test('fermé par défaut : sans APPORTS_OUVERTS="1" (ou sans RETOURS_OUVERTS="1"), lecture vide et écritures 503', async () => {
   const w = createWorker();
@@ -28,7 +30,11 @@ test('fermé par défaut : sans APPORTS_OUVERTS="1" (ou sans RETOURS_OUVERTS="1"
     assert.equal(compter(env, 'apports_spots'), 0);
   }
   const etat = (await device(w, await ouvert()).call('GET', '/api/v1/apports/etat')).data;
-  assert.deepEqual(etat, { ouvert: true, relecture: true, ageMin: 15, texteMax: 500, types: ['info', 'commentaire'],
+  // GENS-CONTRAT.md § 2.6 : l'état ajoute les listes fermées du contenu des gens (lieux, langues…), vérifiées dans ob-api-gens.
+  const { sujets, originesParType, texte, rattachements, langues, vises, vecuMoisMax, discretParJour, etablissements, lieux, ...base } = etat;
+  assert.ok(sujets && originesParType && texte && rattachements && langues && vises && vecuMoisMax && discretParJour && lieux);
+  assert.equal(etablissements, false);
+  assert.deepEqual(base, { ouvert: true, relecture: true, ageMin: 15, texteMax: 500, types: ['info', 'commentaire'],
     rubriques: ['acces', 'parking', 'dangers', 'periode', 'materiel', 'sur_place', 'niveau', 'autre'], natures: ['ajout', 'correction'],
     origines: ['jy_etais', 'local', 'pro', 'lu'], parJour: 5, enAttenteMax: 10 });
   // wrangler.toml livre le service fermé.
@@ -78,9 +84,9 @@ test('proposer : compte et profil exigés ; champs fermés ; filtre des textes ;
   assert.deepEqual((await proposer(lea, { signe: true })).data, { error: 'pseudo_requis' });
   const b = { id: nid('c'), spot: SPOT, ...INFO };
   const r = await lea.call('POST', '/api/v1/apports', b);
-  assert.deepEqual([r.status, r.data], [201, { id: b.id, etat: 'attente' }]);
+  assert.deepEqual([r.status, r.data], [201, { id: b.id, etat: 'attente', relecture: 'normale' }]);
   const again = await lea.call('POST', '/api/v1/apports', b);
-  assert.deepEqual([again.status, again.data], [200, { id: b.id, etat: 'attente' }]);
+  assert.deepEqual([again.status, again.data], [200, { id: b.id, etat: 'attente', relecture: 'normale' }]);
   // Le même texte sur le même spot, ou sur un autre spot, par la même personne.
   assert.deepEqual((await proposer(lea)).data, { error: 'deja_propose' });
   assert.deepEqual((await proposer(lea, { spot: SPOT2 })).data, { error: 'texte_refuse', raison: 'doublon' });
@@ -132,10 +138,13 @@ test('relecture obligatoire : rien de visible avant le fondateur, aucun réglage
   assert.deepEqual(vu.total, { info: 1, commentaire: 0 });
   assert.equal(vu.apports.length, 1);
   const x = vu.apports[0];
-  assert.deepEqual({ ...x, auteur: { ...x.auteur, h: 'h' } }, { id: a.id, type: 'info', rubrique: 'parking', nature: 'ajout', origine: 'jy_etais', texte: INFO.texte,
-    auteur: { h: 'h', pseudo: 'Lea_surf', verifie: false }, date: x.date, verifieLe: x.verifieLe, mercis: 0, monMerci: false, mien: false });
+  // GENS-CONTRAT.md § 2.5 et § 2.6 : rattachement, langue, sujet, vise, vécu, droit de réponse ; auteur avec son origine ;
+  // contenu signé (pseudo rendu) : dates au mois (G4).
+  assert.deepEqual({ ...x, auteur: { ...x.auteur, h: 'h' } }, { id: a.id, type: 'info', rubrique: 'parking', nature: 'ajout', sujet: null, origine: 'jy_etais', vise: null,
+    lieu: { type: 'spot', id: SPOT }, langue: 'fr', texte: INFO.texte, vecu: null,
+    auteur: { h: 'h', pseudo: 'Lea_surf', verifie: false, origine: 'jy_etais' }, date: x.date, verifieLe: x.verifieLe, reponseConcernee: null, mercis: 0, monMerci: false, mien: false });
   assert.match(x.auteur.h, /^[a-f0-9]{20}$/);
-  assert.match(x.verifieLe, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(x.verifieLe, /^\d{4}-\d{2}$/);
   // Jamais d'identifiant de compte ni d'heure exacte dans la lecture publique.
   const brut = JSON.stringify(vu);
   assert.ok(!brut.includes('user_id') && !/"\d{13}"|:\d{13}[,}]/.test(brut), brut);
@@ -143,7 +152,7 @@ test('relecture obligatoire : rien de visible avant le fondateur, aucun réglage
   assert.throws(() => env.DB.raw.prepare("UPDATE apports_spots SET etat = 'visible' WHERE id = ?").run(c.id));
   // L'auteur suit l'état de ses apports.
   const miens = (await lea.call('GET', '/api/v1/apports/miens')).data;
-  assert.deepEqual(miens.apports.map((y) => [y.id, y.etat, y.signe, y.verifieLe]), [[a.id, 'visible', true, x.verifieLe]]);
+  assert.deepEqual(miens.apports.map((y) => [y.id, y.etat, y.signe, y.verifieLe.slice(0, 7)]), [[a.id, 'visible', true, x.verifieLe]]);
   assert.equal((await lire(lea)).data.apports[0].mien, true);
 });
 
@@ -171,7 +180,7 @@ test('lecture : par spot seulement, filtre par type, pages, spot inconnu ou ferm
   assert.deepEqual([p2.apports.map((x) => x.id), p2.suite], [[ids[0]], null]);
   // Un curseur qui n'est pas un apport visible de ce spot ne donne rien.
   assert.deepEqual((await lire(anon, SPOT, `&apres=${nid('c')}`)).data.apports, []);
-  assert.deepEqual((await lire(anon, SPOT2)).data, { ...VIDE, spot: SPOT2, ouvert: true });
+  assert.deepEqual((await lire(anon, SPOT2)).data, { ...VIDE, lieu: { type: 'spot', id: SPOT2 }, spot: SPOT2, ouvert: true });
   assert.equal((await lire(anon, 'pas-un-spot')).status, 404);
   for (const q of ['&type=article', '&apres=nimporte']) assert.equal((await lire(anon, SPOT, q)).status, 400, q);
   assert.equal((await anon.call('GET', '/api/v1/apports')).status, 400); // jamais de liste globale
@@ -352,7 +361,7 @@ test('hors du connecteur des agents, aucun texte membre rendu comme du HTML, auc
   const apports = src('apports.js');
   // Un seul état de naissance : « attente ». Aucune insertion ne crée un apport déjà visible.
   assert.equal((apports.match(/INSERT INTO apports_spots/g) ?? []).length, 1);
-  assert.match(apports, /VALUES \(\?1, \?2, \?3, \?4, \?5, \?6, \?7, \?8, \?9, \?10, 'attente', \?11, \?11\)/);
+  assert.match(apports, /VALUES \(\?1, \?2, \?3, \?4, \?5, \?6, \?7, \?8, \?9, \?10, \?11, \?12, \?13, \?14, \?15, \?16, \?17, \?18, 'attente', \?19, \?19\)/);
   assert.ok(!/\bIA\b|intelligence artificielle/.test(apports));
   // La page du fondateur écrit les textes des membres avec textContent (fonction « el »), jamais en HTML.
   const page = src('retours-moderation-page.js');

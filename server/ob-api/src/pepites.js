@@ -23,6 +23,7 @@ import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
 import POSITIONS from "./spots-positions.js";
 import { distanceM, distanceKmArrondie, zoneDuSecret } from "./pepites-zone.js";
 import { tablesMotifs, exposePour, exposesSelect } from "./motifs.js";
+import { tablesApports } from "./apports.js";
 import { configCommunaute, tablesCommunaute, outilsCommunaute, erreur, absent, jour, idAleatoire, marques, idRe, MIN, HOUR, DAY, AGE_MIN, SPOT_RE, MOTIFS_CONTENU } from "./communaute.js";
 
 export const TEXTE_MAX = 90;
@@ -54,10 +55,17 @@ export function filtreVisible(param) {
 }
 
 /**
- * Gardien du spot (§ B.7) : le plus de « Merci » sur ses retours SIGNÉS et ses pépites SIGNÉES publiques et publiées, à partir de 5.
+ * Gardien du spot (§ B.7) : le plus de « Merci » sur ses retours SIGNÉS, ses pépites SIGNÉES publiques et publiées, et ses
+ * contenus des gens SIGNÉS et visibles du spot (GENS-CONTRAT.md § 2.1), à partir de 5.
  * À égalité, le titulaire garde le titre ; sinon le premier arrivé au total. Les contenus non signés ne comptent jamais.
  */
 export async function recalculerGardien(db, spot, now) {
+  // Contenus des gens signés et visibles du spot (GENS-CONTRAT.md § 2.1) : seulement avec les migrations 0007 et 0009.
+  const apports = (await tablesApports(db))
+    ? `UNION ALL
+       SELECT c.user_id, am.cree_le FROM apport_mercis am JOIN apports_spots c ON c.id = am.apport_id JOIN profils_publics p ON p.user_id = c.user_id
+       WHERE c.spot_id = ?1 AND c.signe = 1 AND c.etat = 'visible' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL`
+    : "";
   const { results } = await db.prepare(
     `WITH m AS (
        SELECT r.user_id AS u, mm.cree_le AS le FROM retour_mercis mm JOIN retours r ON r.id = mm.retour_id JOIN profils_publics p ON p.user_id = r.user_id
@@ -65,6 +73,7 @@ export async function recalculerGardien(db, spot, now) {
        UNION ALL
        SELECT g.user_id, pm.cree_le FROM pepite_mercis pm JOIN pepites g ON g.id = pm.pepite_id JOIN profils_publics p ON p.user_id = g.user_id
        WHERE g.spot_id = ?1 AND g.signe = 1 AND g.statut = 'publiee' AND g.visibilite = 'public' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL
+       ${apports}
      )
      SELECT u, COUNT(*) AS n, MAX(le) AS dernier FROM m GROUP BY u HAVING COUNT(*) >= ?2 ORDER BY n DESC, dernier ASC LIMIT 10`,
   ).bind(spot, GARDIEN_MIN).all();

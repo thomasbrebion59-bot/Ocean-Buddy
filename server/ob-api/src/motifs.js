@@ -61,9 +61,11 @@ function texteDecision(decision, type, spots) {
     default: return "Une décision de modération te concerne.";
   }
 }
-function portee(decision, type) {
+function portee(decision, type, motif) {
   switch (decision) {
     case "refus":
+      // Lieu fragile (GENS-CONTRAT.md § 2.4, point 9) : jamais une faute, comme la décision « discret » des pépites.
+      if (motif === "lieu_fragile") return "Ce n’est pas une faute : seul ce texte est concerné et ton compte ne change pas.";
       if (type === "conseil") return "Seul le conseil écrit est concerné : les choix rapides de ton récit restent visibles et ton compte ne change pas.";
       if (type === "photo") return "Seule cette photo est concernée : elle n’est pas publiée et son fichier est effacé. Ton récit et ton compte ne changent pas.";
       if (type === "pepite") return "Seule cette pépite est concernée : elle n’est pas publiée, sa photo est effacée et les accès accordés sont retirés. Ton compte ne change pas.";
@@ -110,6 +112,12 @@ const REGLES = {
   gardien: ["badges", "Gardiens et membres fondateurs : un compte restreint perd son titre de Gardien du spot."],
   retablissement: ["moderation", "Comment on modère : décisions possibles : publier, refuser, masquer, rétablir, ou restreindre un compte."],
   autre: ["interdit", "Règles de la communauté (version en vigueur) : la règle précise et ce qui est reproché sont écrits par Thomas dans les faits ci-dessus."],
+  // Contenu des gens (GENS-CONTRAT.md § 2.4).
+  personne_privee: ["interdit", "Ce qui est interdit : nommer ou décrire une personne privée (un employé, un moniteur, un voisin), même sans son nom complet."],
+  diffamation: ["interdit", "Ce qui est interdit : accuser quelqu’un d’un délit (« voleurs », « escrocs ») ; on raconte des faits vécus et datés, pas une accusation."],
+  autopromotion: ["interdit", "Ce qui est interdit : recommander son propre commerce ou celui d’un proche, ou critiquer un concurrent ; on déclare n’avoir aucun lien avec l’établissement dont on parle."],
+  hors_lieu: ["encourage", "Ce qu’on encourage : parler du lieu auquel le contenu est rattaché ; un texte sans rapport avec ce lieu n’est pas publié."],
+  lieu_fragile: ["moderation", "Comment on modère : un coin fragile, ou que les gens du lieu protègent, peut rester discret. Ce n’est pas une faute : le compte de l’auteur ne change pas."],
 };
 
 function recours(automatique, decision) {
@@ -124,7 +132,7 @@ function recours(automatique, decision) {
 const dateFr = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /** Faits par défaut, quand Thomas n'en a pas écrit. */
-function faitsParDefaut({ decision, type, motif, automatique, spot, signalements, dateContenu }) {
+function faitsParDefaut({ decision, type, motif, automatique, spot, signalements, dateContenu, retouche }) {
   const ou = spot ? ` sur le spot « ${spot} »` : "";
   const quand = dateContenu ? `, ${acc(type, "envoyé", "envoyée")} le ${dateFr(dateContenu)},` : "";
   if (decision === "perte_gardien") return "Ton compte a été restreint ; un compte restreint perd ses titres de gardien.";
@@ -134,6 +142,7 @@ function faitsParDefaut({ decision, type, motif, automatique, spot, signalements
   if (motif === "signalements") return `${nom(type)}${ou}${quand} a été ${acc(type, "signalé", "signalée")} par ${signalements ?? 3} membres avec un compte.`;
   if (automatique === "decision" && motif === "danger") return `${nom(type)}${ou}${quand} a été ${acc(type, "signalé", "signalée")} comme dangereux par un membre avec un compte, sur un spot noté 3 ou 4 sur 4 en danger.`;
   if (motif === "local") return `Un membre qui se dit du coin a demandé que ce lieu${ou} reste discret (« Je suis du coin »).`;
+  if (motif === "lieu_fragile") return `Des membres ont demandé que ce coin reste discret : c’est un lieu fragile, ou que les gens du lieu protègent. Ce n’est pas une faute : ton compte ne change pas.${retouche ? " Retire le détail qui situe le coin et propose-le de nouveau." : ""}`;
   if (decision === "restriction") return `Thomas a constaté un manquement grave ou répété aux règles de la communauté${motif && motif !== "autre" ? ` (motif : ${motif})` : ""}.`;
   if (decision === "retablissement" || decision === "levee_restriction") return "Thomas a réexaminé la mesure précédente et l’a levée.";
   const sig = signalements ? ` après ${signalements} signalement${signalements > 1 ? "s" : ""}` : "";
@@ -155,7 +164,7 @@ export function construireExpose(d) {
   const [ancre, texteRegle] = REGLES[cleRegle] ?? REGLES.autre;
   return {
     version: 1,
-    decision: { code: d.decision, cible: d.type, texte: texteDecision(d.decision, d.type, d.spots), portee: portee(d.decision, d.type) },
+    decision: { code: d.decision, cible: d.type, texte: texteDecision(d.decision, d.type, d.spots), portee: portee(d.decision, d.type, d.motif) },
     faits: d.faits || faitsParDefaut({ ...d, automatique }),
     automatisation: { code: automatique, texte: AUTOMATISATION[automatique] },
     regle: { code: cleRegle, motif: d.motif ?? null, source: cleRegle === "illegal" ? "loi" : "regles", texte: texteRegle, lien: `${REGLES_URL}#${ancre}` },
@@ -295,6 +304,9 @@ function accuse(row) {
  */
 export const SUR_CONFLIT_ILLEGAL = `DO UPDATE SET motif = 'illegal', avec_compte = 1, precision = COALESCE(excluded.precision, precision),
   explication = excluded.explication, bonne_foi_le = excluded.bonne_foi_le, ouvert = 1, cree_le = excluded.cree_le`;
+/** Un motif réel (danger, faux…) remplace le « discret » du même compte, rouvert ; jamais un autre motif (GENS-CONTRAT.md § 2.4). */
+export const SUR_CONFLIT_DISCRET = `DO UPDATE SET motif = excluded.motif, precision = excluded.precision, ouvert = 1, cree_le = excluded.cree_le
+  WHERE signalements_contenus.motif = 'discret'`;
 
 /**
  * Accusé de réception d'un signalement fait avec un compte (ou celui du signalement déjà fait). null sans compte, sans 0006,
@@ -309,9 +321,11 @@ export async function accuserReception(db, u, type, cibleId, motif, now) {
   const ouvert = type === "retour"
     ? "SELECT 1 FROM retour_signalements WHERE retour_id = ?4 AND auteur = ?2 AND ouvert = 1"
     : "SELECT 1 FROM signalements_contenus WHERE cible_type = ?3 AND cible_id = ?4 AND auteur = ?2 AND ouvert = 1";
+  // Un motif réel remplace un « discret » du même compte (GENS-CONTRAT.md § 2.4, point 9) ; « discret » ne remplace jamais rien.
   const conflit = motif === "illegal"
     ? "DO UPDATE SET motif = 'illegal', recu_le = excluded.recu_le, decision = NULL, expose = NULL, decide_le = NULL"
-    : "DO NOTHING";
+    : motif === "discret" ? "DO NOTHING"
+      : "DO UPDATE SET motif = excluded.motif, recu_le = excluded.recu_le, decision = NULL, expose = NULL, decide_le = NULL WHERE signalements_suivi.motif = 'discret'";
   await db.prepare(`INSERT INTO signalements_suivi (id, user_id, cible_type, cible_id, motif, recu_le) SELECT ?1, ?2, ?3, ?4, ?5, ?6
     WHERE EXISTS (SELECT 1 FROM accounts WHERE user_id = ?2) AND EXISTS (${ouvert})
     ON CONFLICT(user_id, cible_type, cible_id) ${conflit}`).bind(id, u.sub, type, cibleId, motif, now).run();

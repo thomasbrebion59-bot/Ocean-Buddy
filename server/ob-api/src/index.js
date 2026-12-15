@@ -542,7 +542,9 @@ const COMMUNAUTE = {
   tribusOuvertes: (env) => configCommunaute(env).tribus,
   auteurContenu,
 };
-const OUTILS = { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket };
+const OUTILS = { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket,
+  // Gardien du spot recalculé après un « Merci » ou une décision sur un contenu des gens (src/apports.js).
+  recalculerGardien: COMMUNAUTE.recalculerGardien };
 // Retours des membres sur les spots (src/retours.js) : réponses {error} classiques, avec {raison} en plus pour certains refus.
 const RETOURS = routesRetours({ ...OUTILS, communaute: COMMUNAUTE });
 // Connecteur pour les agents (src/mcp.js, docs/agents/CONNECTEUR-MCP.md) : lecture seule, sans compte, fermé par défaut (MCP_OUVERT).

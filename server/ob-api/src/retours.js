@@ -844,7 +844,7 @@ export function routesRetours(t) {
        WHERE s.ouvert = 1 AND r.etat = 'visible' ORDER BY CASE s.motif WHEN 'illegal' THEN 0 ELSE 1 END, s.cree_le LIMIT 100`,
     ).all();
     return json(200, {
-      ...(await surCommunaute((c) => c.file(db), {})),
+      ...(await surCommunaute((c) => c.file(db, ctx), {})),
       aModerer: (await aModerer(db)) + (await surCommunaute((c) => c.aModerer(db), 0)),
       conseils: conseils.map((r) => ({ retour: r.id, spot: r.spot_id, danger: dangerSpot(r.spot_id), niveau: r.niveau, activite: r.activite, texte: r.conseil, etat: r.conseil_etat, etiquettes: lireJson(r.etiquettes, []), creeLe: r.cree_le })),
       masques: masques.map((r) => ({ retour: r.id, spot: r.spot_id, niveau: r.niveau, activite: r.activite, conseil: r.conseil, motif: r.motif, creeLe: r.cree_le })),
