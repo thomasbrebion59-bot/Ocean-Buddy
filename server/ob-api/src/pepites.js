@@ -96,24 +96,24 @@ export async function recalculerGardien(db, spot, now) {
   return g;
 }
 
-/** Gardien affiché : { pseudo, mercis } ou null. */
+/** Gardien affiché : { pseudo } ou null. Jamais le nombre de « Merci » (GENS-CONTRAT.md § 2.5) : il reste en base. */
 export async function gardienDe(db, spot, cacher = null) {
-  const g = await db.prepare(`SELECT g.user_id, p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id WHERE g.spot_id = ?1 AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`)
+  const g = await db.prepare(`SELECT g.user_id, p.pseudo FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id WHERE g.spot_id = ?1 AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`)
     .bind(spot).first();
   // Blocage réciproque (GENS-CONTRAT.md § 3.2) : le pseudo du Gardien n'est pas montré entre deux personnes qui se bloquent.
   if (!g || (cacher && (await cacher(g.user_id)))) return null;
-  return { pseudo: g.pseudo, mercis: g.mercis };
+  return { pseudo: g.pseudo };
 }
 
-/** Gardiens de plusieurs spots : { spot: { pseudo, mercis } }, seulement ceux qui ont un titre. */
+/** Gardiens de plusieurs spots : { spot: { pseudo } }, seulement ceux qui ont un titre (jamais le nombre de « Merci »). */
 export async function gardiensDe(db, spots, cacher = null) {
   if (!spots.length) return {};
   const { results } = await db.prepare(
-    `SELECT g.spot_id, g.user_id, p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id
+    `SELECT g.spot_id, g.user_id, p.pseudo FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id
      WHERE g.spot_id IN (${marques(spots.length)}) AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`,
   ).bind(...spots).all();
   const out = {};
-  for (const r of results) if (!cacher || !(await cacher(r.user_id))) out[r.spot_id] = { pseudo: r.pseudo, mercis: r.mercis };
+  for (const r of results) if (!cacher || !(await cacher(r.user_id))) out[r.spot_id] = { pseudo: r.pseudo };
   return out;
 }
 

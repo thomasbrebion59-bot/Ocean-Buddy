@@ -388,7 +388,7 @@ function retoursPublics(r, lang) {
     date: x.date, moment: x.moment, activity: x.activite, memberLevel: x.auteur?.niveau ?? null,
     felt: x.ressenti, rating: x.note, conditions: x.choix ?? {},
     alerts: (x.alertes ?? []).map((a) => etiquette(a, lang)), highlights: (x.points ?? []).map((a) => etiquette(a, lang)),
-    tip: x.conseil ?? null, thanks: x.mercis ?? 0,
+    tip: x.conseil ?? null,
     photos: (x.photos ?? []).map((p) => (typeof p.url === "string" && p.url.startsWith("/") ? BASE + p.url.slice(1) : p.url)).filter(Boolean),
     _ligne: [
       [x.date, x.moment, t.activites[x.activite] ?? x.activite].filter(Boolean).join(" · "),

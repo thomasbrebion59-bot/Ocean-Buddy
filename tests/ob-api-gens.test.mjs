@@ -302,6 +302,8 @@ test('§ 9 test 15 : 5 « Merci » sur un apport signé visible comptent pour le
   assert.equal(compter(env, 'gardiens_spots', 'spot_id = ?', SPOT), 0, '4 « Merci » ne suffisent pas');
   await fans[4].call('POST', '/api/v1/apports/merci', { apport: signe });
   assert.deepEqual({ ...env.DB.raw.prepare('SELECT user_id, mercis FROM gardiens_spots WHERE spot_id = ?').get(SPOT) }, { user_id: await subDe('lea@example.com'), mercis: 5 });
+  // Passeport rendu public par Lea (nouveau profil privé par défaut, § 4.2).
+  await lea.call('PUT', '/api/v1/profil/moi', { visibilite: { passeport: 'tous' } });
   assert.deepEqual((await lea.call('GET', '/api/v1/profil?pseudo=Lea_surf')).data.gardien, [SPOT]);
   // Masqué par le fondateur : le titre tombe.
   assert.equal((await decider(owner, 'masquer', signe, { motif: 'faux' })).status, 200);
@@ -712,7 +714,8 @@ test('§ 9 test 12 : export et suppression — clés du contrat, jamais ce qui v
   const deLea = (await lea.call('GET', '/api/v1/account/export')).data.communaute;
   assert.equal(deLea.reponseAge.reponse, 'oui');
   assert.match(deLea.reponseAge.le, /^\d{4}-\d{2}-\d{2}T/);
-  assert.deepEqual([deLea.profilEnrichi, deLea.signalementsFaits, deLea.blocagesFaits], [{}, [], []]);
+  // profilEnrichi : rien de déclaré, aucun consentement (lot b, migration 0010).
+  assert.deepEqual([deLea.profilEnrichi, deLea.signalementsFaits, deLea.blocagesFaits], [{ paysFaits: [], interets: [], langues: [], visibilite: {} }, [], []]);
   assert.deepEqual(deLea.contestations.map((x) => [x.decision, x.code]), [[dec.id, 'suspension_relation']]);
   const toutLea = JSON.stringify((await lea.call('GET', '/api/v1/account/export')).data);
   assert.ok(!toutLea.includes('Messages insistants.') && !/u_[0-9a-f]{20}/.test(toutLea), 'jamais les signalements qui la visent');
@@ -762,7 +765,7 @@ test('§ 9 test 14 (partie personnes) : G1 — base vide : dossiers, contestatio
   assert.deepEqual((await lea.call('GET', '/api/v1/decisions')).data.decisions, []);
   assert.deepEqual((await lea.call('GET', '/api/v1/signalements')).data.signalements, []);
   const e = (await lea.call('GET', '/api/v1/account/export')).data.communaute;
-  assert.deepEqual([e.signalementsFaits, e.contestations, e.blocagesFaits, e.profilEnrichi], [[], [], [], {}]);
+  assert.deepEqual([e.signalementsFaits, e.contestations, e.blocagesFaits, e.profilEnrichi], [[], [], [], { paysFaits: [], interets: [], langues: [], visibilite: {} }]);
   for (const t of ['comptes_bannis', 'signalements_contenus', 'decisions_motifs', 'blocages']) assert.equal(compter(env, t), 0, t);
 });
 

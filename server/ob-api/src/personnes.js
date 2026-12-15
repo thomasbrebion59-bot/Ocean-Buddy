@@ -16,6 +16,7 @@ import { tablesCommunaute, outilsCommunaute, absent, jour, entier, idRe, HOUR, D
 import { tablesMotifs, accuserReception, exposePour, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 import { tablesGens, empreinteBanni, reponseAgeExport, delaiTraitement } from "./age.js";
 import { envoyerMail, mailSignalementUrgent, nettoyerTexte } from "./notify.js";
+import { tablesProfil, exportProfilEnrichi } from "./profil-enrichi.js";
 
 export const MOTIFS_PERSONNE = ["insulte", "perso", "pub", "illegal", "autre", "mineur", "faux_profil", "harcelement", "arnaque", "rencontre"];
 export const MOTIFS_URGENTS = ["mineur", "rencontre"];
@@ -311,7 +312,8 @@ export async function suppressionDifferee(db, sub, now) {
 export async function exportPersonnes(db, sub) {
   if (!(await tablesPersonnes(db))) return {};
   const iso = (x) => (x ? new Date(x).toISOString() : null);
-  const p = await db.prepare("SELECT majeur_confirme_le, mineur_declare_le FROM profils_publics WHERE user_id = ?1").bind(sub).first();
+  const enrichi = await tablesProfil(db);
+  const p = await db.prepare(`SELECT majeur_confirme_le, mineur_declare_le${enrichi ? ", pays_faits, interets, langues, visibilite" : ""} FROM profils_publics WHERE user_id = ?1`).bind(sub).first();
   const { results: s } = await db.prepare(
     `SELECT cible_type, motif, precision, explication, bonne_foi_le, ouvert, cree_le FROM signalements_contenus WHERE auteur = ?1 AND cible_type IN (${IN_PERSONNE}) ORDER BY cree_le`,
   ).bind(sub).all();
@@ -320,7 +322,8 @@ export async function exportPersonnes(db, sub) {
   const { results: b } = await db.prepare("SELECT auteur_masque, cree_le FROM blocages WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
   return {
     reponseAge: reponseAgeExport(p),
-    profilEnrichi: {}, // lot (b) : pays faits, intérêts, langues et la date de chaque consentement
+    // Lot (b) : pays faits (avec leur date d'ajout), intérêts, langues et la date de chaque consentement ; {} sans la migration 0010.
+    profilEnrichi: enrichi ? exportProfilEnrichi(p) : {},
     blocagesFaits: b.map((x) => ({ cle: x.auteur_masque, le: iso(x.cree_le) })),
     signalementsFaits: s.map((x) => ({ cible: { type: x.cible_type }, motif: x.motif, precision: x.precision, ...(x.explication ? { explication: x.explication, bonneFoiLe: iso(x.bonne_foi_le) } : {}),
       ouvert: x.ouvert === 1, le: iso(x.cree_le) })),

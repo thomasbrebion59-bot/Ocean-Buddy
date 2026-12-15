@@ -135,10 +135,10 @@ const REGLES = {
   lieu_fragile: ["moderation", "Comment on modère : un coin fragile, ou que les gens du lieu protègent, peut rester discret. Ce n’est pas une faute : le compte de l’auteur ne change pas."],
   // Sécurité de la personne (GENS-CONTRAT.md § 3).
   relation: ["moderation", "Sécurité des membres : un signalement « semble avoir moins de 18 ans » ou « rencontre » fait par un membre fiable, ou trois membres fiables, suspendent la mise en relation jusqu’à l’examen de Thomas. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
-  age: ["moderation", "Âge : la mise en relation, la signature des contenus et les tribus demandent 18 ans et plus. Une réponse « Non » est gardée 12 mois ; Thomas peut la lever plus tôt sur demande."],
+  age: ["moderation", "Âge : la mise en relation, la signature des contenus, le profil visible et les tribus sont réservés aux membres qui ont confirmé avoir 18 ans ou plus. Une réponse « Non » est gardée 12 mois ; Thomas peut la lever plus tôt sur demande."],
   signaleur_abusif: ["moderation", "Signalements : un signalement jugé infondé est compté à son auteur ; à trois, ses signalements « semble avoir moins de 18 ans » et « rencontre » ne déclenchent plus de mesure automatique."],
   bannissement: ["suspension", "Bannissement : quand une personne met les autres en danger, son compte est banni et l’empreinte de son adresse e-mail est gardée 3 ans pour qu’elle n’ouvre pas un nouveau compte."],
-  mineur: ["moderation", "Mise en relation : 18 ans et plus. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
+  mineur: ["moderation", "Mise en relation : réservée aux membres qui ont confirmé avoir 18 ans ou plus. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
   rencontre: ["interdit", "Ce qui est interdit : un comportement dangereux lors d’une rencontre."],
   harcelement: ["interdit", "Ce qui est interdit : le harcèlement, les insultes, les menaces et la discrimination."],
   faux_profil: ["interdit", "Ce qui est interdit : les faux profils et l’usurpation d’identité."],

@@ -773,6 +773,25 @@ Règles :
 `vu` dit à quel niveau la réponse est servie (`tous`, `membres`, `contacts`). Cache public seulement pour `tous`.
 Limites : 60 par minute et par IP (existe) ; en plus 200 par jour et par compte pour les lectures `membres`.
 
+**Précisions du lot (b), telles qu'écrites dans le code** (`src/retours.js`, `src/profil-enrichi.js`, migration 0010) :
+- Fermé (`PROFIL_ENRICHI_OUVERT` autre que `"1"`, `RETOURS_OUVERTS` fermé ou migration 0010 absente) : `paysFaits`,
+  `interets`, `langues`, leur visibilité, celle des départs et les niveaux `membres` et `contacts` répondent
+  `503 profil_enrichi_ferme` en écriture ; ils sont absents de `GET /profil` et de `GET /profil/moi`, et un niveau
+  `membres` déjà choisi vaut `personne`. Les niveaux `tous` et `personne` de `activites`, `niveau` et du passeport restent
+  réglables (ils ne montrent rien de nouveau). Rien n'est effacé : rouvert, tout revient.
+- `PUT /profil/moi` lit le corps jusqu'à **2 Ko** (1 Ko avant : 60 pays n'y tenaient pas). `visibilite` est un objet qui
+  nomme chaque champ (`activites`, `niveau`, `passeport`, `paysFaits`, `interets`, `langues`, `departs`) ; une chaîne, un
+  objet vide, `"*"` ou un niveau non permis → `400 champ_invalide`. Renvoyer le même niveau garde la date du consentement.
+  `langues: null` retire toutes les langues (une liste vide est refusée : 1 à 6). `403 age_18_requis` vise un champ nouveau
+  **non vide** ou un niveau autre que `personne` ; la réponse `age18` du même corps compte.
+- `GET /profil/moi` rend `visibilite` avec le niveau **choisi** (`contacts` compris) ; `GET /profil` sert `contacts` comme
+  `personne` à ce lot. La personne qui lit son propre profil par `GET /profil` le voit comme un membre (`vu:"membres"`).
+- `aide` vaut `true` dès qu'un « Merci » touche un de ses retours **ou** un de ses contenus des gens, signés et visibles ;
+  jamais un nombre. Aucune lecture publique ne rend plus de nombre de « Merci » : retours (`monMerci` seulement, comme les
+  apports), réponse de `POST /retours/merci` (`{ok, merci}`) et Gardien du spot (`{pseudo}`, dans `GET /retours` et
+  `GET /pepites`) ; le nombre reste en base. `GET /profil/moi` garde `mercisRecus`, lu par la personne seule.
+- Export : `profilEnrichi = {paysFaits:[{pays, ajouteLe}], interets, langues, visibilite:{champ:{niveau, le}}}`.
+
 ---
 
 ## 5. « Qui y va ? »

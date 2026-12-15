@@ -17,6 +17,7 @@
 //   - hors du connecteur MCP (src/mcp.js ne lit pas ces tables : tests).
 
 import LIEUX from "./lieux-index.js";
+import { LANGUES } from "./langues.js";
 import { spotConnu } from "./retours.js";
 import { filtrerConseil, normaliser, etiquettesGens } from "./retours-filtre.js";
 import { tablesMotifs, exposePour, exposesSelect } from "./motifs.js";
@@ -46,9 +47,8 @@ export const TEXTE = { info: [3, 500], commentaire: [3, 500], bon_plan: [10, 500
 export const RATTACHEMENTS = { info: ["spot"], commentaire: ["spot"], bon_plan: ["spot", "pays", "zone", "etablissement"],
   piege: ["spot", "pays", "zone", "etablissement"], coutume: ["pays", "zone"], recit: ["spot", "pays", "zone"],
   question: ["spot", "pays", "zone", "etablissement"], reponse: [] };
-/** Langue d'origine du texte (ISO 639-1), liste fermée de 30 ; jamais traduite par le serveur. */
-export const LANGUES = ["fr", "en", "es", "pt", "de", "it", "nl", "ca", "eu", "id", "th", "ja", "ko", "zh", "ar", "he", "tr", "el", "pl", "sv",
-  "da", "no", "fi", "ru", "cs", "hu", "ro", "hr", "vi", "tl"];
+/** Langue d'origine du texte (ISO 639-1), liste fermée de 30 (src/langues.js, partagée avec le profil) ; jamais traduite. */
+export { LANGUES };
 export const LANGUES_FILTREES = ["fr", "en", "es", "pt"]; // la liste de mots refusés ne couvre que celles-ci
 export const VISES = ["aucun", "commerce"];
 export const SUJETS_RENFORCES = ["manger", "dormir", "louer", "ecole"];

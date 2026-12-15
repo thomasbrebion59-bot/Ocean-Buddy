@@ -557,14 +557,14 @@ Lecture `GET /pepites?spot=hossegor` (`public, max-age=60` sans compte ; `privat
       "auteur": { "h": "…", "pseudo": "Lea_surf", "verifie": false }, "mercis": 1,
       "acces": "aucun", "peutDemander": false, "pourquoi": "retours" }
   ],
-  "gardien": { "pseudo": "Lea_surf", "mercis": 7 }
+  "gardien": { "pseudo": "Lea_surf" }
 }
 ```
 
 - `acces` vaut `aucun`, `demande`, `accepte`, `tribu` ou `auteur`. Avec `accepte`, `tribu` ou `auteur`, l'app appelle `GET /pepites/position` à la demande, quand on touche « Voir l'emplacement ». La position n'est jamais dans cette liste.
 - `peutDemander` est `false` sans compte. `pourquoi` donne la raison : `compte`, `pseudo`, `retours` (moins de 3 retours publiés depuis au moins 7 jours et non signalés), `niveau` (un débutant ne peut pas demander un secret de niveau `expert`), `refusee` (refus de moins de 90 jours) ou `deja`.
 - Mentions fixes que l'app affiche sur tout secret (textes ajoutés à `locales/` avec le rendu) : « Pas de surveillance connue. Jamais seul. » Le bandeau `prudence()`, non fermable, s'affiche si le niveau minimum dépasse celui du membre.
-- `gardien` vaut `null` si personne n'a 5 « Merci » sur ce spot (§ B.7).
+- `gardien` vaut `null` si personne n'a 5 « Merci » sur ce spot (§ B.7). Jamais le nombre de « Merci » (`GENS-CONTRAT.md` § 2.5, lot b) : il reste en base (`gardiens_spots.mercis`).
 - Fermé : `{spot, ouvert:false, pepites:[], secrets:[], gardien:null}`.
 
 Erreurs :
@@ -877,7 +877,7 @@ Demandes de la session interface (`docs/interface/CONTRAT-MOTEUR.md`, M5). La le
 
 | Méthode et chemin | Qui | Paramètres | Réponse |
 |---|---|---|---|
-| `GET /pepites?spots=a,b,c` | tous | 1 à 10 identifiants de spots, séparés par des virgules (doublons retirés) ; jamais avec `?spot=` | `{spots, ouvert, pepites:[{id, spot, categorie, texte, distanceKm, photo, auteur, mercis, monMerci, mienne}], gardiens:{spot:{pseudo, mercis}}}` |
+| `GET /pepites?spots=a,b,c` | tous | 1 à 10 identifiants de spots, séparés par des virgules (doublons retirés) ; jamais avec `?spot=` | `{spots, ouvert, pepites:[{id, spot, categorie, texte, distanceKm, photo, auteur, mercis, monMerci, mienne}], gardiens:{spot:{pseudo}}}` |
 | `GET /profil/moi` (ajout rétrocompatible) | compte | | en plus : `mercisRecus` (entier) et `gardien:["hossegor", …]` |
 
 `GET /pepites?spots=` :
