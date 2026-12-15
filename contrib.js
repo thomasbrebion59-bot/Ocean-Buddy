@@ -21,7 +21,9 @@
   const T=s=>window.obT?obT(s):s;
   /* Date courte pour l’écran (« 14 déc. 2026 »), dans la langue de l’app. */
   const jour=(v,l)=>new Intl.DateTimeFormat(l,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T12:00:00Z'));
-  const o=x=>({traduire:T,lang:window.OB_I18N?.lang||document.documentElement.lang||'fr',jour,...x});
+  /* profilLu : la dernière lecture du profil retenue (voir plus bas), déclarée ici parce que o() la lit. */
+  let profilLu=null;
+  const o=x=>({traduire:T,lang:window.OB_I18N?.lang||document.documentElement.lang||'fr',jour,ageRelation:profilLu?.ageRelation,...x});
   const L=k=>M.libelle(k,o());
   const reduced=()=>document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   const dire=m=>{try{if(m&&typeof toast==='function')toast(m);}catch(_){}};
@@ -106,7 +108,7 @@
       <footer class="ct-foot">
         <span class="ct-who">${pastille(a)}<b ${NO}>${esc(a.auteurNom)}</b>${a.marque?`<i ${NO}>${esc(a.marque)}</i>`:''}${a.etiquette?`<i class="is-fix" ${NO}>${esc(a.etiquette)}</i>`:''}</span>
         <span class="ct-line"><span class="ct-ok" ${NO}>${IC.check}${esc(a.verifie)}</span>
-        <span class="ct-acts">${a.mien?'':`<button type="button" class="ct-merci" data-ct-merci aria-pressed="${a.monMerci}" ${NO}>${IC.merci}<span>${esc(L('merci'))}</span>${a.mercis?`<b>${a.mercis}</b>`:''}</button>`}
+        <span class="ct-acts">${a.mien?'':`<button type="button" class="ct-merci" data-ct-merci aria-pressed="${a.monMerci}" ${NO}>${IC.merci}<span>${esc(L('merci'))}</span></button>`}
         <button type="button" class="ct-more" data-ct-more aria-label="${esc(L('plus'))}" ${NO}>${IC.points}</button></span></span>
       </footer>
     </article>`;
@@ -251,6 +253,8 @@
   /* Le formulaire. Le texte reste dans la feuille tant que l’envoi n’a pas réussi. */
   function ouvrirFormulaire(spot,type){
     const f=M.formulaire(type,o());
+    /* Signer (pseudo visible) : réservé aux membres qui ont répondu « Oui » à « As-tu 18 ans ou plus ? » (profil-model.js). */
+    const sig=P?P.signature(profilLu):'libre';
     const b=brouillon&&brouillon.spot===spot&&brouillon.type===f.type?brouillon:null;
     const st={id:M.nouvelId(octets),rubrique:b?b.rubrique:null,nature:b?b.nature:'ajout',origine:b?b.origine:null};
     const chips=(nom,question,choix,val)=>`<div class="avis-chips" role="radiogroup" aria-label="${esc(question)}" data-ct-g="${nom}">${choix.map((c,i)=>radio(c.v,esc(c.libelle),c.v===val,{tab:val==null&&i===0})).join('')}</div>`;
@@ -262,7 +266,8 @@
         <textarea id="ctTexte" name="texte" rows="4" maxlength="${f.texteMax*2}" aria-describedby="ctTexteErr" placeholder="${esc(st.nature==='correction'?f.placeholder.correction:f.placeholder.ajout)}" ${f.rubriques?'':'data-ct-first'} ${NO}></textarea>
         <div class="avis-under"><p class="avis-err" role="alert" id="ctTexteErr" data-err="texte" hidden ${NO}></p><span class="avis-count" ${NO}>0 / ${f.texteMax}</span></div>
         <fieldset class="avis-set"><legend ${NO}>${esc(f.origines.question)}${f.origines.obligatoire?'':` <small>${esc(L('facultatif'))}</small>`}</legend>${chips('origine',f.origines.question,f.origines.choix,st.origine)}<p class="avis-err" role="alert" data-err="origine" hidden ${NO}></p></fieldset>
-        <label class="ct-sign"><input type="checkbox" name="signe"><span ${NO}>${esc(f.signer)}</span></label>
+        ${sig==='reserve'?`<label class="ct-sign is-off"><input type="checkbox" name="signe" disabled aria-describedby="ctSigneAide"><span ${NO}>${esc(f.signer)}</span></label>
+        <p class="ct-aide ct-reserve" id="ctSigneAide" ${NO}>${esc(P.reserve(profilLu,o()))}</p>`:`<label class="ct-sign"><input type="checkbox" name="signe"><span ${NO}>${esc(f.signer)}</span></label>`}
         <div class="avis-alert" role="alert" hidden></div>
         <button type="submit" class="avis-send" ${NO}>${esc(f.envoyer)}</button>
         <p class="avis-fine ct-fine" ${NO}>${IC.check}<span>${esc(f.relu)} ${esc(f.regles)}</span></p>
@@ -270,7 +275,7 @@
     const form=$('form',w),ta=$('textarea',form),count=$('.avis-count',form);
     const err=(nom,msg)=>{const el=$(`[data-err="${nom}"]`,form);if(el){el.hidden=!msg;el.textContent=msg||'';}
       if(nom==='texte'){if(msg)ta.setAttribute('aria-invalid','true');else ta.removeAttribute('aria-invalid');}};
-    if(b){ta.value=b.texte;$('[name=signe]',form).checked=b.signe;}
+    if(b){ta.value=b.texte;$('[name=signe]',form).checked=b.signe&&sig!=='reserve';}
     brouillon=null;
     w.garde=()=>{brouillon=ta.value.trim()?{spot,type:f.type,texte:ta.value,rubrique:st.rubrique,nature:st.nature,origine:st.origine,signe:$('[name=signe]',form).checked}:null;};
     $$('[data-ct-g]',form).forEach(g=>radios(g,v=>{st[g.dataset.ctG]=v;err(g.dataset.ctG,'');
@@ -284,12 +289,16 @@
       box.hidden=true;box.innerHTML='';
       err('rubrique',f.rubriques&&!st.rubrique?L('choisisRubrique'):'');
       err('origine',f.origines.obligatoire&&!st.origine?L('choisisOrigine'):'');
-      const c=M.corpsApport({id:st.id,spot,type:f.type,...(f.rubriques?{rubrique:st.rubrique,nature:st.nature}:{}),origine:st.origine,texte:ta.value,signe:$('[name=signe]',form).checked});
+      /* La langue du texte : celle de l’interface (GENS-CONTRAT.md § 2.2), toujours envoyée. */
+      const signe=sig!=='reserve'&&$('[name=signe]',form).checked===true;
+      const c=M.corpsApport({id:st.id,spot,type:f.type,...(f.rubriques?{rubrique:st.rubrique,nature:st.nature}:{}),origine:st.origine,texte:ta.value,signe,langue:o().lang});
       if(!c.ok){
         if(c.erreur==='texte_refuse'){err('texte',M.issue(422,{error:'texte_refuse',raison:c.raison},o()).message);ta.focus();}
         else ($('[data-ct-g="rubrique"] [tabindex="0"]',form)||$('[data-ct-g="origine"] [tabindex="0"]',form))?.focus();
         return;
       }
+      /* Signer sans avoir répondu à la question sur l’âge : la feuille du profil d’abord, puis ce formulaire revient avec le texte. */
+      if(signe&&sig==='a_confirmer')return ouvrirProfil(profilLu,()=>ouvrirFormulaire(spot,f.type));
       btn.disabled=true;const label=btn.textContent;btn.textContent=L('envoi');
       const r=await api('POST','/apports',c.corps),i=M.issue(r.status,r.data,o());
       if(i.ok&&M.lireEnvoi(r.data)){
@@ -303,7 +312,7 @@
       if(i.etat==='ferme'){fermer();etatP=null;if(cur){cur.lect={ouvert:false};render();}return;}
       if(i.etat==='texte'){err('texte',i.message);ta.focus();return;}
       /* Réponse reçue mais illisible : l’ajout est peut-être arrivé ; renvoyer est sans risque (même identifiant). */
-      box.innerHTML=`<p ${NO}>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${suites(i)}${i.etat==='profil'&&P?`<button type="button" class="avis-btn is-soft" data-ct-profil ${NO}>${esc(LP(i.code==='regles_requises'?'majProfil':'creer'))}</button>`:''}`;
+      box.innerHTML=`<p ${NO}>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${suites(i)}${i.etat==='profil'&&P?`<button type="button" class="avis-btn is-soft" data-ct-profil ${NO}>${esc(LP(i.code==='profil_requis'?'creer':'majProfil'))}</button>`:''}`;
       box.hidden=false;
     });
     /* La feuille du compte (ou « Mes décisions ») s’ouvre à la place de celle-ci (jamais deux feuilles) ; le texte attend dans le brouillon. */
@@ -322,11 +331,12 @@
   }
   /* ---------- « Ton profil public » (profil-model.js) ----------
      Une seule question au serveur par visite (gardée en mémoire), sauf panne passagère ; relue après un refus du serveur. */
+  /* profilLu : la dernière lecture retenue, pour savoir sans attendre si la personne peut signer (ouvrirFormulaire). */
   let profilP=null,profilDemande=false;
   function lireProfil(force){
     if(!P)return Promise.resolve({etat:'ferme'});
     if(profilP&&!force)return profilP;
-    const q=profilP=api('GET','/profil/moi').then(r=>{const lu=P.lireProfilMoi(r.status,r.data);if(lu.etat==='passager'&&profilP===q)profilP=null;return lu;});
+    const q=profilP=api('GET','/profil/moi').then(r=>{const lu=P.lireProfilMoi(r.status,r.data);if(profilP===q){if(lu.etat==='passager')profilP=null;else profilLu=lu;}return lu;});
     return q;
   }
   /* ensuite : ce qui s’ouvre une fois le profil enregistré (le choix « Compléter / Commenter », ou le formulaire du brouillon). */
@@ -345,45 +355,55 @@
         <details class="ct-regles"><summary ${NO}>${esc(v.regles.titre)}</summary><ul>${v.regles.points.map(t=>`<li ${NO}>${esc(t)}</li>`).join('')}</ul></details>
         <label class="ct-sign ct-oblig"><input type="checkbox" name="age15" aria-describedby="ctAgeErr"><span ${NO}>${esc(v.age.libelle)}</span></label>
         <p class="avis-err" role="alert" id="ctAgeErr" data-err="age15" hidden ${NO}></p>
+        <fieldset class="avis-set ct-age18" data-ct-age18 ${v.age18.visible?'':'hidden'}><legend id="ctAge18Q" ${NO}>${esc(v.age18.question)}</legend><div class="avis-chips" role="radiogroup" aria-labelledby="ctAge18Q" aria-describedby="ctAge18Err" data-ct-age18g>${radio('oui',esc(v.age18.oui),false,{tab:true})}${radio('non',esc(v.age18.non),false)}</div><p class="avis-err" role="alert" id="ctAge18Err" data-err="age18" hidden ${NO}></p></fieldset>
         <label class="ct-sign ct-oblig"><input type="checkbox" name="accord" aria-describedby="ctAccordErr"><span ${NO}>${esc(v.accord.libelle)}</span></label>
         <p class="avis-err" role="alert" id="ctAccordErr" data-err="accord" hidden ${NO}></p>
         <div class="avis-alert" role="alert" hidden></div>
         <button type="submit" class="avis-send" ${NO}>${esc(v.envoyer)}</button>
       </form>`);
     const form=$('form',w),pseudo=$('#ctPseudo',form),age=$('[name=age15]',form),accord=$('[name=accord]',form),box=$('.avis-alert',form);
-    const champs={pseudo,age15:age,accord};
+    const age18g=$('[data-ct-age18g]',form),champs={pseudo,age15:age,age18:age18g,accord};
     const err=(nom,msg)=>{const el=$(`[data-err="${nom}"]`,form);if(el){el.hidden=!msg;el.textContent=msg||'';}
       const c=champs[nom];if(c){if(msg)c.setAttribute('aria-invalid','true');else c.removeAttribute('aria-invalid');}};
+    /* La question d’âge : le focus va au choix atteint par Tab (« Oui » tant que rien n’est choisi). */
+    const viser=k=>k==='age18'?$('[role=radio][tabindex="0"]',age18g):champs[k];
     let niveau=lu.profil&&lu.profil.niveau||'';
     radios($('[data-ct-niveau]',form),x=>{niveau=x;});
+    /* « As-tu 18 ans ou plus ? » : rien de choisi d’avance (null) ; « Oui » = true, « Non » = false. */
+    let age18=null;
+    radios(age18g,x=>{age18=x==='oui'?true:x==='non'?false:null;err('age18','');});
     $('[data-ct-acts]',form).addEventListener('click',e=>{const b=e.target.closest('[role=checkbox]');if(b)b.setAttribute('aria-checked',b.getAttribute('aria-checked')==='true'?'false':'true');});
     pseudo.addEventListener('input',()=>err('pseudo',''));
     age.addEventListener('change',()=>err('age15',''));accord.addEventListener('change',()=>err('accord',''));
     w.addEventListener('click',e=>{if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}}});
-    const ordre=['pseudo','age15','accord'];
+    const ordre=['pseudo','age15','age18','accord'];
     form.addEventListener('submit',async e=>{
       e.preventDefault();
       const btn=$('.avis-send',form);if(btn.disabled)return;
       box.hidden=true;box.innerHTML='';ordre.forEach(k=>err(k,''));
       const opt=o({ageMin:lu.ageMin});
-      const c=P.corpsProfil(lu,{pseudo:pseudo.value,activites:$$('[data-ct-acts] [aria-checked=true]',form).map(b=>b.dataset.v),niveau:niveau||null,age15:age.checked,accord:accord.checked});
+      const c=P.corpsProfil(lu,{pseudo:pseudo.value,activites:$$('[data-ct-acts] [aria-checked=true]',form).map(b=>b.dataset.v),niveau:niveau||null,age15:age.checked,age18,accord:accord.checked});
       if(!c.ok){
         const k=ordre.filter(x=>c.erreurs[x]);
         k.forEach(x=>err(x,P.messageErreur(x,c.erreurs[x],opt)));
-        if(k.length)champs[k[0]].focus();
+        if(k.length)viser(k[0])?.focus();
         return;
       }
       btn.disabled=true;const label=btn.textContent;btn.textContent=P.libelle('envoi',o());
       const r=await api('PUT','/profil/moi',c.corps),i=P.issueProfil(r.status,r.data,opt);
       if(i.ok){
         const nv=P.lireProfilMoi(200,r.data);
-        profilP=Promise.resolve(nv.etat==='ferme'?{...lu,etat:'a_jour'}:nv);profilDemande=true;
+        /* Réponse illisible : ce qui vient d’être envoyé est retenu (la question d’âge n’est pas reposée). */
+        profilLu=nv.etat==='ferme'?{...lu,etat:'a_jour',...(typeof c.corps.age18==='boolean'?{age18:c.corps.age18}:{})}:nv;
+        profilP=Promise.resolve(profilLu);profilDemande=true;
         /* La feuille suivante dit déjà que c’est fait ; une ligne seulement quand rien ne s’enchaîne. */
         if(wrap===w&&ensuite)ensuite();else{if(wrap===w)fermer();dire(P.libelle('enregistre',o()));}
         return;
       }
       btn.disabled=false;btn.textContent=label;
-      if(i.etat==='champ'){err(i.champ,i.message);champs[i.champ]?.focus();return;}
+      /* Le serveur attend la réponse sur l’âge : la question s’affiche si elle était cachée. */
+      if(i.etat==='champ'&&i.champ==='age18'&&!P.questionAge(lu)){lu={...lu,ageQuestion:true,age18:null};$('[data-ct-age18]',form).hidden=false;}
+      if(i.etat==='champ'){err(i.champ,i.message);viser(i.champ)?.focus();return;}
       if(i.etat==='perime'){
         /* Règles changées entre-temps : la nouvelle version est relue, la case doit être cochée à nouveau. */
         const nv=await lireProfil(true);if(nv.regles)lu={...lu,regles:nv.regles};

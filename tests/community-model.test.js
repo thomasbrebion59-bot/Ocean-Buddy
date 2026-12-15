@@ -103,3 +103,23 @@ test('modèles purs : ni DOM, ni réseau, ni stockage, ni données d exemple',()
     for(const interdit of ['document.','window.','fetch(','XMLHttpRequest','localStorage','sessionStorage','innerHTML','navigator.'])assert.ok(!src.includes(interdit),f+' : '+interdit);
   }
 });
+
+test('point 3, erreurs communes à toutes les écritures (GENS-CONTRAT.md § 3.1, § 3.7) ; tribus à 18 ans ou plus',()=>{
+  for(const [c,m] of [['compte_banni','Ce compte ne peut plus écrire sur Ocean Buddy. Écris-nous si tu penses que c’est une erreur.'],
+    ['compte_ferme','Ce compte est fermé : il ne peut plus rien publier.'],
+    ['age_requis','Réponds d’abord à la question sur ton âge, dans ton profil public.'],
+    ['regles_requises','Les règles ont changé : relis-les et accepte-les pour continuer.']])
+    for(const M of [C,Q,P,T,A,PS])assert.equal(M.issue(403,{error:c}).message,m,c);
+  /* Tribus : 18 ans ou plus, avec le libellé du contrat (jamais « majeurs » ni « vérifiés »). */
+  assert.equal(T.issue(403,{error:'age_18_requis'}).message,'Réservé aux membres qui ont confirmé avoir 18 ans ou plus.');
+  assert.equal(C.AGE_RELATION,18);assert.equal(C.AGE_MIN,15);
+  /* Publier sans signer reste à 15 ans. */
+  assert.equal(C.issue(403,{error:'profil_requis'}).message,'Crée ton profil public pour continuer (15 ans ou plus).');
+  for(const [,M] of MODELES)for(const s of M.textes())assert.ok(!/majeur|membres vérifiés/i.test(s),s);
+});
+
+test('relecture : le message « Réservé aux membres… » suit le seuil donné par le serveur, jamais sous 18 ans',()=>{
+  assert.equal(C.issue(403,{error:'age_18_requis'},{ageRelation:21}).message,'Réservé aux membres qui ont confirmé avoir 21 ans ou plus.');
+  assert.equal(C.issue(403,{error:'age_18_requis'},{ageRelation:16}).message,'Réservé aux membres qui ont confirmé avoir 18 ans ou plus.');
+  assert.equal(C.issue(403,{error:'age_18_requis'},{ageRelation:'21'}).message,'Réservé aux membres qui ont confirmé avoir 18 ans ou plus.');
+});
