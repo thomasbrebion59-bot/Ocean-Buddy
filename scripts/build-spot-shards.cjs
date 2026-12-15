@@ -21,7 +21,7 @@
  *   pays   pays entier dans un seul lot : nom du pays -> lot ;
  *   spots  pays recoupés : lot -> identifiants de ses spots, séparés par une espace ;
  *   v      empreinte de chaque lot (ses quatre fichiers) : elle change l’adresse du lot dès que son contenu change
- *          (le site sert /assets/ en cache « immutable ») ;
+ *          (assets/data/ est gardé en cache quelques minutes, puis revérifié : cloudflare/_headers) ;
  *   meta, edition   en-têtes des fichiers complets, repris tels quels dans les globales que remplissent les lots.
  */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), crypto = require('node:crypto');

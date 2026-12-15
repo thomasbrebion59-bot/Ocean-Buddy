@@ -190,7 +190,8 @@ test('app iPhone : dictionnaire écrit dans le <head> comme avant, polices local
 
 test('cache HTTP : jamais « immutable » sur des JS/CSS appelés aussi sans empreinte, aucun Cache-Control joint', () => {
   const h = read('cloudflare/_headers');
-  const blocks = h.split(/\n(?=\/)/).map(b => ({ path: b.split('\n')[0], body: b }));
+  /* Un bloc : son chemin et ses en-têtes, sans les lignes de commentaire qui le suivent. */
+  const blocks = h.split(/\n(?=\/)/).map(b => ({ path: b.split('\n')[0], body: b.split('\n').filter(l => !l.startsWith('#')).join('\n') }));
   const rule = p => blocks.find(b => b.path === p)?.body || '';
   for (const p of ['/*.js', '/*.css', '/vendor/*']) {
     assert.match(rule(p), /Cache-Control: public, max-age=300, stale-while-revalidate=86400/, p);
@@ -200,4 +201,17 @@ test('cache HTTP : jamais « immutable » sur des JS/CSS appelés aussi sans emp
   for (const p of ['/sw.js', '/vendor/*', '/assets/*', '/assets/app/*', '/app-update/files/*']) assert.match(rule(p), /! Cache-Control/, p);
   assert.ok(h.indexOf('\n/*.js') < h.indexOf('\n/sw.js') && h.indexOf('\n/*.js') < h.indexOf('\n/assets/*'));
   assert.doesNotMatch(h, /googleapis|gstatic/, 'polices locales : plus de Google Fonts dans la CSP');
+  /* 15 déc. 2026 : une photo de spot remplacée sous le même nom restait un an en cache (« immutable » sur /assets/*),
+     affichée sous le crédit de la nouvelle. Plus aucun « immutable » sous /assets/ ; les photos de spots, une heure. */
+  for (const p of ['/assets/*', '/assets/spots/*', '/assets/data/*', '/assets/app/*']) {
+    assert.match(rule(p), /! Cache-Control/, p);
+    assert.doesNotMatch(rule(p), /immutable/, p);
+  }
+  assert.match(rule('/assets/*'), /Cache-Control: public, max-age=86400, stale-while-revalidate=604800/);
+  assert.match(rule('/assets/spots/*'), /Cache-Control: public, max-age=3600, stale-while-revalidate=86400/);
+  assert.match(rule('/assets/data/*'), /Cache-Control: public, max-age=300, stale-while-revalidate=86400/);
+  /* Les règles plus précises viennent après /assets/* (Cloudflare les applique dans l’ordre). */
+  for (const p of ['/assets/spots/*', '/assets/data/*', '/assets/app/*']) assert.ok(h.indexOf('\n/assets/*\n') < h.indexOf('\n' + p + '\n'), p);
+  /* « immutable » seulement là où le nom est une empreinte. */
+  assert.deepStrictEqual(blocks.filter(b => /immutable/.test(b.body)).map(b => b.path), ['/app-update/files/*']);
 });

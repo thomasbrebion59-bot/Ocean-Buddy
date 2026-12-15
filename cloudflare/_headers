@@ -29,9 +29,22 @@
 /vendor/*
   ! Cache-Control
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
+# Images et données de assets/ : adresses sans empreinte dans le nom, et souvent remplacées sous le même nom (photos de
+# spots, illustrations des fiches, icônes, transitions). Gardée un an sans jamais être revérifiée, l'ancienne photo
+# restait affichée sous le crédit de la nouvelle, même par le service worker (sw.js rafraîchit ses images par un fetch
+# qui passait par ce cache HTTP). Un jour, puis la copie en cache sert pendant sa vérification en arrière-plan. Un an
+# sans revérification reste seulement pour /app-update/files/*, dont les noms sont des empreintes.
 /assets/*
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# Photos des spots : remplacées le plus souvent, avec leur crédit écrit dans le code (spot-photos.js). Une heure.
+/assets/spots/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+# Données et scripts de assets/data/ : comme les autres JS (certains sont appelés sans ?v=, poulpy-lexique.js).
+/assets/data/*
+  ! Cache-Control
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 # Icônes de l'app : remplacées sous le même nom (logo), donc pas « immutable ».
 /assets/app/*
   ! Cache-Control
