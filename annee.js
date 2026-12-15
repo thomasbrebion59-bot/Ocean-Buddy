@@ -15,8 +15,12 @@
   document.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)lastKbd=true;},true);
   document.addEventListener('pointerdown',()=>{lastKbd=false;},true);
   const nb=n=>new Intl.NumberFormat(locale()).format(n);
-  const sportName=id=>tr(((typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id).replace(/\s*\(.*\)/,''));
-  const icon=id=>typeof sportIcon==='function'?sportIcon(id):'';
+  /* Noms des sports dans le bilan (titre, légende, tuiles, image) : des clés à lui, pour que chaque langue les dise de la
+     même façon (en anglais « Surfing » à côté de « Diving », pas « Surf ») sans rien changer au reste de l’app. En
+     français, et dans une langue où la clé manque, c’est le nom de l’app. */
+  const SPORT_KEY={surf:'Surf (bilan de l’année)',bodyboard:'Bodyboard (bilan de l’année)',baignade:'Baignade (bilan de l’année)',paddle:'Paddle (bilan de l’année)',kayak:'Kayak (bilan de l’année)',snorkeling:'Snorkeling (bilan de l’année)',plongee:'Plongée (bilan de l’année)',kitesurf:'Kitesurf (bilan de l’année)',windsurf:'Windsurf (bilan de l’année)'};
+  const appSport=id=>tr(((typeof SPORTMAP!=='undefined'&&SPORTMAP[id]?.label)||id).replace(/\s*\(.*\)/,''));
+  const sportName=id=>{const k=SPORT_KEY[id],t=k?tr(k):'';return k&&t&&t!==k?t:appSport(id);};
   const photo=(id,w)=>id&&typeof spotPhotoUrl==='function'?spotPhotoUrl(id,w)||'':'';
   const srcset=id=>id&&typeof spotPhotoSrcset==='function'?spotPhotoSrcset(id):'';
   const spotOf=id=>typeof SPOTS!=='undefined'?SPOTS.find(s=>s.id===id)||null:null;
@@ -30,6 +34,8 @@
   const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
   const SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>';
+  /* Repère de lieu (vignette d’un voyage sans photo libre). */
+  const PIN='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg>';
   /* L’appareil sait-il envoyer un fichier par la feuille de partage ? Sinon le bouton dit ce qu’il fait : il enregistre l’image. */
   const canFiles=()=>{try{const Cap=window.Capacitor;if(Cap?.isNativePlatform?.()&&Cap.Plugins?.Share&&Cap.Plugins?.Filesystem)return true;return typeof File==='function'&&!!navigator.share&&!!navigator.canShare?.({files:[new File([''],'x.jpg',{type:'image/jpeg'})]});}catch(_){return false;}};
 
@@ -37,9 +43,43 @@
   /* La photo d’un spot avec son crédit (auteur, licence) et sa taille : même choix que le reste de l’app. */
   const meta=id=>{try{return (id&&(window.OceanPhotos?.lead?.(id,typeof activeSport!=='undefined'?activeSport:undefined)||window.SPOT_PHOTOS?.[id]||spotOf(id)?.photo))||null;}catch(_){return null;}};
   const pixels=id=>{const p=meta(id);return p&&p.src?((+p.width||0)*(+p.height||0)||1):0;};
+  /* Le sport que montre une photo, quand son fichier d’origine le nomme (« Kitesurfer_Tarifa_Beach.jpg ») ; sinon null.
+     Sert seulement à ranger les favoris : rien n’est affiché sur cette base. Kite et planche à voile avant le surf. */
+  const SHOWS=[['kitesurf',/kite/i],['windsurf',/windsurf/i],['snorkeling',/snorkel/i],['plongee',/plong|scuba|diving|diver\b/i],['bodyboard',/bodyboard/i],['paddle',/paddle|\bSUP\b/],['kayak',/kayak/i],['surf',/surf/i]];
+  const shows=id=>{const p=meta(id);if(!p)return null;if(p.view==='underwater')return 'plongee';const t=[p.source,p.caption,p.label].filter(Boolean).join(' ');return (SHOWS.find(([,re])=>re.test(t))||[null])[0];};
+  /* Éclat d’une photo : sa couleur (mesure de Hasler et Süsstrunk) et son contraste, moins un peu si elle est sombre ; mesuré
+     une fois sur sa vignette réduite à 40 × 40 points, gardé en mémoire seulement. null : pas encore mesurée. */
+  const glow=new Map(),vivid=id=>glow.has(id)?glow.get(id):null;
+  function gauge(ids){
+    const todo=[...new Set(ids)].filter(id=>id&&!glow.has(id)&&photo(id,480));
+    if(!todo.length)return Promise.resolve(false);
+    return Promise.all(todo.map(id=>load(photo(id,480)).then(im=>{
+      const cv=document.createElement('canvas');cv.width=cv.height=40;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0,40,40);
+      const d=c.getImageData(0,0,40,40).data,n=d.length/4;let a=0,a2=0,b=0,b2=0,l=0,l2=0;
+      for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],v=d[i+2],rg=r-g,yb=(r+g)/2-v,y=.2126*r+.7152*g+.0722*v;a+=rg;a2+=rg*rg;b+=yb;b2+=yb*yb;l+=y;l2+=y*y;}
+      const sd=(s,s2)=>Math.sqrt(Math.max(0,s2/n-(s/n)**2)),mean=l/n;
+      glow.set(id,Math.round(Math.hypot(sd(a,a2),sd(b,b2))+.3*Math.hypot(a/n,b/n)+.5*sd(l,l2)-.5*Math.max(0,90-mean)));
+    }).catch(()=>{glow.set(id,null);}))).then(()=>true);
+  }
+  const poolOf=S=>[...S.places.map(p=>p.id),...S.trips.flatMap(t=>t.stepIds||[t.spotId]),...S.next.map(n=>n.id)].filter(Boolean);
+  /* Pictos des sports, en vecteurs (tracés le 15 déc. 2026 d’après assets/pictos/sports/*.webp, même dessin : aplats pétrole
+     et soleil). Nets à toutes les tailles, sur la carte du sport comme sur l’image. [pétrole, soleil], repère 512 × 512. */
+  const PICTO={
+    surf:['M202 432C161 428 132 420 106 406C58 381 35 341 42 295C48 264 83 217 124 188C171 155 226 143 258 159C271 165 278 177 271 179C254 182 245 187 229 199C189 228 175 279 194 321C198 329 206 340 216 351C222 359 245 375 261 384C269 388 295 401 296 401C296 401 299 402 302 403C318 410 336 417 355 423C358 424 355 425 349 425C342 426 328 425 320 423C317 422 310 421 304 420C280 416 272 414 257 409C190 386 143 338 139 285C138 270 135 273 130 295C116 347 154 404 218 426C227 429 229 430 228 432C227 433 209 433 202 432ZM314 376C310 372 310 371 330 347C349 325 348 328 335 318C323 309 323 309 316 320C308 331 295 340 286 340C285 340 283 340 282 341C268 348 250 347 250 339C250 336 264 327 282 320C285 319 288 317 289 316C291 314 299 291 299 285C300 278 304 271 312 263C320 255 320 253 317 253C313 253 290 260 284 262C278 265 275 266 268 263C250 258 257 246 280 244C288 244 289 243 300 238C306 235 315 231 320 229C325 227 329 225 330 225C343 219 362 217 371 220C379 223 379 223 379 214C378 196 393 184 408 189C432 196 425 235 400 235C394 235 394 236 397 240C399 243 409 265 412 274C413 279 414 280 420 283C424 285 429 289 432 290C438 294 440 295 446 298C457 301 458 314 447 313C438 312 403 296 399 291C397 290 394 283 390 277C382 263 383 263 374 269C363 276 349 283 346 284C341 285 341 287 345 288C349 289 363 303 369 312C379 327 372 340 342 365C325 378 319 381 314 376Z','M398 432C379 430 362 426 357 423C355 422 352 420 350 420C347 420 342 418 337 416C332 414 327 413 326 412C324 412 321 411 319 410C317 409 313 407 310 406C307 405 303 403 300 402C298 401 291 398 285 395C279 392 273 389 272 389C272 389 268 386 264 384C259 382 253 378 250 376C247 374 244 372 243 372C238 372 214 346 206 331C198 314 200 307 212 314C213 315 217 316 219 316C222 317 225 317 226 318C226 319 233 321 240 324C256 330 256 330 252 335C246 344 257 351 269 346C282 341 285 341 299 345C305 347 312 350 315 350C323 353 324 354 320 359C311 368 310 373 315 377C320 381 322 381 340 368C349 361 347 361 363 367C415 387 456 412 456 423C456 426 452 430 446 432C441 434 409 434 398 432Z'],
+    bodyboard:['M162 410C77 400 31 351 44 285C50 252 105 194 150 173C180 159 194 155 220 154C244 154 257 157 268 168C274 173 274 174 271 174C242 181 224 193 211 217C191 254 204 301 241 323C249 329 249 329 236 334C215 342 214 342 200 335C187 328 185 327 184 329C183 332 188 336 202 343C209 346 209 346 215 345C233 341 240 338 259 324C268 318 282 316 295 319C298 320 303 320 307 320C315 319 315 319 305 333C301 339 295 347 292 352C289 359 287 362 283 365C277 369 277 370 282 370C289 369 291 367 294 361C311 330 335 300 346 295C355 290 370 291 376 297C378 298 379 299 379 299C379 299 379 295 379 291C380 263 412 249 430 269C445 286 433 321 411 321C405 321 405 322 407 329C409 335 412 338 418 338C425 338 427 346 421 349C419 350 418 350 419 352C422 359 420 365 413 369C409 371 395 371 391 369C388 368 384 368 376 370C361 373 342 375 331 375C317 374 311 375 307 380C300 387 294 390 280 390C269 390 267 387 269 378C269 377 268 377 264 377C216 379 205 378 196 374C189 371 173 358 167 349C165 346 160 341 156 338C149 330 141 319 136 309C131 299 131 299 126 302C123 303 120 304 119 305C115 306 105 306 96 305C85 303 85 304 89 312C104 342 123 356 148 356C159 356 159 356 163 362C174 377 188 388 198 388C201 388 203 388 203 389C203 392 215 400 223 403C228 405 230 406 229 407C226 410 182 412 162 410ZM384 410C384 409 387 407 390 405C406 398 456 362 456 358C456 357 459 355 462 352C468 347 470 348 470 357C470 384 437 407 392 411C385 411 384 411 384 410ZM164 326C165 325 168 323 170 321C173 319 174 318 174 317C171 308 170 305 168 298C167 293 165 285 164 280C160 264 160 263 154 267C148 272 141 274 132 274C121 274 121 275 128 285C131 290 139 300 144 309C159 331 161 332 164 326Z','M337 411C333 410 325 410 318 409C312 408 303 407 298 406C293 405 287 404 284 404C282 404 276 403 272 402C268 401 260 399 256 398C245 395 234 393 228 390C211 384 210 383 210 382C211 380 216 379 243 378C269 377 268 377 268 383C269 391 275 393 288 390C300 388 301 387 306 381C312 376 312 376 330 376C341 375 352 375 355 374C358 373 364 373 368 372C371 372 377 370 380 370C385 368 388 368 396 371C407 375 420 367 420 356C420 351 421 350 423 348C426 346 426 345 425 343C423 338 424 338 444 338C460 338 463 338 465 339C468 341 469 346 467 348C466 348 461 353 455 358C450 363 443 369 439 372C429 380 401 400 399 400C399 400 397 401 396 402C395 403 393 404 392 404C392 404 388 406 385 408C378 412 359 413 337 411ZM133 351C124 346 117 341 112 335C105 328 91 309 91 307C92 305 99 305 102 307C105 309 113 308 121 305C126 303 130 302 130 302C131 302 133 305 136 310C143 322 149 331 154 336C159 342 159 342 156 346C155 347 154 349 154 351C154 356 144 356 133 351ZM156 325C153 321 140 302 140 301C140 300 137 296 134 292C122 276 122 275 134 274C142 274 148 272 154 268C159 265 161 266 163 278C164 282 165 288 166 292C167 295 168 299 168 300C168 302 169 304 170 306C173 314 173 317 167 323C160 329 160 329 156 325Z'],
+    baignade:['M263 378C246 374 229 367 218 359C210 353 210 353 198 359C161 378 123 379 86 361C70 353 47 336 47 332C47 328 81 326 89 329C90 330 92 331 94 331C96 332 101 334 106 336C121 343 145 346 158 342C160 342 164 341 166 340C171 339 187 331 197 324C211 315 218 315 226 322C239 332 242 334 249 338C271 349 294 349 318 336C324 333 341 321 344 318C347 314 353 312 360 312C368 312 370 313 381 320C392 328 409 333 418 332C420 331 424 330 426 330C436 328 451 321 461 312C477 299 463 330 445 346C422 367 390 370 359 354C353 351 352 351 342 358C315 377 288 383 263 378ZM49 325C46 321 71 297 83 291C96 285 108 285 127 291C142 296 149 297 158 295C175 291 185 286 200 276C210 270 216 265 234 250C244 241 265 227 273 223C282 218 283 219 262 198L244 181 237 189C228 198 220 206 208 218C198 226 198 227 197 232C194 246 184 257 181 249C179 246 178 246 172 251C155 266 137 261 139 243C141 235 146 227 160 213C165 208 174 197 181 190C207 158 227 139 235 135C247 130 266 139 300 164C323 182 330 191 336 212C342 234 343 238 352 251C359 263 361 266 363 265C363 264 363 263 362 261C343 214 405 176 432 218C451 248 423 289 388 282C383 281 382 281 380 282C378 284 375 284 370 284C360 284 352 288 337 299C318 314 313 317 299 321C293 322 279 322 276 321C275 321 272 320 270 319C263 317 255 312 247 304C229 287 219 287 199 302C175 321 168 323 147 323C132 323 128 323 119 318C103 311 93 310 77 314C75 314 68 317 62 320C51 326 49 327 49 325ZM420 309C411 306 408 302 410 299C412 295 419 296 425 302C428 305 431 306 434 306C439 307 440 307 439 309C438 310 425 310 420 309Z','M140 292C138 292 136 291 134 291C133 291 129 290 126 289C122 288 118 287 116 286C103 284 117 281 134 283C160 286 183 279 216 258C231 250 232 251 219 260C215 263 211 266 209 268C202 274 185 284 176 287C157 294 156 294 150 294C146 294 142 293 140 292Z'],
+    paddle:['M243 429C221 427 200 422 174 412C137 398 131 396 114 393C103 391 77 391 62 393C32 398 36 392 71 380C89 374 116 371 130 373C133 373 139 374 142 375C157 377 178 384 189 390C197 394 223 402 241 405C264 409 292 403 326 386C350 374 362 374 394 384C420 393 443 395 460 390C481 385 461 402 440 408C423 413 412 413 388 409C363 405 352 406 321 417C293 428 267 431 243 429ZM133 359C131 358 132 355 137 345C140 339 145 328 148 321C156 305 162 291 166 285C168 281 168 280 169 249C170 210 171 206 181 175C194 135 201 124 217 123C226 123 225 123 222 115C213 93 237 70 255 84C273 96 265 125 243 128C238 129 238 129 241 131C247 134 260 143 263 146C266 148 287 155 288 154C289 153 289 152 288 149C285 144 286 142 291 142C295 142 295 142 298 148C301 156 301 156 305 157C312 160 315 166 312 174C311 177 311 179 325 209C343 247 344 248 339 251C335 253 334 252 328 237C325 230 322 223 321 222C319 219 316 211 304 186C299 176 296 174 284 174C274 174 262 172 254 168C253 168 248 166 244 164C241 163 235 161 232 160C225 157 225 158 232 163C239 169 239 167 233 181C228 195 226 199 222 200C220 201 217 202 215 203C212 205 212 205 218 208C226 213 226 213 236 232C258 271 258 276 243 323C237 339 237 339 246 341C255 343 259 349 254 351C251 352 233 354 225 354C216 354 216 354 218 343C219 338 221 327 222 318C223 308 225 295 226 289C229 276 230 279 214 260C205 248 202 246 202 250C192 291 193 291 168 329C163 336 157 345 155 350C152 354 149 358 148 359C147 360 134 361 133 359Z','M192 388C186 388 183 387 181 386C179 385 177 384 176 384C176 384 173 383 171 382C168 381 166 380 165 380C164 380 162 379 159 378C157 377 153 376 150 376C148 375 143 375 140 374C134 372 106 372 97 374C93 375 88 376 85 376C82 376 78 377 77 378C68 381 61 372 67 366C71 362 97 360 144 360C163 359 166 359 170 357C176 355 212 352 219 354C226 356 252 353 257 350C259 349 263 348 272 347C279 346 290 345 297 344C305 344 317 342 324 341C331 341 341 340 344 339C348 338 355 338 358 337C372 335 415 329 426 327C448 323 453 322 454 321C456 320 460 324 460 326C460 336 413 361 378 371C373 372 367 374 364 375C362 375 357 376 353 376C349 376 345 377 342 378C334 380 318 383 301 384C292 385 284 385 282 386C281 386 264 386 244 387C224 388 206 388 204 388C203 389 197 388 192 388ZM353 326C340 323 332 291 335 260C336 253 339 250 344 250C351 250 373 273 382 289C393 308 391 313 372 322C361 327 359 327 353 326Z'],
+    kayak:['M336 403C312 401 292 395 278 386C271 382 270 382 262 387C233 405 207 407 172 394C149 386 144 386 122 393C94 403 72 399 54 383C42 372 42 369 52 373C63 378 81 379 89 377C91 376 95 375 97 375C100 374 107 371 113 368C140 356 145 355 170 366C178 370 188 373 197 375C210 378 224 375 239 368C244 366 250 362 253 360C267 350 270 350 290 360C304 367 312 370 322 373C334 376 338 376 354 376C369 375 374 374 384 372C386 372 389 371 392 370C394 370 399 368 404 367C412 365 419 365 427 368C435 371 439 371 449 369C461 367 462 369 452 377C441 387 432 389 416 388C404 387 403 387 388 393C374 399 364 402 353 403C349 403 344 403 342 403C341 404 338 404 336 403ZM145 314C143 313 144 307 147 303C149 299 152 297 163 289C164 288 166 284 167 280C170 268 170 267 173 266C175 266 190 271 208 279C220 283 231 286 232 285C234 284 235 284 212 275C153 251 156 253 157 249C159 242 161 242 168 244C175 247 175 248 179 239C191 208 209 192 229 193C236 193 236 193 231 188C213 162 247 130 268 153C280 167 270 196 253 196C247 196 248 198 256 202C260 204 268 210 274 215C286 224 289 224 298 221C305 218 302 222 287 236L273 248 262 243C250 236 251 235 245 250C242 256 240 260 239 261C239 261 232 258 225 255C212 248 209 247 209 249C209 250 215 254 230 263C248 273 253 273 265 262C270 257 280 248 288 240C309 222 318 212 318 209C318 203 327 196 333 196C335 196 339 193 346 186C357 176 357 176 360 180C364 184 364 184 354 193C342 203 341 204 341 209C340 213 334 219 330 220C329 221 325 226 321 232C308 251 301 257 290 256C285 255 285 255 274 266C268 272 263 277 263 278C263 279 270 279 281 277C297 274 320 281 331 293C335 297 334 297 326 299C322 299 317 300 315 301C313 301 308 301 303 302C298 302 291 303 286 304C275 305 246 308 227 310C189 313 146 315 145 314Z','M359 365C349 364 339 362 336 362C334 361 331 360 330 360C324 360 303 350 292 341C275 329 263 329 247 343C231 358 209 364 191 358C189 357 185 356 182 355C176 354 172 352 166 348C146 337 136 337 115 350C101 359 91 363 88 362C80 359 56 325 57 318C58 316 64 313 65 314C68 315 158 316 176 314C186 314 203 312 212 312C222 312 233 311 236 310C240 309 249 309 256 308C263 307 272 306 276 306C279 305 286 305 292 304C299 304 306 303 308 302C311 301 318 301 322 300C327 300 333 299 334 298C336 298 346 295 358 294C370 292 386 289 394 287C402 285 414 283 420 281C426 280 438 278 446 276C471 269 474 271 465 290C451 323 419 364 407 364C404 364 401 364 400 365C395 367 377 367 359 365ZM108 252C91 248 78 238 71 223C56 189 119 191 142 226C146 232 153 239 156 239C159 239 159 242 157 246C155 251 155 251 149 250C145 249 143 249 137 251C130 253 114 254 108 252ZM361 179C357 176 357 176 360 171C362 169 365 163 366 158C381 118 428 91 436 118C443 142 409 177 379 177C377 177 374 178 371 180C365 183 364 183 361 179Z'],
+    snorkeling:['M325 462C304 458 282 447 274 436C272 433 269 431 267 430C261 428 257 421 257 412C257 402 263 398 291 391C313 385 320 389 323 409C324 413 333 416 342 416C377 416 409 386 420 345C424 327 425 291 422 253C422 246 421 235 420 228C419 221 419 214 419 213C418 212 418 206 417 200C416 193 415 184 414 178C409 144 409 141 411 139C417 133 438 128 446 131C451 133 452 133 453 144C453 149 455 162 457 173C461 199 464 219 465 234C466 241 466 251 467 256C474 334 466 378 437 415C410 450 364 469 325 462ZM158 406C122 402 91 383 78 356C76 350 75 350 73 350C65 353 51 346 47 337C41 324 39 287 44 276C48 268 59 259 67 258C70 257 70 259 68 266C65 276 66 284 69 276C83 239 101 221 142 204C184 186 275 174 317 179C339 182 354 188 364 196C367 199 372 203 376 205C398 216 408 243 407 284C406 314 399 331 380 351C358 373 333 379 312 365C306 361 305 361 301 368C291 387 262 388 236 372C231 369 230 370 226 376C213 399 189 409 158 406ZM186 377C203 371 214 359 225 335C226 333 229 328 231 324C243 296 245 293 253 288C265 281 275 285 288 304C319 346 335 354 366 343C397 332 408 297 398 245C396 236 392 227 386 220C378 212 375 210 362 207C358 206 322 207 314 208C303 209 294 211 286 212C276 214 269 215 263 216C260 216 254 217 250 218C235 221 231 221 225 222C218 223 208 225 199 226C196 227 191 227 187 228C178 229 170 231 166 232C163 232 160 233 158 233C131 239 110 251 102 269C92 289 95 326 107 350C120 375 158 388 186 377Z','M150 364C137 362 127 354 120 340C118 335 116 331 116 330C116 329 115 325 114 321C113 315 112 310 112 300C112 269 128 255 168 248C170 247 176 246 179 246C183 245 188 244 190 244C191 244 197 243 202 242C206 241 213 240 216 240C219 240 224 239 228 238C232 238 238 236 242 236C246 235 252 235 254 234C256 233 263 232 268 232C272 231 278 230 280 230C302 224 338 221 360 224C375 226 383 238 385 265C388 298 381 320 366 327C365 327 361 329 359 330C355 332 352 332 345 332C330 332 320 324 299 294C286 276 278 270 263 270C244 270 237 276 220 311C204 344 196 355 185 362C179 364 160 366 150 364ZM403 138C401 136 400 134 400 132C400 131 399 123 398 116C392 79 392 71 395 64C401 51 416 45 428 52C438 57 442 67 447 92C448 96 450 104 451 110C456 128 455 134 448 131C445 130 434 130 426 132C421 132 414 136 411 139C407 142 406 142 403 138Z'],
+    plongee:['M203 365C199 364 195 362 193 362C191 361 189 360 187 360C183 360 175 356 164 348C154 342 153 341 146 344C134 347 132 345 138 337C146 325 142 315 132 320C127 323 126 323 122 319C118 314 118 313 125 306C135 295 143 294 152 303C158 309 182 320 186 318C188 318 202 293 205 286C206 285 208 283 210 282C220 276 277 215 279 206C283 192 275 176 260 169C255 166 255 166 257 161C257 159 257 157 255 156C250 152 252 144 258 140C263 136 276 140 276 145C276 146 277 148 279 150C282 154 282 154 279 158C277 160 276 162 276 163C276 164 284 171 288 173C293 176 298 184 296 186C294 189 296 193 298 191C302 188 306 204 306 223C306 231 310 246 314 257C317 264 326 275 333 280C339 285 339 287 333 301C323 320 308 331 297 324C289 320 291 310 300 303C306 299 308 294 310 285C310 278 308 278 303 285C301 287 294 294 288 299C281 306 276 310 275 314C271 321 255 342 247 349C233 363 218 368 203 365ZM337 268C326 258 320 242 318 218C317 203 315 188 313 185C312 184 312 182 312 179C312 171 311 170 308 170C300 170 294 166 294 160C293 152 297 150 312 154C315 154 316 154 319 147C336 114 386 115 401 149C404 154 405 155 409 157C416 161 415 163 407 164C378 165 370 171 370 195C370 214 385 220 397 205C404 196 404 196 406 198C409 201 409 203 404 211C397 221 399 225 410 222C427 218 435 237 422 254C412 267 392 260 393 243C393 234 389 231 380 235C371 239 360 238 351 234C345 231 342 232 343 235C345 239 345 261 344 266C343 271 342 272 337 268ZM411 200C411 200 412 196 413 192C414 189 415 183 415 179C415 175 415 173 416 173C418 174 418 190 416 195C414 199 411 202 411 200ZM271 163C273 161 273 160 270 156C266 152 265 153 265 159C266 166 268 167 271 163Z','M71 419C69 418 66 412 62 404C59 399 55 394 47 386C44 382 41 379 41 378C41 376 45 373 51 369C72 358 86 347 104 327C117 313 116 314 122 319C125 322 127 323 128 322C134 320 137 320 139 322C143 325 143 329 137 337C134 342 132 345 132 346C132 346 130 350 127 353C124 357 114 371 106 384C88 409 81 418 79 420C77 422 72 421 71 419ZM193 283C170 276 161 251 175 233C183 223 211 191 221 181C239 163 251 161 268 175C284 188 284 205 268 222C264 225 258 232 254 236C211 283 206 287 193 283ZM375 209C366 200 371 173 383 168C387 166 408 164 414 164C418 165 419 168 417 171C416 172 412 173 412 171C412 169 408 169 403 170C399 171 395 172 392 172C385 172 381 176 378 185C372 204 380 213 392 202C401 194 403 196 396 205C390 212 389 212 383 212C378 212 377 212 375 209Z'],
+    kitesurf:['M208 468C182 465 155 458 121 443C92 431 76 427 56 427C40 427 39 422 55 419C59 418 64 417 66 417C73 415 104 417 115 420C117 420 120 421 122 422C128 424 131 425 142 429C148 431 155 434 157 435C159 435 162 436 163 437C164 438 166 438 167 438C168 438 169 438 170 439C171 440 176 441 183 443C186 444 190 444 192 445C200 447 242 447 258 444C286 440 308 433 339 415C365 401 372 397 390 392C413 385 444 383 460 388C472 392 470 395 457 395C438 395 409 406 380 424C313 464 269 476 208 468ZM185 426C184 425 183 423 182 421C182 417 174 390 172 386C171 384 165 383 146 381C127 379 122 376 105 351C88 327 85 312 95 305C98 303 97 300 93 300C78 296 76 271 90 263C109 251 128 280 112 295C108 300 108 300 118 300C123 301 131 301 135 302C145 302 156 298 161 290C163 287 166 284 168 284C172 282 175 278 205 217C244 141 240 148 243 148C245 148 246 148 246 150C246 151 216 212 187 270C180 284 180 284 182 286C185 289 182 290 216 265C231 253 248 241 254 237C277 220 293 208 301 202C306 199 313 194 316 191C330 181 331 181 329 176C323 158 275 107 258 100C254 98 208 127 186 146C176 154 169 160 168 160C160 160 165 120 175 99C180 89 192 75 196 73C203 71 220 72 234 76C237 77 241 77 242 78C246 78 272 92 279 96C304 114 323 135 339 162C343 168 350 184 350 186C350 187 351 189 352 191C358 205 361 218 360 238C360 262 356 270 355 251C353 231 339 188 334 188C333 188 328 191 317 200C314 202 305 208 296 214C288 220 279 227 275 230C272 232 256 244 240 256C223 269 205 282 199 287C192 291 186 297 184 299C183 302 179 305 176 306C173 308 167 312 163 315C155 321 151 323 146 324C139 325 139 326 146 334C153 343 153 343 161 342C164 341 170 339 172 339C175 338 182 338 188 338C206 338 209 340 223 366C229 377 229 377 236 377C245 376 245 377 234 387C221 398 222 398 217 391C215 388 211 382 208 378C205 375 201 370 200 368C197 365 196 364 192 364C185 363 185 364 188 368C193 373 195 380 196 393C196 405 197 406 202 405C205 405 209 406 209 408C209 410 189 428 187 428C187 428 186 427 185 426Z','M212 442C210 442 206 440 204 440C197 438 186 434 184 433C182 431 184 428 188 428C189 428 196 422 204 414C212 406 220 399 221 398C228 394 243 381 245 377C246 374 274 353 288 343C359 298 365 358 294 409C256 437 230 447 212 442ZM359 264C358 263 358 262 359 261C360 260 361 247 361 240C361 231 360 212 358 208C357 206 356 203 356 201C355 196 352 188 346 175C344 169 343 167 339 161C339 160 337 158 337 156C336 155 334 151 332 149C330 146 328 144 328 143C325 136 293 105 278 94C266 87 242 76 238 76C236 76 233 75 230 74C223 71 197 71 193 74C189 76 177 93 174 101C170 109 169 111 166 122C164 132 163 156 165 159C167 162 167 164 163 166C157 169 155 164 156 144C156 100 185 63 231 48C324 18 408 84 406 186C405 212 400 228 387 245C377 258 361 269 359 264Z'],
+    windsurf:['M248 469C238 468 221 466 214 464C210 463 204 461 201 460C187 457 165 448 145 438C131 431 79 399 75 395C73 393 76 391 79 391C81 392 85 392 90 393C95 394 100 395 102 395C115 398 118 399 124 401C141 406 155 411 166 416C173 420 201 431 207 432C209 433 212 434 214 434C225 437 230 438 245 440C257 442 289 442 300 440C314 438 319 437 323 436C338 432 343 431 354 429C367 428 384 428 398 430C426 436 453 452 427 448C401 445 371 447 344 456C321 463 320 463 301 467C291 469 259 470 248 469ZM165 403C159 402 159 401 165 391C166 388 175 360 175 358C175 357 170 351 163 345C147 328 145 320 147 291C149 266 154 255 166 252C171 250 172 249 170 247C157 237 167 212 183 212C205 212 208 247 187 252C181 253 181 253 204 266C212 271 212 271 224 267C230 265 231 264 234 261C236 257 239 255 242 255C246 255 246 254 248 246C249 242 251 236 253 232C255 228 259 216 263 204C273 177 289 137 300 113C306 102 312 87 315 80C324 60 333 43 335 42C338 42 338 45 335 56C332 62 330 69 330 70C330 72 327 79 325 85C323 91 320 98 320 100C318 106 313 121 309 131C307 137 304 145 302 150C301 154 298 163 296 169C294 175 292 183 291 185C288 195 282 213 281 216C281 218 279 223 277 229C275 235 273 243 271 246C270 250 268 255 267 258C265 265 266 265 282 270C288 273 295 275 300 277C305 279 316 283 320 285C322 285 325 286 326 287C328 287 331 289 334 290C337 291 343 293 348 295C352 296 358 299 360 299C362 300 366 302 368 303C370 304 372 305 374 305C375 305 377 306 379 307C387 311 400 316 408 319C422 325 428 328 426 331C425 335 418 334 398 326C391 323 382 320 379 319C371 316 362 313 358 312C357 311 351 308 346 306C341 304 334 301 332 301C328 299 321 297 316 295C314 294 314 294 296 288C262 276 263 276 261 280C260 283 257 293 255 299C252 308 252 310 250 314C249 317 248 321 248 323C247 325 247 328 246 330C244 337 243 342 242 345C242 347 241 350 240 352C239 355 238 358 238 360C238 362 237 365 236 368C235 370 234 374 234 376C229 402 229 402 214 402C203 401 203 402 207 388C210 377 211 375 209 365C208 361 208 356 207 354C207 351 205 348 199 345C195 343 194 344 196 349C198 358 197 365 187 385C182 394 182 395 183 397C186 403 177 406 165 403ZM224 325C224 322 227 312 230 302C237 277 237 277 224 284C211 291 200 291 188 285C185 283 184 285 187 287C190 290 190 290 190 301C189 313 189 313 197 316C205 319 215 326 218 329C221 332 222 331 224 325Z','M240 434C236 433 227 432 220 432C206 430 203 429 193 426C191 425 188 424 187 424C186 424 183 423 181 422C179 421 175 419 172 418C156 411 151 410 151 409C150 408 149 408 148 408C146 408 144 407 142 406C141 405 136 403 132 402C128 401 122 399 119 398C116 397 112 396 110 396C100 396 90 380 99 377C101 376 103 376 125 382C130 384 136 385 140 386C152 388 163 391 163 392C163 393 162 394 161 396C157 402 161 404 174 404C184 404 184 404 184 399C184 391 185 391 194 391C203 392 204 393 204 398C204 403 207 405 213 403C216 403 219 402 221 402C223 402 226 401 228 400C230 398 233 397 238 397C245 396 256 394 272 391C279 390 288 388 292 388C297 387 304 385 308 385C311 384 319 382 326 381C333 379 341 377 344 376C361 371 367 370 370 374C380 384 355 409 314 427C302 433 258 437 240 434ZM313 362C312 361 317 352 326 338C328 334 333 326 335 321C338 316 341 311 341 310C341 309 343 308 345 308C348 308 350 309 363 314C365 315 368 316 369 316C369 316 372 317 374 318C376 319 379 320 380 320C381 320 383 321 385 322C387 323 389 324 390 324C391 324 394 325 397 326C412 332 413 331 381 343C365 349 340 357 324 361C317 363 313 363 313 362ZM408 318C405 317 403 315 402 315C401 314 400 312 400 307C400 298 401 299 378 290C369 286 365 284 362 282C359 281 358 281 342 275C337 273 329 270 326 269C311 263 305 261 298 258C286 255 283 253 281 249C280 246 280 246 277 247C274 247 273 245 275 241C276 239 277 237 277 235C277 232 279 230 280 230C281 230 281 233 280 237C280 242 280 243 281 243C283 242 287 232 288 226C289 222 291 214 297 197C298 193 300 188 300 186C302 179 302 179 332 179C346 180 360 180 362 181C364 181 368 182 372 183C375 184 380 185 382 186C392 188 392 188 389 174C387 164 385 161 381 160C380 160 375 158 371 156C366 154 362 152 362 152C361 152 357 150 352 148C331 138 326 136 324 136C322 136 313 129 313 127C313 124 315 121 317 121C320 121 324 116 327 104C328 102 329 99 330 97C334 89 339 71 339 67C338 65 338 61 337 59C337 55 339 47 341 46C344 45 370 84 380 102C393 130 406 165 409 188C410 190 411 198 412 206C416 229 418 244 417 278C417 321 417 323 408 318Z']
+  };
+  const picto=id=>{const p=PICTO[id];return p?`<svg viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" style="fill:var(--t-main)" d="${p[0]}"/><path fill-rule="evenodd" style="fill:var(--t-acc)" d="${p[1]}"/></svg>`:'';};
+  const drawPicto=(c,id,x,y,s,a,b)=>{const p=PICTO[id];if(!p||typeof Path2D!=='function')return false;c.save();c.translate(x,y);c.scale(s/512,s/512);c.fillStyle=a;c.fill(new Path2D(p[0]),'evenodd');c.fillStyle=b;c.fill(new Path2D(p[1]),'evenodd');c.restore();return true;};
   /* Le sport de l’année se dit par son picto, en grand : posé sur un disque crème (le jaune des planches et des voiles
      se perdrait sur le jaune de la carte), entouré de deux ondes. Poulpy reste sur la couverture et l’image. */
-  const medal=id=>`<div class="oy-medal" aria-hidden="true"><i></i><i></i><img src="assets/pictos/sports/${esc(id)}.webp" alt="" width="256" height="256" decoding="async"></div>`;
+  const medal=id=>`<div class="oy-medal" aria-hidden="true"><i></i><i></i>${picto(id)||`<img src="assets/pictos/sports/${esc(id)}.webp" alt="" width="256" height="256" decoding="async">`}</div>`;
   /* Grand titre : un nom long (au-delà de 16 signes) prend un corps plus petit ; s’il passe à la ligne, l’interlignage
      s’ouvre (fitTitles, à l’ouverture) pour que les accents ne touchent pas la ligne du dessus. */
   const big=t=>'oy-big'+(String(t).length>16?' oy-big-l':'');
@@ -54,21 +94,25 @@
       spots:typeof SPOTS!=='undefined'?SPOTS:[],
       table:window.OCEAN_SEASON_LEVELS||null});
     const list=M.cards(S);
-    return {W,S,list,back:M.backdrops(S,list,{pixels})};
+    return {W,S,list,back:M.backdrops(S,list,{pixels,vivid,shows})};
   }
   const bg=(id,eager)=>photo(id,960)?`<div class="oy-bg"><img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) 100vw, 430px" alt="" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="${eager?'sync':'async'}"></div>`:'<div class="oy-bg oy-bg-plain"></div>';
   const PLAIN='<div class="oy-bg oy-bg-plain"></div>';
-  /* Un chiffre : sa place est celle de la valeur finale (écrite dessous, invisible), rien ne bouge pendant le comptage ;
+  /* Un chiffre : sa place est celle de la valeur finale (écrite dessous, invisible, et réservée d’avance en largeur : autant
+     de chiffres tabulaires que la valeur finale), rien ne bouge pendant le comptage ;
      le lecteur d’écran lit la valeur finale, jamais un nombre en cours de route. */
-  const fig=(n,label)=>`<li class="oy-in"><b><i aria-hidden="true" translate="no">${nb(n)}</i><span data-count="${n}" aria-hidden="true" translate="no">${nb(n)}</span><span class="oy-sr">${nb(n)}</span></b><span>${esc(label)}</span></li>`;
+  const fig=(n,label)=>`<li class="oy-in"><b style="--w:${String(nb(n)).length}ch"><i aria-hidden="true" translate="no">${nb(n)}</i><span data-count="${n}" aria-hidden="true" translate="no">${nb(n)}</span><span class="oy-sr">${nb(n)}</span></b><span>${esc(label)}</span></li>`;
   /* Les trois chiffres du carnet (cartes et image) : seulement ceux qui existent. */
   /* Un libellé seul (« sessions ») à partir de la phrase déjà traduite (« {0} sessions ») : le pluriel et le singulier
      sont ceux du reste de l’app, dans chaque langue. */
   const unit=k=>tr(k,'').trim();
   const CELLS=S=>[S.total?[S.total,unit(S.total>1?'{0} sessions':'{0} session')]:null,S.places.length?[S.places.length,tr(S.places.length>1?'spots':'spot')]:null,S.countries.length?[S.countries.length,S.countries.length>1?tr('pays'):tr('1 pays').replace(/^1\s*/,'')]:null,S.trips.length?[S.trips.length,unit(S.trips.length>1?'{0} voyages':'{0} voyage')]:null].filter(Boolean).slice(0,3);
   /* Le sport de l’année et le spot de l’année sont deux faits séparés : deux mentions, jamais une seule ligne. */
-  const posterFacts=S=>[S.sports[0]?sportName(S.sports[0].id):'',S.topSpot?S.topSpot.name:''];
-  const posterAlt=S=>tr('Mon année d’océan')+' '+S.year+' : '+[CELLS(S).map(([n,l])=>nb(n)+' '+l).join(', '),...posterFacts(S)].filter(Boolean).join('. ')+'.';
+  /* Troisième mention de l’image, toujours un fait du carnet : le mois le plus actif (s’il n’est pas partagé), sinon les jours à l’eau. */
+  const busiest=S=>S.total>=M.MIN_SESSIONS&&S.bestMonth!==null&&!S.bestShared?{cap:tr('Mois le plus actif'),val:cap(monthName(S.bestMonth)),alt:tr('Mois le plus actif : {0}',monthName(S.bestMonth))}:S.days?{cap:tr('Jours à l’eau'),val:nb(S.days),alt:tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))}:null;
+  const posterFacts=S=>[S.sports[0]?sportName(S.sports[0].id):'',S.topSpot?S.topSpot.name:'',busiest(S)?.val||''];
+  /* Texte de remplacement : ce que l’image montre, la troisième mention seulement si elle y a trouvé sa place (third). */
+  const posterAlt=(S,third=true)=>tr('Mon année d’océan')+' '+S.year+' : '+[CELLS(S).map(([n,l])=>nb(n)+' '+l).join(', '),...posterFacts(S).slice(0,2),third?busiest(S)?.alt:''].filter(Boolean).join('. ')+'.';
   /* Lecteur d’écran : seulement les mois où il y a eu des sessions, pas douze fois « zéro ». */
   const spokenMonths=months=>months.map((n,m)=>n?monthName(m)+' '+n:'').filter(Boolean).join(', ');
   const CARD={
@@ -78,7 +122,7 @@
       <p class="oy-year oy-in" translate="no">${S.year}</p>
       <h2 class="oy-title oy-in">${esc(tr('Ton année d’océan'))}</h2>
       <p class="oy-lead oy-in">${esc(S.total>1?tr('{0} sessions notées en {1}. Voici ce qu’elles racontent.',nb(S.total),S.year):S.total===1?tr('Une session notée en {0}, et tes voyages de l’année.',S.year):tr('Tes voyages de l’année, en quelques cartes.'))}</p>
-      <p class="oy-hint oy-in">${esc(tr(fine()?'Continuer':'Touche pour continuer'))}${ARROW}</p></div>`,
+      <p class="oy-hint oy-in">${esc(tr(fine()?'Clique pour continuer':'Touche pour continuer'))}${ARROW}</p></div>`,
     numbers:(S,back)=>{
       const tiles=(back.mosaic||[]).slice(0,6),mosaic=tiles.length>=3,cells=CELLS(S),long=cells.some(([v])=>String(v).length>2);
       return `${mosaic?`<div class="oy-mosaic oy-n${tiles.length}" aria-hidden="true">${tiles.map((id,i)=>`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) ${tiles.length%2&&!i?100:50}vw, ${tiles.length%2&&!i?430:215}px" alt="" decoding="async">`).join('')}</div>`:bg(back.numbers)}<div class="oy-body">
@@ -87,8 +131,9 @@
       <p class="oy-foot oy-parts oy-in">${[S.countries.slice(0,S.countries.length>4?3:4).map(c=>tr(c)).join(', ')+(S.countries.length>4?' +'+(S.countries.length-3):''),tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join(' · ')}</p>
       ${S.undated?`<p class="oy-foot oy-note oy-in">${esc(tr(S.undated>1?'{0} sessions plus anciennes, notées sans date complète, ne sont pas comptées.':'{0} session plus ancienne, notée sans date complète, n’est pas comptée.',nb(S.undated)))}</p>`:''}</div>`;},
     sport:S=>{
-      const top=S.sports[0],shown=S.sports.slice(0,3),all=S.sports.length===1&&S.sportTotal===S.total,tie=S.sportTies.length>0;
-      /* Les sports au-delà du troisième, et les sessions notées sans sport : deux lignes, jamais un « Autres » qui mélange. */
+      /* Au plus trois sports nommés, jamais un groupe à égalité coupé en deux (S.sportShown, annee-model.js). */
+      const top=S.sports[0],shown=S.sports.slice(0,S.sportShown||3),all=S.sports.length===1&&S.sportTotal===S.total,tie=S.sportTies.length>0;
+      /* Les autres sports, et les sessions notées sans sport : deux lignes, jamais un « Autres » qui mélange. */
       const more=S.sportTotal-shown.reduce((n,x)=>n+x.count,0),none=S.total-S.sportTotal;
       const rows=[...shown.map((x,i)=>({cls:'oy-s'+i,name:sportName(x.id),count:x.count})),...(more>0?[{cls:'oy-s3',name:tr('Autres sports'),count:more}]:[]),...(none>0?[{cls:'oy-s4',name:tr('Sans sport noté'),count:none}]:[])];
       return `${PLAIN}<div class="oy-body">
@@ -100,15 +145,16 @@
       <ul class="oy-legend oy-in">${rows.map(x=>`<li><i class="${x.cls}"></i><span>${esc(x.name)}</span><b translate="no">${nb(x.count)}</b></li>`).join('')}</ul>`:''}</div>`;},
     spot:(S,back)=>{
       const p=S.topSpot,tie=S.spotTies.length>0,days=p.dates.slice(0,6),more=p.dates.length-days.length;
-      /* Pastilles en lignes équilibrées : 3 + 2 pour cinq, 4 + 3 pour sept, jamais une date seule à la ligne. */
-      const pills=days.length+(more>0?1:0),cols=Math.ceil(pills/Math.ceil(pills/4));
+      /* Pastilles en lignes équilibrées : 3 + 2 pour cinq, 4 + 3 pour sept, jamais une date seule à la ligne. Les sessions
+         au-delà de six : « et 8 autres » en texte simple sur deux places, rien qui ressemble à un bouton. */
+      const pills=days.length+(more>0?2:0),cols=Math.ceil(pills/Math.ceil(pills/4));
       const named=S.spotTies.slice(0,3).join(', '),others=S.spotTies.length-3;
       return `${bg(back.spot)}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr(tie?'Un de tes spots de l’année':'Ton spot de l’année'))}</p>
       <h2 class="${big(p.name)} oy-in" translate="no">${esc(p.name)}</h2>
       <p class="oy-lead oy-in">${esc([p.country?tr(p.country):'',sessionsTxt(p.count)].filter(Boolean).join(' · '))}</p>
       <div class="oy-dots oy-in" role="img" aria-label="${esc(tr('Tes sessions ici, mois par mois')+' : '+spokenMonths(p.months))}">${p.months.map((n,m)=>`<span class="${n?'on':''}"><i translate="no">${n||''}</i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
-      <p class="oy-days oy-in" style="--c:${cols}">${days.map(t=>`<span translate="no">${esc(day(t))}</span>`).join('')}${more>0?`<span class="oy-more"><span aria-hidden="true" translate="no">+${more}</span><span class="oy-sr">${esc(tr(more>1?'et {0} autres sessions':'et {0} autre session',more))}</span></span>`:''}</p>
+      <p class="oy-days oy-in" style="--c:${cols}">${days.map(t=>`<span translate="no">${esc(day(t))}</span>`).join('')}${more>0?`<span class="oy-more"><span aria-hidden="true">${esc(tr(more>1?'et {0} autres':'et {0} autre',nb(more)))}</span><span class="oy-sr">${esc(tr(more>1?'et {0} autres sessions':'et {0} autre session',more))}</span></span>`:''}</p>
       ${tie?`<p class="oy-foot oy-tie oy-in">${esc(others>0?tr(others>1?'À égalité avec {0} et {1} autres.':'À égalité avec {0} et {1} autre.',named,others):tr('À égalité avec {0}.',named))}</p>`:''}
       ${p.id?`<button type="button" class="oy-link oy-in" data-oy="spot" data-id="${esc(p.id)}">${esc(tr('Revoir la fiche'))}${ARROW}</button>`:''}</div>`;},
     month:(S,back)=>{
@@ -124,25 +170,30 @@
       <div class="oy-months" role="img" aria-label="${esc(tr('Sessions par mois')+' : '+spokenMonths(S.months))}">${S.months.map((n,m)=>`<span class="${m===S.bestMonth?'best':n?'':'none'}" style="--d:${m}"><b translate="no">${n||''}</b><i style="--h:${n?Math.max(.1,n/max).toFixed(3):0}"></i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
       <p class="oy-foot oy-in">${esc(S.activeMonths>1?tr('À l’eau {0} mois sur 12.',S.activeMonths):tr('À l’eau un mois sur 12.'))}</p></div>`;},
     trips:(S,back)=>{
-      const shown=S.trips.slice(0,3),more=S.trips.length-shown.length,thumb=t=>back.thumbs?back.thumbs[t.id]:t.spotId;
-      const title=tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length));
-      /* La vignette d’un voyage est une de ses étapes, jamais la grande photo du haut (annee-model.js). */
-      return `${bg(back.trips)}<div class="oy-body">
+      const shown=S.trips.slice(0,M.shown(S.trips.length)),more=S.trips.length-shown.length,thumb=t=>back.thumbs?back.thumbs[t.id]:t.spotId;
+      const title=tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)),flat=!back.trips;
+      /* La vignette d’un voyage est une de ses étapes, jamais une photo déjà montrée dans le bilan (annee-model.js) ; sans
+         photo libre, une case pétrole et un repère. Sans grande photo assez vive ni assez grande, la carte passe en fond
+         pétrole (flat) et les vignettes grandissent : jamais une photo terne sur la moitié de l’écran. */
+      return `${flat?PLAIN:bg(back.trips)}<div class="oy-body${flat?' oy-flat':''}">
       <p class="oy-eyebrow oy-in">${esc(tr('Tes voyages'))}</p>
       <h2 class="${big(title)} oy-in">${esc(title)}</h2>
-      <ul>${shown.map(t=>`<li class="oy-in"><button type="button" data-oy="trip" data-id="${esc(t.id)}">${photo(thumb(t),480)?`<img src="${esc(photo(thumb(t),480))}" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(t.name)}</b><small>${esc([range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button></li>`).join('')}</ul>
-      ${more>0?`<button type="button" class="oy-more-link oy-in" data-oy="alltrips">${esc(tr(more>1?'et {0} autres voyages':'et {0} autre voyage',more))}${ARROW}</button>`:''}
+      <ul class="oy-n${shown.length}">${shown.map(t=>`<li class="oy-in"><button type="button" data-oy="trip" data-id="${esc(t.id)}">${photo(thumb(t),480)?`<img src="${esc(photo(thumb(t),480))}" alt="" loading="lazy" decoding="async">`:`<i class="oy-noimg" aria-hidden="true">${PIN}</i>`}<span><b translate="no">${esc(t.name)}</b><small>${esc([range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).map(x=>x.replace(/ /g,'\u00a0')).join(' · '))}</small></span>${ARROW}</button></li>`).join('')}</ul>
+      ${more>0?`<button type="button" class="oy-more-link oy-in" data-oy="alltrips">${esc(tr('et {0} autres voyages',more))}${ARROW}</button>`:''}
       <p class="oy-foot oy-lines oy-in">${[S.tripDays?tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays)):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</p></div>`;},
     next:(S,back)=>{
       /* Pas la même forme que la carte des voyages, juste avant : fond pétrole, le mois en jaune, les favoris en tuiles photo
-         (dans l’ordre de back.next : une photo vue sur la carte d’à côté passe après). */
-      const order=back.next||S.next.map(n=>n.id),list=order.map(id=>S.next.find(n=>n.id===id)).filter(Boolean).map(n=>({...n,spot:spotOf(n.id)})).filter(n=>n.spot),shown=list.slice(0,3),m=monthName(S.nextMonth),rest=list.length-shown.length;
+         (dans l’ordre de back.next : photo libre et du bon sport d’abord). Une tuile dont la photo est déjà montrée ailleurs
+         dans le bilan reste en pétrole (back.bare). Le libellé dit le sport dont c’est la saison : celui que montre la photo
+         quand c’en est un. */
+      const order=back.next||S.next.map(n=>n.id),list=order.map(id=>S.next.find(n=>n.id===id)).filter(Boolean).map(n=>({...n,spot:spotOf(n.id)})).filter(n=>n.spot),shown=list.slice(0,M.shown(list.length)),m=monthName(S.nextMonth),rest=list.length-shown.length;
+      const bare=new Set(back.bare||[]),season=n=>{const s=shows(n.id);return s&&(n.sports||[]).includes(s)?s:n.sport;};
       return `${PLAIN}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr('Et maintenant ?'))}</p>
       <h2 class="${big(m)} oy-in">${esc(cap(m))}</h2>
       <p class="oy-lead oy-in">${esc(list.length>1?tr('En {0}, {1} de tes favoris sont dans leur meilleure période.',m,list.length):tr('En {0}, un de tes favoris est dans sa meilleure période.',m))}</p>
-      <div class="oy-tiles oy-n${shown.length} oy-in">${shown.map(n=>`<button type="button" data-oy="spot" data-id="${esc(n.id)}">${photo(n.id,960)?`<img src="${esc(photo(n.id,960))}"${srcset(n.id)} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(String(n.spot.name).split(' — ')[0])}</b><small>${esc([sportName(n.sport),n.spot.country?tr(n.spot.country):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button>`).join('')}</div>
-      ${rest>0?`<button type="button" class="oy-more-link oy-in" data-oy="favs">${esc(tr(rest>1?'et {0} autres favoris':'et {0} autre favori',rest))}${ARROW}</button>`:''}</div>`;},
+      <div class="oy-tiles oy-n${shown.length} oy-in">${shown.map(n=>`<button type="button" data-oy="spot" data-id="${esc(n.id)}">${!bare.has(n.id)&&photo(n.id,960)?`<img src="${esc(photo(n.id,960))}"${srcset(n.id)} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(String(n.spot.name).split(' — ')[0])}</b><small>${esc([tr('{0} en {1}',sportName(season(n)),m),n.spot.country?tr(n.spot.country):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button>`).join('')}</div>
+      ${rest>0?`<button type="button" class="oy-more-link oy-in" data-oy="favs">${esc(tr('et {0} autres favoris',rest))}${ARROW}</button>`:''}</div>`;},
     share:S=>{
       const cells=CELLS(S),send=canFiles()?[SHARE,tr('Partager mon année')]:[SAVE,tr('Enregistrer l’image')];
       /* L’aperçu s’ouvre en grand au toucher (le bouton transparent posé dessus) ; son texte de remplacement reste lu. */
@@ -157,12 +208,25 @@
   };
 
   /* ---------- Entrée dans l’onglet Voyages ---------- */
+  /* La photo de la bannière est celle de la couverture (elle s’y agrandit à l’ouverture). wait : l’éclat des photos n’est
+     pas encore mesuré, elle reste cachée sur le fond pétrole et arrive en fondu, déjà la bonne. */
+  const entryImg=(id,wait)=>photo(id,960)?`<img${wait?' class="oy-wait"':''} data-id="${esc(id)}" src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:959px) 100vw, 640px" alt="" loading="lazy" decoding="async">`:'';
   function entryHtml(now){
     const {W,S,list,back}=read(now);
     if(!W.open||!list.length)return '';
     comeBack();
+    const ids=poolOf(S),wait=ids.some(id=>!glow.has(id)&&photo(id,480));
+    if(wait)gauge(ids).then(()=>{
+      const b=document.querySelector('.oy-entry');if(!b)return;
+      const c=read().back.cover,old=b.querySelector(':scope>img');
+      if(old&&old.dataset.id===c){old.classList.remove('oy-wait');return;}
+      const t=document.createElement('template');t.innerHTML=entryImg(c,true);const im=t.content.firstElementChild;
+      if(old)old.remove();if(!im)return;
+      const ready=()=>im.classList.remove('oy-wait');im.addEventListener('load',ready,{once:true});im.addEventListener('error',ready,{once:true});
+      b.prepend(im);if(im.complete)ready();
+    }).catch(()=>{document.querySelector('.oy-entry>img.oy-wait')?.classList.remove('oy-wait');});
     const id=back.cover,line=[S.total?sessionsTxt(S.total):'',S.places.length>1?tr('{0} spots',nb(S.places.length)):'',S.trips.length?tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)):''].filter(Boolean).join(' · ');
-    return `<button type="button" class="oy-entry" data-action="year" data-no-i18n translate="no">${photo(id,960)?`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:959px) 100vw, 640px" alt="" loading="lazy" decoding="async">`:''}
+    return `<button type="button" class="oy-entry" data-action="year" data-no-i18n translate="no">${entryImg(id,wait)}
       <span class="oy-entry-tx"><small>${esc(tr('Ton année d’océan'))}</small><b>${S.year}</b><span>${esc(line)}</span></span>
       <span class="oy-entry-go">${esc(tr('Voir'))}${ARROW}</span></button>`;
   }
@@ -198,9 +262,9 @@
   }
   /* Le nom de chaque carte est son surtitre (le titre sur la couverture) : c’est aussi là que va le focus. */
   const head=c=>c.dataset.card==='cover'?c.querySelector('h2'):c.querySelector('.oy-eyebrow');
-  /* Où une carte se trouve à l’écran en ce moment (glissement en cours, doigt posé) : décalage en px, opacité. */
-  const pose=c=>{const cs=getComputedStyle(c);let x=0;try{if(cs.transform&&cs.transform!=='none')x=new DOMMatrixReadOnly(cs.transform).m41;}catch(_){}return {x:x+(parseFloat(cs.translate)||0),o:+cs.opacity||1};};
-  const DRAGGED=['--from','--wfrom','--wop','translate','opacity','animation-duration','transition'];
+  /* Où une carte se trouve à l’écran en ce moment (glissement en cours, doigt posé) : décalage en px, épaisseur de son voile. */
+  const pose=c=>{const cs=getComputedStyle(c);let x=0;try{if(cs.transform&&cs.transform!=='none')x=new DOMMatrixReadOnly(cs.transform).m41;}catch(_){}return {x:x+(parseFloat(cs.translate)||0),d:+getComputedStyle(c,'::after').opacity||0};};
+  const DRAGGED=['--from','--wfrom','--wdim','--dim','--dur','translate','transition'];
   const clean=c=>DRAGGED.forEach(p=>c.style.removeProperty(p));
   /* drag : la carte a été amenée au doigt ; elle finit son chemin avec la même courbe, dans le temps qui reste. */
   function show(i,dir=1,drag){
@@ -210,20 +274,19 @@
     /* La carte qu’on quitte reste dessous le temps que la nouvelle glisse par-dessus, recule et s’assombrit, puis s’efface. */
     const old=same?null:cards.find(c=>c.classList.contains('on')),first=state.i===-1,moving=!same&&!first&&!still();
     /* Tapotage rapide, geste au doigt : chaque carte repart d’où elle est à l’écran, jamais de sa place de départ. La carte
-       quittée en plein glissement continue son chemin et s’assombrit ; une carte rappelée revient de là où elle était. */
+       quittée en plein glissement continue son chemin sous un voile qui s’épaissit ; une carte rappelée revient de là où
+       elle était. Celle d’avant (troisième carte à l’écran) est masquée aussitôt : jamais plus de deux cartes visibles. */
     const seen=c=>c===old||c.classList.contains('was')||c.classList.contains('drag');
     const at=new Map(moving?cards.filter(seen).map(c=>[c,pose(c)]):[]);
     state.i=i;
     cards.forEach((c,k)=>{
-      const on=k===i,isOld=moving&&c===old,fading=moving&&!on&&!isOld&&c.classList.contains('was');
-      /* Une carte qui finit de s’effacer garde son mouvement tel quel (ses repères compris), juste en dessous. */
-      if(!same&&!fading)clean(c);
-      c.classList.toggle('on',on);c.classList.toggle('first',on&&first);c.classList.remove('drag');
-      if(on){c.classList.remove('was','gone');c.classList.toggle('back',dir<0);const p=at.get(c);if(p)c.style.setProperty('--from',p.x.toFixed(1)+'px');}
-      else if(isOld){c.classList.add('was');c.classList.remove('gone');c.classList.toggle('back',dir<0);const p=at.get(c);c.style.setProperty('--wfrom',p.x.toFixed(1)+'px');c.style.setProperty('--wop',p.o.toFixed(3));}
-      else if(fading)c.classList.add('gone');
-      else c.classList.remove('was','gone','back');
-      if(drag&&(on||isOld))c.style.animationDuration=drag.dur+'ms';
+      const on=k===i,isOld=moving&&c===old;
+      if(!same)clean(c);
+      c.classList.toggle('on',on);c.classList.toggle('first',on&&first);c.classList.remove('drag','oy-settle');
+      if(on){c.classList.remove('was');c.classList.toggle('back',dir<0);const p=at.get(c);if(p){c.style.setProperty('--from',p.x.toFixed(1)+'px');c.style.setProperty('--wdim',p.d.toFixed(3));}}
+      else if(isOld){c.classList.add('was');c.classList.toggle('back',dir<0);const p=at.get(c);c.style.setProperty('--wfrom',p.x.toFixed(1)+'px');c.style.setProperty('--wdim',p.d.toFixed(3));}
+      else c.classList.remove('was','back');
+      if(drag&&(on||isOld))c.style.setProperty('--dur',drag.dur+'ms');
       c.setAttribute('aria-hidden',on?'false':'true');c.inert=!on;
     });
     bars.forEach((b,k)=>{b.classList.toggle('done',k<i);b.classList.toggle('on',k===i);});
@@ -231,6 +294,7 @@
     dlg.querySelector('.oy-prev').setAttribute('aria-disabled',i===0?'true':'false');dlg.querySelector('.oy-next').setAttribute('aria-disabled',i===n-1?'true':'false');
     dlg.querySelector('.oy-stage').dataset.card=state.list[i];
     if(same)return;
+    state.shownAt=performance.now();
     countUp(cards[i],dir<0);
     /* Le focus ne se perd pas : s’il était dans la carte qu’on quitte ou nulle part, il va au clavier sur « Carte suivante »,
        sinon (doigt, lecteur d’écran) sur le surtitre de la nouvelle carte. L’annonce dit alors seulement où l’on est ;
@@ -240,6 +304,7 @@
     if(lost&&!first)(toHead?h:dlg.querySelector('.oy-next')).focus({preventScroll:true});
     dlg.querySelector('.oy-live').textContent=tr('Carte {0} sur {1}',i+1,n)+(toHead||first?'':', '+(h?h.textContent.trim():''));
   }
+  const EXITS=['spot','trip','favs','alltrips'];
   /* Fermeture : un fondu court (oy-shut), puis la fermeture du dialogue ; tout de suite en mouvement réduit. after : ce qui
      suit (ouvrir une fiche, un voyage), une fois le bilan fermé et le focus rendu. */
   let closing=0,afterClose=null;
@@ -280,23 +345,59 @@
   function follow(){
     const cards=[...dlg.querySelectorAll('.oy-card')],cur=cards[state.i],dir=g.dx<0?1:-1,nx=cards[state.i+dir];
     cards.forEach(c=>{if(c!==nx&&c.classList.contains('drag')){c.classList.remove('drag','back');clean(c);}});
-    if(!nx){cur.style.translate=(g.dx*.22).toFixed(1)+'px';cur.style.opacity='';return;}
+    if(!nx){cur.style.translate=(g.dx*.22).toFixed(1)+'px';cur.style.removeProperty('--dim');return;}
     const p=Math.min(1,Math.abs(g.dx)/g.w);
     nx.classList.add('drag');nx.classList.toggle('back',dir<0);
     nx.style.translate=(dir>0?g.w+g.dx:g.dx-g.w).toFixed(1)+'px';
-    cur.style.translate=(g.dx*.16).toFixed(1)+'px';cur.style.opacity=(1-.5*p).toFixed(3);
+    cur.style.translate=(g.dx*.16).toFixed(1)+'px';cur.style.setProperty('--dim',(.5*p).toFixed(3));
   }
   function drop(){const s=dlg.querySelector('.oy-stage'),d=Math.max(0,g.dy),p=Math.min(1,d/g.h);s.style.translate='0 '+d.toFixed(1)+'px';s.style.scale=(1-p*.1).toFixed(4);}
   function settle(){
     const tok=++settling,s=dlg.querySelector('.oy-stage'),cards=[...dlg.querySelectorAll('.oy-card')],cur=cards[state.i],moved=cards.filter(c=>c.classList.contains('drag'));
     const done=()=>{if(tok!==settling||!dlg||!state)return;/* Seulement ce que le doigt a posé : une carte encore en train d’arriver garde ses repères (--from), sans saut. */
-      [cur,...moved].forEach(c=>{if(!c.classList.contains('was'))['transition','translate','opacity'].forEach(p=>c.style.removeProperty(p));});moved.forEach(c=>{if(!c.classList.contains('on'))c.classList.remove('drag','back');});['transition','translate','scale'].forEach(p=>s.style.removeProperty(p));};
+      [cur,...moved].forEach(c=>{c.classList.remove('oy-settle');if(!c.classList.contains('was'))['transition','translate','--dim'].forEach(p=>c.style.removeProperty(p));});moved.forEach(c=>{if(!c.classList.contains('on'))c.classList.remove('drag','back');});['transition','translate','scale'].forEach(p=>s.style.removeProperty(p));};
     if(still()){done();return;}
-    const T=['translate','scale','opacity'].map(p=>p+' .3s '+EASE).join();
-    [s,cur,...moved].forEach(c=>{c.style.transition=T;});
-    cur.style.translate='0px';cur.style.opacity='1';s.style.translate='0px';s.style.scale='1';
+    const T=['translate','scale'].map(p=>p+' .3s '+EASE).join();
+    [s,cur,...moved].forEach(c=>{c.style.transition=T;});cur.classList.add('oy-settle');
+    cur.style.translate='0px';cur.style.setProperty('--dim','0');s.style.translate='0px';s.style.scale='1';
     moved.forEach(c=>{c.style.translate=(c.classList.contains('back')?-1:1)*cur.clientWidth+'px';});
     setTimeout(done,320);
+  }
+
+  /* ---------- Ouverture : la photo de la bannière devient celle de la couverture ----------
+     launch : où est la photo de la bannière à l’écran (cadre, image entière, arrondi), si elle est visible et chargée, et
+     si c’est bien la photo de la couverture. fly : la photo de la couverture part de là et grandit jusqu’à sa place en
+     350 ms ; son cadre change de forme (translate + scale) et l’image, posée dessus en entier, est contre-déformée image
+     par image : elle n’est jamais étirée. Transform seulement (plus l’arrondi du cadre). */
+  let opened=0;
+  function launch(R){
+    const e=document.querySelector('.oy-entry'),im=e&&e.querySelector(':scope>img');
+    if(!im||!im.complete||!im.naturalWidth||im.classList.contains('oy-wait')||im.dataset.id!==R.back.cover)return null;
+    const B=e.getBoundingClientRect();if(B.bottom<=0||B.top>=innerHeight||B.width<40||B.height<40)return null;
+    const cs=getComputedStyle(im),pos=String(cs.objectPosition||'50% 50%').split(' ').map(v=>v.endsWith('%')?parseFloat(v)/100:.5);
+    const iw=im.naturalWidth,ih=im.naturalHeight,s=Math.max(B.width/iw,B.height/ih),pw=iw*s,ph=ih*s;
+    let k=1;try{if(cs.transform&&cs.transform!=='none')k=new DOMMatrixReadOnly(cs.transform).a||1;}catch(_){}
+    const cx=B.left+B.width/2,cy=B.top+B.height/2,x=B.left+(B.width-pw)*pos[0],y=B.top+(B.height-ph)*(pos[1]??.5);
+    return {B:{x:B.left,y:B.top,w:B.width,h:B.height},P:{x:cx+(x-cx)*k,y:cy+(y-cy)*k,w:pw*k,h:ph*k},src:im.currentSrc||im.src,iw,ih,r:parseFloat(getComputedStyle(e).borderTopLeftRadius)||0};
+  }
+  function fly(f){
+    const box=dlg.querySelector('.oy-card.on .oy-bg'),real=box&&box.querySelector('img');
+    if(!real||typeof box.animate!=='function'){dlg.classList.remove('flying');return;}
+    const G=box.getBoundingClientRect(),F={x:G.left,y:G.top,w:G.width,h:G.height},Rf=parseFloat(getComputedStyle(box).borderTopLeftRadius)||0;
+    /* À l’arrivée, l’image est exactement celle de la carte : recadrée au centre, agrandie de 3 % (début de sa dérive). */
+    const s=Math.max(F.w/f.iw,F.h/f.ih)*1.03,PF={w:f.iw*s,h:f.ih*s};PF.x=F.x+(F.w-PF.w)/2;PF.y=F.y+(F.h-PF.h)/2;
+    const im=document.createElement('img');im.className='oy-fly';im.alt='';im.src=f.src;im.style.width=PF.w+'px';im.style.height=PF.h+'px';box.appendChild(im);
+    const lerp=(a,b,e)=>a+(b-a)*e,mix=(A,Z,e)=>({x:lerp(A.x,Z.x,e),y:lerp(A.y,Z.y,e),w:lerp(A.w,Z.w,e),h:lerp(A.h,Z.h,e)}),px=v=>v.toFixed(2)+'px';
+    const outer=[],inner=[],N=16;
+    for(let i=0;i<=N;i++){
+      const t=i/N,e=1-Math.pow(1-t,3),r=mix(f.B,F,e),P=mix(f.P,PF,e),sx=r.w/F.w,sy=r.h/F.h,rad=lerp(f.r,Rf,e);
+      outer.push({offset:t,transform:`translate(${px(r.x-F.x)},${px(r.y-F.y)}) scale(${sx.toFixed(5)},${sy.toFixed(5)})`,borderRadius:`${px(rad/sx)} / ${px(rad/sy)}`});
+      inner.push({offset:t,transform:`translate(${px((P.x-r.x)/sx)},${px((P.y-r.y)/sy)}) scale(${(P.w/sx/PF.w).toFixed(5)},${(P.h/sy/PF.h).toFixed(5)})`});
+    }
+    const o={duration:350,easing:'linear',fill:'backwards'},a=box.animate(outer,o);im.animate(inner,o);
+    /* L’image posée dessus s’en va quand celle de la carte est prête (identique, à la même place). */
+    const done=()=>{const end=()=>im.remove();if(real.complete&&real.naturalWidth)end();else{real.addEventListener('load',end,{once:true});real.addEventListener('error',end,{once:true});}};
+    a.finished.then(done,done);
   }
 
   function open(now){
@@ -371,6 +472,9 @@
           return;
         }
         const a=b.dataset.oy;
+        /* Un toucher d’avance (on tapote pour passer les cartes) ne fait pas sortir du bilan : pendant la demi-seconde où une
+           carte arrive, ses lignes et ses tuiles (voyage, fiche, favoris) ne répondent pas au doigt. Le clavier n’attend pas. */
+        if(e.detail>0&&EXITS.includes(a)&&performance.now()-(state.shownAt||0)<500)return;
         if(a==='close')close();
         if(a==='prev')show(state.i-1,-1);
         if(a==='next')show(state.i+1,1);
@@ -387,9 +491,9 @@
       });
       dlg.addEventListener('animationend',e=>{
         if(e.target===dlg){if(e.animationName==='oy-shut')shut();else dlg.classList.remove('opening');return;}
-        const c=e.target;if(!c.classList?.contains('oy-card'))return;
-        if(c.classList.contains('was')){c.classList.remove('was','back','gone');clean(c);}
-        else if(c.classList.contains('on'))['--from','animation-duration'].forEach(p=>c.style.removeProperty(p));
+        const c=e.target;if(e.pseudoElement||!c.classList?.contains('oy-card'))return;
+        if(c.classList.contains('was')){c.classList.remove('was','back');clean(c);}
+        else if(c.classList.contains('on'))['--from','--wdim','--dur'].forEach(p=>c.style.removeProperty(p));
       });
     }
     clearTimeout(closing);closing=0;afterClose=null;dlg.classList.remove('closing');
@@ -406,12 +510,17 @@
     /* Chaque carte porte le nom de son surtitre (aria-labelledby) : court, et dit une seule fois. */
     dlg.querySelectorAll('.oy-card').forEach(c=>{const h=head(c);if(!h)return;h.id='oy-h-'+c.dataset.card;h.tabIndex=-1;c.setAttribute('aria-labelledby',h.id);});
     document.documentElement.classList.add('oy-open');
-    /* À l’ouverture, la scène entière (fond compris) arrive d’un seul fondu, la première carte avec elle. */
-    dlg.classList.toggle('opening',!still());
-    if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
     /* Fermé sur la dernière carte, le bilan a été vu en entier : il repart du début. */
     const at=left&&left.key===R.list.join()&&Date.now()-left.at<RESUME&&R.list.indexOf(left.card)<R.list.length-1?R.list.indexOf(left.card):0;
+    /* Ouverture (rien en mouvement réduit) : le voile est opaque dès la première image, la page n’est jamais vue au travers.
+       La photo de la bannière grandit jusqu’à sa place sur la couverture (fly), la feuille monte du bas, la barre suit.
+       Sans bannière visible (réouverture sur une autre carte), la photo apparaît en fondu sur le voile. */
+    const from=!still()&&at<=0?launch(R):null;
+    dlg.classList.toggle('opening',!still());dlg.classList.toggle('flying',!!from);
+    clearTimeout(opened);opened=setTimeout(()=>{dlg?.classList.remove('opening','flying');},760);
+    if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
     show(Math.max(0,at));
+    if(from)fly(from);
     /* Focus de départ : au clavier « Carte suivante » (visible) ; au doigt et au lecteur d’écran, le surtitre de la carte. */
     const card=dlg.querySelectorAll('.oy-card')[state.i];
     (lastKbd?dlg.querySelector('.oy-next'):head(card)||dlg.querySelector('.oy-next')).focus({preventScroll:true});
@@ -423,7 +532,7 @@
       const img=dlg.querySelector('.oy-poster img');if(!img)return;
       mine.url=URL.createObjectURL(blob);
       img.onload=()=>{img.parentNode.classList.add('ready');img.previousElementSibling?.setAttribute('aria-hidden','true');const z=dlg.querySelector('.oy-zoom');if(z)z.disabled=false;};
-      img.hidden=false;img.src=mine.url;
+      if(blob.alt)img.alt=blob.alt;img.hidden=false;img.src=mine.url;
     }).catch(()=>{});
     return true;
   }
@@ -452,22 +561,28 @@
       const IMPACT=v('--impact'),BODY=v('--body');
       try{await Promise.all([document.fonts.load(font(800,200,IMPACT)),document.fonts.load(font(600,40,BODY)),document.fonts.load(font(800,40,BODY))]);}catch(_){}
       const get=src=>src?load(src).catch(()=>null):Promise.resolve(null);
-      const [im,mascot,ico]=await Promise.all([get(photo(R.back.share,960)),get('assets/poulpy/adulte/fete-640.webp'),get(S.sports[0]?'assets/pictos/sports/'+S.sports[0].id+'.webp':'')]);
-      /* Bas de l’image : deux mentions, chacune sous sa petite légende (« Sport de l’année », « Spot de l’année »), côte à côte
-         quand les deux existent. Le spot tient sur une ligne, sinon deux, sinon deux en corps réduit ; coupé seulement après.
-         La feuille crème monte d’autant : la photo cède la place, le texte n’est jamais serré. */
-      const [sport,spot]=posterFacts(S),both=!!(sport&&spot),SPLIT=L+372,spotX=both?SPLIT:L,spotTX=spotX+54,spotW=W-L-spotTX;
-      let spotPx=38,spotLines=[];
-      if(spot)for(const px of [38,38,32]){spotPx=px;c.font=font(700,px,BODY);spotLines=wrap(c,spot,spotW,spotLines.length?2:1);if(spotLines.every(t=>c.measureText(t).width<=spotW))break;}
-      spotLines=spotLines.map(t=>fit(c,t,spotW));
+      const [im,mascot]=await Promise.all([get(photo(R.back.share,960)),get('assets/poulpy/adulte/fete-640.webp')]);
+      /* Bas de l’image : jusqu’à trois mentions, chacune sous sa petite légende, calées sur les trois colonnes des chiffres :
+         le sport, le spot, puis le mois le plus actif (ou les jours à l’eau). Le spot tient dans sa colonne sur une ligne,
+         sinon deux, sinon deux en corps réduit ; s’il n’y tient pas, il prend aussi la troisième colonne (la troisième mention
+         s’efface) et n’est coupé qu’au-delà. La feuille crème monte d’autant : la photo cède la place, le texte n’est jamais serré. */
+      const [sport,spot]=posterFacts(S),more=busiest(S),col=(W-2*L)/3,X=k=>L+k*col,spotX=X(sport?1:0),spotTX=spotX+54;
+      const tryFit=w=>{for(const [px,n] of [[38,1],[38,2],[32,2]]){c.font=font(700,px,BODY);const ls=wrap(c,spot,w,n);if(ls.every(t=>c.measureText(t).width<=w))return {px,ls};}return null;};
+      let spotPx=38,spotLines=[],thirdX=more?X((sport?1:0)+(spot?1:0)):null;
+      if(spot){
+        let r=thirdX!==null&&thirdX<X(3)?tryFit(spotX+col-24-spotTX):null;
+        if(!r){thirdX=null;const w=W-L-spotTX;r=tryFit(w)||{px:32,ls:(c.font=font(700,32,BODY),wrap(c,spot,w,2))};r.ls=r.ls.map(t=>fit(c,t,w));}
+        spotPx=r.px;spotLines=r.ls;
+      }
+      if(thirdX!==null&&thirdX>=X(3))thirdX=null;
       /* La dernière ligne reste au-dessus de l’adresse du site, en pied (marge d’au moins 40 px). */
-      const rows=spot?spotLines.length:sport?1:0,TOP=[600,534,488][rows];
+      const rows=spot?spotLines.length:sport||thirdX!==null?1:0,TOP=[600,534,488][rows];
       c.fillStyle=deep;c.fillRect(0,0,W,H);
       if(im){
         const ph=TOP+64,k=Math.max(W/im.naturalWidth,ph/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)/2,(ph-h)/2,w,h);
-        /* Crédit de la photo : petit, en bas à droite de la photo, juste à gauche de Poulpy ; une ombre douce le garde lisible. */
+        /* Crédit de la photo : petit, en bas à gauche de la photo, loin de Poulpy (à droite) ; une ombre douce le garde lisible. */
         const m=meta(R.back.share),credit=m&&m.author?tr('Photo : {0}',[m.author,m.license].filter(Boolean).join(' · ')):'';
-        if(credit){c.save();c.font=font(600,21,BODY);c.textAlign='right';c.textBaseline='alphabetic';c.shadowColor=scrim;c.shadowBlur=10;c.globalAlpha=.9;c.fillStyle=on;const line=fit(c,credit,W-2*L-300);c.fillText(line,W-22-340+22,TOP-22);c.restore();}
+        if(credit){c.save();c.font=font(600,21,BODY);c.textAlign='left';c.textBaseline='alphabetic';c.shadowColor=scrim;c.shadowBlur=10;c.globalAlpha=.9;c.fillStyle=on;const line=fit(c,credit,W-L-340-60);c.fillText(line,L,TOP-22);c.restore();}
       }
       c.fillStyle=cream;sheet(c,0,TOP,W,H-TOP+120,64);
       if(mascot){
@@ -482,23 +597,31 @@
       c.font=font(800,270,IMPACT);c.fillText(String(S.year),L-6,TOP+308);
       {const title=tr('Mon année d’océan').toUpperCase();let px=92;c.font=font(800,px,IMPACT);while(px>56&&c.measureText(title).width>W-2*L){px-=4;c.font=font(800,px,IMPACT);}c.fillText(title,L,TOP+402);}
       c.fillStyle=rule;c.fillRect(L,TOP+442,W-2*L,3);
-      const cells=CELLS(S),col=(W-2*L)/3;
-      cells.forEach(([n,l],i)=>{const x=L+i*col;c.fillStyle=main;c.font=font(800,124,IMPACT);c.fillText(nb(n),x,TOP+562);c.fillStyle=ink2;c.font=font(600,44,BODY);c.fillText(fit(c,l,col-14),x,TOP+612);});
+      const cells=CELLS(S);
+      cells.forEach(([n,l],i)=>{const x=X(i);c.fillStyle=main;c.font=font(800,124,IMPACT);c.fillText(nb(n),x,TOP+562);c.fillStyle=ink2;c.font=font(600,44,BODY);c.fillText(fit(c,l,col-14),x,TOP+612);});
       const CAP=TOP+672,VAL=TOP+722;
       const legend=(t,x,w)=>{c.fillStyle=ink2;c.font=font(800,23,BODY);try{c.letterSpacing='3px';}catch(_){}c.fillText(fit(c,t.toUpperCase(),w),x,CAP);try{c.letterSpacing='0px';}catch(_){}};
       if(sport){
-        const w=(both?SPLIT-24:W-L)-L;legend(tr('Sport de l’année'),L,w);
-        const x=ico?L+66:L;if(ico)c.drawImage(ico,L,VAL-44,56,56);
+        /* Le picto du sport, en vecteurs (net à toute taille). */
+        const w=(spot||thirdX!==null?col-24:W-2*L);legend(tr('Sport de l’année'),L,w);
+        const x=drawPicto(c,S.sports[0].id,L-4,VAL-48,64,main,acc)?L+70:L;
         c.fillStyle=ink;c.font=font(700,38,BODY);c.fillText(fit(c,sport,L+w-x),x,VAL);
       }
       if(spotLines.length){
-        legend(tr('Spot de l’année'),spotX,W-L-spotX);
+        legend(tr('Spot de l’année'),spotX,(thirdX!==null?col-24:W-L-spotX));
         c.fillStyle=main;pin(c,spotX+6,VAL-36,40);c.fillStyle=cream;c.beginPath();c.arc(spotX+26,VAL-20,6,0,Math.PI*2);c.fill();
         c.fillStyle=ink;c.font=font(700,spotPx,BODY);spotLines.forEach((t,i)=>c.fillText(t,spotTX,VAL+i*(spotPx+8)));
       }
-      /* L’adresse du site, seule en pied, discrète. */
-      c.textAlign='center';c.fillStyle=ink2;c.font=font(600,26,BODY);try{c.letterSpacing='1px';}catch(_){}c.fillText(SITE,W/2,H-40);try{c.letterSpacing='0px';}catch(_){}c.textAlign='left';
-      return new Promise(res=>cv.toBlob(res,'image/jpeg',.92));
+      if(thirdX!==null){
+        /* Un petit calendrier dessiné, puis la valeur. */
+        const x=thirdX;legend(more.cap,x,W-L-x);
+        c.fillStyle=main;sheet(c,x+4,VAL-36,36,34,7);c.fillStyle=cream;c.fillRect(x+9,VAL-24,26,17);c.fillStyle=main;c.fillRect(x+12,VAL-42,4,10);c.fillRect(x+28,VAL-42,4,10);
+        c.fillStyle=ink;c.font=font(700,38,BODY);c.fillText(fit(c,more.val,W-L-x-54),x+54,VAL);
+      }
+      /* L’adresse du site, en pied, alignée à gauche comme le reste. */
+      c.fillStyle=ink2;c.font=font(600,26,BODY);try{c.letterSpacing='1px';}catch(_){}c.fillText(SITE,L,H-40);try{c.letterSpacing='0px';}catch(_){}
+      const alt=posterAlt(S,thirdX!==null);
+      return new Promise(res=>cv.toBlob(b=>{if(b)b.alt=alt;res(b);},'image/jpeg',.92));
     })();
     posterJob.catch(()=>{posterJob=null;});
     return posterJob;

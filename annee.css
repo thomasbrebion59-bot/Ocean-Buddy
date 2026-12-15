@@ -5,7 +5,9 @@
 
 /* ---------- Entrée dans l’onglet Voyages ---------- */
 .oy-entry{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;width:100%;min-height:156px;margin:0 0 24px;padding:20px;border:0;border-radius:22px;overflow:hidden;isolation:isolate;background:var(--t-deep);color:var(--t-on-main);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.oy-entry>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;z-index:-2;transition:transform .6s cubic-bezier(.22,.8,.3,1)}
+.oy-entry>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;z-index:-2;transition:transform .6s cubic-bezier(.22,.8,.3,1),opacity .3s linear}
+/* Photo en attente de la mesure de son éclat (annee.js) : le fond pétrole, puis la photo en fondu. */
+.oy-entry>img.oy-wait{opacity:0}
 /* Zoom au survol : seulement avec une souris (au doigt, il resterait collé après le toucher). */
 @media (hover:hover) and (pointer:fine){.oy-entry:hover>img{transform:scale(1.04)}}
 .oy-entry::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--t-deep) 90%,transparent),color-mix(in srgb,var(--t-deep) 46%,transparent) 58%,color-mix(in srgb,var(--t-deep) 8%,transparent))}
@@ -33,11 +35,15 @@ html.oy-open{overflow:hidden}
 /* Changement de carte : la nouvelle glisse par-dessus l’ancienne, dans le sens du geste, comme on tourne une page.
    Les deux cartes restent pleines : jamais deux images ou deux textes mélangés par transparence. L’ancienne recule
    un peu et s’assombrit dessous, puis disparaît (annee.js retire « was » à la fin). */
-.oy-card{display:flex;flex-direction:column;visibility:hidden;background:var(--t-deep)}
+.oy-card{display:flex;flex-direction:column;visibility:hidden;background:var(--t-deep);isolation:isolate}
+/* La carte quittée ne devient jamais transparente : un voile pétrole opaque se pose sur elle (--dim, de 0 à 0,5). Jamais
+   deux cartes vues l’une à travers l’autre. */
+.oy-card::after{content:'';position:absolute;inset:0;z-index:10;background:var(--t-deep);opacity:var(--dim,0);pointer-events:none}
+.oy-card.oy-settle::after{transition:opacity .3s cubic-bezier(.22,.8,.3,1)}
 .oy-card.on{visibility:visible;z-index:2;box-shadow:0 0 44px color-mix(in srgb,var(--t-scrim) 46%,transparent)}
 .oy-card.was{visibility:visible;z-index:1}
-/* Une carte qui finit de s’effacer sous la précédente (tapotage rapide) ; une carte amenée au doigt passe au-dessus. */
-.oy-card.was.gone{z-index:0}
+/* Une carte amenée au doigt passe au-dessus. (Tapotage rapide : la carte d’avant-hier est masquée aussitôt, annee.js ;
+   jamais plus de deux cartes à l’écran.) */
 .oy-card.drag{visibility:visible;z-index:3}
 /* Amenée au doigt, une carte montre son fond et sa feuille ; ses textes entreront quand elle sera posée (en arrière : déjà vus). */
 .oy-card.drag:not(.back) :is(.oy-in,.oy-medal,.oy-poulpy,.oy-months b){opacity:0}
@@ -93,7 +99,7 @@ html.oy-open{overflow:hidden}
 .oy-c-numbers .oy-eyebrow{color:var(--t-on-main)}
 .oy-figs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:end;gap:8px 18px}
 .oy-figs li{min-width:0}
-.oy-figs b{display:grid;justify-items:start;font:800 clamp(72px,11.2vh,98px)/.84 var(--impact);letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--t-acc)}
+.oy-figs b{display:grid;justify-items:start;min-width:var(--w,0);font:800 clamp(72px,11.2vh,98px)/.84 var(--impact);letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--t-acc)}
 .oy-figs b>i,.oy-figs b>[data-count]{grid-area:1/1;font-style:normal;white-space:nowrap}
 .oy-figs b>i{visibility:hidden}
 .oy-figs li>span{display:block;margin-top:8px;font:800 17px/1.1 var(--impact);text-transform:uppercase;letter-spacing:.9px;color:var(--t-on-main)}
@@ -111,7 +117,7 @@ html.oy-open{overflow:hidden}
 .oy-medal::before{content:'';position:absolute;inset:16%;border-radius:50%;background:var(--t-cream);box-shadow:0 10px 26px color-mix(in srgb,var(--t-acc-ink) 22%,transparent),0 2px 4px color-mix(in srgb,var(--t-acc-ink) 14%,transparent)}
 .oy-medal>i{position:absolute;inset:7%;border-radius:50%;border:2px solid color-mix(in srgb,var(--t-acc-ink) 26%,transparent)}
 .oy-medal>i+i{inset:0;border-color:color-mix(in srgb,var(--t-acc-ink) 13%,transparent)}
-.oy .oy-medal>img{position:relative;width:54%;height:54%;object-fit:contain}
+.oy .oy-medal>:is(img,svg){position:relative;width:54%;height:54%;object-fit:contain}
 .oy-c-sport .oy-eyebrow,.oy-c-sport .oy-big,.oy-c-sport .oy-lead{color:var(--t-acc-ink)}
 .oy-c-sport .oy-eyebrow::before{background:var(--t-main)}
 .oy-c-sport .oy-eyebrow{margin-top:16px}
@@ -138,7 +144,8 @@ html.oy-open{overflow:hidden}
 .oy-dots .on em{color:var(--t-main)}
 .oy-days{display:grid;grid-template-columns:repeat(var(--c,4),max-content);gap:8px 7px;margin:0 0 16px}
 .oy-days>span{padding:8px 11px;text-align:center;white-space:nowrap;border-radius:999px;background:var(--t-tint);color:var(--t-main);font:700 13px/1 var(--body)}
-.oy-days>.oy-more{background:var(--t-acc);color:var(--t-acc-ink)}
+/* « et 8 autres » : du texte, pas une pastille (rien qui ressemble à un bouton), sur deux places. */
+.oy-days>.oy-more{grid-column:span 2;background:none;padding-left:4px;padding-right:0;text-align:left;color:var(--t-ink2);font-weight:600}
 .oy-tie{margin:-4px 0 14px}
 .oy-link{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--t-main);color:var(--t-on-main);font:700 15px/1 var(--body);cursor:pointer}
 .oy-body>.oy-link:last-child{margin-top:auto}
@@ -182,6 +189,22 @@ button.oy-where{cursor:pointer;min-height:48px}
 .oy-more-link{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:0 2px;border:0;background:none;color:var(--t-main);font:700 14px/1.2 var(--body);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;cursor:pointer}
 .oy-more-link svg{width:16px;height:16px;flex:none}
 .oy-c-trips .oy-more-link+.oy-foot{margin-top:8px}
+/* Voyage dont aucune étape n’a de photo libre : une case pétrole et un repère, à la taille d’une vignette. */
+.oy-c-trips li .oy-noimg{display:grid;place-items:center;width:58px;height:58px;border-radius:13px;flex:none;background:var(--t-tint);color:var(--t-main)}
+.oy-c-trips li .oy-noimg svg{width:24px;height:24px}
+/* Quatre voyages : des lignes un peu plus serrées, la liste tient sans défiler. */
+.oy-c-trips ul.oy-n4{gap:8px}.oy-c-trips ul.oy-n4 li button{padding-top:8px;padding-bottom:8px}
+/* Pas de grande photo assez vive : fond pétrole, comme « Et maintenant ? », et des vignettes plus grandes. */
+.oy-c-trips .oy-bg-plain{position:absolute;inset:0;min-height:0;max-height:none;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--t-main) 80%,var(--t-on-main)),var(--t-main) 44%,var(--t-deep))}
+.oy-c-trips .oy-body.oy-flat{position:absolute;inset:0;max-height:none;margin:0;background:none;box-shadow:none;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + 76px);color:var(--t-on-main)}
+.oy-flat .oy-eyebrow,.oy-flat>.oy-foot{color:var(--t-on-main)}.oy-flat .oy-big{color:var(--t-acc)}
+.oy-flat>.oy-foot{color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+/* Le bloc se centre dans la hauteur : pas de grand vide entre la liste et le pied. */
+.oy-c-trips .oy-body.oy-flat{justify-content:center}.oy-flat>:last-child{margin-top:0}
+.oy-flat ul{margin-top:10px}
+.oy .oy-flat li img,.oy-flat li .oy-noimg{width:84px;height:84px;border-radius:15px}
+.oy-flat .oy-more-link{color:var(--t-on-main)}
+.oy-c-trips .oy-flat button:focus-visible{outline-color:var(--t-acc)}
 
 /* Et maintenant ? : une forme à elle (la carte des voyages, juste avant, est une feuille crème à lignes) : fond pétrole,
    le mois en jaune, les favoris en tuiles photo qui prennent la place libre. */
@@ -198,7 +221,8 @@ button.oy-where{cursor:pointer;min-height:48px}
 .oy-tiles button::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--t-scrim) 78%,transparent),transparent 62%)}
 .oy-tiles span{position:relative;z-index:1;min-width:0;flex:1;padding:12px 4px 12px 14px}
 .oy-tiles b{display:block;font:800 17px/1.15 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.oy-tiles small{display:block;margin-top:3px;font:600 13px/1.3 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* « Surf en janvier · Maroc » : sur deux lignes au besoin (tuiles étroites), jamais coupé au milieu d’un mot. */
+.oy-tiles small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;margin-top:3px;font:600 13px/1.3 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent);overflow:hidden}
 .oy-tiles svg{position:relative;z-index:1;width:20px;height:20px;flex:none;margin:0 12px 14px 0}
 .oy-c-next .oy-more-link{color:var(--t-on-main);margin-top:8px}
 .oy-c-next .oy-body>.oy-tiles:last-child{margin-top:0}
@@ -243,6 +267,7 @@ button.oy-where{cursor:pointer;min-height:48px}
   .oy-lead{font-size:16px;margin-bottom:12px}
   .oy-c-sport .oy-body,.oy-c-month .oy-body,.oy-c-share .oy-body{padding-top:calc(env(safe-area-inset-top,0px) + 66px)}
   .oy-legend li{padding:8px 0}
+  .oy-months{min-height:124px}
   .oy-c-next .oy-body{padding-top:calc(env(safe-area-inset-top,0px) + 66px)}
   .oy-poster,.oy-c-share .oy-actions{width:min(100%,calc(45dvh*.8))}
   .oy-c-share .oy-title{margin-bottom:12px}.oy-sharehint{margin-top:12px}.oy-c-share .oy-body>.oy-actions{margin-top:14px}
@@ -285,20 +310,35 @@ button.oy-where{cursor:pointer;min-height:48px}
    tapotage rapide) ; sans eux, des bords. */
 @keyframes oy-push{from{transform:translate3d(var(--from,100%),0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes oy-push-back{from{transform:translate3d(var(--from,-100%),0,0)}to{transform:translate3d(0,0,0)}}
-@keyframes oy-away{from{transform:translate3d(var(--wfrom,0px),0,0);opacity:var(--wop,1)}to{transform:translate3d(-16%,0,0);opacity:.5}}
-@keyframes oy-away-back{from{transform:translate3d(var(--wfrom,0px),0,0);opacity:var(--wop,1)}to{transform:translate3d(16%,0,0);opacity:.5}}
+@keyframes oy-away{from{transform:translate3d(var(--wfrom,0px),0,0)}to{transform:translate3d(-16%,0,0)}}
+@keyframes oy-away-back{from{transform:translate3d(var(--wfrom,0px),0,0)}to{transform:translate3d(16%,0,0)}}
+/* Le voile de la carte quittée s’épaissit (de là où il en est, --wdim) ; celui d’une carte rappelée s’efface. */
+@keyframes oy-dim{from{opacity:var(--wdim,0)}to{opacity:.5}}
+@keyframes oy-undim{from{opacity:var(--wdim,0)}to{opacity:0}}
 @keyframes oy-open{from{opacity:0}to{opacity:1}}
 @keyframes oy-shut{from{opacity:1}to{opacity:0}}
 @keyframes oy-ring{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
 /* Ouverture : la première carte et la barre du haut arrivent ensemble, d’un seul fondu. */
-.oy-card.on{animation:oy-push .42s cubic-bezier(.22,.8,.3,1) both}
+/* --dur : durée du glissement, raccourcie après un geste au doigt (le temps qui reste). */
+.oy-card.on{animation:oy-push var(--dur,.42s) cubic-bezier(.22,.8,.3,1) both}
 .oy-card.on.back{animation-name:oy-push-back}
-.oy-card.was{animation:oy-away .42s cubic-bezier(.22,.8,.3,1) both}
+.oy-card.was{animation:oy-away var(--dur,.42s) cubic-bezier(.22,.8,.3,1) both}
 .oy-card.was.back{animation-name:oy-away-back}
+.oy-card.was::after{animation:oy-dim var(--dur,.42s) cubic-bezier(.22,.8,.3,1) both}
+/* Sans « both » : une fois rappelée, la carte reprend son voile du doigt (--dim). */
+.oy-card.on::after{animation:oy-undim var(--dur,.42s) cubic-bezier(.22,.8,.3,1)}
 /* La toute première carte ne glisse pas : elle arrive avec la scène, d’un seul fondu. */
 .oy-card.on.first{animation:none}
-/* Ouverture : le fond et la scène dans le même fondu ; fermeture : un fondu court, puis le dialogue se ferme. */
-.oy.opening{animation:oy-open .3s cubic-bezier(.22,.8,.3,1) both}
+/* Ouverture : le voile est opaque dès la première image (rien ne se voit au travers). La photo de la couverture grandit
+   depuis la bannière (annee.js, fly) ou, sans bannière, apparaît en fondu sur le voile ; la feuille monte du bas, la barre
+   du haut arrive ensuite. Fermeture : un fondu court, puis le dialogue se ferme. */
+@keyframes oy-rise{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
+.oy.opening .oy-card.on>.oy-body{animation:oy-rise .46s .06s cubic-bezier(.22,.8,.3,1) both}
+.oy.opening .oy-top{animation:oy-open .3s .24s cubic-bezier(.22,.8,.3,1) both}
+.oy.opening:not(.flying) .oy-card.on>:is(.oy-bg,.oy-mosaic){animation:oy-open .32s cubic-bezier(.22,.8,.3,1) both}
+.oy.flying .oy-card.on>.oy-bg{transform-origin:0 0}
+.oy.flying .oy-card.on>.oy-bg::after{animation:oy-open .35s linear both}
+.oy .oy-bg img.oy-fly{position:absolute;left:0;top:0;max-width:none;max-height:none;object-fit:fill;transform:none;transform-origin:0 0;animation:none}
 .oy.closing{animation:oy-shut .18s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 /* La dérive de la photo s’arrête où elle en est quand on quitte la carte : pas de saut pendant le fondu. */
 .oy .oy-bg img{animation:oy-drift 14s cubic-bezier(.3,0,.7,1) both paused}
@@ -323,13 +363,18 @@ button.oy-where{cursor:pointer;min-height:48px}
 .oy-card.on.back :is(.oy-in,.oy-medal,.oy-medal>i,.oy-poulpy,.oy-split),.oy-card.on.back .oy-months :is(i,b){animation:none}
 body.reduce-motion .oy *,body.reduce-motion .oy-entry *,body.reduce-motion .oy{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.oy *,.oy-entry *,.oy{animation:none!important;transition:none!important}}
+body.reduce-motion .oy-card::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.oy-card::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){.phone{transition:none}}
 
 /* ---------- Tablette et ordinateur : la carte garde la taille d’un téléphone, flèches de part et d’autre ---------- */
 @media (min-width:760px){
-  /* Sur grand écran, l’app reste visible derrière, assombrie et un peu floutée : elle ne dispute plus le regard à la carte.
-     Voile dense et liseré clair autour de la carte : une carte sombre (la dernière) ne se fond pas dans le fond. */
-  .oy{background:color-mix(in srgb,var(--t-scrim) 82%,transparent)}
+  /* Sur grand écran, l’app derrière est couverte d’un voile pétrole à 90 % et floutée : on ne la lit plus, elle ne dispute
+     plus le regard à la carte. Liseré clair autour de la carte : une carte sombre (la dernière) ne se fond pas dans le fond. */
+  .oy{background:color-mix(in srgb,var(--t-deep) 90%,transparent)}
+  /* La photo de la bannière part de la page : la scène ne la coupe pas pendant l’ouverture. */
+  .oy.opening .oy-stage{overflow:visible}
+  .oy.flying .oy-c-cover .oy-bg{border-radius:32px}
   .phone{transition:filter .25s cubic-bezier(.22,.8,.3,1)}
   html.oy-open .phone{filter:blur(5px)}
   html.oy-open:has(.oy.closing) .phone{filter:none}

@@ -110,7 +110,7 @@ test('la suite : les favoris dans leur meilleure période le mois qui vient', ()
   const table = { anchorpoint: { surf: ['333322112233', 0b111000000111] }, hossegor: { surf: ['112233332211', 0b001111110000], bodyboard: ['112233332211', 0b000000000001] }, tarifa: { kitesurf: ['------------', 'u'] } };
   const R = stats({ favs: ['anchorpoint', 'hossegor', 'tarifa', 'inconnu', 'mirleft'], table });
   assert.equal(R.nextMonth, 0);
-  assert.deepEqual(R.next, [{ id: 'anchorpoint', sport: 'surf' }, { id: 'hossegor', sport: 'bodyboard' }]);
+  assert.deepEqual(R.next, [{ id: 'anchorpoint', sport: 'surf', sports: ['surf'] }, { id: 'hossegor', sport: 'bodyboard', sports: ['bodyboard'] }]);
   assert.deepEqual(stats({ favs: ['anchorpoint'], table: null }).next, []);
   /* En janvier, la carte parle de janvier : le mois qu’on vit, pas février. */
   const jan = M.stats({ year: 2026, now: at(2027, 0, 8, 12), sessions: BOOK, spots: SPOTS, favs: ['anchorpoint', 'hossegor'], table });
@@ -160,37 +160,91 @@ test('les cartes : une carte n’existe que si elle a quelque chose de vrai à d
   assert.deepEqual(noAct.sports, []); assert.ok(!M.cards(noAct).includes('sport'));
 });
 
-test('photos : des spots du carnet, jamais la même sur deux cartes qui se suivent quand on peut l’éviter ; la couverture prend la plus grande', () => {
+test('photos : des spots du carnet, jamais deux fois la même dans tout le bilan ; le décor choisi par éclat et par taille', () => {
+  /* Toutes les photos que montrent les cartes (l’image à partager mise à part : elle reprend le spot de l’année, son sujet). */
+  const photos = (b, px = () => 1) => [b.cover, ...(b.mosaic.length ? b.mosaic : [b.numbers]), b.spot, b.month, b.trips, ...Object.values(b.thumbs || {}),
+    ...(b.next || []).slice(0, M.shown((b.next || []).length)).filter(id => px(id) > 0 && !(b.bare || []).includes(id))].filter(Boolean);
+  const once = (b, px) => { const p = photos(b, px); assert.equal(new Set(p).size, p.length, 'photo en double : ' + p.join(', ')); };
   const R = stats({ trips: [{ id: 'a', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [{ id: 's', spotId: 'tamraght' }] }] }), list = M.cards(R), back = M.backdrops(R, list);
-  /* Les cartes en pleine couleur (sport, mois) n’ont pas de photo ; la carte des chiffres a sa mosaïque. */
-  assert.deepEqual(Object.keys(back).sort(), ['cover', 'mosaic', 'share', 'spot', 'thumbs', 'trips']);
+  /* Les cartes en pleine couleur (sport, mois) n’ont pas de photo. */
   assert.equal(back.spot, 'anchorpoint'); assert.equal(back.share, 'anchorpoint'); assert.equal(back.cover, 'tarifa');
-  assert.deepEqual(back.mosaic, ['anchorpoint', 'hossegor', 'mirleft'], 'la mosaïque : les spots visités, sans la photo de la couverture (sa voisine)');
-  assert.deepEqual(back.thumbs, { a: 'tamraght' }); assert.notEqual(back.trips, 'tamraght', 'la grande photo des voyages n’est pas une vignette de la liste');
-  const on = (b, c) => ({ cover: [b.cover], numbers: b.mosaic.length >= 3 ? b.mosaic : [b.numbers], spot: [b.spot], month: [b.month], trips: [b.trips, ...Object.values(b.thumbs || {})], next: (b.next || []).slice(0, 3), share: [b.share] })[c]?.filter(Boolean) || [];
-  const apart = (b, l) => { for (let i = 1; i < l.length; i++) { const x = on(b, l[i - 1]), y = on(b, l[i]); assert.ok(!x.some(id => y.includes(id)), l[i - 1] + ' / ' + l[i] + ' : ' + x + ' | ' + y); } };
-  apart(back, list);
-  for (const id of [back.cover, back.trips, ...back.mosaic]) assert.ok(SPOTS.some(s => s.id === id));
-  /* Avec la taille des photos : la couverture prend la plus grande parmi les spots visités, et un spot sans photo n’est jamais choisi.
-     Trop peu de photos pour une mosaïque sans la couverture : la carte des chiffres prend une autre photo, seule. */
-  const sized = M.backdrops(R, list, { pixels: id => ({ anchorpoint: 9, hossegor: 2, tarifa: 5, mirleft: 0, tamraght: 7 })[id] || 0 });
-  assert.equal(sized.cover, 'tarifa'); assert.ok(sized.mosaic.length < 3); assert.ok(sized.numbers && sized.numbers !== sized.cover);
-  assert.ok(!JSON.stringify(sized).includes('mirleft')); apart(sized, list);
+  assert.deepEqual(back.thumbs, { a: 'tamraght' }); once(back);
+  /* Deux photos libres seulement après la couverture et la vignette : pas de mosaïque, une seule photo pour les chiffres ;
+     plus rien pour la grande photo des voyages, qui passe en fond uni plutôt que de reprendre une photo déjà vue. */
+  assert.deepEqual(back.mosaic, []); assert.equal(back.numbers, 'hossegor'); assert.equal(back.trips, undefined);
+  for (const id of photos(back)) assert.ok(SPOTS.some(s => s.id === id));
+  /* Avec la taille des photos : la couverture prend la plus grande parmi les spots visités, et un spot sans photo n’est jamais choisi. */
+  const pxs = id => ({ anchorpoint: 9, hossegor: 2, tarifa: 5, mirleft: 0, tamraght: 7 })[id] || 0, sized = M.backdrops(R, list, { pixels: pxs });
+  assert.equal(sized.cover, 'tarifa'); assert.ok(!JSON.stringify(sized).includes('mirleft')); once(sized, pxs);
   assert.deepEqual(M.backdrops(R, list, { pixels: () => 0 }), { mosaic: [] });
+  /* Un carnet d’une seule photo : la couverture et la carte de son spot la montrent toutes deux (rien d’autre à montrer). */
   const lonely = stats({ sessions: [S('lac', 5, 1, 'paddle'), S('lac', 5, 2, 'paddle'), S('lac', 5, 3, 'paddle')] });
   assert.deepEqual([...new Set(Object.values(M.backdrops(lonely, M.cards(lonely))).flat())], ['lac']);
   assert.deepEqual(lonely.countries, []);
-  /* Voyages et favoris en saison qui se recoupent : les favoris (le contenu de leur carte) d’abord, les voyages prennent une
-     étape qui n’est pas montrée juste après ; le spot du mois n’a pas de vignette quand la carte du spot, juste avant, le montre. */
-  const step = id => ({ id: 's-' + id, spotId: id }), lvl = sp => ({ [sp]: ['3', 1] });
-  const R2 = stats({ sessions: [...BOOK, S('tamraght', 0, 15), S('hossegor', 7, 8)], favs: ['anchorpoint', 'mirleft', 'tarifa', 'hossegor', 'lac'],
+  /* Un carnet bien rempli, avec voyages et favoris qui se recoupent, des photos ternes et des photos de kite sous un favori
+     dont c’est la saison du surf. */
+  const step = id => ({ id: 's-' + id, spotId: id }), lvl = (...sp) => Object.fromEntries(sp.map(x => [x, ['3', 1]]));
+  const more = ['imsouane', 'biarritz', 'lacanau', 'dakhla', 'essaouira'].map(id => ({ id, name: id, country: id === 'biarritz' || id === 'lacanau' ? 'France' : 'Maroc', sports: id === 'dakhla' ? ['kitesurf'] : ['surf', 'kitesurf'] }));
+  const R2 = stats({ spots: [...SPOTS, ...more], sessions: [...BOOK, S('tamraght', 0, 15), S('hossegor', 7, 8), ...['imsouane', 'biarritz', 'lacanau'].map((id, i) => ({ spot: id, act: 'surf', ts: at(2026, 9, 3 + i), id }))],
+    favs: ['essaouira', 'dakhla', 'hossegor', 'anchorpoint', 'lac'],
     trips: [{ id: 'm', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [step('tamraght'), step('mirleft')] }, { id: 'b', name: 'Basque', start: '2026-08-02', end: '2026-08-12', steps: [step('hossegor'), step('tarifa')] }],
-    table: { anchorpoint: lvl('surf'), mirleft: lvl('surf'), tarifa: lvl('kitesurf'), hossegor: lvl('surf'), lac: lvl('paddle') } });
-  const l2 = M.cards(R2), b2 = M.backdrops(R2, l2);
+    table: { essaouira: lvl('surf'), dakhla: lvl('kitesurf'), hossegor: lvl('surf'), anchorpoint: lvl('surf'), lac: lvl('paddle') } });
+  const l2 = M.cards(R2);
   assert.deepEqual(l2, ['cover', 'numbers', 'sport', 'spot', 'month', 'trips', 'next', 'share']);
-  assert.equal(b2.spot, 'hossegor'); assert.equal(R2.monthSpot.id, 'hossegor'); assert.equal(b2.month, undefined);
-  assert.deepEqual(b2.next.slice(-1), ['hossegor'], 'le spot de l’année, sur l’image juste après, passe en dernier');
-  assert.ok(!Object.values(b2.thumbs).includes(b2.trips)); apart(b2, l2);
+  const vivid = id => ({ lacanau: 30, tarifa: 41, anchorpoint: 38, mirleft: 82, biarritz: 85, imsouane: 79, tamraght: 75, dakhla: 55, essaouira: 50, hossegor: 46 })[id] ?? null;
+  const big = id => id === 'lac' ? 0 : id === 'tamraght' ? 9e5 : 2e6, shows = id => ({ tarifa: 'kitesurf', essaouira: 'kitesurf', dakhla: 'kitesurf', anchorpoint: 'surf' })[id] || null;
+  const b2 = M.backdrops(R2, l2, { pixels: big, vivid, shows });
+  once(b2, big);
+  assert.equal(b2.spot, 'hossegor'); assert.equal(R2.monthSpot.id, 'hossegor'); assert.equal(b2.month, undefined, 'le spot du mois est le spot de l’année : pas de seconde vignette');
+  /* Favoris : photo libre et du bon sport d’abord (Dakhla, Anchor Point) ; les photos de kite sous la saison du surf après. */
+  assert.deepEqual(b2.next.slice(0, 3), ['dakhla', 'anchorpoint', 'essaouira'], 'Essaouira : une photo de kite sous la saison du surf');
+  assert.ok(b2.next.indexOf('hossegor') >= M.shown(b2.next.length), 'la photo du spot de l’année n’est pas reprise par une tuile');
+  /* Le décor : jamais une photo terne (Lacanau, Tarifa, Anchor Point) ni trop petite (Tamraght) en grand ; la mosaïque est faite de
+     photos vives, 4 cases au plus (le carnet a moins de 9 photos). */
+  for (const id of [b2.cover, b2.trips, ...b2.mosaic]) assert.ok(!['lacanau', 'tarifa', 'anchorpoint'].includes(id), id);
+  assert.ok(![b2.cover, b2.trips].includes('tamraght'));
+  assert.equal(b2.cover, 'biarritz', 'la couverture : la photo la plus vive des spots visités');
+  /* La bannière de Voyages est dessinée avant que la table des saisons arrive (elle n’arrive qu’à l’ouverture) : la
+     couverture ne dépend pas des favoris, la photo qui grandit depuis la bannière est bien celle de la couverture. */
+  const input = table => ({ spots: [...SPOTS, ...more], sessions: [...BOOK, S('tamraght', 0, 15), S('hossegor', 7, 8), ...['imsouane', 'biarritz', 'lacanau'].map((id, i) => ({ spot: id, act: 'surf', ts: at(2026, 9, 3 + i), id }))],
+    favs: ['biarritz', 'essaouira', 'dakhla', 'hossegor', 'anchorpoint'], table, trips: [{ id: 'm', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [step('tamraght'), step('mirleft')] }, { id: 'b', name: 'Basque', start: '2026-08-02', end: '2026-08-12', steps: [step('hossegor'), step('tarifa')] }] });
+  const before = stats(input(null)), after = stats(input({ biarritz: lvl('surf'), essaouira: lvl('surf'), dakhla: lvl('kitesurf'), hossegor: lvl('surf'), anchorpoint: lvl('surf') }));
+  assert.deepEqual([before.next.length, after.next.length], [0, 5]);
+  for (const opts of [{ pixels: big, vivid, shows }, { pixels: big }, {}]) {
+    const a = M.backdrops(before, M.cards(before), opts), z = M.backdrops(after, M.cards(after), opts);
+    assert.equal(z.cover, a.cover, 'la couverture ne change pas quand les favoris arrivent'); once(z, opts.pixels || (() => 1));
+  }
+  assert.deepEqual([b2.mosaic, b2.numbers], [[], 'imsouane'], 'deux photos vives seulement pour les chiffres : la plus vive, seule');
+  /* Rien d’assez vif pour la grande photo des voyages : fond uni (annee.js agrandit alors les vignettes). */
+  const dull = M.backdrops(R2, l2, { pixels: big, vivid: id => id === 'biarritz' ? 90 : 20, shows });
+  assert.equal(dull.trips, undefined); once(dull, big);
+  /* Sans mesure (pas encore faite), le choix se fait par taille, et rien ne se répète pour autant. */
+  once(M.backdrops(R2, l2, { pixels: big }), big); once(M.backdrops(R2, l2), () => 1);
+});
+
+test('mosaïque des chiffres : 4 cases quand le carnet a moins de 9 photos, 6 au plus, des photos vives seulement', () => {
+  const extra = Array.from({ length: 10 }, (_, i) => ({ id: 'e' + i, name: 'Spot ' + i, country: 'Maroc', sports: ['surf'] }));
+  const book = n => { const R = stats({ spots: [...SPOTS, ...extra], sessions: [...BOOK, ...extra.slice(0, n).map((x, i) => ({ spot: x.name, act: 'surf', ts: at(2026, 3, i + 1), id: x.id }))] }); return M.backdrops(R, M.cards(R), { pixels: () => 2e6, vivid: id => id === 'e1' ? 20 : 70 }); };
+  const four = book(4), six = book(8);
+  assert.equal(four.mosaic.length, 4, '8 photos dans le carnet : ' + four.mosaic); assert.equal(six.mosaic.length, 6, '12 photos : ' + six.mosaic);
+  for (const b of [four, six]) assert.ok(!b.mosaic.includes('e1'), 'une photo terne ne prend pas une case');
+});
+
+test('listes : tout jusqu’à quatre, sinon trois et un lien qui cache au moins deux éléments', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 9].map(M.shown), [1, 2, 3, 4, 3, 3, 3]);
+  for (let n = 1; n < 12; n++) assert.ok(n - M.shown(n) === 0 || n - M.shown(n) >= 2, n + ' : jamais « et 1 autre »');
+});
+
+test('légende des sports : jamais un groupe à égalité coupé en deux', () => {
+  const book = list => stats({ sessions: list.flatMap(([act, n], k) => Array.from({ length: n }, (_, i) => S('hossegor', k, i + 1, act))) });
+  /* Paddle, Plongée et Windsurf à égalité derrière Surf et Kitesurf : aucun des trois n’est nommé seul, tous vont dans « Autres sports ». */
+  const R = book([['surf', 6], ['kitesurf', 4], ['paddle', 2], ['plongee', 2], ['windsurf', 2]]);
+  assert.deepEqual([R.sports.slice(0, 2).map(s => s.id), R.sportShown], [['surf', 'kitesurf'], 2]);
+  assert.equal(book([['surf', 6], ['kitesurf', 4], ['paddle', 3], ['plongee', 2]]).sportShown, 3);
+  assert.equal(book([['surf', 6], ['kitesurf', 4], ['paddle', 2], ['plongee', 2]]).sportShown, 2);
+  assert.equal(book([['surf', 3], ['kitesurf', 3], ['paddle', 3], ['plongee', 3]]).sportShown, 1, 'égalité en tête : le titre la dit, la légende ne tranche pas');
+  assert.equal(book([['surf', 6], ['kitesurf', 4]]).sportShown, 2);
+  assert.equal(stats().sportShown, 2);
 });
 
 test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le carnet, règles de style de l’app', () => {
@@ -257,7 +311,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Plus d’impasse : la liste des favoris, la liste des voyages, l’image en grand. */
   assert.match(js, /data-oy="favs"/); assert.match(js, /data-oy="alltrips"/); assert.match(js, /data-oy="zoom"/); assert.match(js, /data-oy="unzoom"/);
   /* À la souris, « Continuer » ; sans partage de fichier, le bouton dit qu’il enregistre l’image. */
-  assert.match(js, /tr\(fine\(\)\?'Continuer':'Touche pour continuer'\)/);
+  assert.match(js, /tr\(fine\(\)\?'Clique pour continuer':'Touche pour continuer'\)/);
   assert.match(js, /send=canFiles\(\)\?\[SHARE,tr\('Partager mon année'\)\]:\[SAVE,tr\('Enregistrer l’image'\)\]/);
   /* Sport : le picto du sport en grand ; deux lignes distinctes pour les autres sports et les sessions sans sport. */
   assert.match(js, /\$\{medal\(top\.id\)\}/); assert.match(js, /assets\/pictos\/sports\/\$\{esc\(id\)\}\.webp/); assert.doesNotMatch(js, /POSE/);
@@ -268,9 +322,14 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /const big=t=>'oy-big'\+\(String\(t\)\.length>16\?' oy-big-l':''\);/);
   assert.match(css, /\.oy-big\.oy-wrap\{line-height:1;/);
   /* Image : légendes « Sport de l’année » et « Spot de l’année », crédit en bas à droite de la photo, site en pied. */
-  assert.match(js, /legend\(tr\('Sport de l’année'\),L,w\)/); assert.match(js, /legend\(tr\('Spot de l’année'\),spotX,W-L-spotX\)/);
-  assert.match(js, /c\.textAlign='right'[^\n]*const line=fit\(c,credit,W-2\*L-300\);c\.fillText\(line,W-22-340\+22,TOP-22\)/);
-  assert.match(js, /c\.fillText\(SITE,W\/2,H-40\)/);
+  assert.match(js, /legend\(tr\('Sport de l’année'\),L,w\)/); assert.match(js, /legend\(tr\('Spot de l’année'\),spotX,/);
+  /* Jury n° 5 : le spot calé sur la 2e colonne des chiffres, une troisième mention vraie (mois le plus actif, sinon jours à
+     l’eau) dans le tiers droit, le crédit en bas à gauche de la photo (loin de Poulpy), l’adresse alignée à gauche. */
+  assert.match(js, /col=\(W-2\*L\)\/3,X=k=>L\+k\*col,spotX=X\(sport\?1:0\)/);
+  assert.match(js, /const busiest=S=>S\.total>=M\.MIN_SESSIONS&&S\.bestMonth!==null&&!S\.bestShared\?\{cap:tr\('Mois le plus actif'\)/);
+  assert.match(js, /c\.textAlign='left'[^\n]*const line=fit\(c,credit,W-L-340-60\);c\.fillText\(line,L,TOP-22\)/);
+  assert.match(js, /c\.fillText\(SITE,L,H-40\)/); assert.doesNotMatch(js, /textAlign='center'/);
+  assert.match(js, /const alt=posterAlt\(S,thirdX!==null\)/, 'le texte de remplacement dit ce que l’image montre, ni plus ni moins');
   /* Les boutons ronds : au clavier seulement (le focus donné par autofocus ne les fait pas apparaître au doigt). */
   assert.match(css, /\.oy-kbd \.oy-prev:focus-visible,\.oy-kbd \.oy-next:focus-visible\{opacity:1/);
   assert.doesNotMatch(css, /(^|\})\.oy-prev:focus-visible,\.oy-next:focus-visible\{opacity:1/);
@@ -308,9 +367,14 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Tapotage rapide, geste au doigt : une carte repart d’où elle est à l’écran (jamais posée d’un coup, jamais de sa place de départ). */
   assert.doesNotMatch(css + js, /snap/);
   assert.match(css, /@keyframes oy-push\{from\{transform:translate3d\(var\(--from,100%\),0,0\)\}/);
-  assert.match(css, /@keyframes oy-away\{from\{transform:translate3d\(var\(--wfrom,0px\),0,0\);opacity:var\(--wop,1\)\}to\{transform:translate3d\(-16%,0,0\);opacity:\.5\}\}/);
+  /* Jury n° 5 : la carte quittée ne devient jamais transparente, un voile pétrole opaque s’épaissit sur elle. */
+  assert.match(css, /@keyframes oy-away\{from\{transform:translate3d\(var\(--wfrom,0px\),0,0\)\}to\{transform:translate3d\(-16%,0,0\)\}\}/);
+  assert.match(css, /\.oy-card::after\{content:'';position:absolute;inset:0;z-index:10;background:var\(--t-deep\);opacity:var\(--dim,0\)/);
+  assert.match(css, /@keyframes oy-dim\{from\{opacity:var\(--wdim,0\)\}to\{opacity:\.5\}\}/); assert.match(css, /\.oy-card\.was::after\{animation:oy-dim /);
+  for (const [, sel, body] of css.matchAll(/(\.oy-card[^{}]*)\{([^{}]*)\}/g)) if (!/[\s>]/.test(sel.trim()) && !sel.includes('::after')) assert.ok(!/(^|;)opacity:/.test(body), 'une carte ne devient pas transparente : ' + sel);
+  assert.doesNotMatch(js, /style\.opacity|'gone'/);
   assert.match(js, /const at=new Map\(moving\?cards\.filter\(seen\)\.map\(c=>\[c,pose\(c\)\]\):\[\]\);/);
-  assert.match(css, /\.oy-card\.was\.gone\{z-index:0\}/); assert.match(css, /\.oy-card\.drag\{visibility:visible;z-index:3\}/);
+  assert.doesNotMatch(css, /\.gone/); assert.match(css, /\.oy-card\.drag\{visibility:visible;z-index:3\}/);
   /* Le glissement suit le doigt, finit avec la même courbe dans le temps qui reste ; vers le bas, le bilan se ferme. */
   assert.match(js, /if\(ok\)show\(to,dir,\{dur:Math\.max\(180,Math\.round\(430\*\(1-Math\.min\(1,Math\.abs\(G\.dx\)\/G\.w\)\)\)\)\}\);else settle\(\);/);
   assert.match(js, /else if\(!cancel&&\(G\.dy>90\|\|G\.dy>24&&v>\.5\)\)close\(\);/);
@@ -318,7 +382,14 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /if\(still\(\)\)return;\n\s*if\(g\.mode==='x'\)follow\(\);else drop\(\);/, 'mouvement réduit : le geste marche, sans suivi');
   assert.match(css, /isolation:isolate;touch-action:none;/); assert.match(css, /\.oy-body\{touch-action:none\}\.oy-body\.oy-scroll\{touch-action:pan-y\}/);
   /* Ouverture : le fond avec la scène ; fermeture : un fondu court, coupé en mouvement réduit. */
-  assert.match(css, /\.oy::backdrop\{background:transparent\}/); assert.match(css, /\.oy\.opening\{animation:oy-open \.3s /);
+  assert.match(css, /\.oy::backdrop\{background:transparent\}/);
+  /* Jury n° 5 : à l’ouverture, le voile est opaque d’emblée (le dialogue ne passe plus en fondu) ; la photo de la bannière grandit
+     jusqu’à la couverture, transform seulement, l’image contre-déformée (jamais étirée) ; la feuille monte du bas. */
+  assert.doesNotMatch(css, /\.oy\.opening\{animation/);
+  assert.match(css, /\.oy\.opening \.oy-card\.on>\.oy-body\{animation:oy-rise /); assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,100%,0\)\}/);
+  assert.match(js, /const from=!still\(\)&&at<=0\?launch\(R\):null;/); assert.match(js, /outer\.push\(\{offset:t,transform:`translate\(/); assert.match(js, /inner\.push\(\{offset:t,transform:`translate\(/);
+  assert.match(js, /im\.dataset\.id!==R\.back\.cover\)return null;/, 'seulement si la bannière montre bien la photo de la couverture');
+  assert.match(css, /@media \(min-width:760px\)\{[^]*\.oy\{background:color-mix\(in srgb,var\(--t-deep\) 90%,transparent\)\}/, 'grand écran : la page ne se lit plus derrière la carte');
   assert.match(css, /\.oy\.closing\{animation:oy-shut \.18s /); assert.match(js, /if\(still\(\)\)\{shut\(\);return;\}/);
   assert.match(css, /body\.reduce-motion \.oy \*,body\.reduce-motion \.oy-entry \*,body\.reduce-motion \.oy\{animation:none!important/);
   assert.match(css, /\.oy-card\.on \.oy-split\{animation:oy-wide \.45s \.2s /);
@@ -330,6 +401,28 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(css, /\.oy-card\.on \.oy-months b\{animation:oy-open \.2s linear both;animation-delay:calc\(\.82s \+ var\(--d\)\*20ms\)\}/);
   /* L’image : le sport et le spot en deux mentions, jamais une seule ligne qui les associe. */
   assert.doesNotMatch(js, /posterLine/); assert.match(js, /const posterFacts=S=>\[/);
+  /* Jury n° 5. Pictos des sports en vecteurs (nets à 300 px), sur la carte comme sur l’image ; plus de picto en pixels sur l’image. */
+  for (const id of ['surf', 'bodyboard', 'baignade', 'paddle', 'kayak', 'snorkeling', 'plongee', 'kitesurf', 'windsurf']) assert.match(js, new RegExp('\\n    ' + id + ":\\['M"), 'picto vectoriel : ' + id);
+  assert.match(js, /\$\{picto\(id\)\|\|/); assert.match(js, /drawPicto\(c,S\.sports\[0\]\.id,/); assert.doesNotMatch(js, /get\(S\.sports\[0\]\?'assets/);
+  /* « et 8 autres » en texte, pas une pastille jaune ; « Surf en janvier · Espagne » ; égalités de la légende jamais coupées. */
+  assert.match(js, /esc\(tr\(more>1\?'et \{0\} autres':'et \{0\} autre',nb\(more\)\)\)/); assert.doesNotMatch(css, /\.oy-more\{[^}]*--t-acc\)/);
+  assert.match(js, /tr\('\{0\} en \{1\}',sportName\(season\(n\)\),m\)/);
+  assert.match(js, /shown=S\.sports\.slice\(0,S\.sportShown\|\|3\)/);
+  /* Quatre voyages ou quatre favoris : tous montrés ; le lien n’existe qu’à partir de deux cachés. */
+  assert.match(js, /shown=S\.trips\.slice\(0,M\.shown\(S\.trips\.length\)\)/); assert.match(js, /shown=list\.slice\(0,M\.shown\(list\.length\)\)/);
+  assert.doesNotMatch(js, /'et \{0\} autre voyage'|'et \{0\} autre favori'/);
+  /* Un toucher d’avance ne sort pas du bilan : une demi-seconde après l’arrivée d’une carte, ses sorties ne répondent pas au doigt. */
+  assert.match(js, /if\(e\.detail>0&&EXITS\.includes\(a\)&&performance\.now\(\)-\(state\.shownAt\|\|0\)<500\)return;/);
+  /* Chiffres : la largeur du nombre final est réservée d’avance. */
+  assert.match(js, /<b style="--w:\$\{String\(nb\(n\)\)\.length\}ch">/); assert.match(css, /\.oy-figs b\{display:grid;justify-items:start;min-width:var\(--w,0\);/);
+  /* Grand écran : « Clique pour continuer ». Noms des sports propres au bilan, cohérents en anglais. Tournures du jury. */
+  const en = JSON.parse(read('locales/translations/en.json')), es = JSON.parse(read('locales/translations/es.json'));
+  assert.deepEqual(['Surf', 'Kitesurf', 'Plongée', 'Windsurf', 'Paddle'].map(k => en[k + ' (bilan de l’année)']), ['Surfing', 'Kitesurfing', 'Diving', 'Windsurfing', 'Paddleboarding']);
+  assert.equal(es['Ton carnet {0}'], 'Tu diario {0}'); assert.equal(es['À l’eau {0} mois sur 12.'], '{0} de 12 meses en el agua.');
+  assert.equal(en['L’image contient seulement ce que tu vois ici.'], 'The image contains only what you see here.');
+  assert.equal(en['Clique pour continuer'], 'Click to continue');
+  for (const d of [en, es]) for (const k of ['Clique pour continuer', 'et {0} autres', '{0} en {1}', 'Mois le plus actif', 'Jours à l’eau']) assert.ok(d[k], k);
+  assert.ok(!/\b(su|usted)\b/i.test(['Tu diario {0}', 'Haz clic para continuar'].map(k => es[k] || k).join(' ')));
   /* Les mots techniques (polices, nom de marque) ne passent pas par la traduction. */
   assert.ok(!/'[^']*(Barlow Condensed|Figtree)[^']*'/.test(js), 'les polices viennent des jetons --impact et --body');
 });

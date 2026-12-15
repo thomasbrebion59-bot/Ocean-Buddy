@@ -72,21 +72,27 @@
     /* La suite : les favoris qui sont dans leur meilleure période le mois qui vient. En janvier (fin de la fenêtre du
        bilan), c’est janvier lui-même : la carte parle de maintenant, pas de février. */
     const nextMonth=today.getMonth()===0?0:(today.getMonth()+1)%12,next=[];
+    /* sport : le premier sport du spot dans sa meilleure période ce mois-là ; sports : tous ceux qui le sont (la photo du
+       spot peut en montrer un autre, annee.js choisit alors celui-là). */
     if(table)for(const id of favs){
       const spot=byId.get(id),entry=spot&&table[id];if(!entry)continue;
-      const sport=(spot.sports||[]).find(sp=>Array.isArray(entry[sp])&&typeof entry[sp][1]==='number'&&(entry[sp][1]>>nextMonth&1));
-      if(sport)next.push({id,sport});
+      const inSeason=(spot.sports||[]).filter(sp=>Array.isArray(entry[sp])&&typeof entry[sp][1]==='number'&&(entry[sp][1]>>nextMonth&1));
+      if(inSeason.length)next.push({id,sport:inSeason[0],sports:inSeason});
     }
     const top=placeList[0]&&placeList[0].count>=2?placeList[0]:null;
     /* Égalités : jamais tranchées en silence. Le spot ou le sport « de l’année » est alors présenté comme l’un d’eux, avec les autres. */
     const spotTies=top?placeList.slice(1).filter(p=>p.count===top.count&&p.name!==top.name).map(p=>p.name):[];
     const sportTies=sportList.length?sportList.slice(1).filter(s=>s.count===sportList[0].count).map(s=>s.id):[];
     const sportTotal=sportList.reduce((n,s)=>n+s.count,0);
+    /* La légende des sports nomme au plus trois sports, et ne coupe jamais un groupe à égalité : si le troisième est à
+       égalité avec le quatrième, la liste s’arrête avant eux et tout le groupe passe dans « Autres sports ». */
+    let sportShown=Math.min(3,sportList.length);
+    while(sportShown>1&&sportList[sportShown]&&sportList[sportShown].count===sportList[sportShown-1].count)sportShown--;
     /* Le spot du mois le plus actif : seulement s’il domine vraiment ce mois-là (au moins deux sessions, et plus que tout autre). */
     const inBest=bestMonth===null||ties>1?[]:placeList.filter(p=>p.months[bestMonth]>0).sort((a,b)=>b.months[bestMonth]-a.months[bestMonth]);
     const monthSpot=inBest[0]&&inBest[0].months[bestMonth]>=2&&(!inBest[1]||inBest[0].months[bestMonth]>inBest[1].months[bestMonth])?{id:inBest[0].id,name:inBest[0].name,count:inBest[0].months[bestMonth]}:null;
     return {year,total,undated,days:days.size,first,last,months,activeMonths:months.filter(Boolean).length,bestMonth,bestCount:max>0?max:0,bestShared:ties>1,
-      places:placeList,countries:countryList,sports:sportList,sportTotal,sportTies,topSpot:top,spotTies,monthSpot,
+      places:placeList,countries:countryList,sports:sportList,sportTotal,sportShown,sportTies,topSpot:top,spotTies,monthSpot,
       trips:tripList,tripKm:Math.round(tripKm),tripDays,nextMonth,next,
       enough:total>=MIN_SESSIONS||tripList.length>0};
   }
@@ -103,51 +109,59 @@
     list.push('share');
     return list;
   }
-  /* Photos des cartes : toujours des spots du carnet de la personne. Une même photo ne revient pas sur deux cartes qui se
-     suivent quand on peut l’éviter, ni deux fois sur une même carte ; à défaut, une photo pas encore vue ; et le spot de
-     l’année, qui a sa carte et l’image à partager, n’est pas repris ailleurs s’il y a mieux.
-     Fixes : le spot de l’année (sa carte, l’image à partager), la couverture (la plus grande photo des autres spots visités).
-     Choisies ensuite, dans l’ordre : la mosaïque des chiffres (sans la couverture, sans le spot de l’année quand cinq autres
-     photos existent ; jamais la couverture, sa voisine), l’ordre des favoris en saison (ceux qu’on vient de voir passent après),
-     les voyages (une vignette par ligne prise parmi ses étapes, et une grande photo qui n’est pas en ligne), la vignette du spot du mois (seulement si la carte
-     voisine ne la montre pas déjà).
-     opts.pixels(id) : nombre de points de la photo d’un spot (0 = pas de photo) ; sans lui, toutes se valent. */
+  /* Une liste longue (voyages, favoris) : tout jusqu’à quatre ; au-delà, trois et un lien vers la liste complète, qui
+     cache donc toujours au moins deux éléments (jamais « et 1 autre »). */
+  const shown=n=>n<=4?n:3;
+  /* Photos des cartes : toujours des spots du carnet de la personne, et jamais deux fois la même dans tout le bilan.
+     Exceptions : l’image à partager reprend la photo du spot de l’année (c’est son sujet, et c’est un aperçu) ; un carnet
+     qui n’a qu’une photo la montre en couverture et sur la carte de son spot.
+     D’abord le spot de l’année, puis la couverture (la photo de la bannière : du carnet seulement, par éclat et par taille,
+     un spot visité de préférence), puis les photos qui sont le sujet de leur carte : les favoris en saison montrés (passent
+     devant ceux dont la photo est libre et montre un sport de la saison), une étape par voyage montré, le spot du mois. Une
+     tuile dont la photo est déjà prise reste sans photo (bare). Puis le décor, choisi par éclat et par taille : la grande
+     photo des voyages (une étape de préférence ; aucune ne convient : fond uni),
+     la mosaïque des chiffres (photos vives seulement : 4 cases quand le carnet en a moins de 9, 6 au plus ; moins de 3 :
+     une seule photo).
+     opts.pixels(id) : nombre de points de la photo (0 = pas de photo) ; sans lui, toutes se valent.
+     opts.vivid(id) : éclat de la photo (couleur et contraste, de 0 à 100 environ) ; null = pas encore mesurée, elle vaut le seuil.
+     opts.shows(id) : le sport que montre la photo quand le catalogue le dit, sinon null. */
+  const VIVID=45,BIG=1e6;
   function backdrops(S,list,opts){
-    const px=opts&&typeof opts.pixels==='function'?opts.pixels:()=>1,has=id=>!!id&&px(id)>0;
-    const uniq=a=>a.filter((id,i)=>has(id)&&a.indexOf(id)===i);
-    const visited=S.places.filter(p=>p.id).map(p=>p.id),top=S.topSpot&&S.topSpot.id||null,steps=t=>t.stepIds||[t.spotId];
-    const pool=uniq([...visited,...S.trips.flatMap(steps),...S.next.map(n=>n.id)]),out={};
-    /* seen : 2 pour une photo déjà vue en grand (fond d’une carte), 1 pour une vignette ou une case de la mosaïque. */
-    const shown={},seen=new Map(),show=(card,ids,small)=>{ids=ids.filter(Boolean);shown[card]=(shown[card]||[]).concat(ids);ids.forEach(id=>seen.set(id,Math.max(seen.get(id)||0,small?1:2)));};
-    const near=card=>{const i=list.indexOf(card),s=new Set();for(const c of [list[i-1],list[i+1]])for(const id of shown[c]||[])s.add(id);return s;};
-    /* Le meilleur candidat : jamais deux fois sur la carte, puis pas sur une carte voisine, puis pas le spot de l’année, puis
-       (extra) un sujet de la carte plutôt qu’un autre spot, puis pas déjà vu (en grand, c’est pire qu’en petit). */
-    const best=(cands,card,here=new Set(),extra=()=>0)=>{const n=near(card);let pick=null,low=Infinity;
-      for(const id of uniq(cands)){const score=(here.has(id)?1000:0)+(n.has(id)?100:0)+(id===top?10:0)+extra(id)+(seen.get(id)||0);if(score<low){low=score;pick=id;}}return pick;};
-    const big=ids=>ids.map((id,i)=>({id,i,n:px(id)})).sort((a,b)=>b.n-a.n||a.i-b.i).map(o=>o.id);
-    const vis=visited.filter(has),others=vis.filter(id=>id!==top);
-    if(list.includes('spot')&&has(top)){out.spot=top;show('spot',[top]);}
-    if(!pool.length){out.mosaic=[];return out;}
-    if(list.includes('cover')){out.cover=[...big(others),...big(pool.filter(id=>id!==top)),...pool][0];show('cover',[out.cover]);}
-    if(list.includes('share')){out.share=out.spot||out.cover;show('share',[out.share]);}
-    const rest=vis.filter(id=>id!==out.cover),lean=rest.filter(id=>id!==top);
-    out.mosaic=(lean.length>=5?lean:rest).slice(0,6);
-    if(list.includes('numbers')){if(out.mosaic.length>=3)show('numbers',out.mosaic,true);else{out.numbers=best(pool,'numbers');show('numbers',[out.numbers]);}}
-    /* Les favoris en saison sont le contenu de leur carte : choisis avant les voyages, en laissant aux voyages leurs étapes. */
-    if(list.includes('next')){
-      const n=near('next'),legs=new Set(list.includes('trips')?S.trips.slice(0,3).flatMap(steps):[]);
-      const rank=id=>(has(id)?0:1000)+(n.has(id)?100:0)+(id===top?10:0)+(legs.has(id)?5:0)+(seen.get(id)||0);
-      out.next=S.next.map((x,i)=>({id:x.id,i,r:rank(x.id)})).sort((a,b)=>a.r-b.r||a.i-b.i).map(o=>o.id);
-      show('next',out.next.slice(0,3).filter(has),true);
+    const o=opts||{},px=typeof o.pixels==='function'?o.pixels:()=>1,vivid=typeof o.vivid==='function'?o.vivid:()=>null,shows=typeof o.shows==='function'?o.shows:()=>null;
+    const has=id=>!!id&&px(id)>0,on=c=>list.includes(c),uniq=a=>a.filter((id,i)=>has(id)&&a.indexOf(id)===i);
+    const used=new Set(),free=id=>has(id)&&!used.has(id),take=id=>{if(id)used.add(id);return id||undefined;};
+    const lively=id=>{const v=vivid(id);return v==null||v>=VIVID;},grand=id=>px(id)>=BIG&&lively(id);
+    /* Par éclat, puis par taille, puis dans l’ordre donné. */
+    const rank=ids=>ids.map((id,i)=>({id,i,v:vivid(id)??VIVID,n:px(id)})).sort((a,b)=>b.v-a.v||b.n-a.n||a.i-b.i).map(x=>x.id);
+    const steps=t=>t.stepIds||[t.spotId],top=S.topSpot&&S.topSpot.id||null;
+    const visited=uniq(S.places.filter(p=>p.id).map(p=>p.id)),legs=uniq(S.trips.flatMap(steps)),carnet=uniq([...visited,...legs]);
+    const pool=uniq([...carnet,...S.next.map(n=>n.id)]),out={mosaic:[]};
+    if(!pool.length)return out;
+    if(on('spot')&&has(top))out.spot=take(top);
+    /* La couverture ensuite : c’est la photo de la bannière de Voyages, qui grandit jusqu’à elle à l’ouverture. Elle ne
+       dépend donc que du carnet (spots visités, puis étapes des voyages), jamais des favoris : la table des saisons qui
+       les choisit n’arrive qu’à l’ouverture, et la bannière doit déjà montrer la bonne photo. */
+    if(on('cover')){const a=rank(visited.filter(free)),b=rank(legs.filter(free));out.cover=take(a.find(grand)||b.find(grand)||a[0]||b[0]||rank(pool.filter(free))[0])||out.spot;}
+    /* Favoris : ceux dont la photo est libre et montre un sport de la saison d’abord. Les vignettes des voyages passent
+       entre les deux tours : elles évitent les favoris qui seront montrés, sauf si le voyage n’a pas d’autre étape. */
+    const off=n=>{const s=shows(n.id);return !!s&&!(n.sports||[n.sport]).includes(s);};
+    const order=()=>S.next.map((n,i)=>({id:n.id,i,c:(has(n.id)?0:1000)+(used.has(n.id)?100:0)+(off(n)?10:0)})).sort((a,b)=>a.c-b.c||a.i-b.i).map(x=>x.id);
+    const tiles=on('next')?new Set(order().slice(0,shown(S.next.length))):new Set();
+    if(on('trips')){out.thumbs={};for(const t of S.trips.slice(0,shown(S.trips.length))){const c=steps(t).filter(free);out.thumbs[t.id]=take(rank(c.filter(id=>!tiles.has(id)))[0]||rank(c)[0])||null;}}
+    if(on('next')){
+      out.next=order();out.bare=[];
+      for(const id of out.next.slice(0,shown(out.next.length))){if(free(id))take(id);else if(has(id))out.bare.push(id);}
     }
-    if(list.includes('trips')){
-      const here=new Set();out.thumbs={};
-      for(const t of S.trips.slice(0,3)){const id=best(steps(t),'trips',here);out.thumbs[t.id]=id;if(id)here.add(id);}
-      const legs=new Set(S.trips.flatMap(steps));
-      out.trips=best([...legs,...pool],'trips',here,id=>legs.has(id)?0:3);show('trips',[out.trips]);show('trips',[...here],true);
+    if(on('month')&&S.monthSpot&&free(S.monthSpot.id))out.month=take(S.monthSpot.id);
+    if(on('share'))out.share=out.spot||out.cover;
+    if(on('trips'))out.trips=take(rank(legs.filter(id=>free(id)&&grand(id)))[0]);
+    if(on('numbers')){
+      const tiles=rank(carnet.filter(id=>free(id)&&lively(id))).slice(0,carnet.length<9?4:6);
+      if(tiles.length>=3)out.mosaic=tiles.map(take);else out.numbers=take(rank(pool.filter(id=>free(id)&&lively(id)))[0]);
     }
-    if(list.includes('month')&&S.monthSpot&&has(S.monthSpot.id)&&!near('month').has(S.monthSpot.id))out.month=S.monthSpot.id;
+    if(on('trips')&&!out.trips)out.trips=take(rank(pool.filter(id=>free(id)&&grand(id)))[0]);
+    for(const k of Object.keys(out))if(out[k]===undefined)delete out[k];
     return out;
   }
-  return {MIN_SESSIONS,season,stats,cards,backdrops,runs};
+  return {MIN_SESSIONS,VIVID,season,stats,cards,backdrops,runs,shown};
 });
