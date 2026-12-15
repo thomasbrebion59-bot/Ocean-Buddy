@@ -278,8 +278,8 @@ On garde les valeurs de la base (`apports_spots.etat`), avec leur nom dans l'app
 - **Aucun compteur de « Merci »** (remarque du jury des maquettes) : le bouton dit « Merci, ça m'a aidé », sans chiffre,
   pour ne pas pousser à plaire. Les lectures publiques ne rendent **pas** le nombre (`monMerci` seulement, pour l'état du
   bouton). L'auteur lit dans `GET /apports/miens` `aide: true|false` (au moins un « Merci »), jamais un nombre. Le nombre
-  reste en base pour le Gardien du spot (§ 2.1), sans être rendu. Le passeport du profil (`mercis`, existant) n'est pas
-  touché par ce contrat : à revoir avec les écrans du lot (b).
+  reste en base pour le Gardien du spot (§ 2.1), sans être rendu. Le passeport du profil suit la même règle au lot (b) :
+  `mercis` (nombre) y devient `aide: true|false` (« A aidé des voyageurs »), jamais un nombre (§ 4.1).
 
 ### 2.6 Routes
 
@@ -686,7 +686,7 @@ migration 0010 (`ALTER TABLE … ADD COLUMN`, pas de reconstruction).
 | `interets` | 0 à 8 parmi une liste fermée : `photo`, `faune`, `rando`, `yoga`, `cuisine_locale`, `musique`, `fete`, `calme`, `famille`, `van`, `camping`, `voile`, `peche`, `ecologie`, `culture`, `langues` | **nouveau** |
 | `langues` | 1 à 6 codes ISO 639-1 (même liste fermée que § 2.2) | **nouveau** |
 | `departs` | ses départs de « Qui y va ? » (§ 5) | **nouveau** (table `departs`, lot c) |
-| `retours`, `mercis`, `membreDepuis`, `fondateur`, `verifie`, `gardien` | existent (passeport) | existe |
+| `retours`, `aide`, `membreDepuis`, `fondateur`, `verifie`, `gardien` | existent (passeport) ; `aide` (vrai ou faux, « A aidé des voyageurs ») remplace au lot (b) le nombre `mercis`, qui n'est plus rendu (§ 2.5) | existe |
 | `spots` | existe, **retiré des réponses servies aux autres** : seulement dans `GET /profil/moi` | changé |
 
 Pas de bio libre, pas de photo de profil, pas d'âge, pas de ville : chaque texte libre se modère, et une seule personne
@@ -706,7 +706,7 @@ Chaque champ a **son** niveau de visibilité, choisi par la personne :
 | Champ | Niveaux permis | Par défaut |
 |---|---|---|
 | `activites`, `niveau` | `tous`, `membres`, `personne` | `tous` pour les profils existants (ils ont été créés publics), `personne` pour les nouveaux |
-| passeport (`retours`, `mercis`, `gardien`) | `tous`, `membres`, `personne` | même règle |
+| passeport (`retours`, `aide`, `gardien`) | `tous`, `membres`, `personne` | même règle |
 | `paysFaits`, `interets`, `langues` | `tous`, `membres`, `contacts`, `personne` | `personne` |
 | `departs` | `contacts`, `personne` | `personne` (« Qui y va ? » les montre par le lieu, jamais par la personne : § 5) |
 
@@ -747,7 +747,7 @@ Règles :
 { "pseudo": "Lea_surf", "fondateur": false, "verifie": false, "gardien": [], "membreDepuis": "2026-11",
   "activites": ["surf"], "niveau": "intermediaire",
   "paysFaits": ["PT", "MA"], "interets": ["photo"], "langues": ["fr", "en"],
-  "retours": 3, "mercis": 5,
+  "retours": 3, "aide": true,
   "vu": "membres" }
 ```
 `vu` dit à quel niveau la réponse est servie (`tous`, `membres`, `contacts`). Cache public seulement pour `tous`.
@@ -1224,6 +1224,8 @@ Tests :
    `maintenant`, `enLigne`) est cherchée, à toute profondeur, dans toutes les réponses des routes du lot (`PUT` et
    `GET /profil/moi`, `GET /profil`) et dans les clés `reponseAge` et `profilEnrichi` de l'export ; aucune trouvée.
    `GET /profils` → `404`.
+9. **Passeport sans chiffre** : 5 « Merci » reçus → `GET /profil?pseudo=` rend `aide:true` et aucune clé `mercis` ; aucun
+   « Merci » → `aide:false`.
 
 ### Lot (c) : « Qui y va ? » et demandes à double accord — `tests/ob-api-qui-y-va.test.mjs`
 
