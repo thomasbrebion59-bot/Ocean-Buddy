@@ -16,12 +16,14 @@
   'use strict';
   const {isObj,entier}=C;
   const TEXTE_MAX=500,TEXTE_MIN=3,PAGE=10,PAGE_MAX=20,PRECISION_MAX=300,PAR_JOUR=5,EN_ATTENTE_MAX=10;
+  /* Motif « illegal » (RETOURS-CONTRAT.md § 12) : compte, explication de 10 à 1 000 caractères, case de bonne foi. */
+  const EXPLICATION_MIN=10,EXPLICATION_MAX=1000;
   const TYPES=['info','commentaire'];
   const RUBRIQUES=['acces','parking','dangers','periode','materiel','sur_place','niveau','autre'];
   const NATURES=['ajout','correction'];
   const ORIGINES=['jy_etais','local','pro','lu'];
   const ETATS=['attente','visible','masque','refuse'];
-  const MOTIFS=['danger','faux','insulte','perso','pub','autre'];
+  const MOTIFS=['danger','faux','insulte','perso','pub','illegal','autre'];
 
   /* ---------- textes (le français est la clé de window.obT) ---------- */
   const L={
@@ -81,7 +83,18 @@
     'motif.delai':'Pas relu à temps. Tu peux le proposer à nouveau.',
     'motif.refuse':'Refusé à la relecture.',
     'signal.danger':'Conseil dangereux','signal.faux':'Faux ou trompeur','signal.insulte':'Insulte ou harcèlement',
-    'signal.perso':'Donnée personnelle','signal.pub':'Pub ou spam','signal.autre':'Autre'
+    'signal.perso':'Donnée personnelle','signal.pub':'Pub ou spam','signal.illegal':'Contenu illégal','signal.autre':'Autre',
+    /* Signaler un contenu illégal (DSA art. 16) */
+    illegalIntro:'Dis-nous quelle loi ce contenu enfreint, selon toi, et pourquoi. L’équipe l’examine et te répond.',
+    illegalExplication:'Ton explication',
+    illegalPlaceholder:'Ce qui est illégal dans ce contenu, et pourquoi',
+    illegalBonneFoi:'Je signale de bonne foi : ce que j’écris est exact et complet, à ma connaissance.',
+    illegalCompte:'Pour signaler un contenu illégal, connecte ton compte : l’équipe doit pouvoir te répondre.',
+    illegalCourt:'Explique en 10 caractères au moins.',
+    illegalLong:'1 000 caractères au plus.',
+    illegalCoche:'Coche cette case pour envoyer.',
+    signalSuivi:'Merci, on regarde. Tu suivras la suite dans « Mes signalements ».',
+    mesDecisions:'Voir mes décisions'
   };
   const MESSAGES={
     propre_apport:'C’est ton propre ajout.',
@@ -91,7 +104,12 @@
     spot_ferme:'Les ajouts sont fermés sur ce spot.',
     spot_inconnu:'Ce spot n’est pas dans le catalogue.',
     pseudo_requis:'Pour signer, choisis d’abord un pseudo.',
-    introuvable:'Cet ajout n’est plus disponible.'
+    introuvable:'Cet ajout n’est plus disponible.',
+    compte_restreint:'Ton compte ne peut plus publier. Tu trouveras pourquoi dans « Mes décisions ».',
+    compte_requis:'Pour signaler un contenu illégal, connecte ton compte : l’équipe doit pouvoir te répondre.',
+    explication_requise:'Explique en 10 caractères au moins.',
+    explication_trop_longue:'1 000 caractères au plus.',
+    bonne_foi_requise:'Coche cette case pour envoyer.'
   };
   const FERMES=['apports_fermes'],PLEINS=['apports_pleins','file_pleine'];
 
@@ -171,10 +189,29 @@
   }
   const corpsRetirer=id=>C.idValide('c',id)?{ok:true,corps:{id}}:{ok:false,erreur:'champ_invalide'};
   function corpsMerci(apport,merci){return C.idValide('c',apport)?{ok:true,corps:{apport,merci:merci===true}}:{ok:false,erreur:'champ_invalide'};}
-  function corpsSignalement(apport,motif,precision){
+  /* illegal : {explication, bonneFoi} pour le motif « illegal » (sinon ignoré). Erreurs avant l'envoi :
+     explication_requise (moins de 10 caractères), explication_trop_longue (plus de 1 000), bonne_foi_requise (case non cochée). */
+  function corpsSignalement(apport,motif,precision,illegal){
     if(!C.idValide('c',apport)||!MOTIFS.includes(motif))return {ok:false,erreur:'champ_invalide'};
     const p=C.nettoyer(precision).slice(0,PRECISION_MAX);
-    return {ok:true,corps:p?{apport,motif,precision:p}:{apport,motif}};
+    const corps=p?{apport,motif,precision:p}:{apport,motif};
+    if(motif!=='illegal')return {ok:true,corps};
+    const x=isObj(illegal)?illegal:{};
+    /* Retours à la ligne gardés (le serveur ne serre que les espaces) ; longueur comptée comme le serveur, en caractères. */
+    const e=typeof x.explication==='string'?x.explication.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ').replace(/[ \t]+/g,' ').trim():'';
+    const n=C.longueur(e),erreurs={};
+    if(n<EXPLICATION_MIN)erreurs.explication='explication_requise';else if(n>EXPLICATION_MAX)erreurs.explication='explication_trop_longue';
+    if(x.bonneFoi!==true)erreurs.bonneFoi='bonne_foi_requise';
+    if(Object.keys(erreurs).length)return {ok:false,erreur:'illegal',erreurs};
+    /* L'explication remplace la précision (une seule zone de texte à l'écran). */
+    return {ok:true,corps:{apport,motif,explication:e,bonneFoi:true}};
+  }
+  /* Réponse 202 de POST /apports/signaler : l'accusé de réception (avec un compte seulement), ou null. */
+  function lireAccuse(d){
+    if(!isObj(d)||d.ok!==true||!isObj(d.accuse))return null;
+    const a=d.accuse;
+    if(typeof a.id!=='string'||!/^s_[0-9a-f]{16,40}$/.test(a.id)||!['en_examen','decide'].includes(a.etat))return null;
+    return {id:a.id,etat:a.etat};
   }
   const corpsMasquerAuteur=apport=>C.idValide('c',apport)?{ok:true,corps:{apport}}:{ok:false,erreur:'champ_invalide'};
   /* Réponse de POST /apports : {id, etat}. Un nouvel apport naît toujours « attente » ; le renvoi d'un apport
@@ -238,9 +275,9 @@
   const libelle=(cle,o)=>Object.hasOwn(L,cle)?C.traducteur(o)(L[cle]):cle;
   const textes=()=>[...new Set([...Object.values(L),...Object.values(MESSAGES)])];
 
-  return {TEXTE_MAX,TEXTE_MIN,PAGE,PAGE_MAX,PAR_JOUR,EN_ATTENTE_MAX,TYPES,RUBRIQUES,NATURES,ORIGINES,ETATS,MOTIFS,MESSAGES,TEXTES:L,
+  return {TEXTE_MAX,TEXTE_MIN,PAGE,PAGE_MAX,PAR_JOUR,EN_ATTENTE_MAX,TYPES,RUBRIQUES,NATURES,ORIGINES,ETATS,MOTIFS,MESSAGES,TEXTES:L,EXPLICATION_MIN,EXPLICATION_MAX,
     nouvelId:rb=>C.nouvelId('c',rb),
     lireEtat,lireListe,ajouterPage,lireMiens,apportPublic,etatAffiche,
-    corpsApport,corpsRetirer,corpsMerci,corpsSignalement,corpsMasquerAuteur,lireEnvoi,appliquerMerci,sansApport,
+    corpsApport,corpsRetirer,corpsMerci,corpsSignalement,lireAccuse,corpsMasquerAuteur,lireEnvoi,appliquerMerci,sansApport,
     issue,vue,formulaire,jourEcrit,libelle,textes};
 });

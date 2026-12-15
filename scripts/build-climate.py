@@ -13,13 +13,25 @@ Sources (toutes ouvertes, sans compte) réunies par scripts/fetch-climate.py dan
 Le fichier produit est une NORMALE : la moyenne de plusieurs années, jamais une prévision.
 
   python3 scripts/build-climate.py <dossier de cache>
+      Tout le catalogue (il faut le cache de tous les spots).
+
+  python3 scripts/build-climate.py <dossier de cache> --only <liste> --merge
+      Un lot : calcule seulement les spots de la liste et les ajoute à data/climate.json et aux vues générées.
+      Les fiches déjà présentes ne sont jamais recalculées ni réécrites (octets vérifiés) ; --replace le permet
+      pour les seuls identifiants de la liste. Sans cache NASA POWER pour un spot de la liste, rien n'est écrit.
+
+  python3 scripts/build-climate.py <dossier de cache> --only <liste> --out <fichier.json>
+      Calcule les spots de la liste dans un fichier à part, sans toucher au dépôt (contrôle, comparaison).
+
+<liste> : fichier .json d'identifiants ou d'objets {"id","lat","lon","waterType"}, lot .cjs, « manquants:climate », « edition:<édition> »
+ou « id1,id2 » (voir scripts/lot_outils.py).
 """
-import calendar, csv, glob, hashlib, json, math, os, re, sys
+import argparse, calendar, csv, glob, hashlib, json, math, os, re, sys
 from collections import defaultdict
 from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = sys.argv[1] if len(sys.argv) > 1 else None
+CACHE = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else None
 if not CACHE:
     sys.exit(__doc__)
 
@@ -288,51 +300,55 @@ def era5_waves(sid):
 
 
 # ---------------------------------------------------------------- Assemblage
-def main():
-    series, spot_cell = load_ww3()
-    out = {}
-    miss = defaultdict(int)
-    for s in catalog:
-        sid = s['id']
-        lat, lon = s['coords']['lat'], s['coords']['lon']
-        rec = {}
-        air = air_climate(sid, lat)
-        if air:
-            rec['air'] = air
+META = {
+    'edition': '2026-10',
+    'sources': {
+        'air': 'NASA POWER (MERRA-2, CERES), journalier 2010-2024',
+        'sea': 'NOAA OISST v2.1, normales 1991-2020',
+        'ww3': 'NOAA WaveWatch III global (PacIOOS), 2017-2025',
+        'era5': 'ERA5 vagues (Copernicus/ECMWF via Open-Meteo)',
+    },
+}
+
+
+def dumps(x):
+    return json.dumps(x, ensure_ascii=False, separators=(',', ':'))
+
+
+def spot_record(sid, lat, lon, water, series, spot_cell, miss):
+    """Le climat d'un spot : air (tous), mer et vagues (spots « sea »)."""
+    rec = {}
+    air = air_climate(sid, lat)
+    if air:
+        rec['air'] = air
+    else:
+        miss['air'] += 1
+    if water == 'sea':
+        sea, dist = sea_temp(lat, lon)
+        if sea:
+            rec['sea'] = sea
+            rec['seaKm'] = dist
         else:
-            miss['air'] += 1
-        if s.get('waterType') == 'sea':
-            sea, dist = sea_temp(lat, lon)
-            if sea:
-                rec['sea'] = sea
-                rec['seaKm'] = dist
-            else:
-                miss['sea'] += 1
-            w = None
-            if sid in spot_cell and series.get(spot_cell[sid]):
-                w = wave_stats(series[spot_cell[sid]], 'ww3', [2017, 2025])
-            if not w:
-                w = era5_waves(sid)
-            if w:
-                rec['wave'] = w
-            else:
-                miss['wave'] += 1
-        if rec:
-            out[sid] = rec
-    meta = {
-        'edition': '2026-10',
-        'sources': {
-            'air': 'NASA POWER (MERRA-2, CERES), journalier 2010-2024',
-            'sea': 'NOAA OISST v2.1, normales 1991-2020',
-            'ww3': 'NOAA WaveWatch III global (PacIOOS), 2017-2025',
-            'era5': 'ERA5 vagues (Copernicus/ECMWF via Open-Meteo)',
-        },
-    }
-    data = {'meta': meta, 'spots': out}
+            miss['sea'] += 1
+        w = None
+        if sid in spot_cell and series.get(spot_cell[sid]):
+            w = wave_stats(series[spot_cell[sid]], 'ww3', [2017, 2025])
+        if not w:
+            w = era5_waves(sid)
+        if w:
+            rec['wave'] = w
+        else:
+            miss['wave'] += 1
+    return rec
+
+
+def write_outputs(data):
+    """data/climate.json, les deux vues navigateur et leurs empreintes dans spot-data.js."""
+    out = data['spots']
     with open(os.path.join(ROOT, 'data', 'climate.json'), 'w') as f:
-        json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+        f.write(dumps(data))
     # Vue navigateur compacte, chargée à la demande
-    body = '/* Généré depuis data/climate.json par scripts/build-climate.py. Ne pas modifier à la main. */\nwindow.OCEAN_CLIMATE=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    body = '/* Généré depuis data/climate.json par scripts/build-climate.py. Ne pas modifier à la main. */\nwindow.OCEAN_CLIMATE=' + dumps(data) + ';\n'
     os.makedirs(os.path.join(ROOT, 'assets', 'data'), exist_ok=True)
     with open(os.path.join(ROOT, 'assets', 'data', 'spot-climate.js'), 'w') as f:
         f.write(body)
@@ -356,8 +372,93 @@ def main():
         code2 = re.sub(r"assets/data/spot-climate-lite\.js\?v=[0-9a-f]+", 'assets/data/spot-climate-lite.js?v=' + hl, code2)
         if code2 != code:
             open(js, 'w').write(code2)
-    print(f"data/climate.json : {len(out)} spots ; manquants {dict(miss)} ; vue {len(body)//1024} Ko (v={h}) ; légère {len(lite_body)//1024} Ko")
+    return f"vue {len(body)//1024} Ko (v={h}) ; légère {len(lite_body)//1024} Ko"
+
+
+def main():
+    series, spot_cell = load_ww3()
+    out = {}
+    miss = defaultdict(int)
+    for s in catalog:
+        rec = spot_record(s['id'], s['coords']['lat'], s['coords']['lon'], s.get('waterType'), series, spot_cell, miss)
+        if rec:
+            out[s['id']] = rec
+    views = write_outputs({'meta': META, 'spots': out})
+    print(f"data/climate.json : {len(out)} spots ; manquants {dict(miss)} ; {views}")
+
+
+def main_only(args):
+    """Un lot : seulement les spots de la liste, écrits à part (--out) ou ajoutés à l'existant (--merge)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from lot_outils import resolve_spots
+    spots = resolve_spots(args.only, catalog)
+    path = os.path.join(ROOT, 'data', 'climate.json')
+    old_text = open(path).read()
+    old = json.loads(old_text)
+    if args.merge and dumps(old) != old_text:
+        sys.exit("data/climate.json n'est pas dans la forme écrite par ce script : fusion refusée (les autres fiches changeraient).")
+    todo, kept = [], []
+    for s in spots:
+        if args.merge and s['id'] in old['spots'] and not args.replace:
+            kept.append(s['id'])
+        else:
+            todo.append(s)
+    series, spot_cell = load_ww3()
+    miss, new, problems = defaultdict(int), {}, []
+    for s in todo:
+        rec = spot_record(s['id'], s['lat'], s['lon'], s['waterType'], series, spot_cell, miss)
+        if not s['inCatalog']:
+            problems.append(f"{s['id']} : absent de data/catalog.json (lancer d'abord scripts/add-spots.cjs)")
+        if 'air' not in rec:
+            problems.append(f"{s['id']} : pas de cache NASA POWER (power/{s['id']}.json)")
+        if s['waterType'] == 'sea' and 'sea' not in rec:
+            problems.append(f"{s['id']} : pas de température de mer")
+        if s['waterType'] == 'sea' and s['id'] in spot_cell and not series.get(spot_cell[s['id']]):
+            problems.append(f"{s['id']} : maille WaveWatch III prévue dans ww3_plan.json mais sa boîte n'est pas dans le cache (téléchargement interrompu ?)")
+        new[s['id']] = rec
+        w = rec.get('wave')
+        print(f"  {s['id']} ({s['waterType']}) : air {'oui' if 'air' in rec else 'NON'}"
+              + (f", mer à {rec.get('seaKm')} km, vagues {w['src'] + ' ' + str(w['yrs']) if w else 'aucune'}" if s['waterType'] == 'sea' else ''))
+    if kept:
+        print(f"Déjà dans data/climate.json, laissés tels quels : {', '.join(kept)}")
+    if args.out:
+        with open(args.out, 'w') as f:
+            f.write(dumps({'meta': META, 'spots': new}))
+        print(f"{args.out} : {len(new)} spots ; manquants {dict(miss)}")
+        return
+    if problems:
+        sys.exit('Fusion refusée, rien n\'est écrit :\n  ' + '\n  '.join(problems) + '\nLancer d\'abord scripts/fetch-climate.py pour ces spots.')
+    if not new:
+        print('Rien à ajouter.')
+        return
+    # fiches existantes dans leur ordre, nouvelles fiches à la suite (l'ordre du catalogue pour un lot ajouté en fin)
+    merged = dict(old['spots'])
+    merged.update(new)
+    data = {'meta': old['meta'], 'spots': merged}
+    text = dumps(data)
+    touched = set(new)
+    for sid, rec in old['spots'].items():
+        if sid not in touched and dumps(merged[sid]) != dumps(rec):
+            sys.exit(f'Contrôle : la fiche {sid} aurait changé. Rien n\'est écrit.')
+    if not (touched & set(old['spots'])) and not text.startswith(old_text[:-2]):
+        sys.exit('Contrôle : le début du fichier aurait changé. Rien n\'est écrit.')
+    views = write_outputs(data)
+    print(f"data/climate.json : {len(old['spots'])} → {len(merged)} spots ({len(new)} de la liste, dont {len(touched & set(old['spots']))} remplacés) ; manquants {dict(miss)} ; {views}")
 
 
 if __name__ == '__main__':
-    main()
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument('cache')
+    ap.add_argument('--only')
+    ap.add_argument('--merge', action='store_true')
+    ap.add_argument('--out')
+    ap.add_argument('--replace', action='store_true')
+    args = ap.parse_args()
+    if args.only is None:
+        if args.merge or args.out or args.replace:
+            sys.exit('--merge, --out et --replace demandent --only <liste>.')
+        main()
+    elif bool(args.merge) == bool(args.out):
+        sys.exit('Avec --only, choisir --merge (ajoute à data/climate.json) ou --out <fichier> (écrit à part).')
+    else:
+        main_only(args)

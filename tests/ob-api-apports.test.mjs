@@ -36,6 +36,38 @@ test('fermé par défaut : sans APPORTS_OUVERTS="1" (ou sans RETOURS_OUVERTS="1"
   assert.match(readFileSync(new URL('../server/ob-api/wrangler.essai.toml', import.meta.url), 'utf8'), /^APPORTS_OUVERTS = "0"$/m);
 });
 
+test('profil public : utilisable dès que les apports sont ouverts (sans tribus), jamais quand tout est fermé', async () => {
+  const w = createWorker();
+  const PROFIL = { regles: '2026-12', age15: true, pseudo: 'Nina_essai', activites: ['surf'], niveau: 'debutant' };
+  // Apports ouverts, tribus fermées : le profil se crée, puis l'apport passe.
+  const env = devEnv({ RETOURS_OUVERTS: '1', APPORTS_OUVERTS: '1' });
+  const nina = await membre(w, env, 'nina@example.com', { profil: false });
+  const avant = await nina.call('GET', '/api/v1/profil/moi');
+  assert.deepEqual([avant.status, avant.data.ouvert, avant.data.profil, avant.data.aJour, avant.data.regles, avant.data.ageMin], [200, true, null, false, '2026-12', 15]);
+  assert.deepEqual((await proposer(nina)).data, { error: 'profil_requis' });
+  assert.deepEqual((await nina.call('PUT', '/api/v1/profil/moi', { ...PROFIL, age15: undefined })).data, { error: 'age_requis' });
+  assert.deepEqual((await nina.call('PUT', '/api/v1/profil/moi', { ...PROFIL, regles: undefined })).data, { error: 'regles_requises' });
+  assert.deepEqual((await nina.call('PUT', '/api/v1/profil/moi', { ...PROFIL, pseudo: 'a b' })).data, { error: 'pseudo_refuse', raison: 'format' });
+  const p = await nina.call('PUT', '/api/v1/profil/moi', PROFIL);
+  assert.deepEqual([p.status, p.data.aJour, p.data.profil.pseudo, p.data.profil.activites, p.data.profil.niveau], [200, true, 'Nina_essai', ['surf'], 'debutant']);
+  assert.equal((await proposer(nina)).status, 201);
+  // Le même pseudo pour un autre compte : 409 pseudo_pris.
+  const lou = await membre(w, env, 'lou@example.com', { profil: false });
+  assert.deepEqual((await lou.call('PUT', '/api/v1/profil/moi', { ...PROFIL, pseudo: 'nina_ESSAI' })).data, { error: 'pseudo_pris' });
+  // APPORTS_OUVERTS="1" seul (retours fermés) : les apports restent fermés (ils demandent aussi RETOURS_OUVERTS), le profil aussi.
+  // Tout fermé : aucune écriture du profil. La lecture de son propre profil reste possible (ouvert:false), jamais l'écriture.
+  for (const extra of [{ APPORTS_OUVERTS: '1' }, {}]) {
+    const e = devEnv({ RETOURS_OUVERTS: '0', ...extra });
+    const d = await membre(w, e, 'zoe@example.com', { profil: false });
+    const put = await d.call('PUT', '/api/v1/profil/moi', PROFIL);
+    assert.deepEqual([put.status, put.data.error], [503, 'retours_fermes'], JSON.stringify(extra));
+    assert.equal((await proposer(d)).status, 503);
+    const moi = await d.call('GET', '/api/v1/profil/moi');
+    assert.deepEqual([moi.status, moi.data.ouvert, moi.data.profil], [200, false, null]);
+    assert.equal(compter(e, 'profils_publics'), 0);
+  }
+});
+
 test('proposer : compte et profil exigés ; champs fermés ; filtre des textes ; renvoi sans doublon', async () => {
   const w = createWorker(), env = await ouvert();
   const anon = device(w, env, { ip: '203.0.113.40' });
@@ -402,4 +434,63 @@ test('tâche de nuit : les signalements traités d’un apport resté en ligne s
   await w.scheduled({}, env);
   assert.equal(compter(env, 'signalements_contenus', "cible_type = 'apport'"), 0);
   assert.equal(compter(env, 'apports_spots', "etat = 'visible'"), 1);
+});
+
+test('motif « illegal » sur un apport : exactement comme RETOURS-CONTRAT.md § 12 (compte, explication, bonne foi, réouverture, « Mes signalements »)', async () => {
+  const w = createWorker(), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com');
+  const ILLEGAL = { motif: 'illegal', explication: 'Ce texte donne le code d’accès d’une propriété privée fermée au public.', bonneFoi: true };
+  const a = (await proposer(lea, { rubrique: 'acces' })).data.id;
+  assert.equal((await decider(owner, 'publier_apport', a)).status, 200);
+  const sig = (d, extra) => d.call('POST', '/api/v1/apports/signaler', { apport: a, ...extra });
+  // Compte obligatoire ; explication de 10 à 1 000 caractères ; bonne foi = true exactement. Rien n'est enregistré avant.
+  const anon = device(w, env, { ip: '203.0.113.47' });
+  assert.deepEqual([(await sig(anon, ILLEGAL)).status, (await sig(anon, ILLEGAL)).data], [401, { error: 'compte_requis' }]);
+  assert.deepEqual((await sig(tom, { motif: 'illegal', bonneFoi: true })).data, { error: 'explication_requise' });
+  assert.deepEqual((await sig(tom, { motif: 'illegal', explication: 'court', bonneFoi: true })).data, { error: 'explication_requise' });
+  assert.deepEqual((await sig(tom, { motif: 'illegal', explication: '          x', bonneFoi: true })).data, { error: 'explication_requise' });
+  assert.deepEqual((await sig(tom, { motif: 'illegal', explication: 'x'.repeat(1001), bonneFoi: true })).data, { error: 'explication_trop_longue' });
+  assert.equal((await sig(tom, { motif: 'illegal', explication: 'é'.repeat(1000), bonneFoi: true, apport: nid('c') })).status, 404, '1 000 caractères passent (apport inconnu ici)');
+  assert.deepEqual((await sig(tom, { ...ILLEGAL, bonneFoi: 'oui' })).data, { error: 'bonne_foi_requise' });
+  assert.deepEqual((await sig(tom, { ...ILLEGAL, bonneFoi: undefined })).data, { error: 'bonne_foi_requise' });
+  assert.equal(compter(env, 'signalements_contenus', "cible_type = 'apport'"), 0, 'rien enregistré avant que tout soit valide');
+  // Un premier signalement ordinaire, puis « illegal » par la même personne : la ligne devient « illegal », rouverte, même suivi.
+  const s1 = (await sig(tom, { motif: 'faux' })).data.accuse;
+  const s2 = (await sig(tom, ILLEGAL)).data.accuse;
+  assert.deepEqual([s2.id, s2.motif, s2.etat, s2.cible], [s1.id, 'illegal', 'en_examen', { type: 'apport', id: a }]);
+  const row = () => ({ ...env.DB.raw.prepare("SELECT motif, explication, bonne_foi_le > 0 AS bf, ouvert, avec_compte FROM signalements_contenus WHERE cible_type = 'apport' AND cible_id = ?").get(a) });
+  assert.deepEqual(row(), { motif: 'illegal', explication: ILLEGAL.explication, bf: 1, ouvert: 1, avec_compte: 1 });
+  assert.equal(compter(env, 'signalements_contenus', "cible_type = 'apport'"), 1);
+  // « Mes signalements » : visible tout de suite, en examen ; jamais le nom de l'auteur.
+  let suivi = (await tom.call('GET', '/api/v1/signalements')).data.signalements;
+  assert.deepEqual(suivi.map((x) => [x.cible.type, x.cible.id, x.motif, x.etat, x.decision]), [['apport', a, 'illegal', 'en_examen', null]]);
+  // Classé (maintenu), puis signalé de nouveau pour « illegal » : rouvert, le suivi repasse en examen. Un autre motif refait est ignoré.
+  assert.equal((await decider(owner, 'classer_signalements', a)).status, 200);
+  assert.equal((await tom.call('GET', '/api/v1/signalements')).data.signalements[0].decision, 'maintenu');
+  assert.equal((await sig(tom, { motif: 'pub' })).data.accuse.etat, 'decide');
+  assert.equal(row().ouvert, 0);
+  const s3 = (await sig(tom, ILLEGAL)).data.accuse;
+  assert.deepEqual([s3.id, s3.etat], [s1.id, 'en_examen']);
+  assert.equal(row().ouvert, 1);
+  assert.equal(compter(env, 'signalements_suivi'), 1);
+  // Le fondateur voit l'apport signalé ; « illegal » exige les faits ; l'auteur reçoit l'exposé (règle : la loi), le signaleur la décision.
+  assert.ok((await owner.call('GET', '/api/v1/moderation')).data.apports.some((x) => x.id === a && x.signale === 1));
+  assert.deepEqual((await decider(owner, 'masquer', a, { motif: 'illegal' })).data, { error: 'faits_requis' });
+  assert.equal((await decider(owner, 'masquer', a, { motif: 'illegal', faits: 'Le texte publie un code d’accès privé (article 323-1 du Code pénal).' })).status, 200);
+  suivi = (await tom.call('GET', '/api/v1/signalements')).data.signalements;
+  assert.deepEqual([suivi[0].decision, suivi[0].expose.regle.source], ['retire', 'loi']);
+  assert.ok(!JSON.stringify(suivi).includes('lea@example.com') && !JSON.stringify(suivi).includes(await subDe('lea@example.com')));
+  const d = (await lea.call('GET', '/api/v1/decisions')).data.decisions.find((x) => x.cible.id === a && x.decision === 'masquage');
+  assert.deepEqual([d.motif, d.expose.regle.source, d.expose.faits], ['illegal', 'loi', 'Le texte publie un code d’accès privé (article 323-1 du Code pénal).']);
+  // Chacun ne lit que les siens : l'auteur n'a aucun signalement, le signaleur aucune décision.
+  assert.deepEqual((await lea.call('GET', '/api/v1/signalements')).data.signalements, []);
+  assert.deepEqual((await tom.call('GET', '/api/v1/decisions')).data, { decisions: [], nonLues: 0 });
+  // Marquer comme lu : seulement ses propres exposés.
+  const nl = (await lea.call('GET', '/api/v1/decisions')).data.nonLues;
+  assert.ok(nl >= 1);
+  assert.deepEqual((await tom.call('POST', '/api/v1/decisions/lues', { ids: [d.id] })).data, { ok: true, nonLues: 0 });
+  assert.equal((await lea.call('GET', '/api/v1/decisions')).data.nonLues, nl, 'un autre compte ne marque rien');
+  assert.deepEqual((await lea.call('POST', '/api/v1/decisions/lues', { ids: [d.id] })).data, { ok: true, nonLues: nl - 1 });
+  assert.deepEqual((await lea.call('POST', '/api/v1/decisions/lues', { tous: true })).data, { ok: true, nonLues: 0 });
+  assert.equal((await lea.call('POST', '/api/v1/decisions/lues', { ids: ['x'] })).status, 400);
 });

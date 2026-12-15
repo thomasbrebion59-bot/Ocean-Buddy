@@ -23,6 +23,100 @@ test('entités : spots par leur nom, une partie du nom, un alias, sans accent, a
   for (const [q, id] of cases) assert.deepEqual(U(q).spots, [id], q);
 });
 
+test('entités : les fiches du lot du 14 décembre dont le nom n’est fait que de mots courants répondent à leur nom entier', () => {
+  const g = guide(), U = q => g.understand(q);
+  const cases = [['anses d arlet', 'ansesdarlet'], ['les Anses-d’Arlet en février', 'ansesdarlet'], ['anse michel', 'ansemichel'], ['tugboat curacao', 'tugboatcur'], ['aydincik', 'aydincik_gokceada'],
+    ['coral bay peyia', 'coralbay_peyia'], ['coral bay', 'coralbay'], ['on va à Porto Santo en juin', 'portosanto'], ['vela plaza', 'baskavelaplaza'], ['playa la entrega', 'playalaentrega'],
+    ['isla blanca', 'islablanca'], ['playa del amor', 'playadelamor'], ['surfers beach eleuthera', 'surfersbeach'], ['stocking island', 'stockingisland'], ['anse la raie', 'anselaraie'],
+    ['sainte anne marine', 'steannemarine'], ['anse royale', 'anseroyale'], ['plage de levanto', 'spiaggialevanto'], ['spiaggia di levanto', 'spiaggialevanto']];
+  for (const [q, id] of cases) { assert.ok(spot(id), 'fiche absente : ' + id); assert.deepEqual(U(q).spots, [id], q); }
+  /* Les mots courants de ces noms ne désignent toujours rien, et « levanto » seul ne capte pas le vent de Tarifa. */
+  assert.deepEqual(U('le levante souffle fort à Tarifa').spots, ['tarifa']);
+  for (const q of ['no se levanta el viento', 'une plage blanche sur une île', 'un amour de plage', 'la plage royale']) assert.deepEqual(U(q).spots, [], q);
+});
+
+test('entités : chaque fiche du catalogue répond à son nom ; les noms qui sont aussi une description répondent avec leur lieu', () => {
+  const g = guide(), short = n => String(n).split(' — ')[0].replace(/\s*\(.*\)\s*$/, '').trim();
+  const found = (q, id) => { const u = g.understand(q); return u.spots.includes(id) || u.places.some(p => p.ids.includes(id)); };
+  /* Noms laissés exprès sans alias nu (« une grande plage », « a sandy beach », « la ventana de viento », « me corté con la concha »),
+     avec la façon de les demander. Une nouvelle fiche que Poulpy ne reconnaît pas : un alias dans SPOT_NAMES (poulpy-brain.js), ou,
+     si son nom est aussi une description, une ligne ici avec un nom précis qui marche. */
+  const GENERIC = { capbreton: 'la piste capbreton', restaurants: 'restaurants namotu', playagrande: 'playa grande guanacaste', oceanbeachsf: 'ocean beach san francisco',
+    laconcha: 'playa de la concha', comino: 'blue lagoon comino', bluelagoon_akamas: 'blue lagoon akamas', salkite: 'kite beach sal', dubaikite: 'kite beach dubai',
+    laventana: 'la ventana baja', cotesauvage: 'côte sauvage de la coubre', grandeanse_deshaies: 'grande anse de deshaies', goldenbeach_paros: 'golden beach paros',
+    longbeach_kom: 'long beach kommetjie', eilat: 'coral beach eilat', covelong: 'covelong', greenisland: 'green island', ilhadomel: 'ilha do mel', tunnels: 'tunnels beach',
+    sandybeach: 'sandy beach oahu', saintgilles: 'saint-gilles-croix-de-vie', dunes: 'brétignolles-sur-mer', corralejo: 'grandes playas de corralejo',
+    tugboatcur: 'tugboat curacao', coralbay_peyia: 'coral bay peyia', surfersbeach: 'surfers beach eleuthera' };
+  const missed = D.spots.filter(s => !GENERIC[s.id] && !found(short(s.name), s.id)).map(s => s.id + ' (' + short(s.name) + ')');
+  assert.equal(missed.join(', '), '', 'fiches que Poulpy ne reconnaît pas par leur nom');
+  for (const [id, q] of Object.entries(GENERIC)) { assert.ok(spot(id), 'fiche absente : ' + id); assert.ok(found(q, id), id + ' : « ' + q + ' »'); }
+  /* Quelques noms connus, seuls ou dans une phrase, et la fin d’un nom (« Sugiton », « Porto Moniz »). */
+  const U = q => g.understand(q).spots;
+  for (const [q, id] of [['Anchor Point', 'anchorpoint'], ['c’est comment Saint-Malo ?', 'saintmalo'], ['surf à Santa Teresa en mars', 'santateresa'], ['desert point', 'desertpoint'],
+    ['Peʻahi', 'jaws'], ['peahi', 'jaws'], ['hollow trees', 'mentawai'], ['lake garda', 'gardalake'], ['lago di como', 'como'], ['sugiton', 'calanques'], ['Porto Moniz', 'portomoniz'],
+    ['Çıralı', 'cirali'], ['Aydıncık', 'aydincik_gokceada'], ['M’diq', 'mdiq'], ['Canoe Lake', 'algonquin'], ['kayak à Canoe Lake', 'algonquin'], ['diamond rock', 'diamant']]) assert.deepEqual(U(q), [id], q);
+  /* Un nom fait d’un mot de sport nomme le spot sans dire le sport voulu ; le sport dit à côté reste entendu. */
+  assert.equal(g.understand('Canoe Lake').act, null); assert.equal(g.understand('kayak à Canoe Lake').act, 'kayak'); assert.equal(g.understand('un lac pour le canoë').act, 'kayak');
+  /* Les descriptions et les expressions courantes ne désignent toujours aucun spot. */
+  for (const q of ['une grande plage de sable pour les enfants', 'a sandy beach for kids', 'la ventana de viento de mañana', 'me corté con la concha', 'a long beach walk at sunset',
+    'la côte sauvage bretonne', 'on mange dans quels restaurants ?', 'los locos del surf', 'me pican los dos ojos', 'une petite terre perdue', 'des dunes et des pins'])
+    assert.deepEqual([g.understand(q).spots, g.understand(q).places.map(p => p.key)], [[], []], q);
+});
+
+test('entités : le nom d’une fiche n’est pas une question sur l’animal qu’il contient', () => {
+  const g = guide();
+  for (const [q, id] of [['Shark Island', 'khorfakkan'], ['Jellyfish Lake', 'jellyfishlake'], ['Stingray City', 'stingraycity'], ['Manta Scramble', 'ishigaki'], ['Conche des Baleines', 'conchebaleines'],
+    ['Coral Beach Eilat', 'eilat'], ['Tortuga Bay', 'tortugabay']]) {
+    const u = g.understand(q); assert.deepEqual([u.spots, u.intent, u.hz], [[id], null, null], q);
+    const a = guide().reply(q); assert.equal(a.intent, 'spot', q);
+  }
+  for (const [lang, q] of [['en', 'is Coral Bay Peyia good for snorkelling?'], ['fr', 'Coral Bay Peyia c’est bien pour le snorkeling ?']]) assert.equal(guide({ lang }).reply(q).intent, 'spot', q);
+  /* La question, elle, reste entendue : le danger demandé à côté du nom. */
+  assert.deepEqual([g.understand('il y a des requins à Shark Island ?').intent, g.understand('il y a des requins à Shark Island ?').hz.id], ['safety', 'shark']);
+  assert.equal(g.understand('des méduses à Jellyfish Lake ?').hz.id, 'jelly');
+});
+
+test('cartes : le sport demandé figure en premier sur la carte ; une seule carte se dit au singulier', () => {
+  const a = guide().reply('où faire du paddle en Bretagne ?');
+  assert.ok(a.cards.length >= 2, text(a).slice(0, 120));
+  for (const c of a.cards) { const tags = c.tags.filter(t => !/^(Débutant|Intermédiaire|Confirmé|Expert)/.test(t)); assert.equal(tags[0], 'Paddle', c.title + ' : ' + c.tags.join(', ')); assert.ok(tags.length <= 3); }
+  /* Sans sport demandé : l’ordre de la fiche. */
+  const s = spot('hossegor'), plain = guide().reply('parle-moi de Hossegor');
+  assert.equal(plain.cards[0].tags.filter(t => !/^(Débutant|Intermédiaire|Confirmé|Expert)/.test(t))[0], guide({ lang: 'fr' }).reply('parle-moi de Hossegor').cards[0].tags.filter(t => !/^(Débutant|Intermédiaire|Confirmé|Expert)/.test(t))[0]);
+  assert.ok(s);
+  for (const [lang, q, rx] of [['fr', 'un spot de kite pour débutant en Espagne', /Voilà le moins exigeant, au danger estimé le plus bas : son niveau se juge sur place\./],
+    ['en', 'kitesurfing spots for beginners in Spain', /Here is the least demanding one, with the lowest estimated danger: its level is judged on site\./],
+    ['es', '¿dónde hacer kitesurf en España para principiantes?', /Aquí tienes el menos exigente, con el peligro estimado más bajo: el nivel se juzga allí\./]]) {
+    const r = guide({ lang }).reply(q);
+    if (r.cards.length === 1 && r.total === 1) assert.match(text(r), rx, q); else assert.doesNotMatch(text(r), /le moins exigeant,|least demanding one,|el menos exigente,/, q);
+  }
+});
+
+test('faune : une envie ou une recherche d’animal cherche partout, même après avoir parlé d’un spot ; une question sur le lieu y reste', () => {
+  const after = (lang, first, q) => { const g = guide({ lang }); g.reply(first); return g.reply(q); };
+  /* Recherche : des fiches du monde entier, jamais « Raies manta, Hossegor : aucun spot ». */
+  for (const [lang, first, q, label] of [['fr', 'quelle combinaison à Hossegor en mars ?', 'plonger avec des tortues, c’est où ?', 'Tortues'], ['fr', 'quelle combinaison à Hossegor en mars ?', 'je veux voir des raies manta', 'Raies manta'],
+    ['fr', 'quelle combinaison à Hossegor en mars ?', 'j’aimerais nager avec des dauphins', 'Dauphins'], ['fr', 'quelle combinaison à Hossegor en mars ?', 'les meilleurs endroits pour les baleines', 'Baleines'],
+    ['en', 'wetsuit for Ericeira in May?', 'I want to see manta rays', 'Manta rays'], ['es', '¿qué neopreno para Mundaka en octubre?', 'bucear con tiburones ballena', 'Tiburones ballena'],
+    ['es', '¿qué neopreno para Mundaka en octubre?', 'quiero nadar con delfines', 'Delfines']]) {
+    const a = after(lang, first, q), t = text(a);
+    assert.ok(a.cards.length >= 3, q + ' : ' + t.slice(0, 120));
+    assert.ok(t.startsWith(label), q + ' : ' + t.slice(0, 80));
+    assert.doesNotMatch(t.split('\n')[0], /Hossegor|Ericeira|Mundaka/, q);
+    for (const c of a.cards) assert.ok(c.id && spot(c.id), q);
+  }
+  /* Question sur le lieu dont on parle : la réponse dit d’abord si l’animal y figure, puis ce que l’app sait de la faune du spot. */
+  const none = text(after('fr', 'quelle combinaison à Hossegor en mars ?', 'il y a des tortues ?'));
+  assert.match(none, /^Tortues : je n’en ai ni sur la fiche de Hossegor, ni dans sa zone\./);
+  const zone = after('fr', 'quelle combinaison à Hossegor en mars ?', 'on peut voir des dauphins ?');
+  assert.match(text(zone), /^Dauphins : la fiche de Hossegor n’en parle pas, mais sa zone en compte \(dauphin commun\)\./);
+  assert.ok(zone.chips.some(c => c.act && c.act.intent === 'where' && c.act.anywhere && c.act.animal && c.act.animal.pattern === 'dauphin'), 'une suggestion mène à la recherche partout');
+  for (const q of ['des tortues là-bas ?', 'tortues']) assert.match(text(after('fr', 'quelle combinaison à Hossegor en mars ?', q)), /^Tortues : je n’en ai ni sur la fiche de Hossegor/, q);
+  /* Sur une fiche qui en parle. */
+  const own = D.spots.find(s => /tortue/i.test(String(s.fauna || '')));
+  assert.match(text(after('fr', 'parle-moi de ' + own.name.split(' — ')[0], 'il y a des tortues ?')), /^Tortues : oui, la fiche de .+ en parle\./);
+});
+
 test('entités : un mot courant, un prénom ou un nom d’animal ne désigne jamais un spot', () => {
   const g = guide(), U = q => g.understand(q);
   for (const q of ['une belle plage pour nager', 'je pars avec Marie et Martin', 'un petit port tranquille', 'the best beach for kids', 'una playa bonita',
@@ -308,7 +402,8 @@ test('urgences : le numéro de countryEmergency pour chaque pays, et rien d’in
     }
   }
   assert.equal(withNumber + without, 118); assert.ok(without >= 6, 'pays sans numéro sûr : ' + without);
-  assert.match(text(guide().reply('numéro d’urgence au Maroc')), /Les sources officielles se contredisent : demande le numéro sur place\./);
+  assert.match(text(guide().reply('numéro d’urgence au Nicaragua')), /Les sources officielles se contredisent : demande le numéro sur place\./);
+  assert.ok(text(guide().reply('numéro d’urgence au Maroc')).includes('150'), 'Maroc : 150 depuis le 15 déc. 2026');
   /* Sans pays : Poulpy le demande, il ne devine pas. */
   const a = guide().reply('urgence !');
   assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./);
@@ -464,12 +559,39 @@ test('réponses courtes : au plus trois cartes, trois boutons, quatre suggestion
   assert.doesNotMatch(a.text.join(''), /<(?!\/?b>)/, 'aucune autre balise que <b>');
 });
 
+test('mémoire : la jauge gardée suit les lignes de danger de la fiche, la normalisation gardée rend le même texte', () => {
+  const g = guide(), s = spot('hossegor'), keep = s.dangers;
+  const before = text(g.reply('c’est dangereux Hossegor ?'));
+  try {
+    /* De nouvelles lignes (les données du pays viennent d’arriver, ou la fiche a changé) : la jauge est recalculée. */
+    s.dangers = [['Courants', 'Baïnes mortelles, plusieurs noyades chaque été.']];
+    const hard = text(guide().reply('c’est dangereux Hossegor ?')), same = text(g.reply('c’est dangereux Hossegor ?'));
+    assert.match(hard, /danger estimé 4 sur 4/); assert.match(same, /danger estimé 4 sur 4/, 'le même guide voit les nouvelles lignes');
+    s.dangers = [['Fond', 'Quelques rochers.']];
+    assert.match(text(g.reply('c’est dangereux Hossegor ?')), /danger estimé 2 sur 4/);
+  } finally { s.dangers = keep; }
+  assert.equal(text(guide().reply('c’est dangereux Hossegor ?')), text(guide().reply('c’est dangereux Hossegor ?')));
+  assert.match(before, /Hossegor/);
+  /* Deux questions identiques, l’une après l’autre et dans deux guides : la même compréhension (les textes gardés ne se mélangent pas). */
+  for (const q of ['Où voir des tortues ?', 'plongée à Çıralı en août', 'L’île d’Yeu, c’est bien pour le kayak ?']) {
+    const a = guide().understand(q), b = guide().understand(q), c = g.understand(q);
+    assert.deepEqual([a.n, a.spots, a.intent, a.act], [b.n, b.spots, b.intent, b.act], q); assert.deepEqual([a.n, a.spots], [c.n, c.spots], q);
+  }
+});
+
 test('vitesse : une réponse en quelques millisecondes une fois les données lues', () => {
   const g = guide(); g.reply('surf en janvier');
   const qs = ['Où partir en février pour plonger ?', 'kite en août en Europe', 'Quand partir au Portugal ?', 'Où voir des tortues ?', 'un spot'];
-  const t0 = Date.now(); for (let i = 0; i < 4; i++) for (const q of qs) { g.needs(q); g.reply(q); }
-  const per = (Date.now() - t0) / 20;
-  assert.ok(per < 60, 'moyenne par réponse : ' + per.toFixed(1) + ' ms');
+  /* Le temps d’une réponse est rapporté à celui d’un travail étalon mesuré au même moment, et chaque mesure est la meilleure de dix
+     passes courtes : quand la machine est chargée (plusieurs suites de tests à la fois), le test ne rougit plus à tort. Mesuré le
+     14 décembre 2026 sous forte charge : rapport de 3 à 5 (10 à 14 ms par réponse) ; avant la mise en mémoire des noms de mois, des
+     textes normalisés et des jauges de danger, il dépassait 20. */
+  const ms = f => { const t = process.hrtime.bigint(); f(); return Number(process.hrtime.bigint() - t) / 1e6; };
+  const etalon = () => { let x = ''; for (let i = 0; i < 1500; i++) x = ('Récif de l’Étang-Salé n° ' + i).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + x.slice(0, 8); return x; };
+  const bestQ = qs.map(() => Infinity); let unit = Infinity;
+  for (let r = 0; r < 10; r++) { unit = Math.min(unit, ms(etalon)); qs.forEach((q, k) => { bestQ[k] = Math.min(bestQ[k], ms(() => { g.needs(q); g.reply(q); })); }); }
+  const per = bestQ.reduce((x, y) => x + y, 0) / qs.length;
+  assert.ok(per / unit < 12, 'une réponse coûte ' + (per / unit).toFixed(1) + ' fois le travail étalon (' + per.toFixed(1) + ' ms au mieux ; étalon ' + unit.toFixed(1) + ' ms)');
 });
 
 /* ================= Robustesse ================= */

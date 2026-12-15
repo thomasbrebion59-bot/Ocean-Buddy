@@ -157,7 +157,7 @@ const openStore=()=>{location.href=STORE_URL;};
  * ni écrits dans localStorage, les Préférences ou un journal. account-sync.js ne voit que {ok:true}. */
 const ACCOUNT_API=typeof __OB_ACCOUNT_API__==='string'?__OB_ACCOUNT_API__:SITE_BASE+'api/v1';
 const accountPlugin=native&&typeof Capacitor.isPluginAvailable==='function'&&Capacitor.isPluginAvailable('OceanAccount')?registerPlugin('OceanAccount'):null;
-const ACCOUNT_PATH=/^\/(?:health|me|consent|sync\/(?:pull|push)|account(?:\/export)?|auth\/(?:otp\/request|otp\/verify|refresh|logout)|apports(?:\/(?:etat|miens|retirer|merci|signaler))?|blocages)$/;
+const ACCOUNT_PATH=/^\/(?:health|me|consent|sync\/(?:pull|push)|account(?:\/export)?|auth\/(?:otp\/request|otp\/verify|refresh|logout)|apports(?:\/(?:etat|miens|retirer|merci|signaler))?|propositions(?:\/(?:etat|miennes|retirer))?|blocages|profil\/moi|decisions(?:\/lues)?|signalements)$/;
 /* Seule la lecture des apports d'un spot porte des paramètres : ?spot=…[&type=…][&apres=…][&n=…], valeurs simples. */
 const APPORTS_QUERY=/^(?:spot|type|apres|n)=[A-Za-z0-9_-]{1,80}(?:&(?:spot|type|apres|n)=[A-Za-z0-9_-]{1,80}){0,3}$/;
 function accountPathOk(path){
@@ -196,8 +196,9 @@ async function accountRequest(path,{method='GET',body}={}){
   if((path==='/auth/refresh'&&r.status===401)||path==='/auth/logout'||(path==='/account'&&method==='DELETE'&&ok))await forgetSession();
   if(!ok){
     const e=accountError(out&&typeof out.error==='string'?out.error:'http_'+r.status,r.status);
-    /* Raison d'un texte refusé (422) : un mot de la liste du serveur, pour dire à la personne quoi corriger. */
+    /* Raison d'un texte refusé (422) et champ visé : des mots de la liste du serveur, pour dire quoi corriger, et où. */
     if(out&&typeof out.raison==='string'&&/^[a-z_]{1,40}$/.test(out.raison))e.raison=out.raison;
+    if(out&&typeof out.champ==='string'&&/^[a-z_]{1,20}$/.test(out.champ))e.champ=out.champ;
     throw e;
   }
   return out;

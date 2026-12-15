@@ -1,12 +1,13 @@
 /* Carnet de destination : l’esprit du lieu, les incontournables autour du spot et la nuit la moins chère.
-   Les données détaillées (assets/data/spot-guides.js) ne se chargent qu’à l’ouverture d’une fiche,
-   du comparateur ou d’un voyage. Sans elles, les repères par pays prennent le relais. */
+   Les données détaillées ne se chargent qu’à la demande : pour une fiche, le seul lot du pays du spot
+   (assets/data/lots/, scripts/build-spot-shards.cjs) ; pour le comparateur, un voyage ou Poulpy, le carnet de tous
+   les spots (assets/data/spot-guides.js). Sans elles, les repères par pays prennent le relais. */
 (() => {
   'use strict';
   const M=window.SpotGuideModel;if(!M)return;
-  const DATA_URL='assets/data/spot-guides.js?v=b051d045f824';
-  const DATA_URL_EN='assets/data/spot-guides.en.js?v=a1690ab7f923';
-  const DATA_URL_ES='assets/data/spot-guides.es.js?v=a4123f481904';
+  const DATA_URL='assets/data/spot-guides.js?v=bf67cba34811';
+  const DATA_URL_EN='assets/data/spot-guides.en.js?v=df94e5b3fa89';
+  const DATA_URL_ES='assets/data/spot-guides.es.js?v=8f9da2dc670c';
   /* Culture locale sourcée, par zone (scripts/build-culture-zones.cjs) : chargée à l’ouverture d’une fiche, jamais au démarrage. */
   const ZONES_URL='assets/data/culture-zones.js?v=85a2b2a35343';
   /* Traductions des faits de culture locale (titre, texte, nom de zone) : une par langue, chargée avec la zone. */
@@ -63,6 +64,14 @@
   const KIND_LABEL={nature:'Nature',plage:'Plage',village:'Village',ville:'Ville',marche:'Marché',musee:'Musée',patrimoine:'Patrimoine',panorama:'Point de vue',rando:'Randonnée',ile:'Île',lac:'Lac'};
   const DIRS=['au nord','au nord-est','à l’est','au sud-est','au sud','au sud-ouest','à l’ouest','au nord-ouest'];
   let data=null,loading=null,current=null,section=null;
+  /* Deux chargements, à ne pas confondre (même règle que spot-data.js) :
+     - load() : le carnet de TOUS les spots ; full passe à vrai. Pour qui lit plusieurs spots : Poulpy, comparateur, voyages.
+     - loadFor(id) : le seul lot du pays du spot ; ses spots entrent dans seen. Pour la fiche.
+     Les lots remplissent les mêmes globales que les fichiers complets (OCEAN_SPOT_GUIDES, _EN, _ES), marquées
+     partial = true ; data n’est donc plus « tout est chargé » : tester full (tous les spots) ou has(id) (ce spot). */
+  let full=false;const seen=new Set(),lotting=new Map();
+  const whole=g=>!!g&&g.partial!==true;
+  const has=id=>full||seen.has(id);
 
   /* ---------- Données ---------- */
   function inject(url){
@@ -87,16 +96,53 @@
     }
     return out;
   }
+  /* La vue lue par tout le fichier : le français et, par-dessus, la langue affichée (l’espagnol repose sur l’anglais
+     là où un lot espagnol a manqué). Recalculée à chaque lot posé et à l’arrivée du carnet complet. */
+  function view(){
+    const base=window.OCEAN_SPOT_GUIDES||{spots:{},countries:{}},en=english()?window.OCEAN_SPOT_GUIDES_EN:null,es=lang()==='es'?window.OCEAN_SPOT_GUIDES_ES:null;
+    data=es?overlay(en?overlay(base,en):base,es):en?overlay(base,en):base;
+  }
+  /* Le carnet de TOUS les spots. */
   function load(){
-    if(data)return Promise.resolve(data);
-    if(!loading)loading=(window.OCEAN_SPOT_GUIDES?Promise.resolve():inject(DATA_URL))
-      .then(()=>lang()==='es'&&!window.OCEAN_SPOT_GUIDES_ES?inject(DATA_URL_ES).catch(()=>{}):null)
-      .then(()=>english()&&!window.OCEAN_SPOT_GUIDES_EN&&!(lang()==='es'&&window.OCEAN_SPOT_GUIDES_ES)?inject(DATA_URL_EN).catch(()=>{}):null)
-      .then(()=>{const base=window.OCEAN_SPOT_GUIDES||{spots:{},countries:{}};data=lang()==='es'&&window.OCEAN_SPOT_GUIDES_ES?overlay(base,window.OCEAN_SPOT_GUIDES_ES):english()?overlay(base,window.OCEAN_SPOT_GUIDES_EN):base;return data;})
+    if(full)return Promise.resolve(data);
+    if(!loading)loading=(whole(window.OCEAN_SPOT_GUIDES)?Promise.resolve():inject(DATA_URL))
+      .then(()=>lang()==='es'&&!whole(window.OCEAN_SPOT_GUIDES_ES)?inject(DATA_URL_ES).catch(()=>{}):null)
+      .then(()=>english()&&!whole(window.OCEAN_SPOT_GUIDES_EN)&&!(lang()==='es'&&whole(window.OCEAN_SPOT_GUIDES_ES))?inject(DATA_URL_EN).catch(()=>{}):null)
+      .then(()=>{view();full=true;return data;})
       .catch(error=>{loading=null;throw error;});
     return loading;
   }
-  const ready=()=>!!data;
+  /* Pose un lot dans la globale de son fichier complet (créée au besoin, marquée partial) : mêmes tables, moins de spots. */
+  function put(name,lot){
+    let g=window[name];
+    if(whole(g))return;
+    if(!g){g=name==='OCEAN_SPOT_GUIDES'?{edition:window.OCEAN_SPOT_LOTS_INDEX?.edition,countries:{},spots:{}}:{countries:{},spots:{}};Object.defineProperty(g,'partial',{value:true});window[name]=g;}
+    Object.assign(g.countries,lot.countries);Object.assign(g.spots,lot.spots);
+  }
+  /* Le carnet d’UN spot : le lot de son pays, en français et dans la langue affichée (même repli qu’avec les fichiers
+     complets : l’anglais si l’espagnol manque, le français si la langue manque). Sans lot (spot personnel, lot
+     injoignable), le carnet complet, comme avant les lots. */
+  function loadFor(id){
+    if(has(id))return Promise.resolve(data);
+    if(!lotting.has(id)){
+      const L=window.OceanSpotData?.lots,s=spotById(id);
+      const part=(p,name)=>L.get(s,p).then(d=>d&&[name,d]);
+      const job=(L&&s?Promise.all([part('fr','OCEAN_SPOT_GUIDES'),lang()==='es'?part('es','OCEAN_SPOT_GUIDES_ES').catch(()=>part('en','OCEAN_SPOT_GUIDES_EN')).catch(()=>null):english()?part('en','OCEAN_SPOT_GUIDES_EN').catch(()=>null):null]):Promise.reject(Error('lots')))
+        .then(([fr,tr])=>{
+          if(!fr)throw Error('hors-lot');
+          put(...fr);if(tr)put(...tr);
+          for(const k of Object.keys(fr[1].spots))seen.add(k);
+          seen.add(id);
+          if(!full)view();
+          return data;
+        })
+        .catch(()=>{lotting.delete(id);return load();});
+      lotting.set(id,job);
+    }
+    return lotting.get(id);
+  }
+  /* ready() : le carnet de tous les spots est là (Poulpy s’en sert avant de classer par prix) ; ready(id) : celui de ce spot. */
+  const ready=id=>id===undefined?full:has(id);
   const allSpots=()=>typeof SPOTS!=="undefined"?SPOTS:[];
   const coordsOf=id=>(typeof COORDS!=="undefined"&&COORDS[id])||allSpots().find(s=>s.id===id)?.coords||null;
   const spotById=id=>allSpots().find(s=>s.id===id);
@@ -385,6 +431,9 @@
       b.textContent=nf(0,dec);requestAnimationFrame(step);
     });
   }
+  /* « Le spot en un coup d’œil » est dans la page « Le coin » : à l’écran seulement quand cette page est ouverte. Cachée,
+     ni lecture forcée ni chiffres qui comptent (700 ms d’images pour rien) : les valeurs finales sont déjà écrites. */
+  const liveShown=()=>document.body.dataset.screen==='detail'&&document.getElementById('detail')?.dataset.page==='infos';
   function paintLive(s,animate){
     if(!section?.live)return;
     section.live.innerHTML=liveHTML(s);
@@ -393,7 +442,9 @@
     if(section.cost){const ctry=country(s),h=costHTML(ctry);section.cost.innerHTML=h;section.cost.hidden=!h;}
     if(section.prep)section.prep.innerHTML=practicalHTML(s,estimate(s),country(s));
     window.OceanNotebook?.sync?.();
-    if(animate){section.live.classList.remove('gl-in');void section.live.offsetWidth;section.live.classList.add('gl-in');countUp(section.live);}
+    /* La lecture forcée ne relance l’entrée que si la page « Le coin » est à l’écran : cachée (accueil de la fiche), ses
+       animations repartent d’elles-mêmes à son affichage, et la lecture coûtait un calcul de style de la fiche. */
+    if(animate){const shown=liveShown();section.live.classList.remove('gl-in');if(shown)void section.live.offsetWidth;section.live.classList.add('gl-in');if(shown)countUp(section.live);}
   }
 
   /* ---------- Aperçu en tête de fiche ---------- */
@@ -448,31 +499,45 @@
     badgeNearby();
     window.OceanNotebook?.sync();
   }
+  /* Le carnet remplit les pages « Le coin » et « Préparer », cachées à l’ouverture : peint au repos, ou tout de suite si
+     une page est à l’écran (app.js, detailLater). */
+  const later=s=>{const L=window.OceanDetailLater;if(L)L.add('guide',()=>paint(s));else paint(s);};
   function update(s){
     if(!s||!mount())return;
     current=s.id;
     /* Le conseil de Poulpy redevient visible à chaque fiche : seul spiritHTML (spot du catalogue) peut le masquer à
        nouveau. Sans cela, un spot personnel ouvert après un spot où le bon geste l’a remplacé n’aurait ni l’un ni l’autre. */
     document.getElementById('dTip')?.closest('.block')?.removeAttribute('data-in-geste');
-    if(data){paint(s);return;}
+    if(has(s.id)){later(s);return;}
     section.spirit.innerHTML='<div class="guide-loading"><i></i><span>Poulpy ouvre son carnet de voyage…</span></div>';
     section.around.innerHTML='';section.sleep.innerHTML='';section.glance.innerHTML='';
-    load().then(()=>paint(spotById(current))).catch(()=>{section.spirit.innerHTML='<p class="guide-note">Le carnet de voyage n’a pas pu se charger. Vérifie ta connexion puis rouvre la fiche.</p>';});
+    /* Avec les lots, une fiche peut attendre son carnet alors qu’une autre vient d’être peinte : rien de la fiche
+       précédente ne reste (« Ici, on vit comme ça », coût sur place, « Sur place »), comme à la toute première fiche. */
+    section.live.innerHTML='';section.live.hidden=false;
+    if(section.cost){section.cost.innerHTML='';section.cost.hidden=true;}
+    if(section.prep)section.prep.innerHTML='';
+    /* Chaque fiche attend son propre lot : une fiche ouverte entre-temps n’est ni peinte ni marquée en échec par celui-ci. */
+    loadFor(s.id).then(()=>{if(current===s.id)later(spotById(current));}).catch(()=>{if(current===s.id)section.spirit.innerHTML='<p class="guide-note">Le carnet de voyage n’a pas pu se charger. Vérifie ta connexion puis rouvre la fiche.</p>';});
   }
   /* Prix « dès » sur les spots voisins, pour comparer d’un coup d’œil. */
   function badgeNearby(){
     if(!data)return;
+    const away=[];
     document.querySelectorAll('#fieldNearby [data-field-spot]').forEach(card=>{
       if(card.querySelector('.guide-from'))return;const s=spotById(card.dataset.fieldSpot);if(!s)return;
+      /* Sans son carnet, le prix d’un voisin serait un repère par défaut : on attend son lot. */
+      if(!has(s.id)){away.push(s.id);return;}
       const tag=document.createElement('span');tag.className='guide-from';tag.textContent=`Dès ${estimate(s).lo} € la nuit`;
       (card.querySelector('span')||card).append(tag);
     });
+    /* Voisins d’un autre lot (pays frontalier, pays recoupé) : leur lot, seulement si le bloc est affiché. */
+    if(away.length&&!document.getElementById('fieldNearbyBlock')?.hidden)Promise.all(away.map(loadFor)).then(badgeNearby).catch(()=>{});
   }
   const nearby=$('#fieldNearby');if(nearby)new MutationObserver(()=>badgeNearby()).observe(nearby,{childList:true});
   /* Même repère dans le sélecteur d’étapes d’un voyage. */
   function badgePicker(){
     const buttons=document.querySelectorAll('#tripSpotResults [data-pick]');if(!buttons.length)return;
-    if(!data){load().then(badgePicker).catch(()=>{});return;}
+    if(!full){load().then(badgePicker).catch(()=>{});return;}
     buttons.forEach(button=>{
       if(button.querySelector('.guide-from'))return;const s=spotById(button.dataset.pick);if(!s)return;
       const tag=document.createElement('small');tag.className='guide-from';tag.textContent=`Dès ${estimate(s).lo} € la nuit`;
@@ -499,12 +564,12 @@
   /* ---------- Comparateur ---------- */
   function compareCell(s){
     if(!s||s.custom)return 'Estimation indisponible pour un spot privé.';
-    if(!data){load().then(()=>window.OceanNotebook?.refresh?.()).catch(()=>{});return '<span class="guide-compare-wait">Estimation en cours…</span>';}
+    if(!full){load().then(()=>window.OceanNotebook?.refresh?.()).catch(()=>{});return '<span class="guide-compare-wait">Estimation en cours…</span>';}
     const e=estimate(s);
     return `<span class="guide-compare-price"><b>${M.euros({lo:e.lo,hi:e.hi})}</b><small>${lab(e)}, hors haute saison</small>${e.peak.length?`<small>Haute saison (${months(e.peak)}) : ${M.euros({lo:e.peakLo,hi:e.peakHi})}</small>`:''}</span>`;
   }
   function compareCheapest(ids){
-    if(!data||ids.length<2)return null;
+    if(!full||ids.length<2)return null;
     const list=ids.map(spotById).filter(s=>s&&!s.custom).map(s=>({id:s.id,e:estimate(s)}));
     if(list.length<2)return null;
     const best=list.reduce((a,b)=>b.e.lo+b.e.hi<a.e.lo+a.e.hi?b:a);
@@ -512,7 +577,7 @@
   }
   function compareSpirit(s){
     if(!s||s.custom)return '—';
-    if(!data)return '<span class="guide-compare-wait">Chargement…</span>';
+    if(!full)return '<span class="guide-compare-wait">Chargement…</span>';
     const c=culture(s);
     return `<span class="guide-compare-spirit">${c.hello?`<b${NT}>${quoted(c.hello[0])}</b>`:''}${c.food?`<small><span>À goûter</span> <span${NT}>${esc(c.food[0])}</span></small>`:''}</span>`;
   }
@@ -522,7 +587,7 @@
   function fillTrip(t){
     if(!t||!window.TripModel?.lodging)return;
     const panel=$('#tripLodging');
-    if(!data){if(panel)panel.innerHTML='<div class="guide-loading"><i></i><span>Estimation des nuits en cours…</span></div>';load().then(()=>{const fresh=trips().find(x=>x.id===t.id);if(fresh)fillTrip(fresh);}).catch(()=>{if(panel)panel.innerHTML='<p class="guide-note">Estimation indisponible hors connexion.</p>';});return;}
+    if(!full){if(panel)panel.innerHTML='<div class="guide-loading"><i></i><span>Estimation des nuits en cours…</span></div>';load().then(()=>{const fresh=trips().find(x=>x.id===t.id);if(fresh)fillTrip(fresh);}).catch(()=>{if(panel)panel.innerHTML='<p class="guide-note">Estimation indisponible hors connexion.</p>';});return;}
     const est=TripModel.lodging(t,priceFor);
     est.steps.forEach(step=>{
       const host=document.querySelector(`[data-lodging-step="${CSS.escape(step.stepId)}"]`);if(!host)return;
@@ -549,5 +614,9 @@
     const id=window.OceanTrips?.route?.().selected;const t=trips().find(x=>x.id===id);if(t)fillTrip(t);
   });
 
-  window.OceanSpotGuide={load,ready,update,around:s=>load().then(()=>aroundItems(s)),estimate,priceFor,culture,compareCell,compareCheapest,compareSpirit,fillTrip};
+  /* Pour Poulpy (15 déc., le vécu) : les faits de la page « Le coin » d’un spot (genre, titre, texte, dans la langue de l’app)
+     et leur chargement. zonesReady : les faits sont là, et leur traduction quand l’app n’est pas en français. */
+  const zoneFor=s=>{const z=zoneOf(s);return z?{name:z.n,facts:z.f.map(f=>[f[0],f[1],f[2]])}:null;};
+  const zonesReady=()=>!!window.OCEAN_CULTURE_ZONES&&(zoneLang()==='fr'||!!window['OCEAN_CULTURE_ZONES_'+zoneLang().toUpperCase()]);
+  window.OceanSpotGuide={load,ready,update,around:s=>loadFor(s.id).then(()=>aroundItems(s)),estimate,priceFor,culture,compareCell,compareCheapest,compareSpirit,fillTrip,zone:zoneFor,loadZones,zonesReady};
 })();

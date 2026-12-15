@@ -29,7 +29,8 @@ const COLOR = /#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{4}\b|#[0-9a-fA-F
 function uiCss() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const linked = [...html.matchAll(/<link rel="stylesheet" href="([^"?]+\.css)/g)].map(m => m[1]);
-  return [...new Set(linked)].filter(f => !TOKEN_FILES.has(f) && fs.existsSync(path.join(ROOT, f)));
+  /* vendor/ : fichiers tiers (polices locales, vendor/fonts/fonts.css), pas des feuilles d’interface. */
+  return [...new Set(linked)].filter(f => !TOKEN_FILES.has(f) && !f.startsWith('vendor/') && fs.existsSync(path.join(ROOT, f)));
 }
 function blank(s) { return s.replace(/[^\n]/g, ' '); }
 function masked(src) {

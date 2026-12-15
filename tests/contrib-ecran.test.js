@@ -25,7 +25,7 @@ function monde({href='https://oceanbuddy.app/',etat={ouvert:false},liste=null,mo
       return {status:d?200:404,json:async()=>d};}};
   ctx.window=ctx;ctx.globalThis=ctx;if(mobile)ctx.OceanMobile=mobile;
   vm.createContext(ctx);
-  for(const f of ['community-model.js','apports-model.js','contrib.js'])vm.runInContext(read(f),ctx);
+  for(const f of ['community-model.js','apports-model.js','profil-model.js','contrib.js'])vm.runInContext(read(f),ctx);
   return {ctx,box,appels,get noeud(){return apports;}};
 }
 const attendre=()=>new Promise(r=>setTimeout(r,20));
@@ -83,7 +83,7 @@ test('feuilles : jamais deux à la fois, erreurs annoncées, brouillon en mémoi
   const js=code('contrib.js');
   /* La feuille du compte s'ouvre APRÈS la fermeture de celle-ci (elle serait cachée derrière sinon). */
   assert.match(js,/\[data-ct-compte\]'\)\)\{fermer\(true\);try\{window\.OceanAccount\.open\(\);/);
-  assert.equal((js.match(/class="avis-err" role="alert"/g)||[]).length,3);
+  assert.equal((js.match(/class="avis-err" role="alert"/g)||[]).length,8,'+ explication et bonne foi du signalement « Contenu illégal »');
   assert.match(js,/aria-describedby="ctTexteErr"/);assert.match(js,/ta\.setAttribute\('aria-invalid','true'\)/);
   for(const g of ['aria-label="${esc(question)}"','aria-label="${esc(f.titre)}"','aria-labelledby="ctSheetT"'])assert.ok(js.includes('role="radiogroup" '+g),g);
   assert.match(js,/let brouillon=null;/);
@@ -121,7 +121,7 @@ test('écran : tout texte venu du serveur passe par esc(), aucun stockage du tex
   for(const m of js.matchAll(/\$\{([^{}]*\b(?:texte|auteurNom|marque|etiquette|verifie|message|titre|libelle|detail)\b[^{}]*)\}/g))
     assert.ok(/esc\(/.test(m[1])||/^v\.(infos|commentaires|voirPlus)\?/.test(m[1].trim()),'non échappé : '+m[0].slice(0,90));
   assert.ok(!/innerHTML\s*=\s*[a-z.]*\.(texte|message)\b/.test(js));
-  assert.deepEqual([...js.matchAll(/(?:local|session)Storage\.setItem\('([^']+)'/g)].map(m=>m[1]).sort(),['ob_apports_essai','ob_apports_miens']);
+  assert.deepEqual([...js.matchAll(/(?:local|session)Storage\.setItem\('([^']+)'/g)].map(m=>m[1]).sort(),['ob_apports_essai','ob_apports_miens','ob_signalements_miens']);
   assert.ok(!/\bIA\b|intelligence artificielle/.test(read('contrib.js')));
   /* Les libellés viennent du modèle (traduits et vérifiés par tests/community-model.test.js), pas de chaînes en dur. */
   assert.ok(!/>[A-ZÀ-Ý][a-zà-ÿ]+ [a-zà-ÿ]+[^<$]*</.test(js),'texte en dur dans un gabarit');
@@ -129,13 +129,19 @@ test('écran : tout texte venu du serveur passe par esc(), aucun stockage du tex
 
 test('page : feuille de style et scripts chargés dans l’ordre, crochet unique dans community.js, jetons du thème',()=>{
   const html=read('index.html'),at=f=>html.indexOf('<script src="'+f);
-  for(const f of ['community-model.js','apports-model.js','contrib.js','community.js'])assert.ok(at(f)>0,f);
-  assert.ok(at('community-model.js')<at('apports-model.js')&&at('apports-model.js')<at('contrib.js')&&at('contrib.js')<at('community.js'));
+  for(const f of ['community-model.js','apports-model.js','profil-model.js','contrib.js','community.js'])assert.ok(at(f)>0,f);
+  assert.ok(at('community-model.js')<at('apports-model.js')&&at('apports-model.js')<at('profil-model.js')&&at('profil-model.js')<at('contrib.js')&&at('contrib.js')<at('community.js'));
+  /* profil-model.js juste avant contrib.js. */
+  assert.match(html,/<script src="profil-model\.js[^"]*"><\/script>\n<script src="contrib\.js/);
   assert.match(html,/<link rel="stylesheet" href="contrib\.css/);
   assert.match(html,/<link rel="stylesheet" href="avis\.css/,'la feuille reprend le cadre d’avis.css');
   const c=code('community.js');
-  assert.equal((c.match(/OceanContrib/g)||[]).length,1);
+  /* Crochets : la fiche (mountSpot), et dans Parle-nous le bloc « Tes contributions » (proposer.js : « Proposer un spot »,
+     « Mes propositions » ; suivi.js : « Mes décisions », « Mes signalements », pastille ; un clic par ligne). */
+  assert.equal((c.match(/OceanContrib/g)||[]).length,10);
   assert.match(c,/try\{window\.OceanContrib\?\.mountSpot\(id,box\);\}catch/);
+  assert.match(c,/const C=window\.OceanContrib,PM=window\.OceanPropositionsModel;/);
+  assert.match(c,/if\(p\)\{window\.OceanContrib\?\.proposerSpot\?\.\(p\);return;\}/);
   assert.ok(!code('app.js').includes('OceanContrib'),'aucun crochet dans app.js');
   const css=read('contrib.css');
   assert.ok(css.startsWith('/* @creme-tokens */'));
@@ -148,8 +154,49 @@ test('app iPhone : liste fermée des chemins, paramètres seulement pour lire le
   assert.ok(a&&q&&f);
   const ok=vm.runInNewContext(`const ACCOUNT_PATH=${a[1]},APPORTS_QUERY=${q[1]};${f[0]};accountPathOk`);
   for(const p of ['/health','/me','/sync/pull','/account','/account/export','/auth/otp/request','/apports','/apports/etat','/apports/miens','/apports/retirer','/apports/merci','/apports/signaler','/blocages',
-    '/apports?spot=hossegor','/apports?spot=hossegor&type=info','/apports?spot=hossegor&apres=c_0123456789abcdef&n=10'])assert.equal(ok(p),true,p);
+    '/propositions','/propositions/etat','/propositions/miennes','/propositions/retirer','/decisions','/decisions/lues','/signalements',
+    '/apports?spot=hossegor','/apports?spot=hossegor&type=info','/apports?spot=hossegor&apres=c_0123456789abcdef&n=10','/profil/moi'])assert.equal(ok(p),true,p);
   for(const p of ['/moderation','/moderation/page','/apports/publier','/apports/','/apports?','/apports?spot=','/apports?spot=a b','/apports?spot=a&x=1','/apports?spot=../etat','/apports?spot=a%2F..','/apports/etat?spot=a','/me?x=1',
-    '/account?spot=a','/apports?spot=a&type=b&apres=c&n=1&n=2','//evil.example/apports','/apports#x',null,undefined,42,'/questions','/profil/moi'])assert.equal(ok(p),false,String(p));
+    '/account?spot=a','/apports?spot=a&type=b&apres=c&n=1&n=2','//evil.example/apports','/apports#x',null,undefined,42,'/questions',
+    '/profil','/profil/','/profil/moi/','/profil/moi?x=1','/profil?pseudo=Lea_surf','/profil/public','/profil/moix','/retours','/retours/photos',
+    '/propositions/retenues','/propositions/','/propositions/etat?x=1','/propositions?pays=maroc','/propositions/mienne','/propositions/miennes/',
+    '/decisions/','/decisions/lu','/decisions?x=1','/signalements/','/signalements?id=1','/retours/signaler'])assert.equal(ok(p),false,String(p));
+  /* La méthode passe telle quelle à la requête native : PUT /profil/moi part avec son corps JSON. */
+  assert.match(src,/async function accountRequest\(path,\{method='GET',body\}=\{\}\)/);
+  assert.match(src,/CapacitorHttp\.request\(\{url:ACCOUNT_API\+path,method,headers,data,/);
   assert.match(src,/if\(!accountPathOk\(path\)\)throw accountError\('not_found',404\);/);
+});
+
+test('profil public : feuille ouverte une fois par visite depuis « Contribuer », et depuis le refus du serveur ; cases jamais cochées',()=>{
+  const js=code('contrib.js');
+  /* « Contribuer » passe par contribuer() : une seule question GET /profil/moi par visite (sauf panne passagère). */
+  assert.match(js,/if\(open\)\{contribuer\(spot,open\.dataset\.ctOpen\|\|null,open\);return;\}/);
+  assert.match(js,/if\(!P\|\|profilDemande\)return suite\(\);/);
+  assert.match(js,/if\(lu\.etat!=='passager'\)profilDemande=true;/);
+  assert.match(js,/if\(P\.aDemander\(lu\)\)return ouvrirProfil\(lu,suite\);/);
+  assert.equal((js.match(/api\('GET','\/profil\/moi'\)/g)||[]).length,1,'un seul endroit demande le profil');
+  assert.match(js,/api\('PUT','\/profil\/moi',c\.corps\)/);
+  /* Refus profil_requis / regles_requises : bouton dans le message, puis retour au formulaire (brouillon en mémoire). */
+  assert.match(js,/i\.etat==='profil'&&P\?`<button type="button" class="avis-btn is-soft" data-ct-profil/);
+  assert.match(js,/revenir=\(\)=>ouvrirFormulaire\(spot,f\.type\)/);
+  assert.match(js,/if\(P\.aDemander\(lu\)\)return ouvrirProfil\(lu,revenir\);/);
+  /* Cases obligatoires jamais cochées d'avance ; erreurs liées aux champs ; Tab atteint le bloc des règles. */
+  assert.ok(!/name="(age15|accord)"[^>]*checked/.test(js));
+  for(const id of ['ctPseudoErr','ctAgeErr','ctAccordErr'])assert.ok(js.includes('aria-describedby="'+(id==='ctPseudoErr'?'ctPseudoAide ctPseudoErr':id)+'"'),id);
+  assert.match(js,/<details class="ct-regles"><summary/);
+  assert.match(js,/textarea,summary',wrap\)/);
+  /* Le pseudo venu du serveur est échappé, sans traduction. */
+  assert.match(js,/value="\$\{esc\(v\.pseudo\.valeur\)\}"/);
+  assert.match(js,/<li \$\{NO\}>\$\{esc\(t\)\}<\/li>/);
+});
+
+test('profil public : styles (jetons, 13 px au moins, 40 px pour toucher, mouvement réduit)',()=>{
+  const css=code('contrib.css');
+  for(const m of css.matchAll(/--(?!t-|ui-wash|ct-mix|body)[a-z][\w-]*/g))assert.fail('jeton hors thème : '+m[0]);
+  assert.ok(!/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css),'aucune couleur en dur');
+  assert.match(css,/\.ct-regles summary\{[^}]*min-height:48px/);
+  assert.match(css,/\.ct-oblig\{[^}]*min-height:44px/);
+  assert.match(css,/\.ct-profil input\[type=text\]\{[^}]*min-height:48px/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{[^}]*\.ct-regles summary::after\{transition:none\}/);
+  assert.match(css,/body\.reduce-motion \.ct-regles summary::after\{transition:none\}/);
 });

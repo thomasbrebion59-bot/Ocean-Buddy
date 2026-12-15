@@ -13,7 +13,7 @@ Code : `src/apports.js`, branché dans `src/communaute-moderation.js`, `src/comm
 1. **Fermé par défaut.** `APPORTS_OUVERTS = "1"` exactement, avec `RETOURS_OUVERTS = "1"` et les migrations 0003 à 0007. Sinon : écritures `503 apports_fermes`, lecture `200` vide avec `ouvert:false`, et l'app n'affiche aucune partie du service.
 2. **Relecture humaine obligatoire.** Tout apport naît `attente`. Il ne devient visible que par la décision du fondateur (`publier_apport`). **Aucun réglage ne publie sans relecture.** Un apport visible porte toujours sa date de vérification (contrainte de la base).
 3. **La fiche officielle ne change jamais toute seule.** Un apport ne modifie ni le catalogue, ni la jauge, ni le verdict, ni le niveau du spot. Il s'affiche à part, signé d'un membre, avec « Vérifié le … ». Si une correction est juste, c'est l'équipe qui met le catalogue à jour.
-4. **Qui écrit.** Un compte et un profil (règles acceptées, « J'ai 15 ans ou plus »), compte non restreint. Lire ne demande pas de compte.
+4. **Qui écrit.** Un compte et un profil (règles acceptées, « J'ai 15 ans ou plus »), compte non restreint. Lire ne demande pas de compte. Le profil se crée par `PUT /profil/moi` (RETOURS-CONTRAT.md § 7), ouvert dès que les apports le sont (ils demandent `RETOURS_OUVERTS = "1"`) ; dans l'app : feuille « Ton profil public » de `contrib.js`.
 5. **Aucun faux contenu.** Le serveur ne crée jamais d'apport. Les exemples n'existent que dans `tests/`. Sans apport : l'app montre l'invitation à contribuer, jamais « 0 ».
 6. **Textes.** 3 à 500 caractères, toujours affichés comme du texte. Pas de lien, d'e-mail, de téléphone, de « @quelqu'un », de coordonnées ni de mot refusé : `422 texte_refuse` avec `raison` (`lien`, `email`, `telephone`, `pseudo`, `coordonnees`, `mot`, `longueur`, `format`, `doublon`).
 7. **Vie privée.** Jamais de `user_id`, d'e-mail, d'IP ni d'heure exacte dans une réponse (seulement le jour). Auteur = empreinte ; pseudo seulement si l'apport est signé. Un apport non signé ne se relie ni au pseudo ni aux autres apports de la personne.
@@ -58,7 +58,7 @@ Un commentaire n'a ni `rubrique` ni `nature` (`400 champ_invalide` sinon).
 | `POST /apports/signaler` | tous (compte facultatif) | signaler un apport |
 | `POST /blocages {"apport":"c_…"}` | compte | « Masquer cet auteur » |
 
-**À faire côté app** : ajouter ces chemins à la liste fermée `ACCOUNT_PATH` de `mobile/client.js`.
+Côté app : ces chemins, et `/profil/moi` (GET, PUT) pour créer le profil, sont dans la liste fermée `ACCOUNT_PATH` de `mobile/client.js`.
 
 ### Lire : `GET /apports?spot=hossegor`
 
@@ -129,6 +129,13 @@ Réponses : `201 {"id","etat":"attente"}` ; renvoi du même `id` : `200`, même 
 - `DELETE /account` efface les apports de la personne, leurs « Merci » et les signalements qui les visaient, dans le même lot que le compte.
 - Un apport visible reste en ligne tant que son auteur ou le fondateur ne le retire pas. Un apport refusé ou masqué est effacé 12 mois après sa dernière décision. Les signalements traités sont effacés 12 mois après leur dépôt, même si l'apport reste en ligne.
 
-## 7. Avant d'ouvrir
+## 7. Côté app (lot 5, 14 déc. 2026)
 
-Tout ce que demande `TRIBU-CONTRAT.md` pour la communauté, plus : la migration `0007_apports.sql`, les écrans « Mes décisions » et « Mes signalements », les règles de la communauté et la page de confidentialité mises à jour pour les apports, une relecture quotidienne par Thomas, et son accord écrit pour chaque geste.
+- **Signaler un apport** (`contrib.js`, feuille « Pourquoi signales-tu cet ajout ? ») : motif « Contenu illégal » (`illegal`). Il demande une explication de 10 à 1 000 caractères (compteur, erreur sous le champ), la case « Je signale de bonne foi : ce que j’écris est exact et complet, à ma connaissance. » et un compte connecté (sinon : bouton « Connecter mon compte », envoi désactivé). Le corps envoyé est `{apport, motif:"illegal", explication, bonneFoi:true}`, sans `precision`. Les codes `compte_requis`, `explication_requise`, `explication_trop_longue` et `bonne_foi_requise` ont chacun un message. Test serveur : `tests/ob-api-apports.test.mjs` (« motif « illegal » sur un apport … »), sans changement du serveur.
+- **« Merci » et « Masquer cet auteur » sans compte** : bouton « Connecter mon compte ». `403 compte_restreint` : le message renvoie vers « Mes décisions », avec un bouton pour l'ouvrir.
+- **« Mes décisions »** et **« Mes signalements »** (`suivi-model.js`, `suivi.js`) : deux feuilles ouvertes depuis la section « Tes contributions » de « Parle-nous » (`community.js`). Une seule ligne « Tu n’es pas d’accord ? » en bas, qui écrit à `oceanbuddy.contact@gmail.com` (délai de 6 mois, droit de saisir le juge). Les décisions sont marquées lues à l'ouverture (`POST /decisions/lues`, par paquets de 50) ; la pastille compte les non lues (99 au plus). Les lignes ne s'affichent qu'avec un compte connecté, et seulement si les apports ou les propositions sont ouverts, ou si la personne a déjà contribué ou signalé depuis cet appareil. Le texte des exposés vient du serveur (en français).
+- `ACCOUNT_PATH` (`mobile/client.js`) accepte aussi `/decisions`, `/decisions/lues` et `/signalements` (test : `tests/mobile.test.mjs`).
+
+## 8. Avant d'ouvrir
+
+Tout ce que demande `TRIBU-CONTRAT.md` pour la communauté, plus : la migration `0007_apports.sql`, les écrans « Mes décisions » et « Mes signalements » (écrits, § 7, à revoir sur iPhone), les règles de la communauté et la page de confidentialité mises à jour pour les apports, une relecture quotidienne par Thomas, et son accord écrit pour chaque geste.

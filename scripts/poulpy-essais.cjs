@@ -58,7 +58,9 @@ const ESSAIS = [
     ['Aucun relevé gardé : Poulpy le dit et ne donne aucun chiffre du jour', /relevé/.test(H.strip(a.text[0])) && !/\d/.test(H.strip(a.text[0]))],
     ['Moyennes de décembre : eau ' + sea('lacanau', 11) + ' °C, air ' + D.lite.lacanau[1][11] + ' °C, ' + D.lite.lacanau[3][11] + ' jours de pluie', JSON.stringify(a.facts.slice(0, 3).map(f => f.v)) === JSON.stringify([sea('lacanau', 11) + ' °C', D.lite.lacanau[1][11] + ' °C au plus chaud', D.lite.lacanau[3][11] + ' jours dans le mois'])]] },
   { lang: 'fr', q: ['numéro d’urgence au Maroc'], check: a => [
-    ['Les sources officielles se contredisent (data/sources/urgences.json) : aucun numéro, aucun bouton d’appel', !D.app.countryEmergency('Maroc').call && !a.actions.some(x => x.do === 'call') && has(a, 'je n’ai pas de numéro d’urgence vérifié')]] },
+    ['Le numéro du bouton vient de data/sources/urgences.json (150, tranché le 15 déc. 2026), avec la police et la protection civile (15) écrits à côté', D.app.countryEmergency('Maroc').call === '150' && a.actions.some(x => x.do === 'call' && x.tel === '150') && has(a, 'Police : 190') && has(a, 'Protection civile (pompiers, ambulance) : 15')]] },
+  { lang: 'fr', q: ['numéro d’urgence au Nicaragua'], check: a => [
+    ['Les sources officielles se contredisent (data/sources/urgences.json) : aucun numéro, aucun bouton d’appel', !D.app.countryEmergency('Nicaragua').call && !a.actions.some(x => x.do === 'call') && has(a, 'je n’ai pas de numéro d’urgence vérifié')]] },
   { lang: 'fr', q: ['Je me suis fait piquer par une méduse à Hawaï'], check: a => [
     ['Aucun conseil médical : la consigne, puis le numéro des données', /^Je ne donne pas de conseil médical/.test(H.strip(a.text[0])) && !/rince|vinaigre|eau chaude/i.test(H.plain(a))],
     ['Hawaï est aux États-Unis : ' + D.app.countryEmergency('États-Unis').call, has(a, 'appelle le ' + D.app.countryEmergency('États-Unis').call)]] },
@@ -176,7 +178,7 @@ const ESSAIS = [
     ['Suggestions par sport présent en Grèce', a.chips.filter(c => c.act.act).length >= 2 && a.chips.filter(c => c.act.act).every(c => list.some(s => s.sports.includes(c.act.act)))]]; } },
   { lang: 'fr', q: ['Quels spots au Japon pour le kitesurf en août ?'], was: '« aucun spot ne correspond », sans alternative', check: a => [['Le Japon a ' + D.spots.filter(s => s.country === 'Japon').length + ' spots, aucun de kitesurf', has(a, `Japon : ${D.spots.filter(s => s.country === 'Japon').length} spots dans le catalogue (`) && has(a, 'Pas de kitesurf.')]] },
   { lang: 'fr', q: ['Je pars à Zanzibar en mai'], was: '« mai, Zanzibar : aucun spot du catalogue ne correspond »', check: a => [
-    ['Les 3 spots de Zanzibar sont montrés quand même, avec leur saison (data/seasons.json)', a.cards.length === 3 && a.cards.every(c => /Zanzibar/.test(spot(c.id).loc) && !D.seasons[c.id].includes(4) && /^En saison /.test(c.lines[0]))]] },
+    ['Trois spots de Zanzibar sont montrés quand même, avec leur saison (data/seasons.json)', a.cards.length === 3 && a.cards.every(c => /Zanzibar/.test(spot(c.id).loc) && !(D.seasons[c.id] || []).includes(4) && /^En saison /.test(c.lines[0]))]] },
   { lang: 'fr', q: ['Je cherche un spot où l’eau est à 30 degrés en février'], was: 'un spot à 21 °C', check: a => [['Chaque spot est à 29 °C ou plus en février (spot-climate-lite.js)', a.cards.length > 0 && a.cards.every(c => sea(c.id, 1) >= 29)]] },
   { lang: 'en', q: ['I want to go somewhere warm in January with a small budget'], was: 'le budget ignoré', check: a => [['Eau chaude (24 °C ou plus en janvier) et prix de la nuit sur chaque carte', a.intent === 'where' && a.cards.every(c => sea(c.id, 0) >= 24 && c.lines.some(l => /^From \d+ € per night$/.test(l)))]] },
   { lang: 'fr', q: ['requins à la Réunion, c’est dangereux ?'], was: 'un titre, puis le numéro et les conseils mêlés', check: a => [

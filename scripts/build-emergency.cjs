@@ -13,7 +13,8 @@ const DATE=/^\d{4}-\d{2}-\d{2}$/;
 /* Vocabulaire fermé des lignes (gabarits de countryEmergency) : mer, mer16, garde, urgences, ambulance, conflit. */
 const SEA_KINDS=new Set(['mer','mer16','garde','urgences']);
 /* Autres numéros sourcés écrits à côté du bouton (décision 4) : Police, Ambulance, Aussi. */
-const EXTRA_KINDS=new Set(['police','ambulance','aussi']);
+/* protection : « Protection civile (pompiers, ambulance) » ; touristique : « Police touristique » (15 déc. 2026, rôle écrit dans les sources). */
+const EXTRA_KINDS=new Set(['police','ambulance','aussi','protection','touristique']);
 const digits=x=>String(x).replace(/\D/g,'');
 
 function countryKey(name){

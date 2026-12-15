@@ -139,7 +139,29 @@
     pontapreta: { surf: [11, 0, 1, 2], windsurf: [11, 0, 1, 2, 3] },
     salkite: { kitesurf: [11, 0, 1, 2, 3], windsurf: [11, 0, 1, 2, 3] },
     boavista: { kitesurf: [11, 0, 1, 2, 3], windsurf: [11, 0, 1, 2, 3] },
-    baiadasgatas: { kitesurf: { top: [11, 0, 1, 2, 3], low: [6, 7, 8, 9] } }
+    baiadasgatas: { kitesurf: { top: [11, 0, 1, 2, 3], low: [6, 7, 8, 9] } },
+    /* Spots de vagues, 15 déc. 2026 : le carnet et la source lue disent les mêmes mois (lu le 15 déc. 2026). */
+    /* Cap Ferret : « The best time of year for surfing Cap Ferret is during Autumn and most often the month of October » (Surf-forecast). */
+    capferret: { surf: [8, 9, 10] },
+    /* Cloud 9 (Siargao) : « September-November for the pros » (The Surf Atlas). */
+    cloud9: { surf: [8, 9, 10] },
+    /* Tofino : « October is also surf month around here » (Tourism Tofino) ; « September is prime surf season in Tofino! » (Long Beach Lodge) ;
+       « late September through March » (britishcolumbia.com). */
+    tofino: { surf: [8, 9, 10] },
+    /* Huanchaco : « The surf in Huanchaco is best from March to October » ; « May and September are often ideal » (The Surf Atlas). */
+    huanchaco: { surf: [3, 4, 5, 6, 7, 8, 9] },
+    /* Fistral (Newquay) : « Autumn is the best time to surf in Newquay » (The Surf Atlas). */
+    fistral: { surf: [8, 9, 10] },
+    /* Taghazout : « late-autumn and winter periods between November and March » ; « Summer is the low season for surfing in Morocco » (The Surf Atlas). */
+    taghazout: { surf: { top: [9, 10, 11, 0, 1, 2], low: [5, 6, 7] } },
+    /* Sennen (débutants) : « Jun–Sep for beginners » ; « Oct–Mar for big swell » (The Surf Atlas). Carnet réécrit le 15 déc. 2026. */
+    sennen: { surf: [5, 6, 7, 8] },
+    /* Scheveningen : « during the fall and winter months between November and March » ; « Come the summer, it can be totally flat for days on end »
+       (The Surf Atlas). Carnet réécrit le 15 déc. 2026. */
+    scheveningen: { surf: { top: [10, 11, 0, 1, 2], low: [5, 6, 7] } },
+    /* Thurso East : « The autumn, winter, and spring are when Thurso's breaks are working to their best, so come here between October and
+       March » (The Surf Atlas). Carnet réécrit le 15 déc. 2026. */
+    thurso: { surf: [9, 10, 11, 0, 1, 2] }
   };
   /* Lecture en propriétés propres seulement : un identifiant ou un sport comme « constructor » ne remonte rien du prototype. */
   const own = (o, k) => (o != null && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
@@ -568,7 +590,18 @@
 
   const coachApi = { coach, coachKind, ripSafety, parseLive, windSide, windBand, swellBand, periodBand, COACH_LEVELS };
 
-  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, yearFor, hasHand, handFor, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree });
+  /* Lots de données des fiches (scripts/build-spot-shards.cjs) : rend la fonction « spot -> nom de son lot » d’après le
+     sommaire (assets/data/lots/index.js). Un pays tient dans un seul lot (sommaire.pays, par le champ country du
+     catalogue), sauf les plus gros, recoupés : leurs spots sont alors listés lot par lot (sommaire.spots).
+     Rend null pour un spot hors lot (spot personnel, pays inconnu) : l’app charge alors les fichiers complets. */
+  function lotResolver(index) {
+    const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+    const byId = Object.create(null), pays = (index && index.pays) || {};
+    for (const [lot, ids] of Object.entries((index && index.spots) || {})) for (const id of String(ids).split(' ')) if (id) byId[id] = lot;
+    return spot => (spot && typeof spot.id === 'string' && (byId[spot.id] || (own(pays, spot.country) ? pays[spot.country] : null))) || null;
+  }
+
+  const api = Object.assign({},coachApi,{ clamp, ramp, blend, month, score, level, year, yearFor, hasHand, handFor, best, topMonths, ranges, LEVELS, SEASON, WIND_SEEN, CRITERIA, lite, matches, sunTimes, SECTOR_DEG, DIR_FROM, WATER_ACTS, SUIT_ACTS, wetsuit, FEW_OBS, fewObs, periodText, decodeEntities, marineSpot, seasonsDisagree, lotResolver });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SpotDataModel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

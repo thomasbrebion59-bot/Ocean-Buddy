@@ -7,10 +7,15 @@
    - La fiche officielle ne change jamais : la section est à part, chaque carte dit qui l’a ajoutée et quand elle a été vérifiée.
    - Les textes des membres sont toujours écrits comme du texte (échappés), jamais traduits ni interprétés.
    - Aucun brouillon stocké : le texte reste en mémoire dans la feuille jusqu’à l’envoi.
+   - Écrire demande un profil public à jour (« Ton profil public » : profil-model.js, GET et PUT /api/v1/profil/moi) :
+     la feuille s’ouvre une fois par visite en touchant « Contribuer » s’il manque, ou depuis le refus du serveur.
    Modèle : apports-model.js. Crochet : OceanCommunity.mountSpot (community.js). Styles : contrib.css (+ feuille d’avis.css). */
 (() => {
   'use strict';
   const M=window.OceanApportsModel;if(!M||window.OceanContrib)return;
+  /* « Ton profil public » : facultatif ici (absent, la feuille ne s’ouvre pas et le refus du serveur reste une ligne). */
+  const P=window.OceanProfilModel||null;
+  const LP=k=>P?P.libelle(k,o()):k;
   const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const T=s=>window.obT?obT(s):s;
@@ -35,7 +40,7 @@
   async function raw(method,path,body){
     if(NATIVE){
       try{return {status:200,data:await MOB.account.request(path,{method,body})};}
-      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{})}:null};}
+      catch(e){return {status:Number(e&&e.status)||0,data:e&&typeof e.code==='string'?{error:e.code,...(typeof e.raison==='string'?{raison:e.raison}:{}),...(typeof e.champ==='string'&&/^[a-z_]{1,20}$/.test(e.champ)?{champ:e.champ}:{})}:null};}
     }
     try{
       const opts={method,credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json','x-ob-csrf':'1'},body:body===undefined?undefined:JSON.stringify(body)};
@@ -202,7 +207,7 @@
   function piege(e){
     if(e.key==='Escape'){e.stopPropagation();fermer();return;}
     if(e.key!=='Tab'||!wrap)return;
-    const f=$$('button:not([disabled]):not([tabindex="-1"]),a[href],input:not([tabindex="-1"]),textarea',wrap).filter(el=>el.offsetParent!==null);
+    const f=$$('button:not([disabled]):not([tabindex="-1"]),a[href],input:not([tabindex="-1"]),textarea,summary',wrap).filter(el=>el.offsetParent!==null);
     if(!f.length)return;
     const first=f[0],last=f[f.length-1];
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
@@ -298,38 +303,190 @@
       if(i.etat==='ferme'){fermer();etatP=null;if(cur){cur.lect={ouvert:false};render();}return;}
       if(i.etat==='texte'){err('texte',i.message);ta.focus();return;}
       /* Réponse reçue mais illisible : l’ajout est peut-être arrivé ; renvoyer est sans risque (même identifiant). */
-      box.innerHTML=`<p>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte>${esc(L('connecter'))}</button>`:''}`;
+      box.innerHTML=`<p ${NO}>${esc(i.ok?M.issue(400,null,o()).message:i.message)}</p>${suites(i)}${i.etat==='profil'&&P?`<button type="button" class="avis-btn is-soft" data-ct-profil ${NO}>${esc(LP(i.code==='regles_requises'?'majProfil':'creer'))}</button>`:''}`;
       box.hidden=false;
     });
-    /* La feuille du compte s’ouvre à la place de celle-ci (jamais deux feuilles) ; le texte attend dans le brouillon. */
+    /* La feuille du compte (ou « Mes décisions ») s’ouvre à la place de celle-ci (jamais deux feuilles) ; le texte attend dans le brouillon. */
+    suivre(w);
+    /* Pas de profil, ou règles changées : la feuille du profil remplace celle-ci, puis le formulaire revient avec le texte. */
+    w.addEventListener('click',async e=>{
+      const b=e.target.closest('[data-ct-profil]');if(!b||b.disabled)return;
+      b.disabled=true;const lu=await lireProfil(true);b.disabled=false;
+      if(wrap!==w)return;
+      const box=$('.avis-alert',form),revenir=()=>ouvrirFormulaire(spot,f.type);
+      if(P.aDemander(lu))return ouvrirProfil(lu,revenir);
+      if(lu.etat==='a_jour')return revenir();
+      const i=lu.etat==='compte'?M.issue(401,null,o()):M.issue(lu.etat==='passager'?0:503,null,o());
+      box.innerHTML=`<p>${esc(i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte>${esc(L('connecter'))}</button>`:''}`;box.hidden=false;
+    });
+  }
+  /* ---------- « Ton profil public » (profil-model.js) ----------
+     Une seule question au serveur par visite (gardée en mémoire), sauf panne passagère ; relue après un refus du serveur. */
+  let profilP=null,profilDemande=false;
+  function lireProfil(force){
+    if(!P)return Promise.resolve({etat:'ferme'});
+    if(profilP&&!force)return profilP;
+    const q=profilP=api('GET','/profil/moi').then(r=>{const lu=P.lireProfilMoi(r.status,r.data);if(lu.etat==='passager'&&profilP===q)profilP=null;return lu;});
+    return q;
+  }
+  /* ensuite : ce qui s’ouvre une fois le profil enregistré (le choix « Compléter / Commenter », ou le formulaire du brouillon). */
+  function ouvrirProfil(lu,ensuite){
+    const v=P.vue(lu,o());
+    if(v.etat==='ferme')return ensuite&&ensuite();
+    const check=(c)=>`<button type="button" role="checkbox" aria-checked="${c.on?'true':'false'}" data-v="${esc(c.v)}" ${NO}>${esc(c.libelle)}</button>`;
+    const w=frame(`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(v.titre)}</h2><p class="avis-spot ct-intro" ${NO}>${esc(v.intro)}</p>
+      <form class="avis-form ct-form ct-profil" novalidate>
+        <label class="avis-l" for="ctPseudo" ${NO}>${esc(v.pseudo.libelle)} <small>${esc(v.facultatif)}</small></label>
+        <input id="ctPseudo" name="pseudo" type="text" autocomplete="nickname" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="${v.pseudo.max}" value="${esc(v.pseudo.valeur)}" placeholder="${esc(v.pseudo.placeholder)}" aria-describedby="ctPseudoAide ctPseudoErr" data-ct-first ${NO}>
+        <p class="avis-err" role="alert" id="ctPseudoErr" data-err="pseudo" hidden ${NO}></p>
+        <p class="ct-aide" id="ctPseudoAide" ${NO}>${esc(v.pseudo.aide)}</p>
+        <fieldset class="avis-set"><legend ${NO}>${esc(v.activites.question)} <small>${esc(v.facultatif)}</small></legend><div class="avis-chips" role="group" aria-label="${esc(v.activites.question)}" data-ct-acts>${v.activites.choix.map(check).join('')}</div></fieldset>
+        <fieldset class="avis-set"><legend ${NO}>${esc(v.niveau.question)} <small>${esc(v.facultatif)}</small></legend><div class="avis-chips" role="radiogroup" aria-label="${esc(v.niveau.question)}" data-ct-niveau>${v.niveau.choix.map(c=>radio(c.v,esc(c.libelle),c.on)).join('')}</div></fieldset>
+        <details class="ct-regles"><summary ${NO}>${esc(v.regles.titre)}</summary><ul>${v.regles.points.map(t=>`<li ${NO}>${esc(t)}</li>`).join('')}</ul></details>
+        <label class="ct-sign ct-oblig"><input type="checkbox" name="age15" aria-describedby="ctAgeErr"><span ${NO}>${esc(v.age.libelle)}</span></label>
+        <p class="avis-err" role="alert" id="ctAgeErr" data-err="age15" hidden ${NO}></p>
+        <label class="ct-sign ct-oblig"><input type="checkbox" name="accord" aria-describedby="ctAccordErr"><span ${NO}>${esc(v.accord.libelle)}</span></label>
+        <p class="avis-err" role="alert" id="ctAccordErr" data-err="accord" hidden ${NO}></p>
+        <div class="avis-alert" role="alert" hidden></div>
+        <button type="submit" class="avis-send" ${NO}>${esc(v.envoyer)}</button>
+      </form>`);
+    const form=$('form',w),pseudo=$('#ctPseudo',form),age=$('[name=age15]',form),accord=$('[name=accord]',form),box=$('.avis-alert',form);
+    const champs={pseudo,age15:age,accord};
+    const err=(nom,msg)=>{const el=$(`[data-err="${nom}"]`,form);if(el){el.hidden=!msg;el.textContent=msg||'';}
+      const c=champs[nom];if(c){if(msg)c.setAttribute('aria-invalid','true');else c.removeAttribute('aria-invalid');}};
+    let niveau=lu.profil&&lu.profil.niveau||'';
+    radios($('[data-ct-niveau]',form),x=>{niveau=x;});
+    $('[data-ct-acts]',form).addEventListener('click',e=>{const b=e.target.closest('[role=checkbox]');if(b)b.setAttribute('aria-checked',b.getAttribute('aria-checked')==='true'?'false':'true');});
+    pseudo.addEventListener('input',()=>err('pseudo',''));
+    age.addEventListener('change',()=>err('age15',''));accord.addEventListener('change',()=>err('accord',''));
     w.addEventListener('click',e=>{if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}}});
+    const ordre=['pseudo','age15','accord'];
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=$('.avis-send',form);if(btn.disabled)return;
+      box.hidden=true;box.innerHTML='';ordre.forEach(k=>err(k,''));
+      const opt=o({ageMin:lu.ageMin});
+      const c=P.corpsProfil(lu,{pseudo:pseudo.value,activites:$$('[data-ct-acts] [aria-checked=true]',form).map(b=>b.dataset.v),niveau:niveau||null,age15:age.checked,accord:accord.checked});
+      if(!c.ok){
+        const k=ordre.filter(x=>c.erreurs[x]);
+        k.forEach(x=>err(x,P.messageErreur(x,c.erreurs[x],opt)));
+        if(k.length)champs[k[0]].focus();
+        return;
+      }
+      btn.disabled=true;const label=btn.textContent;btn.textContent=P.libelle('envoi',o());
+      const r=await api('PUT','/profil/moi',c.corps),i=P.issueProfil(r.status,r.data,opt);
+      if(i.ok){
+        const nv=P.lireProfilMoi(200,r.data);
+        profilP=Promise.resolve(nv.etat==='ferme'?{...lu,etat:'a_jour'}:nv);profilDemande=true;
+        /* La feuille suivante dit déjà que c’est fait ; une ligne seulement quand rien ne s’enchaîne. */
+        if(wrap===w&&ensuite)ensuite();else{if(wrap===w)fermer();dire(P.libelle('enregistre',o()));}
+        return;
+      }
+      btn.disabled=false;btn.textContent=label;
+      if(i.etat==='champ'){err(i.champ,i.message);champs[i.champ]?.focus();return;}
+      if(i.etat==='perime'){
+        /* Règles changées entre-temps : la nouvelle version est relue, la case doit être cochée à nouveau. */
+        const nv=await lireProfil(true);if(nv.regles)lu={...lu,regles:nv.regles};
+        accord.checked=false;err('accord',i.message);accord.focus();return;
+      }
+      box.innerHTML=`<p>${esc(i.message)}</p>${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte>${esc(L('connecter'))}</button>`:''}`;
+      box.hidden=false;
+    });
+  }
+  /* « Contribuer » : une seule fois par visite, le profil est demandé avant d’écrire ; il manque ou les règles ont changé :
+     sa feuille d’abord, puis ce que la personne voulait faire. Sans compte (401) : rien ici, le refus du serveur guide. */
+  async function contribuer(spot,type,bouton){
+    const suite=()=>type?ouvrirFormulaire(spot,type):ouvrirChoix(spot);
+    if(!P||profilDemande)return suite();
+    if(bouton.getAttribute('aria-busy')==='true')return;
+    bouton.setAttribute('aria-busy','true');
+    const lu=await lireProfil();
+    bouton.removeAttribute('aria-busy');
+    if(!cur||cur.spot!==spot)return;
+    if(lu.etat!=='passager')profilDemande=true;
+    if(P.aDemander(lu))return ouvrirProfil(lu,suite);
+    suite();
   }
   function ouvrirMerci(f){
     frame(`<div class="avis-merci"><img src="assets/poulpy/adulte/voyageur.webp" alt="" width="96" height="96" decoding="async">
       <h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(f.envoye.titre)}</h2><p ${NO}>${esc(f.envoye.texte)}</p>
       <button type="button" class="avis-btn" data-ct-close data-ct-first ${NO}>${esc(L('fermer'))}</button></div>`);
   }
-  /* Plus d’actions sur une carte : retirer le mien ; signaler ou masquer l’auteur pour celui d’un autre. */
+  /* Compte connecté sur cet appareil : l’état d’account-sync.js (chargé tard), ou sa copie locale (même clé, lecture seule). */
+  const connecte=()=>{try{const st=window.OceanAccount?.state?.()??JSON.parse(localStorage.getItem('oceanbuddy_sync_v1')||'null');return !!st&&st.linked===true;}catch(_){return false;}};
+  /* Les boutons qui suivent un refus : se connecter (401), lire pourquoi le compte est restreint (« Mes décisions »). */
+  const suites=i=>`${i.etat==='compte'&&window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte ${NO}>${esc(L('connecter'))}</button>`:''}${i.etat==='restreint'&&typeof window.OceanContrib?.mesDecisions==='function'?`<button type="button" class="avis-btn is-soft" data-ct-decisions ${NO}>${esc(L('mesDecisions'))}</button>`:''}`;
+  /* Gestes communs à toutes les feuilles : la feuille du compte, ou « Mes décisions », remplace celle-ci (jamais deux). */
+  function suivre(w){
+    w.addEventListener('click',e=>{
+      if(e.target.closest('[data-ct-compte]')){fermer(true);try{window.OceanAccount.open();}catch(_){}return;}
+      if(e.target.closest('[data-ct-decisions]')){fermer(true);try{window.OceanContrib.mesDecisions();}catch(_){}}
+    });
+    return w;
+  }
+  /* Un geste qui demande un compte (« Merci », « Masquer cet auteur ») fait sans compte : une feuille courte pour se connecter. */
+  function ouvrirCompte(i){
+    suivre(frame(`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(i.message)}</h2>
+      ${window.OceanAccount?.open?`<button type="button" class="avis-btn" data-ct-compte data-ct-first ${NO}>${esc(L('connecter'))}</button>`:''}
+      <button type="button" class="avis-later" data-ct-close ${NO}>${esc(L('annuler'))}</button>`));
+  }
+  /* Plus d’actions sur une carte : retirer le mien ; signaler (dont « Contenu illégal ») ou masquer l’auteur pour celui d’un autre. */
   function ouvrirActions(a){
     const spot=cur.spot;
-    const w=frame(a.mien?`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('retirerConfirme'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
+    const w=suivre(frame(a.mien?`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('retirerConfirme'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
         <div class="avis-alert" role="alert" hidden></div>
         <button type="button" class="avis-btn" data-ct-retirer data-ct-first ${NO}>${esc(L('retirer'))}</button><button type="button" class="avis-later" data-ct-close ${NO}>${esc(L('annuler'))}</button>`
       :`<h2 id="ctSheetT" tabindex="-1" ${NO}>${esc(L('signalerTitre'))}</h2><p class="ct-quote" ${NO}>${esc(a.texte)}</p>
-        <form class="avis-form" novalidate><div class="avis-choix" role="radiogroup" aria-labelledby="ctSheetT">${M.MOTIFS.map((m,i)=>radio(m,esc(L('signal.'+m)),false,{tab:i===0,first:i===0})).join('')}</div>
-        <label class="avis-l" for="ctPrec" ${NO}>${esc(L('precision'))} <small>${esc(L('facultatif'))}</small></label><textarea id="ctPrec" rows="2" maxlength="300" ${NO}></textarea>
+        <form class="avis-form ct-signal" novalidate><div class="avis-choix" role="radiogroup" aria-labelledby="ctSheetT">${M.MOTIFS.map((m,i)=>radio(m,esc(L('signal.'+m)),false,{tab:i===0,first:i===0})).join('')}</div>
+        <div class="ct-illegal" data-ct-illegal hidden>
+          <p class="ct-aide" ${NO}>${esc(L('illegalIntro'))}</p>
+          <label class="avis-l" for="ctExpl" ${NO}>${esc(L('illegalExplication'))}</label>
+          <textarea id="ctExpl" rows="5" maxlength="${M.EXPLICATION_MAX*2}" aria-describedby="ctExplErr" placeholder="${esc(L('illegalPlaceholder'))}" ${NO}></textarea>
+          <div class="avis-under"><p class="avis-err" role="alert" id="ctExplErr" data-err="explication" hidden ${NO}></p><span class="avis-count" ${NO}>0 / ${M.EXPLICATION_MAX}</span></div>
+          <label class="ct-sign ct-oblig"><input type="checkbox" name="bonneFoi" aria-describedby="ctFoiErr"><span ${NO}>${esc(L('illegalBonneFoi'))}</span></label>
+          <p class="avis-err" role="alert" id="ctFoiErr" data-err="bonneFoi" hidden ${NO}></p>
+        </div>
+        <div class="ct-illegal-compte" data-ct-illegal-compte hidden><p ${NO}>${esc(L('illegalCompte'))}</p>${window.OceanAccount?.open?`<button type="button" class="avis-btn is-soft" data-ct-compte ${NO}>${esc(L('connecter'))}</button>`:''}</div>
+        <div data-ct-prec><label class="avis-l" for="ctPrec" ${NO}>${esc(L('precision'))} <small>${esc(L('facultatif'))}</small></label><textarea id="ctPrec" rows="2" maxlength="300" ${NO}></textarea></div>
         <div class="avis-alert" role="alert" hidden></div>
         <button type="submit" class="avis-send" disabled ${NO}>${esc(L('signaler'))}</button></form>
-        <button type="button" class="avis-later" data-ct-masquer ${NO}>${esc(L('masquerAuteur'))}</button>`);
-    const box=$('.avis-alert',w),echec=i=>{box.innerHTML=`<p>${esc(i.message)}</p>`;box.hidden=false;};
+        <button type="button" class="avis-later" data-ct-masquer ${NO}>${esc(L('masquerAuteur'))}</button>`));
+    const box=$('.avis-alert',w),echec=i=>{box.innerHTML=`<p ${NO}>${esc(i.message)}</p>${suites(i)}`;box.hidden=false;};
     let motif=null;
-    const g=$('[role=radiogroup]',w);if(g)radios(g,v=>{motif=v;$('.avis-send',w).disabled=false;});
+    const ill=$('[data-ct-illegal]',w),illCompte=$('[data-ct-illegal-compte]',w),prec=$('[data-ct-prec]',w),expl=$('#ctExpl',w),foi=$('[name=bonneFoi]',w),send=$('.avis-send',w);
+    const err=(nom,msg)=>{const el=w&&$(`[data-err="${nom}"]`,w);if(el){el.hidden=!msg;el.textContent=msg||'';}
+      const c=nom==='explication'?expl:nom==='bonneFoi'?foi:null;if(c){if(msg)c.setAttribute('aria-invalid','true');else c.removeAttribute('aria-invalid');}};
+    if(expl){const count=$('.ct-illegal .avis-count',w);
+      expl.addEventListener('input',()=>{const n=[...expl.value.trim()].length;count.textContent=n+' / '+M.EXPLICATION_MAX;count.classList.toggle('is-over',n>M.EXPLICATION_MAX);err('explication','');});
+      foi.addEventListener('change',()=>err('bonneFoi',''));}
+    /* « Contenu illégal » : explication et bonne foi, avec un compte seulement (l’équipe doit pouvoir répondre) ; sans compte,
+       le bouton pour se connecter, et rien ne part. */
+    const g=$('[role=radiogroup]',w);if(g)radios(g,v=>{motif=v;box.hidden=true;box.innerHTML='';
+      const illegal=v==='illegal',avec=connecte();
+      ill.hidden=!(illegal&&avec);illCompte.hidden=!(illegal&&!avec);prec.hidden=illegal;send.disabled=illegal&&!avec;});
     $('form',w)?.addEventListener('submit',async e=>{
-      e.preventDefault();const c=M.corpsSignalement(a.id,motif,$('#ctPrec',w).value);if(!c.ok)return;
-      const btn=$('.avis-send',w);btn.disabled=true;
+      e.preventDefault();if(send.disabled||!motif)return;
+      err('explication','');err('bonneFoi','');
+      const c=M.corpsSignalement(a.id,motif,motif==='illegal'?'':$('#ctPrec',w).value,motif==='illegal'?{explication:expl.value,bonneFoi:foi.checked===true}:null);
+      if(!c.ok){
+        if(c.erreur!=='illegal')return;
+        for(const k of ['explication','bonneFoi'])err(k,c.erreurs[k]?M.issue(400,{error:c.erreurs[k]},o()).message:'');
+        (c.erreurs.explication?expl:foi).focus();
+        return;
+      }
+      send.disabled=true;
       const r=await api('POST','/apports/signaler',c.corps),i=M.issue(r.status,r.data,o());
-      if(i.ok){fermer();dire(L('signalEnvoye'));return;}
-      btn.disabled=false;echec(i);
+      if(i.ok){
+        /* Signalé avec un compte : l’accusé de réception, et la ligne « Mes signalements » dans Parle-nous. */
+        const accuse=M.lireAccuse(r.data);
+        if(accuse){try{localStorage.setItem('ob_signalements_miens','1');}catch(_){}try{document.dispatchEvent(new CustomEvent('ob:suivi'));}catch(_){}}
+        fermer();dire(L(accuse?'signalSuivi':'signalEnvoye'));return;
+      }
+      send.disabled=false;
+      if(motif==='illegal'&&['explication_requise','explication_trop_longue','bonne_foi_requise'].includes(i.code)){
+        const k=i.code==='bonne_foi_requise'?'bonneFoi':'explication';err(k,i.message);(k==='bonneFoi'?foi:expl).focus();return;}
+      if(motif==='illegal'&&i.etat==='compte'){ill.hidden=true;illCompte.hidden=false;send.disabled=true;$('[data-ct-compte]',illCompte)?.focus();return;}
+      echec(i);
     });
     w.addEventListener('click',async e=>{
       if(e.target.closest('[data-ct-retirer]')){
@@ -352,7 +509,7 @@
   document.addEventListener('click',async e=>{
     const n=e.target.closest('#spotApports');if(!n||!cur||!cur.lect||!cur.lect.ouvert)return;
     const spot=cur.spot,open=e.target.closest('[data-ct-open]');
-    if(open){const t=open.dataset.ctOpen;if(t)ouvrirFormulaire(spot,t);else ouvrirChoix(spot);return;}
+    if(open){contribuer(spot,open.dataset.ctOpen||null,open);return;}
     if(e.target.closest('[data-ct-next]')){
       const b=e.target.closest('[data-ct-next]');b.disabled=true;
       const r=await raw('GET','/apports?spot='+encodeURIComponent(spot)+'&apres='+encodeURIComponent(cur.lect.suite));
@@ -371,10 +528,25 @@
       if(m.disabled)return;m.disabled=true;
       const r=await api('POST','/apports/merci',M.corpsMerci(a.id,!a.monMerci).corps),i=M.issue(r.status,r.data,o());
       if(!cur||cur.spot!==spot)return;
-      if(i.ok)cur.lect=M.appliquerMerci(cur.lect,a.id,r.data);else dire(i.message);
+      if(i.ok)cur.lect=M.appliquerMerci(cur.lect,a.id,r.data);else if(i.etat==='compte'){render();return ouvrirCompte(i);}else dire(i.message);
       render();
     }
   });
 
-  window.OceanContrib={mountSpot,possible};
+  /* Avant d’écrire ailleurs que sur une fiche (« Proposer un spot », proposer.js) : même règle que « Contribuer », le profil
+     public est demandé une fois par visite ; il manque ou les règles ont changé : sa feuille d’abord, puis la suite. */
+  async function avecProfil(suite,bouton){
+    if(!P||profilDemande)return suite();
+    if(bouton&&bouton.getAttribute('aria-busy')==='true')return;
+    bouton?.setAttribute('aria-busy','true');
+    const lu=await lireProfil();
+    bouton?.removeAttribute('aria-busy');
+    if(lu.etat!=='passager')profilDemande=true;
+    if(P.aDemander(lu))return ouvrirProfil(lu,suite);
+    suite();
+  }
+  /* Outils partagés avec proposer.js : le même cadre de feuille, les mêmes appels, le même profil public. */
+  const outils=Object.freeze({raw,api,passager,frame,fermer,ouverte:()=>wrap,radios,radio,IC,esc,o,NO,reduced,dire,octets,
+    profil:()=>P,lireProfil,ouvrirProfil,avecProfil,etat,connecte,suites,suivre});
+  window.OceanContrib={mountSpot,possible,outils};
 })();

@@ -80,6 +80,8 @@ function validate(catalog){
     if(spot.photo){
       if(!spot.photo.src||!spot.photo.thumb||!spot.photo.source||!spot.photo.author||!spot.photo.license)throw Error(spot.id+': incomplete photograph');
       for(const media of [spot.photo.src,spot.photo.thumb])if(!fs.existsSync(path.join(root,media)))throw Error(spot.id+': missing '+media);
+      /* Version grand écran facultative (même photo, même auteur et licence) : au moins 1920 px de large (2560 pour les photos d’ouverture de l’accueil, 1920 pour les couvertures de pays), fichier présent. */
+      if(spot.photo.hd!==undefined){const h=spot.photo.hd;if(!h||typeof h.src!=='string'||!/^assets\/spots\/hd\/[a-z0-9_-]+\.webp$/.test(h.src)||!(h.width>=1920)||!(h.height>0))throw Error(spot.id+': invalid hd photograph');if(!fs.existsSync(path.join(root,h.src)))throw Error(spot.id+': missing '+h.src);}
     }
     if(spot.editorialStatus==='reviewed'){
       if(!spot.reviewed||!spot.source?.url||!spot.source?.label)throw Error(spot.id+': reviewed without source/date');

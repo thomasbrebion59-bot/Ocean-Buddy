@@ -76,6 +76,14 @@ test('compte natif : connexion par code, jetons au Trousseau seulement, Bearer e
  await M.account.request('/auth/logout',{method:'POST',body:{}});assert.equal(kc.store,null);
  await assert.rejects(M.account.request('/sync/../../admin'),e=>e.code==='not_found');
 });
+test('compte natif : un texte refusé (422) garde sa raison et le champ visé, filtrés par la liste du serveur',async()=>{
+ const kc=keychain();kc.store={access:'a',refresh:'r'};
+ const http=accountHttp({'POST /propositions':o=>o.data.nom==='x'?{status:422,data:{error:'texte_refuse',raison:'court',champ:'nom'}}:{status:422,data:{error:'texte_refuse',raison:'court',champ:'Nom<b>'}}});
+ const a=await native({oceanbuddy_v1:'{}'},{},{plugins:['OceanAccount'],registerPlugin:()=>kc,http:{...http,get:async()=>({status:404,data:''})}});
+ const M=a.context.OceanMobile;
+ await assert.rejects(M.account.request('/propositions',{method:'POST',body:{nom:'x'}}),e=>e.status===422&&e.code==='texte_refuse'&&e.raison==='court'&&e.champ==='nom');
+ await assert.rejects(M.account.request('/propositions',{method:'POST',body:{nom:'y'}}),e=>e.raison==='court'&&e.champ===undefined);
+});
 test('compte natif : rafraîchissement avec le jeton du Trousseau, oubli si refusé, déconnexion même hors ligne, suppression',async()=>{
  const kc=keychain();kc.store={access:'old-access',refresh:'rt-1'};let refreshOk=true,offline=false;
  const http=accountHttp({'POST /auth/refresh':o=>refreshOk?{status:200,data:{access_token:'new-access',refresh_token:'rt-2',expires_in:3600}}:{status:401,data:{error:'invalid_refresh'}},
@@ -94,4 +102,19 @@ test('compte natif : rafraîchissement avec le jeton du Trousseau, oubli si refu
  offline=false;kc.store={access:'x',refresh:'y'};const c=await native({oceanbuddy_v1:'{}'},{},{plugins:['OceanAccount'],registerPlugin:()=>kc,http:{...http,get:async()=>({status:404,data:''})}});
  assert.equal((await c.context.OceanMobile.account.request('/account',{method:'DELETE'})).deleted,true);assert.equal(kc.store,null);
  const del=http.seen.filter(x=>x.url.endsWith('/account')).at(-1);assert.equal(del.headers.Authorization,'Bearer x');
+});
+test('compte natif : « Mes décisions » et « Mes signalements » (DSA) passent la liste fermée, rien d’autre de nouveau',async()=>{
+ const kc=keychain();kc.store={access:'a',refresh:'r'};
+ const http=accountHttp({'GET /decisions':()=>({status:200,data:{decisions:[],nonLues:0}}),'POST /decisions/lues':o=>({status:200,data:{ok:true,nonLues:0,recu:o.data}}),
+   'GET /signalements':()=>({status:200,data:{signalements:[]}})});
+ const a=await native({oceanbuddy_v1:'{}'},{},{plugins:['OceanAccount'],registerPlugin:()=>kc,http:{...http,get:async()=>({status:404,data:''})}});
+ const M=a.context.OceanMobile;
+ assert.deepEqual(JSON.parse(JSON.stringify(await M.account.request('/decisions'))),{decisions:[],nonLues:0});
+ assert.deepEqual(JSON.parse(JSON.stringify(await M.account.request('/decisions/lues',{method:'POST',body:{tous:true}}))).recu,{tous:true});
+ assert.deepEqual(JSON.parse(JSON.stringify(await M.account.request('/signalements'))),{signalements:[]});
+ for(const r of http.seen)assert.equal(r.headers.Authorization,'Bearer a');
+ const avant=http.seen.length;
+ for(const p of ['/decisions/','/decisions/lu','/decisions/m_0123456789abcdef','/decisions?x=1','/decisions/lues/x','/signalements/','/signalements?id=s_1','/signalement','/moderation','/retours/signaler'])
+  await assert.rejects(M.account.request(p),e=>e.code==='not_found'&&e.status===404,p);
+ assert.equal(http.seen.length,avant,'aucun appel réseau pour un chemin hors liste');
 });

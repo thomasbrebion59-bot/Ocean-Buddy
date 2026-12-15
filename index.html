@@ -21,7 +21,8 @@ if(q!=null){q=q.toLowerCase();if(/^[bc0]$/.test(q))sessionStorage.setItem(k,q);e
 t=sessionStorage.getItem(k);if(t&&/^[bc0]$/.test(t))document.documentElement.setAttribute('data-teinte',t);}catch(e){}})();
 /* Rideau de démarrage : un seul écran stable (identique au splash natif) jusqu’à ce que l’accueil soit prêt.
    Contrat (vérifié par npm run check:boot) : html.ob-booting, #obBoot, window.OceanBoot {t0, lifted, liftedAt, reason, ready()},
-   événement window « ocean:home-ready » ; levée forcée 4000 ms après t0. Le rideau ne retarde jamais appReady(). */
+   événement window « ocean:home-ready » ; levée forcée 4000 ms après t0. Le rideau ne retarde jamais appReady().
+   Seule exception à la levée forcée : anglais ou espagnol, tant que la page n’est pas traduite (voir capFn plus bas). */
 (function(){var d=document.documentElement,B;
 try{if(window.Capacitor||location.protocol==='capacitor:')d.classList.add('native-app');}catch(e){}
 d.classList.add('ob-booting');
@@ -43,7 +44,12 @@ B=window.OceanBoot={t0:performance.now(),lifted:false,liftedAt:null,reason:null,
   }};
 try{if(B.onboarded(JSON.parse(localStorage.getItem('oceanbuddy_v1')||'null')))d.classList.add('ob-onboarded');}catch(e){}
 B.wait('shell');B.wait('feed');
-B.cap=setTimeout(function(){B.ready('timeout');},4000);
+/* Filet : levée forcée 4000 ms après t0. Lecteur anglais ou espagnol sur le site (dictionnaire différé par i18n.js) : la page est déjà
+   construite, en français, sous le rideau, et le code de l’app attend le dictionnaire : lever le rideau ne montrerait
+   qu’une page inerte dans la mauvaise langue. Le filet patiente alors jusqu’à la traduction de la page (OB_I18N.settled,
+   posé par i18n.js à DOMContentLoaded, dictionnaire venu ou non), 60 s après t0 au plus. */
+B.capFn=function(){var o=window.OB_I18N;if(o&&o.dictSrc&&!o.settled&&performance.now()-B.t0<60000){B.cap=setTimeout(B.capFn,250);return;}B.ready('timeout');};
+B.cap=setTimeout(B.capFn,4000);
 /* Photo du haut de l’accueil (élément LCP, accueil v17 du 3 décembre 2026) : la destination du jour parmi les cinq du mois
    (même rotation que heroSlides() de home-feed.js : jour du mois modulo 5), demandée tout de suite (preload, priorité haute),
    pendant que les scripts se chargent ; home-feed.js pose les mêmes adresses sur la première photo du haut, à hauteur fixe.
@@ -55,28 +61,29 @@ var A=/*ambient*/[[['tobagocays','assets/spots/tobagocays.webp'],['saona','asset
 if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l.rel='preload';l.as='image';if(matchMedia('(max-width:599px)').matches){l.setAttribute('imagesrcset','assets/hero/'+P[0]+'-880.jpg 880w, assets/hero/'+P[0]+'.jpg 1320w');l.setAttribute('imagesizes','100vw');}else l.href=P[1];l.setAttribute('fetchpriority','high');document.head.appendChild(l);}catch(e){}
 })();</script>
 <noscript><style>#obBoot{display:none}</style></noscript>
-<script src="i18n.js?v=1e3801d189f0"></script>
+<script src="i18n.js?v=7b59543317b6" data-dict="later"></script>
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
 <meta name="theme-color" content="#f5f3ef">
 <meta name="color-scheme" content="light only">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
 <meta name="description" content="Trouve ton prochain spot nautique, prépare ta session et protège l’océan avec Poulpy, ton guide Ocean Buddy.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="vendor/fonts/barlow-condensed-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/figtree-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=b790f9cb7eb8">
 <link rel="stylesheet" href="base.css?v=01f0949a222d">
 <link rel="stylesheet" href="design.css?v=bfe3673d1c5f">
 <link rel="stylesheet" href="adventure.css?v=24e854d3aa32">
 <link rel="stylesheet" href="coastal.css?v=35042c38d04e">
-<link rel="stylesheet" href="trips.css?v=b4bd36ab32c1">
+<link rel="stylesheet" href="trips.css?v=2667b401742c">
 <link rel="stylesheet" href="poulpy.css?v=62394e582efa">
 <link rel="stylesheet" href="navigation.css?v=43c6c798ccb0">
 <link rel="stylesheet" href="field-guide.css?v=3f888ec9dca7">
 <link rel="stylesheet" href="spot-immersion.css?v=1c3678123a20">
 <link rel="stylesheet" href="ocean-explore.css?v=efc9e375d68a">
 <link rel="stylesheet" href="community.css?v=337be0f3575a">
-<link rel="stylesheet" href="contrib.css?v=b15a830d12ab">
+<link rel="stylesheet" href="contrib.css?v=8f5fb8589451">
 <link rel="stylesheet" href="spot-experience.css?v=ed9c8335cb26">
 <link rel="stylesheet" href="polish.css?v=e2ce89c2e55a">
 <link rel="stylesheet" href="ocean-hub.css?v=78e9285bb82c">
@@ -147,7 +154,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
   <div class="onb" id="onb">
     <div id="onbBubbles"></div>
     <div class="onb-step active" data-step="0">
-      <div class="onb-logo"><img class="onb-poulpy" src="assets/brand/poulpy-logo-512.png" alt="Ocean Buddy" width="512" height="512" decoding="async"><svg class="logo-svg" id="logoOcto" viewBox="0 0 140 140" hidden></svg></div>
+      <div class="onb-logo"><img class="onb-poulpy" src="assets/brand/poulpy-logo-512.png" srcset="assets/brand/poulpy-logo-256.png 256w, assets/brand/poulpy-logo-512.png 512w" sizes="112px" loading="lazy" alt="Ocean Buddy" width="512" height="512" decoding="async"><svg class="logo-svg" id="logoOcto" viewBox="0 0 140 140" hidden></svg></div>
       <span class="onb-kicker">Bienvenue chez Ocean Buddy</span><h1>L’océan t’appelle<span class="o">.</span></h1>
       <div class="tag">Des spots à explorer. Des sessions à vivre.<br>Un océan à protéger, avec Poulpy.</div>
       <div class="dots"><span class="on"></span><span></span><span></span><span></span></div>
@@ -712,7 +719,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
       <section class="set-grp set-grp-about" aria-labelledby="setGrpAbout">
         <h3 class="set-grp-t" id="setGrpAbout">À propos</h3>
         <img class="set-logo" src="assets/brand/logo-poulpy-complet.png" alt="Ocean Buddy" width="640" height="488" loading="lazy" decoding="async">
-        <div class="set-about"><b>Ocean Buddy</b><br>Explore. Progresse. Protège.<br><br>Météo & marées : Open-Meteo.<br>Carte : OpenStreetMap. Photos : Wikimedia Commons et Unsplash.<br><a href="photos.html" target="_blank" rel="noopener">Photographes et licences</a><br><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a>, <a href="support.html" target="_blank" rel="noopener">Assistance</a><br><b>Poulpy</b> répond à tes questions directement sur ton appareil, même hors connexion.</div>
+        <div class="set-about"><b>Ocean Buddy</b><br>Explore. Progresse. Protège.<br><br>Météo & marées : Open-Meteo.<br>Carte : OpenStreetMap. Photos : Wikimedia Commons, Flickr et Unsplash.<br><a href="photos.html" target="_blank" rel="noopener">Photographes et licences</a><br><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a>, <a href="support.html" target="_blank" rel="noopener">Assistance</a><br><b>Poulpy</b> répond à tes questions directement sur ton appareil, même hors connexion.</div>
         <div class="set-links">
           <a data-ob-link="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram<small data-ob-handle translate="no" data-no-i18n></small></a>
           <button type="button" data-avis-open="reglages">Donner mon avis</button>
@@ -733,17 +740,18 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
   <div class="ac-pull" id="acPull" role="status" aria-live="polite" hidden></div>
 </div>
 
-<script src="photo-catalog.js?v=7bae9fa02cb4"></script>
+<script src="i18n-dict.js?v=85acfbfb5a97"></script>
+<script src="photo-catalog.js?v=7a3f65d4484b"></script>
 <script src="legacy-spots.js?v=a2ed015635e8"></script>
-<script src="catalog-runtime.js?v=e97bba01f791"></script>
-<script src="trip-model.js?v=c09c02b32cac"></script>
-<script src="poulpy-icons.js?v=793d1a2e6e83"></script>
+<script src="catalog-runtime.js?v=33282ac8bfe7"></script>
+<script src="trip-model.js?v=af05ec7a3f4b"></script>
+<script src="poulpy-icons.js?v=8f06df9d1b80"></script>
 <script src="spot-name.js?v=83a630af59dd"></script>
 <script src="ocean-map-model.js?v=a394acffd8bc"></script>
 <script src="ocean-globe.js?v=2727beeca874"></script>
 <script src="ocean-map.js?v=36a60d6ddb5d"></script>
 <script src="activity-theme.js?v=8d5f6e18ac97"></script>
-<script src="activity-transition.js?v=9115991e9dfb"></script>
+<script src="activity-transition.js?v=d3ee5c894fdd"></script>
 <script src="spot-photos.js?v=ece4f2871d12"></script>
 <script src="progression.js?v=573fcb54b5ba"></script>
 <script src="units-model.js?v=5c47b8a6bc29"></script>
@@ -751,59 +759,64 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="spot-collections.js?v=4a1b7aa98d7d"></script>
 <script src="explore-list.js?v=d967ff5b7f2e"></script>
-<script src="app.js?v=fd383f10e068"></script>
+<script src="app.js?v=18fb87ec367c"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>
 <script src="spot-before.js?v=98c4548fea45"></script>
 <script src="private-spots.js?v=683221818ade"></script>
 <script src="design.js?v=246e4a0721f2"></script>
-<script src="trips.js?v=75f9ad2a6599"></script>
+<script src="trips.js?v=443bb7e900e2"></script>
 <script src="ocean-hub.js?v=3855d5524de2"></script>
 <script src="poulpy-config.js?v=23289565237d"></script>
 <script src="privacy.js?v=708cc17d868c"></script>
-<script src="poulpy-assistant.js?v=001eff027a83"></script>
-<script src="poulpy.js?v=5dbed61fbf20"></script>
+<script src="poulpy-assistant.js?v=13ab5a898d03"></script>
+<script src="poulpy.js?v=b0d952c51c40"></script>
 <script src="spot-notebook-model.js?v=8982c4683ab8"></script>
 <script src="spot-notebook.js?v=54af0898192e"></script>
 <script src="spot-gallery.js?v=46c241d06491"></script>
-<script src="field-guide.js?v=34bb9cfec303"></script>
+<script src="field-guide.js?v=7916bb75f25f"></script>
 <script src="spot-immersion-model.js?v=407e63cd3ca7"></script>
 <script src="spot-immersion.js?v=024afad61b0e"></script>
 <script src="spot-guide-model.js?v=74a69c3d0d9c"></script>
-<script src="spot-guide.js?v=0dd552e267fe"></script>
-<script src="spot-data-model.js?v=896c89530bb2"></script>
+<script src="spot-guide.js?v=a0cb89e6ef73"></script>
+<script src="spot-data-model.js?v=3d1e718ca10e"></script>
 <script src="spot-weather-model.js?v=96ad189a5406"></script>
 <script src="spot-verdict.js?v=398e893226c0"></script>
-<script src="spot-data.js?v=bb6c64b99d75"></script>
+<script src="spot-data.js?v=865aae58545c"></script>
 <script src="spot-plan.js?v=3fbd6ad2da9e"></script>
 <script src="spot-around.js?v=435c4ecd4e08"></script>
 <script src="ocean-sst.js?v=9cc9bf9f3982"></script>
 <script src="deep-link.js?v=7f961879456a"></script>
-<script src="spot-experience.js?v=b9555e299416"></script>
+<script src="spot-experience.js?v=294380ba52be"></script>
 <script src="social-links.js?v=e90ed15cc7ed"></script>
 <script src="avis-model.js?v=3258be28d2ce"></script>
 <script src="nouveautes.js?v=fd1f6394bf39"></script>
 <script src="demandes.js?v=a099dbd82e25"></script>
-<script src="avis.js?v=9cc44d8f7fe1"></script>
+<script src="avis.js?v=d9f606396d49"></script>
 <script src="review-prompt-model.js?v=e62a54bb4b4d"></script>
 <script src="review-prompt.js?v=79557431acba"></script>
 <script src="trip-sharing.js?v=e29f4931ffd4"></script>
-<script src="community-model.js?v=d532b3e25b72"></script>
-<script src="apports-model.js?v=758996164e6c"></script>
-<script src="contrib.js?v=19c8510f7af7"></script>
-<script src="community.js?v=265dce332478"></script>
+<script src="community-model.js?v=e8e4804d7f2e"></script>
+<script src="apports-model.js?v=b23a5b14d01e"></script>
+<script src="propositions-model.js?v=7d7652172654"></script>
+<script src="suivi-model.js?v=84936cbe2154"></script>
+<script src="profil-model.js?v=6d4dc7d9c355"></script>
+<script src="contrib.js?v=8e3448f63271"></script>
+<script src="proposer.js?v=b0ea2bc3a3df"></script>
+<script src="suivi.js?v=07523a84ac09"></script>
+<script src="community.js?v=ac441778066f"></script>
 <script src="navigation.js?v=7444d79c79e6"></script>
 <script src="ocean-sound.js?v=a56b277c275d"></script>
 <script src="polish.js?v=b705f309dab8"></script>
 <script src="spot-scenes.js?v=4834c147d84c"></script>
 <script src="spot-panoramas.js?v=75a041ebb045"></script>
-<script src="spot-voyage.js?v=d80e750030fb"></script>
+<script src="spot-voyage.js?v=3038c860f689"></script>
 <script src="app-update-model.js?v=304dfbd4bfe0"></script>
-<script src="app-update.js?v=0cecd0e036d1"></script>
+<script src="app-update.js?v=a98e915cb3cd"></script>
 <script src="ocean-home.js?v=ae17e09b75f3"></script>
 <script src="badges.js?v=5dd0c97a7359"></script>
 <script src="noel-model.js?v=8c56a36f106f"></script>
-<script src="cultures-boot.js?v=800540949c11"></script>
-<script src="assets/data/home-mois.js?v=05602f6ed7b7"></script>
+<script src="cultures-boot.js?v=bd1e7a82023d"></script>
+<script src="assets/data/home-mois.js?v=2157c18a67e4"></script>
 <script src="home-layout-model.js?v=f66c6bd92879"></script>
 <script src="home-feed.js?v=3d38597589d8"></script>
 <script src="passport.js?v=1807a8ddf71f"></script>
@@ -811,7 +824,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="surf-render.js?v=f094a635d338"></script>
 <script src="surf-input.js?v=03ea6458fadc"></script>
 <script src="surf-game.js?v=1ed766fb8a9a"></script>
-<script src="surf-tab.js?v=d409d86bb9e3"></script>
+<script src="surf-tab.js?v=b9ba3057b948"></script>
 <script src="app-shell.js?v=effcd169e02f"></script>
 <script src="ui-nav.js?v=a12f9ec6e0ce"></script>
 <script src="decouverte.js?v=fffff96b369f"></script>
@@ -820,6 +833,6 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="motion.js?v=b3569ec952f1"></script>
 <script src="motion-plus.js?v=6025f95dec32" defer></script>
 <script src="motion-media.js?v=53827ea68d5a"></script>
-<script src="replis.js?v=87748ef7a6b3"></script>
+<script src="replis.js?v=10f404233030"></script>
 </body>
 </html>

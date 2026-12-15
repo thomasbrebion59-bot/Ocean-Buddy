@@ -168,7 +168,7 @@ test('emergency numbers come from data/sources/urgences.json by exact country na
   assert.equal(e(c).emergency,expected||'À confirmer',c);
  }
  /* pays sans bouton : « À confirmer » et la ligne par défaut ou le conflit, jamais un numéro prêté */
- for(const c of ['Maroc','Égypte','Nicaragua','Liberia','Angola','Sierra Leone'])if(byCountry.has(c)){assert.equal(e(c).call,null,c);assert.equal(e(c).emergency,'À confirmer',c);}
+ for(const c of ['Nicaragua','Liberia','Angola','Sierra Leone'])if(byCountry.has(c)){assert.equal(e(c).call,null,c);assert.equal(e(c).emergency,'À confirmer',c);}
  /* sur tout le catalogue : un spot n'a un numéro que si son pays en a un dans la source */
  for(const s of all)if(e(s).call)assert.equal(byCountry.get(s.country).call.status,'sourcé',s.id);
 });
@@ -228,7 +228,7 @@ test('lots « Noël au soleil » de décembre 2026 : sourcés, crédités, tradu
  for(const s of additions4){
   assert.match(s.source.label,/décembre 2026/,s.id);assert.equal(s.source.url,null,s.id);assert.equal(s.catalogNew,true,s.id);
   assert.ok(Number.isFinite(s.coords.lat)&&Number.isFinite(s.coords.lon),s.id);
-  if(s.photo){assert.match(s.photo.license,/CC BY|CC0|Public domain/i,s.id);assert.ok(s.photo.author&&s.photo.source.startsWith('https://commons.wikimedia.org/'),s.id);assert.ok(fs.existsSync(path.join(root,s.photo.src))&&fs.existsSync(path.join(root,s.photo.thumb)),s.id);}
+  if(s.photo){assert.match(s.photo.license,/CC BY|CC0|Public domain/i,s.id);/* origine : Wikimedia Commons, ou Flickr quand la fiche le déclare (photo.provider ; détail dans photo-origines.test.js) */assert.ok(s.photo.author&&s.photo.source.startsWith(s.photo.provider==='Flickr'?'https://www.flickr.com/photos/':'https://commons.wikimedia.org/'),s.id);assert.ok(fs.existsSync(path.join(root,s.photo.src))&&fs.existsSync(path.join(root,s.photo.thumb)),s.id);}
   /* le pays seul (« Cap-Vert », « Saint-Martin », « Wallis-et-Futuna ») n'est pas extrait par i18n-extract (mot composé sans accent) : il reste en français, comme avant */
   for(const x of [s.name,s.loc,s.source.label,s.fauna,s.photoContext].filter(Boolean)){assert.ok(en[x],'en '+s.id+' : '+x);assert.ok(es[x],'es '+s.id+' : '+x);}
  }

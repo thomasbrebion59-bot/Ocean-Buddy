@@ -4,15 +4,17 @@
    - Aperçu « Quand partir ? » dans l’onglet Le spot et repère « eau » dans l’en-tête
    - « Y aller » (onglet Préparer) : aéroports, heure locale, soleil, monnaie, langue
    - « Observé ici » (onglet Faune) : espèces photographiées et validées autour du spot (iNaturalist), richesse marine (OBIS), pour les spots en mer seulement
-   Données chargées à la demande : assets/data/spot-climate.js, spot-access.js, spot-wildlife.js. */
+   Données chargées à la demande : pour une fiche, le seul lot du pays du spot (assets/data/lots/) ; pour qui a besoin
+   de tous les spots (Poulpy, page d’un pays), les fichiers complets assets/data/spot-climate.js, spot-access.js,
+   spot-wildlife.js. */
 (() => {
   'use strict';
   const M = window.SpotDataModel; if (!M) return;
   const URL = {
-    climate: 'assets/data/spot-climate.js?v=07e6bc70b41e',
-    lite: 'assets/data/spot-climate-lite.js?v=29f4a93a08a0',
-    access: 'assets/data/spot-access.js?v=7b6ca736746a',
-    wild: 'assets/data/spot-wildlife.js?v=ae49690fa3da'
+    climate: 'assets/data/spot-climate.js?v=34277ff13834',
+    lite: 'assets/data/spot-climate-lite.js?v=645ae39ae37a',
+    access: 'assets/data/spot-access.js?v=9b6f461834bb',
+    wild: 'assets/data/spot-wildlife.js?v=9aacec2bbca8'
   };
   const GLOBAL = { climate: 'OCEAN_CLIMATE', lite: 'OCEAN_CLIMATE_LITE', access: 'OCEAN_ACCESS', wild: 'OCEAN_WILDLIFE' };
   const $ = (s, r = document) => r.querySelector(s);
@@ -20,7 +22,11 @@
   const lang = () => window.OB_LOCALE || 'fr-FR';
   const isFr = () => !(window.OB_I18N && OB_I18N.lang && OB_I18N.lang !== 'fr');
   const NT = ' translate="no" data-no-i18n';
-  const num = (v, d = 0) => v == null ? '–' : new Intl.NumberFormat(lang(), { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
+  /* Formats Intl gardés par langue : en construire un à chaque nombre ou mois coûtait ~40 ms à x4 par fiche ouverte
+     (« Quand partir », plusieurs centaines d'appels). La langue change au rechargement : la clé la contient quand même. */
+  const INTL = new Map();
+  const intl = (key, make) => { let f = INTL.get(key); if (!f) { f = make(); INTL.set(key, f); } return f; };
+  const num = (v, d = 0) => v == null ? '–' : intl(`n|${lang()}|${d}`, () => new Intl.NumberFormat(lang(), { maximumFractionDigits: d, minimumFractionDigits: d })).format(v);
   /* Unités d'affichage (lot 1, réglage « Unités ») : les normales et les relevés restent métriques ici, seul l'affichage
      convertit. Chaque texte reçoit sa valeur AVEC son unité (« 16 °C » ou « 61 °F »), jamais une unité écrite en dur. */
   const OU = () => window.OceanUnits || null;
@@ -29,10 +35,15 @@
   const uUnit = kind => uConv(kind, 0).unit;
   /* Écart de température (pas de décalage de 32 en °F). */
   const uDelta = d => { const f = OU() && OU().get().temp === 'F'; return f ? `${num(Math.round(Math.abs(d) * 9 / 5), 0)} °F` : `${num(Math.abs(d), 0)} °C`; };
-  const monthName = (m, style = 'long') => new Intl.DateTimeFormat(lang(), { month: style }).format(new Date(2026, m, 15));
+  const MONTHS = new Map();
+  const monthName = (m, style = 'long') => {
+    const k = `${lang()}|${style}|${m}`; let t = MONTHS.get(k);
+    if (t == null) { t = intl(`m|${lang()}|${style}`, () => new Intl.DateTimeFormat(lang(), { month: style })).format(new Date(2026, m, 15)); MONTHS.set(k, t); }
+    return t;
+  };
   const monthLetter = m => monthName(m, 'narrow');
   /* Jours de pluie dans la langue de l’interface (« 21 j », « 21 days », « 21 d ») : Intl, sans phrase à traduire. */
-  const days = v => v == null ? '–' : new Intl.NumberFormat(lang(), { style: 'unit', unit: 'day', unitDisplay: 'short', maximumFractionDigits: 0 }).format(v);
+  const days = v => v == null ? '–' : intl(`d|${lang()}`, () => new Intl.NumberFormat(lang(), { style: 'unit', unit: 'day', unitDisplay: 'short', maximumFractionDigits: 0 })).format(v);
   const sportLabel = id => (typeof SPORTMAP !== 'undefined' && SPORTMAP[id] ? SPORTMAP[id].label.replace(/\s*\(.*\)/, '') : id);
   const icon = (d, cls = '') => `<svg class="sd-ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
@@ -55,20 +66,92 @@
     suit: '<path d="M9 3.5h6l4.5 3.2-1.9 3.6-1.9-1v6.2l1 6h-4.1L12 16.8l-.6 4.7H7.3l1-6V9.3l-1.9 1-1.9-3.6z"/><path d="M12 3.6v8.6"/>'
   };
 
-  /* ---------------- Chargement ---------------- */
+  /* ---------------- Chargement ----------------
+     Deux chargements, à ne pas confondre :
+     - load(clé) : le jeu COMPLET (tous les spots), pour qui compare ou classe des spots : Poulpy, la page d’un pays…
+     - forSpot(clé, spot) : le seul LOT du pays du spot, pour la fiche (scripts/build-spot-shards.cjs).
+     Un lot remplit les mêmes globales que le fichier complet (OCEAN_CLIMATE.spots[id], OCEAN_ACCESS, OCEAN_WILDLIFE),
+     créées au besoin et marquées partial = true ; le fichier complet, s’il arrive, les remplace par une globale sans
+     marque. Ne jamais déduire « tous les spots sont là » de la seule existence d’une de ces globales : passer par
+     load(), ou tester partial comme whole() (tests/spot-shards.test.js tient la liste des fichiers qui les lisent). */
   const loading = {};
+  const whole = key => { const g = window[GLOBAL[key]]; return !!g && g.partial !== true; };
   function load(key) {
-    if (window[GLOBAL[key]]) return Promise.resolve(window[GLOBAL[key]]);
+    if (whole(key)) return Promise.resolve(window[GLOBAL[key]]);
     if (!loading[key]) loading[key] = new Promise((resolve, reject) => {
       const s = document.createElement('script'); s.src = URL[key]; s.async = true;
-      s.onload = () => window[GLOBAL[key]] ? resolve(window[GLOBAL[key]]) : reject(Error(key));
+      s.onload = () => whole(key) ? resolve(window[GLOBAL[key]]) : reject(Error(key));
       s.onerror = () => { s.remove(); loading[key] = null; reject(Error(key)); };
       document.head.append(s);
     });
     return loading[key];
   }
 
-  let cur = null, selMonth = new Date().getMonth(), selAct = null;
+  /* Lots : le sommaire (moins de 15 Ko, chargé avec la première fiche, jamais au démarrage) dit dans quel lot est
+     chaque spot et donne l’empreinte de chaque lot, qui change son adresse dès que son contenu change. Chaque fichier
+     de lot se dépose dans window.OCEAN_SPOT_LOTS sous son nom. Le carnet (spot-guide.js) passe par le même chargeur. */
+  const LOTS_URL = 'assets/data/lots/index.js?v=db278a83ead4';
+  const lots = (() => {
+    const inject = src => new Promise((resolve, reject) => {
+      const s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = resolve; s.onerror = () => { s.remove(); reject(Error(src)); };
+      document.head.append(s);
+    });
+    let index = null, lotOf = null, indexing = null;
+    const files = {};
+    function ready() {
+      if (!indexing) indexing = inject(LOTS_URL).then(() => {
+        const x = window.OCEAN_SPOT_LOTS_INDEX; if (!x || !x.v) throw Error('lots');
+        lotOf = M.lotResolver(x); index = x; return x;
+      }).catch(e => { indexing = null; throw e; });
+      return indexing;
+    }
+    /* Fichier du lot d’un spot : part '' (climat, accès, faune) ou 'fr', 'en', 'es' (carnet). Rend null pour un spot
+       hors lot (spot personnel) ; échoue si le fichier est injoignable. À l’appelant de se rabattre sur le jeu complet. */
+    function get(spot, part) {
+      return ready().then(() => {
+        const lot = lotOf(spot); if (!lot) return null;
+        const stem = part ? lot + '.' + part : lot;
+        if (!files[stem]) files[stem] = inject(`assets/data/lots/${stem}.js?v=${index.v[lot]}`).then(() => {
+          const d = window.OCEAN_SPOT_LOTS && window.OCEAN_SPOT_LOTS[stem]; if (!d) throw Error(stem);
+          return d;
+        }).catch(e => { files[stem] = null; throw e; });
+        return files[stem];
+      });
+    }
+    return { get };
+  })();
+  /* Pose un morceau de lot dans la globale de son jeu : mêmes tables que le fichier complet, moins de spots. */
+  function put(key, part) {
+    if (whole(key)) return; // le jeu complet est déjà là
+    let g = window[GLOBAL[key]];
+    if (!g) {
+      g = { meta: window.OCEAN_SPOT_LOTS_INDEX.meta[key] };
+      for (const table of Object.keys(part)) g[table] = {};
+      Object.defineProperty(g, 'partial', { value: true });
+      window[GLOBAL[key]] = g;
+    }
+    for (const table of Object.keys(part)) Object.assign(g[table], part[table]);
+  }
+  const posed = new WeakSet(), fresh = new WeakSet();
+  /* Données d’un spot pour la fiche : le jeu complet s’il est déjà là, sinon le lot de son pays. Sans lot (spot
+     personnel, lot injoignable), le fichier complet, comme avant les lots.
+     Un lot apporte le climat, l’accès et la faune d’un coup : à son arrivée, l’accès et la faune attendent chacun leur
+     tour, pour que les trois rendus ne bloquent pas l’écran d’un seul tenant (ils arrivaient en trois fichiers). */
+  function forSpot(key, s) {
+    if (whole(key)) return Promise.resolve(window[GLOBAL[key]]);
+    return lots.get(s, '').then(d => {
+      if (!d) return load(key);
+      if (!posed.has(d)) {
+        posed.add(d); fresh.add(d); setTimeout(() => fresh.delete(d), 0);
+        for (const k of Object.keys(d)) if (GLOBAL[k]) put(k, d[k]);
+      }
+      const g = window[GLOBAL[key]] || load(key);
+      return key !== 'climate' && fresh.has(d) ? new Promise(resolve => setTimeout(() => resolve(g), 0)) : g;
+    }, () => load(key));
+  }
+
+  let cur = null, climFor = null, selMonth = new Date().getMonth(), selAct = null;
   const curAct = s => {
     const l = typeof spotSports === 'function' ? spotSports(s) : (s.sports || []);
     if (typeof detailAct === 'function') { const a = detailAct(s); if (l.includes(a)) return a; }
@@ -112,7 +195,7 @@
   /* Le carnet donne une saison mais aucun mois ne ressort des carnets et des moyennes climatiques à la fois. */
   function seasonsGap(s) {
     let carnet = true; // chaque fiche du catalogue a une saison de carnet (tests/spot-data-model.test.js)
-    try { const g = window.OceanSpotGuide; if (g && g.ready && g.ready()) carnet = !!g.culture(s).season; } catch (e) { carnet = true; }
+    try { const g = window.OceanSpotGuide; if (g && g.ready && g.ready(s.id)) carnet = !!g.culture(s).season; } catch (e) { carnet = true; }
     return M.seasonsDisagree(window.OCEAN_SEASONS, s.id, carnet);
   }
   const CALC_NOTE = 'Calculé d’après les moyennes de plusieurs années. Ce n’est jamais une prévision.';
@@ -548,17 +631,26 @@
   function update(s) {
     cur = s; selMonth = new Date().getMonth(); selAct = null;
     const go = $('#dGo'); if (go) go.hidden = true;
-    try { renderRip(s); } catch (e) {}
-    try { renderCoach(); } catch (e) {}
+    /* Courants de baïne (Sécurité) et lecture des conditions (Conditions) : pages cachées à l’ouverture (detailLater). */
+    const pages = () => { if (cur !== s) return; try { renderRip(s); } catch (e) {} try { renderCoach(); } catch (e) {} };
+    if (window.OceanDetailLater) window.OceanDetailLater.add('risques', pages); else pages();
     // « Quand partir ? » et « Observé ici » gardent leur place le temps du chargement, puis se replient s’il n’y a rien à montrer.
     const marine = M.marineSpot(s);
     teaserSlot(true); wildOn(false);
     if (marine) wildSlot(true); else { const w = $('#dWild'); if (w) w.hidden = true; }
     const host = $('#dSeasons'); if (host) host.innerHTML = '<p class="sd-empty">Chargement des normales…</p>';
-    load('climate').then(C => { if (cur !== s) return; const c = C.spots[s.id]; renderSeasons(s, c); renderTeaser(s, c); if (lastLive && lastLive.s === s) live(s, lastLive.l); else renderCoach(); })
+    /* La page Saisons (cachée à l’ouverture) se construit au repos (app.js, detailLater) ; l’aperçu et le repère « Eau »
+       du haut de fiche, eux, tout de suite. */
+    forSpot('climate', s).then(C => { if (cur !== s) return; climFor = s; const c = C.spots[s.id];
+      const seasons = () => { if (cur === s && climFor === s) renderSeasons(s, c); };
+      if (window.OceanDetailLater) window.OceanDetailLater.add('saisons', seasons); else seasons();
+      renderTeaser(s, c);
+      /* Écart à la normale et lecture des conditions : page Conditions (detailLater). */
+      const normals = () => { if (cur !== s) return; if (lastLive && lastLive.s === s) live(s, lastLive.l); else renderCoach(); };
+      if (window.OceanDetailLater) window.OceanDetailLater.add('normales', normals); else normals(); })
       .catch(() => { const t = $('#dSeasonTeaser'); if (t) t.hidden = true; try { if (cur === s) window.OceanBefore?.season(s, null); } catch (e) {} if (host) host.innerHTML = '<p class="sd-empty">Normales indisponibles hors connexion.</p>'; });
-    load('access').then(A => { if (cur === s) renderGo(s, A); }).catch(() => {});
-    if (marine) load('wild').then(W => { if (cur === s) renderWild(s, W); }).catch(() => { if (cur === s) { const w = $('#dWild'); if (w) w.hidden = true; } });
+    forSpot('access', s).then(A => { if (cur === s) renderGo(s, A); }).catch(() => {});
+    if (marine) forSpot('wild', s).then(W => { if (cur === s) renderWild(s, W); }).catch(() => { if (cur === s) { const w = $('#dWild'); if (w) w.hidden = true; } });
   }
   /* Conditions du moment comparées à la normale du mois (onglet Conditions). */
   let lastLive = null;
@@ -691,7 +783,8 @@
   }
 
   /* Changement d’activité sur la fiche : le calendrier suit. */
-  function sport() { try { renderCoach(); } catch (e) {} if (!cur || !window.OCEAN_CLIMATE) return; selAct = null; const c = OCEAN_CLIMATE.spots[cur.id]; renderSeasons(cur, c); renderTeaser(cur, c); }
+  /* climFor : le spot dont les normales sont arrivées (la globale peut exister sans le lot du spot ouvert). */
+  function sport() { try { renderCoach(); } catch (e) {} if (!cur || climFor !== cur || !window.OCEAN_CLIMATE) return; selAct = null; const c = OCEAN_CLIMATE.spots[cur.id]; renderSeasons(cur, c); renderTeaser(cur, c); }
 
-  window.OceanSpotData = { load, update, sport, live, monthName, rangeText };
+  window.OceanSpotData = { load, update, sport, live, monthName, rangeText, lots };
 })();

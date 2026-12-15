@@ -80,8 +80,8 @@ test('urgence : le numéro vient des données ; sans pays dans le message, l’�
   assert.match(text(a), /Dis-moi le pays et je te donne son numéro\./); assert.ok(a.chips.length === 3);
   /* Quatrième passe : seul le 112 (numéro commun de l’Union européenne, déjà publié) et le renvoi au bouton « Urgence ». */
   assert.deepEqual(a.actions.map(x => x.tel), ['112']); assert.match(text(a), /Le 112 est le numéro commun de l’Union européenne ; ailleurs, touche « Urgence »/);
-  a = guide().reply('je me noie au Maroc');
-  assert.ok(!call('Maroc')); assert.match(text(a), /je n’ai pas de numéro d’urgence vérifié/); assert.ok(!a.actions.some(x => x.do === 'call'));
+  a = guide().reply('je me noie au Nicaragua');
+  assert.ok(!call('Nicaragua')); assert.match(text(a), /je n’ai pas de numéro d’urgence vérifié/); assert.ok(!a.actions.some(x => x.do === 'call'));
 });
 
 test('santé : un incident donne la consigne et le numéro ; une allergie avant de partir n’est pas un accident', () => {
@@ -252,7 +252,7 @@ test('adéquation : « ce spot, c’est pour un débutant ? pour des enfants ? �
   assert.match(text(a), /^Ça dépend de ton niveau\./); assert.deepEqual(a.chips.map(c => c.act.level), ['debutant', 'intermediaire', 'expert']);
   /* En anglais et en espagnol. */
   assert.match(text(guide({ lang: 'en' }).reply('Is Nazare safe for kids?')), /^No, not with children\. Nazaré: rated expert, estimated danger 4 out of 4\./);
-  assert.match(text(guide({ lang: 'en' }).reply('Can I surf at Hossegor as a beginner?')), /^No\. Hossegor: rated expert, estimated danger 3 out of 4\. That is beyond the comfort zone of a beginner level\./);
+  assert.match(text(guide({ lang: 'en' }).reply('Can I surf at Hossegor as a beginner?')), /^No\. Hossegor: rated expert, estimated danger 3 out of 4\. That is beyond the comfort zone of the beginner level\./);
   assert.match(text(guide({ lang: 'es' }).reply('¿Puedo surfear en Mundaka siendo principiante?')), /^No\. Mundaka: spot clasificado como experto, peligro estimado 3 de 4\./);
   assert.match(text(guide({ lang: 'es' }).reply('¿Teahupoo es para niños?')), /^No, con niños no\./);
 });
@@ -440,11 +440,12 @@ test('recherche sans résultat : Poulpy dit ce qui existe et propose une suite',
     assert.ok(r.cards.every(c => spot(c.id).country === country && spot(c.id).sports.includes(sports[0].act.act)), q);
   }
   /* Le mois n’est la saison d’aucun spot du lieu : ils sont montrés quand même, avec leur bonne période (data/seasons.json). */
+  /* Cinq spots depuis le lot du 14 décembre 2026 (Chumbe, sans saison sourcée, et Jambiani) : les trois cartes sont des spots dont la période est connue. */
   const z = D.spots.filter(s => /Zanzibar/.test(s.loc));
-  assert.ok(z.length === 3 && z.every(s => !D.seasons[s.id].includes(4)));
+  assert.ok(z.length === 5 && z.every(s => !(D.seasons[s.id] || []).includes(4)));
   const a = guide().reply('Je pars à Zanzibar en mai');
-  assert.match(text(a), /^Zanzibar : aucun de mes 3 spots n’est en saison en mai\. Les voilà quand même, avec leur bonne période\./);
-  assert.deepEqual(a.cards.map(c => c.id).sort(), [...z].map(s => s.id).sort());
+  assert.match(text(a), /^Zanzibar : aucun de mes 5 spots n’est en saison en mai\. Les voilà quand même, avec leur bonne période\./);
+  assert.ok(a.cards.length === 3 && a.cards.every(c => z.some(s => s.id === c.id) && (D.seasons[c.id] || []).length), a.cards.map(c => c.id).join(','));
   for (const c of a.cards) assert.equal(c.lines[0], 'En saison ' + H.SDM.periodText(H.SDM.ranges(D.seasons[c.id]), m => new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(2026, m, 15)), 'fr'), c.id);
   /* Une température d’eau demandée : seuls les spots à un degré près, d’après les normales du mois. */
   const w = guide().reply('Je cherche un spot où l’eau est à 30 degrés en février');

@@ -15,7 +15,11 @@ for(const f of ['seasons.json','photo-scores.json'])fs.copyFileSync(path.join(ro
 fs.mkdirSync(path.join(dest,'locales'),{recursive:true});
 for(const f of fs.readdirSync(path.join(root,'locales')))if(f.endsWith('.js'))fs.copyFileSync(path.join(root,'locales',f),path.join(dest,'locales',f));
 fs.cpSync(path.join(root,'vendor/maplibre'),path.join(dest,'vendor/maplibre'),{recursive:true});
+/* Polices du site (scripts/build-fonts.cjs), avec leurs licences. */
+fs.cpSync(path.join(root,'vendor/fonts'),path.join(dest,'vendor/fonts'),{recursive:true});
 // SEO pages: generated and committed (spot/, spots/), plus sitemap and robots.
 for(const name of ['spot','spots']){const src=path.join(root,name);if(fs.existsSync(src))fs.cpSync(src,path.join(dest,name),{recursive:true});}
 for(const name of ['sitemap.xml','robots.txt']){const src=path.join(root,name);if(fs.existsSync(src))fs.copyFileSync(src,path.join(dest,name));}
+/* Pages publiques complètes : le jeu français copié ci-dessus est remplacé par le site généré (français avec hreflang, en/, es/, « où partir quand », plan du site de toutes les langues). Ces arbres ne sont pas commités. */
+require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'build-seo.cjs'),'--all','--out',dest],{stdio:'inherit'});
 console.log('Static application ready in .build/static');

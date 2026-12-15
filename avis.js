@@ -205,7 +205,7 @@
   /* Merci : signé Thomas, avec Instagram ; jamais de lien de note App Store. */
   function merci(withEmail){
     frame(`<div class="avis-merci">
-      <img src="assets/poulpy/adulte/voyageur.webp" alt="" width="96" height="96" decoding="async">
+      <img src="assets/poulpy/adulte/voyageur-320.webp" alt="" width="96" height="96" decoding="async">
       <h2 id="avisTitle" tabindex="-1" data-avis-first>Merci !</h2>
       <p>Ton message est bien arrivé. Je le lis, promis.</p>
       ${withEmail?'<p>Je te réponds par e-mail dans la semaine.</p>':''}

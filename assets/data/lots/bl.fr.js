@@ -1,0 +1,2 @@
+/* Généré par scripts/build-spot-shards.cjs. Ne pas modifier à la main. */
+(window.OCEAN_SPOT_LOTS=window.OCEAN_SPOT_LOTS||{})["bl.fr"]={"countries":{},"spots":{"colombier":{"v":"Longue plage de sable blanc sous le vent, à l’extrême nord-ouest de Saint-Barth, dans la réserve naturelle marine.","r":"Plage dans la réserve naturelle marine : respecte les tortues et les herbiers.","s":"De décembre à mai : Saint-Barth Tourisme donne la saison sèche et douce de décembre à mai ; l’eau est à 27,3 °C en décembre et à 26,4 °C en janvier, d’après les normales NOAA."}}};

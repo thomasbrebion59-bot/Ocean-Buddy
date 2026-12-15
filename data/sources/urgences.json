@@ -1670,12 +1670,14 @@
  },
  {
   "country": "Égypte",
-  "checked": "2026-10-20",
+  "checked": "2026-12-15",
   "call": {
-   "number": null,
-   "status": "conflit",
-   "sources": [],
-   "note": "FCDO (122 / 123 / 180) contre Canada (112 / 113 / 110)."
+   "number": "123",
+   "status": "sourcé",
+   "sources": [
+    0,
+    4
+   ]
   },
   "general": {
    "number": null,
@@ -1683,25 +1685,26 @@
    "sources": []
   },
   "medical": {
-   "number": null,
-   "status": "à vérifier",
-   "sources": []
+   "number": "123",
+   "label": "Ambulance",
+   "status": "sourcé",
+   "sources": [
+    0,
+    4
+   ]
   },
   "sea": {
    "number": null,
    "status": "à vérifier",
    "sources": []
   },
-  "line": {
-   "kind": "conflit",
-   "n": null
-  },
+  "line": null,
   "sources": [
    {
     "url": "https://www.gov.uk/foreign-travel-advice/egypt/getting-help",
     "publisher": "FCDO (Foreign, Commonwealth & Development Office, Royaume-Uni)",
     "title": "Egypt travel advice : Getting help",
-    "consulted": "2026-10-20",
+    "consulted": "2026-12-15",
     "quote": "Ambulance: 123 Fire: 180 Police: 122 Tourist police: 126"
    },
    {
@@ -1724,12 +1727,38 @@
     "title": "Egypt travel advice : Safety and security",
     "consulted": "2026-10-20",
     "quote": "The Egyptian authorities will only start rescue operations when they are guaranteed payment."
+   },
+   {
+    "url": "https://mzv.gov.cz/jnp/cz/encyklopedie_statu/afrika/egypt/cestovani/health_care.html",
+    "publisher": "Ministère des Affaires étrangères de la République tchèque",
+    "title": "Egypt - Zdravotní péče",
+    "consulted": "2026-12-15",
+    "quote": "první pomoci\" či ambulance je 123. … Důležitá telefonní čísla: stálá služba policie: 122 nebo 112 turistická policie: 126 hasiči v Káhiře: 125."
    }
   ],
-  "notes": "Conflit non tranché : FCDO (122 / 123 / 180) contre Canada (112 / 113 / 110) ; la France ne donne que le 126 (Le Caire). Aucune source égyptienne lisible (sis.gov.eg et mohp.gov.eg : certificat TLS invalide ; egypt.travel introuvable ; ambassade des États-Unis 403 ; Smartraveller en délai dépassé). Pas de bouton. Utile pour le texte « mer Rouge » : le FCDO écrit que les secours en mer ne démarrent que si le paiement est garanti (citation ci-dessus) et conseille de vérifier que l'assurance couvre le sauvetage aérien ou maritime. Aucun numéro de secours en mer trouvé.",
+  "notes": "Tranché le 15 déc. 2026 : le FCDO et le ministère tchèque donnent tous deux 123 pour l'ambulance, 122 pour la police et 126 pour la police touristique ; le Canada (police 112, ambulance 113, pompiers 110) reste seul. Le tchèque donne aussi 112 pour la police. Bouton : 123 ; 122 (police) et 126 (police touristique, « Aussi ») écrits à côté. Pompiers : 180 (FCDO, Alexandrie selon le tchèque) ou 125 (Le Caire) : non affiché. Secours en mer : aucun numéro officiel lu. Ancien arbitrage du 20 oct. : Conflit non tranché : FCDO (122 / 123 / 180) contre Canada (112 / 113 / 110) ; la France ne donne que le 126 (Le Caire). Aucune source égyptienne lisible (sis.gov.eg et mohp.gov.eg : certificat TLS invalide ; egypt.travel introuvable ; ambassade des États-Unis 403 ; Smartraveller en délai dépassé). Pas de bouton. Utile pour le texte « mer Rouge » : le FCDO écrit que les secours en mer ne démarrent que si le paiement est garanti (citation ci-dessus) et conseille de vérifier que l'assurance couvre le sauvetage aérien ou maritime. Aucun numéro de secours en mer trouvé.",
   "research": [
    "urgences-G2.verifie.json#Égypte",
    "manques-urgences.verifie.json#Égypte"
+  ],
+  "extra": [
+   {
+    "kind": "police",
+    "n": "122",
+    "sources": [
+     0,
+     4
+    ]
+   },
+   {
+    "kind": "touristique",
+    "n": "126",
+    "sources": [
+     0,
+     2,
+     4
+    ]
+   }
   ]
  },
  {
@@ -4231,12 +4260,15 @@
  },
  {
   "country": "Maroc",
-  "checked": "2026-10-20",
+  "checked": "2026-12-15",
   "call": {
-   "number": null,
-   "status": "conflit",
-   "sources": [],
-   "note": "15 (France Diplomatie) contre 150 (FCDO, Canada) ; le 112 n’est confirmé par aucune source lue."
+   "number": "150",
+   "status": "sourcé",
+   "sources": [
+    0,
+    1,
+    4
+   ]
   },
   "general": {
    "number": null,
@@ -4244,26 +4276,27 @@
    "sources": []
   },
   "medical": {
-   "number": "15 ou 150",
-   "label": "Protection civile (pompiers, ambulance) : 15 selon France Diplomatie et les consulats de France ; 150 selon le FCDO et le Canada",
-   "status": "à vérifier",
-   "sources": []
+   "number": "150",
+   "label": "Ambulance (et pompiers selon le FCDO et le Canada)",
+   "status": "sourcé",
+   "sources": [
+    0,
+    1,
+    4
+   ]
   },
   "sea": {
    "number": null,
    "status": "à vérifier",
    "sources": []
   },
-  "line": {
-   "kind": "conflit",
-   "n": null
-  },
+  "line": null,
   "sources": [
    {
     "url": "https://www.gov.uk/foreign-travel-advice/morocco/getting-help",
     "publisher": "FCDO (Foreign, Commonwealth & Development Office, Royaume-Uni)",
     "title": "Morocco travel advice : Getting help",
-    "consulted": "2026-10-20",
+    "consulted": "2026-12-15",
     "quote": "Ambulance: 150 Fire: 150 Police: 190 Gendarmerie (military police): 177"
    },
    {
@@ -4286,12 +4319,38 @@
     "title": "Consulat général de France à Rabat (numéros utiles)",
     "consulted": "2026-10-20",
     "quote": "Protection civile (pompiers, ambulance) : 15"
+   },
+   {
+    "url": "https://mzv.gov.cz/jnp/cz/encyklopedie_statu/afrika/maroko/cestovani/health_care.html",
+    "publisher": "Ministère des Affaires étrangères de la République tchèque",
+    "title": "Maroko - Zdravotní péče (Důležitá telefonní čísla)",
+    "consulted": "2026-12-15",
+    "quote": "policie (ve městech) 19 (případně 190) - královské četnictvo – Gendarmerie royale (mimo aglomerace) 177 - S.O.S. nehody (ambulance) 150 - hasiči a rychlá lékařská pomoc 15"
    }
   ],
-  "notes": "Arbitrage : retirer le 112 comme numéro unique. Il n'apparaît que sur la page du consulat de Rabat, pour la police (« 19 ou 112 »), et dans aucune des pages gouvernementales de référence (FCDO, Canada, France Diplomatie). Les sources forment deux familles : 15 / 19 (France Diplomatie, consulats de France de Rabat et Casablanca) et 150 / 190 (FCDO, Canada). Aucune source marocaine lisible (dgsn.gov.ma en erreur réseau, protectioncivile.ma introuvable, sante.gov.ma et visitmorocco.com sans numéro) et travel.state.gov est en 403 : l'écart fixe/mobile avancé par une recherche n'est PAS prouvé. Proposition : deux boutons (15 et 150) pour pompiers/ambulance, sans promesse. Le 177 (gendarmerie) est commun au FCDO et à la France. Le 141 est donné comme SAMU / urgences médicales par les consulats de France. Secours en mer : rien d'officiel trouvé.",
+  "notes": "Tranché le 15 déc. 2026 : 15 et 150, 19 et 190 coexistent ; ce ne sont pas des numéros remplacés. FCDO, Canada et ministère tchèque donnent 150 pour l'ambulance (le tchèque donne aussi 15 pour « pompiers et secours médical » et « 19 (ou 190) » pour la police) ; France Diplomatie et le consulat de France à Rabat donnent 15 (protection civile) et 19. Bouton : 150, donné par trois sources officielles ; 15 écrit à côté (« Aussi »), 190 pour la police. Un extrait du Département d'État (non relu, page en 403) dirait 15 et 19 depuis un fixe, 150 et 190 depuis un mobile : non retenu faute de lecture. Le 112 n'est toujours confirmé par aucune source lue. Secours en mer (MRCC Rabat) : aucun numéro officiel lu, reste à vérifier. Ancien arbitrage du 20 oct. : Arbitrage : retirer le 112 comme numéro unique. Il n'apparaît que sur la page du consulat de Rabat, pour la police (« 19 ou 112 »), et dans aucune des pages gouvernementales de référence (FCDO, Canada, France Diplomatie). Les sources forment deux familles : 15 / 19 (France Diplomatie, consulats de France de Rabat et Casablanca) et 150 / 190 (FCDO, Canada). Aucune source marocaine lisible (dgsn.gov.ma en erreur réseau, protectioncivile.ma introuvable, sante.gov.ma et visitmorocco.com sans numéro) et travel.state.gov est en 403 : l'écart fixe/mobile avancé par une recherche n'est PAS prouvé. Proposition : deux boutons (15 et 150) pour pompiers/ambulance, sans promesse. Le 177 (gendarmerie) est commun au FCDO et à la France. Le 141 est donné comme SAMU / urgences médicales par les consulats de France. Secours en mer : rien d'officiel trouvé.",
   "research": [
    "urgences-G2.verifie.json#Maroc",
    "manques-urgences.verifie.json#Maroc"
+  ],
+  "extra": [
+   {
+    "kind": "police",
+    "n": "190",
+    "sources": [
+     0,
+     1
+    ]
+   },
+   {
+    "kind": "protection",
+    "n": "15",
+    "sources": [
+     2,
+     3,
+     4
+    ]
+   }
   ]
  },
  {
