@@ -58,10 +58,11 @@ MCP_OUVERT = "0"
 # 0004_tribu.sql ET 0005_tribu_correctifs.sql, tout reste fermé. Fermés tant que Thomas n'a pas appliqué les migrations
 # 0004 et 0005 et donné son accord écrit.
 # Les questions et les pépites ne s'ouvrent pas sans personne pour la relecture quotidienne (risque 4 du concept).
-# A. Questions à ceux qui y étaient (src/questions.js) : demande aussi RETOURS_OUVERTS = "1".
+# A. Questions et réponses à ceux qui y étaient (src/apports.js, GENS-CONTRAT.md § 7) : types « question » et « reponse » des
+# apports. Demande aussi APPORTS_OUVERTS = "1" (donc RETOURS_OUVERTS = "1") et la migration 0009 ; la preuve par déclaration
+# demande en plus PROFIL_ENRICHI_OUVERT = "1". Chaque question et chaque réponse est relue, sans exception.
 QUESTIONS_OUVERTES = "0"
-# "1" : chaque question et chaque réponse attend le fondateur. "0" : visibles après le filtre, sauf les 3 premiers textes
-# de chaque compte, toujours relus. Toute autre valeur vaut "1".
+# Lu par personne : l'ancien src/questions.js n'est plus branché (tout est relu) ; partira avec ce fichier.
 QUESTIONS_RELECTURE = "1"
 QUESTIONS_BUDGET_JOUR = "100"
 REPONSES_BUDGET_JOUR = "300"

@@ -1098,10 +1098,12 @@ test('relecture : questions (modèle commun, § 7) — pseudo seulement à 18 an
     assert.equal(r.status, 201, JSON.stringify(r.data));
     return r.data.id;
   };
+  // Réponse signée : sa preuve est un retour signé, publié avant la question (GENS-CONTRAT.md § 7).
+  await retour(tom, SPOT2, undefined, { signe: true });
+  c.t += 60_000;
   const qj = await poser(jeune, SPOT, 'Le parking est-il payant en juillet ?');
   const ql = await poser(lea, SPOT2, 'Des douches sur place en hiver ?');
   for (const q of [qj, ql]) await publie(owner, q);
-  await retour(tom, SPOT2);
   const a = await poster(tom, { type: 'reponse', question: ql, origine: 'jy_etais', langue: 'fr', texte: 'Oui, deux douches froides près du parking.', signe: true });
   assert.equal(a.status, 201, JSON.stringify(a.data));
   await publie(owner, a.data.id);

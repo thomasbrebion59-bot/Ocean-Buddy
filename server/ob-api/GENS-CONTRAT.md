@@ -520,7 +520,7 @@ qui désigne une **personne**, `src/communaute.js`). Bloquer une personne, c'est
 | « Qui y va ? » | Aucun des deux ne voit la carte de l'autre. |
 | Demandes | Impossible entre eux : `404 introuvable`, la même réponse que pour une carte périmée. Les demandes en cours entre eux sont fermées et retirées des deux vues, puis mises sous scellé (§ 3.6). |
 | Contacts ouverts | Fermés tout de suite ; les moyens de contact disparaissent des deux vues et passent sous scellé (§ 3.6). |
-| Questions | B ne peut plus répondre aux questions de A : `404 introuvable`. |
+| Questions | B ne peut plus répondre aux questions **signées** de A : `404 introuvable`, avant tout autre code (close, spot fermé). Une question non signée n'est cachée que par « Masquer ce mot », comme à la lecture : sinon « je la lis » et « 404 quand je réponds » diraient qui l'a écrite. |
 
 - **Débloquer** : `POST /blocages {"auteur":<clé>, "masque":false}` (existe). Rien ne se rouvre seul : une demande fermée
   le reste.
@@ -1093,13 +1093,16 @@ passe.
   ou après 30 jours (repris).
 - **Qui répond : seulement ceux qui y sont allés.** Deux preuves, une seule suffit :
   1. **un récit publié** : un retour visible (`retours`, 24 mois) sur ce spot, ou sur un spot de ce pays ou de cette zone,
-     ou un `recit` visible au même lieu. La réponse porte le badge « Y est allé·e (récit publié) ». Seule preuve possible
-     pour les 15 à 17 ans et quand le profil enrichi est fermé ;
+     **envoyé avant la création de la question** (un retour n'est pas relu et son auteur le date : sinon un retour par
+     pays ouvrirait les questions déjà posées), ou un `recit` visible (relu) au même lieu. La réponse porte le badge
+     « Y est allé·e (récit publié) ». Seule preuve possible pour les 15 à 17 ans et quand le profil enrichi est fermé ;
   2. **une déclaration** (18 ans et plus, `PROFIL_ENRICHI_OUVERT = "1"`) : `origine` `jy_etais`, `local` ou `pro` dans la
      réponse **et** le pays dans ses `paysFaits`, **ajouté avant la création de la question** (date gardée par pays,
      § 4.1). Ajouter 60 pays d'un coup n'ouvre donc pas le droit de répondre aux questions déjà posées. Badge « Dit y être
      allé·e ».
-  Sinon `403 pas_y_etre_alle`. L'origine `lu` n'est pas admise. L'auteur ne répond pas à sa propre question
+  Sinon `403 pas_y_etre_alle`. **Réponse signée** : sa preuve « récit » ne vient que de retours et de récits **signés**
+  (le badge, lu à côté du pseudo, désignerait sinon un retour publié sans pseudo) ; sinon la déclaration ; sinon
+  `409 signer_impossible`, et l'app propose de répondre sans signer (choix produit, voir § 10). L'origine `lu` n'est pas admise. L'auteur ne répond pas à sa propre question
   (`403 propre_question`). Une réponse par personne (`409 deja_repondu`), 20 au plus par question
   (`409 reponses_completes`). Chaque réponse est relue.
 - **Lire** : `GET /apports?…&type=question` (questions du lieu, avec `reponses: n` et `close`) et
@@ -1127,8 +1130,15 @@ passe.
   toujours couvertes par la modération, la tâche de nuit, l'export et la suppression du compte (fonctions de
   `src/questions.js` appelées par `src/communaute-compte.js`). `QUESTIONS_RELECTURE` reste dans `wrangler.toml`, lu par
   personne : il partira avec ce fichier.
-- **Blocage** : répondre à la question d'une personne bloquée (dans un sens ou dans l'autre) → `404 introuvable`, comme
-  une question invisible (un `403` dirait qu'elle existe).
+- **Blocage** : répondre à la question **signée** d'une personne bloquée (dans un sens ou dans l'autre) → `404 introuvable`,
+  comme une question invisible (un `403` ou un `409` dirait qu'elle existe), contrôlé juste après la lecture de la question,
+  avec la règle de la lecture (`filtrerMasques`). Une question non signée n'est cachée que par « Masquer ce mot » (§ 3.2).
+  `GET /apports/a-repondre` suit la même règle.
+- **Limites avant la question** : une réponse compte ses limites (`retours-ecrire`, 2 par minute, 10 par jour) AVANT de
+  lire sa question : aucun code d'erreur (`404`, `403`, `409`) ne se sonde sans limite.
+- **Une réponse par personne, 20 au plus, même en simultané** : vérifiés DANS l'instruction d'insertion
+  (`INSERT … SELECT … WHERE NOT EXISTS … AND (SELECT COUNT(*) …) < 20`), sans migration nouvelle ; 0 ligne insérée →
+  `409 deja_repondu` ou `409 reponses_completes`.
 - **Doublons** : une réponse n'est pas comparée aux autres textes de son auteur (« gratuit avant 9 h » peut répondre à
   deux questions) ; la règle « une réponse par personne et par question » suffit.
 - **Limites reprises de `src/questions.js`** : 3 questions par jour, 2 réponses par minute et 10 par jour par compte ;
@@ -1535,6 +1545,10 @@ points nouveaux, sans doublon. Pour chacune, ma recommandation en une phrase.
 34. **Commerces (plus tard)** : une fiche enrichie payante toujours marquée « payant » et un label à critères, mais jamais
     une meilleure place contre de l'argent ?
     Recommandation : oui, avec son propre contrat.
+35. **Réponse signée dont la seule preuve est un retour publié sans pseudo** (§ 7) : le serveur refuse
+    (`409 signer_impossible`) plutôt que de rattacher ce retour anonyme au pseudo, ou d'enregistrer sans prévenir la réponse
+    non signée ?
+    Recommandation : oui (codé ainsi) ; l'app propose alors « Répondre sans signer ».
 
 ---
 

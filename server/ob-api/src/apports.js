@@ -17,13 +17,14 @@
 //   - jamais trié par « Merci » : le plus récemment publié d'abord ; aucune note, moyenne ni classement ;
 //   - lecture lieu par lieu seulement, jamais de liste globale ni de recherche ; jamais de user_id ni d'heure exacte ;
 //   - « Ce coin devrait rester discret » : 2 signaleurs fiables remettent un contenu en relecture, sans faute pour l'auteur ;
-//   - seul répond qui y est allé : un récit publié (retour visible de 24 mois au plus, ou récit au même lieu) ou, à 18 ans et
-//     plus avec le profil enrichi ouvert, le pays déclaré AVANT la question ; une réponse n'ouvre jamais un contact ;
+//   - seul répond qui y est allé : un récit publié (retour visible de 24 mois au plus publié AVANT la question, ou récit relu
+//     au même lieu) ou, à 18 ans et plus avec le profil enrichi ouvert, le pays déclaré AVANT la question ; une réponse
+//     signée ne s'appuie que sur des contenus signés ; une réponse n'ouvre jamais un contact ;
 //   - hors du connecteur MCP (src/mcp.js ne lit pas ces tables : tests).
 
 import LIEUX from "./lieux-index.js";
 import { LANGUES } from "./langues.js";
-import { spotConnu, cleSigne } from "./retours.js";
+import { spotConnu } from "./retours.js";
 import { DUREE_PUBLIQUE_MS } from "./retours-synthese.js";
 import { profilEnrichiOuvert, tablesProfil } from "./profil-enrichi.js";
 import { filtrerConseil, normaliser, etiquettesGens } from "./retours-filtre.js";
@@ -86,7 +87,8 @@ const COLONNE = { spot: "spot_id", pays: "pays", zone: "zone", etablissement: "e
 const PAYS = new Map(LIEUX.pays.map((p) => [p.iso, p.nom]));
 const ZONES = new Map(LIEUX.zones.map((z) => [z.id, z.pays]));
 const SPOTS_PAYS = LIEUX.spots ?? {};                                         // spot -> pays (ISO)
-const ZONES_SPOTS = new Map(Object.entries(LIEUX.zonesSpots ?? {}).map(([z, s]) => [z, new Set(s)])); // zone -> spots
+const SPOT_ZONES = new Map();                                                // spot -> zones
+for (const [z, ss] of Object.entries(LIEUX.zonesSpots ?? {})) for (const s of ss) SPOT_ZONES.set(s, [...(SPOT_ZONES.get(s) ?? []), z]);
 /** En attente : un contenu repassé « discret » compte depuis son retour en attente (maj_le), les autres depuis leur envoi. */
 const arrivee = (x = "") => `(CASE WHEN ${x}motif = 'discret' THEN ${x}maj_le ELSE ${x}cree_le END)`;
 /** Contenus qui comptent dans les plafonds : jamais ceux repassés en attente « discret » (l'auteur n'est pas pénalisé). */
@@ -176,38 +178,51 @@ function lieuPreuve(q, index) {
 const cleLieu = (x) => (x.spot_id ? `spot:${x.spot_id}` : x.pays ? `pays:${x.pays}` : x.zone ? `zone:${x.zone}` : null);
 /**
  * Ce qui prouve qu'une personne est allée quelque part (§ 7) : les spots de ses retours visibles de 24 mois au plus (et donc
- * leurs pays et leurs zones), les lieux de ses récits publiés, et — 18 ans et plus, profil enrichi ouvert — ses pays déclarés
- * avec leur date d'ajout. Rien de tout cela n'est jamais rendu.
+ * leurs pays et leurs zones), chacun avec la date d'envoi de son PREMIER retour (un retour n'est pas relu et son auteur le
+ * date : seul compte un retour envoyé avant la question) ; les lieux de ses récits publiés (relus) ; et — 18 ans et plus,
+ * profil enrichi ouvert — ses pays déclarés avec leur date d'ajout. `signes` : la même chose avec ses seuls contenus signés,
+ * pour une réponse signée (son badge ne doit jamais désigner un contenu publié sans pseudo). Rien de tout cela n'est rendu.
  */
 async function preuvesDe(ctx, sub, p) {
   const db = ctx.env.DB, now = ctx.now();
   const { results: rs } = await db.prepare(
-    "SELECT DISTINCT spot_id FROM retours WHERE user_id = ?1 AND etat = 'visible' AND date_session >= ?2 LIMIT 1000",
+    `SELECT spot_id, MIN(cree_le) AS le, MIN(CASE WHEN signe = 1 THEN cree_le END) AS le_signe FROM retours
+     WHERE user_id = ?1 AND etat = 'visible' AND date_session >= ?2 GROUP BY spot_id LIMIT 1000`,
   ).bind(sub, jour(now - DUREE_PUBLIQUE_MS)).all();
-  const { results: rc } = await db.prepare("SELECT spot_id, pays, zone FROM apports_spots WHERE user_id = ?1 AND type = 'recit' AND etat = 'visible' LIMIT 500").bind(sub).all();
+  const { results: rc } = await db.prepare("SELECT spot_id, pays, zone, signe FROM apports_spots WHERE user_id = ?1 AND type = 'recit' AND etat = 'visible' LIMIT 500").bind(sub).all();
   let declares = null;
   if (estMajeur(p) && profilEnrichiOuvert(ctx.env) && (await tablesProfil(db))) {
     const pf = lireJson(p.pays_faits);
     if (pf && typeof pf === "object" && !Array.isArray(pf)) declares = new Map(Object.entries(pf).filter(([k, v]) => PAYS.has(k) && Number.isFinite(v)));
   }
-  const spots = new Set(rs.map((r) => r.spot_id));
-  return {
-    spots,
-    pays: new Set([...spots].map((s) => SPOTS_PAYS[s]).filter(Boolean)),
-    zones: new Set([...ZONES_SPOTS].filter(([, ss]) => [...ss].some((s) => spots.has(s))).map(([z]) => z)),
-    recits: new Set(rc.map(cleLieu).filter(Boolean)),
-    declares,
+  /** Lieux prouvés par les retours (première date par spot, par pays, par zone) et par les récits. */
+  const lieux = (col, recits) => {
+    const spots = new Map(), pays = new Map(), zones = new Map();
+    const garder = (m, k, le) => { if (k && !(m.get(k) <= le)) m.set(k, le); };
+    for (const r of rs) {
+      const le = r[col];
+      if (le === null || le === undefined) continue;
+      garder(spots, r.spot_id, le);
+      garder(pays, SPOTS_PAYS[r.spot_id], le);
+      for (const z of SPOT_ZONES.get(r.spot_id) ?? []) garder(zones, z, le);
+    }
+    return { spots, pays, zones, recits: new Set(recits.map(cleLieu).filter(Boolean)), declares };
   };
+  return { ...lieux("le", rc), signes: lieux("le_signe", rc.filter((x) => x.signe === 1)) };
 }
-/** "recit", "declaration" ou null pour cette question. Le récit publié passe d'abord (preuve la plus forte). */
+/**
+ * "recit", "declaration" ou null pour cette question. Le récit publié passe d'abord (preuve la plus forte). Un retour, comme
+ * une déclaration, doit être antérieur à la question (60 pays déclarés ou 60 retours envoyés d'un coup n'ouvrent rien aux
+ * questions déjà posées) ; un récit relu compte quelle que soit sa date.
+ */
 function preuvePour(pr, q, index) {
   const l = lieuPreuve(q, index);
+  const avant = (m, k) => m.get(k) < q.cree_le;
   if (q.pays) {
-    if (pr.pays.has(q.pays) || pr.recits.has(`pays:${q.pays}`)) return "recit";
+    if (avant(pr.pays, q.pays) || pr.recits.has(`pays:${q.pays}`)) return "recit";
   } else if (q.zone) {
-    if (pr.zones.has(q.zone) || pr.recits.has(`zone:${q.zone}`)) return "recit";
-  } else if (l.spot && (pr.spots.has(l.spot) || pr.recits.has(`spot:${l.spot}`))) return "recit";
-  // Déclaration : le pays déclaré AVANT la création de la question (60 pays d'un coup n'ouvrent rien aux questions déjà posées).
+    if (avant(pr.zones, q.zone) || pr.recits.has(`zone:${q.zone}`)) return "recit";
+  } else if (l.spot && (avant(pr.spots, l.spot) || pr.recits.has(`spot:${l.spot}`))) return "recit";
   const le = l.pays && pr.declares ? pr.declares.get(l.pays) : undefined;
   return le !== undefined && le < q.cree_le ? "declaration" : null;
 }
@@ -466,8 +481,19 @@ export function routesApports(t) {
       return json(200, { id, etat: deja.etat, relecture: relectureDe(deja, index), ...(reponse ? { preuve: preuveDe(deja) } : {}) });
     }
     let preuve = null, questionId = null;
+    // Limites par compte (§ 2.7) : poser une question 3 par jour ; répondre 2 par minute et 10 par jour ; le reste 5 par jour.
+    // Une réponse les compte AVANT de lire sa question : aucun code d'erreur ne se sonde sans limite.
+    const compter = async () => {
+      await o.ecritures(ctx, u.sub);
+      if (type === "question") await limit(ctx, "apports-questions", u.sub, [[QUESTIONS_PAR_JOUR, DAY]]);
+      else if (reponse) await limit(ctx, "apports-reponses", u.sub, [[REPONSES_PAR_MINUTE, MIN], [REPONSES_PAR_JOUR, DAY]]);
+      else await limit(ctx, "apports-proposer", u.sub, [[APPORTS_PAR_JOUR, DAY]]);
+    };
+    // Signer est réservé aux 18 ans et plus (§ 3.1) : sans « oui » à la question d'âge, enregistré non signé.
+    const signeEnregistre = signe === true && !!p.majeur_confirme_le;
     if (reponse) {
-      const q = await questionOuverte(ctx, cfg, u, p, body.question, index);
+      await compter();
+      const q = await questionOuverte(ctx, cfg, u, p, body.question, index, signeEnregistre);
       lienCase(lienRequis = !!q.etablissement_id);
       ({ preuve } = q);
       questionId = q.id;
@@ -499,12 +525,8 @@ export function routesApports(t) {
       logEvent({ evt: "apports", status: 503, reason: "file_pleine" });
       throw new HttpError(503, "file_pleine");
     }
-    await o.ecritures(ctx, u.sub);
-    // Limites par compte (§ 2.7) : poser une question 3 par jour ; répondre 2 par minute et 10 par jour ; le reste 5 par jour.
+    if (!reponse) await compter();
     // Budgets du service : QUESTIONS_BUDGET_JOUR, REPONSES_BUDGET_JOUR (existent), APPORTS_BUDGET_JOUR pour le reste.
-    if (type === "question") await limit(ctx, "apports-questions", u.sub, [[QUESTIONS_PAR_JOUR, DAY]]);
-    else if (reponse) await limit(ctx, "apports-reponses", u.sub, [[REPONSES_PAR_MINUTE, MIN], [REPONSES_PAR_JOUR, DAY]]);
-    else await limit(ctx, "apports-proposer", u.sub, [[APPORTS_PAR_JOUR, DAY]]);
     const [cleBudget, budget] = type === "question" ? ["questions", cfg.questionsBudget] : reponse ? ["reponses", cfg.reponsesBudget] : ["apports", cfg.apportsBudget];
     const b = await guardCall(ctx.env, `day:${cleBudget}:${jour(now)}`, "/budget", { limit: budget });
     if (!b.ok) {
@@ -512,17 +534,25 @@ export function routesApports(t) {
       throw new HttpError(503, "apports_pleins");
     }
     const ligne = { type, vise, sujet, texte: f.texte, etablissement_id: lieu.cols.etablissement_id };
+    const valeurs = "?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, 'attente', ?21, ?21";
+    // Une réponse : « une par personne » et « 20 au plus » vérifiés DANS l'insertion (une seule instruction, atomique) ; deux
+    // envois simultanés ne passent donc jamais tous les deux (la table n'a pas de contrainte unique (question, personne)).
+    const sql = `INSERT INTO apports_spots (id, spot_id, pays, zone, etablissement_id, user_id, type, rubrique, nature, origine, sujet, vise, vecu, langue,
+        sans_lien_le, question_id, controle, texte, texte_norme, signe, etat, cree_le, maj_le) ${reponse
+      ? `SELECT ${valeurs} WHERE NOT EXISTS (SELECT 1 FROM apports_spots WHERE question_id = ?16 AND user_id = ?6)
+           AND (SELECT COUNT(*) FROM apports_spots WHERE question_id = ?16 AND etat IN ('attente','visible')) < ${REPONSES_PAR_QUESTION}`
+      : `VALUES (${valeurs})`}`;
+    let ins;
     try {
-      await db.prepare(
-        `INSERT INTO apports_spots (id, spot_id, pays, zone, etablissement_id, user_id, type, rubrique, nature, origine, sujet, vise, vecu, langue,
-           sans_lien_le, question_id, controle, texte, texte_norme, signe, etat, cree_le, maj_le)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, 'attente', ?21, ?21)`,
-      ).bind(id, lieu.cols.spot_id, lieu.cols.pays, lieu.cols.zone, lieu.cols.etablissement_id, u.sub, type, rubrique, nature, origine, sujet, vise, vecu,
-        body.langue, lienRequis ? now : null, questionId, preuve ? JSON.stringify({ preuve }) : null,
-        // Signer est réservé aux 18 ans et plus (§ 3.1) : sans « oui » à la question d'âge, enregistré non signé.
-        f.texte, norme, signe === true && p.majeur_confirme_le ? 1 : 0, now).run();
+      ins = await db.prepare(sql).bind(id, lieu.cols.spot_id, lieu.cols.pays, lieu.cols.zone, lieu.cols.etablissement_id, u.sub, type, rubrique, nature,
+        origine, sujet, vise, vecu, body.langue, lienRequis ? now : null, questionId, preuve ? JSON.stringify({ preuve }) : null,
+        f.texte, norme, signeEnregistre ? 1 : 0, now).run();
     } catch {
       throw new HttpError(409, reponse ? "deja_repondu" : "deja_publie");
+    }
+    if (reponse && !ins?.meta?.changes) {
+      const r = await db.prepare("SELECT EXISTS (SELECT 1 FROM apports_spots WHERE question_id = ?1 AND user_id = ?2) AS deja").bind(questionId, u.sub).first();
+      throw new HttpError(409, r?.deja === 1 ? "deja_repondu" : "reponses_completes");
     }
     const relecture = relectureDe(ligne, index);
     logEvent({ evt: "apports", status: 201, reason: `attente_${relecture}` });
@@ -530,42 +560,43 @@ export function routesApports(t) {
   }
 
   /**
-   * La question à laquelle on répond (§ 7), avec la preuve de la personne. Dans l'ordre : question visible (sinon 404, comme un
-   * établissement fermé ou une personne bloquée dans un sens ou dans l'autre), pas la sienne (403), pas close (409), spot ouvert
-   * (403), une seule réponse par personne (409), 20 au plus (409), puis la preuve (403 pas_y_etre_alle).
+   * La question à laquelle on répond (§ 7), avec la preuve de la personne. Dans l'ordre : question visible POUR CETTE PERSONNE
+   * (sinon 404, comme un établissement fermé ; même règle que la lecture : une question signée d'une personne bloquée dans un
+   * sens ou dans l'autre, ou un contenu masqué ; jamais un autre code qui dirait qu'elle existe), pas la sienne (403), pas
+   * close (409), spot ouvert (403), une seule réponse par personne (409), 20 au plus (409), la preuve (403 pas_y_etre_alle),
+   * puis, pour une réponse signée, une preuve tirée de contenus signés (409 signer_impossible).
    */
-  async function questionOuverte(ctx, cfg, u, p, qid, index) {
+  async function questionOuverte(ctx, cfg, u, p, qid, index, signee) {
     const db = ctx.env.DB, now = ctx.now();
     const q = await db.prepare(
       `SELECT c.*, pp.pseudo, ${sqlMajeur(await tablesGens(db), "pp")} AS majeur FROM apports_spots c LEFT JOIN profils_publics pp ON pp.user_id = c.user_id
        WHERE c.id = ?1 AND c.type = 'question' AND c.etat = 'visible'`,
     ).bind(qid).first();
     if (!q || (q.etablissement_id && !cfg.etablissements)) throw new HttpError(404, "introuvable");
+    // Question NON signée : seul « Masquer ce mot » la cache (§ 3.2) ; le blocage d'une personne ne la touche pas, sinon la
+    // différence entre « je la lis » et « 404 quand je réponds » dirait qui l'a écrite.
+    if (!(await o.filtrerMasques(ctx, [q], await o.masquesDe(ctx, u))).length) throw new HttpError(404, "introuvable");
     q.spot = lieuPreuve(q, index).spot;
     if (q.user_id === u.sub) throw new HttpError(403, "propre_question");
     if (estClose(q, now)) throw new HttpError(409, "question_close");
     if (await spotFerme(db, q.spot)) throw new HttpError(403, "spot_ferme");
-    if (await (await bloquesPour(ctx, u))(q)) throw new HttpError(404, "introuvable");
     const r = await db.prepare(
       `SELECT EXISTS (SELECT 1 FROM apports_spots WHERE question_id = ?1 AND user_id = ?2) AS deja,
               (SELECT COUNT(*) FROM apports_spots WHERE question_id = ?1 AND etat IN ('attente','visible')) AS n`,
     ).bind(q.id, u.sub).first();
     if (r.deja === 1) throw new HttpError(409, "deja_repondu");
     if (r.n >= REPONSES_PAR_QUESTION) throw new HttpError(409, "reponses_completes");
-    q.preuve = preuvePour(await preuvesDe(ctx, u.sub, p), q, index);
+    const pr = await preuvesDe(ctx, u.sub, p);
+    q.preuve = preuvePour(pr, q, index);
     if (!q.preuve) throw new HttpError(403, "pas_y_etre_alle");
+    // Réponse signée : son badge, lu à côté du pseudo, ne doit jamais désigner un retour ou un récit publié sans pseudo (sur un
+    // spot où il n'y a qu'un retour anonyme, il dirait qu'il est le sien). Preuve tirée des seuls contenus signés, ou de la
+    // déclaration ; sinon 409 signer_impossible : l'app propose de répondre sans signer.
+    if (signee) {
+      q.preuve = preuvePour(pr.signes, q, index);
+      if (!q.preuve) throw new HttpError(409, "signer_impossible");
+    }
     return q;
-  }
-
-  /**
-   * « Cette personne et moi nous bloquons-nous ? » (dans un sens ou dans l'autre, § 3.2), ou ai-je masqué ce contenu ?
-   * row : { id, user_id, signe, pseudo, majeur }. Toujours faux sans lecteur.
-   */
-  async function bloquesPour(ctx, u) {
-    const m = await o.masquesDe(ctx, u);
-    if (!m) return async () => false;
-    return async (row) => m.bloqueurs.has(row.user_id) || m.has(await o.hmac(ctx, `bloc|${row.user_id}`))
-      || m.has(await o.cleMasque(ctx, row.user_id, cleSigne(row), row.id));
   }
 
   /**
@@ -633,8 +664,8 @@ export function routesApports(t) {
 
   /**
    * Questions auxquelles je peux répondre (§ 7) : publiées, non closes, sur les lieux où j'ai une preuve, ni les miennes, ni
-   * celles où j'ai déjà répondu, ni celles d'une personne bloquée dans un sens ou dans l'autre ; 10 au plus, 30 lectures par
-   * jour. Pas de notification poussée : l'app lit cette liste.
+   * celles où j'ai déjà répondu, ni celles que la lecture me cache (question signée d'une personne bloquée dans un sens ou
+   * dans l'autre, contenu masqué) ; 10 au plus, 30 lectures par jour. Pas de notification poussée : l'app lit cette liste.
    */
   async function aRepondre(ctx) {
     const u = await requireUser(ctx);
@@ -648,9 +679,9 @@ export function routesApports(t) {
     // Lieux candidats (la date d'une déclaration se vérifie ensuite, question par question).
     const deRecit = (k) => [...pr.recits].filter((x) => x.startsWith(`${k}:`)).map((x) => x.slice(k.length + 1));
     const declares = pr.declares ?? new Map();
-    const spots = new Set([...pr.spots, ...deRecit("spot"), ...Object.keys(SPOTS_PAYS).filter((s) => declares.has(SPOTS_PAYS[s]))]);
-    const pays = new Set([...pr.pays, ...deRecit("pays"), ...declares.keys()]);
-    const zones = new Set([...pr.zones, ...deRecit("zone"), ...LIEUX.zones.filter((z) => declares.has(z.pays)).map((z) => z.id)]);
+    const spots = new Set([...pr.spots.keys(), ...deRecit("spot"), ...Object.keys(SPOTS_PAYS).filter((s) => declares.has(SPOTS_PAYS[s]))]);
+    const pays = new Set([...pr.pays.keys(), ...deRecit("pays"), ...declares.keys()]);
+    const zones = new Set([...pr.zones.keys(), ...deRecit("zone"), ...LIEUX.zones.filter((z) => declares.has(z.pays)).map((z) => z.id)]);
     const etabs = Object.keys(index).filter((k) => L_RE.test(k) && spots.has(etablissementDe(index, k)?.spot));
     if (!spots.size && !pays.size && !zones.size) return json(200, { ouvert: true, questions: [] }, prive);
     // Listes passées en JSON (json_each) : jamais plus de 100 paramètres liés (limite de D1).
@@ -664,13 +695,14 @@ export function routesApports(t) {
        ORDER BY c.verifie_le DESC, c.id DESC LIMIT 100`,
     ).bind(u.sub, now - QUESTION_CLOSE_MS, JSON.stringify([...spots]), JSON.stringify([...pays]), JSON.stringify([...zones]), JSON.stringify(etabs),
       REPONSES_PAR_QUESTION).all();
-    const bloque = await bloquesPour(ctx, u);
+    const masques = await o.masquesDe(ctx, u);
     const spotsFermes = new Set((await db.prepare("SELECT spot_id FROM spots_sans_retours LIMIT 2000").all()).results.map((x) => x.spot_id));
     const retenues = [];
     for (const q of results) {
       if (retenues.length >= A_REPONDRE_MAX) break;
       const preuve = preuvePour(pr, q, index);
-      if (!preuve || spotsFermes.has(lieuPreuve(q, index).spot) || (await bloque(q))) continue;
+      // Même règle que la lecture : une question non signée n'est cachée que par « Masquer ce mot » (§ 3.2).
+      if (!preuve || spotsFermes.has(lieuPreuve(q, index).spot) || !(await o.filtrerMasques(ctx, [q], masques)).length) continue;
       retenues.push({ q, preuve });
     }
     const nRep = await compterReponses(db, retenues.map((x) => x.q.id));

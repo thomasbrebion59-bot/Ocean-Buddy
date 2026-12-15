@@ -368,7 +368,10 @@ test('hors du connecteur des agents, aucun texte membre rendu comme du HTML, auc
   const apports = src('apports.js');
   // Un seul état de naissance : « attente ». Aucune insertion ne crée un apport déjà visible.
   assert.equal((apports.match(/INSERT INTO apports_spots/g) ?? []).length, 1);
-  assert.match(apports, /VALUES \(\?1, \?2, \?3, \?4, \?5, \?6, \?7, \?8, \?9, \?10, \?11, \?12, \?13, \?14, \?15, \?16, \?17, \?18, \?19, \?20, 'attente', \?21, \?21\)/);
+  // Ses valeurs (VALUES, ou SELECT … WHERE pour une réponse, atomique) viennent d'une seule liste, née « attente ».
+  assert.match(apports, /const valeurs = "\?1, \?2, \?3, \?4, \?5, \?6, \?7, \?8, \?9, \?10, \?11, \?12, \?13, \?14, \?15, \?16, \?17, \?18, \?19, \?20, 'attente', \?21, \?21";/);
+  assert.equal((apports.match(/\$\{valeurs\}/g) ?? []).length, 2);
+  assert.ok(!/'visible', \?21/.test(apports));
   assert.ok(!/\bIA\b|intelligence artificielle/.test(apports));
   // La page du fondateur écrit les textes des membres avec textContent (fonction « el »), jamais en HTML.
   const page = src('retours-moderation-page.js');
