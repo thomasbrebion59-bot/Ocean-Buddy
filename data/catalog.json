@@ -28446,7 +28446,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Kitesurf",
+      "src": "assets/spots/gruissan.webp",
+      "source": "https://www.flickr.com/photos/54939472@N02/21215434583",
+      "author": "Albert Torelló",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "download": "https://live.staticflickr.com/5631/21215434583_6870f3d9c2_h.jpg",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/gruissan.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Kitesurf à Gruissan"
   },
   {
     "id": "salagou",
@@ -39507,7 +39520,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Intercontinental Fiji Natadola Beach",
+      "src": "assets/spots/natadola.webp",
+      "source": "https://www.flickr.com/photos/76705972@N00/15540817082",
+      "author": "Chris Hoare",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/3936/15540817082_8d38464762_h.jpg",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/natadola.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "Radeau de bambou et barques sur l’eau claire de Natadola Beach"
   },
   {
     "id": "drawaqa",
@@ -42737,7 +42763,20 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Boston Beach",
+      "src": "assets/spots/bostonbay.webp",
+      "source": "https://www.flickr.com/photos/134672109@N08/32417992636",
+      "author": "nigel burgher",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/463/32417992636_22cd149bfd_h.jpg",
+      "width": 1600,
+      "height": 958,
+      "thumb": "assets/spots/thumbs/bostonbay.webp",
+      "provider": "Flickr"
+    },
+    "photoContext": "La baie de Boston Beach, à Port Antonio"
   },
   {
     "id": "catalina_do",
@@ -48019,7 +48058,7 @@
       ]
     ],
     "tip": "Réserve une sortie à la journée : l’accès est réglementé. Mets le gilet flottant obligatoire et ne cherche jamais à toucher ni à poursuivre les dauphins.",
-    "photoContext": "Récif Sha’ab Samadai, Marsa Alam",
+    "photoContext": "Le récif de Sha’ab Samadai vu de la surface",
     "danger": 2,
     "sky": "#ffe7c4",
     "sky2": "#f7b77f",
@@ -48040,7 +48079,19 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Sh'ab Samaday شعاب صمداي",
+      "src": "assets/spots/samadai.webp",
+      "source": "https://www.flickr.com/photos/87153545@N00/5015909704",
+      "author": "Hossam el-Hamalawy",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "download": "https://live.staticflickr.com/4083/5015909704_1c71d70920_h.jpg",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/samadai.webp",
+      "provider": "Flickr"
+    }
   },
   {
     "id": "shela",

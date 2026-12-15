@@ -5578,6 +5578,19 @@
     "height": 851,
     "thumb": "assets/spots/thumbs/pampelonne.webp"
   },
+  "gruissan": {
+    "file": "Kitesurf",
+    "src": "assets/spots/gruissan.webp",
+    "source": "https://www.flickr.com/photos/54939472@N02/21215434583",
+    "author": "Albert Torelló",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "download": "https://live.staticflickr.com/5631/21215434583_6870f3d9c2_h.jpg",
+    "width": 1600,
+    "height": 1067,
+    "thumb": "assets/spots/thumbs/gruissan.webp",
+    "provider": "Flickr"
+  },
   "salagou": {
     "file": "Salagou Lake, Celles cf01.jpg",
     "src": "assets/spots/salagou.webp",
@@ -7673,6 +7686,19 @@
     "height": 720,
     "thumb": "assets/spots/thumbs/stclair.webp"
   },
+  "natadola": {
+    "file": "Intercontinental Fiji Natadola Beach",
+    "src": "assets/spots/natadola.webp",
+    "source": "https://www.flickr.com/photos/76705972@N00/15540817082",
+    "author": "Chris Hoare",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/3936/15540817082_8d38464762_h.jpg",
+    "width": 1600,
+    "height": 1067,
+    "thumb": "assets/spots/thumbs/natadola.webp",
+    "provider": "Flickr"
+  },
   "drawaqa": {
     "file": "Manta rays, Naviti island, Yasawa, Fiji (1) - August 2016.jpg",
     "src": "assets/spots/drawaqa.webp",
@@ -8304,6 +8330,19 @@
     "src": "assets/spots/negril-cover.webp",
     "thumb": "assets/spots/thumbs/negril.webp",
     "width": 1600
+  },
+  "bostonbay": {
+    "file": "Boston Beach",
+    "src": "assets/spots/bostonbay.webp",
+    "source": "https://www.flickr.com/photos/134672109@N08/32417992636",
+    "author": "nigel burgher",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/463/32417992636_22cd149bfd_h.jpg",
+    "width": 1600,
+    "height": 958,
+    "thumb": "assets/spots/thumbs/bostonbay.webp",
+    "provider": "Flickr"
   },
   "catalina_do": {
     "file": "Catalina Island, La Romana, Dominican Republic. Coast line view.jpg",
@@ -9317,6 +9356,19 @@
     "width": 1280,
     "height": 768,
     "thumb": "assets/spots/thumbs/papagayo.webp"
+  },
+  "samadai": {
+    "file": "Sh'ab Samaday شعاب صمداي",
+    "src": "assets/spots/samadai.webp",
+    "source": "https://www.flickr.com/photos/87153545@N00/5015909704",
+    "author": "Hossam el-Hamalawy",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "download": "https://live.staticflickr.com/4083/5015909704_1c71d70920_h.jpg",
+    "width": 1600,
+    "height": 1067,
+    "thumb": "assets/spots/thumbs/samadai.webp",
+    "provider": "Flickr"
   },
   "shela": {
     "file": "Camel at Shella Beach in Lamu.jpg",
