@@ -202,7 +202,7 @@
     "temp": "15°C",
     "tide": "Toutes marées",
     "danger": 3,
-    "desc": "Longue plage exposée à la houle de l’Atlantique, fonctionne quasiment toute l’année. Spot de référence en Bretagne pour le surf, et pour le windsurf et le kitesurf les jours de vent.",
+    "desc": "Longue plage exposée à la houle de l’Atlantique, fonctionne quasiment toute l’année. On y surfe, et on y fait du windsurf et du kitesurf les jours de vent.",
     "dangers": [
       [
         "💨",
@@ -621,15 +621,21 @@
     "reviewed": null,
     "editorialStatus": "unverified",
     "photo": {
+      "file": "Blockhaus (Capbreton) at high tide from the dune.jpg",
+      "src": "assets/spots/capbreton.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Blockhaus_(Capbreton)_at_high_tide_from_the_dune.jpg",
       "author": "Tangopaso",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Capbreton_Blockhauss_vus_du_Sud.jpg/1920px-Capbreton_Blockhauss_vus_du_Sud.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "file": "Capbreton Blockhauss vus du Sud.jpg",
-      "height": 1200,
       "license": "Public domain",
-      "source": "https://commons.wikimedia.org/wiki/File:Capbreton_Blockhauss_vus_du_Sud.jpg",
-      "src": "assets/spots/capbreton-cover.webp",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Blockhaus_%28Capbreton%29_at_high_tide_from_the_dune.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1066,
       "thumb": "assets/spots/thumbs/capbreton.webp",
-      "width": 1600
+      "hd": {
+        "src": "assets/spots/hd/capbreton.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Blockhaus_%28Capbreton%29_at_high_tide_from_the_dune.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
     },
     "anecdote": "Au large de Capbreton s’ouvre le Gouf, un canyon sous-marin : à 300 m du rivage, le fond plonge brutalement, et le canyon atteint 4 500 m de profondeur dans la plaine abyssale du golfe de Gascogne.",
     "country": "France",
@@ -665,7 +671,8 @@
         ]
       },
       "reviewed": "2026-10-29"
-    }
+    },
+    "photoContext": "Les blockhaus de la plage de la Piste à marée haute, vus de la dune"
   },
   {
     "id": "lafitenia",
@@ -681,7 +688,7 @@
     "temp": "19°C",
     "tide": "Mi-marée",
     "danger": 2,
-    "desc": "Magnifique vague droite dans une baie abritée, l’une des plus belles du Pays Basque. Déroule longuement, idéale pour travailler ses courbes.",
+    "desc": "Vague droite dans une baie abritée du Pays basque. Déroule longuement, idéale pour travailler ses courbes.",
     "dangers": [
       [
         "🪨",
@@ -723,7 +730,7 @@
       "thumb": "assets/spots/thumbs/lafitenia.webp",
       "width": 1600
     },
-    "anecdote": "Lafitenia est l’une des plus belles droites du Pays Basque : elle déroule si longuement dans sa baie qu’on la surnomme le petit point break basque.",
+    "anecdote": "Lafitenia est une longue droite : elle déroule si longuement dans sa baie qu’on la surnomme le petit point break basque.",
     "funFact": "Au large de Saint-Jean-de-Luz, la vague géante de Belharra a été surfée pour la première fois le 22 novembre 2002 par une poignée de surfeurs (dont Peyo Lizarazu). Déferlant à environ 2,5 km du bord et pouvant atteindre 8 à 15 m, elle a placé le Pays Basque sur la carte mondiale des grosses vagues.",
     "country": "France"
   },
@@ -1469,7 +1476,7 @@
     "temp": "17°C",
     "tide": "Mi-marée",
     "danger": 4,
-    "desc": "Le beach break le plus puissant d’Europe, surnommé la « Pipeline européenne » pour ses tubes parfaits et creux.",
+    "desc": "Un beach break puissant, surnommé la « Pipeline européenne » pour ses tubes creux.",
     "dangers": [
       [
         "⚡",
@@ -1630,7 +1637,7 @@
     "temp": "16°C",
     "tide": "Marée descendante",
     "danger": 4,
-    "desc": "La gauche la plus célèbre d’Europe : une vague tubulaire parfaite qui se forme à l’embouchure de la ria de Mundaka.",
+    "desc": "Une gauche tubulaire qui se forme à l’embouchure de la ria de Mundaka.",
     "dangers": [
       [
         "🌀",
@@ -2106,7 +2113,7 @@
     "temp": "19°C",
     "tide": "Mi-marée",
     "danger": 3,
-    "desc": "La droite mythique du Maroc : une vague longue qui déroule sur les rochers devant le village de surf de Taghazout.",
+    "desc": "Une longue droite qui déroule sur les rochers devant le village de surf de Taghazout.",
     "dangers": [
       [
         "🪨",
@@ -2993,7 +3000,7 @@
     "temp": "28°C",
     "tide": "Mi-marée",
     "danger": 3,
-    "desc": "La gauche mythique de Bali : des murs et tubes parfaits au pied de falaises couronnées d’un temple hindou.",
+    "desc": "Une gauche de Bali : des murs et des tubes au pied de falaises couronnées d’un temple hindou.",
     "dangers": [
       [
         "🪨",
@@ -3197,7 +3204,7 @@
     "temp": "27°C",
     "tide": "Mi-marée",
     "danger": 4,
-    "desc": "La vague la plus lourde du monde : un tube épais et monstrueux qui déferle sur un récif corallien affleurant.",
+    "desc": "Un tube épais et monstrueux qui déferle sur un récif corallien affleurant.",
     "dangers": [
       [
         "⚠️",
@@ -3208,7 +3215,7 @@
         "Vague extrêmement lourde."
       ]
     ],
-    "tip": "L’une des vagues les plus dangereuses au monde ; à voir absolument, à surfer si tu es pro.",
+    "tip": "Une vague très dangereuse : à regarder, et à surfer seulement si tu es pro.",
     "sports": [
       "surf"
     ],
@@ -4500,7 +4507,7 @@
         "Coraux fragiles, garde tes distances."
       ]
     ],
-    "tip": "Shark & Yolanda Reef est le tombant incontournable.",
+    "tip": "Ne manque pas le tombant de Shark & Yolanda Reef.",
     "sports": [
       "plongee",
       "snorkeling"
@@ -4549,7 +4556,7 @@
     "temp": "25°C",
     "tide": "—",
     "danger": 4,
-    "desc": "Cargo britannique coulé en 1941, l’une des plus belles épaves du monde : motos, camions et wagons figés sous l’eau.",
+    "desc": "Cargo britannique coulé en 1941 : motos, camions et wagons figés sous l’eau.",
     "dangers": [
       [
         "🚢",
@@ -19318,7 +19325,7 @@
       "kitesurf"
     ],
     "level": "debutant",
-    "desc": "Six kilomètres de sable au pied de falaises vertigineuses, sur la côte nord de Lanzarote. Le spot le plus accueillant de l’île pour apprendre à surfer.",
+    "desc": "Six kilomètres de sable au pied de falaises vertigineuses, sur la côte nord de Lanzarote. Un spot accueillant pour apprendre à surfer.",
     "dangers": [
       [
         "🌀",
@@ -20986,17 +20993,24 @@
     "edition": "catalogue-2026-09",
     "catalogNew": false,
     "photo": {
-      "file": "Langebaan .jpg",
+      "file": "DJI 0019 Victor DK One Lithium Langebaan MD Markgraaff.jpg",
       "src": "assets/spots/langebaan.webp",
-      "source": "https://commons.wikimedia.org/wiki/File:Langebaan_.jpg",
-      "author": "Sergei Bocharov",
+      "source": "https://commons.wikimedia.org/wiki/File:DJI_0019_Victor_DK_One_Lithium_Langebaan_MD_Markgraaff.jpg",
+      "author": "Krystal Coetzee",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Langebaan_.jpg/1280px-Langebaan_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1280,
-      "height": 993,
-      "thumb": "assets/spots/thumbs/langebaan.webp"
-    }
+      "download": "https://upload.wikimedia.org/wikipedia/commons/f/f9/DJI_0019_Victor_DK_One_Lithium_Langebaan_MD_Markgraaff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/langebaan.webp",
+      "hd": {
+        "src": "assets/spots/hd/langebaan.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/f/f9/DJI_0019_Victor_DK_One_Lithium_Langebaan_MD_Markgraaff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
+    },
+    "photoContext": "Kitesurf sur le lagon de Langebaan"
   },
   {
     "id": "bigbay",
@@ -24509,7 +24523,7 @@
       "snorkeling"
     ],
     "level": "intermediaire",
-    "desc": "Rocher fendu en deux au large de San Cristóbal, où l’on nage entre requins des Galápagos et raies. Une plongée mythique.",
+    "desc": "Rocher fendu en deux au large de San Cristóbal, où l’on nage entre requins des Galápagos et raies.",
     "dangers": [
       [
         "🌀",
@@ -24764,7 +24778,7 @@
       "baignade"
     ],
     "level": "debutant",
-    "desc": "Archipel de sable blanc et de lagons turquoise protégé en parc national. Un des plus beaux lagons des Caraïbes.",
+    "desc": "Archipel de sable blanc et de lagons turquoise protégé en parc national.",
     "dangers": [
       [
         "🪸",
@@ -63402,18 +63416,24 @@
     "edition": "catalogue-2026-12",
     "catalogNew": true,
     "photo": {
-      "file": "La résèrve naturel de Palmarin DSC00781 01.jpg",
+      "file": "Résèrve Narurel de Palmarin 093408584.jpg",
       "src": "assets/spots/palmarin.webp",
-      "source": "https://commons.wikimedia.org/wiki/File:La_r%C3%A9s%C3%A8rve_naturel_de_Palmarin_DSC00781_01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:R%C3%A9s%C3%A8rve_Narurel_de_Palmarin_093408584.jpg",
       "author": "Kalamuh 045",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/La_r%C3%A9s%C3%A8rve_naturel_de_Palmarin_DSC00781_01.jpg/1280px-La_r%C3%A9s%C3%A8rve_naturel_de_Palmarin_DSC00781_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "width": 1280,
-      "height": 851,
-      "thumb": "assets/spots/thumbs/palmarin.webp"
+      "download": "https://upload.wikimedia.org/wikipedia/commons/8/8f/R%C3%A9s%C3%A8rve_Narurel_de_Palmarin_093408584.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/palmarin.webp",
+      "hd": {
+        "src": "assets/spots/hd/palmarin.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/8/8f/R%C3%A9s%C3%A8rve_Narurel_de_Palmarin_093408584.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
     },
-    "photoContext": "De jeunes palétuviers dans la réserve de Palmarin"
+    "photoContext": "Un bolong bordé de mangrove dans la réserve naturelle de Palmarin"
   },
   {
     "id": "jardincorailtahaa",
