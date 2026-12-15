@@ -69,6 +69,15 @@
     /* data-spot : la photo de la vignette fait le trajet vers la fiche (motion.js). */
     return `<button type="button" class="pv-spot" data-spot="${esc(s.id)}"><span class="pv-ph"><img src="${esc(src)}"${set} sizes="(min-width:960px) 190px, 31vw" alt="" width="640" height="640" loading="lazy" decoding="async"></span><span class="pv-spot-n" translate="no" data-no-i18n>${esc(name)}</span></button>`;
   }
+  function suggestions(){
+    if(typeof SPOTS==='undefined'||typeof spotPhotoUrl!=='function')return [];
+    const d=new Date(),day=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5);
+    const all=SPOTS.filter(s=>!s.custom&&spotPhotoUrl(s.id,480)).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+    const list=window.HomeLayout?.rotate?HomeLayout.rotate(all,day*3):all,out=[],seen=new Set();
+    /* Un pas de 97 dans la liste rangée : trois spots éloignés (pas trois noms qui se suivent). */
+    for(let k=0;k<list.length&&out.length<3;k++){const s=list[(k*97)%list.length];if(seen.has(s.country))continue;seen.add(s.country);out.push(s);}
+    return out;
+  }
   function renderSpots(m){
     const favN=$('#pvFavN'),beenN=$('#pvBeenN'),host=$('#pvSpots');if(!host)return;
     if(favN)favN.textContent=m.fav.length;if(beenN)beenN.textContent=m.been.length;
@@ -81,8 +90,16 @@
     /* Rien n’a changé : les vignettes restent en place (la photo qui revient d’une fiche retrouve la sienne). */
     if(sig===spotsSig)return;
     spotsSig=sig;
-    host.classList.toggle('is-empty',!list.length);
+    host.classList.toggle('is-empty',!list.length);host.classList.remove('has-sugg');
     if(list.length){host.innerHTML=list.map(spotCard).join('');host.scrollLeft=0;return;}
+    /* Ordinateur, aucun favori (revue du 14 déc. : grand vide à droite de l’état vide) : trois spots en photo, de trois
+       pays, changés chaque jour ; on les ouvre pour les ajouter en favori. */
+    const picks=tab==='fav'&&matchMedia('(min-width:960px)').matches?suggestions():[];
+    if(picks.length===3){
+      host.classList.add('has-sugg');
+      host.innerHTML=`<div class="pv-empty"><p class="ui-text">Pas encore de favori</p><p class="ui-note">Des idées pour commencer : ouvre un spot et touche le cœur.</p><button type="button" class="ui-btn" data-pv-explore>Explorer</button></div><div class="pv-sugg">${picks.map(spotCard).join('')}</div>`;
+      return;
+    }
     /* Une scène dessinée pour cet état (des spots à découvrir), dans le style des illustrations de la fiche. */
     host.innerHTML=`<span class="pv-ph pv-empty-art"><img src="assets/ui/mes-spots-vide.webp" alt="" width="800" height="800" loading="lazy" decoding="async"></span>`
       +`<div class="pv-empty"><p class="ui-text">${tab==='been'?'Pas encore de spot visité':'Pas encore de favori'}</p><button type="button" class="ui-btn" data-pv-explore>Explorer</button></div>`;
@@ -263,7 +280,7 @@
     el.classList.remove('pv-wait');
     if(calm())return;
     const delay=40+i*40;
-    el.animate([{opacity:0,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:320,delay,easing:ease(),fill:'backwards'});
+    el.animate([{opacity:.45,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:320,delay,easing:ease(),fill:'backwards'});
     $$('.pv-tile-art>img,.pv-ph>img',el).forEach((img,j)=>img.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:620,delay:delay+j*70,easing:ease(),fill:'backwards'}));
   }
   function enter(){

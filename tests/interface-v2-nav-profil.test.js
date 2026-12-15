@@ -364,7 +364,8 @@ test('entrée des blocs : chacun entre en arrivant à l’écran, une fois ; jam
   const reveal = j.slice(j.indexOf('function reveal(el,i){'), j.indexOf('\n  }', j.indexOf('function reveal(el,i){')));
   assert.match(reveal, /^function reveal\(el,i\)\{\s*el\.classList\.remove\('pv-wait'\);\s*if\(calm\(\)\)return;/, 'le bloc redevient visible avant tout, même sans mouvement');
   /* Filet de sécurité en CSS : avec l’un ou l’autre réglage, un bloc en attente reste visible. */
-  assert.match(css, /\.ocean-v2 \.pv-wait\{opacity:0\}/);
+  /* Revue du 14 déc. : le bloc attend pâli (0,45), jamais invisible. */
+  assert.match(css, /\.ocean-v2 \.pv-wait\{opacity:\.45\}/);
   const media = css.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)[1];
   assert.match(media, /\.ocean-v2 \.pv-wait\{opacity:1\}/);
   assert.match(css, /\.ocean-v2\.reduce-motion \.pv-wait\{opacity:1\}/);

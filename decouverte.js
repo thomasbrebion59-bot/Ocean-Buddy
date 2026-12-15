@@ -62,6 +62,14 @@
     return {src:p.src,thumb:p.thumb||p.src,w:p.width||0};
   }
   const sharp=(p,sizes)=>root.OceanPhotos?.sharp?.(p,sizes)||'';
+  /* Crédit d’une vraie photo (revue du 14 déc. : aucune n’était créditée, dont une en CC BY-SA) : l’auteur et la licence
+     de la fiche de la photo, comme sous la photo du héros de l’accueil ; rien si on ne les connaît pas. */
+  const authorText=a=>String(a||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();
+  function credit(id){
+    const raw=root.OceanPhotos?.lead?.(id,null)||root.SPOT_PHOTOS?.[id]||{},by=authorText(raw.author);
+    const who=[by,raw.license].filter(Boolean).join(', '),txt=`Photo : ${who}`;
+    return by?`<span class="dc-credit">${esc(txt)}</span>`:'';
+  }
   /* Largeur d’affichage des photos (attribut sizes) : une seule valeur, selon la largeur de l’écran au moment de la pose. */
   const wide=()=>matchMedia('(min-width:960px)').matches;
   const shortName=s=>root.SpotName?.label?root.SpotName.label(s.name):String(s.name).split(' — ')[0];
@@ -89,10 +97,16 @@
     /* Les six cartes de la page du pays (cultures.js, cultureCards), sans leur titre : toucher une carte ouvre la page du
        pays, puis le détail de cette carte. */
     const t=doc.createElement('div');t.innerHTML=view.cultureCards(c)||'';
-    const cards=[...t.querySelectorAll('.cg-cult')].map(b=>{b.dataset.dcCult=b.dataset.cgOpen||'';b.removeAttribute('data-cg-open');b.dataset.dcCountry=c;return b.outerHTML;}).join('');
+    /* Revue du 14 déc. : les peintures génériques (frangipanier, hibiscus, lampions) ne disaient rien du pays. Ici, le mot
+       seul, en grande typographie, sous son étiquette (« Pour saluer », « À goûter sur place »…). */
+    const cards=[...t.querySelectorAll('.cg-cult')].map(b=>{
+      const label=String(b.getAttribute('aria-label')||'').split(' : ')[0],word=b.querySelector('.cg-cult-word')?.textContent||'';
+      return `<button type="button" class="cg-cult dc-cult-t" data-dc-cult="${esc(b.dataset.cgOpen||'')}" data-dc-country="${esc(c)}" aria-label="${esc(b.getAttribute('aria-label')||'')}">${label&&label!==word?`<small>${esc(label)}</small>`:''}<b${NT}>${esc(word)}</b></button>`;
+    }).join('');
     box.innerHTML=`<button type="button" class="dc-cult-ph" data-cult-open="${esc(c)}" data-cult-from="decouverte" aria-label="${esc(name)}">
         ${cv?`<img src="${esc(cv.p.thumb)}"${sharp(cv.p,wide()?'520px':'100vw')} alt="" decoding="async">`:''}
         <span class="dc-cult-tx"><b${NT}>${esc(name)}</b>${w?`<i${NT}>${esc(w)}</i>`:''}<span class="dc-pill"><span>Voir le pays</span>${CHEVRON}</span></span>
+        ${cv?credit(cv.s.id):''}
       </button><div class="dc-cults">${cards}</div>`;
     box.removeAttribute('aria-busy');
   }
@@ -111,7 +125,7 @@
   /* 3. Trois histoires de spots. */
   function storiesHTML(list){
     const card=(s,i)=>{const p=photo(s);return `<button type="button" class="dc-story" data-dc-spot="${esc(s.id)}" style="--i:${i}">
-        <span class="dc-story-ph">${p?`<img src="${esc(p.thumb)}"${sharp(p,wide()?'380px':'80vw')} alt="" loading="lazy" decoding="async">`:''}</span>
+        <span class="dc-story-ph">${p?`<img src="${esc(p.thumb)}"${sharp(p,wide()?'380px':'80vw')} alt="" loading="lazy" decoding="async">${credit(s.id)}`:''}</span>
         <span class="dc-story-tx"><b${NT}>${esc(shortName(s))}</b><small>${esc(s.country||'')}</small><span class="dc-story-anec">${esc(anec()[s.id]||'')}</span></span>
       </button>`;};
     return `<section class="dc-sec dc-stories ac-in" style="--s:1" data-dc="histoires" aria-labelledby="dcStoriesT">
@@ -180,15 +194,24 @@
       /* Mot du jour : la vue chargée remplit le jeu encore en attente (cultures.js, fillHome). */
       view.fillHome?.();
     }));
-    if(C&&C.ensure)fill().catch(()=>{cultureOff();wordOff();C.offline?.();C.whenOnline?.(()=>{if(built)fill().catch(()=>{});});});
+    retry=null;offState=false;
+    const failed=()=>{offState=true;cultureOff();wordOff();C.offline?.();C.whenOnline?.(retry);};
+    /* Nouvel essai (retour du réseau, retour sur l’onglet) : seulement si l’écran est encore « hors connexion ». */
+    retry=()=>{if(!built||!offState)return;offState=false;fill().catch(failed);};
+    if(C&&C.ensure)fill().catch(failed);
     else{cultureOff();wordOff();}
   }
-  /* Retour sur l’onglet : la date, les tampons (gagnés ailleurs) ; un autre jour ou une autre langue : tout est refait. */
+  let retry=null,offState=false;
+  /* Retour sur l’onglet : la date, les tampons (gagnés ailleurs) ; un autre jour ou une autre langue : tout est refait ;
+     écran resté « hors connexion » : on retente le remplissage (relecture du 14 déc.). */
   function refresh(){
     if(built!==dayKey()){render();return;}
     paintDate();
+    if(offState&&retry){retry();return;}
     const C=root.OceanCultures,view=C&&C._view;if(view&&view.tour)tourFill(view);
   }
+  /* Onglet réveillé après minuit (ou retour dans l’app) : si la date a changé, le contenu du jour est refait. */
+  doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState==='visible'&&built&&doc.body.dataset.screen==='decouverte'&&built!==dayKey())render();});
   function show(){
     if(root.OceanBoot&&root.OceanBoot.after)root.OceanBoot.after(()=>{if(built)refresh();else render();});
     else if(built)refresh();else render();

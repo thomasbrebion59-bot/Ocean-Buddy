@@ -68,7 +68,7 @@
     document.querySelectorAll('.user-name').forEach(el=>el.textContent=name);
     document.querySelectorAll('.user-initial').forEach(el=>el.textContent=name.slice(0,1).toUpperCase());
     const L=window.OceanProgress?.level(typeof xp==='number'?xp:0);
-    $('#sidebarXp').textContent = L?`Niv. ${L.n}, ${L.title}`:`${typeof xp==='number'?xp:0} XP`;
+    $('#sidebarXp').textContent = L?`Profil · Niv. ${L.n}`:`${typeof xp==='number'?xp:0} XP`;$('#sidebarXp').title = L?`Niv. ${L.n}, ${L.title}`:'';
   };
   identity();new MutationObserver(identity).observe($('#xpText'),{childList:true,characterData:true,subtree:true});
   new MutationObserver(identity).observe($('#profName'),{childList:true,characterData:true,subtree:true});

@@ -177,7 +177,7 @@ test('haut (accueil v17) : un vrai lieu en plein cadre ; la date, le salut, le c
 test('rubriques (accueil v17) : Mes spots, Pour toi, Où partir en <mois>, Les pays à découvrir, Ton voyage, la porte vers Découverte', () => {
   assert.match(feed, /function render\(\)\{\n    if\(V2\)return renderV2\(\);/);
   const r = fn('renderV2');
-  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.mois=monthSection(pool,used)', 'B.types=typesSection()', 'B.pays=paysSection()', 'B.voyage=tripSection()', 'B.porte=doorSection()']) assert.ok(r.includes(k), k);
+  for (const k of ['B.mesSpots=mineSection()', 'B.bon=goodSection(used)', 'B.mois=monthSection(pool,used)', 'B.types=typesSection(seen)', 'B.pays=paysSection()', 'B.voyage=tripSection()', 'B.porte=doorSection()']) assert.ok(r.includes(k), k);
   /* Lot B : le carnet du mois n’est plus rendu sur l’accueil (il vit dans Découverte) ; son code reste, ses cartes servent là-bas. */
   assert.doesNotMatch(r, /B\.carnet|carnetSection\(/);
   assert.ok(feed.includes('function carnetSection('), 'code gardé : carnetSection');
@@ -439,7 +439,8 @@ test('aucun saut : places réservées pour les conditions, les lignes, les pasti
   assert.match(ui, /\.ocean-v2 \.ui-cond \.ui-n\{display:inline-block;text-align:start\}/);
   /* Images : paresseuses et décodées hors du fil principal sous le premier écran ; srcset de l’app. */
   /* Netteté : la largeur utile d’une photo paysage recadrée dans une carte verticale (sa hauteur commande), jamais moins. */
-  assert.match(fn('monthCard'), /<img src="\$\{esc\(p\.thumb\)\}"\$\{sharp\(p,'380px'\)\} alt="" loading="lazy" decoding="async">/);
+  /* Revue du 14 déc. : le crédit de la photo en infobulle (creditT), sans changer la place réservée. */
+  assert.match(fn('monthCard'), /<img src="\$\{esc\(p\.thumb\)\}"\$\{sharp\(p,'380px'\)\} alt="" loading="lazy" decoding="async"\$\{creditT\(s\.id\)\}>/);
   assert.match(fn('spotRow'), /decoding="async"\$\{eager\?'':' loading="lazy"'\}/);
 });
 
@@ -753,7 +754,8 @@ test('vie après l’entrée : blocs révélés au défilement, signe de vie au 
   assert.match(see, /el\.classList\.remove\('ac-wait'\);el\.classList\.add\('ac-see'\);\n\s*setTimeout\(\(\)=>el\.classList\.remove\('ac-see'\),1200\);/, 'la classe part : rien ne se rejoue');
   assert.match(see, /seeIO\.unobserve\(el\)/, 'une seule fois par bloc');
   assert.match(fn('enterV2'), /if\(!calm\)watchSee\(\);/);
-  assert.match(css, /\.ocean-v2 #home \.ac-wait\{opacity:0\}/);
+  /* Revue du 14 déc. : le bloc attend pâli (0,45), jamais invisible : un observateur en retard ne laisse plus de trou. */
+  assert.match(css, /\.ocean-v2 #home \.ac-wait\{opacity:\.45\}/);
   /* Au retour : une fois par retour, classes posées puis retirées. */
   const wake = fn('wakeV2');
   assert.match(wake, /if\(!entered\|\|calmV2\(\)\|\|!onScreen\(\)\)return;/);

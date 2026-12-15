@@ -23,7 +23,7 @@
 
 /* ---------- 2. La culture du jour ---------- */
 .ocean-v2 #decouverte .dc-cult-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:232px 160px;gap:12px}
-.ocean-v2 #decouverte .dc-cult-ph{position:relative;display:block;width:100%;height:100%;margin:0;padding:0;overflow:hidden;border:0;border-radius:20px;
+.ocean-v2 #decouverte .dc-cult-ph{position:relative;display:block;width:100%;height:100%;margin:0;padding:0;overflow:hidden;border:0;border-radius:var(--ui-radius,18px);
   background:var(--t-deep);color:var(--t-on-main);text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ocean-v2 #decouverte .dc-cult-ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ocean-v2 #decouverte .dc-cult-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,color-mix(in srgb,var(--t-scrim) 72%,transparent))}
@@ -49,14 +49,26 @@
 .ocean-v2 #decouverte .dc-stories-row{display:grid;grid-auto-flow:column;grid-auto-columns:min(80%,300px);gap:12px;margin:0 calc(-1 * var(--as-gutter,16px));
   padding:0 var(--as-gutter,16px) 2px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--as-gutter,16px);scrollbar-width:none}
 .ocean-v2 #decouverte .dc-stories-row::-webkit-scrollbar{display:none}
-.ocean-v2 #decouverte .dc-story{display:grid;grid-template-rows:156px minmax(0,1fr);height:300px;margin:0;padding:0;overflow:hidden;scroll-snap-align:start;border:0;border-radius:20px;
+.ocean-v2 #decouverte .dc-story{display:grid;grid-template-rows:156px minmax(0,1fr);height:300px;margin:0;padding:0;overflow:hidden;scroll-snap-align:start;border:0;border-radius:var(--ui-radius,18px);
   background:var(--t-card);box-shadow:inset 0 0 0 1px var(--ui-hair);color:var(--t-ink);text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ocean-v2 #decouverte .dc-story-ph{display:block;overflow:hidden;background:color-mix(in srgb,var(--t-ink) 7%,var(--t-page))}
 .ocean-v2 #decouverte .dc-story-ph>img{display:block;width:100%;height:100%;object-fit:cover}
 .ocean-v2 #decouverte .dc-story-tx{display:grid;align-content:start;gap:2px;min-width:0;padding:12px 16px 14px}
 .ocean-v2 #decouverte .dc-story-tx>b{overflow:hidden;font:800 18px/1.2 var(--display);letter-spacing:-.01em;white-space:nowrap;text-overflow:ellipsis}
 .ocean-v2 #decouverte .dc-story-tx>small{font:500 13px/1.3 var(--body);color:var(--t-ink2)}
-.ocean-v2 #decouverte .dc-story-anec{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;margin-top:6px;font:400 14.5px/1.4 var(--body);color:var(--t-ink)}
+.ocean-v2 #decouverte .dc-story-anec{display:block;margin-top:6px;font:400 14.5px/1.4 var(--body);color:var(--t-ink)}
+/* Revue du 14 déc. : l’anecdote se lit en entier (elle était coupée à trois lignes) ; la carte prend sa hauteur. */
+.ocean-v2 #decouverte .dc-story{height:auto;min-height:300px}
+.ocean-v2 #decouverte .dc-story-ph{position:relative;height:156px}
+/* Crédit de la photo (auteur et licence), petite pastille lisible en bas à gauche de la photo. */
+.ocean-v2 #decouverte .dc-credit{position:absolute;z-index:2;left:10px;bottom:10px;max-width:calc(100% - 20px);box-sizing:border-box;padding:3px 9px;border-radius:999px;overflow:hidden;
+  background:color-mix(in srgb,var(--t-scrim) 58%,transparent);color:var(--t-on-main);font:500 13px/1.3 var(--body);white-space:nowrap;text-overflow:ellipsis;text-shadow:none;pointer-events:none}
+.ocean-v2 #decouverte .dc-cult-ph>.dc-credit{left:auto;right:12px;top:12px;bottom:auto;max-width:calc(100% - 24px)}
+/* Cartes de culture du jour : le mot en grand sous son étiquette, sans peinture générique (revue du 14 déc.). */
+.ocean-v2 #decouverte .dc-cults>.dc-cult-t{display:grid;grid-template-rows:auto minmax(0,1fr);align-content:start;gap:6px;height:160px;box-sizing:border-box;margin:0;padding:14px;overflow:hidden;
+  border:0;border-radius:18px;background:var(--t-tint);box-shadow:inset 0 0 0 1px var(--t-line);color:var(--t-ink);text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ocean-v2 #decouverte .dc-cult-t>small{font:600 13px/1.25 var(--body);color:var(--t-ink2)}
+.ocean-v2 #decouverte .dc-cult-t>b{align-self:end;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;font:800 20px/1.15 var(--display);letter-spacing:-.01em;color:var(--t-main);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .ocean-v2 #decouverte .dc-story:focus-visible,.ocean-v2 #decouverte .dc-cult-ph:focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
 
 /* ---------- 4 et 5. Mot du jour et saison de vent (cartes du carnet, ui-accueil.css) ---------- */
@@ -78,8 +90,8 @@
 .ocean-v2 #decouverte .dc-tour-empty{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;margin:0;overflow:hidden;font:500 13.5px/18px var(--body);color:var(--t-ink2)}
 .ocean-v2 #decouverte .dc-next-row{display:flex;gap:8px;min-width:0;margin:0 -16px;padding:2px 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .ocean-v2 #decouverte .dc-next-row::-webkit-scrollbar{display:none}
-.ocean-v2 #decouverte .dc-stamp{flex:none;display:grid;grid-template-rows:54px 32px;justify-items:center;gap:4px;width:88px;height:90px;margin:0;padding:0;border:0;border-radius:14px;background:none;color:var(--t-main);font:inherit;cursor:pointer}
-.ocean-v2 #decouverte .dc-stamp .cult-stamp{--sf:10px;width:54px;height:54px}
+.ocean-v2 #decouverte .dc-stamp{flex:none;display:grid;grid-template-rows:56px 32px;justify-items:center;gap:4px;width:88px;height:92px;margin:0;padding:0;border:0;border-radius:14px;background:none;color:var(--t-main);font:inherit;cursor:pointer}
+.ocean-v2 #decouverte .dc-stamp .cult-stamp{--sf:11px;width:56px;height:56px}
 .ocean-v2 #decouverte .dc-stamp-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-width:100%;overflow:hidden;font:600 13px/16px var(--body);color:var(--t-ink);text-align:center;overflow-wrap:anywhere}
 /* Cartes du carnet reprises de l’accueil : leurs petits textes passent à 13 px ici (mois du ruban, source, résultat). */
 .ocean-v2 #decouverte :is(.ac-rib>i,.ac-src,.cult-quiz-res small){font-size:13px}
@@ -120,7 +132,10 @@
   .ocean-v2 #decouverte .dc-cults>.cg-cult .cg-cult-word{-webkit-line-clamp:1;line-clamp:1;font-size:15px}
   .ocean-v2 #decouverte .dc-cults>.dc-skel{height:auto}
   .ocean-v2 #decouverte .dc-stories-row{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;gap:20px;margin:0;padding:0;overflow:visible;scroll-snap-type:none}
-  .ocean-v2 #decouverte .dc-story{grid-template-rows:180px minmax(0,1fr);height:320px}
+  .ocean-v2 #decouverte .dc-story{grid-template-rows:180px auto;height:auto;min-height:320px}
+  .ocean-v2 #decouverte .dc-story-ph{height:180px}
+  .ocean-v2 #decouverte .dc-cults>.dc-cult-t{height:auto;padding:16px 18px}
+  .ocean-v2 #decouverte .dc-cult-t>b{font-size:22px}
   .ocean-v2 #decouverte .dc-duo{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}
   .ocean-v2 #decouverte .dc-duo.is-solo{grid-template-columns:minmax(0,1fr)}
   .ocean-v2 #decouverte .dc-play{grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:20px}
@@ -152,10 +167,19 @@
 }
 /* Grand écran étroit (960 à 1279 px) : cadre illustré plus petit, noms des cartes de culture sur deux lignes. */
 @media(min-width:960px) and (max-width:1279px){
+  .ocean-v2 #decouverte .dc-cults>.dc-cult-t{padding:12px 14px}
+  .ocean-v2 #decouverte .dc-cult-t>b{font-size:17px}
   .ocean-v2 #decouverte .dc-duo>.ac-cult{padding:20px}
   .ocean-v2 #decouverte .ac-cult .ac-quiz,.ocean-v2 #decouverte .ac-cult .ac-quiz[data-ac-quiz=open]{grid-template-columns:132px minmax(0,1fr);column-gap:20px}
   .ocean-v2 #decouverte .ac-quiz-pic,.ocean-v2 #decouverte .ac-quiz[data-ac-quiz=open] .ac-quiz-pic{width:132px;height:132px;align-self:center}
   .ocean-v2 #decouverte .ac-guess{padding:0 20px;white-space:nowrap}
+}
+/* 1280 px et plus (revue du 14 déc.) : le cadre illustré du mot du jour grandit à 240 px, la carte n’a plus de vide
+   au-dessus et au-dessous quand elle s’aligne sur la carte de la saison de vent. */
+@media(min-width:1280px){
+  .ocean-v2 #decouverte .ac-cult .ac-quiz,.ocean-v2 #decouverte .ac-cult .ac-quiz[data-ac-quiz=open]{grid-template-columns:240px minmax(0,1fr);height:240px}
+  .ocean-v2 #decouverte .ac-quiz-pic,.ocean-v2 #decouverte .ac-quiz[data-ac-quiz=open] .ac-quiz-pic{width:240px;height:240px}
+  .ocean-v2 #decouverte .ac-quiz-main{height:240px;align-content:center}
 }
 @media(min-width:960px) and (max-width:1439px){
   .ocean-v2 #decouverte .dc-cults>.cg-cult .cg-cult-word{-webkit-line-clamp:2;line-clamp:2;font-size:14px;line-height:1.2}

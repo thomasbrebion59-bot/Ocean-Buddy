@@ -182,7 +182,10 @@
     const send = v => {
       paintSugg(v);
       if (A.countriesShown() && A.world()) { window.OceanCultures?._view?.queryCountries?.(v); return; }
+      window.OceanMap?.dropRegion?.();
       const s = $('#spotSearch'); if (s) s.value = v; if (typeof searchSpots === 'function') searchSpots(v);
+      /* Grand écran : le résultat se voit tout de suite (la liste du panneau s’ouvre), sans deviner le chevron. */
+      if (wideOn() && v.trim()) window.OceanMap?.openList?.();
     };
     /* Suggestion de catégorie : d’un toucher, la recherche s’efface et Explorer s’ouvre sur la catégorie. */
     sugg = $('[data-exl=sugg]', head);
@@ -192,9 +195,10 @@
       window.OceanCollections?.open(id);
     });
     input.addEventListener('input', () => { clear.hidden = !input.value; clearTimeout(searchTimer); searchTimer = setTimeout(() => send(input.value), 180); });
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); send(input.value); input.blur(); } });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); send(input.value); input.blur(); if (wideOn() && input.value.trim() && !(A.countriesShown() && A.world())) setTimeout(() => window.OceanMap?.pickFirst?.(), 80); } });
     clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; clearTimeout(searchTimer); send(''); input.focus(); });
-    seg.addEventListener('click', e => { const b = e.target.closest('[data-exl-view]'); if (!b) return; chosenView = b.dataset.exlView; if (typeof window.setView === 'function') window.setView(b.dataset.exlView); });
+    /* Téléphone : « Planète » referme aussi la liste ouverte par-dessus la planète (revue du 14 déc.). */
+    seg.addEventListener('click', e => { const b = e.target.closest('[data-exl-view]'); if (!b) return; chosenView = b.dataset.exlView; if (b.dataset.exlView === 'map' && !wideOn()) window.OceanMap?.closeList?.(); if (typeof window.setView === 'function') window.setView(b.dataset.exlView); });
     head.querySelector('[data-exl=more]').addEventListener('click', e => openSheet('more', e.currentTarget));
     /* Le curseur suit la largeur réelle du segment actif (libellés de longueurs différentes selon la langue). */
     if ('ResizeObserver' in window) new ResizeObserver(placeSeg).observe(seg);
@@ -310,6 +314,7 @@
   function setFold(on, { user = false } = {}) {
     build();
     if (user) window.OceanShell?.explorePanel?.set(on ? 'folded' : 'open');
+    if (user) autoFolded = false;
     const was = body.classList.contains('explore-folded');
     const fold = head.querySelector('[data-exl=fold]');
     fold.setAttribute('aria-expanded', String(!on)); pill.setAttribute('aria-expanded', String(on));
@@ -326,8 +331,18 @@
   /* Entrée en grand écran (app-shell.js, immersive) : état retrouvé, ou replié d’office dans une scène étroite. */
   function enterWide() {
     build();
+    autoFolded = wrap.clientWidth < 1000 && window.OceanShell?.explorePanel?.get() !== 'folded';
     setFold(wrap.clientWidth < 1000 || window.OceanShell?.explorePanel?.get() === 'folded');
   }
+  /* Fenêtre rétrécie sous une scène de 1000 px (revue du 14 déc.) : le panneau se replie de lui-même, sans changer le
+     choix gardé ; il revient quand la place revient. */
+  let autoFolded = false, foldT = 0;
+  addEventListener('resize', () => { clearTimeout(foldT); foldT = setTimeout(() => {
+    if (!wideOn() || !head || !wrap?.clientWidth) return;
+    const narrow = wrap.clientWidth < 1000, folded = body.classList.contains('explore-folded');
+    if (narrow && !folded) { autoFolded = true; setFold(true); }
+    else if (!narrow && folded && autoFolded && window.OceanShell?.explorePanel?.get() !== 'folded') { autoFolded = false; setFold(false); }
+  }, 120); });
 
   /* Écran et liste affichés, sans rien mesurer (aucune lecture de mise en page). */
   const onScreen = () => body.dataset.screen === 'spots' && listView.style.display !== 'none';
@@ -499,6 +514,10 @@
     let d = ''; for (let i = 0; i < 4; i++) d += `<i${i < k ? ' class="on"' : ''}></i>`;
     return `<i class="ui-dots" role="img" data-n="${k}" aria-label="${label}" title="Danger : estimation Ocean Buddy">${d}</i>`;
   }
+  /* Côté droit d’une fiche large (revue du 14 déc. : un tiers vide à droite de chaque carte entre 960 et 1400 px) : les
+     sports du spot et un chevron ; affiché seulement quand la fiche a la place (ui-listes.css, requête de conteneur). */
+  const CHEV = '<svg class="exl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+  const sideHTML = s => `<span class="exl-aside" aria-hidden="true"><span class="exl-aside-sp">${spotSports(s).slice(0, 4).map(sportMark).join('')}</span>${CHEV}</span>`;
   function rowHTML(s) {
     const nm = window.SpotName ? SpotName.parts(s.name) : { main: String(s.name || '').split(' — ')[0], sub: '' };
     const g = gaugeOf(s), photo = typeof spotPhotoUrl === 'function' ? spotPhotoUrl(s.id, 480) : null;
@@ -507,7 +526,7 @@
     /* La photo vit dans un cadre (.ui-ph, comme les lignes de l’accueil) : motion.js l’emprunte le temps du vol vers la
        fiche, le cadre garde sa place et le texte de la ligne ne change pas de colonne. */
     const media = photo ? `<span class="ui-ph exl-frame"><img src="${esc(photo)}"${typeof spotPhotoSrcset === 'function' ? spotPhotoSrcset(s.id) : ''} sizes="(min-width:960px) 150px, 36vw" alt="" loading="lazy" decoding="async" draggable="false"></span>` : `<span class="ui-ph exl-ph" aria-hidden="true">${sportMark(sport)}</span>`;
-    return `<div class="ui-spot exl-row" role="button" tabindex="0" data-spot-id="${esc(s.id)}" aria-label="Découvrir ${esc(s.name)}">${media}<div><p class="ui-spot-name"><span translate="no" data-no-i18n>${esc(nm.main)}</span>${dotsHTML(g.n, g.basis)}</p><p class="ui-spot-sub">${nm.sub && !above ? `<span class="exl-part" translate="no" data-no-i18n>${esc(nm.sub)}</span>` : ''}<span class="exl-country">${esc(countryName(s))}</span>${dist != null ? `<span class="exl-dist" translate="no">${esc(fmtDist(dist))}</span>` : ''}${above ? '<span class="exl-warn">Au-dessus de ton niveau</span>' : ''}</p><div class="exl-live" data-state="wait"></div></div></div>`;
+    return `<div class="ui-spot exl-row" role="button" tabindex="0" data-spot-id="${esc(s.id)}" aria-label="Découvrir ${esc(s.name)}">${media}<div><p class="ui-spot-name"><span translate="no" data-no-i18n>${esc(nm.main)}</span>${dotsHTML(g.n, g.basis)}</p><p class="ui-spot-sub">${nm.sub && !above ? `<span class="exl-part" translate="no" data-no-i18n>${esc(nm.sub)}</span>` : ''}<span class="exl-country">${esc(countryName(s))}</span>${dist != null ? `<span class="exl-dist" translate="no">${esc(fmtDist(dist))}</span>` : ''}${above ? '<span class="exl-warn">Au-dessus de ton niveau</span>' : ''}</p><div class="exl-live" data-state="wait"></div></div>${sideHTML(s)}</div>`;
   }
   /* Spot à ne pas proposer à ton niveau (spot-rank-model.js : deux crans au-dessus, ou danger fort pour un débutant) :
      la ligne le dit, comme les anciennes lignes. Sans niveau enregistré, pas de repère. */

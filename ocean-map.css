@@ -329,7 +329,8 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
 @media(min-width:960px){
   body.explore-wide .omap-panel{position:absolute;z-index:6;top:var(--exl-head-h,404px);left:16px;width:var(--exw-panel,360px);height:auto;max-height:calc(100% - var(--exl-head-h,404px) - 16px);box-sizing:border-box;
     border:0;border-radius:0 0 22px 22px;background:var(--t-card);box-shadow:0 26px 50px -22px color-mix(in srgb,var(--t-shadow) 80%,transparent);overflow:hidden}
-  body.explore-wide .omap.sheet-open .omap-panel{bottom:16px}
+  /* Liste ouverte : le panneau prend la hauteur de son contenu, 16 px du bas au plus (un seul spot ne laisse plus 244 px
+     blancs dessous, revue du 14 déc.). */
   body.explore-wide .omap.full .omap-panel{top:16px;max-height:calc(100% - 32px);border-radius:22px}
   body.explore-wide .omap-sheet-head{flex:none;min-height:56px;padding:8px 10px 8px 18px;border-top:1px solid var(--t-line);border-radius:0}
   body.explore-wide .omap.full .omap-sheet-head{border-top:0}
@@ -347,7 +348,13 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
   /* « Les régions » : le sous-titre le dit déjà (« Choisis une région pour commencer. ») ; cinq régions entières à 840 px. */
   body.explore-wide .omap-list-intro{display:none}
   body.explore-wide .omap-list>.omap-regions{padding-top:8px}
-  body.explore-wide .omap-regions button{margin-bottom:6px;padding:10px 12px 10px 14px}
+  body.explore-wide .omap-regions button{margin-bottom:5px;padding:7px 12px 7px 14px;min-height:48px}
+  /* Six régions entières à 800 et 840 px de haut (revue du 14 déc.) : une ligne de pays par région, et la phrase
+     « Choisis une région pour commencer » part (les régions se lisent d’elles-mêmes). */
+  body.explore-wide .omap-regions small{-webkit-line-clamp:1;line-height:16px;margin-top:1px}
+  body.explore-wide .omap-panel:has(.omap-regions) .omap-sub{display:none}
+  /* Fenêtre de 800 px de haut (1280 × 800) : lignes un peu plus basses, Océanie entière aussi. */
+  @media(max-height:819px){body.explore-wide .omap-regions button{min-height:44px;padding-block:4px;margin-bottom:4px}}
   body.explore-wide .omap-regions small,body.explore-wide .omap-regions em,body.explore-wide .omap-item-text small,body.explore-wide .omap-item-text .nm>.nm-sub,
   body.explore-wide .omap-more,body.explore-wide .omap-none{font-size:13px}
   body.explore-wide .omap-regions b{font-size:15px}
@@ -359,13 +366,34 @@ body.omini-full{overflow:hidden}body.omini-full .nav,body.omini-full .fab,body.o
   body.explore-wide.exl-fold-anim.explore-folded .omap-panel{transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .22s ease,visibility 0s .22s}
 
   /* Aperçu du spot : 420 px, à 24 px du bas, centré dans la zone libre ; ocean-map.js relève la planète d’autant. */
-  body.explore-wide .omap{--exw-card-w:min(420px,calc(100% - var(--exw-free-l,0px) - var(--exw-right,74px) - 32px))}
-  body.explore-wide .omap-card{inset-inline-start:calc(var(--exw-free-l,0px) + (100% - var(--exw-free-l,0px) - var(--exw-right,74px)) / 2);bottom:24px;width:var(--exw-card-w);margin-inline-start:calc(var(--exw-card-w) / -2);box-sizing:border-box}
+  /* Revue du 14 déc. : 360 px au moins (à 960 px de fenêtre, la carte de 292 px coupait « Ajouter à un voyage ») ; si la
+     zone libre est plus étroite, elle déborde sur le bord du panneau (au-dessus de lui), jamais sur la colonne de droite. */
+  /* 300 px au moins : à 960 px, la carte tient entre le panneau ouvert et les boutons sans le recouvrir. */
+  body.explore-wide .omap{--exw-card-w:max(300px,min(420px,calc(100% - var(--exw-free-l,0px) - var(--exw-right,74px) - 32px)))}
+  body.explore-wide .omap-card{z-index:7;inset-inline-start:max(16px,min(calc(var(--exw-free-l,0px) + (100% - var(--exw-free-l,0px) - var(--exw-right,74px)) / 2 - var(--exw-card-w) / 2),calc(100% - var(--exw-right,74px) - 8px - var(--exw-card-w))));bottom:24px;width:var(--exw-card-w);margin-inline-start:0;box-sizing:border-box;container-type:inline-size}
+  /* Carte étroite : « Voir le spot » sur toute la largeur, puis « Ajouter à un voyage » et le relief. */
+  @container (max-width:380px){
+    body.explore-wide .omap-card-actions{grid-template-columns:minmax(0,1fr) 44px}
+    body.explore-wide .omap-card-actions .omap-go{grid-column:1/-1}
+  }
+  body.explore-wide .omap-back-regions{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:4px 0 6px;padding:0 12px;border:0;border-radius:12px;background:var(--t-tint);color:var(--t-main);font:700 14px/1.2 var(--body);cursor:pointer;text-align:start}
+  body.explore-wide .omap-back-regions:hover{background:var(--t-pill)}
+  body.explore-wide .omap-back-ic{width:18px;height:18px;transform:scaleX(-1)}
+  /* Le spot choisi en grande photo (vraie photo, pas une vignette de 92 px) quand la hauteur le permet. */
+  @media(min-height:760px){
+    body.explore-wide .omap-card-top{grid-template-columns:minmax(0,1fr)}
+    body.explore-wide .omap-card-photo{width:calc(100% + 28px);height:170px;margin:-14px -14px 0;border-radius:20px 20px 0 0}
+    body.explore-wide .omap-card-close{top:10px;inset-inline-end:10px;background:color-mix(in srgb,var(--t-scrim) 55%,transparent);color:var(--t-on-main)}
+    body.explore-wide .omap-card-close:hover{background:color-mix(in srgb,var(--t-scrim) 70%,transparent);color:var(--t-on-main)}
+    body.explore-wide .omap-card-text{padding-inline-end:0}
+  }
   body.explore-wide .omap-card-text small,body.explore-wide .omap-card-acts span,body.explore-wide .omap-live,body.explore-wide .omap-card-actions button,
   body.explore-wide .omap-stack-sub,body.explore-wide .omap-card .omap-lvl{font-size:13px}
   body.explore-wide .omap-card-acts span{height:26px}
   body.explore-wide .omap-card .omap-lvl{height:24px}
   body.explore-wide .omap-empty{left:calc(var(--exw-free-l,0px) + (100% - var(--exw-free-l,0px) - var(--exw-right,74px)) / 2)}
+  /* Attente du globe : la couleur du ciel final, pas un aplat turquoise qui bascule d’un coup sur le noir (revue du 14 déc.). */
+  body.explore-wide .omap.is-globe:not(.is-map) #spotMap{background:transparent}
   body.explore-wide .omap-credit{inset-inline-end:16px;bottom:12px;font-size:13px;color:color-mix(in srgb,var(--t-on-main) 55%,transparent)}
 }
 @media(prefers-reduced-motion:reduce){body.explore-wide .omap-panel,body.explore-wide .omap-chev{transition:none!important}}

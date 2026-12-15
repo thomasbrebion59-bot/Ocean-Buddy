@@ -94,7 +94,7 @@ test('barre latérale foncée : grand écran seulement, chaque règle préfixée
   }
   assert.deepEqual(bad, []);
   assert.match(nav, /html\[data-teinte\] \.ocean-v2 \.nav\{background:var\(--t-side\)!important/);
-  assert.match(nav, /html\[data-teinte\] \.ocean-v2 \.nav>button\[data-s\]\.active,html\[data-teinte\] \.ocean-v2 \.nav>button\[aria-current=page\]\{background:var\(--t-side-on\)!important;color:var\(--t-side-on-ink\)!important/);
+  assert.match(nav, /html\[data-teinte\] \.ocean-v2 \.nav>button\[data-s\]\.active,html\[data-teinte\] \.ocean-v2 \.nav>button\[aria-current=page\]\{background:color-mix\(in srgb,var\(--t-side-on\) 20%,var\(--t-side\)\)!important;color:var\(--t-side-ink\)!important;box-shadow:inset 3px 0 0 var\(--t-side-on\)!important\}/);
   assert.match(nav, /html\[data-teinte\] \.ocean-v2 \.nav \.sidebar-user>\.personal-poulpy\{box-shadow:0 0 0 2px var\(--t-side-ink\)\}/);
 });
 

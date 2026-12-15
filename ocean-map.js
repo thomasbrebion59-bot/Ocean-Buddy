@@ -236,6 +236,11 @@
     /* Un geste sur la planète ou la carte interrompt une plongée en cours. */
     const cut=e=>{if(flight&&e.target.closest?.('.omap-globe,#spotMap'))endFlight(true);};
     stage.addEventListener('pointerdown',cut,true);stage.addEventListener('wheel',cut,{capture:true,passive:true});
+    let downAt=null;
+    stage.addEventListener('pointerdown',e=>{downAt=e.target.closest?.('.omap-globe,#spotMap')?[e.clientX,e.clientY]:null;},true);
+    stage.addEventListener('pointermove',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>10){downAt=null;dropRegion();}},true);
+    stage.addEventListener('pointerup',()=>{downAt=null;},true);
+    stage.addEventListener('wheel',e=>{if(e.target.closest?.('.omap-globe,#spotMap'))dropRegion();},{capture:true,passive:true});
     wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden&&!terrainOverlay){e.stopPropagation();closeCard();}});
     addEventListener('resize',()=>{if(!mapVisible())return;syncMode();size();cream();planet?.setPadding(planetPad());map?.resize();mapBudget();updateMinZoom();revealActivity();});
     return true;
@@ -425,7 +430,11 @@
   let wideFill=false;
   /* Marge gauche de la zone libre : le panneau d’Explorer (en-tête et liste, même largeur) et 16 px de chaque côté ; rien
      quand il est replié en pastille. Plein écran : l’en-tête est sous la carte, seule la liste flotte. */
-  const wideLeft=()=>{if(document.body.classList.contains('explore-folded'))return 0;const h=wrap?.classList.contains('full')?panel:document.querySelector('#spots>.exl-head');const w=h?.offsetWidth||0;return w?w+32:0;};
+  /* Scène étroite (fenêtre de 960 à 1200 px, revue du 14 déc.) : le panneau ouvert ne réduit plus la planète à 290 px. La
+     zone libre garde au moins les trois quarts de la hauteur de la scène ; la planète passe alors en partie sous le
+     panneau, qui flotte dessus, au lieu d’être coincée dans les 340 px restants. */
+  const wideLeft=()=>{if(document.body.classList.contains('explore-folded'))return 0;const h=wrap?.classList.contains('full')?panel:document.querySelector('#spots>.exl-head');const w=h?.offsetWidth||0;if(!w)return 0;
+    const W=stage?.clientWidth||0,H=stage?.clientHeight||0;return W&&H?Math.max(0,Math.min(w+32,Math.round(W-74-H*.75))):w+32;};
   /* Hauteur de l’aperçu du spot affiché (pas celui qui attend la fin d’une plongée). */
   const cardH=()=>card&&!card.hidden&&!card.classList.contains('is-waiting')?card.offsetHeight:0;
   let topProbe=null;
@@ -888,6 +897,7 @@
   }
   const worldZoom=()=>overviewZoom()+(globe()?1.1:.9);
   function overview(animate){
+    pickRegion=null;
     if(planet){
       deselect();
       const pts=rows.map(s=>COORDS[s.id]),c=M.cap(pts);
@@ -919,6 +929,7 @@
   }
   function zoomRegion(id){
     const r=REGIONS.find(x=>x.id===id);if(!r)return;
+    pickRegion=id;
     const inside=rows.filter(s=>regionOf(s)?.id===id);
     if(planet){
       if(!wide())setSheet(false);if(mode==='map')rise();
@@ -933,6 +944,11 @@
     const cam=map.cameraForBounds(b,{padding:pad(),maxZoom:9})||{center:r.at,zoom:3};
     map.flyTo({...cam,zoom:Math.max(cam.zoom,worldZoom()+.35),duration:1000});
   }
+  /* Région choisie dans la liste (revue du 14 déc.) : le panneau dit « Europe · 238 spots » (le même nombre que la carte
+     de la région, et non le nombre variable des spots à l’écran) et propose de revenir aux régions. Un geste qui déplace
+     la planète (glisser, molette) ou le retour à la vue du monde l’oublie. */
+  let pickRegion=null;
+  function dropRegion(){if(!pickRegion)return;pickRegion=null;clearTimeout(listTimer);listTimer=setTimeout(updateList,60);}
   /* Vue du monde : le panneau propose les grandes régions. */
   function isWorld(){
     if(!regionsMode())return false;
@@ -971,12 +987,27 @@
   /* ---------- Liste de la zone visible ---------- */
   function updateList(){
     const onGlobe=mode==='globe'&&!!planet;
-    if((!map&&!onGlobe)||!panel)return;
+    if(!panel)return;
     const title=panel.querySelector('.omap-title'),sub=panel.querySelector('.omap-sub');
+    /* Planète encore en chargement : le compte du monde s’affiche déjà (la ligne du panneau n’est jamais vide). */
+    if(!map&&!onGlobe){if(rows.length&&!title.textContent)title.textContent=rows.length>1?`${rows.length} spots dans le monde`:`${rows.length} spot dans le monde`;return;}
     if(isWorld()){
+      pickRegion=null;
       title.textContent=rows.length>1?`${rows.length} spots dans le monde`:`${rows.length} spot dans le monde`;
       sub.textContent='Choisis une région pour commencer.';
       list.innerHTML=`<p class="omap-list-intro">Les régions</p><ul class="omap-regions">${REGIONS.map(r=>{const inside=rows.filter(s=>regionOf(s)?.id===r.id);if(!inside.length)return '';const names=M.top(inside.map(countryOf),3).map(trCountry).join(', ');return `<li><button type="button" data-region="${r.id}"><span><b>${esc(r.lab)}</b><small>${esc(names)}</small></span><em>${total(inside.length)}</em>${icon('arrow')}</button></li>`;}).join('')}</ul>`;
+      return;
+    }
+    const reg=pickRegion&&REGIONS.find(r=>r.id===pickRegion);
+    if(reg){
+      /* Spots de mer d’abord, lacs et rivières ensuite (revue du 14 déc. : l’Europe s’ouvrait sur quatre lacs et rivières),
+         puis du plus proche au plus loin du centre de la vue. */
+      const inl=s=>typeof isInland==='function'&&isInland(s)?1:0;
+      const center=viewCenter(),inside=rows.filter(s=>regionOf(s)?.id===reg.id).map(s=>({s,d:M.distance(COORDS[s.id],center),w:inl(s)})).sort((a,b)=>a.w-b.w||a.d-b.d).map(x=>x.s),n=inside.length;
+      title.innerHTML=`<span>${esc(reg.lab)}</span> · <span>${esc(total(n))}</span>`;
+      sub.textContent=n?M.top(inside.map(countryOf),3).map(trCountry).join(', '):'';
+      const shown=inside.slice(0,40);
+      list.innerHTML=`<button type="button" class="omap-back-regions" data-omap-regions>${icon('arrow','omap-back-ic')}<span>Toutes les régions</span></button>`+(n?`<ul class="omap-items">${shown.map(item).join('')}</ul>${n>shown.length?`<p class="omap-more">${n-shown.length>1?`Et ${n-shown.length} autres spots : zoome pour les voir.`:'Et 1 autre spot : zoome pour le voir.'}</p>`:''}`:'');
       return;
     }
     let visible;
@@ -998,6 +1029,7 @@
     const r=e.target.closest('[data-region]');if(r){zoomRegion(r.dataset.region);return;}
     const s=e.target.closest('[data-spot]');if(s){if(!wide())setSheet(false);select(s.dataset.spot,{fly:true});return;}
     if(e.target.closest('[data-omap-all]')){reset();setTimeout(()=>overview(true),50);}
+    if(e.target.closest('[data-omap-regions]')){pickRegion=null;overview(true);updateList();}
   }
 
   /* ---------- Aperçu du spot ---------- */
@@ -1097,7 +1129,7 @@
     renderFilters();syncMode();revealActivity();
     if(selected&&!rows.some(s=>s.id===selected))deselect();
     if(!mapVisible())return;
-    size();
+    size();if(!planet&&!map)updateList();
     if(useGlobe()){
       const first=!planet;
       ensurePlanet().then(p=>{
@@ -1325,5 +1357,9 @@
   /* Entrée dans Explorer en grand écran : la liste du panneau est fermée (retour d’une fiche : elle reste comme on l’a laissée). */
   let navFrom=document.body.dataset.screen||'home';
   window.addEventListener('ocean:navigate',e=>{const from=navFrom;navFrom=e.detail;if(e.detail==='spots'&&from!=='spots'&&from!=='detail'&&sheetOpen&&!mobile())setSheet(false);});
-  window.OceanMap={repad,wideRepad,dive:id=>select(id),rise:()=>ascend(),get flying(){return !!flight;},get lastFlight(){return lastFlight;},render,fit,mini,color,revealActivity,startTerrain,closeTerrain,showUser,select,overview:()=>overview(true),region:zoomRegion,count:()=>rows.length,get map(){return map;},get globe(){return planet;}};
+  /* Recherche au bureau (revue du 14 déc.) : taper ouvre la liste du panneau ; Entrée ouvre l’aperçu du premier résultat. */
+  const openList=()=>{if(wide()&&!sheetOpen)setSheet(true);};
+  const pickFirst=()=>{const s=rows[0];if(s&&wide())select(s.id,{fly:true});};
+  const closeList=()=>{if(sheetOpen)setSheet(false);};
+  window.OceanMap={repad,wideRepad,openList,closeList,pickFirst,dropRegion,dive:id=>select(id),rise:()=>ascend(),get flying(){return !!flight;},get lastFlight(){return lastFlight;},render,fit,mini,color,revealActivity,startTerrain,closeTerrain,showUser,select,overview:()=>overview(true),region:zoomRegion,count:()=>rows.length,get map(){return map;},get globe(){return planet;}};
 })();

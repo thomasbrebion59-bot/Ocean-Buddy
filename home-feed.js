@@ -697,6 +697,12 @@
   const actIc=a=>`<i class="ac-act-ic" style="--ic:url('assets/pictos/sports/${esc(a)}-mono.webp')" aria-hidden="true"></i>`;
   /* Auteur d’une photo de Commons parfois écrit en wikicode (« [//commons.wikimedia.org/wiki/User:X X] ») : le nom seul. */
   function authorText(a){return String(a||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();}
+  /* Crédit de la photo d’une carte, en infobulle au survol de l’image (revue du 14 déc. : les cartes des rangées n’avaient
+     aucun crédit, dont des photos sous CC BY-SA). L’auteur et la licence de la fiche de la photo ; rien sans auteur. */
+  function creditT(id){
+    const raw=window.OceanPhotos?.lead?.(id,null)||window.SPOT_PHOTOS?.[id]||{},by=authorText(raw.author);
+    return by?` title="${esc(`Photo : ${[by,raw.license].filter(Boolean).join(', ')}`)}"`:'';
+  }
   /* Photo du haut sur téléphone (599 px et moins, où le cadre est plus haut que large) : un recadrage portrait fait pour
      elle (assets/hero/, scripts/build-home-hero.py), tiré de la photo d’origine de Commons, 1320 et 880 px de large (×3 et
      ×2), sans agrandissement. Tablette (cadre presque carré) et ordinateur (grande carte en paysage) : la photo de la
@@ -748,13 +754,16 @@
   /* Photo affichée : suivie au défilement (geste), points et liste mis à jour sur place. Aucune minuterie. */
   let heroAt=0;
   function heroIndex(track){return Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));}
+  /* Clavier (revue du 14 déc.) : seules les commandes de la photo affichée sont dans l’ordre de tabulation ; les autres
+     photos (hors de l’écran) sont inertes. La liste « Ce mois-ci » et le glissement y mènent toujours. */
+  function heroInert(i){home.querySelectorAll('[data-ac-hero] .ac-slide').forEach((sl,k)=>{sl.inert=k!==i;});}
   function syncHeroPick(i){
-    if(i===heroAt)return;heroAt=i;
+    if(i===heroAt)return;heroAt=i;heroInert(i);
     home.querySelectorAll('[data-ac-hero] [data-ac-pick]').forEach(b=>{const on=+b.dataset.acPick===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   }
   function bindHeroV17(){
     const box=$('[data-ac-hero]',home),track=box?.querySelector('[data-ac-slides]');if(!track||track.dataset.bound)return;
-    track.dataset.bound='1';heroAt=0;
+    track.dataset.bound='1';heroAt=0;heroInert(0);
     track.addEventListener('scroll',()=>{const i=heroIndex(track);syncHeroPick(i);heroLoad(i);heroLoad(i+1);},{passive:true});
     ['pointerdown','touchstart'].forEach(t=>track.addEventListener(t,heroLater,{passive:true,once:true}));
     /* Largeur changée (rotation, fenêtre) : la photo affichée reste la même. */
@@ -885,7 +894,10 @@
   }
   function mineBody(m){
     if(!m.spots.length)return '';
-    return `<div class="ac-minis" data-ac-mine data-n="${m.spots.length}">${m.spots.map((s,i)=>mineCard(s,i+1)).join('')}</div>`;
+    /* Ordinateur, deux spots (revue du 14 déc.) : trois places de la largeur de « Pour toi », la troisième invite à en
+       ajouter un (Explorer). Cachée sur téléphone et tablette (ui-accueil.css). */
+    const add=m.spots.length===2?`<button type="button" class="ac-mini ac-mini-add ac-in"${rise(3)} data-ac-add><span class="ac-mini-plus" aria-hidden="true">+</span><span>Ajouter un spot</span></button>`:'';
+    return `<div class="ac-minis" data-ac-mine data-n="${m.spots.length}">${m.spots.map((s,i)=>mineCard(s,i+1)).join('')}${add}</div>`;
   }
   /* Sans favori ni spot vu, la rubrique est posée cachée (hidden), à sa place : un favori ajouté ailleurs la remplit
      au retour sur l’accueil, sans rien ajouter au fil. */
@@ -931,7 +943,9 @@
     const ats=ents.map(e=>e.at);
     if(!ats.length){el.hidden=true;freshAt=0;return;}
     const at=Math.min(...ats),t=freshLabel(at),tx=$('[data-ac-fresh-tx]',el);
-    if(tx&&tx.textContent!==t)tx.textContent=t;
+    /* Ordinateur : la phrase entière (« Relevé à 18 h 18 »), pour que l'eau du jour ne se lise pas comme la moyenne du mois. */
+    const said=matchMedia('(min-width:960px)').matches?freshSentence(at):t;
+    if(tx&&tx.textContent!==said)tx.textContent=said;
     /* Relevé gardé de plus de 3 h : le point n'est plus vert (rien de « frais »). */
     el.toggleAttribute('data-old',ents.some(e=>e.stale));
     el.title=freshSentence(at);el.hidden=false;
@@ -978,6 +992,8 @@
   /* Grand écran (lot B, 14 déc. 2026) : « Pour toi aujourd’hui » est ouvert d’office, un titre et « Tout voir », puis les
      cartes côte à côte (trois à partir de 1100 px de fenêtre, deux en dessous ; la suite est derrière « Tout voir »).
      Téléphone et tablette : la ligne repliée, inchangée. 0 = ligne repliée, sinon le nombre de cartes. */
+  /* Légende des points de danger, la même que dans Explorer (revue du 14 déc. : les points rouges n’avaient pas de légende). */
+  const LEGEND='<span class="exl-legend ac-legend" role="img" aria-label="Points de danger : estimation Ocean Buddy d’après les dangers listés" title="Points de danger : estimation Ocean Buddy d’après les dangers listés"><i class="ui-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></i><span>Danger estimé</span></span>';
   const goodWide=()=>!matchMedia('(min-width:960px)').matches?0:matchMedia('(min-width:1100px)').matches?3:2;
   let goodMode=-1,goodUsed=new Set();
   function goodInner(used){
@@ -988,7 +1004,7 @@
     const map=goodEntries(),ready=!Verdict||goodIds.every(id=>map.get(id)),picks=ready?goodPicks(map):[];
     const shown=ready?picks:cands.slice(0,goodN);
     /* Cartes en attente : même hauteur qu’une carte remplie (ui-accueil.css) ; rien ne bouge à l’arrivée des conditions. */
-    if(wide)return `<div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acGoodT" data-ac-good-title>${goodTitle(picks,map,!ready)}</h2><button type="button" class="ui-link" data-hf-more="bon">Tout voir</button></div>
+    if(wide)return `<div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acGoodT" data-ac-good-title>${goodTitle(picks,map,!ready)}</h2>${LEGEND}<button type="button" class="ui-link" data-hf-more="bon">Tout voir</button></div>
       <div class="ui-spots ac-good-cards" data-ac-good data-n="${goodN}" data-ac-key="${ready?esc(picks.map(s=>s.id).join()):''}">${ready?picks.map((s,i)=>spotRow(s,i+1,{country:true})).join(''):Array.from({length:goodN},waitRow).join('')}</div>`;
     return `<button type="button" class="ui-card ac-fy ac-in"${rise(0)} data-ac-fy aria-expanded="false" aria-controls="acFyList">
         <span class="ac-fy-pics" data-ac-fy-pics aria-hidden="true">${fyPics(shown)}</span>
@@ -1072,7 +1088,7 @@
   function monthCard(s,i,m){
     const p=photo(s);if(!p)return '';const a=actOfCard(s);
     return `<button type="button" class="ac-card ac-in"${rise(i+1)} data-spot="${esc(s.id)}" data-hf-m="${m}" aria-label="${esc(shortName(s))}, ${esc(cName(s.country||''))}">
-      <img src="${esc(p.thumb)}"${sharp(p,'380px')} alt="" loading="lazy" decoding="async">
+      <img src="${esc(p.thumb)}"${sharp(p,'380px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>
       <span class="ac-card-top"><span class="ac-card-chips" data-ac-chips>${monthChips(s,m)}</span>${a?`<span class="ac-card-act" title="${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}">${actIc(a)}</span>`:''}</span>
       <span class="ac-card-tx"><b translate="no" data-no-i18n>${esc(shortName(s))}</b><small translate="no" data-no-i18n>${esc(cName(s.country||''))}</small></span>
     </button>`;
@@ -1133,7 +1149,7 @@
     const s=spotOf(r.id),p=s&&photo(s);if(!p)return '';
     const t=r.sea!=null?tempParts(r.sea):null,name=cName(r.c);
     return `<button type="button" class="ac-pays ac-in"${rise(i+1)} data-cult-open="${esc(r.c)}" data-cult-from="home" aria-label="${esc(name)}">
-      <img src="${esc(p.thumb)}"${sharp(p,'360px')} alt="" loading="lazy" decoding="async">
+      <img src="${esc(p.thumb)}"${sharp(p,'360px')} alt="" loading="lazy" decoding="async"${creditT(s.id)}>
       <span class="ac-pays-n">${ICO.sun}<span>${esc(`${r.n} spots en saison`)}</span></span>
       <span class="ac-pays-tx"><b translate="no" data-no-i18n>${esc(name)}</b>${r.hello?`<q translate="no" data-no-i18n>${esc(quote(r.hello))}</q>`:''}
         <span class="ac-pays-meta">${t?`<span class="ac-pays-sea">${ICO.sea}${esc(num(t.n))} ${esc(t.u)}</span>`:''}${(r.sports||[]).filter(a=>sportLabel(a)).map(a=>`<span class="ac-pays-act" title="${esc(String(sportLabel(a)).replace(/\s*\(.*\)/,''))}">${actIc(a)}</span>`).join('')}</span></span>
@@ -1157,24 +1173,34 @@
      Six ambiances (spot-collections.js). Une tuile ouvre Explorer en liste, filtré sur cette catégorie et sur le sport
      choisi ; le nombre écrit est celui de la liste qui s’ouvre. Une catégorie de moins de trois spots pour ce sport
      n’est pas montrée ; moins de trois tuiles : pas de rubrique. Aucun classement : un tri par nature du lieu. */
-  function typeTile(c,i){
+  /* Largeur réellement peinte : carte en portrait, photo en paysage recadrée sur sa hauteur (188 px sur téléphone,
+     260 px au plus sur grand écran), soit environ 1,5 fois la hauteur (revue du 14 déc. : photos molles sur Retina). */
+  const TYPE_SIZES=['(min-width:960px)','400px,','290px'].join(' ');
+  /* seen : les spots déjà en photo plus haut sur l’accueil (revue du 14 déc. : le requin de Blue Corner servait deux fois,
+     dans « Où partir » et sur « Plongées inoubliables ») ; la couverture prend alors une autre photo de la catégorie. */
+  function typeTile(c,i,seen){
     const OC=window.OceanCollections,list=OC.spots(c.id),n=list.length;if(n<3)return '';
-    const hand=list.find(x=>x.id===c.cover),cov=(hand&&photo(hand)?hand:null)||list.find(x=>photo(x)),p=cov&&photo(cov);if(!p)return '';
+    const free=x=>!seen||!seen.has(x.id);
+    const hand=list.find(x=>x.id===c.cover&&free(x)),cov=(hand&&photo(hand)?hand:null)||list.find(x=>photo(x)&&free(x))||list.find(x=>photo(x)),p=cov&&photo(cov);if(!p)return '';
+    if(seen)seen.add(cov.id);
     const count=`${n} spots`;
     return `<button type="button" class="ac-pays ac-type ac-in"${rise(i+1)} data-ac-type="${esc(c.id)}">
-      <img src="${esc(p.thumb)}"${sharp(p,'180px')} alt="" loading="lazy" decoding="async">
+      <img src="${esc(p.thumb)}"${sharp(p,TYPE_SIZES)} alt="" loading="lazy" decoding="async"${creditT(cov.id)}>
       <span class="ac-pays-n ac-type-ic"><img src="${esc(c.picto)}" alt="" width="22" height="22" decoding="async"></span>
       <span class="ac-pays-tx"><b>${esc(c.title)}</b><small>${esc(count)}</small></span>
     </button>`;
   }
-  function typesSection(){
+  /* « L’été au frais » (fjords, eaux fraîches) n’est proposé que de mai à septembre : pas un 14 décembre. */
+  const typeInSeason=(c,m)=>c.id!=='nord'||(m>=4&&m<=8);
+  function typesSection(seen){
     const OC=window.OceanCollections;if(!OC||typeof exploreSpots!=='function')return '';
-    const tiles=OC.LIST.map(typeTile).filter(Boolean);
+    const m=new Date().getMonth();
+    const tiles=OC.LIST.filter(c=>typeInSeason(c,m)).map((c,i)=>typeTile(c,i,seen)).filter(Boolean);
     if(tiles.length<3)return '';
     return `<section class="ac-sec ac-types" data-hf="types" aria-labelledby="acTypesT">
       <div class="as-sec ui-head ac-in"${rise(0)}><h2 class="ui-title" id="acTypesT">Envies du moment</h2></div>
       <p class="ac-sub ac-in"${rise(0)}>Choisis une ambiance, on te montre où aller.</p>
-      <div class="ui-row ac-row ac-types-row">${tiles.join('')}</div>
+      <div class="ui-row ac-row ac-types-row" data-n="${tiles.length}">${tiles.join('')}</div>
     </section>`;
   }
   function fillPays(m){
@@ -1403,10 +1429,22 @@
       <div class="ui-card ac-porte-card ac-in"${rise(0)} data-ac-porte>
         <img src="assets/ui/tour-du-monde.webp" alt="" width="600" height="600" loading="lazy" decoding="async">
         <div class="ac-porte-tx"><h2 class="ui-title" id="acPorteT">Découverte</h2><p>Chaque jour : un pays, trois histoires, un mot à deviner.</p></div>
+        <span class="ac-porte-pics" data-ac-porte-pics aria-hidden="true">${doorPics()}</span>
         <button type="button" class="ui-btn ac-porte-go">Voir la découverte du jour</button>
       </div>
     </section>`;
   }
+  /* Grand écran (revue du 14 déc.) : le milieu du bandeau était vide (474 px à 1470). Il montre les photos des trois
+     histoires du jour de Découverte (même tirage, decouverte.js) ; cachées sur téléphone (ui-accueil.css). Si
+     decouverte.js n’est pas encore là au premier rendu, elles sont posées à son chargement. */
+  function doorPics(){
+    const D=window.OceanDecouverte?.model;if(!D||typeof SPOTS==='undefined')return '';
+    const rot=window.HomeLayout?.rotate||(l=>l);
+    return D.pickStories({spots:SPOTS,anec:typeof ANEC!=='undefined'?ANEC:{},hasPhoto:s=>!!photo(s),date:new Date(),rotate:rot})
+      .map(s=>{const p=photo(s);return `<img src="${esc(p.thumb)}"${sharp(p,'140px')} alt="" loading="lazy" decoding="async">`;}).join('');
+  }
+  function fillDoor(){const el=document.querySelector('[data-ac-porte-pics]');if(el&&!el.childElementCount){const h=doorPics();if(h)el.innerHTML=h;}}
+  addEventListener('load',fillDoor);addEventListener('ocean:navigate',e=>{if(e.detail==='home')setTimeout(fillDoor,0);});
 
   /* ---------- Rendu et vie ---------- */
   function renderV2(){
@@ -1419,7 +1457,8 @@
     B.mesSpots=mineSection();mineIds.forEach(id=>used.add(id));
     B.bon=goodSection(used);goodIds.forEach(id=>used.add(id));
     B.mois=monthSection(pool,used);
-    B.types=typesSection();
+    const seen=new Set(used);if(B.mois)try{monthPicks(new Date().getMonth()).forEach(x=>seen.add(x.id));}catch(_){}
+    B.types=typesSection(seen);
     B.pays=paysSection();
     B.voyage=tripSection();
     B.porte=doorSection();
@@ -1775,6 +1814,7 @@
     if(search){document.querySelector('.mobile-search')?.click();return;}
     const open=e.target.closest('[data-hf-open]')||e.target.closest('.hf-slide[data-spot]');
     if(open&&typeof openSpot==='function'){openSpot(open.dataset.hfOpen||open.dataset.spot);return;}
+    if(e.target.closest('[data-ac-add]')){go('spots');return;}
     const go2=e.target.closest('[data-hf-go]');
     if(go2){if(go2.dataset.hfGo==='trips'){go('trips');}else{go('spots');}return;}
     const card=e.target.closest('.hf-card[data-spot],.hf-fy[data-spot],.ui-spot[data-spot],.ac-card[data-spot],.ac-mini[data-spot],.ac-wind[data-spot],.ac-slide[data-spot]');

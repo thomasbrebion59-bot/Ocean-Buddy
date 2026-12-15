@@ -88,7 +88,7 @@ test('accueil : la rubrique vient après « Où partir », avant les pays, et n�
   const flat = L.V17.flat();
   assert.equal(flat.indexOf('types'), flat.indexOf('mois') + 1);
   assert.equal(flat.indexOf('pays'), flat.indexOf('types') + 1);
-  assert.match(feed, /B\.types=typesSection\(\);/);
+  assert.match(feed, /B\.types=typesSection\(seen\);/);
   assert.match(feed, /if\(n<3\)return '';/, 'une catégorie de moins de trois spots n’est pas montrée');
   assert.match(feed, /if\(tiles\.length<3\)return '';/, 'moins de trois tuiles : pas de rubrique');
   assert.match(feed, /window\.OceanCollections\?\.open\(ty\.dataset\.acType\)/);
@@ -139,4 +139,25 @@ test('catégories : la suggestion est posée sous le champ de recherche d’Expl
   assert.match(js, /id !== OC\.id \?/, 'rien si la catégorie est déjà choisie');
   assert.match(js, /if \(!c \|\| !n\) \{ sugg\.hidden = true;/, 'rien si la catégorie est vide pour le sport en cours');
   assert.match(js, /window\.OceanCollections\?\.open\(id\);/);
+});
+
+/* Revue du 14 déc. : sur l’accueil, « L’été au frais » n’est proposé que de mai à septembre, et une envie ne reprend pas
+   la photo d’un spot déjà montré plus haut (Blue Corner servait deux fois). On exécute les vraies fonctions. */
+test('accueil, « Envies du moment » : envie de saison, jamais la même photo deux fois', () => {
+  const vm = require('node:vm');
+  const feed = read('home-feed.js');
+  const grab = (start, end) => feed.slice(feed.indexOf(start), feed.indexOf(end, feed.indexOf(start)));
+  const src = grab('  const typeInSeason=', '\n') + '\n' + grab('  function typeTile(c,i,seen){', '\n  /* « L’été au frais »');
+  const spots = { plongees: [{ id: 'bluecorner' }, { id: 'yap' }, { id: 'tubbataha' }] };
+  const ctx = { window: { OceanCollections: { spots: id => spots[id] || [] } }, photo: s => ({ thumb: s.id + '.webp' }), sharp: () => '', rise: () => '', esc: String, TYPE_SIZES: '', creditT: () => '' };
+  vm.createContext(ctx); vm.runInContext(src + '\nthis.typeTile=typeTile;this.typeInSeason=typeInSeason;', ctx);
+  assert.equal(ctx.typeInSeason({ id: 'nord' }, 11), false, 'pas en décembre');
+  assert.equal(ctx.typeInSeason({ id: 'nord' }, 6), true, 'en juillet');
+  assert.equal(ctx.typeInSeason({ id: 'plongees' }, 11), true);
+  const seen = new Set(['bluecorner']);
+  const html = ctx.typeTile({ id: 'plongees', cover: 'bluecorner', title: 'Plongées', picto: 'p.webp' }, 0, seen);
+  assert.match(html, /src="yap\.webp"/, 'autre photo que celle déjà montrée');
+  assert.ok(seen.has('yap'), 'notée à son tour');
+  /* Sans doublon possible : la couverture choisie à la main. */
+  assert.match(ctx.typeTile({ id: 'plongees', cover: 'bluecorner', title: 'P', picto: 'p' }, 0, new Set()), /src="bluecorner\.webp"/);
 });

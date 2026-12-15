@@ -411,7 +411,9 @@
       if (!t0) t0 = t;
       const p = Math.min(1, (t - t0) / DUR), k = 1 - Math.pow(1 - p, 3);
       for (const x of items) {
-        if (!x.n.isConnected) continue;
+        /* Fin : la largeur gardée part partout, même d'un chiffre sorti de l'écran (liste virtuelle) ; sinon « 9    km/h »
+           gardait la place d'un nombre plus large (revue du 14 déc.). */
+        if (!x.n.isConnected) { if (p >= 1) x.n.style.minWidth = ''; continue; }
         const at = x.from + (x.to - x.from) * k;
         const v = p >= 1 ? x.text : shown(x.d ? Math.round(at * 10) / 10 : Math.round(at), x.d);
         if (x.n.firstChild && x.n.firstChild.nodeType === 3) { if (x.n.firstChild.nodeValue !== v) x.n.firstChild.nodeValue = v; } else x.n.textContent = v;
@@ -420,6 +422,8 @@
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+    /* Secours : onglet caché (plus d'images), décompte interrompu : la largeur gardée ne reste jamais. */
+    if (typeof setTimeout === 'function') setTimeout(() => items.forEach(x => { if (x.n.style.minWidth) x.n.style.minWidth = ''; }), DUR + 400);
   };
 
   /* Tests (Node) : remplacer ce que le module lit dans l'app, vider les caches, appeler le calcul pur. */

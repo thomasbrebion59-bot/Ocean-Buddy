@@ -220,6 +220,9 @@ test('« À découvrir en <mois> » : même règle que l’accueil (trois spots 
   const home = JSON.parse(JSON.stringify(ctx.window.OB_HOME_MOIS.months[11].pays.map(r => r.c)));
   assert.deepEqual(warm.slice(0, 2).map(r => r.country), home.slice(0, 2));
   for (const c of home) assert.ok(warm.some(r => r.country === c), c + ' aussi dans l’onglet');
+  /* Revue du 14 déc. : à égalité, le même ordre sur l’accueil et dans l’onglet (clé du pays). */
+  const order = warm.map(r => r.country).filter(c => home.includes(c));
+  assert.deepEqual(order, home.filter(c => order.includes(c)));
   /* Sans eau connue : aucun pays (l’écran garde alors « En saison en <mois> »). */
   assert.deepEqual(M.paysWarm(M.paysRows({ names: ['Brésil'], spots: [{ id: 'a', country: 'Brésil' }, { id: 'b', country: 'Brésil' }, { id: 'c', country: 'Brésil' }], seasons: { a: [11], b: [11], c: [11] }, month: 11 })), []);
   /* L’écran : titre, normales d’eau chargées à la demande, tri au toucher du filtre seulement. */

@@ -534,7 +534,7 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   background:linear-gradient(0deg,color-mix(in srgb,var(--t-scrim) 80%,transparent) 0,color-mix(in srgb,var(--t-scrim) 18%,transparent) 44%,transparent 60%)}
 :is(.pays-big,.pays-card):active{transform:scale(.975)}
 :is(.pays-big,.pays-card):focus-visible{outline:3px solid var(--t-main);outline-offset:3px}
-.pays-big{height:236px;border-radius:22px;scroll-snap-align:start}
+.pays-big{height:236px;border-radius:var(--ui-radius,18px);scroll-snap-align:start}
 .pays-big-n{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;background:var(--t-cream);color:var(--t-main);font:700 13px/1 var(--body);white-space:nowrap}
 .pays-ic{flex:none;width:15px;height:15px}
 .pays-big-n .pays-ic{color:var(--t-warn)}
@@ -591,6 +591,10 @@ html body .cult-spot.is-art img[src*="assets/poulpy/adulte/"]{inset:0;width:100%
   .pays-chips{grid-column:1/-1;margin:0;padding:0 0 2px;flex-wrap:wrap;overflow:visible}
   .pays-rail{margin:0;padding:2px 0 12px;gap:14px;grid-auto-columns:calc((100% - 42px)/4);scroll-padding-inline:0}
   .pays-grid,.pays-wait{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  /* Dernière rangée d’un continent : ses cartes s’élargissent pour la remplir (cultures.js, paysBalance). */
+  .pays-card.is-wide{aspect-ratio:auto}
+  /* L’ombre des grandes cartes n’est plus coupée net sous la rangée (24 px de marge, repris dessous). */
+  .pays-rail{padding-bottom:26px;margin-bottom:-14px}
 }
 @media(min-width:960px) and (max-width:1199px){.pays-rail{grid-auto-columns:calc((100% - 28px)/3)}}
 @media(min-width:1628px){.pays-rail{grid-auto-columns:calc((100% - 56px)/5)}}

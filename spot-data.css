@@ -228,7 +228,7 @@
 .sd-sheet-foot button{appearance:none;border:0;cursor:pointer;border-radius:999px;height:48px;padding:0 18px;font:800 14px/1 var(--display)}
 .sd-sheet-foot .sd-clear{background:var(--sd-wash);color:var(--sd-ink)}
 .sd-sheet-foot .sd-go-btn{background:var(--t-main);color:var(--t-on-main)}
-.sd-plan-note{margin:14px 0 0;font:500 11.5px/1.5 var(--body);color:var(--t-ink2)}
+.sd-plan-note{margin:14px 0 0;font:500 13px/1.45 var(--body);color:var(--t-ink2)}
 .sd-plan-chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 10px 7px 12px;border-radius:999px;border:0;background:var(--t-deep);color:var(--t-on-main);font:700 12.5px/1 var(--display);cursor:pointer}
 .sd-plan-chip i{font-style:normal;opacity:.75}
 

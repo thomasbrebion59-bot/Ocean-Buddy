@@ -89,3 +89,15 @@ test('styles : jetons du thème, 1440 px au plus, survol à la souris seulement,
   /* Aucun texte sous 13 px. */
   for (const m of css.matchAll(/font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px/g)) assert.ok(+m[1] >= 13, m[0]);
 });
+
+/* Relecture du 14 déc. : le tampon décoratif de « Tour du monde » ne descend pas sous 11 px (taille de base des tampons,
+   tests/cultures-tampons.test.js) ; le nom du pays, lui, est écrit en clair à 13 px à côté. Il reste caché aux lecteurs
+   d’écran (aria-hidden), puisque le nom en clair le dit. */
+test('tampons de Découverte : 11 px au moins pour le dessin, nom en clair à 13 px', () => {
+  const css = read('decouverte.css'), cult = read('cultures.js');
+  const sf = css.match(/\.dc-stamp \.cult-stamp\{--sf:([\d.]+)px/);
+  assert.ok(sf, 'taille du tampon déclarée');
+  assert.ok(Number(sf[1]) >= 11, `tampon à ${sf[1]} px`);
+  assert.match(css, /\.dc-stamp-n\{[^}]*font:600 13px/);
+  assert.match(cult, /<span class="cult-stamp\$\{big\?' is-big':''\}[^>]*aria-hidden="true"/);
+});

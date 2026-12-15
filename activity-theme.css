@@ -41,7 +41,8 @@ html[data-teinte="c"][data-act]:has(body.ocean-v2[data-screen=home]){--t-bar:#eb
 html[data-teinte][data-act] body.ocean-v2[data-screen=home]{--t-bar:inherit;--t-wash:inherit}
 /* Repère de l’aperçu : dit quelle teinte est affichée (pastille fixe, au-dessus de tout, jamais cliquable). */
 #teinteRepere{display:none}
-html[data-teinte] #teinteRepere{display:block;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483646;pointer-events:none;padding:7px 14px;border-radius:999px;background:var(--t-side);color:var(--t-side-ink);box-shadow:0 0 0 2px var(--t-side-on),0 6px 18px color-mix(in srgb,var(--t-shadow) 32%,transparent);font:700 13px/1.3 var(--body,system-ui),system-ui,sans-serif;white-space:nowrap}
+html[data-teinte] #teinteRepere{display:block;position:fixed;right:14px;bottom:calc(54px + env(safe-area-inset-bottom));z-index:2147483646;pointer-events:none;padding:7px 14px;border-radius:999px;background:var(--t-side);color:var(--t-side-ink);box-shadow:0 0 0 2px var(--t-side-on),0 6px 18px color-mix(in srgb,var(--t-shadow) 32%,transparent);font:700 13px/1.3 var(--body,system-ui),system-ui,sans-serif;white-space:nowrap}
+/* 54 px du bas (revue du 14 déc.) : le repère ne couvre plus le crédit NASA de la planète, posé à 12 px. */
 html[data-teinte="a"] #teinteRepere::before{content:"Teinte A : Lagon"}
 html[data-teinte="b"] #teinteRepere::before{content:"Teinte B : Sable et corail"}
 html[data-teinte="c"] #teinteRepere::before{content:"Teinte C : Grand large"}

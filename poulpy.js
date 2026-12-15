@@ -114,7 +114,7 @@
   function syncOnboarding(){
     const visible=!$('#onb').classList.contains('hide')&&$('#onb').style.display!=='none';
     gateClose.hidden=!quickGate;
-    for(const el of [$('#screenWrap'),$('.app-chrome'),$('.nav'),$('.skip-link')])el.inert=visible;
+    for(const el of [$('#screenWrap'),$('.app-chrome'),$('.nav'),...document.querySelectorAll('.skip-link')])if(el)el.inert=visible;
     $('#onb').setAttribute('role','dialog');$('#onb').setAttribute('aria-modal',String(visible));$('#onb').inert=!visible;
     if(visible&&!gateVisible){gateFocus=document.activeElement;focusOnboarding();}
     gateVisible=visible;

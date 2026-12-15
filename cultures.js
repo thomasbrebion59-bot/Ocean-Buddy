@@ -728,10 +728,15 @@
   let pHost=null,pRows=null,pRow=new Map(),pMonth=-1,pSeasons,pFilter='all',pQuery='',pBound=false;
   const seasonLabel=n=>n===1?'1 spot en saison':`${n} spots en saison`;
   const countriesLabel=n=>n===1?'1 pays':`${n} pays`;
+  /* Crédit de la photo d’une carte (auteur et licence), en infobulle au survol de l’image (revue du 14 déc.). */
+  function creditT(id){
+    const raw=window.OceanPhotos?.lead?.(id,null)||window.SPOT_PHOTOS?.[id]||{},by=String(raw.author||'').replace(/\[\S+\s+([^\]]+)\]/g,'$1').trim();
+    return by?` title="${esc(`Photo : ${[by,raw.license].filter(Boolean).join(', ')}`)}"`:'';
+  }
   function paysCard(r,s){
     const c=r.country,cv=coverOf(spotsOf(c)),w=word(c),on=!!s.stamps[c],sp=cv?[]:sportsIn(c);
     return `<button type="button" class="pays-card${r.season?' is-season':''}${on?' is-on':''}${cv?'':' no-photo'}" data-cult-open="${esc(c)}" data-cult-from="pays" data-pays-key="${esc(searchKey(c))}">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes())||''} alt="" loading="lazy" decoding="async">`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,tileSizes())||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>`:sp[0]?`<span class="pays-art">${sportMark(sp[0])}</span>`:''}
       <span class="pays-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}</span>
       <span class="pays-n">${r.season?SUN:PIN}<span class="pays-n-all">${esc(spotsLabel(r.n))}</span>${r.season?`<span class="pays-n-in">${esc(`${r.season} en saison`)}</span><span class="pays-sr">En saison</span>`:''}</span>
       ${on?'<img class="pays-stamp" src="assets/ui/tampon-vague.webp" alt="" width="230" height="230" loading="lazy" decoding="async"><span class="pays-sr">Pays tamponné</span>':''}
@@ -744,7 +749,7 @@
     const set=new Set();for(const x of inS)for(const a of x.s.sports||[])set.add(a);
     const sp=(typeof SPORTS!=='undefined'?SPORTS.map(x=>x.id):[...set]).filter(a=>set.has(a)).slice(0,4);
     return `<button type="button" class="pays-big" data-cult-open="${esc(c)}" data-cult-from="pays">
-      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,BIG_SIZES)||''} alt="" loading="lazy" decoding="async">`:''}
+      ${cv?`<img src="${esc(cv.p.thumb)}"${window.OceanPhotos?.sharp?.(cv.p,BIG_SIZES)||''} alt="" loading="lazy" decoding="async"${creditT(cv.s.id)}>`:''}
       <span class="pays-big-n">${SUN}<span>${esc(seasonLabel(r.season))}</span></span>
       <span class="pays-big-tx"><b${NT}>${esc(local(c))}</b>${w?`<i${NT}>${qw(w)}</i>`:''}${sp.length?`<span class="pays-big-sp" role="img" aria-label="${esc(sp.map(sportName).join(', '))}"${NT}>${sp.map(sportMark).join('')}</span>`:''}</span>
     </button>`;
@@ -756,7 +761,7 @@
     const s=read(),warm=M.paysWarm?M.paysWarm(pRows):[],season=warm.length?warm:M.paysSeason(pRows),rail=season.filter(r=>coverOf(spotsOf(r.country))).slice(0,10);
     const title=warm.length?`À découvrir en ${monthLong(pMonth)}`:`En saison en ${monthLong(pMonth)}`;
     const head=rail.length?`<section class="pays-sec pays-season" data-pays-rail aria-labelledby="paysSeasonT">
-        <div class="ui-head"><h2 class="ui-title" id="paysSeasonT">${esc(title)}</h2><span class="ui-note">${esc(countriesLabel(season.length))}</span></div>
+        <div class="ui-head"><h2 class="ui-title" id="paysSeasonT">${esc(title)}</h2><span class="ui-note">${esc(countriesLabel(rail.length))}</span></div>
         <div class="pays-rail">${rail.map(paysBig).join('')}</div></section>`:'';
     return head+WORLDS.map(([k,label])=>{const l=pRows.filter(r=>r.world===k);if(!l.length)return '';
       return `<section class="pays-sec" data-pays-sec="${k}" aria-labelledby="paysT${k}"><h2 class="pays-h2" id="paysT${k}">${esc(label)} <small data-pays-count${NT}>${l.length}</small></h2><div class="pays-grid">${l.map(r=>paysCard(r,s)).join('')}</div></section>`;}).join('')
@@ -784,9 +789,27 @@
       let n=0;sec.querySelectorAll('.pays-card').forEach(el=>{const r=pRow.get(el.dataset.cultOpen),ok=!!r&&M.paysShown(r,pFilter,el.dataset.paysKey,q);el.hidden=!ok;if(ok)n++;});
       sec.hidden=!n;const sm=sec.querySelector('[data-pays-count]');if(sm)sm.textContent=String(n);shown+=n;
     });
+    paysBalance();
     const empty=pHost.querySelector('[data-pays-empty]');
     if(empty){empty.hidden=shown>0;if(!shown)empty.querySelector('[data-pays-empty-tx]').textContent=q?`Aucun pays ne correspond à « ${q} ».`:'Aucun pays en saison ce mois-ci.';}
   }
+  /* Grand écran (revue du 14 déc. 2026) : une rangée incomplète en fin de continent laissait un trou (952 px à côté de
+     « Sainte-Lucie », seule sur sa ligne). Les cartes de la dernière rangée se partagent la ligne entière (grid-column:
+     span), à la hauteur des autres. Recalculé au filtre, à la recherche et au redimensionnement ; rien sous 960 px. */
+  let pBalT=0;
+  function paysBalance(){
+    if(!pHost)return;const wide=matchMedia('(min-width:960px)').matches;
+    pHost.querySelectorAll('.pays-grid').forEach(g=>{
+      const cards=[...g.querySelectorAll(':scope>.pays-card')];
+      cards.forEach(el=>{if(el.style.gridColumn){el.style.gridColumn='';el.style.height='';el.classList.remove('is-wide');}});
+      if(!wide||!g.offsetWidth)return;
+      const shown=cards.filter(el=>!el.hidden),cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length,r=shown.length%cols;
+      if(!r||cols<2||!shown.length)return;
+      const h=shown[0].offsetHeight,last=shown.slice(-r),base=Math.floor(cols/r),extra=cols%r;
+      last.forEach((el,i)=>{el.style.gridColumn='span'+' '+(base+(i<extra?1:0));el.style.height=h+'px';el.classList.add('is-wide');});
+    });
+  }
+  addEventListener('resize',()=>{clearTimeout(pBalT);pBalT=setTimeout(paysBalance,160);});
   /* Filtre « En saison » : dans chaque continent, les pays au plus grand nombre de spots en saison d’abord, et les
      continents dans le même ordre (leur total de spots en saison) ; les autres filtres reprennent l’ordre d’origine (le
      plus de spots d’abord). Un toucher de filtre seulement : rien ne bouge pendant qu’on regarde. */
@@ -829,7 +852,7 @@
         const chip=root?.querySelector('[data-pays-f="season"]');if(chip)chip.hidden=!seas;if(!seas&&pFilter==='season')pFilter='all';
         host.innerHTML=paysBodyHTML();host.removeAttribute('aria-busy');
       }else syncPays();
-      bindPays();paysHead();paysApply();
+      bindPays();paysHead();paysApply();requestAnimationFrame(()=>requestAnimationFrame(paysBalance));
     });
   }
   /* Tampon gagné (page du pays, mot du jour) : la carte prend son petit tampon, le compteur avance. */

@@ -26,7 +26,8 @@
     const step=now=>{
       /* Le texte a été remplacé entre-temps (relevé rafraîchi) : on laisse la vraie valeur. */
       if(!node.isConnected||(last&&node.nodeValue!==last))return;
-      const t=Math.min(1,(now-t0)/UP_MS),e=1-Math.pow(1-t,3);
+      /* Max 0 : l’heure d’une image (rAF) peut précéder t0 ; un temps négatif écrivait « -0 °C » (revue du 14 déc.). */
+      const t=Math.min(1,Math.max(0,(now-t0)/UP_MS)),e=1-Math.pow(1-t,3);
       if(t>=1){node.nodeValue=full;return;}
       write(p.val*e);last=node.nodeValue;requestAnimationFrame(step);
     };

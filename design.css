@@ -20,6 +20,8 @@ input:focus-visible{outline:3px solid color-mix(in srgb,var(--t-line) 28%,transp
 h1,h2,h3,h4{line-height:1.2;letter-spacing:-.6px}svg{flex-shrink:0}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{position:fixed;top:-60px;left:20px;z-index:1000;background:var(--t-card);color:var(--ink);padding:10px 20px;border-radius:8px}.skip-link:focus{top:12px}
+/* « Aller au menu » (revue du 14 déc.) : la barre de navigation reçoit le focus sans cadre ; la touche Tab mène ensuite à « Accueil ». */
+#mainNav:focus{outline:none}
 .ocean-v2 .phone{display:block;width:100%;height:100dvh;background:var(--foam);border:0;box-shadow:none;overflow:hidden}
 .ambiance,.float-bubbles,.topbar .sky,.topbar .hwave,.notch,.nav-pill{display:none!important}
 .ocean-v2 .screen-wrap{height:100dvh;margin-left:var(--sidebar);padding:24px var(--gutter) 44px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--t-line) transparent;outline:none}

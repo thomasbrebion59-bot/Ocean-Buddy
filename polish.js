@@ -190,3 +190,62 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); });
   }
 })();
+
+/* ---- Rangées qui défilent de côté : flèches « précédent / suivant » à la souris (revue du 14 déc. 2026) ----
+   Au bureau, glisser à la souris ou tourner la molette ne fait pas défiler une rangée : rien ne disait qu’il y avait une
+   suite. Chaque rangée qui déborde reçoit deux flèches rondes posées sur ses bords (calque au-dessus d’elle, sans rien
+   changer à son contenu) ; une flèche au bout est grisée, les deux partent quand tout tient. Défilement doux, direct en
+   mouvement réduit. Téléphone et tablette tactiles : rien (on y glisse au doigt). */
+(() => {
+  'use strict';
+  const wrap = document.getElementById('screenWrap');
+  if (!wrap || !window.matchMedia) return;
+  const RAILS = '#home .ac-month .ac-row,#home .ac-pays-row,#home .ac-types-row,#pays .pays-rail,#spots>.exl-head[data-view=list] .exl-scroll';
+  const mq = matchMedia(['(min-width:960px)', '(hover:hover)', '(pointer:fine)'].join(' and '));
+  const calm = () => document.body.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const navs = new Map();
+  function place(rail, nav) {
+    if (!rail.isConnected || !mq.matches) { nav.hidden = true; return; }
+    const over = rail.scrollWidth > rail.clientWidth + 4;
+    nav.hidden = !over || !rail.offsetParent;
+    if (nav.hidden) return;
+    nav.style.top = rail.offsetTop + 'px'; nav.style.left = rail.offsetLeft + 'px';
+    nav.style.width = rail.clientWidth + 'px'; nav.style.height = rail.clientHeight + 'px';
+    const x = rail.scrollLeft, max = rail.scrollWidth - rail.clientWidth - 4;
+    nav.firstElementChild.disabled = x <= 4; nav.lastElementChild.disabled = x >= max;
+  }
+  function attach(rail) {
+    if (navs.has(rail)) return;
+    const host = rail.offsetParent || rail.parentNode;
+    if (!host) return;
+    const nav = document.createElement('div');
+    nav.className = 'rail-nav'; nav.hidden = true;
+    nav.innerHTML = `<button type="button" class="rail-btn rail-prev" aria-label="Cartes précédentes" title="Cartes précédentes">${ARROW('M15 5l-7 7 7 7')}</button><button type="button" class="rail-btn rail-next" aria-label="Cartes suivantes" title="Cartes suivantes">${ARROW('M9 5l7 7-7 7')}</button>`;
+    rail.after(nav);
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('.rail-btn'); if (!b) return;
+      const dir = b.classList.contains('rail-prev') ? -1 : 1, rtl = getComputedStyle(rail).direction === 'rtl' ? -1 : 1;
+      rail.scrollBy({ left: dir * rtl * Math.max(160, rail.clientWidth * 0.8), behavior: calm() ? 'auto' : 'smooth' });
+    });
+    rail.addEventListener('scroll', () => place(rail, nav), { passive: true });
+    navs.set(rail, nav);
+    place(rail, nav);
+  }
+  let timer = 0;
+  let watching = false;
+  function scan() {
+    timer = 0;
+    /* L’observateur des changements de l’écran n’est posé qu’au premier passage (après le premier rendu). */
+    if (!watching) { watching = true; new MutationObserver(later).observe(wrap, { childList: true, subtree: true }); }
+    for (const [rail, nav] of navs) { if (!rail.isConnected) { nav.remove(); navs.delete(rail); } }
+    if (!mq.matches) { navs.forEach((nav) => { nav.hidden = true; }); return; }
+    document.querySelectorAll(RAILS).forEach(attach);
+    navs.forEach((nav, rail) => place(rail, nav));
+  }
+  function later() { if (!timer) timer = setTimeout(scan, 200); }
+  window.addEventListener('resize', later);
+  window.addEventListener('ocean:navigate', () => setTimeout(scan, 260));
+  mq.addEventListener?.('change', later);
+  later();
+})();

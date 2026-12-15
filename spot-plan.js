@@ -68,6 +68,9 @@
     close(true);
     back = document.createElement('div'); back.className = 'sd-sheet-back';
     sheet = document.createElement('div'); sheet.className = 'sd-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'sdPlanTitle');
+    /* Grand écran, onglet Explorer : un volet à droite du panneau, comme « Filtres » (revue du 14 déc. : la feuille centrée
+       recouvrait le panneau et coupait la phrase de précaution). */
+    if (document.body.classList.contains('explore-wide')) sheet.classList.add('exl-sheet', 'exl-side');
     document.body.append(back, sheet);
     paint();
     requestAnimationFrame(() => { back.classList.add('in'); sheet.classList.add('in'); sheet.querySelector('#sdPlanTitle')?.focus({ preventScroll: true }); });

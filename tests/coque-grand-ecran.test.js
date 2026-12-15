@@ -46,7 +46,8 @@ test('ligne du profil : chevron et même fond actif que les entrées sur le Prof
   assert.match(js,/<svg class="sidebar-user-chev"[^`]*aria-hidden="true"/);
   assert.match(js,/mine=\(typeof tabOf==='function'\?tabOf\(page\):page\)==='profile';/);
   assert.match(bloc,/\.nav \.sidebar-user\[aria-current=page\]\{background:var\(--t-pill\)/);
-  assert.match(nav,/html\[data-teinte\] \.ocean-v2 \.nav \.sidebar-user\[aria-current=page\]\{background:var\(--t-side-on\)!important;color:var\(--t-side-on-ink\)!important/);
+  /* Revue du 14 déc. : ligne active adoucie (couleur d’action à 20 %, barre pleine à gauche, texte clair). */
+  assert.match(nav,/html\[data-teinte\] \.ocean-v2 \.nav \.sidebar-user\[aria-current=page\]\{background:color-mix\(in srgb,var\(--t-side-on\) 20%,var\(--t-side\)\)!important;color:var\(--t-side-ink\)!important;box-shadow:inset 3px 0 0 var\(--t-side-on\)\}/);
 });
 
 test('bouton son : un seul nœud, déplacé selon la largeur (barre latérale à 960 px et plus, barre du haut en dessous)',()=>{
@@ -77,4 +78,23 @@ test('Pays en grand écran : en-tête sur une ligne, rangée de saison sans cart
   assert.match(b,/@media\(min-width:960px\) and \(max-width:1199px\)\{\.pays-rail\{grid-auto-columns:calc\(\(100% - 28px\)\/3\)\}\}/);
   assert.match(b,/@media\(min-width:1628px\)\{\.pays-rail\{grid-auto-columns:calc\(\(100% - 56px\)\/5\)\}\}/);
   assert.match(read('design.css'),/\.ocean-v2 #pays,\.ocean-v2 #trips\{max-width:1440px\}/);
+});
+
+/* Relecture du 14 déc. : la carte du Profil, en bas de la barre latérale, dit « Profil » (nom accessible et texte
+   visible), sur une ligne ; le titre du niveau reste en infobulle. On exécute la vraie fonction identity() de design.js. */
+test('carte du Profil de la barre latérale : « Profil » dans son nom, niveau sur une ligne',()=>{
+  const vm=require('node:vm');
+  const js=read('design.js');
+  const src=js.slice(js.indexOf('  const identity = () => {'),js.indexOf('\n  };',js.indexOf('  const identity = () => {'))+5);
+  const node=()=>({textContent:'',title:''});
+  const xpEl=node(),names=[node()],initials=[node()];
+  const ctx={userName:'Explorateur',xp:0,window:{OceanProgress:{level:()=>({n:1,title:'Moussaillon'})}},
+    $:s=>s==='#sidebarXp'?xpEl:null,document:{querySelectorAll:s=>s==='.user-name'?names:s==='.user-initial'?initials:[]}};
+  vm.createContext(ctx);vm.runInContext(src+'\nidentity();',ctx);
+  /* Nom accessible du bouton = son texte (pas d’aria-label qui le remplacerait). */
+  const name=[initials[0].textContent,names[0].textContent,xpEl.textContent].join(' ');
+  assert.match(name,/Profil/,'« Profil » dans le nom accessible');
+  assert.equal(xpEl.textContent,'Profil · Niv. 1');
+  assert.equal(xpEl.title,'Niv. 1, Moussaillon');
+  assert.doesNotMatch(js.match(/<button class="sidebar-user"[^>]*>/)[0],/aria-label/,'aucune étiquette ne masque le texte');
 });

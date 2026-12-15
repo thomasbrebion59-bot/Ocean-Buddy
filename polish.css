@@ -13,7 +13,7 @@ button,a,[role=button],.spot,.isl,.chal-btn{touch-action:manipulation}
 body.is-scrolled .app-chrome{box-shadow:0 1px 0 color-mix(in srgb,var(--t-shadow) 6%,transparent),0 10px 28px -12px color-mix(in srgb,var(--t-shadow) 22%,transparent)}
 
 /* ---------- Apparition des cartes ---------- */
-.rv{opacity:0;translate:0 14px}
+.rv{opacity:.45;translate:0 10px}
 .rv.rv-in{opacity:1;translate:0 0;transition:opacity .36s var(--ob-ease-out,cubic-bezier(.2,.7,.2,1)) var(--rv-delay,0ms),translate .5s var(--ob-snap,cubic-bezier(.2,.7,.2,1)) var(--rv-delay,0ms)}
 
 /* ---------- Images en fondu ---------- */
@@ -125,6 +125,8 @@ body.is-offline .app-chrome::after{content:'Hors connexion';position:absolute;le
   html body.ocean-v2 .nav .sidebar-line>.chrome-sound{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:1px solid var(--t-line);border-radius:50%;background:var(--t-card);color:var(--t-ink2);animation:none;box-shadow:none}
   html body.ocean-v2 .nav .sidebar-line>.chrome-sound.on{border-color:var(--t-acc);background:var(--t-acc);color:var(--t-acc-ink)}
   html body.ocean-v2 .nav .sidebar-line>.chrome-sound svg{width:18px;height:18px}
+  /* Revue du 14 déc. : un carré arrondi comme la ligne « Réglages », pour qu’il se lise comme son réglage, pas comme un rond isolé. */
+  html body.ocean-v2 .nav .sidebar-line>button.chrome-sound{border-radius:10px}
 }
 
 /* ---------- Partage d'un spot ---------- */
@@ -146,3 +148,19 @@ body.is-offline .app-chrome::after{content:'Hors connexion';position:absolute;le
 .as-large p,.pp-head small,.guide-chapter-label,.guide-eyebrow,.guide-tile small,.guide-place-kind,.guide-ticket-top small,.guide-search>small,
 .trip-lodging-cheapest small,.field-main-danger-label,.trip-saved-body small,.trip-map-bar label,.trip-map-legs-head,.im-eyebrow,.hf-kicker,
 .hf-card-tx small,.community-kicker,.act-tr-eyebrow,.photo-strip-intro small,.spot-gallery header small,.experience-placeholder small,.im-level-current small,.section-kicker,body.is-offline .app-chrome::after,.seo-facts dt{text-transform:none!important;letter-spacing:normal!important}
+
+/* Rangées qui défilent de côté (polish.js, revue du 14 déc. 2026) : deux flèches rondes au bureau, posées à cheval sur
+   les bords de la rangée ; une flèche au bout s’efface. Cibles de 44 px. */
+#home :is(.ac-month,.ac-pays-sec,.ac-types),#pays .pays-season,#spots>.exl-head[data-view=list]>.exl-pills{position:relative}
+.rail-nav{position:absolute;z-index:4;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.rail-nav[hidden]{display:none}
+.rail-btn{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:var(--t-card);color:var(--t-ink);cursor:pointer;
+  box-shadow:0 8px 20px -6px color-mix(in srgb,var(--t-shadow) 45%,transparent),inset 0 0 0 1px var(--t-line);transition:opacity .18s ease,transform .18s ease}
+.rail-btn svg{width:20px;height:20px}
+.rail-prev{transform:translateX(-30%)}
+.rail-next{transform:translateX(30%)}
+.rail-btn:hover{background:var(--t-tint)}
+.rail-btn:focus-visible{outline:2px solid var(--t-main);outline-offset:2px}
+.rail-btn:disabled{opacity:0;visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.rail-btn{transition:none}}
+.reduce-motion .rail-btn{transition:none}

@@ -350,9 +350,12 @@
       .sort((a,b)=>b.n-a.n||name(a.country).localeCompare(name(b.country),lang||'fr'));
   }
   /* « En saison en <mois> » : les pays qui ont au moins un spot en saison, du plus grand nombre de spots en saison au
-     plus petit, puis du plus grand nombre de spots (l’ordre de paysRows départage le reste). */
+     plus petit, puis par la clé du pays (même ordre que l’accueil). */
   function paysSeason(rows){
-    return (rows||[]).map((r,i)=>({r,i})).filter(x=>x.r.season>0).sort((a,b)=>b.r.season-a.r.season||a.i-b.i).map(x=>x.r);
+    /* Égalité : la clé du pays, dans l’ordre des points de code, comme scripts/build-home-ambient.py pour l’accueil
+       (revue du 14 déc. : l’accueil et l’onglet Pays rangeaient différemment deux pays à égalité). */
+    const key=(a,b)=>a.r.country<b.r.country?-1:a.r.country>b.r.country?1:0;
+    return (rows||[]).map((r,i)=>({r,i})).filter(x=>x.r.season>0).sort((a,b)=>b.r.season-a.r.season||key(a,b)||a.i-b.i).map(x=>x.r);
   }
   /* « À découvrir en <mois> » (rangée du haut de l’onglet Pays) : même règle que « Les pays à découvrir » de l’accueil,
      au moins trois spots en saison et une eau moyenne d’au moins 20 °C ; du plus grand nombre de spots en saison au plus
