@@ -614,5 +614,9 @@
     const id=window.OceanTrips?.route?.().selected;const t=trips().find(x=>x.id===id);if(t)fillTrip(t);
   });
 
-  window.OceanSpotGuide={load,ready,update,around:s=>loadFor(s.id).then(()=>aroundItems(s)),estimate,priceFor,culture,compareCell,compareCheapest,compareSpirit,fillTrip};
+  /* Pour Poulpy (15 déc., le vécu) : les faits de la page « Le coin » d’un spot (genre, titre, texte, dans la langue de l’app)
+     et leur chargement. zonesReady : les faits sont là, et leur traduction quand l’app n’est pas en français. */
+  const zoneFor=s=>{const z=zoneOf(s);return z?{name:z.n,facts:z.f.map(f=>[f[0],f[1],f[2]])}:null;};
+  const zonesReady=()=>!!window.OCEAN_CULTURE_ZONES&&(zoneLang()==='fr'||!!window['OCEAN_CULTURE_ZONES_'+zoneLang().toUpperCase()]);
+  window.OceanSpotGuide={load,ready,update,around:s=>loadFor(s.id).then(()=>aroundItems(s)),estimate,priceFor,culture,compareCell,compareCheapest,compareSpirit,fillTrip,zone:zoneFor,loadZones,zonesReady};
 })();
