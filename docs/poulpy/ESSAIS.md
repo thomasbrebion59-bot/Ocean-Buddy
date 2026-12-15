@@ -1031,8 +1031,8 @@ Langue : en. Suite de : « Tell me about Nazaré », puis « is it dangerous? »
 ```text
 Diving, Egypt: I have 10 spots in mind. Here are three.
   [carte] Elphinstone Reef, Marsa Alam, Egypt (Expert, Diving)
-  [carte] Sha’ab Samadai, Marsa Alam, Egypt (Intermediate, Diving, Snorkelling)
   [carte] Sha’ab Abu Nuhas, Red Sea, Egypt (Diving)
+  [carte] Sha’ab Samadai, Marsa Alam, Egypt (Intermediate, Diving, Snorkelling)
   [suggestions] More ideas | And in January? | For beginners | Anywhere in the world
 ```
 
