@@ -207,9 +207,12 @@ test('point 1, langue : envoyée avec CHAQUE apport, info et commentaire compris
       ['xx','fr'],['',  'fr'],[null,'fr'],[42,'fr'],['zh-Hans','zh']])
       assert.equal(A.corpsApport({...base,langue:l}).corps.langue,attendu,base.type+' '+String(l));
   }
-  /* La liste fermée est celle du serveur (src/apports.js, LANGUES : 30 langues). */
+  /* La liste fermée est celle du serveur (src/langues.js, LANGUES : 30 langues). */
   const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','server','ob-api','src','apports.js'),'utf8');
-  const m=src.match(/export const LANGUES\s*=\s*(\[[^\]]*\])/);
+  /* Depuis le lot (c), la liste vit dans src/langues.js (apports.js la réexporte). */
+  const srcL=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','server','ob-api','src','langues.js'),'utf8');
+  assert.match(src,/import \{ LANGUES \} from "\.\/langues\.js";/);
+  const m=srcL.match(/export const LANGUES\s*=\s*(\[[^\]]*\])/);
   assert.ok(m);assert.deepEqual(JSON.parse(m[1]),A.LANGUES);assert.equal(A.LANGUES.length,30);
   /* Le serveur la rend obligatoire : la règle est bien dans son code. */
   assert.match(src,/if \(!LANGUES\.includes\(body\.langue\)\) throw new HttpError\(400, "champ_invalide"\);/);
