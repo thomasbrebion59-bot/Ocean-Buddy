@@ -251,8 +251,8 @@ carnet des 873 spots, soit 2,8 Mo de JavaScript (0,8 Mo compressé) pour n'en li
 
 ## État en ligne au 15 décembre au soir
 
-- `main` = `motion-plus` = e411faa0, en ligne partout : site (Cloudflare Pages, https://oceanbuddy.app/ et
-  https://ocean-buddy.pages.dev/), GitHub Pages, et mise à jour à distance 202612151834 pour les apps ≥ 1.4.0
+- `main` = `motion-plus` = 2f7fc4ac, en ligne partout : site (Cloudflare Pages, https://oceanbuddy.app/ et
+  https://ocean-buddy.pages.dev/), GitHub Pages, et mise à jour à distance 202612152002 pour les apps ≥ 1.4.0
   (`app-update/latest.json` identique aux trois adresses). 981 spots.
 - Contenu : « Très bon » remplace « Top » partout (app et pages publiques) ; carte « Quand partir » des voyages
   corrigée (phrases vides, pluriel, contraste, mois en deux rangées sur téléphone) ; photos remplacées (Cable Beach,
