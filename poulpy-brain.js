@@ -3515,7 +3515,8 @@
             const air = range(base, 1), rain = range(base, 3);
             if (sea || air || rain) {
               ans.text.push(say('*{0}* {1}, en moyenne :', g.label, inMonth(m0)));
-              const span = (r, f) => (r.lo === r.hi ? f(r.lo) : txt('{0} à {1}', f(r.lo), f(r.hi)));
+              /* Le mot de liaison suit la langue sans passer par une clé « {0} à {1} », trop générale (tests/voyages-v2.test.js). */
+              const span = (r, f) => (r.lo === r.hi ? f(r.lo) : f(r.lo) + ({ en: ' to ', es: ' a ' }[lang()] || ' à ') + f(r.hi));
               if (sea) ans.facts.push({ k: txt('Eau'), v: span(sea, temp) });
               if (air) ans.facts.push({ k: txt('Air'), v: txt('{0} au plus chaud', span(air, temp)) });
               if (rain) ans.facts.push({ k: txt('Pluie'), v: txt('{0} jours dans le mois', span(rain, x => String(Math.round(x)))) });

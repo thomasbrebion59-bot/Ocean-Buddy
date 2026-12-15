@@ -14491,7 +14491,6 @@
  "*{0}* : mes fiches y citent la zone « {1} ».": "*{0}*: my pages place it in the “{1}” zone.",
  "*{0}* : mes fiches y citent surtout la zone « {1} ».": "*{0}*: my pages mostly place it in the “{1}” zone.",
  "La faune se regarde spot par spot : l’onglet Nature de chaque fiche montre ce qui a été observé autour.": "Wildlife is looked at spot by spot: the Nature tab of each spot page shows what has been observed around it.",
- "{0} à {1}": "{0} to {1}",
  "Aucun spot du catalogue n’offre à la fois {0} et {1} ici. Je garde {2}.": "No spot in the catalogue offers both {0} and {1} here. I am keeping {2}.",
  "Je compte sur le spot le moins cher de la liste.": "I am counting on the cheapest spot in the list.",
  "Ocean Buddy est créé par Thomas. Il lit chaque message envoyé par Parle-nous, et c’est avec eux qu’il choisit les prochaines nouveautés.": "Ocean Buddy is made by Thomas. He reads every message sent through Talk to us, and they are what he uses to choose the next features.",
