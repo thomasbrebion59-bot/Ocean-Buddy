@@ -11,6 +11,7 @@ import { tablesMotifs } from "./motifs.js";
 import { instructionsSuppressionApports, nuitApports, exportApports, tablesApports } from "./apports.js";
 import { instructionsSuppressionPropositions, nuitPropositions, exportPropositions } from "./propositions.js";
 import { instructionsSuppressionPersonnes, exportPersonnes } from "./personnes.js";
+import { instructionsSuppressionQuiYVa } from "./qui-y-va.js";
 import { tablesGens, sqlMajeur } from "./age.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), C_RE = idRe("c");
@@ -24,6 +25,8 @@ export async function instructionsSuppressionCommunaute(db, sub, now) {
     ...instructionsSuppressionTribus(db, sub),
     ...(await instructionsSuppressionApports(db, sub)),
     ...(await instructionsSuppressionPropositions(db, sub)),
+    // « Qui y va ? » (lot c) : départs, demandes, moyens ; un contact ouvert passe à « fermé » chez l'autre ; scellé gardé.
+    ...(await instructionsSuppressionQuiYVa(db, sub, now)),
     // Ses signalements de personnes restent sous scellé, sans son identifiant (GENS-CONTRAT.md § 3.6) ; les autres partent.
     ...(await instructionsSuppressionPersonnes(db, sub)),
     db.prepare("DELETE FROM signalements_contenus WHERE auteur = ?1").bind(sub),
@@ -34,7 +37,7 @@ export async function instructionsSuppressionCommunaute(db, sub, now) {
 }
 
 /** Export : null si la migration 0004 n'est pas appliquée. Jamais les données des autres membres d'une tribu. */
-export async function exportCommunaute(db, sub) {
+export async function exportCommunaute(db, sub, now = Date.now()) {
   if (!(await tablesCommunaute(db))) return null;
   const q = await exportQuestions(db, sub);
   const p = await exportPepites(db, sub);
@@ -56,7 +59,7 @@ export async function exportCommunaute(db, sub) {
     signalements: sig.map((x) => ({ cible: { type: x.cible_type, id: x.cible_id }, motif: x.motif, precision: x.precision, explication: x.explication,
       bonneFoiLe: iso(x.bonne_foi_le), ouvert: x.ouvert === 1, le: iso(x.cree_le) })),
     // Réponse d'âge, profil enrichi, signalements de personnes faits, contestations (§ 3.5). Jamais les signalements qui la visent.
-    ...(await exportPersonnes(db, sub)),
+    ...(await exportPersonnes(db, sub, now)),
   };
 }
 

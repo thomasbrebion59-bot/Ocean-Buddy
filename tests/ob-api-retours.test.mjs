@@ -117,7 +117,9 @@ test('publier : profil, règles et âge (15 ans et plus) exigés ; puis 201, ren
   assert.deepEqual((await d.call('PUT', '/api/v1/profil/moi', { regles: '2025-01', age15: true })).data, { error: 'regles_perimees' });
   const p = await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true });
   assert.equal(p.status, 200);
-  assert.deepEqual(p.data.profil, { pseudo: null, activites: [], niveau: null, fondateur: true, regles: '2026-12', restreint: false, creeLe: p.data.profil.creeLe });
+  // Nouveau profil : privé par défaut, champ par champ (GENS-CONTRAT.md § 4.2, migration 0010).
+  assert.deepEqual(p.data.profil, { pseudo: null, activites: [], niveau: null, fondateur: true, regles: '2026-12', restreint: false, creeLe: p.data.profil.creeLe,
+    visibilite: { activites: 'personne', niveau: 'personne', passeport: 'personne' } });
   const b = corps({ conseil: 'Le parking du nord est gratuit avant 9 h.' });
   const r = await d.call('POST', '/api/v1/retours', b);
   assert.equal(r.status, 201); assert.deepEqual(r.data, { id: b.id, etat: 'visible', conseil: 'attente' });
@@ -185,18 +187,20 @@ test('lecture publique : contrat, aucun identifiant de compte ni e-mail, conseil
   assert.equal(r.data.ouvert, true);
   assert.equal(r.data.synthese.retours, 6); assert.equal(r.data.synthese.auteurs, 6); assert.equal(typeof r.data.synthese.note, 'number');
   assert.equal(r.data.recents.length, 6);
-  const premier = r.data.recents[0];
-  assert.deepEqual(Object.keys(premier).sort(), ['activite', 'alertes', 'auteur', 'choix', 'conseil', 'date', 'id', 'mercis', 'moment', 'note', 'photos', 'points', 'ressenti', 'spot'].sort());
+  // Rangés au mois puis par identifiant, jamais au jour (G4, GENS-CONTRAT.md) : on retrouve chacun par son id.
+  const premier = r.data.recents.find((x) => x.id === ids[0]);
+  // Jamais le nombre de « Merci » (GENS-CONTRAT.md § 2.5) : seulement l'état du bouton de la personne qui lit.
+  assert.deepEqual(Object.keys(premier).sort(), ['activite', 'alertes', 'auteur', 'choix', 'conseil', 'date', 'id', 'monMerci', 'moment', 'note', 'photos', 'points', 'ressenti', 'spot'].sort());
   assert.match(premier.auteur.h, /^[0-9a-f]{20}$/);
   assert.equal(premier.auteur.pseudo, 'membre_0'); assert.equal(premier.auteur.fondateur, true);
   assert.equal(premier.conseil, null, 'conseil invisible tant que le fondateur ne l’a pas validé');
-  assert.equal(r.data.recents[1].auteur.pseudo, null, 'retour non signé : pas de pseudo');
+  assert.equal(r.data.recents.find((x) => x.id === ids[1]).auteur.pseudo, null, 'retour non signé : pas de pseudo');
   const brut = JSON.stringify(r.data);
   for (const e of emails) { assert.ok(!brut.includes(e)); assert.ok(!brut.includes(await subDe(e))); }
   assert.ok(!brut.includes('user_id'));
   // Validation du conseil par le fondateur.
   assert.equal((await owner.call('POST', '/api/v1/moderation', { action: 'publier_conseil', cible: ids[0] })).status, 200);
-  assert.equal((await lire(anon)).data.recents[0].conseil, 'Le parking du nord est gratuit avant 9 h.');
+  assert.equal((await lire(anon)).data.recents.find((x) => x.id === ids[0]).conseil, 'Le parking du nord est gratuit avant 9 h.');
   // Filtre par niveau, pages de 2 avec curseur.
   const exp = await lire(anon, SPOT_DOUX, '&niveau=expert');
   assert.ok(exp.data.recents.length === 3 && exp.data.recents.every((x) => x.auteur.niveau === 'expert'));
@@ -218,10 +222,14 @@ test('« Merci, ça m’a aidé » : un par compte, retirable, jamais sur son pr
   const x = corps();
   await a.call('POST', '/api/v1/retours', x);
   assert.deepEqual((await a.call('POST', '/api/v1/retours/merci', { retour: x.id })).data, { error: 'propre_retour' });
-  assert.deepEqual((await b.call('POST', '/api/v1/retours/merci', { retour: x.id })).data, { ok: true, merci: true, mercis: 1 });
-  assert.deepEqual((await b.call('POST', '/api/v1/retours/merci', { retour: x.id })).data.mercis, 1);
-  assert.equal((await lire(b)).data.recents[0].mercis, 1);
-  assert.deepEqual((await b.call('POST', '/api/v1/retours/merci', { retour: x.id, merci: false })).data, { ok: true, merci: false, mercis: 0 });
+  // Jamais le nombre de « Merci » (GENS-CONTRAT.md § 2.5) : la réponse et la lecture ne disent que l'état du bouton.
+  assert.deepEqual((await b.call('POST', '/api/v1/retours/merci', { retour: x.id })).data, { ok: true, merci: true });
+  assert.deepEqual((await b.call('POST', '/api/v1/retours/merci', { retour: x.id })).data, { ok: true, merci: true });
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) n FROM retour_mercis').get().n, 1, 'un par compte');
+  assert.deepEqual([(await lire(b)).data.recents[0].monMerci, (await lire(a)).data.recents[0].monMerci], [true, false]);
+  assert.ok(!('mercis' in (await lire(b)).data.recents[0]));
+  assert.deepEqual((await b.call('POST', '/api/v1/retours/merci', { retour: x.id, merci: false })).data, { ok: true, merci: false });
+  assert.equal((await lire(b)).data.recents[0].monMerci, false);
   assert.equal((await b.call('POST', '/api/v1/retours/merci', { retour: rid() })).status, 404);
 });
 
@@ -321,6 +329,8 @@ test('vie privée : un retour non signé ne partage AUCUN champ d’auteur avec 
 test('profil public = passeport : pseudo unique, retours SIGNÉS seulement, badge fondateur, aucune liste de spots (GENS-CONTRAT.md § 4.2)', async () => {
   const c = clock(), w = createWorker({ now: c.now }), env = await retEnv({ OUVERTURE_PUBLIQUE: '2026-12-08' });
   const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' });
+  // Nouveau profil privé par défaut (GENS-CONTRAT.md § 4.2) : Lea rend public son passeport, champ par champ.
+  assert.equal((await lea.call('PUT', '/api/v1/profil/moi', { visibilite: { activites: 'tous', niveau: 'tous', passeport: 'tous' } })).status, 200);
   assert.equal((await lea.call('GET', '/api/v1/profil/moi')).data.profil.fondateur, false, 'compte créé le jour même de l’ouverture : pas fondateur');
   c.t -= 10 * DAY;
   const env2 = await retEnv({ OUVERTURE_PUBLIQUE: '2026-12-08' });
@@ -336,8 +346,9 @@ test('profil public = passeport : pseudo unique, retours SIGNÉS seulement, badg
   const anon = device(w, env, { origin: null, ip: '203.0.113.20' });
   const p = await anon.call('GET', '/api/v1/profil?pseudo=LEA_SURF');
   assert.equal(p.status, 200);
-  // verifie (badge des écoles, clubs, shapers) et gardien (spots dont le membre est Gardien) : ajouts de l'étape 2 (migration 0004).
-  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, verifie: false, gardien: [], membreDepuis: '2026-12', retours: 2, mercis: 0 });
+  // verifie (badge des écoles, clubs, shapers) et gardien (vrai s'il est Gardien d'un spot, jamais la liste : G4) : ajouts de l'étape 2 (migration 0004).
+  // « A aidé des voyageurs » (aide) remplace le nombre de « Merci » (GENS-CONTRAT.md § 4.1) ; vu : niveau servi.
+  assert.deepEqual(p.data, { pseudo: 'Lea_surf', activites: ['surf'], niveau: 'intermediaire', fondateur: false, verifie: false, gardien: false, membreDepuis: '2026-12', retours: 2, aide: false, vu: 'tous' });
   // Ses spots ne sont plus que dans GET /profil/moi, pour elle seule, « dernier » au mois.
   const miens = (await lea.call('GET', '/api/v1/profil/moi')).data.profil.spots;
   assert.deepEqual(miens.find((x) => x.id === SPOT_DOUX), { id: SPOT_DOUX, n: 2, dernier: '2026-12' });

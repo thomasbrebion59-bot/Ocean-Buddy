@@ -15,9 +15,10 @@ import { fileApports, aModererApports, tablesApports, relectureDe, indexEtabliss
 import { filtrerConseil } from "./retours-filtre.js";
 import { filePropositions, aModererPropositions, deciderProposition, tablesPropositions, N_RE } from "./propositions.js";
 import { filePersonnes, aModererPersonnes, deciderPersonne } from "./personnes.js";
+import { fileQuiYVa, aModererQuiYVa, deciderQuiYVa } from "./qui-y-va.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
-const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c");
+const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c"), M_RE = idRe("m");
 export const ACTIONS_COMMUNAUTE = ["publier_question", "refuser_question", "publier_reponse", "refuser_reponse", "valider_pepite", "refuser_pepite",
   "garder_discret", "lever_discret", "classer_local", "verifier", "retirer_verifie", "publier_apport", "refuser_apport", "droit_de_reponse"];
 const ACTIONS_PARTAGEES = ["masquer", "retablir", "classer_signalements", "restreindre", "lever"];
@@ -46,7 +47,7 @@ export async function aModererCommunaute(db) {
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM alertes_locales WHERE ouvert = 1 AND cible_type = 'spot'))
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1 AND cible_type NOT IN ('personne','depart','demande'))) AS n`,
   ).first();
-  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db)) + (await aModererPersonnes(db)) + (await aContester(db));
+  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db)) + (await aModererPersonnes(db)) + (await aModererQuiYVa(db)) + (await aContester(db));
 }
 
 /** Listes ajoutées à GET /moderation. ctx : index des établissements (relecture « commerce »). */
@@ -100,6 +101,8 @@ export async function fileCommunaute(db, ctx) {
     locaux: locaux.map((x) => ({ cibleType: x.cible_type, cible: x.cible_id, spot: x.cible_type === "spot" ? x.cible_id : x.pepite_spot, nombre: x.nombre, creeLe: x.cree_le })),
     // Personnes signalées (GENS-CONTRAT.md § 3.3), urgentes d'abord ; décisions contestées (§ 3.5), à réexaminer.
     personnes: await filePersonnes(db, ctx?.now?.()),
+    // « Qui y va ? » (lot c) : demandes en relecture (message libre) et preuves sous scellé (§ 3.6), lues par le fondateur seul.
+    quiYVa: await fileQuiYVa(db, ctx?.now?.() ?? Date.now()),
     contestations: await fileContestations(db),
     signalementsContenus: sig.map((s) => ({ cibleType: s.cible_type, cible: s.cible_id, motif: s.motif, precision: s.precision, avecCompte: s.avec_compte === 1, creeLe: s.cree_le,
       ...(s.motif === "illegal" ? { explication: s.explication, bonneFoi: !!s.bonne_foi_le } : {}),
@@ -123,6 +126,31 @@ async function aContester(db) {
   if (!(await colContestation(db))) return 0;
   return (await db.prepare(`SELECT COUNT(*) AS n FROM decisions_motifs d WHERE ${SQL_A_CONTESTER}`).first())?.n ?? 0;
 }
+/**
+ * maintenir_decision {cible:"m_…", faits} (GENS-CONTRAT.md § 3.5) : le fondateur a réexaminé une décision contestée et la
+ * garde telle quelle. Un exposé « décision maintenue » est écrit à la personne (même cible que la décision d'origine, donc la
+ * contestation sort de la file, SQL_A_CONTESTER) ; les faits sont exigés : le recours promet une réponse qui explique le choix.
+ * Rien d'autre ne change. Le journal ne garde que l'id de l'exposé contesté et son code, jamais un compte ni un texte.
+ */
+async function maintenirDecision(ctx, body, { json, HttpError, logEvent }) {
+  const db = ctx.env.DB, now = ctx.now();
+  if (typeof body.cible !== "string" || !M_RE.test(body.cible)) throw new HttpError(400, "champ_invalide");
+  if (!(await colContestation(db))) throw new HttpError(404, "introuvable");
+  const faits = lireFaits(body, nettoyerTexte, HttpError);
+  const d = await db.prepare(`SELECT d.*, (${SQL_A_CONTESTER}) AS a_trancher FROM decisions_motifs d WHERE d.id = ?1`).bind(body.cible).first();
+  if (!d) throw new HttpError(404, "introuvable");
+  if (d.a_trancher !== 1) throw new HttpError(409, "statut_bloque"); // pas contestée, ou déjà tranchée
+  if (!faits) throw new HttpError(400, "faits_requis");
+  let regle;
+  try { regle = JSON.parse(d.expose)?.regle?.code; } catch { regle = undefined; }
+  await db.batch([
+    exposePour(db, d.user_id, { type: d.cible_type, cibleId: d.cible_id, spot: d.spot_id, decision: "decision_maintenue", motif: d.motif,
+      regle: typeof regle === "string" ? regle : undefined, origine: d.decision, faits, now }),
+    db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'maintenir_decision', ?2, ?3)").bind(d.id, d.decision, now),
+  ]);
+  logEvent({ evt: "moderation", reason: "maintenir_decision" });
+  return json(200, { ok: true });
+}
 async function fileContestations(db) {
   if (!(await colContestation(db))) return [];
   const { results } = await db.prepare(
@@ -137,9 +165,14 @@ async function fileContestations(db) {
  * Outils : { json, HttpError, logEvent }.
  */
 export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent, bucket }) {
+  // Contestation (§ 3.5) tranchée en gardant la décision : exposé « décision maintenue ».
+  if (body.action === "maintenir_decision") return maintenirDecision(ctx, body, { json, HttpError, logEvent });
   // Sécurité de la personne : âge, mise en relation, signaleur abusif, bannissement (src/personnes.js).
   const pers = await deciderPersonne(ctx, body, { json, HttpError, logEvent, bucket });
   if (pers) return pers;
+  // « Qui y va ? » : publier ou rejeter une demande en relecture, signaler aux autorités (src/qui-y-va.js).
+  const qui = await deciderQuiYVa(ctx, body, { json, HttpError, logEvent });
+  if (qui) return qui;
   // « Proposer un spot » : ses deux décisions et sa liste de motifs à elle (src/propositions.js).
   const prop = await deciderProposition(ctx, body, { json, HttpError, logEvent });
   if (prop) return prop;

@@ -23,7 +23,8 @@ import { filtrerConseil, verifierPseudo } from "./retours-filtre.js";
 import { syntheseSpot, ACTIVITES, NIVEAUX, MOMENTS, RESSENTIS, CHOIX, POINTS, ALERTES, DUREE_PUBLIQUE_MS } from "./retours-synthese.js";
 import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
 import { pageModeration } from "./retours-moderation-page.js";
-import { AGE_CONTENUS, AGE_RELATION, REGLES_AGE, tablesGens, sqlMajeur, signeRendu, reponseAge } from "./age.js";
+import { AGE_CONTENUS, AGE_RELATION, REGLES_AGE, tablesGens, sqlMajeur, signeRendu, reponseAge, estMajeur } from "./age.js";
+import { tablesProfil, profilEnrichiOuvert, lireEnrichi, lireVisibilite, visiblePour, carteVisibilite, champsNouveaux, LECTURES_MEMBRES_JOUR } from "./profil-enrichi.js";
 import { tablesMotifs, lireIllegal, accuserReception, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits, SUR_CONFLIT_ILLEGAL } from "./motifs.js";
 
 const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
@@ -238,10 +239,12 @@ export function routesRetours(t) {
   }
   const empreinte = (ctx, sub, retourId, signe) => hmac(ctx, signe ? `auteur|${sub}` : `auteur|${sub}|${retourId}`);
   const cleMasque = (ctx, sub, signe, id) => hmac(ctx, signe ? `bloc|${sub}` : `bloc-anon|${sub}|${id}`);
+  /** La personne qui lit, ou null (sans compte, ou jeton périmé : lecture publique, sans filtre). */
+  async function lecteurDe(ctx) {
+    try { return await optionalUser(ctx); } catch { return null; }
+  }
   /** Masques de la personne qui lit (vide sans compte) : un Set d'empreintes de masque. */
-  async function masquesDe(ctx) {
-    let u = null;
-    try { u = await optionalUser(ctx); } catch { return null; } // jeton périmé : lecture publique, sans filtre
+  async function masquesDe(ctx, u) {
     if (!u) return null;
     return blocagesDe(ctx.env.DB, u.sub, await hmac(ctx, `bloc|${u.sub}`));
   }
@@ -283,21 +286,31 @@ export function routesRetours(t) {
     const db = ctx.env.DB, now = ctx.now();
     const s = await db.prepare("SELECT data, maj_le FROM syntheses_spots WHERE spot_id = ?1").bind(spot).first();
     if (s && s.maj_le > now - HOUR) return lireJson(s.data, null);
+    // G4 (GENS-CONTRAT.md) : la synthèse ne date rien au jour (alertes au mois) et la carte des 24 h ne compte pas un retour
+    // rendu signé, comme « recents24h » : elle dirait qu'il vient d'être écrit.
     const { results } = await db.prepare(
-      "SELECT user_id, date_session, niveau, note, ressenti, choix, points, alertes, cree_le FROM retours WHERE spot_id = ?1 AND etat = 'visible' AND date_session >= ?2",
+      `SELECT r.user_id, r.date_session, r.niveau, r.note, r.ressenti, r.choix, r.points, r.alertes, r.cree_le, r.signe, p.pseudo, ${sqlMajeur(await tablesGens(db))} AS majeur
+       FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.date_session >= ?2`,
     ).bind(spot, jour(now - DUREE_PUBLIQUE_MS)).all();
-    const data = syntheseSpot(results, { now });
+    const data = syntheseSpot(results.map((r) => ({ ...r, signeRendu: signeRendu(r) })), { now });
     await db.prepare("INSERT INTO syntheses_spots (spot_id, data, maj_le) VALUES (?1, ?2, ?3) ON CONFLICT(spot_id) DO UPDATE SET data = excluded.data, maj_le = excluded.maj_le")
       .bind(spot, JSON.stringify(data), now).run();
     return data;
   }
-  async function publics(ctx, rows) {
+  async function publics(ctx, rows, lecteur) {
     if (!rows.length) return [];
     const ids = rows.map((r) => r.id);
     const marks = ids.map((_, i) => `?${i + 1}`).join(",");
     const { results: photos } = await ctx.env.DB.prepare(
       `SELECT id, retour_id, rang FROM retour_photos WHERE etat = 'validee' AND retour_id IN (${marks}) ORDER BY retour_id, rang`,
     ).bind(...ids).all();
+    // « Merci » : jamais le nombre (GENS-CONTRAT.md § 2.5), seulement l'état du bouton de la personne qui lit.
+    const mesMercis = new Set();
+    if (lecteur) {
+      const { results: m } = await ctx.env.DB.prepare(`SELECT retour_id FROM retour_mercis WHERE user_id = ?${ids.length + 1} AND retour_id IN (${marks})`)
+        .bind(...ids, lecteur.sub).all();
+      for (const x of m) mesMercis.add(x.retour_id);
+    }
     const parRetour = new Map();
     for (const p of photos) {
       if (!parRetour.has(p.retour_id)) parRetour.set(p.retour_id, []);
@@ -311,8 +324,9 @@ export function routesRetours(t) {
         id: r.id,
         spot: r.spot_id,
         auteur: { h: await empreinte(ctx, r.user_id, r.id, signe), pseudo: signe ? r.pseudo : null, niveau: r.niveau, fondateur: signe && r.fondateur === 1 },
-        // G4 : une date liée à un pseudo est au mois.
-        date: signe ? r.date_session.slice(0, 7) : r.date_session,
+        // G4 : au mois pour TOUS les retours, signés ou non. Un retour non signé daté au jour, rangé à côté d'un retour
+        // signé, situerait le jour de celui-ci.
+        date: r.date_session.slice(0, 7),
         moment: r.moment,
         activite: r.activite,
         choix: lireJson(r.choix, {}),
@@ -322,14 +336,13 @@ export function routesRetours(t) {
         alertes: lireJson(r.alertes, []),
         conseil: r.conseil_etat === "publie" ? r.conseil : null,
         photos: parRetour.get(r.id) ?? [],
-        mercis: r.mercis ?? 0,
+        monMerci: mesMercis.has(r.id),
       });
     }
     return out;
   }
   const selectPublic = (gens) => `SELECT r.id, r.user_id, r.spot_id, r.date_session, r.moment, r.activite, r.niveau, r.choix, r.note, r.ressenti, r.points, r.alertes,
-      r.signe, r.conseil, r.conseil_etat, r.cree_le, p.pseudo, p.fondateur, ${sqlMajeur(gens)} AS majeur,
-      (SELECT COUNT(*) FROM retour_mercis m WHERE m.retour_id = r.id) AS mercis
+      r.signe, r.conseil, r.conseil_etat, r.cree_le, p.pseudo, p.fondateur, ${sqlMajeur(gens)} AS majeur
     FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id`;
 
   async function lire(ctx) {
@@ -360,30 +373,35 @@ export function routesRetours(t) {
     const args = [spot, jour(now - DUREE_PUBLIQUE_MS)];
     let where = "r.spot_id = ?1 AND r.etat = 'visible' AND r.date_session >= ?2";
     if (NIVEAUX.includes(niveau)) { args.push(niveau); where += ` AND r.niveau = ?${args.length}`; }
+    // G4 : le mois de la séance d'abord, puis l'identifiant (tiré au hasard) : jamais le jour. Trié au jour, le rang d'un
+    // retour signé entre deux retours dont on connaît le jour (les siens, par exemple) dirait le jour de sa séance.
     if (curseur) {
       // Le curseur doit être un retour VISIBLE de CE spot : sinon il situerait dans le temps un retour caché.
       args.push(curseur.id);
-      where += ` AND (r.date_session, r.id) < (SELECT date_session, id FROM retours WHERE id = ?${args.length} AND spot_id = ?1 AND etat = 'visible')`;
+      where += ` AND (substr(r.date_session, 1, 7), r.id) < (SELECT substr(date_session, 1, 7), id FROM retours WHERE id = ?${args.length} AND spot_id = ?1 AND etat = 'visible')`;
     }
     args.push(n + 1);
     const gens = await tablesGens(db);
-    const { results } = await db.prepare(`${selectPublic(gens)} WHERE ${where} ORDER BY r.date_session DESC, r.id DESC LIMIT ?${args.length}`).bind(...args).all();
+    const { results } = await db.prepare(`${selectPublic(gens)} WHERE ${where} ORDER BY substr(r.date_session, 1, 7) DESC, r.id DESC LIMIT ?${args.length}`).bind(...args).all();
     const page = results.slice(0, n);
     const suite = results.length > n ? page[page.length - 1].id : null;
-    const masques = await masquesDe(ctx);
+    const lecteur = await lecteurDe(ctx);
+    const masques = await masquesDe(ctx, lecteur);
     let recents24h = [];
     if (!curseur) {
       // G4 : « publié depuis moins de 24 h » daterait la séance au jour. Un retour rendu signé n'y figure donc jamais (même
       // sans pseudo, son id le relierait à « recents ») : il reste dans « recents », daté au mois.
-      const r24 = await db.prepare(`${selectPublic(gens)} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2 ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
-      recents24h = await publics(ctx, await filtrerMasques(ctx, r24.results.filter((r) => !signeRendu(r)), masques));
+      // Écartés dans la requête, avant la limite de 5 : sinon une liste plus courte trahirait des retours signés récents.
+      const r24 = await db.prepare(`${selectPublic(gens)} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2
+        AND NOT (r.signe = 1 AND p.pseudo IS NOT NULL AND ${sqlMajeur(gens)}) ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
+      recents24h = await publics(ctx, await filtrerMasques(ctx, r24.results.filter((r) => !signeRendu(r)), masques), lecteur);
     }
     return json(200, {
       spot,
       ouvert: true,
       synthese: await avecGardien(db, spot, await synthese(ctx, spot), cacherBloques(masques, (x) => hmac(ctx, `bloc|${x}`))),
       recents24h,
-      recents: await publics(ctx, await filtrerMasques(ctx, page, masques)),
+      recents: await publics(ctx, await filtrerMasques(ctx, page, masques), lecteur),
       suite,
       genere: now,
     }, { "cache-control": cache });
@@ -529,9 +547,9 @@ export function routesRetours(t) {
     await ensureAccount(ctx, u.sub);
     if (oui) await db.prepare("INSERT INTO retour_mercis (retour_id, user_id, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(body.retour, u.sub, ctx.now()).run();
     else await db.prepare("DELETE FROM retour_mercis WHERE retour_id = ?1 AND user_id = ?2").bind(body.retour, u.sub).run();
-    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM retour_mercis WHERE retour_id = ?1").bind(body.retour).first();
     await surCommunaute((c) => c.recalculerGardien(db, r.spot_id, ctx.now()));
-    return json(200, { ok: true, merci: oui, mercis: n });
+    // Jamais le nombre de « Merci » (GENS-CONTRAT.md § 2.5) : seulement l'état du bouton.
+    return json(200, { ok: true, merci: oui });
   }
 
   async function signaler(ctx) {
@@ -637,6 +655,13 @@ export function routesRetours(t) {
       const v = await db.prepare(`SELECT p.user_id, p.pseudo, ${sqlMajeur(gens)} AS majeur FROM profils_publics p WHERE p.pseudo_cle = ?1 AND p.restreint_le IS NULL`)
         .bind(body.pseudo.toLowerCase()).first();
       r = v && v.majeur === 1 ? { id: null, user_id: v.user_id, signe: 1, pseudo: v.pseudo, majeur: 1 } : null;
+    } else if (co?.quiYVa && (typeof body.carte === "string" || typeof body.demande === "string")) {
+      // Bloquer depuis une carte de « Qui y va ? » ou une demande reçue ou envoyée (lot c) : la personne n'est jamais nommée.
+      // Même clé « bloc|<sub> » qu'un pseudo : blocage réciproque, demandes fermées et scellées (§ 3.2, § 3.6).
+      const c = typeof body.carte === "string"
+        ? await co.quiYVa.personneDeCarte(ctx, { hmac }, body.carte, u.sub)
+        : await co.quiYVa.personneDeDemande(db, body.demande, u.sub);
+      r = c ? { id: null, user_id: c.user_id, signe: 1, pseudo: "-", majeur: 1 } : null;
     } else if (co && ["question", "reponse", "pepite", "apport"].some((k) => typeof body[k] === "string")) {
       // Masquer l'auteur d'une question, d'une réponse ou d'une pépite : mêmes clés de masque que les retours, et seulement
       // un contenu que cette personne voit.
@@ -650,7 +675,12 @@ export function routesRetours(t) {
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM blocages WHERE user_id = ?1").bind(u.sub).first();
     if (n >= 500) throw new HttpError(413, "trop_de_blocages");
     const cle = await cleMasque(ctx, r.user_id, cleSigne(r), r.id);
-    await db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, cle, ctx.now()).run();
+    // Bloquer une personne (clé « bloc|<sub> ») : ce qui la relie à « Qui y va ? » est fermé, retiré des vues et mis sous scellé.
+    const relations = cle === (await hmac(ctx, `bloc|${r.user_id}`)) && co?.quiYVa ? await co.quiYVa.instructionsBlocage(db, u.sub, r.user_id, ctx.now()) : [];
+    await db.batch([
+      db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, cle, ctx.now()),
+      ...relations,
+    ]);
     return blocagesLire(ctx);
   }
 
@@ -755,19 +785,32 @@ export function routesRetours(t) {
     return servirPhoto(ctx, p, false);
   }
 
-  // ---------- profil public (passeport) ----------
-  function profilPrive(p) {
-    return p && {
+  // ---------- profil public (passeport) et profil enrichi (GENS-CONTRAT.md § 4, src/profil-enrichi.js) ----------
+  /** Migration 0010 présente ? Profil enrichi ouvert (interrupteur, retours, migrations 0009 et 0010) ? */
+  async function enrichiDe(ctx) {
+    const db = ctx.env.DB;
+    const tables = await tablesProfil(db);
+    return { tables, ouvert: tables && profilEnrichiOuvert(ctx.env) && (await tablesGens(db)) };
+  }
+  /** Profil vu par la personne elle-même : ses champs nouveaux (service ouvert) et le niveau choisi pour chaque champ. */
+  function profilPrive(p, enr) {
+    if (!p) return null;
+    const out = {
       pseudo: p.pseudo, activites: lireJson(p.activites, []), niveau: p.niveau, fondateur: p.fondateur === 1,
       regles: p.regles_version, restreint: !!p.restreint_le, creeLe: p.cree_le,
     };
+    if (enr?.tables) {
+      if (enr.ouvert) Object.assign(out, champsNouveaux(p));
+      out.visibilite = carteVisibilite(lireVisibilite(p.visibilite), enr.ouvert);
+    }
+    return out;
   }
   async function profilMoi(ctx) {
     if (!(await tablesPresentes(ctx.env.DB))) throw fermes();
     const u = await requireUser(ctx);
     const cfg = configRetours(ctx.env);
     const p = await profil(ctx, u.sub);
-    const out = { ouvert: cfg.ouverts, profil: profilPrive(p), regles: cfg.regles, aJour: !!p && p.regles_version === cfg.regles, ...(await ageDe(ctx, p)) };
+    const out = { ouvert: cfg.ouverts, profil: profilPrive(p, await enrichiDe(ctx)), regles: cfg.regles, aJour: !!p && p.regles_version === cfg.regles, ...(await ageDe(ctx, p)) };
     // Ses spots (retirés du profil public, GENS-CONTRAT.md § 4.2) : seulement pour la personne elle-même, `dernier` au mois.
     if (p && out.profil) {
       const { results } = await ctx.env.DB.prepare(
@@ -801,7 +844,8 @@ export function routesRetours(t) {
     if (!cfg.ouverts && !(co && co.tribusOuvertes(ctx.env))) throw fermes();
     if (!(await tablesPresentes(ctx.env.DB))) throw fermes();
     const u = await requireUser(ctx);
-    const body = await lireCorps(ctx, 1024);
+    // 2 Ko : de la marge pour les champs nouveaux (60 pays font environ 300 octets) et leurs niveaux de visibilité (§ 4.3).
+    const body = await lireCorps(ctx, 2048);
     const db = ctx.env.DB, now = ctx.now();
     await ensureAccount(ctx, u.sub);
     const p = await profil(ctx, u.sub);
@@ -841,6 +885,18 @@ export function routesRetours(t) {
       if (body.niveau !== null && !NIVEAUX.includes(body.niveau)) throw new HttpError(400, "champ_invalide");
       niveau = body.niveau;
     }
+    // Profil enrichi (§ 4, lot b) : pays faits, intérêts, langues, niveau de visibilité nommé champ par champ. Fermé (ou sans
+    // la migration 0010) : les champs nouveaux et les niveaux « membres »/« contacts » répondent 503 profil_enrichi_ferme.
+    // Un champ nouveau non vide, ou un niveau autre que « personne », demande 18 ans et plus confirmés (la réponse d'âge de
+    // ce même corps comptée), sans mise en relation suspendue ni bannissement : 403 age_18_requis.
+    const enrichi = lireEnrichi(body, p, now);
+    if (enrichi?.champ) throw new HttpError(400, "champ_invalide");
+    if (enrichi) {
+      const enr = await enrichiDe(ctx);
+      if (!enr.tables || (enrichi.nouveaux && !enr.ouvert)) throw new HttpError(503, "profil_enrichi_ferme");
+      const apresAge = { ...(p ?? {}), ...(age ? { majeur_confirme_le: age.majeur, mineur_declare_le: age.mineur } : {}) };
+      if (enrichi.majeurRequis && !estMajeur(apresAge)) throw new HttpError(403, "age_18_requis");
+    }
     await ecritures(ctx, u.sub);
     await limit(ctx, "retours-profil", u.sub, [[30, DAY]]);
     if (cle !== (p?.pseudo_cle ?? null)) {
@@ -864,15 +920,26 @@ export function routesRetours(t) {
       ).bind(u.sub, pseudo, cle, JSON.stringify(activites), niveau, cfg.regles, now, fondateur));
     }
     if (age) stmts.push(db.prepare("UPDATE profils_publics SET majeur_confirme_le = ?2, mineur_declare_le = ?3 WHERE user_id = ?1").bind(u.sub, age.majeur, age.mineur));
+    // Réponse « non » (§ 3.1, point 1) : départs effacés, demandes et contacts fermés, retirés des vues et scellés (lot c).
+    if (age && !age.majeur && co?.quiYVa) stmts.push(...(await co.quiYVa.instructionsFermerRelations(db, u.sub, now)));
+    // Noms de colonnes fixes (src/profil-enrichi.js, lireEnrichi), jamais tirés du corps.
+    const cols = Object.entries(enrichi?.colonnes ?? {});
+    if (cols.length) stmts.push(db.prepare(`UPDATE profils_publics SET ${cols.map(([c], i) => `${c} = ?${i + 2}`).join(", ")} WHERE user_id = ?1`).bind(u.sub, ...cols.map(([, v]) => v)));
     try {
       await db.batch(stmts);
     } catch {
       throw new HttpError(409, "pseudo_pris");
     }
     const apres = await profil(ctx, u.sub);
-    return json(200, { ouvert: true, profil: profilPrive(apres), regles: cfg.regles, aJour: apres.regles_version === cfg.regles, ...(await ageDe(ctx, apres)) });
+    return json(200, { ouvert: true, profil: profilPrive(apres, await enrichiDe(ctx)), regles: cfg.regles, aJour: apres.regles_version === cfg.regles, ...(await ageDe(ctx, apres)) });
   }
-  /** Passeport public : seulement ce qui vient des retours SIGNÉS et visibles (un retour non signé ne rejoint jamais le pseudo). */
+  /**
+   * Profil vu par les autres (§ 4.2, § 4.3). Passeport : seulement ce qui vient des contenus SIGNÉS et visibles (un retour
+   * non signé ne rejoint jamais le pseudo), et « A aidé des voyageurs » (aide) sans jamais le nombre de « Merci ». Chaque champ
+   * suit le niveau choisi par la personne ; un champ caché est absent. `vu` dit le niveau servi : « membres » pour un membre
+   * connecté de 18 ans et plus, non suspendu, non restreint (profil enrichi ouvert), sinon « tous ». Cache public seulement
+   * sans compte, donc au niveau « tous ».
+   */
   async function profilPublic(ctx) {
     const cfg = configRetours(ctx.env);
     if (!cfg.ouverts || !(await tablesPresentes(ctx.env.DB))) throw fermes();
@@ -885,25 +952,52 @@ export function routesRetours(t) {
     // Visible seulement à 18 ans et plus, mise en relation non suspendue (§ 4.2) ; 404 entre deux personnes qui se bloquent,
     // dans les deux sens (§ 3.2). Sans la migration 0009 : règle d'avant.
     if (!p || (gens && p.majeur !== 1)) throw new HttpError(404, "profil_introuvable");
-    let lecteur = null;
-    try { lecteur = await optionalUser(ctx); } catch { lecteur = null; }
+    const lecteur = await lecteurDe(ctx);
     if (lecteur && lecteur.sub !== p.user_id && (await entreBloques(ctx, lecteur.sub, p.user_id))) throw new HttpError(404, "profil_introuvable");
-    const depuis = jour(now - DUREE_PUBLIQUE_MS);
-    // Plus aucune liste de spots chez les autres (§ 4.2, G4) : elle révélait le spot habituel d'un local.
-    const tot = await db.prepare(
-      "SELECT COUNT(*) AS n, (SELECT COUNT(*) FROM retour_mercis m JOIN retours r2 ON r2.id = m.retour_id WHERE r2.user_id = ?1 AND r2.signe = 1 AND r2.etat = 'visible') AS mercis FROM retours WHERE user_id = ?1 AND signe = 1 AND etat = 'visible' AND date_session >= ?2",
-    ).bind(p.user_id, depuis).first();
-    return json(200, {
-      pseudo: p.pseudo,
-      activites: lireJson(p.activites, []),
-      niveau: p.niveau,
-      fondateur: p.fondateur === 1,
-      ...(p.verifie === undefined ? {} : { verifie: p.verifie === 1 }),
-      ...(co ? { gardien: await surCommunaute((c) => c.gardienSpots(db, p.user_id), []) } : {}),
-      membreDepuis: jour(p.cree_le).slice(0, 7),
-      retours: tot.n,
-      mercis: tot.mercis,
-    }, { "cache-control": lecteur ? "private, no-store" : "public, max-age=60" });
+    const enr = await enrichiDe(ctx);
+    let vu = "tous";
+    if (lecteur && enr.ouvert) {
+      const moi = lecteur.sub === p.user_id ? p : await profil(ctx, lecteur.sub);
+      if (moi && !moi.restreint_le && estMajeur(moi)) vu = "membres";
+    }
+    if (vu === "membres") await limit(ctx, "profil-membres", lecteur.sub, [[LECTURES_MEMBRES_JOUR, DAY]]);
+    // Niveau « contacts » (§ 4.2, lot c) : un contact est ouvert entre eux (et les demandes de contact sont ouvertes).
+    if (vu === "membres" && lecteur.sub !== p.user_id && co?.quiYVa && (await surCommunaute((c) => c.quiYVa.contactOuvert(ctx.env, db, lecteur.sub, p.user_id), false))) vu = "contacts";
+    const voit = visiblePour(enr.tables ? lireVisibilite(p.visibilite) : null, vu, enr.ouvert);
+    const out = { pseudo: p.pseudo, fondateur: p.fondateur === 1, ...(p.verifie === undefined ? {} : { verifie: p.verifie === 1 }) };
+    // Gardien : vrai ou faux, jamais la liste de ses spots (G4, § 4.2 : elle révélerait le spot habituel d'un local). La
+    // liste reste dans GET /profil/moi, lue par la personne seule.
+    if (voit("passeport") && co) out.gardien = (await surCommunaute((c) => c.gardienSpots(db, p.user_id), [])).length > 0;
+    out.membreDepuis = jour(p.cree_le).slice(0, 7);
+    if (voit("activites")) out.activites = lireJson(p.activites, []);
+    if (voit("niveau")) out.niveau = p.niveau;
+    const nouveaux = enr.ouvert ? champsNouveaux(p) : {};
+    for (const k of ["paysFaits", "interets", "langues"]) if (voit(k)) out[k] = nouveaux[k];
+    // Départs (§ 4.1) : à ses contacts seulement, lieu large, mois et quinzaine ; jamais un jour.
+    if (vu === "contacts" && voit("departs")) out.departs = await surCommunaute((c) => c.quiYVa.departsPourContact(db, p.user_id, now), []);
+    if (voit("passeport")) {
+      // Plus aucune liste de spots chez les autres (§ 4.2, G4) : elle révélait le spot habituel d'un local.
+      const tot = await db.prepare(
+        `SELECT COUNT(*) AS n, EXISTS (SELECT 1 FROM retour_mercis m JOIN retours r2 ON r2.id = m.retour_id
+           WHERE r2.user_id = ?1 AND r2.signe = 1 AND r2.etat = 'visible') AS aide
+         FROM retours WHERE user_id = ?1 AND signe = 1 AND etat = 'visible' AND date_session >= ?2`,
+      ).bind(p.user_id, jour(now - DUREE_PUBLIQUE_MS)).first();
+      out.retours = tot.n;
+      // « A aidé des voyageurs » : au moins un « Merci » sur un retour ou un contenu SIGNÉ et visible ; jamais le nombre (§ 2.5).
+      out.aide = tot.aide === 1 || (await aideApports(db, p.user_id));
+    }
+    out.vu = vu;
+    return json(200, out, { "cache-control": lecteur ? "private, no-store" : "public, max-age=60" });
+  }
+  /** Un « Merci » sur un contenu des gens signé et visible (migrations 0007 et 0009) ; false sans ces tables. */
+  async function aideApports(db, sub) {
+    try {
+      const r = await db.prepare("SELECT EXISTS (SELECT 1 FROM apport_mercis m JOIN apports_spots c ON c.id = m.apport_id WHERE c.user_id = ?1 AND c.signe = 1 AND c.etat = 'visible') AS x")
+        .bind(sub).first();
+      return r?.x === 1;
+    } catch {
+      return false;
+    }
   }
 
   // ---------- modération (le fondateur seul : OWNER_SUB) ----------

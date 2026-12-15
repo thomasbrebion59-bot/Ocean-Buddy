@@ -103,7 +103,9 @@ test('serveur : Gardien par spot dans la liste, « Merci » reçus et Gardien da
   const merciRetour = await fans[0].call('POST', '/api/v1/retours/merci', { retour: r });
   assert.equal(merciRetour.status, 200, JSON.stringify(merciRetour.data));
   const l = (await lireSpots(fans[0], `${SPOT},${SPOT2}`)).data;
-  assert.deepEqual(l.gardiens, { [SPOT]: { pseudo: 'Lea_surf', mercis: 5 } });
+  // Le Gardien est rendu sans le nombre de « Merci » (GENS-CONTRAT.md § 2.5, lot b) : il reste en base.
+  assert.deepEqual(l.gardiens, { [SPOT]: { pseudo: 'Lea_surf' } });
+  assert.equal(env.DB.raw.prepare('SELECT mercis FROM gardiens_spots WHERE spot_id = ?').get(SPOT).mercis, 5);
   moi = (await lea.call('GET', '/api/v1/profil/moi')).data;
   assert.equal(moi.mercisRecus, 5, '4 sur la pépite + 1 sur le retour');
   assert.deepEqual(moi.gardien, [SPOT]);

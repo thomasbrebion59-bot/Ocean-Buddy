@@ -308,10 +308,14 @@ test('merci, signalements (3 comptes masquent), Gardien du spot (5 « Merci » s
     await f.call('POST', '/api/v1/pepites/merci', { pepite: q.id });
   }
   const l = (await lire(fans[0])).data;
-  assert.deepEqual(l.gardien, { pseudo: 'Lea_surf', mercis: 5 }, 'Gardien : contenu signé, 5 « Merci »');
+  // Le Gardien est rendu sans le nombre de « Merci » (GENS-CONTRAT.md § 2.5) ; le nombre reste en base.
+  assert.deepEqual(l.gardien, { pseudo: 'Lea_surf' }, 'Gardien : contenu signé, 5 « Merci »');
+  assert.equal(env.DB.raw.prepare('SELECT mercis FROM gardiens_spots WHERE spot_id = ?').get(SPOT).mercis, 5);
   assert.equal(l.pepites.find((x) => x.id === p.id).monMerci, true);
-  assert.deepEqual((await fans[0].call('GET', `/api/v1/retours?spot=${SPOT}`)).data.synthese.gardien, { pseudo: 'Lea_surf', mercis: 5 });
-  assert.deepEqual((await fans[0].call('GET', '/api/v1/profil?pseudo=Lea_surf')).data.gardien, [SPOT]);
+  assert.deepEqual((await fans[0].call('GET', `/api/v1/retours?spot=${SPOT}`)).data.synthese.gardien, { pseudo: 'Lea_surf' });
+  // Passeport rendu public par Lea (nouveau profil privé par défaut, GENS-CONTRAT.md § 4.2).
+  await lea.call('PUT', '/api/v1/profil/moi', { visibilite: { passeport: 'tous' } });
+  assert.equal((await fans[0].call('GET', '/api/v1/profil?pseudo=Lea_surf')).data.gardien, true, 'vrai ou faux, jamais la liste de ses spots (GENS-CONTRAT.md G4)');
   await fans[0].call('POST', '/api/v1/pepites/merci', { pepite: p.id, merci: false });
   assert.equal((await lire(fans[0])).data.gardien, null, 'sous 5 « Merci », personne n’a le titre (la pépite non signée ne compte pas)');
   // 3 signalements de comptes différents : masquée.

@@ -8,6 +8,9 @@ export const AGE_RELATION = 18; // signer, profil visible, tribus, mise en relat
 export const VERROU_AGE_MS = 365 * 86_400_000; // un « non » est verrouillé 12 mois (levée : lever_age, par le fondateur)
 export const REGLES_AGE = "2027-01"; // à partir de cette version des règles, la question d'âge fait partie de l'acceptation
 export const BANNI_DUREE_MS = 3 * 365 * 86_400_000; // empreinte d'un e-mail banni gardée 3 ans
+// Preuves sous scellé (GENS-CONTRAT.md § 3.6) : 12 mois après le dernier signalement ou blocage. Partagé par src/personnes.js
+// et src/qui-y-va.js (qui ne s'importent pas l'un l'autre dans ce sens).
+export const SCELLE_MS = 365 * 86_400_000;
 export const DELAI_TRAITEMENT = "48 h";
 /** Délai de traitement annoncé (réglage DELAI_TRAITEMENT : « 48 h », « 3 jours »… ; illisible : 48 h). */
 export function delaiTraitement(env) {
@@ -36,6 +39,12 @@ export async function tablesGens(db) {
  * Sans la migration 0009 : 0 (personne n'est rendu signé). Toujours sélectionnée sous le nom `majeur`.
  */
 export const sqlMajeur = (gens, p = "p") => (gens ? `(${p}.majeur_confirme_le IS NOT NULL AND ${p}.relation_suspendue_le IS NULL)` : "0");
+
+/**
+ * Mois (« AAAA-MM », UTC) d'une date en millisecondes, en SQL. G4 : les listes publiques se rangent au mois puis par
+ * identifiant, jamais au jour (le rang d'un contenu signé entre deux contenus datés au jour situerait son jour).
+ */
+export const sqlMois = (col) => `strftime('%Y-%m', ${col} / 1000, 'unixepoch')`;
 
 /** Un contenu est rendu signé seulement s'il est signé, que l'auteur a un pseudo et qu'il est majeur (§ 2.5, G2). */
 export const signeRendu = (r) => r.signe === 1 && !!r.pseudo && r.majeur === 1;

@@ -14,17 +14,21 @@ import { configRetours } from "./retours.js";
 import { recalculerGardien } from "./pepites.js";
 import { tablesCommunaute, outilsCommunaute, absent, jour, entier, idRe, HOUR, DAY, sqlFiable } from "./communaute.js";
 import { tablesMotifs, accuserReception, exposePour, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
-import { tablesGens, empreinteBanni, reponseAgeExport, delaiTraitement } from "./age.js";
+import { tablesGens, empreinteBanni, reponseAgeExport, delaiTraitement, SCELLE_MS } from "./age.js";
 import { envoyerMail, mailSignalementUrgent, nettoyerTexte } from "./notify.js";
+import { tablesProfil, exportProfilEnrichi } from "./profil-enrichi.js";
+import { personneDeCarte, personneDeDemande, instructionsScelle, instructionsFermerRelations, finScelles, sqlComptesScelles, exportQuiYVa, tablesQuiYVa } from "./qui-y-va.js";
 
 export const MOTIFS_PERSONNE = ["insulte", "perso", "pub", "illegal", "autre", "mineur", "faux_profil", "harcelement", "arnaque", "rencontre"];
 export const MOTIFS_URGENTS = ["mineur", "rencontre"];
 export const CIBLES_PERSONNE = ["personne", "depart", "demande"];
 export const SIGNALEURS_SUSPENSION = 3;   // signaleurs fiables différents, quel que soit le motif
-export const SCELLE_MS = 365 * DAY;        // preuves gardées 12 mois après le dernier signalement (§ 3.6)
+export { SCELLE_MS };                      // preuves gardées 12 mois après le dernier signalement (§ 3.6) : src/age.js
 export const ACTIONS_PERSONNES = ["lever_age", "suspendre_relation", "retablir_relation", "signaleur_abusif", "bannir", "lever_bannissement"];
 const PSEUDO_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/;
-const U_RE = /^u_[0-9a-f]{20}$/, S_RE = idRe("s"), M_RE = idRe("m");
+const U_RE = /^u_[0-9a-f]{20}$/, S_RE = idRe("s"), M_RE = idRe("m"), V_RE = idRe("v"), X_RE = idRe("x");
+/** Dossier désigné par la file : « u_… » (personne), « v_… » (carte, donc départ) ou « x_… » (demande), lot c. */
+const typeDossier = (c) => (typeof c !== "string" ? null : U_RE.test(c) ? "personne" : V_RE.test(c) ? "depart" : X_RE.test(c) ? "demande" : null);
 const mois = (ms) => jour(ms).slice(0, 7);
 
 /** Liste SQL des cibles « personne » (pour IN (…)). */
@@ -53,35 +57,70 @@ export function routesPersonnes(t) {
   const { json, limit, guardCall, HttpError, logEvent, requireUser } = t;
   const o = outilsCommunaute(t);
 
-  /** POST /personnes/signaler {pseudo, motif, precision?, explication?, bonneFoi?} → 202 accusé. Carte et demande : lot c. */
-  async function signaler(ctx) {
+  /**
+   * POST /personnes/signaler {pseudo | carte | demande, motif, precision?, explication?, bonneFoi?} → 202 accusé. Une carte
+   * (« k_… », cible « depart ») ou une demande (« x_… », cible « demande ») désigne la personne sans la nommer (lot c) ; le
+   * signalement marche aussi après un blocage, et met sous scellé ce qui relie les deux personnes (§ 3.6).
+   */
+  async function signaler(ctx, depuisContact = false) {
     const db = ctx.env.DB;
     if (!configRetours(ctx.env).ouverts || !(await tablesCommunaute(db)) || !(await tablesPersonnes(db)))
       throw new HttpError(503, "retours_fermes");
     const u = await requireUser(ctx); // on ne signale une personne que connecté : 401 sinon
     const body = await o.lireCorps(ctx, 6144); // explication d'une information illégale : 1 000 caractères au plus
-    if (!absent(body.carte) || !absent(body.demande)) throw new HttpError(400, "champ_invalide"); // « Qui y va ? » : lot c
-    if (typeof body.pseudo !== "string" || !PSEUDO_RE.test(body.pseudo) || !MOTIFS_PERSONNE.includes(body.motif)) throw new HttpError(400, "champ_invalide");
+    // POST /contacts/signaler {id, motif, …} (§ 6.3) : la même chose que {demande:"x_…"}, aussi après un blocage.
+    if (depuisContact) {
+      if (!absent(body.pseudo) || !absent(body.carte) || !absent(body.demande) || typeof body.id !== "string") throw new HttpError(400, "champ_invalide");
+      body.demande = body.id;
+      delete body.id;
+    }
+    const parPseudo = !absent(body.pseudo), parCarte = !absent(body.carte), parDemande = !absent(body.demande);
+    if ([parPseudo, parCarte, parDemande].filter(Boolean).length !== 1 || !MOTIFS_PERSONNE.includes(body.motif)) throw new HttpError(400, "champ_invalide");
+    if (parPseudo && (typeof body.pseudo !== "string" || !PSEUDO_RE.test(body.pseudo))) throw new HttpError(400, "champ_invalide");
+    if ((parCarte && typeof body.carte !== "string") || (parDemande && typeof body.demande !== "string")) throw new HttpError(400, "champ_invalide");
     const precision = o.precisionDe(body);
     const illegal = await o.illegalDe(ctx, body, u);
     await t.ensureAccount(ctx, u.sub); // 403 compte_banni pour un e-mail banni
-    const vise = await db.prepare("SELECT user_id, pseudo, relation_suspendue_le FROM profils_publics WHERE pseudo_cle = ?1").bind(body.pseudo.toLowerCase()).first();
+    // Personne visée : par son pseudo, par la carte vue (départ) ou par la demande reçue ou envoyée. Jamais nommée en retour.
+    let vise = null, type = "personne", depart = null, pseudoVu = null;
+    if (parPseudo) {
+      vise = await db.prepare("SELECT user_id, pseudo, relation_suspendue_le FROM profils_publics WHERE pseudo_cle = ?1").bind(body.pseudo.toLowerCase()).first();
+      pseudoVu = vise?.pseudo ?? null;
+    } else if (!(await tablesQuiYVa(db))) throw new HttpError(404, "introuvable");
+    else {
+      const c = parCarte ? await personneDeCarte(ctx, o, body.carte, u.sub) : await personneDeDemande(db, body.demande, u.sub);
+      if (c) {
+        vise = await db.prepare("SELECT user_id, pseudo, relation_suspendue_le FROM profils_publics WHERE user_id = ?1").bind(c.user_id).first() ?? { user_id: c.user_id };
+        type = parCarte ? "depart" : "demande";
+        depart = c.depart ?? null;
+        // Pseudo vu : seulement celui que la personne a pu lire (le demandeur, pour le destinataire ; l'autre, après l'accord).
+        if (!parCarte) {
+          const x = await db.prepare("SELECT vers, ouvert_le FROM demandes_contact WHERE id = ?1").bind(c.demande).first();
+          pseudoVu = x && (x.vers === u.sub || x.ouvert_le) ? vise.pseudo ?? null : null;
+        }
+      }
+    }
     if (!vise) throw new HttpError(404, "introuvable");
     if (vise.user_id === u.sub) throw new HttpError(400, "champ_invalide");
     await limit(ctx, "contenus-signaler", u.sub, [[10, HOUR], [30, DAY]]);
     // Contre l'abus du motif « mineur » : un par jour et par compte.
     if (body.motif === "mineur") await limit(ctx, "personnes-mineur", u.sub, [[1, DAY]]);
     const now = ctx.now();
-    const cible = `u_${await o.hmac(ctx, `personne|${vise.user_id}`)}`;
-    // Un signalement par compte et par personne : un nouveau signalement le remplace et le rouvre (pseudo vu compris).
-    await db.prepare(
-      `INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, explication, bonne_foi_le, cree_le, vise_user_id, pseudo_vu)
-       VALUES ('personne', ?1, ?2, 1, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
-       ON CONFLICT(cible_type, cible_id, auteur) DO UPDATE SET motif = excluded.motif, precision = excluded.precision, explication = excluded.explication,
-         bonne_foi_le = excluded.bonne_foi_le, pseudo_vu = excluded.pseudo_vu, ouvert = 1, cree_le = excluded.cree_le`,
-    ).bind(cible, u.sub, body.motif, precision, illegal?.explication ?? null, illegal ? now : null, now, vise.user_id, vise.pseudo).run();
-    const accuse = await accuserReception(db, u, "personne", cible, body.motif, now);
-    await db.prepare("UPDATE signalements_suivi SET vise_user_id = ?3 WHERE user_id = ?1 AND cible_type = 'personne' AND cible_id = ?2").bind(u.sub, cible, vise.user_id).run();
+    // Dossier : « u_ » + HMAC pour une personne ; l'identifiant du départ ou de la demande sinon (jamais rendu, motifs.js).
+    const cible = type === "personne" ? `u_${await o.hmac(ctx, `personne|${vise.user_id}`)}` : type === "depart" ? depart : body.demande;
+    // Un signalement par compte et par cible : un nouveau signalement le remplace et le rouvre (pseudo vu compris).
+    await db.batch([
+      db.prepare(
+        `INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, precision, explication, bonne_foi_le, cree_le, vise_user_id, pseudo_vu)
+         VALUES (?10, ?1, ?2, 1, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+         ON CONFLICT(cible_type, cible_id, auteur) DO UPDATE SET motif = excluded.motif, precision = excluded.precision, explication = excluded.explication,
+           bonne_foi_le = excluded.bonne_foi_le, pseudo_vu = excluded.pseudo_vu, ouvert = 1, cree_le = excluded.cree_le`,
+      ).bind(cible, u.sub, body.motif, precision, illegal?.explication ?? null, illegal ? now : null, now, vise.user_id, pseudoVu, type),
+      // Scellé (§ 3.6) : les demandes entre eux, les moyens, les départs en cause (et le départ signalé), 12 mois.
+      ...((await tablesQuiYVa(db)) ? instructionsScelle(db, u.sub, vise.user_id, now, { departs: depart ? [depart] : [] }) : []),
+    ]);
+    const accuse = await accuserReception(db, u, type, cible, body.motif, now);
+    await db.prepare("UPDATE signalements_suivi SET vise_user_id = ?3 WHERE user_id = ?1 AND cible_type = ?4 AND cible_id = ?2").bind(u.sub, cible, vise.user_id, type).run();
     // Mesures automatiques (toujours une suspension de la mise en relation, jamais une sanction du compte entier).
     if (!vise.relation_suspendue_le) {
       const fiable = (await db.prepare(`SELECT ${sqlFiable("?1", "?2")} AS ok`).bind(u.sub, now).first())?.ok === 1;
@@ -97,9 +136,11 @@ export function routesPersonnes(t) {
       if (regle) {
         await db.batch([
           db.prepare("UPDATE profils_publics SET relation_suspendue_le = ?2 WHERE user_id = ?1 AND relation_suspendue_le IS NULL").bind(vise.user_id, now),
-          db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'auto_suspension', ?2, ?3)").bind(cible, regle, now),
-          exposePour(db, vise.user_id, { type: "personne", cibleId: cible, decision: "suspension_relation", motif: regle === "signalements" ? null : regle, automatique: "decision",
-            regle: "relation", now }),
+          db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'auto_suspension', ?2, ?3)").bind(type === "personne" ? cible : null, regle, now),
+          exposePour(db, vise.user_id, { type: "personne", cibleId: type === "personne" ? cible : null, decision: "suspension_relation", motif: regle === "signalements" ? null : regle,
+            automatique: "decision", regle: "relation", now }),
+          // Ses demandes et contacts sont fermés, retirés des vues et scellés ; ses départs effacés (§ 3.3).
+          ...(await instructionsFermerRelations(db, vise.user_id, now)),
         ]);
         logEvent({ evt: "personnes", reason: "auto_suspension" });
       }
@@ -121,7 +162,10 @@ export function routesPersonnes(t) {
     }
   }
 
-  return { "POST /api/v1/personnes/signaler": ["personnes_signaler", signaler] };
+  return {
+    "POST /api/v1/personnes/signaler": ["personnes_signaler", (ctx) => signaler(ctx)],
+    "POST /api/v1/contacts/signaler": ["contacts_signaler", (ctx) => signaler(ctx, true)],
+  };
 }
 
 
@@ -131,8 +175,9 @@ const MOTIFS_DECISION = [...MOTIFS_PERSONNE, "danger", "faux"];
 /** Personne visée par une décision : « u_… » (dossier de signalement, retrouvée par vise_user_id) ou un pseudo. */
 async function personneDe(db, cible) {
   if (typeof cible !== "string") return null;
-  if (U_RE.test(cible)) {
-    const s = await db.prepare(`SELECT vise_user_id AS user_id FROM signalements_contenus WHERE cible_id = ?1 AND cible_type IN (${IN_PERSONNE}) AND vise_user_id IS NOT NULL LIMIT 1`).bind(cible).first();
+  if (typeDossier(cible)) {
+    const s = await db.prepare("SELECT vise_user_id AS user_id FROM signalements_contenus WHERE cible_id = ?1 AND cible_type = ?2 AND vise_user_id IS NOT NULL LIMIT 1")
+      .bind(cible, typeDossier(cible)).first();
     if (!s) return null;
     return (await db.prepare("SELECT * FROM profils_publics WHERE user_id = ?1").bind(s.user_id).first()) ?? { user_id: s.user_id };
   }
@@ -153,7 +198,8 @@ export async function deciderPersonne(ctx, body, { json, HttpError, logEvent, bu
   if (motif !== null && !MOTIFS_DECISION.includes(motif)) throw new HttpError(400, "champ_invalide");
   const faits = lireFaits(body, nettoyerTexte, HttpError);
   const journal = (c, m = motif) => db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, ?2, ?3, ?4)").bind(c, action, m, now);
-  const expose = (userId, decision, extra = {}) => exposePour(db, userId, { type: "personne", cibleId: U_RE.test(cible ?? "") ? cible : null, decision,
+  const dossier = typeDossier(cible);
+  const expose = (userId, decision, extra = {}) => exposePour(db, userId, { type: "personne", cibleId: dossier === "personne" ? cible : null, decision,
     motif, faits, now, ...extra });
   const ok = () => json(200, { ok: true });
   const faitsSi = (oui) => { if (oui) exigerFaits({ motif, faits }, HttpError); };
@@ -210,11 +256,12 @@ export async function deciderPersonne(ctx, body, { json, HttpError, logEvent, bu
   const ouverts = `SELECT 1 FROM signalements_contenus WHERE vise_user_id = ?1 AND cible_type IN (${IN_PERSONNE}) AND ouvert = 1`;
   const fermer = (issue) => {
     const st = [];
-    if (U_RE.test(cible)) st.push(informerSignaleurs(db, "personne", cible, issue, motif, now));
+    if (dossier) st.push(informerSignaleurs(db, dossier, cible, issue, motif, now));
     st.push(db.prepare(`UPDATE signalements_contenus SET ouvert = 0 WHERE vise_user_id = ?1 AND cible_type IN (${IN_PERSONNE})`).bind(p.user_id));
     return st;
   };
-  const stmts = [journal(U_RE.test(cible) ? cible : cible.toLowerCase())];
+  // Journal : jamais l'identifiant d'un départ ou d'une demande (il relierait la décision à une carte).
+  const stmts = [journal(dossier === "personne" ? cible : dossier ? null : cible.toLowerCase())];
   let spots = [];
   switch (action) {
     case "lever_age":
@@ -224,7 +271,8 @@ export async function deciderPersonne(ctx, body, { json, HttpError, logEvent, bu
       break;
     case "suspendre_relation":
       faitsSi(true);
-      stmts.push(db.prepare("UPDATE profils_publics SET relation_suspendue_le = COALESCE(relation_suspendue_le, ?2) WHERE user_id = ?1").bind(p.user_id, now));
+      stmts.push(db.prepare("UPDATE profils_publics SET relation_suspendue_le = COALESCE(relation_suspendue_le, ?2) WHERE user_id = ?1").bind(p.user_id, now),
+        ...(await instructionsFermerRelations(db, p.user_id, now)));
       if (!p.relation_suspendue_le) stmts.push(expose(p.user_id, "suspension_relation", { regle: "relation" }));
       break;
     case "retablir_relation":
@@ -243,6 +291,7 @@ export async function deciderPersonne(ctx, body, { json, HttpError, logEvent, bu
           .bind(p.user_id, now),
         db.prepare("DELETE FROM gardiens_spots WHERE user_id = ?1").bind(p.user_id),
         expose(p.user_id, "bannissement", { regle: "bannissement" }),
+        ...(await instructionsFermerRelations(db, p.user_id, now)),
         ...(await db.prepare(ouverts).bind(p.user_id).first() ? fermer("retire") : []),
       );
       break;
@@ -301,17 +350,19 @@ export async function aModererPersonnes(db) {
 export async function suppressionDifferee(db, sub, now) {
   if (!(await tablesPersonnes(db))) return null;
   const r = await db.prepare("SELECT MAX(cree_le) AS dernier, SUM(ouvert) AS ouverts FROM signalements_contenus WHERE vise_user_id = ?1").bind(sub).first();
-  if (!r?.dernier) return null;
-  const fin = r.dernier + SCELLE_MS;
-  if (fin <= now && !r.ouverts) return null;
+  // Scellé de « Qui y va ? » (blocage ou signalement d'une carte, d'une demande, d'un contact : § 3.6), lot c.
+  const scelle = await finScelles(db, sub, now);
+  const fin = Math.max(r?.dernier ? r.dernier + SCELLE_MS : 0, scelle ?? 0);
+  if (fin <= now && !r?.ouverts) return null;
   return mois(Math.max(fin, now));
 }
 
 /** Clés de l'export ajoutées par ce contrat (§ 3.5) : jamais les signalements qui visent la personne, jamais pseudo_vu. */
-export async function exportPersonnes(db, sub) {
+export async function exportPersonnes(db, sub, now = Date.now()) {
   if (!(await tablesPersonnes(db))) return {};
   const iso = (x) => (x ? new Date(x).toISOString() : null);
-  const p = await db.prepare("SELECT majeur_confirme_le, mineur_declare_le FROM profils_publics WHERE user_id = ?1").bind(sub).first();
+  const enrichi = await tablesProfil(db);
+  const p = await db.prepare(`SELECT majeur_confirme_le, mineur_declare_le${enrichi ? ", pays_faits, interets, langues, visibilite" : ""} FROM profils_publics WHERE user_id = ?1`).bind(sub).first();
   const { results: s } = await db.prepare(
     `SELECT cible_type, motif, precision, explication, bonne_foi_le, ouvert, cree_le FROM signalements_contenus WHERE auteur = ?1 AND cible_type IN (${IN_PERSONNE}) ORDER BY cree_le`,
   ).bind(sub).all();
@@ -320,11 +371,14 @@ export async function exportPersonnes(db, sub) {
   const { results: b } = await db.prepare("SELECT auteur_masque, cree_le FROM blocages WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
   return {
     reponseAge: reponseAgeExport(p),
-    profilEnrichi: {}, // lot (b) : pays faits, intérêts, langues et la date de chaque consentement
+    // Lot (b) : pays faits (avec leur date d'ajout), intérêts, langues et la date de chaque consentement ; {} sans la migration 0010.
+    profilEnrichi: enrichi ? exportProfilEnrichi(p) : {},
     blocagesFaits: b.map((x) => ({ cle: x.auteur_masque, le: iso(x.cree_le) })),
     signalementsFaits: s.map((x) => ({ cible: { type: x.cible_type }, motif: x.motif, precision: x.precision, ...(x.explication ? { explication: x.explication, bonneFoiLe: iso(x.bonne_foi_le) } : {}),
       ouvert: x.ouvert === 1, le: iso(x.cree_le) })),
     contestations: c.map((x) => ({ decision: x.id, code: x.decision, texte: x.contestation, le: iso(x.conteste_le) })),
+    // Lot (c) : ses départs et ses demandes de contact (état vu par le demandeur, jamais le moyen de l'autre) ; absent sans 0011.
+    ...(await exportQuiYVa(db, sub, now)),
   };
 }
 
@@ -348,11 +402,13 @@ export async function personnesNuit(env, deps, logEvent) {
   const seuil = now - SCELLE_MS;
   const scelle = `SELECT s2.vise_user_id FROM signalements_contenus s2 WHERE s2.cible_type IN (${IN_PERSONNE}) AND s2.vise_user_id IS NOT NULL
     AND (s2.ouvert = 1 OR s2.cree_le > ?1)`;
+  // Comptes fermés retenus aussi par un scellé de « Qui y va ? » (lot c, migration 0011).
+  const qui = await tablesQuiYVa(db);
   try {
     await db.batch([
       db.prepare("DELETE FROM comptes_bannis WHERE expire_le <= ?1").bind(now),
       db.prepare(`DELETE FROM signalements_contenus WHERE cible_type IN (${IN_PERSONNE}) AND ouvert = 0 AND cree_le <= ?1 AND vise_user_id NOT IN (${scelle})`).bind(seuil),
-      db.prepare(`DELETE FROM accounts WHERE ferme_le IS NOT NULL AND user_id NOT IN (${scelle})`).bind(seuil),
+      db.prepare(`DELETE FROM accounts WHERE ferme_le IS NOT NULL AND user_id NOT IN (${scelle})${qui ? ` AND user_id NOT IN (${sqlComptesScelles(2)})` : ""}`).bind(seuil, ...(qui ? [now] : [])),
     ]);
     logEvent({ evt: "personnes_nuit", reason: "ok" });
   } catch {

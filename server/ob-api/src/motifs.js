@@ -44,9 +44,11 @@ const NOMS = {
 const acc = (type, m, f) => (NOMS[type]?.[1] === "f" ? f : m);
 const nom = (type) => NOMS[type]?.[0] ?? "Ta contribution";
 
-function texteDecision(decision, type, spots) {
+function texteDecision(decision, type, spots, origine = null) {
   const n = nom(type);
   switch (decision) {
+    // Contestation tranchée sans changer la décision (GENS-CONTRAT.md § 3.5) : on redit la décision d'origine.
+    case "decision_maintenue": return `Thomas a réexaminé la décision que tu as contestée et la maintient. ${origine && origine !== "decision_maintenue" ? texteDecision(origine, type, spots) : ""}`.trim();
     case "refus": return `${n} n’est pas ${acc(type, "publié", "publiée")}.`;
     case "masquage": return `${n} est ${acc(type, "masqué", "masquée")} : plus personne d’autre que toi ne ${acc(type, "le", "la")} voit.`;
     case "mise_en_retrait": return `${n} est ${acc(type, "mis", "mise")} en retrait jusqu’à son examen par Thomas : les autres membres ne ${acc(type, "le", "la")} voient plus.`;
@@ -65,6 +67,7 @@ function texteDecision(decision, type, spots) {
     case "signaleur_abusif": return "Tes signalements « semble avoir moins de 18 ans » et « rencontre » ne déclenchent plus de mesure automatique.";
     case "bannissement": return "Ton compte est banni : tu ne peux plus publier ni être mis en relation, et ton adresse e-mail ne peut plus ouvrir un nouveau compte.";
     case "levee_bannissement": return "Le bannissement de ton compte est levé.";
+    case "demande_rejetee": return "Ta demande de contact n’a pas été transmise : son message ne respecte pas les règles de la communauté.";
     default: return "Une décision de modération te concerne.";
   }
 }
@@ -94,6 +97,8 @@ function portee(decision, type, motif) {
     case "signaleur_abusif": return "Tes signalements restent lus par Thomas ; ton compte ne change pas.";
     case "bannissement": return "Tout ton compte est concerné. Tu peux encore te connecter pour lire cet exposé, le contester, exporter tes données et supprimer ton compte. L’empreinte de ton adresse e-mail (jamais l’adresse elle-même) est gardée 3 ans.";
     case "retablissement_relation": case "levee_bannissement": return "La mesure précédente prend fin.";
+    case "demande_rejetee": return "Seule cette demande est concernée : l’autre personne ne l’a jamais vue et ton moyen de contact est effacé. Ton compte ne change pas.";
+    case "decision_maintenue": return "La décision d’origine reste en vigueur, avec la même portée. Ta contestation est close.";
     default: return "";
   }
 }
@@ -132,10 +137,10 @@ const REGLES = {
   lieu_fragile: ["moderation", "Comment on modère : un coin fragile, ou que les gens du lieu protègent, peut rester discret. Ce n’est pas une faute : le compte de l’auteur ne change pas."],
   // Sécurité de la personne (GENS-CONTRAT.md § 3).
   relation: ["moderation", "Sécurité des membres : un signalement « semble avoir moins de 18 ans » ou « rencontre » fait par un membre fiable, ou trois membres fiables, suspendent la mise en relation jusqu’à l’examen de Thomas. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
-  age: ["moderation", "Âge : la mise en relation, la signature des contenus et les tribus demandent 18 ans et plus. Une réponse « Non » est gardée 12 mois ; Thomas peut la lever plus tôt sur demande."],
+  age: ["moderation", "Âge : la mise en relation, la signature des contenus, le profil visible et les tribus sont réservés aux membres qui ont confirmé avoir 18 ans ou plus. Une réponse « Non » est gardée 12 mois ; Thomas peut la lever plus tôt sur demande."],
   signaleur_abusif: ["moderation", "Signalements : un signalement jugé infondé est compté à son auteur ; à trois, ses signalements « semble avoir moins de 18 ans » et « rencontre » ne déclenchent plus de mesure automatique."],
   bannissement: ["suspension", "Bannissement : quand une personne met les autres en danger, son compte est banni et l’empreinte de son adresse e-mail est gardée 3 ans pour qu’elle n’ouvre pas un nouveau compte."],
-  mineur: ["moderation", "Mise en relation : 18 ans et plus. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
+  mineur: ["moderation", "Mise en relation : réservée aux membres qui ont confirmé avoir 18 ans ou plus. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
   rencontre: ["interdit", "Ce qui est interdit : un comportement dangereux lors d’une rencontre."],
   harcelement: ["interdit", "Ce qui est interdit : le harcèlement, les insultes, les menaces et la discrimination."],
   faux_profil: ["interdit", "Ce qui est interdit : les faux profils et l’usurpation d’identité."],
@@ -143,6 +148,9 @@ const REGLES = {
 };
 
 function recours(automatique, decision) {
+  // Réponse à une contestation (§ 3.5) : elle clôt le recours par la route ; restent le juge et un fait nouveau par e-mail.
+  if (decision === "decision_maintenue") return { texte: `Ta contestation a été réexaminée par Thomas lui-même ; cette réponse la clôt. Si un fait nouveau apparaît, écris à ${CONTACT}. Tu gardes aussi le droit de saisir le juge.`,
+    contact: CONTACT, delaiMois: null, juge: true, lien: `${REGLES_URL}#recours` };
   const base = `Tu peux contester cette décision dans les ${RECOURS_MOIS} mois : écris à ${CONTACT} avec le lien ou le spot concerné et tes raisons. Thomas la réexamine lui-même et te répond en expliquant son choix. Tu gardes aussi le droit de saisir le juge.`;
   const plus = [];
   if (automatique === "decision") plus.push("Comme cette décision est automatique, tu peux demander que Thomas la réexamine lui-même.");
@@ -193,7 +201,8 @@ export function construireExpose(d) {
   const [ancre, texteRegle] = REGLES[cleRegle] ?? REGLES.autre;
   return {
     version: 1,
-    decision: { code: d.decision, cible: d.type, texte: texteDecision(d.decision, d.type, d.spots), portee: portee(d.decision, d.type, d.motif) },
+    decision: { code: d.decision, cible: d.type, texte: texteDecision(d.decision, d.type, d.spots, d.origine), portee: portee(d.decision, d.type, d.motif),
+      ...(d.origine ? { origine: d.origine } : {}) },
     faits: d.faits || faitsParDefaut({ ...d, automatique }),
     automatisation: { code: automatique, texte: AUTOMATISATION[automatique] },
     regle: { code: cleRegle, motif: d.motif ?? null, source: cleRegle === "illegal" ? "loi" : "regles", texte: texteRegle, lien: `${REGLES_URL}#${ancre}` },
@@ -447,10 +456,11 @@ export function routesMotifs(t) {
     if (!/conteste_le/.test(col?.sql ?? "")) throw new HttpError(404, "introuvable"); // migration 0009 absente
     await limit(ctx, "decisions-contester", u.sub, [[10, DAY]]);
     const now = ctx.now();
-    const d = await db.prepare("SELECT cree_le, conteste_le FROM decisions_motifs WHERE id = ?1 AND user_id = ?2").bind(body.id, u.sub).first();
+    const d = await db.prepare("SELECT cree_le, conteste_le, decision FROM decisions_motifs WHERE id = ?1 AND user_id = ?2").bind(body.id, u.sub).first();
     if (!d) throw new HttpError(404, "introuvable");
     if (d.conteste_le) throw new HttpError(409, "deja_conteste");
-    if (d.cree_le < now - RECOURS_MOIS * 30 * DAY) throw new HttpError(409, "recours_clos");
+    // La réponse à une contestation (« décision maintenue ») clôt le recours par la route : restent l'e-mail et le juge.
+    if (d.cree_le < now - RECOURS_MOIS * 30 * DAY || d.decision === "decision_maintenue") throw new HttpError(409, "recours_clos");
     await db.prepare("UPDATE decisions_motifs SET conteste_le = ?3, contestation = ?4 WHERE id = ?1 AND user_id = ?2 AND conteste_le IS NULL").bind(body.id, u.sub, now, texte).run();
     return json(200, { ok: true, contesteLe: iso(now) });
   }
@@ -501,9 +511,12 @@ export async function motifsNuit(env, deps, logEvent) {
     const seuil = now - DUREE_MOTIFS_MS;
     // Apports aux fiches : seulement si la migration 0007 est appliquée (sinon la table n'existe pas et le lot échouerait).
     const apports = !!(await db.prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'apports_spots'").first());
+    // Départs et demandes de contact (migration 0011, lot c) : un signalement dont la cible a disparu est clos pour son auteur.
+    const quiYVa = !!(await db.prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'demandes_contact'").first());
     await db.batch([
       parti("retour", "retours"), parti("question", "questions_spots"), parti("reponse", "reponses_questions"), parti("pepite", "pepites"), parti("tribu", "tribus"),
       ...(apports ? [parti("apport", "apports_spots")] : []),
+      ...(quiYVa ? [parti("depart", "departs"), parti("demande", "demandes_contact")] : []),
       // L'exposé d'une restriction encore en cours est gardé : la personne peut en demander le réexamen à tout moment.
       db.prepare(`DELETE FROM decisions_motifs WHERE cree_le < ?1 AND NOT (decision = 'restriction'
         AND EXISTS (SELECT 1 FROM profils_publics p WHERE p.user_id = decisions_motifs.user_id AND p.restreint_le IS NOT NULL))`).bind(seuil),

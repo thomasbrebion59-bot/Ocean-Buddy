@@ -74,7 +74,7 @@ Paramètres : `spot` (obligatoire, identifiant du catalogue), `niveau` (`debutan
     "surface": { "lisse": 0, "clapot": 0, "agitee": 0 },
     "courant": { "aucun": 0, "leger": 0, "fort": 0 },
     "combi": { "mois": 11, "valeur": "4/3", "n": 6, "base": "mois" },
-    "alertes": [{ "id": "courant_fort", "n": 4, "dernier": "2026-11-20" }],
+    "alertes": [{ "id": "courant_fort", "n": 4, "dernier": "2026-11" }],
     "points": [{ "id": "vagues_propres", "n": 12 }],
     "securite": { "alerte": "courant_fort", "n": 3, "jours": 30, "verifie": false },
     "jour": { "n": 3, "taille": "epaule", "foule": "monde", "alerte": "courant_fort" }
@@ -85,16 +85,16 @@ Paramètres : `spot` (obligatoire, identifiant du catalogue), `niveau` (`debutan
       "id": "r_8f2c41d09a7b4e6f",
       "spot": "hossegor",
       "auteur": { "h": "a1b2c3d4e5f6a7b8c9d0", "pseudo": null, "niveau": "intermediaire", "fondateur": false },
-      "date": "2026-11-24", "moment": "matin", "activite": "surf",
+      "date": "2026-11", "moment": "matin", "activite": "surf",
       "choix": { "taille": "epaule", "vent": "leger", "eau": "fraiche", "combi": "4/3", "foule": "monde", "courant": "leger" },
       "note": 4, "ressenti": "cordes",
       "points": ["vagues_propres"], "alertes": ["courant_fort"],
       "conseil": null,
       "photos": [{ "id": "p_0a1b2c3d4e5f60718293a4b5", "url": "/api/v1/retours/photo?id=p_0a1b2c3d4e5f60718293a4b5" }],
-      "mercis": 2
+      "monMerci": false
     }
   ],
-  "suite": "2026-11-24.r_8f2c41d09a7b4e6f",
+  "suite": "r_8f2c41d09a7b4e6f",
   "genere": 1764150000000
 }
 ```
@@ -111,7 +111,13 @@ Lecture des champs :
 - `auteur.pseudo` : `null` si le retour n'est pas signé. `auteur.fondateur` : badge « Membre fondateur », seulement sur un retour signé.
 - `conseil` : `null` tant que le fondateur ne l'a pas validé.
 - `photos` : seulement les photos **validées**. L'URL est relative au site.
-- `suite` : curseur de la page suivante, ou `null`. `recents24h` n'est rempli que sur la première page.
+- `monMerci` : la personne qui lit a dit « Merci » (toujours `false` sans compte). **Jamais le nombre de « Merci »**
+  (`GENS-CONTRAT.md` § 2.5), ni ici, ni dans `synthese.gardien` (`{pseudo}` seulement).
+- `suite` : curseur de la page suivante (l'identifiant du dernier retour lu), ou `null`. `recents24h` n'est rempli que sur la première page.
+- **Dates et ordre** (`GENS-CONTRAT.md`, G4) : `date` et `alertes[].dernier` sont au **mois** (`AAAA-MM`) pour **tous** les
+  retours, signés ou non ; `recents` est rangé par mois de séance décroissant, puis par identifiant (tiré au hasard par
+  l'app), jamais par jour. Ainsi ni un champ, ni le rang d'un retour signé entre des retours dont on connaît le jour ne
+  disent le jour de sa séance. Un retour rendu signé n'entre ni dans `recents24h`, ni dans `synthese.jour`.
 - Spot fermé aux retours (école, club, réserve) : `ouvert:true, ferme:true`, listes vides ; afficher « Les retours sont fermés sur ce spot. »
 - Fermé : `{ "spot": "...", "ouvert": false, "synthese": null, "recents24h": [], "recents": [], "suite": null }`.
 - Erreurs : `400 champ_invalide`, `404 spot_inconnu`, `429 rate_limited`.
@@ -168,7 +174,7 @@ Textes d'erreur conseillés : lien, e-mail, téléphone, « @ », coordonnées �
 
 - `GET /retours/miens` → `{ouvert, retours:[{id, spot, date, moment, activite, niveau, choix, note, ressenti, points, alertes, signe, conseil, conseilEtat, etat, motif, mercis, photos:[{id, rang, etat, motif}], creeLe}]}`. `etat` : `visible` ou `masque` ; `conseilEtat` : `aucun`, `attente`, `publie`, `refuse`, `masque` ; `motif` : `danger`, `faux`, `insulte`, `perso`, `pub`, `hors_sujet`, `photo_personne`, `photo_qualite`, `delai`, `signalements`, `autre`. L'auteur voit toujours pourquoi un contenu est masqué ou refusé (DSA art. 17).
 - `POST /retours/retirer {"id"}` → `200 {"ok":true}` ; `404 introuvable` si ce n'est pas le sien. Effacé pour de vrai, photos comprises. Marche même quand les retours sont fermés.
-- `POST /retours/merci {"retour", "merci": true|false}` → `{ok, merci, mercis}` ; `403 propre_retour` ; `404 introuvable`. 100 par jour.
+- `POST /retours/merci {"retour", "merci": true|false}` → `{ok, merci}` (jamais le nombre, `GENS-CONTRAT.md` § 2.5) ; `403 propre_retour` ; `404 introuvable`. 100 par jour.
 - `POST /retours/signaler {"retour", "motif", "precision"?}` → `202 {"ok":true}`. Motifs : `danger` (« Conseil dangereux »), `faux` (« Faux ou trompeur »), `insulte` (« Insulte ou harcèlement »), `perso` (« Donnée personnelle »), `pub` (« Pub ou spam »), `autre`. `precision` : 300 caractères au plus. Sans compte : 5 par jour et par IP, et ils ne masquent jamais seuls. Avec compte : 10 par heure, 30 par jour. Masquage automatique : 3 comptes différents masquent le retour ; sur un spot à 3 ou 4 sur 4, un seul « Conseil dangereux » masque le conseil (les choix restent).
 - « Masquer cet auteur » : `POST /blocages {"retour":"r_…"}` → `{auteurs:["<clé>", …]}`. Le serveur retrouve l'auteur lui-même ; `400` sur son propre retour, `404` si le retour n'existe pas. Les clés rendues sont **opaques** (jamais égales à une empreinte publique) : elles servent seulement à rétablir. Ensuite `GET /retours` avec ce compte ne contient plus ses retours. Masquer depuis un retour signé cache ses retours signés ; depuis un retour non signé, **ce retour seulement** (clé `bloc-anon|sub|<id>` : une clé commune à tous ses retours anonymes dirait, en masquant deux retours, s'ils sont du même auteur). Un masque ne fait jamais disparaître l'autre « visage » de la personne, sinon il trahirait qui a écrit le retour anonyme. Seulement un retour visible : sinon `404`.
 - Rétablir : `POST /blocages {"auteur":"<clé>","masque":false}`, ou tout : `{"tous":true,"masque":false}`. `GET /blocages` → `{auteurs:[…]}`. 30 par jour, 500 au plus. Sans compte, l'app masque sur l'appareil et envoie le masque à la connexion.
@@ -184,13 +190,13 @@ Photos invisibles au public tant que le fondateur ne les a pas validées. Le ser
 
 ## 7. Profil public = passeport
 
-- `PUT /profil/moi` (1 Ko au plus) : `{"pseudo"?: "Lea_surf"|null, "activites"?: ["surf","plongee"], "niveau"?: "intermediaire"|null, "regles"?: "2026-12", "age15"?: true}`. À la création, `regles` (version en cours) et `age15:true` sont obligatoires. Réponse : `{ouvert, profil:{pseudo, activites, niveau, fondateur, regles, restreint, creeLe}, regles, aJour, ageMin}`.
+- `PUT /profil/moi` (2 Ko au plus ; champs du profil enrichi et niveaux de visibilité : `GENS-CONTRAT.md` § 4) : `{"pseudo"?: "Lea_surf"|null, "activites"?: ["surf","plongee"], "niveau"?: "intermediaire"|null, "regles"?: "2026-12", "age15"?: true}`. À la création, `regles` (version en cours) et `age15:true` sont obligatoires. Réponse : `{ouvert, profil:{pseudo, activites, niveau, fondateur, regles, restreint, creeLe}, regles, aJour, ageMin}`.
   - Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, `.`, `-`, `_` ; unique sans tenir compte des majuscules. Erreurs : `400 pseudo_refuse` avec `raison` (`format`, `mot`, `reserve`), `409 pseudo_pris`. 5 changements par jour. Retirer son pseudo (`null`) dé-signe tous ses retours.
   - `403 regles_requises`, `400 regles_perimees`, `403 age_requis`.
 - `GET /profil/moi` → même forme, `profil:null` sans profil ; `aJour:false` si les règles ont changé (redemander l'accord). Pour le fondateur seulement : `moderation:{aModerer:n}` (pastille « À modérer : 3 » dans les Réglages).
 - Quand on peut l'écrire : `PUT /profil/moi` répond `503 retours_fermes` sauf si `RETOURS_OUVERTS = "1"` ou si les tribus sont ouvertes. Les apports aux fiches (`APPORTS_OUVERTS`, APPORTS-CONTRAT.md) demandent eux-mêmes `RETOURS_OUVERTS = "1"` : dès qu'ils sont ouverts, le profil l'est aussi ; tout fermé, jamais d'écriture. `GET /profil/moi` se lit même fermé (`ouvert:false`) ; l'app n'ouvre alors aucune feuille (test : tests/ob-api-apports.test.mjs).
 - Écran (app) : feuille « Ton profil public » de `contrib.js` (modèle `profil-model.js`), ouverte une fois par visite en touchant « Contribuer » si `profil` est `null` ou `aJour` faux, et depuis un refus `profil_requis` ou `regles_requises`. Les cases « 15 ans ou plus » et « règles » ne sont jamais cochées d'avance. Le chemin `/profil/moi` (GET, PUT) est dans la liste fermée `ACCOUNT_PATH` de `mobile/client.js`.
-- `GET /profil?pseudo=Lea_surf` (public, cachable 60 s) → `{pseudo, activites, niveau, fondateur, membreDepuis:"2026-12", retours, mercis, spots:[{id, n, dernier}]}`. **Seuls les retours signés** y figurent : un retour non signé ne rejoint jamais le pseudo. `404 profil_introuvable` (aussi pour un compte restreint).
+- `GET /profil?pseudo=Lea_surf` (cachable 60 s sans compte) → `{pseudo, fondateur, verifie, gardien:true|false, membreDepuis:"2026-12", activites, niveau, retours, aide, vu}` ; chaque champ suit le niveau de visibilité choisi par la personne et un champ caché est **absent** (nouveau profil : tout à « personne » ; profil créé avant la migration 0010 : activités, niveau et passeport à « tous ») ; `aide` (« A aidé des voyageurs ») remplace le nombre de « Merci » ; plus de liste de spots (`GENS-CONTRAT.md` § 4). **Seuls les contenus signés** comptent : un retour non signé ne rejoint jamais le pseudo. `404 profil_introuvable` (aussi pour un compte restreint, un profil sans 18 ans confirmés, et entre deux personnes qui se bloquent).
 
 ## 8. Modération (le fondateur seul)
 
