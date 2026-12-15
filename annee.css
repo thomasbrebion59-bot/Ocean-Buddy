@@ -504,5 +504,7 @@ body.reduce-motion .oy-card::after{animation:none!important;transition:none!impo
    forme et la photo voyagent (annee.js, shrink). En dernier, et plus précis que toutes les entrées des textes (la ligne
    du bas des chiffres, la carte jaune et ses textes qui glissent) : ce fondu l’emporte toujours, sans délai. */
 .oy.oy-shrink .oy-cards>.oy-card.on>.oy-body>*,.oy.oy-shrink .oy-cards>.oy-card.on>.oy-chrome{animation:oy-shut .1s linear both}
-/* Grand écran : les flèches de part et d’autre de la carte partent avec le contenu, jamais seules sur la liste. */
-.oy.oy-shrink>.oy-prev,.oy.oy-shrink>.oy-next{animation:oy-shut .1s linear both;pointer-events:none}
+/* Grand écran : les flèches de part et d’autre de la carte partent avec le contenu, jamais seules sur la liste. Depuis
+   leur opacité du moment (oy-gone, sans « from ») : au téléphone, où elles sont cachées, elles ne surgissent jamais. */
+@keyframes oy-gone{to{opacity:0}}
+.oy.oy-shrink>.oy-prev,.oy.oy-shrink>.oy-next{animation:oy-gone .1s linear both;pointer-events:none}

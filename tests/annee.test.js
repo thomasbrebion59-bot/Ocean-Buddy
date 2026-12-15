@@ -674,7 +674,7 @@ test('jury n° 9 : mouvement, une barre à la fois, fermeture opaque, ouverture 
   /* Fermeture : le contenu s’efface en 100 ms, le cadre reste opaque pendant le vol, le fondu ne commence qu’une fois posé. */
   assert.match(css, /\.oy\.oy-shrink \.oy-cards>\.oy-card\.on>\.oy-body>\*,\.oy\.oy-shrink \.oy-cards>\.oy-card\.on>\.oy-chrome\{animation:oy-shut \.1s linear both\}/);
   assert.ok(css.lastIndexOf('.oy.oy-shrink .oy-cards>') > css.lastIndexOf('.oy-card.on.oy-c-numbers .oy-body>.oy-foot{animation-delay'), 'le fondu de fermeture vient après les entrées');
-  assert.match(css, /\.oy\.oy-shrink>\.oy-prev,\.oy\.oy-shrink>\.oy-next\{animation:oy-shut \.1s linear both;pointer-events:none\}/);
+  assert.match(css, /@keyframes oy-gone\{to\{opacity:0\}\}/); assert.match(css, /\.oy\.oy-shrink>\.oy-prev,\.oy\.oy-shrink>\.oy-next\{animation:oy-gone \.1s linear both;pointer-events:none\}/);
   /* Rafale h : le contenu s’efface avec la tirée (12 à 60 px, avant le seuil de 90 px), au-dessus des entrées CSS ; rendu
      si on lâche sans fermer, mené à zéro au départ vers la bannière, jamais relancé d’un bout à l’autre. */
   assert.match(js, /inks=\[\.\.\.c\.querySelectorAll\(':scope>\.oy-body>\*,:scope>\.oy-chrome'\)\]\.map\(el=>\{const a=el\.animate\(\[\{opacity:0\}\],\{duration:100,fill:'forwards'\}\);a\.pause\(\);return a;\}\);/);
