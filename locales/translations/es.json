@@ -2689,7 +2689,6 @@
  "Gold Coast, Australie": "Gold Coast, Australia",
  "Gold Coast, Queensland, Australie": "Gold Coast, Queensland, Australia",
  "Golden Beach — Paros": "Golden Beach — Paros",
- "Goldfinchshuffle": "Goldfinchshuffle",
  "Golfe de Gascogne & côtes ibériques": "Golfo de Vizcaya y costas ibéricas",
  "Golfe de Patagonie où l’on nage avec les lions de mer et où les baleines franches viennent mettre bas. Nature sauvage.": "Golfo de la Patagonia donde puedes nadar con lobos marinos y las ballenas francas australes acuden a parir. Naturaleza salvaje.",
  "Golfe de Thaïlande, Thaïlande": "Golfo de Tailandia, Tailandia",
@@ -14606,6 +14605,13 @@
  "Wojciech Biegun": "Wojciech Biegun",
  "Z thomas": "Z thomas",
  "nigel burgher": "nigel burgher",
+ "Richard Gangemi": "Richard Gangemi",
+ "Protection civile (pompiers, ambulance) : {0}": "Protección civil (bomberos, ambulancia): {0}",
+ "Police touristique : {0}": "Policía turística: {0}",
+ "Surfeur sur une vague d’Anchor Point. Luminosité et contraste relevés.": "Surfista en una ola de Anchor Point. Brillo y contraste aumentados.",
+ "Vue aérienne du parc national des Dry Tortugas et du Fort Jefferson. Photographie recadrée sans agrandissement.": "Vista aérea del parque nacional Dry Tortugas y del Fuerte Jefferson. Fotografía recortada sin ampliación.",
+ "Antoine Thibaud from Paris, France": "Antoine Thibaud from Paris, France",
+ "Goldfinchshuffle": "Goldfinchshuffle",
  "« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages": "«Antes de salir» en la pestaña Preparar de cada ficha, y la lista de Viajes",
  "« Mon carnet de sessions » est dans Profil. Pour y noter une session, ouvre la fiche d’un spot et touche le bouton « J’ai surfé ici » (ou « J’ai plongé ici », « J’ai nagé ici »… selon le sport).": "«Mi diario de sesiones» está en Perfil. Para apuntar una sesión, abre la ficha de un spot y toca el botón «He surfeado aquí» (o «He buceado aquí», «He nadado aquí»… según el deporte).",
  "{0} : vent de {1}.": "{0}: viento de {1}.",
@@ -15121,8 +15127,5 @@
  "Je ne donne pas de conseil médical : avant de retourner à l’eau, demande l’avis d’un pharmacien ou d’un médecin.": "No doy consejos médicos: antes de volver al agua, pregunta a un farmacéutico o a un médico.",
  "Je ne donne pas de conseil médical : pour ça, demande l’avis d’un pharmacien ou d’un médecin.": "No doy consejos médicos: para esto, pregunta a un farmacéutico o a un médico.",
  "Île de Ré": "Isla de Ré",
- "Saint-Martin-de-Ré": "Saint-Martin-de-Ré",
- "Richard Gangemi": "Richard Gangemi",
- "Protection civile (pompiers, ambulance) : {0}": "Protección civil (bomberos, ambulancia): {0}",
- "Police touristique : {0}": "Policía turística: {0}"
+ "Saint-Martin-de-Ré": "Saint-Martin-de-Ré"
 }

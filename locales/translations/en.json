@@ -2689,7 +2689,6 @@
  "Gold Coast, Australie": "Gold Coast, Australia",
  "Gold Coast, Queensland, Australie": "Gold Coast, Queensland, Australia",
  "Golden Beach — Paros": "Golden Beach — Paros",
- "Goldfinchshuffle": "Goldfinchshuffle",
  "Golfe de Gascogne & côtes ibériques": "Bay of Biscay & Iberian coasts",
  "Golfe de Patagonie où l’on nage avec les lions de mer et où les baleines franches viennent mettre bas. Nature sauvage.": "A Patagonian gulf where you can swim with sea lions and southern right whales come to give birth. Wild nature.",
  "Golfe de Thaïlande, Thaïlande": "Gulf of Thailand, Thailand",
@@ -14606,6 +14605,13 @@
  "Wojciech Biegun": "Wojciech Biegun",
  "Z thomas": "Z thomas",
  "nigel burgher": "nigel burgher",
+ "Richard Gangemi": "Richard Gangemi",
+ "Protection civile (pompiers, ambulance) : {0}": "Civil protection (fire, ambulance): {0}",
+ "Police touristique : {0}": "Tourist police: {0}",
+ "Surfeur sur une vague d’Anchor Point. Luminosité et contraste relevés.": "Surfer on an Anchor Point wave. Brightness and contrast raised.",
+ "Vue aérienne du parc national des Dry Tortugas et du Fort Jefferson. Photographie recadrée sans agrandissement.": "Aerial view of Dry Tortugas National Park and Fort Jefferson. Photo cropped without enlargement.",
+ "Antoine Thibaud from Paris, France": "Antoine Thibaud from Paris, France",
+ "Goldfinchshuffle": "Goldfinchshuffle",
  "« Avant de partir » dans l’onglet Préparer de chaque fiche, et la checklist de Voyages": "“Before you go” in the Plan tab of each spot page, and the checklist in Trips",
  "« Mon carnet de sessions » est dans Profil. Pour y noter une session, ouvre la fiche d’un spot et touche le bouton « J’ai surfé ici » (ou « J’ai plongé ici », « J’ai nagé ici »… selon le sport).": "“My session journal” is in Profile. To log a session, open a spot page and tap the “I’ve surfed here” button (or “I dived here”, “I swam here”… depending on the sport).",
  "{0} : vent de {1}.": "{0}: wind at {1}.",
@@ -15121,8 +15127,5 @@
  "Je ne donne pas de conseil médical : avant de retourner à l’eau, demande l’avis d’un pharmacien ou d’un médecin.": "I do not give medical advice: before you go back in the water, ask a pharmacist or a doctor.",
  "Je ne donne pas de conseil médical : pour ça, demande l’avis d’un pharmacien ou d’un médecin.": "I do not give medical advice: for this, ask a pharmacist or a doctor.",
  "Île de Ré": "Ré Island",
- "Saint-Martin-de-Ré": "Saint-Martin-de-Ré",
- "Richard Gangemi": "Richard Gangemi",
- "Protection civile (pompiers, ambulance) : {0}": "Civil protection (fire, ambulance): {0}",
- "Police touristique : {0}": "Tourist police: {0}"
+ "Saint-Martin-de-Ré": "Saint-Martin-de-Ré"
 }

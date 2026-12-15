@@ -1,15 +1,21 @@
 {
   "hossegor": {
-    "file": "Alex Knost (16496769).jpeg",
+    "author": "Antoine Thibaud from Paris, France",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_Day_of_Surfing_%2824832998247%29.jpg/1920px-A_Day_of_Surfing_%2824832998247%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "A Day of Surfing (24832998247).jpg",
+    "height": 1000,
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Day_of_Surfing_(24832998247).jpg",
     "src": "assets/spots/hossegor.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Alex_Knost_(16496769).jpeg",
-    "author": "Pedro Gómez Fernández",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Alex_Knost_%2816496769%29.jpeg/1920px-Alex_Knost_%2816496769%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1920,
-    "height": 1136,
-    "thumb": "assets/spots/thumbs/hossegor.webp"
+    "thumb": "assets/spots/thumbs/hossegor.webp",
+    "width": 1600,
+    "hd": {
+      "src": "assets/spots/hd/hossegor.webp",
+      "width": 1920,
+      "height": 1200,
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_Day_of_Surfing_%2824832998247%29.jpg/1920px-A_Day_of_Surfing_%2824832998247%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    }
   },
   "lacanau": {
     "file": "Lacanau-ocean plage 2013(02).JPG",
@@ -365,7 +371,8 @@
     "width": 1600,
     "height": 1067,
     "thumb": "assets/spots/thumbs/anchorpoint.webp",
-    "provider": "Flickr"
+    "provider": "Flickr",
+    "caption": "Surfeur sur une vague d’Anchor Point. Luminosité et contraste relevés."
   },
   "pipeline": {
     "author": "Raita Futo from Tokyo, Japan",
@@ -1104,17 +1111,22 @@
     "width": 1600
   },
   "essaouira": {
-    "file": "Kite surfing, Essaouira, Morocco.jpg",
-    "src": "assets/spots/essaouira.jpg",
-    "source": "https://commons.wikimedia.org/wiki/File:Kite_surfing,_Essaouira,_Morocco.jpg",
     "author": "Goldfinchshuffle",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Camel_on_the_beach%2C_Essaouira%2C_Morocco.jpg/1920px-Camel_on_the_beach%2C_Essaouira%2C_Morocco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "Camel on the beach, Essaouira, Morocco.jpg",
+    "height": 1200,
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Kite_surfing%2C_Essaouira%2C_Morocco.jpg/1280px-Kite_surfing%2C_Essaouira%2C_Morocco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1280,
-    "height": 960,
-    "thumb": "assets/spots/thumbs/essaouira.webp"
+    "source": "https://commons.wikimedia.org/wiki/File:Camel_on_the_beach,_Essaouira,_Morocco.jpg",
+    "src": "assets/spots/essaouira.jpg",
+    "thumb": "assets/spots/thumbs/essaouira.webp",
+    "width": 1600,
+    "hd": {
+      "src": "assets/spots/hd/essaouira.webp",
+      "width": 1920,
+      "height": 1440,
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Camel_on_the_beach%2C_Essaouira%2C_Morocco.jpg/1920px-Camel_on_the_beach%2C_Essaouira%2C_Morocco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    }
   },
   "lafranqui": {
     "author": "Jcb-caz-11",
@@ -8419,21 +8431,21 @@
     }
   },
   "moliniere": {
-    "file": "Vicissitudes, Grenada Underwater Sculptures (SunCat) - Flickr.jpg",
-    "src": "assets/spots/moliniere.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Vicissitudes,_Grenada_Underwater_Sculptures_(SunCat)_-_Flickr.jpg",
     "author": "SunCat",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Sienna%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg/1920px-Sienna%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "Sienna, Grenada Underwater Sculptures (SunCat) - Flickr.jpg",
+    "height": 1067,
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg/1280px-Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 1280,
-    "height": 853,
+    "source": "https://commons.wikimedia.org/wiki/File:Sienna,_Grenada_Underwater_Sculptures_(SunCat)_-_Flickr.jpg",
+    "src": "assets/spots/moliniere.webp",
     "thumb": "assets/spots/thumbs/moliniere.webp",
+    "width": 1600,
     "hd": {
       "src": "assets/spots/hd/moliniere.webp",
       "width": 1920,
       "height": 1280,
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg/1920px-Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Sienna%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg/1920px-Sienna%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
     }
   },
   "champagnereef": {
@@ -8921,7 +8933,8 @@
       "width": 1920,
       "height": 1165,
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/The_Dy_Tortugas_and_Fort_Jefferson.jpg/1920px-The_Dy_Tortugas_and_Fort_Jefferson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-    }
+    },
+    "caption": "Vue aérienne du parc national des Dry Tortugas et du Fort Jefferson. Photographie recadrée sans agrandissement."
   },
   "southpadre": {
     "file": "South Padre Island.jpg",
