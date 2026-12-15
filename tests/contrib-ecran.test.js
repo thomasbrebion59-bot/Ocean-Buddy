@@ -83,7 +83,7 @@ test('feuilles : jamais deux à la fois, erreurs annoncées, brouillon en mémoi
   const js=code('contrib.js');
   /* La feuille du compte s'ouvre APRÈS la fermeture de celle-ci (elle serait cachée derrière sinon). */
   assert.match(js,/\[data-ct-compte\]'\)\)\{fermer\(true\);try\{window\.OceanAccount\.open\(\);/);
-  assert.equal((js.match(/class="avis-err" role="alert"/g)||[]).length,8,'+ explication et bonne foi du signalement « Contenu illégal »');
+  assert.equal((js.match(/class="avis-err" role="alert"/g)||[]).length,9,'+ explication et bonne foi du signalement « Contenu illégal », + question d’âge');
   assert.match(js,/aria-describedby="ctTexteErr"/);assert.match(js,/ta\.setAttribute\('aria-invalid','true'\)/);
   for(const g of ['aria-label="${esc(question)}"','aria-label="${esc(f.titre)}"','aria-labelledby="ctSheetT"'])assert.ok(js.includes('role="radiogroup" '+g),g);
   assert.match(js,/let brouillon=null;/);

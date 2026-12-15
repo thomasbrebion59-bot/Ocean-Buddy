@@ -234,7 +234,7 @@ test('§ 9 test 6 : GENS_CONTENUS_OUVERTS = "0" → 403 type_ferme pour les nouv
   assert.deepEqual((await poster(await membre(w, env, 'tom@example.com'), BON_PLAN)).data, { error: 'apports_fermes' });
   const etat = (await device(w, await ouvert()).call('GET', '/api/v1/apports/etat')).data;
   assert.deepEqual(etat.types, ['info', 'commentaire', 'bon_plan', 'piege', 'coutume', 'recit']);
-  assert.deepEqual(etat.sujets.coutume, ['politesse', 'tenue', 'religion', 'pourboire', 'langue', 'fete', 'autre']);
+  assert.deepEqual(etat.sujets.coutume, ['politesse', 'tenue', 'religion', 'pourboire', 'langue', 'fete', 'regles_eau', 'autre']);
   assert.equal(etat.langues.length, 30);
   assert.equal(etat.etablissements, false);
 });
@@ -1119,4 +1119,16 @@ test('relecture : signaleur_abusif ne compte que les signalements « mineur » e
   assert.equal((await decider(owner, 'signaleur_abusif', s2)).status, 200);
   assert.equal(await infondes(), 1);
   assert.equal(compter(env, 'signalements_contenus', "cible_type = 'personne' AND ouvert = 1"), 0, 'les deux sont classés');
+});
+
+test('§ 2.2 : la coutume « Règles à l’eau » (sujet regles_eau) est acceptée sur une zone, puis lisible une fois publiée', async () => {
+  const w = createWorker(), env = await ouvert();
+  const tom = await membre(w, env, 'tom@example.com'), owner = await membre(w, env, OWNER);
+  const r = await poster(tom, { ...COUTUME, sujet: 'regles_eau', texte: 'Au pic, la priorité va à celui qui est le plus près du déferlement : on attend son tour.' });
+  assert.equal(r.status, 201);
+  assert.equal((await decider(owner, 'publier_apport', r.data.id)).status, 200);
+  const lu = (await lire(tom, 'zone=pt-ericeira&type=coutume')).data.apports;
+  assert.ok(lu.some((a) => a.id === r.data.id && a.sujet === 'regles_eau'));
+  // Un sujet hors de la liste reste refusé.
+  assert.equal((await poster(tom, { ...COUTUME, sujet: 'regles_de_l_eau' })).status, 400);
 });

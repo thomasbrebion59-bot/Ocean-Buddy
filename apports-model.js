@@ -7,7 +7,9 @@
    - seul ce que le serveur renvoie s'affiche, champ par champ, après contrôle (aucun exemple, aucun faux membre ici) ;
    - un apport ne s'affiche que s'il porte sa date de vérification : rien n'est montré sans relecture ;
    - la fiche officielle ne change jamais : les apports sont rendus à part, signés d'un membre ;
-   - sans apport, jamais « 0 » : l'invitation à contribuer le remplace. */
+   - sans apport, jamais « 0 » : l'invitation à contribuer le remplace ;
+   - chaque envoi porte sa langue (GENS-CONTRAT.md § 2.2), la langue de l'interface par défaut ;
+   - aucun nombre de « Merci » n'est lu ni affiché (§ 2.5) : seulement l'état du bouton (monMerci). */
 (function(root,factory){
   const C=typeof module==='object'&&module.exports?require('./community-model.js'):root.OceanCommunityModel;
   const api=factory(C);
@@ -24,6 +26,16 @@
   const ORIGINES=['jy_etais','local','pro','lu'];
   const ETATS=['attente','visible','masque','refuse'];
   const MOTIFS=['danger','faux','insulte','perso','pub','illegal','autre'];
+  /* Langue d'origine du texte (ISO 639-1) : la liste fermée du serveur (src/apports.js, LANGUES). */
+  const LANGUES=['fr','en','es','pt','de','it','nl','ca','eu','id','th','ja','ko','zh','ar','he','tr','el','pl','sv',
+    'da','no','fi','ru','cs','hu','ro','hr','vi','tl'];
+  /* « en », « en-GB », « pt_BR », « nb » → code de la liste, ou null. */
+  function langueDe(v){
+    if(typeof v!=='string')return null;
+    const b=v.trim().toLowerCase().split(/[-_]/)[0];
+    const l=b==='nb'||b==='nn'?'no':b;
+    return LANGUES.includes(l)?l:null;
+  }
 
   /* ---------- textes (le français est la clé de window.obT) ---------- */
   const L={
@@ -37,6 +49,8 @@
     membre:'Un membre',
     merci:'Merci',
     verifieLe:'Vérifié le {0}',
+    /* Contenu signé : le serveur ne rend que le mois (« décembre 2026 »). */
+    verifieEn:'Vérifié en {0}',
     correction:'Correction',
     voirPlus:'Voir plus',
     retirer:'Retirer',
@@ -109,7 +123,12 @@
     compte_requis:'Pour signaler un contenu illégal, connecte ton compte : l’équipe doit pouvoir te répondre.',
     explication_requise:'Explique en 10 caractères au moins.',
     explication_trop_longue:'1 000 caractères au plus.',
-    bonne_foi_requise:'Coche cette case pour envoyer.'
+    bonne_foi_requise:'Coche cette case pour envoyer.',
+    /* Contenu des gens (GENS-CONTRAT.md § 2.2, § 2.6). */
+    lieu_inconnu:'Ce lieu n’est pas dans le catalogue.',
+    lien_requis:'Coche la case « Je n’ai aucun lien avec cet établissement » pour envoyer.',
+    autopromotion:'Tu ne peux ni recommander ni critiquer un établissement auquel tu es lié (ton travail, un proche, un paiement).',
+    type_ferme:'Ce type d’ajout n’est pas encore ouvert.'
   };
   const FERMES=['apports_fermes'],PLEINS=['apports_pleins','file_pleine'];
 
@@ -123,16 +142,20 @@
       parJour:borne(d.parJour,PAR_JOUR),enAttenteMax:borne(d.enAttenteMax,EN_ATTENTE_MAX)};
   }
   const parmi=(v,l)=>typeof v==='string'&&l.includes(v)?v:null;
-  /* Un apport public. null si un champ manque ou sort du contrat : en particulier sans date de vérification. */
+  /* Date d'un apport : le jour (« AAAA-MM-JJ »), ou le mois seul (« AAAA-MM ») quand le pseudo est rendu (contrat G4). */
+  const MOIS=/^\d{4}-(0[1-9]|1[0-2])$/;
+  const dateDe=v=>C.jourDe(v)||(typeof v==='string'&&MOIS.test(v)?v:null);
+  /* Un apport public. null si un champ manque ou sort du contrat : en particulier sans date de vérification.
+     Le nombre de « Merci » n'est jamais lu, même si le serveur en renvoyait un. */
   function apportPublic(a){
     if(!isObj(a)||!C.idValide('c',a.id))return null;
     const type=parmi(a.type,TYPES),texte=C.texteRecu(a.texte,TEXTE_MIN,TEXTE_MAX),auteur=C.auteurPublic(a.auteur);
-    const date=C.jourDe(a.date),verifieLe=C.jourDe(a.verifieLe);
+    const date=dateDe(a.date),verifieLe=dateDe(a.verifieLe);
     if(!type||!texte||!auteur||!date||!verifieLe)return null;
     const rubrique=parmi(a.rubrique,RUBRIQUES),nature=parmi(a.nature,NATURES),origine=parmi(a.origine,ORIGINES);
     if(type==='info'&&(!rubrique||!nature||!origine))return null;
     return {id:a.id,type,rubrique:type==='info'?rubrique:null,nature:type==='info'?nature:null,origine,texte,auteur,date,verifieLe,
-      mercis:entier(a.mercis)||0,monMerci:a.monMerci===true,mien:a.mien===true};
+      monMerci:a.monMerci===true,mien:a.mien===true};
   }
   /* GET /apports?spot= : {ouvert:false} si fermé, injoignable ou pour un autre spot. */
   function lireListe(data,spot){
@@ -153,14 +176,14 @@
     const vus=new Set(avant.apports.map(a=>a.id));
     return {...avant,apports:[...avant.apports,...page.apports.filter(a=>!vus.has(a.id))],suite:page.suite};
   }
-  /* GET /apports/miens : les miens, avec l'état et le motif d'un refus. */
+  /* GET /apports/miens : les miens, avec l'état et le motif d'un refus. aide : au moins un « Merci » (jamais un nombre). */
   function lireMiens(data){
     if(!isObj(data)||data.ouvert!==true)return {ouvert:false};
     const motif=m=>typeof m==='string'&&/^[a-z_]{1,40}$/.test(m)?m:null;
     const apports=(Array.isArray(data.apports)?data.apports:[]).filter(a=>isObj(a)&&C.idValide('c',a.id)&&C.spotValide(a.spot)&&parmi(a.type,TYPES)).map(a=>({
       id:a.id,spot:a.spot,type:a.type,rubrique:parmi(a.rubrique,RUBRIQUES),nature:parmi(a.nature,NATURES),origine:parmi(a.origine,ORIGINES),
       texte:C.texteRecu(a.texte,1,TEXTE_MAX)||'',signe:a.signe===true,etat:ETATS.includes(a.etat)?a.etat:'attente',motif:motif(a.motif),
-      mercis:entier(a.mercis)||0,creeLe:C.jourDe(a.creeLe),verifieLe:C.jourDe(a.verifieLe)}));
+      aide:a.aide===true,creeLe:C.jourDe(a.creeLe),verifieLe:C.jourDe(a.verifieLe)}));
     return {ouvert:true,apports};
   }
   /* État lisible d'un de mes ajouts : « En relecture », « Publié », « Masqué », « Refusé » (+ une ligne de détail). */
@@ -171,11 +194,13 @@
   }
 
   /* ---------- corps des envois ---------- */
-  /* aPseudo : false si la personne n'a pas de pseudo (signer est alors refusé avant l'envoi). */
-  function corpsApport({id,spot,type,rubrique,nature,origine,texte,signe,aPseudo}={}){
+  /* aPseudo : false si la personne n'a pas de pseudo (signer est alors refusé avant l'envoi).
+     langue : celle du texte, la langue de l'interface par défaut (« fr », « en », « es »…) ; toujours envoyée, le
+     serveur la rend obligatoire. Hors de la liste : le français, langue source de l'app. */
+  function corpsApport({id,spot,type,rubrique,nature,origine,texte,signe,aPseudo,langue}={}){
     if(!C.idValide('c',id)||!TYPES.includes(type))return {ok:false,erreur:'champ_invalide'};
     if(!C.spotValide(spot))return {ok:false,erreur:'spot_inconnu'};
-    const corps={id,spot,type};
+    const corps={id,spot,type,langue:langueDe(langue)||'fr'};
     if(type==='info'){
       if(!RUBRIQUES.includes(rubrique)||!NATURES.includes(nature)||!ORIGINES.includes(origine))return {ok:false,erreur:'champ_invalide'};
       Object.assign(corps,{rubrique,nature,origine});
@@ -220,11 +245,11 @@
     if(!isObj(d)||!C.idValide('c',d.id)||!ETATS.includes(d.etat))return null;
     return {id:d.id,etat:d.etat};
   }
-  /* Réponse de POST /apports/merci : {ok, merci, mercis} appliquée à la lecture (copie). L'ordre ne change pas. */
+  /* Réponse de POST /apports/merci : {ok, merci} appliquée à la lecture (copie). Seul l'état du bouton change ;
+     un nombre renvoyé par le serveur est ignoré. L'ordre ne change pas. */
   function appliquerMerci(lect,apportId,d){
-    if(!lect||!lect.ouvert||!Array.isArray(lect.apports)||!isObj(d)||d.ok!==true)return lect;
-    const n=entier(d.mercis);if(n===null)return lect;
-    return {...lect,apports:lect.apports.map(a=>a.id===apportId?{...a,mercis:n,monMerci:d.merci===true}:a)};
+    if(!lect||!lect.ouvert||!Array.isArray(lect.apports)||!isObj(d)||d.ok!==true||typeof d.merci!=='boolean')return lect;
+    return {...lect,apports:lect.apports.map(a=>a.id===apportId?{...a,monMerci:d.merci}:a)};
   }
   /* Mon apport retiré : il quitte la liste et le total. */
   function sansApport(lect,apportId){
@@ -243,9 +268,15 @@
     try{return new Intl.DateTimeFormat(isObj(o)&&typeof o.lang==='string'?o.lang:'fr',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T12:00:00Z'));}
     catch(_){return v;}
   }
+  /* « AAAA-MM » → « décembre 2026 » dans la langue. */
+  function moisEcrit(v,o){
+    try{return new Intl.DateTimeFormat(isObj(o)&&typeof o.lang==='string'?o.lang:'fr',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(v+'-15T12:00:00Z'));}
+    catch(_){return v;}
+  }
   function carte(a,o,tr){
+    const verifie=MOIS.test(a.verifieLe)?tr(L.verifieEn,moisEcrit(a.verifieLe,o)):tr(L.verifieLe,jourEcrit(a.verifieLe,o));
     return {...a,auteurNom:a.auteur.pseudo||tr(L.membre),marque:a.origine&&L['marque.'+a.origine]?tr(L['marque.'+a.origine]):null,
-      etiquette:a.nature==='correction'?tr(L.correction):null,verifie:tr(L.verifieLe,jourEcrit(a.verifieLe,o))};
+      etiquette:a.nature==='correction'?tr(L.correction):null,verifie};
   }
   function vue(lect,o={}){
     const tr=C.traducteur(o);
@@ -275,8 +306,8 @@
   const libelle=(cle,o)=>Object.hasOwn(L,cle)?C.traducteur(o)(L[cle]):cle;
   const textes=()=>[...new Set([...Object.values(L),...Object.values(MESSAGES)])];
 
-  return {TEXTE_MAX,TEXTE_MIN,PAGE,PAGE_MAX,PAR_JOUR,EN_ATTENTE_MAX,TYPES,RUBRIQUES,NATURES,ORIGINES,ETATS,MOTIFS,MESSAGES,TEXTES:L,EXPLICATION_MIN,EXPLICATION_MAX,
-    nouvelId:rb=>C.nouvelId('c',rb),
+  return {TEXTE_MAX,TEXTE_MIN,PAGE,PAGE_MAX,PAR_JOUR,EN_ATTENTE_MAX,TYPES,RUBRIQUES,NATURES,ORIGINES,ETATS,MOTIFS,LANGUES,MESSAGES,TEXTES:L,EXPLICATION_MIN,EXPLICATION_MAX,
+    nouvelId:rb=>C.nouvelId('c',rb),langueDe,
     lireEtat,lireListe,ajouterPage,lireMiens,apportPublic,etatAffiche,
     corpsApport,corpsRetirer,corpsMerci,corpsSignalement,lireAccuse,corpsMasquerAuteur,lireEnvoi,appliquerMerci,sansApport,
     issue,vue,formulaire,jourEcrit,libelle,textes};

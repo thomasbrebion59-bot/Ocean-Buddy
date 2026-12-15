@@ -36,7 +36,7 @@ export const ORIGINES = ["jy_etais", "local", "pro", "lu"];
 export const SUJETS = {
   bon_plan: ["manger", "dormir", "louer", "ecole", "transport", "coin", "autre"],
   piege: ["arnaque", "securite", "sante", "transport", "manger", "dormir", "louer", "ecole", "administratif", "autre"],
-  coutume: ["politesse", "tenue", "religion", "pourboire", "langue", "fete", "autre"],
+  coutume: ["politesse", "tenue", "religion", "pourboire", "langue", "fete", "regles_eau", "autre"],
 };
 export const ORIGINES_PAR_TYPE = { info: ORIGINES, commentaire: ORIGINES, bon_plan: ["jy_etais", "local", "pro"], piege: ["jy_etais", "local"],
   coutume: ORIGINES, recit: ["jy_etais"], question: [], reponse: ["jy_etais", "local", "pro"] };

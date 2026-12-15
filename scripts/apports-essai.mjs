@@ -53,7 +53,7 @@ if (process.env.OB_ESSAI_VIDE !== '1') {
   const ids = [];
   for (const [email, pseudo, corps] of EXEMPLES) {
     const m = await membre(worker, env, email, pseudo ? { pseudo } : {});
-    const r = await m.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, ...corps });
+    const r = await m.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, langue: 'fr', ...corps });
     if (r.status !== 201) throw Error(`exemple refusé (${r.status}) : ${JSON.stringify(r.data)}`);
     ids.push([r.data.id, m]);
   }
@@ -65,13 +65,13 @@ if (process.env.OB_ESSAI_VIDE !== '1') {
   await ids[1][1].call('POST', '/api/v1/apports/merci', { apport: ids[0][0] });
   await ids[2][1].call('POST', '/api/v1/apports/merci', { apport: ids[0][0] });
   await ids[0][1].call('POST', '/api/v1/apports/merci', { apport: ids[4][0] });
-  await ids[3][1].call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'info', rubrique: 'materiel', nature: 'ajout', origine: 'jy_etais', texte: 'En octobre, une combinaison 4/3 suffit encore largement.' });
+  await ids[3][1].call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, langue: 'fr', type: 'info', rubrique: 'materiel', nature: 'ajout', origine: 'jy_etais', texte: 'En octobre, une combinaison 4/3 suffit encore largement.' });
 
   /* « Mes décisions » et « Mes signalements » du membre d'essai, par les vraies routes (RETOURS-CONTRAT.md § 12) :
      - un de ses apports refusé par le fondateur, avec un motif et des faits écrits ;
      - un signalement suivi jusqu'à la décision (« Contenu maintenu »), et un signalement « Contenu illégal » encore en examen. */
   const moi = await membre(worker, env, MEMBRE, { pseudo: 'Thomas_essai' });
-  const refuse = await moi.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, type: 'info', rubrique: 'dangers', nature: 'correction', origine: 'jy_etais',
+  const refuse = await moi.call('POST', '/api/v1/apports', { id: nid('c'), spot: SPOT, langue: 'fr', type: 'info', rubrique: 'dangers', nature: 'correction', origine: 'jy_etais',
     texte: 'Il n’y a jamais de courant ici, même à marée descendante : on peut se baigner partout.' });
   if (refuse.status !== 201) throw Error(`apport d’essai refusé (${refuse.status}) : ${JSON.stringify(refuse.data)}`);
   const dec = await owner.call('POST', '/api/v1/moderation', { action: 'refuser_apport', cible: refuse.data.id, motif: 'danger',
