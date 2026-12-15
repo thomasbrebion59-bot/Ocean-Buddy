@@ -115,24 +115,29 @@
   /* Photos des cartes : toujours des spots du carnet de la personne, et jamais deux fois la même dans tout le bilan.
      Exceptions : l’image à partager reprend la photo du spot de l’année (c’est son sujet, et c’est un aperçu) ; un carnet
      qui n’a qu’une photo la montre en couverture et sur la carte de son spot.
-     D’abord le spot de l’année, puis la couverture (la photo de la bannière : du carnet seulement, par éclat et par taille,
-     un spot visité de préférence), puis les photos qui sont le sujet de leur carte : les favoris en saison montrés (passent
+     D’abord le spot de l’année, puis la couverture (la photo de la bannière : du carnet seulement, une grande photo
+     — 1 million de points au moins —, la plus vive, un spot visité de préférence ; une photo prise sous l’eau seulement s’il
+     n’y en a pas d’autre : souvent voilée, et son bleu gonfle l’éclat ; aucune grande photo : pas de photo), puis les photos qui sont le sujet de leur carte : les favoris en saison montrés (passent
      devant ceux dont la photo est libre et montre un sport de la saison), une étape par voyage montré, le spot du mois. Une
      tuile dont la photo est déjà prise reste sans photo (bare). Puis le décor, choisi par éclat et par taille : la grande
      photo des voyages (une étape de préférence ; aucune ne convient : fond uni),
      la mosaïque des chiffres (les photos libres les plus vives, du carnet puis des favoris : 4 cases quand le carnet en a
-     moins de 9, 6 au plus ; une seule photo si une seule convient ; une photo terne plutôt que rien).
-     opts.pixels(id) : nombre de points de la photo (0 = pas de photo) ; sans lui, toutes se valent.
+     moins de 9, 6 au plus ; une seule photo vive : seule, si elle est grande ; une grande photo terne plutôt que rien).
+     Une petite photo ne passe jamais en grand (couverture, voyages, chiffres) : seulement en vignette ou en case.
+     opts.pixels(id) : nombre de points de la photo (0 = pas de photo) ; sans lui, toutes se valent (et comptent pour grandes).
+     opts.under(id) : la photo est prise sous l’eau (le catalogue le dit) ; sans lui, aucune.
      opts.vivid(id) : éclat de la photo (couleur et contraste, de 0 à 100 environ) ; null = pas encore mesurée, elle vaut le seuil.
      opts.shows(id) : le sport que montre la photo quand le catalogue le dit, sinon null. */
   const VIVID=45,BIG=1e6;
   function backdrops(S,list,opts){
-    const o=opts||{},px=typeof o.pixels==='function'?o.pixels:()=>1,vivid=typeof o.vivid==='function'?o.vivid:()=>null,shows=typeof o.shows==='function'?o.shows:()=>null;
+    const o=opts||{},px=typeof o.pixels==='function'?o.pixels:()=>BIG,vivid=typeof o.vivid==='function'?o.vivid:()=>null,shows=typeof o.shows==='function'?o.shows:()=>null,under=typeof o.under==='function'?o.under:()=>false;
     const has=id=>!!id&&px(id)>0,on=c=>list.includes(c),uniq=a=>a.filter((id,i)=>has(id)&&a.indexOf(id)===i);
     const used=new Set(),free=id=>has(id)&&!used.has(id),take=id=>{if(id)used.add(id);return id||undefined;};
-    const lively=id=>{const v=vivid(id);return v==null||v>=VIVID;},grand=id=>px(id)>=BIG&&lively(id);
-    /* Par éclat, puis par taille, puis dans l’ordre donné. */
+    const lively=id=>{const v=vivid(id);return v==null||v>=VIVID;},sized=id=>px(id)>=BIG,grand=id=>sized(id)&&lively(id);
+    /* Par éclat, puis par taille, puis dans l’ordre donné. En grand (couverture, voyages) : les photos prises sous l’eau
+       après les autres. */
     const rank=ids=>ids.map((id,i)=>({id,i,v:vivid(id)??VIVID,n:px(id)})).sort((a,b)=>b.v-a.v||b.n-a.n||a.i-b.i).map(x=>x.id);
+    const wide=ids=>{const r=rank(ids);return [...r.filter(id=>!under(id)),...r.filter(under)];};
     const steps=t=>t.stepIds||[t.spotId],top=S.topSpot&&S.topSpot.id||null;
     const visited=uniq(S.places.filter(p=>p.id).map(p=>p.id)),legs=uniq(S.trips.flatMap(steps)),carnet=uniq([...visited,...legs]);
     const pool=uniq([...carnet,...S.next.map(n=>n.id)]),out={mosaic:[]};
@@ -141,7 +146,7 @@
     /* La couverture ensuite : c’est la photo de la bannière de Voyages, qui grandit jusqu’à elle à l’ouverture. Elle ne
        dépend donc que du carnet (spots visités, puis étapes des voyages), jamais des favoris : la table des saisons qui
        les choisit n’arrive qu’à l’ouverture, et la bannière doit déjà montrer la bonne photo. */
-    if(on('cover')){const a=rank(visited.filter(free)),b=rank(legs.filter(free));out.cover=take(a.find(grand)||b.find(grand)||a[0]||b[0]||rank(pool.filter(free))[0])||out.spot;}
+    if(on('cover')){const pick=ok=>wide(visited.filter(id=>free(id)&&ok(id)))[0]||wide(legs.filter(id=>free(id)&&ok(id)))[0];out.cover=take(pick(grand)||pick(sized))||(sized(out.spot)?out.spot:undefined);}
     /* Favoris : ceux dont la photo est libre et montre un sport de la saison d’abord. Les vignettes des voyages passent
        entre les deux tours : elles évitent les favoris qui seront montrés, sauf si le voyage n’a pas d’autre étape. */
     const off=n=>{const s=shows(n.id);return !!s&&!(n.sports||[n.sport]).includes(s);};
@@ -154,16 +159,19 @@
     }
     if(on('month')&&S.monthSpot&&free(S.monthSpot.id))out.month=take(S.monthSpot.id);
     if(on('share'))out.share=out.spot||out.cover;
-    if(on('trips'))out.trips=take(rank(legs.filter(id=>free(id)&&grand(id)))[0]);
-    /* Chiffres : jamais vide tant qu’il reste une photo libre. Les plus vives d’abord, celles du carnet puis celles des
-       favoris ; une photo terne seulement s’il n’y en a aucune vive, et alors une seule. Deux et plus : la mosaïque (4 cases
-       quand le carnet a moins de 9 photos, 6 au plus), une : la photo seule. */
+    if(on('trips'))out.trips=take(wide(legs.filter(id=>free(id)&&grand(id)))[0]);
+    /* Chiffres : les plus vives d’abord, celles du carnet puis celles des favoris. Deux vives et plus : la mosaïque (4 cases
+       quand le carnet a moins de 9 photos, 6 au plus), des cases où une petite photo reste nette. Sinon une photo seule,
+       qui prend la moitié de la carte : une grande seulement, vive de préférence, terne plutôt que rien, prise sous l’eau en
+       dernier ; aucune grande : les chiffres seuls, au milieu de la carte (annee.js). */
     if(on('numbers')){
-      const own=rank(carnet.filter(free)),theirs=rank(pool.filter(id=>free(id)&&!carnet.includes(id)));
-      const live=[...own,...theirs].filter(lively),pick=(live.length?live:rank([...own,...theirs]).slice(0,1)).slice(0,carnet.length<9?4:6);
-      if(pick.length>=2)out.mosaic=pick.map(take);else if(pick.length)out.numbers=take(pick[0]);
+      const all=[...rank(carnet.filter(free)),...rank(pool.filter(id=>free(id)&&!carnet.includes(id)))],live=all.filter(lively).slice(0,carnet.length<9?4:6);
+      const one=[...live,...all].filter(sized);
+      if(live.length>=2)out.mosaic=live.map(take);else out.numbers=take(one.find(id=>!under(id))||one[0]);
     }
-    if(on('trips')&&!out.trips)out.trips=take(rank(pool.filter(id=>free(id)&&grand(id)))[0]);
+    /* Repli des voyages : une autre grande photo vive du carnet, jamais une photo prise sous l’eau (une statue sous-marine
+       n’illustre pas des voyages) ; sinon fond uni et tuiles (annee.js). */
+    if(on('trips')&&!out.trips)out.trips=take(rank(pool.filter(id=>free(id)&&grand(id)&&!under(id)))[0]);
     for(const k of Object.keys(out))if(out[k]===undefined)delete out[k];
     return out;
   }

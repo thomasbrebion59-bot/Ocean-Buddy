@@ -174,9 +174,28 @@ test('photos : des spots du carnet, jamais deux fois la même dans tout le bilan
   assert.deepEqual(back.mosaic, ['hossegor', 'mirleft']); assert.equal(back.numbers, undefined); assert.equal(back.trips, undefined);
   for (const id of photos(back)) assert.ok(SPOTS.some(s => s.id === id));
   /* Avec la taille des photos : la couverture prend la plus grande parmi les spots visités, et un spot sans photo n’est jamais choisi. */
-  const pxs = id => ({ anchorpoint: 9, hossegor: 2, tarifa: 5, mirleft: 0, tamraght: 7 })[id] || 0, sized = M.backdrops(R, list, { pixels: pxs });
+  const pxs = id => ({ anchorpoint: 9e6, hossegor: 2e6, tarifa: 5e6, mirleft: 0, tamraght: 7e5 })[id] || 0, sized = M.backdrops(R, list, { pixels: pxs });
   assert.equal(sized.cover, 'tarifa'); assert.ok(!JSON.stringify(sized).includes('mirleft')); once(sized, pxs);
   assert.deepEqual(M.backdrops(R, list, { pixels: () => 0 }), { mosaic: [] });
+  /* Jury n° 6 : une petite photo (moins d’un million de points) ne passe jamais en grand : ni en couverture, ni seule sur la
+     carte des chiffres, ni en grand sur celle des voyages ; seulement en vignette ou en case. Aucune grande : pas de photo. */
+  const tiny = M.backdrops(R, list, { pixels: id => id === 'mirleft' ? 0 : 6e5 });
+  assert.equal(tiny.cover, undefined); assert.equal(tiny.numbers, undefined); assert.equal(tiny.trips, undefined);
+  for (const sz of [pxs, id => id === 'hossegor' ? 2e6 : 6e5, () => 8e5]) {
+    const x = M.backdrops(R, list, { pixels: sz });
+    for (const id of [x.cover, x.numbers, x.trips].filter(Boolean)) assert.ok(sz(id) >= 1e6, 'petite photo en grand : ' + id);
+  }
+  /* Une photo prise sous l’eau passe après les autres en couverture (souvent voilée, son bleu gonfle l’éclat). */
+  const deep = M.backdrops(R, list, { pixels: () => 2e6, vivid: id => ({ tarifa: 90, hossegor: 60 })[id] ?? 50, under: id => id === 'tarifa' });
+  assert.equal(deep.cover, 'hossegor');
+  /* Seule sur la carte des chiffres aussi : une photo prise sous l’eau seulement s’il n’y a pas d’autre grande photo. */
+  const R1 = stats({ sessions: [S('tamraght', 0, 1), S('tamraght', 0, 2), S('tamraght', 0, 3), S('mirleft', 1, 3), S('hossegor', 2, 4), S('anchorpoint', 3, 5)] }), l1 = M.cards(R1);
+  const one = M.backdrops(R1, l1, { pixels: () => 2e6, vivid: id => ({ mirleft: 90, hossegor: 80 })[id] ?? 30, under: id => id === 'hossegor' });
+  assert.deepEqual([one.spot, one.cover, one.numbers], ['tamraght', 'mirleft', 'anchorpoint'], JSON.stringify(one));
+  /* Ni en grand sur la carte des voyages quand ce n’est pas une de leurs étapes (le carnet chargé : la statue de Molinière). */
+  const R3 = stats({ trips: [{ id: 'a', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [{ id: 's', spotId: 'tamraght' }] }] }), l3 = M.cards(R3);
+  const three = M.backdrops(R3, l3, { pixels: () => 2e6, vivid: id => ({ mirleft: 90, hossegor: 80 })[id] ?? 30, under: id => id === 'hossegor' });
+  assert.ok(l3.includes('trips')); assert.deepEqual([three.cover, three.numbers, three.trips], ['mirleft', 'tarifa', undefined], JSON.stringify(three));
   /* Un carnet d’une seule photo : la couverture et la carte de son spot la montrent toutes deux (rien d’autre à montrer). */
   const lonely = stats({ sessions: [S('lac', 5, 1, 'paddle'), S('lac', 5, 2, 'paddle'), S('lac', 5, 3, 'paddle')] });
   assert.deepEqual([...new Set(Object.values(M.backdrops(lonely, M.cards(lonely))).flat())], ['lac']);
@@ -316,7 +335,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Ce que l’écran promet est vrai : l’aperçu est l’image qui part, la photo y est créditée, rien ne reste sur l’appareil. */
   assert.match(js, /tr\('L’image contient seulement ce que tu vois ici\.'\)/);
   assert.ok(!/ne contient que ces chiffres/.test(js), 'l’image porte aussi le sport, le spot et sa photo');
-  assert.match(js, /credit=m&&m\.author\?tr\('Photo : \{0\}',\[m\.author,m\.license\]\.filter\(Boolean\)\.join\(' · '\)\):''/, 'la photo quitte l’app avec son auteur et sa licence');
+  assert.match(js, /credit=author\?tr\('Photo : \{0\}',\[author,m\.license\]\.filter\(Boolean\)\.join\(' · '\)\):''/, 'la photo quitte l’app avec son auteur et sa licence');
   assert.match(js, /Filesystem\?\.deleteFile\(\{path:state\.file,directory:'CACHE'\}\)/, 'l’image écrite pour la feuille de partage est supprimée à la fermeture');
   /* Lecteur d’écran et clavier : les boutons précèdent les cartes, restent focalisables au bout du parcours, chaque carte a son nom. */
   assert.ok(js.indexOf('class="oy-prev"') < js.indexOf('<div class="oy-stage">') && js.indexOf('class="oy-next"') < js.indexOf('<div class="oy-stage">'));
@@ -342,9 +361,14 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /\$\{medal\(top\.id\)\}/); assert.match(js, /assets\/pictos\/sports\/\$\{esc\(id\)\}\.webp/); assert.doesNotMatch(js, /POSE/);
   assert.match(js, /more=S\.sportTotal-shown\.reduce\(\(n,x\)=>n\+x\.count,0\),none=S\.total-S\.sportTotal;/);
   assert.match(js, /name:tr\('Autres sports'\),count:more/); assert.match(js, /name:tr\('Sans sport noté'\),count:none/);
-  assert.match(css, /\.oy-s2\{background:var\(--t-cream\);box-shadow:inset 0 0 0 1\.5px var\(--t-acc-ink\)\}/);
+  /* Jury n° 6 : teintes pleines de la charte (pétrole à 100, 60 et 30 % vers le crème), « Autres » en hachures fines, pastilles rondes. */
+  assert.match(css, /\.oy-s1\{background:color-mix\(in srgb,var\(--t-acc-ink\) 60%,var\(--t-cream\)\)\}\.oy-s2\{background:color-mix\(in srgb,var\(--t-acc-ink\) 30%,var\(--t-cream\)\)\}/);
+  assert.match(css, /\.oy-s3\{background:repeating-linear-gradient\(135deg,var\(--t-acc-ink\) 0 1\.5px,var\(--t-cream\) 1\.5px 4\.5px\)\}/);
+  assert.doesNotMatch(css, /\.oy-s\d\{[^}]*(--t-acc\)|background:none)/, 'jamais mêlé au jaune, jamais une case vide');
+  assert.match(css, /\.oy-legend i\{width:14px;height:14px;border-radius:50%;/);
   /* Grands titres : corps réduit au-delà de 16 signes, interlignage 1 dès qu’ils passent à la ligne. */
-  assert.match(js, /const big=t=>'oy-big'\+\(String\(t\)\.length>16\?' oy-big-l':''\);/);
+  assert.match(js, /const big=t=>\{const n=String\(t\)\.length;return 'oy-big'\+\(n>16\?' oy-big-l':''\)\+\(n>28\?' oy-big-xl':''\);\};/);
+  assert.match(css, /\.oy-big\.oy-big-xl\{font-size:clamp\(34px,/);
   assert.match(css, /\.oy-big\.oy-wrap\{line-height:1;/);
   /* Image : légendes « Sport de l’année » et « Spot de l’année », crédit en bas à droite de la photo, site en pied. */
   assert.match(js, /legend\(tr\('Sport de l’année'\),L,w\)/); assert.match(js, /legend\(tr\('Spot de l’année'\),spotX,/);
@@ -352,8 +376,15 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
      l’eau) dans le tiers droit, le crédit en bas à gauche de la photo (loin de Poulpy), l’adresse alignée à gauche. */
   assert.match(js, /col=\(W-2\*L\)\/3,X=k=>L\+k\*col,spotX=X\(sport\?1:0\)/);
   assert.match(js, /const busiest=S=>S\.total>=M\.MIN_SESSIONS&&S\.bestMonth!==null&&!S\.bestShared\?\{cap:tr\('Mois le plus actif'\)/);
-  assert.match(js, /c\.textAlign='left'[^\n]*const line=fit\(c,credit,W-L-340-60\);c\.fillText\(line,L,TOP-22\)/);
-  assert.match(js, /c\.fillText\(SITE,L,H-40\)/); assert.doesNotMatch(js, /textAlign='center'/);
+  /* Jury n° 6 : le crédit court (auteur · licence, sans « from Paris ») en pied, sur la feuille, jamais sur le sujet ; marge
+     basse de 72 px ; les chiffres en jaune sur un bandeau pétrole ; le pays entre parenthèses s’efface avant la troisième
+     mention ; le calendrier à la hauteur du repère de lieu. */
+  assert.match(js, /c\.fillText\(SITE,L,H-72\)/); assert.match(js, /const line=fit\(c,credit,W-2\*L-siteW-48\);c\.fillText\(line,W-L,H-72\)/);
+  assert.doesNotMatch(js, /TOP-22|H-40/); assert.doesNotMatch(js, /textAlign='center'/);
+  assert.match(js, /replace\(\/\\s\+from\\s\+\.\+\$\/i,''\)/);
+  assert.match(js, /c\.fillStyle=deep;sheet\(c,L-36,TOP\+412,W-2\*L\+72,196,28\);/); assert.match(js, /c\.fillStyle=acc;c\.font=font\(800,120,IMPACT\);c\.fillText\(nb\(n\),x,TOP\+526\)/);
+  assert.match(js, /tryFit\(spot,w,2\)\|\|tryFit\(short,w,3\)/);
+  assert.match(js, /sheet\(c,x\+4,VAL-29,36,34,7\)/);
   assert.match(js, /const alt=posterAlt\(S,thirdX!==null\)/, 'le texte de remplacement dit ce que l’image montre, ni plus ni moins');
   /* Les boutons ronds : au clavier seulement (le focus donné par autofocus ne les fait pas apparaître au doigt). */
   assert.match(css, /\.oy-kbd \.oy-prev:focus-visible,\.oy-kbd \.oy-next:focus-visible\{opacity:1/);
@@ -411,7 +442,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Jury n° 5 : à l’ouverture, le voile est opaque d’emblée (le dialogue ne passe plus en fondu) ; la photo de la bannière grandit
      jusqu’à la couverture, transform seulement, l’image contre-déformée (jamais étirée) ; la feuille monte du bas. */
   assert.doesNotMatch(css, /\.oy\.opening\{animation/);
-  assert.match(css, /\.oy\.opening \.oy-card\.on>\.oy-body\{animation:oy-rise /); assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,100%,0\)\}/);
+  assert.match(css, /\.oy\.opening \.oy-card\.on>\.oy-body\{animation:oy-rise /);
   assert.match(js, /const from=!still\(\)&&at<=0\?launch\(R\):null;/); assert.match(js, /outer\.push\(\{offset:t,transform:`translate\(/); assert.match(js, /inner\.push\(\{offset:t,transform:`translate\(/);
   assert.match(js, /im\.dataset\.id!==R\.back\.cover\)return null;/, 'seulement si la bannière montre bien la photo de la couverture');
   assert.match(css, /@media \(min-width:760px\)\{[^]*\.oy\{background:color-mix\(in srgb,var\(--t-deep\) 94%,transparent\)\}/, 'grand écran : la page ne se lit plus derrière la carte');
@@ -444,7 +475,28 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(css, /\.oy-mosaic\.oy-n2\{grid-template-rows:minmax\(0,1fr\)\}/);
   assert.match(css, /\.oy-c-numbers:has\(\.oy-solo\) \.oy-bg\{display:none\}/); assert.match(css, /\.oy-c-numbers \.oy-body\.oy-solo\{flex:1 1 auto;max-height:none;margin-top:0;justify-content:center;/);
   /* Voyages sans grande photo : chaque voyage devient une tuile photo qui remplit la carte depuis le haut (pas de bloc centré sur un vide). */
-  assert.match(css, /\.oy-c-trips \.oy-flat ul\{flex:1 1 0;/); assert.match(css, /\.oy-c-trips \.oy-flat li\{flex:1 1 0;min-height:76px;display:flex\}/);
+  assert.match(css, /\.oy-c-trips \.oy-flat ul\{flex:1 1 0;/); assert.match(css, /\.oy-c-trips \.oy-flat li\{position:relative;flex:1 1 0;min-height:76px;display:flex;/);
+  /* Jury n° 6 : sur une tuile (voyage, favori), la photo fait avancer le bilan ; seule la bande du nom, avec sa flèche, est un
+     bouton (52 px de haut au moins). Les favoris sur deux lignes, sans « · » ; un nom trop long coupé au mot, sans espace avant « … ». */
+  assert.match(js, /return flat\?`<li class="oy-in">\$\{pic\}<button type="button" data-oy="trip"/);
+  assert.match(js, /`<div class="oy-tile">\$\{[^`]*`<img [^`]*`:''\}<button type="button" data-oy="spot"/);
+  assert.match(css, /\.oy-tiles button\{[^}]*min-height:52px/); assert.match(css, /\.oy-c-trips \.oy-flat ul li button\{[^}]*min-height:52px/);
+  assert.match(css, /\.oy-tiles small>span\{display:block;/); assert.doesNotMatch(js, /join\('\\u00a0· '\)\)\}<\/small>/);
+  assert.match(js, /b\.textContent=w\.join\(' '\)\.replace\(\/\[\\s,;:·–—-\]\+\$\/,''\)\+'…'/);
+  /* Petit téléphone : le titre des voyages en tuiles ne saute pas ; les dates du spot en texte simple ; dates à la britannique. */
+  assert.match(css, /\.oy-c-share \.oy-body,\.oy-c-trips \.oy-body\.oy-flat\{padding-top:calc\(env\(safe-area-inset-top,0px\) \+ 66px\)\}/);
+  assert.match(js, /per=Math\.ceil\(days\.length\/Math\.ceil\(days\.length\/3\)\)/); assert.match(js, /\.join\(' · '\)\}\$\{k===rows\.length-1&&more>0\?` <span class="oy-more">/);
+  assert.doesNotMatch(css, /\.oy-days>span\{padding/);
+  assert.match(js, /const dates=\(\)=>\/\^en\\b\/i\.test\(locale\(\)\)\?'en-GB':locale\(\);/);
+  /* Titre du spot : sans le pays déjà dit dessous, traits d’union insécables. */
+  assert.match(js, /name=glue\(bare\(p\.name,p\.country\)\)/);
+  /* Mouvement : la feuille monte de 35 % au rythme de la photo ; Poulpy opaque dès le premier quart ; la barre et la croix
+     changent de couleur d’un coup au milieu du glissement ; la carte d’avant reste dessous tant que la quittée arrive. */
+  assert.match(css, /@keyframes oy-rise\{from\{transform:translate3d\(0,35%,0\)\}/); assert.match(css, /\.oy\.opening \.oy-card\.on>\.oy-body\{animation:oy-rise \.35s cubic-bezier\(\.33,1,\.68,1\) both\}/);
+  assert.match(css, /@keyframes oy-perch\{0%\{opacity:0;transform:translate3d\(0,12px,0\)\}25%\{opacity:1\}/); assert.match(css, /\.oy-card\.on \.oy-poulpy\{animation:oy-perch /);
+  assert.match(css, /\.oy-close\{[^}]*transition:background-color 0s \.21s,color 0s \.21s\}/); assert.doesNotMatch(css, /background-color \.3s/);
+  assert.match(css, /\.oy-card\.oy-hold\{visibility:visible;z-index:0\}/); assert.match(js, /keep=moving&&open&&!on&&!isOld&&\(c\.classList\.contains\('was'\)\|\|c\.classList\.contains\('oy-hold'\)\)/);
+  assert.match(css, /\.oy-c-numbers \.oy-bg\{max-height:54%\}/); assert.match(css, /\.oy-c-numbers \.oy-bg\+\.oy-body\{flex:1 0 auto;justify-content:center\}/);
   assert.doesNotMatch(css, /\.oy-flat\{justify-content:center\}|oy-body\.oy-flat\{justify-content:center\}/);
   assert.match(js, /\(flat\?`<img src="\$\{esc\(photo\(thumb\(t\),960\)\)\}"\$\{srcset\(thumb\(t\)\)\}/, 'tuile en grand : la photo en grand');
   /* Chiffres : la largeur du nombre final est réservée d’avance. */
