@@ -482,6 +482,8 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /`<div class="oy-tile">\$\{[^`]*`<img [^`]*`:''\}<button type="button" data-oy="spot"/);
   assert.match(css, /\.oy-tiles button\{[^}]*min-height:52px/); assert.match(css, /\.oy-c-trips \.oy-flat ul li button\{[^}]*min-height:52px/);
   assert.match(css, /\.oy-tiles small>span\{display:block;/); assert.doesNotMatch(js, /join\('\\u00a0· '\)\)\}<\/small>/);
+  // La flèche à droite du nom, les deux lignes du dessous sur toute la largeur (« Surfing in January » entier en demi-tuile).
+  assert.match(css, /\.oy-tiles button>span\{display:contents\}/); assert.match(css, /\.oy-tiles small\{grid-area:2\/1\/3\/3;/);
   assert.match(js, /b\.textContent=w\.join\(' '\)\.replace\(\/\[\\s,;:·–—-\]\+\$\/,''\)\+'…'/);
   /* Petit téléphone : le titre des voyages en tuiles ne saute pas ; les dates du spot en texte simple ; dates à la britannique. */
   assert.match(css, /\.oy-c-share \.oy-body,\.oy-c-trips \.oy-body\.oy-flat\{padding-top:calc\(env\(safe-area-inset-top,0px\) \+ 66px\)\}/);
@@ -496,7 +498,8 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(css, /@keyframes oy-perch\{0%\{opacity:0;transform:translate3d\(0,12px,0\)\}25%\{opacity:1\}/); assert.match(css, /\.oy-card\.on \.oy-poulpy\{animation:oy-perch /);
   assert.match(css, /\.oy-close\{[^}]*transition:background-color 0s \.21s,color 0s \.21s\}/); assert.doesNotMatch(css, /background-color \.3s/);
   assert.match(css, /\.oy-card\.oy-hold\{visibility:visible;z-index:0\}/); assert.match(js, /keep=moving&&open&&!on&&!isOld&&\(c\.classList\.contains\('was'\)\|\|c\.classList\.contains\('oy-hold'\)\)/);
-  assert.match(css, /\.oy-c-numbers \.oy-bg\{max-height:54%\}/); assert.match(css, /\.oy-c-numbers \.oy-bg\+\.oy-body\{flex:1 0 auto;justify-content:center\}/);
+  assert.match(css, /\.oy-c-numbers \.oy-bg\{max-height:54%\}/); assert.match(css, /\.oy-c-numbers \.oy-bg\+\.oy-body:not\(\.oy-solo\)\{flex:1 0 auto;justify-content:center\}/);
+  assert.doesNotMatch(css, /\.oy-bg\+\.oy-body[ >{]/, 'les règles de la photo seule ne touchent pas les chiffres sans photo (solo)');
   assert.doesNotMatch(css, /\.oy-flat\{justify-content:center\}|oy-body\.oy-flat\{justify-content:center\}/);
   assert.match(js, /\(flat\?`<img src="\$\{esc\(photo\(thumb\(t\),960\)\)\}"\$\{srcset\(thumb\(t\)\)\}/, 'tuile en grand : la photo en grand');
   /* Chiffres : la largeur du nombre final est réservée d’avance. */

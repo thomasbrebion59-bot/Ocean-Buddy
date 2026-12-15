@@ -103,9 +103,9 @@ html.oy-open{overflow:hidden}
 /* Une photo seule : la moitié de la carte au plus (dérive comprise, elle reste nette) ; les chiffres prennent le reste,
    groupés au milieu (pas de trou entre eux et la ligne du bas). */
 .oy-c-numbers .oy-bg{max-height:54%}
-.oy-c-numbers .oy-bg+.oy-body{flex:1 0 auto;justify-content:center}
-.oy-c-numbers .oy-bg+.oy-body>:last-child{margin-top:0}
-.oy-c-numbers .oy-bg+.oy-body .oy-figs b{font-size:clamp(80px,12.6vh,112px)}.oy-c-numbers .oy-bg+.oy-body .oy-figs-s b{font-size:clamp(60px,9.4vh,82px)}
+.oy-c-numbers .oy-bg+.oy-body:not(.oy-solo){flex:1 0 auto;justify-content:center}
+.oy-c-numbers .oy-bg+.oy-body:not(.oy-solo)>:last-child{margin-top:0}
+.oy-c-numbers .oy-bg+.oy-body:not(.oy-solo) .oy-figs b{font-size:clamp(80px,12.6vh,112px)}.oy-c-numbers .oy-bg+.oy-body:not(.oy-solo) .oy-figs-s b{font-size:clamp(60px,9.4vh,82px)}
 .oy-c-numbers .oy-eyebrow{color:var(--t-on-main)}
 /* Aucune photo dans tout le carnet : pas de trou, les chiffres prennent la carte, au milieu, sur le fond pétrole. */
 .oy-c-numbers:has(.oy-solo) .oy-bg{display:none}
@@ -258,11 +258,14 @@ button.oy-where{cursor:pointer;min-height:48px}
 .oy-tile{position:relative;display:flex;align-items:flex-end;min-width:0;min-height:0;border-radius:18px;overflow:hidden;background:var(--t-main)}
 .oy .oy-tiles img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .oy-tile::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--t-scrim) 82%,transparent),color-mix(in srgb,var(--t-scrim) 52%,transparent) 84px,transparent 140px);pointer-events:none}
-.oy-tiles button{position:relative;z-index:1;display:flex;align-items:center;flex:1;min-width:0;min-height:52px;padding:0;border:0;background:none;color:var(--t-on-main);text-align:left;cursor:pointer}
-.oy-tiles button>span{min-width:0;flex:1;padding:12px 4px 12px 14px}
-.oy-tiles b{display:block;font:800 17px/1.15 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* La flèche se range à droite du nom ; les deux lignes du dessous prennent toute la largeur de la tuile
+   (« Surfing in January » tient dans une demi-tuile de 375 px au lieu d’être coupé). */
+.oy-tiles button{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;flex:1;min-width:0;min-height:52px;padding:12px 10px 12px 14px;border:0;background:none;color:var(--t-on-main);text-align:left;cursor:pointer}
+.oy-tiles button>span{display:contents}
+.oy-tiles b{grid-area:1/1;display:block;min-width:0;font:800 17px/1.15 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oy-tiles button>svg{grid-area:1/2;width:16px;height:16px;padding:7px;margin:-4px 0}
 /* « Surf en janvier », puis « Maroc » : deux lignes, sans séparateur (jamais un « · » seul en bout de ligne). */
-.oy-tiles small{display:block;margin-top:3px;font:600 13px/1.3 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
+.oy-tiles small{grid-area:2/1/3/3;display:block;min-width:0;margin-top:3px;font:600 13px/1.3 var(--body);color:color-mix(in srgb,var(--t-on-main) 88%,transparent)}
 .oy-tiles small>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oy-c-next .oy-more-link{color:var(--t-on-main);margin-top:8px}
 .oy-c-next .oy-body>.oy-tiles:last-child{margin-top:0}
