@@ -1,4 +1,4 @@
-# Reprise du projet Ocean Buddy (état au 12 décembre 2026)
+# Reprise du projet Ocean Buddy (état au 15 décembre 2026)
 
 Cette fiche sert à quiconque reprend le travail (personne ou assistant). Elle ne contient que des informations
 techniques : rien de privé, aucun identifiant. Le dépôt est public.
@@ -248,6 +248,22 @@ carnet des 873 spots, soit 2,8 Mo de JavaScript (0,8 Mo compressé) pour n'en li
   du dessin de la fiche (`openSpot`, environ 0,3 s à cette vitesse), pas des données, qui ne coûtaient que 20 ms.
 - Ce que cela change hors connexion sur le site : avant, une fiche ouverte mettait en cache les données de tous les
   spots ; maintenant, seulement celles des pays déjà ouverts. L'app iPhone embarque tous les lots.
+
+## État en ligne au 15 décembre au soir
+
+- `main` = `motion-plus` = b80564bc, en ligne partout : site (Cloudflare Pages, https://oceanbuddy.app/ et
+  https://ocean-buddy.pages.dev/), GitHub Pages, et mise à jour à distance 202612151500 pour les apps ≥ 1.4.0
+  (`app-update/latest.json` identique aux trois adresses). 981 spots.
+- Contenu : « Très bon » remplace « Top » partout (app et pages publiques) ; carte « Quand partir » des voyages
+  corrigée (phrases vides, pluriel, contraste, mois en deux rangées sur téléphone) ; photos remplacées (Cable Beach,
+  Hamata, Isla Blanca…) ; côté app des contenus des membres et des questions, **fermé** (interrupteurs à "0").
+- Avant la mise en ligne : revue du code par 5 relecteurs et 5 contradicteurs (17 défauts confirmés, aucun grave,
+  tous corrigés et contre-vérifiés) ; `npm test` 2340 tests sans échec ; `check:boot` 5/5 ; contrôle SEO ; vérifié à
+  l'écran.
+- Le Worker `ob-api` (lots a à d des contributions, branche `contributions`) n'est **pas** déployé : c'est une décision
+  du fondateur. L'app étant en ligne, le serveur peut maintenant la suivre (exporter D1 avant la migration 0009).
+- En cours, hors ligne : bilan « Ton année d'océan » (branche `annee-ocean`) et maquettes « l'humain au centre » et
+  « questions à ceux qui y étaient », jugés par trois critiques jusqu'à 9,8 avant d'être codés.
 
 ## État en ligne au 14 décembre au soir
 
