@@ -17909,16 +17909,22 @@
     "waterType": "sea",
     "editorialStatus": "reviewed",
     "photo": {
-      "author": "Travel & Shit",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Cable_Beach%2C_Broome%2C_Western_Australia_%287070613571%29.jpg/1920px-Cable_Beach%2C_Broome%2C_Western_Australia_%287070613571%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "file": "Cable Beach, Broome, Western Australia (7070613571).jpg",
-      "height": 1200,
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Cable_Beach,_Broome,_Western_Australia_(7070613571).jpg",
-      "src": "assets/spots/cablebeach-cover.webp",
+      "file": "Broome Cable Beach - panoramio.jpg",
+      "src": "assets/spots/cablebeach.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Broome_Cable_Beach_-_panoramio.jpg",
+      "author": "Korkut Tas",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Broome_Cable_Beach_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
       "thumb": "assets/spots/thumbs/cablebeach.webp",
-      "width": 1600
+      "hd": {
+        "src": "assets/spots/hd/cablebeach.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Broome_Cable_Beach_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
     },
     "country": "Australie",
     "carnet": {
@@ -17926,7 +17932,8 @@
       "dangers": [],
       "status": "non vérifié",
       "from": "spot-guides.respect"
-    }
+    },
+    "photoContext": "Cable Beach à Broome : sable blanc, rochers rouges et mer turquoise"
   },
   {
     "id": "herveybay",
@@ -61993,7 +62000,25 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Isla Blanca nahe Cancún (40877026953).jpg",
+      "src": "assets/spots/islablanca.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Isla_Blanca_nahe_Canc%C3%BAn_(40877026953).jpg",
+      "author": "Stefan Joerger",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Isla_Blanca_nahe_Canc%C3%BAn_%2840877026953%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/islablanca.webp",
+      "hd": {
+        "src": "assets/spots/hd/islablanca.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Isla_Blanca_nahe_Canc%C3%BAn_%2840877026953%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
+    },
+    "photoContext": "Sable blanc et végétation d’Isla Blanca, au nord de Cancún"
   },
   {
     "id": "elcuyo",
@@ -63171,7 +63196,25 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-12",
     "catalogNew": true,
-    "photo": null
+    "photo": {
+      "file": "Hamata port (66256).jpg",
+      "src": "assets/spots/hamata.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Hamata_port_(66256).jpg",
+      "author": "Accurimbono",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Hamata_port_%2866256%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/hamata.webp",
+      "hd": {
+        "src": "assets/spots/hd/hamata.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Hamata_port_%2866256%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
+    },
+    "photoContext": "La plage de Hamata au petit matin, au bord de la mer Rouge"
   },
   {
     "id": "steannemarine",
