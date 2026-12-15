@@ -21,7 +21,9 @@
   const T=s=>window.obT?obT(s):s;
   /* Date courte pour l’écran (« 14 déc. 2026 »), dans la langue de l’app. */
   const jour=(v,l)=>new Intl.DateTimeFormat(l,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T12:00:00Z'));
-  const o=x=>({traduire:T,lang:window.OB_I18N?.lang||document.documentElement.lang||'fr',jour,...x});
+  /* profilLu : la dernière lecture du profil retenue (voir plus bas), déclarée ici parce que o() la lit. */
+  let profilLu=null;
+  const o=x=>({traduire:T,lang:window.OB_I18N?.lang||document.documentElement.lang||'fr',jour,ageRelation:profilLu?.ageRelation,...x});
   const L=k=>M.libelle(k,o());
   const reduced=()=>document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   const dire=m=>{try{if(m&&typeof toast==='function')toast(m);}catch(_){}};
@@ -330,7 +332,7 @@
   /* ---------- « Ton profil public » (profil-model.js) ----------
      Une seule question au serveur par visite (gardée en mémoire), sauf panne passagère ; relue après un refus du serveur. */
   /* profilLu : la dernière lecture retenue, pour savoir sans attendre si la personne peut signer (ouvrirFormulaire). */
-  let profilP=null,profilDemande=false,profilLu=null;
+  let profilP=null,profilDemande=false;
   function lireProfil(force){
     if(!P)return Promise.resolve({etat:'ferme'});
     if(profilP&&!force)return profilP;

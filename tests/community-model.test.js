@@ -117,3 +117,9 @@ test('point 3, erreurs communes à toutes les écritures (GENS-CONTRAT.md § 3.1
   assert.equal(C.issue(403,{error:'profil_requis'}).message,'Crée ton profil public pour continuer (15 ans ou plus).');
   for(const [,M] of MODELES)for(const s of M.textes())assert.ok(!/majeur|membres vérifiés/i.test(s),s);
 });
+
+test('relecture : le message « Réservé aux membres… » suit le seuil donné par le serveur, jamais sous 18 ans',()=>{
+  assert.equal(C.issue(403,{error:'age_18_requis'},{ageRelation:21}).message,'Réservé aux membres qui ont confirmé avoir 21 ans ou plus.');
+  assert.equal(C.issue(403,{error:'age_18_requis'},{ageRelation:16}).message,'Réservé aux membres qui ont confirmé avoir 18 ans ou plus.');
+  assert.equal(C.issue(403,{error:'age_18_requis'},{ageRelation:'21'}).message,'Réservé aux membres qui ont confirmé avoir 18 ans ou plus.');
+});

@@ -271,3 +271,10 @@ test('point 3, erreurs du contrat : un message humain en français simple, sans 
     assert.equal(t.raison,r,r);assert.equal(t.etat,'texte');assert.ok(t.message.length>10&&!/_/.test(t.message),r);
   }
 });
+
+test('relecture : le script d’essai local envoie la langue avec chacun de ses apports (le serveur la rend obligatoire)',()=>{
+  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','scripts','apports-essai.mjs'),'utf8');
+  const envois=src.split('\n').filter(l=>/'POST', '\/api\/v1\/apports'/.test(l));
+  assert.ok(envois.length>=3,'les envois du script sont trouvés');
+  for(const l of envois)assert.match(l,/langue: 'fr'/,l.trim());
+});

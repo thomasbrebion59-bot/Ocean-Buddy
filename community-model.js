@@ -121,7 +121,9 @@
     const code=isObj(body)&&typeof body.error==='string'&&body.error.length<=40?body.error:null;
     /* Jamais une propriété héritée (« constructor », « toString »…) : seulement un texte posé dans la table. */
     const de=(t,c)=>typeof c==='string'&&Object.hasOwn(t,c)&&typeof t[c]==='string'?t[c]:null;
-    const msg=c=>tr(de(msgs,c)||de(COMMUNS,c)||COMMUNS.erreur,AGE_RELATION);
+    /* {0} : seuil d'âge de la mise en relation, celui que le serveur a donné (o.ageRelation), jamais sous 18. */
+    const ageRel=Math.max(AGE_RELATION,Number.isInteger(o.ageRelation)&&o.ageRelation<100?o.ageRelation:0);
+    const msg=c=>tr(de(msgs,c)||de(COMMUNS,c)||COMMUNS.erreur,ageRel);
     const out=(etat,c,extra)=>({ok:false,etat,code:c,message:msg(c),...extra});
     if(status>=200&&status<300)return {ok:true,etat:'ok',code:null,message:null};
     if(!Number.isInteger(status)||status===0||status===408||(status>=500&&status!==503))return out('reseau','reseau');
