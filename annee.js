@@ -21,20 +21,28 @@
   const srcset=id=>id&&typeof spotPhotoSrcset==='function'?spotPhotoSrcset(id):'';
   const spotOf=id=>typeof SPOTS!=='undefined'?SPOTS.find(s=>s.id===id)||null:null;
   const still=()=>document.body.classList.contains('reduce-motion')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* Souris ou pavé tactile : on clique, on ne touche pas. */
+  const fine=()=>!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);
   const day=ts=>new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short'}).format(new Date(ts));
   const sessionsTxt=n=>tr(n>1?'{0} sessions':'{0} session',nb(n));
   const range=(a,b)=>{const f=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short',timeZone:'UTC'}),x=new Date(a+'T12:00:00Z'),y=new Date(b+'T12:00:00Z');try{return f.formatRange(x,y);}catch(_){return f.format(x)+' – '+f.format(y);}};
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+  const SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>';
+  /* L’appareil sait-il envoyer un fichier par la feuille de partage ? Sinon le bouton dit ce qu’il fait : il enregistre l’image. */
+  const canFiles=()=>{try{const Cap=window.Capacitor;if(Cap?.isNativePlatform?.()&&Cap.Plugins?.Share&&Cap.Plugins?.Filesystem)return true;return typeof File==='function'&&!!navigator.share&&!!navigator.canShare?.({files:[new File([''],'x.jpg',{type:'image/jpeg'})]});}catch(_){return false;}};
 
   const BRAND='Ocean Buddy',SITE='oceanbuddy.app';
   /* La photo d’un spot avec son crédit (auteur, licence) et sa taille : même choix que le reste de l’app. */
   const meta=id=>{try{return (id&&(window.OceanPhotos?.lead?.(id,typeof activeSport!=='undefined'?activeSport:undefined)||window.SPOT_PHOTOS?.[id]||spotOf(id)?.photo))||null;}catch(_){return null;}};
   const pixels=id=>{const p=meta(id);return p&&p.src?((+p.width||0)*(+p.height||0)||1):0;};
-  /* Le Poulpy de chaque sport : toujours le même personnage adulte que la couverture et l’image (casquette, sans cheveux).
-     La pose « surfeur » en est un autre (mèche blonde, plus jeune) : le surf prend la pose neutre du voyageur. */
-  const POSE=id=>/plongee|snorkeling/.test(id)?'plongeur':/paddle|kayak/.test(id)?'paddle':/kitesurf|windsurf/.test(id)?'kitesurfeur':'voyageur';
+  /* Le sport de l’année se dit par son picto, en grand : posé sur un disque crème (le jaune des planches et des voiles
+     se perdrait sur le jaune de la carte), entouré de deux ondes. Poulpy reste sur la couverture et l’image. */
+  const medal=id=>`<div class="oy-medal" aria-hidden="true"><i></i><i></i><img src="assets/pictos/sports/${esc(id)}.webp" alt="" width="256" height="256" decoding="async"></div>`;
+  /* Grand titre : un nom long (au-delà de 16 signes) prend un corps plus petit ; s’il passe à la ligne, l’interlignage
+     s’ouvre (fitTitles, à l’ouverture) pour que les accents ne touchent pas la ligne du dessus. */
+  const big=t=>'oy-big'+(String(t).length>16?' oy-big-l':'');
   const poulpy=(pose,cls)=>`<img class="${cls}" src="assets/poulpy/adulte/${pose}-320.webp" srcset="assets/poulpy/adulte/${pose}-320.webp 1x, assets/poulpy/adulte/${pose}-640.webp 2x" alt="" width="320" height="320" decoding="async">`;
 
   function read(now=Date.now()){
@@ -70,21 +78,23 @@
       <p class="oy-year oy-in" translate="no">${S.year}</p>
       <h2 class="oy-title oy-in">${esc(tr('Ton année d’océan'))}</h2>
       <p class="oy-lead oy-in">${esc(S.total>1?tr('{0} sessions notées en {1}. Voici ce qu’elles racontent.',nb(S.total),S.year):S.total===1?tr('Une session notée en {0}, et tes voyages de l’année.',S.year):tr('Tes voyages de l’année, en quelques cartes.'))}</p>
-      <p class="oy-hint oy-in">${esc(tr('Touche pour continuer'))}${ARROW}</p></div>`,
+      <p class="oy-hint oy-in">${esc(tr(fine()?'Continuer':'Touche pour continuer'))}${ARROW}</p></div>`,
     numbers:(S,back)=>{
       const tiles=(back.mosaic||[]).slice(0,6),mosaic=tiles.length>=3,cells=CELLS(S),long=cells.some(([v])=>String(v).length>2);
       return `${mosaic?`<div class="oy-mosaic oy-n${tiles.length}" aria-hidden="true">${tiles.map((id,i)=>`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) ${tiles.length%2&&!i?100:50}vw, ${tiles.length%2&&!i?430:215}px" alt="" decoding="async">`).join('')}</div>`:bg(back.numbers)}<div class="oy-body">
-      <p class="oy-eyebrow oy-in">${esc(tr('Ton carnet {0}',S.year))}</p>
+      <h2 class="oy-eyebrow oy-in">${esc(tr('Ton carnet {0}',S.year))}</h2>
       <ul class="oy-figs${long?' oy-figs-s':''}">${cells.map(([n,l])=>fig(n,l)).join('')}</ul>
       <p class="oy-foot oy-parts oy-in">${[S.countries.slice(0,S.countries.length>4?3:4).map(c=>tr(c)).join(', ')+(S.countries.length>4?' +'+(S.countries.length-3):''),tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join(' · ')}</p>
       ${S.undated?`<p class="oy-foot oy-note oy-in">${esc(tr(S.undated>1?'{0} sessions plus anciennes, notées sans date complète, ne sont pas comptées.':'{0} session plus ancienne, notée sans date complète, n’est pas comptée.',nb(S.undated)))}</p>`:''}</div>`;},
     sport:S=>{
-      const top=S.sports[0],shown=S.sports.slice(0,3),rest=S.total-shown.reduce((n,x)=>n+x.count,0),all=S.sports.length===1&&S.sportTotal===S.total,tie=S.sportTies.length>0;
-      const rows=[...shown.map((x,i)=>({cls:'oy-s'+i,name:sportName(x.id),count:x.count})),...(rest>0?[{cls:'oy-s3',name:tr(S.sports.length>3?'Autres':'Sans sport noté'),count:rest}]:[])];
+      const top=S.sports[0],shown=S.sports.slice(0,3),all=S.sports.length===1&&S.sportTotal===S.total,tie=S.sportTies.length>0;
+      /* Les sports au-delà du troisième, et les sessions notées sans sport : deux lignes, jamais un « Autres » qui mélange. */
+      const more=S.sportTotal-shown.reduce((n,x)=>n+x.count,0),none=S.total-S.sportTotal;
+      const rows=[...shown.map((x,i)=>({cls:'oy-s'+i,name:sportName(x.id),count:x.count})),...(more>0?[{cls:'oy-s3',name:tr('Autres sports'),count:more}]:[]),...(none>0?[{cls:'oy-s4',name:tr('Sans sport noté'),count:none}]:[])];
       return `${PLAIN}<div class="oy-body">
-      ${poulpy(POSE(top.id),'oy-hero')}
+      ${medal(top.id)}
       <p class="oy-eyebrow oy-in">${esc(tr(tie?'Un de tes sports de l’année':'Ton sport de l’année'))}</p>
-      <h2 class="oy-big oy-in">${esc(sportName(top.id))}</h2>
+      <h2 class="${big(sportName(top.id))} oy-in">${esc(sportName(top.id))}</h2>
       <p class="oy-lead oy-in">${esc(all?tr('Toutes tes sessions de l’année.'):tie?tr('{0} sur {1}, à égalité avec {2}.',sessionsTxt(top.count),nb(S.total),S.sportTies.map(sportName).join(', ')):tr('{0} sur {1}',sessionsTxt(top.count),nb(S.total)))}</p>
       ${rows.length>1?`<div class="oy-split oy-in" aria-hidden="true">${rows.map(x=>`<i class="${x.cls}" style="flex:${x.count}"></i>`).join('')}</div>
       <ul class="oy-legend oy-in">${rows.map(x=>`<li><i class="${x.cls}"></i><span>${esc(x.name)}</span><b translate="no">${nb(x.count)}</b></li>`).join('')}</ul>`:''}</div>`;},
@@ -95,54 +105,62 @@
       const named=S.spotTies.slice(0,3).join(', '),others=S.spotTies.length-3;
       return `${bg(back.spot)}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr(tie?'Un de tes spots de l’année':'Ton spot de l’année'))}</p>
-      <h2 class="oy-big oy-in" translate="no">${esc(p.name)}</h2>
+      <h2 class="${big(p.name)} oy-in" translate="no">${esc(p.name)}</h2>
       <p class="oy-lead oy-in">${esc([p.country?tr(p.country):'',sessionsTxt(p.count)].filter(Boolean).join(' · '))}</p>
       <div class="oy-dots oy-in" role="img" aria-label="${esc(tr('Tes sessions ici, mois par mois')+' : '+spokenMonths(p.months))}">${p.months.map((n,m)=>`<span class="${n?'on':''}"><i translate="no">${n||''}</i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
       <p class="oy-days oy-in" style="--c:${cols}">${days.map(t=>`<span translate="no">${esc(day(t))}</span>`).join('')}${more>0?`<span class="oy-more"><span aria-hidden="true" translate="no">+${more}</span><span class="oy-sr">${esc(tr(more>1?'et {0} autres sessions':'et {0} autre session',more))}</span></span>`:''}</p>
       ${tie?`<p class="oy-foot oy-tie oy-in">${esc(others>0?tr(others>1?'À égalité avec {0} et {1} autres.':'À égalité avec {0} et {1} autre.',named,others):tr('À égalité avec {0}.',named))}</p>`:''}
       ${p.id?`<button type="button" class="oy-link oy-in" data-oy="spot" data-id="${esc(p.id)}">${esc(tr('Revoir la fiche'))}${ARROW}</button>`:''}</div>`;},
-    month:S=>{
+    month:(S,back)=>{
       const max=S.bestCount,where=S.monthSpot;
-      /* Le spot du mois ouvre sa fiche (flèche, comme les favoris) ; un spot hors catalogue reste une simple mention. */
-      const inner=where?`${photo(where.id,480)?`<img src="${esc(photo(where.id,480))}" alt="" loading="lazy" decoding="async">`:''}<span>${esc(tr('Le plus souvent : {0}',where.name))}</span>`:'';
+      /* Le spot du mois ouvre sa fiche (flèche, comme les favoris) ; un spot hors catalogue reste une simple mention.
+         Sa vignette seulement si la carte d’à côté ne montre pas déjà cette photo (back.month, annee-model.js). */
+      const inner=where?`${back.month&&photo(back.month,480)?`<img src="${esc(photo(back.month,480))}" alt="" loading="lazy" decoding="async">`:''}<span>${esc(tr('Le plus souvent : {0}',where.name))}</span>`:'';
       return `${PLAIN}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr('Ton mois le plus actif'))}</p>
-      <h2 class="oy-big oy-in">${esc(cap(monthName(S.bestMonth)))}</h2>
+      <h2 class="${big(monthName(S.bestMonth))} oy-in">${esc(cap(monthName(S.bestMonth)))}</h2>
       <p class="oy-lead oy-in">${esc(tr('{0} ce mois-là.',sessionsTxt(S.bestCount)))}</p>
       ${!where?'':where.id?`<button type="button" class="oy-where oy-in" data-oy="spot" data-id="${esc(where.id)}">${inner}${ARROW}</button>`:`<p class="oy-where oy-in">${inner}</p>`}
-      <div class="oy-months oy-in" role="img" aria-label="${esc(tr('Sessions par mois')+' : '+spokenMonths(S.months))}">${S.months.map((n,m)=>`<span class="${m===S.bestMonth?'best':n?'':'none'}" style="--d:${m}"><b translate="no">${n||''}</b><i style="--h:${n?Math.max(.1,n/max).toFixed(3):0}"></i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
+      <div class="oy-months" role="img" aria-label="${esc(tr('Sessions par mois')+' : '+spokenMonths(S.months))}">${S.months.map((n,m)=>`<span class="${m===S.bestMonth?'best':n?'':'none'}" style="--d:${m}"><b translate="no">${n||''}</b><i style="--h:${n?Math.max(.1,n/max).toFixed(3):0}"></i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
       <p class="oy-foot oy-in">${esc(S.activeMonths>1?tr('À l’eau {0} mois sur 12.',S.activeMonths):tr('À l’eau un mois sur 12.'))}</p></div>`;},
     trips:(S,back)=>{
-      const shown=S.trips.slice(0,3),more=S.trips.length-shown.length;
+      const shown=S.trips.slice(0,3),more=S.trips.length-shown.length,thumb=t=>back.thumbs?back.thumbs[t.id]:t.spotId;
+      const title=tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length));
+      /* La vignette d’un voyage est une de ses étapes, jamais la grande photo du haut (annee-model.js). */
       return `${bg(back.trips)}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr('Tes voyages'))}</p>
-      <h2 class="oy-big oy-in">${esc(tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)))}</h2>
-      <ul>${shown.map(t=>`<li class="oy-in"><button type="button" data-oy="trip" data-id="${esc(t.id)}">${photo(t.spotId,480)?`<img src="${esc(photo(t.spotId,480))}" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(t.name)}</b><small>${esc([range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button></li>`).join('')}</ul>
-      <p class="oy-foot oy-lines oy-in">${[more>0?tr(more>1?'et {0} autres voyages':'et {0} autre voyage',more):'',S.tripDays?tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays)):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</p></div>`;},
+      <h2 class="${big(title)} oy-in">${esc(title)}</h2>
+      <ul>${shown.map(t=>`<li class="oy-in"><button type="button" data-oy="trip" data-id="${esc(t.id)}">${photo(thumb(t),480)?`<img src="${esc(photo(thumb(t),480))}" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(t.name)}</b><small>${esc([range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button></li>`).join('')}</ul>
+      ${more>0?`<button type="button" class="oy-more-link oy-in" data-oy="alltrips">${esc(tr(more>1?'et {0} autres voyages':'et {0} autre voyage',more))}${ARROW}</button>`:''}
+      <p class="oy-foot oy-lines oy-in">${[S.tripDays?tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays)):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</p></div>`;},
     next:(S,back)=>{
-      const list=S.next.map(n=>({...n,spot:spotOf(n.id)})).filter(n=>n.spot),shown=list.slice(0,3),m=monthName(S.nextMonth);
-      return `${bg(back.next)}<div class="oy-body">
+      /* Pas la même forme que la carte des voyages, juste avant : fond pétrole, le mois en jaune, les favoris en tuiles photo
+         (dans l’ordre de back.next : une photo vue sur la carte d’à côté passe après). */
+      const order=back.next||S.next.map(n=>n.id),list=order.map(id=>S.next.find(n=>n.id===id)).filter(Boolean).map(n=>({...n,spot:spotOf(n.id)})).filter(n=>n.spot),shown=list.slice(0,3),m=monthName(S.nextMonth),rest=list.length-shown.length;
+      return `${PLAIN}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr('Et maintenant ?'))}</p>
-      <h2 class="oy-big oy-in">${esc(cap(m))}</h2>
+      <h2 class="${big(m)} oy-in">${esc(cap(m))}</h2>
       <p class="oy-lead oy-in">${esc(list.length>1?tr('En {0}, {1} de tes favoris sont dans leur meilleure période.',m,list.length):tr('En {0}, un de tes favoris est dans sa meilleure période.',m))}</p>
-      <div class="oy-nextlist">${shown.map(n=>`<button type="button" class="oy-in" data-oy="spot" data-id="${esc(n.id)}">${photo(n.id,480)?`<img src="${esc(photo(n.id,480))}" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(String(n.spot.name).split(' — ')[0])}</b><small>${esc([sportName(n.sport),n.spot.country?tr(n.spot.country):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button>`).join('')}</div>
-      ${list.length>shown.length?`<p class="oy-foot oy-rest oy-in">${esc(tr(list.length-shown.length>1?'et {0} autres favoris':'et {0} autre favori',list.length-shown.length))}</p>`:''}</div>`;},
+      <div class="oy-tiles oy-n${shown.length} oy-in">${shown.map(n=>`<button type="button" data-oy="spot" data-id="${esc(n.id)}">${photo(n.id,960)?`<img src="${esc(photo(n.id,960))}"${srcset(n.id)} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:''}<span><b translate="no">${esc(String(n.spot.name).split(' — ')[0])}</b><small>${esc([sportName(n.sport),n.spot.country?tr(n.spot.country):''].filter(Boolean).join(' · '))}</small></span>${ARROW}</button>`).join('')}</div>
+      ${rest>0?`<button type="button" class="oy-more-link oy-in" data-oy="favs">${esc(tr(rest>1?'et {0} autres favoris':'et {0} autre favori',rest))}${ARROW}</button>`:''}</div>`;},
     share:S=>{
-      const cells=CELLS(S);
+      const cells=CELLS(S),send=canFiles()?[SHARE,tr('Partager mon année')]:[SAVE,tr('Enregistrer l’image')];
+      /* L’aperçu s’ouvre en grand au toucher (le bouton transparent posé dessus) ; son texte de remplacement reste lu. */
       return `${PLAIN}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr('À garder'))}</p>
       <h2 class="oy-title oy-in">${esc(tr('Ton année en une image'))}</h2>
       <div class="oy-poster oy-in"><div class="oy-poster-wait"><p class="oy-poster-year" translate="no">${S.year}</p><p class="oy-poster-title">${esc(tr('Mon année d’océan'))}</p>
         <dl>${cells.map(([n,l])=>`<div><dt translate="no">${nb(n)}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl></div>
-        <img alt="${esc(posterAlt(S))}" width="1080" height="1350" decoding="async" hidden></div>
+        <img alt="${esc(posterAlt(S))}" width="1080" height="1350" decoding="async" hidden><button type="button" class="oy-zoom" data-oy="zoom" aria-label="${esc(tr('Voir l’image en grand'))}" disabled></button></div>
       <p class="oy-sharehint oy-in">${esc(tr('L’image contient seulement ce que tu vois ici.'))}</p>
-      <div class="oy-actions oy-in"><button type="button" class="oy-send" data-oy="share">${SHARE}${esc(tr('Partager mon année'))}</button><button type="button" class="oy-again" data-oy="again">${esc(tr('Recommencer'))}</button></div></div>`;}
+      <div class="oy-actions oy-in"><button type="button" class="oy-send" data-oy="share">${send[0]}${esc(send[1])}</button><button type="button" class="oy-again" data-oy="again">${esc(tr('Recommencer'))}</button></div></div>`;}
   };
 
   /* ---------- Entrée dans l’onglet Voyages ---------- */
   function entryHtml(now){
     const {W,S,list,back}=read(now);
     if(!W.open||!list.length)return '';
+    comeBack();
     const id=back.cover,line=[S.total?sessionsTxt(S.total):'',S.places.length>1?tr('{0} spots',nb(S.places.length)):'',S.trips.length?tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)):''].filter(Boolean).join(' · ');
     return `<button type="button" class="oy-entry" data-action="year" data-no-i18n translate="no">${photo(id,960)?`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:959px) 100vw, 640px" alt="" loading="lazy" decoding="async">`:''}
       <span class="oy-entry-tx"><small>${esc(tr('Ton année d’océan'))}</small><b>${S.year}</b><span>${esc(line)}</span></span>
@@ -151,9 +169,21 @@
 
   /* ---------- Le lecteur ---------- */
   let dlg=null,state=null;
-  /* Durée du glissement d’une carte (annee.css, oy-push) ; et la carte où l’on était à la dernière fermeture : rouvert dans
-     le quart d’heure (retour d’une fiche, d’un voyage), le bilan reprend là. En mémoire seulement, rien n’est écrit. */
-  const SLIDE=430,RESUME=15*60*1000;let left=null;
+  /* La carte où l’on était à la dernière fermeture : rouvert dans le quart d’heure, le bilan reprend là. En mémoire
+     seulement, rien n’est écrit. */
+  const RESUME=15*60*1000;let left=null;
+  /* Sortie vers une fiche, un voyage ou les favoris : au retour sur la liste des voyages (le Retour de la fiche, celui du
+     voyage ou « Mes voyages »), le bilan se rouvre seul sur la même carte. Toute autre navigation l’oublie. */
+  let away=null;
+  const navAt=()=>{try{const n=window.OceanNavigation?.index?.();return Number.isInteger(n)?n:null;}catch(_){return null;}};
+  const leave=kind=>{away={kind,idx:navAt(),at:Date.now()};};
+  function comeBack(){
+    if(!away)return;
+    const a=away,n=navAt();away=null;
+    /* Retour arrière : l’entrée d’avant la sortie. « Mes voyages » depuis le voyage : la liste est dessinée avant que
+       l’entrée suivante soit écrite (navigation.js), on est encore sur celle du voyage. */
+    if(Date.now()-a.at<RESUME&&(a.idx===null||n===a.idx||a.kind==='trip'&&n===a.idx+1))setTimeout(()=>{if(!dlg||!dlg.open)open();},0);
+  }
   /* Les chiffres comptent au moment où ils entrent (même décalage que leur apparition), jamais avant ; une seule boucle
      par chiffre, même si l’on quitte la carte et qu’on y revient aussitôt. Tout est posé en une seconde environ.
      Au retour en arrière (posed), la carte a déjà été vue : la valeur est écrite d’emblée. */
@@ -166,56 +196,164 @@
       el.textContent=nb(0);requestAnimationFrame(tick);
     });
   }
-  function show(i,dir=1){
+  /* Le nom de chaque carte est son surtitre (le titre sur la couverture) : c’est aussi là que va le focus. */
+  const head=c=>c.dataset.card==='cover'?c.querySelector('h2'):c.querySelector('.oy-eyebrow');
+  /* Où une carte se trouve à l’écran en ce moment (glissement en cours, doigt posé) : décalage en px, opacité. */
+  const pose=c=>{const cs=getComputedStyle(c);let x=0;try{if(cs.transform&&cs.transform!=='none')x=new DOMMatrixReadOnly(cs.transform).m41;}catch(_){}return {x:x+(parseFloat(cs.translate)||0),o:+cs.opacity||1};};
+  const DRAGGED=['--from','--wfrom','--wop','translate','opacity','animation-duration','transition'];
+  const clean=c=>DRAGGED.forEach(p=>c.style.removeProperty(p));
+  /* drag : la carte a été amenée au doigt ; elle finit son chemin avec la même courbe, dans le temps qui reste. */
+  function show(i,dir=1,drag){
     if(!state)return;
     const n=state.list.length;i=Math.max(0,Math.min(n-1,i));
     const cards=[...dlg.querySelectorAll('.oy-card')],bars=[...dlg.querySelectorAll('.oy-bars i')],same=i===state.i&&cards[i].classList.contains('on');
-    /* La carte qu’on quitte reste dessous le temps que la nouvelle glisse par-dessus, puis s’efface. */
-    const old=same?null:cards.find(c=>c.classList.contains('on')),first=state.i===-1;
-    /* Tapotage rapide : si la carte qu’on quitte était encore en train de glisser, elle est posée d’un coup, entière et
-       immobile (« snap »), et la suivante glisse par-dessus : jamais une carte qui repart de zéro. */
-    const t=performance.now(),busy=!same&&!first&&t-(state.t||0)<SLIDE;
-    if(!same)state.t=t;
+    /* La carte qu’on quitte reste dessous le temps que la nouvelle glisse par-dessus, recule et s’assombrit, puis s’efface. */
+    const old=same?null:cards.find(c=>c.classList.contains('on')),first=state.i===-1,moving=!same&&!first&&!still();
+    /* Tapotage rapide, geste au doigt : chaque carte repart d’où elle est à l’écran, jamais de sa place de départ. La carte
+       quittée en plein glissement continue son chemin et s’assombrit ; une carte rappelée revient de là où elle était. */
+    const seen=c=>c===old||c.classList.contains('was')||c.classList.contains('drag');
+    const at=new Map(moving?cards.filter(seen).map(c=>[c,pose(c)]):[]);
     state.i=i;
-    cards.forEach((c,k)=>{const on=k===i,was=c===old&&!still();c.classList.toggle('on',on);c.classList.toggle('first',on&&first);c.classList.toggle('was',was);c.classList.toggle('snap',was&&busy);c.classList.toggle('back',(on||was)&&dir<0);c.setAttribute('aria-hidden',on?'false':'true');c.inert=!on;});
+    cards.forEach((c,k)=>{
+      const on=k===i,isOld=moving&&c===old,fading=moving&&!on&&!isOld&&c.classList.contains('was');
+      /* Une carte qui finit de s’effacer garde son mouvement tel quel (ses repères compris), juste en dessous. */
+      if(!same&&!fading)clean(c);
+      c.classList.toggle('on',on);c.classList.toggle('first',on&&first);c.classList.remove('drag');
+      if(on){c.classList.remove('was','gone');c.classList.toggle('back',dir<0);const p=at.get(c);if(p)c.style.setProperty('--from',p.x.toFixed(1)+'px');}
+      else if(isOld){c.classList.add('was');c.classList.remove('gone');c.classList.toggle('back',dir<0);const p=at.get(c);c.style.setProperty('--wfrom',p.x.toFixed(1)+'px');c.style.setProperty('--wop',p.o.toFixed(3));}
+      else if(fading)c.classList.add('gone');
+      else c.classList.remove('was','gone','back');
+      if(drag&&(on||isOld))c.style.animationDuration=drag.dur+'ms';
+      c.setAttribute('aria-hidden',on?'false':'true');c.inert=!on;
+    });
     bars.forEach((b,k)=>{b.classList.toggle('done',k<i);b.classList.toggle('on',k===i);});
     /* Au bout du parcours le bouton reste là et garde le focus : il est seulement annoncé comme inactif. */
     dlg.querySelector('.oy-prev').setAttribute('aria-disabled',i===0?'true':'false');dlg.querySelector('.oy-next').setAttribute('aria-disabled',i===n-1?'true':'false');
     dlg.querySelector('.oy-stage').dataset.card=state.list[i];
     if(same)return;
-    dlg.querySelector('.oy-live').textContent=tr('Carte {0} sur {1}',i+1,n)+' : '+(cards[i].getAttribute('aria-label')||'');
     countUp(cards[i],dir<0);
-    /* Le focus ne se perd pas : s’il était dans la carte qu’on quitte (« Recommencer », un favori) ou nulle part, il va sur « Carte suivante ». */
-    const f=document.activeElement;
-    if(!first&&(!f||f===document.body||f===dlg||!dlg.contains(f)||f.closest('.oy-card:not(.on)')))dlg.querySelector('.oy-next').focus({preventScroll:true});
+    /* Le focus ne se perd pas : s’il était dans la carte qu’on quitte ou nulle part, il va au clavier sur « Carte suivante »,
+       sinon (doigt, lecteur d’écran) sur le surtitre de la nouvelle carte. L’annonce dit alors seulement où l’on est ;
+       sinon elle ajoute le surtitre. Jamais trois fois la même chose. */
+    const f=document.activeElement,kbd=dlg.classList.contains('oy-kbd'),lost=!f||f===document.body||f===dlg||!dlg.contains(f)||!!f.closest('.oy-card:not(.on)');
+    const h=head(cards[i]),toHead=lost&&!kbd&&!!h;
+    if(lost&&!first)(toHead?h:dlg.querySelector('.oy-next')).focus({preventScroll:true});
+    dlg.querySelector('.oy-live').textContent=tr('Carte {0} sur {1}',i+1,n)+(toHead||first?'':', '+(h?h.textContent.trim():''));
   }
-  function close(){if(!dlg)return;try{dlg.close();}catch(_){}}
-  /* Ce que dit chaque carte en une ligne, pour le lecteur d’écran : son titre et sa valeur. */
-  const spoken=card=>[...card.querySelectorAll('.oy-eyebrow,.oy-year,h2,.oy-lead')].map(e=>e.textContent.trim()).concat([...card.querySelectorAll('.oy-figs li')].map(li=>li.querySelector('.oy-sr').textContent+' '+li.lastElementChild.textContent).join(', ')).filter(Boolean).join(' : ');
+  /* Fermeture : un fondu court (oy-shut), puis la fermeture du dialogue ; tout de suite en mouvement réduit. after : ce qui
+     suit (ouvrir une fiche, un voyage), une fois le bilan fermé et le focus rendu. */
+  let closing=0,afterClose=null;
+  function shut(){
+    clearTimeout(closing);closing=0;
+    if(dlg){dlg.classList.remove('closing');if(dlg.open)try{dlg.close();}catch(_){}}
+    const f=afterClose;afterClose=null;if(f)try{f();}catch(_){}
+  }
+  function close(after){
+    if(after)afterClose=after;
+    if(!dlg||!dlg.open){shut();return;}
+    if(closing)return;
+    if(still()){shut();return;}
+    dlg.classList.add('closing');closing=setTimeout(shut,260);
+  }
+  /* L’image à partager, en grand (toucher l’aperçu) ; le même toucher, ou Échap, la referme. */
+  const zoomed=()=>!!dlg&&!!dlg.querySelector('.oy-view:not([hidden])');
+  function zoom(on){
+    const v=dlg.querySelector('.oy-view');if(!v||!state)return;
+    if(on){if(!state.url)return;v.querySelector('img').src=state.url;v.hidden=false;v.querySelector('button').focus({preventScroll:true});}
+    else{v.hidden=true;dlg.querySelector('.oy-zoom')?.focus({preventScroll:true});}
+  }
+  /* Grands titres qui passent à la ligne : interlignage ouvert. Feuilles qui débordent (petit écran, police agrandie) :
+     elles défilent au doigt ; les autres laissent le geste au bilan (glisser vers le bas ferme). */
+  function measure(){
+    if(!dlg||!dlg.open)return;
+    dlg.querySelectorAll('.oy-big').forEach(h=>{h.classList.remove('oy-wrap');if(h.offsetHeight>(parseFloat(getComputedStyle(h).fontSize)||1)*1.3)h.classList.add('oy-wrap');});
+    dlg.querySelectorAll('.oy-body').forEach(b=>b.classList.toggle('oy-scroll',b.scrollHeight>b.clientHeight+1));
+  }
+  window.addEventListener('resize',measure);
+  /* ---------- Le geste ----------
+     La carte suit le doigt : la suivante (ou la précédente) entre par le bord, celle qu’on quitte recule et s’assombrit,
+     comme pendant le glissement normal. Lâchée au-delà de 40 px, ou d’un geste vif, elle finit son chemin avec la même
+     courbe ; sinon tout revient en place. Vers le bas, la scène descend avec le doigt et le bilan se ferme, comme une story.
+     En mouvement réduit le geste marche, sans rien suivre. */
+  let g=null,settling=0;
+  const EASE='cubic-bezier(.22,.8,.3,1)';
+  function follow(){
+    const cards=[...dlg.querySelectorAll('.oy-card')],cur=cards[state.i],dir=g.dx<0?1:-1,nx=cards[state.i+dir];
+    cards.forEach(c=>{if(c!==nx&&c.classList.contains('drag')){c.classList.remove('drag','back');clean(c);}});
+    if(!nx){cur.style.translate=(g.dx*.22).toFixed(1)+'px';cur.style.opacity='';return;}
+    const p=Math.min(1,Math.abs(g.dx)/g.w);
+    nx.classList.add('drag');nx.classList.toggle('back',dir<0);
+    nx.style.translate=(dir>0?g.w+g.dx:g.dx-g.w).toFixed(1)+'px';
+    cur.style.translate=(g.dx*.16).toFixed(1)+'px';cur.style.opacity=(1-.5*p).toFixed(3);
+  }
+  function drop(){const s=dlg.querySelector('.oy-stage'),d=Math.max(0,g.dy),p=Math.min(1,d/g.h);s.style.translate='0 '+d.toFixed(1)+'px';s.style.scale=(1-p*.1).toFixed(4);}
+  function settle(){
+    const tok=++settling,s=dlg.querySelector('.oy-stage'),cards=[...dlg.querySelectorAll('.oy-card')],cur=cards[state.i],moved=cards.filter(c=>c.classList.contains('drag'));
+    const done=()=>{if(tok!==settling||!dlg||!state)return;[cur,...moved].forEach(c=>{if(!c.classList.contains('was'))clean(c);});moved.forEach(c=>{if(!c.classList.contains('on'))c.classList.remove('drag','back');});['transition','translate','scale'].forEach(p=>s.style.removeProperty(p));};
+    if(still()){done();return;}
+    const T=['translate','scale','opacity'].map(p=>p+' .3s '+EASE).join();
+    [s,cur,...moved].forEach(c=>{c.style.transition=T;});
+    cur.style.translate='0px';cur.style.opacity='1';s.style.translate='0px';s.style.scale='1';
+    moved.forEach(c=>{c.style.translate=(c.classList.contains('back')?-1:1)*cur.clientWidth+'px';});
+    setTimeout(done,320);
+  }
+
   function open(now){
     const R=read(now);if(!R.list.length)return false;
     if(!dlg){
       dlg=document.createElement('dialog');dlg.className='oy';dlg.setAttribute('data-no-i18n','');dlg.setAttribute('translate','no');
       document.body.appendChild(dlg);
       dlg.addEventListener('close',()=>{
+        clearTimeout(closing);closing=0;dlg.classList.remove('closing');
         if(state?.url)URL.revokeObjectURL(state.url);
         /* L’image écrite pour la feuille de partage de l’iPhone ne reste pas sur l’appareil. */
         if(state?.file)try{window.Capacitor?.Plugins?.Filesystem?.deleteFile({path:state.file,directory:'CACHE'})?.catch?.(()=>{});}catch(_){}
         if(state&&state.i>=0)left={card:state.list[state.i],key:state.list.join(),at:Date.now()};
-        state=null;dlg.innerHTML='';document.documentElement.classList.remove('oy-open');
+        state=null;g=null;dlg.innerHTML='';document.documentElement.classList.remove('oy-open');
       });
+      /* Échap : referme d’abord l’image en grand, puis le bilan, avec le même fondu. */
+      dlg.addEventListener('cancel',e=>{e.preventDefault();if(zoomed())zoom(false);else close();});
       /* Les boutons ronds se montrent au clavier, jamais au doigt : Safari et Chrome n’appliquent pas toujours la même règle à
-         :focus-visible quand le focus est donné par le script (autofocus), alors c’est le dernier geste qui décide. */
+         :focus-visible quand le focus est donné par le script, alors c’est le dernier geste qui décide. */
       dlg.addEventListener('pointerdown',()=>dlg.classList.remove('oy-kbd'),true);
       dlg.addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)dlg.classList.add('oy-kbd');},true);
-      dlg.addEventListener('keydown',e=>{if(!state)return;if(e.key==='ArrowRight'){e.preventDefault();show(state.i+1,1);}if(e.key==='ArrowLeft'){e.preventDefault();show(state.i-1,-1);}});
-      /* Glisser d’un doigt : 40 px suffisent ; le toucher simple reste aux deux zones de côté. */
-      let x0=null,y0=0;
-      dlg.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;});
-      dlg.addEventListener('pointercancel',()=>{x0=null;});
-      dlg.addEventListener('pointerup',e=>{if(x0===null||!state)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){state.swiped=Date.now();show(state.i+(dx<0?1:-1),dx<0?1:-1);}});
+      dlg.addEventListener('keydown',e=>{if(!state||closing||zoomed())return;if(e.key==='ArrowRight'){e.preventDefault();show(state.i+1,1);}if(e.key==='ArrowLeft'){e.preventDefault();show(state.i-1,-1);}});
+      dlg.addEventListener('pointerdown',e=>{
+        if(!state||closing||g||!e.isPrimary||e.button>0||zoomed())return;
+        const s=dlg.querySelector('.oy-stage');if(!s||!s.contains(e.target))return;
+        g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),mode:null,dx:0,dy:0,w:s.clientWidth,h:s.clientHeight};
+      });
+      dlg.addEventListener('pointermove',e=>{
+        if(!g||e.pointerId!==g.id||!state)return;
+        const dx=e.clientX-g.x,dy=e.clientY-g.y;
+        if(!g.mode){
+          if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+          g.mode=Math.abs(dx)>Math.abs(dy)?'x':dy>0?'y':'';
+          /* Vers le haut, rien ; vers le bas sur une feuille qui défile et n’est pas en haut, c’est la feuille qui défile. */
+          const body=e.target.closest?.('.oy-body.oy-scroll');
+          if(!g.mode||g.mode==='y'&&body&&body.scrollTop>0){g=null;return;}
+          ++settling;state.swiped=Date.now();
+          try{dlg.querySelector('.oy-stage').setPointerCapture(e.pointerId);}catch(_){}
+        }
+        g.dx=dx;g.dy=dy;
+        if(still())return;
+        if(g.mode==='x')follow();else drop();
+      });
+      const end=e=>{
+        if(!g||e.pointerId!==g.id)return;
+        const G=g;g=null;if(!G.mode||!state)return;
+        /* Le clic qui suit un geste ne change pas de carte une seconde fois. */
+        state.swiped=Date.now();
+        const v=(G.mode==='x'?Math.abs(G.dx):G.dy)/Math.max(1,performance.now()-G.t),cancel=e.type==='pointercancel';
+        if(G.mode==='x'){
+          const dir=G.dx<0?1:-1,to=state.i+dir,ok=!cancel&&to>=0&&to<state.list.length&&(Math.abs(G.dx)>40||Math.abs(G.dx)>12&&v>.35);
+          if(ok)show(to,dir,{dur:Math.max(180,Math.round(430*(1-Math.min(1,Math.abs(G.dx)/G.w))))});else settle();
+        }else if(!cancel&&(G.dy>90||G.dy>24&&v>.5))close();
+        else settle();
+      };
+      dlg.addEventListener('pointerup',end);dlg.addEventListener('pointercancel',end);
       dlg.addEventListener('click',e=>{
-        if(!state)return;
+        if(!state||closing)return;
         if(e.target===dlg){close();return;}
         if(Date.now()-(state.swiped||0)<350)return;
         const b=e.target.closest('[data-oy]');
@@ -234,38 +372,54 @@
         if(a==='prev')show(state.i-1,-1);
         if(a==='next')show(state.i+1,1);
         if(a==='again')show(0,-1);
-        if(a==='spot'){const id=b.dataset.id;close();try{openSpot(id);}catch(_){}}
-        if(a==='trip'){const id=b.dataset.id;close();try{window.OceanTrips.openTrip(id);}catch(_){}}
+        if(a==='zoom')zoom(true);
+        if(a==='unzoom')zoom(false);
+        /* Fiche, voyage, favoris : au retour, le bilan se rouvre sur cette carte (comeBack). */
+        if(a==='spot'){const id=b.dataset.id;leave('spot');close(()=>{try{openSpot(id);}catch(_){}});}
+        if(a==='trip'){const id=b.dataset.id;leave('trip');close(()=>{try{window.OceanTrips.openTrip(id);}catch(_){}});}
+        if(a==='favs'){leave('favs');close(()=>{try{openFavorites();}catch(_){}});}
+        /* Les autres voyages sont dans la liste, juste sous la bannière : on y va. */
+        if(a==='alltrips')close(()=>{const t=document.querySelector('#tripContent .tv .ui-title');if(!t)return;t.setAttribute('tabindex','-1');t.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});t.focus({preventScroll:true});});
         if(a==='share')share(b);
       });
-      dlg.addEventListener('animationend',e=>{if(e.target===dlg.querySelector('.oy-stage'))dlg.classList.remove('opening');if(e.target.classList?.contains('was'))e.target.classList.remove('was','back');
-        /* Une carte posée d’un coup (« snap ») n’a pas d’animation à finir : elle s’efface quand la suivante est arrivée. */
-        if(e.target.classList?.contains('oy-card')&&e.target.classList.contains('on'))dlg.querySelectorAll('.oy-card.snap').forEach(c=>c.classList.remove('was','back','snap'));});
+      dlg.addEventListener('animationend',e=>{
+        if(e.target===dlg){if(e.animationName==='oy-shut')shut();else dlg.classList.remove('opening');return;}
+        const c=e.target;if(!c.classList?.contains('oy-card'))return;
+        if(c.classList.contains('was')){c.classList.remove('was','back','gone');clean(c);}
+        else if(c.classList.contains('on'))['--from','animation-duration'].forEach(p=>c.style.removeProperty(p));
+      });
     }
+    clearTimeout(closing);closing=0;afterClose=null;dlg.classList.remove('closing');
     dlg.classList.toggle('oy-kbd',lastKbd);
     state={...R,i:-1};
     dlg.setAttribute('aria-label',tr('Ton année d’océan {0}',R.S.year));
     /* Les deux boutons de navigation précèdent les cartes : après « Carte suivante », la lecture continue dans la carte. */
-    dlg.innerHTML=`<button type="button" class="oy-prev" data-oy="prev" aria-label="${esc(tr('Carte précédente'))}">${ARROW}</button><button type="button" class="oy-next" data-oy="next" aria-label="${esc(tr('Carte suivante'))}" autofocus>${ARROW}</button>
+    dlg.innerHTML=`<button type="button" class="oy-prev" data-oy="prev" aria-label="${esc(tr('Carte précédente'))}">${ARROW}</button><button type="button" class="oy-next" data-oy="next" aria-label="${esc(tr('Carte suivante'))}">${ARROW}</button>
       <div class="oy-stage">
       <div class="oy-top"><div class="oy-bars" aria-hidden="true">${R.list.map(()=>'<i><b></b></i>').join('')}</div><button type="button" class="oy-close" data-oy="close" aria-label="${esc(tr('Fermer'))}">${X}</button></div>
       <div class="oy-cards">${R.list.map(id=>`<section class="oy-card oy-c-${id}" data-card="${id}" role="group">${CARD[id](R.S,R.back)}</section>`).join('')}</div>
-      <p class="oy-live" aria-live="polite"></p></div>`;
-    dlg.querySelectorAll('.oy-card').forEach(c=>c.setAttribute('aria-label',spoken(c)));
+      <p class="oy-live" aria-live="polite"></p></div>
+      <div class="oy-view" hidden><button type="button" data-oy="unzoom" aria-label="${esc(tr('Fermer l’image'))}"><img alt=""></button></div>`;
+    /* Chaque carte porte le nom de son surtitre (aria-labelledby) : court, et dit une seule fois. */
+    dlg.querySelectorAll('.oy-card').forEach(c=>{const h=head(c);if(!h)return;h.id='oy-h-'+c.dataset.card;h.tabIndex=-1;c.setAttribute('aria-labelledby',h.id);});
     document.documentElement.classList.add('oy-open');
-    /* À l’ouverture, la première carte arrive d’un bloc avec la barre du haut : pas de fondu depuis le vide. */
+    /* À l’ouverture, la scène entière (fond compris) arrive d’un seul fondu, la première carte avec elle. */
     dlg.classList.toggle('opening',!still());
     if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
     /* Fermé sur la dernière carte, le bilan a été vu en entier : il repart du début. */
     const at=left&&left.key===R.list.join()&&Date.now()-left.at<RESUME&&R.list.indexOf(left.card)<R.list.length-1?R.list.indexOf(left.card):0;
     show(Math.max(0,at));
+    /* Focus de départ : au clavier « Carte suivante » (visible) ; au doigt et au lecteur d’écran, le surtitre de la carte. */
+    const card=dlg.querySelectorAll('.oy-card')[state.i];
+    (lastKbd?dlg.querySelector('.oy-next'):head(card)||dlg.querySelector('.oy-next')).focus({preventScroll:true});
+    measure();try{document.fonts?.ready?.then(measure);}catch(_){}
     /* L’aperçu de la dernière carte est l’image elle-même : ce qu’on voit est ce qu’on envoie. */
     const mine=state;
     poster(R).then(blob=>{
       if(!blob||state!==mine)return;
       const img=dlg.querySelector('.oy-poster img');if(!img)return;
       mine.url=URL.createObjectURL(blob);
-      img.onload=()=>{img.parentNode.classList.add('ready');img.previousElementSibling?.setAttribute('aria-hidden','true');};
+      img.onload=()=>{img.parentNode.classList.add('ready');img.previousElementSibling?.setAttribute('aria-hidden','true');const z=dlg.querySelector('.oy-zoom');if(z)z.disabled=false;};
       img.hidden=false;img.src=mine.url;
     }).catch(()=>{});
     return true;
@@ -296,21 +450,21 @@
       try{await Promise.all([document.fonts.load(font(800,200,IMPACT)),document.fonts.load(font(600,40,BODY)),document.fonts.load(font(800,40,BODY))]);}catch(_){}
       const get=src=>src?load(src).catch(()=>null):Promise.resolve(null);
       const [im,mascot,ico]=await Promise.all([get(photo(R.back.share,960)),get('assets/poulpy/adulte/fete-640.webp'),get(S.sports[0]?'assets/pictos/sports/'+S.sports[0].id+'.webp':'')]);
-      /* Le spot de l’année : une ligne si elle tient, sinon deux, sinon deux en corps réduit ; coupé seulement après cela.
+      /* Bas de l’image : deux mentions, chacune sous sa petite légende (« Sport de l’année », « Spot de l’année »), côte à côte
+         quand les deux existent. Le spot tient sur une ligne, sinon deux, sinon deux en corps réduit ; coupé seulement après.
          La feuille crème monte d’autant : la photo cède la place, le texte n’est jamais serré. */
-      const [sport,spot]=posterFacts(S),TX=L+76,spotW=W-L-TX;
-      let spotPx=40,spotLines=[];
-      if(spot)for(const px of [40,40,34]){spotPx=px;c.font=font(700,px,BODY);spotLines=wrap(c,spot,spotW,spotLines.length?2:1);if(spotLines.every(t=>c.measureText(t).width<=spotW))break;}
+      const [sport,spot]=posterFacts(S),both=!!(sport&&spot),SPLIT=L+372,spotX=both?SPLIT:L,spotTX=spotX+54,spotW=W-L-spotTX;
+      let spotPx=38,spotLines=[];
+      if(spot)for(const px of [38,38,32]){spotPx=px;c.font=font(700,px,BODY);spotLines=wrap(c,spot,spotW,spotLines.length?2:1);if(spotLines.every(t=>c.measureText(t).width<=spotW))break;}
       spotLines=spotLines.map(t=>fit(c,t,spotW));
-      /* Lignes du bas : la première porte le sport (s’il y en a un) et l’adresse du site, le spot vient dessous ; la marge du
-         bas reste d’au moins 54 px. */
-      const rows=1+spotLines.length,TOP=[570,528,484][rows-1];
+      /* La dernière ligne reste au-dessus de l’adresse du site, en pied (marge d’au moins 40 px). */
+      const rows=spot?spotLines.length:sport?1:0,TOP=[600,534,488][rows];
       c.fillStyle=deep;c.fillRect(0,0,W,H);
       if(im){
         const ph=TOP+64,k=Math.max(W/im.naturalWidth,ph/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)/2,(ph-h)/2,w,h);
-        /* Crédit de la photo, en haut à gauche, sur un voile léger. */
+        /* Crédit de la photo : petit, en bas à droite de la photo, juste à gauche de Poulpy ; une ombre douce le garde lisible. */
         const m=meta(R.back.share),credit=m&&m.author?tr('Photo : {0}',[m.author,m.license].filter(Boolean).join(' · ')):'';
-        if(credit){const g=c.createLinearGradient(0,0,0,120);g.addColorStop(0,scrim);g.addColorStop(1,'transparent');c.globalAlpha=.5;c.fillStyle=g;c.fillRect(0,0,W,120);c.globalAlpha=.94;c.fillStyle=on;c.font=font(600,26,BODY);c.textBaseline='alphabetic';c.fillText(fit(c,credit,W-80),L-36,54);c.globalAlpha=1;}
+        if(credit){c.save();c.font=font(600,21,BODY);c.textAlign='right';c.textBaseline='alphabetic';c.shadowColor=scrim;c.shadowBlur=10;c.globalAlpha=.9;c.fillStyle=on;const line=fit(c,credit,W-2*L-300);c.fillText(line,W-22-340+22,TOP-22);c.restore();}
       }
       c.fillStyle=cream;sheet(c,0,TOP,W,H-TOP+120,64);
       if(mascot){
@@ -326,15 +480,21 @@
       {const title=tr('Mon année d’océan').toUpperCase();let px=92;c.font=font(800,px,IMPACT);while(px>56&&c.measureText(title).width>W-2*L){px-=4;c.font=font(800,px,IMPACT);}c.fillText(title,L,TOP+402);}
       c.fillStyle=rule;c.fillRect(L,TOP+442,W-2*L,3);
       const cells=CELLS(S),col=(W-2*L)/3;
-      cells.forEach(([n,l],i)=>{const x=L+i*col;c.fillStyle=main;c.font=font(800,124,IMPACT);c.fillText(nb(n),x,TOP+568);c.fillStyle=ink2;c.font=font(600,44,BODY);c.fillText(fit(c,l,col-14),x,TOP+622);});
-      /* Deux mentions distinctes : le picto du sport et son nom ; un repère de lieu et le nom du spot. L’adresse du site à droite de la première. */
-      let y=TOP+696;
-      c.textAlign='right';c.fillStyle=main;c.font=font(700,40,BODY);c.fillText(SITE,W-L,y);const site=c.measureText(SITE).width;c.textAlign='left';
-      if(sport){const x=ico?TX:L;if(ico)c.drawImage(ico,L,y-45,60,60);c.fillStyle=ink;c.font=font(700,40,BODY);c.fillText(fit(c,sport,W-L-site-40-x),x,y);y+=60;}
+      cells.forEach(([n,l],i)=>{const x=L+i*col;c.fillStyle=main;c.font=font(800,124,IMPACT);c.fillText(nb(n),x,TOP+562);c.fillStyle=ink2;c.font=font(600,44,BODY);c.fillText(fit(c,l,col-14),x,TOP+612);});
+      const CAP=TOP+672,VAL=TOP+722;
+      const legend=(t,x,w)=>{c.fillStyle=ink2;c.font=font(800,23,BODY);try{c.letterSpacing='3px';}catch(_){}c.fillText(fit(c,t.toUpperCase(),w),x,CAP);try{c.letterSpacing='0px';}catch(_){}};
+      if(sport){
+        const w=(both?SPLIT-24:W-L)-L;legend(tr('Sport de l’année'),L,w);
+        const x=ico?L+66:L;if(ico)c.drawImage(ico,L,VAL-44,56,56);
+        c.fillStyle=ink;c.font=font(700,38,BODY);c.fillText(fit(c,sport,L+w-x),x,VAL);
+      }
       if(spotLines.length){
-        if(!sport)y+=60;
-        c.fillStyle=main;pin(c,L+9,y-37,42);c.fillStyle=cream;c.beginPath();c.arc(L+30,y-20,6,0,Math.PI*2);c.fill();
-        c.fillStyle=ink;c.font=font(700,spotPx,BODY);spotLines.forEach((t,i)=>c.fillText(t,TX,y+i*(spotPx+8)));}
+        legend(tr('Spot de l’année'),spotX,W-L-spotX);
+        c.fillStyle=main;pin(c,spotX+6,VAL-36,40);c.fillStyle=cream;c.beginPath();c.arc(spotX+26,VAL-20,6,0,Math.PI*2);c.fill();
+        c.fillStyle=ink;c.font=font(700,spotPx,BODY);spotLines.forEach((t,i)=>c.fillText(t,spotTX,VAL+i*(spotPx+8)));
+      }
+      /* L’adresse du site, seule en pied, discrète. */
+      c.textAlign='center';c.fillStyle=ink2;c.font=font(600,26,BODY);try{c.letterSpacing='1px';}catch(_){}c.fillText(SITE,W/2,H-40);try{c.letterSpacing='0px';}catch(_){}c.textAlign='left';
       return new Promise(res=>cv.toBlob(res,'image/jpeg',.92));
     })();
     posterJob.catch(()=>{posterJob=null;});

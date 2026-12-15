@@ -203,7 +203,8 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.ok(!/src="annee[^"]*\.js/.test(read('index.html')), 'rien n’est chargé au démarrage');
   /* Noms longs et carnets chargés : les listes ne poussent pas la carte hors de l’écran, l’image coupe par « … » au lieu d’écraser le texte. */
   assert.match(css, /\.oy-c-trips ul\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /\.oy-nextlist\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /\.oy-tiles\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.oy-tiles b\{[^}]*text-overflow:ellipsis;white-space:nowrap\}/);
   assert.match(css, /\.oy-where\{[^}]*max-width:100%/);
   assert.match(css, /\.oy-dots i\{[^}]*width:100%;max-width:24px;aspect-ratio:1/);
   assert.match(js, /const fit=\(c,t,max\)=>/);
@@ -232,7 +233,6 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(js, /say\(tr\('Image enregistrée\.'\)\)/);
   assert.match(js, /say\(tr\('Partage impossible sur cet appareil\.'\)\)/);
   /* Le texte des favoris en saison compte tous les favoris, pas seulement les trois montrés. */
-  assert.match(js, /const list=S\.next\.map\(n=>\(\{\.\.\.n,spot:spotOf\(n\.id\)\}\)\)\.filter\(n=>n\.spot\),shown=list\.slice\(0,3\)/);
   assert.match(js, /tr\('En \{0\}, \{1\} de tes favoris sont dans leur meilleure période\.',m,list\.length\)/);
   /* Ce que l’écran promet est vrai : l’aperçu est l’image qui part, la photo y est créditée, rien ne reste sur l’appareil. */
   assert.match(js, /tr\('L’image contient seulement ce que tu vois ici\.'\)/);
@@ -242,9 +242,35 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Lecteur d’écran et clavier : les boutons précèdent les cartes, restent focalisables au bout du parcours, chaque carte a son nom. */
   assert.ok(js.indexOf('class="oy-prev"') < js.indexOf('<div class="oy-stage">') && js.indexOf('class="oy-next"') < js.indexOf('<div class="oy-stage">'));
   assert.ok(!/\.oy-(prev|next)'\)\.disabled/.test(js)); assert.match(js, /setAttribute\('aria-disabled',i===n-1\?'true':'false'\)/);
-  assert.match(js, /dlg\.querySelectorAll\('\.oy-card'\)\.forEach\(c=>c\.setAttribute\('aria-label',spoken\(c\)\)\)/);
-  assert.match(js, /class="oy-next" data-oy="next" aria-label="[^"]*" autofocus>/, 'à l’ouverture, le focus va sur « Carte suivante »');
-  assert.match(js, /querySelectorAll\('\.oy-figs li'\)/, 'l’annonce de la carte des chiffres donne les chiffres');
+  /* Lecteur d’écran : chaque carte porte le nom court de son surtitre ; l’annonce dit où l’on est (et le surtitre si le focus
+     n’y va pas) ; la carte des chiffres a son titre h2. Jamais trois fois la même chose. */
+  assert.match(js, /h\.id='oy-h-'\+c\.dataset\.card;h\.tabIndex=-1;c\.setAttribute\('aria-labelledby',h\.id\);/);
+  assert.doesNotMatch(js, /spoken\(|setAttribute\('aria-label',spoken/);
+  assert.match(js, /tr\('Carte \{0\} sur \{1\}',i\+1,n\)\+\(toHead\|\|first\?'':', '\+\(h\?h\.textContent\.trim\(\):''\)\)/);
+  assert.match(js, /<h2 class="oy-eyebrow oy-in">\$\{esc\(tr\('Ton carnet \{0\}',S\.year\)\)\}<\/h2>/);
+  /* À l’ouverture : au clavier « Carte suivante » (visible), sinon le surtitre de la carte, jamais un bouton invisible. */
+  assert.doesNotMatch(js, /autofocus/);
+  assert.match(js, /\(lastKbd\?dlg\.querySelector\('\.oy-next'\):head\(card\)\|\|dlg\.querySelector\('\.oy-next'\)\)\.focus\(\{preventScroll:true\}\)/);
+  /* Sorties : une fiche, un voyage ou les favoris ouverts depuis le bilan le rouvrent au retour, sur la même carte. */
+  assert.match(js, /comeBack\(\);/); assert.match(js, /a\.idx===null\|\|n===a\.idx\|\|a\.kind==='trip'&&n===a\.idx\+1/);
+  for (const k of ['spot', 'favs']) assert.match(js, new RegExp("leave\\('" + k + "'\\)"));
+  /* Plus d’impasse : la liste des favoris, la liste des voyages, l’image en grand. */
+  assert.match(js, /data-oy="favs"/); assert.match(js, /data-oy="alltrips"/); assert.match(js, /data-oy="zoom"/); assert.match(js, /data-oy="unzoom"/);
+  /* À la souris, « Continuer » ; sans partage de fichier, le bouton dit qu’il enregistre l’image. */
+  assert.match(js, /tr\(fine\(\)\?'Continuer':'Touche pour continuer'\)/);
+  assert.match(js, /send=canFiles\(\)\?\[SHARE,tr\('Partager mon année'\)\]:\[SAVE,tr\('Enregistrer l’image'\)\]/);
+  /* Sport : le picto du sport en grand ; deux lignes distinctes pour les autres sports et les sessions sans sport. */
+  assert.match(js, /\$\{medal\(top\.id\)\}/); assert.match(js, /assets\/pictos\/sports\/\$\{esc\(id\)\}\.webp/); assert.doesNotMatch(js, /POSE/);
+  assert.match(js, /more=S\.sportTotal-shown\.reduce\(\(n,x\)=>n\+x\.count,0\),none=S\.total-S\.sportTotal;/);
+  assert.match(js, /name:tr\('Autres sports'\),count:more/); assert.match(js, /name:tr\('Sans sport noté'\),count:none/);
+  assert.match(css, /\.oy-s2\{background:var\(--t-cream\);box-shadow:inset 0 0 0 1\.5px var\(--t-acc-ink\)\}/);
+  /* Grands titres : corps réduit au-delà de 16 signes, interlignage 1 dès qu’ils passent à la ligne. */
+  assert.match(js, /const big=t=>'oy-big'\+\(String\(t\)\.length>16\?' oy-big-l':''\);/);
+  assert.match(css, /\.oy-big\.oy-wrap\{line-height:1;/);
+  /* Image : légendes « Sport de l’année » et « Spot de l’année », crédit en bas à droite de la photo, site en pied. */
+  assert.match(js, /legend\(tr\('Sport de l’année'\),L,w\)/); assert.match(js, /legend\(tr\('Spot de l’année'\),spotX,W-L-spotX\)/);
+  assert.match(js, /c\.textAlign='right'[^\n]*const line=fit\(c,credit,W-2\*L-300\);c\.fillText\(line,W-22-340\+22,TOP-22\)/);
+  assert.match(js, /c\.fillText\(SITE,W\/2,H-40\)/);
   /* Les boutons ronds : au clavier seulement (le focus donné par autofocus ne les fait pas apparaître au doigt). */
   assert.match(css, /\.oy-kbd \.oy-prev:focus-visible,\.oy-kbd \.oy-next:focus-visible\{opacity:1/);
   assert.doesNotMatch(css, /(^|\})\.oy-prev:focus-visible,\.oy-next:focus-visible\{opacity:1/);
@@ -267,19 +293,40 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   /* Ce qui ressemble à un lien en est un : le spot du mois ouvre sa fiche, une ligne de voyage ouvre ce voyage. */
   assert.match(js, /<button type="button" class="oy-where oy-in" data-oy="spot" data-id="\$\{esc\(where\.id\)\}">/);
   assert.match(js, /<button type="button" data-oy="trip" data-id="\$\{esc\(t\.id\)\}">/);
-  assert.match(js, /if\(a==='trip'\)\{const id=b\.dataset\.id;close\(\);try\{window\.OceanTrips\.openTrip\(id\);\}catch\(_\)\{\}\}/);
-  assert.match(trips, /openTrip:id=>\{/);
+  assert.match(js, /if\(a==='trip'\)\{const id=b\.dataset\.id;leave\('trip'\);close\(\(\)=>\{try\{window\.OceanTrips\.openTrip\(id\);\}catch\(_\)\{\}\}\);\}/);
+  assert.match(trips, /openTrip:id=>\{if\(!active\(\)\.some\(t=>t\.id===id\)\)return;[^}]*window\.OceanNavigation\?\.begin\(\);selected=id;/, 'ouvert depuis la liste (le bilan), le voyage a son entrée d’historique : le Retour ramène à la liste');
   /* Couverture : tout toucher avance. Reprise à la même carte dans le quart d’heure, en mémoire seulement. */
   assert.match(js, /if\(state\.i>0&&e\.clientX-r\.left<r\.width\*\.3\)show\(state\.i-1,-1\);else show\(state\.i\+1,1\);/);
   assert.match(js, /RESUME=15\*60\*1000/); assert.match(js, /Date\.now\(\)-left\.at<RESUME&&R\.list\.indexOf\(left\.card\)<R\.list\.length-1\?R\.list\.indexOf\(left\.card\):0/);
   /* Le focus ne se perd pas dans une carte quittée ; anneau d’encre sur la carte jaune. */
-  assert.match(js, /f\.closest\('\.oy-card:not\(\.on\)'\)\)\)dlg\.querySelector\('\.oy-next'\)\.focus/);
+  assert.match(js, /lost=!f\|\|f===document\.body\|\|f===dlg\|\|!dlg\.contains\(f\)\|\|!!f\.closest\('\.oy-card:not\(\.on\)'\)/);
+  assert.match(js, /if\(lost&&!first\)\(toHead\?h:dlg\.querySelector\('\.oy-next'\)\)\.focus/);
   assert.match(css, /\.oy-stage\[data-card="sport"\] button:focus-visible\{outline-color:var\(--t-acc-ink\)\}/);
-  assert.match(css, /:is\(\.oy-c-spot,\.oy-c-trips,\.oy-c-next\) \.oy-body button:focus-visible\{outline-color:var\(--t-main\)\}/);
+  assert.match(css, /:is\(\.oy-c-spot,\.oy-c-trips\) \.oy-body button:focus-visible\{outline-color:var\(--t-main\)\}/);
   /* Mouvement : retour en arrière posé, tapotage rapide sans carte qui repart de zéro, barres du mois en une seconde. */
-  assert.match(js, /countUp\(cards\[i\],dir<0\)/); assert.match(css, /\.oy-card\.on\.back :is\(\.oy-in,\.oy-hero,\.oy-poulpy,\.oy-split\)/);
-  assert.match(css, /\.oy-card\.was\.snap\{animation:none\}/);
-  assert.match(css, /\.oy-card\.on \.oy-months i\{animation:oy-grow \.5s [^}]*animation-delay:calc\(\.26s \+ var\(--d\)\*25ms\)\}/);
+  assert.match(js, /countUp\(cards\[i\],dir<0\)/); assert.match(css, /\.oy-card\.on\.back :is\(\.oy-in,\.oy-medal,\.oy-medal>i,\.oy-poulpy,\.oy-split\)/);
+  /* Tapotage rapide, geste au doigt : une carte repart d’où elle est à l’écran (jamais posée d’un coup, jamais de sa place de départ). */
+  assert.doesNotMatch(css + js, /snap/);
+  assert.match(css, /@keyframes oy-push\{from\{transform:translate3d\(var\(--from,100%\),0,0\)\}/);
+  assert.match(css, /@keyframes oy-away\{from\{transform:translate3d\(var\(--wfrom,0px\),0,0\);opacity:var\(--wop,1\)\}to\{transform:translate3d\(-16%,0,0\);opacity:\.5\}\}/);
+  assert.match(js, /const at=new Map\(moving\?cards\.filter\(seen\)\.map\(c=>\[c,pose\(c\)\]\):\[\]\);/);
+  assert.match(css, /\.oy-card\.was\.gone\{z-index:0\}/); assert.match(css, /\.oy-card\.drag\{visibility:visible;z-index:3\}/);
+  /* Le glissement suit le doigt, finit avec la même courbe dans le temps qui reste ; vers le bas, le bilan se ferme. */
+  assert.match(js, /if\(ok\)show\(to,dir,\{dur:Math\.max\(180,Math\.round\(430\*\(1-Math\.min\(1,Math\.abs\(G\.dx\)\/G\.w\)\)\)\)\}\);else settle\(\);/);
+  assert.match(js, /else if\(!cancel&&\(G\.dy>90\|\|G\.dy>24&&v>\.5\)\)close\(\);/);
+  assert.match(js, /if\(still\(\)\)return;\n\s*if\(g\.mode==='x'\)follow\(\);else drop\(\);/, 'mouvement réduit : le geste marche, sans suivi');
+  assert.match(css, /isolation:isolate;touch-action:none;/); assert.match(css, /\.oy-body\{touch-action:none\}\.oy-body\.oy-scroll\{touch-action:pan-y\}/);
+  /* Ouverture : le fond avec la scène ; fermeture : un fondu court, coupé en mouvement réduit. */
+  assert.match(css, /\.oy::backdrop\{background:transparent\}/); assert.match(css, /\.oy\.opening\{animation:oy-open \.3s /);
+  assert.match(css, /\.oy\.closing\{animation:oy-shut \.18s /); assert.match(js, /if\(still\(\)\)\{shut\(\);return;\}/);
+  assert.match(css, /body\.reduce-motion \.oy \*,body\.reduce-motion \.oy-entry \*,body\.reduce-motion \.oy\{animation:none!important/);
+  assert.match(css, /\.oy-card\.on \.oy-split\{animation:oy-wide \.45s \.2s /);
+  assert.match(css, /@media \(hover:hover\) and \(pointer:fine\)\{\.oy-entry:hover>img\{transform:scale\(1\.04\)\}\}/);
+  assert.doesNotMatch(css, /(^|\n)\.oy-entry:hover>img/);
+  /* Graphique des mois : le bloc ne bouge pas ; les barres poussent une fois la carte arrivée, chaque chiffre en fondu au bout de sa barre. */
+  assert.match(js, /<div class="oy-months" role="img"/);
+  assert.match(css, /\.oy-card\.on \.oy-months i\{animation:oy-grow \.45s [^}]*animation-delay:calc\(\.42s \+ var\(--d\)\*20ms\)\}/);
+  assert.match(css, /\.oy-card\.on \.oy-months b\{animation:oy-open \.2s linear both;animation-delay:calc\(\.82s \+ var\(--d\)\*20ms\)\}/);
   /* L’image : le sport et le spot en deux mentions, jamais une seule ligne qui les associe. */
   assert.doesNotMatch(js, /posterLine/); assert.match(js, /const posterFacts=S=>\[/);
   /* Les mots techniques (polices, nom de marque) ne passent pas par la traduction. */

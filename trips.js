@@ -59,7 +59,7 @@
   }
   /* « Ton année d’océan » (annee.js) : du 10 décembre au 15 janvier, une entrée en tête de la liste des voyages.
      Les trois fichiers ne sont demandés que dans cette fenêtre : aucun coût le reste de l’année. */
-  const YEAR_V='9cda867a9803';
+  const YEAR_V='e814fd34dd05';
   let yearLoad=null;
   const yearOpen=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11&&day>=10||m===0&&day<=15;};
   function loadYear(){
@@ -535,7 +535,7 @@
   window.addEventListener('ocean:navigate',e=>{const from=lastScreen;lastScreen=e.detail;if(e.detail==='trips'){if(from!=='trips')arriving=true;render();}});
   /* Fiche spot : « Ajouter à un voyage » n’existe plus qu’une fois, dans la barre d’actions du bas (ocean-hub.js). */
   const homeCTA=document.createElement('button');homeCTA.className='home-trip-link';homeCTA.innerHTML=I.route+' Préparer mon voyage';homeCTA.onclick=()=>go('trips');$('.hero-cta').after(homeCTA);
-  window.OceanTrips={count:()=>active().filter(t=>!t.example).length,list:()=>active().filter(t=>!t.example),openTrip:id=>{if(!active().some(t=>t.id===id))return;selected=id;view='itinerary';go('trips');opening=true;render();$('#screenWrap').scrollTop=0;},fromSpot,open:()=>go('trips'),route:()=>({selected:current()?.id||null,view}),restoreRoute:r=>{selected=trips.some(t=>t.id===r?.selected&&!t.archived&&!t.deleted)?r.selected:null;view=r?.view==='map'?'map':'itinerary';}};
+  window.OceanTrips={count:()=>active().filter(t=>!t.example).length,list:()=>active().filter(t=>!t.example),openTrip:id=>{if(!active().some(t=>t.id===id))return;/* Une entrée d’historique avant de choisir le voyage : ouvert depuis la liste (le bilan), le Retour y ramène. */window.OceanNavigation?.begin();selected=id;view='itinerary';go('trips');opening=true;render();$('#screenWrap').scrollTop=0;},fromSpot,open:()=>go('trips'),route:()=>({selected:current()?.id||null,view}),restoreRoute:r=>{selected=trips.some(t=>t.id===r?.selected&&!t.archived&&!t.deleted)?r.selected:null;view=r?.view==='map'?'map':'itinerary';}};
   /* Démarrage : l’écran Voyages n’est construit qu’à sa première ouverture (ocean:navigate « trips » ci-dessus),
      sauf s’il est déjà l’écran affiché. */
   if($('#trips').classList.contains('active'))render();
