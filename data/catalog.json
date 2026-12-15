@@ -2561,7 +2561,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Playa_Malabrigo,_Trujillo,_Per%C3%BA.jpg",
       "src": "assets/spots/chicama-cover.webp",
       "thumb": "assets/spots/thumbs/chicama.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/chicama.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Playa_Malabrigo%2C_Trujillo%2C_Per%C3%BA.jpg/1920px-Playa_Malabrigo%2C_Trujillo%2C_Per%C3%BA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "fauna": "courant froid de Humboldt : otaries, pélicans et immenses bancs d'anchois.",
     "country": "Pérou"
@@ -2620,7 +2626,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Surfista_monta_una_ola_en_Punta_de_Lobos.jpg",
       "src": "assets/spots/puntadelobos-cover.webp",
       "thumb": "assets/spots/thumbs/puntadelobos.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/puntadelobos.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Surfista_monta_una_ola_en_Punta_de_Lobos.jpg/1920px-Surfista_monta_una_ola_en_Punta_de_Lobos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Chili",
     "visit": {
@@ -3371,7 +3383,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/PLAYA_SAN_DIEGO%2C_LA_LIBERTAD%2C_EL_SALVADOR._-_panoramio.jpg/1280px-PLAYA_SAN_DIEGO%2C_LA_LIBERTAD%2C_EL_SALVADOR._-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/puntaroca.webp"
+      "thumb": "assets/spots/thumbs/puntaroca.webp",
+      "hd": {
+        "src": "assets/spots/hd/puntaroca.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/PLAYA_SAN_DIEGO%2C_LA_LIBERTAD%2C_EL_SALVADOR._-_panoramio.jpg/1920px-PLAYA_SAN_DIEGO%2C_LA_LIBERTAD%2C_EL_SALVADOR._-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Salvador"
   },
@@ -4731,7 +4749,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/SCUBA_Silfra.jpg/1280px-SCUBA_Silfra.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 1707,
-      "thumb": "assets/spots/thumbs/silfra.webp"
+      "thumb": "assets/spots/thumbs/silfra.webp",
+      "hd": {
+        "src": "assets/spots/hd/silfra.webp",
+        "width": 1920,
+        "height": 2560,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/SCUBA_Silfra.jpg/1920px-SCUBA_Silfra.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Islande"
   },
@@ -4916,7 +4940,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Ile-de-Port-Cros-Rade-Port-de-plaisance-Fort-du-Moulin-byRundvald.jpg",
       "src": "assets/spots/portcros-cover.webp",
       "thumb": "assets/spots/thumbs/portcros.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/portcros.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Ile-de-Port-Cros-Rade-Port-de-plaisance-Fort-du-Moulin-byRundvald.jpg/1920px-Ile-de-Port-Cros-Rade-Port-de-plaisance-Fort-du-Moulin-byRundvald.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "France",
     "visit": {
@@ -5274,7 +5304,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Gal%C3%A1pagos_sealion-_underwater_%2835566878280%29.jpg/1280px-Gal%C3%A1pagos_sealion-_underwater_%2835566878280%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 880,
-      "thumb": "assets/spots/thumbs/galapagos.webp"
+      "thumb": "assets/spots/thumbs/galapagos.webp",
+      "hd": {
+        "src": "assets/spots/hd/galapagos.webp",
+        "width": 1920,
+        "height": 1320,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Gal%C3%A1pagos_sealion-_underwater_%2835566878280%29.jpg/1920px-Gal%C3%A1pagos_sealion-_underwater_%2835566878280%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Équateur"
   },
@@ -6092,7 +6128,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:PlayaDePozoIzquierdo.jpg",
       "src": "assets/spots/pozo-cover.webp",
       "thumb": "assets/spots/thumbs/pozo.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/pozo.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/PlayaDePozoIzquierdo.jpg/1920px-PlayaDePozoIzquierdo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Espagne"
   },
@@ -8229,7 +8271,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Mosquee_de_la_divinite_Ouakam.jpg",
       "src": "assets/spots/ouakam-cover.webp",
       "thumb": "assets/spots/thumbs/ouakam.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/ouakam.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Mosquee_de_la_divinite_Ouakam.jpg/1920px-Mosquee_de_la_divinite_Ouakam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Sénégal",
     "visit": {
@@ -9232,7 +9280,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Puerto_Rico_Beaches_01.jpg",
       "src": "assets/spots/rincon-cover.webp",
       "thumb": "assets/spots/thumbs/rincon.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/rincon.webp",
+        "width": 1920,
+        "height": 1270,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Puerto_Rico_Beaches_01.jpg/1920px-Puerto_Rico_Beaches_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Porto Rico"
   },
@@ -13532,7 +13586,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Costa_Rica_Playa_Tamarindo_and_Grande_2007_aerial_photograph_tamarindowiki.JPG",
       "src": "assets/spots/playagrande-cover.webp",
       "thumb": "assets/spots/thumbs/playagrande.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/playagrande.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Costa_Rica_Playa_Tamarindo_and_Grande_2007_aerial_photograph_tamarindowiki.JPG/1920px-Costa_Rica_Playa_Tamarindo_and_Grande_2007_aerial_photograph_tamarindowiki.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Costa Rica",
     "carnet": {
@@ -14673,7 +14733,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Mango_Bay_at_Koh_Tao_-_Thailand.jpg/1280px-Mango_Bay_at_Koh_Tao_-_Thailand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/kohtao.webp"
+      "thumb": "assets/spots/thumbs/kohtao.webp",
+      "hd": {
+        "src": "assets/spots/hd/kohtao.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Mango_Bay_at_Koh_Tao_-_Thailand.jpg/1920px-Mango_Bay_at_Koh_Tao_-_Thailand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "access": "Ferry depuis le quai Thung Makham Noi, dans la province de Chumphon ; vérifier les liaisons avant le départ.",
@@ -16135,7 +16201,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/PRAIA_NA_BAIA_DO_PORTINHO_DA_ARRABIDA.jpg/1280px-PRAIA_NA_BAIA_DO_PORTINHO_DA_ARRABIDA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 965,
-      "thumb": "assets/spots/thumbs/arrabida.webp"
+      "thumb": "assets/spots/thumbs/arrabida.webp",
+      "hd": {
+        "src": "assets/spots/hd/arrabida.webp",
+        "width": 1920,
+        "height": 1448,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/PRAIA_NA_BAIA_DO_PORTINHO_DA_ARRABIDA.jpg/1920px-PRAIA_NA_BAIA_DO_PORTINHO_DA_ARRABIDA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Portugal",
     "carnet": {
@@ -17618,7 +17690,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/AnchorageBayNZDec022024_02.jpg/1280px-AnchorageBayNZDec022024_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 854,
-      "thumb": "assets/spots/thumbs/abeltasman.webp"
+      "thumb": "assets/spots/thumbs/abeltasman.webp",
+      "hd": {
+        "src": "assets/spots/hd/abeltasman.webp",
+        "width": 1920,
+        "height": 1281,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/AnchorageBayNZDec022024_02.jpg/1920px-AnchorageBayNZDec022024_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Nouvelle-Zélande",
     "carnet": {
@@ -19811,7 +19889,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Rhossili_Bay_-_geograph.org.uk_-_4166902.jpg/1280px-Rhossili_Bay_-_geograph.org.uk_-_4166902.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 789,
-      "thumb": "assets/spots/thumbs/rhossili.webp"
+      "thumb": "assets/spots/thumbs/rhossili.webp",
+      "hd": {
+        "src": "assets/spots/hd/rhossili.webp",
+        "width": 1920,
+        "height": 1183,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Rhossili_Bay_-_geograph.org.uk_-_4166902.jpg/1920px-Rhossili_Bay_-_geograph.org.uk_-_4166902.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "tide": {
@@ -20027,7 +20111,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Cold-hawaii-gopro-relay-9_(15278100411).jpg",
       "src": "assets/spots/klitmoller-cover.webp",
       "thumb": "assets/spots/thumbs/klitmoller.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/klitmoller.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Cold-hawaii-gopro-relay-9_%2815278100411%29.jpg/1920px-Cold-hawaii-gopro-relay-9_%2815278100411%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -20152,7 +20242,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:2017_Scheveningen_Strand_(1).jpg",
       "src": "assets/spots/scheveningen-cover.webp",
       "thumb": "assets/spots/thumbs/scheveningen.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/scheveningen.webp",
+        "width": 1920,
+        "height": 1054,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/2017_Scheveningen_Strand_%281%29.jpg/1920px-2017_Scheveningen_Strand_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "parking": {
@@ -20616,7 +20712,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Robertsport_hillside.jpg/1280px-Robertsport_hillside.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 857,
-      "thumb": "assets/spots/thumbs/robertsport.webp"
+      "thumb": "assets/spots/thumbs/robertsport.webp",
+      "hd": {
+        "src": "assets/spots/hd/robertsport.webp",
+        "width": 1920,
+        "height": 1285,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Robertsport_hillside.jpg/1920px-Robertsport_hillside.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -21230,7 +21332,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Mnemba_Atoll_-_51861330937.jpg/1280px-Mnemba_Atoll_-_51861330937.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/mnemba.webp"
+      "thumb": "assets/spots/thumbs/mnemba.webp",
+      "hd": {
+        "src": "assets/spots/hd/mnemba.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Mnemba_Atoll_-_51861330937.jpg/1920px-Mnemba_Atoll_-_51861330937.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "avoid": {
@@ -21439,7 +21547,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Aerial_of_Beau_Vallon_Mahe%2C_Seychelles_%2838911468714%29.jpg/1280px-Aerial_of_Beau_Vallon_Mahe%2C_Seychelles_%2838911468714%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 719,
-      "thumb": "assets/spots/thumbs/beauvallon.webp"
+      "thumb": "assets/spots/thumbs/beauvallon.webp",
+      "hd": {
+        "src": "assets/spots/hd/beauvallon.webp",
+        "width": 1920,
+        "height": 1078,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Aerial_of_Beau_Vallon_Mahe%2C_Seychelles_%2838911468714%29.jpg/1920px-Aerial_of_Beau_Vallon_Mahe%2C_Seychelles_%2838911468714%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -21500,7 +21614,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Surfeur_sur_une_vague_de_Saint-Leu%2C_%C3%8Ele_de_La_R%C3%A9union.jpg/1280px-Surfeur_sur_une_vague_de_Saint-Leu%2C_%C3%8Ele_de_La_R%C3%A9union.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/saintleu.webp"
+      "thumb": "assets/spots/thumbs/saintleu.webp",
+      "hd": {
+        "src": "assets/spots/hd/saintleu.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Surfeur_sur_une_vague_de_Saint-Leu%2C_%C3%8Ele_de_La_R%C3%A9union.jpg/1920px-Surfeur_sur_une_vague_de_Saint-Leu%2C_%C3%8Ele_de_La_R%C3%A9union.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -23226,7 +23346,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Aerial_view_of_West_End%2C_Roatan.jpg/1280px-Aerial_view_of_West_End%2C_Roatan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/roatan.webp"
+      "thumb": "assets/spots/thumbs/roatan.webp",
+      "hd": {
+        "src": "assets/spots/hd/roatan.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Aerial_view_of_West_End%2C_Roatan.jpg/1920px-Aerial_view_of_West_End%2C_Roatan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -25532,7 +25658,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Perhentian_Islands%2C_Coastline%2C_Malaysia.jpg/1280px-Perhentian_Islands%2C_Coastline%2C_Malaysia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/perhentian.webp"
+      "thumb": "assets/spots/thumbs/perhentian.webp",
+      "hd": {
+        "src": "assets/spots/hd/perhentian.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Perhentian_Islands%2C_Coastline%2C_Malaysia.jpg/1920px-Perhentian_Islands%2C_Coastline%2C_Malaysia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -26710,7 +26842,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:White_beach_Lucky_Bay_in_Esperance.jpg",
       "src": "assets/spots/luckybay-cover.webp",
       "thumb": "assets/spots/thumbs/luckybay.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/luckybay.webp",
+        "width": 1920,
+        "height": 960,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/White_beach_Lucky_Bay_in_Esperance.jpg/1920px-White_beach_Lucky_Bay_in_Esperance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "avoid": {
@@ -27814,7 +27952,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Humpback_Whale-Megaptera_novaeangliae_(16197459124).jpg",
       "src": "assets/spots/vavau-cover.webp",
       "thumb": "assets/spots/thumbs/vavau.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/vavau.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Humpback_Whale-Megaptera_novaeangliae_%2816197459124%29.jpg/1920px-Humpback_Whale-Megaptera_novaeangliae_%2816197459124%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "tide": {
@@ -29814,7 +29958,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/N%27Gouja_2.jpg/1280px-N%27Gouja_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 922,
-      "thumb": "assets/spots/thumbs/ngouja.webp"
+      "thumb": "assets/spots/thumbs/ngouja.webp",
+      "hd": {
+        "src": "assets/spots/hd/ngouja.webp",
+        "width": 1920,
+        "height": 1383,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/N%27Gouja_2.jpg/1920px-N%27Gouja_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "avoid": {
@@ -30027,7 +30177,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Saltstraumen-34-2019-gje.jpg",
       "src": "assets/spots/saltstraumen-cover.webp",
       "thumb": "assets/spots/thumbs/saltstraumen.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/saltstraumen.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Saltstraumen-34-2019-gje.jpg/1920px-Saltstraumen-34-2019-gje.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -30219,7 +30375,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Koster%C3%B6arna_islets.jpg",
       "src": "assets/spots/kosterhavet-cover.webp",
       "thumb": "assets/spots/thumbs/kosterhavet.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/kosterhavet.webp",
+        "width": 1920,
+        "height": 960,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Koster%C3%B6arna_islets.jpg/1920px-Koster%C3%B6arna_islets.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "access": {
@@ -30521,7 +30683,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Linnansaari1.jpg/1280px-Linnansaari1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/linnansaari.webp"
+      "thumb": "assets/spots/thumbs/linnansaari.webp",
+      "hd": {
+        "src": "assets/spots/hd/linnansaari.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Linnansaari1.jpg/1920px-Linnansaari1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -31114,7 +31282,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Morze_Baltyckie_Chalupy.jpg",
       "src": "assets/spots/chalupy-cover.webp",
       "thumb": "assets/spots/thumbs/chalupy.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/chalupy.webp",
+        "width": 1920,
+        "height": 1437,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Morze_Baltyckie_Chalupy.jpg/1920px-Morze_Baltyckie_Chalupy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -31177,7 +31351,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Aerial_image_of_the_Walchensee_%28view_from_the_southwest%29.jpg/1280px-Aerial_image_of_the_Walchensee_%28view_from_the_southwest%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 845,
-      "thumb": "assets/spots/thumbs/walchensee.webp"
+      "thumb": "assets/spots/thumbs/walchensee.webp",
+      "hd": {
+        "src": "assets/spots/hd/walchensee.webp",
+        "width": 1920,
+        "height": 1268,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Aerial_image_of_the_Walchensee_%28view_from_the_southwest%29.jpg/1920px-Aerial_image_of_the_Walchensee_%28view_from_the_southwest%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -31302,7 +31482,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Lake_Silvaplana_-_Kite_surfers%27_paradise.jpg/1280px-Lake_Silvaplana_-_Kite_surfers%27_paradise.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 720,
-      "thumb": "assets/spots/thumbs/silvaplana.webp"
+      "thumb": "assets/spots/thumbs/silvaplana.webp",
+      "hd": {
+        "src": "assets/spots/hd/silvaplana.webp",
+        "width": 1920,
+        "height": 1080,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Lake_Silvaplana_-_Kite_surfers%27_paradise.jpg/1920px-Lake_Silvaplana_-_Kite_surfers%27_paradise.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -31426,7 +31612,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Lake_Bled_from_the_Mountain.jpg/1280px-Lake_Bled_from_the_Mountain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/bled.webp"
+      "thumb": "assets/spots/thumbs/bled.webp",
+      "hd": {
+        "src": "assets/spots/hd/bled.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Lake_Bled_from_the_Mountain.jpg/1920px-Lake_Bled_from_the_Mountain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -31548,7 +31740,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Si%C3%B3fok,_Balaton,_85.jpg",
       "src": "assets/spots/balaton-cover.webp",
       "thumb": "assets/spots/thumbs/balaton.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/balaton.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Si%C3%B3fok%2C_Balaton%2C_85.jpg/1920px-Si%C3%B3fok%2C_Balaton%2C_85.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -31610,7 +31808,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Kaneo,_Lake_Ohrid.jpg",
       "src": "assets/spots/ohrid-cover.webp",
       "thumb": "assets/spots/thumbs/ohrid.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/ohrid.webp",
+        "width": 1920,
+        "height": 1279,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Kaneo%2C_Lake_Ohrid.jpg/1920px-Kaneo%2C_Lake_Ohrid.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -31909,7 +32113,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Cala_Luna_2017.jpg/1280px-Cala_Luna_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/calaluna.webp"
+      "thumb": "assets/spots/thumbs/calaluna.webp",
+      "hd": {
+        "src": "assets/spots/hd/calaluna.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Cala_Luna_2017.jpg/1920px-Cala_Luna_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -33217,7 +33427,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/%CE%95%CE%BB%CE%B1%CF%86%CE%BF%CE%BD%CE%AE%CF%83%CE%B9_1287.jpg/1280px-%CE%95%CE%BB%CE%B1%CF%86%CE%BF%CE%BD%CE%AE%CF%83%CE%B9_1287.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/elafonisi.webp"
+      "thumb": "assets/spots/thumbs/elafonisi.webp",
+      "hd": {
+        "src": "assets/spots/hd/elafonisi.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/%CE%95%CE%BB%CE%B1%CF%86%CE%BF%CE%BD%CE%AE%CF%83%CE%B9_1287.jpg/1920px-%CE%95%CE%BB%CE%B1%CF%86%CE%BF%CE%BD%CE%AE%CF%83%CE%B9_1287.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -34069,7 +34285,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Flamencos_comunes_(Phoenicopterus_roseus),_Walvis_Bay,_Namibia,_2018-08-05,_DD_22.jpg",
       "src": "assets/spots/walvisbay-cover.webp",
       "thumb": "assets/spots/thumbs/walvisbay.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/walvisbay.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Flamencos_comunes_%28Phoenicopterus_roseus%29%2C_Walvis_Bay%2C_Namibia%2C_2018-08-05%2C_DD_22.jpg/1920px-Flamencos_comunes_%28Phoenicopterus_roseus%29%2C_Walvis_Bay%2C_Namibia%2C_2018-08-05%2C_DD_22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -34365,7 +34587,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Protea_Banks_-_51862615669.jpg",
       "src": "assets/spots/proteabanks-cover.webp",
       "thumb": "assets/spots/thumbs/proteabanks.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/proteabanks.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Protea_Banks_-_51862615669.jpg/1920px-Protea_Banks_-_51862615669.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -34674,7 +34902,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Swimming_with_Dolphins.jpg",
       "src": "assets/spots/kisite-cover.webp",
       "thumb": "assets/spots/thumbs/kisite.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/kisite.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Swimming_with_Dolphins.jpg/1920px-Swimming_with_Dolphins.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -34735,7 +34969,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Numibia.jpg",
       "src": "assets/spots/brothers-cover.webp",
       "thumb": "assets/spots/thumbs/brothers.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/brothers.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Numibia.jpg/1920px-Numibia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -35042,7 +35282,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Baie_de_sakalava_09.jpg",
       "src": "assets/spots/sakalava-cover.webp",
       "thumb": "assets/spots/thumbs/sakalava.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/sakalava.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Baie_de_sakalava_09.jpg/1920px-Baie_de_sakalava_09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -35352,7 +35598,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Vue_Panoramique_de_la_Plage_Tabarka.jpg",
       "src": "assets/spots/tabarka-cover.webp",
       "thumb": "assets/spots/thumbs/tabarka.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/tabarka.webp",
+        "width": 1920,
+        "height": 731,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Vue_Panoramique_de_la_Plage_Tabarka.jpg/1920px-Vue_Panoramique_de_la_Plage_Tabarka.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -35477,7 +35729,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Cape_McLear%2C_Malawi_%282498435659%29.jpg/1280px-Cape_McLear%2C_Malawi_%282498435659%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 851,
-      "thumb": "assets/spots/thumbs/capemaclear.webp"
+      "thumb": "assets/spots/thumbs/capemaclear.webp",
+      "hd": {
+        "src": "assets/spots/hd/capemaclear.webp",
+        "width": 1920,
+        "height": 1277,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Cape_McLear%2C_Malawi_%282498435659%29.jpg/1920px-Cape_McLear%2C_Malawi_%282498435659%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -35538,7 +35796,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Eilat-coral-beach-reserve-a.JPG/1280px-Eilat-coral-beach-reserve-a.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/eilat.webp"
+      "thumb": "assets/spots/thumbs/eilat.webp",
+      "hd": {
+        "src": "assets/spots/hd/eilat.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Eilat-coral-beach-reserve-a.JPG/1920px-Eilat-coral-beach-reserve-a.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -36379,7 +36643,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Surfing_Capital_of_the_Northern_Philippines.jpg",
       "src": "assets/spots/launion-cover.webp",
       "thumb": "assets/spots/thumbs/launion.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/launion.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Surfing_Capital_of_the_Northern_Philippines.jpg/1920px-Surfing_Capital_of_the_Northern_Philippines.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -36799,7 +37069,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Hon_Mun_island_%28H%C3%B2n_Mun%29%2C_Cam_Ranh%2C_Nha_Trang%2C_Vi%E1%BB%87t_Nam_20140518_105634_%28taken_with_Samsung_Galaxy_Note_3%29.jpg/1280px-Hon_Mun_island_%28H%C3%B2n_Mun%29%2C_Cam_Ranh%2C_Nha_Trang%2C_Vi%E1%BB%87t_Nam_20140518_105634_%28taken_with_Samsung_Galaxy_Note_3%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 720,
-      "thumb": "assets/spots/thumbs/honmun.webp"
+      "thumb": "assets/spots/thumbs/honmun.webp",
+      "hd": {
+        "src": "assets/spots/hd/honmun.webp",
+        "width": 1920,
+        "height": 1080,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Hon_Mun_island_%28H%C3%B2n_Mun%29%2C_Cam_Ranh%2C_Nha_Trang%2C_Vi%E1%BB%87t_Nam_20140518_105634_%28taken_with_Samsung_Galaxy_Note_3%29.jpg/1920px-Hon_Mun_island_%28H%C3%B2n_Mun%29%2C_Cam_Ranh%2C_Nha_Trang%2C_Vi%E1%BB%87t_Nam_20140518_105634_%28taken_with_Samsung_Galaxy_Note_3%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -37815,7 +38091,13 @@
       "width": 1280,
       "height": 960,
       "thumb": "assets/spots/thumbs/munseom.webp",
-      "caption": "Une méduse de Nomura croisée en plongée à Little Munseom, au large de Seogwipo."
+      "caption": "Une méduse de Nomura croisée en plongée à Little Munseom, au large de Seogwipo.",
+      "hd": {
+        "src": "assets/spots/hd/munseom.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Nomura_jellyfish_2009_Korea_b.jpg/1920px-Nomura_jellyfish_2009_Korea_b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -38002,7 +38284,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/HK_HoiHaWan.JPG/1280px-HK_HoiHaWan.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/hoihawan.webp"
+      "thumb": "assets/spots/thumbs/hoihawan.webp",
+      "hd": {
+        "src": "assets/spots/hd/hoihawan.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/HK_HoiHaWan.JPG/1920px-HK_HoiHaWan.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -39267,7 +39555,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Manta_rays%2C_Naviti_island%2C_Yasawa%2C_Fiji_%281%29_-_August_2016.jpg/1280px-Manta_rays%2C_Naviti_island%2C_Yasawa%2C_Fiji_%281%29_-_August_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/drawaqa.webp"
+      "thumb": "assets/spots/thumbs/drawaqa.webp",
+      "hd": {
+        "src": "assets/spots/hd/drawaqa.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Manta_rays%2C_Naviti_island%2C_Yasawa%2C_Fiji_%281%29_-_August_2016.jpg/1920px-Manta_rays%2C_Naviti_island%2C_Yasawa%2C_Fiji_%281%29_-_August_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "access": {
@@ -39736,7 +40030,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Bonegi_Beach.jpg/1280px-Bonegi_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/bonegi.webp"
+      "thumb": "assets/spots/thumbs/bonegi.webp",
+      "hd": {
+        "src": "assets/spots/hd/bonegi.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Bonegi_Beach.jpg/1920px-Bonegi_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -39799,7 +40099,13 @@
       "width": 1280,
       "height": 960,
       "thumb": "assets/spots/thumbs/kimbe.webp",
-      "caption": "L’île Restorf, dans la baie de Kimbe."
+      "caption": "L’île Restorf, dans la baie de Kimbe.",
+      "hd": {
+        "src": "assets/spots/hd/kimbe.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Kimbe_Bay_islands.jpg/1920px-Kimbe_Bay_islands.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -39860,7 +40166,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:East_view_with_fales_Taufua_Beach_Fales_Samoa.jpg",
       "src": "assets/spots/lalomanu-cover.webp",
       "thumb": "assets/spots/thumbs/lalomanu.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/lalomanu.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/East_view_with_fales_Taufua_Beach_Fales_Samoa.jpg/1920px-East_view_with_fales_Taufua_Beach_Fales_Samoa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -39923,7 +40235,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Cook_Islands_IMG_4554_-_Version_2_%288453053518%29.jpg/1280px-Cook_Islands_IMG_4554_-_Version_2_%288453053518%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/muri.webp"
+      "thumb": "assets/spots/thumbs/muri.webp",
+      "hd": {
+        "src": "assets/spots/hd/muri.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Cook_Islands_IMG_4554_-_Version_2_%288453053518%29.jpg/1920px-Cook_Islands_IMG_4554_-_Version_2_%288453053518%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -40048,7 +40366,13 @@
       "width": 1280,
       "height": 960,
       "thumb": "assets/spots/thumbs/yap.webp",
-      "caption": "Un banc de poissons-perroquets sur le récif de Yap."
+      "caption": "Un banc de poissons-perroquets sur le récif de Yap.",
+      "hd": {
+        "src": "assets/spots/hd/yap.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/500px_photo_%2840241254%29.jpeg/1920px-500px_photo_%2840241254%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -40110,7 +40434,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Manta_in_German_Channel_Palau_%2812672994784%29.jpg/1280px-Manta_in_German_Channel_Palau_%2812672994784%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/germanchannel.webp"
+      "thumb": "assets/spots/thumbs/germanchannel.webp",
+      "hd": {
+        "src": "assets/spots/hd/germanchannel.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Manta_in_German_Channel_Palau_%2812672994784%29.jpg/1920px-Manta_in_German_Channel_Palau_%2812672994784%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -40236,7 +40566,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Abrolhos_Marine_National_ParkRobertoCostaPinto22.jpg/1280px-Abrolhos_Marine_National_ParkRobertoCostaPinto22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/abrolhos.webp"
+      "thumb": "assets/spots/thumbs/abrolhos.webp",
+      "hd": {
+        "src": "assets/spots/hd/abrolhos.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Abrolhos_Marine_National_ParkRobertoCostaPinto22.jpg/1920px-Abrolhos_Marine_National_ParkRobertoCostaPinto22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -42269,7 +42605,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Abudefduf_saxatilis_-_Bay_of_Pigs_-_Cuba.jpg",
       "src": "assets/spots/puntaperdiz-cover.webp",
       "thumb": "assets/spots/thumbs/puntaperdiz.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/puntaperdiz.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Abudefduf_saxatilis_-_Bay_of_Pigs_-_Cuba.jpg/1920px-Abudefduf_saxatilis_-_Bay_of_Pigs_-_Cuba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -42805,7 +43147,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/RMS_Rhone_2003_12.jpg/1280px-RMS_Rhone_2003_12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/rhone.webp"
+      "thumb": "assets/spots/thumbs/rhone.webp",
+      "hd": {
+        "src": "assets/spots/hd/rhone.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/RMS_Rhone_2003_12.jpg/1920px-RMS_Rhone_2003_12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -43114,7 +43462,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg/1280px-Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/moliniere.webp"
+      "thumb": "assets/spots/thumbs/moliniere.webp",
+      "hd": {
+        "src": "assets/spots/hd/moliniere.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg/1920px-Vicissitudes%2C_Grenada_Underwater_Sculptures_%28SunCat%29_-_Flickr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -43367,7 +43721,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Dean_Blue_Hole_Long_Island_Bahamas_20110210.JPG/1280px-Dean_Blue_Hole_Long_Island_Bahamas_20110210.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/deansbluehole.webp"
+      "thumb": "assets/spots/thumbs/deansbluehole.webp",
+      "hd": {
+        "src": "assets/spots/hd/deansbluehole.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Dean_Blue_Hole_Long_Island_Bahamas_20110210.JPG/1920px-Dean_Blue_Hole_Long_Island_Bahamas_20110210.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -43428,7 +43788,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Turtle_Cove_Providenciales_Beach.jpg/1280px-Turtle_Cove_Providenciales_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/smithsreef.webp"
+      "thumb": "assets/spots/thumbs/smithsreef.webp",
+      "hd": {
+        "src": "assets/spots/hd/smithsreef.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Turtle_Cove_Providenciales_Beach.jpg/1920px-Turtle_Cove_Providenciales_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -44566,7 +44932,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Coiba.JPG/1280px-Coiba.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/coiba.webp"
+      "thumb": "assets/spots/thumbs/coiba.webp",
+      "hd": {
+        "src": "assets/spots/hd/coiba.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Coiba.JPG/1920px-Coiba.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -44690,7 +45062,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/GreenSeaTurtle-HolChanMarineReserve-Belize.JPG/1280px-GreenSeaTurtle-HolChanMarineReserve-Belize.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/holchan.webp"
+      "thumb": "assets/spots/thumbs/holchan.webp",
+      "hd": {
+        "src": "assets/spots/hd/holchan.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/GreenSeaTurtle-HolChanMarineReserve-Belize.JPG/1920px-GreenSeaTurtle-HolChanMarineReserve-Belize.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -45668,15 +46046,22 @@
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
     "photo": {
-      "file": "Fort-Jefferson Dry-Tortugas.jpg",
+      "author": "Richard Gangemi",
+      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/The_Dy_Tortugas_and_Fort_Jefferson.jpg/1920px-The_Dy_Tortugas_and_Fort_Jefferson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "file": "The Dy Tortugas and Fort Jefferson.jpg",
+      "height": 971,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Dy_Tortugas_and_Fort_Jefferson.jpg",
       "src": "assets/spots/drytortugas.webp",
-      "source": "https://commons.wikimedia.org/wiki/File:Fort-Jefferson_Dry-Tortugas.jpg",
-      "author": "U.S. National Park Service",
-      "license": "Public domain",
-      "download": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Fort-Jefferson_Dry-Tortugas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "width": 1200,
-      "height": 796,
-      "thumb": "assets/spots/thumbs/drytortugas.webp"
+      "thumb": "assets/spots/thumbs/drytortugas.webp",
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/drytortugas.webp",
+        "width": 1920,
+        "height": 1165,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/The_Dy_Tortugas_and_Fort_Jefferson.jpg/1920px-The_Dy_Tortugas_and_Fort_Jefferson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -46267,7 +46652,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/NB_-_Hopewell_Rocks1.jpg/1280px-NB_-_Hopewell_Rocks1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1000,
       "height": 649,
-      "thumb": "assets/spots/thumbs/hopewell.webp"
+      "thumb": "assets/spots/thumbs/hopewell.webp",
+      "hd": {
+        "src": "assets/spots/hd/hopewell.webp",
+        "width": 1920,
+        "height": 1246,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/NB_-_Hopewell_Rocks1.jpg/1920px-NB_-_Hopewell_Rocks1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -46969,7 +47360,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Pristine_blue_waters_of_Snoopy_Island.jpg/1280px-Pristine_blue_waters_of_Snoopy_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/snoopyisland.webp"
+      "thumb": "assets/spots/thumbs/snoopyisland.webp",
+      "hd": {
+        "src": "assets/spots/hd/snoopyisland.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Pristine_blue_waters_of_Snoopy_Island.jpg/1920px-Pristine_blue_waters_of_Snoopy_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -47235,7 +47632,13 @@
       "width": 1280,
       "height": 720,
       "thumb": "assets/spots/thumbs/artaplage.webp",
-      "caption": "Les collines arides que traverse la piste d’Arta Plage."
+      "caption": "Les collines arides que traverse la piste d’Arta Plage.",
+      "hd": {
+        "src": "assets/spots/hd/artaplage.webp",
+        "width": 1920,
+        "height": 1080,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/De_koron_%C3%A0_Arta_plage%2C_Djibouti.jpg/1920px-De_koron_%C3%A0_Arta_plage%2C_Djibouti.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -47298,7 +47701,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Bandar_Khayran%2C_Muscat%2C_Sultanate_of_Oman.jpg/1280px-Bandar_Khayran%2C_Muscat%2C_Sultanate_of_Oman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 720,
-      "thumb": "assets/spots/thumbs/bandarkhayran.webp"
+      "thumb": "assets/spots/thumbs/bandarkhayran.webp",
+      "hd": {
+        "src": "assets/spots/hd/bandarkhayran.webp",
+        "width": 1920,
+        "height": 1080,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Bandar_Khayran%2C_Muscat%2C_Sultanate_of_Oman.jpg/1920px-Bandar_Khayran%2C_Muscat%2C_Sultanate_of_Oman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -47428,7 +47837,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Gambia_-_panoramio.jpg/1280px-Gambia_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 910,
-      "thumb": "assets/spots/thumbs/kotu.webp"
+      "thumb": "assets/spots/thumbs/kotu.webp",
+      "hd": {
+        "src": "assets/spots/hd/kotu.webp",
+        "width": 1920,
+        "height": 1365,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Gambia_-_panoramio.jpg/1920px-Gambia_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -48498,7 +48913,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/WALLIS_-_Nukuhione.jpg/1280px-WALLIS_-_Nukuhione.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/nukuhione.webp"
+      "thumb": "assets/spots/thumbs/nukuhione.webp",
+      "hd": {
+        "src": "assets/spots/hd/nukuhione.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/WALLIS_-_Nukuhione.jpg/1920px-WALLIS_-_Nukuhione.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -48627,7 +49048,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Mauritius_belle_mare_beach.jpg/1280px-Mauritius_belle_mare_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 959,
-      "thumb": "assets/spots/thumbs/bellemare.webp"
+      "thumb": "assets/spots/thumbs/bellemare.webp",
+      "hd": {
+        "src": "assets/spots/hd/bellemare.webp",
+        "width": 1920,
+        "height": 1438,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Mauritius_belle_mare_beach.jpg/1920px-Mauritius_belle_mare_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -49617,7 +50044,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Anse_Colombier_anchorage%2C_St._Barths_-_panoramio.jpg/1280px-Anse_Colombier_anchorage%2C_St._Barths_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 848,
-      "thumb": "assets/spots/thumbs/colombier.webp"
+      "thumb": "assets/spots/thumbs/colombier.webp",
+      "hd": {
+        "src": "assets/spots/hd/colombier.webp",
+        "width": 1920,
+        "height": 1272,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Anse_Colombier_anchorage%2C_St._Barths_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
     }
   },
   {
@@ -50036,7 +50469,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Baby_Beach.jpg/1280px-Baby_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/babybeach.webp"
+      "thumb": "assets/spots/thumbs/babybeach.webp",
+      "hd": {
+        "src": "assets/spots/hd/babybeach.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Baby_Beach.jpg/1920px-Baby_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -50230,7 +50669,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Klein_Bonaire_Strand_%2834769026072%29.jpg/1280px-Klein_Bonaire_Strand_%2834769026072%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 719,
-      "thumb": "assets/spots/thumbs/kleinbonaire.webp"
+      "thumb": "assets/spots/thumbs/kleinbonaire.webp",
+      "hd": {
+        "src": "assets/spots/hd/kleinbonaire.webp",
+        "width": 1920,
+        "height": 1079,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Klein_Bonaire_Strand_%2834769026072%29.jpg/1920px-Klein_Bonaire_Strand_%2834769026072%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -50292,7 +50737,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Scotts_Head_Dominica.JPG/1280px-Scotts_Head_Dominica.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 649,
-      "thumb": "assets/spots/thumbs/scottshead.webp"
+      "thumb": "assets/spots/thumbs/scottshead.webp",
+      "hd": {
+        "src": "assets/spots/hd/scottshead.webp",
+        "width": 1920,
+        "height": 974,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Scotts_Head_Dominica.JPG/1920px-Scotts_Head_Dominica.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -50764,7 +51215,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Semuc_Champey%2C_Guatemala.jpg/1280px-Semuc_Champey%2C_Guatemala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 720,
-      "thumb": "assets/spots/thumbs/semucchampey.webp"
+      "thumb": "assets/spots/thumbs/semucchampey.webp",
+      "hd": {
+        "src": "assets/spots/hd/semucchampey.webp",
+        "width": 1920,
+        "height": 1080,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Semuc_Champey%2C_Guatemala.jpg/1920px-Semuc_Champey%2C_Guatemala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -50831,7 +51288,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Little_Corn_Island.JPG/1280px-Little_Corn_Island.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/littlecorn.webp"
+      "thumb": "assets/spots/thumbs/littlecorn.webp",
+      "hd": {
+        "src": "assets/spots/hd/littlecorn.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Little_Corn_Island.JPG/1920px-Little_Corn_Island.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -51532,7 +51995,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg/1280px-Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/plavaspilja.webp"
+      "thumb": "assets/spots/thumbs/plavaspilja.webp",
+      "hd": {
+        "src": "assets/spots/hd/plavaspilja.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg/1920px-Blue_Cave_%28Plava_%C5%A1pilja%29%2C_Bay_of_Kotor%2C_Montenegro_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "Intérieur de la grotte Bleue (Plava špilja)"
   },
@@ -52064,7 +52533,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Achensee_Blick_nach_Norden_-_Standpunkt_Pertisau.JPG/1280px-Achensee_Blick_nach_Norden_-_Standpunkt_Pertisau.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 835,
-      "thumb": "assets/spots/thumbs/achensee.webp"
+      "thumb": "assets/spots/thumbs/achensee.webp",
+      "hd": {
+        "src": "assets/spots/hd/achensee.webp",
+        "width": 1920,
+        "height": 1252,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Achensee_Blick_nach_Norden_-_Standpunkt_Pertisau.JPG/1920px-Achensee_Blick_nach_Norden_-_Standpunkt_Pertisau.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -52381,7 +52856,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/View_to_the_south_of_Saracen_Bay%2C_Koh_Rong_Sanloem.jpg/1280px-View_to_the_south_of_Saracen_Bay%2C_Koh_Rong_Sanloem.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/saracenbay.webp"
+      "thumb": "assets/spots/thumbs/saracenbay.webp",
+      "hd": {
+        "src": "assets/spots/hd/saracenbay.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/View_to_the_south_of_Saracen_Bay%2C_Koh_Rong_Sanloem.jpg/1920px-View_to_the_south_of_Saracen_Bay%2C_Koh_Rong_Sanloem.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -52699,7 +53180,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Aerial_view_of_Fuvahmulah.jpg/1280px-Aerial_view_of_Fuvahmulah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/fuvahmulah.webp"
+      "thumb": "assets/spots/thumbs/fuvahmulah.webp",
+      "hd": {
+        "src": "assets/spots/hd/fuvahmulah.webp",
+        "width": 1920,
+        "height": 1279,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Aerial_view_of_Fuvahmulah.jpg/1920px-Aerial_view_of_Fuvahmulah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -52935,7 +53422,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Pasikudah_Blue_beach.jpg/1280px-Pasikudah_Blue_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 959,
-      "thumb": "assets/spots/thumbs/pasikudah.webp"
+      "thumb": "assets/spots/thumbs/pasikudah.webp",
+      "hd": {
+        "src": "assets/spots/hd/pasikudah.webp",
+        "width": 1920,
+        "height": 1438,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Pasikudah_Blue_beach.jpg/1920px-Pasikudah_Blue_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -53613,7 +54106,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Ada_Foah_Beach_1.jpg/1280px-Ada_Foah_Beach_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/adafoah.webp"
+      "thumb": "assets/spots/thumbs/adafoah.webp",
+      "hd": {
+        "src": "assets/spots/hd/adafoah.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Ada_Foah_Beach_1.jpg/1920px-Ada_Foah_Beach_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -54181,7 +54680,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Punta_del_Diablo_09.JPG/1280px-Punta_del_Diablo_09.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/puntadeldiablo.webp"
+      "thumb": "assets/spots/thumbs/puntadeldiablo.webp",
+      "hd": {
+        "src": "assets/spots/hd/puntadeldiablo.webp",
+        "width": 1920,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Punta_del_Diablo_09.JPG/1920px-Punta_del_Diablo_09.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -54315,7 +54820,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Las_Grutas_en_marea_alta.JPG/1280px-Las_Grutas_en_marea_alta.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 848,
-      "thumb": "assets/spots/thumbs/lasgrutas.webp"
+      "thumb": "assets/spots/thumbs/lasgrutas.webp",
+      "hd": {
+        "src": "assets/spots/hd/lasgrutas.webp",
+        "width": 1920,
+        "height": 1272,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Las_Grutas_en_marea_alta.JPG/1920px-Las_Grutas_en_marea_alta.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -54687,7 +55198,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Hideaway_Island_%2816743494485%29.jpg/1280px-Hideaway_Island_%2816743494485%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/hideaway.webp"
+      "thumb": "assets/spots/thumbs/hideaway.webp",
+      "hd": {
+        "src": "assets/spots/hd/hideaway.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Hideaway_Island_%2816743494485%29.jpg/1920px-Hideaway_Island_%2816743494485%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -56045,7 +56562,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Quemado.jpg/1280px-Quemado.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 900,
-      "thumb": "assets/spots/thumbs/playaquemado.webp"
+      "thumb": "assets/spots/thumbs/playaquemado.webp",
+      "hd": {
+        "src": "assets/spots/hd/playaquemado.webp",
+        "width": 1920,
+        "height": 1350,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Quemado.jpg/1920px-Quemado.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -56959,7 +57482,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Osezaki_Lighthouse_and_Mount_Fuji.jpg/1280px-Osezaki_Lighthouse_and_Mount_Fuji.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/osezaki.webp"
+      "thumb": "assets/spots/thumbs/osezaki.webp",
+      "hd": {
+        "src": "assets/spots/hd/osezaki.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Osezaki_Lighthouse_and_Mount_Fuji.jpg/1920px-Osezaki_Lighthouse_and_Mount_Fuji.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "Le phare d'Osezaki et le mont Fuji"
   },
@@ -57533,7 +58062,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Anses_d%27Arlet_Churchside_beach.jpg/1280px-Anses_d%27Arlet_Churchside_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 663,
-      "thumb": "assets/spots/thumbs/ansesdarlet.webp"
+      "thumb": "assets/spots/thumbs/ansesdarlet.webp",
+      "hd": {
+        "src": "assets/spots/hd/ansesdarlet.webp",
+        "width": 1920,
+        "height": 994,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Anses_d%27Arlet_Churchside_beach.jpg/1920px-Anses_d%27Arlet_Churchside_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "La baie des Anses-d'Arlet et son église au bord de l'eau"
   },
@@ -57764,7 +58299,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/%C3%8Elet_du_Gosier%2C_Guadeloupe_2019-10-31.jpg/1280px-%C3%8Elet_du_Gosier%2C_Guadeloupe_2019-10-31.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/iletgosier.webp"
+      "thumb": "assets/spots/thumbs/iletgosier.webp",
+      "hd": {
+        "src": "assets/spots/hd/iletgosier.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/%C3%8Elet_du_Gosier%2C_Guadeloupe_2019-10-31.jpg/1920px-%C3%8Elet_du_Gosier%2C_Guadeloupe_2019-10-31.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "L'îlet du Gosier et son phare au soleil couchant"
   },
@@ -57966,7 +58507,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Tugboat_beach_Wrack_%2834103239633%29.jpg/1280px-Tugboat_beach_Wrack_%2834103239633%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 959,
-      "thumb": "assets/spots/thumbs/tugboatcur.webp"
+      "thumb": "assets/spots/thumbs/tugboatcur.webp",
+      "hd": {
+        "src": "assets/spots/hd/tugboatcur.webp",
+        "width": 1920,
+        "height": 1439,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Tugboat_beach_Wrack_%2834103239633%29.jpg/1920px-Tugboat_beach_Wrack_%2834103239633%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "L'épave du remorqueur vue du ciel, avec des nageurs autour"
   },
@@ -58098,7 +58645,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Frenchman%27s_Cove_%2832306710322%29.jpg/1280px-Frenchman%27s_Cove_%2832306710322%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 691,
-      "thumb": "assets/spots/thumbs/frenchmanscove.webp"
+      "thumb": "assets/spots/thumbs/frenchmanscove.webp",
+      "hd": {
+        "src": "assets/spots/hd/frenchmanscove.webp",
+        "width": 1920,
+        "height": 1037,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Frenchman%27s_Cove_%2832306710322%29.jpg/1920px-Frenchman%27s_Cove_%2832306710322%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "La plage de Frenchman's Cove sous les palmiers"
   },
@@ -59000,7 +59553,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/KAPUTA%C5%9E_BEACH_-_panoramio.jpg/1280px-KAPUTA%C5%9E_BEACH_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/kaputas.webp"
+      "thumb": "assets/spots/thumbs/kaputas.webp",
+      "hd": {
+        "src": "assets/spots/hd/kaputas.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/KAPUTA%C5%9E_BEACH_-_panoramio.jpg/1920px-KAPUTA%C5%9E_BEACH_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "La crique de Kaputaş entre ses falaises"
   },
@@ -60879,7 +61438,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Blick_auf_den_See_Veliko_Jezero_auf_Mljet%2C_Kroatien_%2848612600588%29.jpg/1280px-Blick_auf_den_See_Veliko_Jezero_auf_Mljet%2C_Kroatien_%2848612600588%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/mljet.webp"
+      "thumb": "assets/spots/thumbs/mljet.webp",
+      "hd": {
+        "src": "assets/spots/hd/mljet.webp",
+        "width": 1920,
+        "height": 1279,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Blick_auf_den_See_Veliko_Jezero_auf_Mljet%2C_Kroatien_%2848612600588%29.jpg/1920px-Blick_auf_den_See_Veliko_Jezero_auf_Mljet%2C_Kroatien_%2848612600588%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "photoContext": "Le lac Veliko jezero, dans le parc de Mljet, vu du ciel"
   },
@@ -61122,7 +61687,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Playa_La_Entrega%2C_Huatulco.jpg/1280px-Playa_La_Entrega%2C_Huatulco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 720,
-      "thumb": "assets/spots/thumbs/playalaentrega.webp"
+      "thumb": "assets/spots/thumbs/playalaentrega.webp",
+      "hd": {
+        "src": "assets/spots/hd/playalaentrega.webp",
+        "width": 1920,
+        "height": 1080,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Playa_La_Entrega%2C_Huatulco.jpg/1920px-Playa_La_Entrega%2C_Huatulco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {

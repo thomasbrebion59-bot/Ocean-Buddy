@@ -456,8 +456,8 @@ test('plage surveillée : oui si la fiche le dit, sinon « la fiche ne le dit pa
     assert.ok(text(a).includes(call(s.country)), 'le numéro des données : ' + q);
   }
   assert.ok(text(ask('fr', ['c est bien pour des enfants ici ?', 'y a des sauveteurs ?'], { screen: { key: 'detail:tamarindo', spot: 'tamarindo' } })).includes('Crocodiles signalés dans l’estuaire'), 'la ligne la plus lourde de la jauge d’abord');
-  /* « La première » : la première carte de la liste montrée (Es Trenc). */
-  const g = guide(); const list = g.reply('salut poulpy, on part en famille avec 2 enfants de 4 et 7 ans, une plage calme en espagne ?'); assert.equal(list.cards[0].id, 'estrenc');
+  /* « La première » : la première carte de la liste montrée pour juillet (Es Trenc, en saison en juillet-août depuis le carnet du 15 déc. 2026). */
+  const g = guide(); g.reply('salut poulpy, on part en famille avec 2 enfants de 4 et 7 ans, une plage calme en espagne ?'); const list = g.reply('et en juillet ?'); assert.equal(list.cards[0].id, 'estrenc');
   /* La fiche le dit (Hossegor) : ses phrases, mot pour mot. */
   let a = ask('fr', 'hossegor c est surveillé ?');
   assert.equal(a.intent, 'supervised'); assert.match(text(a), /^Hossegor : voilà ce que la fiche dit de la surveillance\./);

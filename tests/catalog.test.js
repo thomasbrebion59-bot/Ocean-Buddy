@@ -168,7 +168,7 @@ test('emergency numbers come from data/sources/urgences.json by exact country na
   assert.equal(e(c).emergency,expected||'À confirmer',c);
  }
  /* pays sans bouton : « À confirmer » et la ligne par défaut ou le conflit, jamais un numéro prêté */
- for(const c of ['Maroc','Égypte','Nicaragua','Liberia','Angola','Sierra Leone'])if(byCountry.has(c)){assert.equal(e(c).call,null,c);assert.equal(e(c).emergency,'À confirmer',c);}
+ for(const c of ['Nicaragua','Liberia','Angola','Sierra Leone'])if(byCountry.has(c)){assert.equal(e(c).call,null,c);assert.equal(e(c).emergency,'À confirmer',c);}
  /* sur tout le catalogue : un spot n'a un numéro que si son pays en a un dans la source */
  for(const s of all)if(e(s).call)assert.equal(byCountry.get(s.country).call.status,'sourcé',s.id);
 });

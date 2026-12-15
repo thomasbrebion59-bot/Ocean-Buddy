@@ -835,8 +835,9 @@ test('quatrième passe, santé : confusion et faiblesse, diabète déréglé, d�
     assert.ok(calls(a).length >= 1 || NO_NUMBER.test(t), q);
     assert.match(t, /médecin|doctor|médico|secours|emergency services|emergencias/, q);
   }
-  /* Le Maroc n’a pas de numéro vérifié dans les données : Poulpy le dit, sans en inventer un. */
-  assert.match(text(ask('fr', 'diarée depuis 5 jours a marrakech jarrive plus a boire je suis super faible', MA())), NO_NUMBER);
+  /* Le Maroc a un numéro vérifié depuis le 15 déc. 2026 (150, data/sources/urgences.json) : Poulpy donne celui des données, jamais un autre. */
+  const ma = ask('fr', 'diarée depuis 5 jours a marrakech jarrive plus a boire je suis super faible', MA());
+  assert.deepEqual(calls(ma), [call('Maroc')]); assert.equal(call('Maroc'), '150');
 });
 
 /* --- 11.3 Les urgences : un nom de spot ou de ville n’ouvre jamais sa fiche à la place de l’urgence. --- */

@@ -90,7 +90,7 @@
   /* Lots : le sommaire (moins de 15 Ko, chargé avec la première fiche, jamais au démarrage) dit dans quel lot est
      chaque spot et donne l’empreinte de chaque lot, qui change son adresse dès que son contenu change. Chaque fichier
      de lot se dépose dans window.OCEAN_SPOT_LOTS sous son nom. Le carnet (spot-guide.js) passe par le même chargeur. */
-  const LOTS_URL = 'assets/data/lots/index.js?v=4382d65760ac';
+  const LOTS_URL = 'assets/data/lots/index.js?v=822bc619ed8a';
   const lots = (() => {
     const inject = src => new Promise((resolve, reject) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
