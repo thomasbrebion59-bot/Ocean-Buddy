@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { createWorker } from '../server/ob-api/src/index.js';
 import { envOuvert, membre, nid, compter, clock, devEnv, device, subDe, SPOT, SPOT2, SPOTS6, OWNER, DAY } from './communaute-helpers.mjs';
 
-const ouvert = (extra = {}) => envOuvert({ APPORTS_OUVERTS: '1', ...extra });
+// Les questions et réponses (GENS-CONTRAT.md § 7) ont leur propre test (ob-api-gens-questions) : fermées ici.
+const ouvert = (extra = {}) => envOuvert({ APPORTS_OUVERTS: '1', QUESTIONS_OUVERTES: '0', ...extra });
 const lire = (d, spot = SPOT, q = '') => d.call('GET', `/api/v1/apports?spot=${spot}${q}`);
 // GENS-CONTRAT.md § 2.2 : la langue d'origine du texte est obligatoire pour tous les types.
 const INFO = { type: 'info', rubrique: 'parking', nature: 'ajout', origine: 'jy_etais', langue: 'fr', texte: 'Le parking du nord est gratuit avant 9 h, payant ensuite.' };
@@ -31,8 +32,11 @@ test('fermé par défaut : sans APPORTS_OUVERTS="1" (ou sans RETOURS_OUVERTS="1"
   }
   const etat = (await device(w, await ouvert()).call('GET', '/api/v1/apports/etat')).data;
   // GENS-CONTRAT.md § 2.6 : l'état ajoute les listes fermées du contenu des gens (lieux, langues…), vérifiées dans ob-api-gens.
-  const { sujets, originesParType, texte, rattachements, langues, vises, vecuMoisMax, discretParJour, etablissements, lieux, ...base } = etat;
+  const { sujets, originesParType, texte, rattachements, langues, vises, vecuMoisMax, discretParJour, etablissements, lieux,
+    questionsParJour, reponsesParQuestion, questionCloseJours, preuves, ...base } = etat;
   assert.ok(sujets && originesParType && texte && rattachements && langues && vises && vecuMoisMax && discretParJour && lieux);
+  // Questions et réponses (§ 7) : limites et preuves admises.
+  assert.deepEqual([questionsParJour, reponsesParQuestion, questionCloseJours, preuves], [3, 20, 30, ['recit', 'declaration']]);
   assert.equal(etablissements, false);
   assert.deepEqual(base, { ouvert: true, relecture: true, ageMin: 15, ageRelation: 18, texteMax: 500, types: ['info', 'commentaire'],
     rubriques: ['acces', 'parking', 'dangers', 'periode', 'materiel', 'sur_place', 'niveau', 'autre'], natures: ['ajout', 'correction'],
@@ -349,7 +353,7 @@ test('sans la migration 0007 : service fermé, le reste de la communauté marche
   assert.deepEqual((await lire(lea)).data, VIDE);
   assert.equal((await proposer(lea)).status, 503);
   assert.deepEqual((await lea.call('GET', '/api/v1/apports/miens')).data, { ouvert: false, apports: [] });
-  assert.equal((await lea.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant en juillet ?' })).status, 201);
+  assert.equal((await lea.call('POST', '/api/v1/tribus', { id: nid('t'), nom: 'Essai', surnom: 'Léa' })).status, 201);
   assert.equal((await lea.call('GET', '/api/v1/account/export')).data.communaute.apports, null);
   await w.scheduled({}, env); // la nuit ne casse pas
   const owner = await membre(w, env, OWNER);
@@ -364,7 +368,7 @@ test('hors du connecteur des agents, aucun texte membre rendu comme du HTML, auc
   const apports = src('apports.js');
   // Un seul état de naissance : « attente ». Aucune insertion ne crée un apport déjà visible.
   assert.equal((apports.match(/INSERT INTO apports_spots/g) ?? []).length, 1);
-  assert.match(apports, /VALUES \(\?1, \?2, \?3, \?4, \?5, \?6, \?7, \?8, \?9, \?10, \?11, \?12, \?13, \?14, \?15, \?16, \?17, \?18, 'attente', \?19, \?19\)/);
+  assert.match(apports, /VALUES \(\?1, \?2, \?3, \?4, \?5, \?6, \?7, \?8, \?9, \?10, \?11, \?12, \?13, \?14, \?15, \?16, \?17, \?18, \?19, \?20, 'attente', \?21, \?21\)/);
   assert.ok(!/\bIA\b|intelligence artificielle/.test(apports));
   // La page du fondateur écrit les textes des membres avec textContent (fonction « el »), jamais en HTML.
   const page = src('retours-moderation-page.js');

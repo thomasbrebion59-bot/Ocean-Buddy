@@ -8,6 +8,8 @@
 // Seignosse et Capbreton ») ; liée à une personne, une zone se montre par un libellé LARGE, sans nom de spot (table ZONES_LARGES,
 // écrite à la main). Le script ÉCHOUE si un libellé contient le nom d'un spot du catalogue. Une zone sans libellé large est
 // montrée comme son pays seul.
+// Spots de chaque zone (GENS-CONTRAT.md § 7, lot d) : « zonesSpots » donne les spots du catalogue rangés dans chaque zone, pour la
+// preuve « y est allé·e » d'une réponse (un retour sur un spot de la zone). Jamais rendu à l'app (GET /apports/etat n'en lit rien).
 // Lit data/ sans jamais le modifier. À relancer après chaque changement du catalogue ou des zones :
 //   node server/ob-api/scripts/build-lieux.mjs
 // Le test tests/ob-api-gens.test.mjs vérifie que le fichier produit correspond aux données.
@@ -100,7 +102,8 @@ function position(s) {
 
 /**
  * Construit l'index. Lève une erreur (message en français) si une règle n'est pas tenue.
- * @returns {{ pays: {iso:string, nom:string}[], zones: {id:string, pays:string, nomLarge?:string}[], spots: Record<string,string> }}
+ * @returns {{ pays: {iso:string, nom:string}[], zones: {id:string, pays:string, nomLarge?:string}[], spots: Record<string,string>,
+ *   zonesSpots: Record<string,string[]> }}
  */
 export function construireLieux(catalogue, zones, table = PAYS_ISO, larges = ZONES_LARGES) {
   const noms = new Map();
@@ -122,6 +125,7 @@ export function construireLieux(catalogue, zones, table = PAYS_ISO, larges = ZON
   }
   if (manquants.size) throw new Error(`Pays du catalogue sans code ISO : ${[...manquants].sort().join(', ')}.`);
   const liste = [];
+  const zonesSpots = {};
   for (const [id, z] of Object.entries(zones ?? {})) {
     if (!ZONE_RE.test(id)) throw new Error(`Identifiant de zone invalide : « ${id} ».`);
     if (!noms.has(z.country)) throw new Error(`La zone « ${id} » vise le pays « ${z.country} », absent du catalogue.`);
@@ -133,17 +137,21 @@ export function construireLieux(catalogue, zones, table = PAYS_ISO, larges = ZON
       if (spot) throw new Error(`Le libellé large « ${large} » (zone « ${id} ») contient le nom d'un spot du catalogue (« ${spot.trim()} ») : trop précis pour une personne.`);
     }
     liste.push({ id, pays: z.country, ...(large ? { nomLarge: large } : {}) });
+    // Spots de la zone : seulement ceux du catalogue, et du pays de la zone.
+    const dans = [...new Set(Array.isArray(z.spots) ? z.spots : [])].filter((s) => typeof s === 'string' && spots[s] === z.country).sort();
+    if (dans.length) zonesSpots[id] = dans;
   }
   for (const id of Object.keys(larges ?? {})) if (!Object.hasOwn(zones ?? {}, id)) throw new Error(`Libellé large pour une zone inconnue : « ${id} ».`);
   const pays = [...noms].map(([iso, nom]) => ({ iso, nom })).sort((a, b) => (a.iso < b.iso ? -1 : 1));
   liste.sort((a, b) => (a.id < b.id ? -1 : 1));
   const triSpots = Object.fromEntries(Object.entries(spots).sort(([a], [b]) => (a < b ? -1 : 1)));
-  return { pays, zones: liste, spots: triSpots };
+  const triZonesSpots = Object.fromEntries(Object.entries(zonesSpots).sort(([a], [b]) => (a < b ? -1 : 1)));
+  return { pays, zones: liste, spots: triSpots, zonesSpots: triZonesSpots };
 }
 
 export function texteModule(lieux) {
   return `// FICHIER PRODUIT par server/ob-api/scripts/build-lieux.mjs depuis data/catalog.json et data/culture-zones.json :\n` +
-    `// ne pas modifier à la main. Pays (ISO 3166-1, nom français), zones (avec leur pays et leur libellé large), pays de chaque spot.\n` +
+    `// ne pas modifier à la main. Pays (ISO 3166-1, nom français), zones (avec leur pays et leur libellé large), pays de chaque spot, spots de chaque zone.\n` +
     `export default ${JSON.stringify(lieux)};\n`;
 }
 

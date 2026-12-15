@@ -305,6 +305,14 @@ Réutilise les routes de `APPORTS-CONTRAT.md` § 3, élargies. Nouvelles : `POST
 | `GET /apports/question?id=c_…` | tous | une question et ses réponses visibles (lot d) |
 | `GET /apports/a-repondre` | compte | questions auxquelles je peux répondre (lot d) |
 
+Écart du lot (d), avec sa raison : `GET /apports/etat` rend aussi `questionsParJour` (3), `reponsesParQuestion` (20),
+`questionCloseJours` (30) et `preuves` (`["recit","declaration"]`), pour que l'app affiche les limites sans les recopier.
+Une réponse se propose par `POST /apports` avec `type:"reponse"`, `question:"c_…"`, `origine` (`jy_etais`, `local`, `pro`)
+et **sans lieu** (elle prend celui de sa question) ; le `201` rend aussi `preuve`. Une question refuse `origine`.
+`GET /apports/question` service fermé → `{ouvert:false, question:null, reponses:[]}` ; question cachée, d'un
+établissement fermé, d'un spot fermé ou d'une personne bloquée → `404`. Les réponses n'apparaissent jamais dans
+`GET /apports?…` (seulement sous leur question).
+
 **Lire** : `GET /apports?pays=PT&type=piege&inclure=zones`
 
 ```json
@@ -1107,6 +1115,28 @@ passe.
 - Interrupteur : on réutilise le nom `QUESTIONS_OUVERTES` pour le nouveau modèle. `QUESTIONS_RELECTURE` disparaît : tout
   est relu.
 
+**Écarts du lot (d), avec leur raison** (code du 15 déc. 2026, rien de déployé) :
+- **Aucune migration nouvelle.** La preuve d'une réponse (`{"preuve":"recit"|"declaration"}`) et la dernière lecture de
+  ses réponses par l'auteur d'une question (`{"lu":ms}`) sont gardées dans la colonne JSON `controle` de 0009, qu'une
+  question ou une réponse n'utilise jamais (relecture « normale », aucune case). Raison : pas de migration à appliquer
+  pour ce lot ; une colonne dédiée pourra venir avec le ménage des tables gelées.
+- **Zone → spots** : la preuve « un spot de cette zone » demande la liste des spots de chaque zone ; `scripts/build-lieux.mjs`
+  ajoute `zonesSpots` à `src/lieux-index.js` (régénéré, non rendu par `GET /apports/etat`).
+- **`src/questions.js` gardé, non branché** (aucune suppression de fichier sans l'accord de Thomas) : ses routes
+  `/questions*` répondent `404` ; ses tables (`questions_spots`, `reponses_questions`, `reponse_mercis`) sont gelées mais
+  toujours couvertes par la modération, la tâche de nuit, l'export et la suppression du compte (fonctions de
+  `src/questions.js` appelées par `src/communaute-compte.js`). `QUESTIONS_RELECTURE` reste dans `wrangler.toml`, lu par
+  personne : il partira avec ce fichier.
+- **Blocage** : répondre à la question d'une personne bloquée (dans un sens ou dans l'autre) → `404 introuvable`, comme
+  une question invisible (un `403` dirait qu'elle existe).
+- **Doublons** : une réponse n'est pas comparée aux autres textes de son auteur (« gratuit avant 9 h » peut répondre à
+  deux questions) ; la règle « une réponse par personne et par question » suffit.
+- **Limites reprises de `src/questions.js`** : 3 questions par jour, 2 réponses par minute et 10 par jour par compte ;
+  budgets `QUESTIONS_BUDGET_JOUR` et `REPONSES_BUDGET_JOUR` (existants). Close 30 jours après l'envoi (`cree_le`).
+- **`nouvelles`** (dans `GET /apports/miens`) : réponses publiées depuis la dernière lecture de `GET /apports/miens` ;
+  toute lecture la remet à 0. Une réponse y porte `question` et `preuve` ; une question `close` et
+  `reponses:{visibles,nouvelles}`. L'export ajoute `closeLe` (question), `question` et `preuve` (réponse).
+
 ---
 
 ## 8. Interrupteurs, migrations, accord de Thomas
@@ -1387,6 +1417,10 @@ Tests :
    les rend la plus récemment publiée d'abord.
 8. Établissement (interrupteur ouvert dans le banc) : question sur un `l_…` sans `lien` → `400 lien_requis` ; la preuve
    par récit se lit sur le spot de l'établissement.
+
+Écart : `src/questions.js` n'est **pas** retiré (aucune suppression de fichier sans l'accord de Thomas) ; il reste, non
+branché, et `tests/ob-api-questions.test.mjs` prouve désormais le test 6 (anciennes routes `404`, tables gelées encore
+couvertes par la modération, la nuit, l'export et la suppression). Détail des écarts au § 7.
 
 ---
 

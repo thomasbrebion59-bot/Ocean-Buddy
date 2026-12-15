@@ -33,18 +33,20 @@ async function remplir(w, env) {
   // 3 retours chacun (droit de demander un secret), sur les deux spots (droit de répondre).
   for (const [d, sl, st] of [['2026-12-07', SPOT, SPOT2], ['2026-12-06', SPOT, SPOT2], ['2026-12-05', SPOT2, SPOT]]) { await retour(lea, sl, d); await retour(tom, st, d); }
   vieillirRetours(env);
-  // Questions et réponses dans les deux sens.
-  const q = (await lea.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant ?' })).data.id;
-  await decider(owner, 'publier_question', q);
-  const qt = (await tom.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT2, texte: 'Des douches sur place ?' })).data.id;
-  await decider(owner, 'publier_question', qt);
-  const a = (await lea.call('POST', '/api/v1/questions/repondre', { id: nid('a'), question: qt, texte: 'Oui, près du poste de secours.' })).data.id;
-  await decider(owner, 'publier_reponse', a);
-  const at = (await tom.call('POST', '/api/v1/questions/repondre', { id: nid('a'), question: q, texte: 'Gratuit avant 9 h.' })).data.id;
-  await decider(owner, 'publier_reponse', at);
-  await lea.call('POST', '/api/v1/questions/merci', { reponse: at });
-  await tom.call('POST', '/api/v1/questions/merci', { reponse: a });
-  await lea.call('POST', '/api/v1/questions/signaler', { cible: qt, motif: 'faux' });
+  // Questions et réponses GELÉES dans les deux sens (GENS-CONTRAT.md § 2.1 et § 7 : routes /questions* retirées, tables gardées
+  // vides jusqu'au ménage) : posées en base, pour vérifier que l'export et la suppression du compte les couvrent toujours.
+  const lsub = await subDe('lea@example.com'), tsub = await subDe('tom@example.com'), T = Date.now();
+  const ins = (sql, ...a) => env.DB.raw.prepare(sql).run(...a);
+  const q = nid('q'), qt = nid('q'), a = nid('a'), at = nid('a');
+  const question = "INSERT INTO questions_spots (id, spot_id, user_id, texte, texte_norme, signe, etat, cree_le, maj_le) VALUES (?, ?, ?, ?, ?, 0, 'visible', ?, ?)";
+  ins(question, q, SPOT, lsub, 'Le parking est-il payant ?', 'le parking est il payant', T, T);
+  ins(question, qt, SPOT2, tsub, 'Des douches sur place ?', 'des douches sur place', T, T);
+  const reponse = "INSERT INTO reponses_questions (id, question_id, user_id, texte, signe, etat, cree_le, maj_le) VALUES (?, ?, ?, ?, 0, 'visible', ?, ?)";
+  ins(reponse, a, qt, lsub, 'Oui, près du poste de secours.', T, T);
+  ins(reponse, at, q, tsub, 'Gratuit avant 9 h.', T, T);
+  ins('INSERT INTO reponse_mercis (reponse_id, user_id, cree_le) VALUES (?, ?, ?)', at, lsub, T);
+  ins('INSERT INTO reponse_mercis (reponse_id, user_id, cree_le) VALUES (?, ?, ?)', a, tsub, T);
+  ins("INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, cree_le) VALUES ('question', ?, ?, 1, 'faux', ?)", qt, lsub, T);
   // Secret avec photo, accès accordé à Tom, merci, alerte locale.
   const s = secret();
   const r = await lea.call('POST', '/api/v1/pepites', s);
@@ -84,7 +86,7 @@ async function remplir(w, env) {
   await lea.call('POST', '/api/v1/tribus/signaler', { tribu: t, motif: 'faux' });
   // Lea exclue d'une tribu (tribu_exclus) et ancienne membre d'une tribu fermée par la modération (tribu_fermetures) :
   // posés en base (les parcours complets sont dans ob-api-tribus.test.mjs).
-  const tAutre = nid('t'), lsub = await subDe('lea@example.com');
+  const tAutre = nid('t');
   env.DB.raw.prepare("INSERT INTO tribus (id, nom, cree_le, maj_le) VALUES (?, 'Autre', 1, 1)").run(tAutre);
   env.DB.raw.prepare('INSERT INTO tribu_exclus (tribu_id, user_id, le) VALUES (?, ?, 1)').run(tAutre, lsub);
   env.DB.raw.prepare('INSERT INTO tribu_fermetures (tribu_id, user_id, le) VALUES (?, ?, ?)').run(nid('t'), lsub, Date.now());
@@ -146,9 +148,9 @@ test('migration 0004 absente : services fermés (lectures vides, écritures 503)
     CREATE TABLE reponses_questions (id TEXT PRIMARY KEY, question_id TEXT NOT NULL, user_id TEXT NOT NULL, texte TEXT NOT NULL, etat TEXT NOT NULL DEFAULT 'attente', cree_le INTEGER NOT NULL);`);
   const lea = await membre(w, env, 'lea@example.com');
   await retour(lea);
-  assert.deepEqual((await lea.call('GET', `/api/v1/questions?spot=${SPOT}`)).data.questions, []);
-  assert.equal((await lea.call('GET', '/api/v1/questions/etat')).data.ouvert, false);
-  assert.equal((await lea.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Parking ?' })).status, 503);
+  // Les routes /questions* sont retirées (GENS-CONTRAT.md § 7) : 404, avec ou sans la migration.
+  assert.equal((await lea.call('GET', `/api/v1/questions?spot=${SPOT}`)).status, 404);
+  assert.equal((await lea.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Parking ?' })).status, 404);
   assert.deepEqual((await lea.call('GET', `/api/v1/pepites?spot=${SPOT}`)).data.secrets, []);
   assert.equal((await lea.call('POST', '/api/v1/pepites', secret())).status, 503);
   assert.equal((await lea.call('GET', `/api/v1/pepites/position?id=${nid('g')}`)).status, 404);

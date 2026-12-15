@@ -14,7 +14,8 @@ import { envOuvert, membre, retour, nid, compter, clock, device, subDe, SPOT, SP
 import { SQL_QUI_ME_BLOQUE } from '../server/ob-api/src/retours.js';
 import { ZONES_LARGES } from '../server/ob-api/scripts/build-lieux.mjs';
 
-const ouvert = (extra = {}) => envOuvert({ APPORTS_OUVERTS: '1', GENS_CONTENUS_OUVERTS: '1', ...extra });
+// Questions et réponses (lot d, § 7) : vérifiées dans ob-api-gens-questions.test.mjs ; fermées ici sauf mention.
+const ouvert = (extra = {}) => envOuvert({ APPORTS_OUVERTS: '1', GENS_CONTENUS_OUVERTS: '1', QUESTIONS_OUVERTES: '0', ...extra });
 const decider = (owner, action, cible, extra = {}) => owner.call('POST', '/api/v1/moderation', { action, cible, ...extra });
 const lire = (d, q) => d.call('GET', `/api/v1/apports?${q}`);
 const poster = (d, corps) => d.call('POST', '/api/v1/apports', { id: nid('c'), ...corps });
@@ -119,7 +120,7 @@ test('§ 9 test 2 : chaque type nouveau naît « attente », invisible, visible 
     assert.equal((await lea.call('POST', '/api/v1/apports/retirer', { id: r.data.id })).status, 200);
     assert.equal(compter(env, 'apports_spots', 'id = ?', r.data.id), 0);
   }
-  // Questions et réponses : lot d, encore fermées.
+  // Questions et réponses : leur interrupteur (QUESTIONS_OUVERTES) est fermé ici → 403 type_ferme.
   assert.deepEqual((await poster(lea, { type: 'question', spot: SPOT, langue: 'fr', texte: 'Le parking est-il payant en juillet ?' })).data, { error: 'type_ferme' });
 });
 
@@ -957,7 +958,7 @@ test('§ 9 test 27 : G4 — le jour d’un retour signé ne se déduit ni de son
   // retours de Max, qui connaît le jour des siens. Tout ce qu'un autre lit doit être identique dans les deux mondes.
   const ID = (p, k) => `${p}_g4test${String(k).padStart(10, '0')}`;
   async function monde(jourLea) {
-    const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+    const c = clock(), w = createWorker({ now: c.now }), env = await ouvert({ QUESTIONS_OUVERTES: '1' });
     const owner = await membre(w, env, OWNER, { ip: '198.51.100.201' });
     const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf', ip: '198.51.100.202' });
     const max = await membre(w, env, 'max@example.com', { pseudo: 'Max_vague', ip: '198.51.100.203' });
@@ -968,15 +969,15 @@ test('§ 9 test 27 : G4 — le jour d’un retour signé ne se déduit ni de son
     for (const [i, d] of autres.entries()) await retour(d, SPOT, `2026-12-0${2 * i + 1}`, { id: ID('r', i) });
     for (const [i, j] of [2, 4, 6].entries()) await retour(max, SPOT, `2026-12-0${j}`, { id: ID('r', 10 + i) });
     await retour(lea, SPOT, jourLea, { id: ID('r', 20), signe: true, alertes: ['meduses'] });
-    // Questions gelées : une signée de Léa, écrite le jour choisi, entre des questions anonymes datées.
+    // Questions (modèle commun des apports, § 7) : une signée de Léa, écrite le jour choisi, entre des questions anonymes datées.
     const q = [[lea, true], [autres[0], false], [autres[1], false]];
     for (const [i, [d, signe]] of q.entries()) {
-      const r = await d.call('POST', '/api/v1/questions', { id: ID('q', i), spot: SPOT2, texte: `Question numéro ${i + 1} : le parking est-il payant ?`, signe });
+      const r = await d.call('POST', '/api/v1/apports', { id: ID('c', 10 + i), type: 'question', spot: SPOT2, langue: 'fr', texte: `Question numéro ${i + 1} : le parking est-il payant ?`, signe });
       assert.equal(r.status, 201, JSON.stringify(r.data));
-      assert.equal((await decider(owner, 'publier_question', ID('q', i))).status, 200);
+      await publie(owner, ID('c', 10 + i));
     }
     const ms = (j) => Date.parse(`${j}T10:00:00Z`);
-    for (const [k, j] of [[0, jourLea], [1, '2026-12-01'], [2, '2026-12-07']]) env.DB.raw.prepare('UPDATE questions_spots SET cree_le = ? WHERE id = ?').run(ms(j), ID('q', k));
+    for (const [k, j] of [[10, jourLea], [11, '2026-12-01'], [12, '2026-12-07']]) env.DB.raw.prepare('UPDATE apports_spots SET cree_le = ? WHERE id = ?').run(ms(j), ID('c', k));
     // Apports : un bon plan signé de Léa écrit le jour choisi, entre deux anonymes ; publiés dans le même ordre.
     for (const [i, [d, signe]] of [[autres[0], false], [lea, true], [autres[1], false]].entries()) {
       assert.equal((await d.call('POST', '/api/v1/apports', { ...BON_PLAN, id: ID('c', i), signe, texte: `${BON_PLAN.texte} Version ${i + 1}.` })).status, 201);
@@ -993,7 +994,7 @@ test('§ 9 test 27 : G4 — le jour d’un retour signé ne se déduit ni de son
         pages.push(p.recents.map((x) => x.id));
         apres = p.suite;
       } while (apres);
-      return { tout, pages, questions: (await d.call('GET', `/api/v1/questions?spot=${SPOT2}`)).data,
+      return { tout, pages, questions: (await lire(d, `spot=${SPOT2}&type=question`)).data,
         apports: (await lire(d, `spot=${SPOT}`)).data, profil: (await d.call('GET', '/api/v1/profil?pseudo=Lea_surf')).data };
     };
     return { anon: await lu(anon), max: await lu(max) };
@@ -1011,7 +1012,8 @@ test('§ 9 test 27 : G4 — le jour d’un retour signé ne se déduit ni de son
   // La carte des 24 h et « recents24h » ne comptent pas le retour signé (il dirait qu'il vient d'être écrit).
   assert.ok(!vu.recents24h.some((x) => x.id === ID('r', 20)));
   assert.equal(vu.synthese.jour.n, 7);
-  assert.ok(tot.anon.questions.questions.every((x) => /^\d{4}-\d{2}$/.test(x.date)));
+  assert.equal(tot.anon.questions.apports.length, 3);
+  assert.ok(tot.anon.questions.apports.every((x) => /^\d{4}-\d{2}$/.test(x.date) && /^\d{4}-\d{2}$/.test(x.verifieLe)));
   assert.ok(tot.anon.apports.apports.every((x) => /^\d{4}-\d{2}$/.test(x.date) && /^\d{4}-\d{2}$/.test(x.verifieLe)));
 });
 
@@ -1086,25 +1088,30 @@ test('relecture : G5 — le Gardien du spot n’est pas montré entre deux perso
   assert.deepEqual([await gardien(tom), await gardien(ana), await gardien(lea), await gardien(anon)], [null, null, 'Lea_surf', 'Lea_surf']);
 });
 
-test('relecture : questions gelées — pseudo seulement à 18 ans confirmés, dates au mois pour toutes', async () => {
-  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+test('relecture : questions (modèle commun, § 7) — pseudo seulement à 18 ans confirmés, dates au mois pour toutes', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert({ QUESTIONS_OUVERTES: '1' });
   const owner = await membre(w, env, OWNER), anon = device(w, env, { ip: '203.0.113.83' });
   const jeune = await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: null });
   const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
-  const poser = async (d, spot, texte) => (await d.call('POST', '/api/v1/questions', { id: nid('q'), spot, texte, signe: true })).data.id;
+  const poser = async (d, spot, texte) => {
+    const r = await poster(d, { type: 'question', spot, langue: 'fr', texte, signe: true });
+    assert.equal(r.status, 201, JSON.stringify(r.data));
+    return r.data.id;
+  };
   const qj = await poser(jeune, SPOT, 'Le parking est-il payant en juillet ?');
   const ql = await poser(lea, SPOT2, 'Des douches sur place en hiver ?');
-  for (const q of [qj, ql]) assert.equal((await decider(owner, 'publier_question', q)).status, 200);
+  for (const q of [qj, ql]) await publie(owner, q);
   await retour(tom, SPOT2);
-  const a = await tom.call('POST', '/api/v1/questions/repondre', { id: nid('a'), question: ql, texte: 'Oui, deux douches froides près du parking.', signe: true });
+  const a = await poster(tom, { type: 'reponse', question: ql, origine: 'jy_etais', langue: 'fr', texte: 'Oui, deux douches froides près du parking.', signe: true });
   assert.equal(a.status, 201, JSON.stringify(a.data));
-  assert.equal((await decider(owner, 'publier_reponse', a.data.id)).status, 200);
-  const lire = async (spot) => (await anon.call('GET', `/api/v1/questions?spot=${spot}`)).data.questions[0];
-  const deJeune = await lire(SPOT);
+  await publie(owner, a.data.id);
+  const lireQ = async (spot) => (await lire(anon, `spot=${spot}&type=question`)).data.apports[0];
+  const deJeune = await lireQ(SPOT);
   assert.deepEqual([deJeune.auteur.pseudo, deJeune.date], [null, '2026-12'], 'moins de 18 ans confirmés : jamais signé ; au mois, comme tous (G4)');
-  const deLea = await lire(SPOT2);
-  assert.deepEqual([deLea.auteur.pseudo, deLea.date], ['Lea_surf', '2026-12']);
-  assert.deepEqual([deLea.reponses[0].auteur.pseudo, deLea.reponses[0].date], ['Tom_kite', '2026-12']);
+  const deLea = await lireQ(SPOT2);
+  assert.deepEqual([deLea.auteur.pseudo, deLea.date, deLea.reponses], ['Lea_surf', '2026-12', 1]);
+  const une = (await anon.call('GET', `/api/v1/apports/question?id=${ql}`)).data;
+  assert.deepEqual([une.reponses[0].auteur.pseudo, une.reponses[0].date, une.reponses[0].preuve], ['Tom_kite', '2026-12', 'recit']);
 });
 
 test('relecture : signaleur_abusif ne compte que les signalements « mineur » et « rencontre » jugés infondés (§ 3.3)', async () => {

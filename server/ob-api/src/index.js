@@ -8,9 +8,10 @@
 // - « Ils y étaient » (retours des membres sur les spots, photos, profil public, modération) : src/retours.js,
 //   contrat RETOURS-CONTRAT.md, fermé par défaut (RETOURS_OUVERTS).
 // - Connecteur pour les agents (serveur MCP en lecture seule, POST /api/v1/mcp) : src/mcp.js, fermé par défaut (MCP_OUVERT).
-// - Étape 2 de la communauté (contrat TRIBU-CONTRAT.md), trois services FERMÉS par défaut : questions à ceux qui y étaient
-//   (src/questions.js, QUESTIONS_OUVERTES), pépites et spots secrets (src/pepites.js, PEPITES_OUVERTES), tribus de voyage
-//   (src/tribus.js, TRIBUS_OUVERTES). Jamais dans le connecteur MCP.
+// - Étape 2 de la communauté (contrat TRIBU-CONTRAT.md), services FERMÉS par défaut : pépites et spots secrets (src/pepites.js,
+//   PEPITES_OUVERTES), tribus de voyage (src/tribus.js, TRIBUS_OUVERTES). Jamais dans le connecteur MCP.
+// - Questions à ceux qui y étaient : sur le modèle commun des apports (src/apports.js, GENS-CONTRAT.md § 7, QUESTIONS_OUVERTES).
+//   Les anciennes routes /questions* sont retirées (404) ; src/questions.js reste, non branché, et ses tables sont gelées.
 // - DSA : exposé des motifs de chaque décision de modération (art. 17) et suivi des signalements faits avec un compte (art. 16) :
 //   src/motifs.js, migration 0006 ; GET /api/v1/decisions, POST /api/v1/decisions/lues, GET /api/v1/signalements.
 // Règles : ~/Projects/REGLES-SECURITE-COMPTES.md ; plan : Ocean-Buddy-orga-docs/comptes/PLAN-COMPTE.md.
@@ -23,7 +24,6 @@ import { routeAvis, avisNuit, erreurAvis } from "./avis.js";
 import { routesRetours, instructionsSuppression, exportRetours, retoursNuit, effacerPhotosR2 } from "./retours.js";
 import { routesMcp } from "./mcp.js";
 import { configCommunaute, tablesCommunaute } from "./communaute.js";
-import { routesQuestions } from "./questions.js";
 import { routesApports } from "./apports.js";
 import { routesPropositions } from "./propositions.js";
 import { routesPepites, recalculerGardien, gardienDe, mercisPepitesRecus } from "./pepites.js";
@@ -622,7 +622,6 @@ const ROUTES = {
   "POST /api/v1/avis": ["avis", avisPost, { okField: true }],
   ...RETOURS,
   ...MCP,
-  ...routesQuestions(OUTILS),
   ...routesApports(OUTILS),
   // « Proposer un spot » (src/propositions.js, PROPOSITIONS-CONTRAT.md) : jamais public, jamais ajouté seul au catalogue.
   ...routesPropositions(OUTILS),

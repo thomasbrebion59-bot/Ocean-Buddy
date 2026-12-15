@@ -18,6 +18,21 @@ const decisions = async (d) => (await d.call('GET', '/api/v1/decisions')).data;
 const suivis = async (d) => (await d.call('GET', '/api/v1/signalements')).data.signalements;
 const ILLEGAL = { motif: 'illegal', explication: 'Ce récit donne le code d’accès d’une propriété privée fermée au public.', bonneFoi: true };
 const CINQ = ['decision', 'faits', 'automatisation', 'regle', 'recours'];
+// Les routes /questions* sont retirées (GENS-CONTRAT.md § 7, lot d) ; leurs tables gelées gardent leur modération, leur tâche
+// de nuit et leurs exposés : une question gelée est posée directement en base pour les vérifier.
+async function questionGelee(env, email, { spot = SPOT, etat = 'attente', cree = Date.UTC(2026, 11, 8, 9) } = {}) {
+  const id = nid('q');
+  env.DB.raw.prepare(`INSERT INTO questions_spots (id, spot_id, user_id, texte, texte_norme, signe, etat, cree_le, maj_le)
+    VALUES (?, ?, ?, 'Le parking est-il payant en juillet ?', 'le parking est il payant en juillet', 0, ?, ?, ?)`).run(id, spot, await subDe(email), etat, cree, cree);
+  return { id };
+}
+// Une question sur le modèle commun des apports (§ 7), publiée : ses signalements et décisions sont ceux des apports.
+async function questionApport(owner, d, texte = 'Le parking est-il payant en juillet ?') {
+  const r = await d.call('POST', '/api/v1/apports', { id: nid('c'), type: 'question', spot: SPOT, langue: 'fr', texte });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  assert.equal((await decider(owner, 'publier_apport', r.data.id)).status, 200);
+  return r.data.id;
+}
 
 function verifierExpose(e, { decision, automatique = 'aucune' }) {
   for (const k of CINQ) assert.ok(e[k], `élément ${k}`);
@@ -129,10 +144,8 @@ test('décisions automatiques : 3 signalements masquent (exposé « automatique 
   const xc = (await decisions(lea)).decisions.find((y) => y.cible.type === 'conseil');
   assert.deepEqual([xc.decision, xc.automatique, xc.motif, xc.cible.id, xc.expose.regle.code], ['mise_en_retrait', 'decision', 'danger', r2, 'danger_spot']);
   verifierExpose(xc.expose, { decision: 'mise_en_retrait', automatique: 'decision' });
-  // Question et réponse en attente depuis plus de 7 jours : refusées la nuit, avec leur exposé.
-  await retour(fans[0], SPOT, '2026-12-06');
-  const q = (await lea.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant en juillet ?' })).data;
-  assert.ok(q.id);
+  // Question gelée en attente depuis plus de 7 jours : refusée la nuit, avec son exposé (tâche de nuit des tables gelées).
+  const q = await questionGelee(env, 'lea@example.com', { cree: c.t });
   c.t += 8 * DAY;
   await w.scheduled({}, env);
   await lea.login('lea@example.com'); // la session de l'essai a expiré pendant ces 8 jours
@@ -181,7 +194,7 @@ test('question refusée par Thomas et tribu fermée : exposé à l’auteur et �
   const w = createWorker(), env = await envOuvert();
   const owner = await membre(w, env, OWNER);
   const lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com');
-  const q = (await lea.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant en juillet ?' })).data;
+  const q = await questionGelee(env, 'lea@example.com');
   assert.equal((await decider(owner, 'refuser_question', q.id, { motif: 'hors_sujet' })).status, 200);
   const dq = (await decisions(lea)).decisions[0];
   assert.deepEqual([dq.decision, dq.cible.type, dq.cible.spot, dq.motif], ['refus', 'question', SPOT, 'hors_sujet']);
@@ -312,11 +325,11 @@ test('sans la migration 0006 : rien ne casse, motif « illegal » refusé, route
   assert.equal((await decider(owner, 'restreindre', r)).status, 200, 'sans 0006, aucun exposé : les faits ne sont pas exigés');
   assert.deepEqual(await decisions(lea), { decisions: [], nonLues: 0 });
   assert.deepEqual(await suivis(tom), []);
-  // Questions, tribus : signalements ordinaires enregistrés ; export et suppression du compte sans erreur.
-  const ana = await membre(w, env, 'ana@example.com'); // Léa est restreinte : elle ne peut plus poser de question
-  const q = (await ana.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant en juillet ?' })).data;
-  assert.equal((await decider(owner, 'publier_question', q.id)).status, 200);
-  assert.deepEqual((await tom.call('POST', '/api/v1/questions/signaler', { cible: q.id, motif: 'pub' })).data, { ok: true });
+  // Questions gelées : un signalement ordinaire (posé en base, les routes /questions* sont retirées) ; export et suppression du
+  // compte sans erreur. Sans 0006, les apports (et donc les questions du § 7) restent fermés.
+  const q = await questionGelee(env, 'lea@example.com', { etat: 'visible' });
+  env.DB.raw.prepare("INSERT INTO signalements_contenus (cible_type, cible_id, auteur, avec_compte, motif, cree_le) VALUES ('question', ?, ?, 1, 'pub', 1)")
+    .run(q.id, await subDe('tom@example.com'));
   const ex = (await tom.call('GET', '/api/v1/account/export'));
   assert.equal(ex.status, 200); assert.equal(ex.data.moderation, null); assert.equal(ex.data.communaute.signalements[0].explication, null);
   assert.equal((await owner.call('GET', '/api/v1/moderation')).status, 200);
@@ -330,7 +343,7 @@ test('sans la migration 0006 : rien ne casse, motif « illegal » refusé, route
 });
 
 test('« illegal » après un premier signalement de la même personne : enregistré et rouvert, jamais perdu ; suivi remis en examen', async () => {
-  const w = createWorker(), env = await envOuvert();
+  const w = createWorker(), env = await envOuvert({ APPORTS_OUVERTS: '1' });
   const owner = await membre(w, env, OWNER);
   const lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com');
   const r = await retour(lea);
@@ -349,18 +362,17 @@ test('« illegal » après un premier signalement de la même personne : enregis
   assert.deepEqual([c.id, c.etat], [a.id, 'en_examen']);
   assert.equal(compter(env, 'retour_signalements', 'ouvert = 1'), 1);
   assert.equal(compter(env, 'signalements_suivi'), 1);
-  // Même chose pour une question.
+  // Même chose pour une question (modèle commun des apports, § 7).
   const ana = await membre(w, env, 'ana@example.com');
-  const q = (await ana.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant en juillet ?' })).data;
-  await decider(owner, 'publier_question', q.id);
-  await tom.call('POST', '/api/v1/questions/signaler', { cible: q.id, motif: 'faux' });
-  assert.equal((await tom.call('POST', '/api/v1/questions/signaler', { cible: q.id, ...ILLEGAL })).data.accuse.motif, 'illegal');
+  const q = await questionApport(owner, ana);
+  await tom.call('POST', '/api/v1/apports/signaler', { apport: q, motif: 'faux' });
+  assert.equal((await tom.call('POST', '/api/v1/apports/signaler', { apport: q, ...ILLEGAL })).data.accuse.motif, 'illegal');
   assert.equal(compter(env, 'signalements_contenus', "motif = 'illegal' AND explication IS NOT NULL AND ouvert = 1"), 1);
   // Export : mes signalements de contenus, avec mon explication, sans mon identifiant.
   const ex = (await tom.call('GET', '/api/v1/account/export')).data;
   const s = ex.communaute.signalements;
   assert.equal(s.length, 1);
-  assert.deepEqual([s[0].cible.type, s[0].motif, s[0].explication], ['question', 'illegal', ILLEGAL.explication]); assert.ok(s[0].bonneFoiLe);
+  assert.deepEqual([s[0].cible.type, s[0].motif, s[0].explication], ['apport', 'illegal', ILLEGAL.explication]); assert.ok(s[0].bonneFoiLe);
   assert.ok(!JSON.stringify(s).includes(await subDe('tom@example.com')));
   assert.ok(ex.retours.signalements[0].bonneFoiLe);
 });
@@ -466,24 +478,26 @@ test('purge à 12 mois : garde l’exposé d’une restriction en cours et le su
 });
 
 test('décisions sur une question signalée (masquer, rétablir, classer) ; refus d’une photo ; « Je suis du coin » sur une pépite et sur un spot', async () => {
-  const w = createWorker(), env = await envOuvert();
+  const w = createWorker(), env = await envOuvert({ APPORTS_OUVERTS: '1' });
   const owner = await membre(w, env, OWNER);
   const lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com'), ana = await membre(w, env, 'ana@example.com');
   const local = await membre(w, env, 'local@example.com');
-  const poser = async (d = lea) => { const q = (await d.call('POST', '/api/v1/questions', { id: nid('q'), spot: SPOT, texte: 'Le parking est-il payant en juillet ?' })).data; await decider(owner, 'publier_question', q.id); return q.id; };
+  // Questions sur le modèle commun des apports (§ 7) : signalées par /apports/signaler, décidées comme tout apport.
+  const poser = (d = lea, texte) => questionApport(owner, d, texte);
   const q1 = await poser();
-  await tom.call('POST', '/api/v1/questions/signaler', { cible: q1, motif: 'pub' });
+  await tom.call('POST', '/api/v1/apports/signaler', { apport: q1, motif: 'pub' });
   await decider(owner, 'masquer', q1, { motif: 'pub' });
   assert.equal((await suivis(tom))[0].decision, 'retire');
-  const q2 = await poser();
-  await ana.call('POST', '/api/v1/questions/signaler', { cible: q2, motif: 'faux' });
+  const q2 = await poser(lea, 'Des douches près de la plage en hiver ?');
+  await ana.call('POST', '/api/v1/apports/signaler', { apport: q2, motif: 'faux' });
   await decider(owner, 'classer_signalements', q2);
   assert.equal((await suivis(ana)).find((s) => s.cible.id === q2).decision, 'maintenu');
+  // Un apport visible ne se « rétablit » pas (seulement un apport masqué) : rien ne change, aucun exposé.
   const q3 = await poser(local); // limite de questions par jour : un autre auteur
-  await ana.call('POST', '/api/v1/questions/signaler', { cible: q3, motif: 'faux' });
-  await decider(owner, 'retablir', q3);
-  assert.equal((await suivis(ana)).find((s) => s.cible.id === q3).decision, 'maintenu');
-  assert.deepEqual((await decisions(lea)).decisions.map((x) => x.decision), ['masquage'], 'rétablir un contenu visible ne crée aucun exposé');
+  await ana.call('POST', '/api/v1/apports/signaler', { apport: q3, motif: 'faux' });
+  assert.deepEqual((await decider(owner, 'retablir', q3)).data, { error: 'statut_bloque' });
+  assert.equal((await suivis(ana)).find((s) => s.cible.id === q3).decision, null);
+  assert.deepEqual((await decisions(lea)).decisions.map((x) => x.decision), ['masquage'], 'classer un contenu visible ne crée aucun exposé');
   // Photo d'un récit refusée : exposé « refus » de la photo.
   const r = await retour(lea, SPOT2);
   const dem = (await lea.call('POST', '/api/v1/retours/photos/demande', { retour: r, type: 'image/jpeg', octets: 200 })).data;
@@ -499,10 +513,12 @@ test('décisions sur une question signalée (masquer, rétablir, classer) ; refu
     VALUES (?, ?, ?, 'secret', 'calme', 'surf', 'debutant', 'Petit pic', 'petit pic', ?, ?, 1, ?, ?, 4000, 'public', 'publiee', 1, 1)`).run(id, spot, sub, la, lo, la, lo);
   secret('g_secret00000000000001', SPOT);
   assert.equal((await local.call('POST', '/api/v1/pepites/local', { pepite: 'g_secret00000000000001' })).status, 202);
-  const xl = (await decisions(lea)).decisions[0];
+  // Exposés écrits dans la même milliseconde (horloge réelle) : on cherche le bon plutôt que le premier de la liste.
+  const xl = (await decisions(lea)).decisions.find((x) => x.cible.type === 'pepite');
   assert.deepEqual([xl.decision, xl.automatique, xl.expose.regle.code], ['mise_en_retrait', 'decision', 'local']);
   assert.equal((await decider(owner, 'garder_discret', 'g_secret00000000000001', { motif: 'local' })).status, 200);
-  assert.equal((await decisions(lea)).decisions[0].decision, 'discret');
+  const de = async (id) => (await decisions(lea)).decisions.filter((x) => x.cible.id === id).map((x) => x.decision);
+  assert.ok((await de('g_secret00000000000001')).includes('discret'));
   // Sur un spot entier : mise en retrait de ses secrets partagés (une fois), puis « Classer » = rétablissement ; ou « Garder discret ».
   secret('g_secret00000000000002', SPOT2);
   await local.call('POST', '/api/v1/pepites/local', { spot: SPOT2 });
@@ -510,8 +526,8 @@ test('décisions sur une question signalée (masquer, rétablir, classer) ; refu
   const avant = (await decisions(lea)).decisions.filter((x) => x.cible.id === 'g_secret00000000000002');
   assert.deepEqual(avant.map((x) => x.decision), ['mise_en_retrait'], 'une seule mise en retrait pour plusieurs alertes');
   assert.equal((await decider(owner, 'classer_local', SPOT2)).status, 200);
-  assert.equal((await decisions(lea)).decisions[0].decision, 'retablissement');
+  assert.deepEqual((await de('g_secret00000000000002')).sort(), ['mise_en_retrait', 'retablissement']);
   await local.call('POST', '/api/v1/pepites/local', { spot: SPOT2 });
   assert.equal((await decider(owner, 'garder_discret', SPOT2, { motif: 'local' })).status, 200);
-  assert.equal((await decisions(lea)).decisions[0].decision, 'discret');
+  assert.ok((await de('g_secret00000000000002')).includes('discret'));
 });
