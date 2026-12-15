@@ -119,6 +119,18 @@ export function mailIdentitesEchec(n) {
   return { subject: `[Ocean Buddy] ${n} identité${n > 1 ? "s" : ""} à supprimer à la main chez Supabase`, text: lines.join("\n") };
 }
 
+/** Alerte à Thomas : un signalement « semble mineur » ou « rencontre » (GENS-CONTRAT.md § 3.3). AUCUN texte, AUCUN pseudo,
+ *  AUCUN identifiant : seulement qu'un dossier urgent attend, et où le lire. Objectif : une décision en 24 h. */
+export function mailSignalementUrgent() {
+  const lines = [
+    "Un signalement urgent attend dans la file de modération.",
+    "",
+    "Le contenu n'est pas dans cet e-mail, exprès : lis-le sur la page de modération",
+    "(https://oceanbuddy.app/api/v1/moderation/page), section « Personnes signalées ». Objectif : décider dans les 24 h.",
+  ];
+  return { subject: "[Ocean Buddy] Un signalement urgent attend dans la file", text: lines.join("\n") };
+}
+
 // ---------- MIME (voie de secours de la liaison Cloudflare : message brut RFC 5322) ----------
 function b64(bytes) {
   let s = "";

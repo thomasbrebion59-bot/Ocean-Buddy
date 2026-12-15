@@ -365,14 +365,17 @@ test('« illegal » après un premier signalement de la même personne : enregis
   assert.ok(ex.retours.signalements[0].bonneFoiLe);
 });
 
-test('accusé de réception : compte effacé mais jeton encore valide → 202 sans accusé, jamais une erreur 500', async () => {
+test('accusé de réception : compte effacé mais jeton encore valide → 202, la ligne du compte recréée, jamais une erreur 500', async () => {
   const w = createWorker(), env = await envOuvert();
   const lea = await membre(w, env, 'lea@example.com'), tom = await membre(w, env, 'tom@example.com');
   const r = await retour(lea);
   env.DB.raw.prepare('DELETE FROM accounts WHERE user_id = ?').run(await subDe('tom@example.com'));
   const res = await tom.call('POST', '/api/v1/retours/signaler', { retour: r, motif: 'faux' });
-  assert.equal(res.status, 202); assert.deepEqual(res.data, { ok: true });
-  assert.equal(compter(env, 'signalements_suivi'), 0);
+  // Un signalement connecté est une écriture (GENS-CONTRAT.md § 3.7) : ensureAccount recrée la ligne du compte, comme pour
+  // toute écriture avec un jeton encore valable ; l'accusé est donc rendu, jamais une erreur 500.
+  assert.equal(res.status, 202); assert.equal(res.data.ok, true);
+  assert.equal(compter(env, 'signalements_suivi'), 1);
+  assert.equal(compter(env, 'accounts', 'user_id = ?', await subDe('tom@example.com')), 1);
 });
 
 test('faits obligatoires (restriction, « autre », « illegal ») ; « Laisser masqué » après un masquage automatique ; pas d’exposé en double', async () => {

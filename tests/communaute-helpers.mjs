@@ -40,12 +40,12 @@ export async function envOuvert(extra = {}) {
     RETOURS_PHOTOS: fakeR2(), OWNER_SUB: await subDe(OWNER), ...extra });
 }
 let ipn = 0;
-export async function membre(w, env, email, { profil = true, pseudo, niveau = 'intermediaire', ip } = {}) {
+export async function membre(w, env, email, { profil = true, pseudo, niveau = 'intermediaire', ip, age18 = true } = {}) {
   const d = device(w, env, { ip: ip ?? `198.51.100.${(++ipn % 250) + 1}` });
   const r = await d.login(email);
   assert.equal(r.status, 200);
   if (profil) {
-    const p = await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, activites: ['surf'], niveau, ...(pseudo ? { pseudo } : {}) });
+    const p = await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, ...(age18 === null ? {} : { age18 }), activites: ['surf'], niveau, ...(pseudo ? { pseudo } : {}) });
     assert.equal(p.status, 200, JSON.stringify(p.data));
   }
   d.email = email;

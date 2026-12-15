@@ -32,7 +32,9 @@ import { routesVerdicts, rafraichirVerdicts, CRON_VERDICTS } from "./verdicts.js
 import { aModererCommunaute, fileCommunaute, deciderCommunaute } from "./communaute-moderation.js";
 import { instructionsSuppressionCommunaute, exportCommunaute, communauteNuit, auteurContenu, gardienSpots } from "./communaute-compte.js";
 import { routesMotifs, instructionsSuppressionMotifs, exportMotifs, motifsNuit } from "./motifs.js";
-import { envoyerMail, mailIdentitesEchec } from "./notify.js";
+import { envoyerMail, mailIdentitesEchec, nettoyerTexte } from "./notify.js";
+import { tablesGens, empreinteBanni, BANNI_DUREE_MS } from "./age.js";
+import { routesPersonnes, suppressionDifferee, personnesNuit } from "./personnes.js";
 export { Guard } from "./guard.js";
 
 const M = Model;
@@ -223,6 +225,7 @@ async function requireUser(ctx) {
   const token = bearer ?? readCookie(ctx.request, cookieNames(ctx.cfg).at);
   if (!token) throw new HttpError(401, "unauthenticated");
   const claims = await verifyAccess(ctx, token);
+  ctx.claims = claims; // jeton vérifié de CETTE requête : ensureAccount y lit l'e-mail (comptes bannis, § 3.7)
   return { claims, sub: claims.sub, token };
 }
 /** Compte facultatif (ex. signaler un retour) : sans jeton, null ; avec un jeton, il doit être valide. */
@@ -231,8 +234,40 @@ async function optionalUser(ctx) {
   if (!hasBearer && !readCookie(ctx.request, cookieNames(ctx.cfg).at)) return null;
   return requireUser(ctx);
 }
-async function ensureAccount(ctx, sub) {
-  await ctx.env.DB.prepare("INSERT INTO accounts (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(sub, ctx.now()).run();
+/**
+ * Ligne du compte, créée à sa première écriture. GENS-CONTRAT.md § 3.7 : quand elle n'existe pas encore, l'empreinte de
+ * l'e-mail normalisé du jeton est cherchée AVANT l'INSERT (une lecture par clé primaire) ; trouvée dans comptes_bannis :
+ * 403 compte_banni et aucune ligne créée. Un compte qui existe n'est jamais bloqué ici (mais par banni_le).
+ */
+async function ensureAccount(ctx, sub, claims = ctx.claims) {
+  const db = ctx.env.DB;
+  const a = await db.prepare("SELECT * FROM accounts WHERE user_id = ?1").bind(sub).first();
+  // Compte fermé, suppression différée (§ 3.5) : plus aucune écriture, même avec un jeton encore valable.
+  if (a?.ferme_le) throw new HttpError(403, "compte_ferme");
+  if (a) return;
+  if (await emailBanni(ctx, claims?.sub === sub ? claims.email : null)) throw new HttpError(403, "compte_banni");
+  await db.prepare("INSERT INTO accounts (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(sub, ctx.now()).run();
+}
+/** L'e-mail (normalisé) a-t-il une empreinte de bannissement encore valable ? Jamais d'e-mail gardé ni journalisé. */
+async function emailBanni(ctx, email) {
+  if (!email || !(await tablesGens(ctx.env.DB))) return false;
+  const e = await empreinteBanni(bucket, ctx.cfg, email);
+  return !!e && !!(await ctx.env.DB.prepare("SELECT 1 AS x FROM comptes_bannis WHERE empreinte = ?1 AND expire_le > ?2").bind(e, ctx.now()).first());
+}
+/**
+ * Compte banni (banni_le posé) : son empreinte est écrite à sa prochaine écriture (le serveur ne voit l'e-mail que dans
+ * le jeton de la personne elle-même). Renvoie l'instruction (null sans e-mail ou sans 0009) ; `run` : l'exécuter tout de suite.
+ */
+async function marquerBanni(ctx, sub, { run = true } = {}) {
+  const db = ctx.env.DB, now = ctx.now();
+  if (!(await tablesGens(db))) return null;
+  const e = await empreinteBanni(bucket, ctx.cfg, ctx.claims?.sub === sub ? ctx.claims.email : null);
+  if (!e) return null;
+  const d = await db.prepare("SELECT id FROM decisions_motifs WHERE user_id = ?1 AND decision = 'bannissement' ORDER BY cree_le DESC LIMIT 1").bind(sub).first();
+  const stmt = db.prepare("INSERT INTO comptes_bannis (empreinte, decision_id, cree_le, expire_le) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(empreinte) DO NOTHING")
+    .bind(e, d?.id ?? null, now, now + BANNI_DUREE_MS);
+  if (run) await stmt.run();
+  return stmt;
 }
 async function account(ctx, sub) {
   return ctx.env.DB.prepare("SELECT user_id, created_at, consent_version, consent_at, rev FROM accounts WHERE user_id = ?1").bind(sub).first();
@@ -245,7 +280,13 @@ async function requireConsent(ctx, sub) {
 /** Réponse de connexion : cookies HttpOnly sur le web ; jetons dans le corps seulement pour l'app native (sans Origin web). */
 async function loginResponse(ctx, s, body) {
   const claims = await verifyAccess(ctx, s.access_token);
-  await ensureAccount(ctx, claims.sub);
+  // Compte fermé dont la suppression est différée (GENS-CONTRAT.md § 3.5) : ensureAccount répond 403 compte_ferme, plus de
+  // connexion. E-mail banni : la connexion passe (la personne peut lire), mais aucune ligne de compte n'est créée (§ 3.7).
+  try {
+    await ensureAccount(ctx, claims.sub, claims);
+  } catch (e) {
+    if (!(e instanceof HttpError && e.code === "compte_banni")) throw e;
+  }
   const origin = ctx.request.headers.get("origin");
   if (body.client === "native" && (!origin || ctx.cfg.nativeOrigins.includes(origin)))
     return json(200, { ok: true, access_token: s.access_token, refresh_token: s.refresh_token, expires_in: s.expires_in });
@@ -324,7 +365,11 @@ async function confirmPost(ctx) {
     throw idpFailure(e);
   }
   const claims = await verifyAccess(ctx, s.access_token);
-  await ensureAccount(ctx, claims.sub);
+  try {
+    await ensureAccount(ctx, claims.sub, claims);
+  } catch (e) {
+    if (!(e instanceof HttpError && e.code === "compte_banni")) throw e;
+  }
   return withCookies(new Response(null, { status: 303, headers: { ...BASE_HEADERS, location: "/?compte=connecte" } }), sessionCookies(ctx.cfg, s));
 }
 async function refresh(ctx) {
@@ -503,18 +548,27 @@ async function deleteAccount(ctx) {
   await limit(ctx, "delete", u.sub, [[3, DAY]]);
   // Connexion récente exigée (nouveau code e-mail) : un téléphone prêté ne peut pas supprimer le compte.
   if (authTime(u.claims) < Math.floor(ctx.now() / 1000) - REAUTH_SECONDS) throw new HttpError(403, "reauth_required");
-  const db = ctx.env.DB;
+  const db = ctx.env.DB, now = ctx.now();
+  // Compte banni : l'empreinte de son e-mail est écrite au plus tard ici, dans le même lot (GENS-CONTRAT.md § 3.7).
+  const banni = (await tablesGens(db)) && (await db.prepare("SELECT 1 AS x FROM profils_publics WHERE user_id = ?1 AND banni_le IS NOT NULL").bind(u.sub).first())
+    ? await marquerBanni(ctx, u.sub, { run: false }) : null;
+  // Personne visée par un signalement ouvert ou sous scellé : suppression DIFFÉRÉE (§ 3.5, § 3.6). Le compte est fermé tout de
+  // suite (plus de connexion, plus rien de visible, pseudo libéré) ; la ligne accounts qui porte les signalements reste.
+  const differe = await suppressionDifferee(db, u.sub, now);
   await db.batch([
+    ...(banni ? [banni] : []),
     // Exposés des motifs et suivis de signalements (src/motifs.js, migration 0006).
     ...(await instructionsSuppressionMotifs(db, u.sub)),
     // Questions, pépites et secrets, tribus (rôle transmis, tribu restée seule effacée) : même lot (src/communaute-compte.js).
-    ...(await instructionsSuppressionCommunaute(db, u.sub, ctx.now())),
+    ...(await instructionsSuppressionCommunaute(db, u.sub, now)),
     // Retours, photos, mercis, signalements, blocages, profil public : effacés dans le même lot (src/retours.js).
-    ...(await instructionsSuppression(db, u.sub, ctx.now())),
+    ...(await instructionsSuppression(db, u.sub, now)),
     db.prepare("DELETE FROM sync_items WHERE user_id = ?1").bind(u.sub),
     db.prepare("DELETE FROM apple_credentials WHERE user_id = ?1").bind(u.sub),
-    db.prepare("DELETE FROM accounts WHERE user_id = ?1").bind(u.sub),
-    db.prepare("INSERT INTO identity_deletions (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(u.sub, ctx.now()),
+    differe
+      ? db.prepare("UPDATE accounts SET ferme_le = ?2, consent_version = NULL, consent_at = NULL WHERE user_id = ?1").bind(u.sub, now)
+      : db.prepare("DELETE FROM accounts WHERE user_id = ?1").bind(u.sub),
+    db.prepare("INSERT INTO identity_deletions (user_id, created_at) VALUES (?1, ?2) ON CONFLICT(user_id) DO NOTHING").bind(u.sub, now),
   ]);
   await effacerPhotosR2(ctx.env, ctx.now, logEvent); // fichiers des photos dans R2 (sinon repris la nuit)
   let identity = "done";
@@ -525,7 +579,7 @@ async function deleteAccount(ctx) {
     identity = "pending";
     logEvent({ evt: "identity_delete_deferred" });
   }
-  return withCookies(json(200, { deleted: true, identity }), clearCookies(ctx.cfg));
+  return withCookies(json(200, { deleted: true, identity, ...(differe ? { ok: true, differe } : {}) }), clearCookies(ctx.cfg));
 }
 
 // Avis sur l'app (src/avis.js) : anonyme, jamais rattaché à un compte ; réponses {ok, error}.
@@ -534,15 +588,17 @@ const avisPost = routeAvis({ json, limit, guardCall, readBody, HttpError, logEve
 const COMMUNAUTE = {
   aModerer: aModererCommunaute,
   file: fileCommunaute,
-  decider: (ctx, body) => deciderCommunaute(ctx, body, { json, HttpError, logEvent }),
+  decider: (ctx, body) => deciderCommunaute(ctx, body, { json, HttpError, logEvent, bucket }),
   recalculerGardien: async (db, spot, now) => { if (await tablesCommunaute(db)) await recalculerGardien(db, spot, now); },
-  gardienDe: async (db, spot) => ((await tablesCommunaute(db)) ? gardienDe(db, spot) : undefined),
+  gardienDe: async (db, spot, cacher) => ((await tablesCommunaute(db)) ? gardienDe(db, spot, cacher) : undefined),
   gardienSpots,
   mercisPepitesRecus,
   tribusOuvertes: (env) => configCommunaute(env).tribus,
   auteurContenu,
 };
-const OUTILS = { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket };
+const OUTILS = { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket, emailBanni, marquerBanni,
+  // Gardien du spot recalculé après un « Merci » ou une décision sur un contenu des gens (src/apports.js).
+  recalculerGardien: COMMUNAUTE.recalculerGardien };
 // Retours des membres sur les spots (src/retours.js) : réponses {error} classiques, avec {raison} en plus pour certains refus.
 const RETOURS = routesRetours({ ...OUTILS, communaute: COMMUNAUTE });
 // Connecteur pour les agents (src/mcp.js, docs/agents/CONNECTEUR-MCP.md) : lecture seule, sans compte, fermé par défaut (MCP_OUVERT).
@@ -573,7 +629,9 @@ const ROUTES = {
   ...routesPepites(OUTILS),
   ...routesTribus(OUTILS),
   // DSA : exposé des motifs des décisions qui me visent (art. 17), suivi de mes signalements (art. 16) : src/motifs.js.
-  ...routesMotifs(OUTILS),
+  ...routesMotifs({ ...OUTILS, nettoyerTexte }),
+  // Signaler une personne (GENS-CONTRAT.md § 3.3) : compte obligatoire, jamais public.
+  ...routesPersonnes(OUTILS),
   // Verdicts de tous les spots (src/verdicts.js, VERDICTS-CONTRAT.md) : lecture seule, sans compte, fermé par défaut (VERDICTS_OUVERTS).
   ...routesVerdicts({ json, HttpError }),
 };
@@ -707,6 +765,7 @@ export function createWorker(overrides = {}) {
     await retoursNuit(env, deps, logEvent);
     await communauteNuit(env, deps, logEvent);
     await motifsNuit(env, deps, logEvent);
+    await personnesNuit(env, deps, logEvent);
     let idp;
     try {
       idp = readConfig(env, new URL(env.OB_ENV === "local" ? "http://localhost/" : "https://oceanbuddy.app/"), deps).idp;

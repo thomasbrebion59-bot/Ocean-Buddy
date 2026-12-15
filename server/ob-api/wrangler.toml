@@ -42,7 +42,8 @@ RETOURS_OUVERTS = "0"
 RETOURS_BUDGET_JOUR = "300"
 RETOURS_PHOTOS_BUDGET_JOUR = "100"
 # Version des règles de la communauté à accepter avant de publier (changer la valeur redemande l'accord à tous).
-RETOURS_REGLES_VERSION = "2026-12"
+# 2027-01 (GENS-CONTRAT.md § 3.1) : la question « As-tu 18 ans ou plus ? » fait partie de l'acceptation, pour tous les profils.
+RETOURS_REGLES_VERSION = "2027-01"
 # Jour de l'ouverture publique (AAAA-MM-JJ). Vide = pas encore ouverte : tout profil créé reçoit le badge « Membre fondateur ».
 # Une fois rempli, seuls les comptes créés AVANT ce jour gardent le badge (à vie).
 OUVERTURE_PUBLIQUE = ""
@@ -70,6 +71,24 @@ REPONSES_BUDGET_JOUR = "300"
 APPORTS_OUVERTS = "0"
 APPORTS_BUDGET_JOUR = "100"
 APPORTS_FILE_MAX = "200"
+# Le contenu des gens et la mise en relation (GENS-CONTRAT.md § 8.1) : six interrupteurs FERMÉS, chacun ouvert seulement sur
+# l'accord écrit de Thomas (§ 8.3), après sa migration (0009, 0010, 0011). Seul "1" exactement ouvre.
+# Bons plans, pièges, coutumes, récits (src/apports.js) : demande aussi APPORTS_OUVERTS = "1" et la migration 0009 ; l'avis
+# d'un juriste sur les pièges et le droit de réponse est attendu avant de l'ouvrir.
+GENS_CONTENUS_OUVERTS = "0"
+# Contenus rattachés à un établissement (école, loueur, café, hébergement…) : fermé, toute cible « etablissement » répond
+# 400 lieu_inconnu. Demande aussi l'index des établissements et le futur contrat des établissements (rien d'OpenStreetMap avant).
+ETABLISSEMENTS_OUVERTS = "0"
+# Profil public enrichi (lot b, migration 0010), « Qui y va ? » (lot c, 0011), demandes de contact à double accord (lot c).
+PROFIL_ENRICHI_OUVERT = "0"
+QUI_Y_VA_OUVERT = "0"
+CONTACTS_OUVERTS = "0"
+# Réglage : message libre des demandes de contact fermé ("1" l'ouvre, avec relecture obligatoire du fondateur).
+CONTACTS_TEXTE_LIBRE = "0"
+# Sécurité de la personne (§ 3.3) : alertes e-mail « Un signalement urgent attend » par jour au plus (sans texte ni pseudo),
+# et délai de traitement annoncé dans l'accusé de réception d'un signalement de personne.
+ALERTES_BUDGET_JOUR = "10"
+DELAI_TRAITEMENT = "48 h"
 # E. « Proposer un spot » (src/propositions.js, PROPOSITIONS-CONTRAT.md) : un membre signale un spot qui manque ; l'équipe
 # relit. Une proposition n'est JAMAIS publique et n'entre JAMAIS seule dans le catalogue. Demande aussi RETOURS_OUVERTS = "1"
 # et la migration 0008_propositions_spots.sql. Fermé tant que Thomas n'a pas donné son accord écrit.

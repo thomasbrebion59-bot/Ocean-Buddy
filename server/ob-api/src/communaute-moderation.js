@@ -7,19 +7,23 @@
 // (zones sensibles, lien avec le spot) : jamais dans une autre réponse.
 
 import { MOTIFS_MODERATION, effacerPhotosR2, spotConnu } from "./retours.js";
-import { tablesCommunaute, idRe } from "./communaute.js";
+import { tablesCommunaute, idRe, erreur } from "./communaute.js";
 import { recalculerGardien } from "./pepites.js";
 import { effacerTribu } from "./tribus.js";
 import { nettoyerTexte } from "./notify.js";
-import { fileApports, aModererApports, tablesApports } from "./apports.js";
+import { fileApports, aModererApports, tablesApports, relectureDe, indexEtablissements, CONTROLES } from "./apports.js";
+import { filtrerConseil } from "./retours-filtre.js";
 import { filePropositions, aModererPropositions, deciderProposition, tablesPropositions, N_RE } from "./propositions.js";
+import { filePersonnes, aModererPersonnes, deciderPersonne } from "./personnes.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c");
 export const ACTIONS_COMMUNAUTE = ["publier_question", "refuser_question", "publier_reponse", "refuser_reponse", "valider_pepite", "refuser_pepite",
-  "garder_discret", "lever_discret", "classer_local", "verifier", "retirer_verifie", "publier_apport", "refuser_apport"];
+  "garder_discret", "lever_discret", "classer_local", "verifier", "retirer_verifie", "publier_apport", "refuser_apport", "droit_de_reponse"];
 const ACTIONS_PARTAGEES = ["masquer", "retablir", "classer_signalements", "restreindre", "lever"];
-export const MOTIFS_COMMUNAUTE = [...MOTIFS_MODERATION, "zone_sensible", "local"];
+// Contenu des gens (GENS-CONTRAT.md § 2.4) : personne privée, diffamation, autopromotion, hors du lieu, lieu fragile.
+export const MOTIFS_COMMUNAUTE = [...MOTIFS_MODERATION, "zone_sensible", "local", "personne_privee", "diffamation", "autopromotion", "hors_lieu", "lieu_fragile"];
+const QUI_REPONSE = ["etablissement", "personne"];
 const PSEUDO_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/;
 
 function typeDe(cible) {
@@ -40,13 +44,13 @@ export async function aModererCommunaute(db) {
     `SELECT (SELECT COUNT(*) FROM questions_spots WHERE etat = 'attente') + (SELECT COUNT(*) FROM reponses_questions WHERE etat = 'attente')
           + (SELECT COUNT(*) FROM pepites WHERE statut IN ('en_attente','discrete'))
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM alertes_locales WHERE ouvert = 1 AND cible_type = 'spot'))
-          + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1)) AS n`,
+          + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1 AND cible_type NOT IN ('personne','depart','demande'))) AS n`,
   ).first();
-  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db));
+  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db)) + (await aModererPersonnes(db)) + (await aContester(db));
 }
 
-/** Listes ajoutées à GET /moderation. */
-export async function fileCommunaute(db) {
+/** Listes ajoutées à GET /moderation. ctx : index des établissements (relecture « commerce »). */
+export async function fileCommunaute(db, ctx) {
   if (!(await tablesCommunaute(db))) return {};
   const signale = (type) => `(SELECT COUNT(*) FROM signalements_contenus s WHERE s.cible_type = '${type}' AND s.cible_id = x.id AND s.ouvert = 1)`;
   const { results: questions } = await db.prepare(
@@ -69,8 +73,9 @@ export async function fileCommunaute(db) {
      WHERE a.ouvert = 1 GROUP BY a.cible_type, a.cible_id ORDER BY MIN(a.cree_le) LIMIT 100`,
   ).all();
   const illegal = (await tablesMotifs(db)) ? "explication, bonne_foi_le" : "NULL AS explication, NULL AS bonne_foi_le";
+  // Les signalements d'une personne (cible u_…) ont leur propre liste, par dossier : « personnes » (src/personnes.js).
   const { results: sig } = await db.prepare(`SELECT cible_type, cible_id, motif, precision, ${illegal}, avec_compte, cree_le FROM signalements_contenus WHERE ouvert = 1
-    ORDER BY CASE motif WHEN 'illegal' THEN 0 ELSE 1 END, cree_le LIMIT 100`).all();
+    AND cible_type NOT IN ('personne','depart','demande') ORDER BY CASE motif WHEN 'illegal' THEN 0 ELSE 1 END, cree_le LIMIT 100`).all();
   // Textes d'une tribu signalée : nom, surnoms et objets écrits à la main, sans identifiant ni empreinte.
   const tribus = new Map();
   for (const id of new Set(sig.filter((s) => s.cible_type === "tribu").map((s) => s.cible_id))) {
@@ -82,7 +87,7 @@ export async function fileCommunaute(db) {
   }
   return {
     questions: questions.map((x) => ({ id: x.id, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
-    apports: await fileApports(db),
+    apports: await fileApports(db, indexEtablissements(ctx)),
     // « Proposer un spot » : propositions en attente (jamais publiques ; sans identifiant de l'auteur).
     propositions: await filePropositions(db),
     reponses: reponses.map((x) => ({ id: x.id, question: x.question_id, questionTexte: x.q_texte, spot: x.spot_id, texte: x.texte, etat: x.etat, signale: x.signale, creeLe: x.cree_le })),
@@ -93,17 +98,48 @@ export async function fileCommunaute(db) {
       photo: x.photo_id ? { url: `/api/v1/pepites/photo?id=${x.photo_id}` } : null, signale: x.signale, creeLe: x.cree_le,
     })),
     locaux: locaux.map((x) => ({ cibleType: x.cible_type, cible: x.cible_id, spot: x.cible_type === "spot" ? x.cible_id : x.pepite_spot, nombre: x.nombre, creeLe: x.cree_le })),
+    // Personnes signalées (GENS-CONTRAT.md § 3.3), urgentes d'abord ; décisions contestées (§ 3.5), à réexaminer.
+    personnes: await filePersonnes(db, ctx?.now?.()),
+    contestations: await fileContestations(db),
     signalementsContenus: sig.map((s) => ({ cibleType: s.cible_type, cible: s.cible_id, motif: s.motif, precision: s.precision, avecCompte: s.avec_compte === 1, creeLe: s.cree_le,
       ...(s.motif === "illegal" ? { explication: s.explication, bonneFoi: !!s.bonne_foi_le } : {}),
       ...(s.cible_type === "tribu" ? { textes: tribus.get(s.cible_id) ?? null } : {}) })),
   };
 }
 
+/** Décisions contestées par la route (migration 0009) : la décision, son exposé et le texte de la personne ; jamais son compte. */
+async function colContestation(db) {
+  const t = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'decisions_motifs'").first();
+  return /conteste_le/.test(t?.sql ?? "");
+}
+/**
+ * Contestation à réexaminer : aucune décision n'a suivi sur la même cible (§ 3.5 : « la nouvelle décision écrit un nouvel
+ * exposé »). Une personne : toute décision qui la vise ensuite ; un contenu : une décision sur ce même contenu. Lue par
+ * l'index decisions_motifs_membre (user_id, cree_le).
+ */
+const SQL_A_CONTESTER = `d.conteste_le IS NOT NULL AND NOT EXISTS (SELECT 1 FROM decisions_motifs n WHERE n.user_id = d.user_id AND n.id <> d.id
+  AND n.cree_le >= d.conteste_le AND n.cible_type = d.cible_type AND (d.cible_type = 'personne' OR n.cible_id IS d.cible_id))`;
+async function aContester(db) {
+  if (!(await colContestation(db))) return 0;
+  return (await db.prepare(`SELECT COUNT(*) AS n FROM decisions_motifs d WHERE ${SQL_A_CONTESTER}`).first())?.n ?? 0;
+}
+async function fileContestations(db) {
+  if (!(await colContestation(db))) return [];
+  const { results } = await db.prepare(
+    `SELECT id, cible_type, cible_id, spot_id, decision, motif, contestation, conteste_le, cree_le FROM decisions_motifs d WHERE ${SQL_A_CONTESTER} ORDER BY conteste_le LIMIT 50`,
+  ).all();
+  return results.map((x) => ({ decision: x.id, code: x.decision, cibleType: x.cible_type, cible: x.cible_id, spot: x.spot_id, motif: x.motif,
+    texte: x.contestation, contesteLe: x.conteste_le, creeLe: x.cree_le }));
+}
+
 /**
  * Décision du fondateur sur un contenu de l'étape 2. Renvoie null si l'action ne le concerne pas (elle reste aux retours).
  * Outils : { json, HttpError, logEvent }.
  */
-export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }) {
+export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent, bucket }) {
+  // Sécurité de la personne : âge, mise en relation, signaleur abusif, bannissement (src/personnes.js).
+  const pers = await deciderPersonne(ctx, body, { json, HttpError, logEvent, bucket });
+  if (pers) return pers;
   // « Proposer un spot » : ses deux décisions et sa liste de motifs à elle (src/propositions.js).
   const prop = await deciderProposition(ctx, body, { json, HttpError, logEvent });
   if (prop) return prop;
@@ -153,7 +189,7 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
   }
   if (!type) throw new HttpError(400, "champ_invalide");
   const attendu = { publier_question: "question", refuser_question: "question", publier_reponse: "reponse", refuser_reponse: "reponse",
-    publier_apport: "apport", refuser_apport: "apport" }[action]
+    publier_apport: "apport", refuser_apport: "apport", droit_de_reponse: "apport" }[action]
     ?? (["valider_pepite", "refuser_pepite", "garder_discret", "lever_discret", "classer_local"].includes(action) ? "pepite" : null);
   if (attendu && attendu !== type) throw new HttpError(400, "champ_invalide");
 
@@ -188,26 +224,51 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
     const r = await db.prepare(
       type === "reponse"
         ? "SELECT a.id, a.user_id, a.etat, a.motif, q.spot_id, a.cree_le FROM reponses_questions a JOIN questions_spots q ON q.id = a.question_id WHERE a.id = ?1"
-        : `SELECT id, user_id, etat, motif, spot_id, cree_le FROM ${table} WHERE id = ?1`,
+        : type === "apport" ? "SELECT * FROM apports_spots WHERE id = ?1" : `SELECT id, user_id, etat, motif, spot_id, cree_le FROM ${table} WHERE id = ?1`,
     ).bind(cible).first();
     if (!r) throw new HttpError(404, "introuvable");
+    // « retouche » : seulement pour refuser un contenu d'un lieu fragile (« Retire le détail qui situe le coin »).
+    if (!(body.retouche === undefined || body.retouche === null)
+      && (typeof body.retouche !== "boolean" || action !== "refuser_apport" || motif !== "lieu_fragile")) throw new HttpError(400, "champ_invalide");
+    if (motif === "lieu_fragile" && action !== "refuser_apport") throw new HttpError(400, "champ_invalide");
+    if (action === "droit_de_reponse") return droitDeReponse(ctx, r, body, { json, HttpError, journal });
+    // La décision du fondateur clôt les signalements « discret » ouverts (lieux fragiles, GENS-CONTRAT.md § 2.4, point 9).
+    const fermerDiscret = db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = 'apport' AND cible_id = ?1 AND motif = 'discret' AND ouvert = 1").bind(cible);
     // Masqué automatiquement (3 signalements) : mesure provisoire ; la décision de Thomas, elle, est définitive.
     const masqueAuto = r.etat === "masque" && r.motif === "signalements";
     const stmts = [journal(cible)];
     const fermerSig = db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = ?1 AND cible_id = ?2").bind(type, cible);
     const nSig = motifs ? (await db.prepare("SELECT COUNT(*) AS n FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND ouvert = 1").bind(type, cible).first()).n : 0;
     const expose = (decision) => stmts.push(...avecMotifs(() => [exposePour(db, r.user_id, { type, cibleId: r.id, spot: r.spot_id, decision,
-      motif: decision === "retablissement" ? null : motif ?? "autre", faits, dateContenu: r.cree_le, signalements: nSig || undefined, now })]));
+      motif: decision === "retablissement" ? null : motif ?? "autre", faits, dateContenu: r.cree_le, signalements: nSig || undefined, now,
+      ...(body.retouche === true ? { retouche: true } : {}) })]));
     const signaleurs = (issue) => stmts.push(...avecMotifs(() => [informerSignaleurs(db, type, r.id, issue, motif, now)]));
     let restriction = null;
     switch (action) {
-      case "publier_question": case "publier_reponse": case "publier_apport":
+      case "publier_question": case "publier_reponse":
         stmts.push(db.prepare(`UPDATE ${table} SET ${visible} WHERE id = ?1`).bind(cible, now));
         if (r.etat === "masque") { expose("retablissement"); signaleurs("maintenu"); }
         break;
+      case "publier_apport": {
+        // Relecture renforcée ou « commerce » (§ 2.4, point 3) : les cases de contrôle sont exigées et gardées avec leur date.
+        const cases = CONTROLES[relectureDe(r, indexEtablissements(ctx))];
+        const controle = body.controle;
+        if (cases.length && !(controle && typeof controle === "object" && !Array.isArray(controle) && cases.every((k) => controle[k] === true)))
+          throw new HttpError(400, "controle_requis");
+        stmts.push(cases.length
+          ? db.prepare(`UPDATE ${table} SET ${visible}, controle = ?3, controle_le = ?2 WHERE id = ?1`).bind(cible, now, JSON.stringify(Object.fromEntries(cases.map((k) => [k, true]))))
+          : db.prepare(`UPDATE ${table} SET ${visible} WHERE id = ?1`).bind(cible, now));
+        stmts.push(fermerDiscret);
+        if (r.etat === "masque") { expose("retablissement"); signaleurs("maintenu"); }
+        // Repassé « discret » puis republié : ceux qui l'avaient signalé « discret » l'apprennent.
+        else if (r.etat === "attente" && r.motif === "discret") stmts.push(...avecMotifs(() => [informerSignaleurs(db, "apport", r.id, "maintenu", "discret", now, { seulMotif: "discret" })]));
+        break;
+      }
       case "refuser_question": case "refuser_reponse": case "refuser_apport":
         faitsSi(r.etat !== "refuse");
         stmts.push(db.prepare(`UPDATE ${table} SET etat = 'refuse', motif = ?2, maj_le = ?3 WHERE id = ?1`).bind(cible, motif ?? "autre", now));
+        if (type === "apport") stmts.push(fermerDiscret);
+        // Lieu fragile : l'exposé dit que ce n'est pas une faute ; aucun compteur de l'auteur ni du signaleur ne bouge.
         if (r.etat !== "refuse") expose("refus");
         signaleurs("retire");
         break;
@@ -249,6 +310,7 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
       default: throw new HttpError(400, "champ_invalide");
     }
     await db.batch(stmts);
+    if (type === "apport" && r.spot_id) await recalculerGardien(db, r.spot_id, now);
     for (const spot of restriction?.spots ?? []) await recalculerGardien(db, spot, now);
     return ok();
   }
@@ -368,4 +430,23 @@ export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }
   for (const spot of restriction?.spots ?? []) if (spot !== g.spot_id) await recalculerGardien(db, spot, now);
   if (r2) await effacerPhotosR2(ctx.env, ctx.now, logEvent);
   return ok();
+}
+
+/**
+ * Droit de réponse (LCEN art. 6-IV ; GENS-CONTRAT.md § 2.4, point 4) : la personne nommée ou désignée a écrit à l'adresse de
+ * contact ; le fondateur a vérifié qui écrit et publie la réponse sous le contenu. Une seule par contenu, remplaçable.
+ * Rattaché à un établissement : la réponse de l'établissement porte son l_…, posé par le serveur depuis le contenu.
+ */
+async function droitDeReponse(ctx, r, body, { json, HttpError, journal }) {
+  if (!QUI_REPONSE.includes(body.qui)) throw new HttpError(400, "champ_invalide");
+  if (r.etat !== "visible") throw new HttpError(409, "statut_bloque");
+  const f = filtrerConseil(body.texte, { min: 10, max: 500 });
+  if (!f.ok || !f.texte) throw erreur(HttpError, 422, "texte_refuse", { raison: f.ok ? "longueur" : f.raison });
+  const db = ctx.env.DB, now = ctx.now();
+  const rc = { qui: body.qui, texte: f.texte, le: now, ...(body.qui === "etablissement" && r.etablissement_id ? { etablissement: r.etablissement_id } : {}) };
+  await db.batch([
+    db.prepare("UPDATE apports_spots SET reponse_concernee = ?2, maj_le = ?3 WHERE id = ?1").bind(r.id, JSON.stringify(rc), now),
+    journal(r.id, body.qui),
+  ]);
+  return json(200, { ok: true });
 }
