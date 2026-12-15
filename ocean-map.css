@@ -23,7 +23,7 @@ body.mapfull .app-chrome{visibility:hidden}
 /* ---------- Filtres ---------- */
 .omap-filters{display:flex;gap:8px;align-items:center}
 .omap-level select{appearance:none;-webkit-appearance:none;height:40px;max-width:150px;padding:0 30px 0 14px;border:1px solid var(--omap-line);border-radius:999px;cursor:pointer;
-  background:var(--t-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23074459' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/14px;
+  background:var(--t-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23065a6c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/14px;
   color:var(--t-deep);font:750 12px var(--body);text-overflow:ellipsis;box-shadow:var(--omap-shadow)}
 [dir=rtl] .omap-level select{padding:0 14px 0 30px;background-position:left 11px center}
 /* « En saison » et « Nouveaux » : interrupteurs qui se combinent avec le niveau (spot-rank-model.js). */

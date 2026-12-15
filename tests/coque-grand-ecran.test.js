@@ -10,7 +10,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const noCom=s=>s.replace(/\/\*[\s\S]*?\*\//g,'');
 const nav=read('ui-nav.css');
 const debut=nav.indexOf('Coque en grand écran (lot A1');
-const bloc=noCom(nav.slice(nav.indexOf('*/',debut)+2,nav.indexOf('/* Aperçu des teintes (lot D')));
+const bloc=noCom(nav.slice(nav.indexOf('*/',debut)+2,nav.indexOf('/* Barre latérale foncée (teinte Lagon')));
 
 test('coque : la barre du haut devient un calque transparent qui ne prend aucune place (960 px et plus)',()=>{
   assert.ok(debut>0,'bloc absent de ui-nav.css');
@@ -46,8 +46,8 @@ test('ligne du profil : chevron et même fond actif que les entrées sur le Prof
   assert.match(js,/<svg class="sidebar-user-chev"[^`]*aria-hidden="true"/);
   assert.match(js,/mine=\(typeof tabOf==='function'\?tabOf\(page\):page\)==='profile';/);
   assert.match(bloc,/\.nav \.sidebar-user\[aria-current=page\]\{background:var\(--t-pill\)/);
-  /* Revue du 14 déc. : ligne active adoucie (couleur d’action à 20 %, barre pleine à gauche, texte clair). */
-  assert.match(nav,/html\[data-teinte\] \.ocean-v2 \.nav \.sidebar-user\[aria-current=page\]\{background:color-mix\(in srgb,var\(--t-side-on\) 20%,var\(--t-side\)\)!important;color:var\(--t-side-ink\)!important;box-shadow:inset 3px 0 0 var\(--t-side-on\)\}/);
+  /* Revues des 14 et 15 déc. : ligne active adoucie (pastille claire translucide, liseré soleil à gauche, texte clair). */
+  assert.ok(nav.includes('html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-user[aria-current=page]{background:color-mix(in srgb,var(--t-side-ink) 12%,var(--t-side))!important;color:var(--t-side-ink)!important;box-shadow:inset 3px 0 0 var(--t-side-on)}'));
 });
 
 test('bouton son : un seul nœud, déplacé selon la largeur (barre latérale à 960 px et plus, barre du haut en dessous)',()=>{

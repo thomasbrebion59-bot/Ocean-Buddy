@@ -469,15 +469,24 @@
       if(!moving||gap>100)return;
       if(dprNow>motionDpr){dprNow=motionDpr;slow=0;applyDpr();return;}
       slow=slow*.9+(gap>21?.1:0);
-      const floor=Math.max(1,dprFull*.6);
-      if(slow>.6&&dprNow>floor){dprNow=motionDpr=Math.max(floor,dprNow*.82);slow=0;applyDpr();}
+      /* Crans comptés depuis la définition réellement dessinée (dprEff, plafonnée par la mémoire), pas depuis dprFull :
+         sur un grand écran plafonné, les premiers crans ne changeaient rien. Plancher : 60 % de ce plafond, ×1 au moins. */
+      if(slow>.6){
+        dprNow=Math.min(dprNow,dprEff);
+        const floor=Math.max(1,dprCap()*.6);
+        if(dprNow>floor){dprNow=motionDpr=Math.max(floor,dprNow*.82);slow=0;applyDpr();}
+      }
     }
     /* Retour à la pleine définition 350 ms après l’arrêt : tampon redimensionné et image redessinée dans la même tâche,
-       l’écran ne montre jamais de canevas vide. */
+       l’écran ne montre jamais de canevas vide. Une seule minuterie à la fois : la rotation lente au repos redemande une
+       image toutes les ~50 ms, et chaque image réarmait les 350 ms, si bien que la définition baissée pendant un vol
+       restait basse tant que la Terre tournait seule (vu avec la relecture des lots B et C). Au déclenchement, « à
+       l’arrêt » veut dire : aucun mouvement en cours (prevAgain), pas seulement aucune image demandée. */
     function sharpen(){
       clearTimeout(sharpTimer);
       sharpTimer=setTimeout(()=>{
-        if(raf||flying||gesture||!active||released||dead||lost||dprNow>=dprFull)return;
+        sharpTimer=0;
+        if(prevAgain||flying||gesture||!active||released||dead||lost||dprNow>=dprFull)return;
         dprNow=dprFull;motionDpr=Math.min(dprFull,motionDpr+.25);slow=0;applyDpr();dirty=false;draw();
       },350);
     }
@@ -535,7 +544,7 @@
          (l’accueil ne reconnaissait pas son globe et gardait la sphère CSS). Globe créé en pause : le signal part à la reprise. */
       if(dirty){dirty=false;draw();if(firstFrame&&earth.visible){const f=firstFrame;firstFrame=null;requestAnimationFrame(()=>f());}}
       prevAgain=again||emblemAnim||ovBusy||splitBusy;
-      if(!prevAgain&&!gesture&&dprNow<dprFull)sharpen();
+      if(!prevAgain&&!gesture&&dprNow<dprFull&&!sharpTimer)sharpen();
       if(emblemAnim||ovBusy||splitBusy){dirty=true;again=true;}
       if(again)raf=requestAnimationFrame(frame);
       /* Animation de fond : environ 30 images par seconde suffisent pour des mouvements aussi lents. */
@@ -1059,19 +1068,25 @@
 
     /* ---------- Taille, textures, cycle de vie ---------- */
     /* Tampon de dessin à la définition courante (dprNow), sans toucher à la caméra. */
+    /* Plafond de mémoire : 6 millions de pixels de tampon au plus (M.budgetRatio, scène bord à bord en grand écran), pour
+       tous les appareils (relecture des lots B et C : un iPad, tactile, compté « mobile » à la création, y échappait). La
+       taille réelle n’est connue qu’ici ; dprFull, calculé à la création, n’en sait rien. Jamais sous ×1 : un écran 4K
+       à 100 % (3600 × 2000 de scène) n’est pas dessiné en dessous de sa définition. */
+    const dprCap=()=>Math.min(devicePixelRatio||1,dprFull,Math.max(1,M.budgetRatio(W,H)));
     function applyDpr(){
-      /* Plafond de mémoire hors téléphone : 6 millions de pixels de tampon au plus (M.budgetRatio, scène bord à bord en
-         grand écran). La taille réelle n’est connue qu’ici ; dprFull, calculé à la création, n’en sait rien. */
-      const dpr=dprEff=Math.min(devicePixelRatio||1,dprNow,mobile?Infinity:M.budgetRatio(W,H));
+      const dpr=dprEff=Math.min(devicePixelRatio||1,dprNow,Math.max(1,M.budgetRatio(W,H)));
       /* Globe en pause longue (carte détaillée à l’écran) : tampon de dessin réduit à 1 px pour rendre la mémoire GPU. */
       renderer.setPixelRatio(released?1:dpr);renderer.setSize(released?1:W,released?1:H,false);
       dotU.uDpr.value=dpr;starU.uDpr.value=dpr;
     }
     function resize(){
       const r=host.getBoundingClientRect();
-      /* Écran caché (fiche ouverte par-dessus Explorer) : un cadre vide ne change ni l’échelle gardée ni la vue. Sans ce
-         garde-fou, l’échelle était prise sur 1 px de haut et la Terre revenait toute petite au retour (lot C, 14 déc.). */
-      if(r.width<2||r.height<2)return;
+      /* Écran caché (fiche ouverte par-dessus Explorer, vue Liste) : un cadre vide ne change ni l’échelle gardée ni la vue.
+         Sans ce garde-fou, l’échelle était prise sur 1 px de haut et la Terre revenait toute petite au retour (lot C,
+         14 déc.). Le tampon de dessin, lui, revient à 1 × 1 (relecture des lots B et C) : sur iPhone, un tampon plein
+         format gardé toute la session sous une fiche coûtait sa mémoire graphique. W, H et keepKpp ne bougent pas ; au
+         retour, le cadre non vide repasse par applyDpr. */
+      if(r.width<2||r.height<2){renderer.setPixelRatio(1);renderer.setSize(1,1,false);return;}
       W=Math.round(r.width);H=Math.round(r.height);
       applyDpr();
       ortho.right=W;ortho.bottom=H;ortho.updateProjectionMatrix();

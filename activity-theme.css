@@ -1,4 +1,7 @@
-/* Thèmes d’activité sur base crème (logo : crème #fef9eb, pétrole #074459, soleil #fdbb53). Ce fichier est le
+/* Thèmes d’activité. Depuis le 15 déc. 2026, thème par défaut = teinte A « Lagon » adoucie (refonte grand écran,
+   choix de Thomas) : fond grège clair #f5f3ef qui laisse les photos seules en couleur froide, cartes blanches, pétrole
+   lagon #065a6c, soleil #fdbb53, barre latérale ardoise foncée #16232a (--t-side*). L’ancien crème (#fef9eb, pétrole
+   #074459) reste visible en local avec ?teinte=0 (bloc html[data-teinte="0"] ci-dessous). Ce fichier est le
    fichier de jetons de l’app : constantes de marque, 10 palettes (défaut + 9 activités), pont des anciens alias --g-*,
    voile du fond, @property et transition. Choisir une activité pose html[data-act] (activity-theme.js) et recolore
    toute l’interface par les jetons --t-* ; l’aperçu de l’onboarding pose #onb[data-act] et reçoit la même palette.
@@ -10,40 +13,56 @@
    tests/activity-palette.test.mjs (contrastes AA). */
 :root{
   --t-veil-pct:6%;
-  --t-cream:#fef9eb;--t-petrol:#074459;--t-sun:#fdbb53;--t-ink:#10262e;--t-ink2:#4a5a5f;--t-card:#fffdf7;--t-on-main:#fef9eb;--t-shadow:#0a1f27;--t-scrim:#04141b;--t-danger:#b42318;--t-ok:#17693a;--t-warn:#8a5300;--t-alert:#c2410c;--t-on-alert:#ffffff;
+  --t-cream:#f5f3ef;--t-petrol:#065a6c;--t-sun:#fdbb53;--t-ink:#0e2530;--t-ink2:#44585f;--t-card:#ffffff;--t-on-main:#fbfaf7;--t-shadow:#0a1f27;--t-scrim:#04141b;--t-danger:#b42318;--t-ok:#17693a;--t-warn:#8a5300;--t-alert:#c2410c;--t-on-alert:#ffffff;
   --a-surf:#1f55e0;--a-bodyboard:#4f8df7;--a-baignade:#0e9fc4;--a-paddle:#0f9e86;--a-kayak:#5c9e2c;--a-snorkeling:#f0a20c;--a-plongee:#0b2d7a;--a-kitesurf:#ff6a4d;--a-windsurf:#9d5be6;
   --k-blue:#e6f2fb;--k-blue-ink:#1583cb;--k-green:#e7f6ee;--k-green-ink:#2a9967;--k-sand:#fdf1d8;--k-sand-ink:#ab7f2e;--k-coral:#ffe3df;--k-coral-ink:#ce5d58;--k-violet:#f1eafd;--k-violet-ink:#9b6bd1;--k-grey:#eef4f7;--k-grey-ink:#6f8a99;--k-pink:#fdeaf0;--k-pink-ink:#d9577c;--k-navy:#e3ecf8;--k-navy-ink:#2f5b96;--k-stone:#f1ece6;--k-stone-ink:#8a7a63;
-  --t-main:#074459;--t-main2:#0b5a72;--t-deep:#06303e;--t-deep2:#0a4152;--t-tint:#feeed0;--t-line:#becac5;--t-page:#fef9eb;--t-bright:#0e7c93;--t-deep-b:#0a5068;--t-nav-a:#0b5a72;--t-nav-b:#074459;--t-nav-c:#053544;--t-acc:#fdbb53;--t-acc-ink:#074459;--t-cta:#fdbb53;--t-cta-ink:#10262e;--t-veil:#fef9eb;--t-bar:#fef2d9;--t-edge:#517a85;--t-pill:#fedca3;--t-glow:rgba(7,68,89,0.28);--t-wash:rgba(253,187,83,0.16);
+  --t-main:#065a6c;--t-main2:#0a6b7f;--t-deep:#062f3d;--t-deep2:#0a4254;--t-tint:#e9e6e0;--t-line:#dcd8d0;--t-page:#f5f3ef;--t-bright:#0a7d8f;--t-deep-b:#0a5266;--t-nav-a:#0a6b7f;--t-nav-b:#065a6c;--t-nav-c:#05394a;--t-acc:#fdbb53;--t-acc-ink:#062f3d;--t-cta:#fdbb53;--t-cta-ink:#0e2530;--t-veil:#f5f3ef;--t-bar:#ecebe6;--t-edge:#4d7d85;--t-pill:#d2e6e3;--t-glow:rgba(6,90,108,0.28);--t-wash:rgba(10,125,143,0.10);
+  --t-side:#16232a;--t-side-ink:#fbfaf7;--t-side-on:#fdbb53;--t-side-on-ink:#16232a;
+  --t-home-bar:#ecebe6;--t-home-wash:rgba(10,125,143,0.10);
 }
-html[data-act="surf"],#onb[data-act="surf"]{--t-main:#1854cb;--t-main2:#0f5ee2;--t-deep:#082a78;--t-deep2:#123a8c;--t-tint:#e7e9e8;--t-line:#c2cee3;--t-page:#f2f2ec;--t-bright:#2f7cf0;--t-deep-b:#0d3fa8;--t-nav-a:#3a8bff;--t-nav-b:#1c69eb;--t-nav-c:#0f47c4;--t-acc:#e6ffa3;--t-acc-ink:#0b2d7a;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#3a8bff;--t-bar:#e6eced;--t-edge:#5d86d5;--t-pill:#cddae9;--t-glow:rgba(58,139,255,0.38);--t-wash:rgba(58,139,255,0.16)}
-html[data-act="bodyboard"],#onb[data-act="bodyboard"]{--t-main:#105cb5;--t-main2:#1066c5;--t-deep:#0a3a7e;--t-deep2:#125090;--t-tint:#e6e9e6;--t-line:#c0d0dd;--t-page:#f1f3ec;--t-bright:#1f86ea;--t-deep-b:#0e5cb0;--t-nav-a:#1794ff;--t-nav-b:#0f71d4;--t-nav-c:#1567cc;--t-acc:#ffe680;--t-acc-ink:#4a3200;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#2694ff;--t-bar:#e4eded;--t-edge:#578bc5;--t-pill:#cbdce6;--t-glow:rgba(38,148,255,0.38);--t-wash:rgba(38,148,255,0.16)}
-html[data-act="baignade"],#onb[data-act="baignade"]{--t-main:#066586;--t-main2:#0a6f8d;--t-deep:#053f58;--t-deep2:#0a5876;--t-tint:#e5eae1;--t-line:#bed3d1;--t-page:#f1f4e8;--t-bright:#16879f;--t-deep-b:#08688a;--t-nav-a:#199ebe;--t-nav-b:#0b7b9b;--t-nav-c:#087a9c;--t-acc:#fff3a6;--t-acc-ink:#4a3a00;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#1d9ebe;--t-bar:#e3eee6;--t-edge:#5091a4;--t-pill:#c8deda;--t-glow:rgba(29,158,190,0.38);--t-wash:rgba(29,158,190,0.16)}
-html[data-act="paddle"],#onb[data-act="paddle"]{--t-main:#096a58;--t-main2:#0b7562;--t-deep:#05453a;--t-deep2:#0a5e51;--t-tint:#e6ebdc;--t-line:#bed4c5;--t-page:#f1f4e5;--t-bright:#178c76;--t-deep-b:#087060;--t-nav-a:#27a38a;--t-nav-b:#0d806d;--t-nav-c:#097a68;--t-acc:#ffe8a0;--t-acc-ink:#3d2c00;--t-cta:#ff9a5c;--t-cta-ink:#1b1410;--t-veil:#1ea289;--t-bar:#e3efdf;--t-edge:#539584;--t-pill:#c9dfcf;--t-glow:rgba(30,162,137,0.38);--t-wash:rgba(30,162,137,0.16)}
-html[data-act="kayak"],#onb[data-act="kayak"]{--t-main:#316b15;--t-main2:#3a741c;--t-deep:#213f0f;--t-deep2:#2f5c14;--t-tint:#eaebd6;--t-line:#c9d4b3;--t-page:#f4f4e0;--t-bright:#4d8f29;--t-deep-b:#3a6f18;--t-nav-a:#5fa234;--t-nav-b:#40801f;--t-nav-c:#33741a;--t-acc:#ffe79a;--t-acc-ink:#3d2c00;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#5ba233;--t-bar:#eaefd5;--t-edge:#6f9655;--t-pill:#d4dfbe;--t-glow:rgba(91,162,51,0.38);--t-wash:rgba(91,162,51,0.16)}
-html[data-act="snorkeling"],#onb[data-act="snorkeling"]{--t-main:#076876;--t-main2:#08727e;--t-deep:#06434e;--t-deep2:#0a5662;--t-tint:#e5ebdf;--t-line:#bed3cd;--t-page:#f0f4e7;--t-bright:#0f8a8c;--t-deep-b:#08616d;--t-nav-a:#1fa298;--t-nav-b:#087d85;--t-nav-c:#077785;--t-acc:#ffd257;--t-acc-ink:#4a2e00;--t-cta:#ff8a4d;--t-cta-ink:#1b1410;--t-veil:#14a2a4;--t-bar:#e2efe2;--t-edge:#519499;--t-pill:#c8dfd5;--t-glow:rgba(20,162,164,0.38);--t-wash:rgba(20,162,164,0.16)}
-html[data-act="plongee"],#onb[data-act="plongee"]{--t-main:#095d8a;--t-main2:#0b5fa8;--t-deep:#041d4a;--t-deep2:#0a3a6e;--t-tint:#e6e9e1;--t-line:#bed0d2;--t-page:#f0eee5;--t-bright:#1385b0;--t-deep-b:#08376f;--t-nav-a:#0d4283;--t-nav-b:#082d63;--t-nav-c:#041a3f;--t-acc:#5ef2e0;--t-acc-ink:#03233f;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#0d4283;--t-bar:#e1e3df;--t-edge:#538ca7;--t-pill:#c7d3d5;--t-glow:rgba(13,66,131,0.38);--t-wash:rgba(13,66,131,0.16)}
-html[data-act="kitesurf"],#onb[data-act="kitesurf"]{--t-main:#a83228;--t-main2:#b8321f;--t-deep:#4a1b2e;--t-deep2:#6e2a3c;--t-tint:#f5e5d8;--t-line:#e8c5b8;--t-page:#fdefe0;--t-bright:#d9472c;--t-deep-b:#8a2c3a;--t-nav-a:#e8573a;--t-nav-b:#c4321c;--t-nav-c:#b3302a;--t-acc:#ffe066;--t-acc-ink:#4a1b00;--t-cta:#ffd23f;--t-cta-ink:#3a1a00;--t-veil:#e8573a;--t-bar:#fbe6d6;--t-edge:#c26e63;--t-pill:#f1d0c1;--t-glow:rgba(232,87,58,0.38);--t-wash:rgba(232,87,58,0.16)}
-html[data-act="windsurf"],#onb[data-act="windsurf"]{--t-main:#6c3dcd;--t-main2:#7a40d6;--t-deep:#291270;--t-deep2:#42228f;--t-tint:#efe6e8;--t-line:#d8c8e3;--t-page:#f8f1eb;--t-bright:#8a56e0;--t-deep-b:#4e2aa8;--t-nav-a:#a26cf5;--t-nav-b:#7444d2;--t-nav-c:#552cae;--t-acc:#e0ff91;--t-acc-ink:#2a1270;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#a06cf0;--t-bar:#f3e8ec;--t-edge:#9875d6;--t-pill:#e3d3e8;--t-glow:rgba(160,108,240,0.38);--t-wash:rgba(160,108,240,0.16)}
-/* Aperçu des trois teintes (lot D de la refonte, 14 déc. 2026) : html[data-teinte] n’est posé que par le script de
-   démarrage d’index.html, en local et avec ?teinte=a|b|c (sessionStorage ob_teinte ; ?teinte=0 l’efface). Sans lui,
-   aucun de ces blocs ne s’applique. Le second sélecteur ([data-act]) pèse plus que html[data-act="…"] et que la règle
-   @supports : pendant l’aperçu, la teinte l’emporte sur le sport choisi (les couleurs d’identité --a-* ne bougent pas).
-   --t-side* (barre latérale foncée, ui-nav.css) n’existent que dans ces blocs. Contrastes : tests/activity-palette.test.mjs. */
-html[data-teinte="a"],html[data-teinte="a"][data-act]{--t-cream:#f6fbfa;--t-page:#f6fbfa;--t-veil:#f6fbfa;--t-on-main:#f6fbfa;--t-card:#ffffff;--t-bar:#e9f4f3;--t-tint:#dbefed;--t-pill:#c3e6e3;--t-line:#bdd3d2;--t-edge:#4d7d85;--t-ink:#0e2530;--t-ink2:#44585f;--t-main:#065a6c;--t-main2:#0a6b7f;--t-deep:#062f3d;--t-deep2:#0a4254;--t-deep-b:#0a5266;--t-bright:#0a7d8f;--t-nav-a:#0a6b7f;--t-nav-b:#065a6c;--t-nav-c:#05394a;--t-petrol:#065a6c;--t-sun:#fdbb53;--t-acc:#fdbb53;--t-acc-ink:#062f3d;--t-cta:#fdbb53;--t-cta-ink:#0e2530;--t-shadow:#0a1f27;--t-scrim:#04141b;--t-glow:rgba(6,90,108,0.28);--t-wash:rgba(10,125,143,0.12);--t-side:#062f3d;--t-side-ink:#f6fbfa;--t-side-on:#fdbb53;--t-side-on-ink:#062f3d}
+/* Ancien thème crème (avant le 15 déc. 2026), en local avec ?teinte=0 : constantes et palette par défaut d’avant.
+   Placé avant les palettes d’activité (même poids : elles gardent la main sur leurs jetons) ; les six jetons que le
+   passage au Lagon a recalculés y reprennent leur valeur d’avant dans les règles html[data-teinte="0"][data-act="…"]
+   plus bas. La barre latérale reste claire (ui-nav.css : html:not([data-teinte="0"])). */
+html[data-teinte="0"]{--t-cream:#fef9eb;--t-petrol:#074459;--t-ink:#10262e;--t-ink2:#4a5a5f;--t-card:#fffdf7;--t-on-main:#fef9eb;--t-main:#074459;--t-main2:#0b5a72;--t-deep:#06303e;--t-deep2:#0a4152;--t-tint:#feeed0;--t-line:#becac5;--t-page:#fef9eb;--t-bright:#0e7c93;--t-deep-b:#0a5068;--t-nav-a:#0b5a72;--t-nav-b:#074459;--t-nav-c:#053544;--t-acc-ink:#074459;--t-cta-ink:#10262e;--t-veil:#fef9eb;--t-bar:#fef2d9;--t-edge:#517a85;--t-pill:#fedca3;--t-glow:rgba(7,68,89,0.28);--t-wash:rgba(253,187,83,0.16);--t-home-bar:color-mix(in srgb,var(--t-sun) 13%,var(--t-cream));--t-home-wash:color-mix(in srgb,var(--t-sun) 16%,transparent)}
+html[data-act="surf"],#onb[data-act="surf"]{--t-main:#1854cb;--t-main2:#0f5ee2;--t-deep:#082a78;--t-deep2:#123a8c;--t-tint:#e4e9f2;--t-line:#beceee;--t-page:#eaedf0;--t-bright:#296fd8;--t-deep-b:#0d3fa8;--t-nav-a:#3a8bff;--t-nav-b:#1c69eb;--t-nav-c:#0f47c4;--t-acc:#e6ffa3;--t-acc-ink:#0b2d7a;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#3a8bff;--t-bar:#e3ecf7;--t-edge:#5d86d5;--t-pill:#c9daf3;--t-glow:rgba(58,139,255,0.38);--t-wash:rgba(58,139,255,0.16)}
+html[data-act="bodyboard"],#onb[data-act="bodyboard"]{--t-main:#105cb5;--t-main2:#1066c5;--t-deep:#0a3a7e;--t-deep2:#125090;--t-tint:#e3e9f0;--t-line:#bcd0e7;--t-page:#e9edf0;--t-bright:#1973ca;--t-deep-b:#0e5cb0;--t-nav-a:#1794ff;--t-nav-b:#0f71d4;--t-nav-c:#1567cc;--t-acc:#ffe680;--t-acc-ink:#4a3200;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#2694ff;--t-bar:#e1edf7;--t-edge:#578bc5;--t-pill:#c7dcf0;--t-glow:rgba(38,148,255,0.38);--t-wash:rgba(38,148,255,0.16)}
+html[data-act="baignade"],#onb[data-act="baignade"]{--t-main:#066586;--t-main2:#0a6f8d;--t-deep:#053f58;--t-deep2:#0a5876;--t-tint:#e2eaeb;--t-line:#bad3db;--t-page:#e8eeec;--t-bright:#137c92;--t-deep-b:#08688a;--t-nav-a:#199ebe;--t-nav-b:#0b7b9b;--t-nav-c:#087a9c;--t-acc:#fff3a6;--t-acc-ink:#4a3a00;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#1d9ebe;--t-bar:#e0eef0;--t-edge:#5091a4;--t-pill:#c4dee4;--t-glow:rgba(29,158,190,0.38);--t-wash:rgba(29,158,190,0.16)}
+html[data-act="paddle"],#onb[data-act="paddle"]{--t-main:#096a58;--t-main2:#0b7562;--t-deep:#05453a;--t-deep2:#0a5e51;--t-tint:#e3ebe6;--t-line:#bad4cf;--t-page:#e8eee9;--t-bright:#14806c;--t-deep-b:#087060;--t-nav-a:#27a38a;--t-nav-b:#0d806d;--t-nav-c:#097a68;--t-acc:#ffe8a0;--t-acc-ink:#3d2c00;--t-cta:#ff9a5c;--t-cta-ink:#1b1410;--t-veil:#1ea289;--t-bar:#e0efe9;--t-edge:#519180;--t-pill:#c5dfd9;--t-glow:rgba(30,162,137,0.38);--t-wash:rgba(30,162,137,0.16)}
+html[data-act="kayak"],#onb[data-act="kayak"]{--t-main:#316b15;--t-main2:#3a741c;--t-deep:#213f0f;--t-deep2:#2f5c14;--t-tint:#e7ebe0;--t-line:#c6d4bc;--t-page:#eceee4;--t-bright:#448024;--t-deep-b:#3a6f18;--t-nav-a:#5fa234;--t-nav-b:#40801f;--t-nav-c:#33741a;--t-acc:#ffe79a;--t-acc-ink:#3d2c00;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#5ba233;--t-bar:#e7efdf;--t-edge:#6a9051;--t-pill:#d1dfc7;--t-glow:rgba(91,162,51,0.38);--t-wash:rgba(91,162,51,0.16)}
+html[data-act="snorkeling"],#onb[data-act="snorkeling"]{--t-main:#076876;--t-main2:#08727e;--t-deep:#06434e;--t-deep2:#0a5662;--t-tint:#e2ebe9;--t-line:#bad3d7;--t-page:#e7eeeb;--t-bright:#0d7f81;--t-deep-b:#08616d;--t-nav-a:#1fa298;--t-nav-b:#087d85;--t-nav-c:#077785;--t-acc:#ffd257;--t-acc-ink:#4a2e00;--t-cta:#ff8a4d;--t-cta-ink:#1b1410;--t-veil:#14a2a4;--t-bar:#dfefec;--t-edge:#4e8f94;--t-pill:#c4dfdf;--t-glow:rgba(20,162,164,0.38);--t-wash:rgba(20,162,164,0.16)}
+html[data-act="plongee"],#onb[data-act="plongee"]{--t-main:#095d8a;--t-main2:#0b5fa8;--t-deep:#041d4a;--t-deep2:#0a3a6e;--t-tint:#e3e9eb;--t-line:#bad0dc;--t-page:#e7e8e9;--t-bright:#117aa2;--t-deep-b:#08376f;--t-nav-a:#0d4283;--t-nav-b:#082d63;--t-nav-c:#041a3f;--t-acc:#5ef2e0;--t-acc-ink:#03233f;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#0d4283;--t-bar:#dee3e9;--t-edge:#538ca7;--t-pill:#c3d3df;--t-glow:rgba(13,66,131,0.38);--t-wash:rgba(13,66,131,0.16)}
+html[data-act="kitesurf"],#onb[data-act="kitesurf"]{--t-main:#a83228;--t-main2:#b8321f;--t-deep:#4a1b2e;--t-deep2:#6e2a3c;--t-tint:#f2e5e2;--t-line:#e6c5c2;--t-page:#f4eae4;--t-bright:#cb4228;--t-deep-b:#8a2c3a;--t-nav-a:#e8573a;--t-nav-b:#c4321c;--t-nav-c:#b3302a;--t-acc:#ffe066;--t-acc-ink:#4a1b00;--t-cta:#ffd23f;--t-cta-ink:#3a1a00;--t-veil:#e8573a;--t-bar:#f8e6e0;--t-edge:#c26e63;--t-pill:#efd0cb;--t-glow:rgba(232,87,58,0.38);--t-wash:rgba(232,87,58,0.16)}
+html[data-act="windsurf"],#onb[data-act="windsurf"]{--t-main:#6c3dcd;--t-main2:#7a40d6;--t-deep:#291270;--t-deep2:#42228f;--t-tint:#ece6f2;--t-line:#d5c8ee;--t-page:#f0ebef;--t-bright:#8754dc;--t-deep-b:#4e2aa8;--t-nav-a:#a26cf5;--t-nav-b:#7444d2;--t-nav-c:#552cae;--t-acc:#e0ff91;--t-acc-ink:#2a1270;--t-cta:#ff7a55;--t-cta-ink:#1b1410;--t-veil:#a06cf0;--t-bar:#f0e8f6;--t-edge:#9875d6;--t-pill:#e0d3f3;--t-glow:rgba(160,108,240,0.38);--t-wash:rgba(160,108,240,0.16)}
+/* ?teinte=0 : les six jetons recalculés pour le Lagon reprennent, sport par sport, leur valeur crème d’avant. */
+html[data-teinte="0"][data-act="surf"],html[data-teinte="0"] #onb[data-act="surf"]{--t-tint:#e7e9e8;--t-bar:#e6eced;--t-pill:#cddae9;--t-line:#c2cee3;--t-page:#f2f2ec;--t-bright:#2f7cf0}
+html[data-teinte="0"][data-act="bodyboard"],html[data-teinte="0"] #onb[data-act="bodyboard"]{--t-tint:#e6e9e6;--t-bar:#e4eded;--t-pill:#cbdce6;--t-line:#c0d0dd;--t-page:#f1f3ec;--t-bright:#1f86ea}
+html[data-teinte="0"][data-act="baignade"],html[data-teinte="0"] #onb[data-act="baignade"]{--t-tint:#e5eae1;--t-bar:#e3eee6;--t-pill:#c8deda;--t-line:#bed3d1;--t-page:#f1f4e8;--t-bright:#16879f}
+html[data-teinte="0"][data-act="paddle"],html[data-teinte="0"] #onb[data-act="paddle"]{--t-tint:#e6ebdc;--t-bar:#e3efdf;--t-pill:#c9dfcf;--t-line:#bed4c5;--t-page:#f1f4e5;--t-bright:#178c76}
+html[data-teinte="0"][data-act="kayak"],html[data-teinte="0"] #onb[data-act="kayak"]{--t-tint:#eaebd6;--t-bar:#eaefd5;--t-pill:#d4dfbe;--t-line:#c9d4b3;--t-page:#f4f4e0;--t-bright:#4d8f29}
+html[data-teinte="0"][data-act="snorkeling"],html[data-teinte="0"] #onb[data-act="snorkeling"]{--t-tint:#e5ebdf;--t-bar:#e2efe2;--t-pill:#c8dfd5;--t-line:#bed3cd;--t-page:#f0f4e7;--t-bright:#0f8a8c}
+html[data-teinte="0"][data-act="plongee"],html[data-teinte="0"] #onb[data-act="plongee"]{--t-tint:#e6e9e1;--t-bar:#e1e3df;--t-pill:#c7d3d5;--t-line:#bed0d2;--t-page:#f0eee5;--t-bright:#1385b0}
+html[data-teinte="0"][data-act="kitesurf"],html[data-teinte="0"] #onb[data-act="kitesurf"]{--t-tint:#f5e5d8;--t-bar:#fbe6d6;--t-pill:#f1d0c1;--t-line:#e8c5b8;--t-page:#fdefe0;--t-bright:#d9472c}
+html[data-teinte="0"][data-act="windsurf"],html[data-teinte="0"] #onb[data-act="windsurf"]{--t-tint:#efe6e8;--t-bar:#f3e8ec;--t-pill:#e3d3e8;--t-line:#d8c8e3;--t-page:#f8f1eb;--t-bright:#8a56e0}
+/* Comparaison en local (lot D de la refonte, 14 déc. 2026 ; A « Lagon » choisie le 15 déc. et passée dans :root) :
+   html[data-teinte] n’est posé que par le script de démarrage d’index.html, en local, avec ?teinte=b|c (les deux autres
+   teintes) ou ?teinte=0 (ancien crème) ; sessionStorage ob_teinte ; ?teinte=a revient au défaut. Sans lui, aucun de ces
+   blocs ne s’applique. Le second sélecteur ([data-act]) pèse plus que html[data-act="…"] et que la règle @supports :
+   pendant la comparaison, b et c l’emportent sur le sport choisi (les couleurs d’identité --a-* ne bougent pas).
+   Contrastes : tests/activity-palette.test.mjs. */
 html[data-teinte="b"],html[data-teinte="b"][data-act]{--t-cream:#fbf8f3;--t-page:#fbf8f3;--t-veil:#fbf8f3;--t-on-main:#fbf8f3;--t-card:#ffffff;--t-bar:#f4ede3;--t-tint:#f0e5d6;--t-pill:#fad9c9;--t-line:#d5cabb;--t-edge:#857a6b;--t-ink:#16242e;--t-ink2:#535b60;--t-main:#0f3b57;--t-main2:#17506f;--t-deep:#0b2a40;--t-deep2:#123c57;--t-deep-b:#154863;--t-bright:#2a7896;--t-nav-a:#17506f;--t-nav-b:#0f3b57;--t-nav-c:#0a2c42;--t-petrol:#0f3b57;--t-sun:#ff8a5c;--t-acc:#ff8a5c;--t-acc-ink:#3a1400;--t-cta:#ff8a5c;--t-cta-ink:#1b1410;--t-shadow:#131c24;--t-scrim:#08131c;--t-glow:rgba(15,59,87,0.28);--t-wash:rgba(255,138,92,0.14);--t-side:#0b2a40;--t-side-ink:#fbf8f3;--t-side-on:#ff8a5c;--t-side-on-ink:#3a1400}
 html[data-teinte="c"],html[data-teinte="c"][data-act]{--t-cream:#f7f9fc;--t-page:#f7f9fc;--t-veil:#f7f9fc;--t-on-main:#f7f9fc;--t-card:#ffffff;--t-bar:#ebf0f8;--t-tint:#dfe8f6;--t-pill:#c9d9f5;--t-line:#c2cde0;--t-edge:#5874a6;--t-ink:#0f1f3a;--t-ink2:#4a566b;--t-main:#1447b0;--t-main2:#1a55c8;--t-deep:#0a1f4d;--t-deep2:#12306b;--t-deep-b:#123a8c;--t-bright:#2b6bd6;--t-nav-a:#2f74e6;--t-nav-b:#1447b0;--t-nav-c:#0d2f7a;--t-petrol:#0d2f7a;--t-sun:#fdbb53;--t-acc:#fdbb53;--t-acc-ink:#0a1f4d;--t-cta:#fdbb53;--t-cta-ink:#0f1f3a;--t-shadow:#0a1430;--t-scrim:#050d22;--t-glow:rgba(20,71,176,0.28);--t-wash:rgba(43,107,214,0.12);--t-side:#0a1f4d;--t-side-ink:#f7f9fc;--t-side-on:#fdbb53;--t-side-on-ink:#0a1f4d}
-/* Accueil avec un sport choisi : ui-accueil.css y réchauffe la barre et le voile au soleil (sélecteurs plus lourds que
-   les blocs ci-dessus). Pendant l’aperçu, la teinte garde les siens (règles à part : un :has() non compris n’annule
-   pas les blocs de teinte). */
-html[data-teinte="a"][data-act]:has(body.ocean-v2[data-screen=home]){--t-bar:#e9f4f3;--t-wash:rgba(10,125,143,0.12)}
+/* Accueil avec un sport choisi : ui-accueil.css y pose la barre et le voile du thème sans sport (--t-home-bar,
+   --t-home-wash ; sélecteurs plus lourds que les blocs ci-dessus). Pendant la comparaison, b et c gardent les leurs
+   (règles à part : un :has() non compris n’annule pas les blocs de teinte). */
 html[data-teinte="b"][data-act]:has(body.ocean-v2[data-screen=home]){--t-bar:#f4ede3;--t-wash:rgba(255,138,92,0.14)}
 html[data-teinte="c"][data-act]:has(body.ocean-v2[data-screen=home]){--t-bar:#ebf0f8;--t-wash:rgba(43,107,214,0.12)}
-html[data-teinte][data-act] body.ocean-v2[data-screen=home]{--t-bar:inherit;--t-wash:inherit}
-/* Repère de l’aperçu : dit quelle teinte est affichée (pastille fixe, au-dessus de tout, jamais cliquable). */
+html:is([data-teinte="b"],[data-teinte="c"])[data-act] body.ocean-v2[data-screen=home]{--t-bar:inherit;--t-wash:inherit}
+/* Repère de la comparaison : dit quelle teinte est affichée (pastille fixe, au-dessus de tout, jamais cliquable). */
 #teinteRepere{display:none}
 html[data-teinte] #teinteRepere{display:block;position:fixed;right:14px;bottom:calc(54px + env(safe-area-inset-bottom));z-index:2147483646;pointer-events:none;padding:7px 14px;border-radius:999px;background:var(--t-side);color:var(--t-side-ink);box-shadow:0 0 0 2px var(--t-side-on),0 6px 18px color-mix(in srgb,var(--t-shadow) 32%,transparent);font:700 13px/1.3 var(--body,system-ui),system-ui,sans-serif;white-space:nowrap}
 /* 54 px du bas (revue du 14 déc.) : le repère ne couvre plus le crédit NASA de la planète, posé à 12 px. */
-html[data-teinte="a"] #teinteRepere::before{content:"Teinte A : Lagon"}
+html[data-teinte="0"] #teinteRepere::before{content:"Ancien thème crème"}
 html[data-teinte="b"] #teinteRepere::before{content:"Teinte B : Sable et corail"}
 html[data-teinte="c"] #teinteRepere::before{content:"Teinte C : Grand large"}
 /* Téléphone : onglet collé au coin haut droit (en bas, la pastille cachait le texte au-dessus de la barre d’onglets ;
@@ -62,20 +81,20 @@ html[data-teinte="c"] #teinteRepere::before{content:"Teinte C : Grand large"}
 /* Transition douce des couleurs (400 ms) : les tokens principaux sont déclarés comme couleurs (@property), ce qui
    permet de les interpoler. Pas de transition pendant le rideau de démarrage (couleurs posées d’emblée) ni en
    mouvement réduit (changement instantané). */
-@property --t-main{syntax:'<color>';inherits:true;initial-value:#074459}
-@property --t-main2{syntax:'<color>';inherits:true;initial-value:#0b5a72}
-@property --t-deep{syntax:'<color>';inherits:true;initial-value:#06303e}
-@property --t-tint{syntax:'<color>';inherits:true;initial-value:#feeed0}
-@property --t-line{syntax:'<color>';inherits:true;initial-value:#becac5}
-@property --t-page{syntax:'<color>';inherits:true;initial-value:#fef9eb}
-@property --t-bright{syntax:'<color>';inherits:true;initial-value:#0e7c93}
-@property --t-nav-b{syntax:'<color>';inherits:true;initial-value:#074459}
-@property --t-nav-c{syntax:'<color>';inherits:true;initial-value:#053544}
+@property --t-main{syntax:'<color>';inherits:true;initial-value:#065a6c}
+@property --t-main2{syntax:'<color>';inherits:true;initial-value:#0a6b7f}
+@property --t-deep{syntax:'<color>';inherits:true;initial-value:#062f3d}
+@property --t-tint{syntax:'<color>';inherits:true;initial-value:#e9e6e0}
+@property --t-line{syntax:'<color>';inherits:true;initial-value:#dcd8d0}
+@property --t-page{syntax:'<color>';inherits:true;initial-value:#f5f3ef}
+@property --t-bright{syntax:'<color>';inherits:true;initial-value:#0a7d8f}
+@property --t-nav-b{syntax:'<color>';inherits:true;initial-value:#065a6c}
+@property --t-nav-c{syntax:'<color>';inherits:true;initial-value:#05394a}
 @property --t-acc{syntax:'<color>';inherits:true;initial-value:#fdbb53}
-@property --t-bar{syntax:'<color>';inherits:true;initial-value:#fef2d9}
-@property --t-pill{syntax:'<color>';inherits:true;initial-value:#fedca3}
-@property --t-veil{syntax:'<color>';inherits:true;initial-value:#fef9eb}
-@property --t-edge{syntax:'<color>';inherits:true;initial-value:#517a85}
+@property --t-bar{syntax:'<color>';inherits:true;initial-value:#ecebe6}
+@property --t-pill{syntax:'<color>';inherits:true;initial-value:#d2e6e3}
+@property --t-veil{syntax:'<color>';inherits:true;initial-value:#f5f3ef}
+@property --t-edge{syntax:'<color>';inherits:true;initial-value:#4d7d85}
 html{transition:--t-main .4s ease,--t-main2 .4s ease,--t-deep .4s ease,--t-tint .4s ease,--t-line .4s ease,--t-page .4s ease,--t-bright .4s ease,--t-nav-b .4s ease,--t-nav-c .4s ease,--t-acc .4s ease,--t-bar .4s ease,--t-pill .4s ease,--t-veil .4s ease,--t-edge .4s ease}
 html.ob-booting,html:has(body.reduce-motion){transition:none}
 /* Changement posé sous la scène opaque de transition (activity-theme.js) : rien à voir, donc pas d’interpolation. */

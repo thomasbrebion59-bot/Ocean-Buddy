@@ -56,13 +56,15 @@ test('planète : marges larges, remplissage 0,86, recentrage animé (rien en mou
   assert.match(map, /function wideRepad\(\)\{if\(wide\(\)&&!flight&&mode==='globe'\)repad\(\{ms:300\}\);\}/);
   assert.match(globe, /setPadding\(p,o\)\{\s*const to=\{\.\.\.pad,\.\.\.p\},ms=o&&o\.ms>0&&!reduced\(\)&&!document\.body\.classList\.contains\('reduce-motion'\)\?o\.ms:0;/);
   assert.match(globe, /setFill\(f\)\{const v=f>0&&f<1\?f:FILL;/);
-  /* Cadre vide (écran caché sous une fiche) : la taille gardée ne bouge pas, la Terre ne revient pas minuscule. */
-  assert.match(globe, /if\(r\.width<2\|\|r\.height<2\)return;/);
+  /* Cadre vide (écran caché sous une fiche) : la taille gardée ne bouge pas, la Terre ne revient pas minuscule ; le tampon
+     revient à 1 × 1 (comportement : tests/globe-tampon-memoire.test.js). */
+  assert.match(globe, /if\(r\.width<2\|\|r\.height<2\)\{renderer\.setPixelRatio\(1\);renderer\.setSize\(1,1,false\);return;\}/);
 });
 
-test('mémoire : 6 Mpx de tampon au plus pour la planète et la carte détaillée hors téléphone', () => {
+test('mémoire : 6 Mpx de tampon au plus pour la planète et la carte détaillée, sur tous les appareils, jamais sous ×1', () => {
   const globe = read('ocean-globe.js'), map = read('ocean-map.js');
-  assert.match(globe, /const dpr=dprEff=Math\.min\(devicePixelRatio\|\|1,dprNow,mobile\?Infinity:M\.budgetRatio\(W,H\)\);/);
+  assert.match(globe, /const dpr=dprEff=Math\.min\(devicePixelRatio\|\|1,dprNow,Math\.max\(1,M\.budgetRatio\(W,H\)\)\);/);
+  assert.ok(!/mobile\?Infinity/.test(globe), 'plus d’exception pour les appareils tactiles');
   assert.match(map, /function mapBudget\(\)\{if\(!map\|\|!map\.setPixelRatio\)return;/);
   assert.equal(Math.round(1242 * 2) * Math.round(840 * 2), 2484 * 1680);
   assert.ok(M.budgetRatio(1242, 840) >= 2, '1470 × 840 en ×2 : tampon 2484 × 1680 gardé');

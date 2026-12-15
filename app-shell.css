@@ -200,7 +200,7 @@
   /* Filtres : pastilles en verre sombre sous la recherche. */
   body.explore-immersive .omap-stage .omap-filters{top:calc(var(--as-top) + 56px);padding:0 12px}
   body.explore-immersive .omap-acts button,body.explore-immersive .omap-level select{height:36px;border-color:var(--as-dark-border);background-color:var(--as-dark-glass);color:var(--t-on-main);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
-  body.explore-immersive .omap-level select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fef9eb' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+  body.explore-immersive .omap-level select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbfaf7' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
   body.explore-immersive .omap-level select option{color:var(--t-ink)}
   body.explore-immersive .omap-acts button i{box-shadow:0 0 0 2px color-mix(in srgb,var(--t-card) 25%,transparent)}
   body.explore-immersive .omap-acts button[aria-pressed=true]{background:var(--t-card);color:var(--as-ink);border-color:var(--t-line)}

@@ -1,6 +1,7 @@
-/* Palettes d’activité sur base crème (activity-theme.css) : chaque couple texte/fond réellement utilisé respecte WCAG AA.
+/* Palettes d’activité (activity-theme.css) : chaque couple texte/fond réellement utilisé respecte WCAG AA.
    Texte : 4,5:1. Icônes, bordures de champ, focus et grands éléments graphiques : 3:1. Le thème par défaut
-   (marque : crème, pétrole, soleil) est vérifié aussi. Les couples recopient ceux du script de contraste du chantier
+   (teinte A « Lagon » adoucie depuis le 15 déc. 2026 : fond grège, pétrole lagon, soleil) est vérifié aussi, ainsi
+   que l’ancien crème gardé pour la comparaison en local (?teinte=0). Les couples recopient ceux du script de contraste du chantier
    creme-logo (54 couples par palette, 10 palettes).
    Lancer seul avec un tableau : node tests/activity-palette.test.mjs --table */
 import test from 'node:test';
@@ -10,7 +11,8 @@ import fs from 'node:fs';
 const css = fs.readFileSync(new URL('../activity-theme.css', import.meta.url), 'utf8');
 const js = fs.readFileSync(new URL('../activity-theme.js', import.meta.url), 'utf8');
 export const IDS = ['surf', 'bodyboard', 'baignade', 'paddle', 'kayak', 'snorkeling', 'plongee', 'kitesurf', 'windsurf'];
-const CREAM = '#fef9eb';
+const CREAM = '#f5f3ef';
+const OLD_CREAM = '#fef9eb';
 
 function decls(body) {
   const out = {};
@@ -98,16 +100,23 @@ test(':root déclare les constantes crème en couleurs opaques', () => {
   const root = rootDecls();
   for (const k of CONSTANTS) assert.match(root[k] || '', /^#[0-9a-f]{6}$/i, `:root ${k}`);
   assert.equal(root['--t-cream'], CREAM);
-  assert.equal(root['--t-petrol'], '#074459');
+  assert.equal(root['--t-petrol'], '#065a6c');
   assert.equal(root['--t-sun'], '#fdbb53');
 });
 
-test('sans activité : palette de marque (crème, pétrole, soleil)', () => {
+test('sans activité : teinte A « Lagon » adoucie (fond grège, pétrole lagon, soleil, barre latérale ardoise)', () => {
   const d = palettes().defaut;
   assert.equal(d['--t-page'], CREAM);
-  assert.equal(d['--t-main'], '#074459');
+  assert.equal(d['--t-card'], '#ffffff');
+  assert.equal(d['--t-main'], '#065a6c');
   assert.equal(d['--t-acc'], '#fdbb53');
-  assert.equal(d['--t-acc-ink'], '#074459');
+  assert.equal(d['--t-acc-ink'], '#062f3d');
+  assert.equal(d['--t-side'], '#16232a');
+  /* Fond plus chaud que froid (rouge ≥ bleu) : les photos restent seules en couleur froide. */
+  const [r, , b] = rgb255(d['--t-page']);
+  assert.ok(r >= b, `fond ${d['--t-page']} : rouge ${r} < bleu ${b}`);
+  /* Les cartes blanches se détachent du fond sans compter sur leur filet. */
+  assert.ok(ratio('#ffffff', d['--t-page']) >= 1.08, `carte / fond ${ratio('#ffffff', d['--t-page']).toFixed(3)}`);
 });
 
 test('contrastes WCAG AA pour les 9 activités et le défaut', () => {
@@ -165,10 +174,14 @@ test('activity-theme.js : couleur de barre d’état = --t-page de chaque palett
   assert.equal((def || '').toLowerCase(), p.defaut['--t-page'], 'barre d’état sans activité');
 });
 
-test('index.html : theme-color = crème par défaut', { todo: 'chantier logo : passer <meta name="theme-color"> à #fef9eb, puis retirer ce todo' }, () => {
-  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const tc = (html.match(/<meta name="theme-color" content="([^"]*)">/i) || [])[1];
-  assert.equal((tc || '').toLowerCase(), CREAM, 'theme-color d’index.html');
+test('index.html, manifeste et pages statiques : theme-color = fond du thème par défaut', () => {
+  const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  for (const f of ['index.html', 'privacy.html', 'support.html', 'community-rules.html', 'photos.html']) {
+    const tc = (read(f).match(/<meta name="theme-color" content="([^"]*)">/i) || [])[1];
+    assert.equal((tc || '').toLowerCase(), CREAM, `theme-color de ${f}`);
+  }
+  const man = JSON.parse(read('manifest.webmanifest'));
+  assert.equal(man.theme_color.toLowerCase(), CREAM);assert.equal(man.background_color.toLowerCase(), CREAM);
 });
 
 test('les palettes restent distinctes (une couleur principale par activité)', () => {
@@ -176,12 +189,14 @@ test('les palettes restent distinctes (une couleur principale par activité)', (
   assert.equal(new Set(mains).size, mains.length);
 });
 
-/* ---------- Aperçu des trois teintes (lot D de la refonte, ?teinte=a|b|c en local) ----------
-   Chaque teinte est un bloc html[data-teinte="x"], html[data-teinte="x"][data-act] qui redéclare toute la palette
-   (et l’emporte sur l’activité choisie). Elle doit tenir les 54 couples ci-dessus, plus six couples propres :
+/* ---------- Teintes (lot D de la refonte) ----------
+   A « Lagon » est le thème par défaut (:root) depuis le 15 déc. 2026. B et C restent comparables en local
+   (?teinte=b|c) : chaque bloc html[data-teinte="x"], html[data-teinte="x"][data-act] redéclare toute la palette
+   (et l’emporte sur l’activité choisie). Le défaut, b et c tiennent les 54 couples ci-dessus, plus six couples propres :
    texte clair sur --t-bright (bulles du chat, bouton d’action) et la barre latérale foncée (--t-side*). */
-export const TEINTES = ['a', 'b', 'c'];
+export const TEINTES = ['b', 'c'];
 function tintDecls(k) {
+  assert.ok(!new RegExp(`html\\[data-teinte="a"\\]\\s*[,{]`).test(css), 'plus de bloc a : la teinte A est dans :root');
   const m = css.match(new RegExp(`html\\[data-teinte="${k}"\\]\\s*,\\s*html\\[data-teinte="${k}"\\]\\[data-act\\]\\s*\\{([^}]*)\\}`));
   assert.ok(m, `bloc de la teinte ${k} introuvable`);
   return decls(m[1]);
@@ -192,19 +207,21 @@ export function teintes() {
   return out;
 }
 const SIDE_TOKENS = ['--t-side', '--t-side-ink', '--t-side-on', '--t-side-on-ink'];
-/* Couples ajoutés. « @side72 » : --t-side-ink à 72 % sur --t-side (niveau et devise de la barre latérale). */
+/* Couples ajoutés. « @side72 » : --t-side-ink à 72 % sur --t-side (niveau et devise de la barre latérale) ;
+   « @side12 » : pastille claire translucide de l’entrée active (--t-side-ink à 12 % sur --t-side, ui-nav.css). */
 export const PAIRS_TEINTE = [
   ['on-main / bright (bulles du chat, bouton d’action)', '--t-on-main', '--t-bright', 4.5],
   ['side-ink / side (entrées de la barre latérale)', '--t-side-ink', '--t-side', 4.5],
   ['side-ink 72 % / side (niveau, devise)', '@side72', '--t-side', 4.5],
-  ['side-on-ink / side-on (entrée active)', '--t-side-on-ink', '--t-side-on', 4.5],
-  ['side-on / side (pastille active, 3:1)', '--t-side-on', '--t-side', 3],
+  ['side-ink / pastille active translucide (entrée active)', '--t-side-ink', '@side12', 4.5],
+  ['side-on / side (liseré de l’entrée active, 3:1)', '--t-side-on', '--t-side', 3],
   ['acc / side (« Discuter avec Poulpy »)', '--t-acc', '--t-side', 4.5]
 ];
 const lumRGB = c => { const [r, g, b] = c.map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratioRGB = (a, b) => { const x = lumRGB(a), y = lumRGB(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 function tintRows(k, pal) {
-  const v = n => (n === '@side72' ? mix(pal['--t-side-ink'], pal['--t-side'], 72) : rgb255(n.startsWith('--') ? pal[n] : n));
+  const v = n => (n === '@side72' ? mix(pal['--t-side-ink'], pal['--t-side'], 72) : n === '@side12' ? mix(pal['--t-side-ink'], pal['--t-side'], 12)
+    : rgb255(n.startsWith('--') ? pal[n] : n));
   return [...PAIRS, ...PAIRS_TEINTE].map(([label, fg, bg, min]) => ({ id: k, label, ratio: ratioRGB(v(fg), v(bg)), min }));
 }
 
@@ -218,9 +235,9 @@ test('teintes : chaque bloc redéclare toute la palette, les constantes et --t-s
   }
 });
 
-test('teintes : les 60 couples de contraste passent pour chacune (54 du thème + 6 ajoutés)', () => {
+test('défaut (Lagon), b et c : les 60 couples de contraste passent pour chacune (54 du thème + 6 ajoutés)', () => {
   const bad = [];
-  for (const [k, pal] of Object.entries(teintes())) {
+  for (const [k, pal] of Object.entries({ lagon: palettes().defaut, ...teintes() })) {
     const rows = tintRows(k, pal);
     assert.equal(rows.length, 60);
     for (const r of rows) if (r.ratio < r.min) bad.push(`teinte ${k} ${r.label} = ${r.ratio.toFixed(2)} < ${r.min}`);
@@ -228,16 +245,16 @@ test('teintes : les 60 couples de contraste passent pour chacune (54 du thème +
   assert.deepEqual(bad, []);
 });
 
-test('texte clair sur --t-bright : 4,5:1 pour le thème par défaut (les neuf activités : dette notée au plan, 5.7)', () => {
-  const d = palettes().defaut;
-  assert.ok(ratio(d['--t-on-main'], d['--t-bright']) >= 4.5, `défaut ${ratio(d['--t-on-main'], d['--t-bright']).toFixed(2)}`);
+test('texte clair sur --t-bright : 4,5:1 pour le thème par défaut et les neuf activités (recalculées au passage au Lagon, plan 5.7)', () => {
+  for (const [id, p] of Object.entries(palettes()))
+    assert.ok(ratio(p['--t-on-main'], p['--t-bright']) >= 4.5, `${id} ${ratio(p['--t-on-main'], p['--t-bright']).toFixed(2)}`);
 });
 
-test('teintes : --t-side* n’existent que dans les blocs de teinte, et l’accueil avec un sport garde la barre de la teinte', () => {
+test('teintes : --t-side* déclarés dans :root (Lagon) et dans les blocs b et c seulement ; l’accueil avec un sport garde la barre de la teinte', () => {
   const root = rootDecls();
-  for (const n of SIDE_TOKENS) assert.equal(root[n], undefined, `${n} ne doit pas être dans :root`);
+  for (const n of SIDE_TOKENS) assert.match(root[n] || '', /^#[0-9a-f]{6}$/, `${n} dans :root`);
   for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*--t-side[\w-]*\s*:[^}]*)\}/g))
-    assert.match(m[1].trim(), /^html\[data-teinte="[abc]"\]/, `--t-side* déclaré hors d’un bloc de teinte : ${m[1].trim()}`);
+    assert.match(m[1].trim(), /^(:root|html\[data-teinte="[bc]"\])/, `--t-side* déclaré hors de :root et des blocs b, c : ${m[1].trim()}`);
   for (const k of TEINTES) {
     const own = tintDecls(k);
     const m = css.match(new RegExp(`html\\[data-teinte="${k}"\\]\\[data-act\\]:has\\(body\\.ocean-v2\\[data-screen=home\\]\\)\\{([^}]*)\\}`));
@@ -246,7 +263,44 @@ test('teintes : --t-side* n’existent que dans les blocs de teinte, et l’accu
     assert.equal(h['--t-bar'], own['--t-bar'], `teinte ${k} --t-bar`);
     assert.equal(h['--t-wash'], own['--t-wash'], `teinte ${k} --t-wash`);
   }
-  assert.match(css, /html\[data-teinte\]\[data-act\] body\.ocean-v2\[data-screen=home\]\{--t-bar:inherit;--t-wash:inherit\}/);
+  assert.ok(css.includes('html:is([data-teinte="b"],[data-teinte="c"])[data-act] body.ocean-v2[data-screen=home]{--t-bar:inherit;--t-wash:inherit}'));
+  /* Accueil avec un sport, thème par défaut : barre et voile du thème sans sport (ui-accueil.css lit --t-home-*). */
+  assert.equal(root['--t-home-bar'], root['--t-bar']);
+  assert.equal(root['--t-home-wash'], root['--t-wash']);
+});
+
+/* ---------- Ancien crème (?teinte=0, en local) ----------
+   Bloc html[data-teinte="0"] (constantes et palette par défaut d’avant le 15 déc.), placé avant les palettes d’activité,
+   puis, pour chaque sport, html[data-teinte="0"][data-act="id"] qui rend les six jetons recalculés pour le Lagon. */
+function creamDecls() {
+  const m = css.match(/html\[data-teinte="0"\]\{([^}]*)\}/);
+  assert.ok(m, 'bloc de l’ancien crème introuvable');
+  assert.ok(css.indexOf(m[0]) < css.indexOf('html[data-act="surf"]'), 'bloc crème avant les palettes : les sports gardent la main');
+  return decls(m[1]);
+}
+function creamPalettes() {
+  const base = { ...rootDecls(), ...creamDecls() }, out = { defaut: base };
+  for (const id of IDS) {
+    const m = css.match(new RegExp(`html\\[data-teinte="0"\\]\\[data-act="${id}"\\],html\\[data-teinte="0"\\] #onb\\[data-act="${id}"\\]\\{([^}]*)\\}`));
+    assert.ok(m, `surcharge crème absente pour ${id}`);
+    const six = decls(m[1]);
+    assert.deepEqual(Object.keys(six).sort(), ['--t-bar', '--t-bright', '--t-line', '--t-page', '--t-pill', '--t-tint']);
+    out[id] = { ...base, ...ownDecls(id), ...six };
+  }
+  return out;
+}
+test('ancien crème : valeurs d’avant (crème, pétrole #074459) et 54 couples AA pour le défaut et les 9 sports', () => {
+  const c = creamPalettes();
+  assert.equal(c.defaut['--t-page'], OLD_CREAM);assert.equal(c.defaut['--t-cream'], OLD_CREAM);
+  assert.equal(c.defaut['--t-main'], '#074459');assert.equal(c.defaut['--t-card'], '#fffdf7');
+  assert.equal(c.surf['--t-page'], '#f2f2ec');assert.equal(c.surf['--t-main'], '#1854cb');
+  const bad = [];
+  for (const [id, pal] of Object.entries(c)) for (const [label, fg, bg, min] of PAIRS) {
+    const v = k => (k.startsWith('--') ? pal[k] : k), r = ratio(v(fg), v(bg));
+    if (r < min) bad.push(`crème ${id} ${label} = ${r.toFixed(2)}`);
+  }
+  assert.deepEqual(bad, []);
+  for (const n of SIDE_TOKENS) assert.equal(creamDecls()[n], undefined, `${n} : la barre latérale crème reste claire`);
 });
 
 if (process.argv.includes('--table')) {

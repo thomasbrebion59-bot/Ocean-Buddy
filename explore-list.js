@@ -60,7 +60,16 @@
   }
   /* Nombre de colonnes : chaque ligne garde au moins `min` de large ; de une à trois. */
   const columns = (width, min, gap) => Math.max(1, Math.min(3, Math.floor((width + gap) / (min + gap))));
-  return { rank, sortByVerdict, keepOrder, sameOrder, grid, range, columns };
+  /* Panneau d’Explorer en grand écran, fenêtre redimensionnée (relecture des lots B et C) : 'fold' (replier d’office),
+     'open' (rouvrir ce qui avait été replié d’office) ou null. narrow : scène de moins de 1000 px ; folded : replié à
+     l’écran ; auto : replié d’office ; stored : choix gardé ('folded' ou non) ; kept : la personne l’a rouvert elle-même
+     dans une scène étroite (il reste ouvert tant que la scène reste étroite). */
+  function foldOnResize({ narrow, folded, auto, stored, kept }) {
+    if (narrow && !folded && !kept) return 'fold';
+    if (!narrow && folded && auto && stored !== 'folded') return 'open';
+    return null;
+  }
+  return { rank, sortByVerdict, keepOrder, sameOrder, grid, range, columns, foldOnResize };
 });
 
 /* ---------- L’écran ---------- */
@@ -314,7 +323,7 @@
   function setFold(on, { user = false } = {}) {
     build();
     if (user) window.OceanShell?.explorePanel?.set(on ? 'folded' : 'open');
-    if (user) autoFolded = false;
+    if (user) { autoFolded = false; keptOpen = !on && !!wrap && wrap.clientWidth < 1000; }
     const was = body.classList.contains('explore-folded');
     const fold = head.querySelector('[data-exl=fold]');
     fold.setAttribute('aria-expanded', String(!on)); pill.setAttribute('aria-expanded', String(on));
@@ -331,17 +340,22 @@
   /* Entrée en grand écran (app-shell.js, immersive) : état retrouvé, ou replié d’office dans une scène étroite. */
   function enterWide() {
     build();
+    keptOpen = false;
     autoFolded = wrap.clientWidth < 1000 && window.OceanShell?.explorePanel?.get() !== 'folded';
     setFold(wrap.clientWidth < 1000 || window.OceanShell?.explorePanel?.get() === 'folded');
   }
   /* Fenêtre rétrécie sous une scène de 1000 px (revue du 14 déc.) : le panneau se replie de lui-même, sans changer le
-     choix gardé ; il revient quand la place revient. */
-  let autoFolded = false, foldT = 0;
+     choix gardé ; il revient quand la place revient. Rouvert à la main dans une scène étroite (keptOpen), il n’est plus
+     replié à chaque redimensionnement tant que la scène reste étroite (relecture des lots B et C ; M.foldOnResize). */
+  let autoFolded = false, keptOpen = false, foldT = 0;
   addEventListener('resize', () => { clearTimeout(foldT); foldT = setTimeout(() => {
     if (!wideOn() || !head || !wrap?.clientWidth) return;
-    const narrow = wrap.clientWidth < 1000, folded = body.classList.contains('explore-folded');
-    if (narrow && !folded) { autoFolded = true; setFold(true); }
-    else if (!narrow && folded && autoFolded && window.OceanShell?.explorePanel?.get() !== 'folded') { autoFolded = false; setFold(false); }
+    const narrow = wrap.clientWidth < 1000;
+    if (!narrow) keptOpen = false;
+    const act = M.foldOnResize({ narrow, folded: body.classList.contains('explore-folded'), auto: autoFolded,
+      stored: window.OceanShell?.explorePanel?.get(), kept: keptOpen });
+    if (act === 'fold') { autoFolded = true; setFold(true); }
+    else if (act === 'open') { autoFolded = false; setFold(false); }
   }, 120); });
 
   /* Écran et liste affichés, sans rien mesurer (aucune lecture de mise en page). */

@@ -603,9 +603,11 @@ test('feuilles : ui-accueil.css chargée après ui-v2.css et avant fiche.css ; c
 });
 
 /* ================= Passe d’amélioration du 23 novembre 2026 (PASSE-FABLE-23-NOV.md, partie « Accueil ») ================= */
-test('fond chaud : le crème de la maquette quel que soit le sport, des cartes claires, la couleur du sport sur ce qui se touche', () => {
-  /* La page : --t-page revient au crème sur l’accueil (jeton déclaré, donc en fondu), avec un repli sans :has(). */
-  const warm = '--t-bar:color-mix\\(in srgb,var\\(--t-sun\\) 13%,var\\(--t-cream\\)\\);--t-wash:color-mix\\(in srgb,var\\(--t-sun\\) 16%,transparent\\)';
+test('fond du thème : le fond sans sport sur l’accueil quel que soit le sport, des cartes claires, la couleur du sport sur ce qui se touche', () => {
+  /* La page : --t-page revient au fond du thème (--t-cream) sur l’accueil (jeton déclaré, donc en fondu), avec un repli
+     sans :has(). Barre et voile : ceux du thème sans sport (--t-home-*, activity-theme.css ; soleil sur crème avec
+     ?teinte=0). */
+  const warm = '--t-bar:var\\(--t-home-bar\\);--t-wash:var\\(--t-home-wash\\)';
   assert.match(css, new RegExp('html\\[data-act\\]:has\\(body\\.ocean-v2\\[data-screen=home\\]\\)\\{--t-page:var\\(--t-cream\\);' + warm + '\\}'));
   assert.match(css, new RegExp('html\\[data-act\\] body\\.ocean-v2\\[data-screen=home\\]\\{--t-page:var\\(--t-cream\\);--as-page:var\\(--t-cream\\);' + warm + '\\}'));
   /* Sur ordinateur, le voile et les vagues de la couche d’ambiance lisent --t-wash : chauds eux aussi sur l’accueil. */

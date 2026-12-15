@@ -203,9 +203,10 @@ test('commandes actives de l’en-tête : le bleu pétrole de la maquette, pas l
   /* Les deux couleurs mélangées sont des constantes de marque, hors des palettes par sport. */
   const theme = read('activity-theme.css'), root = theme.slice(theme.indexOf(':root{'), theme.indexOf('html[data-act="surf"]'));
   const hex = k => root.match(new RegExp(k + ':(#[0-9a-f]{6})'))[1];
-  /* Les blocs de l’aperçu des teintes (lot D, html[data-teinte], local seulement) redéclarent tout le thème : ils ne
-     sont pas des palettes par sport, on les vérifie à part ci-dessous. */
-  const tintRe = /html\[data-teinte="([abc])"\],html\[data-teinte="\1"\]\[data-act\]\{([^}]*)\}/g;
+  /* Les blocs des teintes de comparaison (lot D, html[data-teinte="b|c"], local seulement) redéclarent tout le thème :
+     ils ne sont pas des palettes par sport, on les vérifie à part ci-dessous. L’ancien crème (html[data-teinte="0"],
+     placé avant les palettes) est vérifié aussi. */
+  const tintRe = /html\[data-teinte="([bc0])"\](?:,html\[data-teinte="\1"\]\[data-act\])?\{([^}]*)\}/g;
   const palettes = theme.slice(theme.indexOf('html[data-act="surf"]')).replace(tintRe, '');
   for (const k of ['--t-petrol', '--a-baignade', '--t-cream']) assert.ok(!palettes.includes(k + ':'), k + ' ne change pas avec le sport');
   /* Contraste du texte crème sur ce pétrole : AA (4,5) au moins. */
@@ -214,9 +215,10 @@ test('commandes actives de l’en-tête : le bleu pétrole de la maquette, pas l
   const a = rgb(hex('--t-petrol')), b = rgb(hex('--a-baignade')), mix = a.map((v, i) => v * .62 + b[i] * .38);
   const ratio = (lum(rgb(hex('--t-cream'))) + .05) / (lum(mix) + .05);
   assert.ok(ratio >= 4.5, 'contraste ' + ratio.toFixed(2));
-  /* Même contraste dans chacune des trois teintes (leur pétrole et leur crème ; --a-baignade ne change pas). */
+  /* Même contraste dans chacune des teintes de comparaison et l’ancien crème (leur pétrole et leur crème ;
+     --a-baignade ne change pas). */
   const tints = [...theme.matchAll(tintRe)];
-  assert.equal(tints.length, 3, 'trois teintes');
+  assert.equal(tints.length, 3, 'b, c et l’ancien crème');
   for (const [, k, body] of tints) {
     const tv = n => body.match(new RegExp(n + ':(#[0-9a-f]{6})'))[1];
     assert.ok(!body.includes('--a-baignade:'), 'teinte ' + k + ' : couleur d’identité inchangée');
@@ -296,4 +298,20 @@ test('cartes des deux écrans : blanches à filet, par le jeton commun --ui-surf
   assert.ok(!/box-shadow:0 10px 22px -20px/.test(css), 'plus d’ombre douce sous les cartes');
   /* ui-v2.css n’est pas modifiée ici : le jeton arrive par la fusion de la branche iv-nav. */
   assert.ok(!read('ui-v2.css').includes('--ui-surface') || /--ui-surface:var\(--t-card\)/.test(read('ui-v2.css')));
+});
+
+test('panneau d’Explorer, fenêtre redimensionnée : replié d’office dans une scène étroite, rouvert quand la place revient, jamais contre la personne (relecture des lots B et C)', () => {
+  const f = M.foldOnResize;
+  assert.equal(f({ narrow: true, folded: false, auto: false, stored: 'open', kept: false }), 'fold', 'scène étroite : replié d’office');
+  assert.equal(f({ narrow: true, folded: true, auto: true, stored: 'open', kept: false }), null, 'déjà replié');
+  assert.equal(f({ narrow: false, folded: true, auto: true, stored: 'open', kept: false }), 'open', 'la place revient : rouvert');
+  assert.equal(f({ narrow: false, folded: true, auto: false, stored: 'folded', kept: false }), null, 'replié par la personne : il le reste');
+  assert.equal(f({ narrow: false, folded: true, auto: true, stored: 'folded', kept: false }), null, 'choix gardé « replié » : il le reste');
+  assert.equal(f({ narrow: true, folded: false, auto: false, stored: 'open', kept: true }), null, 'rouvert à la main dans une scène étroite : pas replié au redimensionnement suivant');
+  assert.equal(f({ narrow: false, folded: false, auto: false, stored: 'open', kept: false }), null, 'large et ouvert : rien');
+  /* Branchement : l’écouteur suit la décision ; un geste dans une scène étroite pose keptOpen, l’entrée et la place retrouvée l’effacent. */
+  assert.match(src, /const act = M\.foldOnResize\(\{ narrow, folded: body\.classList\.contains\('explore-folded'\), auto: autoFolded,/);
+  assert.match(src, /if \(user\) \{ autoFolded = false; keptOpen = !on && !!wrap && wrap\.clientWidth < 1000; \}/);
+  assert.match(src, /function enterWide\(\) \{\n\s*build\(\);\n\s*keptOpen = false;/);
+  assert.match(src, /if \(!narrow\) keptOpen = false;/);
 });

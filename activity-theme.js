@@ -5,9 +5,9 @@
    (< 960 px), la coque opaque recouvre #actAmb, le canevas ne tourne donc que sur grand écran. */
 (() => {
   'use strict';
-  /* Couleur de la barre d’état (meta theme-color) : --t-page de chaque palette (activity-theme.css), crème voilé.
-     Sans activité : le crème du logo. tests/activity-palette.test.mjs vérifie l’égalité avec les palettes. */
-  const COLORS={surf:'#f2f2ec',bodyboard:'#f1f3ec',baignade:'#f1f4e8',paddle:'#f1f4e5',kayak:'#f4f4e0',snorkeling:'#f0f4e7',plongee:'#f0eee5',kitesurf:'#fdefe0',windsurf:'#f8f1eb'};
+  /* Couleur de la barre d’état (meta theme-color) : --t-page de chaque palette (activity-theme.css), fond voilé.
+     Sans activité : le fond grège du thème Lagon (#f5f3ef). tests/activity-palette.test.mjs vérifie l’égalité avec les palettes. */
+  const COLORS={surf:'#eaedf0',bodyboard:'#e9edf0',baignade:'#e8eeec',paddle:'#e8eee9',kayak:'#eceee4',snorkeling:'#e7eeeb',plongee:'#e7e8e9',kitesurf:'#f4eae4',windsurf:'#f0ebef'};
   /* Mouvement des particules par activité. */
   const KIND={plongee:'bubbles',snorkeling:'bubbles',baignade:'sparkle',surf:'foam',bodyboard:'foam',paddle:'sparkle',kayak:'drift',kitesurf:'wind',windsurf:'wind'};
   const WAVE='<svg viewBox="0 0 1200 150" preserveAspectRatio="none"><path d="M0 70 C100 30 200 30 300 70 S500 110 600 70 S800 30 900 70 S1100 110 1200 70 V150 H0Z"/></svg>';
@@ -91,13 +91,13 @@
       }
       if(id){root.dataset.act=id;root.style.setProperty('--act-scene',`url("assets/transitions/${id}.webp?v=4")`);}
       else{delete root.dataset.act;root.style.removeProperty('--act-scene');}
-      if(meta)meta.content=id?COLORS[id]:'#fef9eb';
+      if(meta)meta.content=id?COLORS[id]:'#f5f3ef';
       /* La couleur se lit tout de suite (début de la transition de 0,4 s), puis une fois la transition finie. */
       clearTimeout(set.k);if(id&&wide.matches){readInk();set.k=setTimeout(readInk,450);}
       root.classList.add('act-swapped');clearTimeout(set.t);set.t=setTimeout(()=>root.classList.remove('act-swapped'),900);
     }
-    /* Aperçu des teintes (html[data-teinte], local seulement) : la barre d’état prend le fond de la teinte, dès le
-       premier appel (sans activité, id === cur et le bloc ci-dessus ne s’exécute pas). */
+    /* Comparaison des teintes (html[data-teinte] : b, c ou 0 pour l’ancien crème, local seulement) : la barre d’état
+       prend le fond calculé, dès le premier appel (sans activité, id === cur et le bloc ci-dessus ne s’exécute pas). */
     if(meta&&root.dataset.teinte)meta.content=getComputedStyle(root).getPropertyValue('--t-page').trim()||meta.content;
     chip(id);start();
   }

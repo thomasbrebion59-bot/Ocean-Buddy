@@ -260,7 +260,7 @@ test('pression mémoire : densité plafonnée, cache réduit, globe libéré sou
   /* Lot C (14 déc.) : la carte détaillée passe par mapDpr(), même densité que DPR() mais plafonnée à 6 Mpx de tampon. */
   assert.equal((src.match(/pixelRatio:DPR\(\)/g) || []).length, 2, 'relief et petites cartes');
   assert.equal((src.match(/pixelRatio:mapDpr\(\)/g) || []).length, 1, 'carte détaillée');
-  assert.match(src, /const mapDpr=\(\)=>\{const c=\$\('#spotMap'\);return Math\.min\(DPR\(\),M\.budgetRatio\(c\?\.clientWidth,c\?\.clientHeight\)\);\};/);
+  assert.match(src, /const mapDpr=\(\)=>\{const c=\$\('#spotMap'\);return Math\.min\(DPR\(\),Math\.max\(1,M\.budgetRatio\(c\?\.clientWidth,c\?\.clientHeight\)\)\);\};/);
   assert.match(src, /maxTileCacheSize:M\.tileCache\(coarse\)/);
   assert.match(src, /planet\?\.setActive\(false,\{release:true\}\)/);
   assert.match(fnSource(src, 'startTerrain'), /planet\.setActive\(false\)/);
@@ -272,9 +272,10 @@ test('pression mémoire : densité plafonnée, cache réduit, globe libéré sou
   /* Pas d’anticrénelage matériel sur téléphone à écran dense (mémoire du tampon ×4) : le limbe est lissé dans le shader. */
   assert.match(globe, /antialias:!\(mobile&&\(devicePixelRatio\|\|1\)>=2\)/);
   assert.match(globe, /float cover=clamp\(\(b-1\.\)\/max\(fwidth\(b\),1e-6\)\+\.5,0\.,1\.\);/);
-  /* La définition ne baisse que pendant un mouvement et revient au repos ; jamais sous 60 %. */
+  /* La définition ne baisse que pendant un mouvement et revient au repos ; jamais sous 60 % du plafond réel (relecture
+     des lots B et C : crans depuis dprEff ; comportement vérifié par tests/globe-tampon-memoire.test.js). */
   assert.match(fnSource(globe, 'pace'), /if\(!moving\|\|gap>100\)return;/);
-  assert.match(fnSource(globe, 'pace'), /const floor=Math\.max\(1,dprFull\*\.6\);/);
+  assert.match(fnSource(globe, 'pace'), /dprNow=Math\.min\(dprNow,dprEff\);\s*const floor=Math\.max\(1,dprCap\(\)\*\.6\);/);
   assert.match(fnSource(globe, 'sharpen'), /dprNow=dprFull;/);
   /* Image de la Terre agrandie : interpolation bicubique (pas de masque de netteté, qui faisait ressortir la grille des pixels). */
   assert.match(globe, /if\(crisp>\.01\)albedo=mix\(albedo,max\(bicubic\(uDay,uv,uDaySize\),0\.\),crisp\);/);

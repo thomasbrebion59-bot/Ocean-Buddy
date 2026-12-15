@@ -16,12 +16,12 @@
    Avec un sport choisi, la page était voilée de sa couleur (--t-veil à 6 %) et les cartes teintées de --t-main : en surf,
    un gris-bleu froid. L'accueil garde le crème de la maquette (--t-cream) et des cartes claires (--t-card) ; la couleur du
    sport reste sur ce qui se touche (liens, boutons, pictogrammes). Les deux barres (titre en haut au défilement, onglets
-   en bas) suivent : --t-bar reprend, sur l'accueil, la teinte chaude de la palette sans sport, et --t-wash aussi (le
+   en bas) suivent : --t-bar reprend, sur l'accueil, la barre du thème sans sport (--t-home-bar), et --t-wash aussi (le
    voile et les vagues de la couche d'ambiance, visibles sur ordinateur seulement). --t-page et --t-bar sont des jetons
    déclarés (@property) : le passage d'un écran à l'autre se fait en douceur. La règle sur body sert là où :has() n'est
    pas compris. */
-html[data-act]:has(body.ocean-v2[data-screen=home]){--t-page:var(--t-cream);--t-bar:color-mix(in srgb,var(--t-sun) 13%,var(--t-cream));--t-wash:color-mix(in srgb,var(--t-sun) 16%,transparent)}
-html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page:var(--t-cream);--t-bar:color-mix(in srgb,var(--t-sun) 13%,var(--t-cream));--t-wash:color-mix(in srgb,var(--t-sun) 16%,transparent)}
+html[data-act]:has(body.ocean-v2[data-screen=home]){--t-page:var(--t-cream);--t-bar:var(--t-home-bar);--t-wash:var(--t-home-wash)}
+html[data-act] body.ocean-v2[data-screen=home]{--t-page:var(--t-cream);--as-page:var(--t-cream);--t-bar:var(--t-home-bar);--t-wash:var(--t-home-wash)}
 /* Cartes : blanc cassé sur le crème, bordées du filet commun, comme la maquette. Même recette que les cartes communes de
    la passe du 23 novembre sur l'écran « nav » (ui-v2.css de iv-nav : --ui-surface et filet --ui-hair) : après la fusion,
    cette règle dit la même chose que la feuille commune, et --ui-wash (fond des pastilles) n'est pas touché ici. */

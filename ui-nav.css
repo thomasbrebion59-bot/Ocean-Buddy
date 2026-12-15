@@ -197,36 +197,37 @@ html .ocean-v2 .nav>button[data-s=profile]{display:none!important}
 }
 @media(max-width:959px) and (prefers-reduced-motion:reduce){html body.ocean-v2 .app-chrome>:is(.chrome-user,.chrome-sound){transition:none}}
 @media(max-width:959px){html body.ocean-v2.reduce-motion .app-chrome>:is(.chrome-user,.chrome-sound){transition:none}}
-/* Aperçu des teintes (lot D de la refonte) : barre latérale foncée. Toutes ces règles sont préfixées par html[data-teinte]
-   (posé seulement en local avec ?teinte=a|b|c) : sans le paramètre, aucune ne s’applique et les jetons --t-side*
-   n’existent pas. Fond --t-side, texte --t-side-ink, entrée active en pastille pleine --t-side-on / --t-side-on-ink.
+/* Barre latérale foncée (teinte Lagon par défaut depuis le 15 déc. 2026 ; lot D de la refonte). Toutes ces règles sont
+   préfixées par html:not([data-teinte="0"]) : elles s’appliquent sans paramètre et avec ?teinte=b|c ; ?teinte=0 (ancien
+   crème, en local) rend la barre claire d’avant. Fond --t-side, texte --t-side-ink. Entrée active : pastille claire
+   translucide (--t-side-ink à 12 % sur le fond) et liseré soleil de 3 px à gauche, au lieu d’un aplat de couleur.
    Contrastes vérifiés par tests/activity-palette.test.mjs. Le téléphone garde sa barre du bas claire. */
 @media(min-width:960px){
-  html[data-teinte] .ocean-v2 .nav{background:var(--t-side)!important;border-color:transparent!important;color:var(--t-side-ink)!important}
-  html[data-teinte] .sidebar-brand>span{color:var(--t-side-ink)!important}
-  html[data-teinte] .sidebar-brand b{color:var(--t-side-on)!important}
-  html[data-teinte] :is(.sidebar-brand small,.sidebar-user small,.sidebar-motto){color:color-mix(in srgb,var(--t-side-ink) 72%,var(--t-side))!important}
-  html[data-teinte] .ocean-v2 .nav>button[data-s]{color:color-mix(in srgb,var(--t-side-ink) 88%,var(--t-side))!important}
-  html[data-teinte] .ocean-v2 .nav>button[data-s]:hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))!important;color:var(--t-side-ink)!important}
-  /* Entrée active adoucie (revue du 14 déc.) : la couleur d’action à 20 % sur le fond foncé, une barre pleine à gauche et le
-     texte clair, au lieu d’un aplat corail ou safran qui s’ajoutait à l’orange du logo et de Poulpy. */
-  html[data-teinte] .ocean-v2 .nav>button[data-s].active,html[data-teinte] .ocean-v2 .nav>button[aria-current=page]{background:color-mix(in srgb,var(--t-side-on) 20%,var(--t-side))!important;color:var(--t-side-ink)!important;box-shadow:inset 3px 0 0 var(--t-side-on)!important}
-  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-deep))!important;border-color:color-mix(in srgb,var(--t-side-ink) 18%,transparent)!important}
-  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy b{color:var(--t-side-ink)}
-  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy span{color:color-mix(in srgb,var(--t-side-ink) 86%,var(--t-side))}
-  html[data-teinte] .ocean-v2 .nav .sidebar-poulpy i{color:var(--t-acc)}
-  html[data-teinte] .ocean-v2 .nav :is(.sidebar-settings,.sidebar-user,.sidebar-community){color:var(--t-side-ink)!important;border-color:color-mix(in srgb,var(--t-side-ink) 18%,transparent)!important}
-  html[data-teinte] .ocean-v2 .nav :is(.sidebar-settings,.sidebar-community):hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))}
-  html[data-teinte] .ocean-v2 .nav :is(.sidebar-community.active,.sidebar-community[aria-current=page]){color:var(--t-side-on)!important}
-  html[data-teinte] .ocean-v2 .nav .sidebar-user b{color:var(--t-side-ink)}
+  html:not([data-teinte="0"]) .ocean-v2 .nav{background:var(--t-side)!important;border-color:transparent!important;color:var(--t-side-ink)!important}
+  html:not([data-teinte="0"]) .sidebar-brand>span{color:var(--t-side-ink)!important}
+  html:not([data-teinte="0"]) .sidebar-brand b{color:var(--t-side-on)!important}
+  html:not([data-teinte="0"]) :is(.sidebar-brand small,.sidebar-user small,.sidebar-motto){color:color-mix(in srgb,var(--t-side-ink) 72%,var(--t-side))!important}
+  html:not([data-teinte="0"]) .ocean-v2 .nav>button[data-s]{color:color-mix(in srgb,var(--t-side-ink) 88%,var(--t-side))!important}
+  html:not([data-teinte="0"]) .ocean-v2 .nav>button[data-s]:hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))!important;color:var(--t-side-ink)!important}
+  /* Entrée active adoucie (revues du 14 et du 15 déc.) : pastille claire translucide, liseré soleil à gauche et texte clair,
+     au lieu d’un aplat safran ou corail qui s’ajoutait à l’orange du logo et de Poulpy. */
+  html:not([data-teinte="0"]) .ocean-v2 .nav>button[data-s].active,html:not([data-teinte="0"]) .ocean-v2 .nav>button[aria-current=page]{background:color-mix(in srgb,var(--t-side-ink) 12%,var(--t-side))!important;color:var(--t-side-ink)!important;box-shadow:inset 3px 0 0 var(--t-side-on)!important}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-poulpy{background:color-mix(in srgb,var(--t-side-ink) 7%,var(--t-side))!important;border-color:color-mix(in srgb,var(--t-side-ink) 18%,transparent)!important}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-poulpy b{color:var(--t-side-ink)}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-poulpy span{color:color-mix(in srgb,var(--t-side-ink) 86%,var(--t-side))}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-poulpy i{color:var(--t-acc)}
+  html:not([data-teinte="0"]) .ocean-v2 .nav :is(.sidebar-settings,.sidebar-user,.sidebar-community){color:var(--t-side-ink)!important;border-color:color-mix(in srgb,var(--t-side-ink) 18%,transparent)!important}
+  html:not([data-teinte="0"]) .ocean-v2 .nav :is(.sidebar-settings,.sidebar-community):hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))}
+  html:not([data-teinte="0"]) .ocean-v2 .nav :is(.sidebar-community.active,.sidebar-community[aria-current=page]){color:var(--t-side-on)!important}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-user b{color:var(--t-side-ink)}
   /* L’avatar du profil se détache du fond foncé : anneau clair de 2 px. */
-  html[data-teinte] .ocean-v2 .nav .sidebar-user>.personal-poulpy{box-shadow:0 0 0 2px var(--t-side-ink)}
-  html[data-teinte] .ocean-v2 .nav :is(button,a):focus-visible{outline:3px solid var(--t-side-on);outline-offset:2px}
-  /* Coque en grand écran (lot A1) : ligne du profil active en pastille pleine, bouton son sur la ligne « Réglages ». */
-  html[data-teinte] .ocean-v2 .nav .sidebar-user:hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))}
-  html[data-teinte] .ocean-v2 .nav .sidebar-user[aria-current=page]{background:color-mix(in srgb,var(--t-side-on) 20%,var(--t-side))!important;color:var(--t-side-ink)!important;box-shadow:inset 3px 0 0 var(--t-side-on)}
-  html[data-teinte] .ocean-v2 .nav .sidebar-user[aria-current=page] :is(b,small){color:var(--t-side-ink)!important}
-  html[data-teinte] .ocean-v2 .nav .chrome-sound:not(.on){background:transparent;border-color:color-mix(in srgb,var(--t-side-ink) 28%,transparent);color:var(--t-side-ink)}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-user>.personal-poulpy{box-shadow:0 0 0 2px var(--t-side-ink)}
+  html:not([data-teinte="0"]) .ocean-v2 .nav :is(button,a):focus-visible{outline:3px solid var(--t-side-on);outline-offset:2px}
+  /* Coque en grand écran (lot A1) : ligne du profil active comme les entrées, bouton son sur la ligne « Réglages ». */
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-user:hover{background:color-mix(in srgb,var(--t-side-ink) 10%,var(--t-side))}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-user[aria-current=page]{background:color-mix(in srgb,var(--t-side-ink) 12%,var(--t-side))!important;color:var(--t-side-ink)!important;box-shadow:inset 3px 0 0 var(--t-side-on)}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .sidebar-user[aria-current=page] :is(b,small){color:var(--t-side-ink)!important}
+  html:not([data-teinte="0"]) .ocean-v2 .nav .chrome-sound:not(.on){background:transparent;border-color:color-mix(in srgb,var(--t-side-ink) 28%,transparent);color:var(--t-side-ink)}
 }
 /* Communauté (ordinateur seulement) : elle garde son entrée en bas du menu, mais son écran prend le vocabulaire de
    l’interface v2 : un titre simple à la place de la grande affiche sombre, plus de sur-titres en capitales, titres en

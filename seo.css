@@ -1,5 +1,5 @@
 /* Pages SEO statiques (spot/, spots/). Aucun JS. Palette crème, variables surchargeables. */
-:root{--seo-bg:#FEF9EB;--seo-ink:#074459;--seo-muted:#4d6b77;--seo-sun:#FDBB53;--seo-card:#fff;--seo-line:rgba(7,68,89,.14)}
+:root{--seo-bg:#F5F3EF;--seo-ink:#065A6C;--seo-muted:#4d6b77;--seo-sun:#FDBB53;--seo-card:#fff;--seo-line:rgba(7,68,89,.14)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--seo-bg);color:var(--seo-ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 a{color:var(--seo-ink)}

@@ -124,10 +124,11 @@
     const latinSafe=/^(fr|en|es|it|pt|de|nl|ca|ro|sv|da|no|fi|pl|cs|sk|sl|hr|hu|tr|id|vi|ru|uk|el|bg|et|lv|lt|ja|ko|zh-Hans|zh-Hant|zh)$/.test(code);
     return latinSafe?['coalesce',['get','name:'+code],['get','name:latin'],['get','name']]:['coalesce',['get','name:latin'],['get','name']];
   }
-  /* Aperçu des teintes (html[data-teinte], local seulement) : le fond clair prend les jetons calculés de la teinte,
-     lus à la création du style. Sable, parcs, bois, eau et frontières gardent leurs couleurs naturelles. */
+  /* Thème Lagon (par défaut depuis le 15 déc. 2026) et teintes b, c : le fond clair prend les jetons calculés, lus à la
+     création du style. Seul l’ancien crème (?teinte=0, en local) garde la palette P d’origine, écrite pour lui. Sable,
+     parcs, bois, eau et frontières gardent leurs couleurs naturelles. */
   function tintPalette(){
-    if(!document.documentElement.dataset.teinte)return;
+    if(document.documentElement.dataset.teinte==='0')return;
     const page=themeColor('--t-page',P.halo),card=themeColor('--t-card',P.card),tint=themeColor('--t-tint',P.urban),line=themeColor('--t-line',P.buildingEdge);
     Object.assign(P,{halo:page,sky:page,skyHorizon:page,fog:page,card,road:card,ice:card,land:themeColor('--t-bar',P.land),urban:tint,building:tint,
       buildingEdge:line,roadMajorFar:line,country:themeColor('--t-ink',P.country),place:themeColor('--t-ink2',P.place)});
@@ -331,8 +332,8 @@
   function tighten(){if(gpuTight)return;gpuTight=true;try{sessionStorage.setItem('oceanbuddy_gpu_tight','1');}catch(_){}}
   const DPR=()=>M.pixelRatio(window.devicePixelRatio,coarse,gpuTight);
   /* Carte détaillée : même plafond de mémoire que le globe (6 millions de pixels de tampon, M.budgetRatio), sur la taille
-     réelle de son conteneur ; reposé au redimensionnement quand la valeur change. */
-  const mapDpr=()=>{const c=$('#spotMap');return Math.min(DPR(),M.budgetRatio(c?.clientWidth,c?.clientHeight));};
+     réelle de son conteneur ; reposé au redimensionnement quand la valeur change. Jamais sous ×1 (écran 4K à 100 %). */
+  const mapDpr=()=>{const c=$('#spotMap');return Math.min(DPR(),Math.max(1,M.budgetRatio(c?.clientWidth,c?.clientHeight)));};
   function mapBudget(){if(!map||!map.setPixelRatio)return;const r=mapDpr();if(Math.abs((map.getPixelRatio?.()||0)-r)>.01)map.setPixelRatio(r);}
   /* Style lisible : la carte existe, son contexte n’est pas perdu et son style est en place (MapLibre le détruit à la perte). */
   const styled=()=>!!map&&!mapLost&&!!map.style;

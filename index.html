@@ -3,19 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<style>html.ob-booting,html.ob-booting body{background:#fef9eb!important}html.ob-booting .phone{visibility:hidden}html.ob-onboarded #onb{display:none}
-#obBoot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fef9eb;transition:opacity .22s ease-out;will-change:opacity}#obBoot.is-out{opacity:0;pointer-events:none}
+<style>html.ob-booting,html.ob-booting body{background:#f5f3ef!important}html.ob-booting .phone{visibility:hidden}html.ob-onboarded #onb{display:none}
+#obBoot{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#f5f3ef;transition:opacity .22s ease-out;will-change:opacity}#obBoot.is-out{opacity:0;pointer-events:none}
 #obBoot img{display:block;width:calc(max(100vw,100vh) * .3294);height:auto;aspect-ratio:1}html:not(.native-app) #obBoot img{max-width:300px}
-html[data-teinte="a"].ob-booting,html[data-teinte="a"].ob-booting body,html[data-teinte="a"] #obBoot{background:#f6fbfa!important}html[data-teinte="b"].ob-booting,html[data-teinte="b"].ob-booting body,html[data-teinte="b"] #obBoot{background:#fbf8f3!important}html[data-teinte="c"].ob-booting,html[data-teinte="c"].ob-booting body,html[data-teinte="c"] #obBoot{background:#f7f9fc!important}</style>
-<script>/* Aperçu des teintes (lot D de la refonte) : en local seulement (localhost, 127.0.0.1, 192.168.*, *.local ; jamais dans
-   l’app native), ?teinte=a|b|c pose html[data-teinte] avant le premier affichage et le garde pour l’onglet (sessionStorage
-   ob_teinte) ; ?teinte=0 l’efface. Rien dans localStorage. Couleurs : activity-theme.css. Un seul script en ligne dans la
-   page (empreinte CSP de scripts/build-cloudflare.cjs) : l’aperçu vit donc ici, avant le rideau. */
+html.native-app.ob-booting,html.native-app.ob-booting body,html.native-app #obBoot,html[data-teinte="0"].ob-booting,html[data-teinte="0"].ob-booting body,html[data-teinte="0"] #obBoot{background:#fef9eb!important}html[data-teinte="b"].ob-booting,html[data-teinte="b"].ob-booting body,html[data-teinte="b"] #obBoot{background:#fbf8f3!important}html[data-teinte="c"].ob-booting,html[data-teinte="c"].ob-booting body,html[data-teinte="c"] #obBoot{background:#f7f9fc!important}</style>
+<script>/* Aperçu des teintes (lot D de la refonte ; A « Lagon » est le thème par défaut depuis le 15 déc. 2026) : en local
+   seulement (localhost, 127.0.0.1, 192.168.*, *.local ; jamais dans l’app native), ?teinte=b|c (les deux autres teintes)
+   ou ?teinte=0 (ancien crème) pose html[data-teinte] avant le premier affichage et le garde pour l’onglet (sessionStorage
+   ob_teinte) ; ?teinte=a, ou toute autre valeur, l’efface (retour au défaut). Rien dans localStorage. Couleurs :
+   activity-theme.css. Un seul script en ligne dans la page (empreinte CSP de scripts/build-cloudflare.cjs) : l’aperçu vit
+   donc ici, avant le rideau. Rideau : fond du thème sur le web ; crème dans l’app native, comme son écran de lancement
+   (ios/…/Splash.imageset, capacitor.config.json), jusqu’à la prochaine version de l’App Store ; logo à fond transparent. */
 (function(){try{var h=location.hostname||'',k='ob_teinte',q,t;
 if(window.Capacitor||location.protocol==='capacitor:'||!(h==='localhost'||h==='127.0.0.1'||/^192\.168\./.test(h)||/\.local$/.test(h)))return;
 q=(location.search.match(/[?&]teinte=([^&#]*)/)||[])[1];
-if(q!=null){q=q.toLowerCase();if(/^[abc]$/.test(q))sessionStorage.setItem(k,q);else sessionStorage.removeItem(k);}
-t=sessionStorage.getItem(k);if(t&&/^[abc]$/.test(t))document.documentElement.setAttribute('data-teinte',t);}catch(e){}})();
+if(q!=null){q=q.toLowerCase();if(/^[bc0]$/.test(q))sessionStorage.setItem(k,q);else sessionStorage.removeItem(k);}
+t=sessionStorage.getItem(k);if(t&&/^[bc0]$/.test(t))document.documentElement.setAttribute('data-teinte',t);}catch(e){}})();
 /* Rideau de démarrage : un seul écran stable (identique au splash natif) jusqu’à ce que l’accueil soit prêt.
    Contrat (vérifié par npm run check:boot) : html.ob-booting, #obBoot, window.OceanBoot {t0, lifted, liftedAt, reason, ready()},
    événement window « ocean:home-ready » ; levée forcée 4000 ms après t0. Le rideau ne retarde jamais appReady(). */
@@ -54,7 +57,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <noscript><style>#obBoot{display:none}</style></noscript>
 <script src="i18n.js?v=1e3801d189f0"></script>
 <title>Ocean Buddy : Explore. Progresse. Protège.</title>
-<meta name="theme-color" content="#fef9eb">
+<meta name="theme-color" content="#f5f3ef">
 <meta name="color-scheme" content="light only">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png">
@@ -80,8 +83,8 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="spot-guide.css?v=5dab4e238f32">
 <link rel="stylesheet" href="spot-voyage.css?v=a0c0d36daf34">
 <link rel="stylesheet" href="ocean-blue.css?v=5bda5f8ed7bb">
-<link rel="stylesheet" href="ocean-map.css?v=7e81bd6dc5aa">
-<link rel="stylesheet" href="activity-theme.css?v=f65f19585a74">
+<link rel="stylesheet" href="ocean-map.css?v=6e9af41e1a2d">
+<link rel="stylesheet" href="activity-theme.css?v=0f94d65de0b4">
 <link rel="stylesheet" href="activity-transition.css?v=b23e383473cf">
 <link rel="stylesheet" href="app-update.css?v=ef23f78eb66e">
 <link rel="stylesheet" href="i18n.css?v=61f0c9cbabe6">
@@ -89,7 +92,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="home-feed.css?v=3e6493a796da">
 <link rel="stylesheet" href="surf.css?v=7f9aab4ef4b3">
 <link rel="stylesheet" href="surf-tab.css?v=b8ebffc8da38">
-<link rel="stylesheet" href="app-shell.css?v=f00d52b86d39">
+<link rel="stylesheet" href="app-shell.css?v=59a8ba1afaba">
 <link rel="stylesheet" href="native-glass.css?v=e71e87cb9e31">
 <link rel="stylesheet" href="motion.css?v=23f740432144">
 <link rel="stylesheet" href="motion-plus.css?v=1db2c882a47e">
@@ -104,9 +107,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <link rel="stylesheet" href="replis.css?v=77a2f8a11fa2">
 <link rel="stylesheet" href="fiches-organisation.css?v=e977add6e883">
 <link rel="stylesheet" href="ui-v2.css?v=43114b49bdc9">
-<link rel="stylesheet" href="ui-accueil.css?v=2a2e03ccc0e9">
+<link rel="stylesheet" href="ui-accueil.css?v=afdc6069eaa1">
 <link rel="stylesheet" href="decouverte.css?v=0954ad22d5f6">
-<link rel="stylesheet" href="ui-nav.css?v=88274c2de7b0">
+<link rel="stylesheet" href="ui-nav.css?v=237562bc8a5a">
 <link rel="stylesheet" href="ui-listes.css?v=c619efaf513b">
 <link rel="stylesheet" href="poulpy-adulte.css?v=9f9e32329c51">
 <link rel="stylesheet" href="poulpy-chat.css?v=9f42fcda8880">
@@ -134,7 +137,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <body class="ocean-v2" data-screen="home">
 <div id="obBoot" aria-hidden="true"><img src="assets/app/splash-logo-poulpy.webp" alt="" width="900" height="900" decoding="sync" fetchpriority="high"></div>
 <div id="teinteRepere" aria-hidden="true" translate="no"></div>
-<noscript><main style="position:relative;z-index:2147483646;background:#fef9eb;color:#074459;padding:24px 16px;max-width:640px;margin:0 auto;font:16px/1.5 system-ui,sans-serif"><h1>Ocean Buddy</h1><p>Ocean Buddy t’aide à trouver ton prochain spot nautique, à préparer ta session et à protéger l’océan avec Poulpy, ton guide. Le catalogue réunit des centaines de spots de surf, de plongée et d’autres activités nautiques, avec niveau, dangers et conseils pour chacun.</p><p><a href="https://apps.apple.com/fr/app/ocean-buddy/id6811870966">Télécharger Ocean Buddy sur l’App Store</a></p><h2>Quelques spots</h2><ul><li><a href="spot/hossegor/">Hossegor — La Gravière</a></li><li><a href="spot/lacanau/">Lacanau Océan</a></li><li><a href="spot/latorche/">La Torche</a></li><li><a href="spot/biarritz/">La Côte des Basques</a></li><li><a href="spot/anglet/">Les Cavaliers — Anglet</a></li><li><a href="spot/quiberon/">Port Blanc — Quiberon</a></li></ul><p><a href="sitemap.xml">Plan du site</a></p><p>Cette page a besoin de JavaScript pour afficher l’application.</p></main></noscript>
+<noscript><main style="position:relative;z-index:2147483646;background:#f5f3ef;color:#065a6c;padding:24px 16px;max-width:640px;margin:0 auto;font:16px/1.5 system-ui,sans-serif"><h1>Ocean Buddy</h1><p>Ocean Buddy t’aide à trouver ton prochain spot nautique, à préparer ta session et à protéger l’océan avec Poulpy, ton guide. Le catalogue réunit des centaines de spots de surf, de plongée et d’autres activités nautiques, avec niveau, dangers et conseils pour chacun.</p><p><a href="https://apps.apple.com/fr/app/ocean-buddy/id6811870966">Télécharger Ocean Buddy sur l’App Store</a></p><h2>Quelques spots</h2><ul><li><a href="spot/hossegor/">Hossegor — La Gravière</a></li><li><a href="spot/lacanau/">Lacanau Océan</a></li><li><a href="spot/latorche/">La Torche</a></li><li><a href="spot/biarritz/">La Côte des Basques</a></li><li><a href="spot/anglet/">Les Cavaliers — Anglet</a></li><li><a href="spot/quiberon/">Port Blanc — Quiberon</a></li></ul><p><a href="sitemap.xml">Plan du site</a></p><p>Cette page a besoin de JavaScript pour afficher l’application.</p></main></noscript>
 <a class="skip-link" href="#screenWrap">Aller au contenu</a>
 <a class="skip-link skip-menu" href="#mainNav">Aller au menu</a>
 <div class="phone">
@@ -737,9 +740,9 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="poulpy-icons.js?v=793d1a2e6e83"></script>
 <script src="spot-name.js?v=83a630af59dd"></script>
 <script src="ocean-map-model.js?v=a394acffd8bc"></script>
-<script src="ocean-globe.js?v=7bd1b104b6a6"></script>
-<script src="ocean-map.js?v=539fbdbaca83"></script>
-<script src="activity-theme.js?v=437e9ff287cf"></script>
+<script src="ocean-globe.js?v=2727beeca874"></script>
+<script src="ocean-map.js?v=36a60d6ddb5d"></script>
+<script src="activity-theme.js?v=8d5f6e18ac97"></script>
 <script src="activity-transition.js?v=9115991e9dfb"></script>
 <script src="spot-photos.js?v=ece4f2871d12"></script>
 <script src="progression.js?v=573fcb54b5ba"></script>
@@ -747,7 +750,7 @@ if(L.length)try{var P=L[N.getDate()%L.length],l=document.createElement('link');l
 <script src="conditions-model.js?v=51bd3f383cb9"></script>
 <script src="spot-rank-model.js?v=2bd7a2cf335f"></script>
 <script src="spot-collections.js?v=4a1b7aa98d7d"></script>
-<script src="explore-list.js?v=61447500a4a8"></script>
+<script src="explore-list.js?v=d967ff5b7f2e"></script>
 <script src="app.js?v=fd383f10e068"></script>
 <script src="spot-fit-model.js?v=23cae691490e"></script>
 <script src="spot-before.js?v=98c4548fea45"></script>
