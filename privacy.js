@@ -5,9 +5,12 @@
   erase.onclick=async()=>{
     const q='Effacer définitivement ton profil, tes favoris, tes voyages (y compris la corbeille), tes notes, tes sessions et tes préférences sur cet appareil ? Cela te déconnecte de ton compte sur cet appareil, sans le supprimer. Exporte tes voyages avant de continuer.';
     if(!(await (window.OceanConfirm?OceanConfirm(q,{ok:'Tout effacer',danger:true}):Promise.resolve(confirm(q)))))return;
+    /* Clés locales effacées : tout ce qui commence par oceanbuddy_, puis la session et le nom de l’ancienne communauté, les
+       sources des conditions, les repères « j’ai contribué, proposé, signalé » (contrib.js, proposer.js, suivi.js), les
+       compteurs des demandes et la note de l’app. tests/account-loader.test.js */
     /* Compte : déconnexion de cet appareil d'abord (cookies du site, ou jetons du Trousseau dans l'app iPhone). */
     try{if(window.OceanAccount?.forget)await OceanAccount.forget();else if(window.OceanMobile?.account)await OceanMobile.account.request('/auth/logout',{method:'POST',body:{}});}catch(_){}
-    const keys=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith('oceanbuddy_')||['ob_community_session_v1','ob_community_name_v1','ob_conditions_v1','ob_demandes_v1','ob_note_app_v1'].includes(key))keys.push(key);}keys.forEach(key=>localStorage.removeItem(key));
+    const keys=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith('oceanbuddy_')||['ob_community_session_v1','ob_community_name_v1','ob_conditions_v1','ob_apports_miens','ob_propositions_miennes','ob_signalements_miens','ob_demandes_v1','ob_note_app_v1'].includes(key))keys.push(key);}keys.forEach(key=>localStorage.removeItem(key));
     try{sessionStorage.removeItem('ob_community_session_v1');sessionStorage.removeItem('ob_avis_essai')}catch(_){}
     try{await window.OceanMobile?.persist();location.reload();}catch(_){toast('La copie native n’a pas pu être effacée. Réessaie avant de fermer l’application.');}
   };
@@ -23,7 +26,7 @@
 (() => {
   'use strict';
   const ACCOUNT={enabled:true,hosts:['oceanbuddy.app']};
-  const ACCOUNT_V='72124e75485d';
+  const ACCOUNT_V='53348f7f9dc1';
   function accountEnabled(cfg,loc,storage,mobile){
     if(mobile&&mobile.native)return !!(cfg.enabled&&mobile.capabilities&&mobile.capabilities.account===true);
     if(loc.protocol==='capacitor:')return false;

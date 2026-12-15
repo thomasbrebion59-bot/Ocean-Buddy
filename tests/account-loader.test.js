@@ -163,3 +163,22 @@ test('bon retour : attend la fenêtre « C’est sauvegardé » annoncée puis o
   sheet = true; run(400);
   assert.equal(toastEl.classList.contains('show'), false);
 });
+
+/* « Effacer toutes mes données sur cet appareil » (privacy.js), exécuté pour de bon : les repères « j’ai contribué,
+   proposé, signalé » partent avec le reste ; ce qui n’est pas à Ocean Buddy reste. */
+test('effacer mes données : les repères ob_apports_miens, ob_propositions_miennes et ob_signalements_miens sont effacés',async()=>{
+  const m=new Map(Object.entries({oceanbuddy_v1:'{}',oceanbuddy_trips_v1:'[]',ob_apports_miens:'1',ob_propositions_miennes:'1',ob_signalements_miens:'1',
+    ob_conditions_v1:'{}',ob_demandes_v1:'{}',ob_note_app_v1:'{}',ob_community_session_v1:'x',autre_site:'garde'}));
+  const localStorage={get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
+  let button=null,reloaded=0;
+  const document={createElement:()=>({}),querySelector:s=>s==='#settingsModal .set-reset'?{after:b=>{button=b;}}:null};
+  const ctx={document,localStorage,sessionStorage:{removeItem(){}},location:{protocol:'https:',hostname:'example.org',reload:()=>{reloaded++;}},toast(){},confirm:()=>true};
+  ctx.window=ctx;ctx.OceanConfirm=async()=>true;
+  vm.createContext(ctx);vm.runInContext(privacy,ctx);
+  assert.ok(button&&typeof button.onclick==='function','bouton posé dans les Réglages');
+  await button.onclick();
+  assert.deepEqual([...m.keys()],['autre_site']);
+  assert.equal(reloaded,1);
+  /* Compte supprimé puis « Effacer aussi » (account-sync.js) : les mêmes repères. */
+  for(const k of ['ob_apports_miens','ob_propositions_miennes','ob_signalements_miens'])assert.match(read('account-sync.js'),new RegExp(`if\\(wipe\\)[^\\n]*'${k}'`),k);
+});
