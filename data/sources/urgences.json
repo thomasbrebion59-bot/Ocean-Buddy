@@ -197,7 +197,7 @@
     "quote": "está fora de serviço definitivamente"
    }
   ],
-  "notes": "Trois gouvernements étrangers, trois séries sans recouvrement. Un article de presse de mai 2020 cite le porte-parole du ministère de l'Intérieur : le 113 est définitivement hors service (donc le Canada est périmé sur ce point) ; le 111 ne serait disponible qu'à Luanda et Benguela ; le 115 (Protection civile et pompiers) resterait actif. Citation relevée via le résumé WebFetch (presse datée de six ans) : à ne pas utiliser seule. Aucun site officiel angolais lisible (mpt.gov.ao introuvable). Pas de bouton.",
+  "notes": "Trois gouvernements étrangers, trois séries sans recouvrement. Un article de presse de mai 2020 cite le porte-parole du ministère de l'Intérieur : le 113 est définitivement hors service (donc le Canada est périmé sur ce point) ; le 111 ne serait disponible qu'à Luanda et Benguela ; le 115 (Protection civile et pompiers) resterait actif. Citation relevée via le résumé WebFetch (presse datée de six ans) : à ne pas utiliser seule. Aucun site officiel angolais lisible (mpt.gov.ao introuvable). Pas de bouton. Relu le 15 déc. 2026 : FCDO inchangé (112, 118, 110) ; le ministère tchèque donne « Tísňové volání (ambulance, policie, hasiči) – 111 », comme France Diplomatie ; mais la presse (2020) limite le 111 à Luanda et Benguela. Toujours en conflit.",
   "research": [
    "urgences-G2.verifie.json#Angola",
    "manques-urgences.verifie.json#Angola"
@@ -205,12 +205,12 @@
  },
  {
   "country": "Argentine",
-  "checked": "2026-10-20",
+  "checked": "2026-12-15",
   "call": {
    "number": null,
    "status": "à vérifier",
    "sources": [],
-   "note": "Le 911 ne figure dans aucune citation (la page officielle ne donne pas le numéro dans la phrase retenue) : pas de bouton, décision 4 (A3-bis)."
+   "note": "Toujours pas de bouton (15 déc. 2026) : FCDO et ministère tchèque donnent 107 pour l'ambulance sans dire où il fonctionne, alors que la recherche d'octobre le limite à Buenos Aires (ville et province) ; or 5 des 6 spots sont en Chubut, Río Negro et San Juan. Le 911 n'est donné que pour la police (FCDO : « Police: 911 or 101 » ; tchèque : unité d'intervention de police)."
   },
   "general": {
    "number": "911",
@@ -230,15 +230,17 @@
   },
   "sea": {
    "number": "106",
-   "label": "Urgence nautique : Prefectura Naval Argentina (rivières, lacs et côtes)",
+   "label": "Urgences sur l'eau : Prefectura Naval Argentina (rivières, lacs et côtes)",
    "vhf16": false,
-   "status": "à vérifier",
+   "status": "sourcé",
    "sources": [
-    2
-   ],
-   "note": "Relecture sécurité (22 oct.) : le 106 n’apparaît dans aucune citation (la phrase retenue nomme la Prefectura Naval sans numéro) : ligne retirée jusqu’à une citation qui contient le numéro."
+    3
+   ]
   },
-  "line": null,
+  "line": {
+   "kind": "mer",
+   "n": "106"
+  },
   "sources": [
    {
     "url": "https://www.argentina.gob.ar/tema/emergencias",
@@ -262,9 +264,23 @@
     "consulted": "2026-10-20",
     "quote": "Ante una emergencia en ríos, lagos o costas de la Argentina, pedí ayuda a la Prefectura Naval Argentina.",
     "numberInQuote": false
+   },
+   {
+    "url": "https://www.argentina.gob.ar/prefecturanaval/emergencias",
+    "publisher": "Prefectura Naval Argentina (argentina.gob.ar, ministère de la Sécurité)",
+    "title": "Emergencias y denuncias",
+    "consulted": "2026-12-15",
+    "quote": "Línea 106 Para que nos llames dentro de nuestro ámbito de actuación."
+   },
+   {
+    "url": "https://mzv.gov.cz/jnp/cz/encyklopedie_statu/jizni_amerika/argentina/cestovani/health_care.html",
+    "publisher": "Ministère des Affaires étrangères de la République tchèque",
+    "title": "Argentina - Zdravotnictví - důležitá telefonní čísla",
+    "consulted": "2026-12-15",
+    "quote": "Záchranná služba: 107 … Policie: 101, policejní zásahová jednotka 911, Federální policie 131 … Hasiči: 100"
    }
   ],
-  "notes": "Le 106 est présenté comme « Emergencia naútica » sur la page officielle (libellé relevé par l'outil, à relire à l'étape 2). Pompiers : 100. FCDO : police 911 ou 101. Pas de VHF 16 sourcé. Les 4 spots sont tous hors Buenos Aires ville (Mar del Plata est dans la province : couvert par le 107).",
+  "notes": "Le 106 est présenté comme « Emergencia naútica » sur la page officielle (libellé relevé par l'outil, à relire à l'étape 2). Pompiers : 100. FCDO : police 911 ou 101. Pas de VHF 16 sourcé. Les 4 spots sont tous hors Buenos Aires ville (Mar del Plata est dans la province : couvert par le 107). Relu le 15 déc. 2026 : la page « Emergencias » de la Prefectura donne la « Línea 106 » ; ajoutée comme ligne d'urgence sur l'eau. Bouton toujours « À confirmer ».",
   "research": [
    "urgences-G3a.verifie.json#Argentine"
   ]
@@ -649,27 +665,31 @@
  },
  {
   "country": "Bonaire",
-  "checked": "2026-10-20",
+  "checked": "2026-12-15",
   "call": {
    "number": "911",
-   "status": "à vérifier",
-   "sources": [],
-   "note": "Le 911 ne repose que sur bonaire.com (Tourism Corporation Bonaire), éditeur non confirmé comme office officiel par la recherche."
+   "status": "sourcé",
+   "sources": [
+    4,
+    5
+   ]
   },
   "general": {
    "number": "911",
-   "label": "Police et urgences (numéro central)",
+   "label": "Police, ambulance et pompiers",
    "status": "sourcé",
    "sources": [
-    0
+    4,
+    5
    ]
   },
   "medical": {
-   "number": "912",
-   "label": "Ambulance",
+   "number": "911",
+   "label": "Ambulance (911 ; le FCDO donne aussi 913)",
    "status": "sourcé",
    "sources": [
-    0
+    4,
+    5
    ]
   },
   "sea": {
@@ -681,7 +701,9 @@
     0,
     1,
     2,
-    3
+    3,
+    4,
+    5
    ]
   },
   "line": {
@@ -716,9 +738,23 @@
     "title": "Kustwacht Caribisch Gebied - accueil",
     "consulted": "2026-10-20",
     "quote": "Zie je op zee iets verdachts, iemand in nood, of zit je zelf in de problemen? Bel gratis 913."
+   },
+   {
+    "url": "https://www.gov.uk/foreign-travel-advice/bonaire-st-eustatius-saba/getting-help",
+    "publisher": "FCDO (Foreign, Commonwealth & Development Office, Royaume-Uni)",
+    "title": "Bonaire, St Eustatius and Saba travel advice : Getting help",
+    "consulted": "2026-12-15",
+    "quote": "Ambulance: 911 or 913 Fire: 911 or 912 Police: 911 Coastguard: 913"
+   },
+   {
+    "url": "https://travel.gc.ca/destinations/bonaire",
+    "publisher": "Gouvernement du Canada (Affaires mondiales Canada)",
+    "title": "Bonaire travel advice and advisories",
+    "consulted": "2026-12-15",
+    "quote": "In case of emergency, dial: police: 911 ambulance: 911 firefighters: 911 coastguard: 913"
    }
   ],
-  "notes": "L'app donne 911 pour la mer : il manque le 913. Bonaire est un spot de plongée avec caisson hyperbare (133) : intéressant pour l'app. Le 112 : bonaire.com écrit « You don't call 112 like in the Netherlands, but specific numbers for each emergency service » alors qu'un avis de la police (presse BES Reporter, 18 juillet 2024) parle de « the emergency numbers 911 and 112 » pour la maintenance : ne pas utiliser le 112. Éditeur bonaire.com à confirmer comme office de tourisme officiel ; deux sources gouvernementales/officielles (Canada, Kustwacht) confirment le 913. Pas de VHF 16 dans les pages ouvertes.",
+  "notes": "L'app donne 911 pour la mer : il manque le 913. Bonaire est un spot de plongée avec caisson hyperbare (133) : intéressant pour l'app. Le 112 : bonaire.com écrit « You don't call 112 like in the Netherlands, but specific numbers for each emergency service » alors qu'un avis de la police (presse BES Reporter, 18 juillet 2024) parle de « the emergency numbers 911 and 112 » pour la maintenance : ne pas utiliser le 112. Éditeur bonaire.com à confirmer comme office de tourisme officiel ; deux sources gouvernementales/officielles (Canada, Kustwacht) confirment le 913. Pas de VHF 16 dans les pages ouvertes. Tranché le 15 déc. 2026 : FCDO et Canada donnent 911 pour la police, l'ambulance et les pompiers, et 913 pour les garde-côtes : bouton 911, ligne 913. Le 912 et le 919 de bonaire.com ne sont pas repris (le FCDO met 912 pour les pompiers, bonaire.com pour l'ambulance).",
   "research": [
    "urgences-G3a.verifie.json#Bonaire"
   ]
@@ -3063,7 +3099,7 @@
     "quote": "It is the officially recognized Search and Rescue (SAR) Service in the British Virgin Islands."
    }
   ],
-  "notes": "Désaccord à noter : le Canada met 999 en premier et 911 « depuis les fixes » ; le FCDO donne 911. VHF 16 : le site de VISAR ne le dit pas dans les pages lues -> null (un annuaire non officiel affirmerait qu'aucune écoute VHF 16 permanente n'existe aux BVI : piste, non utilisée). Le 767 vaut dans le territoire des BVI ; depuis un mobile étranger utiliser +1 284 499 0911 (page contact VISAR).",
+  "notes": "Désaccord à noter : le Canada met 999 en premier et 911 « depuis les fixes » ; le FCDO donne 911. VHF 16 : le site de VISAR ne le dit pas dans les pages lues -> null (un annuaire non officiel affirmerait qu'aucune écoute VHF 16 permanente n'existe aux BVI : piste, non utilisée). Le 767 vaut dans le territoire des BVI ; depuis un mobile étranger utiliser +1 284 499 0911 (page contact VISAR). Relu le 15 déc. 2026 : le FCDO donne toujours « 911 (ambulance, fire and police) » sans parler du 999 ; le Canada (mis à jour le 13 nov. 2026) dit « Dial 999 for emergency assistance. Dial 911 from land lines ». Aucune page du gouvernement des BVI n'a pu être lue (gov.vg : 404 ; rvipf.vg : certificat expiré). Doute sur le 911 depuis un mobile : pas de bouton.",
   "research": [
    "urgences-G3b.verifie.json#Îles Vierges britanniques"
   ]
@@ -3888,7 +3924,7 @@
     "quote": "as usual will operate 24 hours a day"
    }
   ],
-  "notes": "Les deux gouvernements divergent d'un chiffre (770 contre 777) et le Canada ajoute « ou 911 ». Le ministère de la Santé a lancé en 2021 le code court 5888 « exclusivement pour les victimes d'accident » (GSM, aucune preuve qu'il soit encore actif). La ligne 4455 est celle de l'institut de santé publique (NPHIL), pour les urgences de santé publique : ce n'est pas un numéro de secours (article de presse de 2023, événement daté). Les sites lnp.gov.lr et nphil.gov.lr ne donnent aucun numéro à la lecture. Le FCDO précise que les secours sont peu fiables : pas de bouton.",
+  "notes": "Les deux gouvernements divergent d'un chiffre (770 contre 777) et le Canada ajoute « ou 911 ». Le ministère de la Santé a lancé en 2021 le code court 5888 « exclusivement pour les victimes d'accident » (GSM, aucune preuve qu'il soit encore actif). La ligne 4455 est celle de l'institut de santé publique (NPHIL), pour les urgences de santé publique : ce n'est pas un numéro de secours (article de presse de 2023, événement daté). Les sites lnp.gov.lr et nphil.gov.lr ne donnent aucun numéro à la lecture. Le FCDO précise que les secours sont peu fiables : pas de bouton. Relu le 15 déc. 2026 : FCDO inchangé (« Police: +231 770 800 911 », « Emergency services are unreliable in Liberia ») ; ministère tchèque sans numéro ; site de la police libérienne vide. Toujours en conflit.",
   "research": [
    "urgences-G2.verifie.json#Liberia",
    "manques-urgences.verifie.json#Liberia"
@@ -4943,7 +4979,7 @@
     "quote": "CENTRAL DE AMBULANCIAS LÍNEA DIRECTA Y GRATUITA 102"
    }
   ],
-  "notes": "Trois sources officielles, trois numéros d'ambulance : 911 (FCDO), 128 (Canada), 102 (ministère de la Santé du Nicaragua, page d'accueil, sans date ni précision de couverture). La police 118 n'apparaît que chez le Canada. policia.gob.ni, la Croix-Rouge et les pompiers nicaraguayens sont injoignables (socket fermé / DNS) ; l'ambassade des États-Unis et travel.state.gov répondent 403 ; l'ambassade d'Espagne et la Suisse (EDA) ne donnent aucun numéro ; Smartraveller en délai dépassé. Le comparateur ANWB (néerlandais, non gouvernemental) et visitcentroamerica.com redonnent 118/128/115 mais ne comptent pas. Pas de bouton tant qu'une source nicaraguayenne ne tranche pas. Candidats : 128 (Canada) ou 911 (FCDO).",
+  "notes": "Trois sources officielles, trois numéros d'ambulance : 911 (FCDO), 128 (Canada), 102 (ministère de la Santé du Nicaragua, page d'accueil, sans date ni précision de couverture). La police 118 n'apparaît que chez le Canada. policia.gob.ni, la Croix-Rouge et les pompiers nicaraguayens sont injoignables (socket fermé / DNS) ; l'ambassade des États-Unis et travel.state.gov répondent 403 ; l'ambassade d'Espagne et la Suisse (EDA) ne donnent aucun numéro ; Smartraveller en délai dépassé. Le comparateur ANWB (néerlandais, non gouvernemental) et visitcentroamerica.com redonnent 118/128/115 mais ne comptent pas. Pas de bouton tant qu'une source nicaraguayenne ne tranche pas. Candidats : 128 (Canada) ou 911 (FCDO). Relu le 15 déc. 2026 : FCDO inchangé (911) ; Canada inchangé (118, 128, 115) ; France Diplomatie (contacts utiles, 4 déc. 2026) ne donne que la police touristique 101 ; page tchèque introuvable (404). Toujours en conflit.",
   "research": [
    "urgences-G3b.verifie.json#Nicaragua",
    "manques-urgences.verifie.json#Nicaragua"
@@ -6409,7 +6445,7 @@
     "quote": "In case of emergency, dial: police: 112"
    }
   ],
-  "notes": "FCDO : 117 pour tout ; Canada : 999 pour le médical et 112 pour la police ; France : 999 pour la police. Le ministère de la Santé nomme le service d'ambulances (NEMS) mais ne donne pas de numéro (sa page de contact n'a que des lignes de bureau). Aucun numéro tranché : pas de bouton.",
+  "notes": "FCDO : 117 pour tout ; Canada : 999 pour le médical et 112 pour la police ; France : 999 pour la police. Le ministère de la Santé nomme le service d'ambulances (NEMS) mais ne donne pas de numéro (sa page de contact n'a que des lignes de bureau). Aucun numéro tranché : pas de bouton. Relu le 15 déc. 2026 : FCDO inchangé (117) ; page tchèque sans numéro ; sites de la police et du NEMS injoignables. Toujours en conflit.",
   "research": [
    "urgences-G2.verifie.json#Sierra Leone",
    "manques-urgences.verifie.json#Sierra Leone"
