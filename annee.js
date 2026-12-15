@@ -108,6 +108,15 @@
   /* Nom sur une ligne dans une tuile : s’il ne tient pas, il est coupé au dernier mot entier, sans espace avant « … »
      (measure, à l’ouverture). Le lecteur d’écran lit le nom entier. */
   const cut=t=>`<b translate="no" data-full="${esc(t)}" aria-hidden="true">${esc(t)}</b><span class="oy-sr" translate="no">${esc(t)}</span>`;
+  /* Une ligne de faits (« 15 sessions · 7 spots · 2 voyages ») : une seule fonction pour la bannière, la carte des
+     chiffres, celle du spot et celle des voyages. Chaque fait reste entier (nowrap, espace insécable entre le chiffre et
+     son nom) ; son « · » est posé devant lui, dans une marge que la ligne cache (annee.css, .oy-fx) : celui du premier fait
+     d’une ligne n’est jamais vu. Jamais un « · » en fin (ni en début) de ligne. free : les faits longs (la liste des pays)
+     qui peuvent eux-mêmes passer à la ligne. */
+  const facts=(list,free=[])=>`<span class="oy-fx">${list.map((x,k)=>x?`<span${free.includes(k)?' class="oy-free"':''}>${esc(free.includes(k)?x:String(x).replace(/ /g,'\u00a0'))}</span>`:'').filter(Boolean).join(' ')}</span>`;
+  /* Un texte à soi pour le bilan, dans les langues où il diffère du reste de l’app (« See my trips ») ; en français, et
+     tant que la clé manque, le texte de l’app. */
+  const own=(k,base)=>{const t=tr(k);return t===thin(k)?tr(base):t;};
   const poulpy=(pose,cls)=>`<img class="${cls}" src="assets/poulpy/adulte/${pose}-320.webp" srcset="assets/poulpy/adulte/${pose}-320.webp 1x, assets/poulpy/adulte/${pose}-640.webp 2x" alt="" width="320" height="320" decoding="async">`;
 
   function read(now=Date.now()){
@@ -121,7 +130,24 @@
     const list=M.cards(S);
     return {W,S,list,back:M.backdrops(S,list,{pixels,vivid,shows,under})};
   }
-  const bg=(id,eager)=>photo(id,960)?`<div class="oy-bg"><img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) 100vw, 430px" alt="" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="${eager?'sync':'async'}"></div>`:'<div class="oy-bg oy-bg-plain"></div>';
+  /* Taille d’une photo recadrée (object-fit: cover) : sa largeur utile est la plus grande de la largeur de sa case et de
+     la hauteur de la case multipliée par le format de la photo (une case haute et étroite rogne une photo paysage : c’est
+     sa hauteur qui commande), dérive comprise (×1,11). Les cases se mesurent sur la carte : l’écran entier au téléphone,
+     430 × 880 au plus sur grand écran. w, h : part de la largeur et de la hauteur de la carte. */
+  const card=()=>innerWidth>=760?[430,Math.min(880,innerHeight-48)]:[innerWidth,innerHeight];
+  const ratio=p=>p&&+p.width>0&&+p.height>0?p.width/p.height:1.5;
+  const fitPx=(p,w,h)=>{const [W,H]=card();return Math.ceil(Math.max(W*w,H*h*ratio(p))*1.11)+'px';};
+  const sizes=(p,w,h)=>` sizes="${fitPx(p,w,h)}"`;
+  /* Cadrage d’une photo dans le bilan : celui du catalogue s’il en donne un, sinon le réglage du bilan pour cette photo
+     (le passant coupé en deux au bord gauche d’Hossegor sort du cadre). Lié au fichier : une autre photo du spot repart
+     du milieu. */
+  const FRAME={'assets/spots/hossegor.webp':'62% 50%'};
+  const framing=p=>{const v=p&&(p.position||FRAME[p.src]);return v&&/^[\w\d% .-]{1,40}$/.test(v)?` style="object-position:${v}"`:'';};
+  const bg=(id,eager,h=.56)=>photo(id,960)?`<div class="oy-bg"><img src="${esc(photo(id,960))}"${srcset(id)}${sizes(meta(id),1,h)}${framing(meta(id))} alt="" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="${eager?'sync':'async'}"></div>`:'<div class="oy-bg oy-bg-plain"></div>';
+  /* Une autre grande photo du même spot (un million de points au moins), pour une tuile dont la photo est déjà montrée
+     ailleurs dans le bilan (back.bare) ; sans elle, la même photo : jamais une case vide. */
+  const other=id=>{try{const lead=meta(id);return (window.OceanPhotos?.list?.(id)||[]).find(p=>p&&p.src&&(!lead||p.src!==lead.src)&&(+p.width||0)*(+p.height||0)>=1e6)||null;}catch(_){return null;}};
+  const img=(p,w,h,attrs='')=>`<img src="${esc(p.thumb||p.src)}"${window.OceanPhotos?.sharp?.(p,fitPx(p,w,h))||''}${framing(p)} alt=""${attrs} decoding="async">`;
   const PLAIN='<div class="oy-bg oy-bg-plain"></div>';
   /* Un chiffre : sa place est celle de la valeur finale (écrite dessous, invisible, et réservée d’avance en largeur : autant
      de chiffres tabulaires que la valeur finale), rien ne bouge pendant le comptage ;
@@ -150,11 +176,16 @@
       <p class="oy-hint oy-in">${esc(tr(fine()?'Clique pour continuer':'Touche pour continuer'))}${ARROW}</p></div>`,
     numbers:(S,back)=>{
       const tiles=(back.mosaic||[]).slice(0,6),mosaic=tiles.length>=2,solo=!mosaic&&!photo(back.numbers,960),cells=CELLS(S),long=cells.some(([v])=>String(v).length>2);
-      /* Deux photos et plus : la mosaïque (deux : côte à côte) ; une : la photo seule ; aucune dans tout le carnet : les chiffres au milieu (solo). */
-      return `${mosaic?`<div class="oy-mosaic oy-n${tiles.length}" aria-hidden="true">${tiles.map((id,i)=>`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) ${tiles.length%2&&!i?100:50}vw, ${tiles.length%2&&!i?430:215}px" alt="" decoding="async">`).join('')}</div>`:bg(back.numbers)}<div class="oy-body${solo?' oy-solo':''}">
+      /* Les pays comptés, pas les lieux : « Maroc, France (Martinique), Portugal +1 » sous « 4 pays » (annee-model.js). */
+      const C=M.countryLine(S,tr),land=C.shown.length?C.shown.join(', ')+(C.more?'\u00a0+'+nb(C.more):''):'';
+      /* Deux photos et plus : la mosaïque (deux : deux bandes l’une sur l’autre, sur toute la largeur) ; une : la photo
+         seule ; aucune dans tout le carnet : les chiffres au milieu (solo). Chaque case charge la photo à la taille de la
+         case (sizes), jamais une vignette agrandie. La mosaïque occupe environ 62 % de la hauteur de la carte. */
+      const rows=tiles.length>4?3:2,wide=i=>tiles.length===2||tiles.length%2&&!i;
+      return `${mosaic?`<div class="oy-mosaic oy-n${tiles.length}" aria-hidden="true">${tiles.map((id,i)=>photo(id,960)?img(meta(id),wide(i)?1:.5,.62/rows):'').join('')}</div>`:bg(back.numbers,false,.54)}<div class="oy-body${solo?' oy-solo':''}">
       <h2 class="oy-eyebrow oy-in">${esc(tr('Ton carnet {0}',S.year))}</h2>
       <ul class="oy-figs${long?' oy-figs-s':''}">${cells.map(([n,l])=>fig(n,l)).join('')}</ul>
-      <p class="oy-foot oy-parts oy-in">${[S.countries.slice(0,S.countries.length>4?3:4).map(c=>tr(c)).join(', ')+(S.countries.length>4?' +'+(S.countries.length-3):''),tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join(' · ')}</p>
+      <p class="oy-foot oy-facts oy-in">${facts([land,tr(S.days>1?'{0} jours à l’eau':'{0} jour à l’eau',nb(S.days))],[0])}</p>
       ${S.undated?`<p class="oy-foot oy-note oy-in">${esc(tr(S.undated>1?'{0} sessions plus anciennes, notées sans date complète, ne sont pas comptées.':'{0} session plus ancienne, notée sans date complète, n’est pas comptée.',nb(S.undated)))}</p>`:''}</div>`;},
     sport:S=>{
       /* Au plus trois sports nommés, jamais un groupe à égalité coupé en deux (S.sportShown, annee-model.js). */
@@ -175,10 +206,10 @@
          plus (3 + 3, 3 + 2, 2 + 2) : jamais un « · » en bout de ligne. Au-delà de six, « et 8 autres » à la suite. */
       const per=Math.ceil(days.length/Math.ceil(days.length/3)),rows=days.reduce((a,t,k)=>(k%per?a[a.length-1].push(t):a.push([t]),a),[]);
       const named=S.spotTies.slice(0,3).join(', '),others=S.spotTies.length-3;
-      return `${bg(back.spot)}<div class="oy-body">
+      return `${bg(back.spot,false,.6)}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr(tie?'Un de tes spots de l’année':'Ton spot de l’année'))}</p>
       <h2 class="${big(name)} oy-in" translate="no">${esc(name)}</h2>
-      <p class="oy-lead oy-in">${esc([p.country?tr(p.country):'',sessionsTxt(p.count)].filter(Boolean).join(' · '))}</p>
+      <p class="oy-lead oy-facts oy-in">${facts([p.country?tr(p.country):'',sessionsTxt(p.count)])}</p>
       <div class="oy-dots oy-in" role="img" aria-label="${esc(tr('Tes sessions ici, mois par mois')+colon()+spokenMonths(p.months))}">${p.months.map((n,m)=>`<span class="${n?'on':''}"><i translate="no">${n||''}</i><em translate="no">${esc(monthName(m,'narrow'))}</em></span>`).join('')}</div>
       <p class="oy-days oy-in">${rows.map((r,k)=>`<span>${r.map(t=>`<span translate="no">${esc(day(t))}</span>`).join(' · ')}${k===rows.length-1&&more>0?` <span class="oy-more"><span aria-hidden="true">${esc(tr(more>1?'et {0} autres':'et {0} autre',nb(more)))}</span><span class="oy-sr">${esc(tr(more>1?'et {0} autres sessions':'et {0} autre session',more))}</span></span>`:''}</span>`).join('')}</p>
       ${tie?`<p class="oy-foot oy-tie oy-in">${esc(others>0?tr(others>1?'À égalité avec {0} et {1} autres.':'À égalité avec {0} et {1} autre.',named,others):tr('À égalité avec {0}.',named))}</p>`:''}
@@ -207,33 +238,40 @@
          grande photo en haut de la carte (back.trips) : des lignes à vignette. Rien n’est un lien sur une photo : la toucher
          fait avancer, comme le reste de la carte ; un seul bouton, en bas, ouvre l’onglet Voyages. Sans photo libre, une
          case teintée et un repère. */
-      return `${flat?PLAIN:bg(back.trips)}<div class="oy-body${flat?' oy-flat':''}">
+      return `${flat?PLAIN:bg(back.trips,false,.54)}<div class="oy-body${flat?' oy-flat':''}">
       <p class="oy-eyebrow oy-in">${esc(tr('Tes voyages'))}</p>
       <h2 class="${big(title)} oy-in">${esc(title)}</h2>
       <ul class="oy-n${shown.length}${wide?' oy-wide':''}">${shown.map(t=>{
-        const id=thumb(t),pic=photo(id,480)?(wide?`<img src="${esc(photo(id,960))}"${srcset(id)} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:`<img src="${esc(photo(id,480))}" alt="" loading="lazy" decoding="async">`):`<i class="oy-noimg" aria-hidden="true">${PIN}</i>`;
-        const info=[range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':'',t.ongoing?tr('en cours'):''].filter(Boolean).map(x=>x.replace(/ /g,' ')).join(' · ');
-        return `<li class="oy-in">${pic}<span><b translate="no">${esc(t.name)}</b><small>${esc(info)}</small></span></li>`;}).join('')}</ul>
+        const id=thumb(t),pic=photo(id,480)?(wide?`<img src="${esc(photo(id,960))}"${srcset(id)}${sizes(meta(id),1,.3)}${framing(meta(id))} alt="" loading="lazy" decoding="async">`:`<img src="${esc(photo(id,480))}" alt="" loading="lazy" decoding="async">`):`<i class="oy-noimg" aria-hidden="true">${PIN}</i>`;
+        /* Les dates, les étapes, la distance : une ligne de faits. « En cours » n’en fait pas partie : c’est une petite
+           étiquette à côté du nom. Un nom trop long est coupé au dernier mot entier, sans ponctuation avant « … » (measure). */
+        const info=[range(t.start,t.end),tr(t.steps>1?'{0} étapes':'{0} étape',t.steps),t.km&&!t.ongoing?nb(t.km)+' km':''];
+        return `<li class="oy-in">${pic}<span><span class="oy-tname">${cut(t.name)}${t.ongoing?`<em class="oy-now">${esc(tr('en cours'))}</em>`:''}</span><small class="oy-facts">${facts(info)}</small></span></li>`;}).join('')}</ul>
       ${more>0?`<p class="oy-rest oy-in">${esc(tr('et {0} autres voyages',more))}</p>`:''}
-      <p class="oy-foot oy-lines oy-in">${[S.tripDays?tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays)):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</p>
-      <button type="button" class="oy-link oy-in" data-oy="alltrips">${esc(tr('Ouvrir mes voyages'))}${CHEV}</button></div>`;},
+      <p class="oy-foot oy-lines oy-in">${[S.tripDays?(S.trips.some(t=>t.ongoing)?tr(S.tripDays>1?'{0} jours de voyage à ce jour':'{0} jour de voyage à ce jour',nb(S.tripDays)):tr(S.tripDays>1?'{0} jours de voyage':'{0} jour de voyage',nb(S.tripDays))):'',S.tripKm?tr('{0} km entre les étapes, à vol d’oiseau',nb(S.tripKm)):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</p>
+      <button type="button" class="oy-link oy-in" data-oy="alltrips">${esc(own('Ouvrir mes voyages (bilan de l’année)','Ouvrir mes voyages'))}${CHEV}</button></div>`;},
     next:(S,back)=>{
       /* Pas la même forme que la carte des voyages, juste avant : fond pétrole, le mois et son année en jaune (« Janvier
          2027 » : après « Août », jamais lu comme un mois passé), les favoris en tuiles photo (dans l’ordre de back.next :
-         photo libre et du bon sport d’abord). Une tuile dont la photo est déjà montrée ailleurs dans le bilan reste en
-         pétrole (back.bare). Sous le nom, le sport dont c’est la saison (celui que montre la photo quand c’en est un) et le
-         pays, sur une ligne. Le voile ne couvre que la bande du nom. Les tuiles ne sont pas des liens (les toucher fait
-         avancer) ; un seul bouton, en bas, ouvre les favoris. Les favoris non montrés sont dits en texte simple. */
+         photo libre et du bon sport d’abord). Une tuile dont la photo est déjà montrée ailleurs dans le bilan prend
+         une autre grande photo du même spot, sinon la même (back.bare) : jamais une case vide. Sous le nom, le sport dont
+         c’est la saison (celui que montre la photo quand c’en est un) et le pays, sur une ligne. Le voile ne couvre que la
+         bande du nom. Les tuiles ne sont pas des liens (les toucher fait avancer) ; un seul bouton, en bas, ouvre les
+         favoris. Les favoris non montrés sont dits en texte simple, avec le même mot que le titre (« meilleure période »). */
       const order=back.next||S.next.map(n=>n.id),list=order.map(id=>S.next.find(n=>n.id===id)).filter(Boolean).map(n=>({...n,spot:spotOf(n.id)})).filter(n=>n.spot),shown=list.slice(0,M.shown(list.length)),m=monthName(S.nextMonth),rest=list.length-shown.length;
       const bare=new Set(back.bare||[]),season=n=>{const s=shows(n.id);return s&&(n.sports||[]).includes(s)?s:n.sport;};
       /* « Janvier 2027 » sur une ligne : le corps des noms longs (12 signes ici, 58 px au plus). */
       const when=cap(m)+(S.nextYear?' '+S.nextYear:'');
+      /* Taille des cases : une seule prend toute la zone (environ 44 % de la hauteur de la carte), deux ou trois la moitié
+         en hauteur (la première de trois sur toute la largeur), quatre en grille. */
+      const tw=k=>shown.length<3||shown.length===3&&!k?1:.5,th=shown.length>1?.22:.44;
+      const pic=(n,k)=>{const p=bare.has(n.id)&&other(n.id)||(photo(n.id,960)?meta(n.id):null);return p&&p.src?img(p,tw(k),th,' loading="lazy"'):'';};
       return `${PLAIN}<div class="oy-body">
       <p class="oy-eyebrow oy-in">${esc(tr('Et maintenant ?'))}</p>
       <h2 class="oy-big oy-big-l oy-in">${esc(when)}</h2>
       <p class="oy-lead oy-in">${esc(list.length>1?tr('En {0}, {1} de tes favoris sont dans leur meilleure période.',m,list.length):tr('En {0}, un de tes favoris est dans sa meilleure période.',m))}</p>
-      <div class="oy-tiles oy-n${shown.length} oy-in">${shown.map(n=>`<div class="oy-tile">${!bare.has(n.id)&&photo(n.id,960)?`<img src="${esc(photo(n.id,960))}"${srcset(n.id)} sizes="(max-width:759px) 100vw, 430px" alt="" loading="lazy" decoding="async">`:''}<p class="oy-cap">${cut(String(n.spot.name).split(' — ')[0])}<small>${esc([sportName(season(n)),n.spot.country?tr(n.spot.country):''].filter(Boolean).join(' · '))}</small></p></div>`).join('')}</div>
-      ${rest>0?`<p class="oy-rest oy-in">${esc(tr('et {0} autres favoris aussi dans leur bonne période',rest))}</p>`:''}
+      <div class="oy-tiles oy-n${shown.length} oy-in">${shown.map((n,k)=>`<div class="oy-tile">${pic(n,k)}<p class="oy-cap">${cut(String(n.spot.name).split(' — ')[0])}<small>${esc([sportName(season(n)),n.spot.country?tr(n.spot.country):''].filter(Boolean).join(' · '))}</small></p></div>`).join('')}</div>
+      ${rest>0?`<p class="oy-rest oy-in">${esc(tr(rest>1?'et {0} autres favoris dans leur meilleure période':'et {0} autre favori dans sa meilleure période',nb(rest)))}</p>`:''}
       <button type="button" class="oy-link oy-in" data-oy="favs">${esc(tr('Voir mes favoris'))}${CHEV}</button></div>`;},
     share:S=>{
       const cells=CELLS(S),send=canFiles()?[SHARE,tr('Partager mon année')]:[SAVE,tr('Enregistrer l’image')];
@@ -267,9 +305,9 @@
       const ready=()=>im.classList.remove('oy-wait');im.addEventListener('load',ready,{once:true});im.addEventListener('error',ready,{once:true});
       b.prepend(im);if(im.complete)ready();
     }).catch(()=>{document.querySelector('.oy-entry>img.oy-wait')?.classList.remove('oy-wait');});
-    const id=back.cover,line=[S.total?sessionsTxt(S.total):'',S.places.length>1?tr('{0} spots',nb(S.places.length)):'',S.trips.length?tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)):''].filter(Boolean).join(' · ');
+    const id=back.cover,line=[S.total?sessionsTxt(S.total):'',S.places.length>1?tr('{0} spots',nb(S.places.length)):'',S.trips.length?tr(S.trips.length>1?'{0} voyages':'{0} voyage',nb(S.trips.length)):''];
     return `<button type="button" class="oy-entry" data-action="year" data-no-i18n translate="no">${entryImg(id,wait)}
-      <span class="oy-entry-tx"><small>${esc(tr('Ton année d’océan'))}</small><b>${S.year}</b><span>${esc(line)}</span></span>
+      <span class="oy-entry-tx"><small>${esc(tr('Ton année d’océan'))}</small><b>${S.year}</b><span class="oy-facts">${facts(line)}</span></span>
       <span class="oy-entry-go">${esc(tr('Voir'))}${ARROW}</span></button>`;
   }
 
@@ -343,6 +381,7 @@
     dlg.querySelector('.oy-prev').setAttribute('aria-disabled',i===0?'true':'false');dlg.querySelector('.oy-next').setAttribute('aria-disabled',i===n-1?'true':'false');
     dlg.querySelector('.oy-stage').dataset.card=state.list[i];
     if(same)return;
+    ready(cards[i],cards[i+1]);
     state.shownAt=performance.now();
     countUp(cards[i],dir<0);
     /* Le focus ne se perd pas : s’il était dans la carte qu’on quitte ou nulle part, il va au clavier sur « Carte suivante »,
@@ -352,6 +391,21 @@
     const h=head(cards[i]),toHead=lost&&!kbd&&!!h;
     if(lost&&!first)(toHead?h:dlg.querySelector('.oy-next')).focus({preventScroll:true});
     dlg.querySelector('.oy-live').textContent=tr('Carte {0} sur {1}',i+1,n)+(toHead||first?'':', '+(h?h.textContent.trim():''));
+  }
+  /* Photos des cartes : celles de la carte qui suit sont chargées et décodées dès que la carte en cours s’affiche (elles
+     quittent loading="lazy"). Une photo encore en route quand sa carte arrive reste cachée puis entre en fondu (200 ms),
+     jamais d’un coup (sauf la couverture pendant l’envol : la photo de la bannière la couvre déjà). */
+  const PICS='.oy-bg img,.oy-mosaic img,.oy-tile img,.oy-c-trips li img';
+  function ready(cur,next){
+    if(next)for(const im of next.querySelectorAll(PICS)){if(im.loading==='lazy')im.loading='eager';if(!im.complete&&!im._oyDec){im._oyDec=1;try{im.decode().catch(()=>{});}catch(_){}}}
+    if(!cur)return;
+    const late=!still()&&!dlg.classList.contains('flying');
+    for(const im of cur.querySelectorAll(PICS)){
+      if(im.loading==='lazy')im.loading='eager';
+      if(!late||im.complete||im.classList.contains('oy-late')||im.classList.contains('oy-fly'))continue;
+      im.classList.add('oy-late');const lit=()=>{im.classList.add('oy-lit');im.classList.remove('oy-late');};
+      im.addEventListener('load',lit,{once:true});im.addEventListener('error',lit,{once:true});
+    }
   }
   const EXITS=['spot','trip','favs','alltrips'];
   /* Fermeture : un fondu court (oy-shut), puis la fermeture du dialogue ; tout de suite en mouvement réduit. after : ce qui
@@ -370,14 +424,17 @@
     /* Vers la bannière, si elle est à l’écran et qu’on ne part pas vers une autre page : la feuille rétrécit jusqu’à elle et
        s’efface, le fond s’éclaircit en même temps (shrink). Sinon un fondu de 180 ms. */
     const B=!afterClose&&banner();
-    if(B&&shrink(B)){closing=setTimeout(shut,520);return;}
+    if(B&&shrink(B)){closing=setTimeout(shut,640);return;}
     dlg.classList.add('closing');closing=setTimeout(shut,260);
   }
   /* La bannière de l’onglet Voyages, si elle est visible à l’écran (derrière le bilan). */
   const banner=()=>{const e=document.querySelector('.oy-entry');if(!e)return null;const B=e.getBoundingClientRect();return B.width>=40&&B.height>=40&&B.bottom>0&&B.top<innerHeight&&B.right>0&&B.left<innerWidth?B:null;};
   /* La scène part d’où elle est (le doigt l’a peut-être descendue) et rentre dans la bannière : son haut se pose sur le haut
      de la bannière, à sa largeur, et une découpe (clip-path) la ramène à la hauteur et à l’arrondi de la bannière, sans rien
-     écraser ; elle s’efface dans la seconde moitié du chemin. Jamais de fantôme de la carte sur la liste des voyages. */
+     écraser. Au lâcher, le contenu de la carte (textes, barre, croix) s’efface en 100 ms (annee.css, oy-shrink) : seules la
+     forme et la photo voyagent. La découpe prend les proportions de la bannière dans le premier tiers du chemin ; le cadre
+     reste opaque tout du long, et ne s’efface (130 ms) qu’une fois posé exactement sur la bannière. Jamais une carte
+     translucide sur la liste des voyages. */
   function shrink(B){
     const s=dlg.querySelector('.oy-stage'),v=dlg.querySelector('.oy-veil');if(!s||typeof s.animate!=='function')return false;
     const cs=getComputedStyle(s),t0=cs.translate&&cs.translate!=='none'?cs.translate:'0px',k0=cs.scale&&cs.scale!=='none'?cs.scale:'1';
@@ -387,10 +444,11 @@
     if(!R.width)return false;
     const e=document.querySelector('.oy-entry'),br=e?parseFloat(getComputedStyle(e).borderTopLeftRadius)||20:20;
     const k=B.width/R.width,tx=B.left-Lx-k*(R.left-Lx),ty=B.top-Ly-k*(R.top-Ly),cut=Math.max(0,R.height-B.height/k);
-    const r0=parseFloat(cs.borderTopLeftRadius)||28;
+    const r0=parseFloat(cs.borderTopLeftRadius)||28,rB=(br/k).toFixed(1),FLY=340,FADE=130;
     dlg.classList.add('oy-shrink');
-    s.animate([{translate:t0,scale:k0,clipPath:`inset(0px 0px 0px 0px round ${r0}px)`,opacity:1},{opacity:1,offset:.5},{translate:tx.toFixed(1)+'px '+ty.toFixed(1)+'px',scale:k.toFixed(4),clipPath:`inset(0px 0px ${cut.toFixed(1)}px 0px round ${(br/k).toFixed(1)}px)`,opacity:0}],{duration:380,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(shut,shut);
-    if(v)v.animate([{opacity:getComputedStyle(v).opacity},{opacity:0}],{duration:340,easing:'linear',fill:'forwards'});
+    s.animate([{translate:t0,scale:k0,clipPath:`inset(0px 0px 0px 0px round ${r0}px)`},{clipPath:`inset(0px 0px ${cut.toFixed(1)}px 0px round ${rB}px)`,offset:.34},{translate:tx.toFixed(1)+'px '+ty.toFixed(1)+'px',scale:k.toFixed(4),clipPath:`inset(0px 0px ${cut.toFixed(1)}px 0px round ${rB}px)`}],{duration:FLY,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    s.animate([{opacity:1},{opacity:0}],{duration:FADE,delay:FLY,easing:'linear',fill:'both'}).finished.then(shut,shut);
+    if(v)v.animate([{opacity:getComputedStyle(v).opacity},{opacity:0}],{duration:FLY,easing:'linear',fill:'forwards'});
     return true;
   }
   /* L’image à partager, en grand (toucher l’aperçu) ; le même toucher, ou Échap, la referme. */
@@ -405,10 +463,12 @@
   function measure(){
     if(!dlg||!dlg.open)return;
     dlg.querySelectorAll('.oy-big').forEach(h=>{h.classList.remove('oy-wrap');if(h.offsetHeight>(parseFloat(getComputedStyle(h).fontSize)||1)*1.3)h.classList.add('oy-wrap');});
+    /* Nom coupé (tuile sur une ligne, voyage sur deux) : au dernier mot entier qui tient, sans la ponctuation de fin
+       (, ; : · –) ni l’espace avant « … » : « avec toute la bande… », jamais « bande,… ». */
     dlg.querySelectorAll('b[data-full]').forEach(b=>{
-      const full=b.dataset.full,over=()=>b.scrollWidth>b.clientWidth+1;b.textContent=full;if(!over())return;
+      const full=b.dataset.full,over=()=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1;b.textContent=full;if(!over())return;
       const w=full.split(' ');while(w.length>1){w.pop();b.textContent=w.join(' ').replace(/[\s,;:·–—-]+$/,'')+'…';if(!over())return;}
-      let t=full;while(t.length>1&&over()){t=t.slice(0,-1);b.textContent=t.trimEnd()+'…';}
+      let t=full;while(t.length>1&&over()){t=t.slice(0,-1);b.textContent=t.replace(/[\s,;:·–—-]+$/,'')+'…';}
     });
     dlg.querySelectorAll('.oy-body').forEach(b=>b.classList.toggle('oy-scroll',b.scrollHeight>b.clientHeight+1));
   }
@@ -467,22 +527,32 @@
     const box=dlg.querySelector('.oy-card.on .oy-bg'),real=box&&box.querySelector('img');
     if(!real||typeof box.animate!=='function'||!f.img){dlg.classList.remove('flying');return;}
     const G=box.getBoundingClientRect(),F={x:G.left,y:G.top,w:G.width,h:G.height},Rf=parseFloat(getComputedStyle(box).borderTopLeftRadius)||0;
-    /* À l’arrivée, l’image est exactement celle de la carte : recadrée au centre, agrandie de 3 % (début de sa dérive). */
-    const s=Math.max(F.w/f.iw,F.h/f.ih)*1.03,PF={w:f.iw*s,h:f.ih*s};PF.x=F.x+(F.w-PF.w)/2;PF.y=F.y+(F.h-PF.h)/2;
+    /* À l’arrivée, l’image est exactement celle de la carte : recadrée comme elle (object-position), agrandie de 3 % autour
+       du centre de la case (début de sa dérive). */
+    const op=String(getComputedStyle(real).objectPosition||'50% 50%').split(' ').map(v=>v.endsWith('%')?parseFloat(v)/100:.5);
+    const s0=Math.max(F.w/f.iw,F.h/f.ih),IW=f.iw*s0,IH=f.ih*s0,cx=F.x+F.w/2,cy=F.y+F.h/2,K=1.03;
+    const PF={w:IW*K,h:IH*K,x:cx+(F.x+(F.w-IW)*op[0]-cx)*K,y:cy+(F.y+(F.h-IH)*(op[1]??.5)-cy)*K};
     const im=f.img;im.className='oy-fly';im.alt='';im.style.width=PF.w+'px';im.style.height=PF.h+'px';box.appendChild(im);
+    /* Le « 2026 » et le « Voir » de la bannière partent avec la photo et s’effacent en 90 ms, au départ du vol (une copie,
+       posée sur la photo à la taille de la bannière) : rien ne disparaît d’une image à l’autre. */
+    const e0=document.querySelector('.oy-entry'),ghost=e0?document.createElement('div'):null;
+    if(ghost){ghost.classList.add('oy-entry','oy-ghost');ghost.setAttribute('aria-hidden','true');for(const n of e0.children)if(n.tagName!=='IMG')ghost.appendChild(n.cloneNode(true));ghost.style.width=f.B.w+'px';ghost.style.height=f.B.h+'px';box.appendChild(ghost);}
     /* La feuille : son bord haut suit le bas de la photo (posé dessous au départ, chevauchant de 34 px à l’arrivée), sa
-       largeur celle de la photo (échelle égale sur les deux axes : le texte n’est jamais déformé) ; elle apparaît en 120 ms,
-       avec le fond. */
-    const body=box.parentNode.querySelector(':scope>.oy-body'),Bd=body&&body.getBoundingClientRect(),ov=Bd?F.y+F.h-Bd.top:0,sheet=[];
+       largeur celle de la photo (échelle égale sur les deux axes : le texte n’est jamais déformé). Opaque dès sa première
+       image, jamais en fondu : elle sort de dessous la photo (déroulée vers le bas en 105 ms, quand ses textes ne sont pas
+       encore entrés), pendant que le voile pétrole couvre déjà la liste. */
+    const body=box.parentNode.querySelector(':scope>.oy-body'),Bd=body&&body.getBoundingClientRect(),ov=Bd?F.y+F.h-Bd.top:0,sheet=[],gh=[];
     const lerp=(a,b,e)=>a+(b-a)*e,mix=(A,Z,e)=>({x:lerp(A.x,Z.x,e),y:lerp(A.y,Z.y,e),w:lerp(A.w,Z.w,e),h:lerp(A.h,Z.h,e)}),px=v=>v.toFixed(2)+'px';
-    const outer=[],inner=[],N=16;
+    const outer=[],inner=[],N=20;
     for(let i=0;i<=N;i++){
-      const t=i/N,e=1-Math.pow(1-t,3),r=mix(f.B,F,e),P=mix(f.P,PF,e),sx=r.w/F.w,sy=r.h/F.h,rad=lerp(f.r,Rf,e);
+      const t=i/N,e=1-Math.pow(1-t,3),r=mix(f.B,F,e),P=mix(f.P,PF,e),sx=r.w/F.w,sy=r.h/F.h,rad=lerp(f.r,Rf,e),u=1-Math.pow(1-Math.min(1,t/.3),2),k=r.w/(Bd?Bd.width:1);
       outer.push({offset:t,transform:`translate(${px(r.x-F.x)},${px(r.y-F.y)}) scale(${sx.toFixed(5)},${sy.toFixed(5)})`,borderRadius:`${px(rad/sx)} / ${px(rad/sy)}`});
       inner.push({offset:t,transform:`translate(${px((P.x-r.x)/sx)},${px((P.y-r.y)/sy)}) scale(${(P.w/sx/PF.w).toFixed(5)},${(P.h/sy/PF.h).toFixed(5)})`});
-      if(Bd)sheet.push({offset:t,opacity:Math.min(1,t*350/120).toFixed(3),transform:`translate(${px(r.x-Bd.left)},${px(r.y+r.h-ov*e-Bd.top)}) scale(${(r.w/Bd.width).toFixed(5)})`});
+      if(Bd)sheet.push({offset:t,transform:`translate(${px(r.x-Bd.left)},${px(r.y+r.h-ov*e-Bd.top)}) scale(${k.toFixed(5)},${(k*Math.max(.001,u)).toFixed(5)})`});
+      if(ghost)gh.push({offset:t,opacity:Math.max(0,1-t*350/90).toFixed(3),transform:`scale(${(1/sx).toFixed(5)},${(1/sy).toFixed(5)})`});
     }
     const o={duration:350,easing:'linear',fill:'backwards'},a=box.animate(outer,o);im.animate(inner,o);if(Bd)body.animate(sheet,o);
+    if(ghost)ghost.animate(gh,{duration:350,easing:'linear',fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
     /* L’image posée dessus s’en va quand celle de la carte est prête (identique, à la même place). */
     const done=()=>{const end=()=>im.remove();if(real.complete&&real.naturalWidth)end();else{real.addEventListener('load',end,{once:true});real.addEventListener('error',end,{once:true});}};
     const land=()=>{dlg?.classList.remove('flying');done();};
@@ -652,7 +722,8 @@
   const load=src=>new Promise((res,rej)=>{const im=new Image();im.decoding='async';im.onload=()=>res(im);im.onerror=rej;im.src=src;});
   const sheet=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fill();};
   const font=(weight,px,family)=>weight+' '+px+'px '+family;
-  const fit=(c,t,max)=>{t=String(t);if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trimEnd()+'…';};
+  /* Texte coupé sur l’image : jamais de ponctuation ni d’espace avant « … » (même règle que l’écran). */
+  const fit=(c,t,max)=>{t=String(t);if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t.replace(/[\s,;:·–—-]+$/,'')+'…';};
   /* Coupe un texte en lignes, aux espaces ; au-delà du nombre de lignes voulu, le reste va sur la dernière (à resserrer ou couper ensuite). */
   const wrap=(c,t,max,lines)=>{const out=[''];for(const w of String(t).split(/\s+/)){const k=out.length-1,next=out[k]?out[k]+' '+w:w;if(!out[k]||c.measureText(next).width<=max||out.length>=lines)out[k]=next;else out.push(w);}return out;};
   /* Coupe équilibrée d’un nom en n lignes au plus (aux espaces) : la coupe dont la plus longue ligne est la plus courte,
@@ -688,17 +759,25 @@
          sinon deux, sinon deux en corps réduit ; sinon sans le pays entre parenthèses, jusqu’à trois lignes : la rangée garde
          ses trois colonnes. Seulement s’il n’y tient toujours pas, il prend aussi la troisième colonne (la troisième mention
          s’efface) et n’est coupé qu’au-delà. La feuille crème monte d’autant : la photo cède la place, le texte n’est jamais serré. */
-      const [sport,spot]=posterFacts(S),more=busiest(S),col=(W-2*L)/3,X=k=>L+k*col,spotX=X(sport?1:0),spotTX=spotX+54;
+      /* Un seul bord droit : le bandeau des chiffres va de x = 40 à x = 1040 (R) ; les mentions et le pied finissent aussi
+         à R. Trois colonnes sur toute la largeur, de L à R : la première à gauche, la deuxième au tiers (le spot sous le
+         deuxième chiffre), la dernière calée à droite (son plus long texte finit au bord), comme sur la carte des chiffres.
+         Le titre reste calé à gauche. */
+      const R=W-40,[sport,spot]=posterFacts(S),more=busiest(S),col=(R-L)/3,X=k=>L+k*col,spotX=X(sport?1:0),spotTX=spotX+54;
       const short=spot?bare(spot,S.topSpot&&S.topSpot.country):'';
-      /* Le spot dans sa colonne, en une ligne, sinon deux lignes équilibrées (corps 38 puis 32). S’il n’y tient pas, il prend
-         aussi la colonne suivante (span) et le mois le plus actif passe sous le sport ; là, deux lignes, sinon trois en corps 30. */
+      const spaced=(f,ls,t)=>{c.font=f;try{c.letterSpacing=ls;}catch(_){}const w=c.measureText(t).width;try{c.letterSpacing='0px';}catch(_){}return w;};
+      /* La troisième mention, calée à droite : sa largeur est celle de sa légende ou de sa valeur (calendrier compris). */
+      const moreW=more?Math.ceil(Math.max(spaced(font(800,23,BODY),'3px',more.cap.toUpperCase()),54+spaced(font(700,38,BODY),'0px',more.val))):0;
+      /* Le spot dans sa colonne (jusqu’à 24 px de la mention de droite), en une ligne, sinon deux lignes équilibrées (corps 38
+         puis 32). S’il n’y tient pas, il prend aussi la place de la mention de droite (span) et le mois le plus actif passe
+         sous le sport ; là, deux lignes, sinon trois en corps 30. */
       const tryFit=(t,w,steps)=>{for(const [px,n] of steps){c.font=font(700,px,BODY);const ls=balance(c,t,w,n);if(ls)return {px,ls};}return null;};
       const ONE=[[38,1],[38,2],[32,2]],TWO=[[38,1],[38,2],[32,2],[30,3]];
-      let spotPx=38,spotLines=[],span=false,thirdX=more?X((sport?1:0)+(spot?1:0)):null,stack=false;
+      let spotPx=38,spotLines=[],span=false,thirdX=more?Math.max(X((sport?1:0)+(spot?1:0)),R-moreW):null,stack=false;
       if(spot){
-        let r=thirdX!==null&&thirdX<X(3)?tryFit(spot,spotX+col-24-spotTX,ONE)||tryFit(short,spotX+col-24-spotTX,ONE):null;
+        let r=thirdX!==null&&thirdX>spotTX?tryFit(spot,thirdX-24-spotTX,ONE)||tryFit(short,thirdX-24-spotTX,ONE):null;
         if(!r){
-          span=true;const w=W-L-spotTX;
+          span=true;const w=R-spotTX;
           r=tryFit(spot,w,TWO.slice(0,3))||tryFit(short,w,TWO)||{px:30,ls:(c.font=font(700,30,BODY),wrap(c,short,w,3))};r.ls=r.ls.map(t=>fit(c,t,w));
           /* Le mois ne disparaît pas : il passe sous le sport. (Sans sport noté de l’année, le spot prend toute la largeur et
              le mois n’a plus de place : il n’est pas écrit, et le texte de remplacement ne le dit pas.) */
@@ -706,7 +785,7 @@
         }
         spotPx=r.px;spotLines=r.ls;
       }
-      if(thirdX!==null&&thirdX>=X(3))thirdX=null;
+      if(thirdX!==null&&thirdX>=R)thirdX=null;
       /* Hauteur du bas de l’image : la dernière ligne reste au-dessus de l’adresse du site, en pied (marge basse de 72 px, 30 px
          au moins entre les deux). Mois sous le sport : sa légende 62 px sous la valeur du sport, sa valeur 50 px plus bas. */
       const STACK=112,extra=Math.max(spot?(spotLines.length-1)*(spotPx+8):0,stack?STACK:0),TOP=spot||sport||thirdX!==null?Math.round(508-extra):600;
@@ -724,30 +803,30 @@
       c.fillStyle=main;c.font=font(800,32,BODY);try{c.letterSpacing='5px';}catch(_){}c.fillText(BRAND.toUpperCase(),L+76,TOP+83);try{c.letterSpacing='0px';}catch(_){}
       c.font=font(800,250,IMPACT);c.fillText(String(S.year),L-6,TOP+290);
       {const title=tr('Mon année d’océan').toUpperCase();let px=92;c.font=font(800,px,IMPACT);while(px>56&&c.measureText(title).width>W-2*L){px-=4;c.font=font(800,px,IMPACT);}c.fillText(title,L,TOP+382);}
-      /* Les trois chiffres en jaune sur un bandeau pétrole, comme sur la carte des chiffres : un trophée, pas une fiche. Les
-         chiffres restent calés sur les colonnes des mentions, dessous ; le bandeau s’arrête 44 px après le dernier (jamais un
-         grand vide pétrole à droite). */
-      const cells=CELLS(S),cellW=cells.map(([n,l])=>{c.font=font(800,120,IMPACT);const a=c.measureText(nb(n)).width;c.font=font(800,34,IMPACT);try{c.letterSpacing='2px';}catch(_){}const b=Math.min(col-14,c.measureText(l.toUpperCase()).width);try{c.letterSpacing='0px';}catch(_){}return Math.max(a,b);});
-      const bandR=cells.length?Math.min(W-L+36,X(cells.length-1)+cellW[cells.length-1]+44):W-L+36;
-      c.fillStyle=deep;sheet(c,L-36,TOP+412,bandR-(L-36),196,28);
-      cells.forEach(([n,l],i)=>{const x=X(i);c.fillStyle=acc;c.font=font(800,120,IMPACT);c.fillText(nb(n),x,TOP+526);c.fillStyle=on;c.font=font(800,34,IMPACT);try{c.letterSpacing='2px';}catch(_){}c.fillText(fit(c,l.toUpperCase(),col-14),x,TOP+578);try{c.letterSpacing='0px';}catch(_){}});
+      /* Les trois chiffres en jaune sur un bandeau pétrole, comme sur la carte des chiffres : un trophée, pas une fiche. Le
+         bandeau va de 40 à R (1040) ; dedans, 36 px de marge : le premier chiffre à gauche, le deuxième sur la colonne du
+         spot, le dernier calé à droite (à R − 36). */
+      const cells=CELLS(S),cellW=cells.map(([n,l])=>Math.max(spaced(font(800,120,IMPACT),'0px',nb(n)),Math.min(col-14,spaced(font(800,34,IMPACT),'2px',l.toUpperCase()))));
+      const cellX=i=>i===cells.length-1&&i>0?R-36-cellW[i]:X(i);
+      c.fillStyle=deep;sheet(c,L-36,TOP+412,R-(L-36),196,28);
+      cells.forEach(([n,l],i)=>{const x=cellX(i);c.fillStyle=acc;c.font=font(800,120,IMPACT);c.fillText(nb(n),x,TOP+526);c.fillStyle=on;c.font=font(800,34,IMPACT);try{c.letterSpacing='2px';}catch(_){}c.fillText(fit(c,l.toUpperCase(),col-14),x,TOP+578);try{c.letterSpacing='0px';}catch(_){}});
       const CAP=TOP+662,VAL=TOP+712;
       const legend=(t,x,w,y)=>{c.fillStyle=ink2;c.font=font(800,23,BODY);try{c.letterSpacing='3px';}catch(_){}c.fillText(fit(c,t.toUpperCase(),w),x,y);try{c.letterSpacing='0px';}catch(_){}};
       if(sport){
         /* Le picto du sport, en vecteurs (net à toute taille). */
-        const w=(spot||thirdX!==null?col-24:W-2*L);legend(tr('Sport de l’année'),L,w,CAP);
+        const w=(spot||thirdX!==null?col-24:R-L);legend(tr('Sport de l’année'),L,w,CAP);
         const x=drawPicto(c,S.sports[0].id,L-4,VAL-48,64,main,acc)?L+70:L;
         c.fillStyle=ink;c.font=font(700,38,BODY);c.fillText(fit(c,sport,L+w-x),x,VAL);
       }
       if(spotLines.length){
-        legend(tr('Spot de l’année'),spotX,(thirdX!==null&&!stack?col-24:W-L-spotX),CAP);
+        legend(tr('Spot de l’année'),spotX,(thirdX!==null&&!stack?thirdX-24-spotX:R-spotX),CAP);
         c.fillStyle=main;pin(c,spotX+6,VAL-36,40);c.fillStyle=cream;c.beginPath();c.arc(spotX+26,VAL-20,6,0,Math.PI*2);c.fill();
         c.fillStyle=ink;c.font=font(700,spotPx,BODY);spotLines.forEach((t,i)=>c.fillText(t,spotTX,VAL+i*(spotPx+8)));
       }
       if(thirdX!==null){
         /* Un petit calendrier dessiné, à la hauteur du repère de lieu, puis la valeur. Sous le sport (stack) : même dessin, une
            rangée plus bas, dans la colonne du sport. */
-        const x=thirdX,V=stack?VAL+STACK:VAL,w=stack?col-24:W-L-x;legend(more.cap,x,w,V-50);
+        const x=thirdX,V=stack?VAL+STACK:VAL,w=stack?col-24:R-x;legend(more.cap,x,w,V-50);
         c.fillStyle=main;sheet(c,x+4,V-29,36,34,7);c.fillStyle=cream;c.fillRect(x+9,V-17,26,17);c.fillStyle=main;c.fillRect(x+12,V-35,4,10);c.fillRect(x+28,V-35,4,10);
         c.fillStyle=ink;c.font=font(700,38,BODY);c.fillText(fit(c,more.val,w-54),x+54,V);
       }
@@ -756,7 +835,7 @@
       c.fillStyle=ink2;c.font=font(600,26,BODY);try{c.letterSpacing='1px';}catch(_){}c.fillText(SITE,L,H-72);const siteW=c.measureText(SITE).width;try{c.letterSpacing='0px';}catch(_){}
       const m=im?meta(R.back.share):null,author=m&&m.author?String(m.author).replace(/https?:\S+/g,'').replace(/\s+from\s+.+$/i,'').replace(/,\s*user:.*$/i,'').replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim():'';
       const credit=author?tr('Photo : {0}',[author,m.license].filter(Boolean).join(' · ')):'';
-      if(credit){c.save();c.font=font(600,22,BODY);c.textAlign='right';c.fillStyle=ink2;const line=fit(c,credit,W-2*L-siteW-48);c.fillText(line,W-L,H-72);c.restore();}
+      if(credit){c.save();c.font=font(600,22,BODY);c.textAlign='right';c.fillStyle=ink2;const line=fit(c,credit,R-L-siteW-48);c.fillText(line,R,H-72);c.restore();}
       const alt=posterAlt(S,thirdX!==null);
       return new Promise(res=>cv.toBlob(b=>{if(b)b.alt=alt;res(b);},'image/jpeg',.92));
     })();

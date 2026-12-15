@@ -53,7 +53,13 @@
     const placeList=[...places.values()].sort(rank).map(p=>({id:p.id,name:p.name,country:p.country,count:p.count,months:p.months,dates:p.dates.sort((a,b)=>a-b),runs:runs(p.months),sport:[...p.sports].sort((a,b)=>b[1]-a[1])[0]?.[0]||null}));
     const sportList=[...sports].map(([id,count])=>({id,count})).sort((a,b)=>b.count-a.count||(a.id<b.id?-1:1));
     const countryList=[...countries].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).map(([name])=>name);
-    const countryCount=new Set(countryList.map(nation)).size;
+    /* Les pays comptés, chacun avec les lieux du carnet qui en font partie : [['Maroc'], ['France', 'Martinique']]. Dans
+       l’ordre de la liste (le plus de sessions d’abord) ; le nom du pays lui-même en tête de son groupe s’il est dans le
+       carnet. Leur nombre est celui qu’on affiche : la liste et le chiffre ne peuvent pas se contredire. */
+    const groups=new Map();
+    for(const name of countryList){const k=nation(name);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(name);}
+    const nations=[...groups].map(([k,names])=>names.includes(k)?[k,...names.filter(n=>n!==k)]:names);
+    const countryCount=nations.length;
     const max=Math.max(...months),bestMonth=max>0?months.indexOf(max):null,ties=max>0?months.filter(n=>n===max).length:0;
     /* Voyages de l’année : datés, commencés dans l’année et déjà commencés aujourd’hui ; jamais l’exemple ni les archivés.
        Un voyage daté est un plan, pas un départ : il ne compte (carte, jours, kilomètres) que si au moins une session a
@@ -100,7 +106,7 @@
     const inBest=bestMonth===null||ties>1?[]:placeList.filter(p=>p.months[bestMonth]>0).sort((a,b)=>b.months[bestMonth]-a.months[bestMonth]);
     const monthSpot=inBest[0]&&inBest[0].months[bestMonth]>=2&&(!inBest[1]||inBest[0].months[bestMonth]>inBest[1].months[bestMonth])?{id:inBest[0].id,name:inBest[0].name,count:inBest[0].months[bestMonth]}:null;
     return {year,total,undated,days:days.size,first,last,months,activeMonths:months.filter(Boolean).length,bestMonth,bestCount:max>0?max:0,bestShared:ties>1,
-      places:placeList,countries:countryList,countryCount,sports:sportList,sportTotal,sportShown,sportTies,topSpot:top,spotTies,monthSpot,
+      places:placeList,countries:countryList,nations,countryCount,sports:sportList,sportTotal,sportShown,sportTies,topSpot:top,spotTies,monthSpot,
       trips:tripList,tripKm:Math.round(tripKm),tripDays,nextMonth,nextYear,next,
       enough:total>=MIN_SESSIONS||tripList.length>0};
   }
@@ -120,6 +126,15 @@
   /* Une liste longue (voyages, favoris) : tout jusqu’à quatre ; au-delà, trois et un lien vers la liste complète, qui
      cache donc toujours au moins deux éléments (jamais « et 1 autre »). */
   const shown=n=>n<=4?n:3;
+  /* La ligne des pays, sous les chiffres : une entrée par pays compté ; un pays qui regroupe plusieurs lieux s’écrit avec
+     le premier, puis les autres entre parenthèses (« France (Martinique) ») ; un lieu seul de son pays garde son nom
+     (« Martinique »). Même règle que les listes : tout jusqu’à quatre, sinon trois et « +N », qui compte des pays, jamais
+     des lieux. Entrées montrées + N = le nombre de pays affiché. name : la traduction d’un nom. */
+  function countryLine(S,name){
+    const tx=typeof name==='function'?name:x=>x,all=(S&&S.nations||[]).map(g=>tx(g[0])+(g.length>1?' ('+g.slice(1).map(tx).join(', ')+')':''));
+    const n=shown(all.length);
+    return {shown:all.slice(0,n),more:all.length-n};
+  }
   /* Photos des cartes : toujours des spots du carnet de la personne, et jamais deux fois la même dans tout le bilan.
      Exceptions : l’image à partager reprend la photo du spot de l’année (c’est son sujet, et c’est un aperçu) ; un carnet
      qui n’a qu’une photo la montre en couverture et sur la carte de son spot.
@@ -127,11 +142,12 @@
      — 1 million de points au moins —, la plus vive, un spot visité de préférence ; une photo prise sous l’eau seulement s’il
      n’y en a pas d’autre : souvent voilée, et son bleu gonfle l’éclat ; aucune grande photo : pas de photo), puis les photos qui sont le sujet de leur carte : les favoris en saison montrés (passent
      devant ceux dont la photo est libre et montre un sport de la saison), une étape par voyage montré, le spot du mois. Une
-     tuile dont la photo est déjà prise reste sans photo (bare). Puis le décor, choisi par éclat et par taille : la grande
-     photo des voyages (une étape de préférence ; aucune ne convient : fond uni),
-     la mosaïque des chiffres (les photos libres les plus vives, du carnet puis des favoris : 4 cases quand le carnet en a
-     moins de 9, 6 au plus ; une seule photo vive : seule, si elle est grande ; une grande photo terne plutôt que rien).
-     Une petite photo ne passe jamais en grand (couverture, voyages, chiffres) : seulement en vignette ou en case.
+     tuile dont la photo est déjà prise est notée (bare) : l’écran y met une autre grande photo du même spot, sinon la même
+     (jamais une case vide). Puis le décor, choisi par éclat et par taille : la grande photo des voyages (une étape de
+     préférence ; aucune ne convient : fond uni), la mosaïque des chiffres (les grandes photos libres les plus vives, du
+     carnet puis des favoris, celles prises sous l’eau en dernier : 4 cases quand le carnet en a moins de 9, 6 au plus ;
+     une seule : seule ; une grande photo terne plutôt que rien).
+     Une petite photo ne passe jamais en grand (couverture, voyages, chiffres, cases de la mosaïque) : seulement en vignette.
      opts.pixels(id) : nombre de points de la photo (0 = pas de photo) ; sans lui, toutes se valent (et comptent pour grandes).
      opts.under(id) : la photo est prise sous l’eau (le catalogue le dit) ; sans lui, aucune.
      opts.vivid(id) : éclat de la photo (couleur et contraste, de 0 à 100 environ) ; null = pas encore mesurée, elle vaut le seuil.
@@ -168,14 +184,16 @@
     if(on('month')&&S.monthSpot&&free(S.monthSpot.id))out.month=take(S.monthSpot.id);
     if(on('share'))out.share=out.spot||out.cover;
     if(on('trips'))out.trips=take(wide(legs.filter(id=>free(id)&&grand(id)))[0]);
-    /* Chiffres : les plus vives d’abord, celles du carnet puis celles des favoris. Deux vives et plus : la mosaïque (4 cases
-       quand le carnet a moins de 9 photos, 6 au plus), des cases où une petite photo reste nette. Sinon une photo seule,
-       qui prend la moitié de la carte : une grande seulement, vive de préférence, terne plutôt que rien, prise sous l’eau en
-       dernier ; aucune grande : les chiffres seuls, au milieu de la carte (annee.js). */
+    /* Chiffres : les plus vives d’abord, celles du carnet puis celles des favoris ; chaque case est une grande photo (un
+       million de points au moins : elle reste nette en bande), celles prises sous l’eau passent après toutes les autres.
+       Deux et plus : la mosaïque (4 cases quand le carnet a moins de 9 photos, 6 au plus). Sinon une photo seule : une
+       grande seulement, vive de préférence, terne plutôt que rien, prise sous l’eau en dernier ; aucune grande : les
+       chiffres seuls, au milieu de la carte (annee.js). */
     if(on('numbers')){
-      const all=[...rank(carnet.filter(free)),...rank(pool.filter(id=>free(id)&&!carnet.includes(id)))],live=all.filter(lively).slice(0,carnet.length<9?4:6);
-      const one=[...live,...all].filter(sized);
-      if(live.length>=2)out.mosaic=live.map(take);else out.numbers=take(one.find(id=>!under(id))||one[0]);
+      const dry=a=>[...a.filter(id=>!under(id)),...a.filter(under)];
+      const all=[...rank(carnet.filter(free)),...rank(pool.filter(id=>free(id)&&!carnet.includes(id)))],live=dry(all.filter(id=>lively(id)&&sized(id))).slice(0,carnet.length<9?4:6);
+      const one=dry([...live,...all].filter(sized));
+      if(live.length>=2)out.mosaic=live.map(take);else out.numbers=take(one[0]);
     }
     /* Repli des voyages : une autre grande photo vive du carnet, jamais une photo prise sous l’eau (une statue sous-marine
        n’illustre pas des voyages) ; sinon fond uni et tuiles (annee.js). */
@@ -183,5 +201,5 @@
     for(const k of Object.keys(out))if(out[k]===undefined)delete out[k];
     return out;
   }
-  return {MIN_SESSIONS,VIVID,season,stats,cards,backdrops,runs,shown,nation};
+  return {MIN_SESSIONS,VIVID,season,stats,cards,backdrops,runs,shown,nation,countryLine};
 });

@@ -16,6 +16,13 @@
 .oy-entry-tx small{font:800 12px/1.2 var(--body);letter-spacing:1.5px;text-transform:uppercase;color:var(--t-acc)}
 .oy-entry-tx b{font:800 68px/.86 var(--impact);letter-spacing:-1px}
 .oy-entry-tx>span{font:600 14px/1.35 var(--body)}
+/* Une ligne de faits (« 15 sessions · 7 spots · 2 voyages », annee.js, facts) : chaque fait reste entier ; son « · » est
+   posé devant lui, dans une marge de la largeur du point que la ligne cache (overflow) : le point du premier fait d’une
+   ligne n’est jamais vu. Jamais un « · » en fin ni en début de ligne, à toute largeur, sans script. */
+.oy-facts{display:block;overflow:hidden}
+.oy-fx{display:block;margin-left:-.51em}
+.oy-fx>span{white-space:nowrap}.oy-fx>.oy-free{white-space:normal}
+.oy-fx>span::before{content:'·';display:inline-block;width:.51em;text-align:left}
 .oy-entry-go{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;background:var(--t-acc);color:var(--t-acc-ink);font:800 14px/1 var(--body);flex:none}
 .oy-entry-go svg{width:18px;height:18px}
 
@@ -88,7 +95,7 @@ html.oy-open{overflow:hidden}
 .oy-foot{font:600 14px/1.5 var(--body);margin:18px 0 0;color:var(--t-ink2);text-wrap:balance}
 .oy-body>.oy-foot:last-child{padding-top:18px}
 /* Une idée par ligne, ou une coupure entre deux idées : jamais au milieu d’une. */
-.oy-lines>span{display:block}.oy-parts>span{display:inline-block}
+.oy-lines>span{display:block}
 .oy-hint{display:inline-flex;align-items:center;gap:8px;font:800 15px/1 var(--body);letter-spacing:.2px;margin:4px 0 4px;padding-top:14px;color:var(--t-main)}
 .oy-hint svg{width:18px;height:18px}
 .oy-note{margin-top:8px}
@@ -102,7 +109,7 @@ html.oy-open{overflow:hidden}
    (écrite dessous, invisible ; le compteur est posé dessus) : rien ne bouge pendant le comptage. */
 .oy-mosaic{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;background:var(--t-deep);overflow:hidden}
 .oy-mosaic.oy-n5,.oy-mosaic.oy-n6{grid-template-rows:repeat(3,minmax(0,1fr))}
-.oy-mosaic.oy-n2{grid-template-rows:minmax(0,1fr)}
+.oy-mosaic.oy-n2{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
 .oy .oy-mosaic img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
 .oy-mosaic.oy-n3 img:first-child,.oy-mosaic.oy-n5 img:first-child{grid-column:1/-1}
 .oy-mosaic::after{content:'';position:absolute;inset:0 0 auto 0;height:130px;background:linear-gradient(180deg,color-mix(in srgb,var(--t-scrim) 58%,transparent),transparent);pointer-events:none}
@@ -219,6 +226,10 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy-c-trips li>span{min-width:0;flex:1}
 /* Un nom long tient sur deux lignes ; il n’est coupé qu’au-delà. */
 .oy-c-trips li b{font:700 16px/1.25 var(--body);color:var(--t-ink);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+/* Le nom et, à côté, l’étiquette « En cours » (jamais dans la ligne des dates). */
+.oy-tname{display:flex;align-items:baseline;gap:8px;min-width:0}
+.oy-tname>b{min-width:0;flex:0 1 auto}
+.oy-now{flex:none;padding:3px 8px 2px;border-radius:999px;background:var(--t-acc);color:var(--t-acc-ink);font:800 12px/1.2 var(--body);font-style:normal;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
 .oy-c-trips li small{display:block;margin-top:3px;font:500 13px/1.4 var(--body);color:var(--t-ink2)}
 /* Voyage dont aucune étape n’a de photo libre : une case teintée et un repère, à la place de la photo. */
 .oy-c-trips li .oy-noimg{display:grid;place-items:center;width:58px;height:58px;border-radius:13px;flex:none;background:var(--t-tint);color:var(--t-main)}
@@ -326,14 +337,15 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy-top{z-index:4;justify-content:flex-end}
 .oy-chrome{z-index:5}
 .oy-bars{flex:1;display:flex;gap:5px}
-.oy-bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--t-on-main) 34%,transparent);overflow:hidden}
+.oy-bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--t-on-main) 50%,transparent);overflow:hidden}
 .oy-bars b{display:block;height:100%;background:var(--t-on-main);border-radius:3px;transform:scaleX(0);transform-origin:left}
 .oy-bars i.done b,.oy-bars i.cur b{transform:scaleX(1)}
 .oy-x{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--t-scrim) 50%,transparent);color:var(--t-on-main);display:grid;place-items:center;flex:none}
 .oy-x svg{width:20px;height:20px}
-/* Sur la carte jaune : l’encre pour ce qui est fait, de la crème pour le reste (jamais un mélange pétrole-jaune, qui tourne
-   au brun-olive). Sur la feuille crème des voyages : le pétrole. */
-.oy-c-sport .oy-bars i{background:color-mix(in srgb,var(--t-cream) 55%,transparent)}
+/* Sur la carte jaune : l’encre pleine pour ce qui est fait, l’encre à 30 % pour le reste (1,7:1 sur le jaune, 3,8:1 entre
+   les deux : on voit combien de cartes il reste ; la crème n’y faisait que 1,2 à 1,3:1). Sur la feuille crème des
+   voyages : le pétrole. */
+.oy-c-sport .oy-bars i{background:color-mix(in srgb,var(--t-acc-ink) 30%,transparent)}
 .oy-c-sport .oy-bars b{background:var(--t-acc-ink)}
 .oy-c-sport .oy-x{background:color-mix(in srgb,var(--t-cream) 50%,transparent);color:var(--t-acc-ink)}
 .oy-c-trips:has(.oy-flat) .oy-bars i{background:color-mix(in srgb,var(--t-main) 22%,transparent)}
@@ -378,7 +390,7 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 /* Carte jaune : un voile plus léger quand on la quitte (0,3 : au-delà, le jaune sous le pétrole vire à l’olive) ; ses
    textes et son picto entrent en glissant, opaques tout du long (un fondu de pétrole sur le jaune passe par le kaki). */
 @keyframes oy-dim-l{from{opacity:var(--wdim,0)}to{opacity:.3}}
-@keyframes oy-slide{from{transform:translate3d(56px,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes oy-slide{from{transform:translate3d(24px,0,0)}to{transform:translate3d(0,0,0)}}
 @keyframes oy-ring-in{from{transform:scale(.86)}to{transform:scale(1)}}
 @keyframes oy-top-in{from{opacity:0}to{opacity:1}}
 /* --dur : durée du glissement, raccourcie après un geste au doigt (le temps qui reste). */
@@ -392,14 +404,17 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy-card.on::after{animation:oy-undim var(--dur,.42s) cubic-bezier(.22,.8,.3,1)}
 /* La toute première carte ne glisse pas : elle arrive avec la scène. */
 .oy-card.on.first{animation:none}
+/* Une seule barre et une seule croix à l’écran : celles de la carte qui s’en va (ou reste figée dessous) disparaissent dès
+   la première image du glissement ; celles d’une carte amenée au doigt n’apparaissent que si elle est lâchée pour de bon. */
+.oy-card.was .oy-chrome,.oy-card.oy-hold .oy-chrome,.oy-card.drag:not(.on) .oy-chrome{visibility:hidden}
 /* La barre de la carte qui arrive se remplit pendant qu’elle glisse. */
 .oy-card.on:not(.back) .oy-bars i.cur b{animation:oy-wide .4s .1s cubic-bezier(.22,.8,.3,1) both}
 /* Ouverture : le fond pétrole entre en fondu (120 ms) ; avant, l’app se voit derrière. La photo de la bannière grandit
    jusqu’à sa place sur la couverture, la feuille crème accrochée dessous (annee.js, fly) ; sans bannière visible, la photo
    apparaît en fondu et la feuille monte du bas. La barre du haut arrive ensuite. */
-.oy.opening .oy-veil{animation:oy-open .12s linear both}
+.oy.opening .oy-veil{animation:oy-open .09s linear both}
 .oy.opening .oy-stage{background:none}
-.oy.opening .oy-stage::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--t-deep);animation:oy-open .12s linear both}
+.oy.opening .oy-stage::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--t-deep);animation:oy-open .09s linear both}
 .oy.opening .oy-card.on.first{background:none;box-shadow:none}
 /* Sans envol, la feuille monte de 35 %, au rythme de la photo qui apparaît. */
 @keyframes oy-rise{from{transform:translate3d(0,35%,0)}to{transform:translate3d(0,0,0)}}
@@ -414,10 +429,15 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy.flying .oy-card.on>.oy-body::after{content:'';position:absolute;left:0;right:0;top:calc(100% - 4px);height:100vh;background:var(--t-cream)}
 .oy.flying .oy-card.on>.oy-bg::after{animation:oy-open .35s linear both}
 .oy .oy-bg img.oy-fly{position:absolute;left:0;top:0;max-width:none;max-height:none;object-fit:fill;transform:none;transform-origin:0 0;animation:none}
+/* Le texte de la bannière (« 2026 », « Voir ») part avec la photo et s’efface en 90 ms (annee.js, fly). */
+.oy .oy-ghost{position:absolute;left:0;top:0;margin:0;min-height:0;box-sizing:border-box;background:transparent;border-radius:0;transform-origin:0 0;pointer-events:none}
 /* Fermeture : vers la bannière (annee.js, shrink) ou, sans elle, un fondu court ; puis le dialogue se ferme. */
 .oy.closing{animation:oy-shut .18s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 .oy.oy-shrink{pointer-events:none}
 .oy.oy-shrink .oy-stage{border-radius:28px;overflow:hidden}
+/* Une photo encore en route quand sa carte arrive : cachée, puis en fondu de 200 ms à son arrivée (annee.js, ready). */
+.oy .oy-card img.oy-late{opacity:0}
+.oy .oy-card img.oy-lit{transition:opacity .2s linear}
 /* La dérive de la photo s’arrête où elle en est quand on quitte la carte : pas de saut pendant le fondu. */
 .oy .oy-bg img{animation:oy-drift 14s cubic-bezier(.3,0,.7,1) both paused}
 .oy .oy-card.on .oy-bg img{animation-play-state:running}
@@ -434,7 +454,7 @@ p.oy-where,p.oy-where:not(:has(img)){padding:0;background:none;border-radius:0;f
 .oy-card.on.oy-c-sport:not(.back) :is(.oy-in,.oy-medal){animation-name:oy-slide}
 .oy-card.on.oy-c-sport:not(.back) .oy-medal>i{animation-name:oy-ring-in}
 /* Amenée au doigt, la carte jaune montre déjà ses textes, décalés comme au début de leur glissement (pas de fondu). */
-.oy-card.drag.oy-c-sport:not(.back) :is(.oy-in,.oy-medal){opacity:1;transform:translate3d(56px,0,0)}
+.oy-card.drag.oy-c-sport:not(.back) :is(.oy-in,.oy-medal){opacity:1;transform:translate3d(24px,0,0)}
 /* Poulpy : opaque dès le premier quart (jamais le décor vu à travers sa tête), seulement une petite montée. */
 .oy-card.on .oy-poulpy{animation:oy-perch .5s .3s cubic-bezier(.22,.8,.3,1) both}
 /* La barre des sports pousse d’un seul trait, de gauche à droite, posée avant la légende. */
@@ -471,3 +491,7 @@ body.reduce-motion .oy-card::after{animation:none!important;transition:none!impo
   .oy-prev[aria-disabled="true"],.oy-next[aria-disabled="true"]{opacity:.3;cursor:default}
   .oy-entry{min-height:190px;padding:26px}.oy-entry-tx b{font-size:88px}
 }
+
+/* Fermeture vers la bannière : au lâcher, le contenu de la carte (textes, barre, croix) s’efface en 100 ms ; seules la
+   forme et la photo voyagent (annee.js, shrink). En dernier : ce fondu l’emporte sur les entrées des textes. */
+.oy.oy-shrink .oy-card.on .oy-body>*,.oy.oy-shrink .oy-card.on .oy-chrome{animation:oy-shut .1s linear both}
