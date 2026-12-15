@@ -173,7 +173,10 @@ export async function deciderPersonne(ctx, body, { json, HttpError, logEvent, bu
       ...(b ? [db.prepare("DELETE FROM comptes_bannis WHERE empreinte = ?1").bind(b.empreinte)] : []),
       ...(decision ? [db.prepare("DELETE FROM comptes_bannis WHERE decision_id = ?1").bind(decision)] : []),
       ...(p?.banni_le ? [
-        db.prepare("UPDATE profils_publics SET banni_le = NULL, restreint_le = NULL, relation_suspendue_le = NULL WHERE user_id = ?1").bind(d.user_id),
+        // Lève seulement ce que le bannissement a posé (même date) : une restriction ou une suspension antérieure (« mineur »)
+        // reste, jusqu'à sa propre décision.
+        db.prepare(`UPDATE profils_publics SET restreint_le = CASE WHEN restreint_le = banni_le THEN NULL ELSE restreint_le END,
+          relation_suspendue_le = CASE WHEN relation_suspendue_le = banni_le THEN NULL ELSE relation_suspendue_le END, banni_le = NULL WHERE user_id = ?1`).bind(d.user_id),
         exposePour(db, d.user_id, { type: "personne", decision: "levee_bannissement", faits, now }),
       ] : []),
       journal(decision, null),
@@ -183,17 +186,19 @@ export async function deciderPersonne(ctx, body, { json, HttpError, logEvent, bu
   }
 
   if (action === "signaleur_abusif") {
-    // Un signalement jugé infondé (désigné par son accusé s_…) est compté à son auteur ; à 3, plus de mesure automatique.
+    // Un signalement jugé infondé (désigné par son accusé s_…) est classé ; s'il est « mineur » ou « rencontre », il est
+    // compté à son auteur : à 3, plus de mesure automatique (§ 3.3). Les autres motifs sont classés sans compter.
     if (typeof cible !== "string" || !S_RE.test(cible)) throw new HttpError(400, "champ_invalide");
     const s = await db.prepare(`SELECT user_id, cible_type, cible_id, motif FROM signalements_suivi WHERE id = ?1 AND cible_type IN (${IN_PERSONNE})`).bind(cible).first();
     if (!s) throw new HttpError(404, "introuvable");
+    const compte = MOTIFS_URGENTS.includes(s.motif);
     const p = await db.prepare("SELECT signalements_infondes FROM profils_publics WHERE user_id = ?1").bind(s.user_id).first();
     const n = (p?.signalements_infondes ?? 0) + 1;
     await db.batch([
-      db.prepare("UPDATE profils_publics SET signalements_infondes = signalements_infondes + 1 WHERE user_id = ?1").bind(s.user_id),
+      ...(compte ? [db.prepare("UPDATE profils_publics SET signalements_infondes = signalements_infondes + 1 WHERE user_id = ?1").bind(s.user_id)] : []),
       db.prepare("UPDATE signalements_contenus SET ouvert = 0 WHERE cible_type = ?1 AND cible_id = ?2 AND auteur = ?3").bind(s.cible_type, s.cible_id, s.user_id),
       db.prepare("UPDATE signalements_suivi SET decision = 'maintenu', decide_le = ?2 WHERE id = ?1 AND decision IS NULL").bind(cible, now),
-      ...(p && n === 3 ? [exposePour(db, s.user_id, { type: "personne", decision: "signaleur_abusif", motif: s.motif, regle: "signaleur_abusif", faits, now })] : []),
+      ...(compte && p && n === 3 ? [exposePour(db, s.user_id, { type: "personne", decision: "signaleur_abusif", motif: s.motif, regle: "signaleur_abusif", faits, now })] : []),
       journal(null, s.motif),
     ]);
     return ok();

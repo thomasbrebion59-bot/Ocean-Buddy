@@ -81,7 +81,8 @@ test('répondre : seulement celui qui y était (retour visible sur ce spot dans 
   assert.equal(qq.auteur.pseudo, null); assert.match(qq.auteur.h, /^[0-9a-f]{20}$/);
   assert.deepEqual(Object.keys(qq.reponses[0]).sort(), ['auteur', 'date', 'id', 'mercis', 'mienne', 'monMerci', 'texte']);
   assert.deepEqual(qq.reponses[0].auteur, { h: qq.reponses[0].auteur.h, pseudo: 'Tom_kite', yEtait: true, verifie: false });
-  assert.match(qq.reponses[0].date, /^\d{4}-\d{2}-\d{2}$/);
+  // Réponse signée : date au mois (GENS-CONTRAT.md G4), jamais au jour avec un pseudo.
+  assert.match(qq.reponses[0].date, /^\d{4}-\d{2}$/);
   const brut = JSON.stringify(r.data);
   for (const e of ['lea@example.com', 'tom@example.com']) { assert.ok(!brut.includes(e)); assert.ok(!brut.includes(await subDe(e))); }
   assert.ok(!brut.includes('user_id') && !brut.includes('r_'), 'ni compte ni retour');

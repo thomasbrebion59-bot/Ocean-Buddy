@@ -590,7 +590,7 @@ const COMMUNAUTE = {
   file: fileCommunaute,
   decider: (ctx, body) => deciderCommunaute(ctx, body, { json, HttpError, logEvent, bucket }),
   recalculerGardien: async (db, spot, now) => { if (await tablesCommunaute(db)) await recalculerGardien(db, spot, now); },
-  gardienDe: async (db, spot) => ((await tablesCommunaute(db)) ? gardienDe(db, spot) : undefined),
+  gardienDe: async (db, spot, cacher) => ((await tablesCommunaute(db)) ? gardienDe(db, spot, cacher) : undefined),
   gardienSpots,
   mercisPepitesRecus,
   tribusOuvertes: (env) => configCommunaute(env).tribus,

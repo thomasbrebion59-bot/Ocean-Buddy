@@ -112,14 +112,21 @@ async function colContestation(db) {
   const t = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'decisions_motifs'").first();
   return /conteste_le/.test(t?.sql ?? "");
 }
+/**
+ * Contestation à réexaminer : aucune décision n'a suivi sur la même cible (§ 3.5 : « la nouvelle décision écrit un nouvel
+ * exposé »). Une personne : toute décision qui la vise ensuite ; un contenu : une décision sur ce même contenu. Lue par
+ * l'index decisions_motifs_membre (user_id, cree_le).
+ */
+const SQL_A_CONTESTER = `d.conteste_le IS NOT NULL AND NOT EXISTS (SELECT 1 FROM decisions_motifs n WHERE n.user_id = d.user_id AND n.id <> d.id
+  AND n.cree_le >= d.conteste_le AND n.cible_type = d.cible_type AND (d.cible_type = 'personne' OR n.cible_id IS d.cible_id))`;
 async function aContester(db) {
   if (!(await colContestation(db))) return 0;
-  return (await db.prepare("SELECT COUNT(*) AS n FROM decisions_motifs WHERE conteste_le IS NOT NULL").first())?.n ?? 0;
+  return (await db.prepare(`SELECT COUNT(*) AS n FROM decisions_motifs d WHERE ${SQL_A_CONTESTER}`).first())?.n ?? 0;
 }
 async function fileContestations(db) {
   if (!(await colContestation(db))) return [];
   const { results } = await db.prepare(
-    "SELECT id, cible_type, cible_id, spot_id, decision, motif, contestation, conteste_le, cree_le FROM decisions_motifs WHERE conteste_le IS NOT NULL ORDER BY conteste_le LIMIT 50",
+    `SELECT id, cible_type, cible_id, spot_id, decision, motif, contestation, conteste_le, cree_le FROM decisions_motifs d WHERE ${SQL_A_CONTESTER} ORDER BY conteste_le LIMIT 50`,
   ).all();
   return results.map((x) => ({ decision: x.id, code: x.decision, cibleType: x.cible_type, cible: x.cible_id, spot: x.spot_id, motif: x.motif,
     texte: x.contestation, contesteLe: x.conteste_le, creeLe: x.cree_le }));

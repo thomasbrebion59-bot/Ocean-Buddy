@@ -323,13 +323,17 @@ const TYPES_FR = { retour: "récit", question: "question", reponse: "réponse", 
 // Personne visée (GENS-CONTRAT.md § 3.3) : son empreinte « u_ » reste au serveur ; rendue, elle relierait deux pseudos de la même
 // personne pour qui l'a signalée.
 const CIBLES_PERSONNE = ["personne", "depart", "demande"];
+/** Cible rendue (accusé, décisions, export) : jamais l'identifiant d'une personne, d'un départ ou d'une demande. */
+const cibleRendue = (type, id, extra = {}) => (CIBLES_PERSONNE.includes(type) ? { type, ...extra } : { type, id, ...extra });
+// § 3.3 : les secours du pays, jamais « le 112 » seul (ce n'est pas le numéro officiel partout, au Maroc par exemple).
+const SECOURS ="En danger, appelle tout de suite les secours du pays (numéros dans l’app, bouton Urgence). Ocean Buddy n’est pas un service d’urgence.";
 function accuse(row) {
   const personne = CIBLES_PERSONNE.includes(row.cible_type);
   return {
-    id: row.id, cible: personne ? { type: row.cible_type } : { type: row.cible_type, id: row.cible_id }, motif: row.motif, recuLe: new Date(row.recu_le).toISOString(),
+    id: row.id, cible: cibleRendue(row.cible_type, row.cible_id), motif: row.motif, recuLe: new Date(row.recu_le).toISOString(),
     etat: row.decision ? "decide" : "en_examen",
     texte: personne
-      ? "Nous avons bien reçu ton signalement de cette personne. Thomas l’examine avec soin, de façon objective et sans tarder. Tu verras sa décision et comment la contester dans « Mes signalements ». En danger, appelle tout de suite le 112 (ou le numéro d’urgence du pays) : Ocean Buddy n’est pas un service d’urgence."
+      ? `Nous avons bien reçu ton signalement de cette personne. Thomas l’examine avec soin, de façon objective et sans tarder. Tu verras sa décision et comment la contester dans « Mes signalements ». ${SECOURS}`
       : `Nous avons bien reçu ton signalement de ce contenu (${TYPES_FR[row.cible_type] ?? row.cible_type}). Thomas l’examine avec soin, de façon objective et sans tarder. Tu verras sa décision et comment la contester dans « Mes signalements ».`,
   };
 }
@@ -387,7 +391,7 @@ export function routesMotifs(t) {
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM decisions_motifs WHERE user_id = ?1 AND lu_le IS NULL").bind(u.sub).first();
     return json(200, {
       decisions: results.map((r) => ({
-        id: r.id, cible: { type: r.cible_type, id: r.cible_id, spot: r.spot_id }, decision: r.decision, motif: r.motif, automatique: r.automatique,
+        id: r.id, cible: cibleRendue(r.cible_type, r.cible_id, { spot: r.spot_id }), decision: r.decision, motif: r.motif, automatique: r.automatique,
         expose: lireJson(r.expose), creeLe: iso(r.cree_le), lu: r.lu_le !== null,
         // Contestation par la route (migration 0009) : date seulement, le texte reste dans l'export.
         ...(r.conteste_le !== undefined ? { contesteLe: iso(r.conteste_le) } : {}),
@@ -475,9 +479,9 @@ export async function exportMotifs(db, sub) {
   const { results: d } = await db.prepare("SELECT * FROM decisions_motifs WHERE user_id = ?1 ORDER BY cree_le").bind(sub).all();
   const { results: s } = await db.prepare("SELECT * FROM signalements_suivi WHERE user_id = ?1 ORDER BY recu_le").bind(sub).all();
   return {
-    decisions: d.map((r) => ({ id: r.id, cible: { type: r.cible_type, id: r.cible_id, spot: r.spot_id }, decision: r.decision, motif: r.motif,
+    decisions: d.map((r) => ({ id: r.id, cible: cibleRendue(r.cible_type, r.cible_id, { spot: r.spot_id }), decision: r.decision, motif: r.motif,
       automatique: r.automatique, expose: lireJson(r.expose), le: iso(r.cree_le), lu: iso(r.lu_le) })),
-    signalementsSuivis: s.map((r) => ({ id: r.id, cible: { type: r.cible_type, id: r.cible_id }, motif: r.motif, recuLe: iso(r.recu_le),
+    signalementsSuivis: s.map((r) => ({ id: r.id, cible: cibleRendue(r.cible_type, r.cible_id), motif: r.motif, recuLe: iso(r.recu_le),
       decision: r.decision, expose: r.expose ? lireJson(r.expose) : null, decideLe: iso(r.decide_le) })),
   };
 }

@@ -16,7 +16,7 @@
 //     l'auteur seul décide, à la main ; aucun déblocage automatique ;
 //   - jamais dans le connecteur MCP, une notification, un classement, une recherche ni un export public.
 
-import { spotConnu, PHOTO_MAX_OCTETS, effacerPhotosR2, lireOctetsBornes } from "./retours.js";
+import { spotConnu, PHOTO_MAX_OCTETS, effacerPhotosR2, lireOctetsBornes, cacherBloques } from "./retours.js";
 import { filtrerConseil } from "./retours-filtre.js";
 import { tablesGens, sqlMajeur } from "./age.js";
 import { ACTIVITES, NIVEAUX } from "./retours-synthese.js";
@@ -97,21 +97,23 @@ export async function recalculerGardien(db, spot, now) {
 }
 
 /** Gardien affiché : { pseudo, mercis } ou null. */
-export async function gardienDe(db, spot) {
-  const g = await db.prepare(`SELECT p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id WHERE g.spot_id = ?1 AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`)
+export async function gardienDe(db, spot, cacher = null) {
+  const g = await db.prepare(`SELECT g.user_id, p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id WHERE g.spot_id = ?1 AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`)
     .bind(spot).first();
-  return g ? { pseudo: g.pseudo, mercis: g.mercis } : null;
+  // Blocage réciproque (GENS-CONTRAT.md § 3.2) : le pseudo du Gardien n'est pas montré entre deux personnes qui se bloquent.
+  if (!g || (cacher && (await cacher(g.user_id)))) return null;
+  return { pseudo: g.pseudo, mercis: g.mercis };
 }
 
 /** Gardiens de plusieurs spots : { spot: { pseudo, mercis } }, seulement ceux qui ont un titre. */
-export async function gardiensDe(db, spots) {
+export async function gardiensDe(db, spots, cacher = null) {
   if (!spots.length) return {};
   const { results } = await db.prepare(
-    `SELECT g.spot_id, p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id
+    `SELECT g.spot_id, g.user_id, p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id
      WHERE g.spot_id IN (${marques(spots.length)}) AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`,
   ).bind(...spots).all();
   const out = {};
-  for (const r of results) out[r.spot_id] = { pseudo: r.pseudo, mercis: r.mercis };
+  for (const r of results) if (!cacher || !(await cacher(r.user_id))) out[r.spot_id] = { pseudo: r.pseudo, mercis: r.mercis };
   return out;
 }
 
@@ -268,7 +270,8 @@ export function routesPepites(t) {
        WHERE g.spot_id IN (${marques(n)}) AND g.type = 'pepite' AND ${filtreVisible(null)}
        ORDER BY mercis DESC, g.cree_le DESC LIMIT ${SPOTS_MAX * PAR_SPOT_MAX * 2}`,
     ).bind(...lus, ...(sub ? [sub] : [])).all();
-    const rows = await o.filtrerMasques(ctx, results, await o.masquesDe(ctx, u));
+    const masques = await o.masquesDe(ctx, u);
+    const rows = await o.filtrerMasques(ctx, results, masques);
     const photos = await premierePhoto(db, rows.map((r) => r.id));
     const parSpot = new Map(), pepites = [];
     for (const r of rows) {
@@ -282,7 +285,7 @@ export function routesPepites(t) {
         auteur: { h: await o.empreinte(ctx, r.user_id, r.id, s), pseudo: s ? r.pseudo : null, verifie: s && r.verifie === 1 },
         mercis: r.mercis, monMerci: r.mon_merci === 1, mienne: !!sub && r.user_id === sub });
     }
-    return json(200, { spots: ids, ouvert: true, pepites, gardiens: await gardiensDe(db, lus) }, { "cache-control": cache });
+    return json(200, { spots: ids, ouvert: true, pepites, gardiens: await gardiensDe(db, lus, cacherBloques(masques, (x) => o.hmac(ctx, `bloc|${x}`))) }, { "cache-control": cache });
   }
 
   async function lire(ctx) {
@@ -311,7 +314,8 @@ export function routesPepites(t) {
        FROM pepites g LEFT JOIN profils_publics p ON p.user_id = g.user_id
        WHERE g.spot_id = ?1 AND ${filtreVisible(sub ? "?2" : null)} ORDER BY mercis DESC, g.cree_le DESC LIMIT 100`,
     ).bind(...(sub ? [spot, sub] : [spot])).all();
-    const rows = await o.filtrerMasques(ctx, results, await o.masquesDe(ctx, u));
+    const masques = await o.masquesDe(ctx, u);
+    const rows = await o.filtrerMasques(ctx, results, masques);
     const photos = await premierePhoto(db, rows.map((r) => r.id));
     let lp = null, nRetours = 0;
     if (u && rows.some((r) => r.type === "secret" && r.user_id !== sub)) {
@@ -336,7 +340,7 @@ export function routesPepites(t) {
           tribu: r.visibilite === "tribu" && !mienne, mienne, acces, peutDemander: d.peut, pourquoi: d.pourquoi });
       }
     }
-    return json(200, { spot, ouvert: true, pepites, secrets, gardien: await gardienDe(db, spot) }, { "cache-control": cache });
+    return json(200, { spot, ouvert: true, pepites, secrets, gardien: await gardienDe(db, spot, cacherBloques(masques, (x) => o.hmac(ctx, `bloc|${x}`))) }, { "cache-control": cache });
   }
 
   /**

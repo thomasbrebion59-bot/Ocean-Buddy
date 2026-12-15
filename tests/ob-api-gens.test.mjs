@@ -494,6 +494,8 @@ const CONTACT = 'oceanbuddy.contact@gmail.com';
 const CLES_G9 = ['genre', 'sexe', 'age', 'photo', 'avatar', 'distance', 'disponible', 'dispo', 'maintenant', 'enligne'];
 const signalerP = (d, corps) => d.call('POST', '/api/v1/personnes/signaler', corps);
 const ILLEGAL = { motif: 'illegal', explication: 'Cette personne publie des menaces de violence envers un autre membre.', bonneFoi: true };
+const SECOURS = 'En danger, appelle tout de suite les secours du pays (numéros dans l’app, bouton Urgence). Ocean Buddy n’est pas un service d’urgence.';
+const U_EMPREINTE = /u_[0-9a-f]{20}/;
 const moderation = async (owner) => (await owner.call('GET', '/api/v1/moderation')).data;
 const nuit = (w, env) => w.scheduled({ cron: '17 3 * * *' }, env);
 const profilDe = (env, email) => subDe(email).then((sub) => env.DB.raw.prepare('SELECT * FROM profils_publics WHERE user_id = ?').get(sub));
@@ -634,7 +636,9 @@ test('§ 9 test 10 : signaler une personne — accusé, cible stable, mesures de
   assert.equal(r1.status, 202);
   assert.match(r1.data.accuse.id, /^s_/);
   assert.deepEqual([r1.data.ok, r1.data.delaiTraitement, r1.data.accuse.cible], [true, '48 h', { type: 'personne' }], 'l’empreinte u_ n’est jamais rendue');
-  assert.match(r1.data.accuse.texte, /112/);
+  // § 3.3 : les secours du pays, jamais « le 112 » seul (ce n'est pas le numéro officiel partout).
+  assert.ok(r1.data.accuse.texte.includes(SECOURS), r1.data.accuse.texte);
+  assert.doesNotMatch(r1.data.accuse.texte, /112/);
   assert.equal((await lea.call('PUT', '/api/v1/profil/moi', { pseudo: 'Lea_vague' })).status, 200);
   assert.equal((await signalerP(fiables[1], { pseudo: 'Lea_vague', motif: 'insulte' })).status, 202);
   const cibles = env.DB.raw.prepare("SELECT DISTINCT cible_id FROM signalements_contenus WHERE cible_type = 'personne'").all().map((x) => x.cible_id);
@@ -682,8 +686,14 @@ test('§ 9 test 11 : POST /decisions/contester — une fois, dans les 6 mois, pu
   const file = await moderation(owner);
   assert.deepEqual(file.contestations.map((x) => [x.decision, x.code, x.texte]), [[d.id, 'suspension_relation', TEXTE]]);
   assert.ok(!JSON.stringify(file.contestations).includes(await subDe('lea@example.com')));
-  // Plus de 6 mois après la décision : 409.
+  // La nouvelle décision du fondateur sur cette personne clôt la contestation : elle sort de la file et du compte « à modérer ».
+  c.t += 60_000;
+  await owner.login(owner.email);
   assert.equal((await decider(owner, 'retablir_relation', 'Lea_surf')).status, 200);
+  const apres = await moderation(owner);
+  assert.deepEqual(apres.contestations, []);
+  assert.equal(apres.aModerer, file.aModerer - 1);
+  // Plus de 6 mois après la décision : 409.
   const d2 = (await lea.call('GET', '/api/v1/decisions')).data.decisions.find((x) => x.decision === 'retablissement_relation');
   env.DB.raw.prepare('UPDATE decisions_motifs SET cree_le = ? WHERE id = ?').run(c.t - 7 * 30 * DAY, d2.id);
   assert.deepEqual((await contester(lea, { id: d2.id, texte: TEXTE })).data, { error: 'recours_clos' });
@@ -694,7 +704,10 @@ test('§ 9 test 12 : export et suppression — clés du contrat, jamais ce qui v
   const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com');
   assert.equal((await signalerP(tom, { pseudo: 'Lea_surf', motif: 'harcelement', precision: 'Messages insistants.' })).status, 202);
   assert.equal((await tom.call('POST', '/api/v1/blocages', { pseudo: 'Lea_surf' })).status, 200);
-  assert.equal((await decider(owner, 'suspendre_relation', 'Lea_surf', { motif: 'harcelement', faits: 'Messages insistants signalés.' })).status, 200);
+  // Décision prise sur le dossier (u_…) : l'empreinte reste au serveur, ni la personne visée ni le signaleur ne la lisent.
+  const dossierLea = env.DB.raw.prepare("SELECT cible_id FROM signalements_contenus WHERE cible_type = 'personne'").get().cible_id;
+  assert.equal((await decider(owner, 'suspendre_relation', dossierLea, { motif: 'harcelement', faits: 'Messages insistants signalés.' })).status, 200);
+  assert.doesNotMatch(JSON.stringify((await lea.call('GET', '/api/v1/decisions')).data), U_EMPREINTE);
   const dec = (await lea.call('GET', '/api/v1/decisions')).data.decisions[0];
   assert.equal((await lea.call('POST', '/api/v1/decisions/contester', { id: dec.id, texte: 'Ce n’est pas moi qui ai écrit ces messages.' })).status, 200);
   const deLea = (await lea.call('GET', '/api/v1/account/export')).data.communaute;
@@ -708,6 +721,8 @@ test('§ 9 test 12 : export et suppression — clés du contrat, jamais ce qui v
   assert.deepEqual(deTom.communaute.signalementsFaits.map((x) => [x.cible.type, x.motif, x.precision]), [['personne', 'harcelement', 'Messages insistants.']]);
   assert.equal(deTom.communaute.blocagesFaits.length, 1);
   assert.ok(!JSON.stringify(deTom).includes('Lea_surf'), 'ni le pseudo vu ni la personne visée');
+  assert.doesNotMatch(JSON.stringify(deTom), U_EMPREINTE, 'ni l’empreinte de la personne signalée (elle relierait deux pseudos)');
+  assert.doesNotMatch(JSON.stringify((await tom.call('GET', '/api/v1/signalements')).data), U_EMPREINTE);
   // Suppression d'un compte signalé : différée jusqu'à la fin du scellé (12 mois après le dernier signalement).
   await lea.login(lea.email); // connexion récente exigée
   const sup = await lea.call('DELETE', '/api/v1/account');
@@ -758,6 +773,9 @@ test('§ 9 test 16 : bannis — exposé, écritures refusées, empreinte de la b
   // Boîte Gmail de test : l'adresse de contact elle-même (aucune autre adresse réelle dans les tests).
   const b1 = await membre(w, env, CONTACT, { pseudo: 'Banni_essai' }), b2 = await membre(w, env, 'b2@example.com', { pseudo: 'Banni_deux' });
   for (const p of ['Banni_essai', 'Banni_deux']) assert.equal((await signalerP(tom, { pseudo: p, motif: 'harcelement' })).status, 202);
+  // Un contenu et un retour de Tom, que la boîte bannie tentera de signaler plus bas.
+  const apportTom = await publie(owner, (await cree(tom, BON_PLAN)).id);
+  const retourTom = await retour(tom, SPOT, '2026-12-07');
   const cibleDe = async (email) => env.DB.raw.prepare("SELECT cible_id FROM signalements_contenus WHERE cible_type = 'personne' AND vise_user_id = ?").get(await subDe(email)).cible_id;
   assert.deepEqual((await decider(owner, 'bannir', await cibleDe(CONTACT), { motif: 'harcelement' })).data, { error: 'faits_requis' });
   for (const e of [CONTACT, 'b2@example.com'])
@@ -780,8 +798,12 @@ test('§ 9 test 16 : bannis — exposé, écritures refusées, empreinte de la b
     assert.equal((await d.login(e)).status, 200, 'se connecter reste possible');
     assert.deepEqual((await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, age18: true })).data, { error: 'compte_banni' }, e);
     assert.deepEqual((await signalerP(d, { pseudo: 'Tom_kite', motif: 'harcelement' })).data, { error: 'compte_banni' }, e);
+    // Signaler un contenu connecté passe aussi par ensureAccount : refusé, et rien n'est compté dans les signalements qui masquent.
+    assert.deepEqual((await d.call('POST', '/api/v1/apports/signaler', { apport: apportTom, motif: 'faux' })).data, { error: 'compte_banni' }, e);
+    assert.deepEqual((await d.call('POST', '/api/v1/retours/signaler', { retour: retourTom, motif: 'faux' })).data, { error: 'compte_banni' }, e);
     assert.equal(compter(env, 'accounts', 'user_id = ?', await subDe(e.toLowerCase())), 0, e);
   }
+  assert.equal(compter(env, 'signalements_contenus', "cible_type = 'apport'") + compter(env, 'retour_signalements'), 0);
   await membre(w, env, 'autre@example.com'); // un autre e-mail passe
   // Ni user_id ni e-mail en clair dans comptes_bannis.
   assert.deepEqual(env.DB.raw.prepare('PRAGMA table_info(comptes_bannis)').all().map((x) => x.name), ['empreinte', 'decision_id', 'cree_le', 'expire_le']);
@@ -867,4 +889,110 @@ test('§ 9 test 25 : libellé large des zones — le script échoue sur un nom d
   assert.equal(etat.lieux.zones.find((z) => z.id === 'fr-landes-hossegor').nomLarge, 'Sud des Landes');
   assert.equal(etat.lieux.zones.filter((z) => z.nomLarge).length, Object.keys(ZONES_LARGES).length);
   assert.ok(!('nomLarge' in etat.lieux.zones.find((z) => z.id === 'bz-belize-blue-hole')), 'sans libellé juste : pas de nomLarge');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Relecture indépendante du lot (a) : chaque défaut retenu a son test, qui échouait avant la correction.
+
+test('relecture : lever_bannissement ne lève que le bannissement, pas une suspension « mineur » ni une restriction antérieures', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), max = await membre(w, env, 'max@example.com', { pseudo: 'Max_vague' });
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' });
+  // Avant le bannissement : Max a déjà une mise en relation suspendue (« mineur ») et un compte restreint.
+  assert.equal((await decider(owner, 'suspendre_relation', 'Max_vague', { motif: 'mineur', faits: 'Semble avoir quinze ans d’après ses récits.' })).status, 200);
+  env.DB.raw.prepare('UPDATE profils_publics SET restreint_le = ? WHERE user_id = ?').run(c.t - DAY, await subDe('max@example.com'));
+  const avant = await profilDe(env, 'max@example.com');
+  c.t += 60_000;
+  await owner.login(owner.email);
+  const BAN = { motif: 'harcelement', faits: 'Menaces répétées envers plusieurs membres.' };
+  for (const p of ['Max_vague', 'Lea_surf']) assert.equal((await decider(owner, 'bannir', p, BAN)).status, 200);
+  for (const [d, email] of [[max, 'max@example.com'], [lea, 'lea@example.com']]) {
+    const dec = (await d.call('GET', '/api/v1/decisions')).data.decisions.find((x) => x.decision === 'bannissement');
+    assert.equal((await decider(owner, 'lever_bannissement', undefined, { decision: dec.id })).status, 200, email);
+  }
+  const m = await profilDe(env, 'max@example.com');
+  assert.deepEqual([m.banni_le, m.relation_suspendue_le, m.restreint_le], [null, avant.relation_suspendue_le, avant.restreint_le]);
+  // Sans mesure antérieure : tout ce que le bannissement avait posé est levé.
+  const l = await profilDe(env, 'lea@example.com');
+  assert.deepEqual([l.banni_le, l.relation_suspendue_le, l.restreint_le], [null, null, null]);
+});
+
+test('relecture : G4 — un retour signé n’est jamais rendu dans les 24 h ; le curseur daté « AAAA-MM-JJ.r_… » est refusé', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
+  const anon = device(w, env, { ip: '203.0.113.81' });
+  const signe = await retour(lea, SPOT, '2026-12-08', { signe: true, moment: 'matin' });
+  const anonyme = await retour(tom, SPOT, '2026-12-08', { moment: 'soir' });
+  const vu = (await anon.call('GET', `/api/v1/retours?spot=${SPOT}`)).data;
+  // « Publié depuis moins de 24 h » daterait la séance au jour : le retour signé reste dans « recents », au mois.
+  assert.deepEqual(vu.recents24h.map((x) => x.id), [anonyme]);
+  assert.ok(vu.recents24h.every((x) => x.auteur.pseudo === null));
+  assert.deepEqual(vu.recents.filter((x) => x.id === signe).map((x) => [x.auteur.pseudo, x.date]), [['Lea_surf', '2026-12']]);
+  // L'ancienne forme datée du curseur permettait de retrouver le jour d'un retour signé en balayant les jours.
+  for (const apres of [`2026-12-08.${signe}`, `2026-12-09.${nid('r')}`]) assert.equal((await anon.call('GET', `/api/v1/retours?spot=${SPOT}&apres=${apres}`)).status, 400, apres);
+  assert.equal((await anon.call('GET', `/api/v1/retours?spot=${SPOT}&apres=${anonyme}`)).status, 200);
+});
+
+test('relecture : l’empreinte d’un banni est écrite avant le contrôle des règles, et par PUT /profil/moi', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER);
+  const b1 = await membre(w, env, 'b1@example.com', { pseudo: 'Banni_un' }), b2 = await membre(w, env, 'b2@example.com', { pseudo: 'Banni_deux' });
+  const BAN = { motif: 'harcelement', faits: 'Menaces répétées envers plusieurs membres.' };
+  for (const p of ['Banni_un', 'Banni_deux']) assert.equal((await decider(owner, 'bannir', p, BAN)).status, 200);
+  // Nouvelles règles (2027-01) : tous les profils doivent les accepter ; un banni qui ne l'a pas fait est quand même marqué.
+  env.RETOURS_REGLES_VERSION = '2027-01';
+  assert.deepEqual((await poster(b1, BON_PLAN)).data, { error: 'regles_requises' });
+  assert.equal(compter(env, 'comptes_bannis'), 1);
+  await b2.call('PUT', '/api/v1/profil/moi', { regles: '2027-01', age18: true });
+  assert.equal(compter(env, 'comptes_bannis'), 2);
+});
+
+test('relecture : G5 — le Gardien du spot n’est pas montré entre deux personnes qui se bloquent', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
+  const ana = await membre(w, env, 'ana@example.com', { pseudo: 'Ana_ride' });
+  const anon = device(w, env, { ip: '203.0.113.82' });
+  const r = await retour(lea, SPOT, '2026-12-07', { signe: true });
+  for (let i = 0; i < 5; i++) assert.equal((await (await membre(w, env, `merci${i}@example.com`)).call('POST', '/api/v1/retours/merci', { retour: r })).status, 200);
+  const gardien = async (d) => (await d.call('GET', `/api/v1/retours?spot=${SPOT}`)).data.synthese?.gardien?.pseudo ?? null;
+  assert.deepEqual([await gardien(anon), await gardien(tom)], ['Lea_surf', 'Lea_surf']);
+  // Léa bloque Tom : Tom ne lit plus son pseudo de Gardienne ; Ana bloque Léa : Ana non plus. Sans compte : public.
+  assert.equal((await lea.call('POST', '/api/v1/blocages', { pseudo: 'Tom_kite' })).status, 200);
+  assert.equal((await ana.call('POST', '/api/v1/blocages', { pseudo: 'Lea_surf' })).status, 200);
+  assert.deepEqual([await gardien(tom), await gardien(ana), await gardien(lea), await gardien(anon)], [null, null, 'Lea_surf', 'Lea_surf']);
+});
+
+test('relecture : questions gelées — pseudo seulement à 18 ans confirmés, date au mois quand le pseudo est rendu', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), anon = device(w, env, { ip: '203.0.113.83' });
+  const jeune = await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: null });
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
+  const poser = async (d, spot, texte) => (await d.call('POST', '/api/v1/questions', { id: nid('q'), spot, texte, signe: true })).data.id;
+  const qj = await poser(jeune, SPOT, 'Le parking est-il payant en juillet ?');
+  const ql = await poser(lea, SPOT2, 'Des douches sur place en hiver ?');
+  for (const q of [qj, ql]) assert.equal((await decider(owner, 'publier_question', q)).status, 200);
+  await retour(tom, SPOT2);
+  const a = await tom.call('POST', '/api/v1/questions/repondre', { id: nid('a'), question: ql, texte: 'Oui, deux douches froides près du parking.', signe: true });
+  assert.equal(a.status, 201, JSON.stringify(a.data));
+  assert.equal((await decider(owner, 'publier_reponse', a.data.id)).status, 200);
+  const lire = async (spot) => (await anon.call('GET', `/api/v1/questions?spot=${spot}`)).data.questions[0];
+  const deJeune = await lire(SPOT);
+  assert.deepEqual([deJeune.auteur.pseudo, deJeune.date], [null, '2026-12-08'], 'moins de 18 ans confirmés : jamais signé');
+  const deLea = await lire(SPOT2);
+  assert.deepEqual([deLea.auteur.pseudo, deLea.date], ['Lea_surf', '2026-12']);
+  assert.deepEqual([deLea.reponses[0].auteur.pseudo, deLea.reponses[0].date], ['Tom_kite', '2026-12']);
+});
+
+test('relecture : signaleur_abusif ne compte que les signalements « mineur » et « rencontre » jugés infondés (§ 3.3)', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), tom = await membre(w, env, 'tom@example.com');
+  await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }); await membre(w, env, 'max@example.com', { pseudo: 'Max_vague' });
+  const infondes = async () => (await profilDe(env, 'tom@example.com')).signalements_infondes;
+  const s1 = (await signalerP(tom, { pseudo: 'Lea_surf', motif: 'harcelement' })).data.accuse.id;
+  assert.equal((await decider(owner, 'signaleur_abusif', s1)).status, 200);
+  assert.equal(await infondes(), 0, 'un autre motif jugé infondé est classé sans compter');
+  const s2 = (await signalerP(tom, { pseudo: 'Max_vague', motif: 'mineur' })).data.accuse.id;
+  assert.equal((await decider(owner, 'signaleur_abusif', s2)).status, 200);
+  assert.equal(await infondes(), 1);
+  assert.equal(compter(env, 'signalements_contenus', "cible_type = 'personne' AND ouvert = 1"), 0, 'les deux sont classés');
 });

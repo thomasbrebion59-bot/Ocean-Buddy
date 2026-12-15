@@ -121,8 +121,14 @@ export async function blocagesDe(db, sub, moi) {
   return masques;
 }
 /**
+ * « Cette personne et le lecteur se bloquent-ils ? » (dans un sens ou dans l'autre), à partir des masques de blocagesDe ;
+ * cleBloc(sub) donne la clé « bloc|sub ». null sans lecteur. Sert au pseudo du Gardien du spot (pepites.js, gardienDe).
+ */
+export const cacherBloques = (masques, cleBloc) => (masques ? async (sub) => masques.bloqueurs.has(sub) || masques.has(await cleBloc(sub)) : null);
+/**
  * Contenu traité comme signé (clé de masque « bloc|sub ») : exactement quand le pseudo est rendu (age.js, signeRendu). Les
- * services gelés (questions, pépites : GENS-CONTRAT.md § 2.1) ne lisent pas la colonne `majeur` : règle d'avant pour eux.
+ * pépites (gelées, GENS-CONTRAT.md § 2.1) ne lisent pas la colonne `majeur` : règle d'avant pour elles ; les questions gelées
+ * la lisent (pseudo seulement à 18 ans confirmés).
  */
 export const cleSigne = (r) => (r.majeur === undefined ? r.signe === 1 && !!r.pseudo : signeRendu(r));
 
@@ -334,12 +340,10 @@ export function routesRetours(t) {
     const apres = ctx.url.searchParams.get("apres");
     let curseur = null;
     if (apres) {
-      // Curseur = id du dernier retour lu (sa date au jour n'est jamais rendue avec un pseudo, G4) ; l'ancienne forme
-      // « date.id » reste lue.
-      const m = /^(\d{4}-\d{2}-\d{2})\.(r_[a-z0-9]{16,32})$/.exec(apres);
-      if (m) curseur = { date: m[1], id: m[2] };
-      else if (RETOUR_ID_RE.test(apres)) curseur = { id: apres };
-      else throw new HttpError(400, "champ_invalide");
+      // Curseur = id du dernier retour lu, seulement : l'ancienne forme « date.id » permettait, en balayant les jours, de
+      // retrouver le jour d'un retour signé (G4). Elle est refusée.
+      if (!RETOUR_ID_RE.test(apres)) throw new HttpError(400, "champ_invalide");
+      curseur = { id: apres };
     }
     const n = entier(ctx.url.searchParams.get("n"), PAGE_DEFAUT, 1, PAGE_MAX);
     const cfg = configRetours(ctx.env);
@@ -356,10 +360,7 @@ export function routesRetours(t) {
     const args = [spot, jour(now - DUREE_PUBLIQUE_MS)];
     let where = "r.spot_id = ?1 AND r.etat = 'visible' AND r.date_session >= ?2";
     if (NIVEAUX.includes(niveau)) { args.push(niveau); where += ` AND r.niveau = ?${args.length}`; }
-    if (curseur?.date) {
-      args.push(curseur.date, curseur.id);
-      where += ` AND (r.date_session < ?${args.length - 1} OR (r.date_session = ?${args.length - 1} AND r.id < ?${args.length}))`;
-    } else if (curseur) {
+    if (curseur) {
       // Le curseur doit être un retour VISIBLE de CE spot : sinon il situerait dans le temps un retour caché.
       args.push(curseur.id);
       where += ` AND (r.date_session, r.id) < (SELECT date_session, id FROM retours WHERE id = ?${args.length} AND spot_id = ?1 AND etat = 'visible')`;
@@ -372,13 +373,15 @@ export function routesRetours(t) {
     const masques = await masquesDe(ctx);
     let recents24h = [];
     if (!curseur) {
+      // G4 : « publié depuis moins de 24 h » daterait la séance au jour. Un retour rendu signé n'y figure donc jamais (même
+      // sans pseudo, son id le relierait à « recents ») : il reste dans « recents », daté au mois.
       const r24 = await db.prepare(`${selectPublic(gens)} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2 ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
-      recents24h = await publics(ctx, await filtrerMasques(ctx, r24.results, masques));
+      recents24h = await publics(ctx, await filtrerMasques(ctx, r24.results.filter((r) => !signeRendu(r)), masques));
     }
     return json(200, {
       spot,
       ouvert: true,
-      synthese: await avecGardien(db, spot, await synthese(ctx, spot)),
+      synthese: await avecGardien(db, spot, await synthese(ctx, spot), cacherBloques(masques, (x) => hmac(ctx, `bloc|${x}`))),
       recents24h,
       recents: await publics(ctx, await filtrerMasques(ctx, page, masques)),
       suite,
@@ -387,9 +390,9 @@ export function routesRetours(t) {
   }
 
   /** « Gardien du spot » (ajout rétrocompatible) : seulement si l'étape 2 est en place. */
-  async function avecGardien(db, spot, s) {
+  async function avecGardien(db, spot, s, cacher = null) {
     if (!s || !co) return s;
-    const g = await surCommunaute((c) => c.gardienDe(db, spot), undefined);
+    const g = await surCommunaute((c) => c.gardienDe(db, spot, cacher), undefined);
     return g === undefined ? s : { ...s, gardien: g };
   }
 
@@ -421,9 +424,10 @@ export function routesRetours(t) {
     await ensureAccount(ctx, u.sub);
     const p = await profil(ctx, u.sub);
     if (!p) throw new HttpError(403, "profil_requis");
-    if (p.regles_version !== cfg.regles) throw new HttpError(403, "regles_requises");
-    // Compte banni (GENS-CONTRAT.md § 3.7) : l'empreinte de son e-mail est écrite à cette écriture, avant le refus.
+    // Compte banni (GENS-CONTRAT.md § 3.7) : l'empreinte de son e-mail est écrite à cette écriture, avant tout refus (règles
+    // à accepter comprises).
     if (p.banni_le && t.marquerBanni) await t.marquerBanni(ctx, u.sub);
+    if (p.regles_version !== cfg.regles) throw new HttpError(403, "regles_requises");
     if (p.restreint_le) throw new HttpError(403, "compte_restreint");
     if (r.signe && !p.pseudo) throw new HttpError(400, "pseudo_requis");
     // Signer est réservé aux 18 ans et plus (§ 3.1) : sans « oui » à la question d'âge, le retour est enregistré non signé.
@@ -550,6 +554,8 @@ export function routesRetours(t) {
     if (u && r.user_id === u.sub) throw new HttpError(403, "propre_retour");
     let auteur;
     if (u) {
+      // Un signalement connecté est une écriture : 403 compte_banni pour un e-mail banni (GENS-CONTRAT.md § 3.7), avant tout comptage.
+      await ensureAccount(ctx, u.sub);
       await limit(ctx, "retours-signaler", u.sub, [[10, HOUR], [30, DAY]]);
       auteur = u.sub;
     } else {
@@ -801,6 +807,8 @@ export function routesRetours(t) {
     const p = await profil(ctx, u.sub);
     // Création d'un profil par un e-mail banni (§ 3.7) : refusée, même si la ligne du compte existait déjà.
     if (!p && t.emailBanni && (await t.emailBanni(ctx, u.claims?.email))) throw new HttpError(403, "compte_banni");
+    // Profil banni (§ 3.7) : PUT /profil/moi est aussi une écriture, l'empreinte de son e-mail y est écrite.
+    if (p?.banni_le && t.marquerBanni) await t.marquerBanni(ctx, u.sub);
     // Règles et âge : obligatoires à la création, et à chaque nouvelle version des règles.
     if (!absent(body.regles) && body.regles !== cfg.regles) throw new HttpError(400, "regles_perimees");
     if (!absent(body.age15) && body.age15 !== true) throw new HttpError(403, "age_requis");

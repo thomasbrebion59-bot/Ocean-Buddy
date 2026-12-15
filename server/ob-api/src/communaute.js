@@ -173,9 +173,10 @@ export function outilsCommunaute(t) {
     await ensureAccount(ctx, u.sub);
     const p = await profil(ctx, u.sub);
     if (!p) throw new HttpError(403, "profil_requis");
-    if (p.regles_version !== configRetours(ctx.env).regles) throw new HttpError(403, "regles_requises");
-    // Compte banni (GENS-CONTRAT.md § 3.7) : l'empreinte de son e-mail est écrite à cette écriture, avant le refus.
+    // Compte banni (GENS-CONTRAT.md § 3.7) : l'empreinte de son e-mail est écrite à cette écriture, avant tout refus (règles
+    // à accepter comprises).
     if (p.banni_le && marquerBanni) await marquerBanni(ctx, u.sub);
+    if (p.regles_version !== configRetours(ctx.env).regles) throw new HttpError(403, "regles_requises");
     if (p.restreint_le) throw new HttpError(403, "compte_restreint");
     return { u, p };
   }
@@ -209,6 +210,8 @@ export function outilsCommunaute(t) {
   async function signalerContenu(ctx, { type, id, u, motif, precision, illegal = null }) {
     let auteur;
     if (u) {
+      // Un signalement connecté est une écriture : 403 compte_banni pour un e-mail banni (GENS-CONTRAT.md § 3.7), avant tout comptage.
+      await ensureAccount(ctx, u.sub);
       await limit(ctx, "contenus-signaler", u.sub, [[10, HOUR], [30, DAY]]);
       auteur = u.sub;
     } else {
