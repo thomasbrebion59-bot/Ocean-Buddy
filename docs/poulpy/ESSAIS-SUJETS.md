@@ -137,7 +137,7 @@ I admit I am better with spots than with jokes. Shall we look at where to go?
 Langue : fr. Avant : « Là, je sèche ».
 
 ```text
-Je suis Poulpy, le guide d’Ocean Buddy. Je connais les 980 spots du catalogue et leurs saisons, les 118 pays, la sécurité, le matériel et tes voyages.
+Je suis Poulpy, le guide d’Ocean Buddy. Je connais les 981 spots du catalogue et leurs saisons, les 118 pays, la sécurité, le matériel et tes voyages.
 Je réponds sur ton appareil, à partir des fiches de l’app. Tes messages ne partent nulle part.
   [suggestions] Où partir en décembre ? | Un spot pour débuter | Préparer un voyage
 ```

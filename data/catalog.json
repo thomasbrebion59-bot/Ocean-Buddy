@@ -61953,5 +61953,63 @@
     "edition": "catalogue-2026-12",
     "catalogNew": true,
     "photo": null
+  },
+  {
+    "id": "playaencuentro",
+    "name": "Playa Encuentro",
+    "loc": "Puerto Plata, République dominicaine",
+    "country": "République dominicaine",
+    "world": "na",
+    "coords": {
+      "lat": 19.7816,
+      "lon": -70.4469
+    },
+    "coordinatePrecision": "coastal-sector",
+    "sports": [
+      "surf",
+      "kitesurf"
+    ],
+    "level": "variable",
+    "desc": "Plage isolée de la province de Puerto Plata, entre Sosúa et Cabarete, où l’on arrive par des pistes en terre (Wikipédia). Wikipédia y compte cinq vagues de récif, de Bobo’s Point, au départ creux mais facile, à Destroyer, une gauche puissante et peu profonde sur un récif coupant. Surf-Forecast parle d’un reef break (vague sur récif) exposé, au surf fiable, avec des droites et des gauches, parfois bondé. Selon le magazine de voyage de Transat, les surfeurs y viennent le matin et les kitesurfeurs expérimentés l’après-midi, avec le vent et la marée basse.",
+    "dangers": [
+      [
+        "🪸",
+        "Wikipédia décrit Destroyer comme une gauche puissante, creuse et peu profonde sur un récif coupant, et Coco Pipe comme un reef break sérieux, puissant et creux."
+      ],
+      [
+        "🦔",
+        "Surf-Forecast met en garde contre les oursins, les courants d’arrachement et les rochers."
+      ],
+      [
+        "🦈",
+        "Surf-Forecast cite aussi les requins parmi les dangers du spot."
+      ],
+      [
+        "⚠",
+        "France Diplomatie conseille de ne pas te déplacer seul la nuit sur les plages ni dans les endroits isolés du pays."
+      ]
+    ],
+    "tip": "Viens tôt le matin : pour le magazine de Transat, c’est le moment idéal pour les débutants, avant l’affluence. Prends des chaussons, car la plage a beaucoup de galets.",
+    "danger": 1,
+    "sky": "#ffe0cc",
+    "sky2": "#f5a58d",
+    "sea": "#2f8dc6",
+    "sea2": "#175f8d",
+    "wind": "—",
+    "swell": "—",
+    "temp": "—",
+    "tide": "—",
+    "waterType": "sea",
+    "source": {
+      "status": "unverified",
+      "label": "Fiche Ocean Buddy · décembre 2026 · d’après Wikipédia, Surf-Forecast, le magazine de Transat et France Diplomatie · à vérifier localement",
+      "url": null,
+      "reviewed": null
+    },
+    "reviewed": null,
+    "editorialStatus": "unverified",
+    "edition": "catalogue-2026-12",
+    "catalogNew": true,
+    "photo": null
   }
 ]

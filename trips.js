@@ -38,7 +38,7 @@
      modèle des fiches : une étape et sa fiche disent la même chose. Les températures de mer sont les moyennes mensuelles
      que la fiche affiche (OceanSpotData « lite »). Tout ce bloc écrit ses phrases dans la langue choisie (tr) et se ferme
      au traducteur de page (data-no-i18n) : un gabarit trop large n’y attrape rien. */
-  const SEASONS_V='710fa5b325ad';
+  const SEASONS_V='d58c19081508';
   const LEVEL_TXT=['Peu favorable','Possible','Bon','Top'];
   /* Mêmes repères de combinaison que la fiche (spot-data.js, SUIT_TXT). */
   const SUIT_TXT={'lycra':'shorty ou lycra','lycra,3/2':'shorty, lycra ou 3/2','3/2':'3/2','3/2,4/3':'3/2 ou 4/3 + chaussons','4/3':'4/3 + chaussons','5/4':'5/4 + chaussons/gants/cagoule'};

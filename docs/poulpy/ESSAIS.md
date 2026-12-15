@@ -440,7 +440,7 @@ Banzai Pipeline or Teahupo'o? Here is what the spot pages say.
 Langue : es.
 
 ```text
-Buceo, febrero: tengo 186 spots en mente. Aquí van tres.
+Buceo, febrero: tengo 187 spots en mente. Aquí van tres.
   [carte] San Andrés, Archipiélago de San Andrés, Colombia (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 27 °C de media
   [carte] Akumal, Quintana Roo, México (Buceo, Snorkel) : Buceo: lo mejor en febrero ; Agua a 26 °C de media
   [carte] Diani Beach, Costa sur, Kenia (Buceo, Kitesurf, Snorkel) : Buceo: lo mejor en febrero ; Agua a 28 °C de media
@@ -1252,7 +1252,7 @@ Février, eau autour de 30 °C : j’ai 13 spots en tête. En voici trois.
 Langue : en. Avant : le budget ignoré.
 
 ```text
-January, warm water, small budget: I have 109 spots in mind. Here are three.
+January, warm water, small budget: I have 111 spots in mind. Here are three.
   [carte] Phú Quốc, Vietnam (Snorkelling, Diving) : In season in January ; Water 28 °C on average ; From 5 € per night
   [carte] Saracen Bay, Koh Rong Sanloem, Cambodia (Swimming, Kayak, Paddle) : In season in January ; Water 28 °C on average ; From 5 € per night
   [carte] Lighthouse Beach, Kerala, India (Swimming, Surf, Bodyboarding) : In season in January ; Water 28 °C on average ; From 6 € per night
