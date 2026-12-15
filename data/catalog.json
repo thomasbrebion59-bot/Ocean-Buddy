@@ -5575,18 +5575,25 @@
     "reviewed": null,
     "editorialStatus": "unverified",
     "photo": {
-      "author": "Kmtextor",
-      "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Kitesurfer_Tarifa_Beach.jpg/1920px-Kitesurfer_Tarifa_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "file": "Kitesurfer Tarifa Beach.jpg",
-      "height": 900,
+      "file": "Playa de los lances desde la Isla Kitesurf, Tarifa, España, 2015.JPG",
+      "src": "assets/spots/tarifa.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Playa_de_los_lances_desde_la_Isla_Kitesurf,_Tarifa,_Espa%C3%B1a,_2015.JPG",
+      "author": "Benjamín Núñez González",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Kitesurfer_Tarifa_Beach.jpg",
-      "src": "assets/spots/tarifa-cover.webp",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Playa_de_los_lances_desde_la_Isla_Kitesurf%2C_Tarifa%2C_Espa%C3%B1a%2C_2015.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
       "thumb": "assets/spots/thumbs/tarifa.webp",
-      "width": 1600
+      "hd": {
+        "src": "assets/spots/hd/tarifa.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Playa_de_los_lances_desde_la_Isla_Kitesurf%2C_Tarifa%2C_Espa%C3%B1a%2C_2015.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      }
     },
-    "country": "Espagne"
+    "country": "Espagne",
+    "photoContext": "Kitesurf au-dessus de la plage de Los Lances, vue depuis l’isla de Tarifa"
   },
   {
     "id": "dakhla",
