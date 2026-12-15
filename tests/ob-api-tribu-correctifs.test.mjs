@@ -10,7 +10,9 @@ import { jpegAvecExif } from './retours-fixtures.mjs';
 import { envOuvert, membre, retour, vieillirRetours, nid, compter, clock, envoyer, fakeR2, SPOT, SPOT2, SPOTS6, OWNER, DAY, ORIGIN } from './communaute-helpers.mjs';
 
 const require = createRequire(import.meta.url);
-const P = require('../pepites-model.js'), T = require('../tribu-voyage-model.js'), Q = require('../questions-model.js');
+// questions-model.js (app) lit encore les anciennes routes /questions*, retirées au lot (d) de GENS-CONTRAT.md : l'app doit
+// passer sur /apports (type « question »). Ce test lit donc les questions par /apports, sans le modèle de l'app.
+const P = require('../pepites-model.js'), T = require('../tribu-voyage-model.js');
 
 const [SLAT, SLON] = POSITIONS[SPOT];
 const VRAI = { lat: Math.round((SLAT + 0.012) * 1e5) / 1e5, lon: Math.round((SLON + 0.008) * 1e5) / 1e5 };
@@ -124,22 +126,23 @@ test('« Je suis du coin » : budget global par jour (des comptes jetables ne ca
 });
 
 test('masquer un auteur : seulement un contenu qu’on voit (404 sinon) ; contenus anonymes : une clé par contenu, rien ne les relie', async () => {
-  const w = createWorker(), env = await envOuvert();
+  const w = createWorker(), env = await envOuvert({ APPORTS_OUVERTS: '1' });
   const owner = await membre(w, env, OWNER);
   const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), ana = await membre(w, env, 'ana@example.com'), b = await membre(w, env, 'bob@example.com');
+  // Questions sur le modèle commun des apports (GENS-CONTRAT.md § 7) ; non signées.
   const q = async (d, spot, texte) => {
-    const r = await d.call('POST', '/api/v1/questions', { id: nid('q'), spot, texte });
+    const r = await d.call('POST', '/api/v1/apports', { id: nid('c'), type: 'question', spot, langue: 'fr', texte });
     assert.equal(r.status, 201, JSON.stringify(r.data));
     return r.data.id;
   };
   const q1 = await q(lea, SPOT, 'Le parking est-il payant en juillet ?'), q2 = await q(lea, SPOT2, 'Des douches près de la plage ?');
   const q3 = await q(ana, SPOT, 'Faut-il des chaussons pour les rochers ?');
   // En attente de relecture : personne d'autre ne le voit, donc 404 (avant : 200, la différence trahissait son existence).
-  assert.equal((await b.call('POST', '/api/v1/blocages', { question: q1 })).status, 404);
-  for (const id of [q1, q2, q3]) await decider(owner, 'publier_question', id);
+  assert.equal((await b.call('POST', '/api/v1/blocages', { apport: q1 })).status, 404);
+  for (const id of [q1, q2, q3]) await decider(owner, 'publier_apport', id);
   // Défaut reproduit (R3 / cas D) : avant, masquer q1 puis q2 laissait UNE clé (même auteur), puis 2 après q3.
   const n = [];
-  for (const id of [q1, q2, q3]) n.push((await b.call('POST', '/api/v1/blocages', { question: id })).data.auteurs.length);
+  for (const id of [q1, q2, q3]) n.push((await b.call('POST', '/api/v1/blocages', { apport: id })).data.auteurs.length);
   assert.deepEqual(n, [1, 2, 3], 'une clé par contenu anonyme : aucun appariement possible');
   // Pépite « Moi seul » d'un autre : invisible, donc 404.
   const s = secret({ visibilite: 'moi' });
@@ -153,19 +156,20 @@ test('masquer un auteur : seulement un contenu qu’on voit (404 sinon) ; conten
 });
 
 test('questions : le curseur « apres » doit être une question visible de CE spot (sinon il situerait une question cachée)', async () => {
-  const w = createWorker(), env = await envOuvert();
+  // Modèle commun des apports (GENS-CONTRAT.md § 7) : même règle de curseur que pour tout apport.
+  const w = createWorker(), env = await envOuvert({ APPORTS_OUVERTS: '1' });
   const owner = await membre(w, env, OWNER);
   const lea = await membre(w, env, 'lea@example.com'), ana = await membre(w, env, 'ana@example.com');
-  const poser = async (d, spot, texte) => (await d.call('POST', '/api/v1/questions', { id: nid('q'), spot, texte })).data.id;
+  const poser = async (d, spot, texte) => (await d.call('POST', '/api/v1/apports', { id: nid('c'), type: 'question', spot, langue: 'fr', texte })).data.id;
   const a = await poser(lea, SPOT, 'Le parking est-il payant en juillet ?');
-  await decider(owner, 'publier_question', a);
+  await decider(owner, 'publier_apport', a);
   const ailleurs = await poser(ana, SPOT2, 'Des douches près de la plage ?');
-  await decider(owner, 'publier_question', ailleurs);
+  await decider(owner, 'publier_apport', ailleurs);
   const cachee = await poser(ana, SPOT, 'Faut-il des chaussons pour les rochers ?');
-  const l = (apres) => lea.call('GET', `/api/v1/questions?spot=${SPOT}&apres=${apres}`);
-  assert.deepEqual((await l(ailleurs)).data.questions, [], 'question d’un autre spot : page vide');
-  assert.deepEqual((await l(cachee)).data.questions, [], 'question en attente : page vide');
-  assert.equal((await lea.call('GET', `/api/v1/questions?spot=${SPOT}`)).data.questions.length, 1);
+  const l = (apres) => lea.call('GET', `/api/v1/apports?spot=${SPOT}&type=question&apres=${apres}`);
+  assert.deepEqual((await l(ailleurs)).data.apports, [], 'question d’un autre spot : page vide');
+  assert.deepEqual((await l(cachee)).data.apports, [], 'question en attente : page vide');
+  assert.equal((await lea.call('GET', `/api/v1/apports?spot=${SPOT}&type=question`)).data.apports.length, 1);
 });
 
 test('photo envoyée par morceaux, sans content-length : coupée dès 2 Mio dépassés (jamais lue en entier)', async () => {
@@ -207,7 +211,8 @@ test('les modèles de l’app lisent les VRAIES réponses du serveur : demandes 
   // Spot fermé par la modération : « spot_ferme », jamais « Ajoute une pépite ».
   assert.equal((await decider(owner, 'fermer_spot', SPOT2, 'autre')).status, 200);
   assert.equal(P.vueSpot(P.lireListe((await lire(tom, SPOT2)).data, SPOT2)).etat, 'spot_ferme');
-  assert.equal(Q.lireListe((await tom.call('GET', `/api/v1/questions?spot=${SPOT2}`)).data, SPOT2).ferme, true);
+  // Questions : l'ancienne route est retirée (404) ; sur /apports, un spot fermé se lit « ferme: true » (l'app doit y passer).
+  assert.equal((await tom.call('GET', `/api/v1/questions?spot=${SPOT2}`)).status, 404);
   // Tribu : une clé du sac que le serveur accepte n'est plus perdue ; ajoutePar dit qui peut retirer.
   const t = (await lea.call('POST', '/api/v1/tribus', { id: nid('t'), nom: 'Portugal entre potes', surnom: 'Léa' })).data.tribu.id;
   const jeton = (await lea.call('POST', '/api/v1/tribus/invitations', { tribu: t })).data.lien.split('#i=')[1];

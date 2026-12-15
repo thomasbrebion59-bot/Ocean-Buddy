@@ -305,6 +305,14 @@ Réutilise les routes de `APPORTS-CONTRAT.md` § 3, élargies. Nouvelles : `POST
 | `GET /apports/question?id=c_…` | tous | une question et ses réponses visibles (lot d) |
 | `GET /apports/a-repondre` | compte | questions auxquelles je peux répondre (lot d) |
 
+Écart du lot (d), avec sa raison : `GET /apports/etat` rend aussi `questionsParJour` (3), `reponsesParQuestion` (20),
+`questionCloseJours` (30) et `preuves` (`["recit","declaration"]`), pour que l'app affiche les limites sans les recopier.
+Une réponse se propose par `POST /apports` avec `type:"reponse"`, `question:"c_…"`, `origine` (`jy_etais`, `local`, `pro`)
+et **sans lieu** (elle prend celui de sa question) ; le `201` rend aussi `preuve`. Une question refuse `origine`.
+`GET /apports/question` service fermé → `{ouvert:false, question:null, reponses:[]}` ; question cachée, d'un
+établissement fermé, d'un spot fermé ou d'une personne bloquée → `404`. Les réponses n'apparaissent jamais dans
+`GET /apports?…` (seulement sous leur question).
+
 **Lire** : `GET /apports?pays=PT&type=piege&inclure=zones`
 
 ```json
@@ -517,7 +525,7 @@ qui désigne une **personne**, `src/communaute.js`). Bloquer une personne, c'est
 | « Qui y va ? » | Aucun des deux ne voit la carte de l'autre. |
 | Demandes | Impossible entre eux : `404 introuvable`, la même réponse que pour une carte périmée. Les demandes en cours entre eux sont fermées et retirées des deux vues, puis mises sous scellé (§ 3.6). |
 | Contacts ouverts | Fermés tout de suite ; les moyens de contact disparaissent des deux vues et passent sous scellé (§ 3.6). |
-| Questions | B ne peut plus répondre aux questions de A : `404 introuvable`. |
+| Questions | B ne peut plus répondre aux questions **signées** de A : `404 introuvable`, avant tout autre code (close, spot fermé). Une question non signée n'est cachée que par « Masquer ce mot », comme à la lecture : sinon « je la lis » et « 404 quand je réponds » diraient qui l'a écrite. |
 
 - **Débloquer** : `POST /blocages {"auteur":<clé>, "masque":false}` (existe). Rien ne se rouvre seul : une demande fermée
   le reste.
@@ -1110,13 +1118,16 @@ passe.
   ou après 30 jours (repris).
 - **Qui répond : seulement ceux qui y sont allés.** Deux preuves, une seule suffit :
   1. **un récit publié** : un retour visible (`retours`, 24 mois) sur ce spot, ou sur un spot de ce pays ou de cette zone,
-     ou un `recit` visible au même lieu. La réponse porte le badge « Y est allé·e (récit publié) ». Seule preuve possible
-     pour les 15 à 17 ans et quand le profil enrichi est fermé ;
+     **envoyé avant la création de la question** (un retour n'est pas relu et son auteur le date : sinon un retour par
+     pays ouvrirait les questions déjà posées), ou un `recit` visible (relu) au même lieu. La réponse porte le badge
+     « Y est allé·e (récit publié) ». Seule preuve possible pour les 15 à 17 ans et quand le profil enrichi est fermé ;
   2. **une déclaration** (18 ans et plus, `PROFIL_ENRICHI_OUVERT = "1"`) : `origine` `jy_etais`, `local` ou `pro` dans la
      réponse **et** le pays dans ses `paysFaits`, **ajouté avant la création de la question** (date gardée par pays,
      § 4.1). Ajouter 60 pays d'un coup n'ouvre donc pas le droit de répondre aux questions déjà posées. Badge « Dit y être
      allé·e ».
-  Sinon `403 pas_y_etre_alle`. L'origine `lu` n'est pas admise. L'auteur ne répond pas à sa propre question
+  Sinon `403 pas_y_etre_alle`. **Réponse signée** : sa preuve « récit » ne vient que de retours et de récits **signés**
+  (le badge, lu à côté du pseudo, désignerait sinon un retour publié sans pseudo) ; sinon la déclaration ; sinon
+  `409 signer_impossible`, et l'app propose de répondre sans signer (choix produit, voir § 10). L'origine `lu` n'est pas admise. L'auteur ne répond pas à sa propre question
   (`403 propre_question`). Une réponse par personne (`409 deja_repondu`), 20 au plus par question
   (`409 reponses_completes`). Chaque réponse est relue.
 - **Lire** : `GET /apports?…&type=question` (questions du lieu, avec `reponses: n` et `close`) et
@@ -1131,6 +1142,35 @@ passe.
   pas de bouton « écrire à cette personne » (§ 10).
 - Interrupteur : on réutilise le nom `QUESTIONS_OUVERTES` pour le nouveau modèle. `QUESTIONS_RELECTURE` disparaît : tout
   est relu.
+
+**Écarts du lot (d), avec leur raison** (code du 15 déc. 2026, rien de déployé) :
+- **Aucune migration nouvelle.** La preuve d'une réponse (`{"preuve":"recit"|"declaration"}`) et la dernière lecture de
+  ses réponses par l'auteur d'une question (`{"lu":ms}`) sont gardées dans la colonne JSON `controle` de 0009, qu'une
+  question ou une réponse n'utilise jamais (relecture « normale », aucune case). Raison : pas de migration à appliquer
+  pour ce lot ; une colonne dédiée pourra venir avec le ménage des tables gelées.
+- **Zone → spots** : la preuve « un spot de cette zone » demande la liste des spots de chaque zone ; `scripts/build-lieux.mjs`
+  ajoute `zonesSpots` à `src/lieux-index.js` (régénéré, non rendu par `GET /apports/etat`).
+- **`src/questions.js` gardé, non branché** (aucune suppression de fichier sans l'accord de Thomas) : ses routes
+  `/questions*` répondent `404` ; ses tables (`questions_spots`, `reponses_questions`, `reponse_mercis`) sont gelées mais
+  toujours couvertes par la modération, la tâche de nuit, l'export et la suppression du compte (fonctions de
+  `src/questions.js` appelées par `src/communaute-compte.js`). `QUESTIONS_RELECTURE` reste dans `wrangler.toml`, lu par
+  personne : il partira avec ce fichier.
+- **Blocage** : répondre à la question **signée** d'une personne bloquée (dans un sens ou dans l'autre) → `404 introuvable`,
+  comme une question invisible (un `403` ou un `409` dirait qu'elle existe), contrôlé juste après la lecture de la question,
+  avec la règle de la lecture (`filtrerMasques`). Une question non signée n'est cachée que par « Masquer ce mot » (§ 3.2).
+  `GET /apports/a-repondre` suit la même règle.
+- **Limites avant la question** : une réponse compte ses limites (`retours-ecrire`, 2 par minute, 10 par jour) AVANT de
+  lire sa question : aucun code d'erreur (`404`, `403`, `409`) ne se sonde sans limite.
+- **Une réponse par personne, 20 au plus, même en simultané** : vérifiés DANS l'instruction d'insertion
+  (`INSERT … SELECT … WHERE NOT EXISTS … AND (SELECT COUNT(*) …) < 20`), sans migration nouvelle ; 0 ligne insérée →
+  `409 deja_repondu` ou `409 reponses_completes`.
+- **Doublons** : une réponse n'est pas comparée aux autres textes de son auteur (« gratuit avant 9 h » peut répondre à
+  deux questions) ; la règle « une réponse par personne et par question » suffit.
+- **Limites reprises de `src/questions.js`** : 3 questions par jour, 2 réponses par minute et 10 par jour par compte ;
+  budgets `QUESTIONS_BUDGET_JOUR` et `REPONSES_BUDGET_JOUR` (existants). Close 30 jours après l'envoi (`cree_le`).
+- **`nouvelles`** (dans `GET /apports/miens`) : réponses publiées depuis la dernière lecture de `GET /apports/miens` ;
+  toute lecture la remet à 0. Une réponse y porte `question` et `preuve` ; une question `close` et
+  `reponses:{visibles,nouvelles}`. L'export ajoute `closeLe` (question), `question` et `preuve` (réponse).
 
 ---
 
@@ -1419,6 +1459,10 @@ Tests :
 8. Établissement (interrupteur ouvert dans le banc) : question sur un `l_…` sans `lien` → `400 lien_requis` ; la preuve
    par récit se lit sur le spot de l'établissement.
 
+Écart : `src/questions.js` n'est **pas** retiré (aucune suppression de fichier sans l'accord de Thomas) ; il reste, non
+branché, et `tests/ob-api-questions.test.mjs` prouve désormais le test 6 (anciennes routes `404`, tables gelées encore
+couvertes par la modération, la nuit, l'export et la suppression). Détail des écarts au § 7.
+
 ---
 
 ## 10. Questions à Thomas
@@ -1538,6 +1582,10 @@ points nouveaux, sans doublon. Pour chacune, ma recommandation en une phrase.
     Recommandation : oui pour l'instant (se protéger passe avant, la carte ne dit que le pays et le mois), en le disant dans
     les règles ; si tu veux fermer cette porte, il faut une poignée à part par geste de blocage et une autre règle pour les
     cartes, avec un nouveau contrat.
+36. **Réponse signée dont la seule preuve est un retour publié sans pseudo** (§ 7) : le serveur refuse
+    (`409 signer_impossible`) plutôt que de rattacher ce retour anonyme au pseudo, ou d'enregistrer sans prévenir la réponse
+    non signée ?
+    Recommandation : oui (codé ainsi) ; l'app propose alors « Répondre sans signer ».
 
 ---
 
