@@ -160,26 +160,37 @@ test('les cartes : une carte n’existe que si elle a quelque chose de vrai à d
   assert.deepEqual(noAct.sports, []); assert.ok(!M.cards(noAct).includes('sport'));
 });
 
-test('photos : des spots du carnet, différentes d’une carte à l’autre tant qu’il en reste ; la couverture prend la plus grande', () => {
+test('photos : des spots du carnet, jamais la même sur deux cartes qui se suivent quand on peut l’éviter ; la couverture prend la plus grande', () => {
   const R = stats({ trips: [{ id: 'a', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [{ id: 's', spotId: 'tamraght' }] }] }), list = M.cards(R), back = M.backdrops(R, list);
   /* Les cartes en pleine couleur (sport, mois) n’ont pas de photo ; la carte des chiffres a sa mosaïque. */
-  assert.deepEqual(Object.keys(back).sort(), ['cover', 'mosaic', 'numbers', 'share', 'spot', 'trips']);
-  assert.equal(back.spot, 'anchorpoint'); assert.equal(back.share, 'anchorpoint');
-  const others = ['cover', 'numbers', 'spot', 'trips'].map(c => back[c]);
-  assert.equal(new Set(others).size, 4, 'quatre cartes à photo, quatre photos différentes : ' + others.join(', '));
-  assert.notEqual(back.cover, 'anchorpoint');
-  assert.equal(back.trips, 'tamraght');
-  assert.deepEqual(back.mosaic, ['anchorpoint', 'tarifa', 'hossegor', 'mirleft'], 'la mosaïque : les spots où la personne est allée, les plus fréquentés d’abord (à égalité, le plus récent)');
-  for (const id of [...others, ...back.mosaic]) assert.ok(SPOTS.some(s => s.id === id));
-  /* Avec la taille des photos : la couverture prend la plus grande parmi les spots visités, et un spot sans photo n’est jamais choisi. */
+  assert.deepEqual(Object.keys(back).sort(), ['cover', 'mosaic', 'share', 'spot', 'thumbs', 'trips']);
+  assert.equal(back.spot, 'anchorpoint'); assert.equal(back.share, 'anchorpoint'); assert.equal(back.cover, 'tarifa');
+  assert.deepEqual(back.mosaic, ['anchorpoint', 'hossegor', 'mirleft'], 'la mosaïque : les spots visités, sans la photo de la couverture (sa voisine)');
+  assert.deepEqual(back.thumbs, { a: 'tamraght' }); assert.notEqual(back.trips, 'tamraght', 'la grande photo des voyages n’est pas une vignette de la liste');
+  const on = (b, c) => ({ cover: [b.cover], numbers: b.mosaic.length >= 3 ? b.mosaic : [b.numbers], spot: [b.spot], month: [b.month], trips: [b.trips, ...Object.values(b.thumbs || {})], next: (b.next || []).slice(0, 3), share: [b.share] })[c]?.filter(Boolean) || [];
+  const apart = (b, l) => { for (let i = 1; i < l.length; i++) { const x = on(b, l[i - 1]), y = on(b, l[i]); assert.ok(!x.some(id => y.includes(id)), l[i - 1] + ' / ' + l[i] + ' : ' + x + ' | ' + y); } };
+  apart(back, list);
+  for (const id of [back.cover, back.trips, ...back.mosaic]) assert.ok(SPOTS.some(s => s.id === id));
+  /* Avec la taille des photos : la couverture prend la plus grande parmi les spots visités, et un spot sans photo n’est jamais choisi.
+     Trop peu de photos pour une mosaïque sans la couverture : la carte des chiffres prend une autre photo, seule. */
   const sized = M.backdrops(R, list, { pixels: id => ({ anchorpoint: 9, hossegor: 2, tarifa: 5, mirleft: 0, tamraght: 7 })[id] || 0 });
-  assert.equal(sized.cover, 'tarifa');
-  assert.deepEqual(sized.mosaic, ['anchorpoint', 'tarifa', 'hossegor']);
-  assert.ok(!Object.values(sized).flat().includes('mirleft'));
+  assert.equal(sized.cover, 'tarifa'); assert.ok(sized.mosaic.length < 3); assert.ok(sized.numbers && sized.numbers !== sized.cover);
+  assert.ok(!JSON.stringify(sized).includes('mirleft')); apart(sized, list);
   assert.deepEqual(M.backdrops(R, list, { pixels: () => 0 }), { mosaic: [] });
   const lonely = stats({ sessions: [S('lac', 5, 1, 'paddle'), S('lac', 5, 2, 'paddle'), S('lac', 5, 3, 'paddle')] });
   assert.deepEqual([...new Set(Object.values(M.backdrops(lonely, M.cards(lonely))).flat())], ['lac']);
   assert.deepEqual(lonely.countries, []);
+  /* Voyages et favoris en saison qui se recoupent : les favoris (le contenu de leur carte) d’abord, les voyages prennent une
+     étape qui n’est pas montrée juste après ; le spot du mois n’a pas de vignette quand la carte du spot, juste avant, le montre. */
+  const step = id => ({ id: 's-' + id, spotId: id }), lvl = sp => ({ [sp]: ['3', 1] });
+  const R2 = stats({ sessions: [...BOOK, S('tamraght', 0, 15), S('hossegor', 7, 8)], favs: ['anchorpoint', 'mirleft', 'tarifa', 'hossegor', 'lac'],
+    trips: [{ id: 'm', name: 'Maroc', start: '2026-01-10', end: '2026-01-20', steps: [step('tamraght'), step('mirleft')] }, { id: 'b', name: 'Basque', start: '2026-08-02', end: '2026-08-12', steps: [step('hossegor'), step('tarifa')] }],
+    table: { anchorpoint: lvl('surf'), mirleft: lvl('surf'), tarifa: lvl('kitesurf'), hossegor: lvl('surf'), lac: lvl('paddle') } });
+  const l2 = M.cards(R2), b2 = M.backdrops(R2, l2);
+  assert.deepEqual(l2, ['cover', 'numbers', 'sport', 'spot', 'month', 'trips', 'next', 'share']);
+  assert.equal(b2.spot, 'hossegor'); assert.equal(R2.monthSpot.id, 'hossegor'); assert.equal(b2.month, undefined);
+  assert.deepEqual(b2.next.slice(-1), ['hossegor'], 'le spot de l’année, sur l’image juste après, passe en dernier');
+  assert.ok(!Object.values(b2.thumbs).includes(b2.trips)); apart(b2, l2);
 });
 
 test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le carnet, règles de style de l’app', () => {
