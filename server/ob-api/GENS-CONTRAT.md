@@ -274,7 +274,12 @@ On garde les valeurs de la base (`apports_spots.etat`), avec leur nom dans l'app
 - **Ordre** : dans toutes les lectures publiques, le plus récemment publié d'abord (`verifie_le` décroissant, puis
   `id`), comme `GET /apports` aujourd'hui (`src/apports.js`). **Jamais par « Merci »**, ni pour les contenus, ni pour
   les réponses à une question (`src/questions.js` les trie aujourd'hui par « Merci » : cet ordre n'est pas repris au
-  lot d), ni pour les établissements (G7). Le nombre de « Merci » s'affiche à côté du contenu, jamais comme une note ni un rang.
+  lot d), ni pour les établissements (G7).
+- **Aucun compteur de « Merci »** (remarque du jury des maquettes) : le bouton dit « Merci, ça m'a aidé », sans chiffre,
+  pour ne pas pousser à plaire. Les lectures publiques ne rendent **pas** le nombre (`monMerci` seulement, pour l'état du
+  bouton). L'auteur lit dans `GET /apports/miens` `aide: true|false` (au moins un « Merci »), jamais un nombre. Le nombre
+  reste en base pour le Gardien du spot (§ 2.1), sans être rendu. Le passeport du profil (`mercis`, existant) n'est pas
+  touché par ce contrat : à revoir avec les écrans du lot (b).
 
 ### 2.6 Routes
 
@@ -313,7 +318,7 @@ Réutilise les routes de `APPORTS-CONTRAT.md` § 3, élargies. Nouvelles : `POST
       "auteur": { "h": "a1b2c3d4e5f6a7b8c9d0", "pseudo": "Lea_surf", "verifie": false, "origine": "jy_etais" },
       "date": "2026-12", "verifieLe": "2026-12",
       "reponseConcernee": null,
-      "mercis": 3, "monMerci": false, "mien": false
+      "monMerci": false, "mien": false
     }
   ],
   "suite": null
@@ -941,7 +946,7 @@ récentes, avec `plus` par liste)
   ],
   "ouverts": [
     { "id": "x_…", "avec": { "pseudo": "Lea_surf" }, "moyen": { "type": "instagram", "valeur": "exemple.voyageuse" },
-      "lieu": { "type": "zone", "id": "pt-ericeira" }, "periode": { "mois": "2027-03", "quinzaine": 2 },
+      "lieu": { "type": "zone", "id": "pt-ericeira", "nom": "Région de Lisbonne" }, "periode": { "mois": "2027-03", "quinzaine": 2 },
       "ouvertLe": "2027-02-10", "effaceLe": "2027-04-30" }
   ]
 }
@@ -952,6 +957,13 @@ récentes, avec `plus` par liste)
 - `envoyees[].vers` ne nomme pas la personne : rien de plus que la carte.
 - `ouverts[]` : le pseudo, le moyen, la zone et la quinzaine de l'autre s'ouvrent ici, des deux côtés. Les dates au jour
   ne sont lues que par les deux intéressés.
+- **Nom de la zone** (remarque du jury des maquettes) : certaines zones de la culture portent des noms de spots
+  (« Hossegor, Seignosse et Capbreton ») ; avec la quinzaine, ce serait trop précis pour une personne. `lieu` porte donc
+  `nom`, un **libellé large** sans nom de spot (« Sud des Landes », « Région d'Agadir »), écrit à la main dans
+  `scripts/build-lieux.mjs` (table `ZONES_LARGES`) et rendu par `src/lieux-index.js`. Une zone sans libellé large est
+  montrée comme son pays seul : `{"type":"pays","id":"FR"}`. Le script échoue si un libellé contient le nom d'un spot
+  du catalogue. Le libellé large sert partout où une zone est liée à une personne (« Qui y va ? », contacts) ; les
+  contenus gardent le nom de la zone de la culture.
 
 `POST /contacts/repondre`
 - Accepter : `{"id","accepte":true,"moyen":{…},"conseils":"2026-12"}` → `{"ok":true,"etat":"ouvert"}`. Les deux voient
@@ -1188,6 +1200,11 @@ Tests :
     ni l'export du signaleur ni celui de la personne visée ne contiennent `pseudo_vu`.
 23. **Lieux** : le script, exécuté sur un petit catalogue de test, échoue si un pays n'a pas de code, et si un spot
     « France » est hors de la métropole et de la Corse ; sur le vrai catalogue, `lieux.pays` contient `RE`, `GP`, `MQ`, `PF`, `NC`, `YT` et `FR` séparément.
+24. **Pas de compteur de « Merci »** : 5 « Merci » sur un contenu → aucune clé `mercis` (ni aucun nombre de « Merci »)
+    dans `GET /apports` ni dans les autres lectures publiques ; `monMerci` suit le bouton ; `GET /apports/miens` rend
+    `aide:true` à l'auteur, jamais un nombre ; le Gardien compte toujours ces « Merci » (test 15).
+25. **Libellé large des zones** : le script échoue si un libellé de `ZONES_LARGES` contient le nom d'un spot du
+    catalogue ; `GET /apports/etat` rend `nomLarge` pour les zones qui en ont un.
 
 ### Lot (b) : profil public enrichi — `tests/ob-api-profil-enrichi.test.mjs`
 
@@ -1261,6 +1278,8 @@ Tests (horloge simulée) :
 19. **G9** : la liste de clés interdites du lot (b) est cherchée, à toute profondeur, dans toutes les réponses des
     routes du lot (`/departs*`, `GET /qui-y-va`, `/contacts*`) et dans les clés `departs` et `contacts` de l'export ;
     aucune trouvée.
+20. **Zone d'un contact** : après l'accord, `ouverts[].lieu` d'une zone qui a un libellé large porte ce `nom` ; une
+    zone sans libellé large est rendue comme son pays seul ; aucun nom de spot dans `lieu`.
 
 ### Lot (d) : questions et réponses — `tests/ob-api-gens-questions.test.mjs`
 
