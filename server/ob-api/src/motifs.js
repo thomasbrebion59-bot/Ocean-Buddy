@@ -395,7 +395,7 @@ export function routesMotifs(t) {
     await limit(ctx, "decisions-lire", u.sub, [[60, HOUR]]);
     const db = ctx.env.DB;
     const { results } = await db.prepare(
-      "SELECT * FROM decisions_motifs WHERE user_id = ?1 ORDER BY cree_le DESC, id LIMIT 100",
+      "SELECT * FROM decisions_motifs WHERE user_id = ?1 ORDER BY cree_le DESC, rowid DESC LIMIT 100", // même instant : la plus récente d'abord
     ).bind(u.sub).all();
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM decisions_motifs WHERE user_id = ?1 AND lu_le IS NULL").bind(u.sub).first();
     return json(200, {

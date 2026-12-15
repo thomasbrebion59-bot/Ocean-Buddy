@@ -209,7 +209,7 @@ test('point 1, langue : envoyée avec CHAQUE apport, info et commentaire compris
   }
   /* La liste fermée est celle du serveur (src/langues.js, LANGUES : 30 langues). */
   const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','server','ob-api','src','apports.js'),'utf8');
-  /* Depuis le lot (c), la liste vit dans src/langues.js (apports.js la réexporte). */
+  /* Depuis le lot (b), la liste vit dans src/langues.js (apports.js la réexporte). */
   const srcL=require('node:fs').readFileSync(require('node:path').join(__dirname,'..','server','ob-api','src','langues.js'),'utf8');
   assert.match(src,/import \{ LANGUES \} from "\.\/langues\.js";/);
   const m=srcL.match(/export const LANGUES\s*=\s*(\[[^\]]*\])/);
