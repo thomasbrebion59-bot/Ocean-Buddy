@@ -128,16 +128,17 @@ body.has-app-back #trips>.as-large{padding-left:48px}
 .tv-ex{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--t-tint);color:var(--t-main);font:800 12px/1.5 var(--body);vertical-align:middle}
 .tv-example{display:block;margin:8px auto 0;padding:11px 16px;border:0;background:none;color:var(--t-main);font:700 13.5px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
 .trip-season{--ts3:var(--t-main);--ts2:color-mix(in srgb,var(--t-main) 62%,var(--t-card));--ts1:color-mix(in srgb,var(--t-main) 32%,var(--t-card));--ts0:color-mix(in srgb,var(--t-main) 13%,var(--t-card));margin:0 0 18px;padding:18px 18px 14px;border:1px solid var(--t-line);border-radius:18px;background:var(--t-card)}
-.trip-season.is-wait{min-height:236px;border-style:dashed;background:none}
 .trip-season[hidden]{display:none}
 .ts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ts-head h3{margin:0;font:800 18px/1.2 var(--body);color:var(--t-deep2)}
 .ts-dates{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border:0;border-radius:999px;background:var(--t-tint);color:var(--t-main);font:700 12.5px/1.2 var(--body);cursor:pointer;white-space:nowrap}
 .ts-dates svg{width:16px;height:16px}
 .ts-lead{margin:7px 0 0;font:500 14px/1.45 var(--body);color:var(--t-ink)}
-.ts-year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;margin:14px 0 4px}
-.ts-m{display:grid;grid-template-rows:62px auto;align-items:end;justify-items:center;gap:5px;min-width:0;margin:0;padding:4px 0 6px;border:0;border-radius:11px;background:none;color:var(--t-ink2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ts-m>i{display:block;width:100%;max-width:26px;height:22%;border-radius:7px 7px 4px 4px;background:var(--ts0);transform-origin:50% 100%}
+/* Mois : des boutons jointifs (aucun écart entre eux), l’écart visible est pris dans la barre. Sur un téléphone de 360 px,
+   chaque mois fait 24,5 px de large et plus de 44 px de haut ; plus étroit, l’année passe sur deux rangées de six. */
+.ts-year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;align-items:end;margin:14px 0 4px}
+.ts-m{display:grid;grid-template-rows:62px auto;align-items:end;justify-items:center;gap:5px;min-width:0;min-height:44px;margin:0;padding:4px 0 6px;border:0;border-radius:11px;background:none;color:var(--t-ink2);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ts-m>i{display:block;width:calc(100% - 4px);max-width:26px;height:22%;border-radius:7px 7px 4px 4px;background:var(--ts0);transform-origin:50% 100%}
 .ts-m.b3>i{height:100%;background:var(--ts3)}
 .ts-m.b2>i{height:74%;background:var(--ts2)}
 .ts-m.b1>i{height:48%;background:var(--ts1)}
@@ -160,7 +161,9 @@ body.has-app-back #trips>.as-large{padding-left:48px}
 .ts-rows .ts-sea{grid-area:sea}
 .ts-lv{display:inline-flex;align-items:center;justify-content:center;min-width:72px;padding:5px 9px;border-radius:999px;background:var(--ts0,color-mix(in srgb,var(--t-main) 13%,var(--t-card)));color:var(--t-ink);font:800 12px/1.2 var(--body);white-space:nowrap;text-align:center}
 .ts-lv.l3{background:var(--t-main);color:var(--t-card)}
-.ts-lv.l2{background:color-mix(in srgb,var(--t-main) 62%,var(--t-card));color:var(--t-card)}
+/* « Bon » : encre foncée sur un fond à 55 % de la couleur du sport (5:1 au moins dans les dix thèmes, 12 px gras). Le texte
+   clair sur 62 % ne donnait que 2,8 à 3,7:1. */
+.ts-lv.l2{background:color-mix(in srgb,var(--t-main) 55%,var(--t-card));color:var(--t-ink)}
 .ts-lv.l1{background:color-mix(in srgb,var(--t-main) 26%,var(--t-card))}
 .ts-lv.l0{background:var(--t-card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t-ink) 34%,transparent)}
 .ts-lv.off{background:none;box-shadow:inset 0 0 0 1.5px var(--t-main);color:var(--t-main)}
@@ -183,6 +186,7 @@ body.has-app-back #trips>.as-large{padding-left:48px}
 .trip-shorter svg{width:16px;height:16px}
 .trip-shorter small{font:600 12px/1.2 var(--body);color:var(--t-ink2)}
 @media(max-width:479px){.trip-shorter{order:4;width:100%;justify-content:center}.ts-m{grid-template-rows:54px auto}.trip-season{padding:16px 14px 12px}.ts-rows .ts-sea em{display:none}}
+@media(max-width:359px){.ts-year{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:8px}}
 .ts-m>.ts-s{display:none;text-transform:none}
 @media(min-width:960px){.ts-m{grid-template-rows:74px auto}.ts-m>i{max-width:46px}.ts-m>.ts-n{display:none}.ts-m>.ts-s{display:block}.ts-year{gap:6px}.ts-rows{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 22px}}
 @media(prefers-reduced-motion:reduce){.trip-ready:active{transform:none}}

@@ -37,12 +37,20 @@
      La table des saisons (assets/data/spot-saisons.js, 14 Ko compressés) n’est chargée qu’à l’ouverture d’un voyage. Elle vient du
      modèle des fiches : une étape et sa fiche disent la même chose. Les températures de mer sont les moyennes mensuelles
      que la fiche affiche (OceanSpotData « lite »). Tout ce bloc écrit ses phrases dans la langue choisie (tr) et se ferme
-     au traducteur de page (data-no-i18n) : un gabarit trop large n’y attrape rien. */
+     au traducteur de page (data-no-i18n) : un gabarit trop large n’y attrape rien.
+     Aucun saut de page (15 déc. 2026) : la carte et les lignes de saison des étapes ne s’affichent que si la table et les
+     mers sont là quand le voyage s’ouvre (seasonReady). Arrivées plus tard, elles attendent la prochaine ouverture : rien
+     n’est réservé, rien ne s’insère au-dessus de ce qu’on lit. Pour qu’elles soient presque toujours là, la table est
+     demandée au repos après l’accueil prêt (le carnet s’ouvre souvent depuis l’accueil) et à l’arrivée sur « Mes voyages » ;
+     les mers sont déjà chargées par l’accueil. */
   const SEASONS_V='4eaa9e81ad2b';
   const LEVEL_TXT=['Peu favorable','Possible','Bon','Très bon'];
   /* Mêmes repères de combinaison que la fiche (spot-data.js, SUIT_TXT). */
   const SUIT_TXT={'lycra':'shorty ou lycra','lycra,3/2':'shorty, lycra ou 3/2','3/2':'3/2','3/2,4/3':'3/2 ou 4/3 + chaussons','4/3':'4/3 + chaussons','5/4':'5/4 + chaussons/gants/cagoule'};
   let seasonTable=window.OCEAN_SEASON_LEVELS||null,seasonLite=window.OCEAN_CLIMATE_LITE||null,seasonLoad=null,seasonMonth=null,seasonTrip=null;
+  /* seasonOff : le voyage affiché s’est ouvert sans les données ; seasonShown : le voyage dont on a fixé seasonOff. */
+  let seasonReady=!!(seasonTable&&seasonLite),seasonOff=false,seasonShown=null;
+  const seasonOn=()=>seasonReady&&!seasonOff;
   const tr=(k,...v)=>{let out=typeof obT==='function'?obT(k):k;v.forEach((x,i)=>{out=out.split('{'+i+'}').join(x);});return out;};
   const monthName=(m,style='long')=>new Intl.DateTimeFormat(window.OB_LOCALE||'fr-FR',{month:style}).format(new Date(2026,m,15));
   const cap=v=>v.charAt(0).toUpperCase()+v.slice(1);
@@ -54,10 +62,12 @@
     const table=seasonTable?Promise.resolve():new Promise(done=>{const tag=document.createElement('script');tag.src='assets/data/spot-saisons.js?v='+SEASONS_V;tag.onload=tag.onerror=()=>{seasonTable=window.OCEAN_SEASON_LEVELS||null;tag.remove();done();};document.head.append(tag);});
     const lite=window.OceanSpotData?.load?window.OceanSpotData.load('lite').then(d=>{seasonLite=d||seasonLite;},()=>{}):Promise.resolve();
     /* Table absente (hors connexion) : on réessaiera à la prochaine ouverture d’un voyage. */
-    seasonLoad=Promise.all([table,lite]).then(()=>{if(!seasonTable)seasonLoad=null;});
+    seasonLoad=Promise.all([table,lite]).then(()=>{if(seasonTable)seasonReady=true;else seasonLoad=null;});
     return seasonLoad;
   }
-  const stepSeason=s=>{const p=spot(s.spotId);if(!p||!seasonTable)return null;const pick=M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id));return pick?{...pick,spot:p}:null;};
+  const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,400);
+  const prefetchSeason=()=>{if(!seasonReady&&active().some(t=>t.steps.length))idle(()=>loadSeason());};
+  const stepSeason=s=>{const p=spot(s.spotId);if(!p||!seasonOn())return null;const pick=M.seasonPick(seasonTable,p.id,spotSports(p),sportFor(p.id));return pick?{...pick,spot:p}:null;};
   /* Mois au meilleur niveau de l’année mais hors des meilleurs mois (surf et vent : la fiche dit « hors pleine saison »). */
   const offPeak=(e,m)=>{const L=e.levels[m],top=Math.max(-1,...e.levels.filter(v=>v!=null));return L!=null&&L===top&&e.best.length>0&&!e.best.includes(m);};
   const seaOf=(id,m)=>{const v=seasonLite?.[id]?.[0]?.[m];return Number.isFinite(v)?v:null;};
@@ -85,11 +95,27 @@
   }
   /* Carte « Quand partir » : douze mois (hauteur = part des étapes dans leurs meilleurs mois ; pour une seule étape, le
      niveau de sa fiche), la phrase qui en découle, puis, pour le mois touché, le niveau de chaque étape et la mer. */
+  function seasonData(t){
+    const steps=t.steps.filter(s=>spot(s.spotId)),picks=steps.map(stepSeason);
+    return {steps,picks,Y:M.tripSeason(picks.map(x=>x&&x.entry))};
+  }
+  /* Le mois choisi : son nom, la part des étapes au mieux, puis une ligne par étape. Réécrit seul au toucher d’un mois. */
+  function seasonPickHtml({steps,picks,Y},sel){
+    const chip=Y.rated>1?tr('{0} sur {1} au mieux',Y.months[sel].best,Y.rated):'';
+    const rows=steps.map((s,i)=>{
+      const x=picks[i],name=`<b>${esc(stepName(s))}</b>`;
+      if(!x)return `<li><span class="ts-lv lx">–</span>${name}<small>${esc(tr('Pas de moyennes pour ce spot'))}</small></li>`;
+      if(x.entry.unseen)return `<li><span class="ts-lv lx">${esc(tr('Vent local'))}</span>${name}<small>${esc(sportName(x.sport))}</small></li>`;
+      const L=x.entry.levels[sel],off=offPeak(x.entry,sel);
+      return `<li><span class="ts-lv l${L??'x'}${off?' off':''}">${esc(L==null?'–':tr(LEVEL_TXT[L]))}</span>${name}<small>${esc(sportName(x.sport))}${off?', '+esc(tr('hors pleine saison')):''}</small>${seaTag(x,sel)}</li>`;
+    }).join('');
+    return `<p class="ts-sel"><b>${esc(cap(monthName(sel)))}</b>${chip?`<span>${esc(chip)}</span>`:''}</p><ul class="ts-rows">${rows}</ul>`;
+  }
   function seasonCard(t){
-    const steps=t.steps.filter(s=>spot(s.spotId));
-    if(!steps.length)return '';
-    if(!seasonTable)return '<section class="trip-season is-wait" id="tripSeason" aria-hidden="true"></section>';
-    const picks=steps.map(stepSeason),Y=M.tripSeason(picks.map(x=>x&&x.entry));
+    if(!t.steps.some(s=>spot(s.spotId)))return '';
+    /* Données pas encore là à l’ouverture : rien (pas de place réservée), seulement un repère vide et caché. */
+    if(!seasonOn())return '<section class="trip-season" id="tripSeason" hidden></section>';
+    const D=seasonData(t),{steps,picks,Y}=D;
     if(!Y.rated&&!picks.some(x=>x&&x.entry.unseen))return '';
     const tripM=M.stepMonth(t,null),now=new Date().getMonth();
     if(seasonTrip!==t.id){seasonTrip=t.id;seasonMonth=null;}
@@ -101,20 +127,14 @@
       return `<button type="button" class="ts-m b${L??'x'}${x.m===sel?' sel':''}${x.m===tripM?' trip':''}" data-action="season-month" data-month="${x.m}" data-focus="season-${x.m}" aria-pressed="${x.m===sel}" aria-label="${esc(cap(monthName(x.m)))} : ${esc(label)}"><i aria-hidden="true"></i><span class="ts-n" aria-hidden="true">${esc(monthName(x.m,'narrow'))}</span><span class="ts-s" aria-hidden="true">${esc(monthName(x.m,'short'))}</span></button>`;
     }).join('');
     let lead=seasonLead(Y,steps.length);
-    const rows=steps.map((s,i)=>{
-      const x=picks[i],name=`<b>${esc(stepName(s))}</b>`;
-      if(!x)return `<li><span class="ts-lv lx">–</span>${name}<small>${esc(tr('Pas de moyennes pour ce spot'))}</small></li>`;
-      if(x.entry.unseen)return `<li><span class="ts-lv lx">${esc(tr('Vent local'))}</span>${name}<small>${esc(sportName(x.sport))}</small></li>`;
-      const L=x.entry.levels[sel],off=offPeak(x.entry,sel);
-      return `<li><span class="ts-lv l${L??'x'}${off?' off':''}">${esc(L==null?'–':tr(LEVEL_TXT[L]))}</span>${name}<small>${esc(sportName(x.sport))}${off?', '+esc(tr('hors pleine saison')):''}</small>${seaTag(x,sel)}</li>`;
-    }).join('');
     const verdict=seasonVerdict(Y,steps.length,tripM),warn=!!verdict&&Y.months[tripM].best===0;
     if(verdict&&Y.months[tripM].best===Y.rated)lead='';
-    const title=tripM!==null?tr('Ton voyage en {0}',monthName(tripM)):tr('Quand partir'),chip=Y.rated>1?tr('{0} sur {1} au mieux',Y.months[sel].best,Y.rated):'';
+    const title=tripM!==null?tr('Ton voyage en {0}',monthName(tripM)):tr('Quand partir');
+    /* .ts-pick annonce poliment le mois choisi (lecteur d’écran) : le bouton du mois, lui, reste en place et garde le focus. */
     return `<section class="trip-season" id="tripSeason" data-no-i18n translate="no" aria-label="${esc(title)}"><div class="ts-head"><h3>${esc(title)}</h3>${tripM===null?`<button type="button" class="ts-dates" data-action="edit">${I.calendar}<span>${esc(tr('Choisir mes dates'))}</span></button>`:''}</div>
       ${verdict?`<p class="ts-lead${warn?' is-warn':''}">${esc(verdict)}</p>`:''}${lead?`<p class="ts-lead${verdict?' ts-lead2':''}">${esc(lead)}</p>`:''}
       ${Y.rated?`<div class="ts-year" role="group" aria-label="${esc(tr('Les douze mois'))}">${bars}</div>`:''}
-      <div class="ts-pick"><p class="ts-sel"><b>${esc(cap(monthName(sel)))}</b>${chip?`<span>${esc(chip)}</span>`:''}</p><ul class="ts-rows">${rows}</ul></div>
+      <div class="ts-pick" aria-live="polite">${seasonPickHtml(D,sel)}</div>
       <p class="ts-note">${esc(tr('Moyennes de plusieurs années, jamais une prévision.'))}</p></section>`;
   }
   /* Ligne de saison d’une étape. Avec une date (celle de l’étape, sinon le départ) : le niveau de ce mois, la mer, et la
@@ -146,14 +166,15 @@
     const t=current();if(!t)return;
     const ready=$('#tripContent .trip-ready'),r=M.readiness(t);
     if(ready&&ready.dataset.k!==r.pct+'|'+(r.next||''))ready.outerHTML=readyRow(t);
-    if(seasonTable)document.querySelectorAll('#tripContent [data-season-step]').forEach(el=>{const s=t.steps.find(x=>x.id===el.dataset.seasonStep);if(s)el.innerHTML=stepSeasonHtml(t,s);});
+    if(seasonOn())document.querySelectorAll('#tripContent [data-season-step]').forEach(el=>{const s=t.steps.find(x=>x.id===el.dataset.seasonStep);if(s)el.innerHTML=stepSeasonHtml(t,s);});
   }
-  function refreshSeason(animate){
-    const t=current(),host=$('#tripSeason');if(!t||!host)return;
-    const focus=document.activeElement?.dataset.focus;
-    host.outerHTML=seasonCard(t)||'<section class="trip-season is-wait" id="tripSeason" hidden></section>';
-    if(focus&&focus.startsWith('season-'))document.querySelector(`[data-focus="${focus}"]`)?.focus({preventScroll:true});
-    if(animate)growSeason(0);
+  /* Toucher un mois : seuls l’état des douze boutons et le bloc du mois changent. Rien n’est reconstruit autour : le bouton
+     touché garde le focus (clavier) et la place du curseur de VoiceOver. */
+  function pickSeasonMonth(m){
+    const t=current(),host=$('#tripSeason'),pick=host&&host.querySelector('.ts-pick');
+    seasonMonth=m;if(!t||!pick||!seasonOn())return;
+    host.querySelectorAll('.ts-m').forEach(b=>{const on=+b.dataset.month===m;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on));});
+    pick.innerHTML=seasonPickHtml(seasonData(t),m);
   }
   function growSeason(delay){
     if(still())return;
@@ -259,6 +280,8 @@
     const wrap=$('#screenWrap'),live=$('#trips').classList.contains('active'),scroll=live?wrap.scrollTop:0,focus=document.activeElement?.dataset.focus;
     if(tripMap){tripMap.destroy();tripMap=null;}
     const t=current(),saved=active();
+    /* Saison : fixée à l’ouverture d’un voyage, gardée tant qu’il reste affiché (voir seasonReady). */
+    if(!t)seasonShown=null;else if(seasonShown!==t.id){seasonShown=t.id;seasonOff=!seasonReady;}
     $('#trips').classList.toggle('has-trip',!!t);$('#trips').classList.toggle('has-saved',saved.length>0);
     /* Voyage ouvert : la rangée des voyages (pour passer de l’un à l’autre) et « Nouveau voyage ». Liste : les cartes suffisent. */
     $('#tripContent').innerHTML=`${t?'':'<h1 class="tv-h1">Voyages</h1>'}${loadError?`<p class="trip-error" role="alert">${loadError}</p>`:''}
@@ -269,7 +292,8 @@
     if(focus)document.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
     if(t&&view==='map')requestAnimationFrame(()=>drawMap(t));
     if(t)window.OceanSpotGuide?.fillTrip(t);
-    if(t&&t.steps.length&&!seasonTable)loadSeason().then(()=>{if(seasonTable&&current()?.id===t.id){refreshSeason(true);refreshLive();}});
+    /* Données absentes : demandées pour la prochaine ouverture, jamais insérées dans la page déjà affichée. */
+    if(t&&t.steps.length&&!seasonReady)loadSeason();else if(!t)prefetchSeason();
     if(t)arriveTrip();else enliven();
   }
   /* Vie de « Mes voyages », à l’arrivée sur l’écran seulement (pas à chaque nouveau rendu) : les cartes puis les idées
@@ -311,7 +335,7 @@
     if(!fresh||still()||document.body.dataset.screen!=='trips')return;
     document.querySelectorAll('#tripContent .trip-banner>div>*,#tripContent .trip-banner>.trip-glass').forEach((el,i)=>rise(el,60+i*55,10,380));
     [...document.querySelectorAll('#tripContent .trip-step')].slice(0,4).forEach((el,i)=>rise(el,220+i*70,16,440));
-    document.querySelectorAll('#tripContent .trip-ready,#tripContent .trip-season:not(.is-wait)').forEach((el,i)=>rise(el,140+i*60,12,400));
+    document.querySelectorAll('#tripContent .trip-ready,#tripContent .trip-season:not([hidden])').forEach((el,i)=>rise(el,140+i*60,12,400));
     const ring=document.querySelector('#tripContent .tr-ring');
     if(ring)ring.animate([{opacity:0,transform:'scale(.72) rotate(-70deg)'},{opacity:1,transform:'scale(1) rotate(0deg)'}],{duration:560,delay:240,easing:window.OceanMotion?.easeOut||'cubic-bezier(.22,.8,.3,1)',fill:'backwards'});
     growSeason(320);
@@ -460,6 +484,8 @@
     mo.observe(onb,{attributes:true,attributeFilter:['class','style']});
   }
   if(window.OceanBoot?.after)OceanBoot.after(sharedFromHash);else addEventListener('ocean:home-ready',sharedFromHash,{once:true});
+  /* Table des saisons demandée au repos, après l’accueil prêt, si un voyage a des étapes (voir seasonReady). */
+  if(window.OceanBoot?.after)OceanBoot.after(prefetchSeason);else addEventListener('ocean:home-ready',prefetchSeason,{once:true});
   addEventListener('hashchange',sharedFromHash);
   function drawMap(t){
     const host=$('#tripMap');if(!host)return;
@@ -480,7 +506,7 @@
     if(a==='add')picker();
     if(a==='share')shareTrip(current());
     if(a==='example'){const x=ideas[0];try{const next=M.create({name:tr(x.name),destination:tr(x.destination)},x.spots,{sport:x.sport,example:true});window.OceanNavigation?.begin();if(persist([...trips,next])){selected=next.id;view='itinerary';opening=true;render();$('#screenWrap').scrollTop=0;}}catch(err){toast(err.message)}}
-    if(a==='season-month'){seasonMonth=+b.dataset.month;refreshSeason(false);}
+    if(a==='season-month')pickSeasonMonth(+b.dataset.month);
     if(a==='ready'){const n=b.dataset.next;if(n==='steps')picker();else if(n==='dates')editor(current());else{const el=n==='stay'?$('#tripStay'):n==='transport'?$('#tripTransport'):$('#tripContent .trip-checklist input:not(:checked)')||$('#tripContent .trip-check-panel');if(el){el.scrollIntoView({block:'center',behavior:still()?'auto':'smooth'});el.focus({preventScroll:true});}}}
     if(a==='shorter'){const t=current(),r=shorter(t),before=t.steps.map(s=>s.id);if(r&&update(x=>M.reorder(x,r.order))){toast(tr('Trajet raccourci : {0} de moins.',prettyDistance(r.saved)));showUndo(()=>update(x=>M.reorder(x,before)),'Revenir à mon ordre');}}
     if(a==='replace')picker(id);
@@ -524,6 +550,9 @@
   });
   $('#tripContent').addEventListener('submit',e=>{if(e.target.id==='tripCheckForm'){e.preventDefault();const label=$('#newCheck').value.trim();if(label)update(t=>({...t,checklist:[...t.checklist,{id:M.uid(),label,done:false}]}));}});
   let lastScreen=document.body.dataset.screen||'home';
+  /* Retour sur l’écran Voyages : le voyage affiché se rouvre, la saison (si elle est arrivée entre-temps) peut s’y montrer.
+     Écouteur posé avant celui du rendu : lastScreen est encore l’écran quitté. */
+  window.addEventListener('ocean:navigate',e=>{if(e.detail==='trips'&&lastScreen!=='trips')seasonShown=null;});
   window.addEventListener('ocean:navigate',e=>{const from=lastScreen;lastScreen=e.detail;if(e.detail==='trips'){if(from!=='trips')arriving=true;render();}});
   /* Fiche spot : « Ajouter à un voyage » n’existe plus qu’une fois, dans la barre d’actions du bas (ocean-hub.js). */
   const homeCTA=document.createElement('button');homeCTA.className='home-trip-link';homeCTA.innerHTML=I.route+' Préparer mon voyage';homeCTA.onclick=()=>go('trips');$('.hero-cta').after(homeCTA);

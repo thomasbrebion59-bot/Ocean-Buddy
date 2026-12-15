@@ -188,3 +188,41 @@ test('carte « Quand partir » : jamais « au mieux . », singulier quand une se
   assert.match(ctx.seasonLead(three, 3), /^Tes 3 étapes sont au mieux de [\d-]+\.$/);
   assert.match(ctx.seasonLead(three, 4), /^Les 3 étapes notées sont au mieux/);
 });
+test('carte « Quand partir » : rien de réservé ni inséré après coup, mois mis à jour sur place, zones tactiles, contraste de « Bon »', () => {
+  const src = fs.readFileSync(path.join(root, 'trips.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'trips.css'), 'utf8');
+  const { fnSource } = require('./src-extract.cjs');
+  /* Pas de boîte d’attente : un repère caché, et les données arrivées en retard ne sont jamais insérées dans la page affichée. */
+  assert.doesNotMatch(src + css, /is-wait/);
+  assert.match(fnSource(src, 'seasonCard'), /if\(!seasonOn\(\)\)return '<section class="trip-season" id="tripSeason" hidden><\/section>';/);
+  assert.match(src, /if\(t&&t\.steps\.length&&!seasonReady\)loadSeason\(\);/);
+  assert.doesNotMatch(src, /loadSeason\(\)\.then\(\(\)=>\{if\(seasonTable&&current/);
+  /* Toucher un mois : rien n’est reconstruit (le bouton garde le focus), le bloc du mois est annoncé poliment. */
+  const pick = fnSource(src, 'pickSeasonMonth');
+  assert.doesNotMatch(pick, /outerHTML/);
+  assert.match(pick, /setAttribute\('aria-pressed'/);
+  assert.match(src, /if\(a==='season-month'\)pickSeasonMonth\(\+b\.dataset\.month\);/);
+  assert.match(src, /<div class="ts-pick" aria-live="polite">/);
+  /* Douze boutons jointifs : 24 px de large au moins dès 360 px, deux rangées de six en dessous, 44 px de haut au moins. */
+  assert.match(css, /\.ts-year\{display:grid;grid-template-columns:repeat\(12,minmax\(0,1fr\)\);gap:0;/);
+  assert.match(css, /\.ts-m\{[^}]*min-height:44px/);
+  assert.match(css, /@media\(max-width:359px\)\{\.ts-year\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.ok((360 - 2 * 18 - 2 * 14 - 2) / 12 >= 24, 'marges de l’écran et de la carte sous 480 px');
+  /* « Bon » : 4,5:1 au moins dans chaque thème (texte de 12 px). */
+  const theme = fs.readFileSync(path.join(root, 'activity-theme.css'), 'utf8');
+  const tok = (block, name) => (block.match(new RegExp('--' + name + ':(#[0-9a-f]{6})')) || [])[1];
+  /* Premières valeurs du fichier : celles du thème par défaut ; puis la couleur de chaque sport. */
+  const rootBlock = theme, card = tok(rootBlock, 't-card'), ink = tok(rootBlock, 't-ink');
+  const sports = new Map([...theme.matchAll(/html\[data-act="(\w+)"\][^{]*\{([^}]*)\}/g)].filter(m => tok(m[2], 't-main')).map(m => [m[1], tok(m[2], 't-main')]));
+  const mains = [tok(rootBlock, 't-main'), ...sports.values()];
+  assert.ok(card && ink && mains.length >= 10 && mains.every(Boolean), 'jetons du thème lus : ' + mains.join(' '));
+  const l2 = css.match(/\.ts-lv\.l2\{background:color-mix\(in srgb,var\(--t-main\) (\d+)%,var\(--t-card\)\);color:var\(--(t-[a-z0-9]+)\)\}/);
+  assert.ok(l2, 'règle .ts-lv.l2');
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const lum = c => { const [r, g, b] = c.map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const text = rgb(l2[2] === 't-ink' ? ink : l2[2] === 't-card' ? card : tok(rootBlock, l2[2])), p = +l2[1] / 100;
+  for (const main of mains) {
+    const bg = rgb(main).map((v, i) => v * p + rgb(card)[i] * (1 - p));
+    assert.ok(ratio(bg, text) >= 4.5, `${main} : ${ratio(bg, text).toFixed(2)}:1`);
+  }
+});
