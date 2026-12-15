@@ -18,7 +18,9 @@ test('paquet de l’app : les photos de spots que rien n’appelle restent sur l
   /* Les huit relevées par la revue du 15 décembre (remplacées par une autre photo ou une autre couverture), et six plus
      anciennes. Toutes existent encore dans le dépôt : exclues du paquet, jamais supprimées. */
   const orphelines = ['anchorpoint.jpg', 'hossegor.jpg', 'lacanau.jpg', 'capbreton-cover.webp', 'latorche-cover.webp', 'lehavre-cover.webp',
-    'sauveterre-cover.webp', 'tarifa-cover.webp', 'nazare.jpg', 'trestles.jpg', 'maldives.jpg', 'oceanbeachsf.webp', 'pipeline.jpg', 'maldives-underwater-01-thumb.webp'];
+    'sauveterre-cover.webp', 'tarifa-cover.webp', 'nazare.jpg', 'trestles.jpg', 'maldives.jpg', 'oceanbeachsf.webp', 'pipeline.jpg', 'maldives-underwater-01-thumb.webp',
+    /* Couverture de Cable Beach remplacée par le lot photos du 15 décembre au soir (crédit corrigé). */
+    'cablebeach-cover.webp'];
   for (const f of orphelines) {
     assert.ok(fs.existsSync(path.join(spots, f)), f + ' existe');
     assert.equal(keepAsset(path.join(spots, f)), false, f);
