@@ -39412,7 +39412,26 @@
     "editorialStatus": "unverified",
     "edition": "catalogue-2026-09b",
     "catalogNew": false,
-    "photo": null
+    "photo": {
+      "file": "Acacia Bay (107098722).jpg",
+      "src": "assets/spots/taupo.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:Acacia_Bay_(107098722).jpg",
+      "author": "Kiwi Flickr",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Acacia_Bay_%28107098722%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1600,
+      "height": 1067,
+      "thumb": "assets/spots/thumbs/taupo.webp",
+      "hd": {
+        "src": "assets/spots/hd/taupo.webp",
+        "width": 1920,
+        "height": 1280,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Acacia_Bay_%28107098722%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
+      },
+      "position": "15% 50%"
+    },
+    "photoContext": "Acacia Bay et ses bateaux, sur le lac Taupō"
   },
   {
     "id": "milford",
