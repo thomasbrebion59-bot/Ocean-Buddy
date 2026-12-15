@@ -256,7 +256,8 @@
     /* À l’ouverture, la première carte arrive d’un bloc avec la barre du haut : pas de fondu depuis le vide. */
     dlg.classList.toggle('opening',!still());
     if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
-    const at=left&&left.key===R.list.join()&&Date.now()-left.at<RESUME?R.list.indexOf(left.card):0;
+    /* Fermé sur la dernière carte, le bilan a été vu en entier : il repart du début. */
+    const at=left&&left.key===R.list.join()&&Date.now()-left.at<RESUME&&R.list.indexOf(left.card)<R.list.length-1?R.list.indexOf(left.card):0;
     show(Math.max(0,at));
     /* L’aperçu de la dernière carte est l’image elle-même : ce qu’on voit est ce qu’on envoie. */
     const mine=state;

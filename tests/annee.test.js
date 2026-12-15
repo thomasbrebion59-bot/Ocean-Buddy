@@ -260,7 +260,7 @@ test('écran : chargé seulement dans la fenêtre, jamais d’écriture dans le 
   assert.match(trips, /openTrip:id=>\{/);
   /* Couverture : tout toucher avance. Reprise à la même carte dans le quart d’heure, en mémoire seulement. */
   assert.match(js, /if\(state\.i>0&&e\.clientX-r\.left<r\.width\*\.3\)show\(state\.i-1,-1\);else show\(state\.i\+1,1\);/);
-  assert.match(js, /RESUME=15\*60\*1000/); assert.match(js, /Date\.now\(\)-left\.at<RESUME\?R\.list\.indexOf\(left\.card\)/);
+  assert.match(js, /RESUME=15\*60\*1000/); assert.match(js, /Date\.now\(\)-left\.at<RESUME&&R\.list\.indexOf\(left\.card\)<R\.list\.length-1\?R\.list\.indexOf\(left\.card\):0/);
   /* Le focus ne se perd pas dans une carte quittée ; anneau d’encre sur la carte jaune. */
   assert.match(js, /f\.closest\('\.oy-card:not\(\.on\)'\)\)\)dlg\.querySelector\('\.oy-next'\)\.focus/);
   assert.match(css, /\.oy-stage\[data-card="sport"\] button:focus-visible\{outline-color:var\(--t-acc-ink\)\}/);
