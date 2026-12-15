@@ -5166,7 +5166,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Wayag_Island.jpg/1280px-Wayag_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 854,
-      "thumb": "assets/spots/thumbs/rajaampat.webp"
+      "thumb": "assets/spots/thumbs/rajaampat.webp",
+      "hd": {
+        "src": "assets/spots/hd/rajaampat.webp",
+        "width": 2560,
+        "height": 1709,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Wayag_Island.jpg/3840px-Wayag_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Indonésie",
     "visit": {
@@ -9415,7 +9421,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Playa_de_Sayulita_desde_un_dron_03.jpg",
       "src": "assets/spots/sayulita-cover.webp",
       "thumb": "assets/spots/thumbs/sayulita.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/sayulita.webp",
+        "width": 2560,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Playa_de_Sayulita_desde_un_dron_03.jpg/3840px-Playa_de_Sayulita_desde_un_dron_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Mexique"
   },
@@ -10873,7 +10885,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/DL2A_Four_Seasons_Bora_Bora_20.jpg/1280px-DL2A_Four_Seasons_Bora_Bora_20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 800,
-      "thumb": "assets/spots/thumbs/borabora.webp"
+      "thumb": "assets/spots/thumbs/borabora.webp",
+      "hd": {
+        "src": "assets/spots/hd/borabora.webp",
+        "width": 2560,
+        "height": 1600,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/c/c4/DL2A_Four_Seasons_Bora_Bora_20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      }
     },
     "country": "Polynésie française",
     "visit": {
@@ -15992,7 +16010,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Cala_Macarella.jpg/1280px-Cala_Macarella.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/macarella.webp"
+      "thumb": "assets/spots/thumbs/macarella.webp",
+      "hd": {
+        "src": "assets/spots/hd/macarella.webp",
+        "width": 2560,
+        "height": 1707,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/2/24/Cala_Macarella.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      }
     },
     "visit": {
       "access": {
@@ -17091,7 +17115,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Johny_Cay.jpg",
       "src": "assets/spots/sanandres-cover.webp",
       "thumb": "assets/spots/thumbs/sanandres.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/sanandres.webp",
+        "width": 2560,
+        "height": 1703,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Johny_Cay.jpg/3840px-Johny_Cay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Colombie",
     "visit": {
@@ -17527,7 +17557,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bai-sao-phu-quoc-tuonglamphotos.jpg/1280px-Bai-sao-phu-quoc-tuonglamphotos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 720,
-      "thumb": "assets/spots/thumbs/phuquoc.webp"
+      "thumb": "assets/spots/thumbs/phuquoc.webp",
+      "hd": {
+        "src": "assets/spots/hd/phuquoc.webp",
+        "width": 2560,
+        "height": 1440,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bai-sao-phu-quoc-tuonglamphotos.jpg/3840px-Bai-sao-phu-quoc-tuonglamphotos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "country": "Vietnam",
     "carnet": {
@@ -19585,7 +19621,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Malta_-_Ghajnsielem_-_Cominotto_%2B_Blue_Lagoon_(Comino)_01_ies.jpg",
       "src": "assets/spots/comino-cover.webp",
       "thumb": "assets/spots/thumbs/comino.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/comino.webp",
+        "width": 2560,
+        "height": 1707,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Malta_-_Ghajnsielem_-_Cominotto_%2B_Blue_Lagoon_%28Comino%29_01_ies.jpg/3840px-Malta_-_Ghajnsielem_-_Cominotto_%2B_Blue_Lagoon_%28Comino%29_01_ies.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -22083,7 +22125,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Kailua_Beach_(4674122024).jpg",
       "src": "assets/spots/kailua-cover.webp",
       "thumb": "assets/spots/thumbs/kailua.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/kailua.webp",
+        "width": 2560,
+        "height": 1574,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/7/72/Kailua_Beach_%284674122024%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      }
     }
   },
   {
@@ -24343,7 +24391,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Le%C3%B3n_Dormido_%28Kicker_Rock%29.JPG/1280px-Le%C3%B3n_Dormido_%28Kicker_Rock%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 849,
-      "thumb": "assets/spots/thumbs/kickerrock.webp"
+      "thumb": "assets/spots/thumbs/kickerrock.webp",
+      "hd": {
+        "src": "assets/spots/hd/kickerrock.webp",
+        "width": 2560,
+        "height": 1698,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Le%C3%B3n_Dormido_%28Kicker_Rock%29.JPG/3840px-Le%C3%B3n_Dormido_%28Kicker_Rock%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -24524,7 +24578,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Cabo_de_la_Vela%2C_Colombia.jpg/1280px-Cabo_de_la_Vela%2C_Colombia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/cabodelavela.webp"
+      "thumb": "assets/spots/thumbs/cabodelavela.webp",
+      "hd": {
+        "src": "assets/spots/hd/cabodelavela.webp",
+        "width": 2560,
+        "height": 1707,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Cabo_de_la_Vela%2C_Colombia.jpg/3840px-Cabo_de_la_Vela%2C_Colombia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -24586,7 +24646,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Threatening_storm_in_Los_Roques.jpg/1280px-Threatening_storm_in_Los_Roques.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 852,
-      "thumb": "assets/spots/thumbs/losroques.webp"
+      "thumb": "assets/spots/thumbs/losroques.webp",
+      "hd": {
+        "src": "assets/spots/hd/losroques.webp",
+        "width": 2560,
+        "height": 1704,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Threatening_storm_in_Los_Roques.jpg/3840px-Threatening_storm_in_Los_Roques.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "localRules": {
@@ -25771,7 +25837,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Havelock_Island%2C_Mangrove_tree_on_the_beach%2C_Andaman_Islands.jpg/1280px-Havelock_Island%2C_Mangrove_tree_on_the_beach%2C_Andaman_Islands.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 853,
-      "thumb": "assets/spots/thumbs/havelock.webp"
+      "thumb": "assets/spots/thumbs/havelock.webp",
+      "hd": {
+        "src": "assets/spots/hd/havelock.webp",
+        "width": 2560,
+        "height": 1707,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Havelock_Island%2C_Mangrove_tree_on_the_beach%2C_Andaman_Islands.jpg/3840px-Havelock_Island%2C_Mangrove_tree_on_the_beach%2C_Andaman_Islands.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -26982,7 +27054,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Mbengga_Island,_Fiji_-_panoramio.jpg",
       "src": "assets/spots/beqa-cover.webp",
       "thumb": "assets/spots/thumbs/beqa.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/beqa.webp",
+        "width": 2560,
+        "height": 1920,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Mbengga_Island%2C_Fiji_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      }
     },
     "visit": {
       "access": {
@@ -30251,7 +30329,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Strand_Hvide_Sande.jpg",
       "src": "assets/spots/hvidesande-cover.webp",
       "thumb": "assets/spots/thumbs/hvidesande.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/hvidesande.webp",
+        "width": 2560,
+        "height": 1154,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Strand_Hvide_Sande.jpg/3840px-Strand_Hvide_Sande.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "access": {
@@ -33616,7 +33700,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Cape_Greco_view_3.jpg/1280px-Cape_Greco_view_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 844,
-      "thumb": "assets/spots/thumbs/capegreco.webp"
+      "thumb": "assets/spots/thumbs/capegreco.webp",
+      "hd": {
+        "src": "assets/spots/hd/capegreco.webp",
+        "width": 2560,
+        "height": 1687,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Cape_Greco_view_3.jpg/3840px-Cape_Greco_view_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -36062,7 +36152,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:Beautiful_view_from_Pura_Island_-_Alor_-_East_Nusa_Tenggara.jpg",
       "src": "assets/spots/alor-cover.webp",
       "thumb": "assets/spots/thumbs/alor.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/alor.webp",
+        "width": 2560,
+        "height": 1738,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Beautiful_view_from_Pura_Island_-_Alor_-_East_Nusa_Tenggara.jpg/3840px-Beautiful_view_from_Pura_Island_-_Alor_-_East_Nusa_Tenggara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     },
     "visit": {
       "gear": {
@@ -42409,7 +42505,13 @@
       "source": "https://commons.wikimedia.org/wiki/File:20220124-DJI_0200.jpg",
       "src": "assets/spots/playarincon-cover.webp",
       "thumb": "assets/spots/thumbs/playarincon.webp",
-      "width": 1600
+      "width": 1600,
+      "hd": {
+        "src": "assets/spots/hd/playarincon.webp",
+        "width": 2560,
+        "height": 1705,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/20220124-DJI_0200.jpg/3840px-20220124-DJI_0200.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -42945,7 +43047,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Tobagocays2018.jpg/1280px-Tobagocays2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 719,
-      "thumb": "assets/spots/thumbs/tobagocays.webp"
+      "thumb": "assets/spots/thumbs/tobagocays.webp",
+      "hd": {
+        "src": "assets/spots/hd/tobagocays.webp",
+        "width": 2560,
+        "height": 1439,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Tobagocays2018.jpg/3840px-Tobagocays2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -43129,7 +43237,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Anse_Chastanet_-_panoramio.jpg/1280px-Anse_Chastanet_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 719,
-      "thumb": "assets/spots/thumbs/ansechastanet.webp"
+      "thumb": "assets/spots/thumbs/ansechastanet.webp",
+      "hd": {
+        "src": "assets/spots/hd/ansechastanet.webp",
+        "width": 2560,
+        "height": 1437,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/0/00/Anse_Chastanet_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      }
     }
   },
   {
@@ -48166,7 +48280,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Pont_de_Mouli_2023.jpg/1280px-Pont_de_Mouli_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/mouli.webp"
+      "thumb": "assets/spots/thumbs/mouli.webp",
+      "hd": {
+        "src": "assets/spots/hd/mouli.webp",
+        "width": 2560,
+        "height": 1920,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Pont_de_Mouli_2023.jpg/3840px-Pont_de_Mouli_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
@@ -49773,7 +49893,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Praia_dos_Carneiros_o_Para%C3%ADso_Brasileiro.jpg/1280px-Praia_dos_Carneiros_o_Para%C3%ADso_Brasileiro.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 855,
-      "thumb": "assets/spots/thumbs/carneiros.webp"
+      "thumb": "assets/spots/thumbs/carneiros.webp",
+      "hd": {
+        "src": "assets/spots/hd/carneiros.webp",
+        "width": 2560,
+        "height": 1711,
+        "download": "https://upload.wikimedia.org/wikipedia/commons/9/90/Praia_dos_Carneiros_o_Para%C3%ADso_Brasileiro.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+      }
     }
   },
   {
@@ -49838,7 +49964,13 @@
       "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/2023_-_Saona_Island_-_15.jpg/1280px-2023_-_Saona_Island_-_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "width": 1280,
       "height": 960,
-      "thumb": "assets/spots/thumbs/saona.webp"
+      "thumb": "assets/spots/thumbs/saona.webp",
+      "hd": {
+        "src": "assets/spots/hd/saona.webp",
+        "width": 2560,
+        "height": 1920,
+        "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/2023_-_Saona_Island_-_15.jpg/3840px-2023_-_Saona_Island_-_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      }
     }
   },
   {
