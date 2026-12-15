@@ -441,11 +441,16 @@ deux `AGE_MIN` dupliqués (`src/retours.js`, `src/communaute.js`). L'app lit les
 | 15 à 17 ans, ou pas encore répondu | oui, comme aujourd'hui | **non** (`signe` forcé à faux) | **non** |
 | 18 ans et plus (`majeur_confirme_le`) | oui | oui | oui |
 
-**La question, posée à tous au même moment.** « As-tu 18 ans ou plus ? Oui / Non », sans réponse cochée d'avance et sans
-dire ce qu'elle débloque. Elle fait partie de l'acceptation des règles de la communauté : à la création du profil, et
+**La question, posée à tous au même moment.** Une seule question à trois réponses (jury des maquettes v7) : « Quel âge
+as-tu ? Moins de 15 ans / 15 à 17 ans / 18 ans ou plus », sans réponse cochée d'avance et sans dire ce que chaque
+réponse débloque. L'app traduit : « moins de 15 ans » → rien n'est envoyé (pas de profil ; « Les ajouts sont ouverts à
+partir de 15 ans. Tu peux tout lire. ») ; « 15 à 17 ans » → confirmation des 15 ans et `age18:false` ; « 18 ans ou
+plus » → confirmation des 15 ans et `age18:true`. Sous la question, pour ceux qui ont répondu « 15 à 17 ans »
+seulement : « Tu as eu 18 ans depuis ? Écris-nous. » (point 3 plus bas). Elle fait partie de l'acceptation des règles de la communauté : à la création du profil, et
 pour **tous** les profils existants à la prochaine version des règles (`RETOURS_REGLES_VERSION` passe à `"2027-01"` au
 lot a ; tant qu'elle n'est pas acceptée, les écritures répondent `403 regles_requises`, comme aujourd'hui). Elle n'est
-donc jamais posée à l'entrée de « Qui y va ? ». Envoi : `PUT /profil/moi {"age18": true|false, "regles": "2027-01"}`.
+donc jamais posée à l'entrée de « Qui y va ? ». Envoi : `PUT /profil/moi {"age18": true|false, "regles": "2027-01"}` (le serveur ne connaît que `age18` : la troisième
+réponse reste dans l'app).
 
 **Ce que l'app dit.** L'âge est **confirmé** par la personne, jamais garanti par Ocean Buddy (aucune pièce d'identité,
 § 3.1 plus bas). Partout où une fonction est réservée, le libellé est : « Réservé aux membres qui ont confirmé avoir
@@ -454,7 +459,7 @@ donc jamais posée à l'entrée de « Qui y va ? ». Envoi : `PUT /profil/moi {"
 **Ce que le serveur garde.** Seulement deux dates, jamais l'âge ni la date de naissance (migration 0009,
 `profils_publics`) : `majeur_confirme_le` (« oui ») ou `mineur_declare_le` (« non »).
 
-**Si la personne répond « non »** :
+**Si la personne répond « 15 à 17 ans »** (`age18:false`) :
 1. elle ne peut ni apparaître dans « Qui y va ? », ni envoyer, ni recevoir une demande, ni rejoindre une tribu
    (`403 age_18_requis`). Son profil n'est visible par personne d'autre (§ 4) et ses contenus ne sont plus rendus signés ;
 2. ses départs sont effacés (sauf scellé) ; ses demandes en cours et ses contacts ouverts sont fermés tout de suite, retirés des deux
@@ -486,7 +491,8 @@ qui désigne une **personne**, `src/communaute.js`). Bloquer une personne, c'est
 
 - **Nouveau sens** : toute clé `bloc|<sub>` dans `blocages` vaut blocage **réciproque**. La paire (A, B) est bloquée si A
   a la clé de B **ou** B a la clé de A. Une clé `bloc-anon|<sub>|<id>` (contenu non signé) reste un simple masque de ce
-  contenu, sans effet sur la personne.
+  contenu, sans effet sur la personne. Dans l'app, sur un contenu non signé, le geste s'appelle « Masquer ce mot »,
+  jamais « Bloquer ce membre » (on ne sait pas qui l'a écrit).
 - **La requête** (une fois par requête connectée, pas par ligne) : calculer `moi = HMAC(HASH_KEY, "bloc|" + lecteur)` ;
   « ceux que je bloque » = `SELECT auteur_masque FROM blocages WHERE user_id = ?lecteur` (clé primaire) ; « ceux qui me
   bloquent » = `SELECT user_id FROM blocages WHERE auteur_masque = ?moi`, servi par l'index **`blocages_cle ON
@@ -820,7 +826,7 @@ sauf départ sous scellé : il disparaît des vues).
       "mois": "2027-03",
       "activites": ["surf"], "niveau": "intermediaire", "envies": ["sessions"],
       "langues": ["fr", "en"], "interets": ["photo"],
-      "dejaDemande": false
+      "dejaDemande": false, "redemandeLe": null
     }
   ],
   "assez": true,
@@ -932,10 +938,22 @@ réponse à ce stade (§ 10).
 - Réponses : `201 {"id":"x_…","etat":"envoyee","expireLe":"2027-02-22"}` ; renvoi : `200`. (`expireLe` est au jour : il
   n'est montré qu'au demandeur lui-même.)
 - Erreurs : `400 champ_invalide`, `400 conseils_requis`, `403 age_18_requis`, `403 pseudo_requis`,
-  `403 relation_suspendue`, `403 compte_trop_recent` (compte de moins de 7 jours), `404 introuvable` (carte périmée ou
-  d'un autre lecteur, personne bloquée ou partie : même réponse), `409 deja_demande` (une demande vers cette personne en
-  cours, ou close il y a moins de 180 jours), `409 demandes_en_attente` (10 envoyées en attente au plus),
-  `429 rate_limited`, `503 contacts_fermes`, `503 contacts_pleins`.
+  `403 relation_suspendue`, `403 compte_trop_recent` avec `possibleLe` (`AAAA-MM-JJ`, le jour où le compte aura 7 jours),
+  `404 introuvable` (carte périmée ou d'un autre lecteur, personne bloquée ou partie : même réponse),
+  `409 deja_demande` avec `redemandeLe`, `409 demandes_en_attente` (10 envoyées en attente au plus ; l'app dit « Tu as
+  déjà 10 demandes en attente. Attends des réponses avant d'en envoyer d'autres. »), `429 limite_demandes` avec
+  `limite: "jour"|"semaine"` et `possibleLe` (3 par jour : le lendemain ; 10 par semaine : le jour où la plus ancienne des
+  10 sort des 7 derniers jours), `429 rate_limited` (limite générale du Guard, sans date), `503 contacts_fermes`,
+  `503 contacts_pleins`.
+- **Dates rendues au demandeur** (jury des maquettes v7 : une date est plus claire qu'un refus). Elles ne parlent que de
+  ses propres gestes et ne trahissent rien de l'autre :
+  - `redemandeLe` (sur la carte quand `dejaDemande` est vrai, et dans `409 deja_demande`) : pour une demande **qui n'a
+    pas été acceptée** (refusée, ignorée ou expirée, sans distinction), **180 jours après son envoi**, jamais calculé
+    depuis la date d'un refus ; pour un contact qui a été ouvert, 180 jours après sa fermeture (les deux le savent). La
+    règle « une demande par paire » suit exactement ces dates.
+  - « Terminée sans accord le … » se lit dans `expireLe` (même date pour un refus et pour une demande ignorée, § 6.3).
+- **Modifier un départ** : aucune route en v1. La feuille de demande montre la zone et la quinzaine de son propre départ
+  en lecture seule ; pour changer, on retire le départ et on en déclare un autre (limites du § 5.1).
 
 ### 6.3 Répondre, sans que le refus se voie
 
@@ -977,7 +995,7 @@ récentes, avec `plus` par liste)
   contenus gardent le nom de la zone de la culture.
 
 `POST /contacts/repondre`
-- Accepter : `{"id","accepte":true,"moyen":{…},"conseils":"2026-12"}` → `{"ok":true,"etat":"ouvert"}`. Les deux voient
+- Accepter : `{"id","accepte":true,"moyen":{…},"conseils":"2027-01"}` → `{"ok":true,"etat":"ouvert"}`. Les deux voient
   alors le moyen de l'autre dans `ouverts`.
 - Refuser : `{"id","accepte":false}` → `{"ok":true,"etat":"refusee"}`. **Refus silencieux** : celui qui a demandé voit
   `envoyee` jusqu'à `expireLe`, puis `sans_suite`, exactement comme une demande restée sans réponse (y compris dans son
@@ -1268,8 +1286,12 @@ Tests (horloge simulée) :
     départ du demandeur en avril → 30 mai ; ouverture après la fin des deux mois → ouverture + 30 jours ; quinzaine 1
     → toujours depuis la fin du mois ; `fermer` et le blocage effacent les deux moyens ; demande close effacée à
     180 jours.
-11. Limites : 4ᵉ demande du jour → `429` ; même paire dans les 180 jours → `409 deja_demande` ; 4ᵉ premier départ
-    visible depuis la même IP en 30 jours → `429`.
+11. Limites : 4ᵉ demande du jour → `429 limite_demandes`, `limite:"jour"`, `possibleLe` = le lendemain ; 11ᵉ de la
+    semaine → `limite:"semaine"`, `possibleLe` = le jour où la plus ancienne sort des 7 jours ; même paire dans les
+    180 jours → `409 deja_demande` ; 4ᵉ premier départ visible depuis la même IP en 30 jours → `429`.
+    **Dates du demandeur** : compte de 5 jours → `403 compte_trop_recent` avec `possibleLe` à 7 jours ; une demande
+    refusée le 2ᵉ jour et une demande ignorée, envoyées le même jour, donnent le **même** `redemandeLe` (envoi + 180
+    jours) sur la carte et dans `409 deja_demande` ; un contact ouvert puis fermé → fermeture + 180 jours.
 12. **Scellé** : blocage pendant un contact ouvert → tout disparaît des deux vues et des exports, la personne bloquée lit
     `404`, le fondateur voit la demande et les deux moyens ; la demande reste signalable par les deux ; la tâche de nuit
     ne l'efface pas avant 12 mois ; `signalement_autorites` prolonge le scellé.
