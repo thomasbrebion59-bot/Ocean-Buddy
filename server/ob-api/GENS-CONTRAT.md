@@ -69,7 +69,7 @@ D1 simulée par `node:sqlite` avec les vraies migrations, clés étrangères act
 | N° | Garde-fou | Règle vérifiable |
 |---|---|---|
 | G1 | Jamais de faux membres, faux avis ni faux chiffres | Le serveur ne crée **aucune** ligne de contenu, de profil, de départ ou de demande hors d'une route appelée par un compte. Base vide : toutes les lectures rendent des listes vides. Aucun compteur public de personnes : « Qui y va ? » rend au plus 20 cartes et `plus:true|false`, jamais un total. Les exemples n'existent que dans `tests/`. |
-| G2 | 18 ans et plus pour toute mise en relation | Toute route de « Qui y va ? », des demandes de contact et du profil enrichi répond `403 age_18_requis` tant que le profil n'a pas `majeur_confirme_le`. Un profil qui a répondu « non », ou dont la mise en relation est suspendue, ne peut ni apparaître, ni demander, ni recevoir. Sans `majeur_confirme_le`, un contenu n'est jamais rendu signé (§ 3.1). |
+| G2 | 18 ans et plus pour toute mise en relation | Toute route de « Qui y va ? », des demandes de contact et du profil enrichi répond `403 age_18_requis` tant que le profil n'a pas `majeur_confirme_le` (lectures comprises : `GET /contacts` et `GET /departs/miens`, sans profil aussi ; service fermé, elles rendent `200` vide comme pour tous). Un profil qui a répondu « non », ou dont la mise en relation est suspendue, ne peut ni apparaître, ni demander, ni recevoir. Sans `majeur_confirme_le`, un contenu n'est jamais rendu signé (§ 3.1). |
 | G3 | Un contact ne s'ouvre qu'avec l'accord des deux | Aucune réponse JSON ne contient le moyen de contact ni le pseudo de l'autre personne tant que les deux n'ont pas accepté (le destinataire voit le pseudo du demandeur, qui l'a choisi en envoyant). Aucune route ne transmet un texte libre d'un membre à un autre ; le message libre d'une demande est fermé au départ (§ 6.2). |
 | G4 | Jamais de position exacte d'une personne ni de dates précises visibles par tous | Aucune réponse lue par un autre que l'intéressé ne contient une date au jour liée à un pseudo : format `AAAA-MM` seulement. **Seule exception** : dans `GET /contacts`, les dates au jour d'une demande (`recueLe`, `expireLe`, `ouvertLe`, `effaceLe`) sont lues par les deux personnes de cette demande et par personne d'autre ; elles datent la demande, jamais un voyage ni une position. **Pas de jour par le rang** : dans toutes les listes publiques (retours, contenus, questions gelées), les dates rendues sont au mois pour **tous** les éléments, signés ou non (un voisin daté au jour situerait le jour d'un élément signé) ; une liste rangée par une date que l'auteur ne rend pas publique en la publiant (jour de séance d'un retour, jour d'écriture d'une question ou d'une pépite) l'est par son **mois**, puis par l'identifiant (tiré au hasard par l'app), jamais par le jour ; un agrégat ne date rien au jour (`alertes[].dernier` de la synthèse des retours, au mois) et la carte des 24 h ne compte pas un retour rendu signé. Les contenus restent rangés par publication (§ 2.5, G7) : le moment où un contenu apparaît se voit de toute façon en relisant la liste, ce n'est ni un voyage ni une position. Test : le jour d'un retour signé ne change aucune réponse lue par un autre (§ 9, test 27). Aucun champ `lat`/`lon` dans le profil, les départs et les demandes. Un départ vise un pays ou une zone, jamais un spot, un établissement ni un point. Une carte de « Qui y va ? » ne montre ni pseudo, ni zone, ni quinzaine (§ 5.2). Le profil des autres ne contient aucune liste de spots. **Aucune distance entre deux personnes dans aucune réponse** (aucune clé `distance`, aucun « à 3 km »). **Toute photo**, aujourd'hui ou plus tard, passe par le nettoyage côté serveur qui existe (`nettoyerImage`, `src/retours-images.js` : EXIF, GPS, XMP retirés) **avant** d'être stockée ; un floutage ne se fait jamais seulement à l'écran. Test : une photo envoyée avec des coordonnées GPS est relue sans elles (existe pour les retours, repris pour toute nouvelle route de photo). |
 | G5 | Bloquer, signaler, conseils de rencontre | Après un blocage, les deux personnes ne se voient plus nulle part (§ 3.2). Toute personne, tout contenu, tout départ et toute demande se signale. Signaler ou bloquer met les preuves sous scellé (§ 3.6). `POST /contacts` et `POST /contacts/repondre` exigent la version des conseils de rencontre affichés (`400 conseils_requis`). |
@@ -493,6 +493,11 @@ qui désigne une **personne**, `src/communaute.js`). Bloquer une personne, c'est
   envoyée, lot c). Réponse inchangée (liste des clés). `413 trop_de_blocages` au-delà de 500 (existe).
 - **Effets, partout, sans notification à la personne bloquée.** Elle peut le deviner (en comparant avec une vue sans
   compte, ou parce qu'une carte disparaît) : c'est accepté, on ne promet pas l'invisibilité du blocage.
+- **La limite, honnêtement (relecture du lot c)** : bloquer par une carte écrit la même clé `bloc|<sub>` que bloquer par
+  le pseudo, et bloquer un pseudo retire sa carte. En bloquant une carte puis un pseudo soupçonné (même clé, liste
+  inchangée), ou en bloquant un pseudo puis en relisant les cartes, on apprend que la carte est cette personne, donc son
+  pays et son mois. Les limites (30 blocages par jour, 20 lectures de cartes par jour) freinent sans empêcher. C'est un
+  choix de Thomas (§ 10, question 35) ; d'ici là, le code suit ce paragraphe.
 
 | Où | Effet |
 |---|---|
@@ -637,13 +642,21 @@ Pour qu'une victime puisse être aidée après une rencontre qui tourne mal, **b
   justice (RGPD, art. 17-3-e), à mentionner dans la page de confidentialité.
 - **Qui y accède** : **le fondateur seul**, depuis la file de modération ; jamais les deux personnes (les lignes
   disparaissent de leurs vues, de leurs exports et des tâches d'effacement ordinaires). Chaque consultation écrit une ligne
-  `journal_moderation` (action `consulter_scelle`).
+  `journal_moderation` (action `consulter_scelle`). La file montre les demandes scellées et aussi les **départs scellés**
+  (`quiYVa.departs` : `dossier` `v_…`, le même que dans la file des personnes, pseudo actuel, pays, zone, mois, quinzaine) :
+  un signalement par carte est ainsi lisible. À la fin du scellé, les pseudos du moment sont effacés avec lui.
 - **Signaler aux autorités (DSA, art. 18)** : si une information laisse soupçonner une infraction qui menace la vie ou la
   sécurité d'une personne, le fondateur prévient **sans délai** les autorités du pays concerné (en France : police ou
   gendarmerie, ou la plateforme PHAROS), et leur remet sur réquisition les données sous scellé. Action
-  `POST /moderation {action:"signalement_autorites", cible}` : elle écrit seulement la date et le pays dans le journal
+  `POST /moderation {action:"signalement_autorites", cible, pays}` : elle écrit seulement la date et le pays dans le journal
   (jamais de texte) et prolonge le scellé jusqu'à ce que le fondateur le lève. Cette procédure est écrite dans les règles
-  de la communauté.
+  de la communauté. `cible` : une demande `x_…` (elle, ses moyens, ses départs), ou un dossier de la file des personnes,
+  `u_…` ou `v_…` (personne retrouvée par `vise_user_id`) : alors le départ signalé, ses départs déjà scellés, ses demandes
+  avec ceux qui l'ont signalée **dans ce dossier** ou déjà sous scellé, leurs moyens et leurs départs ; **jamais** la
+  demande d'un tiers sans rapport (elle retiendrait sa suppression de compte sans raison).
+- **Lever** : `POST /moderation {action:"lever_scelle", cible}` (mêmes cibles) ramène ce que les autorités ont prolongé à
+  12 mois à compter du jour, puis la tâche de nuit efface ; rien à lever → `409 statut_bloque` ; journal `lever_scelle`,
+  sans identifiant ni texte.
 
 ### 3.7 Bannir un compte
 
@@ -882,7 +895,7 @@ Qui voit quoi :
   zone, ni quinzaine : seulement le pays, le mois, les sports, le niveau, les envies, et `langues` et `interets` si la
   personne les a mis au niveau `membres` ou `tous`. Jamais l'âge, le pays d'origine, les autres départs, ni rien qui date
   au jour. Ainsi quelqu'un qui connaît un pseudo par ses récits signés ne peut pas apprendre « où et quand » en lisant
-  les cartes. Le pseudo, la zone et la quinzaine ne s'ouvrent qu'après le double accord (§ 6.3).
+  les cartes (en les lisant seulement : bloquer ce pseudo le peut, § 3.2, « La limite, honnêtement »). Le pseudo, la zone et la quinzaine ne s'ouvrent qu'après le double accord (§ 6.3).
 - **`carte`** est un jeton chiffré : `k_` + base64url(AES-GCM(clé dérivée de `HASH_KEY` par HKDF avec l'étiquette
   `"carte"`, nonce aléatoire de 12 octets, contenu `{depart, lecteur: HMAC du lecteur, jour}`)), 100 caractères au plus.
   Il diffère d'un lecteur à l'autre et d'une lecture à l'autre, et l'app ne peut rien en tirer. Le serveur le relit en
@@ -1000,7 +1013,10 @@ récentes, avec `plus` par liste)
   montrerait sa carte, plus son pseudo. Un champ caché est absent.
 - `envoyees[].vers` ne nomme pas la personne : rien de plus que la carte.
 - `ouverts[]` : le pseudo, le moyen, la zone et la quinzaine de l'autre s'ouvrent ici, des deux côtés. Les dates au jour
-  ne sont lues que par les deux intéressés.
+  ne sont lues que par les deux intéressés. Un contact **fermé** est rendu `{id, etat:"ferme", avec:{pseudo:null}}` : ni
+  moyen, ni lieu, ni pseudo (il suivrait sinon les changements de pseudo de l'autre pendant 180 jours).
+- `recues[]` ne montre que les demandes d'un demandeur encore en état d'être mis en relation (pseudo, « oui » à l'âge, ni
+  suspendu, ni restreint, ni banni, compte ouvert), comme les cartes.
 - **Nom de la zone** (remarque du jury des maquettes) : certaines zones de la culture portent des noms de spots
   (« Hossegor, Seignosse et Capbreton ») ; avec la quinzaine, ce serait trop précis pour une personne. `lieu` porte donc
   `nom`, un **libellé large** sans nom de spot (« Sud des Landes », « Région d'Agadir »), écrit à la main dans
@@ -1015,6 +1031,8 @@ récentes, avec `plus` par liste)
 - Refuser : `{"id","accepte":false}` → `{"ok":true,"etat":"refusee"}`. **Refus silencieux** : celui qui a demandé voit
   `envoyee` jusqu'à `expireLe`, puis `sans_suite`, exactement comme une demande restée sans réponse (y compris dans son
   export). Rien ne distingue un refus d'un oubli.
+- Le demandeur est relu à la réponse : s'il ne peut plus être mis en relation depuis l'envoi (voir `recues[]`), même
+  `404 introuvable` qu'une demande inconnue.
 - Erreurs : `404 introuvable`, `409 deja_repondu`, `400 conseils_requis`, `403 age_18_requis`.
 
 `POST /contacts/fermer {"id"}` → `{"ok":true}` : ferme un contact ouvert pour les deux et retire les deux moyens.
@@ -1124,7 +1142,7 @@ instruction si relancée. Chaque lot ne dépend que de ses migrations et de cell
 
 | Fichier | Lot | Contenu |
 |---|---|---|
-| `0009_gens_contrat.sql` | a | **`apports_spots` reconstruite sur place** (même nom) : `spot_id` devient facultatif, ajout de `pays`, `zone`, `etablissement_id` (facultatif, `CHECK (length(etablissement_id) BETWEEN 18 AND 34 AND etablissement_id GLOB 'l_*')`, sans clé étrangère, § 2.8) avec le CHECK « exactement un des quatre » (`spot_id`, `pays`, `zone`, `etablissement_id`), `langue`, `sujet`, `vise`, `vecu`, `sans_lien_le` (date de la case « aucun lien », § 2.2), `question_id` (FK vers `apports_spots`), `close_le`, `reponse_concernee` (JSON, avec `etablissement` le cas échéant), `controle` (JSON des cases cochées : `vecu`, `faits`, `personne`, `promotion`) et `controle_le`, `scelle_jusqu_au`, types élargis avec leurs CHECK ; l'état `attente` avec `motif = 'discret'` sert aux lieux fragiles (§ 2.4, point 9), sans nouvelle valeur d'état. **Ordre imposé** (les clés étrangères de 0007 effaceraient les mercis en cascade au `DROP`) : créer `apports_spots_v2` et `apport_mercis_v2` ; copier les apports, puis les mercis ; `DROP TABLE apport_mercis` (l'enfant) puis `DROP TABLE apports_spots` ; renommer les deux `_v2` ; recréer les index. Un test le prouve sur une base remplie. Reconstruction des listes fermées **une seule fois** pour les lots a à d **et pour les établissements à venir** : `signalements_contenus` et `signalements_suivi` (cibles `personne`, `depart`, `demande`, `etablissement` ; motifs `mineur`, `faux_profil`, `harcelement`, `arnaque`, `rencontre`, `discret`, `ferme_ou_faux` ; colonne `vise_user_id` ; colonne `pseudo_vu` dans `signalements_contenus`, § 3.3 ; index `signalements_vise`), `decisions_motifs` (cible `personne` ; décisions `suspension_relation`, `retablissement_relation`, `age_leve`, `demande_rejetee`, `signaleur_abusif`, `bannissement`, `levee_bannissement`, `decision_maintenue` (§ 3.5) ; `discret` existe déjà ; colonnes `conteste_le`, `contestation`), `journal_moderation` (actions `droit_de_reponse`, `suspendre_relation`, `retablir_relation`, `lever_age`, `publier_demande`, `rejeter_demande`, `auto_suspension`, `signaleur_abusif`, `consulter_scelle`, `signalement_autorites`, `bannir`, `lever_bannissement`, `maintenir_decision` ; `auto_discret` existe déjà, 0004). Les motifs de refus (`lieu_fragile`, `autopromotion`…) vont dans la colonne libre `motif` (40 caractères), sans CHECK à changer. Nouvelle table `comptes_bannis` (`empreinte` clé primaire de 20 caractères, `decision_id`, `cree_le`, `expire_le` ; **sans `user_id`**, § 3.7). `profils_publics` : `ADD COLUMN majeur_confirme_le`, `mineur_declare_le`, `relation_suspendue_le`, `signalements_infondes`, `banni_le`. `CREATE INDEX blocages_cle ON blocages(auteur_masque)`. |
+| `0009_gens_contrat.sql` | a | **`apports_spots` reconstruite sur place** (même nom) : `spot_id` devient facultatif, ajout de `pays`, `zone`, `etablissement_id` (facultatif, `CHECK (length(etablissement_id) BETWEEN 18 AND 34 AND etablissement_id GLOB 'l_*')`, sans clé étrangère, § 2.8) avec le CHECK « exactement un des quatre » (`spot_id`, `pays`, `zone`, `etablissement_id`), `langue`, `sujet`, `vise`, `vecu`, `sans_lien_le` (date de la case « aucun lien », § 2.2), `question_id` (FK vers `apports_spots`), `close_le`, `reponse_concernee` (JSON, avec `etablissement` le cas échéant), `controle` (JSON des cases cochées : `vecu`, `faits`, `personne`, `promotion`) et `controle_le`, `scelle_jusqu_au`, types élargis avec leurs CHECK ; l'état `attente` avec `motif = 'discret'` sert aux lieux fragiles (§ 2.4, point 9), sans nouvelle valeur d'état. **Ordre imposé** (les clés étrangères de 0007 effaceraient les mercis en cascade au `DROP`) : créer `apports_spots_v2` et `apport_mercis_v2` ; copier les apports, puis les mercis ; `DROP TABLE apport_mercis` (l'enfant) puis `DROP TABLE apports_spots` ; renommer les deux `_v2` ; recréer les index. Un test le prouve sur une base remplie. Reconstruction des listes fermées **une seule fois** pour les lots a à d **et pour les établissements à venir** : `signalements_contenus` et `signalements_suivi` (cibles `personne`, `depart`, `demande`, `etablissement` ; motifs `mineur`, `faux_profil`, `harcelement`, `arnaque`, `rencontre`, `discret`, `ferme_ou_faux` ; colonne `vise_user_id` ; colonne `pseudo_vu` dans `signalements_contenus`, § 3.3 ; index `signalements_vise`), `decisions_motifs` (cible `personne` ; décisions `suspension_relation`, `retablissement_relation`, `age_leve`, `demande_rejetee`, `signaleur_abusif`, `bannissement`, `levee_bannissement`, `decision_maintenue` (§ 3.5) ; `discret` existe déjà ; colonnes `conteste_le`, `contestation`), `journal_moderation` (actions `droit_de_reponse`, `suspendre_relation`, `retablir_relation`, `lever_age`, `publier_demande`, `rejeter_demande`, `auto_suspension`, `signaleur_abusif`, `consulter_scelle`, `signalement_autorites`, `lever_scelle` (§ 3.6, ajoutée après la relecture du lot c), `bannir`, `lever_bannissement`, `maintenir_decision` ; `auto_discret` existe déjà, 0004). Les motifs de refus (`lieu_fragile`, `autopromotion`…) vont dans la colonne libre `motif` (40 caractères), sans CHECK à changer. Nouvelle table `comptes_bannis` (`empreinte` clé primaire de 20 caractères, `decision_id`, `cree_le`, `expire_le` ; **sans `user_id`**, § 3.7). `profils_publics` : `ADD COLUMN majeur_confirme_le`, `mineur_declare_le`, `relation_suspendue_le`, `signalements_infondes`, `banni_le`. `CREATE INDEX blocages_cle ON blocages(auteur_masque)`. |
 | `0010_profil_enrichi.sql` | b | `profils_publics` : `ADD COLUMN pays_faits` (JSON code → date d'ajout), `interets`, `langues`, `visibilite` (JSON avec CHECK `json_valid` et longueur). |
 | `0011_qui_y_va.sql` | c | `departs` (id `v_…`, user_id, pays \| zone, mois, quinzaine, activites, envies, visible, cree_le, maj_le, scelle_jusqu_au) ; `demandes_contact` (id `x_…` avec CHECK `GLOB 'x_*'`, de, vers, depart_id, depart_vise_id, phrase, texte, etat, cree_le, expire_le, ouvert_le, ferme_le, scelle_jusqu_au) ; `contact_moyens` (demande_id, user_id, type `instagram`\|`telegram`, valeur, efface_le, scelle_jusqu_au) ; `relation_ip` (empreinte d'IP, jour, pour la limite des nouveaux comptes, § 5.2). Toutes `ON DELETE CASCADE` depuis `accounts` : la suppression différée (§ 3.5) garde la ligne `accounts` tant qu'un scellé court. |
 | aucune | d | tout est posé par 0009. |
@@ -1318,7 +1336,10 @@ Tests (horloge simulée) :
     visible depuis la même IP en 30 jours → `429`.
 12. **Scellé** : blocage pendant un contact ouvert → tout disparaît des deux vues et des exports, la personne bloquée lit
     `404`, le fondateur voit la demande et les deux moyens ; la demande reste signalable par les deux ; la tâche de nuit
-    ne l'efface pas avant 12 mois ; `signalement_autorites` prolonge le scellé.
+    ne l'efface pas avant 12 mois, l'efface après ; `signalement_autorites` prolonge le scellé ; sur un dossier `u_`, il
+    ne scelle pas la demande d'un tiers sans rapport (dont la suppression de compte n'est pas différée par lui) ;
+    `lever_scelle` ramène à 12 mois, puis la nuit efface ; un dossier `v_` (carte) se lit dans la file (départ, pseudo
+    actuel) et vaut pour les deux actions.
 13. Suspension `mineur` : contacts ouverts fermés et moyens retirés tout de suite des vues ; demandes des adultes en tête
     de file.
 14. Suppression d'un compte : l'autre voit le contact « fermé », sans le moyen ; avec un scellé en cours, suppression
@@ -1474,6 +1495,12 @@ points nouveaux, sans doublon. Pour chacune, ma recommandation en une phrase.
 34. **Commerces (plus tard)** : une fiche enrichie payante toujours marquée « payant » et un label à critères, mais jamais
     une meilleure place contre de l'argent ?
     Recommandation : oui, avec son propre contrat.
+35. **Bloquer depuis une carte** (§ 3.2, « La limite, honnêtement ») : bloquer un pseudo retire sa carte de « Qui y va ? »,
+    et bloquer une carte donne la même clé que bloquer le pseudo ; un curieux peut donc vérifier qu'une carte est une
+    personne qu'il connaît. On garde ce comportement ?
+    Recommandation : oui pour l'instant (se protéger passe avant, la carte ne dit que le pays et le mois), en le disant dans
+    les règles ; si tu veux fermer cette porte, il faut une poignée à part par geste de blocage et une autre règle pour les
+    cartes, avec un nouveau contrat.
 
 ---
 

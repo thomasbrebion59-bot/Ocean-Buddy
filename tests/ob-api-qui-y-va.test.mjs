@@ -440,6 +440,51 @@ test('§ 9 test 10 (lot c, suite) : départ du demandeur en avril → 30 mai ; o
   assert.deepEqual([reste(tom), reste(lea), reste(bob)], [0, 1, 1]);
 });
 
+test('§ 9 test 10 (lot c, suite) : un contact fermé ne suit pas le pseudo de l’autre', async () => {
+  const { lea, tom } = await scene();
+  const x = await demandeVers(lea, 'kitesurf');
+  await ok(accepter(tom, x.id));
+  await ok(tom.call('POST', '/api/v1/contacts/fermer', { id: x.id }));
+  await ok(tom.call('PUT', '/api/v1/profil/moi', { pseudo: 'Nouveau_nom' }));
+  const v = await contacts(lea);
+  assert.deepEqual(v.ouverts, [{ id: x.id, etat: 'ferme', avec: { pseudo: null } }]);
+  assert.ok(!JSON.stringify(v).includes('Nouveau_nom') && !JSON.stringify(v).includes('Tom_kite'));
+});
+
+test('§ 9 test 8 (lot c, suite) : G2 — un demandeur restreint, suspendu, mineur ou parti après l’envoi ne peut plus être accepté', async () => {
+  const { env, lea, tom, bob } = await scene();
+  const x = await demandeVers(lea, 'kitesurf');
+  const sub = await subDe('lea@example.com');
+  for (const sql of ['restreint_le = 1', 'relation_suspendue_le = 1', 'banni_le = 1', 'majeur_confirme_le = NULL']) {
+    const avant = env.DB.raw.prepare('SELECT * FROM profils_publics WHERE user_id = ?').get(sub);
+    env.DB.raw.prepare(`UPDATE profils_publics SET ${sql} WHERE user_id = ?`).run(sub);
+    assert.deepEqual((await contacts(tom)).recues, [], sql);
+    await erreur(accepter(tom, x.id), 404, 'introuvable');
+    env.DB.raw.prepare('UPDATE profils_publics SET restreint_le = ?, relation_suspendue_le = ?, banni_le = ?, majeur_confirme_le = ? WHERE user_id = ?')
+      .run(avant.restreint_le, avant.relation_suspendue_le, avant.banni_le, avant.majeur_confirme_le, sub);
+  }
+  env.DB.raw.prepare('UPDATE accounts SET ferme_le = 1 WHERE user_id = ?').run(sub);
+  await erreur(accepter(tom, x.id), 404, 'introuvable');
+  env.DB.raw.prepare('UPDATE accounts SET ferme_le = NULL WHERE user_id = ?').run(sub);
+  assert.equal((await contacts(tom)).recues.length, 1);
+  assert.deepEqual(await ok(accepter(tom, x.id)), { ok: true, etat: 'ouvert' });
+  void bob;
+});
+
+test('§ 9 test 2 (lot c, suite) : G2 sur les lectures — GET /contacts et GET /departs/miens répondent 403 age_18_requis', async () => {
+  const { w, env } = await banc();
+  const jeune = await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: false });
+  const sans = await membre(w, env, 'sans@example.com', { profil: false });
+  const muet = await membre(w, env, 'muet@example.com', { pseudo: 'Muet_surf', age18: null });
+  for (const d of [jeune, sans, muet])
+    for (const p of ['/api/v1/contacts', '/api/v1/departs/miens']) await erreur(d.call('GET', p), 403, 'age_18_requis');
+  // Fermé : 200 vide, comme pour tous.
+  const env2 = await envOuvert({ PROFIL_ENRICHI_OUVERT: '1' });
+  const j2 = await membre(w, env2, 'jeune2@example.com', { pseudo: 'Jeune_deux', age18: false });
+  assert.equal((await contacts(j2)).ouvert, false);
+  assert.deepEqual(await ok(j2.call('GET', '/api/v1/departs/miens')), { ouvert: false, departs: [] });
+});
+
 test('§ 9 test 11 (lot c) : limites — 4ᵉ demande du jour, même paire en 180 jours, 4ᵉ premier départ visible depuis une IP', async () => {
   const { w, env, lea, tom } = await scene();
   const max = await membre(w, env, 'max@example.com', { pseudo: 'Max_surf' });
@@ -502,6 +547,68 @@ test('§ 9 test 12 (lot c) : scellé — blocage pendant un contact ouvert, fond
   assert.equal(compter(env, 'journal_moderation', "action = 'signalement_autorites' AND cible IS NULL AND motif = 'FR'"), 1);
   c.t += 60 * DAY; await nuit(w, env);
   assert.deepEqual([compter(env, 'demandes_contact'), compter(env, 'contact_moyens')], [1, 2]);
+});
+
+test('§ 9 test 12 (lot c, suite) : 12 mois puis effacement ; autorités sur un dossier « u_ » sans toucher les tiers ; lever_scelle', async () => {
+  const { c, w, env, lea, tom, bob, zoe } = await scene();
+  const owner = await membre(w, env, OWNER, { pseudo: 'Thomas_ob' });
+  const scelle = (id) => env.DB.raw.prepare('SELECT scelle_jusqu_au AS s FROM demandes_contact WHERE id = ?').get(id).s;
+  // Lea ↔ Tom : contact ouvert ; Bob → Tom : une demande sans rapport avec Lea ; Zoe bloque Bob pendant une demande (Bob → Zoe).
+  const x = await demandeVers(lea, 'kitesurf');
+  await ok(accepter(tom, x.id));
+  const y = await demandeVers(bob, 'kitesurf');
+  const z = await demandeVers(bob, 'paddle');
+  await ok(zoe.call('POST', '/api/v1/blocages', { demande: z.id }));
+  // Lea signale Tom (dossier « u_ ») : la paire Lea–Tom passe sous scellé, pas la demande de Bob.
+  await ok(lea.call('POST', '/api/v1/personnes/signaler', { pseudo: 'Tom_kite', motif: 'harcelement' }), 202);
+  const dossier = env.DB.raw.prepare("SELECT cible_id FROM signalements_contenus WHERE cible_type = 'personne'").get().cible_id;
+  await ok(owner.call('POST', '/api/v1/moderation', { action: 'signalement_autorites', cible: dossier, pays: 'FR' }));
+  assert.ok(scelle(x.id) > c.t + 365 * DAY, 'la paire du dossier : jusqu’à la levée');
+  assert.equal(scelle(y.id), null, 'une demande d’un tiers sans rapport avec le dossier n’est pas scellée');
+  assert.ok(scelle(z.id) <= c.t + 365 * DAY, 'un scellé d’une autre paire n’est pas prolongé');
+  await bob.login('bob@example.com');
+  const sup = await ok(bob.call('DELETE', '/api/v1/account'));
+  assert.ok(sup.differe === '2027-12', JSON.stringify(sup)); // le scellé de Bob–Zoe (12 mois), jamais 9999
+  // Levée par le fondateur : le scellé repart pour 12 mois, journalisé sans identifiant.
+  await erreur(owner.call('POST', '/api/v1/moderation', { action: 'lever_scelle', cible: 'u_' + '0'.repeat(20) }), 404, 'introuvable');
+  await erreur(owner.call('POST', '/api/v1/moderation', { action: 'lever_scelle', cible: 'n_importe' }), 400, 'champ_invalide');
+  assert.deepEqual(await ok(owner.call('POST', '/api/v1/moderation', { action: 'lever_scelle', cible: dossier })), { ok: true });
+  assert.equal(scelle(x.id), c.t + 365 * DAY);
+  assert.equal(compter(env, 'journal_moderation', "action = 'lever_scelle' AND (cible IS NULL OR cible = ?)", dossier), 1);
+  await erreur(owner.call('POST', '/api/v1/moderation', { action: 'lever_scelle', cible: dossier }), 409, 'statut_bloque');
+  // Fin des 12 mois : la nuit efface (pas avant).
+  c.t += 360 * DAY; await nuit(w, env);
+  assert.deepEqual([compter(env, 'demandes_contact', 'id IN (?, ?)', x.id, z.id), compter(env, 'contact_moyens', 'demande_id = ?', x.id)], [2, 2]);
+  c.t += 6 * DAY; await nuit(w, env);
+  // Bob–Zoe (retirée des vues) : effacée ; Lea–Tom (fermée à effaceLe) : sans moyens ni pseudos scellés, gardée 180 jours
+  // pour la règle « une demande par paire » (§ 6.4), puis effacée.
+  assert.equal(compter(env, 'demandes_contact', 'id = ?', z.id), 0);
+  assert.equal(compter(env, 'contact_moyens', 'demande_id IN (?, ?)', x.id, z.id), 0);
+  assert.deepEqual({ ...env.DB.raw.prepare('SELECT etat, scelle_jusqu_au AS s, pseudos_scelles AS p FROM demandes_contact WHERE id = ?').get(x.id) }, { etat: 'ferme', s: null, p: null });
+  c.t += 181 * DAY; await nuit(w, env);
+  assert.equal(compter(env, 'demandes_contact', 'id = ?', x.id), 0);
+});
+
+test('§ 9 test 12 (lot c, suite) : un signalement par carte (dossier « v_ ») est lisible et exploitable par le fondateur', async () => {
+  const { c, w, env, lea, tom } = await scene();
+  const owner = await membre(w, env, OWNER, { pseudo: 'Thomas_ob' });
+  const k = carteDe(await cartes(lea, lea.depart), 'kitesurf').carte;
+  await ok(lea.call('POST', '/api/v1/personnes/signaler', { carte: k, motif: 'mineur' }), 202);
+  const m = await moderation(owner);
+  const dossier = m.personnes.find((p) => p.cibleType === 'depart').cible;
+  assert.equal(dossier, tom.depart);
+  // Le départ scellé, son dossier et le pseudo du moment : lus par le fondateur seul, consultation journalisée.
+  const dep = m.quiYVa.departs.find((d) => d.dossier === dossier);
+  assert.deepEqual([dep.pseudo, dep.pays, dep.zone, dep.mois, dep.quinzaine, dep.urgent], ['Tom_kite', 'PT', 'pt-ericeira', '2026-12', 2, true]);
+  assert.ok(!JSON.stringify(m.quiYVa).match(/[0-9a-f]{8}-[0-9a-f]{4}-/), 'jamais un identifiant de compte');
+  assert.ok(compter(env, 'journal_moderation', "action = 'consulter_scelle'") >= 1);
+  assert.equal(compter(env, 'journal_moderation', 'cible = ?', dossier), 0, 'jamais l’identifiant d’un départ au journal');
+  // Autorités sur « v_ » : le départ est gardé jusqu'à la levée ; lever_scelle le ramène à 12 mois.
+  await ok(owner.call('POST', '/api/v1/moderation', { action: 'signalement_autorites', cible: dossier, pays: 'PT' }));
+  const s = () => env.DB.raw.prepare('SELECT scelle_jusqu_au AS s FROM departs WHERE id = ?').get(dossier).s;
+  assert.ok(s() > c.t + 365 * DAY);
+  await ok(owner.call('POST', '/api/v1/moderation', { action: 'lever_scelle', cible: dossier }));
+  assert.equal(s(), c.t + 365 * DAY);
 });
 
 test('§ 9 test 13 (lot c) : suspension « mineur » — contacts fermés et moyens retirés des vues ; ses demandes en tête de file', async () => {

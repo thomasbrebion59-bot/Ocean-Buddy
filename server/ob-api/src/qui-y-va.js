@@ -45,7 +45,7 @@ export const EFFACE_APRES_JOURS = 30;         // moyens effacés 30 jours après
 export const COMPTE_MIN_MS = 7 * DAY;         // demander un contact : compte de 7 jours au moins
 export const IP_COMPTES_MAX = 3;              // premiers départs visibles depuis une même IP, en 30 jours
 export const IP_FENETRE_MS = 30 * DAY;
-// signalement_autorites : le scellé court jusqu'à ce que le fondateur le lève (31 décembre 9999).
+// signalement_autorites : le scellé court jusqu'à ce que le fondateur le lève (31 décembre 9999 ; lever_scelle).
 export const SCELLE_AUTORITES = Date.UTC(9999, 11, 31);
 const ACTIFS = "('relecture','envoyee','ouvert')";
 const V_RE = idRe("v"), X_RE = idRe("x"), U_RE = /^u_[0-9a-f]{20}$/;
@@ -183,6 +183,12 @@ async function dechiffrerCarte(ctx, lecteurHex, jeton, now) {
 
 // ---------- scellé (§ 3.6) ----------
 const PAIRE = "((de = ?1 AND vers = ?2) OR (de = ?2 AND vers = ?1))";
+/**
+ * Personne qui peut être mise en relation (G2, § 5.2) : pseudo, 18 ans et plus, ni suspendue, ni restreinte, ni bannie, compte
+ * ouvert. `p` : alias de profils_publics, `a` : alias de accounts. Sert aux cartes, aux demandes reçues et à l'acceptation.
+ */
+const active = (p, a) => `${p}.pseudo IS NOT NULL AND ${p}.majeur_confirme_le IS NOT NULL AND ${p}.relation_suspendue_le IS NULL
+  AND ${p}.restreint_le IS NULL AND ${p}.banni_le IS NULL AND ${a}.ferme_le IS NULL`;
 const PSEUDOS = `COALESCE(pseudos_scelles, json_object('de', (SELECT pseudo FROM profils_publics WHERE user_id = demandes_contact.de),
   'vers', (SELECT pseudo FROM profils_publics WHERE user_id = demandes_contact.vers)))`;
 const prolonger = (n) => `scelle_jusqu_au = MAX(COALESCE(scelle_jusqu_au, 0), ?${n})`;
@@ -300,6 +306,11 @@ export function routesQuiYVa(t) {
     if (!p.pseudo) throw new HttpError(403, "pseudo_requis");
     return p;
   }
+  /** G2 sur les lectures (service ouvert) : 403 age_18_requis tant que le profil n'a pas majeur_confirme_le (sans profil compris). */
+  async function majeur(ctx, sub) {
+    const p = await o.profil(ctx, sub);
+    if (!p?.majeur_confirme_le) throw new HttpError(403, "age_18_requis");
+  }
   /** Son propre départ, visible et dans sa fenêtre (réciprocité, § 5.2) : 403 depart_requis ou 403 hors_fenetre. */
   async function monDepart(ctx, sub, id, cfg) {
     const d = typeof id === "string" && V_RE.test(id)
@@ -323,9 +334,9 @@ export function routesQuiYVa(t) {
       `SELECT d.id, d.user_id, d.pays, d.mois, d.activites, d.envies, p.niveau, p.visibilite, p.interets, p.langues
        FROM departs d JOIN profils_publics p ON p.user_id = d.user_id JOIN accounts a ON a.user_id = d.user_id
        WHERE d.pays = ?1 AND d.mois IN (${marques(mois.length, 4)}) AND d.visible = 1 AND d.retire_le IS NULL AND d.user_id <> ?2
-         AND p.pseudo IS NOT NULL AND p.majeur_confirme_le IS NOT NULL AND p.relation_suspendue_le IS NULL AND p.restreint_le IS NULL
-         AND p.banni_le IS NULL AND a.ferme_le IS NULL
-         AND (SELECT COUNT(*) FROM demandes_contact x WHERE x.vers = d.user_id AND x.etat = 'envoyee' AND x.expire_le > ?3 AND x.retiree_le IS NULL) < ${RECUES_EN_ATTENTE_MAX}
+         AND ${active("p", "a")}
+         AND (SELECT COUNT(*) FROM demandes_contact x JOIN profils_publics q ON q.user_id = x.de JOIN accounts b ON b.user_id = x.de
+              WHERE x.vers = d.user_id AND x.etat = 'envoyee' AND x.expire_le > ?3 AND x.retiree_le IS NULL AND ${active("q", "b")}) < ${RECUES_EN_ATTENTE_MAX}
        ORDER BY d.id LIMIT 3000`,
     ).bind(d.pays, sub, now, ...mois).all();
     const masques = await o.masquesDe(ctx, { sub });
@@ -419,6 +430,7 @@ export function routesQuiYVa(t) {
     const u = await requireUser(ctx);
     const cfg = await etat(ctx);
     if (!cfg.quiYVa) return json(200, { ouvert: false, departs: [] }, { "cache-control": "private, no-store" });
+    await majeur(ctx, u.sub);
     await limit(ctx, "departs-lire", u.sub, [[60, MIN]]);
     const now = ctx.now();
     const { results } = await ctx.env.DB.prepare("SELECT * FROM departs WHERE user_id = ?1 AND retire_le IS NULL AND mois >= ?2 ORDER BY mois, id LIMIT ?3")
@@ -576,12 +588,13 @@ export function routesQuiYVa(t) {
     const cfg = await etat(ctx);
     const prive = { "cache-control": "private, no-store" };
     if (!cfg.contacts) return json(200, { ouvert: false, conseils: cfg.conseils, recues: [], envoyees: [], ouverts: [], plus: { recues: false, envoyees: false, ouverts: false } }, prive);
+    await majeur(ctx, u.sub);
     await limit(ctx, "contacts-lire", u.sub, [[60, MIN]]);
     const db = ctx.env.DB, now = ctx.now();
     const { results: recues } = await db.prepare(
       `SELECT x.*, p.pseudo, p.activites AS p_activites, p.niveau, p.visibilite, p.interets, p.langues, d.pays, d.mois
-       FROM demandes_contact x LEFT JOIN profils_publics p ON p.user_id = x.de LEFT JOIN departs d ON d.id = x.depart_id
-       WHERE x.vers = ?1 AND x.retiree_le IS NULL AND x.de IS NOT NULL AND x.etat IN ('envoyee','refusee') AND x.expire_le > ?2
+       FROM demandes_contact x JOIN profils_publics p ON p.user_id = x.de JOIN accounts a ON a.user_id = x.de LEFT JOIN departs d ON d.id = x.depart_id
+       WHERE x.vers = ?1 AND x.retiree_le IS NULL AND x.etat IN ('envoyee','refusee') AND x.expire_le > ?2 AND ${active("p", "a")}
        ORDER BY x.cree_le DESC, x.id LIMIT 11`,
     ).bind(u.sub, now).all();
     const { results: envoyees } = await db.prepare(
@@ -611,12 +624,13 @@ export function routesQuiYVa(t) {
       // Envoyées : rien de plus que la carte (ni pseudo, ni zone, ni quinzaine, ni moyen) ; jamais « refusee ».
       envoyees: envoyees.slice(0, 10).map((x) => ({ id: x.id, vers: x.pays ? { pays: x.pays, mois: x.mois, activites: lireJson(x.activites, []) } : null,
         etat: etatDemandeur(x, now), expireLe: dernierJour(x.expire_le) })),
-      // Ouverts (des deux côtés) : le pseudo, le moyen, le lieu large et la quinzaine de l'autre. Fermés : sans rien de tout cela.
+      // Ouverts (des deux côtés) : le pseudo, le moyen, le lieu large et la quinzaine de l'autre. Fermés : sans rien de tout cela,
+      // pseudo compris (il suivrait sinon les changements de pseudo de l'autre pendant 180 jours).
       ouverts: ouverts.slice(0, 20).map((x) => (x.etat === "ouvert"
         ? { id: x.id, etat: "ouvert", avec: { pseudo: x.pseudo ?? null }, moyen: x.type ? { type: x.type, valeur: x.valeur } : null,
           lieu: x.pays ? lieuLarge(x) : null, periode: x.mois ? { mois: x.mois, ...(x.quinzaine ? { quinzaine: x.quinzaine } : {}) } : null,
           ouvertLe: jour(x.ouvert_le), effaceLe: x.efface_le ? dernierJour(x.efface_le) : null }
-        : { id: x.id, etat: "ferme", avec: { pseudo: x.pseudo ?? null } })),
+        : { id: x.id, etat: "ferme", avec: { pseudo: null } })),
       plus: { recues: recues.length > 10, envoyees: envoyees.length > 10, ouverts: ouverts.length > 20 },
     }, prive);
   }
@@ -629,7 +643,10 @@ export function routesQuiYVa(t) {
     const db = ctx.env.DB, now = ctx.now();
     const x = await db.prepare("SELECT * FROM demandes_contact WHERE id = ?1 AND vers = ?2 AND de IS NOT NULL AND retiree_le IS NULL AND etat IN ('envoyee','refusee','ouvert','ferme')")
       .bind(body.id, u.sub).first();
-    if (!x || (x.etat === "envoyee" && now >= x.expire_le)) throw new HttpError(404, "introuvable");
+    // Le demandeur est relu : restreint, suspendu, banni, sans réponse « oui » à l'âge ou parti depuis l'envoi → même 404.
+    const demandeur = x ? await db.prepare(`SELECT 1 AS x FROM profils_publics p JOIN accounts a ON a.user_id = p.user_id WHERE p.user_id = ?1 AND ${active("p", "a")}`)
+      .bind(x.de).first() : null;
+    if (!x || !demandeur || (x.etat === "envoyee" && now >= x.expire_le)) throw new HttpError(404, "introuvable");
     if (x.etat !== "envoyee") throw new HttpError(409, "deja_repondu");
     if (!body.accepte) {
       // Refus silencieux : le demandeur lira « envoyee » jusqu'à expireLe, puis « sans_suite ». Son moyen est effacé tout de suite.
@@ -685,7 +702,58 @@ export function routesQuiYVa(t) {
 }
 
 // ---------- modération (fondateur seul, depuis src/communaute-moderation.js) ----------
-export const ACTIONS_QUI_Y_VA = ["publier_demande", "rejeter_demande", "signalement_autorites"];
+export const ACTIONS_QUI_Y_VA = ["publier_demande", "rejeter_demande", "signalement_autorites", "lever_scelle"];
+
+/**
+ * Dossier visé par signalement_autorites ou lever_scelle (§ 3.6) : une demande « x_… », ou la personne d'un dossier de
+ * signalement « u_… » (personne) ou « v_… » (carte, donc départ), retrouvée par vise_user_id (ou, pour un départ scellé
+ * listé dans la file, par son départ). 400 si la cible est mal formée, 404 si elle est inconnue.
+ */
+async function dossierScelle(db, cible, HttpError) {
+  if (typeof cible === "string" && X_RE.test(cible)) {
+    if (!(await db.prepare("SELECT 1 AS x FROM demandes_contact WHERE id = ?1").bind(cible).first())) throw new HttpError(404, "introuvable");
+    return { cible, type: "demande", u: null };
+  }
+  const type = typeof cible !== "string" ? null : U_RE.test(cible) ? "personne" : V_RE.test(cible) ? "depart" : null;
+  if (!type) throw new HttpError(400, "champ_invalide");
+  const s = (await db.prepare("SELECT vise_user_id AS u FROM signalements_contenus WHERE cible_type = ?1 AND cible_id = ?2 AND vise_user_id IS NOT NULL LIMIT 1").bind(type, cible).first())
+    ?? (type === "depart" ? await db.prepare("SELECT user_id AS u FROM departs WHERE id = ?1").bind(cible).first() : null);
+  if (!s?.u) throw new HttpError(404, "introuvable");
+  return { cible, type, u: s.u };
+}
+/**
+ * Périmètre du scellé d'un dossier, en trois morceaux [table, condition, paramètres] :
+ *   - demande « x_ » : elle, ses deux moyens, ses deux départs ;
+ *   - personne « u_ » ou départ « v_ » : le départ signalé, ses départs déjà scellés, ses demandes avec ceux qui l'ont
+ *     signalée dans CE dossier ou déjà sous scellé, leurs moyens et leurs départs. Jamais une demande d'un tiers sans rapport
+ *     avec le dossier ni avec un scellé (elle le retiendrait sans raison, suppression de son compte comprise).
+ * Paramètres : ?1 cible, ?2 personne, ?3 maintenant, ?4 type du dossier ; l'appelant ajoute ?5 (la date du scellé).
+ */
+function perimetreScelle(d, now) {
+  if (d.type === "demande") {
+    const p = [d.cible, null, now, d.type];
+    return [
+      ["departs", "id IN (SELECT depart_id FROM demandes_contact WHERE id = ?1 UNION SELECT depart_vise_id FROM demandes_contact WHERE id = ?1)", p],
+      ["contact_moyens", "demande_id = ?1", p],
+      ["demandes_contact", "id = ?1", p],
+    ];
+  }
+  const sig = "SELECT auteur FROM signalements_contenus WHERE cible_type = ?4 AND cible_id = ?1";
+  const siennes = `(de = ?2 OR vers = ?2) AND (scelle_jusqu_au > ?3 OR de IN (${sig}) OR vers IN (${sig}))`;
+  const p = [d.cible, d.u, now, d.type];
+  return [
+    ["departs", `(id = ?1 OR (user_id = ?2 AND scelle_jusqu_au > ?3) OR id IN (SELECT depart_id FROM demandes_contact WHERE ${siennes}
+      UNION SELECT depart_vise_id FROM demandes_contact WHERE ${siennes}))`, p],
+    ["contact_moyens", `demande_id IN (SELECT id FROM demandes_contact WHERE ${siennes})`, p],
+    ["demandes_contact", siennes, p],
+  ];
+}
+/** Lignes du périmètre que les autorités ont prolongées (au-delà de 12 mois) : ce que lever_scelle ramène à 12 mois. */
+async function prolongees(db, morceaux, limite) {
+  let n = 0;
+  for (const [t, w, p] of morceaux) n += (await db.prepare(`SELECT COUNT(*) AS n FROM ${t} WHERE (${w}) AND scelle_jusqu_au > ?5`).bind(...p, limite).first())?.n ?? 0;
+  return n;
+}
 
 /** Demandes en relecture (message libre ouvert) : à modérer. */
 export async function aModererQuiYVa(db) {
@@ -694,7 +762,8 @@ export async function aModererQuiYVa(db) {
 }
 /**
  * Listes de la file : demandes en relecture (texte, phrase), et preuves sous scellé (demandes, pseudos du moment, les deux
- * moyens, les départs), celles d'une personne dont la mise en relation est suspendue en tête. Jamais un identifiant de compte.
+ * moyens, les départs ; puis les départs scellés eux-mêmes, avec leur dossier « v_ »), celles d'une personne dont la mise en
+ * relation est suspendue en tête. Jamais un identifiant de compte.
  * Chaque lecture des scellés écrit une ligne « consulter_scelle » au journal (§ 3.6).
  */
 export async function fileQuiYVa(db, now) {
@@ -715,12 +784,24 @@ export async function fileQuiYVa(db, now) {
       creeLe: x.cree_le, ouvertLe: x.ouvert_le, fermeLe: x.ferme_le, scelleJusquAu: x.scelle_jusqu_au,
     });
   }
-  if (scelles.length) await db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (NULL, 'consulter_scelle', ?1, ?2)").bind(String(scelles.length), now).run();
-  return { demandes: relecture.map((x) => ({ id: x.id, phrase: x.phrase, texte: x.texte, creeLe: x.cree_le })), scelles };
+  // Départs sous scellé (une carte signalée, ou à l'origine d'une demande scellée) : leur identifiant est le dossier « v_ »
+  // de la file des personnes ; le pseudo actuel de la personne (la carte n'en montrait aucun) ; suspendus en tête.
+  const { results: dd } = await db.prepare(
+    `SELECT d.id, d.pays, d.zone, d.mois, d.quinzaine, d.activites, d.envies, d.retire_le, d.scelle_jusqu_au, p.pseudo,
+       (p.relation_suspendue_le IS NOT NULL) AS suspendu,
+       EXISTS (SELECT 1 FROM signalements_contenus s WHERE s.cible_type = 'depart' AND s.cible_id = d.id) AS signale
+     FROM departs d LEFT JOIN profils_publics p ON p.user_id = d.user_id WHERE d.scelle_jusqu_au > ?1 ORDER BY suspendu DESC, d.cree_le LIMIT 50`,
+  ).bind(now).all();
+  const departs = dd.map((d) => ({ dossier: d.id, signale: d.signale === 1, urgent: d.suspendu === 1, pseudo: d.pseudo ?? null, pays: d.pays, zone: d.zone, mois: d.mois,
+    quinzaine: d.quinzaine, activites: lireJson(d.activites, []), envies: lireJson(d.envies, []), retire: !!d.retire_le, scelleJusquAu: d.scelle_jusqu_au }));
+  const lus = scelles.length + departs.length;
+  if (lus) await db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (NULL, 'consulter_scelle', ?1, ?2)").bind(String(lus), now).run();
+  return { demandes: relecture.map((x) => ({ id: x.id, phrase: x.phrase, texte: x.texte, creeLe: x.cree_le })), scelles, departs };
 }
 /**
  * Décisions : publier ou rejeter une demande en relecture (message libre) ; signaler aux autorités (DSA art. 18), qui prolonge
- * le scellé jusqu'à ce que le fondateur le lève et n'écrit au journal que la date et le pays. null si l'action ne le concerne pas.
+ * le scellé du périmètre du dossier (perimetreScelle) jusqu'à ce que le fondateur le lève (lever_scelle : 12 mois de plus, puis
+ * effacement) et n'écrit au journal que la date et le pays. null si l'action ne le concerne pas.
  */
 export async function deciderQuiYVa(ctx, body, { json, HttpError, logEvent }) {
   if (!ACTIONS_QUI_Y_VA.includes(body.action)) return null;
@@ -729,28 +810,27 @@ export async function deciderQuiYVa(ctx, body, { json, HttpError, logEvent }) {
   const { action, cible } = body;
   if (action === "signalement_autorites") {
     if (typeof body.pays !== "string" || !/^[A-Z]{2}$/.test(body.pays)) throw new HttpError(400, "champ_invalide");
-    let stmts;
-    if (typeof cible === "string" && X_RE.test(cible)) {
-      const x = await db.prepare("SELECT de, vers FROM demandes_contact WHERE id = ?1").bind(cible).first();
-      if (!x) throw new HttpError(404, "introuvable");
-      stmts = [
-        db.prepare(`UPDATE departs SET ${prolonger(2)} WHERE id IN (SELECT depart_id FROM demandes_contact WHERE id = ?1 UNION SELECT depart_vise_id FROM demandes_contact WHERE id = ?1)`).bind(cible, SCELLE_AUTORITES),
-        db.prepare(`UPDATE contact_moyens SET ${prolonger(2)} WHERE demande_id = ?1`).bind(cible, SCELLE_AUTORITES),
-        db.prepare(`UPDATE demandes_contact SET ${prolonger(2)}, pseudos_scelles = ${PSEUDOS} WHERE id = ?1`).bind(cible, SCELLE_AUTORITES),
-      ];
-    } else if (typeof cible === "string" && U_RE.test(cible)) {
-      const s = await db.prepare("SELECT vise_user_id AS u FROM signalements_contenus WHERE cible_id = ?1 AND vise_user_id IS NOT NULL LIMIT 1").bind(cible).first();
-      if (!s) throw new HttpError(404, "introuvable");
-      const siennes = "SELECT id FROM demandes_contact WHERE de = ?1 OR vers = ?1";
-      stmts = [
-        db.prepare(`UPDATE departs SET ${prolonger(2)} WHERE user_id = ?1 OR id IN (SELECT depart_id FROM demandes_contact WHERE de = ?1 OR vers = ?1
-          UNION SELECT depart_vise_id FROM demandes_contact WHERE de = ?1 OR vers = ?1)`).bind(s.u, SCELLE_AUTORITES),
-        db.prepare(`UPDATE contact_moyens SET ${prolonger(2)} WHERE demande_id IN (${siennes})`).bind(s.u, SCELLE_AUTORITES),
-        db.prepare(`UPDATE demandes_contact SET ${prolonger(2)}, pseudos_scelles = ${PSEUDOS} WHERE de = ?1 OR vers = ?1`).bind(s.u, SCELLE_AUTORITES),
-      ];
-    } else throw new HttpError(400, "champ_invalide");
-    await db.batch([...stmts, db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (NULL, 'signalement_autorites', ?1, ?2)").bind(body.pays, now)]);
+    const morceaux = perimetreScelle(await dossierScelle(db, cible, HttpError), now);
+    // Les départs et les moyens d'abord (ils se lisent par les demandes), les demandes ensuite (pseudos du moment gardés).
+    await db.batch([
+      ...morceaux.map(([t, w, p]) => db.prepare(`UPDATE ${t} SET scelle_jusqu_au = MAX(COALESCE(scelle_jusqu_au, 0), ?5)${t === "demandes_contact" ? `, pseudos_scelles = ${PSEUDOS}` : ""}
+        WHERE ${w}`).bind(...p, SCELLE_AUTORITES)),
+      db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (NULL, 'signalement_autorites', ?1, ?2)").bind(body.pays, now),
+    ]);
     logEvent({ evt: "moderation", reason: "signalement_autorites" });
+    return json(200, { ok: true });
+  }
+  if (action === "lever_scelle") {
+    // Le fondateur lève le scellé prolongé pour les autorités : il repart pour 12 mois à compter d'aujourd'hui (puis la tâche
+    // de nuit efface, § 3.6). Rien à lever : 409. Journal sans identifiant ni texte.
+    const morceaux = perimetreScelle(await dossierScelle(db, cible, HttpError), now);
+    const douzeMois = now + SCELLE_MS;
+    if (!(await prolongees(db, morceaux, douzeMois))) throw new HttpError(409, "statut_bloque");
+    await db.batch([
+      ...morceaux.map(([t, w, p]) => db.prepare(`UPDATE ${t} SET scelle_jusqu_au = ?5 WHERE (${w}) AND scelle_jusqu_au > ?5`).bind(...p, douzeMois)),
+      db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (NULL, 'lever_scelle', NULL, ?1)").bind(now),
+    ]);
+    logEvent({ evt: "moderation", reason: "lever_scelle" });
     return json(200, { ok: true });
   }
   if (typeof cible !== "string" || !X_RE.test(cible)) throw new HttpError(400, "champ_invalide");
@@ -837,7 +917,7 @@ export async function quiYVaNuit(env, deps, logEvent) {
     await db.batch([
       // Fin des scellés.
       db.prepare("UPDATE departs SET scelle_jusqu_au = NULL WHERE scelle_jusqu_au <= ?1").bind(now),
-      db.prepare("UPDATE demandes_contact SET scelle_jusqu_au = NULL WHERE scelle_jusqu_au <= ?1").bind(now),
+      db.prepare("UPDATE demandes_contact SET scelle_jusqu_au = NULL, pseudos_scelles = NULL WHERE scelle_jusqu_au <= ?1").bind(now),
       db.prepare("UPDATE contact_moyens SET scelle_jusqu_au = NULL WHERE scelle_jusqu_au <= ?1").bind(now),
       // Expirations : le moyen du demandeur part.
       db.prepare(`DELETE FROM contact_moyens WHERE scelle_jusqu_au IS NULL AND demande_id IN (SELECT id FROM demandes_contact WHERE etat IN ('relecture','envoyee') AND expire_le <= ?1)`).bind(now),

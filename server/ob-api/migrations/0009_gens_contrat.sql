@@ -175,7 +175,7 @@ CREATE TABLE journal_moderation_v5 (
     'garder_discret','lever_discret','classer_local','verifier','retirer_verifie','auto_discret',
     'publier_apport','refuser_apport','retenir_proposition','refuser_proposition',
     'droit_de_reponse','suspendre_relation','retablir_relation','lever_age','publier_demande','rejeter_demande','auto_suspension',
-    'signaleur_abusif','consulter_scelle','signalement_autorites','bannir','lever_bannissement','maintenir_decision')),
+    'signaleur_abusif','consulter_scelle','signalement_autorites','lever_scelle','bannir','lever_bannissement','maintenir_decision')),
   motif TEXT,
   le INTEGER NOT NULL
 );
