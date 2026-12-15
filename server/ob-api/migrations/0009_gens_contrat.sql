@@ -147,7 +147,7 @@ CREATE TABLE decisions_motifs_v3 (
   decision TEXT NOT NULL CHECK (decision IN ('refus','masquage','mise_en_retrait','discret','restriction','perte_gardien',
                                              'retablissement','levee_restriction','tribu_fermee',
                                              'suspension_relation','retablissement_relation','age_leve','demande_rejetee',
-                                             'signaleur_abusif','bannissement','levee_bannissement')),
+                                             'signaleur_abusif','bannissement','levee_bannissement','decision_maintenue')),
   motif TEXT CHECK (motif IS NULL OR length(motif) <= 40),
   automatique TEXT NOT NULL CHECK (automatique IN ('aucune','detection','decision')),
   expose TEXT NOT NULL CHECK (json_valid(expose) AND length(expose) <= 6000),
@@ -175,7 +175,7 @@ CREATE TABLE journal_moderation_v5 (
     'garder_discret','lever_discret','classer_local','verifier','retirer_verifie','auto_discret',
     'publier_apport','refuser_apport','retenir_proposition','refuser_proposition',
     'droit_de_reponse','suspendre_relation','retablir_relation','lever_age','publier_demande','rejeter_demande','auto_suspension',
-    'signaleur_abusif','consulter_scelle','signalement_autorites','bannir','lever_bannissement')),
+    'signaleur_abusif','consulter_scelle','signalement_autorites','bannir','lever_bannissement','maintenir_decision')),
   motif TEXT,
   le INTEGER NOT NULL
 );

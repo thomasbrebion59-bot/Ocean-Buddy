@@ -17,7 +17,7 @@ import { filePropositions, aModererPropositions, deciderProposition, tablesPropo
 import { filePersonnes, aModererPersonnes, deciderPersonne } from "./personnes.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
-const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c");
+const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c"), M_RE = idRe("m");
 export const ACTIONS_COMMUNAUTE = ["publier_question", "refuser_question", "publier_reponse", "refuser_reponse", "valider_pepite", "refuser_pepite",
   "garder_discret", "lever_discret", "classer_local", "verifier", "retirer_verifie", "publier_apport", "refuser_apport", "droit_de_reponse"];
 const ACTIONS_PARTAGEES = ["masquer", "retablir", "classer_signalements", "restreindre", "lever"];
@@ -123,6 +123,31 @@ async function aContester(db) {
   if (!(await colContestation(db))) return 0;
   return (await db.prepare(`SELECT COUNT(*) AS n FROM decisions_motifs d WHERE ${SQL_A_CONTESTER}`).first())?.n ?? 0;
 }
+/**
+ * maintenir_decision {cible:"m_…", faits} (GENS-CONTRAT.md § 3.5) : le fondateur a réexaminé une décision contestée et la
+ * garde telle quelle. Un exposé « décision maintenue » est écrit à la personne (même cible que la décision d'origine, donc la
+ * contestation sort de la file, SQL_A_CONTESTER) ; les faits sont exigés : le recours promet une réponse qui explique le choix.
+ * Rien d'autre ne change. Le journal ne garde que l'id de l'exposé contesté et son code, jamais un compte ni un texte.
+ */
+async function maintenirDecision(ctx, body, { json, HttpError, logEvent }) {
+  const db = ctx.env.DB, now = ctx.now();
+  if (typeof body.cible !== "string" || !M_RE.test(body.cible)) throw new HttpError(400, "champ_invalide");
+  if (!(await colContestation(db))) throw new HttpError(404, "introuvable");
+  const faits = lireFaits(body, nettoyerTexte, HttpError);
+  const d = await db.prepare(`SELECT d.*, (${SQL_A_CONTESTER}) AS a_trancher FROM decisions_motifs d WHERE d.id = ?1`).bind(body.cible).first();
+  if (!d) throw new HttpError(404, "introuvable");
+  if (d.a_trancher !== 1) throw new HttpError(409, "statut_bloque"); // pas contestée, ou déjà tranchée
+  if (!faits) throw new HttpError(400, "faits_requis");
+  let regle;
+  try { regle = JSON.parse(d.expose)?.regle?.code; } catch { regle = undefined; }
+  await db.batch([
+    exposePour(db, d.user_id, { type: d.cible_type, cibleId: d.cible_id, spot: d.spot_id, decision: "decision_maintenue", motif: d.motif,
+      regle: typeof regle === "string" ? regle : undefined, origine: d.decision, faits, now }),
+    db.prepare("INSERT INTO journal_moderation (cible, action, motif, le) VALUES (?1, 'maintenir_decision', ?2, ?3)").bind(d.id, d.decision, now),
+  ]);
+  logEvent({ evt: "moderation", reason: "maintenir_decision" });
+  return json(200, { ok: true });
+}
 async function fileContestations(db) {
   if (!(await colContestation(db))) return [];
   const { results } = await db.prepare(
@@ -137,6 +162,8 @@ async function fileContestations(db) {
  * Outils : { json, HttpError, logEvent }.
  */
 export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent, bucket }) {
+  // Contestation (§ 3.5) tranchée en gardant la décision : exposé « décision maintenue ».
+  if (body.action === "maintenir_decision") return maintenirDecision(ctx, body, { json, HttpError, logEvent });
   // Sécurité de la personne : âge, mise en relation, signaleur abusif, bannissement (src/personnes.js).
   const pers = await deciderPersonne(ctx, body, { json, HttpError, logEvent, bucket });
   if (pers) return pers;

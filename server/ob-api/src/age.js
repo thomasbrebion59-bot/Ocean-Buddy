@@ -37,6 +37,12 @@ export async function tablesGens(db) {
  */
 export const sqlMajeur = (gens, p = "p") => (gens ? `(${p}.majeur_confirme_le IS NOT NULL AND ${p}.relation_suspendue_le IS NULL)` : "0");
 
+/**
+ * Mois (« AAAA-MM », UTC) d'une date en millisecondes, en SQL. G4 : les listes publiques se rangent au mois puis par
+ * identifiant, jamais au jour (le rang d'un contenu signé entre deux contenus datés au jour situerait son jour).
+ */
+export const sqlMois = (col) => `strftime('%Y-%m', ${col} / 1000, 'unixepoch')`;
+
 /** Un contenu est rendu signé seulement s'il est signé, que l'auteur a un pseudo et qu'il est majeur (§ 2.5, G2). */
 export const signeRendu = (r) => r.signe === 1 && !!r.pseudo && r.majeur === 1;
 

@@ -279,11 +279,15 @@ export function routesApports(t) {
     return json(200, { lieu: { type: sorte, id }, spot: vide.spot, ouvert: true, total, apports, suite }, { "cache-control": cache });
   }
 
-  /** Un contenu tel que le public le lit : pseudo seulement s'il est signé ; dates au mois quand le pseudo est rendu (G4). */
+  /**
+   * Un contenu tel que le public le lit : pseudo seulement s'il est signé ; dates au mois pour TOUS les contenus (G4) : un
+   * contenu non signé daté au jour, rangé à côté d'un contenu signé, situerait le jour de celui-ci. L'ordre (publication)
+   * reste celui du § 2.5 : le moment de la publication se voit de toute façon en relisant la liste.
+   */
   async function rendu(ctx, c, u, miens) {
     // § 3.1 : pseudo seulement si l'auteur a répondu « 18 ans et plus » et que sa mise en relation n'est pas suspendue.
     const signe = signeRendu(c);
-    const date = signe ? mois : jour;
+    const date = mois;
     const rc = lireJson(c.reponse_concernee);
     return {
       id: c.id, type: c.type, rubrique: c.rubrique, nature: c.nature, sujet: c.sujet, origine: c.origine, vise: c.vise,

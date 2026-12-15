@@ -18,7 +18,7 @@
 
 import { spotConnu, PHOTO_MAX_OCTETS, effacerPhotosR2, lireOctetsBornes, cacherBloques } from "./retours.js";
 import { filtrerConseil } from "./retours-filtre.js";
-import { tablesGens, sqlMajeur } from "./age.js";
+import { tablesGens, sqlMajeur, sqlMois } from "./age.js";
 import { ACTIVITES, NIVEAUX } from "./retours-synthese.js";
 import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
 import POSITIONS from "./spots-positions.js";
@@ -268,7 +268,7 @@ export function routesPepites(t) {
          ${sub ? `, EXISTS (SELECT 1 FROM pepite_mercis m WHERE m.pepite_id = g.id AND m.user_id = ${ps}) AS mon_merci` : ", 0 AS mon_merci"}
        FROM pepites g LEFT JOIN profils_publics p ON p.user_id = g.user_id
        WHERE g.spot_id IN (${marques(n)}) AND g.type = 'pepite' AND ${filtreVisible(null)}
-       ORDER BY mercis DESC, g.cree_le DESC LIMIT ${SPOTS_MAX * PAR_SPOT_MAX * 2}`,
+       ORDER BY mercis DESC, ${sqlMois("g.cree_le")} DESC, g.id DESC LIMIT ${SPOTS_MAX * PAR_SPOT_MAX * 2}`,
     ).bind(...lus, ...(sub ? [sub] : [])).all();
     const masques = await o.masquesDe(ctx, u);
     const rows = await o.filtrerMasques(ctx, results, masques);
@@ -306,13 +306,15 @@ export function routesPepites(t) {
       return json(200, { ...vide, ouvert: true, ferme: true }, { "cache-control": cache });
     const u = await o.lecteur(ctx);
     const sub = u?.sub ?? null;
+    // G4 (GENS-CONTRAT.md) : à « Merci » égaux, rangées au mois de création puis par identifiant, jamais au jour (ici et
+    // dans lireSpots) : le rang d'une pépite signée entre deux pépites dont on connaît le jour ne dit pas le sien.
     const { results } = await db.prepare(
       `SELECT g.id, g.user_id, g.type, g.categorie, g.ambiance, g.activite, g.niveau_min, g.danger, g.texte, g.distance_km, g.zone_lat, g.zone_lon, g.zone_rayon,
          g.visibilite, g.signe, p.pseudo, p.verifie,
          (SELECT COUNT(*) FROM pepite_mercis m WHERE m.pepite_id = g.id) AS mercis
          ${sub ? ", EXISTS (SELECT 1 FROM pepite_mercis m WHERE m.pepite_id = g.id AND m.user_id = ?2) AS mon_merci" : ", 0 AS mon_merci"}
        FROM pepites g LEFT JOIN profils_publics p ON p.user_id = g.user_id
-       WHERE g.spot_id = ?1 AND ${filtreVisible(sub ? "?2" : null)} ORDER BY mercis DESC, g.cree_le DESC LIMIT 100`,
+       WHERE g.spot_id = ?1 AND ${filtreVisible(sub ? "?2" : null)} ORDER BY mercis DESC, ${sqlMois("g.cree_le")} DESC, g.id DESC LIMIT 100`,
     ).bind(...(sub ? [spot, sub] : [spot])).all();
     const masques = await o.masquesDe(ctx, u);
     const rows = await o.filtrerMasques(ctx, results, masques);

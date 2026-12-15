@@ -35,7 +35,7 @@ a{color:#074459;font-weight:700}
 <h2>Réponses</h2><div id="reponses"></div>
 <h2>Signalements (questions, réponses, pépites, tribus, apports)</h2><div id="sigcontenus"></div>
 <h2>Personnes signalées</h2><p class="n">Urgents d’abord (« semble avoir moins de 18 ans », « rencontre ») : objectif, décider en 24 h. Jamais de pièce d’identité ni de photo ; dans le doute sur l’âge, la mise en relation reste fermée.</p><div id="personnes"></div>
-<h2>Décisions contestées</h2><p class="n">Réexamine, puis décide de nouveau (lever, rétablir) : la nouvelle décision écrit un nouvel exposé.</p><div id="contestations"></div>
+<h2>Décisions contestées</h2><p class="n">Réexamine, puis décide de nouveau (lever, rétablir) ou maintiens la décision : chaque issue écrit un nouvel exposé et sort la contestation de la file.</p><div id="contestations"></div>
 <h2>Âge : lever une réponse « Non »</h2>
 <div class="carte"><input id="pseudoage" placeholder="pseudo exact du membre qui a écrit" autocomplete="off">
 <div class="btns"><button class="neutre" id="leverage">Lever la réponse « Non »</button></div></div>
@@ -51,7 +51,7 @@ a{color:#074459;font-weight:700}
 const MOTIFS={zone_sensible:"Zone sensible (réserve, marae, nids)",local:"Local : doit rester discret",danger:"Conseil dangereux",faux:"Faux ou trompeur",insulte:"Insulte",perso:"Donnée personnelle",pub:"Pub ou spam",illegal:"Contenu illégal",hors_sujet:"Hors sujet",photo_personne:"Personne reconnaissable",photo_qualite:"Photo floue ou hors sujet",autre:"Autre"};
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=String(txt);return e;};
 const date=(t)=>new Date(t).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});
-const ERREURS={faits_requis:"Écris les faits (ce qui est reproché, et la loi en cause pour « Contenu illégal ») : obligatoires pour « Autre », « Contenu illégal » et « Restreindre »."};
+const ERREURS={faits_requis:"Écris les faits (ce qui est reproché, et la loi en cause pour « Contenu illégal ») : obligatoires pour « Autre », « Contenu illégal », « Restreindre » et « Maintenir la décision »."};
 async function agir(action,cible,motif,faits){
   const corps={action,cible,motif:motif||null};const f=(faits&&faits.value!==undefined?faits.value:faits||"").trim();if(f)corps.faits=f;
   const r=await fetch("/api/v1/moderation",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","x-ob-csrf":"1"},body:JSON.stringify(corps)});
@@ -148,7 +148,10 @@ async function charger(){
     if(!x.banni)b.append(bouton("Bannir le compte","non",()=>{if(confirm("Bannir ce compte ? L’empreinte de son e-mail sera gardée 3 ans."))agir("bannir",x.cible,m.value,f);}));
     b.append(m);c.append(b,f);return c;});
   liste("contestations",d.contestations||[],"Aucune décision contestée.",(x)=>{const c=el("div","carte");
-    c.append(el("div","meta",x.code+(x.motif?" · "+x.motif:"")+" · "+(x.cibleType||"")+" · contestée le "+date(x.contesteLe)));c.append(el("p","texte",x.texte));return c;});
+    c.append(el("div","meta",x.code+(x.motif?" · "+x.motif:"")+" · "+(x.cibleType||"")+" · contestée le "+date(x.contesteLe)));c.append(el("p","texte",x.texte));
+    /* Garder la décision : exposé « décision maintenue », avec les faits qui expliquent le choix (obligatoires). */
+    const f=champFaits();f.placeholder="Pourquoi la décision est maintenue (obligatoire)";const b=el("div","btns");
+    b.append(bouton("Maintenir la décision","neutre",()=>agir("maintenir_decision",x.decision,null,f)));c.append(b,f);return c;});
   liste("identites",d.identites,"Aucune identité en attente.",(x)=>{const c=el("div","carte");c.append(el("div","meta","Demandée le "+date(x.demandeLe)+" · "+x.essais+" essai(s)"+(x.abandonnee?" · essais arrêtés, à supprimer à la main":" · nouvel essai cette nuit")));
     c.append(el("p","texte",x.id));const b=el("div","btns");b.append(bouton("Supprimée chez Supabase","oui",()=>{if(confirm("As-tu supprimé l'identité "+x.id+" chez Supabase ?"))agir("identite_supprimee",x.id);}));c.append(b);return c;});
 }

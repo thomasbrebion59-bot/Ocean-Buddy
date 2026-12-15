@@ -185,18 +185,19 @@ test('lecture publique : contrat, aucun identifiant de compte ni e-mail, conseil
   assert.equal(r.data.ouvert, true);
   assert.equal(r.data.synthese.retours, 6); assert.equal(r.data.synthese.auteurs, 6); assert.equal(typeof r.data.synthese.note, 'number');
   assert.equal(r.data.recents.length, 6);
-  const premier = r.data.recents[0];
+  // Rangés au mois puis par identifiant, jamais au jour (G4, GENS-CONTRAT.md) : on retrouve chacun par son id.
+  const premier = r.data.recents.find((x) => x.id === ids[0]);
   assert.deepEqual(Object.keys(premier).sort(), ['activite', 'alertes', 'auteur', 'choix', 'conseil', 'date', 'id', 'mercis', 'moment', 'note', 'photos', 'points', 'ressenti', 'spot'].sort());
   assert.match(premier.auteur.h, /^[0-9a-f]{20}$/);
   assert.equal(premier.auteur.pseudo, 'membre_0'); assert.equal(premier.auteur.fondateur, true);
   assert.equal(premier.conseil, null, 'conseil invisible tant que le fondateur ne l’a pas validé');
-  assert.equal(r.data.recents[1].auteur.pseudo, null, 'retour non signé : pas de pseudo');
+  assert.equal(r.data.recents.find((x) => x.id === ids[1]).auteur.pseudo, null, 'retour non signé : pas de pseudo');
   const brut = JSON.stringify(r.data);
   for (const e of emails) { assert.ok(!brut.includes(e)); assert.ok(!brut.includes(await subDe(e))); }
   assert.ok(!brut.includes('user_id'));
   // Validation du conseil par le fondateur.
   assert.equal((await owner.call('POST', '/api/v1/moderation', { action: 'publier_conseil', cible: ids[0] })).status, 200);
-  assert.equal((await lire(anon)).data.recents[0].conseil, 'Le parking du nord est gratuit avant 9 h.');
+  assert.equal((await lire(anon)).data.recents.find((x) => x.id === ids[0]).conseil, 'Le parking du nord est gratuit avant 9 h.');
   // Filtre par niveau, pages de 2 avec curseur.
   const exp = await lire(anon, SPOT_DOUX, '&niveau=expert');
   assert.ok(exp.data.recents.length === 3 && exp.data.recents.every((x) => x.auteur.niveau === 'expert'));

@@ -94,9 +94,11 @@ export function syntheseSpot(rows, { now }) {
   for (const r of r12) {
     for (const a of lire(r, "alertes")) {
       if (!ALERTES.includes(a)) continue;
-      const e = alertes.get(a) ?? { id: a, n: 0, dernier: r.date_session };
+      // G4 (GENS-CONTRAT.md) : au mois. Au jour, une alerte citée par un seul retour signé dirait le jour de sa séance.
+      const m = r.date_session.slice(0, 7);
+      const e = alertes.get(a) ?? { id: a, n: 0, dernier: m };
       e.n++;
-      if (r.date_session > e.dernier) e.dernier = r.date_session;
+      if (m > e.dernier) e.dernier = m;
       alertes.set(a, e);
     }
     for (const p of lire(r, "points")) if (POINTS.includes(p)) points.set(p, (points.get(p) ?? 0) + 1);
@@ -141,9 +143,12 @@ export function ligneSecurite(rows, { now }) {
   return best ? { alerte: best.id, n: best.n, jours: 30, verifie: false } : null;
 }
 
-/** Carte « Sur place ces dernières 24 h » (Conditions) : null sans retour frais (jamais de case vide). */
+/**
+ * Carte « Sur place ces dernières 24 h » (Conditions) : null sans retour frais (jamais de case vide). Un retour rendu signé
+ * (signeRendu, posé par l'appelant) n'y compte pas, comme dans « recents24h » (G4, GENS-CONTRAT.md).
+ */
 export function resumeJour(rows, { now }) {
-  const frais = rows.filter((r) => r.cree_le >= now - DAY);
+  const frais = rows.filter((r) => r.cree_le >= now - DAY && r.signeRendu !== true);
   if (!frais.length) return null;
   const choix = frais.map((r) => lire(r, "choix"));
   const t = plusCite(compter(choix.map((c) => c.taille).filter(Boolean), CHOIX.taille), CHOIX.taille);

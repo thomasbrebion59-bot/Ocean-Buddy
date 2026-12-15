@@ -283,10 +283,13 @@ export function routesRetours(t) {
     const db = ctx.env.DB, now = ctx.now();
     const s = await db.prepare("SELECT data, maj_le FROM syntheses_spots WHERE spot_id = ?1").bind(spot).first();
     if (s && s.maj_le > now - HOUR) return lireJson(s.data, null);
+    // G4 (GENS-CONTRAT.md) : la synthèse ne date rien au jour (alertes au mois) et la carte des 24 h ne compte pas un retour
+    // rendu signé, comme « recents24h » : elle dirait qu'il vient d'être écrit.
     const { results } = await db.prepare(
-      "SELECT user_id, date_session, niveau, note, ressenti, choix, points, alertes, cree_le FROM retours WHERE spot_id = ?1 AND etat = 'visible' AND date_session >= ?2",
+      `SELECT r.user_id, r.date_session, r.niveau, r.note, r.ressenti, r.choix, r.points, r.alertes, r.cree_le, r.signe, p.pseudo, ${sqlMajeur(await tablesGens(db))} AS majeur
+       FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.date_session >= ?2`,
     ).bind(spot, jour(now - DUREE_PUBLIQUE_MS)).all();
-    const data = syntheseSpot(results, { now });
+    const data = syntheseSpot(results.map((r) => ({ ...r, signeRendu: signeRendu(r) })), { now });
     await db.prepare("INSERT INTO syntheses_spots (spot_id, data, maj_le) VALUES (?1, ?2, ?3) ON CONFLICT(spot_id) DO UPDATE SET data = excluded.data, maj_le = excluded.maj_le")
       .bind(spot, JSON.stringify(data), now).run();
     return data;
@@ -311,8 +314,9 @@ export function routesRetours(t) {
         id: r.id,
         spot: r.spot_id,
         auteur: { h: await empreinte(ctx, r.user_id, r.id, signe), pseudo: signe ? r.pseudo : null, niveau: r.niveau, fondateur: signe && r.fondateur === 1 },
-        // G4 : une date liée à un pseudo est au mois.
-        date: signe ? r.date_session.slice(0, 7) : r.date_session,
+        // G4 : au mois pour TOUS les retours, signés ou non. Un retour non signé daté au jour, rangé à côté d'un retour
+        // signé, situerait le jour de celui-ci.
+        date: r.date_session.slice(0, 7),
         moment: r.moment,
         activite: r.activite,
         choix: lireJson(r.choix, {}),
@@ -360,14 +364,16 @@ export function routesRetours(t) {
     const args = [spot, jour(now - DUREE_PUBLIQUE_MS)];
     let where = "r.spot_id = ?1 AND r.etat = 'visible' AND r.date_session >= ?2";
     if (NIVEAUX.includes(niveau)) { args.push(niveau); where += ` AND r.niveau = ?${args.length}`; }
+    // G4 : le mois de la séance d'abord, puis l'identifiant (tiré au hasard) : jamais le jour. Trié au jour, le rang d'un
+    // retour signé entre deux retours dont on connaît le jour (les siens, par exemple) dirait le jour de sa séance.
     if (curseur) {
       // Le curseur doit être un retour VISIBLE de CE spot : sinon il situerait dans le temps un retour caché.
       args.push(curseur.id);
-      where += ` AND (r.date_session, r.id) < (SELECT date_session, id FROM retours WHERE id = ?${args.length} AND spot_id = ?1 AND etat = 'visible')`;
+      where += ` AND (substr(r.date_session, 1, 7), r.id) < (SELECT substr(date_session, 1, 7), id FROM retours WHERE id = ?${args.length} AND spot_id = ?1 AND etat = 'visible')`;
     }
     args.push(n + 1);
     const gens = await tablesGens(db);
-    const { results } = await db.prepare(`${selectPublic(gens)} WHERE ${where} ORDER BY r.date_session DESC, r.id DESC LIMIT ?${args.length}`).bind(...args).all();
+    const { results } = await db.prepare(`${selectPublic(gens)} WHERE ${where} ORDER BY substr(r.date_session, 1, 7) DESC, r.id DESC LIMIT ?${args.length}`).bind(...args).all();
     const page = results.slice(0, n);
     const suite = results.length > n ? page[page.length - 1].id : null;
     const masques = await masquesDe(ctx);
@@ -375,7 +381,9 @@ export function routesRetours(t) {
     if (!curseur) {
       // G4 : « publié depuis moins de 24 h » daterait la séance au jour. Un retour rendu signé n'y figure donc jamais (même
       // sans pseudo, son id le relierait à « recents ») : il reste dans « recents », daté au mois.
-      const r24 = await db.prepare(`${selectPublic(gens)} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2 ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
+      // Écartés dans la requête, avant la limite de 5 : sinon une liste plus courte trahirait des retours signés récents.
+      const r24 = await db.prepare(`${selectPublic(gens)} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2
+        AND NOT (r.signe = 1 AND p.pseudo IS NOT NULL AND ${sqlMajeur(gens)}) ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
       recents24h = await publics(ctx, await filtrerMasques(ctx, r24.results.filter((r) => !signeRendu(r)), masques));
     }
     return json(200, {

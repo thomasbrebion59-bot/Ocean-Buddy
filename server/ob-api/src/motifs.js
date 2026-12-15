@@ -44,9 +44,11 @@ const NOMS = {
 const acc = (type, m, f) => (NOMS[type]?.[1] === "f" ? f : m);
 const nom = (type) => NOMS[type]?.[0] ?? "Ta contribution";
 
-function texteDecision(decision, type, spots) {
+function texteDecision(decision, type, spots, origine = null) {
   const n = nom(type);
   switch (decision) {
+    // Contestation tranchée sans changer la décision (GENS-CONTRAT.md § 3.5) : on redit la décision d'origine.
+    case "decision_maintenue": return `Thomas a réexaminé la décision que tu as contestée et la maintient. ${origine && origine !== "decision_maintenue" ? texteDecision(origine, type, spots) : ""}`.trim();
     case "refus": return `${n} n’est pas ${acc(type, "publié", "publiée")}.`;
     case "masquage": return `${n} est ${acc(type, "masqué", "masquée")} : plus personne d’autre que toi ne ${acc(type, "le", "la")} voit.`;
     case "mise_en_retrait": return `${n} est ${acc(type, "mis", "mise")} en retrait jusqu’à son examen par Thomas : les autres membres ne ${acc(type, "le", "la")} voient plus.`;
@@ -94,6 +96,7 @@ function portee(decision, type, motif) {
     case "signaleur_abusif": return "Tes signalements restent lus par Thomas ; ton compte ne change pas.";
     case "bannissement": return "Tout ton compte est concerné. Tu peux encore te connecter pour lire cet exposé, le contester, exporter tes données et supprimer ton compte. L’empreinte de ton adresse e-mail (jamais l’adresse elle-même) est gardée 3 ans.";
     case "retablissement_relation": case "levee_bannissement": return "La mesure précédente prend fin.";
+    case "decision_maintenue": return "La décision d’origine reste en vigueur, avec la même portée. Ta contestation est close.";
     default: return "";
   }
 }
@@ -143,6 +146,9 @@ const REGLES = {
 };
 
 function recours(automatique, decision) {
+  // Réponse à une contestation (§ 3.5) : elle clôt le recours par la route ; restent le juge et un fait nouveau par e-mail.
+  if (decision === "decision_maintenue") return { texte: `Ta contestation a été réexaminée par Thomas lui-même ; cette réponse la clôt. Si un fait nouveau apparaît, écris à ${CONTACT}. Tu gardes aussi le droit de saisir le juge.`,
+    contact: CONTACT, delaiMois: null, juge: true, lien: `${REGLES_URL}#recours` };
   const base = `Tu peux contester cette décision dans les ${RECOURS_MOIS} mois : écris à ${CONTACT} avec le lien ou le spot concerné et tes raisons. Thomas la réexamine lui-même et te répond en expliquant son choix. Tu gardes aussi le droit de saisir le juge.`;
   const plus = [];
   if (automatique === "decision") plus.push("Comme cette décision est automatique, tu peux demander que Thomas la réexamine lui-même.");
@@ -193,7 +199,8 @@ export function construireExpose(d) {
   const [ancre, texteRegle] = REGLES[cleRegle] ?? REGLES.autre;
   return {
     version: 1,
-    decision: { code: d.decision, cible: d.type, texte: texteDecision(d.decision, d.type, d.spots), portee: portee(d.decision, d.type, d.motif) },
+    decision: { code: d.decision, cible: d.type, texte: texteDecision(d.decision, d.type, d.spots, d.origine), portee: portee(d.decision, d.type, d.motif),
+      ...(d.origine ? { origine: d.origine } : {}) },
     faits: d.faits || faitsParDefaut({ ...d, automatique }),
     automatisation: { code: automatique, texte: AUTOMATISATION[automatique] },
     regle: { code: cleRegle, motif: d.motif ?? null, source: cleRegle === "illegal" ? "loi" : "regles", texte: texteRegle, lien: `${REGLES_URL}#${ancre}` },
@@ -447,10 +454,11 @@ export function routesMotifs(t) {
     if (!/conteste_le/.test(col?.sql ?? "")) throw new HttpError(404, "introuvable"); // migration 0009 absente
     await limit(ctx, "decisions-contester", u.sub, [[10, DAY]]);
     const now = ctx.now();
-    const d = await db.prepare("SELECT cree_le, conteste_le FROM decisions_motifs WHERE id = ?1 AND user_id = ?2").bind(body.id, u.sub).first();
+    const d = await db.prepare("SELECT cree_le, conteste_le, decision FROM decisions_motifs WHERE id = ?1 AND user_id = ?2").bind(body.id, u.sub).first();
     if (!d) throw new HttpError(404, "introuvable");
     if (d.conteste_le) throw new HttpError(409, "deja_conteste");
-    if (d.cree_le < now - RECOURS_MOIS * 30 * DAY) throw new HttpError(409, "recours_clos");
+    // La réponse à une contestation (« décision maintenue ») clôt le recours par la route : restent l'e-mail et le juge.
+    if (d.cree_le < now - RECOURS_MOIS * 30 * DAY || d.decision === "decision_maintenue") throw new HttpError(409, "recours_clos");
     await db.prepare("UPDATE decisions_motifs SET conteste_le = ?3, contestation = ?4 WHERE id = ?1 AND user_id = ?2 AND conteste_le IS NULL").bind(body.id, u.sub, now, texte).run();
     return json(200, { ok: true, contesteLe: iso(now) });
   }

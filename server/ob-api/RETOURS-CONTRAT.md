@@ -74,7 +74,7 @@ Paramètres : `spot` (obligatoire, identifiant du catalogue), `niveau` (`debutan
     "surface": { "lisse": 0, "clapot": 0, "agitee": 0 },
     "courant": { "aucun": 0, "leger": 0, "fort": 0 },
     "combi": { "mois": 11, "valeur": "4/3", "n": 6, "base": "mois" },
-    "alertes": [{ "id": "courant_fort", "n": 4, "dernier": "2026-11-20" }],
+    "alertes": [{ "id": "courant_fort", "n": 4, "dernier": "2026-11" }],
     "points": [{ "id": "vagues_propres", "n": 12 }],
     "securite": { "alerte": "courant_fort", "n": 3, "jours": 30, "verifie": false },
     "jour": { "n": 3, "taille": "epaule", "foule": "monde", "alerte": "courant_fort" }
@@ -85,7 +85,7 @@ Paramètres : `spot` (obligatoire, identifiant du catalogue), `niveau` (`debutan
       "id": "r_8f2c41d09a7b4e6f",
       "spot": "hossegor",
       "auteur": { "h": "a1b2c3d4e5f6a7b8c9d0", "pseudo": null, "niveau": "intermediaire", "fondateur": false },
-      "date": "2026-11-24", "moment": "matin", "activite": "surf",
+      "date": "2026-11", "moment": "matin", "activite": "surf",
       "choix": { "taille": "epaule", "vent": "leger", "eau": "fraiche", "combi": "4/3", "foule": "monde", "courant": "leger" },
       "note": 4, "ressenti": "cordes",
       "points": ["vagues_propres"], "alertes": ["courant_fort"],
@@ -94,7 +94,7 @@ Paramètres : `spot` (obligatoire, identifiant du catalogue), `niveau` (`debutan
       "mercis": 2
     }
   ],
-  "suite": "2026-11-24.r_8f2c41d09a7b4e6f",
+  "suite": "r_8f2c41d09a7b4e6f",
   "genere": 1764150000000
 }
 ```
@@ -111,7 +111,11 @@ Lecture des champs :
 - `auteur.pseudo` : `null` si le retour n'est pas signé. `auteur.fondateur` : badge « Membre fondateur », seulement sur un retour signé.
 - `conseil` : `null` tant que le fondateur ne l'a pas validé.
 - `photos` : seulement les photos **validées**. L'URL est relative au site.
-- `suite` : curseur de la page suivante, ou `null`. `recents24h` n'est rempli que sur la première page.
+- `suite` : curseur de la page suivante (l'identifiant du dernier retour lu), ou `null`. `recents24h` n'est rempli que sur la première page.
+- **Dates et ordre** (`GENS-CONTRAT.md`, G4) : `date` et `alertes[].dernier` sont au **mois** (`AAAA-MM`) pour **tous** les
+  retours, signés ou non ; `recents` est rangé par mois de séance décroissant, puis par identifiant (tiré au hasard par
+  l'app), jamais par jour. Ainsi ni un champ, ni le rang d'un retour signé entre des retours dont on connaît le jour ne
+  disent le jour de sa séance. Un retour rendu signé n'entre ni dans `recents24h`, ni dans `synthese.jour`.
 - Spot fermé aux retours (école, club, réserve) : `ouvert:true, ferme:true`, listes vides ; afficher « Les retours sont fermés sur ce spot. »
 - Fermé : `{ "spot": "...", "ouvert": false, "synthese": null, "recents24h": [], "recents": [], "suite": null }`.
 - Erreurs : `400 champ_invalide`, `404 spot_inconnu`, `429 rate_limited`.

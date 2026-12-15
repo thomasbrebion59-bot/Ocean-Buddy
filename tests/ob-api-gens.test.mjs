@@ -1,4 +1,4 @@
-/* Worker ob-api : le contenu des gens et la sécurité de la personne (server/ob-api/GENS-CONTRAT.md, lot a, tests 1 à 25).
+/* Worker ob-api : le contenu des gens et la sécurité de la personne (server/ob-api/GENS-CONTRAT.md, lot a, tests 1 à 27).
    Chaque test porte le numéro du § 9 qu'il couvre. Les membres, pseudos, établissements et textes ci-dessous sont des
    exemples qui n'existent QUE dans ce test. Seule adresse réelle : l'adresse de contact, utilisée comme boîte Gmail de test
    (bannis, test 16) et comme destinataire des alertes (doublure d'envoi, rien ne part). */
@@ -239,7 +239,7 @@ test('§ 9 test 6 : GENS_CONTENUS_OUVERTS = "0" → 403 type_ferme pour les nouv
   assert.equal(etat.etablissements, false);
 });
 
-test('§ 9 test 7 (partie contenus) et test 21 : aucune clé interdite ; dates au mois quand le pseudo est rendu ; jamais trié par « Merci »', async () => {
+test('§ 9 test 7 (partie contenus) et test 21 : aucune clé interdite ; dates au mois pour tous les contenus ; jamais trié par « Merci »', async () => {
   const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
   const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' });
   const anon = device(w, env, { ip: '203.0.113.63' });
@@ -253,12 +253,11 @@ test('§ 9 test 7 (partie contenus) et test 21 : aucune clé interdite ; dates a
   for (let i = 0; i < 5; i++) assert.equal((await (await membre(w, env, `merci${i}@example.com`)).call('POST', '/api/v1/apports/merci', { apport: ids[0] })).status, 200);
   const vu = (await lire(anon, `spot=${SPOT}`)).data;
   assert.deepEqual(vu.apports.map((x) => x.id), [ids[2], ids[1], ids[0]]);
-  // Contenu signé (pseudo rendu) : dates au mois ; non signé : au jour.
+  // Dates au mois pour tous, signés ou non (G4 : un voisin daté au jour situerait le jour d'un contenu signé).
   const signe = vu.apports.find((x) => x.id === ids[0]);
   assert.deepEqual([signe.auteur.pseudo, signe.date, signe.verifieLe], ['Lea_surf', '2026-12', '2026-12']);
   const anonyme = vu.apports.find((x) => x.id === ids[1]);
-  assert.equal(anonyme.auteur.pseudo, null);
-  assert.match(anonyme.verifieLe, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual([anonyme.auteur.pseudo, anonyme.date, anonyme.verifieLe], [null, '2026-12', '2026-12']);
   // Aucune clé interdite dans les réponses des routes /apports lues par un autre que l'auteur.
   const tom = await membre(w, env, 'tom@example.com');
   const reponses = [vu, (await lire(tom, `spot=${SPOT}`)).data, (await lire(anon, 'pays=PT&inclure=zones')).data, (await anon.call('GET', '/api/v1/apports/etat')).data,
@@ -891,6 +890,124 @@ test('§ 9 test 25 : libellé large des zones — le script échoue sur un nom d
   assert.ok(!('nomLarge' in etat.lieux.zones.find((z) => z.id === 'bz-belize-blue-hole')), 'sans libellé juste : pas de nomLarge');
 });
 
+test('§ 9 test 26 : maintenir_decision — la contestation est close par un exposé « décision maintenue », sans rien changer d’autre', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' });
+  const FAITS = 'Trois membres décrivent les mêmes messages insistants ; ta contestation n’apporte pas de fait nouveau.';
+  const contester = (corps) => lea.call('POST', '/api/v1/decisions/contester', corps);
+  const TEXTE = 'Je ne connais pas la personne qui a écrit ces messages, ce n’est pas moi.';
+  // Une décision sur la personne (suspension) et une sur un contenu (apport refusé), toutes deux contestées.
+  assert.equal((await decider(owner, 'suspendre_relation', 'Lea_surf', { motif: 'harcelement', faits: 'Plusieurs messages insistants après un refus.' })).status, 200);
+  const apport = (await cree(lea, BON_PLAN)).id;
+  assert.equal((await decider(owner, 'refuser_apport', apport, { motif: 'hors_lieu' })).status, 200);
+  const decs = (await lea.call('GET', '/api/v1/decisions')).data.decisions;
+  const susp = decs.find((x) => x.decision === 'suspension_relation'), refus = decs.find((x) => x.decision === 'refus');
+  // Pas encore contestée : rien à maintenir.
+  assert.deepEqual((await decider(owner, 'maintenir_decision', susp.id, { faits: FAITS })).data, { error: 'statut_bloque' });
+  for (const d of [susp, refus]) assert.equal((await contester({ id: d.id, texte: TEXTE })).status, 200);
+  const avant = await moderation(owner);
+  assert.equal(avant.contestations.length, 2);
+  c.t += 60_000;
+  await owner.login(owner.email); await lea.login(lea.email);
+  // Cible mal formée, inconnue, faits absents.
+  assert.deepEqual((await decider(owner, 'maintenir_decision', 'Lea_surf', { faits: FAITS })).data, { error: 'champ_invalide' });
+  assert.deepEqual((await decider(owner, 'maintenir_decision', nid('m'), { faits: FAITS })).data, { error: 'introuvable' });
+  assert.deepEqual((await decider(owner, 'maintenir_decision', susp.id)).data, { error: 'faits_requis' });
+  const profilAvant = await profilDe(env, 'lea@example.com');
+  assert.equal((await decider(owner, 'maintenir_decision', susp.id, { faits: FAITS })).status, 200);
+  // La contestation sort de la file et du compte « à modérer » ; l'autre reste.
+  const apres = await moderation(owner);
+  assert.deepEqual(apres.contestations.map((x) => x.decision), [refus.id]);
+  assert.equal(apres.aModerer, avant.aModerer - 1);
+  // L'exposé « décision maintenue », envoyé comme les autres : même cible, décision d'origine, faits, règle d'origine.
+  const m = (await lea.call('GET', '/api/v1/decisions')).data;
+  const dm = m.decisions[0];
+  assert.deepEqual([dm.decision, dm.cible.type, dm.motif, dm.lu, m.nonLues > 0], ['decision_maintenue', 'personne', 'harcelement', false, true]);
+  assert.equal(dm.expose.decision.origine, 'suspension_relation');
+  assert.match(dm.expose.decision.texte, /maintient/);
+  assert.equal(dm.expose.faits, FAITS);
+  assert.equal(dm.expose.regle.code, susp.expose.regle.code);
+  assert.deepEqual([dm.expose.recours.juge, dm.expose.recours.delaiMois], [true, null]);
+  for (const k of ['user_id', 'email']) assert.ok(!cles(m).has(k), k);
+  // Rien d'autre ne change : la mise en relation reste suspendue.
+  assert.equal((await profilDe(env, 'lea@example.com')).relation_suspendue_le, profilAvant.relation_suspendue_le);
+  // Déjà tranchée : 409 ; la réponse ne se reconteste pas par la route ; la décision d'origine non plus.
+  assert.deepEqual((await decider(owner, 'maintenir_decision', susp.id, { faits: FAITS })).data, { error: 'statut_bloque' });
+  assert.deepEqual((await contester({ id: dm.id, texte: TEXTE })).data, { error: 'recours_clos' });
+  assert.deepEqual((await contester({ id: susp.id, texte: TEXTE })).data, { error: 'deja_conteste' });
+  // Contenu : la décision maintenue vise le même apport, la contestation sort de la file.
+  assert.equal((await decider(owner, 'maintenir_decision', refus.id, { faits: 'Le texte parle d’un autre lieu que ce spot.' })).status, 200);
+  assert.deepEqual((await moderation(owner)).contestations, []);
+  const dc = (await lea.call('GET', '/api/v1/decisions')).data.decisions.find((x) => x.decision === 'decision_maintenue' && x.cible.type === 'apport');
+  assert.deepEqual([dc.cible.id, dc.expose.decision.origine, dc.expose.regle.code], [apport, 'refus', 'hors_lieu']);
+  // Journal : l'exposé contesté et son code, jamais un compte.
+  const j = env.DB.raw.prepare("SELECT cible, motif FROM journal_moderation WHERE action = 'maintenir_decision' ORDER BY id").all().map((x) => [x.cible, x.motif]);
+  assert.deepEqual(j, [[susp.id, 'suspension_relation'], [refus.id, 'refus']]);
+});
+
+test('§ 9 test 27 : G4 — le jour d’un retour signé ne se déduit ni de son rang ni d’aucun champ ; questions gelées et apports aussi', async () => {
+  // Deux mondes identiques, sauf le JOUR du retour signé de Léa (2 ou 6 décembre), placé entre des retours anonymes et les
+  // retours de Max, qui connaît le jour des siens. Tout ce qu'un autre lit doit être identique dans les deux mondes.
+  const ID = (p, k) => `${p}_g4test${String(k).padStart(10, '0')}`;
+  async function monde(jourLea) {
+    const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+    const owner = await membre(w, env, OWNER, { ip: '198.51.100.201' });
+    const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf', ip: '198.51.100.202' });
+    const max = await membre(w, env, 'max@example.com', { pseudo: 'Max_vague', ip: '198.51.100.203' });
+    const anon = device(w, env, { ip: '203.0.113.90' });
+    const autres = [];
+    for (let i = 0; i < 4; i++) autres.push(await membre(w, env, `anonyme${i}@example.com`, { ip: `198.51.100.${210 + i}` }));
+    // Anonymes les 1, 3, 5, 7 ; Max (connaît ses jours) les 2, 4, 6 ; Léa signe, avec une alerte qu'elle est seule à citer.
+    for (const [i, d] of autres.entries()) await retour(d, SPOT, `2026-12-0${2 * i + 1}`, { id: ID('r', i) });
+    for (const [i, j] of [2, 4, 6].entries()) await retour(max, SPOT, `2026-12-0${j}`, { id: ID('r', 10 + i) });
+    await retour(lea, SPOT, jourLea, { id: ID('r', 20), signe: true, alertes: ['meduses'] });
+    // Questions gelées : une signée de Léa, écrite le jour choisi, entre des questions anonymes datées.
+    const q = [[lea, true], [autres[0], false], [autres[1], false]];
+    for (const [i, [d, signe]] of q.entries()) {
+      const r = await d.call('POST', '/api/v1/questions', { id: ID('q', i), spot: SPOT2, texte: `Question numéro ${i + 1} : le parking est-il payant ?`, signe });
+      assert.equal(r.status, 201, JSON.stringify(r.data));
+      assert.equal((await decider(owner, 'publier_question', ID('q', i))).status, 200);
+    }
+    const ms = (j) => Date.parse(`${j}T10:00:00Z`);
+    for (const [k, j] of [[0, jourLea], [1, '2026-12-01'], [2, '2026-12-07']]) env.DB.raw.prepare('UPDATE questions_spots SET cree_le = ? WHERE id = ?').run(ms(j), ID('q', k));
+    // Apports : un bon plan signé de Léa écrit le jour choisi, entre deux anonymes ; publiés dans le même ordre.
+    for (const [i, [d, signe]] of [[autres[0], false], [lea, true], [autres[1], false]].entries()) {
+      assert.equal((await d.call('POST', '/api/v1/apports', { ...BON_PLAN, id: ID('c', i), signe, texte: `${BON_PLAN.texte} Version ${i + 1}.` })).status, 201);
+      await publie(owner, ID('c', i));
+    }
+    env.DB.raw.prepare('UPDATE apports_spots SET cree_le = ? WHERE id = ?').run(ms(jourLea), ID('c', 1));
+    // Tout ce que lisent un visiteur sans compte et Max : la page entière, puis page par page (curseur).
+    const lu = async (d) => {
+      const tout = (await d.call('GET', `/api/v1/retours?spot=${SPOT}&n=20`)).data;
+      const pages = [];
+      let apres = null;
+      do {
+        const p = (await d.call('GET', `/api/v1/retours?spot=${SPOT}&n=2${apres ? `&apres=${apres}` : ''}`)).data;
+        pages.push(p.recents.map((x) => x.id));
+        apres = p.suite;
+      } while (apres);
+      return { tout, pages, questions: (await d.call('GET', `/api/v1/questions?spot=${SPOT2}`)).data,
+        apports: (await lire(d, `spot=${SPOT}`)).data, profil: (await d.call('GET', '/api/v1/profil?pseudo=Lea_surf')).data };
+    };
+    return { anon: await lu(anon), max: await lu(max) };
+  }
+  const tot = await monde('2026-12-02'), tard = await monde('2026-12-06');
+  assert.deepEqual(tot, tard, 'le jour du retour signé changerait une réponse');
+  // Et ce qui est rendu : dates au mois partout, le retour signé avec son pseudo, l'alerte qu'elle seule cite datée au mois.
+  const vu = tot.anon.tout;
+  assert.equal(vu.recents.length, 8);
+  assert.ok(vu.recents.every((x) => /^\d{4}-\d{2}$/.test(x.date)), JSON.stringify(vu.recents.map((x) => x.date)));
+  assert.deepEqual(vu.recents.filter((x) => x.auteur.pseudo).map((x) => [x.id, x.auteur.pseudo, x.date]), [[ID('r', 20), 'Lea_surf', '2026-12']]);
+  assert.deepEqual(vu.synthese.alertes.find((a) => a.id === 'meduses'), { id: 'meduses', n: 1, dernier: '2026-12' });
+  // Rangés au mois puis par identifiant : jamais par jour de séance.
+  assert.deepEqual(vu.recents.map((x) => x.id), [...vu.recents.map((x) => x.id)].sort().reverse());
+  // La carte des 24 h et « recents24h » ne comptent pas le retour signé (il dirait qu'il vient d'être écrit).
+  assert.ok(!vu.recents24h.some((x) => x.id === ID('r', 20)));
+  assert.equal(vu.synthese.jour.n, 7);
+  assert.ok(tot.anon.questions.questions.every((x) => /^\d{4}-\d{2}$/.test(x.date)));
+  assert.ok(tot.anon.apports.apports.every((x) => /^\d{4}-\d{2}$/.test(x.date) && /^\d{4}-\d{2}$/.test(x.verifieLe)));
+});
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Relecture indépendante du lot (a) : chaque défaut retenu a son test, qui échouait avant la correction.
 
@@ -962,7 +1079,7 @@ test('relecture : G5 — le Gardien du spot n’est pas montré entre deux perso
   assert.deepEqual([await gardien(tom), await gardien(ana), await gardien(lea), await gardien(anon)], [null, null, 'Lea_surf', 'Lea_surf']);
 });
 
-test('relecture : questions gelées — pseudo seulement à 18 ans confirmés, date au mois quand le pseudo est rendu', async () => {
+test('relecture : questions gelées — pseudo seulement à 18 ans confirmés, dates au mois pour toutes', async () => {
   const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
   const owner = await membre(w, env, OWNER), anon = device(w, env, { ip: '203.0.113.83' });
   const jeune = await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: null });
@@ -977,7 +1094,7 @@ test('relecture : questions gelées — pseudo seulement à 18 ans confirmés, d
   assert.equal((await decider(owner, 'publier_reponse', a.data.id)).status, 200);
   const lire = async (spot) => (await anon.call('GET', `/api/v1/questions?spot=${spot}`)).data.questions[0];
   const deJeune = await lire(SPOT);
-  assert.deepEqual([deJeune.auteur.pseudo, deJeune.date], [null, '2026-12-08'], 'moins de 18 ans confirmés : jamais signé');
+  assert.deepEqual([deJeune.auteur.pseudo, deJeune.date], [null, '2026-12'], 'moins de 18 ans confirmés : jamais signé ; au mois, comme tous (G4)');
   const deLea = await lire(SPOT2);
   assert.deepEqual([deLea.auteur.pseudo, deLea.date], ['Lea_surf', '2026-12']);
   assert.deepEqual([deLea.reponses[0].auteur.pseudo, deLea.reponses[0].date], ['Tom_kite', '2026-12']);

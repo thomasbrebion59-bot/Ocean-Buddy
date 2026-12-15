@@ -13,7 +13,7 @@ import { spotConnu } from "./retours.js";
 import { filtrerConseil } from "./retours-filtre.js";
 import { DUREE_PUBLIQUE_MS } from "./retours-synthese.js";
 import { tablesMotifs, exposePour, exposesSelect } from "./motifs.js";
-import { tablesGens, sqlMajeur, signeRendu } from "./age.js";
+import { tablesGens, sqlMajeur, signeRendu, sqlMois } from "./age.js";
 import { configCommunaute, tablesCommunaute, outilsCommunaute, erreur, absent, jour, entier, marques, idRe, MIN, HOUR, DAY, AGE_MIN, SPOT_RE, MOTIFS_CONTENU } from "./communaute.js";
 
 export const QUESTION_MAX = 140;
@@ -85,15 +85,16 @@ export function routesQuestions(t) {
       // Curseur = id de la dernière question lue (jamais d'heure exacte dans la réponse).
       args.push(apres);
       // Le curseur doit être une question VISIBLE de CE spot : sinon il situerait dans le temps une question cachée.
-      where += " AND (q.cree_le, q.id) < (SELECT cree_le, id FROM questions_spots WHERE id = ?2 AND spot_id = ?1 AND etat = 'visible')";
+      where += ` AND (${sqlMois("q.cree_le")}, q.id) < (SELECT ${sqlMois("x.cree_le")}, x.id FROM questions_spots x WHERE x.id = ?2 AND x.spot_id = ?1 AND x.etat = 'visible')`;
     }
     args.push(n + 1);
     // Service gelé (GENS-CONTRAT.md § 2.1), mais les règles de tous valent ici aussi : pseudo seulement si l'auteur a confirmé
-    // ses 18 ans (§ 3.1, calculé à la lecture), et date au mois quand le pseudo est rendu (G4).
+    // ses 18 ans (§ 3.1, calculé à la lecture), et dates au mois pour tous, rangées au mois puis par identifiant (G4) : ni une
+    // date au jour, ni un rang au jour ne situent une question signée entre deux autres.
     const majeur = sqlMajeur(await tablesGens(db));
     const { results } = await db.prepare(
       `SELECT q.id, q.user_id, q.texte, q.signe, q.close, q.cree_le, p.pseudo, ${majeur} AS majeur FROM questions_spots q LEFT JOIN profils_publics p ON p.user_id = q.user_id
-       WHERE ${where} ORDER BY q.cree_le DESC, q.id DESC LIMIT ?${args.length}`,
+       WHERE ${where} ORDER BY ${sqlMois("q.cree_le")} DESC, q.id DESC LIMIT ?${args.length}`,
     ).bind(...args).all();
     const page = results.slice(0, n);
     const suite = results.length > n ? page[page.length - 1].id : null;
@@ -108,7 +109,7 @@ export function routesQuestions(t) {
            (SELECT COUNT(*) FROM reponse_mercis m WHERE m.reponse_id = a.id) AS mercis
            ${u ? `, EXISTS (SELECT 1 FROM reponse_mercis m WHERE m.reponse_id = a.id AND m.user_id = ?${ids.length + 1}) AS mon_merci` : ", 0 AS mon_merci"}
          FROM reponses_questions a LEFT JOIN profils_publics p ON p.user_id = a.user_id
-         WHERE a.etat = 'visible' AND a.question_id IN (${marques(ids.length)}) ORDER BY mercis DESC, a.cree_le DESC`,
+         WHERE a.etat = 'visible' AND a.question_id IN (${marques(ids.length)}) ORDER BY mercis DESC, ${sqlMois("a.cree_le")} DESC, a.id DESC`,
       ).bind(...ids, ...(u ? [u.sub] : [])).all();
       reps = await o.filtrerMasques(ctx, r.results, masques);
     }
@@ -121,12 +122,12 @@ export function routesQuestions(t) {
         reponses.push({
           id: a.id, texte: a.texte,
           auteur: { h: await o.empreinte(ctx, a.user_id, a.id, s), pseudo: s ? a.pseudo : null, yEtait: true, verifie: s && a.verifie === 1 },
-          date: s ? jour(a.cree_le).slice(0, 7) : jour(a.cree_le), mercis: a.mercis, monMerci: !!u && a.mon_merci === 1, mienne: !!u && a.user_id === u.sub,
+          date: jour(a.cree_le).slice(0, 7), mercis: a.mercis, monMerci: !!u && a.mon_merci === 1, mienne: !!u && a.user_id === u.sub,
         });
       }
       questions.push({
         id: q.id, texte: q.texte, auteur: { h: await o.empreinte(ctx, q.user_id, q.id, signe), pseudo: signe ? q.pseudo : null },
-        date: signe ? jour(q.cree_le).slice(0, 7) : jour(q.cree_le), close: close(q, now), mienne: !!u && q.user_id === u.sub, reponses,
+        date: jour(q.cree_le).slice(0, 7), close: close(q, now), mienne: !!u && q.user_id === u.sub, reponses,
       });
     }
     return json(200, { spot, ouvert: true, questions, suite }, { "cache-control": cache });

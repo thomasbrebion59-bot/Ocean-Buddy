@@ -378,11 +378,17 @@ test('un apport ne revient en ligne que par une relecture : masquer et rétablir
   const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com');
   const anon = device(w, env, { ip: '203.0.113.50' });
   const a = (await proposer(lea)).data.id;
+  // Le public lit la date de vérification au mois (G4, GENS-CONTRAT.md) ; l'auteur la lit au jour dans « mes apports ».
+  const verifieLe = async () => {
+    assert.match((await lire(anon)).data.apports[0].verifieLe, /^\d{4}-\d{2}$/);
+    await lea.login(lea.email);
+    return (await lea.call('GET', '/api/v1/apports/miens')).data.apports.find((x) => x.id === a).verifieLe;
+  };
   // En attente : ni « masquer » (personne ne l'a jamais vu), ni « rétablir ».
   assert.deepEqual((await decider(owner, 'masquer', a, { motif: 'faux' })).data, { error: 'statut_bloque' });
   assert.deepEqual((await decider(owner, 'retablir', a)).data, { error: 'statut_bloque' });
   assert.equal((await decider(owner, 'publier_apport', a)).status, 200);
-  const premier = (await lire(anon)).data.apports[0].verifieLe;
+  const premier = await verifieLe();
   // Déjà visible : « rétablir » n'a pas de sens.
   assert.deepEqual((await decider(owner, 'retablir', a)).data, { error: 'statut_bloque' });
   // Refusé après publication : ni masquer ni rétablir ne le remettent en ligne ; seul « publier » le fait.
@@ -393,14 +399,14 @@ test('un apport ne revient en ligne que par une relecture : masquer et rétablir
   c.t += 3 * DAY;
   await owner.login(OWNER); // la session a expiré avec le saut d'horloge
   assert.equal((await decider(owner, 'publier_apport', a)).status, 200);
-  const second = (await lire(anon)).data.apports[0].verifieLe;
+  const second = await verifieLe();
   assert.ok(second > premier, `${premier} puis ${second}`);
   // Masqué puis rétabli : le fondateur vient de le relire, la date de vérification est celle du jour.
   assert.equal((await decider(owner, 'masquer', a, { motif: 'faux' })).status, 200);
   c.t += 2 * DAY;
   await owner.login(OWNER);
   assert.equal((await decider(owner, 'retablir', a)).status, 200);
-  const troisieme = (await lire(anon)).data.apports[0].verifieLe;
+  const troisieme = await verifieLe();
   assert.ok(troisieme > second, `${second} puis ${troisieme}`);
   // La page du fondateur propose de rétablir un apport masqué.
   assert.match(readFileSync(new URL('../server/ob-api/src/retours-moderation-page.js', import.meta.url), 'utf8'), /x\.etat==="masque"\)b\.append\(bouton\("Rétablir \(vérifié\)","oui",\(\)=>agir\("retablir",x\.id\)\)/);

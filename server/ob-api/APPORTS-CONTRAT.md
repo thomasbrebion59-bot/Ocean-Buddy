@@ -73,7 +73,7 @@ Côté app : ces chemins, et `/profil/moi` (GET, PUT) pour créer le profil, son
       "type": "info", "rubrique": "parking", "nature": "ajout", "origine": "jy_etais",
       "texte": "Le parking du nord est gratuit avant 9 h, payant ensuite.",
       "auteur": { "h": "a1b2c3d4e5f6a7b8c9d0", "pseudo": null, "verifie": false },
-      "date": "2026-12-14", "verifieLe": "2026-12-15",
+      "date": "2026-12", "verifieLe": "2026-12",
       "mercis": 2, "monMerci": false, "mien": false
     }
   ],
@@ -82,7 +82,10 @@ Côté app : ces chemins, et `/profil/moi` (GET, PUT) pour créer le profil, son
 ```
 
 - `type` (facultatif) filtre sur `info` ou `commentaire`. `n` : 1 à 20, 10 par défaut. `suite` : curseur de la page suivante.
-- `verifieLe` : le jour où le fondateur a relu et publié l'apport. L'app l'affiche (« Vérifié le 15 décembre »).
+- `verifieLe` : le mois où le fondateur a relu et publié l'apport. L'app l'affiche (« Vérifié en décembre 2026 »).
+  **Dates au mois** dans la lecture publique, pour **tous** les apports, signés ou non (`GENS-CONTRAT.md`, G4) : un apport
+  non signé daté au jour, rangé à côté d'un apport signé, situerait le jour de celui-ci. L'auteur lit toujours ses dates
+  au jour dans `GET /apports/miens`.
 - `total` : nombre d'apports visibles de chaque type sur ce spot (les apports d'un auteur que le lecteur a masqué y comptent encore : l'app n'affiche pas ce nombre comme un compteur exact).
 - Spot fermé par la modération : `ouvert:true, ferme:true`, liste vide. Fermé : `ouvert:false`, liste vide.
 - Erreurs : `400 champ_invalide`, `404 spot_inconnu`, `429 rate_limited`.
