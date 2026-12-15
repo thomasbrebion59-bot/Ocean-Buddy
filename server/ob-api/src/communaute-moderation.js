@@ -14,6 +14,7 @@ import { nettoyerTexte } from "./notify.js";
 import { fileApports, aModererApports, tablesApports, relectureDe, indexEtablissements, CONTROLES } from "./apports.js";
 import { filtrerConseil } from "./retours-filtre.js";
 import { filePropositions, aModererPropositions, deciderProposition, tablesPropositions, N_RE } from "./propositions.js";
+import { filePersonnes, aModererPersonnes, deciderPersonne } from "./personnes.js";
 import { tablesMotifs, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits } from "./motifs.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), T_RE = idRe("t"), C_RE = idRe("c");
@@ -43,9 +44,9 @@ export async function aModererCommunaute(db) {
     `SELECT (SELECT COUNT(*) FROM questions_spots WHERE etat = 'attente') + (SELECT COUNT(*) FROM reponses_questions WHERE etat = 'attente')
           + (SELECT COUNT(*) FROM pepites WHERE statut IN ('en_attente','discrete'))
           + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM alertes_locales WHERE ouvert = 1 AND cible_type = 'spot'))
-          + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1)) AS n`,
+          + (SELECT COUNT(*) FROM (SELECT DISTINCT cible_type, cible_id FROM signalements_contenus WHERE ouvert = 1 AND cible_type NOT IN ('personne','depart','demande'))) AS n`,
   ).first();
-  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db));
+  return (r?.n ?? 0) + (await aModererApports(db)) + (await aModererPropositions(db)) + (await aModererPersonnes(db)) + (await aContester(db));
 }
 
 /** Listes ajoutées à GET /moderation. ctx : index des établissements (relecture « commerce »). */
@@ -72,8 +73,9 @@ export async function fileCommunaute(db, ctx) {
      WHERE a.ouvert = 1 GROUP BY a.cible_type, a.cible_id ORDER BY MIN(a.cree_le) LIMIT 100`,
   ).all();
   const illegal = (await tablesMotifs(db)) ? "explication, bonne_foi_le" : "NULL AS explication, NULL AS bonne_foi_le";
+  // Les signalements d'une personne (cible u_…) ont leur propre liste, par dossier : « personnes » (src/personnes.js).
   const { results: sig } = await db.prepare(`SELECT cible_type, cible_id, motif, precision, ${illegal}, avec_compte, cree_le FROM signalements_contenus WHERE ouvert = 1
-    ORDER BY CASE motif WHEN 'illegal' THEN 0 ELSE 1 END, cree_le LIMIT 100`).all();
+    AND cible_type NOT IN ('personne','depart','demande') ORDER BY CASE motif WHEN 'illegal' THEN 0 ELSE 1 END, cree_le LIMIT 100`).all();
   // Textes d'une tribu signalée : nom, surnoms et objets écrits à la main, sans identifiant ni empreinte.
   const tribus = new Map();
   for (const id of new Set(sig.filter((s) => s.cible_type === "tribu").map((s) => s.cible_id))) {
@@ -96,17 +98,41 @@ export async function fileCommunaute(db, ctx) {
       photo: x.photo_id ? { url: `/api/v1/pepites/photo?id=${x.photo_id}` } : null, signale: x.signale, creeLe: x.cree_le,
     })),
     locaux: locaux.map((x) => ({ cibleType: x.cible_type, cible: x.cible_id, spot: x.cible_type === "spot" ? x.cible_id : x.pepite_spot, nombre: x.nombre, creeLe: x.cree_le })),
+    // Personnes signalées (GENS-CONTRAT.md § 3.3), urgentes d'abord ; décisions contestées (§ 3.5), à réexaminer.
+    personnes: await filePersonnes(db, ctx?.now?.()),
+    contestations: await fileContestations(db),
     signalementsContenus: sig.map((s) => ({ cibleType: s.cible_type, cible: s.cible_id, motif: s.motif, precision: s.precision, avecCompte: s.avec_compte === 1, creeLe: s.cree_le,
       ...(s.motif === "illegal" ? { explication: s.explication, bonneFoi: !!s.bonne_foi_le } : {}),
       ...(s.cible_type === "tribu" ? { textes: tribus.get(s.cible_id) ?? null } : {}) })),
   };
 }
 
+/** Décisions contestées par la route (migration 0009) : la décision, son exposé et le texte de la personne ; jamais son compte. */
+async function colContestation(db) {
+  const t = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'decisions_motifs'").first();
+  return /conteste_le/.test(t?.sql ?? "");
+}
+async function aContester(db) {
+  if (!(await colContestation(db))) return 0;
+  return (await db.prepare("SELECT COUNT(*) AS n FROM decisions_motifs WHERE conteste_le IS NOT NULL").first())?.n ?? 0;
+}
+async function fileContestations(db) {
+  if (!(await colContestation(db))) return [];
+  const { results } = await db.prepare(
+    "SELECT id, cible_type, cible_id, spot_id, decision, motif, contestation, conteste_le, cree_le FROM decisions_motifs WHERE conteste_le IS NOT NULL ORDER BY conteste_le LIMIT 50",
+  ).all();
+  return results.map((x) => ({ decision: x.id, code: x.decision, cibleType: x.cible_type, cible: x.cible_id, spot: x.spot_id, motif: x.motif,
+    texte: x.contestation, contesteLe: x.conteste_le, creeLe: x.cree_le }));
+}
+
 /**
  * Décision du fondateur sur un contenu de l'étape 2. Renvoie null si l'action ne le concerne pas (elle reste aux retours).
  * Outils : { json, HttpError, logEvent }.
  */
-export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent }) {
+export async function deciderCommunaute(ctx, body, { json, HttpError, logEvent, bucket }) {
+  // Sécurité de la personne : âge, mise en relation, signaleur abusif, bannissement (src/personnes.js).
+  const pers = await deciderPersonne(ctx, body, { json, HttpError, logEvent, bucket });
+  if (pers) return pers;
   // « Proposer un spot » : ses deux décisions et sa liste de motifs à elle (src/propositions.js).
   const prop = await deciderProposition(ctx, body, { json, HttpError, logEvent });
   if (prop) return prop;

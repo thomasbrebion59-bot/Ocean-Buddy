@@ -34,9 +34,9 @@ test('fermé par défaut : sans APPORTS_OUVERTS="1" (ou sans RETOURS_OUVERTS="1"
   const { sujets, originesParType, texte, rattachements, langues, vises, vecuMoisMax, discretParJour, etablissements, lieux, ...base } = etat;
   assert.ok(sujets && originesParType && texte && rattachements && langues && vises && vecuMoisMax && discretParJour && lieux);
   assert.equal(etablissements, false);
-  assert.deepEqual(base, { ouvert: true, relecture: true, ageMin: 15, texteMax: 500, types: ['info', 'commentaire'],
+  assert.deepEqual(base, { ouvert: true, relecture: true, ageMin: 15, ageRelation: 18, texteMax: 500, types: ['info', 'commentaire'],
     rubriques: ['acces', 'parking', 'dangers', 'periode', 'materiel', 'sur_place', 'niveau', 'autre'], natures: ['ajout', 'correction'],
-    origines: ['jy_etais', 'local', 'pro', 'lu'], parJour: 5, enAttenteMax: 10 });
+    origines: ['jy_etais', 'local', 'pro', 'lu'], parJour: 5, enAttenteMax: 10, delaiTraitement: '48 h' });
   // wrangler.toml livre le service fermé.
   assert.match(readFileSync(new URL('../server/ob-api/wrangler.toml', import.meta.url), 'utf8'), /^APPORTS_OUVERTS = "0"$/m);
   assert.match(readFileSync(new URL('../server/ob-api/wrangler.essai.toml', import.meta.url), 'utf8'), /^APPORTS_OUVERTS = "0"$/m);
@@ -44,7 +44,7 @@ test('fermé par défaut : sans APPORTS_OUVERTS="1" (ou sans RETOURS_OUVERTS="1"
 
 test('profil public : utilisable dès que les apports sont ouverts (sans tribus), jamais quand tout est fermé', async () => {
   const w = createWorker();
-  const PROFIL = { regles: '2026-12', age15: true, pseudo: 'Nina_essai', activites: ['surf'], niveau: 'debutant' };
+  const PROFIL = { regles: '2026-12', age15: true, age18: true, pseudo: 'Nina_essai', activites: ['surf'], niveau: 'debutant' };
   // Apports ouverts, tribus fermées : le profil se crée, puis l'apport passe.
   const env = devEnv({ RETOURS_OUVERTS: '1', APPORTS_OUVERTS: '1' });
   const nina = await membre(w, env, 'nina@example.com', { profil: false });
@@ -142,7 +142,7 @@ test('relecture obligatoire : rien de visible avant le fondateur, aucun réglage
   // contenu signé (pseudo rendu) : dates au mois (G4).
   assert.deepEqual({ ...x, auteur: { ...x.auteur, h: 'h' } }, { id: a.id, type: 'info', rubrique: 'parking', nature: 'ajout', sujet: null, origine: 'jy_etais', vise: null,
     lieu: { type: 'spot', id: SPOT }, langue: 'fr', texte: INFO.texte, vecu: null,
-    auteur: { h: 'h', pseudo: 'Lea_surf', verifie: false, origine: 'jy_etais' }, date: x.date, verifieLe: x.verifieLe, reponseConcernee: null, mercis: 0, monMerci: false, mien: false });
+    auteur: { h: 'h', pseudo: 'Lea_surf', verifie: false, origine: 'jy_etais' }, date: x.date, verifieLe: x.verifieLe, reponseConcernee: null, monMerci: false, mien: false });
   assert.match(x.auteur.h, /^[a-f0-9]{20}$/);
   assert.match(x.verifieLe, /^\d{4}-\d{2}$/);
   // Jamais d'identifiant de compte ni d'heure exacte dans la lecture publique.
@@ -222,12 +222,15 @@ test('merci, signaler, masquage automatique à 3 comptes, décisions du fondateu
   assert.equal((await decider(owner, 'publier_apport', a)).status, 200);
   // Merci : jamais sur son propre apport ; on peut le retirer.
   assert.deepEqual((await lea.call('POST', '/api/v1/apports/merci', { apport: a })).data, { error: 'propre_apport' });
-  assert.deepEqual((await tom.call('POST', '/api/v1/apports/merci', { apport: a })).data, { ok: true, merci: true, mercis: 1 });
-  assert.deepEqual((await tom.call('POST', '/api/v1/apports/merci', { apport: a })).data, { ok: true, merci: true, mercis: 1 });
-  assert.deepEqual((await ana.call('POST', '/api/v1/apports/merci', { apport: a })).data.mercis, 2);
+  // « Merci, ça m'a aidé » : aucun nombre rendu (GENS-CONTRAT.md § 2.5), le compte reste en base.
+  assert.deepEqual((await tom.call('POST', '/api/v1/apports/merci', { apport: a })).data, { ok: true, merci: true });
+  assert.deepEqual((await tom.call('POST', '/api/v1/apports/merci', { apport: a })).data, { ok: true, merci: true });
+  assert.deepEqual((await ana.call('POST', '/api/v1/apports/merci', { apport: a })).data, { ok: true, merci: true });
+  assert.equal(compter(env, 'apport_mercis', 'apport_id = ?', a), 2);
   const vuTom = (await lire(tom)).data.apports[0];
-  assert.deepEqual([vuTom.mercis, vuTom.monMerci, vuTom.mien], [2, true, false]);
-  assert.deepEqual((await ana.call('POST', '/api/v1/apports/merci', { apport: a, merci: false })).data, { ok: true, merci: false, mercis: 1 });
+  assert.deepEqual([vuTom.mercis, vuTom.monMerci, vuTom.mien], [undefined, true, false]);
+  assert.deepEqual((await ana.call('POST', '/api/v1/apports/merci', { apport: a, merci: false })).data, { ok: true, merci: false });
+  assert.equal(compter(env, 'apport_mercis', 'apport_id = ?', a), 1);
   // Signaler : pas le sien ; motifs fermés ; sans compte possible mais ne masque jamais seul.
   assert.deepEqual((await lea.call('POST', '/api/v1/apports/signaler', { apport: a, motif: 'faux' })).data, { error: 'propre_apport' });
   assert.equal((await tom.call('POST', '/api/v1/apports/signaler', { apport: a, motif: 'local' })).status, 400);

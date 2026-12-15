@@ -39,7 +39,7 @@ export async function tablesMotifs(db) {
 const NOMS = {
   retour: ["Ton récit", "m"], conseil: ["Le conseil écrit de ton récit", "m"], photo: ["Ta photo", "f"], question: ["Ta question", "f"],
   reponse: ["Ta réponse", "f"], pepite: ["Ta pépite", "f"], tribu: ["La tribu dont tu étais membre", "f"], compte: ["Ton compte", "m"],
-  apport: ["Ton apport à la fiche", "m"],
+  apport: ["Ton apport à la fiche", "m"], personne: ["Ta mise en relation", "f"],
 };
 const acc = (type, m, f) => (NOMS[type]?.[1] === "f" ? f : m);
 const nom = (type) => NOMS[type]?.[0] ?? "Ta contribution";
@@ -58,6 +58,13 @@ function texteDecision(decision, type, spots) {
     case "retablissement": return `${n} est de nouveau visible comme avant.`;
     case "levee_restriction": return "La restriction de ton compte est levée : tu peux de nouveau publier.";
     case "tribu_fermee": return "La tribu dont tu étais membre a été fermée par la modération.";
+    // Sécurité de la personne (GENS-CONTRAT.md § 3.1, § 3.3, § 3.7).
+    case "suspension_relation": return "Ta mise en relation avec d’autres membres est suspendue : ton profil n’est plus visible par les autres, tes contenus ne sont plus signés et tu ne peux pas rejoindre de tribu.";
+    case "retablissement_relation": return "Ta mise en relation avec d’autres membres est rétablie.";
+    case "age_leve": return "Ta réponse « Non » à la question « As-tu 18 ans ou plus ? » est levée : tu peux y répondre de nouveau.";
+    case "signaleur_abusif": return "Tes signalements « semble avoir moins de 18 ans » et « rencontre » ne déclenchent plus de mesure automatique.";
+    case "bannissement": return "Ton compte est banni : tu ne peux plus publier ni être mis en relation, et ton adresse e-mail ne peut plus ouvrir un nouveau compte.";
+    case "levee_bannissement": return "Le bannissement de ton compte est levé.";
     default: return "Une décision de modération te concerne.";
   }
 }
@@ -82,6 +89,11 @@ function portee(decision, type, motif) {
     case "perte_gardien": return "Seuls tes titres de gardien sont concernés ; tes récits et tes « Merci » restent.";
     case "retablissement": case "levee_restriction": return "La mesure précédente prend fin.";
     case "tribu_fermee": return "Toute la tribu est concernée : son contenu (spots, votes, dates, sac) est effacé pour tous ses membres. Ton compte ne change pas.";
+    case "suspension_relation": return "Seule la mise en relation est concernée, jusqu’à l’examen de Thomas : tu peux toujours lire, publier des contenus non signés, exporter tes données et supprimer ton compte.";
+    case "age_leve": return "Seule ta réponse à la question d’âge est concernée ; ton compte ne change pas.";
+    case "signaleur_abusif": return "Tes signalements restent lus par Thomas ; ton compte ne change pas.";
+    case "bannissement": return "Tout ton compte est concerné. Tu peux encore te connecter pour lire cet exposé, le contester, exporter tes données et supprimer ton compte. L’empreinte de ton adresse e-mail (jamais l’adresse elle-même) est gardée 3 ans.";
+    case "retablissement_relation": case "levee_bannissement": return "La mesure précédente prend fin.";
     default: return "";
   }
 }
@@ -118,6 +130,16 @@ const REGLES = {
   autopromotion: ["interdit", "Ce qui est interdit : recommander son propre commerce ou celui d’un proche, ou critiquer un concurrent ; on déclare n’avoir aucun lien avec l’établissement dont on parle."],
   hors_lieu: ["encourage", "Ce qu’on encourage : parler du lieu auquel le contenu est rattaché ; un texte sans rapport avec ce lieu n’est pas publié."],
   lieu_fragile: ["moderation", "Comment on modère : un coin fragile, ou que les gens du lieu protègent, peut rester discret. Ce n’est pas une faute : le compte de l’auteur ne change pas."],
+  // Sécurité de la personne (GENS-CONTRAT.md § 3).
+  relation: ["moderation", "Sécurité des membres : un signalement « semble avoir moins de 18 ans » ou « rencontre » fait par un membre fiable, ou trois membres fiables, suspendent la mise en relation jusqu’à l’examen de Thomas. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
+  age: ["moderation", "Âge : la mise en relation, la signature des contenus et les tribus demandent 18 ans et plus. Une réponse « Non » est gardée 12 mois ; Thomas peut la lever plus tôt sur demande."],
+  signaleur_abusif: ["moderation", "Signalements : un signalement jugé infondé est compté à son auteur ; à trois, ses signalements « semble avoir moins de 18 ans » et « rencontre » ne déclenchent plus de mesure automatique."],
+  bannissement: ["suspension", "Bannissement : quand une personne met les autres en danger, son compte est banni et l’empreinte de son adresse e-mail est gardée 3 ans pour qu’elle n’ouvre pas un nouveau compte."],
+  mineur: ["moderation", "Mise en relation : 18 ans et plus. Dans le doute sur l’âge, la mise en relation reste fermée ; aucune pièce d’identité ni photo n’est demandée."],
+  rencontre: ["interdit", "Ce qui est interdit : un comportement dangereux lors d’une rencontre."],
+  harcelement: ["interdit", "Ce qui est interdit : le harcèlement, les insultes, les menaces et la discrimination."],
+  faux_profil: ["interdit", "Ce qui est interdit : les faux profils et l’usurpation d’identité."],
+  arnaque: ["interdit", "Ce qui est interdit : demander de l’argent ou des papiers, les arnaques."],
 };
 
 function recours(automatique, decision) {
@@ -143,6 +165,13 @@ function faitsParDefaut({ decision, type, motif, automatique, spot, signalements
   if (automatique === "decision" && motif === "danger") return `${nom(type)}${ou}${quand} a été ${acc(type, "signalé", "signalée")} comme dangereux par un membre avec un compte, sur un spot noté 3 ou 4 sur 4 en danger.`;
   if (motif === "local") return `Un membre qui se dit du coin a demandé que ce lieu${ou} reste discret (« Je suis du coin »).`;
   if (motif === "lieu_fragile") return `Des membres ont demandé que ce coin reste discret : c’est un lieu fragile, ou que les gens du lieu protègent. Ce n’est pas une faute : ton compte ne change pas.${retouche ? " Retire le détail qui situe le coin et propose-le de nouveau." : ""}`;
+  if (decision === "suspension_relation" && automatique === "decision")
+    return motif === "mineur" ? "Un membre fiable a signalé que tu sembles avoir moins de 18 ans. La mise en relation est suspendue en attendant l’examen de Thomas."
+      : motif === "rencontre" ? "Un membre fiable a signalé un comportement dangereux lors d’une rencontre. La mise en relation est suspendue en attendant l’examen de Thomas."
+        : "Plusieurs membres fiables ont signalé ton profil. La mise en relation est suspendue en attendant l’examen de Thomas.";
+  if (decision === "age_leve") return "Tu as demandé à Thomas de lever ta réponse à la question d’âge ; il l’a fait.";
+  if (decision === "signaleur_abusif") return "Trois de tes signalements « semble avoir moins de 18 ans » ou « rencontre » ont été jugés infondés par Thomas.";
+  if (decision === "retablissement_relation" || decision === "levee_bannissement") return "Thomas a réexaminé la mesure précédente et l’a levée.";
   if (decision === "restriction") return `Thomas a constaté un manquement grave ou répété aux règles de la communauté${motif && motif !== "autre" ? ` (motif : ${motif})` : ""}.`;
   if (decision === "retablissement" || decision === "levee_restriction") return "Thomas a réexaminé la mesure précédente et l’a levée.";
   const sig = signalements ? ` après ${signalements} signalement${signalements > 1 ? "s" : ""}` : "";
@@ -290,12 +319,18 @@ export function lireIllegal(body, u, { nettoyerTexte, HttpError, disponible }) {
   return { explication: e, bonneFoi: true };
 }
 
-const TYPES_FR = { retour: "récit", question: "question", reponse: "réponse", pepite: "pépite", tribu: "tribu", apport: "apport à une fiche" };
+const TYPES_FR = { retour: "récit", question: "question", reponse: "réponse", pepite: "pépite", tribu: "tribu", apport: "apport à une fiche", personne: "une personne" };
+// Personne visée (GENS-CONTRAT.md § 3.3) : son empreinte « u_ » reste au serveur ; rendue, elle relierait deux pseudos de la même
+// personne pour qui l'a signalée.
+const CIBLES_PERSONNE = ["personne", "depart", "demande"];
 function accuse(row) {
+  const personne = CIBLES_PERSONNE.includes(row.cible_type);
   return {
-    id: row.id, cible: { type: row.cible_type, id: row.cible_id }, motif: row.motif, recuLe: new Date(row.recu_le).toISOString(),
+    id: row.id, cible: personne ? { type: row.cible_type } : { type: row.cible_type, id: row.cible_id }, motif: row.motif, recuLe: new Date(row.recu_le).toISOString(),
     etat: row.decision ? "decide" : "en_examen",
-    texte: `Nous avons bien reçu ton signalement de ce contenu (${TYPES_FR[row.cible_type] ?? row.cible_type}). Thomas l’examine avec soin, de façon objective et sans tarder. Tu verras sa décision et comment la contester dans « Mes signalements ».`,
+    texte: personne
+      ? "Nous avons bien reçu ton signalement de cette personne. Thomas l’examine avec soin, de façon objective et sans tarder. Tu verras sa décision et comment la contester dans « Mes signalements ». En danger, appelle tout de suite le 112 (ou le numéro d’urgence du pays) : Ocean Buddy n’est pas un service d’urgence."
+      : `Nous avons bien reçu ton signalement de ce contenu (${TYPES_FR[row.cible_type] ?? row.cible_type}). Thomas l’examine avec soin, de façon objective et sans tarder. Tu verras sa décision et comment la contester dans « Mes signalements ».`,
   };
 }
 /**
@@ -334,7 +369,7 @@ export async function accuserReception(db, u, type, cibleId, motif, now) {
 }
 
 // ---------- routes ----------
-/** Outils de index.js : { json, limit, readBody, HttpError, requireUser }. */
+/** Outils de index.js : { json, limit, readBody, HttpError, requireUser, nettoyerTexte }. */
 export function routesMotifs(t) {
   const { json, limit, readBody, HttpError, requireUser } = t;
   const lireJson = (s) => { try { return JSON.parse(s); } catch { return null; } };
@@ -347,13 +382,15 @@ export function routesMotifs(t) {
     await limit(ctx, "decisions-lire", u.sub, [[60, HOUR]]);
     const db = ctx.env.DB;
     const { results } = await db.prepare(
-      "SELECT id, cible_type, cible_id, spot_id, decision, motif, automatique, expose, cree_le, lu_le FROM decisions_motifs WHERE user_id = ?1 ORDER BY cree_le DESC, id LIMIT 100",
+      "SELECT * FROM decisions_motifs WHERE user_id = ?1 ORDER BY cree_le DESC, id LIMIT 100",
     ).bind(u.sub).all();
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM decisions_motifs WHERE user_id = ?1 AND lu_le IS NULL").bind(u.sub).first();
     return json(200, {
       decisions: results.map((r) => ({
         id: r.id, cible: { type: r.cible_type, id: r.cible_id, spot: r.spot_id }, decision: r.decision, motif: r.motif, automatique: r.automatique,
         expose: lireJson(r.expose), creeLe: iso(r.cree_le), lu: r.lu_le !== null,
+        // Contestation par la route (migration 0009) : date seulement, le texte reste dans l'export.
+        ...(r.conteste_le !== undefined ? { contesteLe: iso(r.conteste_le) } : {}),
       })),
       nonLues: n,
     }, { "cache-control": "private, no-store" });
@@ -387,7 +424,34 @@ export function routesMotifs(t) {
       signalements: results.map((r) => ({ ...accuse(r), decision: r.decision, decideLe: iso(r.decide_le), expose: r.expose ? lireJson(r.expose) : null })),
     }, { "cache-control": "private, no-store" });
   }
+  /**
+   * POST /api/v1/decisions/contester {id:"m_…", texte} (GENS-CONTRAT.md § 3.5) : une fois par décision, dans les 6 mois
+   * (RECOURS_MOIS). Seulement une décision qui ME vise. La contestation entre dans la file du fondateur ; la nouvelle
+   * décision écrit un nouvel exposé. Le texte est privé (fondateur seul) : nettoyé, 10 à 1 000 caractères.
+   */
+  async function contester(ctx) {
+    const u = await requireUser(ctx);
+    let body;
+    try { body = await readBody(ctx.request, 6144); } catch (e) { if (e instanceof HttpError && e.status === 413) throw e; throw new HttpError(400, "champ_invalide"); }
+    const db = ctx.env.DB;
+    if (!(await tablesMotifs(db))) throw new HttpError(404, "introuvable");
+    if (typeof body.id !== "string" || !/^m_[a-z0-9]{16,32}$/.test(body.id) || typeof body.texte !== "string" || body.texte.length > 4000) throw new HttpError(400, "champ_invalide");
+    const texte = t.nettoyerTexte(body.texte).replace(/[ \t]+/g, " ");
+    const n = [...texte].length;
+    if (n < EXPLICATION_MIN || n > EXPLICATION_MAX) throw new HttpError(400, "champ_invalide");
+    const col = await db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'decisions_motifs'").first();
+    if (!/conteste_le/.test(col?.sql ?? "")) throw new HttpError(404, "introuvable"); // migration 0009 absente
+    await limit(ctx, "decisions-contester", u.sub, [[10, DAY]]);
+    const now = ctx.now();
+    const d = await db.prepare("SELECT cree_le, conteste_le FROM decisions_motifs WHERE id = ?1 AND user_id = ?2").bind(body.id, u.sub).first();
+    if (!d) throw new HttpError(404, "introuvable");
+    if (d.conteste_le) throw new HttpError(409, "deja_conteste");
+    if (d.cree_le < now - RECOURS_MOIS * 30 * DAY) throw new HttpError(409, "recours_clos");
+    await db.prepare("UPDATE decisions_motifs SET conteste_le = ?3, contestation = ?4 WHERE id = ?1 AND user_id = ?2 AND conteste_le IS NULL").bind(body.id, u.sub, now, texte).run();
+    return json(200, { ok: true, contesteLe: iso(now) });
+  }
   return {
+    "POST /api/v1/decisions/contester": ["decisions_contester", contester],
     "GET /api/v1/decisions": ["decisions", decisions, { csrf: false }],
     "POST /api/v1/decisions/lues": ["decisions_lues", lues],
     "GET /api/v1/signalements": ["signalements_miens", signalements, { csrf: false }],

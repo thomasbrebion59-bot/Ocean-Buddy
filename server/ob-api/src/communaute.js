@@ -12,9 +12,11 @@ import { configRetours, tablesPresentes } from "./retours.js";
 import { nettoyerTexte, longueur } from "./notify.js";
 import { MOTIFS_SIGNALEMENT } from "./retours.js";
 import { tablesMotifs, lireIllegal, accuserReception, SUR_CONFLIT_ILLEGAL, SUR_CONFLIT_DISCRET } from "./motifs.js";
+import { AGE_CONTENUS } from "./age.js";
+import { blocagesDe, cleSigne } from "./retours.js";
 
 export const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
-export const AGE_MIN = 15;
+export const AGE_MIN = AGE_CONTENUS; // seuil unique : src/age.js
 export const SPOT_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;
 export const MOTIFS_CONTENU = [...MOTIFS_SIGNALEMENT, "local"];
 // Signaleur « fiable » (GENS-CONTRAT.md § 3.3) : compte de 7 jours au moins, avec profil, sans restriction, et moins de 3
@@ -111,7 +113,7 @@ export function erreur(HttpError, status, code, extra) {
  * { json, limit, guardCall, readBody, HttpError, logEvent, requireUser, optionalUser, ensureAccount, bucket }.
  */
 export function outilsCommunaute(t) {
-  const { limit, readBody, HttpError, requireUser, optionalUser, ensureAccount, bucket } = t;
+  const { limit, readBody, HttpError, requireUser, optionalUser, ensureAccount, bucket, marquerBanni } = t;
   const memo = new Map();
   async function hmac(ctx, texte) {
     const k = `${ctx.cfg.hashKey}|${texte}`;
@@ -134,16 +136,21 @@ export function outilsCommunaute(t) {
   async function lecteur(ctx) {
     try { return await optionalUser(ctx); } catch { return null; }
   }
+  /** Masques de la personne qui lit, et comptes qui l'ont bloquée (blocage réciproque, GENS-CONTRAT.md § 3.2). */
   async function masquesDe(ctx, u) {
     if (!u) return null;
-    const { results } = await ctx.env.DB.prepare("SELECT auteur_masque FROM blocages WHERE user_id = ?1 LIMIT 500").bind(u.sub).all();
-    return new Set(results.map((r) => r.auteur_masque));
+    return blocagesDe(ctx.env.DB, u.sub, await hmac(ctx, `bloc|${u.sub}`));
   }
-  /** rows : { id, user_id, signe, pseudo } ; retire les auteurs masqués par la personne qui lit. */
+  /** rows : { id, user_id, signe, pseudo, majeur? } ; retire les auteurs masqués par la personne qui lit, et les contenus
+   *  signés de ceux qui l'ont bloquée. */
   async function filtrerMasques(ctx, rows, masques) {
-    if (!masques || !masques.size) return rows;
+    if (!masques || (!masques.size && !masques.bloqueurs.size)) return rows;
     const out = [];
-    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo, r.id))) out.push(r);
+    for (const r of rows) {
+      const signe = cleSigne(r);
+      if (signe && masques.bloqueurs.has(r.user_id)) continue;
+      if (!masques.has(await cleMasque(ctx, r.user_id, signe, r.id))) out.push(r);
+    }
     return out;
   }
   const avecCompte = (ctx) => /^Bearer /.test(ctx.request.headers.get("authorization") ?? "") || /(?:^|[;\s])(?:__Host-|__Secure-)?ob_(?:at|rt)=/.test(ctx.request.headers.get("cookie") ?? "");
@@ -167,6 +174,8 @@ export function outilsCommunaute(t) {
     const p = await profil(ctx, u.sub);
     if (!p) throw new HttpError(403, "profil_requis");
     if (p.regles_version !== configRetours(ctx.env).regles) throw new HttpError(403, "regles_requises");
+    // Compte banni (GENS-CONTRAT.md § 3.7) : l'empreinte de son e-mail est écrite à cette écriture, avant le refus.
+    if (p.banni_le && marquerBanni) await marquerBanni(ctx, u.sub);
     if (p.restreint_le) throw new HttpError(403, "compte_restreint");
     return { u, p };
   }

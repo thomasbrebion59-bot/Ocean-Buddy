@@ -10,6 +10,8 @@ import { instructionsSuppressionTribus, nuitTribus, exportTribus } from "./tribu
 import { tablesMotifs } from "./motifs.js";
 import { instructionsSuppressionApports, nuitApports, exportApports, tablesApports } from "./apports.js";
 import { instructionsSuppressionPropositions, nuitPropositions, exportPropositions } from "./propositions.js";
+import { instructionsSuppressionPersonnes, exportPersonnes } from "./personnes.js";
+import { tablesGens, sqlMajeur } from "./age.js";
 
 const Q_RE = idRe("q"), A_RE = idRe("a"), G_RE = idRe("g"), C_RE = idRe("c");
 
@@ -22,6 +24,8 @@ export async function instructionsSuppressionCommunaute(db, sub, now) {
     ...instructionsSuppressionTribus(db, sub),
     ...(await instructionsSuppressionApports(db, sub)),
     ...(await instructionsSuppressionPropositions(db, sub)),
+    // Ses signalements de personnes restent sous scellé, sans son identifiant (GENS-CONTRAT.md § 3.6) ; les autres partent.
+    ...(await instructionsSuppressionPersonnes(db, sub)),
     db.prepare("DELETE FROM signalements_contenus WHERE auteur = ?1").bind(sub),
     // Badge « vérifié » : le journal garde le pseudo (jamais l'identifiant) ; il part avec le compte. Avant l'effacement du
     // profil (même lot, ordre gardé par index.js).
@@ -37,8 +41,9 @@ export async function exportCommunaute(db, sub) {
   // Mes signalements de questions, réponses, pépites et tribus (texte écrit par moi : précision, explication d'un contenu
   // illégal et date de la case de bonne foi avec la migration 0006). Sans le champ « auteur » (mon identifiant).
   const illegal = (await tablesMotifs(db)) ? "explication, bonne_foi_le" : "NULL AS explication, NULL AS bonne_foi_le";
-  const { results: sig } = await db.prepare(`SELECT cible_type, cible_id, motif, precision, ${illegal}, ouvert, cree_le FROM signalements_contenus WHERE auteur = ?1 ORDER BY cree_le`)
-    .bind(sub).all();
+  // Les signalements de personnes sont dans `signalementsFaits` (sans l'identifiant de la personne visée ni le pseudo vu).
+  const { results: sig } = await db.prepare(`SELECT cible_type, cible_id, motif, precision, ${illegal}, ouvert, cree_le FROM signalements_contenus WHERE auteur = ?1
+    AND cible_type NOT IN ('personne','depart','demande') ORDER BY cree_le`).bind(sub).all();
   const iso = (x) => (x ? new Date(x).toISOString() : null);
   return {
     questions: q.questions, reponses: q.reponses, mercisDonnes: [...q.mercisReponses, ...p.mercisPepites],
@@ -50,6 +55,8 @@ export async function exportCommunaute(db, sub) {
     propositions: await exportPropositions(db, sub),
     signalements: sig.map((x) => ({ cible: { type: x.cible_type, id: x.cible_id }, motif: x.motif, precision: x.precision, explication: x.explication,
       bonneFoiLe: iso(x.bonne_foi_le), ouvert: x.ouvert === 1, le: iso(x.cree_le) })),
+    // Réponse d'âge, profil enrichi, signalements de personnes faits, contestations (§ 3.5). Jamais les signalements qui la visent.
+    ...(await exportPersonnes(db, sub)),
   };
 }
 
@@ -73,7 +80,10 @@ export async function auteurContenu(db, body, sub) {
   }
   if (typeof body.apport === "string") {
     if (!C_RE.test(body.apport)) return undefined;
-    return (await tablesApports(db)) ? sel("apports_spots x", "x.id = ?1 AND x.etat = 'visible'", body.apport) : null;
+    // La clé de masque suit le rendu des contenus des gens : signé seulement pour un auteur majeur (colonne `majeur`, § 3.1).
+    if (!(await tablesApports(db))) return null;
+    return db.prepare(`SELECT x.id, x.user_id, x.signe, p.pseudo, ${sqlMajeur(await tablesGens(db))} AS majeur FROM apports_spots x
+      LEFT JOIN profils_publics p ON p.user_id = x.user_id WHERE x.id = ?1 AND x.etat = 'visible'`).bind(body.apport).first();
   }
   return undefined;
 }

@@ -23,6 +23,7 @@ import { filtrerConseil, verifierPseudo } from "./retours-filtre.js";
 import { syntheseSpot, ACTIVITES, NIVEAUX, MOMENTS, RESSENTIS, CHOIX, POINTS, ALERTES, DUREE_PUBLIQUE_MS } from "./retours-synthese.js";
 import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
 import { pageModeration } from "./retours-moderation-page.js";
+import { AGE_CONTENUS, AGE_RELATION, REGLES_AGE, tablesGens, sqlMajeur, signeRendu, reponseAge } from "./age.js";
 import { tablesMotifs, lireIllegal, accuserReception, exposePour, exposesSelect, exposesRestriction, exposesLevee, informerSignaleurs, lireFaits, exigerFaits, SUR_CONFLIT_ILLEGAL } from "./motifs.js";
 
 const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
@@ -52,7 +53,7 @@ export async function lireOctetsBornes(request, max) {
   return out;
 }
 export const PHOTOS_PAR_RETOUR = 3;
-export const AGE_MIN = 15;
+export const AGE_MIN = AGE_CONTENUS; // seuil unique : src/age.js (GENS-CONTRAT.md § 3.1)
 export const JOURS_PASSES_MAX = 30;
 export const DELAI_CONSEIL_MS = 7 * DAY;
 export const DELAI_PHOTO_MS = 30 * DAY;
@@ -69,6 +70,7 @@ const PHOTO_ID_RE = /^p_[a-z0-9]{16,32}$/;
 const SPOT_RE = /^[a-z0-9][a-z0-9_-]{1,79}$/;
 const H_RE = /^[0-9a-f]{20}$/;
 const VERSION_RE = /^[A-Za-z0-9._-]{1,20}$/;
+const PSEUDO_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/;
 
 function entier(raw, defaut, min, max) {
   const n = Number.parseInt(String(raw ?? ""), 10);
@@ -102,6 +104,27 @@ function lireJson(t, defaut) {
   try { return JSON.parse(t); } catch { return defaut; }
 }
 const lireEtiquettes = (t) => { const e = lireJson(t, []); return Array.isArray(e) ? e : []; };
+
+// ---------- blocage réciproque (GENS-CONTRAT.md § 3.2), partagé avec src/communaute.js ----------
+/** « Qui me bloque » : lu par la clé, servi par l'index blocages_cle (migration 0009). ?1 = HMAC(« bloc|<lecteur> »). */
+export const SQL_QUI_ME_BLOQUE = "SELECT user_id FROM blocages WHERE auteur_masque = ?1 LIMIT 500";
+/**
+ * Masques posés par la personne qui lit (Set de clés), avec en plus `bloqueurs` : les comptes qui l'ont bloquée. Toute clé
+ * « bloc|<sub> » vaut blocage réciproque ; une clé « bloc-anon|… » reste un simple masque d'un contenu. Deux lectures par
+ * requête connectée, jamais une par ligne. `moi` = HMAC(« bloc|<sub> »).
+ */
+export async function blocagesDe(db, sub, moi) {
+  const { results } = await db.prepare("SELECT auteur_masque FROM blocages WHERE user_id = ?1 LIMIT 500").bind(sub).all();
+  const masques = new Set(results.map((r) => r.auteur_masque));
+  const { results: b } = await db.prepare(SQL_QUI_ME_BLOQUE).bind(moi).all();
+  masques.bloqueurs = new Set(b.map((r) => r.user_id));
+  return masques;
+}
+/**
+ * Contenu traité comme signé (clé de masque « bloc|sub ») : exactement quand le pseudo est rendu (age.js, signeRendu). Les
+ * services gelés (questions, pépites : GENS-CONTRAT.md § 2.1) ne lisent pas la colonne `majeur` : règle d'avant pour eux.
+ */
+export const cleSigne = (r) => (r.majeur === undefined ? r.signe === 1 && !!r.pseudo : signeRendu(r));
 
 /** Les tables de la migration 0003 existent-elles ? (Worker déployé avant la migration : on reste fermé proprement.) */
 const tablesVues = new WeakMap();
@@ -214,14 +237,24 @@ export function routesRetours(t) {
     let u = null;
     try { u = await optionalUser(ctx); } catch { return null; } // jeton périmé : lecture publique, sans filtre
     if (!u) return null;
-    const { results } = await ctx.env.DB.prepare("SELECT auteur_masque FROM blocages WHERE user_id = ?1 LIMIT 500").bind(u.sub).all();
-    return new Set(results.map((r) => r.auteur_masque));
+    return blocagesDe(ctx.env.DB, u.sub, await hmac(ctx, `bloc|${u.sub}`));
   }
+  /** Retire les auteurs masqués par la personne qui lit, et les retours signés de ceux qui l'ont bloquée. */
   async function filtrerMasques(ctx, rows, masques) {
-    if (!masques || !masques.size) return rows;
+    if (!masques || (!masques.size && !masques.bloqueurs.size)) return rows;
     const out = [];
-    for (const r of rows) if (!masques.has(await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo, r.id))) out.push(r);
+    for (const r of rows) {
+      const signe = cleSigne(r);
+      if (signe && masques.bloqueurs.has(r.user_id)) continue;
+      if (!masques.has(await cleMasque(ctx, r.user_id, signe, r.id))) out.push(r);
+    }
     return out;
+  }
+  /** A et B se bloquent-ils, dans un sens ou dans l'autre ? */
+  async function entreBloques(ctx, a, b) {
+    const [ka, kb] = [await hmac(ctx, `bloc|${a}`), await hmac(ctx, `bloc|${b}`)];
+    return !!(await ctx.env.DB.prepare("SELECT 1 AS x FROM blocages WHERE (user_id = ?1 AND auteur_masque = ?2) OR (user_id = ?3 AND auteur_masque = ?4) LIMIT 1")
+      .bind(a, kb, b, ka).first());
   }
   async function profil(ctx, sub) {
     return ctx.env.DB.prepare("SELECT * FROM profils_publics WHERE user_id = ?1").bind(sub).first();
@@ -266,12 +299,14 @@ export function routesRetours(t) {
     }
     const out = [];
     for (const r of rows) {
-      const signe = r.signe === 1 && !!r.pseudo;
+      // Pseudo seulement si le retour est signé ET l'auteur a 18 ans et plus (calculé à la lecture : GENS-CONTRAT.md § 2.5).
+      const signe = signeRendu(r);
       out.push({
         id: r.id,
         spot: r.spot_id,
         auteur: { h: await empreinte(ctx, r.user_id, r.id, signe), pseudo: signe ? r.pseudo : null, niveau: r.niveau, fondateur: signe && r.fondateur === 1 },
-        date: r.date_session,
+        // G4 : une date liée à un pseudo est au mois.
+        date: signe ? r.date_session.slice(0, 7) : r.date_session,
         moment: r.moment,
         activite: r.activite,
         choix: lireJson(r.choix, {}),
@@ -286,8 +321,8 @@ export function routesRetours(t) {
     }
     return out;
   }
-  const SELECT_PUBLIC = `SELECT r.id, r.user_id, r.spot_id, r.date_session, r.moment, r.activite, r.niveau, r.choix, r.note, r.ressenti, r.points, r.alertes,
-      r.signe, r.conseil, r.conseil_etat, r.cree_le, p.pseudo, p.fondateur,
+  const selectPublic = (gens) => `SELECT r.id, r.user_id, r.spot_id, r.date_session, r.moment, r.activite, r.niveau, r.choix, r.note, r.ressenti, r.points, r.alertes,
+      r.signe, r.conseil, r.conseil_etat, r.cree_le, p.pseudo, p.fondateur, ${sqlMajeur(gens)} AS majeur,
       (SELECT COUNT(*) FROM retour_mercis m WHERE m.retour_id = r.id) AS mercis
     FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id`;
 
@@ -299,9 +334,12 @@ export function routesRetours(t) {
     const apres = ctx.url.searchParams.get("apres");
     let curseur = null;
     if (apres) {
+      // Curseur = id du dernier retour lu (sa date au jour n'est jamais rendue avec un pseudo, G4) ; l'ancienne forme
+      // « date.id » reste lue.
       const m = /^(\d{4}-\d{2}-\d{2})\.(r_[a-z0-9]{16,32})$/.exec(apres);
-      if (!m) throw new HttpError(400, "champ_invalide");
-      curseur = { date: m[1], id: m[2] };
+      if (m) curseur = { date: m[1], id: m[2] };
+      else if (RETOUR_ID_RE.test(apres)) curseur = { id: apres };
+      else throw new HttpError(400, "champ_invalide");
     }
     const n = entier(ctx.url.searchParams.get("n"), PAGE_DEFAUT, 1, PAGE_MAX);
     const cfg = configRetours(ctx.env);
@@ -318,18 +356,23 @@ export function routesRetours(t) {
     const args = [spot, jour(now - DUREE_PUBLIQUE_MS)];
     let where = "r.spot_id = ?1 AND r.etat = 'visible' AND r.date_session >= ?2";
     if (NIVEAUX.includes(niveau)) { args.push(niveau); where += ` AND r.niveau = ?${args.length}`; }
-    if (curseur) {
+    if (curseur?.date) {
       args.push(curseur.date, curseur.id);
       where += ` AND (r.date_session < ?${args.length - 1} OR (r.date_session = ?${args.length - 1} AND r.id < ?${args.length}))`;
+    } else if (curseur) {
+      // Le curseur doit être un retour VISIBLE de CE spot : sinon il situerait dans le temps un retour caché.
+      args.push(curseur.id);
+      where += ` AND (r.date_session, r.id) < (SELECT date_session, id FROM retours WHERE id = ?${args.length} AND spot_id = ?1 AND etat = 'visible')`;
     }
     args.push(n + 1);
-    const { results } = await db.prepare(`${SELECT_PUBLIC} WHERE ${where} ORDER BY r.date_session DESC, r.id DESC LIMIT ?${args.length}`).bind(...args).all();
+    const gens = await tablesGens(db);
+    const { results } = await db.prepare(`${selectPublic(gens)} WHERE ${where} ORDER BY r.date_session DESC, r.id DESC LIMIT ?${args.length}`).bind(...args).all();
     const page = results.slice(0, n);
-    const suite = results.length > n ? `${page[page.length - 1].date_session}.${page[page.length - 1].id}` : null;
+    const suite = results.length > n ? page[page.length - 1].id : null;
     const masques = await masquesDe(ctx);
     let recents24h = [];
     if (!curseur) {
-      const r24 = await db.prepare(`${SELECT_PUBLIC} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2 ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
+      const r24 = await db.prepare(`${selectPublic(gens)} WHERE r.spot_id = ?1 AND r.etat = 'visible' AND r.cree_le >= ?2 ORDER BY r.cree_le DESC LIMIT 5`).bind(spot, now - DAY).all();
       recents24h = await publics(ctx, await filtrerMasques(ctx, r24.results, masques));
     }
     return json(200, {
@@ -353,7 +396,7 @@ export function routesRetours(t) {
   async function etat(ctx) {
     const cfg = configRetours(ctx.env);
     const ok = cfg.ouverts && (await tablesPresentes(ctx.env.DB));
-    return json(200, { ouvert: ok, photos: ok && cfg.photos, regles: cfg.regles, ageMin: AGE_MIN, photosParRetour: PHOTOS_PAR_RETOUR, photoMaxOctets: PHOTO_MAX_OCTETS, typesPhoto: TYPES_PHOTO },
+    return json(200, { ouvert: ok, photos: ok && cfg.photos, regles: cfg.regles, ageMin: AGE_MIN, ageRelation: AGE_RELATION, photosParRetour: PHOTOS_PAR_RETOUR, photoMaxOctets: PHOTO_MAX_OCTETS, typesPhoto: TYPES_PHOTO },
       { "cache-control": "public, max-age=60" });
   }
 
@@ -379,8 +422,12 @@ export function routesRetours(t) {
     const p = await profil(ctx, u.sub);
     if (!p) throw new HttpError(403, "profil_requis");
     if (p.regles_version !== cfg.regles) throw new HttpError(403, "regles_requises");
+    // Compte banni (GENS-CONTRAT.md § 3.7) : l'empreinte de son e-mail est écrite à cette écriture, avant le refus.
+    if (p.banni_le && t.marquerBanni) await t.marquerBanni(ctx, u.sub);
     if (p.restreint_le) throw new HttpError(403, "compte_restreint");
     if (r.signe && !p.pseudo) throw new HttpError(400, "pseudo_requis");
+    // Signer est réservé aux 18 ans et plus (§ 3.1) : sans « oui » à la question d'âge, le retour est enregistré non signé.
+    if (!p.majeur_confirme_le) r.signe = false;
     // Renvoi du même retour (réseau coupé, double appui) : même réponse, rien de neuf.
     const deja = await db.prepare("SELECT user_id, etat, conseil_etat FROM retours WHERE id = ?1").bind(r.id).first();
     if (deja) {
@@ -576,7 +623,14 @@ export function routesRetours(t) {
     let r;
     if (typeof body.retour === "string" && RETOUR_ID_RE.test(body.retour)) {
       // Seulement un retour que la personne voit (visible) : sinon 404, comme s'il n'existait pas.
-      r = await db.prepare("SELECT r.id, r.user_id, r.signe, p.pseudo FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1 AND r.etat = 'visible'").bind(body.retour).first();
+      r = await db.prepare(`SELECT r.id, r.user_id, r.signe, p.pseudo, ${sqlMajeur(await tablesGens(db))} AS majeur FROM retours r LEFT JOIN profils_publics p ON p.user_id = r.user_id WHERE r.id = ?1 AND r.etat = 'visible'`).bind(body.retour).first();
+    } else if (typeof body.pseudo === "string") {
+      // Bloquer une personne par le pseudo d'un profil qu'elle voit (GENS-CONTRAT.md § 3.2) : clé « bloc|<sub> », réciproque.
+      if (!PSEUDO_RE.test(body.pseudo)) throw new HttpError(400, "champ_invalide");
+      const gens = await tablesGens(db);
+      const v = await db.prepare(`SELECT p.user_id, p.pseudo, ${sqlMajeur(gens)} AS majeur FROM profils_publics p WHERE p.pseudo_cle = ?1 AND p.restreint_le IS NULL`)
+        .bind(body.pseudo.toLowerCase()).first();
+      r = v && v.majeur === 1 ? { id: null, user_id: v.user_id, signe: 1, pseudo: v.pseudo, majeur: 1 } : null;
     } else if (co && ["question", "reponse", "pepite", "apport"].some((k) => typeof body[k] === "string")) {
       // Masquer l'auteur d'une question, d'une réponse ou d'une pépite : mêmes clés de masque que les retours, et seulement
       // un contenu que cette personne voit.
@@ -589,7 +643,7 @@ export function routesRetours(t) {
     await ensureAccount(ctx, u.sub);
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM blocages WHERE user_id = ?1").bind(u.sub).first();
     if (n >= 500) throw new HttpError(413, "trop_de_blocages");
-    const cle = await cleMasque(ctx, r.user_id, r.signe === 1 && !!r.pseudo, r.id);
+    const cle = await cleMasque(ctx, r.user_id, cleSigne(r), r.id);
     await db.prepare("INSERT INTO blocages (user_id, auteur_masque, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(u.sub, cle, ctx.now()).run();
     return blocagesLire(ctx);
   }
@@ -707,7 +761,14 @@ export function routesRetours(t) {
     const u = await requireUser(ctx);
     const cfg = configRetours(ctx.env);
     const p = await profil(ctx, u.sub);
-    const out = { ouvert: cfg.ouverts, profil: profilPrive(p), regles: cfg.regles, aJour: !!p && p.regles_version === cfg.regles, ageMin: AGE_MIN };
+    const out = { ouvert: cfg.ouverts, profil: profilPrive(p), regles: cfg.regles, aJour: !!p && p.regles_version === cfg.regles, ...(await ageDe(ctx, p)) };
+    // Ses spots (retirés du profil public, GENS-CONTRAT.md § 4.2) : seulement pour la personne elle-même, `dernier` au mois.
+    if (p && out.profil) {
+      const { results } = await ctx.env.DB.prepare(
+        "SELECT spot_id, COUNT(*) AS n, MAX(date_session) AS dernier FROM retours WHERE user_id = ?1 AND etat = 'visible' GROUP BY spot_id ORDER BY dernier DESC LIMIT 100",
+      ).bind(u.sub).all();
+      out.profil.spots = results.map((x) => ({ id: x.spot_id, n: x.n, dernier: x.dernier.slice(0, 7) }));
+    }
     // « Merci » reçus (retours et pépites, signés ou non : c'est le membre qui lit) et spots dont il est Gardien. Fermé : absents.
     if (cfg.ouverts && p) {
       const db = ctx.env.DB;
@@ -717,6 +778,16 @@ export function routesRetours(t) {
     }
     if (cfg.owner && u.sub === cfg.owner) out.moderation = { aModerer: (await aModerer(ctx.env.DB)) + (await surCommunaute((c) => c.aModerer(ctx.env.DB), 0)) };
     return json(200, out);
+  }
+  /** Seuils et réponse d'âge, pour GET et PUT /profil/moi (§ 3.1). Jamais l'âge. */
+  async function ageDe(ctx, p) {
+    const gens = await tablesGens(ctx.env.DB);
+    return {
+      ageMin: AGE_MIN, ageRelation: AGE_RELATION,
+      majeur: gens && !!p?.majeur_confirme_le && !p.relation_suspendue_le && !p.banni_le,
+      age18: gens && p ? (p.majeur_confirme_le ? true : p.mineur_declare_le ? false : null) : null,
+      relationSuspendue: gens && !!p?.relation_suspendue_le,
+    };
   }
   async function profilEcrire(ctx) {
     // Le profil (règles + 15 ans et plus) sert aussi aux tribus de voyage, qui peuvent s'ouvrir sans les retours.
@@ -728,11 +799,19 @@ export function routesRetours(t) {
     const db = ctx.env.DB, now = ctx.now();
     await ensureAccount(ctx, u.sub);
     const p = await profil(ctx, u.sub);
+    // Création d'un profil par un e-mail banni (§ 3.7) : refusée, même si la ligne du compte existait déjà.
+    if (!p && t.emailBanni && (await t.emailBanni(ctx, u.claims?.email))) throw new HttpError(403, "compte_banni");
     // Règles et âge : obligatoires à la création, et à chaque nouvelle version des règles.
     if (!absent(body.regles) && body.regles !== cfg.regles) throw new HttpError(400, "regles_perimees");
     if (!absent(body.age15) && body.age15 !== true) throw new HttpError(403, "age_requis");
     if (!p && (body.regles !== cfg.regles)) throw new HttpError(403, "regles_requises");
     if (!p && body.age15 !== true) throw new HttpError(403, "age_requis");
+    // « As-tu 18 ans ou plus ? » (§ 3.1) : fait partie de l'acceptation des règles à partir de la version 2027-01 ; un « non »
+    // est verrouillé 12 mois (409 age_verrouille). Sans la migration 0009 : champ ignoré.
+    const gens = await tablesGens(db);
+    const age = gens ? reponseAge(p, body.age18, now, HttpError) : null;
+    const accepte = body.regles === cfg.regles && (!p || p.regles_version !== cfg.regles);
+    if (gens && accepte && cfg.regles >= REGLES_AGE && !age && !p?.majeur_confirme_le && !p?.mineur_declare_le) throw new HttpError(403, "age_requis");
     let pseudo = p?.pseudo ?? null, cle = p?.pseudo_cle ?? null;
     if (Object.hasOwn(body, "pseudo")) {
       if (body.pseudo === null || body.pseudo === "") {
@@ -776,13 +855,14 @@ export function routesRetours(t) {
         "INSERT INTO profils_publics (user_id, pseudo, pseudo_cle, activites, niveau, regles_version, age_confirme_le, fondateur, cree_le, maj_le) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?7, ?7)",
       ).bind(u.sub, pseudo, cle, JSON.stringify(activites), niveau, cfg.regles, now, fondateur));
     }
+    if (age) stmts.push(db.prepare("UPDATE profils_publics SET majeur_confirme_le = ?2, mineur_declare_le = ?3 WHERE user_id = ?1").bind(u.sub, age.majeur, age.mineur));
     try {
       await db.batch(stmts);
     } catch {
       throw new HttpError(409, "pseudo_pris");
     }
     const apres = await profil(ctx, u.sub);
-    return json(200, { ouvert: true, profil: profilPrive(apres), regles: cfg.regles, aJour: apres.regles_version === cfg.regles, ageMin: AGE_MIN });
+    return json(200, { ouvert: true, profil: profilPrive(apres), regles: cfg.regles, aJour: apres.regles_version === cfg.regles, ...(await ageDe(ctx, apres)) });
   }
   /** Passeport public : seulement ce qui vient des retours SIGNÉS et visibles (un retour non signé ne rejoint jamais le pseudo). */
   async function profilPublic(ctx) {
@@ -792,12 +872,16 @@ export function routesRetours(t) {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/.test(brut)) throw new HttpError(400, "champ_invalide");
     await limit(ctx, "retours-profil-lire", ctx.ip, [[60, MIN]]);
     const db = ctx.env.DB, now = ctx.now();
-    const p = await db.prepare("SELECT * FROM profils_publics WHERE pseudo_cle = ?1 AND restreint_le IS NULL").bind(brut.toLowerCase()).first();
-    if (!p) throw new HttpError(404, "profil_introuvable");
+    const gens = await tablesGens(db);
+    const p = await db.prepare(`SELECT p.*, ${sqlMajeur(gens)} AS majeur FROM profils_publics p WHERE p.pseudo_cle = ?1 AND p.restreint_le IS NULL`).bind(brut.toLowerCase()).first();
+    // Visible seulement à 18 ans et plus, mise en relation non suspendue (§ 4.2) ; 404 entre deux personnes qui se bloquent,
+    // dans les deux sens (§ 3.2). Sans la migration 0009 : règle d'avant.
+    if (!p || (gens && p.majeur !== 1)) throw new HttpError(404, "profil_introuvable");
+    let lecteur = null;
+    try { lecteur = await optionalUser(ctx); } catch { lecteur = null; }
+    if (lecteur && lecteur.sub !== p.user_id && (await entreBloques(ctx, lecteur.sub, p.user_id))) throw new HttpError(404, "profil_introuvable");
     const depuis = jour(now - DUREE_PUBLIQUE_MS);
-    const { results: spots } = await db.prepare(
-      "SELECT spot_id, COUNT(*) AS n, MAX(date_session) AS dernier FROM retours WHERE user_id = ?1 AND signe = 1 AND etat = 'visible' AND date_session >= ?2 GROUP BY spot_id ORDER BY dernier DESC LIMIT 100",
-    ).bind(p.user_id, depuis).all();
+    // Plus aucune liste de spots chez les autres (§ 4.2, G4) : elle révélait le spot habituel d'un local.
     const tot = await db.prepare(
       "SELECT COUNT(*) AS n, (SELECT COUNT(*) FROM retour_mercis m JOIN retours r2 ON r2.id = m.retour_id WHERE r2.user_id = ?1 AND r2.signe = 1 AND r2.etat = 'visible') AS mercis FROM retours WHERE user_id = ?1 AND signe = 1 AND etat = 'visible' AND date_session >= ?2",
     ).bind(p.user_id, depuis).first();
@@ -811,8 +895,7 @@ export function routesRetours(t) {
       membreDepuis: jour(p.cree_le).slice(0, 7),
       retours: tot.n,
       mercis: tot.mercis,
-      spots: spots.map((s) => ({ id: s.spot_id, n: s.n, dernier: s.dernier })),
-    }, { "cache-control": "public, max-age=60" });
+    }, { "cache-control": lecteur ? "private, no-store" : "public, max-age=60" });
   }
 
   // ---------- modération (le fondateur seul : OWNER_SUB) ----------

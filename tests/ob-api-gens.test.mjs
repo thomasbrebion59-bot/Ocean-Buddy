@@ -1,7 +1,7 @@
-/* Worker ob-api : le contenu des gens (server/ob-api/GENS-CONTRAT.md, lot a, première moitié : les contenus).
+/* Worker ob-api : le contenu des gens et la sécurité de la personne (server/ob-api/GENS-CONTRAT.md, lot a, tests 1 à 25).
    Chaque test porte le numéro du § 9 qu'il couvre. Les membres, pseudos, établissements et textes ci-dessous sont des
-   exemples qui n'existent QUE dans ce test. La partie « personnes » (âge, blocage réciproque, signaler une personne, bannis,
-   contestation, alertes, export et suppression) a ses propres tests. */
+   exemples qui n'existent QUE dans ce test. Seule adresse réelle : l'adresse de contact, utilisée comme boîte Gmail de test
+   (bannis, test 16) et comme destinataire des alertes (doublure d'envoi, rien ne part). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -10,7 +10,9 @@ import { createWorker } from '../server/ob-api/src/index.js';
 import LIEUX from '../server/ob-api/src/lieux-index.js';
 import { construireLieux, texteModule, PAYS_ISO } from '../server/ob-api/scripts/build-lieux.mjs';
 import { serverDir } from './ob-api-helpers.mjs';
-import { envOuvert, membre, nid, compter, clock, device, subDe, SPOT, SPOT2, SPOTS6, OWNER, DAY } from './communaute-helpers.mjs';
+import { envOuvert, membre, retour, nid, compter, clock, device, subDe, SPOT, SPOT2, SPOTS6, OWNER, DAY } from './communaute-helpers.mjs';
+import { SQL_QUI_ME_BLOQUE } from '../server/ob-api/src/retours.js';
+import { ZONES_LARGES } from '../server/ob-api/scripts/build-lieux.mjs';
 
 const ouvert = (extra = {}) => envOuvert({ APPORTS_OUVERTS: '1', GENS_CONTENUS_OUVERTS: '1', ...extra });
 const decider = (owner, action, cible, extra = {}) => owner.call('POST', '/api/v1/moderation', { action, cible, ...extra });
@@ -250,7 +252,7 @@ test('§ 9 test 7 (partie contenus) et test 21 : aucune clé interdite ; dates a
   // 5 « Merci » sur le plus ancien : l'ordre reste le plus récemment publié d'abord.
   for (let i = 0; i < 5; i++) assert.equal((await (await membre(w, env, `merci${i}@example.com`)).call('POST', '/api/v1/apports/merci', { apport: ids[0] })).status, 200);
   const vu = (await lire(anon, `spot=${SPOT}`)).data;
-  assert.deepEqual(vu.apports.map((x) => [x.id, x.mercis]), [[ids[2], 0], [ids[1], 0], [ids[0], 5]]);
+  assert.deepEqual(vu.apports.map((x) => x.id), [ids[2], ids[1], ids[0]]);
   // Contenu signé (pseudo rendu) : dates au mois ; non signé : au jour.
   const signe = vu.apports.find((x) => x.id === ids[0]);
   assert.deepEqual([signe.auteur.pseudo, signe.date, signe.verifieLe], ['Lea_surf', '2026-12', '2026-12']);
@@ -462,10 +464,11 @@ test('§ 9 test 20 : commerce — piège sur un loueur forcé « commerce », re
 test('§ 9 test 23 : lieux — le script échoue sans code ou hors métropole ; vraies données : outre-mer séparé de FR ; fichier à jour', async () => {
   const cat = [{ id: 'spot-a', country: 'France', coords: { lat: 43.5, lon: -1.5 } }, { id: 'spot-b', country: 'Portugal', coords: { lat: 38.9, lon: -9.4 } }];
   const zones = { 'pt-test': { country: 'PT' } };
-  assert.deepEqual(construireLieux(cat, zones).pays.map((p) => p.iso), ['FR', 'PT']);
-  assert.throws(() => construireLieux([...cat, { id: 'spot-c', country: 'Atlantide', coords: { lat: 0, lon: 0 } }], zones), /sans code ISO : Atlantide/);
-  assert.throws(() => construireLieux([...cat, { id: 'spot-d', country: 'France', coords: { lat: -21.1, lon: 55.5 } }], zones), /hors de la métropole/);
-  assert.throws(() => construireLieux(cat, { 'es-test': { country: 'ES' } }), /absent du catalogue/);
+  // Petit catalogue de test : sans libellés larges (ceux du vrai catalogue visent des zones absentes ici).
+  assert.deepEqual(construireLieux(cat, zones, PAYS_ISO, {}).pays.map((p) => p.iso), ['FR', 'PT']);
+  assert.throws(() => construireLieux([...cat, { id: 'spot-c', country: 'Atlantide', coords: { lat: 0, lon: 0 } }], zones, PAYS_ISO, {}), /sans code ISO : Atlantide/);
+  assert.throws(() => construireLieux([...cat, { id: 'spot-d', country: 'France', coords: { lat: -21.1, lon: 55.5 } }], zones, PAYS_ISO, {}), /hors de la métropole/);
+  assert.throws(() => construireLieux(cat, { 'es-test': { country: 'ES' } }, PAYS_ISO, {}), /absent du catalogue/);
   // Le fichier produit correspond aux données (relancer node server/ob-api/scripts/build-lieux.mjs après un changement).
   const racine = new URL('../', import.meta.url);
   const vrai = construireLieux(JSON.parse(readFileSync(new URL('data/catalog.json', racine), 'utf8')),
@@ -479,6 +482,389 @@ test('§ 9 test 23 : lieux — le script échoue sans code ou hors métropole ; 
   const env = await ouvert();
   const etat = (await device(createWorker(), env).call('GET', '/api/v1/apports/etat')).data;
   assert.deepEqual(etat.lieux.pays.find((p) => p.iso === 'PT'), { iso: 'PT', nom: 'Portugal' });
-  assert.deepEqual(etat.lieux.zones.find((z) => z.id === 'pt-ericeira'), { id: 'pt-ericeira', pays: 'PT' });
+  assert.deepEqual(etat.lieux.zones.find((z) => z.id === 'pt-ericeira'), { id: 'pt-ericeira', pays: 'PT', nomLarge: 'Région de Lisbonne' });
   assert.equal(etat.lieux.pays.length, 118);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Seconde moitié du lot (a) : les personnes (§ 3 : âge, blocage réciproque, signaler une personne, recours, export,
+// suppression différée, bannis).
+const CONTACT = 'oceanbuddy.contact@gmail.com';
+// G9 : clés interdites (nom exact, sans tenir compte des majuscules, à toute profondeur).
+const CLES_G9 = ['genre', 'sexe', 'age', 'photo', 'avatar', 'distance', 'disponible', 'dispo', 'maintenant', 'enligne'];
+const signalerP = (d, corps) => d.call('POST', '/api/v1/personnes/signaler', corps);
+const ILLEGAL = { motif: 'illegal', explication: 'Cette personne publie des menaces de violence envers un autre membre.', bonneFoi: true };
+const moderation = async (owner) => (await owner.call('GET', '/api/v1/moderation')).data;
+const nuit = (w, env) => w.scheduled({ cron: '17 3 * * *' }, env);
+const profilDe = (env, email) => subDe(email).then((sub) => env.DB.raw.prepare('SELECT * FROM profils_publics WHERE user_id = ?').get(sub));
+/** Huit jours plus tard : les comptes ont 7 jours et plus (signaleurs « fiables ») ; nouvelle session pour chacun. */
+async function vieillir(c, ...ds) {
+  c.t += 8 * DAY;
+  for (const d of ds) await d.login(d.email);
+}
+/** Doublure de la liaison d'e-mails de Cloudflare : garde les messages, n'envoie rien. */
+function boiteMail() {
+  const envoyes = [];
+  return { envoyes, send: async (m) => { envoyes.push(m); } };
+}
+
+test('§ 9 test 7 (partie personnes) : G4 et G9 — profil public sans spots, retours signés au mois, aucune clé interdite', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
+  const anon = device(w, env, { ip: '203.0.113.71' });
+  const r = await retour(lea, SPOT, '2026-12-07', { signe: true });
+  // Retour signé lu par les autres : date au mois (G4).
+  const vu = (await anon.call('GET', `/api/v1/retours?spot=${SPOT}`)).data;
+  const signe = [...vu.recents, ...vu.recents24h].find((x) => x.id === r);
+  assert.deepEqual([signe.auteur.pseudo, signe.date], ['Lea_surf', '2026-12']);
+  // Profil public : aucune liste de spots, aucun identifiant ni position.
+  const profil = (await anon.call('GET', '/api/v1/profil?pseudo=Lea_surf')).data;
+  assert.equal(profil.pseudo, 'Lea_surf');
+  assert.ok(!('spots' in profil));
+  const autres = [vu, profil, (await tom.call('GET', '/api/v1/profil?pseudo=Lea_surf')).data,
+    (await signalerP(tom, { pseudo: 'Lea_surf', motif: 'harcelement', precision: 'Messages insistants.' })).data,
+    (await tom.call('POST', '/api/v1/blocages', { pseudo: 'Lea_surf' })).data];
+  for (const x of autres) for (const k of ['user_id', 'email', 'lat', 'lon', 'distance']) assert.ok(!cles(x).has(k), `${k} dans ${JSON.stringify(x).slice(0, 120)}`);
+  assert.ok(!JSON.stringify(autres).includes(await subDe('lea@example.com')));
+  // G9 : profil (le sien et celui des autres), réponses du lot et clés ajoutées à l'export.
+  const exp = (await lea.call('GET', '/api/v1/account/export')).data.communaute;
+  const g9 = [(await lea.call('PUT', '/api/v1/profil/moi', { age18: true })).data, (await lea.call('GET', '/api/v1/profil/moi')).data, profil, ...autres.slice(3),
+    ...['reponseAge', 'profilEnrichi', 'signalementsFaits', 'contestations', 'blocagesFaits'].map((k) => { assert.ok(k in exp, k); return exp[k]; })];
+  for (const x of g9) for (const k of cles(x)) assert.ok(!CLES_G9.includes(k.toLowerCase()), `${k} (G9)`);
+  // GET /profil/moi : les seuils viennent du serveur, ses spots seulement pour elle.
+  const moi = (await lea.call('GET', '/api/v1/profil/moi')).data;
+  assert.deepEqual([moi.majeur, moi.ageMin, moi.ageRelation, moi.relationSuspendue], [true, 15, 18, false]);
+  assert.deepEqual(moi.profil.spots, [{ id: SPOT, n: 1, dernier: '2026-12' }]);
+});
+
+test('§ 9 test 8 : âge — signature des 18 ans et plus, « non » verrouillé 12 mois, lever_age, tribus, règles 2027-01', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), anon = device(w, env, { ip: '203.0.113.72' });
+  // 16 ans : profil créé (15 ans et plus), jamais de « oui » à la question des 18 ans.
+  const jeune = await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: null });
+  const id = await publie(owner, (await cree(jeune, { ...BON_PLAN, signe: true })).id);
+  assert.equal((await lire(anon, `spot=${SPOT}`)).data.apports.find((x) => x.id === id).auteur.pseudo, null);
+  assert.equal(env.DB.raw.prepare('SELECT signe FROM apports_spots WHERE id = ?').get(id).signe, 0, 'enregistré non signé');
+  const r = await retour(jeune, SPOT, '2026-12-07', { signe: true });
+  assert.equal(env.DB.raw.prepare('SELECT signe FROM retours WHERE id = ?').get(r).signe, 0);
+  assert.equal((await anon.call('GET', '/api/v1/profil?pseudo=Jeune_surf')).status, 404);
+  assert.deepEqual((await jeune.call('POST', '/api/v1/tribus', {})).data, { error: 'age_18_requis' });
+  // Majeure qui répond « non » : majeur:false, profil 404 pour les autres, ses contenus ne sont plus signés (calculé à la lecture).
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' });
+  const sien = await publie(owner, (await cree(lea, { ...BON_PLAN, signe: true, texte: 'Le café du port sert un petit déjeuner copieux dès six heures.' })).id);
+  assert.equal((await lire(anon, `spot=${SPOT}`)).data.apports.find((x) => x.id === sien).auteur.pseudo, 'Lea_surf');
+  const non = await lea.call('PUT', '/api/v1/profil/moi', { age18: false });
+  assert.deepEqual([non.status, non.data.majeur, non.data.age18], [200, false, false]);
+  assert.equal((await anon.call('GET', '/api/v1/profil?pseudo=Lea_surf')).status, 404);
+  assert.equal((await lire(anon, `spot=${SPOT}`)).data.apports.find((x) => x.id === sien).auteur.pseudo, null);
+  const p = await profilDe(env, 'lea@example.com');
+  assert.deepEqual([p.majeur_confirme_le, typeof p.mineur_declare_le], [null, 'number'], 'deux dates seulement, jamais l’âge');
+  // Le lendemain : « oui » verrouillé (409) ; le fondateur lève la réponse, avec un exposé.
+  c.t += DAY;
+  await lea.login(lea.email); await owner.login(owner.email);
+  assert.deepEqual((await lea.call('PUT', '/api/v1/profil/moi', { age18: true })).data, { error: 'age_verrouille' });
+  assert.equal((await decider(owner, 'lever_age', 'Lea_surf')).status, 200);
+  const d = (await lea.call('GET', '/api/v1/decisions')).data.decisions[0];
+  assert.deepEqual([d.decision, d.cible.type], ['age_leve', 'personne']);
+  assert.ok(d.expose.faits.length > 10);
+  assert.equal((await lea.call('PUT', '/api/v1/profil/moi', { age18: true })).status, 200);
+  assert.equal((await anon.call('GET', '/api/v1/profil?pseudo=Lea_surf')).status, 200);
+  // Règles 2027-01 : la question d'âge fait partie de l'acceptation ; non acceptées → 403 regles_requises.
+  const env2 = await ouvert({ RETOURS_REGLES_VERSION: '2027-01' });
+  const ana = await membre(w, env2, 'ana@example.com', { profil: false });
+  assert.deepEqual((await ana.call('PUT', '/api/v1/profil/moi', { regles: '2027-01', age15: true })).data, { error: 'age_requis' });
+  assert.equal((await ana.call('PUT', '/api/v1/profil/moi', { regles: '2027-01', age15: true, age18: true, pseudo: 'Ana_essai' })).status, 200);
+  // Un profil d'avant (règles 2026-12, jamais répondu) : écritures refusées jusqu'à la nouvelle acceptation, réponse comprise.
+  env2.DB.raw.prepare("UPDATE profils_publics SET regles_version = '2026-12', majeur_confirme_le = NULL WHERE user_id = ?").run(await subDe('ana@example.com'));
+  assert.deepEqual((await poster(ana, BON_PLAN)).data, { error: 'regles_requises' });
+  assert.deepEqual((await ana.call('PUT', '/api/v1/profil/moi', { regles: '2027-01' })).data, { error: 'age_requis' });
+  assert.equal((await ana.call('PUT', '/api/v1/profil/moi', { regles: '2027-01', age18: false })).status, 200);
+  assert.equal((await poster(ana, { ...BON_PLAN, signe: true })).status, 201, '15 ans et plus : publier non signé reste possible');
+});
+
+test('§ 9 test 9 : blocage réciproque — contenus signés et profils dans les deux sens, débloquer, masque anonyme, index blocages_cle', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), anon = device(w, env, { ip: '203.0.113.73' });
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
+  const deLea = await publie(owner, (await cree(lea, { ...BON_PLAN, signe: true })).id);
+  const anonLea = await publie(owner, (await cree(lea, { ...BON_PLAN, texte: 'Le marché couvert vend des fruits du coin le dimanche matin.' })).id);
+  const deTom = await publie(owner, (await cree(tom, { ...BON_PLAN, signe: true, texte: 'La location de vélos près de la gare est la moins chère du coin.' })).id);
+  const ids = async (d) => (await lire(d, `spot=${SPOT}`)).data.apports.map((x) => x.id).sort();
+  const profil = async (d, pseudo) => (await d.call('GET', `/api/v1/profil?pseudo=${pseudo}`)).status;
+  // Léa bloque Tom par son pseudo : clé « bloc|<sub> », réciproque.
+  const b = await lea.call('POST', '/api/v1/blocages', { pseudo: 'Tom_kite' });
+  assert.equal(b.status, 200);
+  const [cle] = b.data.auteurs;
+  assert.deepEqual(await ids(lea), [deLea, anonLea].sort(), 'Léa ne voit plus les contenus signés de Tom');
+  assert.deepEqual(await ids(tom), [anonLea, deTom].sort(), 'Tom, connecté, ne voit plus ceux de Léa');
+  assert.deepEqual(await ids(anon), [deLea, anonLea, deTom].sort(), 'sans compte : publics');
+  assert.deepEqual([await profil(lea, 'Tom_kite'), await profil(tom, 'Lea_surf'), await profil(anon, 'Lea_surf')], [404, 404, 200]);
+  // Débloquer rétablit tout.
+  assert.equal((await lea.call('POST', '/api/v1/blocages', { auteur: cle, masque: false })).status, 200);
+  assert.deepEqual(await ids(tom), [deLea, anonLea, deTom].sort());
+  assert.deepEqual([await profil(lea, 'Tom_kite'), await profil(tom, 'Lea_surf')], [200, 200]);
+  // Un masque « bloc-anon » (contenu non signé) ne bloque pas la personne.
+  assert.equal((await tom.call('POST', '/api/v1/blocages', { apport: anonLea })).status, 200);
+  assert.deepEqual(await ids(tom), [deLea, deTom].sort());
+  assert.deepEqual(await ids(lea), [deLea, anonLea, deTom].sort());
+  assert.deepEqual([await profil(lea, 'Tom_kite'), await profil(tom, 'Lea_surf')], [200, 200]);
+  // Bloquer un pseudo inconnu ou mineur : 404 ; « qui me bloque » lu par l'index blocages_cle.
+  await membre(w, env, 'jeune@example.com', { pseudo: 'Jeune_surf', age18: null });
+  assert.equal((await lea.call('POST', '/api/v1/blocages', { pseudo: 'Jeune_surf' })).status, 404);
+  assert.equal((await lea.call('POST', '/api/v1/blocages', { pseudo: 'Personne_ici' })).status, 404);
+  const plan = env.DB.raw.prepare(`EXPLAIN QUERY PLAN ${SQL_QUI_ME_BLOQUE}`).all('x'.repeat(20)).map((x) => x.detail).join(' ');
+  assert.match(plan, /blocages_cle/);
+});
+
+test('§ 9 test 10 : signaler une personne — accusé, cible stable, mesures des signaleurs fiables, plafond « mineur », alerte sans texte', async () => {
+  const mail = boiteMail();
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert({ AVIS_MAIL: mail, AVIS_DESTINATAIRE: CONTACT, AVIS_EXPEDITEUR: CONTACT });
+  const lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), max = await membre(w, env, 'max@example.com', { pseudo: 'Max_vague' });
+  const zoe = await membre(w, env, 'zoe@example.com', { pseudo: 'Zoe_ride' });
+  const fiables = [];
+  for (let i = 0; i < 4; i++) fiables.push(await membre(w, env, `fiable${i}@example.com`));
+  await vieillir(c, lea, max, zoe, ...fiables);
+  const neuf = await membre(w, env, 'neuf@example.com');
+  env.DB.raw.prepare('UPDATE accounts SET created_at = ? WHERE user_id = ?').run(c.t - 2 * DAY, await subDe('neuf@example.com'));
+  const anon = device(w, env, { ip: '203.0.113.74' });
+  const suspendu = async (email) => !!(await profilDe(env, email)).relation_suspendue_le;
+  assert.equal((await signalerP(anon, { pseudo: 'Lea_surf', motif: 'harcelement' })).status, 401, 'sans compte');
+  // Accusé de réception ; la personne visée est « u_ » + empreinte, stable quand le pseudo change.
+  const r1 = await signalerP(fiables[0], { pseudo: 'Lea_surf', motif: 'harcelement', precision: 'Messages insistants après un refus.' });
+  assert.equal(r1.status, 202);
+  assert.match(r1.data.accuse.id, /^s_/);
+  assert.deepEqual([r1.data.ok, r1.data.delaiTraitement, r1.data.accuse.cible], [true, '48 h', { type: 'personne' }], 'l’empreinte u_ n’est jamais rendue');
+  assert.match(r1.data.accuse.texte, /112/);
+  assert.equal((await lea.call('PUT', '/api/v1/profil/moi', { pseudo: 'Lea_vague' })).status, 200);
+  assert.equal((await signalerP(fiables[1], { pseudo: 'Lea_vague', motif: 'insulte' })).status, 202);
+  const cibles = env.DB.raw.prepare("SELECT DISTINCT cible_id FROM signalements_contenus WHERE cible_type = 'personne'").all().map((x) => x.cible_id);
+  assert.equal(cibles.length, 1);
+  assert.match(cibles[0], /^u_[0-9a-f]{20}$/);
+  assert.equal(await suspendu('lea@example.com'), false, 'deux signaleurs fiables : pas encore');
+  // 3 signaleurs fiables différents, quel que soit le motif : mise en relation suspendue, exposé « automatique ».
+  assert.equal((await signalerP(fiables[2], { pseudo: 'Lea_vague', motif: 'faux_profil' })).status, 202);
+  assert.equal(await suspendu('lea@example.com'), true);
+  const d = (await lea.call('GET', '/api/v1/decisions')).data.decisions[0];
+  assert.deepEqual([d.decision, d.automatique, d.cible.type], ['suspension_relation', 'decision', 'personne']);
+  assert.equal((await anon.call('GET', '/api/v1/profil?pseudo=Lea_vague')).status, 404);
+  assert.equal(mail.envoyes.length, 0, 'aucune alerte pour ces motifs');
+  // « mineur » d'un signaleur fiable : suspension tout de suite, exposé automatique, alerte sans texte, sans pseudo, sans identifiant.
+  assert.equal((await signalerP(fiables[3], { pseudo: 'Max_vague', motif: 'mineur', precision: 'Dit avoir quinze ans dans son récit.' })).status, 202);
+  assert.equal(await suspendu('max@example.com'), true);
+  assert.equal((await max.call('GET', '/api/v1/decisions')).data.decisions[0].automatique, 'decision');
+  assert.equal(mail.envoyes.length, 1);
+  const m = JSON.stringify(mail.envoyes[0]);
+  assert.match(m, /signalement urgent/);
+  for (const interdit of ['Max_vague', 'quinze', 'u_', 's_', await subDe('max@example.com')]) assert.ok(!m.includes(interdit), interdit);
+  // Deuxième « mineur » du jour du même compte : 429. Depuis un compte de 2 jours : enregistré, aucune mesure (l'alerte part).
+  assert.deepEqual((await signalerP(fiables[3], { pseudo: 'Zoe_ride', motif: 'mineur' })).status, 429);
+  assert.equal((await signalerP(neuf, { pseudo: 'Zoe_ride', motif: 'mineur' })).status, 202);
+  assert.equal(await suspendu('zoe@example.com'), false);
+  assert.equal(mail.envoyes.length, 2);
+  // On ne se signale pas soi-même ; un pseudo inconnu : 404.
+  assert.equal((await signalerP(zoe, { pseudo: 'Zoe_ride', motif: 'autre' })).status, 400);
+  assert.equal((await signalerP(zoe, { pseudo: 'Inconnu_ici', motif: 'autre' })).status, 404);
+});
+
+test('§ 9 test 11 : POST /decisions/contester — une fois, dans les 6 mois, puis 409 ; la contestation entre dans la file', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com');
+  assert.equal((await decider(owner, 'suspendre_relation', 'Lea_surf', { motif: 'harcelement', faits: 'Plusieurs messages insistants après un refus.' })).status, 200);
+  const d = (await lea.call('GET', '/api/v1/decisions')).data.decisions[0];
+  assert.equal(d.decision, 'suspension_relation');
+  const contester = (u, corps) => u.call('POST', '/api/v1/decisions/contester', corps);
+  const TEXTE = 'Je ne connais pas la personne qui a écrit ces messages, ce n’est pas moi.';
+  assert.equal((await contester(tom, { id: d.id, texte: TEXTE })).status, 404, 'seulement une décision qui me vise');
+  assert.equal((await contester(lea, { id: d.id, texte: 'Court' })).status, 400);
+  const ok = await contester(lea, { id: d.id, texte: TEXTE });
+  assert.equal(ok.status, 200);
+  assert.deepEqual((await contester(lea, { id: d.id, texte: TEXTE })).data, { error: 'deja_conteste' });
+  const file = await moderation(owner);
+  assert.deepEqual(file.contestations.map((x) => [x.decision, x.code, x.texte]), [[d.id, 'suspension_relation', TEXTE]]);
+  assert.ok(!JSON.stringify(file.contestations).includes(await subDe('lea@example.com')));
+  // Plus de 6 mois après la décision : 409.
+  assert.equal((await decider(owner, 'retablir_relation', 'Lea_surf')).status, 200);
+  const d2 = (await lea.call('GET', '/api/v1/decisions')).data.decisions.find((x) => x.decision === 'retablissement_relation');
+  env.DB.raw.prepare('UPDATE decisions_motifs SET cree_le = ? WHERE id = ?').run(c.t - 7 * 30 * DAY, d2.id);
+  assert.deepEqual((await contester(lea, { id: d2.id, texte: TEXTE })).data, { error: 'recours_clos' });
+});
+
+test('§ 9 test 12 : export et suppression — clés du contrat, jamais ce qui vise la personne ; compte signalé : suppression différée', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com');
+  assert.equal((await signalerP(tom, { pseudo: 'Lea_surf', motif: 'harcelement', precision: 'Messages insistants.' })).status, 202);
+  assert.equal((await tom.call('POST', '/api/v1/blocages', { pseudo: 'Lea_surf' })).status, 200);
+  assert.equal((await decider(owner, 'suspendre_relation', 'Lea_surf', { motif: 'harcelement', faits: 'Messages insistants signalés.' })).status, 200);
+  const dec = (await lea.call('GET', '/api/v1/decisions')).data.decisions[0];
+  assert.equal((await lea.call('POST', '/api/v1/decisions/contester', { id: dec.id, texte: 'Ce n’est pas moi qui ai écrit ces messages.' })).status, 200);
+  const deLea = (await lea.call('GET', '/api/v1/account/export')).data.communaute;
+  assert.equal(deLea.reponseAge.reponse, 'oui');
+  assert.match(deLea.reponseAge.le, /^\d{4}-\d{2}-\d{2}T/);
+  assert.deepEqual([deLea.profilEnrichi, deLea.signalementsFaits, deLea.blocagesFaits], [{}, [], []]);
+  assert.deepEqual(deLea.contestations.map((x) => [x.decision, x.code]), [[dec.id, 'suspension_relation']]);
+  const toutLea = JSON.stringify((await lea.call('GET', '/api/v1/account/export')).data);
+  assert.ok(!toutLea.includes('Messages insistants.') && !/u_[0-9a-f]{20}/.test(toutLea), 'jamais les signalements qui la visent');
+  const deTom = (await tom.call('GET', '/api/v1/account/export')).data;
+  assert.deepEqual(deTom.communaute.signalementsFaits.map((x) => [x.cible.type, x.motif, x.precision]), [['personne', 'harcelement', 'Messages insistants.']]);
+  assert.equal(deTom.communaute.blocagesFaits.length, 1);
+  assert.ok(!JSON.stringify(deTom).includes('Lea_surf'), 'ni le pseudo vu ni la personne visée');
+  // Suppression d'un compte signalé : différée jusqu'à la fin du scellé (12 mois après le dernier signalement).
+  await lea.login(lea.email); // connexion récente exigée
+  const sup = await lea.call('DELETE', '/api/v1/account');
+  assert.equal(sup.status, 200);
+  assert.deepEqual([sup.data.ok, sup.data.differe], [true, '2027-12']);
+  assert.deepEqual((await lea.login(lea.email)).data, { error: 'compte_ferme' }, 'plus de connexion');
+  assert.equal(await profilDe(env, 'lea@example.com'), undefined, 'plus rien de visible');
+  await membre(w, env, 'autre@example.com', { pseudo: 'Lea_surf' }); // pseudo libéré
+  const dossier = (await moderation(owner)).personnes[0];
+  assert.deepEqual([dossier.compteFerme, dossier.signalements[0].pseudoVu, dossier.signalements[0].precision], [true, 'Lea_surf', 'Messages insistants.']);
+  assert.ok(compter(env, 'journal_moderation', "action = 'consulter_scelle'") >= 1, 'chaque consultation du scellé est journalisée');
+  // Après le scellé (dossier clos, 12 mois passés), la tâche de nuit efface le compte et le dossier.
+  const sub = await subDe('lea@example.com');
+  await nuit(w, env);
+  assert.equal(compter(env, 'accounts', 'user_id = ?', sub), 1);
+  env.DB.raw.prepare('UPDATE signalements_contenus SET ouvert = 0 WHERE vise_user_id = ?').run(sub);
+  c.t += 366 * DAY;
+  await nuit(w, env);
+  assert.equal(compter(env, 'accounts', 'user_id = ?', sub), 0);
+  assert.equal(compter(env, 'signalements_contenus', "cible_type = 'personne'"), 0);
+});
+
+test('§ 9 test 13 (partie personnes) : wrangler.toml — règles 2027-01, alertes et délai de traitement ; aucune ouverture', () => {
+  const toml = readFileSync(new URL('../server/ob-api/wrangler.toml', import.meta.url), 'utf8');
+  assert.match(toml, /^RETOURS_REGLES_VERSION = "2027-01"$/m);
+  assert.match(toml, /^ALERTES_BUDGET_JOUR = "10"$/m);
+  assert.match(toml, /^DELAI_TRAITEMENT = "48 h"$/m);
+  for (const nom of ['CONTACTS_TEXTE_LIBRE', 'ETABLISSEMENTS_OUVERTS', 'QUI_Y_VA_OUVERT', 'CONTACTS_OUVERTS', 'PROFIL_ENRICHI_OUVERT']) assert.match(toml, new RegExp(`^${nom} = "0"$`, 'm'), nom);
+  const mcp = readFileSync(new URL('../server/ob-api/src/mcp.js', import.meta.url), 'utf8');
+  for (const motCle of ['comptes_bannis', 'personnes', 'majeur_confirme_le', 'pseudo_vu', 'vise_user_id']) assert.ok(!mcp.includes(motCle), motCle);
+});
+
+test('§ 9 test 14 (partie personnes) : G1 — base vide : dossiers, contestations, décisions, signalements et exports vides', async () => {
+  const w = createWorker(), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com');
+  const file = await moderation(owner);
+  assert.deepEqual([file.personnes, file.contestations], [[], []]);
+  assert.deepEqual((await lea.call('GET', '/api/v1/decisions')).data.decisions, []);
+  assert.deepEqual((await lea.call('GET', '/api/v1/signalements')).data.signalements, []);
+  const e = (await lea.call('GET', '/api/v1/account/export')).data.communaute;
+  assert.deepEqual([e.signalementsFaits, e.contestations, e.blocagesFaits, e.profilEnrichi], [[], [], [], {}]);
+  for (const t of ['comptes_bannis', 'signalements_contenus', 'decisions_motifs', 'blocages']) assert.equal(compter(env, t), 0, t);
+});
+
+test('§ 9 test 16 : bannis — exposé, écritures refusées, empreinte de la boîte normalisée, nouveau compte refusé, 3 ans, levée', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), tom = await membre(w, env, 'tom@example.com', { pseudo: 'Tom_kite' });
+  // Boîte Gmail de test : l'adresse de contact elle-même (aucune autre adresse réelle dans les tests).
+  const b1 = await membre(w, env, CONTACT, { pseudo: 'Banni_essai' }), b2 = await membre(w, env, 'b2@example.com', { pseudo: 'Banni_deux' });
+  for (const p of ['Banni_essai', 'Banni_deux']) assert.equal((await signalerP(tom, { pseudo: p, motif: 'harcelement' })).status, 202);
+  const cibleDe = async (email) => env.DB.raw.prepare("SELECT cible_id FROM signalements_contenus WHERE cible_type = 'personne' AND vise_user_id = ?").get(await subDe(email)).cible_id;
+  assert.deepEqual((await decider(owner, 'bannir', await cibleDe(CONTACT), { motif: 'harcelement' })).data, { error: 'faits_requis' });
+  for (const e of [CONTACT, 'b2@example.com'])
+    assert.equal((await decider(owner, 'bannir', await cibleDe(e), { motif: 'harcelement', faits: 'Menaces répétées envers plusieurs membres.' })).status, 200);
+  assert.equal((await b1.call('GET', '/api/v1/decisions')).data.decisions[0].decision, 'bannissement');
+  assert.equal(compter(env, 'comptes_bannis'), 0, 'le serveur ne voit l’e-mail que dans le jeton de la personne');
+  // Prochaine écriture : 403 compte_restreint, et l'empreinte est écrite.
+  assert.deepEqual((await poster(b2, BON_PLAN)).data, { error: 'compte_restreint' });
+  assert.equal(compter(env, 'comptes_bannis'), 1);
+  // La suppression du compte écrit l'empreinte (au plus tard).
+  await b1.login(CONTACT);
+  assert.equal((await b1.call('DELETE', '/api/v1/account')).status, 200);
+  assert.equal(compter(env, 'comptes_bannis'), 2);
+  // La même boîte écrite autrement : 403 compte_banni à la première écriture, et aucune ligne de compte.
+  let ip = 90;
+  // (Le Worker met l'e-mail en minuscules avant le fournisseur d'identité : chaque variante ajoute donc aussi des points, une partie
+  // « +… » ou l'autre domaine de Gmail, pour être une autre identité.)
+  for (const e of ['Ocean.Buddy.Contact@Gmail.com', 'oceanbuddy.contact+voyage@gmail.com', 'OceanBuddyContact@GoogleMail.com']) {
+    const d = device(w, env, { ip: `203.0.113.${ip++}` });
+    assert.equal((await d.login(e)).status, 200, 'se connecter reste possible');
+    assert.deepEqual((await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, age18: true })).data, { error: 'compte_banni' }, e);
+    assert.deepEqual((await signalerP(d, { pseudo: 'Tom_kite', motif: 'harcelement' })).data, { error: 'compte_banni' }, e);
+    assert.equal(compter(env, 'accounts', 'user_id = ?', await subDe(e.toLowerCase())), 0, e);
+  }
+  await membre(w, env, 'autre@example.com'); // un autre e-mail passe
+  // Ni user_id ni e-mail en clair dans comptes_bannis.
+  assert.deepEqual(env.DB.raw.prepare('PRAGMA table_info(comptes_bannis)').all().map((x) => x.name), ['empreinte', 'decision_id', 'cree_le', 'expire_le']);
+  for (const r of env.DB.raw.prepare('SELECT * FROM comptes_bannis').all()) assert.ok(!JSON.stringify(r).includes('@') && /^[0-9a-f]{20}$/.test(r.empreinte));
+  // Levée par l'e-mail (la personne a écrit) : l'empreinte part, le compte qui existe encore est rétabli, rien dans le journal.
+  assert.equal((await decider(owner, 'lever_bannissement', undefined, { email: 'B2@example.com' })).status, 200);
+  assert.equal(compter(env, 'comptes_bannis'), 1);
+  assert.equal((await profilDe(env, 'b2@example.com')).banni_le, null);
+  assert.ok((await b2.call('GET', '/api/v1/decisions')).data.decisions.some((x) => x.decision === 'levee_bannissement'));
+  assert.ok(!JSON.stringify(env.DB.raw.prepare('SELECT * FROM journal_moderation').all()).includes('@'));
+  // La tâche de nuit efface l'empreinte après 3 ans, pas avant.
+  c.t += 3 * 365 * DAY - DAY;
+  await nuit(w, env);
+  assert.equal(compter(env, 'comptes_bannis'), 1);
+  c.t += 2 * DAY;
+  await nuit(w, env);
+  assert.equal(compter(env, 'comptes_bannis'), 0);
+});
+
+test('§ 9 test 22 : article 16 sur POST /personnes/signaler — compte, explication, bonne foi ; pseudo vu pour le fondateur seul', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), tom = await membre(w, env, 'tom@example.com');
+  const anon = device(w, env, { ip: '203.0.113.75' });
+  const P = { pseudo: 'Lea_surf' };
+  assert.equal((await signalerP(anon, { ...P, ...ILLEGAL })).status, 401);
+  assert.deepEqual((await signalerP(tom, { ...P, motif: 'illegal', bonneFoi: true })).data, { error: 'explication_requise' });
+  assert.deepEqual((await signalerP(tom, { ...P, ...ILLEGAL, explication: 'x'.repeat(1001) })).data, { error: 'explication_trop_longue' });
+  assert.deepEqual((await signalerP(tom, { ...P, ...ILLEGAL, bonneFoi: undefined })).data, { error: 'bonne_foi_requise' });
+  const ok = await signalerP(tom, { ...P, ...ILLEGAL });
+  assert.equal(ok.status, 202);
+  assert.match(ok.data.accuse.id, /^s_/);
+  assert.match(env.DB.raw.prepare("SELECT cible_id FROM signalements_contenus WHERE cible_type = 'personne'").get().cible_id, /^u_[0-9a-f]{20}$/);
+  const lu = async () => (await moderation(owner)).personnes[0].signalements[0];
+  assert.deepEqual(await lu(), { ...(await lu()), motif: 'illegal', explication: ILLEGAL.explication, bonneFoi: true, pseudoVu: 'Lea_surf' });
+  assert.notEqual((await tom.call('GET', '/api/v1/moderation')).status, 200, 'le fondateur seul');
+  // Après un changement de pseudo, le fondateur lit toujours le pseudo vu.
+  assert.equal((await lea.call('PUT', '/api/v1/profil/moi', { pseudo: 'Lea_vague' })).status, 200);
+  assert.equal((await lu()).pseudoVu, 'Lea_surf');
+  for (const d of [tom, lea]) {
+    const e = JSON.stringify((await d.call('GET', '/api/v1/account/export')).data);
+    assert.ok(!/pseudo_?vu/i.test(e) && !e.includes('Lea_surf'), 'ni pseudo_vu, ni le pseudo vu, dans aucun export');
+  }
+});
+
+test('§ 9 test 24 : pas de compteur de « Merci » — monMerci seulement ; aide:true pour l’auteur ; le Gardien compte toujours', async () => {
+  const c = clock(), w = createWorker({ now: c.now }), env = await ouvert();
+  const owner = await membre(w, env, OWNER), lea = await membre(w, env, 'lea@example.com', { pseudo: 'Lea_surf' }), anon = device(w, env, { ip: '203.0.113.76' });
+  const a = await publie(owner, (await cree(lea, { ...BON_PLAN, signe: true })).id);
+  const b = await publie(owner, (await cree(lea, { ...COUTUME })).id);
+  const fans = [];
+  for (let i = 0; i < 5; i++) fans.push(await membre(w, env, `fan${i}@example.com`));
+  for (const f of fans) assert.deepEqual((await f.call('POST', '/api/v1/apports/merci', { apport: a })).data, { ok: true, merci: true });
+  const sansNombre = (x) => [...cles(x)].filter((k) => /merci/i.test(k) && k !== 'monMerci' && k !== 'merci');
+  const lectures = [(await lire(anon, `spot=${SPOT}`)).data, (await lire(fans[0], `spot=${SPOT}`)).data, (await lire(anon, 'pays=PT&inclure=zones')).data,
+    (await lire(anon, 'zone=pt-ericeira')).data];
+  for (const x of lectures) assert.deepEqual(sansNombre(x), [], JSON.stringify(x).slice(0, 120));
+  const vu = async (d) => (await lire(d, `spot=${SPOT}`)).data.apports.find((x) => x.id === a).monMerci;
+  assert.deepEqual([await vu(fans[0]), await vu(anon)], [true, false]);
+  await fans[0].call('POST', '/api/v1/apports/merci', { apport: a, merci: false });
+  assert.equal(await vu(fans[0]), false);
+  await fans[0].call('POST', '/api/v1/apports/merci', { apport: a });
+  // L'auteur lit « a aidé » (vrai ou faux), jamais un nombre.
+  const miens = (await lea.call('GET', '/api/v1/apports/miens')).data.apports;
+  assert.deepEqual(miens.map((x) => [x.id, x.aide]).sort(), [[a, true], [b, false]].sort());
+  assert.deepEqual(sansNombre(miens), []);
+  // Le nombre reste en base pour le Gardien du spot (test 15).
+  assert.equal(env.DB.raw.prepare('SELECT mercis FROM gardiens_spots WHERE spot_id = ?').get(SPOT).mercis, 5);
+});
+
+test('§ 9 test 25 : libellé large des zones — le script échoue sur un nom de spot ; GET /apports/etat rend nomLarge', async () => {
+  const cat = [{ id: 'spot-h', name: 'Hossegor', country: 'France', coords: { lat: 43.66, lon: -1.44 } },
+    { id: 'spot-u', name: 'Uluwatu — Bali', country: 'Indonésie', coords: { lat: -8.8, lon: 115.1 } }];
+  const zones = { 'fr-test': { country: 'FR' }, 'id-test': { country: 'ID' } };
+  assert.throws(() => construireLieux(cat, zones, PAYS_ISO, { 'fr-test': 'Plages d’Hossegor' }), /contient le nom d'un spot du catalogue/);
+  assert.throws(() => construireLieux(cat, zones, PAYS_ISO, { 'fr-test': 'HOSSEGOR et environs' }), /contient le nom d'un spot/);
+  // « Bali » précise le lieu d'« Uluwatu » : ce n'est pas un nom de spot ; une zone sans libellé n'en a pas.
+  const ok = construireLieux(cat, zones, PAYS_ISO, { 'fr-test': 'Sud des Landes', 'id-test': 'Sud de Bali' });
+  assert.deepEqual(ok.zones, [{ id: 'fr-test', pays: 'FR', nomLarge: 'Sud des Landes' }, { id: 'id-test', pays: 'ID', nomLarge: 'Sud de Bali' }]);
+  assert.deepEqual(construireLieux(cat, zones, PAYS_ISO, {}).zones, [{ id: 'fr-test', pays: 'FR' }, { id: 'id-test', pays: 'ID' }]);
+  assert.throws(() => construireLieux(cat, zones, PAYS_ISO, { 'xx-absente': 'Nulle part' }), /zone inconnue/);
+  // Vraies données : la table est vérifiée par le script (test 23) ; l'app lit nomLarge dans GET /apports/etat.
+  const etat = (await device(createWorker(), await ouvert()).call('GET', '/api/v1/apports/etat')).data;
+  assert.equal(etat.lieux.zones.find((z) => z.id === 'fr-landes-hossegor').nomLarge, 'Sud des Landes');
+  assert.equal(etat.lieux.zones.filter((z) => z.nomLarge).length, Object.keys(ZONES_LARGES).length);
+  assert.ok(!('nomLarge' in etat.lieux.zones.find((z) => z.id === 'bz-belize-blue-hole')), 'sans libellé juste : pas de nomLarge');
 });

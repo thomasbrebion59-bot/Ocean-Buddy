@@ -18,6 +18,7 @@
 
 import { spotConnu, PHOTO_MAX_OCTETS, effacerPhotosR2, lireOctetsBornes } from "./retours.js";
 import { filtrerConseil } from "./retours-filtre.js";
+import { tablesGens, sqlMajeur } from "./age.js";
 import { ACTIVITES, NIVEAUX } from "./retours-synthese.js";
 import { nettoyerImage, TYPES_PHOTO } from "./retours-images.js";
 import POSITIONS from "./spots-positions.js";
@@ -25,6 +26,10 @@ import { distanceM, distanceKmArrondie, zoneDuSecret } from "./pepites-zone.js";
 import { tablesMotifs, exposePour, exposesSelect } from "./motifs.js";
 import { tablesApports } from "./apports.js";
 import { configCommunaute, tablesCommunaute, outilsCommunaute, erreur, absent, jour, idAleatoire, marques, idRe, MIN, HOUR, DAY, AGE_MIN, SPOT_RE, MOTIFS_CONTENU } from "./communaute.js";
+
+/** Gardien : pseudo affiché seulement pour un majeur dont la mise en relation n'est pas suspendue (GENS-CONTRAT.md § 3.1). Sans
+ *  la migration 0009 : règle d'avant. */
+const majeurSql = async (db) => ((await tablesGens(db)) ? ` AND ${sqlMajeur(true)}` : "");
 
 export const TEXTE_MAX = 90;
 export const DISTANCE_MAX_M = 30_000;
@@ -60,19 +65,20 @@ export function filtreVisible(param) {
  * À égalité, le titulaire garde le titre ; sinon le premier arrivé au total. Les contenus non signés ne comptent jamais.
  */
 export async function recalculerGardien(db, spot, now) {
+  const maj = await majeurSql(db);
   // Contenus des gens signés et visibles du spot (GENS-CONTRAT.md § 2.1) : seulement avec les migrations 0007 et 0009.
   const apports = (await tablesApports(db))
     ? `UNION ALL
        SELECT c.user_id, am.cree_le FROM apport_mercis am JOIN apports_spots c ON c.id = am.apport_id JOIN profils_publics p ON p.user_id = c.user_id
-       WHERE c.spot_id = ?1 AND c.signe = 1 AND c.etat = 'visible' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL`
+       WHERE c.spot_id = ?1 AND c.signe = 1 AND c.etat = 'visible' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${maj}`
     : "";
   const { results } = await db.prepare(
     `WITH m AS (
        SELECT r.user_id AS u, mm.cree_le AS le FROM retour_mercis mm JOIN retours r ON r.id = mm.retour_id JOIN profils_publics p ON p.user_id = r.user_id
-       WHERE r.spot_id = ?1 AND r.signe = 1 AND r.etat = 'visible' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL
+       WHERE r.spot_id = ?1 AND r.signe = 1 AND r.etat = 'visible' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${maj}
        UNION ALL
        SELECT g.user_id, pm.cree_le FROM pepite_mercis pm JOIN pepites g ON g.id = pm.pepite_id JOIN profils_publics p ON p.user_id = g.user_id
-       WHERE g.spot_id = ?1 AND g.signe = 1 AND g.statut = 'publiee' AND g.visibilite = 'public' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL
+       WHERE g.spot_id = ?1 AND g.signe = 1 AND g.statut = 'publiee' AND g.visibilite = 'public' AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${maj}
        ${apports}
      )
      SELECT u, COUNT(*) AS n, MAX(le) AS dernier FROM m GROUP BY u HAVING COUNT(*) >= ?2 ORDER BY n DESC, dernier ASC LIMIT 10`,
@@ -92,7 +98,7 @@ export async function recalculerGardien(db, spot, now) {
 
 /** Gardien affiché : { pseudo, mercis } ou null. */
 export async function gardienDe(db, spot) {
-  const g = await db.prepare("SELECT p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id WHERE g.spot_id = ?1 AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL")
+  const g = await db.prepare(`SELECT p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id WHERE g.spot_id = ?1 AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`)
     .bind(spot).first();
   return g ? { pseudo: g.pseudo, mercis: g.mercis } : null;
 }
@@ -102,7 +108,7 @@ export async function gardiensDe(db, spots) {
   if (!spots.length) return {};
   const { results } = await db.prepare(
     `SELECT g.spot_id, p.pseudo, g.mercis FROM gardiens_spots g JOIN profils_publics p ON p.user_id = g.user_id
-     WHERE g.spot_id IN (${marques(spots.length)}) AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL`,
+     WHERE g.spot_id IN (${marques(spots.length)}) AND p.pseudo IS NOT NULL AND p.restreint_le IS NULL${await majeurSql(db)}`,
   ).bind(...spots).all();
   const out = {};
   for (const r of results) out[r.spot_id] = { pseudo: r.pseudo, mercis: r.mercis };

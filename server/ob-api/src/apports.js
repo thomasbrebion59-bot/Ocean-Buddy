@@ -20,6 +20,7 @@ import LIEUX from "./lieux-index.js";
 import { spotConnu } from "./retours.js";
 import { filtrerConseil, normaliser, etiquettesGens } from "./retours-filtre.js";
 import { tablesMotifs, exposePour, exposesSelect } from "./motifs.js";
+import { AGE_RELATION, tablesGens, sqlMajeur, signeRendu, delaiTraitement } from "./age.js";
 import { configCommunaute, tablesCommunaute, outilsCommunaute, erreur, absent, jour, entier, idRe, marques, MIN, HOUR, DAY, AGE_MIN, SPOT_RE,
   MOTIFS_CONTENU, sqlFiable } from "./communaute.js";
 
@@ -193,11 +194,11 @@ export function routesApports(t) {
     const ok = cfg.apports && (await tablesApports(ctx.env.DB));
     const types = ok ? typesOuverts(cfg) : [];
     return json(200, {
-      ouvert: ok, relecture: true, ageMin: AGE_MIN, texteMax: APPORT_MAX, types, rubriques: RUBRIQUES, natures: NATURES, origines: ORIGINES,
+      ouvert: ok, relecture: true, ageMin: AGE_MIN, ageRelation: AGE_RELATION, texteMax: APPORT_MAX, types, rubriques: RUBRIQUES, natures: NATURES, origines: ORIGINES,
       parJour: APPORTS_PAR_JOUR, enAttenteMax: APPORTS_EN_ATTENTE_MAX,
       // Contenu des gens (GENS-CONTRAT.md § 2.6) : listes fermées, langues, lieux et limites.
       sujets: SUJETS, originesParType: ORIGINES_PAR_TYPE, texte: TEXTE, rattachements: RATTACHEMENTS, langues: LANGUES, vises: VISES,
-      vecuMoisMax: VECU_MOIS_MAX, discretParJour: DISCRET_PAR_JOUR, etablissements: ok && cfg.etablissements,
+      vecuMoisMax: VECU_MOIS_MAX, discretParJour: DISCRET_PAR_JOUR, etablissements: ok && cfg.etablissements, delaiTraitement: delaiTraitement(ctx.env),
       lieux: { pays: LIEUX.pays, zones: LIEUX.zones },
     }, { "cache-control": "public, max-age=60" });
   }
@@ -254,9 +255,9 @@ export function routesApports(t) {
       where += ` AND (c.verifie_le, c.id) < (SELECT c.verifie_le, c.id FROM apports_spots c WHERE c.id = ${p(apres)} AND ${couvre})`;
     }
     const u = await o.lecteur(ctx);
-    // Le plus récemment publié d'abord : JAMAIS par « Merci » (G7).
+    // Le plus récemment publié d'abord : JAMAIS par « Merci » (G7) ; et aucun nombre de « Merci » rendu (§ 2.5).
     const { results } = await db.prepare(
-      `SELECT c.*, p.pseudo, p.verifie, (SELECT COUNT(*) FROM apport_mercis m WHERE m.apport_id = c.id) AS mercis
+      `SELECT c.*, p.pseudo, p.verifie, ${sqlMajeur(await tablesGens(db))} AS majeur
        FROM apports_spots c LEFT JOIN profils_publics p ON p.user_id = c.user_id
        WHERE ${where} ORDER BY c.verifie_le DESC, c.id DESC LIMIT ${p(n + 1)}`,
     ).bind(...args).all();
@@ -280,8 +281,8 @@ export function routesApports(t) {
 
   /** Un contenu tel que le public le lit : pseudo seulement s'il est signé ; dates au mois quand le pseudo est rendu (G4). */
   async function rendu(ctx, c, u, miens) {
-    // § 3.1 : l'étape « âge » ajoutera ici la condition majeur_confirme_le (aucun pseudo rendu sans elle).
-    const signe = c.signe === 1 && !!c.pseudo;
+    // § 3.1 : pseudo seulement si l'auteur a répondu « 18 ans et plus » et que sa mise en relation n'est pas suspendue.
+    const signe = signeRendu(c);
     const date = signe ? mois : jour;
     const rc = lireJson(c.reponse_concernee);
     return {
@@ -290,7 +291,7 @@ export function routesApports(t) {
       auteur: { h: await o.empreinte(ctx, c.user_id, c.id, signe), pseudo: signe ? c.pseudo : null, verifie: signe && c.verifie === 1, origine: c.origine },
       date: date(c.cree_le), verifieLe: date(c.verifie_le),
       reponseConcernee: rc ? { qui: rc.qui, texte: rc.texte, le: mois(rc.le), ...(rc.etablissement ? { etablissement: rc.etablissement } : {}) } : null,
-      mercis: c.mercis, monMerci: miens.has(c.id), mien: !!u && c.user_id === u.sub,
+      monMerci: miens.has(c.id), mien: !!u && c.user_id === u.sub,
     };
   }
 
@@ -397,7 +398,8 @@ export function routesApports(t) {
            sans_lien_le, texte, texte_norme, signe, etat, cree_le, maj_le)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, 'attente', ?19, ?19)`,
       ).bind(id, lieu.cols.spot_id, lieu.cols.pays, lieu.cols.zone, lieu.cols.etablissement_id, u.sub, type, rubrique, nature, origine, sujet, vise, vecu,
-        body.langue, lienRequis ? now : null, f.texte, norme, signe === true ? 1 : 0, now).run();
+        // Signer est réservé aux 18 ans et plus (§ 3.1) : sans « oui » à la question d'âge, enregistré non signé.
+        body.langue, lienRequis ? now : null, f.texte, norme, signe === true && p.majeur_confirme_le ? 1 : 0, now).run();
     } catch {
       throw new HttpError(409, "deja_publie");
     }
@@ -438,10 +440,10 @@ export function routesApports(t) {
     await t.ensureAccount(ctx, u.sub);
     if (oui) await db.prepare("INSERT INTO apport_mercis (apport_id, user_id, cree_le) VALUES (?1, ?2, ?3) ON CONFLICT DO NOTHING").bind(body.apport, u.sub, ctx.now()).run();
     else await db.prepare("DELETE FROM apport_mercis WHERE apport_id = ?1 AND user_id = ?2").bind(body.apport, u.sub).run();
-    const { n } = await db.prepare("SELECT COUNT(*) AS n FROM apport_mercis WHERE apport_id = ?1").bind(body.apport).first();
-    // Gardien du spot : les « Merci » des contenus signés et visibles d'un spot comptent comme ceux des retours.
+    // Gardien du spot : les « Merci » des contenus signés et visibles d'un spot comptent comme ceux des retours (le nombre
+    // reste en base, jamais rendu : § 2.5).
     await gardien(db, c.spot_id, ctx.now());
-    return json(200, { ok: true, merci: oui, mercis: n });
+    return json(200, { ok: true, merci: oui });
   }
 
   async function signaler(ctx) {
@@ -496,13 +498,13 @@ export function routesApports(t) {
     const u = await requireUser(ctx);
     await limit(ctx, "apports-miens", u.sub, [[60, HOUR]]);
     const { results } = await ctx.env.DB.prepare(
-      `SELECT c.*, (SELECT COUNT(*) FROM apport_mercis m WHERE m.apport_id = c.id) AS mercis FROM apports_spots c WHERE c.user_id = ?1 ORDER BY c.cree_le DESC LIMIT 200`,
+      `SELECT c.*, EXISTS (SELECT 1 FROM apport_mercis m WHERE m.apport_id = c.id) AS aide FROM apports_spots c WHERE c.user_id = ?1 ORDER BY c.cree_le DESC LIMIT 200`,
     ).bind(u.sub).all();
     return json(200, {
       ouvert: configCommunaute(ctx.env).apports,
       // « attente » avec le motif « discret » : l'app affiche « En relecture », jamais « Retiré ».
       apports: results.map((c) => ({ id: c.id, spot: c.spot_id, lieu: lieuRendu(c), type: c.type, rubrique: c.rubrique, nature: c.nature, origine: c.origine,
-        sujet: c.sujet, vise: c.vise, vecu: c.vecu, langue: c.langue, texte: c.texte, signe: c.signe === 1, etat: c.etat, motif: c.motif, mercis: c.mercis,
+        sujet: c.sujet, vise: c.vise, vecu: c.vecu, langue: c.langue, texte: c.texte, signe: c.signe === 1, etat: c.etat, motif: c.motif, aide: c.aide === 1,
         creeLe: c.cree_le, verifieLe: c.verifie_le === null ? null : jour(c.verifie_le) })),
     }, { "cache-control": "private, no-store" });
   }

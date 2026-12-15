@@ -227,7 +227,7 @@ const rid = () => 'r_' + String(++seq).padStart(4, '0') + 'mcpessaimcpessai';
 async function membre(w, env, email, pseudo) {
   const d = device(w, env, { ip: ip() });
   assert.equal((await d.login(email)).status, 200);
-  const p = await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, activites: ['surf'], niveau: 'intermediaire', pseudo });
+  const p = await d.call('PUT', '/api/v1/profil/moi', { regles: '2026-12', age15: true, age18: true, activites: ['surf'], niveau: 'intermediaire', pseudo });
   assert.equal(p.status, 200, JSON.stringify(p.data));
   return d;
 }

@@ -199,5 +199,10 @@ ALTER TABLE profils_publics ADD COLUMN relation_suspendue_le INTEGER;
 ALTER TABLE profils_publics ADD COLUMN signalements_infondes INTEGER NOT NULL DEFAULT 0 CHECK (signalements_infondes >= 0);
 ALTER TABLE profils_publics ADD COLUMN banni_le INTEGER;
 
+-- ---------- Compte fermé, suppression différée (§ 3.5) : la personne visée par un signalement ouvert ou sous scellé supprime son
+-- compte ; tout est effacé et la connexion est refusée, mais la ligne accounts qui porte les signalements reste jusqu'à la fin du
+-- scellé (12 mois après le dernier signalement), puis la tâche de nuit l'efface. ----------
+ALTER TABLE accounts ADD COLUMN ferme_le INTEGER;
+
 -- ---------- Blocage réciproque : « qui me bloque » lu par la clé (§ 3.2) ----------
 CREATE INDEX blocages_cle ON blocages (auteur_masque);
