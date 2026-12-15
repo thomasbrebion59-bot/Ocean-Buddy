@@ -100,6 +100,7 @@
       const n=Y.months[tripM].best,mo=monthName(tripM);
       verdict=n===Y.rated?(Y.rated===1?tr('En {0}, ton étape est dans sa meilleure période.',mo):tr('En {0}, tes étapes sont dans leur meilleure période.',mo))
         :n===0?(Y.rated===1?tr('En {0}, ton étape n’est pas dans sa meilleure période.',mo):tr('En {0}, aucune étape n’est dans sa meilleure période.',mo))
+        :n===1?tr('En {0}, 1 étape sur {1} est dans sa meilleure période.',mo,Y.rated)
         :tr('En {0}, {1} étapes sur {2} sont dans leur meilleure période.',mo,n,Y.rated);
       warn=n===0;if(n===Y.rated)lead='';
     }
