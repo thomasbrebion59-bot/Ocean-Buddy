@@ -7,8 +7,25 @@ function copyLocales(dest){fs.mkdirSync(path.join(dest,'locales'),{recursive:tru
    directes (app-update/ est fait depuis mobile/www) ; spot-photos.js ne les propose pas dans l’app native. */
 const brandSource=/^(manta-[^/]*-source\.[a-z]+|manta-app-icon-[^/]*\.png|poulpy-app-icon-source\.png)$/;
 const hdDir=path.join(root,'assets','spots','hd');
+/* Photos de spots que rien n'appelle (remplacées sous un autre nom, anciennes couvertures) : le site les garde, l'app ne
+   les emporte plus. Une photo est appelée quand son chemin assets/spots/… est écrit dans un fichier que l'app lit :
+   scripts, styles et pages de la racine, données de assets/data/, data/seasons.json et data/photo-scores.json. Aucun
+   chemin de photo n'est fabriqué par morceaux (tests/photos-hd.test.js le vérifie). Les fichiers qui ne sont pas des
+   images (sources des photos) restent copiés comme avant. */
+const spotsDir=path.join(root,'assets','spots'),spotImage=/\.(?:webp|jpe?g|png|avif|gif|svg)$/i;
+let spotRefs=null;
+function referencedSpotFiles(){
+  if(spotRefs)return spotRefs;
+  const files=fs.readdirSync(root).filter(f=>/\.(?:js|css|html)$/.test(f)).map(f=>path.join(root,f));
+  (function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.(?:js|json|css)$/.test(e.name))files.push(p);}})(path.join(root,'assets','data'));
+  for(const f of ['seasons.json','photo-scores.json'])files.push(path.join(root,'data',f));
+  spotRefs=new Set();
+  for(const f of files)for(const m of fs.readFileSync(f,'utf8').matchAll(/assets\/spots\/([^"'`\s)?#,\\]+)/g))spotRefs.add(m[1]);
+  return spotRefs;
+}
 function keepAsset(src){
   if(src===hdDir||src.startsWith(hdDir+path.sep))return false;
+  if(src.startsWith(spotsDir+path.sep)&&spotImage.test(src))return referencedSpotFiles().has(path.relative(spotsDir,src).split(path.sep).join('/'));
   return !(path.dirname(src)===path.join(root,'assets','brand')&&brandSource.test(path.basename(src)));
 }
 async function main(){

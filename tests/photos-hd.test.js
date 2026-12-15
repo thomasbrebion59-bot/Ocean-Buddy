@@ -12,6 +12,30 @@ const pc = read('photo-catalog.js');
 const PH = JSON.parse(pc.slice(pc.indexOf('window.SPOT_PHOTOS = ') + 21).split(';\nwindow.')[0].trim().replace(/;$/, ''));
 const sizesOf = (src, name) => eval(src.match(new RegExp('const ' + name + '=(\\[[^\\]]+\\]\\.join\\(\' \'\\));'))[1]);
 
+test('paquet de l’app : les photos de spots que rien n’appelle restent sur le site, pas dans l’app', () => {
+  const { keepAsset } = require('../scripts/build-mobile.cjs');
+  const spots = path.join(root, 'assets', 'spots');
+  /* Les huit relevées par la revue du 15 décembre (remplacées par une autre photo ou une autre couverture), et six plus
+     anciennes. Toutes existent encore dans le dépôt : exclues du paquet, jamais supprimées. */
+  const orphelines = ['anchorpoint.jpg', 'hossegor.jpg', 'lacanau.jpg', 'capbreton-cover.webp', 'latorche-cover.webp', 'lehavre-cover.webp',
+    'sauveterre-cover.webp', 'tarifa-cover.webp', 'nazare.jpg', 'trestles.jpg', 'maldives.jpg', 'oceanbeachsf.webp', 'pipeline.jpg', 'maldives-underwater-01-thumb.webp'];
+  for (const f of orphelines) {
+    assert.ok(fs.existsSync(path.join(spots, f)), f + ' existe');
+    assert.equal(keepAsset(path.join(spots, f)), false, f);
+  }
+  /* Toute photo du catalogue (photo, vignette, galerie) part dans l’app. */
+  const all = Object.values(PH).flatMap(p => [p.src, p.thumb, ...(p.gallery || []).flatMap(g => [g.src, g.thumb])]).filter(s => typeof s === 'string' && s.startsWith('assets/spots/'));
+  assert.ok(all.length > 900, all.length + ' photos');
+  for (const s of all) assert.equal(keepAsset(path.join(root, s)), true, s);
+  /* Aucun chemin de photo fabriqué par morceaux : la liste des photos appelées est complète. */
+  for (const f of fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f)))
+    assert.doesNotMatch(read(f), /assets\/spots\/[\w./-]*(?:\$\{|['"`]\s*\+)/, f);
+  /* Bilan : ce que l’app laisse de côté hors hd/, des images seulement. */
+  const skipped = [];
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'hd') walk(p); } else if (!keepAsset(p)) skipped.push(path.relative(spots, p)); } })(spots);
+  assert.deepEqual(skipped.sort(), orphelines.map(f => f.split('/').join(path.sep)).sort());
+});
+
 test('paquet de l’app : assets/spots/hd n’est jamais copié (donc jamais dans app-update/)', () => {
   const { keepAsset } = require('../scripts/build-mobile.cjs');
   const hd = path.join(root, 'assets', 'spots', 'hd');
@@ -19,7 +43,7 @@ test('paquet de l’app : assets/spots/hd n’est jamais copié (donc jamais dan
   for (const f of fs.readdirSync(hd)) assert.equal(keepAsset(path.join(hd, f)), false, f);
   assert.ok(fs.readdirSync(hd).length >= 100, 'les photos hd sont là');
   /* Le reste des photos et des dossiers voisins est toujours copié ; les sources de la marque restent exclues. */
-  for (const f of ['assets/spots', 'assets/spots/saona.webp', 'assets/spots/thumbs/saona.webp', 'assets/hero/saona.jpg', 'assets/spots/hdx.webp'])
+  for (const f of ['assets/spots', 'assets/spots/saona.webp', 'assets/spots/thumbs/saona.webp', 'assets/hero/saona.jpg', 'assets/spots/hdx', 'assets/spots/sources.json'])
     assert.equal(keepAsset(path.join(root, f)), true, f);
   assert.equal(keepAsset(path.join(root, 'assets/brand/poulpy-app-icon-source.png')), false);
   /* app-update/ ne lit que mobile/www (publish-app-update.cjs) : aucune autre source de fichiers. */
