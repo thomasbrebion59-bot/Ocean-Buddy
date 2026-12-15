@@ -15,8 +15,8 @@ test('saisons : jours de pluie par Intl, « 21 j » en français, « 21 days » 
 
 test('saisons : verdict, raisons et houle traduits en anglais et en espagnol', () => {
   /* Fiche v2 : le titre « En novembre » dit le mois, le verdict ne le répète plus : la pastille seule, traduite d’un bloc. */
-  assert.equal(T('en', '<b>Plongée : top</b>'), '<b>Diving: top</b>', 'gabarit du verdict');
-  assert.equal(T('es', '<b>Plongée : top</b>'), '<b>Buceo: lo mejor</b>', 'ponctuation espagnole, sans espace avant les deux-points');
+  assert.equal(T('en', '<b>Plongée : très bon</b>'), '<b>Diving: very good</b>', 'gabarit du verdict');
+  assert.equal(T('es', '<b>Plongée : très bon</b>'), '<b>Buceo: muy bueno</b>', 'ponctuation espagnole, sans espace avant les deux-points');
   assert.ok(JSON.parse(read('locales/source/fr.json')).includes('<b>{0} : {1}</b>'), 'gabarit gardé par l’extraction (KEEP_KEYS)');
   assert.equal(T('en', 'eau à 29 °C'), 'water at 29 °C');
   assert.equal(T('es', 'mois pluvieux'), 'mes lluvioso');

@@ -989,7 +989,7 @@
   const MOOD_SMALL = new Set(['sad', 'lonely', 'bored', 'tired', 'stress']);
 
   const SUIT_TXT = { 'lycra': 'shorty ou lycra', 'lycra,3/2': 'shorty, lycra ou 3/2', '3/2': '3/2', '3/2,4/3': '3/2 ou 4/3 + chaussons', '4/3': '4/3 + chaussons', '5/4': '5/4 + chaussons/gants/cagoule' };
-  const LEVEL_TXT = ['Peu favorable', 'Possible', 'Bon', 'Top'];
+  const LEVEL_TXT = ['Peu favorable', 'Possible', 'Bon', 'Très bon'];
   const LEVEL_LABEL = { debutant: 'Débutant', intermediaire: 'Intermédiaire', expert: 'Expert', variable: 'Niveau à évaluer' };
   const SPORT_LABEL = { surf: 'Surf', bodyboard: 'Bodyboard', baignade: 'Baignade', paddle: 'Paddle', kayak: 'Kayak', snorkeling: 'Snorkeling', plongee: 'Plongée', kitesurf: 'Kitesurf', windsurf: 'Windsurf' };
   const WIND_ACTS = ['kitesurf', 'windsurf', 'wingfoil'];

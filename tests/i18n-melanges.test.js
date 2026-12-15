@@ -49,8 +49,8 @@ test('langues : phrase à gras, un gabarit général ne prend plus une valeur qu
   assert.equal(T('en', 'Longue : des vagues plus puissantes et plus espacées, même à hauteur égale.'), 'Long: more powerful, more widely spaced waves, even at the same height.');
   /* Des éléments entiers restent des valeurs valables. */
   assert.equal(R('en', '<b>3</b> et <b>4</b>'), '<b>3</b> and <b>4</b>');
-  assert.equal(R('en', '<b>Plongée : top</b>'), '<b>Diving: top</b>');
-  assert.equal(R('es', '<b>Plongée : top</b>'), '<b>Buceo: lo mejor</b>');
+  assert.equal(R('en', '<b>Plongée : très bon</b>'), '<b>Diving: very good</b>');
+  assert.equal(R('es', '<b>Plongée : très bon</b>'), '<b>Buceo: muy bueno</b>');
 });
 
 test('langues : texte traduit par morceaux, la ponctuation suit et la suite se traduit', () => {

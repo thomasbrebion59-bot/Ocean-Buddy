@@ -291,7 +291,7 @@ test('saison d’un spot : la période annoncée est celle de l’onglet Saisons
 });
 
 test('niveau du mois et température de l’eau : ceux de la fiche et des normales', () => {
-  const LEVELS = ['peu favorable', 'possible', 'bon', 'top'];
+  const LEVELS = ['peu favorable', 'possible', 'bon', 'très bon'];
   for (const [id, act] of [['hossegor', 'surf'], ['uluwatu', 'surf'], ['dakhla', 'kitesurf'], ['maldives', 'plongee'], ['lacanau', 'surf'], ['jbay', 'surf']]) {
     const s = spot(id), y = SDM.yearFor(D.climate[id], act, s), tm = SDM.topMonths(y, act);
     for (const m of [0, 3, 6, 9]) {
@@ -341,7 +341,7 @@ test('où partir : chaque spot proposé respecte tous les critères, et la saiso
           const y = SDM.yearFor(D.climate[s.id], want.act, s), tm = SDM.topMonths(y, want.act), L = SDM.level(y[want.month]);
           const shown = tm.level >= 1 && L === tm.level && !tm.months.includes(want.month) ? Math.max(1, L - 1) : L;
           assert.ok(shown >= 2, `${q} : ${s.id} est « ${shown} » ce mois-là`);
-          assert.ok(c.lines.some(l => l.includes(['', '', 'bon', 'top'][shown] + ' en ' + month('fr', want.month))), `${q} : ${s.id} ${JSON.stringify(c.lines)}`);
+          assert.ok(c.lines.some(l => l.includes(['', '', 'bon', 'très bon'][shown] + ' en ' + month('fr', want.month))), `${q} : ${s.id} ${JSON.stringify(c.lines)}`);
           const sea = s.waterType === 'sea' && D.lite[s.id] ? D.lite[s.id][0][want.month] : null;
           if (sea != null) assert.ok(c.lines.includes('Eau ' + sea + ' °C en moyenne'), `${q} : ${s.id} ${JSON.stringify(c.lines)}`);
         }
