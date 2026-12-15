@@ -164,7 +164,9 @@
     else photoLink.textContent='Crédits photographiques';
     $('#fieldSchoolLink').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('école '+activity+' '+name);
     $('#fieldShopLink').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('location matériel '+activity+' '+name);
-    const near=SPOTS.filter(x=>x.id!==s.id&&SPOT_WORLD[x.id]===SPOT_WORLD[s.id]&&spotSports(x).includes(act)&&c&&COORDS[x.id]&&distKm(c.lat,c.lon,COORDS[x.id].lat,COORDS[x.id].lon)<=200).sort((a,b)=>{
+    /* Avec « Autour d’ici » (spot-around.js), ce repli reste masqué (plus bas) : le tri de tous les spots du même monde
+       par distance (~85 ms à x4, refait à chaque fiche) ne servait à rien. */
+    const near=window.OceanAround?[]:SPOTS.filter(x=>x.id!==s.id&&SPOT_WORLD[x.id]===SPOT_WORLD[s.id]&&spotSports(x).includes(act)&&c&&COORDS[x.id]&&distKm(c.lat,c.lon,COORDS[x.id].lat,COORDS[x.id].lon)<=200).sort((a,b)=>{
       const ca=COORDS[a.id],cb=COORDS[b.id];if(!c||!ca||!cb)return 0;
       return distKm(c.lat,c.lon,ca.lat,ca.lon)-distKm(c.lat,c.lon,cb.lat,cb.lon);
     }).slice(0,3);

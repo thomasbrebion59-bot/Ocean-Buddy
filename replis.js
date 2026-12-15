@@ -251,13 +251,15 @@
     setTabGroup(cat, head.dataset.obfGroup, head.getAttribute('aria-expanded') !== 'true');
   });
   /* Les modules réécrivent leurs blocs à l’arrivée des données : les têtes et les replis sont reposés dans la même tâche,
-     avant l’affichage (microtâche), donc sans saut visible. */
+     avant l’affichage (microtâche), donc sans saut visible. « Le spot » aussi (mount) : son contenu (anecdote, conseil…)
+     est écrit au repos après l’ouverture de la fiche (detailLater d’app.js), donc après le mount d’ocean:navigate ;
+     sans cela, la ligne « Le savais-tu ? » gardait l’état du spot précédent jusqu’au premier clic. */
   let queued = false;
   const body = $('#detail .detail-body');
   if (body && 'MutationObserver' in window) new MutationObserver(muts => {
     if (notesBox && muts.every(m => notesBox.contains(m.target))) return;   /* le pied « Sources et précisions » s’écrit lui-même */
     if (queued) return; queued = true;
-    queueMicrotask(() => { queued = false; for (const cat in TAB_GROUPS) mountTab(cat); syncNotes(); });
+    queueMicrotask(() => { queued = false; mount(); for (const cat in TAB_GROUPS) mountTab(cat); syncNotes(); });
   }).observe(body, { childList: true, subtree: true });
 
   /* Nouveau spot : tout replié, sommaire en place. Même spot (retour) : l’état reste celui laissé.
