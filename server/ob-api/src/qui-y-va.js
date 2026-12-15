@@ -100,6 +100,18 @@ const decaler = (m, k) => moisDe(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + k
 const debutJour = (ms) => Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth(), new Date(ms).getUTCDate());
 /** Dernier jour compris d'une borne exclusive, « AAAA-MM-JJ ». */
 const dernierJour = (ms) => jour(ms - 1);
+/**
+ * Jour où l'on pourra redemander à cette personne (jury des maquettes v7, § 6.2), au jour près.
+ * Ne parle que des demandes ENVOYÉES par le lecteur : la date d'une demande reçue trahirait le jour où l'autre l'a
+ * envoyée (G4). Pour une demande non acceptée, la date part de MAX(fermeture, expiration) : un refus ferme avant
+ * l'expiration, donc il donne la même date qu'une demande ignorée (le refus ne se voit pas). Un contact encore ouvert,
+ * ou une demande reçue de l'autre, n'a pas de date : null.
+ */
+function redemandeLe(rows, moi, now) {
+  if (!rows.length || rows.some((r) => r.etat === "ouvert" || r.de !== moi)) return null;
+  const t = Math.max(...rows.map((r) => Math.max(r.ferme_le || 0, r.expire_le))) + PAIRE_MS;
+  return t > now ? jour(t) : null;
+}
 /** Fenêtre d'un départ (§ 5.1) : de F jours avant le 1er de son mois au dernier jour de son mois ; jamais la quinzaine. */
 export const fenetre = (m, jours) => ({ des: debutMois(m) - jours * DAY, jusqua: finMois(m) });
 const dansFenetre = (m, jours, now) => { const f = fenetre(m, jours); return now >= f.des && now < f.jusqua; };
@@ -501,14 +513,15 @@ export function routesQuiYVa(t) {
     const rang = (id) => { let h = 2166136261; for (const c of graine + id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
     liste.sort((a, b) => rang(a.id) - rang(b.id) || (a.id < b.id ? -1 : 1));
     const montres = liste.slice(0, CARTES_MAX);
-    const { results: demandes } = await db.prepare(`SELECT vers FROM demandes_contact WHERE de = ?1 AND vers IN (${marques(montres.length, 2)})`)
+    const { results: demandes } = await db.prepare(`SELECT de, vers, etat, ferme_le, expire_le FROM demandes_contact WHERE de = ?1 AND vers IN (${marques(montres.length, 2)})`)
       .bind(u.sub, ...montres.map((r) => r.user_id)).all();
     const deja = new Set(demandes.map((x) => x.vers));
+    const redemande = (vers) => (deja.has(vers) ? redemandeLe(demandes.filter((x) => x.vers === vers), u.sub, now) : null);
     const lecteur = await o.hmac(ctx, `carte|${u.sub}`);
     const cartes = [];
     for (const r of montres) {
       cartes.push({ carte: await chiffrerCarte(ctx, lecteur, r.id, now), pays: r.pays, mois: r.mois, activites: lireJson(r.activites, []),
-        ...(r.niveau ? { niveau: r.niveau } : {}), envies: lireJson(r.envies, []), ...enrichi(r), dejaDemande: deja.has(r.user_id) });
+        ...(r.niveau ? { niveau: r.niveau } : {}), envies: lireJson(r.envies, []), ...enrichi(r), dejaDemande: deja.has(r.user_id), redemandeLe: redemande(r.user_id) });
     }
     return json(200, { ...tete, cartes, assez: true, plus: liste.length > CARTES_MAX }, { "cache-control": "private, no-store" });
   }
@@ -548,7 +561,9 @@ export function routesQuiYVa(t) {
     await relation(ctx, u);
     const db = ctx.env.DB, now = ctx.now();
     const a = await db.prepare("SELECT created_at FROM accounts WHERE user_id = ?1").bind(u.sub).first();
-    if (!a || a.created_at > now - COMPTE_MIN_MS) throw new HttpError(403, "compte_trop_recent");
+    if (!a) throw new HttpError(403, "compte_trop_recent");
+    // possibleLe : le jour où le compte aura 7 jours (une date est plus claire qu'un refus ; elle ne parle que de soi).
+    if (a.created_at > now - COMPTE_MIN_MS) throw erreur(HttpError, 403, "compte_trop_recent", { possibleLe: jour(a.created_at + COMPTE_MIN_MS) });
     const ancienne = await db.prepare("SELECT * FROM demandes_contact WHERE id = ?1").bind(body.id).first();
     if (ancienne) {
       if (ancienne.de !== u.sub || ancienne.retiree_le) throw new HttpError(404, "introuvable");
@@ -560,14 +575,20 @@ export function routesQuiYVa(t) {
     const cible = vise ? (await eligibles(ctx, u.sub, mien, cfg)).find((r) => r.id === vise) : null;
     if (!cible) throw new HttpError(404, "introuvable");
     // Une demande par paire : en cours, ou close il y a moins de 180 jours (un refus compte depuis son expiration : silencieux).
-    const paire = await db.prepare(`SELECT 1 AS x FROM demandes_contact WHERE ${PAIRE}
-      AND (etat IN ${ACTIFS} OR MAX(COALESCE(ferme_le, 0), expire_le) > ?3) LIMIT 1`).bind(u.sub, cible.user_id, now - PAIRE_MS).first();
-    if (paire) throw new HttpError(409, "deja_demande");
+    const { results: paires } = await db.prepare(`SELECT de, etat, ferme_le, expire_le FROM demandes_contact WHERE ${PAIRE}
+      AND (etat IN ${ACTIFS} OR MAX(COALESCE(ferme_le, 0), expire_le) > ?3) LIMIT 20`).bind(u.sub, cible.user_id, now - PAIRE_MS).all();
+    if (paires.length) throw erreur(HttpError, 409, "deja_demande", { redemandeLe: redemandeLe(paires, u.sub, now) });
     // En attente : une demande refusée compte jusqu'à son expiration, comme une demande sans réponse (sinon le refus se verrait).
     const { n } = await db.prepare("SELECT COUNT(*) AS n FROM demandes_contact WHERE de = ?1 AND etat IN ('relecture','envoyee','refusee') AND expire_le > ?2 AND retiree_le IS NULL")
       .bind(u.sub, now).first();
     if (n >= ENVOYEES_EN_ATTENTE_MAX) throw new HttpError(409, "demandes_en_attente");
     await o.ecritures(ctx, u.sub);
+    // 3 demandes par jour, 10 par semaine, avec le jour où ça repasse (§ 6.2) ; le Guard reste le filet (429 rate_limited).
+    const { results: recentes } = await db.prepare("SELECT cree_le FROM demandes_contact WHERE de = ?1 AND cree_le > ?2 ORDER BY cree_le DESC LIMIT 10")
+      .bind(u.sub, now - 7 * DAY).all();
+    const duJour = recentes.filter((r) => r.cree_le > now - DAY);
+    if (duJour.length >= 3) throw erreur(HttpError, 429, "limite_demandes", { limite: "jour", possibleLe: jour(duJour[2].cree_le + DAY) });
+    if (recentes.length >= 10) throw erreur(HttpError, 429, "limite_demandes", { limite: "semaine", possibleLe: jour(recentes[9].cree_le + 7 * DAY) });
     await limit(ctx, "contacts-envoyer", u.sub, [[3, DAY], [10, 7 * DAY]]);
     const b = await guardCall(ctx.env, `day:contacts:${jour(now)}`, "/budget", { limit: cfg.contactsBudget });
     if (!b.ok) throw new HttpError(503, "contacts_pleins");

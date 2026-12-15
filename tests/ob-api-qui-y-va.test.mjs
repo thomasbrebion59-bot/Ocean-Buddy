@@ -213,7 +213,7 @@ test('§ 9 test 4 (lot c) : 25 personnes → 20 cartes et plus:true ; même ordr
 test('§ 9 test 5 (lot c) : carte anonyme, jeton chiffré propre au lecteur et au jour', async () => {
   const { c, w, env, lea, tom } = await scene();
   const r1 = await cartes(lea, lea.depart);
-  const permis = ['carte', 'pays', 'mois', 'activites', 'niveau', 'envies', 'langues', 'interets', 'dejaDemande'];
+  const permis = ['carte', 'pays', 'mois', 'activites', 'niveau', 'envies', 'langues', 'interets', 'dejaDemande', 'redemandeLe'];
   for (const k of r1.cartes) {
     assert.ok(Object.keys(k).every((x) => permis.includes(x)), Object.keys(k).join());
     for (const x of ['pseudo', 'zone', 'quinzaine', 'fondateur', 'verifie', 'id', 'depart']) assert.ok(!(x in k), x);
@@ -288,7 +288,9 @@ test('§ 9 test 7 (lot c) : demande — conseils, texte libre fermé, compte de 
   for (const phrase of ['rencontre', undefined]) await erreur(demander(lea, lea.depart, k, { phrase }), 400, 'champ_invalide');
   const sub = await subDe('lea@example.com');
   env.DB.raw.prepare('UPDATE accounts SET created_at = ? WHERE user_id = ?').run(c.t - 6 * DAY, sub);
-  await erreur(demander(lea, lea.depart, k), 403, 'compte_trop_recent');
+  const trop = await erreur(demander(lea, lea.depart, k), 403, 'compte_trop_recent');
+  // Le jour où le compte aura 7 jours, au jour près (jury des maquettes v7).
+  assert.equal(trop.possibleLe, new Date(c.t + DAY).toISOString().slice(0, 10));
   env.DB.raw.prepare('UPDATE accounts SET created_at = ? WHERE user_id = ?').run(c.t - 7 * DAY, sub);
   const x = await ok(demander(lea, lea.depart, k), 201);
   assert.deepEqual(Object.keys(x).sort(), ['etat', 'expireLe', 'id']);
@@ -486,13 +488,15 @@ test('§ 9 test 2 (lot c, suite) : G2 sur les lectures — GET /contacts et GET 
 });
 
 test('§ 9 test 11 (lot c) : limites — 4ᵉ demande du jour, même paire en 180 jours, 4ᵉ premier départ visible depuis une IP', async () => {
-  const { w, env, lea, tom } = await scene();
+  const { c, w, env, lea, tom } = await scene();
   const max = await membre(w, env, 'max@example.com', { pseudo: 'Max_surf' });
   max.depart = await depart(max, { activites: ['windsurf'] });
   vieillir(env);
   const r = await cartes(lea, lea.depart);
   for (const act of ['kitesurf', 'bodyboard', 'paddle']) await ok(demander(lea, lea.depart, carteDe(r, act).carte), 201);
-  await erreur(demander(lea, lea.depart, carteDe(r, 'windsurf').carte), 429, 'rate_limited');
+  const lim = await erreur(demander(lea, lea.depart, carteDe(r, 'windsurf').carte), 429, 'limite_demandes');
+  assert.equal(lim.limite, 'jour');
+  assert.equal(lim.possibleLe, new Date(c.t + DAY).toISOString().slice(0, 10));
   // Même paire, dans un sens ou dans l'autre, même après un refus : 409.
   await erreur(demander(lea, lea.depart, carteDe(r, 'kitesurf').carte), 409, 'deja_demande');
   const x = (await contacts(tom)).recues[0];
@@ -810,4 +814,47 @@ test('§ 9 test 20 (lot c) : zone d’un contact — libellé large, ou le pays 
   const roques = await paire('Ve', 'VE', 've-losroques');
   assert.deepEqual(roques, { type: 'pays', id: 'VE' });
   assert.ok(!/roques/i.test(JSON.stringify(roques)));
+});
+
+test('§ 9 test 11 (lot c, suite) : 11ᵉ demande de la semaine → limite « semaine » et le jour où la plus ancienne sort des 7 jours', async () => {
+  const { c, env, lea } = await scene();
+  const sub = await subDe('lea@example.com');
+  // Dix demandes déjà envoyées sur les six derniers jours (posées en base : le Guard suit l'heure réelle), aucune en attente.
+  const ins = env.DB.raw.prepare(`INSERT INTO demandes_contact (id, de, vers, phrase, etat, cree_le, expire_le) VALUES (?, ?, NULL, 'session', 'expiree', ?, ?)`);
+  for (let i = 0; i < 10; i++) ins.run(nid('x'), sub, c.t - (6 * DAY - i * 12 * 3600 * 1000) , c.t - DAY);
+  const r = await cartes(lea, lea.depart);
+  const lim = await erreur(demander(lea, lea.depart, carteDe(r, 'kitesurf').carte), 429, 'limite_demandes');
+  assert.equal(lim.limite, 'semaine');
+  assert.equal(lim.possibleLe, new Date(c.t - 6 * DAY + 7 * DAY).toISOString().slice(0, 10));
+  assert.deepEqual(Object.keys(lim).sort(), ['error', 'limite', 'possibleLe']);
+});
+
+test('§ 6.2 : redemandeLe — même date pour un refus et pour une demande ignorée ; jamais pour une demande reçue ; null si ouvert', async () => {
+  const { c, env, lea, tom, bob } = await scene();
+  const jourDe = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const r = await cartes(lea, lea.depart);
+  const versTom = await ok(demander(lea, lea.depart, carteDe(r, 'kitesurf').carte), 201);
+  const versBob = await ok(demander(lea, lea.depart, carteDe(r, 'bodyboard').carte), 201);
+  assert.equal(versTom.expireLe, versBob.expireLe);
+  // Tom refuse le lendemain ; Bob ne répond pas.
+  await avancer(c, DAY, lea, tom, bob);
+  const x = (await contacts(tom)).recues[0];
+  await ok(refuser(tom, x.id));
+  const { expire_le } = env.DB.raw.prepare('SELECT expire_le FROM demandes_contact WHERE id = ?').get(versTom.id);
+  const attendu = jourDe(expire_le + 180 * DAY);
+  const apres = await cartes(lea, lea.depart);
+  const kTom = carteDe(apres, 'kitesurf'), kBob = carteDe(apres, 'bodyboard');
+  assert.equal(kTom.dejaDemande, true);
+  assert.equal(kBob.dejaDemande, true);
+  assert.equal(kTom.redemandeLe, kBob.redemandeLe, 'le refus ne doit pas se voir');
+  assert.equal(kTom.redemandeLe, attendu, 'expiration + 180 jours, jamais depuis le refus');
+  const e1 = await erreur(demander(lea, lea.depart, kTom.carte), 409, 'deja_demande');
+  const e2 = await erreur(demander(lea, lea.depart, kBob.carte), 409, 'deja_demande');
+  assert.equal(e1.redemandeLe, kTom.redemandeLe);
+  assert.equal(e2.redemandeLe, kTom.redemandeLe);
+  // Tom, qui a reçu la demande, n'apprend pas le jour où Lea l'a envoyée.
+  const rt = await cartes(tom, tom.depart);
+  const e3 = await erreur(demander(tom, tom.depart, carteDe(rt, 'surf').carte, { moyen: TELEGRAM }), 409, 'deja_demande');
+  assert.equal(e3.redemandeLe, null);
+  assert.equal(carteDe(rt, 'surf').redemandeLe, null);
 });

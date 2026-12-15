@@ -999,9 +999,14 @@ réponse à ce stade (§ 10).
 - **Dates rendues au demandeur** (jury des maquettes v7 : une date est plus claire qu'un refus). Elles ne parlent que de
   ses propres gestes et ne trahissent rien de l'autre :
   - `redemandeLe` (sur la carte quand `dejaDemande` est vrai, et dans `409 deja_demande`) : pour une demande **qui n'a
-    pas été acceptée** (refusée, ignorée ou expirée, sans distinction), **180 jours après son envoi**, jamais calculé
-    depuis la date d'un refus ; pour un contact qui a été ouvert, 180 jours après sa fermeture (les deux le savent). La
-    règle « une demande par paire » suit exactement ces dates.
+    pas été acceptée** (refusée, ignorée ou expirée, sans distinction), **180 jours après son expiration** (`expireLe`,
+    fixée à l'envoi), jamais calculé depuis la date d'un refus ; pour un contact qui a été ouvert, 180 jours après sa
+    fermeture (les deux le savent) ; `null` tant que le contact est ouvert. Dans le code : MAX(fermeture, expiration) +
+    180 jours, et un refus ferme avant l'expiration, donc il donne la même date qu'une demande ignorée. La règle « une
+    demande par paire » suit exactement ces dates. Écart assumé : quand c'est **l'autre** qui avait écrit (demande
+    reçue), `redemandeLe` vaut `null`, car sa date trahirait le jour où l'autre a envoyé sa demande (G4) ; l'app dit
+    alors seulement « Vous êtes déjà en lien, ou cette personne t'a déjà écrit ». `possibleLe` et `redemandeLe` sont au
+    jour (UTC), jamais à l'heure.
   - « Terminée sans accord le … » se lit dans `expireLe` (même date pour un refus et pour une demande ignorée, § 6.3).
 - **Modifier un départ** : aucune route en v1. La feuille de demande montre la zone et la quinzaine de son propre départ
   en lecture seule ; pour changer, on retire le départ et on en déclare un autre (limites du § 5.1).
@@ -1359,8 +1364,10 @@ Tests (horloge simulée) :
     semaine → `limite:"semaine"`, `possibleLe` = le jour où la plus ancienne sort des 7 jours ; même paire dans les
     180 jours → `409 deja_demande` ; 4ᵉ premier départ visible depuis la même IP en 30 jours → `429`.
     **Dates du demandeur** : compte de 5 jours → `403 compte_trop_recent` avec `possibleLe` à 7 jours ; une demande
-    refusée le 2ᵉ jour et une demande ignorée, envoyées le même jour, donnent le **même** `redemandeLe` (envoi + 180
-    jours) sur la carte et dans `409 deja_demande` ; un contact ouvert puis fermé → fermeture + 180 jours.
+    refusée le 2ᵉ jour et une demande ignorée, envoyées le même jour, donnent le **même** `redemandeLe` (expiration +
+    180 jours) sur la carte et dans `409 deja_demande` ; celui qui a reçu la demande lit `redemandeLe: null` ; un
+    contact ouvert puis fermé → fermeture + 180 jours. (Tests 7, 11 et « § 6.2 : redemandeLe » de
+    `tests/ob-api-qui-y-va.test.mjs`.)
 12. **Scellé** : blocage pendant un contact ouvert → tout disparaît des deux vues et des exports, la personne bloquée lit
     `404`, le fondateur voit la demande et les deux moyens ; la demande reste signalable par les deux ; la tâche de nuit
     ne l'efface pas avant 12 mois, l'efface après ; `signalement_autorites` prolonge le scellé ; sur un dossier `u_`, il
